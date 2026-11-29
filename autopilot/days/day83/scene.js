@@ -1,7 +1,7 @@
-// Vidéo 83 — lampe torche « 10 000 lumens » : mesurés comment ? (ANSI/PLATO FL1, fiche Fenix LR35R). Chiffres : days/day83/facts.md.
+// Vidéo 83 (version Instagram du 29.11 : duel s01–s03, fin Instagram) — lampe torche « 10 000 lumens » : mesurés comment ? (ANSI/PLATO FL1, fiche Fenix LR35R). Chiffres : days/day83/facts.md.
 (function () {
   const { C, F, clamp, lerp, ease, prog, S, E, background, text, chip, captions, brand, block, followCTA, roundRect } = ENG;
-  const { RED, GOLD, GREEN, BLUE, CYAN, WHITE, f, pop, stamp, panel, big, line, tag, calc, head, comment, clock } = KIT;
+  const { RED, GOLD, GREEN, BLUE, CYAN, WHITE, f, pop, stamp, panel, big, line, tag, calc, head, comment, clock, duelFrame } = KIT;
   const END = E('s15') + 0.6;
   // lampe torche dessinée, faisceau vers la droite ; beam = intensité 0..1
   function torch(ctx, x, y, s, beam, o = {}) {
@@ -22,26 +22,37 @@
     ctx.beginPath(); pts.forEach(([u, v], i) => { const px = x + w * u, py = y + h * (1 - v); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
     ctx.lineWidth = 10; ctx.strokeStyle = col; ctx.setLineDash([w * 2 * k, w * 4]); ctx.stroke(); ctx.restore();
   }
+  function igEnd(ctx, t, t0) {
+    const k = ease.back(prog(t, t0 + 0.25, 0.35));
+    ctx.save(); ctx.globalAlpha *= clamp(k * 2); ctx.translate(500, 800); ctx.scale(0.9 + 0.1 * k, 0.9 + 0.1 * k);
+    panel(ctx, -420, -190, 840, 380, { r: 40, border: GOLD, lw: 4, bg: 'rgba(201,168,76,0.12)' });
+    text(ctx, 'CHAQUE JOUR', 0, -110, { size: 44, family: F.mono, weight: 700, color: GOLD, letter: 6 });
+    text(ctx, 'un chiffre vérifié', 0, -10, { size: 72, weight: 900, color: WHITE, maxWidth: 780 });
+    text(ctx, 'sur les objets', 0, 75, { size: 60, weight: 800, color: WHITE, maxWidth: 780 });
+    text(ctx, 'de ta maison', 0, 145, { size: 60, weight: 800, color: WHITE, maxWidth: 780 });
+    ctx.restore();
+    const p = 1 + 0.05 * Math.sin((t - t0) * 7);
+    pop(ctx, t, t0 + 0.5, 500, 1110, () => { ctx.scale(p, p); roundRect(ctx, -230, -58, 460, 116, 58); ctx.fillStyle = RED; ctx.fill(); text(ctx, 'ABONNE-TOI', 0, 2, { size: 56, weight: 900, color: WHITE }); });
+  }
   window.SCENE = {
     duration: END,
     load: () => CHR.load(['flashlight', 'stopwatch', 'thermometer', 'magnifying_glass_tilted_left', 'check_mark_button', 'warning', 'fire', 'label']),
     draw(ctx, t) {
       background(ctx, t);
-      // s01 : image 0 — lampe + 10 000 lumens + ?
-      block(ctx, t, 0, S('s02'), () => {
-        head(ctx, 'TA LAMPE TORCHE', 360, t, undefined, { size: 56 });
-        torch(ctx, 330, 560, 0.95, 0.9 + 0.1 * Math.sin(t * 6));
-        big(ctx, '10 000', 470, 820, t, undefined, { size: 190, color: GOLD });
-        line(ctx, 'LUMENS', 470, 960, undefined, undefined, { size: 70, weight: 900, color: WHITE });
-        big(ctx, '?', 880, 690, t, undefined, { size: 180, color: RED });
-        line(ctx, 'PENDANT COMBIEN DE TEMPS ?', 500, 1110, t, 0.8, { size: 52, weight: 900, color: GOLD, dx: 0 });
-      });
-      // s02 : NON
-      block(ctx, t, S('s02'), S('s03'), () => {
-        stamp(ctx, 'NON', 500, 400, t, S('s02'), { size: 110 });
-        CHR.emo(ctx, 'stopwatch', 500, 680, 260, t, S('s02') + 0.15);
-        line(ctx, "PAS TOUTE L'AUTONOMIE", 500, 920, t, f('s02', 0.4), { size: 58, weight: 900, color: RED, dx: 0 });
-        line(ctx, 'DE LA FICHE', 500, 1000, t, f('s02', 0.5), { size: 58, weight: 900, color: WHITE, dx: 0 });
+      // s01–s02 : image 0 — duel turbo contre fort
+      block(ctx, t, 0, S('s03'), () => {
+        const b0 = 1 + 0.07 * Math.sin(t * 5);
+        ctx.save(); ctx.translate(500, 400); ctx.scale(b0, b0); text(ctx, 'LAMPE 10 000 LUMENS', 0, 0, { size: 78, family: F.display, weight: 900, color: GOLD, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
+        duelFrame(ctx, { y0: 520, y1: 1180 });
+        torch(ctx, 250, 690, 0.42, 0.95 + 0.05 * Math.sin(t * 6)); torch(ctx, 700, 690, 0.42, 0.35);
+        text(ctx, 'TURBO', 275, 850, { size: 54, weight: 900, color: GOLD });
+        text(ctx, '10 000 lm', 275, 930, { size: 58, family: F.mono, weight: 700, color: WHITE });
+        const on2 = t > S('s02');
+        text(ctx, 'FORT', 725, 850, { size: 54, weight: 900, color: on2 ? GREEN : 'rgba(255,255,255,0.35)' });
+        text(ctx, '3 000 lm', 725, 930, { size: 58, family: F.mono, weight: 700, color: on2 ? WHITE : 'rgba(255,255,255,0.35)' });
+        const q = 1 + 0.1 * Math.sin(t * 7);
+        [275, 725].forEach(x => { ctx.save(); ctx.translate(x, 1050); ctx.scale(q, q); text(ctx, '? h', 0, 0, { size: 84, family: F.display, weight: 900, color: RED }); ctx.restore(); });
+        head(ctx, 'QUI ÉCLAIRE LE PLUS LONGTEMPS ?', 1205, t, undefined, { size: 46 });
       });
       // s03 : promesse, astérisque
       block(ctx, t, S('s03'), S('s04'), () => {
@@ -104,11 +115,13 @@
           if (k2 > 0.8) text(ctx, '1 h 35', 780, 802, { size: 48, weight: 900, family: F.mono, color: '#071018', align: 'right' }); }
         line(ctx, 'plus long que le turbo', 500, 960, t, f('s10', 0.7), { size: 54, weight: 900, color: WHITE, dx: 0 });
       });
-      // s11 : donc pas 1 h 25 à 10 000
+      // s11 : réponse au duel, puis pas 1 h 25 à 10 000
       block(ctx, t, S('s11'), S('s12'), () => {
-        big(ctx, '1 h 25', 500, 560, t, S('s11'), { size: 140, color: WHITE });
-        big(ctx, '≠', 500, 720, t, f('s11', 0.2), { size: 140, color: RED });
-        big(ctx, 'à 10 000 lm', 500, 880, t, f('s11', 0.35), { size: 96, color: GOLD });
+        tag(ctx, 'TON COLLÈGUE', 500, 380, t, S('s11'), { size: 46, color: GREEN });
+        big(ctx, '+10 min', 500, 560, t, S('s11') + 0.1, { size: 150, color: GREEN });
+        big(ctx, '1 h 25', 380, 820, t, f('s11', 0.5), { size: 110, color: WHITE });
+        big(ctx, '≠', 640, 820, t, f('s11', 0.6), { size: 110, color: RED });
+        big(ctx, 'à 10 000 lm', 500, 980, t, f('s11', 0.7), { size: 90, color: GOLD });
       });
       // s12 : FL1-2025 boost court
       block(ctx, t, S('s12'), S('s13'), () => {
@@ -125,7 +138,7 @@
           text(ctx, "✓ lis l'astérisque", 0, 60, { size: 66, weight: 900, color: GOLD }); });
       });
       block(ctx, t, S('s14'), S('s15'), () => { comment(ctx, t, S('s14'), ['Ta lampe :', 'combien', 'de lumens ?'], { color: GOLD }); });
-      block(ctx, t, S('s15'), END + 1, () => followCTA(ctx, t, S('s15'), { when: 'CE SOIR', next: ['ta console en repos :', 'combien de francs par an ?'] }));
+      block(ctx, t, S('s15'), END + 1, () => igEnd(ctx, t, S('s15')));
       brand(ctx, t);
       captions(ctx, t, { y: 1335, size: 64, maxWidth: 800, x: 515 });
     }
