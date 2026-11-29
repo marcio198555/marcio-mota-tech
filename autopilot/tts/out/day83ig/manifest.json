@@ -1,0 +1,43 @@
+{
+ "job": "day83ig",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même lampe torche, dix mille lumens. Toi, tu l'allumes en turbo.",
+   "file": "s01.wav",
+   "duration": 5.48,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, en mode fort, trois mille lumens. Qui éclaire encore le plus longtemps ?",
+   "file": "s02.wav",
+   "duration": 5.44,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : l'astérisque du mode turbo, et ce qu'il cache.",
+   "file": "s03.wav",
+   "duration": 5.08,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Donc ton collègue tient dix minutes de plus. Et toi, pas une heure vingt-cinq à dix mille.",
+   "file": "s11.wav",
+   "duration": 6.32,
+   "rate": 24000
+  },
+  {
+   "id": "s15",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.",
+   "file": "s15.wav",
+   "duration": 4.44,
+   "rate": 24000
+  }
+ ],
+ "total": 26.76
+}
