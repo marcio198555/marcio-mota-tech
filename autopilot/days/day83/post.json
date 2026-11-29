@@ -1,0 +1,17 @@
+{
+ "day": 83,
+ "title": "Lampe torche 10 000 lumens : turbo ou mode fort ?",
+ "format": "V",
+ "recette": "Instagram 20.11 (version Instagram du 29.11 de la vidéo 83, jamais publiée)",
+ "cover_ms": 1200,
+ "aigc": true,
+ "branded": false,
+ "video": "media/reels/day83_reel.mp4",
+ "voix": "tts/out/day83 ; s01, s02, s03, s11, s15 de tts/out/day83ig ; s04 de tts/out/day83j (« les lumens » entendu « l'élimine ») ; blancs coupés ; TGT=63",
+ "duree_s": 63.43,
+ "reel_instagram": {
+  "caption": "Lampe torche 10 000 lumens : en turbo ou en mode fort, laquelle éclaire le plus longtemps ?\n\nSelon la norme ANSI/PLATO FL1, les lumens se mesurent entre 30 secondes et 2 minutes après l'allumage, et l'autonomie court jusqu'à ce qu'il reste 10 % de cette valeur : pour 10 000 lumens, jusqu'à 1 000.\n\nExemple, fiche Fenix LR35R : turbo 10 000 lumens, 1 h 25, un temps qui inclut les niveaux réduits par la chaleur (dès 65 °C). Le mode fort, 3 000 lumens, annonce 1 h 35 : 10 minutes de plus.\n\nVoix de synthèse.\n\nAbonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.\n\n#lampetorche #lumens #astucetech #suisseromande #jemesuretout",
+  "cta": "abonnement",
+  "statut": "en file (reels_queue.json, 03.12)"
+ }
+}

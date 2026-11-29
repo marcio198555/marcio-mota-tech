@@ -42,7 +42,7 @@
       // s01–s02 : image 0 — duel turbo contre fort
       block(ctx, t, 0, S('s03'), () => {
         const b0 = 1 + 0.07 * Math.sin(t * 5);
-        ctx.save(); ctx.translate(500, 400); ctx.scale(b0, b0); text(ctx, 'LAMPE 10 000 LUMENS', 0, 0, { size: 78, family: F.display, weight: 900, color: GOLD, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
+        ctx.save(); ctx.translate(500, 400); ctx.scale(b0, b0); text(ctx, 'LAMPE 10 000 LUMENS', 0, 0, { size: 70, family: F.display, weight: 900, color: GOLD, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
         duelFrame(ctx, { y0: 520, y1: 1180 });
         torch(ctx, 250, 690, 0.42, 0.95 + 0.05 * Math.sin(t * 6)); torch(ctx, 700, 690, 0.42, 0.35);
         text(ctx, 'TURBO', 275, 850, { size: 54, weight: 900, color: GOLD });
@@ -118,7 +118,8 @@
       // s11 : réponse au duel, puis pas 1 h 25 à 10 000
       block(ctx, t, S('s11'), S('s12'), () => {
         tag(ctx, 'TON COLLÈGUE', 500, 380, t, S('s11'), { size: 46, color: GREEN });
-        big(ctx, '+10 min', 500, 560, t, S('s11') + 0.1, { size: 150, color: GREEN });
+        big(ctx, '+10 min', 500, 540, t, S('s11') + 0.1, { size: 150, color: GREEN });
+        line(ctx, 'selon la fiche Fenix', 500, 660, t, S('s11') + 0.3, { size: 42, weight: 800, color: C.muted, dx: 0 });
         big(ctx, '1 h 25', 380, 820, t, f('s11', 0.5), { size: 110, color: WHITE });
         big(ctx, '≠', 640, 820, t, f('s11', 0.6), { size: 110, color: RED });
         big(ctx, 'à 10 000 lm', 500, 980, t, f('s11', 0.7), { size: 90, color: GOLD });

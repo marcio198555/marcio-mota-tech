@@ -38,3 +38,10 @@ s12 : Version deux mille vingt-cinq : un boost très court se mesure entre une e
 s13 : Avant d'acheter, cherche èf-èl un et lis l'astérisque.
 s14 : Ta lampe affiche combien de lumens ? Écris-le en commentaire.
 s15 : Et abonne-toi : ce soir, ta console en repos, combien de francs par an ?
+
+## Version Instagram (29.11.2026)
+Fiche Fenix relue le 29.11 (page produit : 10 000 lm, baisse à 65 °C). Nouveau duel : s01 « Même lampe torche, dix mille
+lumens. Toi, tu l'allumes en turbo. » ; s02 « Ton collègue, en mode fort, trois mille lumens. Qui éclaire encore le plus
+longtemps ? » ; s03 « À la fin : l'astérisque du mode turbo, et ce qu'il cache. » ; s11 « Donc ton collègue tient dix minutes
+de plus » (95 − 85 min, d'après la fiche ; à l'écran « selon la fiche Fenix ») ; s15 fin Instagram. s04 refaite (« les
+lumens » entendu « l'élimine ») : « la lumière ». Contrôle neuf : sous-titres corrigés (1 h 25 non coupé), titre réduit.
