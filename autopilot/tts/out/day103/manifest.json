@@ -1,0 +1,99 @@
+{
+ "job": "day103",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même marque, deux batteries externes. Toi, vingt mille milliampères-heure, dans ta valise en soute.",
+   "file": "s01.wav",
+   "duration": 6.96,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, trente mille, dans son sac en cabine. Lequel des deux a le droit de voler avec ?",
+   "file": "s02.wav",
+   "duration": 6.16,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le seul chiffre que regarde l'aviation. Pas celui écrit en gros.",
+   "file": "s03.wav",
+   "duration": 5.48,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Toi d'abord. L'Office fédéral de l'aviation civile est clair.",
+   "file": "s04.wav",
+   "duration": 4.76,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Les batteries externes sont autorisées uniquement dans les bagages à main. Jamais en soute.",
+   "file": "s05.wav",
+   "duration": 5.8,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Ta valise enregistrée ? Interdit.",
+   "file": "s06.wav",
+   "duration": 2.96,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Mais regarde l'étiquette au dos. Sa batterie de trente mille affiche trois virgule sept volts.",
+   "file": "s07.wav",
+   "duration": 5.92,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "La formule officielle : les milliampères-heure, fois les volts, divisé par mille.",
+   "file": "s08.wav",
+   "duration": 6.28,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Trente mille, fois trois virgule sept, divisé par mille : cent onze wattheures.",
+   "file": "s09.wav",
+   "duration": 5.6,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Toi, avec vingt mille : soixante-quatorze wattheures. Elle passait, mais en cabine.",
+   "file": "s10.wav",
+   "duration": 6.04,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Et toi, tu pars avec combien de batteries dans ton sac ? Écris-le en commentaire.",
+   "file": "s11.wav",
+   "duration": 6.36,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Le chiffre qui compte : cent wattheures. Au-dessus, sans l'accord de ta compagnie, elle reste au sol. Au-delà de cent soixante, interdit.",
+   "file": "s12.wav",
+   "duration": 15.76,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.",
+   "file": "s13.wav",
+   "duration": 4.44,
+   "rate": 24000
+  }
+ ],
+ "total": 82.52
+}
