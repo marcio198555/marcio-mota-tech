@@ -732,6 +732,28 @@
    "caption": "Chargeur 65 W à 3 ports : combien reste-t-il quand tu branches 2 appareils ?\n\nFiche officielle Anker 735 (Nano II 65W, modèle A2667) : seul sur un port USB-C, jusqu'à 65 W. USB-C 1 + USB-C 2 : 45 W max + 20 W max. Les 3 ports : 40 W, 12 W et 12 W max. USB-C 2 + USB-A : 12 W max chacun, 24 W en tout.\n\nLes 65 W sont la capacité totale du chargeur, pas celle de chaque port. Avant de brancher plusieurs appareils, regarde le tableau des ports sur la fiche de ton modèle.\n\nVoix de synthèse.\n\nEnvoie-la à la personne qui charge tout sur le même chargeur.\n\n#chargeur #usbc #astucetech #suisseromande #jemesuretout",
    "statut": "en attente",
    "cta": "envoi"
+  },
+  {
+   "id": "day83",
+   "prevu": "2026-12-03T11:00",
+   "source": "autopilot jour 83 (version Instagram du 29.11)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1795949102/tiktok-autopilot/reels/day83_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Lampe torche 10 000 lumens : en turbo ou en mode fort, laquelle éclaire le plus longtemps ?\n\nSelon la norme ANSI/PLATO FL1, les lumens se mesurent entre 30 secondes et 2 minutes après l'allumage, et l'autonomie court jusqu'à ce qu'il reste 10 % de cette valeur : pour 10 000 lumens, jusqu'à 1 000.\n\nExemple, fiche Fenix LR35R : turbo 10 000 lumens, 1 h 25, un temps qui inclut les niveaux réduits par la chaleur (dès 65 °C). Le mode fort, 3 000 lumens, annonce 1 h 35 : 10 minutes de plus.\n\nVoix de synthèse.\n\nAbonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.\n\n#lampetorche #lumens #astucetech #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "abonnement",
+   "note": "cta selon la règle des jours impairs ; à ajuster si le bilan du 30.11 retient « envoi »"
+  },
+  {
+   "id": "day103",
+   "prevu": "2026-12-03T19:00",
+   "source": "autopilot jour 103",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1795947739/tiktok-autopilot/reels/day103_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Batterie externe en avion : 20 000 ou 30 000 mAh, laquelle a le droit de voler ?\n\nOffice fédéral de l'aviation civile (OFAC) : les batteries externes sont autorisées uniquement dans les bagages à main, jamais en soute, deux au maximum par personne. Jusqu'à 100 Wh chacune : autorisé. De 100 à 160 Wh : seulement avec l'accord préalable de la compagnie. Plus de 160 Wh : interdit.\n\nFormule de l'OFAC : Wh = mAh × V ÷ 1 000. Fiches Xiaomi : 30 000 mAh à 3,7 V = 111 Wh ; 20 000 mAh à 3,7 V = 74 Wh. Le guide IATA 2026 limite les batteries externes à 100 Wh, et chaque compagnie peut être plus stricte : vérifie avant de partir.\n\nVoix de synthèse.\n\nAbonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.\n\n#batterieexterne #voyage #astucetech #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "abonnement",
+   "note": "cta selon la règle des jours impairs ; à ajuster si le bilan du 30.11 retient « envoi »"
   }
  ]
 }

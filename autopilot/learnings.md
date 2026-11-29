@@ -699,3 +699,12 @@ Ce que je change pour les prochains sujets :
 - Voix trop longues (212 mots = 82 et 87 s brutes) : 3 à 5 phrases retirées au montage. Viser 160 à 175 mots.
 - Le pont saute parfois une transcription quand plusieurs commits se suivent : vérifier que chaque `asr/out/<nom>.json` attendu est bien arrivé, sinon repousser `todo.txt`.
 - Pas de Reel d'essai au-dessus de 1 500 comptes touchés (meilleur récent : SSD 92, 1 165 vues).
+
+## 29.11.2026 (tâche de 10 h 19) — Reels 97 et 100 publiés ; réserve 83 et 103
+- Publiés à 10 h 29 et 10 h 31 : 97 (écran HDR 400 / HDR 1000) et 100 (téléphone au froid sur les pistes), Reels d'essai SS_PERFORMANCE.
+- Ajoutés à la file pour le 03.12 (11:00 et 19:00, appel « abonnement », jour impair ; à revoir selon le bilan du 30.11) : **83 — lampe torche 10 000 lumens** (vidéo TikTok du 20.11 jamais publiée, reprise comme 80 et 81 : duel turbo / mode fort, s11 qui répond au duel, fin Instagram) et **103 — batterie externe en avion** (OFAC : bagage à main seulement, 100 Wh / 160 Wh ; fiches Xiaomi 20 000 mAh = 74 Wh, 30 000 mAh = 111 Wh). Famille téléphone/batterie, angle « chiffre de la boîte » (mAh contre Wh).
+- Contrôle neuf : sous-titres qui coupaient « 1 h 25 » et une page de 3 lignes corrigés ; « 111 Wh » à l'écran : « accord préalable obligatoire » + guide IATA 2026 (powerbanks limitées à 100 Wh), pour ne pas laisser croire qu'un accord suffit toujours.
+- Whisper / Chatterbox : « mesure les lumens » entendu « l'élimine » (prise du 20.11, jour 83) → « mesure la lumière ». « milliampères-heure » et « wattheures » sont bien compris (« mAh », « Wh »). Une prise Chatterbox de 15,8 s contenait 7 s de blanc final : toujours passer `trim_sil.py` avant `finish.sh` (tempo 1,24 sans, 1,09 avec).
+- Le fichier `asr/todo.txt` est une liste cumulée : ajouter des lignes, ne jamais le remplacer.
+- 98 (Nespresso) toujours bloqué : la page Nespresso France n'affiche pas le prix à l'extraction (Parallel, 29.11) ; Firecrawl sans crédit.
+- File après cette tâche : 4 en attente (101, 102, 83, 103).
