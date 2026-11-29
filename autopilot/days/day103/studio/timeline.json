@@ -27,7 +27,7 @@
    "text": "Toi d'abord. L'Office fédéral de l'aviation civile est clair.",
    "start": 15.922,
    "end": 19.617,
-   "display": "Toi d'abord. L'Office fédéral | de l'aviation civile est clair."
+   "display": "Toi d'abord. | L'Office fédéral de l'aviation civile | est clair."
   },
   {
    "id": "s05",
@@ -83,7 +83,7 @@
    "text": "Le chiffre qui compte : cent wattheures. Au-dessus, sans l'accord de ta compagnie, elle reste au sol. Au-delà de cent soixante, interdit.",
    "start": 50.644,
    "end": 58.956,
-   "display": "Le chiffre qui compte : 100 Wh. | Au-dessus, sans l'accord de ta compagnie, | elle reste au sol. | Au-delà de 160, interdit."
+   "display": "Le chiffre qui compte : 100 Wh. | Au-dessus, sans l'accord | de ta compagnie, | elle reste au sol. | Au-delà de 160, interdit."
   },
   {
    "id": "s13",

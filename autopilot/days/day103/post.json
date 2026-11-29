@@ -1,0 +1,17 @@
+{
+ "day": 103,
+ "title": "Batterie externe en avion : mAh ou Wh ?",
+ "format": "V",
+ "recette": "Instagram 20.11",
+ "cover_ms": 1200,
+ "aigc": true,
+ "branded": false,
+ "video": "media/reels/day103_reel.mp4",
+ "voix": "tts/out/day103, blancs coupés (trim_sil.py), SRC=studio/tts_sel, TGT=63 (tempo 1,089)",
+ "duree_s": 63.43,
+ "reel_instagram": {
+  "caption": "Batterie externe en avion : 20 000 ou 30 000 mAh, laquelle a le droit de voler ?\n\nOffice fédéral de l'aviation civile (OFAC) : les batteries externes sont autorisées uniquement dans les bagages à main, jamais en soute, deux au maximum par personne. Jusqu'à 100 Wh chacune : autorisé. De 100 à 160 Wh : seulement avec l'accord préalable de la compagnie. Plus de 160 Wh : interdit.\n\nFormule de l'OFAC : Wh = mAh × V ÷ 1 000. Fiches Xiaomi : 30 000 mAh à 3,7 V = 111 Wh ; 20 000 mAh à 3,7 V = 74 Wh. Le guide IATA 2026 limite les batteries externes à 100 Wh, et chaque compagnie peut être plus stricte : vérifie avant de partir.\n\nVoix de synthèse.\n\nAbonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.\n\n#batterieexterne #voyage #astucetech #suisseromande #jemesuretout",
+  "cta": "abonnement",
+  "statut": "en file (reels_queue.json, 03.12)"
+ }
+}

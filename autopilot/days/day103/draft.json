@@ -3,7 +3,7 @@
   "s01": "Même marque, deux batteries externes. | Toi, 20 000 mAh, | dans ta valise en soute.",
   "s02": "Ton collègue, 30 000 mAh, | dans son sac en cabine. | Lequel a le droit de voler avec ?",
   "s03": "À la fin : le seul chiffre | que regarde l'aviation. | Pas celui écrit en gros.",
-  "s04": "Toi d'abord. L'Office fédéral | de l'aviation civile est clair.",
+  "s04": "Toi d'abord. | L'Office fédéral de l'aviation civile | est clair.",
   "s05": "Les batteries externes : | uniquement en bagage à main. | Jamais en soute.",
   "s06": "Ta valise enregistrée ? | Interdit.",
   "s07": "Mais regarde l'étiquette au dos. | Sa batterie de 30 000 mAh | affiche 3,7 V.",
@@ -11,7 +11,7 @@
   "s09": "30 000 × 3,7 ÷ 1 000 | = 111 Wh.",
   "s10": "Toi, avec 20 000 mAh : 74 Wh. | Elle passait, mais en cabine.",
   "s11": "Et toi, tu pars avec combien de batteries | dans ton sac ? | Écris-le en commentaire.",
-  "s12": "Le chiffre qui compte : 100 Wh. | Au-dessus, sans l'accord de ta compagnie, | elle reste au sol. | Au-delà de 160, interdit.",
+  "s12": "Le chiffre qui compte : 100 Wh. | Au-dessus, sans l'accord | de ta compagnie, | elle reste au sol. | Au-delà de 160, interdit.",
   "s13": "Abonne-toi : chaque jour, | un chiffre vérifié | sur les objets de ta maison."
  },
  "title": "Batterie externe en avion : mAh ou Wh ?",

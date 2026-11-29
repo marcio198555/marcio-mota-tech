@@ -54,7 +54,7 @@
       suitcase(ctx0, 275, 830, 0.95); pack(ctx0, 275, 815, 0.75, '20 000');
       text(ctx0, 'SOUTE', 275, 1100, { size: 50, weight: 900, color: WHITE });
       const on2 = t > S('s02');
-      ctx0.save(); ctx0.globalAlpha *= on2 ? 1 : 0.35;
+      ctx0.save(); ctx0.globalAlpha *= on2 ? 1 : 0.6;
       backpack(ctx0, 725, 830, 0.95); pack(ctx0, 725, 825, 0.75, '30 000');
       text(ctx0, 'CABINE', 725, 1100, { size: 50, weight: 900, color: WHITE }); ctx0.restore();
       const q = 1 + 0.1 * Math.sin(t * 7);
@@ -67,7 +67,7 @@
       stamp(ctx0, 'PAS CE CHIFFRE', 500, 1090, t, f('s03', 0.55), { size: 64, color: RED });
     }],
     ['s04', t => {
-      tag(ctx0, 'OFFICE FÉDÉRAL DE L\'AVIATION CIVILE', 500, 420, t, S('s04'), { size: 36, color: GOLD });
+      tag(ctx0, 'OFAC · SUISSE', 500, 420, t, S('s04'), { size: 46, color: GOLD });
       suitcase(ctx0, 500, 790, 1.0); pack(ctx0, 500, 770, 0.8, '20 000');
       line(ctx0, 'TOI : EN SOUTE', 500, 1080, t, f('s04', 0.3), { size: 60, weight: 900, color: WHITE, dx: 0 });
     }],
@@ -87,7 +87,7 @@
       tag(ctx0, 'TON COLLÈGUE · FICHE XIAOMI', 500, 420, t, S('s07'), { size: 40, color: GOLD });
       pack(ctx0, 330, 780, 1.0, '30 000');
       pop(ctx0, t, f('s07', 0.4), 700, 780, () => { panel(ctx0, -150, -110, 300, 220, { border: GOLD });
-        text(ctx0, 'ÉTIQUETTE', 0, -55, { size: 32, weight: 800, color: GOLD }); text(ctx0, '3,7 V', 0, 30, { size: 80, family: F.mono, weight: 700, color: WHITE }); });
+        text(ctx0, 'ÉTIQUETTE', 0, -55, { size: 38, weight: 800, color: GOLD }); text(ctx0, '3,7 V', 0, 30, { size: 80, family: F.mono, weight: 700, color: WHITE }); });
       line(ctx0, 'il l\'a gardée en cabine', 500, 1070, t, S('s07') + 0.2, { size: 48, weight: 900, color: GREEN, dx: 0 });
     }],
     ['s08', t => {
@@ -104,7 +104,7 @@
     ['s10', t => {
       tag(ctx0, 'TOI', 500, 420, t, S('s10'), { size: 46, color: GOLD });
       calc(ctx0, ['20 000 × 3,7 ÷ 1 000', '= 74 Wh'], 500, 620, t, [S('s10') + 0.05, f('s10', 0.3)], { lastSize: 150, color: GREEN });
-      backpack(ctx0, 500, 1000, 0.55);
+      line(ctx0, 'fiche Xiaomi : 74 Wh', 500, 1010, t, f('s10', 0.45), { size: 42, weight: 800, color: C.muted, dx: 0 });
       line(ctx0, 'OK… en cabine', 500, 1150, t, f('s10', 0.6), { size: 52, weight: 900, color: GREEN, dx: 0 });
     }],
     ['s11', t => { comment(ctx0, t, S('s11'), ['Combien de batteries', 'dans ton sac ?'], { color: GOLD, size: 64 }); }],
@@ -112,7 +112,8 @@
       tag(ctx0, 'LE CHIFFRE QUI COMPTE', 500, 400, t, S('s12'), { size: 46, color: GOLD });
       big(ctx0, '100 Wh', 500, 600, t, S('s12') + 0.2, { size: 190, family: F.display, color: GOLD });
       line(ctx0, 'au-dessus : accord de la compagnie', 500, 800, t, f('s12', 0.35), { size: 46, weight: 900, color: WHITE, dx: 0 });
-      line(ctx0, '111 Wh → reste au sol sans accord', 500, 880, t, f('s12', 0.5), { size: 44, weight: 900, color: RED, dx: 0 });
+      line(ctx0, '111 Wh : accord préalable obligatoire', 500, 880, t, f('s12', 0.5), { size: 44, weight: 900, color: RED, dx: 0 });
+      line(ctx0, 'guide IATA 2026 : powerbank max 100 Wh', 500, 950, t, f('s12', 0.6), { size: 38, weight: 800, color: C.muted, dx: 0 });
       stamp(ctx0, '> 160 Wh : INTERDIT', 500, 1060, t, f('s12', 0.75), { size: 60, color: RED });
     }],
     ['s13', t => igEnd(ctx0, t, S('s13'))]
