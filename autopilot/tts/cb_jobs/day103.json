@@ -1,0 +1,63 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même marque, deux batteries externes. Toi, vingt mille milliampères-heure, dans ta valise en soute."
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, trente mille, dans son sac en cabine. Lequel des deux a le droit de voler avec ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le seul chiffre que regarde l'aviation. Pas celui écrit en gros."
+  },
+  {
+   "id": "s04",
+   "text": "Toi d'abord. L'Office fédéral de l'aviation civile est clair."
+  },
+  {
+   "id": "s05",
+   "text": "Les batteries externes sont autorisées uniquement dans les bagages à main. Jamais en soute."
+  },
+  {
+   "id": "s06",
+   "text": "Ta valise enregistrée ? Interdit."
+  },
+  {
+   "id": "s07",
+   "text": "Mais regarde l'étiquette au dos. Sa batterie de trente mille affiche trois virgule sept volts."
+  },
+  {
+   "id": "s08",
+   "text": "La formule officielle : les milliampères-heure, fois les volts, divisé par mille."
+  },
+  {
+   "id": "s09",
+   "text": "Trente mille, fois trois virgule sept, divisé par mille : cent onze wattheures."
+  },
+  {
+   "id": "s10",
+   "text": "Toi, avec vingt mille : soixante-quatorze wattheures. Elle passait, mais en cabine."
+  },
+  {
+   "id": "s11",
+   "text": "Et toi, tu pars avec combien de batteries dans ton sac ? Écris-le en commentaire."
+  },
+  {
+   "id": "s12",
+   "text": "Le chiffre qui compte : cent wattheures. Au-dessus, sans l'accord de ta compagnie, elle reste au sol. Au-delà de cent soixante, interdit."
+  },
+  {
+   "id": "s13",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison."
+  }
+ ]
+}
