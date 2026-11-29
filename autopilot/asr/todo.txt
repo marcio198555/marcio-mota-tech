@@ -214,3 +214,4 @@ autopilot/vo/day103_vo.wav
 autopilot/vo/day83j_s04.wav
 autopilot/vo/day83k_s04.wav
 autopilot/vo/day83l_s04.wav
+autopilot/vo/day83ig_vo2.wav
