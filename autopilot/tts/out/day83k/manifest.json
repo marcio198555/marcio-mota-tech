@@ -1,0 +1,15 @@
+{
+ "job": "day83k",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s04",
+   "text": "La norme èf-èl un mesure la lumière entre trente secondes et deux minutes.",
+   "file": "s04.wav",
+   "duration": 5.36,
+   "rate": 24000
+  }
+ ],
+ "total": 5.36
+}
