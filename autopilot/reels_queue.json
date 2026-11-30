@@ -720,8 +720,13 @@
    "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1795863677/tiktok-autopilot/reels/day101_reel.mp4",
    "isAiGenerated": true,
    "caption": "Disque d'1 To : 931 Go sous Windows, 1 To sur Mac. Qui s'est fait avoir ?\n\nSelon Seagate, les fabricants comptent en base 10 : 1 Go = 1 000 000 000 octets, 1 To = 1 000 000 000 000 octets. Windows compte en base 2 (1 Go = 1 073 741 824 octets) : un disque d'1 To s'affiche 931 Go. Même quantité, autre unité, et l'écart grandit avec la taille du disque.\n\nSelon l'assistance Apple, d'anciens systèmes comme OS X Leopard (et avant) ou iOS 10 (et avant) comptaient en base 2. Le formatage et le système prennent en plus un peu de place.\n\nVoix de synthèse.\n\nEnvoie-la à la personne qui croit que son disque lui a volé des gigaoctets.\n\n#disquedur #stockage #astucetech #suisseromande #jemesuretout",
-   "statut": "en attente",
-   "cta": "envoi"
+   "statut": "publié",
+   "cta": "envoi",
+   "publie_le": "2026-11-30T10:25+01:00",
+   "permalink": "https://www.instagram.com/reel/DgXE23PziXW/",
+   "media_id": "18054969920607709",
+   "container_id": "17959780497294026",
+   "via": "vidIQ (Reel d'essai, SS_PERFORMANCE, tâche 10 h 19)"
   },
   {
    "id": "day102",
