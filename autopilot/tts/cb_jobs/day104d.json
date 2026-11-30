@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s10",
+   "text": "À la frontière : sans la taxe française, moins de cent cinquante francs. Donc pas de taxe suisse."
+  },
+  {
+   "id": "s12",
+   "text": "Cent dix-neuf euros, ça fait cent huit francs, nonante-neuf centimes."
+  }
+ ]
+}
