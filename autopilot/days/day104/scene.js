@@ -57,7 +57,7 @@
         const b = 1 + 0.06 * Math.sin(t * 5);
         ctx.save(); ctx.translate(275, 1090); ctx.scale(b, b); text(ctx, '? CHF', 0, 0, { size: 96, family: F.mono, weight: 900, color: CH, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
         ctx.save(); ctx.translate(725, 1090); ctx.scale(2 - b, 2 - b); text(ctx, '? €', 0, 0, { size: 96, family: F.mono, weight: 900, color: FR, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
-        head(ctx, 'QUI PAIE LE MOINS ?', 1195, t, 1.0, { size: 52 });
+        head(ctx, 'QUI PAIE LE MOINS ?', 1195, t, -1, { size: 52 });
       });
       block(ctx, t, S('s03'), S('s04'), () => {
         tag(ctx, 'À LA FIN', 500, 430, t, S('s03'), { size: 46, color: GOLD });
@@ -68,7 +68,7 @@
       block(ctx, t, S('s04'), S('s05'), () => {
         tag(ctx, '8 CASES · 77 × 147 CM', 500, 420, t, S('s04'), { size: 44, color: GOLD });
         cube(ctx, 500, 760, 2, 4, 120, t, { t0: S('s04') });
-        tag(ctx, 'ARTICLE 802.758.87 · SUISSE = FRANCE', 500, 1110, t, f('s04', 0.5), { size: 40 });
+        tag(ctx, 'ARTICLE 802.758.87', 500, 1095, t, f('s04', 0.5), { size: 40 }); tag(ctx, 'SUISSE = FRANCE', 500, 1165, t, f('s04', 0.55), { size: 40, color: GOLD });
       });
       block(ctx, t, S('s05'), S('s06'), () => {
         split(ctx); cube(ctx, 275, 830, 2, 4, 70, t); cube(ctx, 725, 830, 2, 4, 70, t + 0.3);
@@ -93,7 +93,7 @@
         price(ctx, '99.95 CHF', 500, 1120, t, f('s08', 0.5), CH, { w: 250, size: 84 });
       });
       block(ctx, t, S('s09'), S('s10'), () => {
-        tag(ctx, 'ARTICLE 302.758.61 · SUISSE = FRANCE', 500, 420, t, S('s09'), { size: 40, color: GOLD });
+        tag(ctx, 'ARTICLE 302.758.61 · CH = FR', 500, 420, t, S('s09'), { size: 38, color: GOLD });
         flagFR(ctx, 230, 560, 66);
         cube(ctx, 500, 760, 4, 4, 92, t, { t0: S('s09') - 1 });
         price(ctx, '119 €', 500, 1120, t, S('s09') + 0.2, FR, { w: 230, size: 96 });
@@ -103,7 +103,7 @@
         CHR.emo(ctx, 'package', 500, 590, 200, t, S('s10') + 0.1);
         line(ctx, '119 € / 1,2 × 0,9159 = 90.83', 500, 790, t, f('s10', 0.3), { size: 50, family: F.mono, weight: 700, color: WHITE, dx: 0 });
         stamp(ctx, '< 150 CHF', 500, 920, t, f('s10', 0.5), { size: 70, color: GREEN });
-        line(ctx, 'PAS DE TVA SUISSE', 500, 1060, t, f('s10', 0.7), { size: 56, weight: 900, color: GREEN, dx: 0 });
+        line(ctx, 'PAS DE TVA SUISSE', 500, 1050, t, f('s10', 0.7), { size: 56, weight: 900, color: GREEN, dx: 0 }); tag(ctx, 'SEUL ACHAT DU JOUR', 500, 1130, t, f('s10', 0.75), { size: 36 });
       });
       block(ctx, t, S('s11'), S('s12'), () => { comment(ctx, t, S('s11'), ['Tes meubles,', 'tu les achètes où ?', '🇨🇭 ou 🇫🇷'], { color: GOLD, size: 62 }); });
       block(ctx, t, S('s12'), S('s13'), () => {
@@ -114,13 +114,13 @@
       block(ctx, t, S('s13'), S('s14'), () => {
         split(ctx);
         price(ctx, '99.95', 275, 860, t, S('s13') - 0.6, CH, { w: 195, size: 90 }); price(ctx, '108.99', 725, 860, t, S('s13') - 0.6, FR, { w: 205, size: 86 });
-        stamp(ctx, '− 9.04 CHF', 275, 1075, t, f('s13', 0.35), { size: 72, color: GREEN });
+        stamp(ctx, '− 9.04 CHF', 275, 1075, t, f('s13', 0.5), { size: 72, color: GREEN });
         CHR.emo(ctx, 'exploding_head', 725, 1075, 130, t, f('s13', 0.5));
       });
       block(ctx, t, S('s14'), S('s15'), () => {
         tag(ctx, 'PRIX DES SITES IKEA · 30.11.2026', 500, 420, t, S('s14'), { size: 38, color: GOLD });
-        line(ctx, '8 cases : France − 5.01 CHF', 500, 600, t, S('s14') + 0.2, { size: 58, family: F.mono, weight: 700, color: FR, dx: 0 });
-        line(ctx, '16 cases : Suisse − 9.04 CHF', 500, 720, t, S('s14') + 0.45, { size: 58, family: F.mono, weight: 700, color: CH, dx: 0 });
+        line(ctx, '8 cases : France moins chère de 5.01', 500, 600, t, S('s14') + 0.2, { size: 44, family: F.mono, weight: 700, color: FR, dx: 0 });
+        line(ctx, '16 cases : Suisse moins chère de 9.04', 500, 720, t, S('s14') + 0.45, { size: 44, family: F.mono, weight: 700, color: CH, dx: 0 });
         CHR.emo(ctx, 'magnifying_glass_tilted_left', 500, 900, 170, t, f('s14', 0.5));
         tag(ctx, 'EXEMPLE DE CALCUL', 500, 1060, t, f('s14', 0.6), { size: 42 });
       });

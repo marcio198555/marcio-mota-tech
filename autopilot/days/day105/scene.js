@@ -79,7 +79,7 @@
         ctx.save(); ctx.translate(725, 930); ctx.scale(2 - b, 2 - b); text(ctx, '48', 0, 0, { size: 170, family: F.mono, weight: 900, color: B, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
         text(ctx, 'Gbit/s', 275, 1060, { size: 50, weight: 900, color: A }); text(ctx, 'Gbit/s', 725, 1060, { size: 50, weight: 900, color: B });
         ctx.save(); ctx.translate(500, 930); ctx.rotate(0.2 * Math.sin(t * 3)); text(ctx, '?', 0, 0, { size: 130, weight: 900, color: GOLD, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
-        head(ctx, 'LEQUEL PASSE LA 4K À 120 ?', 1195, t, 1.0, { size: 48 });
+        head(ctx, 'LEQUEL PASSE LA 4K À 120 ?', 1195, t, -1, { size: 48 });
       });
       block(ctx, t, S('s03'), S('s04'), () => {
         tag(ctx, 'À LA FIN', 500, 430, t, S('s03'), { size: 46, color: GOLD });
@@ -90,14 +90,14 @@
       block(ctx, t, S('s04'), S('s05'), () => {
         tag(ctx, 'SUPPORT PLAYSTATION (SONY)', 500, 420, t, S('s04'), { size: 40, color: GOLD });
         consoleBox(ctx, 250, 760, 1.1); KIT.tv(ctx, 690, 720, 440, { on: 0.6, led: false });
-        big(ctx, '4K · 120 HZ', 690, 1000, t, f('s04', 0.4), { size: 80, color: B });
+        big(ctx, '4K · 120 HZ', 660, 1000, t, f('s04', 0.4), { size: 80, color: B });
         line(ctx, 'HDMI 2.1', 250, 1000, t, f('s04', 0.6), { size: 56, family: F.mono, weight: 900, color: WHITE, dx: 0 });
       });
       block(ctx, t, S('s05'), S('s06'), () => {
         consoleBox(ctx, 200, 760, 0.9); KIT.tv(ctx, 760, 720, 380, { on: 0.6, led: false });
         cable(ctx, 300, 560, 820, B, t, 30);
         line(ctx, 'CÂBLE FOURNI ✓', 500, 470, t, S('s05') + 0.1, { size: 54, weight: 900, color: GREEN, dx: 0 });
-        line(ctx, 'OU « ULTRA HIGH-SPEED » ✓', 500, 560, t, f('s05', 0.4), { size: 46, weight: 900, color: GREEN, dx: 0 });
+        line(ctx, 'OU CÂBLE COMPATIBLE 4K 120 ✓', 500, 560, t, f('s05', 0.4), { size: 46, weight: 900, color: GREEN, dx: 0 });
         tag(ctx, 'PORT HDMI 2.1 DE LA TÉLÉ', 560, 1010, t, f('s05', 0.65), { size: 38, color: GOLD });
       });
       block(ctx, t, S('s06'), S('s07'), () => {
@@ -108,7 +108,7 @@
       block(ctx, t, S('s07'), S('s08'), () => {
         tag(ctx, 'CERTIFIÉ POUR', 500, 420, t, S('s07'), { size: 44, color: GOLD });
         fpsScreen(ctx, 500, 720, 620, t, 60, A, '4K · 60 IMAGES/S');
-        stamp(ctx, 'PAS 120', 500, 1110, t, f('s07', 0.5), { size: 80, color: RED });
+        stamp(ctx, '120 ? NON CERTIFIÉ', 500, 1110, t, f('s07', 0.5), { size: 60, color: RED });
       });
       block(ctx, t, S('s08'), S('s09'), () => {
         tag(ctx, 'ENCORE PLUS ANCIEN', 500, 420, t, S('s08'), { size: 44, color: GOLD });
@@ -120,7 +120,7 @@
         tag(ctx, 'HDMI.ORG · FAQ OFFICIELLE', 500, 420, t, S('s09'), { size: 40, color: GOLD });
         line(ctx, '4K à 120 images ?', 500, 590, t, S('s09') + 0.1, { size: 70, weight: 900, color: WHITE, dx: 0 });
         stamp(ctx, 'NOUVEAU CÂBLE', 500, 760, t, f('s09', 0.4), { size: 80, color: RED });
-        line(ctx, '« Ultra High Speed » requis', 500, 930, t, f('s09', 0.6), { size: 54, weight: 900, color: B, dx: 0 });
+        
       });
       block(ctx, t, S('s10'), S('s11'), () => {
         tag(ctx, 'DÉBIT MAXIMAL', 500, 420, t, S('s10'), { size: 44, color: GOLD });
@@ -136,14 +136,14 @@
         duelFrame(ctx, { y0: 430, y1: 1150 });
         fpsScreen(ctx, 275, 700, 380, t, 60, A, '4K · 60');
         fpsScreen(ctx, 725, 700, 380, t, 120, B, '4K · 120');
-        CHR.emo(ctx, 'cross_mark', 275, 1030, 110, t, f('s12', 0.2));
-        CHR.emo(ctx, 'check_mark_button', 725, 1030, 110, t, f('s12', 0.55));
+        tag(ctx, 'CERTIFIÉ 60', 275, 1030, t, f('s12', 0.2), { size: 40, color: A });
+        tag(ctx, 'SI ULTRA ✓', 725, 1030, t, f('s12', 0.55), { size: 40, color: B });
       });
       block(ctx, t, S('s13'), S('s14'), () => {
         tag(ctx, 'SUR LA BOÎTE ET LA GAINE', 500, 420, t, S('s13'), { size: 42, color: GOLD });
         big(ctx, 'ULTRA', 500, 620, t, S('s13') + 0.1, { size: 200, family: F.display, color: B });
         line(ctx, 'Ultra High Speed HDMI Cable', 500, 780, t, f('s13', 0.3), { size: 50, weight: 900, color: WHITE, dx: 0 });
-        CHR.emo(ctx, 'label', 360, 960, 150, t, f('s13', 0.5));
+        CHR.emo(ctx, 'label', 300, 960, 130, t, f('s13', 0.5));
         line(ctx, '+ ÉTIQUETTE QR', 600, 960, t, f('s13', 0.55), { size: 50, weight: 900, color: GREEN, dx: 0 });
         tag(ctx, 'TÉLÉ 4K 120 HZ + PORT HDMI 2.1', 500, 1100, t, f('s13', 0.65), { size: 36 });
       });
