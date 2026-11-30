@@ -764,6 +764,26 @@
    "statut": "en attente",
    "cta": "abonnement",
    "note": "cta selon la règle des jours impairs ; à ajuster si le bilan du 30.11 retient « envoi »"
+  },
+  {
+   "id": "day104",
+   "prevu": "2026-12-04T11:00",
+   "source": "autopilot jour 104",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796035920/tiktok-autopilot/reels/day104_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "KALLAX d'IKEA en Suisse ou en France : qui paie le moins pour la même étagère ?\n\nSites officiels IKEA, prix relevés le 30.11.2026, même numéro d'article dans les deux pays. KALLAX 8 cases (77x147 cm) : 59.95 CHF en Suisse, 59,99 € en France, soit 54.94 CHF (BNS, 27.11.2026 : 1 € = 0,9159 CHF). La France est moins chère de 5.01 CHF.\n\nKALLAX 16 cases (147x147 cm) : 99.95 CHF en Suisse, 119 € en France, soit 108.99 CHF : la Suisse est moins chère de 9.04 CHF. Sans la TVA française, la valeur reste sous la franchise de 150 francs de l'OFDF : pas de TVA suisse. Exemple de calcul, sans autre achat ce jour-là.\n\nVoix de synthèse.\n\nEnvoie-la à la personne qui va chercher ses meubles en France.\n\n#kallax #ikea #achatfrontiere #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi"
+  },
+  {
+   "id": "day105",
+   "prevu": "2026-12-04T19:00",
+   "source": "autopilot jour 105",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796035924/tiktok-autopilot/reels/day105_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Câble HDMI 18 ou 48 Gbit/s : lequel affiche la PS5 en 4K à 120 images par seconde ?\n\nSelon HDMI.org, le câble Premium High Speed est certifié jusqu'à 18 Gbit/s, pour la 4K à 60 Hz ; l'Ultra High Speed va jusqu'à 48 Gbit/s, pour la 4K à 120 Hz et la 8K à 60 Hz ; l'ancien High Speed, 10,2 Gbit/s, pour la 4K à 30 Hz. Pour la 4K à 120, l'organisme exige le câble Ultra High Speed.\n\nSupport PlayStation (Sony) : la PS5 prend en charge le HDMI 2.1 et la 4K à 120 Hz, avec le câble fourni ou un câble Ultra High-Speed, sur le port HDMI 2.1 d'une télé compatible 4K 120 Hz. Sur l'emballage, cherche le nom du câble et l'étiquette de certification à scanner.\n\nVoix de synthèse.\n\nEnvoie-la à la personne qui joue sur PS5 avec un vieux câble.\n\n#cablehdmi #ps5 #gamer #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi"
   }
  ]
 }

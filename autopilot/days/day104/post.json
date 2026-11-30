@@ -1,0 +1,16 @@
+{
+ "day": 104,
+ "title": "Même KALLAX : Suisse ou France, qui paie le moins ?",
+ "format": "V",
+ "recette": "Instagram 20.11 + bilan 30.11",
+ "cover_ms": 1200,
+ "aigc": true,
+ "branded": false,
+ "video": "media/reels/day104_reel.mp4",
+ "reel_instagram": {
+  "caption": "KALLAX d'IKEA en Suisse ou en France : qui paie le moins pour la même étagère ?\n\nSites officiels IKEA, prix relevés le 30.11.2026, même numéro d'article dans les deux pays. KALLAX 8 cases (77x147 cm) : 59.95 CHF en Suisse, 59,99 € en France, soit 54.94 CHF (BNS, 27.11.2026 : 1 € = 0,9159 CHF). La France est moins chère de 5.01 CHF.\n\nKALLAX 16 cases (147x147 cm) : 99.95 CHF en Suisse, 119 € en France, soit 108.99 CHF : la Suisse est moins chère de 9.04 CHF. Sans la TVA française, la valeur reste sous la franchise de 150 francs de l'OFDF : pas de TVA suisse. Exemple de calcul, sans autre achat ce jour-là.\n\nVoix de synthèse.\n\nEnvoie-la à la personne qui va chercher ses meubles en France.\n\n#kallax #ikea #achatfrontiere #suisseromande #jemesuretout",
+  "cta": "envoi",
+  "statut": "en file (reels_queue.json, 30.11)"
+ },
+ "duree_s": 63.4
+}

@@ -753,3 +753,11 @@ Ce que je change pour les prochains sujets :
 2. Priorité : Suisse contre France sur un produit très connu (avec un vrai prix officiel relevé le jour même), duel « lequel tient / lequel gagne » sur le téléphone, écran/TV.
 3. « Combien en francs par an » : évité, sauf si le montant final surprend (plus de 50 CHF par an).
 4. Appel à l'action « envoi » pour toutes les nouvelles légendes (règle écrite dans INSTAGRAM.md). Les légendes déjà en file (83, 103) gardent leur texte.
+
+## 30.11.2026 (tâche de 10 h 19) — Reels 101 et 102 publiés ; réserve 104 et 105
+- Publiés à 10 h 25 et 10 h 26 : 101 (disque d'1 To = 931 Go) et 102 (chargeur 65 W à 3 ports), Reels d'essai SS_PERFORMANCE.
+- Ajoutés à la file pour le 04.12 (11:00 et 19:00, appel « envoi », décision du bilan) : **104 — KALLAX d'IKEA Suisse/France** (même numéro d'article ; 8 cases : France moins chère de 5.01 CHF ; 16 cases : Suisse moins chère de 9.04 CHF, BNS 27.11 = 0,9159) et **105 — câble HDMI 18 ou 48 Gbit/s pour la 4K à 120 images sur PS5** (HDMI.org, support PlayStation).
+- Prix IKEA : fournisseur Firecrawl « ikea-com » (recherche) donne les prix officiels des deux pays ; Disney+ : la page fr-ch ne s'ouvre en suisse qu'avec `location: CH` (sinon redirection vers le site américain). Parallel, Tavily et Exa : sans crédit ce jour.
+- Contrôle neuf : question absente de l'image 0 (bulle qui n'arrivait qu'à 1 s) → `head(..., t0 = -1)` ; bandeaux trop larges coupés à gauche ; 105 révélait « Ultra » à l'écran avant la fin et disait « 4K à 60 » avec une croix (plus fort que la source « certifié 4K60 ») → « certifié 4K à 60 », « s'il est vraiment Ultra ».
+- Whisper / Chatterbox : « TVA » entendu « teva » → « taxe » ; « cent huit francs nonante-neuf » entendu « 108 francs en 99 » → « cent huit francs, nonante-neuf centimes » ; « PS5 » entendu « P5 » et « HDMI » entendu « Admi » → mots retirés de la voix (« sa console », « ton câble télé », « l'organisme de la norme »), gardés à l'écran ; « Kalax » donne « calaxe » (acceptable) ; « dix-huit gigabits » parfois entendu « 18 GB » (garder la prise juste).
+- File après cette tâche : 4 en attente (83, 103, 104, 105).
