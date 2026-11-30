@@ -30,3 +30,6 @@ Autres tailles relevées (pour info, pas dans la vidéo) : 77x77 29.95 CHF / 34,
 ## Limites
 - Prix des sites officiels du 30.11.2026 ; en magasin ou en promotion, le prix peut différer. Exemple de calcul.
 - Franchise une fois par jour et par personne (sans autre achat ce jour-là). Trajet et essence non comptés.
+
+## Voix montée (30.11)
+Prises : day104 + reprises day104c (s10 « taxe », s12).

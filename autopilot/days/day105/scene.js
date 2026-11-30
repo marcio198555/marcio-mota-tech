@@ -91,7 +91,7 @@
         tag(ctx, 'SUPPORT PLAYSTATION (SONY)', 500, 420, t, S('s04'), { size: 40, color: GOLD });
         consoleBox(ctx, 250, 760, 1.1); KIT.tv(ctx, 690, 720, 440, { on: 0.6, led: false });
         big(ctx, '4K · 120 HZ', 660, 1000, t, f('s04', 0.4), { size: 80, color: B });
-        line(ctx, 'HDMI 2.1', 250, 1000, t, f('s04', 0.6), { size: 56, family: F.mono, weight: 900, color: WHITE, dx: 0 });
+        line(ctx, 'HDMI 2.1', 250, 1080, t, f('s04', 0.6), { size: 56, family: F.mono, weight: 900, color: WHITE, dx: 0 });
       });
       block(ctx, t, S('s05'), S('s06'), () => {
         consoleBox(ctx, 200, 760, 0.9); KIT.tv(ctx, 760, 720, 380, { on: 0.6, led: false });

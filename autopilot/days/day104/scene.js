@@ -103,7 +103,7 @@
         CHR.emo(ctx, 'package', 500, 590, 200, t, S('s10') + 0.1);
         line(ctx, '119 € / 1,2 × 0,9159 = 90.83', 500, 790, t, f('s10', 0.3), { size: 50, family: F.mono, weight: 700, color: WHITE, dx: 0 });
         stamp(ctx, '< 150 CHF', 500, 920, t, f('s10', 0.5), { size: 70, color: GREEN });
-        line(ctx, 'PAS DE TVA SUISSE', 500, 1050, t, f('s10', 0.7), { size: 56, weight: 900, color: GREEN, dx: 0 }); tag(ctx, 'SEUL ACHAT DU JOUR', 500, 1130, t, f('s10', 0.75), { size: 36 });
+        line(ctx, 'PAS DE TAXE SUISSE', 500, 1050, t, f('s10', 0.7), { size: 56, weight: 900, color: GREEN, dx: 0 }); tag(ctx, 'SEUL ACHAT DU JOUR', 500, 1130, t, f('s10', 0.75), { size: 36 });
       });
       block(ctx, t, S('s11'), S('s12'), () => { comment(ctx, t, S('s11'), ['Tes meubles,', 'tu les achètes où ?', '🇨🇭 ou 🇫🇷'], { color: GOLD, size: 62 }); });
       block(ctx, t, S('s12'), S('s13'), () => {
@@ -119,8 +119,8 @@
       });
       block(ctx, t, S('s14'), S('s15'), () => {
         tag(ctx, 'PRIX DES SITES IKEA · 30.11.2026', 500, 420, t, S('s14'), { size: 38, color: GOLD });
-        line(ctx, '8 cases : France moins chère de 5.01', 500, 600, t, S('s14') + 0.2, { size: 44, family: F.mono, weight: 700, color: FR, dx: 0 });
-        line(ctx, '16 cases : Suisse moins chère de 9.04', 500, 720, t, S('s14') + 0.45, { size: 44, family: F.mono, weight: 700, color: CH, dx: 0 });
+        line(ctx, '8 cases : France moins chère de 5.01 CHF', 500, 600, t, S('s14') + 0.2, { size: 44, family: F.mono, weight: 700, color: FR, dx: 0 });
+        line(ctx, '16 cases : Suisse moins chère de 9.04 CHF', 500, 720, t, S('s14') + 0.45, { size: 44, family: F.mono, weight: 700, color: CH, dx: 0 });
         CHR.emo(ctx, 'magnifying_glass_tilted_left', 500, 900, 170, t, f('s14', 0.5));
         tag(ctx, 'EXEMPLE DE CALCUL', 500, 1060, t, f('s14', 0.6), { size: 42 });
       });

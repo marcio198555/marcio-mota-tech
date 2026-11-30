@@ -21,3 +21,6 @@ seulement à l'écran et dans la légende (leçon du 28.11 : mots anglais mal di
   on dit que pour 120 images, l'organisme exige le câble Ultra High Speed.
 - Même télé 4K : la télé doit être compatible 4K 120 Hz avec un port HDMI 2.1 (dit à l'écran : « TÉLÉ 4K 120 HZ »).
 - « Le mot à chercher : Ultra » : Ultra High Speed et Ultra96 (les deux câbles « Ultra » du programme officiel) gèrent la 4K120.
+
+## Voix montée (30.11)
+Prises : day105 + reprises day105c (s01, s04, s09, s11, s12) et day105d (s06).
