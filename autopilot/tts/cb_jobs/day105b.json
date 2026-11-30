@@ -1,0 +1,35 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même console, même télé. Toi, ton câble annonce dix-huit gigabits."
+  },
+  {
+   "id": "s04",
+   "text": "Sony le dit : sa console sort la quatre K à cent vingt hertz."
+  },
+  {
+   "id": "s06",
+   "text": "Dix-huit gigabits, c'est le débit de la catégorie Premium."
+  },
+  {
+   "id": "s09",
+   "text": "Pour cent vingt images, l'organisme de la norme exige un nouveau câble."
+  },
+  {
+   "id": "s11",
+   "text": "Et toi, ton câble télé, il a quel âge ? Écris-le en commentaire."
+  },
+  {
+   "id": "s12",
+   "text": "Résultat : toi, certifié quatre K à soixante. Ton collègue, à cent vingt, s'il est vraiment Ultra."
+  }
+ ]
+}
