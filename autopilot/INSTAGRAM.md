@@ -42,9 +42,13 @@ Chaque jour, une seule tâche programmée :
 - Cloudinary : public_id `tiktok-autopilot/reels/dayNN_reel` (depuis raw.githubusercontent, comme § 8).
 - Légende Instagram (§ 8.5b) : ligne 1 < 125 caractères, mot-clé dans les 55 premiers ; 1 ou 2 paragraphes avec
   seulement les faits vérifiés et leurs sources ; « Voix de synthèse. » ; un seul appel à l'action ; exactement
-  5 hashtags (sujet, catégorie, audience, #suisseromande, #jemesuretout). Appel à l'action : jusqu'au bilan du lundi
-  30.11, jour `prevu` impair → « Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison. »
-  (`cta: "abonnement"`), jour pair → « Envoie-la à … » (`cta: "envoi"`) ; ensuite, celui que le bilan a retenu.
+  5 hashtags (sujet, catégorie, audience, #suisseromande, #jemesuretout). **Appel à l'action (décision du bilan du
+  30.11) : toujours « Envoie-la à … » (`cta: "envoi"`)**, pour toutes les nouvelles légendes. Raison : semaine du 23
+  au 29.11, « envoi » médiane 1 007 vues (n = 8) et 6 partages contre « abonnement » 218 vues (n = 6) et 1 partage ;
+  les abonnés gagnés par Reel ne sont pas fournis par Instagram (voir `learnings.md`, 30.11). La fin de la vidéo
+  (« Abonne-toi : … ») ne change pas.
+- **Accroche (bilan du 30.11)** : une vraie question A ou B (« X ou Y : lequel… ? », « qui paie le moins ? »), la
+  réponse jamais dans la 1re ligne de la légende ni dans s01–s03.
 - Numéros : à partir de 94 (le prochain numéro libre de `days/`).
 
 ## Messages à Marcio

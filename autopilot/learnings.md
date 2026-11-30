@@ -708,3 +708,48 @@ Ce que je change pour les prochains sujets :
 - Le fichier `asr/todo.txt` est une liste cumulée : ajouter des lignes, ne jamais le remplacer.
 - 98 (Nespresso) toujours bloqué : la page Nespresso France n'affiche pas le prix à l'extraction (Parallel, 29.11) ; Firecrawl sans crédit.
 - File après cette tâche : 4 en attente (101, 102, 83, 103).
+
+## 30.11.2026 — Bilan du lundi : Reels d'essai de la semaine du 23.11 au 29.11 (file `reels_queue.json` seulement)
+Source : vidIQ `vidiq_instagram_owner_insights` (mode reels ; insights par Reel « reach » pour les 7 premiers), relevé le 30.11 vers 10 h 30. Chiffres à vie au moment du relevé ; les Reels du 28 et du 29.11 ont 1 à 2 jours. Exclus : Reels de Marcio (FYTA « produit offert » 24.11 : 8 001 vues ; Fletch 23, 24, 25.11 : 10 à 164 vues). 14 Reels d'essai de la file, publiés 2 par jour.
+
+| Jour (publié) | Sujet | Famille / angle | Comptes touchés | Vues | Passages | Regardé | Partages | Enregistr. | Appel |
+|---|---|---|---|---|---|---|---|---|---|
+| 79 (23.11) | Chargeur sans fil 15 W → 7,5 W | téléphone, chiffre de la boîte | 135 | 147 | 49,3 % | 10,4 % | 0 | 0 | abonnement |
+| 87 (23.11) | Montre « 14 jours » | chiffre de la boîte | 257 | 280 | 35,5 % | 18,3 % | 0 | 0 | abonnement |
+| 88 (24.11) | Four sans préchauffage | électricité | 792 | 869 | 35,1 % | 24,7 % | 3 | 0 | envoi |
+| 89 (24.11) | Spotify Suisse/France | Suisse/France | 147 | 155 | 42,7 % | 22,1 % | 0 | 0 | abonnement |
+| 82 (25.11) | Frigo classé B | électricité | 122 | 131 | 60,2 % | 16,7 % | 0 | 0 | envoi |
+| 92 (25.11) | SSD « 7 000 Mo/s » | chiffre de la boîte | 1 075 | 1 167 | 38,4 % | 23,5 % | 2 | 4 | envoi |
+| 93 (26.11) | PS5 en mode repos | électricité, francs/an | 286 | 324 | 45,9 % | 14,5 % | 0 | 0 | envoi |
+| 94 (26.11) | Thermomix Suisse/France | Suisse/France | – | 1 144 | 29,7 % | 34,9 % | 1 | 1 | envoi |
+| 95 (27.11) | Écouteurs Sony « 24 h » | chiffre de la boîte | – | 174 | 30,0 % | 20,3 % | 0 | 0 | envoi |
+| 80 (27.11) | Trottinette « 40 km » | chiffre de la boîte | – | 443 | 29,7 % | 29,7 % | 0 | 0 | abonnement |
+| 81 (28.11) | Clé « USB 3.2 » | chiffre de la boîte | – | 142 | 51,1 % | 10,1 % | 0 | 1 | abonnement |
+| 96 (28.11) | BILLY d'IKEA Suisse/France | Suisse/France | – | 1 246 | 30,2 % | 30,8 % | 0 | 0 | envoi |
+| 97 (29.11) | Écran HDR 400 / 1000 | TV/écran | – | 1 148 | 34,5 % | 26,4 % | 0 | 2 | envoi |
+| 100 (29.11) | Téléphone au froid, ski | téléphone/batterie | – | 1 175 | 34,4 % | 28,0 % | 1 | 0 | abonnement |
+
+(« – » : comptes touchés pas relevés ; partout, les comptes touchés sont un peu sous les vues. Aucun Reel ne dépasse 1 500 comptes touchés : pas de message de partage à Marcio.)
+
+Ce qui a marché :
+- **Médiane de la semaine : 384 vues (n = 14), 6 Reels au-dessus de 1 000** (BILLY 1 246, téléphone au ski 1 175, SSD 1 167, HDR 1 148, Thermomix 1 144, et le four à 869 juste dessous).
+- **Accroche = une vraie question A ou B, réponse gardée pour la fin** : « BILLY… qui paie le moins », « Thermomix… qui paie le moins », « HDR 400 ou HDR 1000 », « poche extérieure ou intérieure, lequel s'éteint en premier ». 4 des 6 meilleurs.
+- **Suisse contre France sur un produit connu** : BILLY 1 246 et Thermomix 1 144 (les deux mieux regardés : 30,8 et 34,9 %). Spotify (155) fait exception.
+- **La part de passages reste le meilleur signal** : les 6 Reels à 869 vues ou plus sont tous entre 29,7 et 38,4 % ; les 4 Reels à 45 % ou plus (frigo, clé USB, chargeur sans fil, PS5) sont tous sous 330 vues.
+
+Ce qui n'a pas marché :
+- **Accroche qui donne déjà la réponse** : « Chargeur sans fil 15 W : ton téléphone en prend peut-être seulement 7,5 W » (147), « Clé USB 3.2 : peut-être 5 Gbit/s seulement » (142), « Frigo classé B : ce que la lettre veut dire » (131). Les 3 pires de la semaine, 49 à 60 % de passages.
+- **« Combien en francs par an » pour un appareil électrique** : PS5 324, frigo 131 (le four, 869, s'en sort grâce au chiffre « 20 % » de SuisseEnergie). Confirme le bilan du 23.11.
+- Écouteurs Sony (174) et trottinette (443) : peu de passages (30 %) mais peu de vues. Cause inconnue (publiés le même jour, 27.11).
+
+Appel à l'action (décision demandée pour ce bilan) :
+- **Vues** : « envoi » médiane 1 007 (n = 8 ; 4 au-dessus de 1 000) ; « abonnement » médiane 218 (n = 6 ; 1 au-dessus de 1 000).
+- **Partages** : « envoi » 6 en tout (four 3, SSD 2, Thermomix 1) ; « abonnement » 1 (ski).
+- **Abonnés gagnés par Reel : donnée absente** (Instagram ne renvoie pas « follows » pour ces Reels, vérifié aujourd'hui sur 7 Reels). Compte entier (nouveaux abonnés par jour, Instagram) : 30 (23.11), 34 (24.11), 61 (25.11), 23 (26.11), 18 (27.11), 32 (28.11), 0 et 0 (29 et 30.11, sans doute pas encore calculés). Le 24.11, Marcio a publié le Reel FYTA (8 001 vues) : impossible d'attribuer ces abonnés aux Reels d'essai, ni à un appel plutôt qu'à l'autre.
+- **Décision : on garde « envoi »** (plus de vues et plus de partages ; rien ne montre que « abonnement » rapporte plus d'abonnés). Limite : les sujets Suisse/France et HDR, forts, avaient tous l'appel « envoi » ; le sujet compte sans doute plus que l'appel.
+
+Ce que je change pour les prochains sujets :
+1. **Accroche en question A ou B, réponse jamais dans la 1re ligne de la légende ni dans s01–s03** (« X ou Y : lequel… ? », « qui paie le moins ? »). Plus de titre-réponse du type « seulement 7,5 W ».
+2. Priorité : Suisse contre France sur un produit très connu (avec un vrai prix officiel relevé le jour même), duel « lequel tient / lequel gagne » sur le téléphone, écran/TV.
+3. « Combien en francs par an » : évité, sauf si le montant final surprend (plus de 50 CHF par an).
+4. Appel à l'action « envoi » pour toutes les nouvelles légendes (règle écrite dans INSTAGRAM.md). Les légendes déjà en file (83, 103) gardent leur texte.
