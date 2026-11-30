@@ -1,0 +1,67 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même PS5, même télé. Toi, ton câble HDMI annonce dix-huit gigabits."
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, quarante-huit. Lequel affiche la quatre K à cent vingt images par seconde ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le seul mot à chercher sur la boîte. Et ce n'est pas quatre K."
+  },
+  {
+   "id": "s04",
+   "text": "Sony le dit : la PS5 sort la quatre K à cent vingt hertz."
+  },
+  {
+   "id": "s05",
+   "text": "Avec le câble fourni, ou un câble compatible, sur le bon port de la télé."
+  },
+  {
+   "id": "s06",
+   "text": "Ton câble à dix-huit gigabits, c'est la catégorie Premium."
+  },
+  {
+   "id": "s07",
+   "text": "Certifié pour la quatre K, mais à soixante images par seconde."
+  },
+  {
+   "id": "s08",
+   "text": "Le vieux câble à dix virgule deux gigabits : quatre K à trente images."
+  },
+  {
+   "id": "s09",
+   "text": "Pour cent vingt images, l'organisme HDMI exige un nouveau câble."
+  },
+  {
+   "id": "s10",
+   "text": "Ton collègue : quarante-huit gigabits. Presque trois fois plus."
+  },
+  {
+   "id": "s11",
+   "text": "Et toi, ton câble HDMI, il a quel âge ? Écris-le en commentaire."
+  },
+  {
+   "id": "s12",
+   "text": "Résultat : toi, quatre K à soixante. Ton collègue, quatre K à cent vingt."
+  },
+  {
+   "id": "s13",
+   "text": "Le mot à chercher : Ultra. Avec l'étiquette officielle à scanner."
+  },
+  {
+   "id": "s14",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison."
+  }
+ ]
+}

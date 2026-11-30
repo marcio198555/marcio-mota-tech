@@ -1,0 +1,71 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même étagère Kalax, seize cases. Toi, tu l'achètes chez Ikéa Suisse."
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, chez Ikéa France. Qui paie le moins ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : l'écart en francs. Pas dans le sens que tu crois."
+  },
+  {
+   "id": "s04",
+   "text": "D'abord, la petite Kalax, huit cases. Même numéro d'article des deux côtés."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : cinquante-neuf francs nonante-cinq. En France : cinquante-neuf euros nonante-neuf."
+  },
+  {
+   "id": "s06",
+   "text": "Au cours de la Banque nationale : cinquante-quatre francs nonante-quatre."
+  },
+  {
+   "id": "s07",
+   "text": "Ton collègue gagne cinq francs. Facile, la France ?"
+  },
+  {
+   "id": "s08",
+   "text": "Maintenant, la grande, seize cases. En Suisse : nonante-neuf francs nonante-cinq."
+  },
+  {
+   "id": "s09",
+   "text": "En France : cent dix-neuf euros."
+  },
+  {
+   "id": "s10",
+   "text": "À la frontière : sans la TVA française, moins de cent cinquante francs. Donc pas de TVA suisse."
+  },
+  {
+   "id": "s11",
+   "text": "Tes meubles, tu les achètes où ? Écris-le en commentaire."
+  },
+  {
+   "id": "s12",
+   "text": "Cent dix-neuf euros, ça fait cent huit francs nonante-neuf."
+  },
+  {
+   "id": "s13",
+   "text": "Cette fois, c'est toi qui gagnes : neuf francs et quatre centimes de moins, en Suisse."
+  },
+  {
+   "id": "s14",
+   "text": "Avant de passer la frontière, compare chaque taille."
+  },
+  {
+   "id": "s15",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison."
+  }
+ ]
+}
