@@ -1,0 +1,22 @@
+{
+ "job": "day104c",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s10",
+   "text": "À la frontière : sans la taxe française, moins de cent cinquante francs. Donc pas de taxe suisse.",
+   "file": "s10.wav",
+   "duration": 7.08,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Cent dix-neuf euros, ça fait cent huit francs, nonante-neuf centimes.",
+   "file": "s12.wav",
+   "duration": 5.04,
+   "rate": 24000
+  }
+ ],
+ "total": 12.12
+}
