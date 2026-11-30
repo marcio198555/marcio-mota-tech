@@ -1,109 +1,109 @@
 {
- "duration": 63.074,
+ "duration": 63.095,
  "segments": [
   {
    "id": "s01",
    "text": "Même étagère Kalax, seize cases. Toi, tu l'achètes chez Ikéa Suisse.",
    "start": 0.12,
-   "end": 4.624,
+   "end": 4.519,
    "display": "Même étagère KALLAX, 16 cases. | Toi, tu l'achètes chez IKEA Suisse."
   },
   {
    "id": "s02",
    "text": "Ton collègue, chez Ikéa France. Qui paie le moins ?",
-   "start": 4.724,
-   "end": 7.738,
+   "start": 4.619,
+   "end": 7.563,
    "display": "Ton collègue, chez IKEA France. | Qui paie le moins ?"
   },
   {
    "id": "s03",
    "text": "À la fin : l'écart en francs. Pas dans le sens que tu crois.",
-   "start": 7.838,
-   "end": 11.011,
+   "start": 7.663,
+   "end": 10.762,
    "display": "À la fin : l'écart en francs. | Pas dans le sens que tu crois."
   },
   {
    "id": "s04",
    "text": "D'abord, la petite Kalax, huit cases. Même numéro d'article des deux côtés.",
-   "start": 11.111,
-   "end": 15.639,
+   "start": 10.862,
+   "end": 15.285,
    "display": "D'abord, la petite KALLAX, 8 cases. | Même numéro d'article | des deux côtés."
   },
   {
    "id": "s05",
    "text": "En Suisse : cinquante-neuf francs nonante-cinq. En France : cinquante-neuf euros nonante-neuf.",
-   "start": 15.739,
-   "end": 22.082,
+   "start": 15.385,
+   "end": 21.58,
    "display": "En Suisse : 59.95 francs. | En France : 59,99 euros."
   },
   {
    "id": "s06",
    "text": "Au cours de la Banque nationale : cinquante-quatre francs nonante-quatre.",
-   "start": 22.182,
-   "end": 27.059,
+   "start": 21.68,
+   "end": 26.443,
    "display": "Au cours de la Banque nationale : | 54.94 francs."
   },
   {
    "id": "s07",
    "text": "Ton collègue gagne cinq francs. Facile, la France ?",
-   "start": 27.159,
-   "end": 31.003,
+   "start": 26.543,
+   "end": 30.297,
    "display": "Ton collègue gagne 5 francs. | Facile, la France ?"
   },
   {
    "id": "s08",
    "text": "Maintenant, la grande, seize cases. En Suisse : nonante-neuf francs nonante-cinq.",
-   "start": 31.103,
-   "end": 36.438,
+   "start": 30.397,
+   "end": 35.608,
    "display": "Maintenant, la grande, 16 cases. | En Suisse : 99.95 francs."
   },
   {
    "id": "s09",
    "text": "En France : cent dix-neuf euros.",
-   "start": 36.538,
-   "end": 38.657,
+   "start": 35.708,
+   "end": 37.777,
    "display": "En France : 119 euros."
   },
   {
    "id": "s10",
    "text": "À la frontière : sans la TVA française, moins de cent cinquante francs. Donc pas de TVA suisse.",
-   "start": 38.757,
-   "end": 44.184,
-   "display": "À la frontière : sans la TVA française, | moins de 150 francs. | Donc pas de TVA suisse."
+   "start": 37.877,
+   "end": 44.054,
+   "display": "À la frontière : sans la taxe française, | moins de 150 francs. | Donc pas de taxe suisse."
   },
   {
    "id": "s11",
    "text": "Tes meubles, tu les achètes où ? Écris-le en commentaire.",
-   "start": 44.284,
-   "end": 47.507,
+   "start": 44.154,
+   "end": 47.302,
    "display": "Tes meubles, tu les achètes où ? | Écris-le en commentaire."
   },
   {
    "id": "s12",
    "text": "Cent dix-neuf euros, ça fait cent huit francs nonante-neuf.",
-   "start": 47.607,
-   "end": 51.118,
+   "start": 47.402,
+   "end": 51.404,
    "display": "119 euros, | ça fait 108.99 francs."
   },
   {
    "id": "s13",
    "text": "Cette fois, c'est toi qui gagnes : neuf francs et quatre centimes de moins, en Suisse.",
-   "start": 51.218,
-   "end": 55.901,
+   "start": 51.504,
+   "end": 56.077,
    "display": "Cette fois, c'est toi qui gagnes : | 9.04 francs de moins, | en Suisse."
   },
   {
    "id": "s14",
    "text": "Avant de passer la frontière, compare chaque taille.",
-   "start": 56.001,
-   "end": 58.772,
+   "start": 56.177,
+   "end": 58.883,
    "display": "Avant de passer la frontière, | compare chaque taille."
   },
   {
    "id": "s15",
    "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.",
-   "start": 58.872,
-   "end": 62.774,
+   "start": 58.983,
+   "end": 62.795,
    "display": "Abonne-toi : chaque jour, | un chiffre vérifié | sur les objets de ta maison."
   }
  ]
