@@ -1,0 +1,103 @@
+{
+ "duration": 63.004,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même PS5, même télé. Toi, ton câble HDMI annonce dix-huit gigabits.",
+   "start": 0.12,
+   "end": 5.826,
+   "display": "Même PS5, même télé. | Toi, ton câble HDMI | annonce 18 gigabits."
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, quarante-huit. Lequel affiche la quatre K à cent vingt images par seconde ?",
+   "start": 5.926,
+   "end": 11.055,
+   "display": "Ton collègue, 48. | Lequel affiche la 4K | à 120 images par seconde ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le seul mot à chercher sur la boîte. Et ce n'est pas quatre K.",
+   "start": 11.155,
+   "end": 15.124,
+   "display": "À la fin : le seul mot | à chercher sur la boîte. | Et ce n'est pas « 4K »."
+  },
+  {
+   "id": "s04",
+   "text": "Sony le dit : la PS5 sort la quatre K à cent vingt hertz.",
+   "start": 15.224,
+   "end": 19.405,
+   "display": "Sony le dit : la PS5 sort | la 4K à 120 Hz."
+  },
+  {
+   "id": "s05",
+   "text": "Avec le câble fourni, ou un câble compatible, sur le bon port de la télé.",
+   "start": 19.505,
+   "end": 24.585,
+   "display": "Avec le câble fourni, | ou un câble compatible, | sur le bon port de la télé."
+  },
+  {
+   "id": "s06",
+   "text": "Ton câble à dix-huit gigabits, c'est la catégorie Premium.",
+   "start": 24.685,
+   "end": 28.278,
+   "display": "Ton câble à 18 gigabits, | c'est la catégorie Premium."
+  },
+  {
+   "id": "s07",
+   "text": "Certifié pour la quatre K, mais à soixante images par seconde.",
+   "start": 28.378,
+   "end": 32.376,
+   "display": "Certifié pour la 4K, | mais à 60 images par seconde."
+  },
+  {
+   "id": "s08",
+   "text": "Le vieux câble à dix virgule deux gigabits : quatre K à trente images.",
+   "start": 32.476,
+   "end": 37.765,
+   "display": "Le vieux câble à 10,2 gigabits : | 4K à 30 images."
+  },
+  {
+   "id": "s09",
+   "text": "Pour cent vingt images, l'organisme HDMI exige un nouveau câble.",
+   "start": 37.865,
+   "end": 42.088,
+   "display": "Pour 120 images, | l'organisme HDMI | exige un nouveau câble."
+  },
+  {
+   "id": "s10",
+   "text": "Ton collègue : quarante-huit gigabits. Presque trois fois plus.",
+   "start": 42.188,
+   "end": 45.808,
+   "display": "Ton collègue : 48 gigabits. | Presque trois fois plus."
+  },
+  {
+   "id": "s11",
+   "text": "Et toi, ton câble HDMI, il a quel âge ? Écris-le en commentaire.",
+   "start": 45.908,
+   "end": 49.954,
+   "display": "Et toi, ton câble HDMI, | il a quel âge ? | Écris-le en commentaire."
+  },
+  {
+   "id": "s12",
+   "text": "Résultat : toi, quatre K à soixante. Ton collègue, quatre K à cent vingt.",
+   "start": 50.054,
+   "end": 54.79,
+   "display": "Résultat : toi, 4K à 60. | Ton collègue, 4K à 120."
+  },
+  {
+   "id": "s13",
+   "text": "Le mot à chercher : Ultra. Avec l'étiquette officielle à scanner.",
+   "start": 54.89,
+   "end": 58.547,
+   "display": "Le mot à chercher : Ultra. | Avec l'étiquette officielle | à scanner."
+  },
+  {
+   "id": "s14",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.",
+   "start": 58.647,
+   "end": 62.704,
+   "display": "Abonne-toi : chaque jour, | un chiffre vérifié | sur les objets de ta maison."
+  }
+ ]
+}
