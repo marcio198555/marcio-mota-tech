@@ -51,7 +51,7 @@
       block(ctx, t, 0, S('s03'), () => {
         big(ctx, 'MÊME COUTEAU SUISSE', 500, 345, t, undefined, { size: 72, family: F.display, color: WHITE });
         split(ctx);
-        knife(ctx, 275, 850, 0.72, 0.5 + 0.5 * Math.sin(t * 2.2)); knife(ctx, 725, 850, 0.72, 0.5 + 0.5 * Math.sin(t * 2.2 + 1.2));
+        knife(ctx, 275, 850, 0.6, 0.35 + 0.45 * Math.sin(t * 2.2)); knife(ctx, 725, 850, 0.6, 0.35 + 0.45 * Math.sin(t * 2.2 + 1.2));
         const b = 1 + 0.06 * Math.sin(t * 5);
         ctx.save(); ctx.translate(275, 1080); ctx.scale(b, b); text(ctx, '? CHF', 0, 0, { size: 96, family: F.mono, weight: 900, color: CH, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
         ctx.save(); ctx.translate(725, 1080); ctx.scale(2 - b, 2 - b); text(ctx, '? €', 0, 0, { size: 96, family: F.mono, weight: 900, color: FR, stroke: 'rgba(0,0,0,0.6)' }); ctx.restore();
@@ -60,7 +60,7 @@
       block(ctx, t, S('s03'), S('s04'), () => {
         tag(ctx, 'À LA FIN', 500, 430, t, S('s03'), { size: 46, color: GOLD });
         big(ctx, 'LE GRAND MODÈLE', 500, 620, t, f('s03', 0.05), { size: 92, family: F.display, color: WHITE });
-        knife(ctx, 500, 850, 1.05, ease.out(prog(t, f('s03', 0.2), 0.8)), { layers: 5, rot: -0.05 });
+        knife(ctx, 500, 850, 0.95, ease.out(prog(t, f('s03', 0.2), 0.8)), { layers: 5, rot: -0.05 });
         big(ctx, "L'ÉCART EN FRANCS", 500, 1080, t, f('s03', 0.55), { size: 84, family: F.display, color: GOLD });
       });
       block(ctx, t, S('s04'), S('s05'), () => {
@@ -99,7 +99,7 @@
         roundRect(ctx, 610, 1060 - 134 * k2, 120, 134 * k2, 14); ctx.fillStyle = CH; ctx.fill();
         if (k1 > 0.05) text(ctx, '20 %', 330, 1060 - 330 * k1 - 50, { size: 70, family: F.mono, weight: 900, color: WHITE });
         if (k2 > 0.05) text(ctx, '8,1 %', 670, 1060 - 134 * k2 - 50, { size: 70, family: F.mono, weight: 900, color: WHITE });
-        tag(ctx, 'FRANCE · SERVICE-PUBLIC.FR', 300, 1120, t, S('s09') + 0.3, { size: 28 }); tag(ctx, 'SUISSE · AFC', 700, 1120, t, f('s09', 0.6), { size: 28 });
+        tag(ctx, 'FRANCE : SERVICE-PUBLIC.FR', 500, 1120, t, S('s09') + 0.3, { size: 36 }); tag(ctx, 'SUISSE : AFC', 500, 1180, t, f('s09', 0.6), { size: 36 });
       });
       block(ctx, t, S('s10'), S('s11'), () => { comment(ctx, t, S('s10'), ['Ton couteau suisse,', 'acheté où ?', '🇨🇭 ou 🇫🇷'], { color: GOLD, size: 62 }); });
       block(ctx, t, S('s11'), S('s12'), () => {

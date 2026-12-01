@@ -39,7 +39,7 @@
 
   window.SCENE = {
     duration: END,
-    load: () => CHR.load(['thinking_face', 'exploding_head', 'couch_and_lamp', 'face_with_monocle']),
+    load: () => CHR.load(['thinking_face', 'exploding_head', 'magnifying_glass_tilted_left', 'couch_and_lamp', 'face_with_monocle']),
     draw(ctx, t) {
       background(ctx, t);
       // image 0 : les deux télés côte à côte, « 55" » et « 65" », la question 18 % ou 40 % qui bat
@@ -62,7 +62,7 @@
       });
       block(ctx, t, S('s04'), S('s05'), () => {
         tag(ctx, 'DÉFINITION DEPUIS 1959 · NIST', 500, 420, t, S('s04'), { size: 40, color: GOLD });
-        CHR.emo(ctx, 500, 620, 200, t, S('s04') + 0.1);
+        CHR.emo(ctx, 'magnifying_glass_tilted_left', 500, 620, 180, t, S('s04') + 0.1);
         big(ctx, '1" = 2,54 cm', 500, 860, t, f('s04', 0.35), { size: 150, color: WHITE });
         stamp(ctx, 'EXACTEMENT', 500, 1050, t, f('s04', 0.6), { size: 62, color: GREEN });
       });
@@ -92,17 +92,17 @@
         tag(ctx, 'UNE LIGNE', 270, 440, t, S('s08'), { size: 44 }); tag(ctx, 'UNE SURFACE', 730, 440, t, f('s08', 0.45), { size: 44, color: GOLD });
         ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 12; ctx.strokeStyle = WHITE; ctx.globalAlpha *= clamp((t - S('s08')) * 4); ctx.beginPath(); ctx.moveTo(140, 900); ctx.lineTo(400, 640); ctx.stroke(); ctx.restore();
         ctx.save(); ctx.globalAlpha *= k; roundRect(ctx, 560, 900 - 200 * k, 340, 200 * k, 10); ctx.fillStyle = GOLD; ctx.fill(); ctx.restore();
-        stamp(ctx, 'LIGNE ≠ SURFACE', 500, 1080, t, f('s08', 0.7), { size: 64, color: GOLD });
+        stamp(ctx, 'LIGNE ≠ SURFACE', 520, 1080, t, f('s08', 0.6), { size: 54, color: GOLD });
       });
       block(ctx, t, S('s09'), S('s10'), () => {
         tag(ctx, 'FORMAT 16/9 · TOI', 500, 420, t, S('s09'), { size: 44, color: A });
         screen(ctx, 500, 740, 55, 5.0, A, { dims: prog(t, S('s09') + 0.2, 0.5) });
-        big(ctx, '121,8 × 68,5 cm', 500, 1080, t, f('s09', 0.4), { size: 92, color: A });
+        big(ctx, '≈ 122 × 68 cm', 500, 1080, t, f('s09', 0.4), { size: 92, color: A });
       });
       block(ctx, t, S('s10'), S('s11'), () => {
         tag(ctx, 'FORMAT 16/9 · TON COLLÈGUE', 500, 420, t, S('s10'), { size: 40, color: B });
         screen(ctx, 500, 740, 65, 5.0, B, { dims: prog(t, S('s10') + 0.1, 0.5) });
-        big(ctx, '143,9 × 80,9 cm', 500, 1080, t, f('s10', 0.35), { size: 92, color: B });
+        big(ctx, '≈ 144 × 81 cm', 500, 1080, t, f('s10', 0.35), { size: 92, color: B });
       });
       block(ctx, t, S('s11'), S('s12'), () => { comment(ctx, t, S('s11'), ['Ta télé,', 'combien de pouces ?', '📺'], { color: GOLD, size: 64 }); });
       block(ctx, t, S('s12'), S('s13'), () => {
@@ -115,7 +115,7 @@
       });
       block(ctx, t, S('s13'), S('s14'), () => {
         line(ctx, '1,1647 ÷ 0,8339 = 1,397', 500, 520, t, S('s13') + 0.1, { size: 56, family: F.mono, weight: 700, dx: 0 });
-        big(ctx, '+40 %', 500, 760, t, f('s13', 0.25), { size: 220, color: GOLD });
+        big(ctx, '≈ +40 %', 500, 760, t, f('s13', 0.25), { size: 190, color: GOLD });
         tag(ctx, "PRESQUE (39,7 %) · POUR 10 POUCES", 500, 960, t, f('s13', 0.45), { size: 40 });
         CHR.emo(ctx, 'exploding_head', 500, 1110, 140, t, f('s13', 0.55));
       });

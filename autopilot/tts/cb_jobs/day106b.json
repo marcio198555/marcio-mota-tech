@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s07",
+   "text": "Vingt-sept euros font donc vingt-quatre francs, et septante et un centimes."
+  },
+  {
+   "id": "s13",
+   "text": "Résultat : ton collègue paie encore moins. Un franc et quatre-vingt-un centimes de moins."
+  }
+ ]
+}
