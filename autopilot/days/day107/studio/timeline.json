@@ -1,0 +1,110 @@
+{
+ "duration": 63.061,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même salon. Toi, ta télé fait cinquante-cinq pouces.",
+   "start": 0.12,
+   "end": 3.284,
+   "display": "Même salon. | Toi, ta télé fait 55 pouces."
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, soixante-cinq. Son image est plus grande de combien : dix-huit pour cent, ou quarante ?",
+   "start": 3.384,
+   "end": 9.346,
+   "display": "Ton collègue, 65. | Son image est plus grande de combien : | 18 %, ou 40 % ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le vrai chiffre. Et ce n'est pas celui de la diagonale.",
+   "start": 9.446,
+   "end": 13.02,
+   "display": "À la fin : le vrai chiffre. | Et ce n'est pas | celui de la diagonale."
+  },
+  {
+   "id": "s04",
+   "text": "Un pouce, c'est exactement deux virgule cinquante-quatre centimètres.",
+   "start": 13.12,
+   "end": 17.057,
+   "display": "1 pouce, c'est exactement | 2,54 centimètres."
+  },
+  {
+   "id": "s05",
+   "text": "Ta télé : cent trente-neuf virgule sept centimètres de diagonale.",
+   "start": 17.157,
+   "end": 20.715,
+   "display": "Ta télé : 139,7 centimètres | de diagonale."
+  },
+  {
+   "id": "s06",
+   "text": "La sienne : cent soixante-cinq centimètres.",
+   "start": 20.815,
+   "end": 23.823,
+   "display": "La sienne : | 165 centimètres."
+  },
+  {
+   "id": "s07",
+   "text": "Sur la diagonale, ton collègue a dix-huit pour cent de plus.",
+   "start": 23.923,
+   "end": 27.271,
+   "display": "Sur la diagonale, | ton collègue a 18 % de plus."
+  },
+  {
+   "id": "s08",
+   "text": "Mais la diagonale, c'est une ligne. L'image, c'est une surface.",
+   "start": 27.371,
+   "end": 31.307,
+   "display": "Mais la diagonale, c'est une ligne. | L'image, c'est une surface."
+  },
+  {
+   "id": "s09",
+   "text": "En seize neuvièmes, ta télé fait cent vingt-deux centimètres de large, sur soixante-huit.",
+   "start": 31.407,
+   "end": 36.323,
+   "display": "En 16/9, ta télé fait | 122 centimètres de large, | sur 68."
+  },
+  {
+   "id": "s10",
+   "text": "La sienne : cent quarante-quatre, sur quatre-vingt-un.",
+   "start": 36.423,
+   "end": 39.599,
+   "display": "La sienne : | 144, sur 81."
+  },
+  {
+   "id": "s11",
+   "text": "Et toi, ta télé, elle fait combien de pouces ? Écris-le en commentaire.",
+   "start": 39.699,
+   "end": 43.941,
+   "display": "Et toi, ta télé, | elle fait combien de pouces ? | Écris-le en commentaire."
+  },
+  {
+   "id": "s12",
+   "text": "Surface : zéro virgule quatre-vingt-trois mètre carré, contre un virgule seize.",
+   "start": 44.041,
+   "end": 49.173,
+   "display": "Surface : 0,83 mètre carré, | contre 1,16."
+  },
+  {
+   "id": "s13",
+   "text": "Résultat : presque quarante pour cent d'image en plus. Pour dix pouces seulement.",
+   "start": 49.273,
+   "end": 53.586,
+   "display": "Résultat : presque 40 % | d'image en plus. | Pour 10 pouces seulement."
+  },
+  {
+   "id": "s14",
+   "text": "La surface grandit comme le carré de la diagonale. Avant d'acheter, mesure la largeur du meuble.",
+   "start": 53.686,
+   "end": 58.762,
+   "display": "La surface grandit comme le carré | de la diagonale. | Avant d'acheter, | mesure la largeur du meuble."
+  },
+  {
+   "id": "s15",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.",
+   "start": 58.862,
+   "end": 62.761,
+   "display": "Abonne-toi : chaque jour, | un chiffre vérifié | sur les objets de ta maison."
+  }
+ ]
+}
