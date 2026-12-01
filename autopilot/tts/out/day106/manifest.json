@@ -1,0 +1,113 @@
+{
+ "job": "day106",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même couteau suisse, même numéro d'article. Toi, tu l'achètes en Suisse.",
+   "file": "s01.wav",
+   "duration": 6.72,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, en France. Qui paie le moins ?",
+   "file": "s02.wav",
+   "duration": 2.96,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le grand modèle, et l'écart exact en francs.",
+   "file": "s03.wav",
+   "duration": 4.08,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "D'abord, le petit modèle rouge, sur les boutiques officielles de la marque.",
+   "file": "s04.wav",
+   "duration": 5.32,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : vingt-cinq francs. En France : vingt-sept euros.",
+   "file": "s05.wav",
+   "duration": 5.48,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Au cours de la Banque nationale suisse, un euro vaut un peu plus de nonante et un centimes.",
+   "file": "s06.wav",
+   "duration": 6.04,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Vingt-sept euros font donc vingt-quatre francs, septante et un centimes.",
+   "file": "s07.wav",
+   "duration": 4.8,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Ton collègue paie vingt-neuf centimes de moins. Pour un couteau suisse !",
+   "file": "s08.wav",
+   "duration": 5.0,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Et pourtant, la taxe française est de vingt pour cent. La suisse, de huit virgule un.",
+   "file": "s09.wav",
+   "duration": 5.48,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Ton couteau suisse, tu l'as acheté où ? Écris-le en commentaire.",
+   "file": "s10.wav",
+   "duration": 3.96,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Maintenant, le grand modèle. En Suisse : quarante-trois francs. En France : quarante-cinq euros.",
+   "file": "s11.wav",
+   "duration": 6.52,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Quarante-cinq euros, ça fait quarante et un francs, dix-neuf centimes.",
+   "file": "s12.wav",
+   "duration": 4.16,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Résultat : ton collègue paie encore moins. Un franc quatre-vingt-un de moins.",
+   "file": "s13.wav",
+   "duration": 4.96,
+   "rate": 24000
+  },
+  {
+   "id": "s14",
+   "text": "Prix sans la livraison, au cours du trente novembre.",
+   "file": "s14.wav",
+   "duration": 4.36,
+   "rate": 24000
+  },
+  {
+   "id": "s15",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.",
+   "file": "s15.wav",
+   "duration": 4.44,
+   "rate": 24000
+  }
+ ],
+ "total": 74.28
+}
