@@ -1,0 +1,82 @@
+{
+ "duration": 45.006,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi charge son téléphone sous l'oreiller ?",
+   "start": 0.12,
+   "end": 3.051,
+   "display": "Quelqu'un chez toi charge son téléphone | sous l'oreiller ?"
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce que dit le fabricant lui-même.",
+   "start": 3.101,
+   "end": 5.198,
+   "display": "Regarde ce que dit | le fabricant lui-même."
+  },
+  {
+   "id": "s03",
+   "text": "Pendant la charge, le téléphone et le chargeur peuvent chauffer.",
+   "start": 5.248,
+   "end": 8.913,
+   "display": "Pendant la charge, | le téléphone et le chargeur | peuvent chauffer."
+  },
+  {
+   "id": "s04",
+   "text": "Ils restent dans les limites de température des normes.",
+   "start": 8.963,
+   "end": 11.997,
+   "display": "Ils restent dans les limites | de température des normes."
+  },
+  {
+   "id": "s05",
+   "text": "Mais le fabricant écrit : même dans ces limites, un contact prolongé peut provoquer une gêne, ou des blessures.",
+   "start": 12.047,
+   "end": 18.447,
+   "display": "Mais le fabricant écrit : | même dans ces limites, | un contact prolongé | peut provoquer une gêne, | ou des blessures."
+  },
+  {
+   "id": "s06",
+   "text": "Sa consigne est claire : ne dors pas sur un téléphone, un chargeur ou un adaptateur.",
+   "start": 18.497,
+   "end": 23.629,
+   "display": "Sa consigne est claire : | ne dors pas sur un téléphone, | un chargeur ou un adaptateur."
+  },
+  {
+   "id": "s07",
+   "text": "Et ne les mets pas sous une couverture, un oreiller, ou ton corps, quand ils sont branchés.",
+   "start": 23.679,
+   "end": 29.084,
+   "display": "Et ne les mets pas | sous une couverture, un oreiller, | ou ton corps, | quand ils sont branchés."
+  },
+  {
+   "id": "s08",
+   "text": "La règle : un endroit bien aéré pendant la charge. Par exemple, la table de nuit, pas le lit.",
+   "start": 29.134,
+   "end": 34.773,
+   "display": "La règle : un endroit bien aéré | pendant la charge. | Par exemple, | la table de nuit, pas le lit."
+  },
+  {
+   "id": "s09",
+   "text": "Et toi, il dort où, ton téléphone ? Écris-le en commentaire.",
+   "start": 34.823,
+   "end": 39.716,
+   "display": "Et toi, il dort où, | ton téléphone ? | Écris-le en commentaire."
+  },
+  {
+   "id": "s10",
+   "text": "Alors, sous l'oreiller ? Plus jamais pendant la charge.",
+   "start": 39.766,
+   "end": 42.628,
+   "display": "Alors, sous l'oreiller ? | Plus jamais pendant la charge."
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 42.678,
+   "end": 44.756,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison."
+  }
+ ]
+}
