@@ -1,0 +1,59 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton frigo ne fabrique pas de froid."
+  },
+  {
+   "id": "s02",
+   "text": "Il fait l'inverse : il chasse la chaleur."
+  },
+  {
+   "id": "s03",
+   "text": "Regarde ce qui se passe vraiment."
+  },
+  {
+   "id": "s04",
+   "text": "Dedans, il prend la chaleur de tes aliments."
+  },
+  {
+   "id": "s05",
+   "text": "Et il la rejette dehors, par l'arrière de l'appareil."
+  },
+  {
+   "id": "s06",
+   "text": "C'est pour ça que, derrière ton frigo, ça chauffe."
+  },
+  {
+   "id": "s07",
+   "text": "Et cet air chaud monte."
+  },
+  {
+   "id": "s08",
+   "text": "Collé au mur, ton frigo n'arrive plus à s'en débarrasser. Le moteur force, et il consomme plus."
+  },
+  {
+   "id": "s09",
+   "text": "Un fabricant conseille au moins cinq centimètres, derrière et sur les côtés."
+  },
+  {
+   "id": "s10",
+   "text": "Et toi, ton frigo, il est collé au mur ? Écris-le en commentaire."
+  },
+  {
+   "id": "s11",
+   "text": "Ton frigo ne fabrique pas de froid. Il pousse la chaleur dehors."
+  },
+  {
+   "id": "s12",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}
