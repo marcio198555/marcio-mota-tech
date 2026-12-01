@@ -1,0 +1,22 @@
+{
+ "job": "day108d",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton frigo ne fabrique pas de froid.",
+   "file": "s01.wav",
+   "duration": 3.04,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Et toi ? Ton frigo, il est collé au mur ? Écris-le en commentaire.",
+   "file": "s10.wav",
+   "duration": 5.56,
+   "rate": 24000
+  }
+ ],
+ "total": 8.6
+}
