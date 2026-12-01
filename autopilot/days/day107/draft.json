@@ -1,0 +1,22 @@
+{
+ "display": {
+  "s01": "Même salon. | Toi, ta télé fait 55 pouces.",
+  "s02": "Ton collègue, 65. | Son image est plus grande de combien : | 18 %, ou 40 % ?",
+  "s03": "À la fin : le vrai chiffre. | Et ce n'est pas | celui de la diagonale.",
+  "s04": "1 pouce, c'est exactement | 2,54 centimètres.",
+  "s05": "Ta télé : 139,7 centimètres | de diagonale.",
+  "s06": "La sienne : | 165 centimètres.",
+  "s07": "Sur la diagonale, | ton collègue a 18 % de plus.",
+  "s08": "Mais la diagonale, c'est une ligne. | L'image, c'est une surface.",
+  "s09": "En 16/9, ta télé fait | 122 centimètres de large, | sur 68.",
+  "s10": "La sienne : | 144, sur 81.",
+  "s11": "Et toi, ta télé, | elle fait combien de pouces ? | Écris-le en commentaire.",
+  "s12": "Surface : 0,83 mètre carré, | contre 1,16.",
+  "s13": "Résultat : presque 40 % | d'image en plus. | Pour 10 pouces seulement.",
+  "s14": "La surface grandit comme le carré | de la diagonale. | Avant d'acheter, | mesure la largeur du meuble.",
+  "s15": "Abonne-toi : chaque jour, | un chiffre vérifié | sur les objets de ta maison."
+ },
+ "title": "Télé 55 ou 65 pouces : combien d'image en plus ?",
+ "slug": "tele-55-65-pouces",
+ "format": "V"
+}
