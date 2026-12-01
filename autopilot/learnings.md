@@ -769,3 +769,9 @@ Ce que je change pour les prochains sujets :
 - Contrôle neuf : mentions de source en 28 px qui se touchaient → 36 px sur deux lignes ; lames du couteau qui passaient la ligne du milieu ; 107 : cotes arrondies dans la voix mais décimales à l'écran → « ≈ 122 × 68 cm », « ≈ +40 % » ; une image vide à 13–17 s (emoji sans nom) corrigée.
 - Whisper / Chatterbox : « septante et un » entendu « 7 tentes et un » (graine 7) ; avec « vingt-quatre francs, et septante et un centimes » graine 11 : « 70 et un » (juste). « Un franc quatre-vingt-un » entendu « un franc, 4,20 » → « un franc et quatre-vingt-un centimes » (graines 11, 23, 42 toutes justes). Télé : transcription juste du premier coup.
 - File après cette tâche : 4 en attente (104, 105, 106, 107).
+
+## 01.12.2026 (après-midi) — Marcio : « ça ne marche pas, repense ta stratégie » → recette 2
+- Constat (vidIQ, 30 jours) : 26 Reels d'essai de l'autopilote, médiane 367 vues, 20 % regardé, 40 % de passages, ~0 commentaire ; vrais Reels de Marcio en Reel normal : 8 014 à 13 074 vues. Compte : +573 / −316 abonnés en 30 jours.
+- Exceptions du mois en français, sans visage (vidIQ) : @strata_878 chargeur en veille 1,7 M ; @askleonm cuiseur à riz 153 000 ; @pr_decrypte lave-vaisselle 137 000. Images claires et colorées, une idée, accroche qui vise quelqu'un de la maison, sujet à envoyer.
+- Marcio veut garder les Reels d'essai, tous les jours, de qualité. Nouvelle recette écrite en tête d'INSTAGRAM.md : types « Ce qui se passe dedans » et « Quelqu'un chez toi… », 30–45 s, illustrations 3D Z-Image-Turbo (Hugging Face Spaces, gratuit et rapide, testé), fin en boucle.
+- Aucune nouvelle compétence ni nouveau connecteur utile trouvé dans les catalogues ce jour ; le connecteur Hugging Face Spaces (déjà là) remplace les images lentes du pont GitHub.

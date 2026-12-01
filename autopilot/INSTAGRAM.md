@@ -1,3 +1,48 @@
+# Recette 2 des Reels d'essai (depuis le 01.12.2026) — prime sur la « Recette des vidéos » plus bas
+
+**Pourquoi** (01.12.2026, Marcio : « Ça marche ta stratégie ? Il n'a pas d'abonnés, repense ton contenu », puis « je veux
+des Reels d'essai, utilise tes meilleurs agents, skills et connecteurs, publie tous les jours des Reels d'essai de qualité »).
+Chiffres du 01.12 (vidIQ, Reels des 30 derniers jours) : 26 Reels d'essai de l'autopilote, **médiane 367 vues, 20 % de la
+vidéo regardée, 40 % de passages**, presque 0 commentaire. Les vrais Reels de Marcio publiés normalement : 8 014 à 13 074 vues.
+Compte : +573 abonnés, −316 en 30 jours. Les meilleurs Reels sans visage en français du mois (vidIQ, recherche d'exceptions) :
+@strata_878 « Appareils en veille : le chargeur, c'est 18 centimes » (1,7 M, simulation 3D claire, accroche « QUELQU'UN CHEZ
+TOI DÉBRANCHE LES CHARGEURS ? », « À envoyer à celui qui… », en boucle) ; @askleonm « ton cuiseur à riz ne compte pas les
+minutes » (153 000, vue en coupe du mécanisme) ; @pr_decrypte « 5 choses à ne jamais mettre au lave-vaisselle » (137 000 avec
+1 400 abonnés, liste animée). Ils ont en commun : de vraies images claires et colorées (pas notre fond sombre de tableau de
+bord), une seule idée, une accroche qui vise quelqu'un de la maison ou une habitude, et un sujet qu'on envoie à quelqu'un.
+
+1. **Deux types de sujets, un de chaque par jour** (toujours un objet de la maison que tout le monde a ; aucun sujet d'eau) :
+   - **A « Ce qui se passe dedans »** : le mécanisme caché d'un objet (cuiseur à riz, grille-pain, frigo, micro-ondes,
+     disjoncteur, thermostat, multiprise, aspirateur, four, lave-linge à l'essorage, chargeur…). Phrase 1 = ce que tout le
+     monde croit, contredit (« Ton grille-pain ne compte pas les secondes. »).
+   - **B « Quelqu'un chez toi… »** : une habitude ou un mythe de la maison, vérifié (« Quelqu'un chez toi laisse le chargeur
+     dans la prise ? »), ou une liste « 4 choses à ne jamais brancher sur une multiprise ». Le sujet doit donner envie de
+     l'envoyer à la personne visée.
+   Plus de « Suisse contre France », de « combien en francs par an » ni de chiffre de fiche technique comme sujet principal
+   (un chiffre peut servir de preuve, pas de sujet).
+2. **Durée : 30 à 45 s** (90 à 125 mots, 8 à 11 phrases). Une seule idée.
+3. **Images : illustrations 3D claires, une par idée** (6 à 10 par vidéo), faites avec **Z-Image-Turbo sur Hugging Face
+   Spaces** (outil `mcp__Hugging_Face_Spaces__gr1_z_image_turbo_generate`, gratuit, quelques secondes, essai réussi le
+   01.12 : cuiseur à riz en cuisine). Résolution « 864x1536 ( 9:16 ) », 8 étapes. Prompt en anglais : « Stylized 3D animated
+   film look, Pixar-like render, soft warm light, … vertical composition, empty space at top and bottom, no text, no letters,
+   no logo ». Vues en coupe pour le type A. L'image arrive dans le dossier des résultats d'outil (`.webp`) : la convertir en
+   PNG et la ranger avec `tools/ai_asset.py <image> <nom>` (assets/ai, noter le prompt et la graine dans SOURCES.md), puis
+   `CHR.loadArt` / `CHR.backdrop` dans la scène (modèle `days/_ai_demo/scene.js`) : zoom lent, glissement, flèches, cercles,
+   chiffres écrits par le moteur. **Jamais de texte, de chiffre, de logo ni de vraie marque dans une image IA.** Si l'outil
+   est indisponible : Cloudinary `generate-image` (quota) puis le pont GitHub (lent), comme § 11.6 du RUNBOOK.
+4. **Accroche (0–1 s)** : l'image de l'objet en plein écran + une phrase choc de 8 mots au plus en très gros, voix dès 0,1 s.
+   Pas de duel « toi / ton collègue » obligatoire. Une promesse avant 5 s (« Regarde ce qui se passe vraiment dedans. »).
+5. **Voix** : Chatterbox (§ 11.7) avec `exaggeration` 0,7 (plus vivante), montage `--gap 0.05` ; Whisper obligatoire.
+6. **Fin en boucle** : la dernière phrase renvoie à la première image, puis « Abonne-toi pour d'autres secrets de ta maison. »
+   (2 s au plus, sans @, sans « demain »).
+7. **Légende** : ligne 1 = l'accroche (sans la réponse) ; 1 paragraphe de faits avec leurs sources ; « Voix de synthèse. »
+   (et « Images générées par IA. ») ; « Envoie-la à celui qui… » ; 5 hashtags (sujet, catégorie, #astucemaison,
+   #suisseromande, #jemesuretout).
+8. **Faits** : toujours vérifiés sur une source officielle (fabricant, Confédération, norme) dans `days/dayNN/facts.md`.
+9. **Jugement** après les 6 premiers Reels de la recette 2 (à noter dans learnings.md, le lundi) : on garde si la médiane
+   dépasse 700 vues ou si la part de passages passe sous 32 % ; sinon on change encore (format, durée, type de sujet).
+   Les entrées déjà en file (104 à 107, recette 1) partent comme prévu.
+
 # Instagram seulement : 2 Reels d'essai par jour (depuis le 21.11.2026)
 
 **Décision de Marcio (21.11.2026, 8 h 30)** : « je veux tout annuler et avoir juste Instagram, je veux me consacrer
