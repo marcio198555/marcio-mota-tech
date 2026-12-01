@@ -49,7 +49,7 @@
       });
       block(ctx, t, S('s03'), S('s06'), () => {
         if (t < S('s05')) shot(ctx, t, 'tel_oreiller', 's03', 's04', { z0: 1.1, z1: 1.35, focus: [0.3, 0.62] }); else shot(ctx, t, 'tel_couverture', 's05', 's05', { z0: 1.0, z1: 1.1, focus: [0.5, 0.6] });
-        if (t < S('s04')) title(ctx, t, S('s03'), ['EN CHARGE,', 'ÇA PEUT', 'CHAUFFER 🔥'], { y: 420, colors: [WHITE, WHITE, HOT] });
+        if (t < S('s04')) title(ctx, t, S('s03'), ['EN CHARGE,', 'ÇA PEUT', 'CHAUFFER'], { y: 420, colors: [WHITE, WHITE, HOT] });
         else if (t < S('s05')) { title(ctx, t, S('s04'), ['DANS LES', 'NORMES ✅'], { y: 420, colors: [WHITE, GREEN] }); }
         else { title(ctx, t, S('s05'), ['MAIS…'], { y: 420, colors: [HOT] }); stamp(ctx, 'CONTACT PROLONGÉ', 520, 1050, t, f('s05', 0.3), { size: 54, color: HOT }); stamp(ctx, '= GÊNE OU BLESSURES', 520, 1170, t, f('s05', 0.6), { size: 50, color: RED, rot: 0.04 }); }
       });
