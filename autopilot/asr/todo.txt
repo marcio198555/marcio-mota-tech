@@ -259,3 +259,7 @@ autopilot/vo/day108c_s01.wav
 autopilot/vo/day108c_s10.wav
 autopilot/vo/day108d_s01.wav
 autopilot/vo/day108d_s10.wav
+autopilot/vo/day108e_s08.wav
+autopilot/vo/day108f_s08.wav
+autopilot/vo/day109b_s04.wav
+autopilot/vo/day109c_s04.wav

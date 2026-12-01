@@ -12,4 +12,4 @@ la marque n'est ni dite ni montrée (« le fabricant ») ; elle est citée seule
 | Aéré | « Conservez l'iPhone, l'adaptateur secteur et tout chargeur sans fil dans une zone bien ventilée lorsque vous les utilisez ou les rechargez. » |
 
 Prudence : « peuvent chauffer » (la source parle de surfaces chaudes et de limites de température) ; « par exemple, la table de nuit » = exemple d'endroit aéré, dit comme exemple.
-Images : tel_oreiller (Z-Image-Turbo), tel_chauffe, tel_couverture, tel_table (Nano Banana 2 via Cloudinary, 9 crédits chacune).
+Images : tel_oreiller (Z-Image-Turbo) et tel_table (Nano Banana 2 via Cloudinary). tel_chauffe et tel_couverture rejetées au contrôle (fumée, lueur qui évoque un feu : plus fort que la source).

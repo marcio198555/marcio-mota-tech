@@ -20,3 +20,4 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | frigo_colle | idem | 01.12.2026 | 10841 | frigo blanc encastré sans espace, lueur rouge de chaleur piégée | la graine 1084 avait des lettres sur la porte : rejetée |
 | frigo_espace | idem | 01.12.2026 | 1085 | frigo avec un petit espace au mur, air qui circule | idem |
 | tel_oreiller | idem | 01.12.2026 | 109 | chambre de nuit, téléphone qui charge contre l'oreiller, lueur orange | jour 109 ; quota ZeroGPU gratuit épuisé après 7 images ce jour-là |
+| frigo_arriere | Nano Banana 2 via Cloudinary (9 crédits) | 01.12.2026 | — | arrière d'un frigo blanc, grille du condenseur, léger halo de chaleur, sans flamme ni fumée | remplace frigo_grille (rejetée au contrôle : radiateur incandescent) |

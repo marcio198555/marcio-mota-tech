@@ -39,14 +39,14 @@
   }
   window.SCENE = {
     duration: END,
-    load: () => Promise.all([CHR.load(['thinking_face']), CHR.loadArt(['frigo_ouvert', 'frigo_coupe', 'frigo_grille', 'frigo_colle', 'frigo_espace'])]),
+    load: () => Promise.all([CHR.load(['thinking_face']), CHR.loadArt(['frigo_ouvert', 'frigo_coupe', 'frigo_arriere', 'frigo_colle', 'frigo_espace'])]),
     draw(ctx, t) {
       ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, 1080, 1920);
       // image 0 : le frigo ouvert + la phrase choc déjà lisible
       block(ctx, t, 0, S('s03'), () => {
         shot(ctx, t, 'frigo_ouvert', 's01', 's02', { z0: 1.0, z1: 1.18, focus: [0.45, 0.5] });
         title(ctx, t, undefined, ['TON FRIGO', 'NE FABRIQUE', 'PAS DE FROID'], { y: 420, colors: [WHITE, WHITE, COLD] });
-        if (t > S('s02')) stamp(ctx, 'IL CHASSE LA CHALEUR 🔥', 520, 1150, t, S('s02') + 0.6, { size: 54, color: HOT });
+        if (t > S('s02')) stamp(ctx, 'IL CHASSE LA CHALEUR', 520, 1150, t, S('s02') + 0.6, { size: 54, color: HOT });
       });
       block(ctx, t, S('s03'), S('s05'), () => {
         shot(ctx, t, 'frigo_coupe', 's03', 's04', { z0: 1.0, z1: 1.2, focus: [0.62, 0.5] });
@@ -57,9 +57,9 @@
         }
       });
       block(ctx, t, S('s05'), S('s08'), () => {
-        shot(ctx, t, 'frigo_grille', 's05', 's07', { z0: 1.0, z1: 1.22, focus: [0.5, 0.35] });
+        shot(ctx, t, 'frigo_arriere', 's05', 's07', { z0: 1.0, z1: 1.18, focus: [0.5, 0.45] });
         if (t < S('s06')) title(ctx, t, S('s05'), ['REJETÉE', 'PAR L\'ARRIÈRE'], { y: 420, colors: [HOT, WHITE] });
-        else if (t < S('s07')) title(ctx, t, S('s06'), ['DERRIÈRE,', 'ÇA CHAUFFE 🔥'], { y: 420, colors: [WHITE, HOT] });
+        else if (t < S('s07')) title(ctx, t, S('s06'), ['DERRIÈRE,', 'ÇA CHAUFFE'], { y: 420, colors: [WHITE, HOT] });
         else { title(ctx, t, S('s07'), ["L'AIR CHAUD", 'MONTE'], { y: 420, colors: [WHITE, HOT] }); arrowUp(ctx, 520, 900, t, HOT); }
       });
       block(ctx, t, S('s08'), S('s09'), () => {
