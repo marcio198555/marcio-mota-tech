@@ -1,0 +1,22 @@
+{
+ "job": "day106b",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s07",
+   "text": "Vingt-sept euros font donc vingt-quatre francs, et septante et un centimes.",
+   "file": "s07.wav",
+   "duration": 4.84,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Résultat : ton collègue paie encore moins. Un franc et quatre-vingt-un centimes de moins.",
+   "file": "s13.wav",
+   "duration": 6.2,
+   "rate": 24000
+  }
+ ],
+ "total": 11.04
+}
