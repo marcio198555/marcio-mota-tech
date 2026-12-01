@@ -1,0 +1,15 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s08",
+   "text": "Collé au mur, ton frigo a plus de mal à s'en débarrasser. Le moteur force, et il consomme plus."
+  }
+ ]
+}

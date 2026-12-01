@@ -6,3 +6,4 @@ perso_baignoire.png https://upload-us-east-1.cloudinary.com/v2/qvn2mlgf/uploads/
 day109_chauffe.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796139315/tiktok-autopilot/ai/day109_chauffe.png
 day109_couverture.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796139328/tiktok-autopilot/ai/day109_couverture.png
 day109_table.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796139342/tiktok-autopilot/ai/day109_table.png
+day108_arriere.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796142119/tiktok-autopilot/ai/day108_arriere.png

@@ -1,88 +1,88 @@
 {
- "duration": 37.119,
+ "duration": 37.675,
  "segments": [
   {
    "id": "s01",
    "text": "Ton frigo ne fabrique pas de froid.",
    "start": 0.12,
-   "end": 2.807,
+   "end": 2.126,
    "display": "Ton frigo ne fabrique pas de froid."
   },
   {
    "id": "s02",
    "text": "Il fait l'inverse : il chasse la chaleur.",
-   "start": 2.857,
-   "end": 5.339,
+   "start": 2.176,
+   "end": 4.658,
    "display": "Il fait l'inverse : | il chasse la chaleur."
   },
   {
    "id": "s03",
    "text": "Regarde ce qui se passe vraiment.",
-   "start": 5.389,
-   "end": 7.211,
+   "start": 4.708,
+   "end": 6.53,
    "display": "Regarde ce qui se passe vraiment."
   },
   {
    "id": "s04",
    "text": "Dedans, il prend la chaleur de tes aliments.",
-   "start": 7.261,
-   "end": 9.644,
+   "start": 6.58,
+   "end": 8.963,
    "display": "Dedans, il prend la chaleur | de tes aliments."
   },
   {
    "id": "s05",
    "text": "Et il la rejette dehors, par l'arrière de l'appareil.",
-   "start": 9.694,
-   "end": 12.326,
+   "start": 9.013,
+   "end": 11.645,
    "display": "Et il la rejette dehors, | par l'arrière de l'appareil."
   },
   {
    "id": "s06",
    "text": "C'est pour ça que, derrière ton frigo, ça chauffe.",
-   "start": 12.376,
-   "end": 15.26,
+   "start": 11.695,
+   "end": 14.579,
    "display": "C'est pour ça que, | derrière ton frigo, ça chauffe."
   },
   {
    "id": "s07",
    "text": "Et cet air chaud monte.",
-   "start": 15.31,
-   "end": 16.511,
+   "start": 14.629,
+   "end": 15.83,
    "display": "Et cet air chaud monte."
   },
   {
    "id": "s08",
    "text": "Collé au mur, ton frigo n'arrive plus à s'en débarrasser. Le moteur force, et il consomme plus.",
-   "start": 16.561,
-   "end": 22.208,
+   "start": 15.88,
+   "end": 21.527,
    "display": "Collé au mur, ton frigo | n'arrive plus à s'en débarrasser. | Le moteur force, | et il consomme plus."
   },
   {
    "id": "s09",
    "text": "Un fabricant conseille au moins cinq centimètres, derrière et sur les côtés.",
-   "start": 22.258,
-   "end": 26.665,
+   "start": 21.577,
+   "end": 25.984,
    "display": "Un fabricant conseille | au moins 5 centimètres, | derrière et sur les côtés."
   },
   {
    "id": "s10",
    "text": "Et toi, ton frigo, il est collé au mur ? Écris-le en commentaire.",
-   "start": 26.715,
-   "end": 30.54,
-   "display": "Et toi, ton frigo, | il est collé au mur ? | Écris-le en commentaire."
+   "start": 26.034,
+   "end": 31.096,
+   "display": "Et toi ? Ton frigo, | il est collé au mur ? | Écris-le en commentaire."
   },
   {
    "id": "s11",
    "text": "Ton frigo ne fabrique pas de froid. Il pousse la chaleur dehors.",
-   "start": 30.59,
-   "end": 34.691,
+   "start": 31.146,
+   "end": 35.247,
    "display": "Ton frigo ne fabrique pas de froid. | Il pousse la chaleur dehors."
   },
   {
    "id": "s12",
    "text": "Abonne-toi pour d'autres secrets de ta maison.",
-   "start": 34.741,
-   "end": 36.869,
+   "start": 35.297,
+   "end": 37.425,
    "display": "Abonne-toi pour d'autres secrets | de ta maison."
   }
  ]
