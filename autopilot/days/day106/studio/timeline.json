@@ -1,0 +1,110 @@
+{
+ "duration": 63.06,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même couteau suisse, même numéro d'article. Toi, tu l'achètes en Suisse.",
+   "start": 0.12,
+   "end": 5.236,
+   "display": "Même couteau suisse, | même numéro d'article. | Toi, tu l'achètes en Suisse."
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, en France. Qui paie le moins ?",
+   "start": 5.336,
+   "end": 7.743,
+   "display": "Ton collègue, en France. | Qui paie le moins ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le grand modèle, et l'écart exact en francs.",
+   "start": 7.843,
+   "end": 11.216,
+   "display": "À la fin : le grand modèle, | et l'écart exact en francs."
+  },
+  {
+   "id": "s04",
+   "text": "D'abord, le petit modèle rouge, sur les boutiques officielles de la marque.",
+   "start": 11.316,
+   "end": 15.925,
+   "display": "D'abord, le petit modèle rouge, | sur les boutiques officielles | de la marque."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : vingt-cinq francs. En France : vingt-sept euros.",
+   "start": 16.025,
+   "end": 20.451,
+   "display": "En Suisse : 25 francs. | En France : 27 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Au cours de la Banque nationale suisse, un euro vaut un peu plus de nonante et un centimes.",
+   "start": 20.551,
+   "end": 25.834,
+   "display": "Au cours de la Banque nationale suisse, | 1 euro vaut un peu plus | de 91 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Vingt-sept euros font donc vingt-quatre francs, septante et un centimes.",
+   "start": 25.934,
+   "end": 29.924,
+   "display": "27 euros font donc | 24.71 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Ton collègue paie vingt-neuf centimes de moins. Pour un couteau suisse !",
+   "start": 30.024,
+   "end": 33.806,
+   "display": "Ton collègue paie | 29 centimes de moins. | Pour un couteau suisse !"
+  },
+  {
+   "id": "s09",
+   "text": "Et pourtant, la taxe française est de vingt pour cent. La suisse, de huit virgule un.",
+   "start": 33.906,
+   "end": 38.606,
+   "display": "Et pourtant, la TVA française | est de 20 %. | La suisse, de 8,1 %."
+  },
+  {
+   "id": "s10",
+   "text": "Ton couteau suisse, tu l'as acheté où ? Écris-le en commentaire.",
+   "start": 38.706,
+   "end": 41.905,
+   "display": "Ton couteau suisse, | tu l'as acheté où ? | Écris-le en commentaire."
+  },
+  {
+   "id": "s11",
+   "text": "Maintenant, le grand modèle. En Suisse : quarante-trois francs. En France : quarante-cinq euros.",
+   "start": 42.005,
+   "end": 47.278,
+   "display": "Maintenant, le grand modèle. | En Suisse : 43 francs. | En France : 45 euros."
+  },
+  {
+   "id": "s12",
+   "text": "Quarante-cinq euros, ça fait quarante et un francs, dix-neuf centimes.",
+   "start": 47.378,
+   "end": 50.646,
+   "display": "45 euros, | ça fait 41.19 francs."
+  },
+  {
+   "id": "s13",
+   "text": "Résultat : ton collègue paie encore moins. Un franc quatre-vingt-un de moins.",
+   "start": 50.746,
+   "end": 54.813,
+   "display": "Résultat : ton collègue | paie encore moins. | 1.81 franc de moins."
+  },
+  {
+   "id": "s14",
+   "text": "Prix sans la livraison, au cours du trente novembre.",
+   "start": 54.913,
+   "end": 58.685,
+   "display": "Prix sans la livraison, | au cours du 30 novembre."
+  },
+  {
+   "id": "s15",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison.",
+   "start": 58.785,
+   "end": 62.76,
+   "display": "Abonne-toi : chaque jour, | un chiffre vérifié | sur les objets de ta maison."
+  }
+ ]
+}
