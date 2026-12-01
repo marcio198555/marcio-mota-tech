@@ -1,0 +1,16 @@
+{
+ "day": 106,
+ "title": "Même couteau suisse : Suisse ou France, qui paie le moins ?",
+ "format": "V",
+ "recette": "Instagram 20.11 + bilan 30.11",
+ "cover_ms": 1200,
+ "aigc": true,
+ "branded": false,
+ "video": "media/reels/day106_reel.mp4",
+ "reel_instagram": {
+  "caption": "Même couteau suisse, Suisse ou France : qui paie le moins ?\n\nBoutiques officielles Victorinox, prix relevés le 01.12.2026, TVA comprise : Spartan (1.3603) 25.00 CHF en Suisse, 27,00 € en France ; Huntsman (1.3713) 43.00 CHF en Suisse, 45,00 € en France.\n\nAu cours de la Banque nationale suisse du 30.11.2026 (1 € = 0,9153 CHF) : 27 € = 24.71 CHF et 45 € = 41.19 CHF. TVA : 20 % en France (service-public.fr), 8,1 % en Suisse (AFC). Livraison non comprise.\n\nVoix de synthèse.\n\nEnvoie-la à la personne qui offre toujours un couteau suisse.\n\n#couteausuisse #suissefrance #bonplan #suisseromande #jemesuretout",
+  "cta": "envoi",
+  "statut": "en file (reels_queue.json, 01.12)"
+ },
+ "duree_s": 63.4
+}

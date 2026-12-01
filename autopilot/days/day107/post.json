@@ -1,0 +1,16 @@
+{
+ "day": 107,
+ "title": "Télé 55 ou 65 pouces : combien d'image en plus ?",
+ "format": "V",
+ "recette": "Instagram 20.11 + bilan 30.11",
+ "cover_ms": 1200,
+ "aigc": true,
+ "branded": false,
+ "video": "media/reels/day107_reel.mp4",
+ "reel_instagram": {
+  "caption": "Télé 55 ou 65 pouces : combien d'image en plus, 18 % ou 40 % ?\n\nUn pouce vaut exactement 2,54 cm (NIST, depuis 1959) : 55 pouces = 139,7 cm de diagonale, 65 pouces = 165,1 cm, soit 18 % de plus.\n\nEn 16/9, l'écran de 55 pouces mesure environ 121,8 × 68,5 cm (0,83 m²), celui de 65 pouces 143,9 × 80,9 cm (1,16 m²) : 39,7 % de surface en plus. La surface suit le carré de la diagonale : (65 ÷ 55)² = 1,397.\n\nVoix de synthèse.\n\nEnvoie-la à la personne qui hésite entre deux télés.\n\n#television #tele4k #maison #suisseromande #jemesuretout",
+  "cta": "envoi",
+  "statut": "en file (reels_queue.json, 01.12)"
+ },
+ "duree_s": 63.4
+}
