@@ -1,0 +1,15 @@
+{
+ "job": "day109c",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s04",
+   "text": "Chez ce fabricant, ils respectent les limites de température des normes.",
+   "file": "s04.wav",
+   "duration": 5.48,
+   "rate": 24000
+  }
+ ],
+ "total": 5.48
+}
