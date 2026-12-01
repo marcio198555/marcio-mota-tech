@@ -1,5 +1,5 @@
 {
- "duration": 37.675,
+ "duration": 37.834,
  "segments": [
   {
    "id": "s01",
@@ -54,35 +54,35 @@
    "id": "s08",
    "text": "Collé au mur, ton frigo n'arrive plus à s'en débarrasser. Le moteur force, et il consomme plus.",
    "start": 15.88,
-   "end": 21.527,
-   "display": "Collé au mur, ton frigo | n'arrive plus à s'en débarrasser. | Le moteur force, | et il consomme plus."
+   "end": 21.686,
+   "display": "Collé au mur, ton frigo | a plus de mal à s'en débarrasser. | Le moteur force, | et il consomme plus."
   },
   {
    "id": "s09",
    "text": "Un fabricant conseille au moins cinq centimètres, derrière et sur les côtés.",
-   "start": 21.577,
-   "end": 25.984,
+   "start": 21.736,
+   "end": 26.142,
    "display": "Un fabricant conseille | au moins 5 centimètres, | derrière et sur les côtés."
   },
   {
    "id": "s10",
    "text": "Et toi, ton frigo, il est collé au mur ? Écris-le en commentaire.",
-   "start": 26.034,
-   "end": 31.096,
+   "start": 26.192,
+   "end": 31.255,
    "display": "Et toi ? Ton frigo, | il est collé au mur ? | Écris-le en commentaire."
   },
   {
    "id": "s11",
    "text": "Ton frigo ne fabrique pas de froid. Il pousse la chaleur dehors.",
-   "start": 31.146,
-   "end": 35.247,
+   "start": 31.305,
+   "end": 35.406,
    "display": "Ton frigo ne fabrique pas de froid. | Il pousse la chaleur dehors."
   },
   {
    "id": "s12",
    "text": "Abonne-toi pour d'autres secrets de ta maison.",
-   "start": 35.297,
-   "end": 37.425,
+   "start": 35.456,
+   "end": 37.584,
    "display": "Abonne-toi pour d'autres secrets | de ta maison."
   }
  ]
