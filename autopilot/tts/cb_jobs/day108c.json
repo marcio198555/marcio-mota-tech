@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton frigo ne fabrique pas de froid."
+  },
+  {
+   "id": "s10",
+   "text": "Et toi ? Ton frigo, il est collé au mur ? Écris-le en commentaire."
+  }
+ ]
+}
