@@ -782,3 +782,10 @@ Ce que je change pour les prochains sujets :
 - Whisper : « ne fabrique » parfois entendu « ne s'abrique » (graines 11, 23) ; graine 42 juste. « Et toi, ton frigo » collé → « Et toi ? Ton frigo, … ».
 - Quotas : ZeroGPU gratuit épuisé après 7 images ; Cloudinary 36 crédits sur 50 utilisés ce mois (4 images à 9 crédits). Il reste 14 crédits : économiser, privilégier Hugging Face chaque matin.
 - À juger à 24 h : part de passages (objectif < 32 %) et part regardée (objectif > 30 %) contre la recette 1 (40 % et 20 %).
+
+## 01.12.2026 (soir) — Premiers Reels de la recette 2 publiés le jour même (demande de Marcio)
+- 108 « Ton frigo ne fabrique pas de froid » (38 s, Beko et AEG) et 109 « Quelqu'un chez toi charge son téléphone sous l'oreiller ? » (45 s, consignes de sécurité Apple, marque non dite ni montrée) publiés vers 17 h 40 en Reels d'essai : https://www.instagram.com/reel/Dgabds3APZf/ et https://www.instagram.com/reel/Dgabej6CBm4/ . Ce jour-là : 4 Reels d'essai (83, 103, 108, 109), sur demande explicite de Marcio.
+- Contrôle neuf : images trop dramatiques (grille arrière comme un radiateur incandescent, téléphone sous la couette avec fumée) → remplacées ; « n'arrive plus à s'en débarrasser » → « a plus de mal » ; « dans les normes » limité à « chez ce fabricant » (la source ne parle que de ses appareils) ; autocollant trop large réduit.
+- Whisper : « ne fabrique » parfois entendu « ne s'abrique » (graines 11, 23) ; graine 42 juste. « Et toi, ton frigo » collé → « Et toi ? Ton frigo, … ».
+- Quotas : ZeroGPU gratuit épuisé après 7 images ; Cloudinary 36 crédits sur 50 utilisés ce mois (4 images à 9 crédits). Il reste 14 crédits : économiser, privilégier Hugging Face chaque matin.
+- À juger à 24 h : part de passages (objectif < 32 %) et part regardée (objectif > 30 %) contre la recette 1 (40 % et 20 %).

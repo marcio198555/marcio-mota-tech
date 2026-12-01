@@ -30,6 +30,13 @@ bord), une seule idée, une accroche qui vise quelqu'un de la maison ou une habi
    `CHR.loadArt` / `CHR.backdrop` dans la scène (modèle `days/_ai_demo/scene.js`) : zoom lent, glissement, flèches, cercles,
    chiffres écrits par le moteur. **Jamais de texte, de chiffre, de logo ni de vraie marque dans une image IA.** Si l'outil
    est indisponible : Cloudinary `generate-image` (quota) puis le pont GitHub (lent), comme § 11.6 du RUNBOOK.
+   **Quotas mesurés le 01.12** : Hugging Face ZeroGPU gratuit = environ 7 images par jour, puis « quota exceeded » ;
+   Cloudinary Nano Banana 2 = 9 crédits par image 9:16 (50 par mois), récupérée par le pont (`bridge/urls.txt`). Donc
+   4 à 5 images par vidéo, réutilisées avec des zooms et des cadrages différents. Rejeter toute image avec fumée,
+   flammes ou lueur rouge si la source ne parle que de chaleur (contrôle du 01.12).
+   **Fichier** : les images détaillées donnent des MP4 de plus de 100 Mo (refusés par GitHub) : réencoder
+   `ffmpeg -c:v libx264 -preset slow -crf 21 -maxrate 9M -bufsize 18M -c:a copy -movflags +faststart` avant le commit.
+   `finish.sh` accepte `GAP=0.05` et `TGT=45`. Modèles de scène : `days/day108` (type A) et `days/day109` (type B).
 4. **Accroche (0–1 s)** : l'image de l'objet en plein écran + une phrase choc de 8 mots au plus en très gros, voix dès 0,1 s.
    Pas de duel « toi / ton collègue » obligatoire. Une promesse avant 5 s (« Regarde ce qui se passe vraiment dedans. »).
 5. **Voix** : Chatterbox (§ 11.7) avec `exaggeration` 0,7 (plus vivante), montage `--gap 0.05` ; Whisper obligatoire.
