@@ -1,0 +1,71 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Même salon. Toi, ta télé fait cinquante-cinq pouces."
+  },
+  {
+   "id": "s02",
+   "text": "Ton collègue, soixante-cinq. Son image est plus grande de combien : dix-huit pour cent, ou quarante ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le vrai chiffre. Et ce n'est pas celui de la diagonale."
+  },
+  {
+   "id": "s04",
+   "text": "Un pouce, c'est exactement deux virgule cinquante-quatre centimètres."
+  },
+  {
+   "id": "s05",
+   "text": "Ta télé : cent trente-neuf virgule sept centimètres de diagonale."
+  },
+  {
+   "id": "s06",
+   "text": "La sienne : cent soixante-cinq centimètres."
+  },
+  {
+   "id": "s07",
+   "text": "Sur la diagonale, ton collègue a dix-huit pour cent de plus."
+  },
+  {
+   "id": "s08",
+   "text": "Mais la diagonale, c'est une ligne. L'image, c'est une surface."
+  },
+  {
+   "id": "s09",
+   "text": "En seize neuvièmes, ta télé fait cent vingt-deux centimètres de large, sur soixante-huit."
+  },
+  {
+   "id": "s10",
+   "text": "La sienne : cent quarante-quatre, sur quatre-vingt-un."
+  },
+  {
+   "id": "s11",
+   "text": "Et toi, ta télé, elle fait combien de pouces ? Écris-le en commentaire."
+  },
+  {
+   "id": "s12",
+   "text": "Surface : zéro virgule quatre-vingt-trois mètre carré, contre un virgule seize."
+  },
+  {
+   "id": "s13",
+   "text": "Résultat : presque quarante pour cent d'image en plus. Pour dix pouces seulement."
+  },
+  {
+   "id": "s14",
+   "text": "La surface grandit comme le carré de la diagonale. Avant d'acheter, mesure la largeur du meuble."
+  },
+  {
+   "id": "s15",
+   "text": "Abonne-toi : chaque jour, un chiffre vérifié sur les objets de ta maison."
+  }
+ ]
+}
