@@ -45,12 +45,12 @@
       // image 0 : le frigo ouvert + la phrase choc déjà lisible
       block(ctx, t, 0, S('s03'), () => {
         shot(ctx, t, 'frigo_ouvert', 's01', 's02', { z0: 1.0, z1: 1.18, focus: [0.45, 0.5] });
-        title(ctx, t, undefined, ['TON FRIGO', 'NE FABRIQUE', 'PAS DE FROID'], { y: 330, colors: [WHITE, WHITE, COLD] });
+        title(ctx, t, undefined, ['TON FRIGO', 'NE FABRIQUE', 'PAS DE FROID'], { y: 420, colors: [WHITE, WHITE, COLD] });
         if (t > S('s02')) stamp(ctx, 'IL CHASSE LA CHALEUR 🔥', 520, 1150, t, S('s02') + 0.6, { size: 54, color: HOT });
       });
       block(ctx, t, S('s03'), S('s05'), () => {
         shot(ctx, t, 'frigo_coupe', 's03', 's04', { z0: 1.0, z1: 1.2, focus: [0.62, 0.5] });
-        title(ctx, t, S('s03'), ['REGARDE', 'DEDANS 👀'], { y: 330 });
+        title(ctx, t, S('s03'), ['REGARDE', 'DEDANS 👀'], { y: 420 });
         if (t > S('s04')) {
           stamp(ctx, 'LA CHALEUR DE TES ALIMENTS', 520, 1150, t, S('s04') + 0.3, { size: 46, color: HOT });
           pop(ctx, t, f('s04', 0.4), 300, 900, () => { text(ctx, '→', 0, 0, { size: 200, weight: 900, color: HOT, stroke: 'rgba(5,6,12,0.9)', strokeWidth: 14 }); });
@@ -58,21 +58,21 @@
       });
       block(ctx, t, S('s05'), S('s08'), () => {
         shot(ctx, t, 'frigo_grille', 's05', 's07', { z0: 1.0, z1: 1.22, focus: [0.5, 0.35] });
-        if (t < S('s06')) title(ctx, t, S('s05'), ['REJETÉE', 'PAR L\'ARRIÈRE'], { y: 330, colors: [HOT, WHITE] });
-        else if (t < S('s07')) title(ctx, t, S('s06'), ['DERRIÈRE,', 'ÇA CHAUFFE 🔥'], { y: 330, colors: [WHITE, HOT] });
-        else { title(ctx, t, S('s07'), ["L'AIR CHAUD", 'MONTE'], { y: 330, colors: [WHITE, HOT] }); arrowUp(ctx, 520, 900, t, HOT); }
+        if (t < S('s06')) title(ctx, t, S('s05'), ['REJETÉE', 'PAR L\'ARRIÈRE'], { y: 420, colors: [HOT, WHITE] });
+        else if (t < S('s07')) title(ctx, t, S('s06'), ['DERRIÈRE,', 'ÇA CHAUFFE 🔥'], { y: 420, colors: [WHITE, HOT] });
+        else { title(ctx, t, S('s07'), ["L'AIR CHAUD", 'MONTE'], { y: 420, colors: [WHITE, HOT] }); arrowUp(ctx, 520, 900, t, HOT); }
       });
       block(ctx, t, S('s08'), S('s09'), () => {
         shot(ctx, t, 'frigo_colle', 's08', 's08', { z0: 1.0, z1: 1.12, focus: [0.5, 0.45] });
-        title(ctx, t, S('s08'), ['COLLÉ AU MUR ?'], { y: 330, colors: [HOT] });
+        title(ctx, t, S('s08'), ['COLLÉ AU MUR ?'], { y: 420, colors: [HOT] });
         stamp(ctx, 'LE MOTEUR FORCE', 520, 1080, t, f('s08', 0.4), { size: 56, color: RED });
         stamp(ctx, '+ DE CONSOMMATION', 520, 1200, t, f('s08', 0.7), { size: 50, color: HOT, rot: 0.04 });
       });
       block(ctx, t, S('s09'), S('s10'), () => {
         shot(ctx, t, 'frigo_espace', 's09', 's09', { z0: 1.0, z1: 1.12, focus: [0.5, 0.5] });
-        title(ctx, t, S('s09'), ['AU MOINS', '5 CM'], { y: 330, size: 110, lh: 124, colors: [WHITE, GREEN] });
+        title(ctx, t, S('s09'), ['AU MOINS', '5 CM'], { y: 420, size: 110, lh: 124, colors: [WHITE, GREEN] });
         stamp(ctx, 'DERRIÈRE ET SUR LES CÔTÉS', 520, 1130, t, f('s09', 0.45), { size: 46, color: GREEN });
-        text(ctx, 'CONSEIL DU FABRICANT BEKO', 520, 1230, { size: 36, family: F.mono, weight: 700, color: 'rgba(255,255,255,0.85)', alpha: clamp((t - f('s09', 0.5)) * 3) });
+        text(ctx, 'CONSEIL DU FABRICANT BEKO', 520, 1235, { size: 38, family: F.mono, weight: 700, color: WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 10, alpha: clamp((t - f('s09', 0.5)) * 3) });
       });
       block(ctx, t, S('s10'), S('s11'), () => {
         shot(ctx, t, 'frigo_colle', 's10', 's10', { z0: 1.12, z1: 1.2, focus: [0.5, 0.45] });
@@ -80,7 +80,7 @@
       });
       block(ctx, t, S('s11'), S('s12'), () => {
         shot(ctx, t, 'frigo_ouvert', 's11', 's11', { z0: 1.18, z1: 1.0, focus: [0.45, 0.5] });
-        title(ctx, t, S('s11'), ['IL POUSSE', 'LA CHALEUR', 'DEHORS'], { y: 330, colors: [WHITE, HOT, WHITE] });
+        title(ctx, t, S('s11'), ['IL POUSSE', 'LA CHALEUR', 'DEHORS'], { y: 420, colors: [WHITE, HOT, WHITE] });
       });
       block(ctx, t, S('s12'), END + 1, () => { shot(ctx, t, 'frigo_ouvert', 's12', 's12', { z0: 1.0, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S('s12')); });
       brand(ctx, t);

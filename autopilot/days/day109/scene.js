@@ -44,24 +44,24 @@
       ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, 1080, 1920);
       block(ctx, t, 0, S('s03'), () => {
         shot(ctx, t, 'tel_oreiller', 's01', 's02', { z0: 1.0, z1: 1.2, focus: [0.3, 0.62] });
-        title(ctx, t, undefined, ["QUELQU'UN", 'CHEZ TOI', 'FAIT ÇA ?'], { y: 330, colors: [WHITE, WHITE, HOT] });
+        title(ctx, t, undefined, ["QUELQU'UN", 'CHEZ TOI', 'FAIT ÇA ?'], { y: 420, colors: [WHITE, WHITE, HOT] });
         if (t > S('s02')) stamp(ctx, 'LE FABRICANT RÉPOND', 520, 1150, t, S('s02') + 0.2, { size: 54, color: GOLD });
       });
       block(ctx, t, S('s03'), S('s06'), () => {
         shot(ctx, t, 'tel_chauffe', 's03', 's05', { z0: 1.0, z1: 1.2, focus: [0.5, 0.55] });
-        if (t < S('s04')) title(ctx, t, S('s03'), ['EN CHARGE,', 'ÇA PEUT', 'CHAUFFER 🔥'], { y: 330, colors: [WHITE, WHITE, HOT] });
-        else if (t < S('s05')) { title(ctx, t, S('s04'), ['DANS LES', 'NORMES ✅'], { y: 330, colors: [WHITE, GREEN] }); }
-        else { title(ctx, t, S('s05'), ['MAIS…'], { y: 330, colors: [HOT] }); stamp(ctx, 'CONTACT PROLONGÉ', 520, 1050, t, f('s05', 0.3), { size: 54, color: HOT }); stamp(ctx, '= GÊNE OU BLESSURES', 520, 1170, t, f('s05', 0.6), { size: 50, color: RED, rot: 0.04 }); }
+        if (t < S('s04')) title(ctx, t, S('s03'), ['EN CHARGE,', 'ÇA PEUT', 'CHAUFFER 🔥'], { y: 420, colors: [WHITE, WHITE, HOT] });
+        else if (t < S('s05')) { title(ctx, t, S('s04'), ['DANS LES', 'NORMES ✅'], { y: 420, colors: [WHITE, GREEN] }); }
+        else { title(ctx, t, S('s05'), ['MAIS…'], { y: 420, colors: [HOT] }); stamp(ctx, 'CONTACT PROLONGÉ', 520, 1050, t, f('s05', 0.3), { size: 54, color: HOT }); stamp(ctx, '= GÊNE OU BLESSURES', 520, 1170, t, f('s05', 0.6), { size: 50, color: RED, rot: 0.04 }); }
       });
       block(ctx, t, S('s06'), S('s08'), () => {
         shot(ctx, t, 'tel_couverture', 's06', 's07', { z0: 1.0, z1: 1.18, focus: [0.5, 0.6] });
-        if (t < S('s07')) title(ctx, t, S('s06'), ['NE DORS PAS', 'DESSUS'], { y: 330, colors: [WHITE, RED] });
-        else title(ctx, t, S('s07'), ['NI DESSOUS', 'BRANCHÉ'], { y: 330, colors: [WHITE, RED] });
+        if (t < S('s07')) title(ctx, t, S('s06'), ['NE DORS PAS', 'DESSUS'], { y: 420, colors: [WHITE, RED] });
+        else title(ctx, t, S('s07'), ['NI DESSOUS', 'BRANCHÉ'], { y: 420, colors: [WHITE, RED] });
         tag(t >= S('s07') ? ['COUVERTURE · OREILLER · TON CORPS'] : ['TÉLÉPHONE · CHARGEUR · ADAPTATEUR'], ctx, t, t >= S('s07') ? S('s07') : S('s06'));
       });
       block(ctx, t, S('s08'), S('s09'), () => {
         shot(ctx, t, 'tel_table', 's08', 's08', { z0: 1.0, z1: 1.14, focus: [0.5, 0.6] });
-        title(ctx, t, S('s08'), ['UN ENDROIT', 'AÉRÉ ✅'], { y: 330, colors: [WHITE, GREEN] });
+        title(ctx, t, S('s08'), ['UN ENDROIT', 'AÉRÉ ✅'], { y: 420, colors: [WHITE, GREEN] });
         stamp(ctx, 'LA TABLE DE NUIT, PAS LE LIT', 520, 1150, t, f('s08', 0.5), { size: 46, color: GREEN });
       });
       block(ctx, t, S('s09'), S('s10'), () => {
@@ -70,7 +70,7 @@
       });
       block(ctx, t, S('s10'), S('s11'), () => {
         shot(ctx, t, 'tel_oreiller', 's10', 's10', { z0: 1.2, z1: 1.0, focus: [0.3, 0.62] });
-        title(ctx, t, S('s10'), ["SOUS L'OREILLER ?", 'PLUS JAMAIS', 'EN CHARGE'], { y: 330, colors: [WHITE, RED, WHITE] });
+        title(ctx, t, S('s10'), ["SOUS L'OREILLER ?", 'PLUS JAMAIS', 'EN CHARGE'], { y: 420, colors: [WHITE, RED, WHITE] });
       });
       block(ctx, t, S('s11'), END + 1, () => { shot(ctx, t, 'tel_table', 's11', 's11', { z0: 1.0, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S('s11')); });
       brand(ctx, t);
