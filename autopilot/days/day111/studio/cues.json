@@ -1,0 +1,137 @@
+[
+ {
+  "file": "/home/claude/studio/sfx/impact.wav",
+  "t": 0.02,
+  "db": -12
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 1.324,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/impact.wav",
+  "t": 1.475,
+  "db": -12
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 3.181,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 3.972,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 5.208,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 7.055,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/impact.wav",
+  "t": 7.286,
+  "db": -12
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 9.876,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 11.855,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 14.873,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 16.916,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 20.031,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 21.549,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/impact.wav",
+  "t": 21.738,
+  "db": -12
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 23.875,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 25.871,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 28.914,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 30.67,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 33.353,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 35.088,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 37.74,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 39.77,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/impact.wav",
+  "t": 40.024,
+  "db": -12
+ },
+ {
+  "file": "/home/claude/studio/sfx/whoosh.wav",
+  "t": 42.865,
+  "db": -17
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 43.115,
+  "db": -15
+ },
+ {
+  "file": "/home/claude/studio/sfx/ui_pop.wav",
+  "t": 43.649,
+  "db": -15
+ }
+]

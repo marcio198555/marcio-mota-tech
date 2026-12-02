@@ -1,0 +1,89 @@
+{
+ "duration": 45.1,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Sur cinq, ton radiateur ne chauffe pas plus vite.",
+   "start": 0.12,
+   "end": 2.771,
+   "display": "Sur 5, ton radiateur | ne chauffe pas plus vite."
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dans la vanne.",
+   "start": 2.821,
+   "end": 4.851,
+   "display": "Regarde ce qui se passe | vraiment dans la vanne."
+  },
+  {
+   "id": "s03",
+   "text": "Dans la tête du robinet, un petit mécanisme se dilate avec la chaleur.",
+   "start": 4.901,
+   "end": 8.937,
+   "display": "Dans la tête du robinet, | un petit mécanisme | se dilate avec la chaleur."
+  },
+  {
+   "id": "s04",
+   "text": "La pièce se réchauffe ? Il gonfle, et ferme l'arrivée d'eau chaude.",
+   "start": 8.987,
+   "end": 13.339,
+   "display": "La pièce se réchauffe ? | Il gonfle, et ferme | l'arrivée d'eau chaude."
+  },
+  {
+   "id": "s05",
+   "text": "La pièce refroidit ? Il se rétracte, et l'eau chaude passe.",
+   "start": 13.389,
+   "end": 16.836,
+   "display": "La pièce refroidit ? | Il se rétracte, | et l'eau chaude passe."
+  },
+  {
+   "id": "s06",
+   "text": "Les chiffres ne règlent donc pas une puissance, mais une température.",
+   "start": 16.886,
+   "end": 21.129,
+   "display": "Les chiffres ne règlent donc pas | une puissance, | mais une température."
+  },
+  {
+   "id": "s07",
+   "text": "Sur trois, environ vingt degrés. Sur quatre, environ vingt-deux.",
+   "start": 21.179,
+   "end": 24.887,
+   "display": "Sur 3, environ 20 degrés. | Sur 4, environ 22."
+  },
+  {
+   "id": "s08",
+   "text": "Si ta pièce est froide, sur trois, le radiateur chauffe déjà à fond.",
+   "start": 24.937,
+   "end": 28.471,
+   "display": "Si ta pièce est froide, sur 3, | le radiateur chauffe déjà à fond."
+  },
+  {
+   "id": "s09",
+   "text": "Sur cinq, il ne chauffe pas plus vite : il s'arrête juste plus tard, et plus chaud.",
+   "start": 28.521,
+   "end": 33.524,
+   "display": "Sur 5, il ne chauffe pas plus vite : | il s'arrête juste plus tard, | et plus chaud."
+  },
+  {
+   "id": "s10",
+   "text": "Et quand tu ouvres la fenêtre, ferme la vanne : sinon, elle chauffe à fond pour rien.",
+   "start": 33.574,
+   "end": 38.636,
+   "display": "Et quand tu ouvres la fenêtre, | ferme la vanne : | sinon, elle chauffe à fond pour rien."
+  },
+  {
+   "id": "s11",
+   "text": "Alors, ton radiateur sur cinq ? Remets-le sur trois.",
+   "start": 38.686,
+   "end": 42.907,
+   "display": "Alors, ton radiateur sur 5 ? | Remets-le sur 3."
+  },
+  {
+   "id": "s12",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 42.957,
+   "end": 44.85,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison."
+  }
+ ]
+}

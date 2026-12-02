@@ -277,3 +277,5 @@ autopilot/vo/day111c_s06.wav
 autopilot/vo/day111c_s09.wav
 autopilot/vo/day111d_s06.wav
 autopilot/vo/day111d_s09.wav
+autopilot/vo/day110ig_vo2.wav
+autopilot/vo/day111ig_vo2.wav
