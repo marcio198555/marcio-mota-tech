@@ -1,0 +1,19 @@
+{
+ "display": {
+  "s01": "Quelqu'un chez toi | laisse l'enrouleur enroulé ?",
+  "s02": "Regarde ce que dit | le fabricant lui-même.",
+  "s03": "Un câble enroulé chauffe | au centre de la bobine : | la chaleur reste coincée.",
+  "s04": "Sur l'étiquette, il y a | deux puissances : | câble enroulé, et câble déroulé.",
+  "s05": "Chez ce fabricant, en général : | 1 000 watts enroulé, | 3 500 déroulé.",
+  "s06": "Pour tailler la haie, | 500 à 700 watts : ça passe.",
+  "s07": "Une tondeuse, | plus de 1 500 watts : | il faut tout dérouler.",
+  "s08": "Sinon, une sécurité | coupe le courant vers 65 degrés.",
+  "s09": "Sans cette sécurité, | la gaine du câble peut fondre, | jusqu'au départ de feu.",
+  "s11": "Alors, l'enrouleur à moitié enroulé ? | Regarde l'étiquette, | et déroule tout.",
+  "s12": "Abonne-toi pour d'autres secrets | de ta maison."
+ },
+ "title": "Laisser l'enrouleur enroulé ?",
+ "slug": "enrouleur",
+ "format": "recette2-B",
+ "note": "s10 (question commentaire) retiré au montage : voix trop longue"
+}

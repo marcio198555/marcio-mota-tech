@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Sur cinq, ton radiateur ne chauffe pas plus vite."
+  },
+  {
+   "id": "s10",
+   "text": "Et quand tu ouvres la fenêtre, ferme la vanne : sinon, elle chauffe à fond pour rien."
+  }
+ ]
+}

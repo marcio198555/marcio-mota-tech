@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s06",
+   "text": "Pour tailler la haie, cinq cents à sept cents watts : ça passe."
+  },
+  {
+   "id": "s09",
+   "text": "Sans cette sécurité, la gaine du câble peut fondre, jusqu'au départ de feu."
+  }
+ ]
+}
