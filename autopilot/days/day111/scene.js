@@ -50,7 +50,7 @@
     draw(ctx, t) {
       ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, 1080, 1920);
       block(ctx, t, 0, S('s03'), () => {
-        shot(ctx, t, 'enr_enroule', 's01', 's02', { z0: 1.0, z1: 1.18, focus: [0.62, 0.6] });
+        shot(ctx, t, 'enr_enroule', 's01', 's02', { z0: 1.0, z1: 1.18, focus: [0.45, 0.62] });
         title(ctx, t, undefined, ["QUELQU'UN CHEZ TOI", "LAISSE L'ENROULEUR", 'ENROULÉ ?'], { y: 400, size: 80, lh: 96, colors: [WHITE, WHITE, HOT] });
         if (t > S('s02')) stamp(ctx, 'LE FABRICANT RÉPOND', 520, 1150, t, S('s02') + 0.2, { size: 54, color: GOLD });
       });
@@ -59,7 +59,7 @@
         title(ctx, t, S('s03'), ['ÇA CHAUFFE', 'AU CENTRE'], { y: 400, colors: [WHITE, HOT] });
       });
       block(ctx, t, S('s04'), S('s06'), () => {
-        shot(ctx, t, 'enr_enroule', 's04', 's05', { z0: 1.12, z1: 1.3, focus: [0.62, 0.6] });
+        shot(ctx, t, 'enr_enroule', 's04', 's05', { z0: 1.12, z1: 1.3, focus: [0.45, 0.62] });
         if (t < S('s05')) title(ctx, t, S('s04'), ['2 PUISSANCES', "SUR L'ÉTIQUETTE"], { y: 400, colors: [GOLD, WHITE] });
         else {
           title(ctx, t, S('s05'), ['ENROULÉ : 1 000 W'], { y: 380, size: 84, colors: [RED] });
@@ -78,7 +78,7 @@
         else { title(ctx, t, S('s09'), ['SANS ELLE :', 'LA GAINE PEUT FONDRE'], { y: 400, colors: [WHITE, HOT] }); stamp(ctx, 'RISQUE DE FEU', 520, 1150, t, f('s09', 0.5), { size: 58, color: RED }); }
       });
       block(ctx, t, S('s11'), S('s12'), () => {
-        shot(ctx, t, 'enr_enroule', 's11', 's11', { z0: 1.18, z1: 1.0, focus: [0.62, 0.6] });
+        shot(ctx, t, 'enr_enroule', 's11', 's11', { z0: 1.18, z1: 1.0, focus: [0.45, 0.62] });
         title(ctx, t, S('s11'), ["REGARDE L'ÉTIQUETTE", 'DÉROULE TOUT'], { y: 400, size: 84, lh: 110, colors: [WHITE, GREEN] });
       });
       block(ctx, t, S('s12'), END + 1, () => { shot(ctx, t, 'enr_enroule', 's12', 's12', { z0: 1.0, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S('s12')); });

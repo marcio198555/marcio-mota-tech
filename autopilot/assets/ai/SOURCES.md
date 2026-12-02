@@ -22,8 +22,9 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | tel_oreiller | idem | 01.12.2026 | 109 | chambre de nuit, téléphone qui charge contre l'oreiller, lueur orange | jour 109 ; quota ZeroGPU gratuit épuisé après 7 images ce jour-là |
 | frigo_arriere | Nano Banana 2 via Cloudinary (9 crédits) | 01.12.2026 | — | arrière d'un frigo blanc, grille du condenseur, léger halo de chaleur, sans flamme ni fumée | remplace frigo_grille (rejetée au contrôle : radiateur incandescent) |
 | rad_vanne | GPT Image 2 via Cloudinary (3 crédits) | 02.12.2026 | — | radiateur blanc, tête thermostatique lisse sans marquage, salon d'hiver | jour 110 ; ZeroGPU épuisé ce matin-là |
-| enr_enroule | GPT Image 2 via Cloudinary (3 crédits) | 02.12.2026 | — | enrouleur bleu encore enroulé, branché au mur, aspirateur branché dessus, atelier | jour 111 |
+| enr_enroule | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | enrouleur bleu encore enroulé, un seul cordon branché au moyeu | jour 111 ; remplace la version GPT Image 2 (branchements incohérents, rejetée au contrôle) |
 | rad_coupe | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | coupe d'une tête thermostatique, soufflet doré qui pousse la tige | jour 110 |
 | rad_fenetre | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | fenêtre d'hiver, radiateur dessous, vagues de chaleur vers la vitre | jour 110 |
 | enr_bobine | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | bobine de câble orange enroulée, fond clair (la lueur de chaleur est dessinée par le moteur) | jour 111 |
 | enr_jardin | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | jardin, enrouleur, câble orange sur la pelouse jusqu'à une tondeuse verte | jour 111 |
+| enr_taille | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | taille-haie posé sur la pelouse devant une haie | jour 111 |
