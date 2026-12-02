@@ -1,0 +1,22 @@
+{
+ "job": "day110c",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Sur cinq, ton radiateur ne chauffe pas plus vite.",
+   "file": "s01.wav",
+   "duration": 4.16,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Et quand tu ouvres la fenêtre, ferme la vanne : sinon, elle chauffe à fond pour rien.",
+   "file": "s10.wav",
+   "duration": 6.16,
+   "rate": 24000
+  }
+ ],
+ "total": 10.32
+}
