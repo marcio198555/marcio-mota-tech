@@ -1,0 +1,59 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton radiateur ne chauffe pas plus vite sur cinq."
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dans la vanne."
+  },
+  {
+   "id": "s03",
+   "text": "Dans la tête du robinet, un petit mécanisme se dilate avec la chaleur."
+  },
+  {
+   "id": "s04",
+   "text": "La pièce se réchauffe ? Il gonfle, et ferme l'arrivée d'eau chaude."
+  },
+  {
+   "id": "s05",
+   "text": "La pièce refroidit ? Il se rétracte, et l'eau chaude passe."
+  },
+  {
+   "id": "s06",
+   "text": "Les chiffres ne règlent donc pas une puissance, mais une température."
+  },
+  {
+   "id": "s07",
+   "text": "Sur trois, environ vingt degrés. Sur quatre, environ vingt-deux."
+  },
+  {
+   "id": "s08",
+   "text": "Si ta pièce est froide, sur trois, le radiateur chauffe déjà à fond."
+  },
+  {
+   "id": "s09",
+   "text": "Sur cinq, il ne chauffe pas plus vite : il s'arrête juste plus tard, et plus chaud."
+  },
+  {
+   "id": "s10",
+   "text": "Et quand tu aères, ferme la vanne : sinon, elle chauffe à fond pour la fenêtre."
+  },
+  {
+   "id": "s11",
+   "text": "Alors, ton radiateur sur cinq ? Remets-le sur trois."
+  },
+  {
+   "id": "s12",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}

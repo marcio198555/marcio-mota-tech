@@ -7,3 +7,5 @@ day109_chauffe.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796139315/
 day109_couverture.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796139328/tiktok-autopilot/ai/day109_couverture.png
 day109_table.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796139342/tiktok-autopilot/ai/day109_table.png
 day108_arriere.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1796142119/tiktok-autopilot/ai/day108_arriere.png
+day110_radiateur.png https://upload-us-east-1.cloudinary.com/v2/qvn2mlgf/uploads/30257fd626e4f712ed4964b07a0c2cdd/stream
+day111_enrouleur.png https://upload-us-east-1.cloudinary.com/v2/qvn2mlgf/uploads/3302af5e01cda6a910896dc08a1d279c/stream

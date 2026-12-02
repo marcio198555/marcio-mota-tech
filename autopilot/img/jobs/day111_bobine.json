@@ -1,0 +1,8 @@
+{
+ "prompt": "Stylized 3D animated film look, Pixar-like render, soft warm light, bright colorful. Cutaway cross-section view of an electric cable reel drum with many tight layers of wound orange cable, the innermost layers at the center glowing warm orange red from heat, outer layers normal, clean technical cutaway like a science museum model, light grey background, no flames, no smoke. Vertical composition, empty space at top and bottom. No text, no letters, no numbers, no logo, no markings.",
+ "w": 576,
+ "h": 1024,
+ "steps": 8,
+ "seed": 11,
+ "cut": false
+}
