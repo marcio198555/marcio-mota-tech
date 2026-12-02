@@ -25,3 +25,5 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | enr_enroule | GPT Image 2 via Cloudinary (3 crédits) | 02.12.2026 | — | enrouleur bleu encore enroulé, branché au mur, aspirateur branché dessus, atelier | jour 111 |
 | rad_coupe | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | coupe d'une tête thermostatique, soufflet doré qui pousse la tige | jour 110 |
 | rad_fenetre | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | fenêtre d'hiver, radiateur dessous, vagues de chaleur vers la vitre | jour 110 |
+| enr_bobine | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | bobine de câble orange enroulée, fond clair (la lueur de chaleur est dessinée par le moteur) | jour 111 |
+| enr_jardin | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | jardin, enrouleur, câble orange sur la pelouse jusqu'à une tondeuse verte | jour 111 |

@@ -38,6 +38,12 @@
     const p = 1 + 0.05 * Math.sin((t - t0) * 7);
     pop(ctx, t, t0 + 0.35, 520, 1060, () => { ctx.scale(p, p); roundRect(ctx, -230, -58, 460, 116, 58); ctx.fillStyle = RED; ctx.fill(); text(ctx, 'ABONNE-TOI', 0, 2, { size: 56, weight: 900, color: WHITE }); });
   }
+  function heat(ctx, t, x, y) {
+    const p = 0.75 + 0.25 * Math.sin(t * 5);
+    const g = ctx.createRadialGradient(x, y, 10, x, y, 300);
+    g.addColorStop(0, `rgba(255,120,40,${0.55 * p})`); g.addColorStop(0.5, `rgba(255,80,20,${0.25 * p})`); g.addColorStop(1, 'rgba(255,60,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 300, y - 300, 600, 600);
+  }
   window.SCENE = {
     duration: END,
     load: () => Promise.all([CHR.load(['thinking_face']), CHR.loadArt(['enr_enroule', 'enr_bobine', 'enr_jardin'])]),
@@ -49,7 +55,7 @@
         if (t > S('s02')) stamp(ctx, 'LE FABRICANT RÉPOND', 520, 1150, t, S('s02') + 0.2, { size: 54, color: GOLD });
       });
       block(ctx, t, S('s03'), S('s04'), () => {
-        shot(ctx, t, 'enr_bobine', 's03', 's03', { z0: 1.0, z1: 1.2, focus: [0.5, 0.5] });
+        shot(ctx, t, 'enr_bobine', 's03', 's03', { z0: 1.0, z1: 1.2, focus: [0.6, 0.55] }); heat(ctx, t, 560, 960);
         title(ctx, t, S('s03'), ['ÇA CHAUFFE', 'AU CENTRE'], { y: 400, colors: [WHITE, HOT] });
       });
       block(ctx, t, S('s04'), S('s06'), () => {
@@ -62,12 +68,12 @@
         }
       });
       block(ctx, t, S('s06'), S('s08'), () => {
-        shot(ctx, t, 'enr_jardin', 's06', 's07', { z0: 1.0, z1: 1.16, focus: [0.5, 0.6] });
+        shot(ctx, t, 'enr_jardin', 's06', 's07', { z0: 1.0, z1: 1.16, focus: [0.5, 0.42] });
         if (t < S('s07')) { title(ctx, t, S('s06'), ['TAILLE-HAIE', '500 – 700 W'], { y: 400, colors: [WHITE, GREEN] }); stamp(ctx, 'ÇA PASSE ✓', 520, 1150, t, f('s06', 0.5), { size: 56, color: GREEN }); }
         else { title(ctx, t, S('s07'), ['TONDEUSE', '+ DE 1 500 W'], { y: 400, colors: [WHITE, HOT] }); stamp(ctx, 'TOUT DÉROULER', 520, 1150, t, f('s07', 0.5), { size: 58, color: GOLD }); }
       });
       block(ctx, t, S('s08'), S('s11'), () => {
-        shot(ctx, t, 'enr_bobine', 's08', 's09', { z0: 1.2, z1: 1.05, focus: [0.5, 0.5] });
+        shot(ctx, t, 'enr_bobine', 's08', 's09', { z0: 1.2, z1: 1.05, focus: [0.6, 0.55] }); heat(ctx, t, 560, 960);
         if (t < S('s09')) { title(ctx, t, S('s08'), ['SÉCURITÉ :', 'COUPURE VERS 65 °C'], { y: 400, size: 88, lh: 104, colors: [WHITE, GOLD] }); }
         else { title(ctx, t, S('s09'), ['SANS ELLE :', 'LA GAINE FOND'], { y: 400, colors: [WHITE, HOT] }); stamp(ctx, 'RISQUE DE FEU', 520, 1150, t, f('s09', 0.5), { size: 58, color: RED }); }
       });
