@@ -1,0 +1,15 @@
+{
+ "job": "day111e",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s08",
+   "text": "Ses enrouleurs ont une sécurité qui coupe le courant vers soixante-cinq degrés.",
+   "file": "s08.wav",
+   "duration": 4.92,
+   "rate": 24000
+  }
+ ],
+ "total": 4.92
+}
