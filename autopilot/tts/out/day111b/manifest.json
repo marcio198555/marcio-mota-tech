@@ -1,0 +1,22 @@
+{
+ "job": "day111b",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s06",
+   "text": "Pour tailler la haie, cinq cents à sept cents watts : ça passe.",
+   "file": "s06.wav",
+   "duration": 4.32,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Sans cette sécurité, la gaine du câble peut fondre, jusqu'au départ de feu.",
+   "file": "s09.wav",
+   "duration": 5.72,
+   "rate": 24000
+  }
+ ],
+ "total": 10.04
+}
