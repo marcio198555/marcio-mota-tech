@@ -838,6 +838,16 @@
    "note": "publié le jour même à la demande de Marcio",
    "publie_le": "2026-12-01T17:41+01:00",
    "permalink": "https://www.instagram.com/reel/Dgabej6CBm4/"
+  },
+  {
+   "id": "day110",
+   "prevu": "2026-12-06T11:00",
+   "source": "autopilot jour 110 (recette 2, A)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796211893/tiktok-autopilot/reels/day110_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Ton radiateur sur 5 : il chauffe vraiment plus vite ?\n\nServices cantonaux de l'énergie (energie-environnement.ch) : dans la vanne thermostatique, « un petit mécanisme qui se dilate ou se contracte en fonction de la température ambiante » ouvre ou referme l'arrivée d'eau chaude. Les chiffres règlent une température : environ 19-20 °C sur 3, 22 °C sur 4 (valeurs indicatives, selon la vanne) ; 5 = ouverture complète. Quand la pièce refroidit, la vanne laisse passer davantage d'eau chaude ; fenêtre ouverte, elle fait chauffer le radiateur à fond : on la ferme quand on aère.\n\nManuel Danfoss (RA 2000) : la butée maximale correspond à environ 26 °C, et le repère 5 « n'est pas économique ».\n\nVoix de synthèse. Images générées par IA.\n\nEnvoie-la à celui qui met tous les radiateurs sur 5.\n\n#vannethermostatique #chauffage #astucemaison #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi"
   }
  ]
 }
