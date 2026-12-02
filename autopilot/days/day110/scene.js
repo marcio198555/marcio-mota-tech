@@ -5,7 +5,7 @@
   const { RED, GOLD, GREEN, WHITE, f, pop, stamp, panel, comment } = KIT;
   const HOT = '#ff8a3d', COLD = '#6fd3ff';
   const END = E('s12') + 0.6;
-  function src(ctx, t, t0, s, y) { text(ctx, s, 520, y || 1250, { size: 36, family: F.mono, weight: 700, color: WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 10, alpha: clamp((t - t0) * 3) }); }
+  function src(ctx, t, t0, s, y) { text(ctx, s, 520, y || 1250, { size: 44, family: F.mono, weight: 700, color: WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 10, alpha: clamp((t - t0) * 3) }); }
   // décor plein écran : zoom lent pendant le segment, voile en haut et en bas pour lire le texte
   function shot(ctx, t, name, id0, id1, o = {}) {
     CHR.backdrop(ctx, t - S(id0), name, { dur: Math.max(1, E(id1) - S(id0)), z0: o.z0 ?? 1.02, z1: o.z1 ?? 1.16, focus: o.focus || [0.5, 0.55] });
@@ -17,7 +17,7 @@
   function title(ctx, t, t0, lines, o = {}) {
     const k = t0 === undefined ? 1 : ease.back(prog(t, t0, 0.3)); if (k <= 0.001) return;
     ctx.save(); ctx.translate(520, o.y || 360); ctx.scale(k, k);
-    lines.forEach((ln, i) => text(ctx, ln, 0, i * (o.lh || 108), { size: o.size || 96, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 900 }));
+    lines.forEach((ln, i) => text(ctx, ln, 0, i * (o.lh || 108), { size: o.size || 96, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 800 }));
     ctx.restore();
   }
   function arrowUp(ctx, x, y, t, col) {
@@ -40,7 +40,7 @@
   }
   window.SCENE = {
     duration: END,
-    load: () => Promise.all([CHR.load(['thinking_face']), CHR.loadArt(['rad_vanne', 'rad_coupe', 'rad_fenetre'])]),
+    load: () => Promise.all([CHR.load(['thinking_face']), CHR.loadArt(['rad_vanne', 'rad_coupe'])]),
     draw(ctx, t) {
       ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, 1080, 1920);
       block(ctx, t, 0, S('s03'), () => {
@@ -73,7 +73,7 @@
         }
       });
       block(ctx, t, S('s10'), S('s11'), () => {
-        shot(ctx, t, 'rad_fenetre', 's10', 's10', { z0: 1.0, z1: 1.14, focus: [0.5, 0.62] });
+        shot(ctx, t, 'rad_vanne', 's10', 's10', { z0: 1.0, z1: 1.2, focus: [0.5, 0.35] });
         title(ctx, t, S('s10'), ['FENÊTRE OUVERTE ?', 'FERME LA VANNE'], { y: 400, colors: [COLD, GOLD] });
         stamp(ctx, 'SINON : À FOND POUR RIEN', 520, 1150, t, f('s10', 0.5), { size: 44, color: HOT });
       });
