@@ -64,7 +64,7 @@
         else {
           title(ctx, t, S('s05'), ['ENROULÉ : 1 000 W'], { y: 380, size: 84, colors: [RED] });
           title(ctx, t, f('s05', 0.55), ['DÉROULÉ : 3 500 W'], { y: 500, size: 84, colors: [GREEN] });
-          src(ctx, t, f('s05', 0.4), 'EN GÉNÉRAL, CHEZ CE FABRICANT', 1150);
+          src(ctx, t, f('s05', 0.4), 'EN GÉNÉRAL, CHEZ CE FABRICANT', 1240);
         }
       });
       block(ctx, t, S('s06'), S('s08'), () => {
