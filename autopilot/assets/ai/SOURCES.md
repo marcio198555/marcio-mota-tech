@@ -34,3 +34,4 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | mp_strip | idem | 03.12.2026 | 134 | multiprise blanche au sol, deux fiches, devant un canapé | jour 113 ; la chaleur est dessinée par le moteur. Quota ZeroGPU épuisé après 8 essais (2 refusés par le filtre : mots « ice crystals » et « fire » dans le prompt) |
 | day112_plat | Z-Image-Turbo (pont GitHub, Apache 2.0) | 03.12.2026 | 11 | part de lasagne épaisse, bords gratinés, cœur pâle bleuté | jour 112 |
 | day113_cascade | Z-Image-Turbo (pont GitHub, Apache 2.0) | 03.12.2026 | 11 | multiprise blanche au sol avec plusieurs fiches, salon (pas de vraie cascade : le modèle n'a dessiné qu'une multiprise) | jour 113 |
+| day113_separe | Z-Image-Turbo (pont GitHub, Apache 2.0) | 03.12.2026 | 11 | bouilloire et machine à café, chacune branchée sur sa propre prise murale | jour 113 |
