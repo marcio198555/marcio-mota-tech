@@ -5,7 +5,7 @@
   const { RED, GOLD, GREEN, WHITE, f, pop, stamp, panel, comment } = KIT;
   const HOT = '#ff8a3d', COLD = '#6fd3ff';
   const END = E(LAST) + 0.6;
-  function src(ctx, t, t0, s, y) { text(ctx, s, 520, y || 1250, { size: 44, family: F.mono, weight: 700, color: WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 10, alpha: clamp((t - t0) * 3) }); }
+  function src(ctx, t, t0, s, y, sz) { text(ctx, s, 520, y || 1250, { size: sz || 48, family: F.mono, weight: 700, color: WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 10, alpha: clamp((t - t0) * 3) }); }
   // décor plein écran : zoom lent pendant le segment, voile en haut et en bas pour lire le texte
   function shot(ctx, t, name, id0, id1, o = {}) {
     CHR.backdrop(ctx, t - S(id0), name, { dur: Math.max(1, E(id1) - S(id0)), z0: o.z0 ?? 1.02, z1: o.z1 ?? 1.16, focus: o.focus || [0.5, 0.55] });
@@ -33,7 +33,7 @@
     panel(ctx, -420, -170, 840, 340, { r: 40, border: GOLD, lw: 4, bg: 'rgba(8,12,22,0.86)' });
     text(ctx, "D'AUTRES SECRETS", 0, -60, { size: 66, weight: 900, color: WHITE, maxWidth: 780 });
     text(ctx, 'DE TA MAISON', 0, 30, { size: 66, weight: 900, color: GOLD, maxWidth: 780 });
-    text(ctx, 'je mesure tout', 0, 112, { size: 40, family: F.mono, weight: 700, color: 'rgba(255,255,255,0.8)' });
+    text(ctx, 'je mesure tout', 0, 112, { size: 46, family: F.mono, weight: 700, color: 'rgba(255,255,255,0.8)' });
     ctx.restore();
     const p = 1 + 0.05 * Math.sin((t - t0) * 7);
     pop(ctx, t, t0 + 0.35, 520, 1060, () => { ctx.scale(p, p); roundRect(ctx, -230, -58, 460, 116, 58); ctx.fillStyle = RED; ctx.fill(); text(ctx, 'ABONNE-TOI', 0, 2, { size: 56, weight: 900, color: WHITE }); });
@@ -52,7 +52,7 @@
       ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, 1080, 1920);
       const SEP = HAS_SEP ? 'day113_separe' : 'mp_cuisine', CAS = HAS_CAS ? 'day113_cascade' : 'mp_strip';
       block(ctx, t, 0, S('s03'), () => {
-        shot(ctx, t, 'mp_cuisine', 's01', 's02', { z0: 1.0, z1: 1.2, focus: [0.55, 0.68] });
+        shot(ctx, t, 'mp_cuisine', 's01', 's02', { z0: 1.04, z1: 1.2, focus: [0.55, 0.68] });
         title(ctx, t, undefined, ["QUELQU'UN CHEZ TOI", 'BRANCHE TOUT', 'SUR UNE MULTIPRISE ?'], { y: 400, size: 80, lh: 96, colors: [WHITE, WHITE, HOT] });
         if (t > S('s02')) stamp(ctx, 'CE QU\'ELLE SUPPORTE 👀', 520, 1150, t, S('s02') + 0.2, { size: 52, color: GOLD });
       });
@@ -74,20 +74,20 @@
         else { title(ctx, t, S('s07'), ['QUELQUES MINUTES', 'POUR SURCHAUFFER'], { y: 400, size: 86, lh: 104, colors: [HOT, WHITE] }); }
       });
       block(ctx, t, S('s08'), S('s09'), () => {
-        shot(ctx, t, SEP, 's08', 's08', { z0: 1.0, z1: 1.16, focus: [0.5, 0.6] });
+        shot(ctx, t, SEP, 's08', 's08', { z0: 1.04, z1: 1.16, focus: [0.5, 0.6] });
         title(ctx, t, S('s08'), ['CUISINE :', 'UN APPAREIL', 'PAR PRISE'], { y: 380, size: 96, lh: 110, colors: [WHITE, GREEN, GREEN] });
         src(ctx, t, f('s08', 0.5), 'CONSEIL DU CIPI (SUISSE)', 1180);
       });
       block(ctx, t, S('s09'), S('s10'), () => {
-        shot(ctx, t, CAS, 's09', 's09', { z0: 1.0, z1: 1.18, focus: [0.5, 0.65] });
+        shot(ctx, t, CAS, 's09', 's09', { z0: 1.04, z1: 1.18, focus: [0.5, 0.65] });
         title(ctx, t, S('s09'), ['JAMAIS', 'EN CASCADE'], { y: 400, size: 104, lh: 120, colors: [RED, WHITE] });
         stamp(ctx, 'MULTIPRISE ✕ MULTIPRISE', 520, 1150, t, f('s09', 0.45), { size: 46, color: RED });
       });
       block(ctx, t, S('s10'), S('s11'), () => {
-        shot(ctx, t, 'mp_cuisine', 's10', 's10', { z0: 1.2, z1: 1.0, focus: [0.55, 0.68] });
+        shot(ctx, t, 'mp_cuisine', 's10', 's10', { z0: 1.2, z1: 1.04, focus: [0.55, 0.68] });
         title(ctx, t, S('s10'), ['ET CHEZ TOI,', 'MÊME MULTIPRISE ?'], { y: 400, size: 88, lh: 106, colors: [WHITE, HOT] });
       });
-      block(ctx, t, S('s11'), END + 1, () => { shot(ctx, t, 'mp_cuisine', 's11', 's11', { z0: 1.0, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S('s11')); });
+      block(ctx, t, S('s11'), END + 1, () => { shot(ctx, t, 'mp_cuisine', 's11', 's11', { z0: 1.04, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S('s11')); });
       brand(ctx, t);
       captions(ctx, t, { y: 1400, size: 62, maxWidth: 820, x: 520 });
     }
