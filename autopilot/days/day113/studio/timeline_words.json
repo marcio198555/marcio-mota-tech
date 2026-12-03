@@ -1,0 +1,734 @@
+{
+ "duration": 45.046,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi branche la bouilloire et le café sur la même multiprise ?",
+   "start": 0.12,
+   "end": 4.557,
+   "display": "Quelqu'un chez toi branche | la bouilloire et le café | sur la même multiprise ?",
+   "words": [
+    [
+     0.13,
+     0.805,
+     "Quelqu'un"
+    ],
+    [
+     0.805,
+     1.03,
+     "chez"
+    ],
+    [
+     1.03,
+     1.255,
+     "toi"
+    ],
+    [
+     1.255,
+     1.48,
+     "branche"
+    ],
+    [
+     1.65,
+     1.65,
+     "|"
+    ],
+    [
+     1.65,
+     1.855,
+     "la"
+    ],
+    [
+     1.855,
+     2.266,
+     "bouilloire"
+    ],
+    [
+     2.58,
+     2.702,
+     "et"
+    ],
+    [
+     2.702,
+     2.907,
+     "le"
+    ],
+    [
+     2.907,
+     3.318,
+     "café"
+    ],
+    [
+     3.318,
+     3.318,
+     "|"
+    ],
+    [
+     3.318,
+     3.523,
+     "sur"
+    ],
+    [
+     3.523,
+     3.728,
+     "la"
+    ],
+    [
+     3.728,
+     3.934,
+     "même"
+    ],
+    [
+     3.934,
+     4.55,
+     "multiprise ?"
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce que ta multiprise supporte vraiment.",
+   "start": 4.607,
+   "end": 8.307,
+   "display": "Regarde ce que ta multiprise | supporte vraiment.",
+   "words": [
+    [
+     4.62,
+     5.129,
+     "Regarde"
+    ],
+    [
+     5.129,
+     5.384,
+     "ce"
+    ],
+    [
+     5.384,
+     5.638,
+     "que"
+    ],
+    [
+     5.638,
+     5.893,
+     "ta"
+    ],
+    [
+     5.893,
+     6.656,
+     "multiprise"
+    ],
+    [
+     6.656,
+     6.656,
+     "|"
+    ],
+    [
+     6.656,
+     7.795,
+     "supporte"
+    ],
+    [
+     7.795,
+     8.31,
+     "vraiment."
+    ]
+   ]
+  },
+  {
+   "id": "s03",
+   "text": "En général, une multiprise est faite pour deux mille trois cents watts, pas plus.",
+   "start": 8.357,
+   "end": 12.775,
+   "display": "En général, une multiprise | est faite pour 2300 watts, | pas plus.",
+   "words": [
+    [
+     8.37,
+     8.594,
+     "En"
+    ],
+    [
+     8.594,
+     9.268,
+     "général,"
+    ],
+    [
+     9.268,
+     9.492,
+     "une"
+    ],
+    [
+     9.492,
+     10.165,
+     "multiprise"
+    ],
+    [
+     10.165,
+     10.165,
+     "|"
+    ],
+    [
+     10.165,
+     10.389,
+     "est"
+    ],
+    [
+     10.389,
+     10.614,
+     "faite"
+    ],
+    [
+     10.614,
+     10.838,
+     "pour"
+    ],
+    [
+     10.838,
+     11.736,
+     "2300"
+    ],
+    [
+     11.92,
+     12.06,
+     "watts,"
+    ],
+    [
+     12.22,
+     12.22,
+     "|"
+    ],
+    [
+     12.22,
+     12.495,
+     "pas"
+    ],
+    [
+     12.495,
+     12.77,
+     "plus."
+    ]
+   ]
+  },
+  {
+   "id": "s04",
+   "text": "Une bouilloire, c'est environ deux mille watts. Une machine à café, mille quatre cents.",
+   "start": 12.825,
+   "end": 16.969,
+   "display": "Une bouilloire, c'est environ 2000 watts. | Une machine à café, 1400.",
+   "words": [
+    [
+     12.82,
+     13.012,
+     "Une"
+    ],
+    [
+     13.012,
+     13.395,
+     "bouilloire,"
+    ],
+    [
+     13.395,
+     13.779,
+     "c'est"
+    ],
+    [
+     13.779,
+     14.355,
+     "environ"
+    ],
+    [
+     14.355,
+     14.738,
+     "2000"
+    ],
+    [
+     14.738,
+     15.04,
+     "watts."
+    ],
+    [
+     15.3,
+     15.3,
+     "|"
+    ],
+    [
+     15.3,
+     15.486,
+     "Une"
+    ],
+    [
+     15.486,
+     15.857,
+     "machine"
+    ],
+    [
+     15.857,
+     16.042,
+     "à"
+    ],
+    [
+     16.042,
+     16.413,
+     "café,"
+    ],
+    [
+     16.413,
+     16.97,
+     "1400."
+    ]
+   ]
+  },
+  {
+   "id": "s05",
+   "text": "Ensemble, ça fait trois mille quatre cents : la multiprise est en surcharge.",
+   "start": 17.019,
+   "end": 21.262,
+   "display": "Ensemble, ça fait 3400 : | la multiprise est en surcharge.",
+   "words": [
+    [
+     17.04,
+     17.598,
+     "Ensemble,"
+    ],
+    [
+     17.598,
+     17.876,
+     "ça"
+    ],
+    [
+     17.876,
+     18.155,
+     "fait"
+    ],
+    [
+     18.155,
+     19.27,
+     "3400 :"
+    ],
+    [
+     19.59,
+     19.59,
+     "|"
+    ],
+    [
+     19.59,
+     19.799,
+     "la"
+    ],
+    [
+     19.799,
+     20.425,
+     "multiprise"
+    ],
+    [
+     20.425,
+     20.634,
+     "est"
+    ],
+    [
+     20.634,
+     20.842,
+     "en"
+    ],
+    [
+     20.842,
+     21.26,
+     "surcharge."
+    ]
+   ]
+  },
+  {
+   "id": "s06",
+   "text": "Et le disjoncteur ? Parfois, il ne coupe qu'après plusieurs jours.",
+   "start": 21.312,
+   "end": 25.447,
+   "display": "Et le disjoncteur ? Parfois, | il ne coupe qu'après | plusieurs jours.",
+   "words": [
+    [
+     21.32,
+     21.46,
+     "Et"
+    ],
+    [
+     21.46,
+     21.68,
+     "le"
+    ],
+    [
+     21.68,
+     22.34,
+     "disjoncteur ?"
+    ],
+    [
+     22.82,
+     23.14,
+     "Parfois,"
+    ],
+    [
+     23.2,
+     23.2,
+     "|"
+    ],
+    [
+     23.2,
+     23.28,
+     "il"
+    ],
+    [
+     23.28,
+     23.48,
+     "ne"
+    ],
+    [
+     23.48,
+     23.56,
+     "coupe"
+    ],
+    [
+     23.56,
+     23.98,
+     "qu'après"
+    ],
+    [
+     23.98,
+     23.98,
+     "|"
+    ],
+    [
+     23.98,
+     24.26,
+     "plusieurs"
+    ],
+    [
+     24.26,
+     25.45,
+     "jours."
+    ]
+   ]
+  },
+  {
+   "id": "s07",
+   "text": "Alors qu'il peut suffire de quelques minutes pour qu'elle surchauffe.",
+   "start": 25.497,
+   "end": 29.129,
+   "display": "Alors qu'il peut suffire | de quelques minutes | pour qu'elle surchauffe.",
+   "words": [
+    [
+     25.52,
+     25.96,
+     "Alors"
+    ],
+    [
+     25.96,
+     26.4,
+     "qu'il"
+    ],
+    [
+     26.4,
+     26.62,
+     "peut"
+    ],
+    [
+     26.62,
+     27.06,
+     "suffire"
+    ],
+    [
+     27.06,
+     27.06,
+     "|"
+    ],
+    [
+     27.06,
+     27.28,
+     "de"
+    ],
+    [
+     27.28,
+     27.5,
+     "quelques"
+    ],
+    [
+     27.5,
+     27.94,
+     "minutes"
+    ],
+    [
+     28.1,
+     28.1,
+     "|"
+    ],
+    [
+     28.1,
+     28.306,
+     "pour"
+    ],
+    [
+     28.306,
+     28.718,
+     "qu'elle"
+    ],
+    [
+     28.718,
+     29.13,
+     "surchauffe."
+    ]
+   ]
+  },
+  {
+   "id": "s08",
+   "text": "Le conseil suisse de prévention incendie : chaque appareil de cuisine sur sa propre prise.",
+   "start": 29.179,
+   "end": 34.847,
+   "display": "Le conseil suisse de prévention incendie : | chaque appareil de cuisine | sur sa propre prise.",
+   "words": [
+    [
+     29.2,
+     29.458,
+     "Le"
+    ],
+    [
+     29.458,
+     29.974,
+     "conseil"
+    ],
+    [
+     29.974,
+     30.232,
+     "suisse"
+    ],
+    [
+     30.232,
+     30.49,
+     "de"
+    ],
+    [
+     30.49,
+     31.264,
+     "prévention"
+    ],
+    [
+     31.264,
+     31.78,
+     "incendie :"
+    ],
+    [
+     32.05,
+     32.05,
+     "|"
+    ],
+    [
+     32.05,
+     32.305,
+     "chaque"
+    ],
+    [
+     32.305,
+     33.072,
+     "appareil"
+    ],
+    [
+     33.072,
+     33.327,
+     "de"
+    ],
+    [
+     33.327,
+     33.838,
+     "cuisine"
+    ],
+    [
+     33.838,
+     33.838,
+     "|"
+    ],
+    [
+     33.838,
+     34.094,
+     "sur"
+    ],
+    [
+     34.094,
+     34.349,
+     "sa"
+    ],
+    [
+     34.349,
+     34.605,
+     "propre"
+    ],
+    [
+     34.605,
+     34.86,
+     "prise."
+    ]
+   ]
+  },
+  {
+   "id": "s09",
+   "text": "Et ne branche jamais une multiprise dans une autre.",
+   "start": 34.897,
+   "end": 37.617,
+   "display": "Et ne branche jamais | une multiprise dans une autre.",
+   "words": [
+    [
+     34.9,
+     35.126,
+     "Et"
+    ],
+    [
+     35.126,
+     35.352,
+     "ne"
+    ],
+    [
+     35.352,
+     35.578,
+     "branche"
+    ],
+    [
+     35.578,
+     36.029,
+     "jamais"
+    ],
+    [
+     36.029,
+     36.029,
+     "|"
+    ],
+    [
+     36.029,
+     36.255,
+     "une"
+    ],
+    [
+     36.255,
+     36.932,
+     "multiprise"
+    ],
+    [
+     36.932,
+     37.158,
+     "dans"
+    ],
+    [
+     37.158,
+     37.384,
+     "une"
+    ],
+    [
+     37.384,
+     37.61,
+     "autre."
+    ]
+   ]
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi, ils sont sur la même multiprise ?",
+   "start": 37.667,
+   "end": 41.712,
+   "display": "Alors, chez toi, | ils sont sur la même multiprise ?",
+   "words": [
+    [
+     37.68,
+     38.255,
+     "Alors,"
+    ],
+    [
+     38.255,
+     38.542,
+     "chez"
+    ],
+    [
+     38.542,
+     38.83,
+     "toi,"
+    ],
+    [
+     39.22,
+     39.22,
+     "|"
+    ],
+    [
+     39.22,
+     39.415,
+     "ils"
+    ],
+    [
+     39.415,
+     39.67,
+     "sont"
+    ],
+    [
+     39.67,
+     39.925,
+     "sur"
+    ],
+    [
+     39.925,
+     40.18,
+     "la"
+    ],
+    [
+     40.18,
+     40.435,
+     "même"
+    ],
+    [
+     40.435,
+     41.71,
+     "multiprise ?"
+    ]
+   ]
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 41.762,
+   "end": 44.796,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison.",
+   "words": [
+    [
+     41.79,
+     42.398,
+     "Abonne-toi"
+    ],
+    [
+     42.398,
+     42.6,
+     "pour"
+    ],
+    [
+     42.6,
+     43.005,
+     "d'autres"
+    ],
+    [
+     43.005,
+     43.41,
+     "secrets"
+    ],
+    [
+     43.41,
+     43.41,
+     "|"
+    ],
+    [
+     43.41,
+     43.612,
+     "de"
+    ],
+    [
+     43.612,
+     43.815,
+     "ta"
+    ],
+    [
+     43.815,
+     44.76,
+     "maison."
+    ]
+   ]
+  }
+ ]
+}

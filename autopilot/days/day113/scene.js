@@ -1,6 +1,6 @@
 // Vidéo 113 — Recette 2, type B : bouilloire + café sur la même multiprise (CIPI). Images IA sans texte.
 (function () {
-  const LAST = 's11'; const HAS_SEP = false, HAS_CAS = true;
+  const LAST = 's11'; const HAS_SEP = true, HAS_CAS = true;
   const { C, F, clamp, lerp, ease, prog, S, E, text, captions, brand, block, roundRect } = ENG;
   const { RED, GOLD, GREEN, WHITE, f, pop, stamp, panel, comment } = KIT;
   const HOT = '#ff8a3d', COLD = '#6fd3ff';
@@ -58,7 +58,7 @@
       });
       block(ctx, t, S('s03'), S('s06'), () => {
         shot(ctx, t, t < S('s04') ? 'mp_strip' : 'mp_cuisine', t < S('s04') ? 's03' : 's04', 's05', { z0: 1.05, z1: 1.25, focus: [0.55, 0.65] });
-        if (t < S('s04')) { title(ctx, t, S('s03'), ['EN GÉNÉRAL :', '2 300 W MAX'], { y: 400, size: 104, lh: 120, colors: [WHITE, GOLD] }); src(ctx, t, f('s03', 0.4), 'CIPI · PRÉVENTION INCENDIE', 1150); }
+        if (t < S('s04')) { title(ctx, t, S('s03'), ['EN GÉNÉRAL :', '2 300 W MAX'], { y: 400, size: 104, lh: 120, colors: [WHITE, GOLD] }); src(ctx, t, f('s03', 0.4), 'CIPI · PRÉVENTION INCENDIE', 900, 52); }
         else if (t < S('s05')) {
           title(ctx, t, S('s04'), ['BOUILLOIRE ≈ 2 000 W'], { y: 380, size: 80, colors: [HOT] });
           title(ctx, t, f('s04', 0.55), ['CAFÉ ≈ 1 400 W'], { y: 500, size: 80, colors: [HOT] });
@@ -71,12 +71,12 @@
       block(ctx, t, S('s06'), S('s08'), () => {
         shot(ctx, t, 'mp_strip', 's06', 's07', { z0: 1.15, z1: 1.35, focus: [0.5, 0.65] }); if (t > S('s07')) heat(ctx, t, 520, 1150, 320);
         if (t < S('s07')) { title(ctx, t, S('s06'), ['LE DISJONCTEUR ?', 'PARFOIS APRÈS', 'PLUSIEURS JOURS'], { y: 380, size: 86, lh: 102, colors: [WHITE, WHITE, GOLD] }); }
-        else { title(ctx, t, S('s07'), ['QUELQUES MINUTES', 'POUR SURCHAUFFER'], { y: 400, size: 86, lh: 104, colors: [HOT, WHITE] }); }
+        else { title(ctx, t, S('s07'), ['QUELQUES MINUTES', 'PEUVENT SUFFIRE'], { y: 400, size: 86, lh: 104, colors: [HOT, WHITE] }); }
       });
       block(ctx, t, S('s08'), S('s09'), () => {
         shot(ctx, t, SEP, 's08', 's08', { z0: 1.04, z1: 1.16, focus: [0.5, 0.6] });
-        title(ctx, t, S('s08'), ['CUISINE :', 'UN APPAREIL', 'PAR PRISE'], { y: 380, size: 96, lh: 110, colors: [WHITE, GREEN, GREEN] });
-        src(ctx, t, f('s08', 0.5), 'CONSEIL DU CIPI (SUISSE)', 1180);
+        title(ctx, t, S('s08'), ['UN APPAREIL', 'PAR PRISE'], { y: 1120, size: 96, lh: 110, colors: [GREEN, GREEN] });
+        src(ctx, t, f('s08', 0.3), 'CONSEIL DU CIPI (SUISSE)', 340, 52);
       });
       block(ctx, t, S('s09'), S('s10'), () => {
         shot(ctx, t, CAS, 's09', 's09', { z0: 1.04, z1: 1.18, focus: [0.5, 0.65] });
