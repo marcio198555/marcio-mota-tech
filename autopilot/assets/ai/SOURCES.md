@@ -27,3 +27,8 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | enr_bobine | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | bobine de câble orange enroulée, fond clair (la lueur de chaleur est dessinée par le moteur) | jour 111 |
 | enr_taille | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | taille-haie posé sur la pelouse devant une haie | jour 111 |
 | enr_tondeuse | Z-Image-Turbo (pont GitHub, Apache 2.0) | 02.12.2026 | 11 | tondeuse verte, câble orange entièrement étalé sur la pelouse | jour 111 |
+| mo_ext | Z-Image-Turbo (Apache 2.0), Hugging Face Spaces mcp-tools/Z-Image-Turbo (ZeroGPU gratuit) | 03.12.2026 | 112 | micro-ondes blanc sur plan de travail, bol de soupe fumante visible par la porte, cuisine chalet | jour 112 ; petit affichage bleu effacé (aplat de la couleur du panneau) pour qu'aucun chiffre n'apparaisse |
+| mo_coupe | idem | 03.12.2026 | 113 | vue en coupe d'un micro-ondes, ondes bleues qui rebondissent, soupe orange au bord et bleue au centre | jour 112 |
+| mo_bol | idem | 03.12.2026 | 114 | main qui mélange un bol de soupe devant un micro-ondes | jour 112 |
+| mp_cuisine | idem | 03.12.2026 | 131 | bouilloire, machine à café et micro-ondes branchés sur une seule multiprise | jour 113 |
+| mp_strip | idem | 03.12.2026 | 134 | multiprise blanche au sol, deux fiches, devant un canapé | jour 113 ; la chaleur est dessinée par le moteur. Quota ZeroGPU épuisé après 8 essais (2 refusés par le filtre : mots « ice crystals » et « fire » dans le prompt) |
