@@ -1,6 +1,6 @@
 // Vidéo 112 — Recette 2, type A : le micro-ondes ne chauffe pas de l'intérieur (FDA, USDA). Images IA sans texte.
 (function () {
-  const LAST = 's12'; const HAS_PLAT = false;
+  const LAST = 's12'; const HAS_PLAT = true;
   const { C, F, clamp, lerp, ease, prog, S, E, text, captions, brand, block, roundRect } = ENG;
   const { RED, GOLD, GREEN, WHITE, f, pop, stamp, panel, comment } = KIT;
   const HOT = '#ff8a3d', COLD = '#6fd3ff';
