@@ -1,0 +1,18 @@
+{
+ "display": {
+  "s01": "Quelqu'un chez toi branche | la bouilloire et le café | sur la même multiprise ?",
+  "s02": "Regarde ce que ta multiprise | supporte vraiment.",
+  "s03": "En général, une multiprise | est faite pour 2300 watts, | pas plus.",
+  "s04": "Une bouilloire, c'est environ 2000 watts. | Une machine à café, 1400.",
+  "s05": "Ensemble, ça fait 3400 : | la multiprise est en surcharge.",
+  "s06": "Et le disjoncteur ? Parfois, | il ne coupe qu'après | plusieurs jours.",
+  "s07": "Alors qu'il peut suffire | de quelques minutes | pour qu'elle surchauffe.",
+  "s08": "Le conseil suisse de prévention incendie : | chaque appareil de cuisine | sur sa propre prise.",
+  "s09": "Et ne branche jamais | une multiprise dans une autre.",
+  "s10": "Alors, chez toi, | ils sont sur la même multiprise ?",
+  "s11": "Abonne-toi pour d'autres secrets | de ta maison."
+ },
+ "title": "Quelqu'un chez toi branche la bouilloire et le café sur la même multiprise ?",
+ "slug": "multiprise-cuisine",
+ "format": "recette2-B"
+}

@@ -1,0 +1,55 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi branche la bouilloire et le café sur la même multiprise ?"
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce que ta multiprise supporte vraiment."
+  },
+  {
+   "id": "s03",
+   "text": "En général, une multiprise est faite pour deux mille trois cents watts, pas plus."
+  },
+  {
+   "id": "s04",
+   "text": "Une bouilloire, c'est environ deux mille watts. Une machine à café, mille quatre cents."
+  },
+  {
+   "id": "s05",
+   "text": "Ensemble, ça fait trois mille quatre cents : la multiprise est en surcharge."
+  },
+  {
+   "id": "s06",
+   "text": "Et le disjoncteur ? Parfois, il ne coupe qu'après plusieurs jours."
+  },
+  {
+   "id": "s07",
+   "text": "Alors qu'il peut suffire de quelques minutes pour qu'elle surchauffe."
+  },
+  {
+   "id": "s08",
+   "text": "Le conseil suisse de prévention incendie : chaque appareil de cuisine sur sa propre prise."
+  },
+  {
+   "id": "s09",
+   "text": "Et ne branche jamais une multiprise dans une autre."
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi, ils sont sur la même multiprise ?"
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}

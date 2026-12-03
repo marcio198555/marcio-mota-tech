@@ -1,0 +1,8 @@
+{
+ "prompt": "Stylized 3D animated film look, Pixar-like render, soft warm light, bright colorful. A tidy kitchen counter against a white tiled wall, an electric kettle on the left plugged directly into its own wall socket, an espresso coffee machine on the right plugged into a second separate wall socket, short neat cords. Vertical composition, empty space at top and bottom. No text, no letters, no numbers, no logo, no markings.",
+ "w": 576,
+ "h": 1024,
+ "steps": 8,
+ "seed": 11,
+ "cut": false
+}

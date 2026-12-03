@@ -1,0 +1,59 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton micro-ondes ne chauffe pas de l'intérieur."
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dans ton plat."
+  },
+  {
+   "id": "s03",
+   "text": "Un petit tube envoie des ondes, qui rebondissent sur les parois en métal."
+  },
+  {
+   "id": "s04",
+   "text": "Elles font vibrer l'eau de l'aliment, et ça produit la chaleur."
+  },
+  {
+   "id": "s05",
+   "text": "Mais dans un plat épais, elles chauffent surtout l'extérieur."
+  },
+  {
+   "id": "s06",
+   "text": "Le cœur cuit plus tard, grâce à la chaleur du bord qui avance."
+  },
+  {
+   "id": "s07",
+   "text": "Voilà pourquoi ton plat peut être brûlant au bord, et encore froid au milieu."
+  },
+  {
+   "id": "s08",
+   "text": "Et ton bol ? Les ondes le traversent : c'est la nourriture qui le chauffe."
+  },
+  {
+   "id": "s09",
+   "text": "Alors, à mi-cuisson, mélange ou retourne ton plat."
+  },
+  {
+   "id": "s10",
+   "text": "Et à la fin, attends trois minutes : la cuisson se termine toute seule."
+  },
+  {
+   "id": "s11",
+   "text": "Donc non : ton micro-ondes ne chauffe pas de l'intérieur."
+  },
+  {
+   "id": "s12",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}
