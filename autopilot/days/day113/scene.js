@@ -1,6 +1,6 @@
 // Vidéo 113 — Recette 2, type B : bouilloire + café sur la même multiprise (CIPI). Images IA sans texte.
 (function () {
-  const LAST = 's11'; const HAS_SEP = false, HAS_CAS = false;
+  const LAST = 's11'; const HAS_SEP = false, HAS_CAS = true;
   const { C, F, clamp, lerp, ease, prog, S, E, text, captions, brand, block, roundRect } = ENG;
   const { RED, GOLD, GREEN, WHITE, f, pop, stamp, panel, comment } = KIT;
   const HOT = '#ff8a3d', COLD = '#6fd3ff';
