@@ -1,0 +1,85 @@
+{
+ "job": "day113",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi branche la bouilloire et le café sur la même multiprise ?",
+   "file": "s01.wav",
+   "duration": 5.52,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce que ta multiprise supporte vraiment.",
+   "file": "s02.wav",
+   "duration": 3.96,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "En général, une multiprise est faite pour deux mille trois cents watts, pas plus.",
+   "file": "s03.wav",
+   "duration": 5.0,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Une bouilloire, c'est environ deux mille watts. Une machine à café, mille quatre cents.",
+   "file": "s04.wav",
+   "duration": 4.84,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Ensemble, ça fait trois mille quatre cents : la multiprise est en surcharge.",
+   "file": "s05.wav",
+   "duration": 4.92,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Et le disjoncteur ? Parfois, il ne coupe qu'après plusieurs jours.",
+   "file": "s06.wav",
+   "duration": 4.44,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Alors qu'il peut suffire de quelques minutes pour qu'elle surchauffe.",
+   "file": "s07.wav",
+   "duration": 4.6,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Le conseil suisse de prévention incendie : chaque appareil de cuisine sur sa propre prise.",
+   "file": "s08.wav",
+   "duration": 6.64,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Et ne branche jamais une multiprise dans une autre.",
+   "file": "s09.wav",
+   "duration": 3.36,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi, ils sont sur la même multiprise ?",
+   "file": "s10.wav",
+   "duration": 4.48,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "file": "s11.wav",
+   "duration": 3.56,
+   "rate": 24000
+  }
+ ],
+ "total": 51.32
+}
