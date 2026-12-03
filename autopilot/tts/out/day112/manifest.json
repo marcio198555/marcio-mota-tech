@@ -1,0 +1,92 @@
+{
+ "job": "day112",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton micro-ondes ne chauffe pas de l'intérieur.",
+   "file": "s01.wav",
+   "duration": 3.2,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dans ton plat.",
+   "file": "s02.wav",
+   "duration": 3.8,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Un petit tube envoie des ondes, qui rebondissent sur les parois en métal.",
+   "file": "s03.wav",
+   "duration": 4.0,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Elles font vibrer l'eau de l'aliment, et ça produit la chaleur.",
+   "file": "s04.wav",
+   "duration": 4.0,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Mais dans un plat épais, elles chauffent surtout l'extérieur.",
+   "file": "s05.wav",
+   "duration": 4.32,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Le cœur cuit plus tard, grâce à la chaleur du bord qui avance.",
+   "file": "s06.wav",
+   "duration": 4.64,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Voilà pourquoi ton plat peut être brûlant au bord, et encore froid au milieu.",
+   "file": "s07.wav",
+   "duration": 4.4,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Et ton bol ? Les ondes le traversent : c'est la nourriture qui le chauffe.",
+   "file": "s08.wav",
+   "duration": 5.8,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Alors, à mi-cuisson, mélange ou retourne ton plat.",
+   "file": "s09.wav",
+   "duration": 4.48,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Et à la fin, attends trois minutes : la cuisson se termine toute seule.",
+   "file": "s10.wav",
+   "duration": 5.2,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Donc non : ton micro-ondes ne chauffe pas de l'intérieur.",
+   "file": "s11.wav",
+   "duration": 3.76,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "file": "s12.wav",
+   "duration": 3.56,
+   "rate": 24000
+  }
+ ],
+ "total": 51.16
+}
