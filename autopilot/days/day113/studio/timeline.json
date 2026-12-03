@@ -1,0 +1,82 @@
+{
+ "duration": 45.046,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi branche la bouilloire et le café sur la même multiprise ?",
+   "start": 0.12,
+   "end": 4.557,
+   "display": "Quelqu'un chez toi branche | la bouilloire et le café | sur la même multiprise ?"
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce que ta multiprise supporte vraiment.",
+   "start": 4.607,
+   "end": 8.307,
+   "display": "Regarde ce que ta multiprise | supporte vraiment."
+  },
+  {
+   "id": "s03",
+   "text": "En général, une multiprise est faite pour deux mille trois cents watts, pas plus.",
+   "start": 8.357,
+   "end": 12.775,
+   "display": "En général, une multiprise | est faite pour 2300 watts, | pas plus."
+  },
+  {
+   "id": "s04",
+   "text": "Une bouilloire, c'est environ deux mille watts. Une machine à café, mille quatre cents.",
+   "start": 12.825,
+   "end": 16.969,
+   "display": "Une bouilloire, c'est environ 2000 watts. | Une machine à café, 1400."
+  },
+  {
+   "id": "s05",
+   "text": "Ensemble, ça fait trois mille quatre cents : la multiprise est en surcharge.",
+   "start": 17.019,
+   "end": 21.262,
+   "display": "Ensemble, ça fait 3400 : | la multiprise est en surcharge."
+  },
+  {
+   "id": "s06",
+   "text": "Et le disjoncteur ? Parfois, il ne coupe qu'après plusieurs jours.",
+   "start": 21.312,
+   "end": 25.447,
+   "display": "Et le disjoncteur ? Parfois, | il ne coupe qu'après | plusieurs jours."
+  },
+  {
+   "id": "s07",
+   "text": "Alors qu'il peut suffire de quelques minutes pour qu'elle surchauffe.",
+   "start": 25.497,
+   "end": 29.129,
+   "display": "Alors qu'il peut suffire | de quelques minutes | pour qu'elle surchauffe."
+  },
+  {
+   "id": "s08",
+   "text": "Le conseil suisse de prévention incendie : chaque appareil de cuisine sur sa propre prise.",
+   "start": 29.179,
+   "end": 34.847,
+   "display": "Le conseil suisse de prévention incendie : | chaque appareil de cuisine | sur sa propre prise."
+  },
+  {
+   "id": "s09",
+   "text": "Et ne branche jamais une multiprise dans une autre.",
+   "start": 34.897,
+   "end": 37.617,
+   "display": "Et ne branche jamais | une multiprise dans une autre."
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi, ils sont sur la même multiprise ?",
+   "start": 37.667,
+   "end": 41.712,
+   "display": "Alors, chez toi, | ils sont sur la même multiprise ?"
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 41.762,
+   "end": 44.796,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison."
+  }
+ ]
+}

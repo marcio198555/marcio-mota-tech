@@ -75,7 +75,7 @@
       block(ctx, t, S('s09'), S('s11'), () => {
         shot(ctx, t, 'mo_bol', 's09', 's10', { z0: 1.0, z1: 1.18, focus: [0.55, 0.6] });
         if (t < S('s10')) { title(ctx, t, S('s09'), ['À MI-CUISSON :', 'MÉLANGE'], { y: 400, colors: [WHITE, GREEN] }); }
-        else { title(ctx, t, S('s10'), ['À LA FIN :', 'ATTENDS 3 MIN'], { y: 400, colors: [WHITE, GOLD] }); src(ctx, t, f('s10', 0.4), 'USDA : REPOS ≥ 3 MINUTES', 1150); }
+        else { title(ctx, t, S('s10'), ['À LA FIN :', 'ATTENDS 3 MIN'], { y: 400, colors: [WHITE, GOLD] }); src(ctx, t, f('s10', 0.4), 'USDA : REPOS ≥ 3 MINUTES', 1260); }
       });
       block(ctx, t, S('s11'), S('s12'), () => {
         shot(ctx, t, 'mo_ext', 's11', 's11', { z0: 1.18, z1: 1.0, focus: [0.42, 0.6] });
