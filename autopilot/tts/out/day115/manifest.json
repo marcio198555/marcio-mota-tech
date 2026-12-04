@@ -1,0 +1,78 @@
+{
+ "job": "day115",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi oublie le filtre du sèche-linge ?",
+   "file": "s01.wav",
+   "duration": 3.96,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui s'y cache vraiment.",
+   "file": "s02.wav",
+   "duration": 2.56,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "À chaque séchage, le linge perd des peluches, et ce filtre les retient.",
+   "file": "s03.wav",
+   "duration": 5.84,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Les fabricants sont clairs : nettoie-le après chaque séchage.",
+   "file": "s04.wav",
+   "duration": 4.48,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Filtre bouché ? Le séchage dure trop longtemps.",
+   "file": "s05.wav",
+   "duration": 3.72,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Et le centre suisse de prévention des incendies prévient : la chaleur peut s'accumuler, et le risque d'incendie augmente.",
+   "file": "s06.wav",
+   "duration": 8.2,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Le piège : beaucoup de ces incendies n'arrivent qu'après des années d'utilisation.",
+   "file": "s07.wav",
+   "duration": 4.68,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Deux autres règles : jamais sur une multiprise, et pas de tapis dessous.",
+   "file": "s08.wav",
+   "duration": 5.64,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Alors, chez toi, qui vide le filtre ?",
+   "file": "s09.wav",
+   "duration": 3.32,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "file": "s10.wav",
+   "duration": 3.56,
+   "rate": 24000
+  }
+ ],
+ "total": 45.96
+}
