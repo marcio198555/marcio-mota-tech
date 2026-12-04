@@ -1,0 +1,729 @@
+{
+ "duration": 43.915,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton four ne chauffe pas tout le temps.",
+   "start": 0.12,
+   "end": 2.514,
+   "display": "Ton four ne chauffe pas | tout le temps.",
+   "words": [
+    [
+     0.15,
+     0.391,
+     "Ton"
+    ],
+    [
+     0.391,
+     0.633,
+     "four"
+    ],
+    [
+     0.633,
+     0.874,
+     "ne"
+    ],
+    [
+     0.874,
+     1.115,
+     "chauffe"
+    ],
+    [
+     1.115,
+     1.356,
+     "pas"
+    ],
+    [
+     1.356,
+     1.356,
+     "|"
+    ],
+    [
+     1.356,
+     1.598,
+     "tout"
+    ],
+    [
+     1.598,
+     1.839,
+     "le"
+    ],
+    [
+     2.28,
+     2.51,
+     "temps."
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans.",
+   "start": 2.564,
+   "end": 5.296,
+   "display": "Regarde ce qui se passe | vraiment dedans.",
+   "words": [
+    [
+     2.58,
+     3.233,
+     "Regarde"
+    ],
+    [
+     3.233,
+     3.56,
+     "ce"
+    ],
+    [
+     3.56,
+     3.887,
+     "qui"
+    ],
+    [
+     3.887,
+     4.213,
+     "se"
+    ],
+    [
+     4.213,
+     4.54,
+     "passe"
+    ],
+    [
+     4.86,
+     4.86,
+     "|"
+    ],
+    [
+     4.86,
+     4.997,
+     "vraiment"
+    ],
+    [
+     4.997,
+     5.27,
+     "dedans."
+    ]
+   ]
+  },
+  {
+   "id": "s03",
+   "text": "Tu règles cent quatre-vingts degrés : la résistance chauffe…",
+   "start": 5.346,
+   "end": 9.572,
+   "display": "Tu règles 180 °C : | la résistance chauffe…",
+   "words": [
+    [
+     5.38,
+     5.654,
+     "Tu"
+    ],
+    [
+     5.654,
+     5.929,
+     "règles"
+    ],
+    [
+     5.929,
+     7.3,
+     "180 °C :"
+    ],
+    [
+     7.5,
+     7.5,
+     "|"
+    ],
+    [
+     7.5,
+     7.814,
+     "la"
+    ],
+    [
+     7.814,
+     8.756,
+     "résistance"
+    ],
+    [
+     8.756,
+     9.07,
+     "chauffe…"
+    ]
+   ]
+  },
+  {
+   "id": "s04",
+   "text": "puis elle se coupe. Et elle se rallume. Encore et encore.",
+   "start": 9.622,
+   "end": 13.994,
+   "display": "puis elle se coupe. | Et elle se rallume. | Encore et encore.",
+   "words": [
+    [
+     9.65,
+     9.85,
+     "puis"
+    ],
+    [
+     9.85,
+     10.05,
+     "elle"
+    ],
+    [
+     10.05,
+     10.25,
+     "se"
+    ],
+    [
+     10.48,
+     10.59,
+     "coupe."
+    ],
+    [
+     10.83,
+     10.83,
+     "|"
+    ],
+    [
+     10.83,
+     11.058,
+     "Et"
+    ],
+    [
+     11.058,
+     11.286,
+     "elle"
+    ],
+    [
+     11.286,
+     11.514,
+     "se"
+    ],
+    [
+     11.514,
+     11.97,
+     "rallume."
+    ],
+    [
+     12.14,
+     12.14,
+     "|"
+    ],
+    [
+     12.14,
+     12.72,
+     "Encore"
+    ],
+    [
+     12.72,
+     13.01,
+     "et"
+    ],
+    [
+     13.01,
+     13.97,
+     "encore."
+    ]
+   ]
+  },
+  {
+   "id": "s05",
+   "text": "Les notices des fabricants appellent ça les coupures de chauffe.",
+   "start": 14.044,
+   "end": 17.104,
+   "display": "Les notices des fabricants | appellent ça | les coupures de chauffe.",
+   "words": [
+    [
+     14.07,
+     14.271,
+     "Les"
+    ],
+    [
+     14.271,
+     14.674,
+     "notices"
+    ],
+    [
+     14.674,
+     14.875,
+     "des"
+    ],
+    [
+     14.875,
+     15.479,
+     "fabricants"
+    ],
+    [
+     15.479,
+     15.479,
+     "|"
+    ],
+    [
+     15.479,
+     15.882,
+     "appellent"
+    ],
+    [
+     15.882,
+     16.083,
+     "ça"
+    ],
+    [
+     16.083,
+     16.083,
+     "|"
+    ],
+    [
+     16.083,
+     16.285,
+     "les"
+    ],
+    [
+     16.285,
+     16.687,
+     "coupures"
+    ],
+    [
+     16.687,
+     16.889,
+     "de"
+    ],
+    [
+     16.889,
+     17.09,
+     "chauffe."
+    ]
+   ]
+  },
+  {
+   "id": "s06",
+   "text": "Sur beaucoup de fours, un petit symbole te le montre : allumé, ça chauffe. Éteint, c'est une pause.",
+   "start": 17.404,
+   "end": 23.349,
+   "display": "Sur beaucoup de fours, | un petit symbole te le montre : | allumé, ça chauffe. | Éteint, c'est une pause.",
+   "words": [
+    [
+     17.43,
+     17.658,
+     "Sur"
+    ],
+    [
+     17.658,
+     18.114,
+     "beaucoup"
+    ],
+    [
+     18.114,
+     18.342,
+     "de"
+    ],
+    [
+     18.342,
+     18.57,
+     "fours,"
+    ],
+    [
+     19.01,
+     19.01,
+     "|"
+    ],
+    [
+     19.01,
+     19.168,
+     "un"
+    ],
+    [
+     19.168,
+     19.562,
+     "petit"
+    ],
+    [
+     19.562,
+     19.958,
+     "symbole"
+    ],
+    [
+     19.958,
+     20.155,
+     "te"
+    ],
+    [
+     20.155,
+     20.352,
+     "le"
+    ],
+    [
+     20.352,
+     20.55,
+     "montre :"
+    ],
+    [
+     20.66,
+     20.66,
+     "|"
+    ],
+    [
+     20.66,
+     21.09,
+     "allumé,"
+    ],
+    [
+     21.21,
+     21.52,
+     "ça"
+    ],
+    [
+     21.52,
+     21.83,
+     "chauffe."
+    ],
+    [
+     21.96,
+     21.96,
+     "|"
+    ],
+    [
+     21.96,
+     22.417,
+     "Éteint,"
+    ],
+    [
+     22.417,
+     22.873,
+     "c'est"
+    ],
+    [
+     22.873,
+     23.102,
+     "une"
+    ],
+    [
+     23.102,
+     23.33,
+     "pause."
+    ]
+   ]
+  },
+  {
+   "id": "s07",
+   "text": "Et voici l'astuce cachée dans la notice.",
+   "start": 23.399,
+   "end": 25.794,
+   "display": "Et voici l'astuce | cachée dans la notice.",
+   "words": [
+    [
+     23.43,
+     23.602,
+     "Et"
+    ],
+    [
+     23.602,
+     23.945,
+     "voici"
+    ],
+    [
+     23.945,
+     24.46,
+     "l'astuce"
+    ],
+    [
+     24.56,
+     24.56,
+     "|"
+    ],
+    [
+     24.56,
+     24.963,
+     "cachée"
+    ],
+    [
+     24.963,
+     25.165,
+     "dans"
+    ],
+    [
+     25.165,
+     25.367,
+     "la"
+    ],
+    [
+     25.367,
+     25.77,
+     "notice."
+    ]
+   ]
+  },
+  {
+   "id": "s08",
+   "text": "Quand tu préchauffes, enfourne dès que ce symbole s'éteint pour la première fois.",
+   "start": 25.844,
+   "end": 31.154,
+   "display": "Quand tu préchauffes, enfourne | dès que ce symbole s'éteint | pour la première fois.",
+   "words": [
+    [
+     25.86,
+     26.078,
+     "Quand"
+    ],
+    [
+     26.078,
+     26.295,
+     "tu"
+    ],
+    [
+     26.295,
+     26.73,
+     "préchauffes,"
+    ],
+    [
+     26.89,
+     27.83,
+     "enfourne"
+    ],
+    [
+     27.96,
+     27.96,
+     "|"
+    ],
+    [
+     27.96,
+     28.172,
+     "dès"
+    ],
+    [
+     28.172,
+     28.383,
+     "que"
+    ],
+    [
+     28.383,
+     28.595,
+     "ce"
+    ],
+    [
+     28.595,
+     29.018,
+     "symbole"
+    ],
+    [
+     29.018,
+     29.652,
+     "s'éteint"
+    ],
+    [
+     29.652,
+     29.652,
+     "|"
+    ],
+    [
+     29.652,
+     29.864,
+     "pour"
+    ],
+    [
+     29.864,
+     30.075,
+     "la"
+    ],
+    [
+     30.075,
+     30.778,
+     "première"
+    ],
+    [
+     30.778,
+     30.99,
+     "fois."
+    ]
+   ]
+  },
+  {
+   "id": "s09",
+   "text": "Pendant la cuisson, ouvre la porte le moins possible : le four garde sa chaleur.",
+   "start": 31.204,
+   "end": 36.065,
+   "display": "Pendant la cuisson, | ouvre la porte le moins possible : | le four garde sa chaleur.",
+   "words": [
+    [
+     31.23,
+     31.614,
+     "Pendant"
+    ],
+    [
+     31.614,
+     31.806,
+     "la"
+    ],
+    [
+     31.806,
+     32.35,
+     "cuisson,"
+    ],
+    [
+     32.51,
+     32.51,
+     "|"
+    ],
+    [
+     32.51,
+     32.759,
+     "ouvre"
+    ],
+    [
+     32.759,
+     33.117,
+     "la"
+    ],
+    [
+     33.117,
+     33.366,
+     "porte"
+    ],
+    [
+     33.366,
+     33.614,
+     "le"
+    ],
+    [
+     33.614,
+     33.863,
+     "moins"
+    ],
+    [
+     33.863,
+     34.36,
+     "possible :"
+    ],
+    [
+     34.61,
+     34.61,
+     "|"
+    ],
+    [
+     34.61,
+     34.852,
+     "le"
+    ],
+    [
+     34.852,
+     35.093,
+     "four"
+    ],
+    [
+     35.093,
+     35.335,
+     "garde"
+    ],
+    [
+     35.335,
+     35.577,
+     "sa"
+    ],
+    [
+     35.577,
+     36.06,
+     "chaleur."
+    ]
+   ]
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi : tu enfournes au bon moment ?",
+   "start": 36.115,
+   "end": 40.167,
+   "display": "Alors, chez toi : | tu enfournes au bon moment ?",
+   "words": [
+    [
+     36.14,
+     36.785,
+     "Alors,"
+    ],
+    [
+     36.785,
+     37.108,
+     "chez"
+    ],
+    [
+     37.108,
+     37.43,
+     "toi :"
+    ],
+    [
+     37.81,
+     37.81,
+     "|"
+    ],
+    [
+     37.81,
+     38.078,
+     "tu"
+    ],
+    [
+     38.078,
+     38.615,
+     "enfournes"
+    ],
+    [
+     38.615,
+     38.883,
+     "au"
+    ],
+    [
+     38.883,
+     39.902,
+     "bon"
+    ],
+    [
+     39.902,
+     40.17,
+     "moment ?"
+    ]
+   ]
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 40.467,
+   "end": 43.665,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison.",
+   "words": [
+    [
+     40.5,
+     41.14,
+     "Abonne-toi"
+    ],
+    [
+     41.14,
+     41.353,
+     "pour"
+    ],
+    [
+     41.353,
+     41.78,
+     "d'autres"
+    ],
+    [
+     41.78,
+     42.207,
+     "secrets"
+    ],
+    [
+     42.207,
+     42.207,
+     "|"
+    ],
+    [
+     42.207,
+     42.42,
+     "de"
+    ],
+    [
+     42.42,
+     42.633,
+     "ta"
+    ],
+    [
+     42.633,
+     43.64,
+     "maison."
+    ]
+   ]
+  }
+ ]
+}

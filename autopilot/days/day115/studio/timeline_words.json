@@ -1,0 +1,665 @@
+{
+ "duration": 42.212,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi oublie le filtre du sèche-linge ?",
+   "start": 0.12,
+   "end": 3.301,
+   "display": "Quelqu'un chez toi oublie | le filtre du sèche-linge ?",
+   "words": [
+    [
+     0.15,
+     0.884,
+     "Quelqu'un"
+    ],
+    [
+     0.884,
+     1.128,
+     "chez"
+    ],
+    [
+     1.128,
+     1.373,
+     "toi"
+    ],
+    [
+     1.373,
+     1.617,
+     "oublie"
+    ],
+    [
+     1.617,
+     1.617,
+     "|"
+    ],
+    [
+     1.617,
+     1.862,
+     "le"
+    ],
+    [
+     1.862,
+     2.106,
+     "filtre"
+    ],
+    [
+     2.106,
+     2.351,
+     "du"
+    ],
+    [
+     2.351,
+     2.84,
+     "sèche-linge ?"
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui s'y cache vraiment.",
+   "start": 3.351,
+   "end": 5.483,
+   "display": "Regarde ce qui s'y cache | vraiment.",
+   "words": [
+    [
+     3.37,
+     3.796,
+     "Regarde"
+    ],
+    [
+     3.796,
+     4.009,
+     "ce"
+    ],
+    [
+     4.009,
+     4.221,
+     "qui"
+    ],
+    [
+     4.221,
+     4.647,
+     "s'y"
+    ],
+    [
+     4.647,
+     4.86,
+     "cache"
+    ],
+    [
+     5.12,
+     5.12,
+     "|"
+    ],
+    [
+     5.12,
+     5.48,
+     "vraiment."
+    ]
+   ]
+  },
+  {
+   "id": "s03",
+   "text": "À chaque séchage, le linge perd des peluches, et ce filtre les retient.",
+   "start": 5.533,
+   "end": 11.19,
+   "display": "À chaque séchage, | le linge perd des peluches, | et ce filtre les retient.",
+   "words": [
+    [
+     5.56,
+     5.83,
+     "À"
+    ],
+    [
+     5.83,
+     6.1,
+     "chaque"
+    ],
+    [
+     6.1,
+     6.64,
+     "séchage,"
+    ],
+    [
+     7.06,
+     7.06,
+     "|"
+    ],
+    [
+     7.06,
+     7.364,
+     "le"
+    ],
+    [
+     7.364,
+     7.767,
+     "linge"
+    ],
+    [
+     7.767,
+     8.071,
+     "perd"
+    ],
+    [
+     8.071,
+     8.375,
+     "des"
+    ],
+    [
+     8.375,
+     8.982,
+     "peluches,"
+    ],
+    [
+     8.982,
+     8.982,
+     "|"
+    ],
+    [
+     8.982,
+     9.285,
+     "et"
+    ],
+    [
+     9.285,
+     9.589,
+     "ce"
+    ],
+    [
+     9.589,
+     9.893,
+     "filtre"
+    ],
+    [
+     9.893,
+     10.856,
+     "les"
+    ],
+    [
+     10.856,
+     11.16,
+     "retient."
+    ]
+   ]
+  },
+  {
+   "id": "s04",
+   "text": "Les fabricants sont clairs : nettoie-le après chaque séchage.",
+   "start": 11.24,
+   "end": 14.867,
+   "display": "Les fabricants sont clairs : | nettoie-le | après chaque séchage.",
+   "words": [
+    [
+     11.27,
+     11.503,
+     "Les"
+    ],
+    [
+     11.503,
+     12.203,
+     "fabricants"
+    ],
+    [
+     12.203,
+     12.437,
+     "sont"
+    ],
+    [
+     12.437,
+     12.93,
+     "clairs :"
+    ],
+    [
+     13.05,
+     13.05,
+     "|"
+    ],
+    [
+     13.05,
+     13.63,
+     "nettoie-le"
+    ],
+    [
+     13.8,
+     13.8,
+     "|"
+    ],
+    [
+     13.8,
+     14.224,
+     "après"
+    ],
+    [
+     14.224,
+     14.436,
+     "chaque"
+    ],
+    [
+     14.436,
+     14.86,
+     "séchage."
+    ]
+   ]
+  },
+  {
+   "id": "s05",
+   "text": "Filtre bouché ? Le séchage dure trop longtemps.",
+   "start": 14.917,
+   "end": 18.227,
+   "display": "Filtre bouché ? | Le séchage dure trop longtemps.",
+   "words": [
+    [
+     14.94,
+     15.277,
+     "Filtre"
+    ],
+    [
+     15.277,
+     15.95,
+     "bouché ?"
+    ],
+    [
+     16.44,
+     16.44,
+     "|"
+    ],
+    [
+     16.44,
+     16.693,
+     "Le"
+    ],
+    [
+     16.693,
+     17.199,
+     "séchage"
+    ],
+    [
+     17.199,
+     17.451,
+     "dure"
+    ],
+    [
+     17.451,
+     17.704,
+     "trop"
+    ],
+    [
+     17.704,
+     18.21,
+     "longtemps."
+    ]
+   ]
+  },
+  {
+   "id": "s06",
+   "text": "Et le centre suisse de prévention des incendies prévient : la chaleur peut s'accumuler, et le risque d'incendie augmente.",
+   "start": 18.277,
+   "end": 25.722,
+   "display": "Et le centre suisse | de prévention des incendies prévient : | la chaleur peut s'accumuler, | et le risque d'incendie augmente.",
+   "words": [
+    [
+     18.3,
+     18.553,
+     "Et"
+    ],
+    [
+     18.553,
+     18.805,
+     "le"
+    ],
+    [
+     18.805,
+     19.058,
+     "centre"
+    ],
+    [
+     19.058,
+     19.31,
+     "suisse"
+    ],
+    [
+     19.31,
+     19.31,
+     "|"
+    ],
+    [
+     19.31,
+     19.562,
+     "de"
+    ],
+    [
+     19.562,
+     20.32,
+     "prévention"
+    ],
+    [
+     20.32,
+     20.572,
+     "des"
+    ],
+    [
+     20.572,
+     21.078,
+     "incendies"
+    ],
+    [
+     21.078,
+     21.33,
+     "prévient :"
+    ],
+    [
+     21.77,
+     21.77,
+     "|"
+    ],
+    [
+     21.77,
+     21.986,
+     "la"
+    ],
+    [
+     21.986,
+     22.419,
+     "chaleur"
+    ],
+    [
+     22.55,
+     22.756,
+     "peut"
+    ],
+    [
+     22.756,
+     23.838,
+     "s'accumuler,"
+    ],
+    [
+     23.838,
+     23.838,
+     "|"
+    ],
+    [
+     23.838,
+     24.055,
+     "et"
+    ],
+    [
+     24.055,
+     24.271,
+     "le"
+    ],
+    [
+     24.271,
+     24.488,
+     "risque"
+    ],
+    [
+     24.488,
+     25.137,
+     "d'incendie"
+    ],
+    [
+     25.137,
+     25.71,
+     "augmente."
+    ]
+   ]
+  },
+  {
+   "id": "s07",
+   "text": "Le piège : beaucoup de ces incendies n'arrivent qu'après des années d'utilisation.",
+   "start": 25.772,
+   "end": 30.392,
+   "display": "Le piège : beaucoup de ces incendies | n'arrivent qu'après | des années d'utilisation.",
+   "words": [
+    [
+     25.8,
+     25.994,
+     "Le"
+    ],
+    [
+     25.994,
+     26.188,
+     "piège :"
+    ],
+    [
+     26.188,
+     26.706,
+     "beaucoup"
+    ],
+    [
+     26.706,
+     26.9,
+     "de"
+    ],
+    [
+     26.9,
+     27.093,
+     "ces"
+    ],
+    [
+     27.093,
+     27.481,
+     "incendies"
+    ],
+    [
+     27.481,
+     27.481,
+     "|"
+    ],
+    [
+     27.481,
+     28.063,
+     "n'arrivent"
+    ],
+    [
+     28.063,
+     28.645,
+     "qu'après"
+    ],
+    [
+     28.645,
+     28.645,
+     "|"
+    ],
+    [
+     28.645,
+     28.839,
+     "des"
+    ],
+    [
+     28.839,
+     29.227,
+     "années"
+    ],
+    [
+     29.227,
+     30.39,
+     "d'utilisation."
+    ]
+   ]
+  },
+  {
+   "id": "s08",
+   "text": "Deux autres règles : jamais sur une multiprise, et pas de tapis sous l'appareil.",
+   "start": 30.442,
+   "end": 35.592,
+   "display": "Deux autres règles : | jamais sur une multiprise, | et pas de tapis sous l'appareil.",
+   "words": [
+    [
+     30.442,
+     31.022,
+     "Deux"
+    ],
+    [
+     31.022,
+     31.302,
+     "autres"
+    ],
+    [
+     31.302,
+     31.922,
+     "règles :"
+    ],
+    [
+     32.162,
+     32.162,
+     "|"
+    ],
+    [
+     32.162,
+     32.422,
+     "jamais"
+    ],
+    [
+     32.422,
+     32.602,
+     "sur"
+    ],
+    [
+     32.602,
+     32.862,
+     "une"
+    ],
+    [
+     32.862,
+     33.482,
+     "multiprise,"
+    ],
+    [
+     34.062,
+     34.062,
+     "|"
+    ],
+    [
+     34.062,
+     34.222,
+     "et"
+    ],
+    [
+     34.222,
+     34.342,
+     "pas"
+    ],
+    [
+     34.342,
+     34.562,
+     "de"
+    ],
+    [
+     34.562,
+     34.882,
+     "tapis"
+    ],
+    [
+     34.882,
+     35.022,
+     "sous"
+    ],
+    [
+     35.022,
+     35.662,
+     "l'appareil."
+    ]
+   ]
+  },
+  {
+   "id": "s09",
+   "text": "Alors, chez toi, qui vide le filtre ?",
+   "start": 35.642,
+   "end": 38.464,
+   "display": "Alors, chez toi, | qui vide le filtre ?",
+   "words": [
+    [
+     35.67,
+     36.27,
+     "Alors,"
+    ],
+    [
+     36.37,
+     36.69,
+     "chez"
+    ],
+    [
+     36.69,
+     37.01,
+     "toi,"
+    ],
+    [
+     37.43,
+     37.43,
+     "|"
+    ],
+    [
+     37.43,
+     37.685,
+     "qui"
+    ],
+    [
+     37.685,
+     37.94,
+     "vide"
+    ],
+    [
+     37.94,
+     38.195,
+     "le"
+    ],
+    [
+     38.195,
+     38.45,
+     "filtre ?"
+    ]
+   ]
+  },
+  {
+   "id": "s10",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 38.764,
+   "end": 41.962,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison.",
+   "words": [
+    [
+     38.79,
+     39.427,
+     "Abonne-toi"
+    ],
+    [
+     39.427,
+     39.64,
+     "pour"
+    ],
+    [
+     39.64,
+     40.065,
+     "d'autres"
+    ],
+    [
+     40.065,
+     40.49,
+     "secrets"
+    ],
+    [
+     40.49,
+     40.49,
+     "|"
+    ],
+    [
+     40.49,
+     40.702,
+     "de"
+    ],
+    [
+     40.702,
+     40.915,
+     "ta"
+    ],
+    [
+     40.915,
+     41.93,
+     "maison."
+    ]
+   ]
+  }
+ ]
+}

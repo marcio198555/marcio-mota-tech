@@ -1,0 +1,82 @@
+{
+ "duration": 43.915,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton four ne chauffe pas tout le temps.",
+   "start": 0.12,
+   "end": 2.514,
+   "display": "Ton four ne chauffe pas | tout le temps."
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans.",
+   "start": 2.564,
+   "end": 5.296,
+   "display": "Regarde ce qui se passe | vraiment dedans."
+  },
+  {
+   "id": "s03",
+   "text": "Tu règles cent quatre-vingts degrés : la résistance chauffe…",
+   "start": 5.346,
+   "end": 9.572,
+   "display": "Tu règles 180 °C : | la résistance chauffe…"
+  },
+  {
+   "id": "s04",
+   "text": "puis elle se coupe. Et elle se rallume. Encore et encore.",
+   "start": 9.622,
+   "end": 13.994,
+   "display": "puis elle se coupe. | Et elle se rallume. | Encore et encore."
+  },
+  {
+   "id": "s05",
+   "text": "Les notices des fabricants appellent ça les coupures de chauffe.",
+   "start": 14.044,
+   "end": 17.104,
+   "display": "Les notices des fabricants | appellent ça | les coupures de chauffe."
+  },
+  {
+   "id": "s06",
+   "text": "Sur beaucoup de fours, un petit symbole te le montre : allumé, ça chauffe. Éteint, c'est une pause.",
+   "start": 17.404,
+   "end": 23.349,
+   "display": "Sur beaucoup de fours, | un petit symbole te le montre : | allumé, ça chauffe. | Éteint, c'est une pause."
+  },
+  {
+   "id": "s07",
+   "text": "Et voici l'astuce cachée dans la notice.",
+   "start": 23.399,
+   "end": 25.794,
+   "display": "Et voici l'astuce | cachée dans la notice."
+  },
+  {
+   "id": "s08",
+   "text": "Quand tu préchauffes, enfourne dès que ce symbole s'éteint pour la première fois.",
+   "start": 25.844,
+   "end": 31.154,
+   "display": "Quand tu préchauffes, enfourne | dès que ce symbole s'éteint | pour la première fois."
+  },
+  {
+   "id": "s09",
+   "text": "Pendant la cuisson, ouvre la porte le moins possible : le four garde sa chaleur.",
+   "start": 31.204,
+   "end": 36.065,
+   "display": "Pendant la cuisson, | ouvre la porte le moins possible : | le four garde sa chaleur."
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi : tu enfournes au bon moment ?",
+   "start": 36.115,
+   "end": 40.167,
+   "display": "Alors, chez toi : | tu enfournes au bon moment ?"
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 40.467,
+   "end": 43.665,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison."
+  }
+ ]
+}

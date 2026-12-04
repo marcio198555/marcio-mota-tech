@@ -1,0 +1,75 @@
+{
+ "duration": 42.212,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi oublie le filtre du sèche-linge ?",
+   "start": 0.12,
+   "end": 3.301,
+   "display": "Quelqu'un chez toi oublie | le filtre du sèche-linge ?"
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui s'y cache vraiment.",
+   "start": 3.351,
+   "end": 5.483,
+   "display": "Regarde ce qui s'y cache | vraiment."
+  },
+  {
+   "id": "s03",
+   "text": "À chaque séchage, le linge perd des peluches, et ce filtre les retient.",
+   "start": 5.533,
+   "end": 11.19,
+   "display": "À chaque séchage, | le linge perd des peluches, | et ce filtre les retient."
+  },
+  {
+   "id": "s04",
+   "text": "Les fabricants sont clairs : nettoie-le après chaque séchage.",
+   "start": 11.24,
+   "end": 14.867,
+   "display": "Les fabricants sont clairs : | nettoie-le | après chaque séchage."
+  },
+  {
+   "id": "s05",
+   "text": "Filtre bouché ? Le séchage dure trop longtemps.",
+   "start": 14.917,
+   "end": 18.227,
+   "display": "Filtre bouché ? | Le séchage dure trop longtemps."
+  },
+  {
+   "id": "s06",
+   "text": "Et le centre suisse de prévention des incendies prévient : la chaleur peut s'accumuler, et le risque d'incendie augmente.",
+   "start": 18.277,
+   "end": 25.722,
+   "display": "Et le centre suisse | de prévention des incendies prévient : | la chaleur peut s'accumuler, | et le risque d'incendie augmente."
+  },
+  {
+   "id": "s07",
+   "text": "Le piège : beaucoup de ces incendies n'arrivent qu'après des années d'utilisation.",
+   "start": 25.772,
+   "end": 30.392,
+   "display": "Le piège : beaucoup de ces incendies | n'arrivent qu'après | des années d'utilisation."
+  },
+  {
+   "id": "s08",
+   "text": "Deux autres règles : jamais sur une multiprise, et pas de tapis sous l'appareil.",
+   "start": 30.442,
+   "end": 35.592,
+   "display": "Deux autres règles : | jamais sur une multiprise, | et pas de tapis sous l'appareil."
+  },
+  {
+   "id": "s09",
+   "text": "Alors, chez toi, qui vide le filtre ?",
+   "start": 35.642,
+   "end": 38.464,
+   "display": "Alors, chez toi, | qui vide le filtre ?"
+  },
+  {
+   "id": "s10",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 38.764,
+   "end": 41.962,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison."
+  }
+ ]
+}
