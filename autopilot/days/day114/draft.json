@@ -1,0 +1,18 @@
+{
+ "display": {
+  "s01": "Ton four ne chauffe pas | tout le temps.",
+  "s02": "Regarde ce qui se passe | vraiment dedans.",
+  "s03": "Tu règles 180 °C : | la résistance chauffe…",
+  "s04": "puis elle se coupe. | Et elle se rallume. | Encore et encore.",
+  "s05": "Les notices des fabricants | appellent ça | les coupures de chauffe.",
+  "s06": "Sur beaucoup de fours, | un petit symbole te le montre : | allumé, ça chauffe. | Éteint, c'est une pause.",
+  "s07": "Et voici l'astuce | cachée dans la notice.",
+  "s08": "Quand tu préchauffes, enfourne | dès que ce symbole s'éteint | pour la première fois.",
+  "s09": "Pendant la cuisson, | ouvre la porte le moins possible : | le four garde sa chaleur.",
+  "s10": "Alors, chez toi : | tu enfournes au bon moment ?",
+  "s11": "Abonne-toi pour d'autres secrets | de ta maison."
+ },
+ "title": "Ton four ne chauffe pas tout le temps.",
+ "slug": "four-coupures",
+ "format": "recette2-A"
+}

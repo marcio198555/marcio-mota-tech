@@ -35,3 +35,9 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | day112_plat | Z-Image-Turbo (pont GitHub, Apache 2.0) | 03.12.2026 | 11 | part de lasagne épaisse, bords gratinés, cœur pâle bleuté | jour 112 |
 | day113_cascade | Z-Image-Turbo (pont GitHub, Apache 2.0) | 03.12.2026 | 11 | multiprise blanche au sol avec plusieurs fiches, salon (pas de vraie cascade : le modèle n'a dessiné qu'une multiprise) | jour 113 |
 | day113_separe | Z-Image-Turbo (pont GitHub, Apache 2.0) | 03.12.2026 | 11 | bouilloire et machine à café, chacune branchée sur sa propre prise murale | jour 113 |
+| four_ext | Z-Image-Turbo (Hugging Face Spaces mcp-tools/Z-Image-Turbo, Apache 2.0) | 04.12.2026 | 114 | four encastré blanc dans une cuisine en bois clair, gratin derrière la vitre (affichage effacé à la main) | jour 114 |
+| four_coupe | idem | 04.12.2026 | 1142 | intérieur de four vu de face, résistance du haut allumée, plaque de biscuits | jour 114 ; allumé/éteint dessiné par le moteur |
+| four_enfourne | idem | 04.12.2026 | 1143 | mains en maniques rouges qui enfournent une lasagne | jour 114 |
+| sl_buanderie | idem | 04.12.2026 | 115 | sèche-linge blanc hublot ouvert, panier de serviettes (texte et affichage effacés) | jour 115 |
+| sl_filtre | idem | 04.12.2026 | 1151 | main qui sort un filtre à peluches couvert de peluches grises (haut du panneau effacé) | jour 115 |
+| sl_tambour | idem | 04.12.2026 | 1152 | sèche-linge, linge coloré dans le tambour, fond bleu (petit texte effacé) | jour 115 ; 6 images ZeroGPU ce matin sans refus |

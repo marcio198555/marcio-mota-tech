@@ -1,0 +1,55 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton four ne chauffe pas tout le temps."
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans."
+  },
+  {
+   "id": "s03",
+   "text": "Tu règles cent quatre-vingts degrés : la résistance chauffe…"
+  },
+  {
+   "id": "s04",
+   "text": "puis elle se coupe. Et elle se rallume. Encore et encore."
+  },
+  {
+   "id": "s05",
+   "text": "Les notices des fabricants appellent ça les coupures de chauffe."
+  },
+  {
+   "id": "s06",
+   "text": "Sur beaucoup de fours, un petit symbole te le montre : allumé, ça chauffe. Éteint, c'est une pause."
+  },
+  {
+   "id": "s07",
+   "text": "Et voici l'astuce cachée dans la notice."
+  },
+  {
+   "id": "s08",
+   "text": "Quand tu préchauffes, enfourne dès que ce symbole s'éteint pour la première fois."
+  },
+  {
+   "id": "s09",
+   "text": "Pendant la cuisson, ouvre la porte le moins possible : le four garde sa chaleur."
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi : tu enfournes au bon moment ?"
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}

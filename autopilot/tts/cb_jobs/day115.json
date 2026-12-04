@@ -1,0 +1,51 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi oublie le filtre du sèche-linge ?"
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui s'y cache vraiment."
+  },
+  {
+   "id": "s03",
+   "text": "À chaque séchage, le linge perd des peluches, et ce filtre les retient."
+  },
+  {
+   "id": "s04",
+   "text": "Les fabricants sont clairs : nettoie-le après chaque séchage."
+  },
+  {
+   "id": "s05",
+   "text": "Filtre bouché ? Le séchage dure trop longtemps."
+  },
+  {
+   "id": "s06",
+   "text": "Et le centre suisse de prévention des incendies prévient : la chaleur peut s'accumuler, et le risque d'incendie augmente."
+  },
+  {
+   "id": "s07",
+   "text": "Le piège : beaucoup de ces incendies n'arrivent qu'après des années d'utilisation."
+  },
+  {
+   "id": "s08",
+   "text": "Deux autres règles : jamais sur une multiprise, et pas de tapis dessous."
+  },
+  {
+   "id": "s09",
+   "text": "Alors, chez toi, qui vide le filtre ?"
+  },
+  {
+   "id": "s10",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}
