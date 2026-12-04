@@ -1,0 +1,15 @@
+{
+ "job": "day115c",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s08",
+   "text": "Deux autres règles : jamais sur une multiprise, et pas de tapis sous l'appareil.",
+   "file": "s08.wav",
+   "duration": 5.36,
+   "rate": 24000
+  }
+ ],
+ "total": 5.36
+}
