@@ -1,0 +1,85 @@
+{
+ "job": "day114",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton four ne chauffe pas tout le temps.",
+   "file": "s01.wav",
+   "duration": 2.76,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans.",
+   "file": "s02.wav",
+   "duration": 2.96,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Tu règles cent quatre-vingts degrés : la résistance chauffe…",
+   "file": "s03.wav",
+   "duration": 4.32,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "puis elle se coupe. Et elle se rallume. Encore et encore.",
+   "file": "s04.wav",
+   "duration": 4.56,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Les notices des fabricants appellent ça les coupures de chauffe.",
+   "file": "s05.wav",
+   "duration": 3.96,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Sur beaucoup de fours, un petit symbole te le montre : allumé, ça chauffe. Éteint, c'est une pause.",
+   "file": "s06.wav",
+   "duration": 6.16,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Et voici l'astuce cachée dans la notice.",
+   "file": "s07.wav",
+   "duration": 2.48,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Quand tu préchauffes, enfourne dès que ce symbole s'éteint pour la première fois.",
+   "file": "s08.wav",
+   "duration": 5.52,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Pendant la cuisson, ouvre la porte le moins possible : le four garde sa chaleur.",
+   "file": "s09.wav",
+   "duration": 5.52,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi : tu enfournes au bon moment ?",
+   "file": "s10.wav",
+   "duration": 4.12,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "file": "s11.wav",
+   "duration": 3.56,
+   "rate": 24000
+  }
+ ],
+ "total": 45.92
+}
