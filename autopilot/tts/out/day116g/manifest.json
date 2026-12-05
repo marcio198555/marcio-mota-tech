@@ -1,0 +1,15 @@
+{
+ "job": "day116g",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s07",
+   "text": "Le deuxième gardien est magnétique : il guette les courts-circuits.",
+   "file": "s07.wav",
+   "duration": 4.36,
+   "rate": 24000
+  }
+ ],
+ "total": 4.36
+}
