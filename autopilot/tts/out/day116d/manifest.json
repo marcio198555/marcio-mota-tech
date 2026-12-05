@@ -1,0 +1,15 @@
+{
+ "job": "day116d",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s05",
+   "text": "Trop d'appareils en même temps ? Le courant la chauffe, elle se plie… et elle finit par couper le courant.",
+   "file": "s05.wav",
+   "duration": 6.16,
+   "rate": 24000
+  }
+ ],
+ "total": 6.16
+}
