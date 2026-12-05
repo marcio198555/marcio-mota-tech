@@ -27,16 +27,21 @@ const RULES_LINK = /teilnahmebedingung|teilnahmebestimmung|conditions de partici
 const AUTO_CLAUSE = /.{0,160}(automatisiert|automatische[nr]? (teilnahme|eintr)|automatisch(e|en)? generiert|participations? automatis|moyens? automatis|automatisch teilnehm|robot|\bbots?\b|skript|\bscripts?\b|gewinnspiel-?(service|club|agentur|eintragsdienst)|eintragsdienst|teilnahmedienst|services? de participation|maschinell|computergesteuert|massenhaft|logiciels? de participation|participation de masse).{0,160}/i;
 const CONFIRM = /(merci pour (votre|ta) participation|merci de (votre|ta) participation|participation (a bien été|est) (enregistrée|prise en compte)|vielen dank für (deine|ihre|die) teilnahme|danke für (deine|ihre|die) teilnahme|teilnahme (war )?erfolgreich|erfolgreich teilgenommen|übermittlung war erfolgreich|thank you for (your )?participat|remercions de votre participation|participé avec succès|wir wünschen ihnen viel glück|leider hast du heute kein glück|vielen dank für die teilnahme|merci pour ta participation|wir danken (ihnen|dir) für (ihre|deine) teilnahme|deine teilnahme ist eingegangen|votre participation a été|herzlichen dank fürs mitmachen|danke fürs mitmachen|merci beaucoup pour ta participation|merci beaucoup pour votre participation|wir haben ihre teilnahme registriert|nehmen damit automatisch an der verlosung|ab jetzt entscheidet das glück|du nimmst an der verlosung teil|sie nehmen an der verlosung teil|tu participes|vous participez)/i;
 const ALREADY = /(bereits.{0,30}teilgenommen|déjà.{0,25}particip|schon teilgenommen|déjà participé|already participated|nur einmal (pro tag )?teilnehmen|déjà joué|bereits mitgemacht)/i;
-const SUBMIT = /^(senden|absenden|abschicken|teilnehmen|jetzt teilnehmen|mitmachen|jetzt mitmachen|participer|je participe|envoyer|valider|soumettre|submit|send|weiter zur teilnahme|gewinnen|jetzt gewinnen|tenter ma chance|teilnahme absenden|confirmer|bestätigen|participer maintenant|go|los|jetzt senden|sign up|anmelden zur verlosung|continuer|continuer vers le cadeau|weiter|weiter zum geschenk|zum geschenk|weiter zum gewinn|découvrir mon cadeau|jetzt öffnen|türchen öffnen|ouvrir|ouvrir la fenêtre|teilnahme senden|jetzt teilnahme sichern|participez|inscription|enregistrer|speichern|valider ma participation|ich möchte den tagespreis gewinnen|je participe au cadeau du jour|envoyer ma participation|jetzt dabei sein|absenden und türchen öffnen|commencer|confirmer ma participation|teilnahme bestätigen)$/i;
+const SUBMIT = /^(senden|absenden|abschicken|teilnehmen|jetzt teilnehmen|mitmachen|jetzt mitmachen|participer|je participe|envoyer|valider|soumettre|submit|send|weiter zur teilnahme|gewinnen|jetzt gewinnen|tenter ma chance|teilnahme absenden|confirmer|bestätigen|participer maintenant|go|los|jetzt senden|sign up|anmelden zur verlosung|continuer|continuer vers le cadeau|weiter|weiter zum geschenk|zum geschenk|weiter zum gewinn|découvrir mon cadeau|jetzt öffnen|türchen öffnen|ouvrir|ouvrir la fenêtre|teilnahme senden|jetzt teilnahme sichern|participez|inscription|enregistrer|speichern|valider ma participation|ich möchte den tagespreis gewinnen|je participe au cadeau du jour|envoyer ma participation|partecipa|partecipa ora|invia|invia ora|jetzt dabei sein|absenden und türchen öffnen|commencer|confirmer ma participation|teilnahme bestätigen)$/i;
 // Marketing consent detection. STRONG words always mean marketing (never ticked; a required one blocks the participation).
 // WEAK words (being contacted / e-mails) are only marketing when the label is not about contacting the winner.
-const NL_STRONG = /newsletter|infolettre|bulletin|neuigkeit|erlebnistipp|nouveaut|novità|auf dem laufenden|tenir informé|tenir au courant|(?<!be)werb|publicit|pubblicit|marketing|angebot|\boffres?\b|offerte|promotion(?!s?-?(bedingung|regel))|promotionnel|promozion|news\b|actualités|e-mail-kommunikation|informations commerciales|comunicazioni commerciali|informazioni commerciali|partenaire|partner|\btiers\b|\bdritte|\bterzi\b|\bsms\b|whatsapp/i;
+const NL_STRONG = /newsletter|infolettre|bulletin|neuigkeit|erlebnistipp|nouveaut|novità|auf dem laufenden|tenir informé|tenir au courant|(?<!be)werb|publicit|pubblicit|marketing|angebot|\boffres?\b|offerte|promotion(?!s?-?(bedingung|regel))|promotionnel|promozion|news\b|actualités|e-mail-kommunikation|informations commerciales|comunicazioni commerciali|informazioni commerciali|\bsms\b|whatsapp/i;
+// sharing data with third parties: a consent only when a sharing/receiving verb is there
+// ("staff of partner firms are excluded from the draw" is not a consent)
+const NL_SHARE = /(partenaires?|partner\w*|\btiers\b|\bdritte\w*|\bterzi\b)[^.;]{0,60}(weiterge|weiterzugeb|übermitt|ubermitt|bekanntgab|transmis|transmett|partag|communiqu|cedut|comunicat|erhalten|zusenden|kontaktier|werb|publicit|angebot|offre)|(weiterge|weiterzugeb|übermitt|transmis|transmett|partag|communiqu)[^.;]{0,60}(partenaires?|partner\w*|\btiers\b|\bdritte\w*|\bterzi\b)/i;
 const NL_WEAK = /kontaktier|kontaktaufnahme|per e-?mail.{0,60}(informationen|informiert|informieren|zusenden|erhalten)|informé.{0,20}par e-?mail|information.{0,30}par e-?mail|recevoir.{0,50}(e-?mail|courriel|informations|actualit)|erhalten.{0,40}(e-?mail|informationen|news)|rappel|erinnerung|contatt/i;
 const NL_WINNER = /gewinnfall|bei (einem )?gewinn|falls ich gewinne|wenn ich gewinne|gewinner|gewinnbenachrichtigung|im rahmen de[rs] (gewinnspiel|wettbewerb|verlosung)|zur durchführung de[rs] (gewinnspiel|wettbewerb|verlosung)|en cas de gain|si je gagne|gagnant|dans le cadre du (concours|tirage|jeu)|in caso di vincita|vincit/i;
 // "data are NOT passed to third parties" is a reassurance, not a consent to share
 const NL_NEG = /(nicht|niemals|keine?)\b[^.;]{0,40}\b(dritte|partner)\w*|\b(dritte|partner)\w*[^.;]{0,25}\b(nicht|niemals)\b|\bne\b[^.;]{0,40}\b(pas|jamais)\b[^.;]{0,40}\b(tiers|partenaires)\b|\baucun\w*\s[^.;]{0,25}\b(tiers|partenaires)\b|\bnon\b[^.;]{0,40}\bterzi\b/gi;
-function isMarketing(label) { const s = String(label || '').replace(NL_NEG, ' '); if (NL_STRONG.test(s)) return true; return NL_WEAK.test(s) && !NL_WINNER.test(s); }
+function isMarketing(label) { const s = String(label || '').replace(NL_NEG, ' '); if (NL_STRONG.test(s)) return true; if (NL_SHARE.test(s)) return true; return NL_WEAK.test(s) && !NL_WINNER.test(s); }
 const NEWSLETTER = { test: isMarketing }; // kept for older call sites
+// radio groups / fields that belong to the page furniture, never to the contest form
+const DECOR = /menu|toggle|\bnav\b|navigation|suche|search|durchsuchen|recherche|\btab\b|filter|sortier|\bsort\b|sprache|langue|language|cookie|consent|newsletter-?footer/i;
 const EXTRA_DRAW = /participer au tirage|participer également|an der verlosung teilnehmen|zusätzlich.{0,40}(verlosung|gewinnspiel)|teilnehmen am gewinnspiel/i;
 const TERMS = /teilnahme|bedingung|bestimmung|conditions|règlement|reglement|datenschutz|confidentialit|privacy|agb|j'accepte|ich akzeptiere|einverstanden|cgu|terms|zur kenntnis|politique de protection|protection des données|volljährig|18 ans|majeur|älter als 18|mindestens 18|wohnsitz.{0,12}in der schweiz|in der schweiz wohnhaft|wohnhaft in der schweiz|domicilié en suisse|domicile en suisse|résid\w* en suisse|residenza in svizzera|domicilio in svizzera/i;
 
@@ -358,16 +363,19 @@ async function fillForm(frame, cfg) {
       else if (x.required || /\*/.test(x.label) || /merci de sélectionner|bitte wählen|veuillez (choisir|sélectionner)/i.test(o[0] || '')) report.unknown.push(`select ${desc.slice(0, 80)} [${o.slice(0, 6).join('/')}]`);
       continue;
     }
-    const ans = (cfg.answers || []).find((a) => new RegExp(a.label, 'i').test(x.label));
+    const ans = (cfg.answers || []).find((a) => new RegExp(a.label, 'i').test(x.label) || new RegExp(a.label, 'i').test(desc)); // the question is sometimes only in the placeholder or the name
     if (ans && ans.value !== undefined) { await loc.fill(String(ans.value)); report.filled.push(`answer:${x.label.slice(0, 30)}`); continue; }
     if (cfg.fields && cfg.fields[x.name || x.id] !== undefined) { await loc.fill(String(cfg.fields[x.name || x.id])); report.filled.push(x.name || x.id); continue; }
     if (x.value && x.value.length > 1 && !/^\+\d{1,3}$/.test(x.value.trim())) continue;
     let v = valueFor(desc, x.type, ctxInfo);
     if (v === ME.tel && x.prefixed) v = ME.tel.replace(/^\+41\s*/, '');
     if (v !== null) { await loc.fill(v, { timeout: 4000 }).catch(async () => { await loc.pressSequentially(v).catch(() => {}); }); report.filled.push(`${(x.name || x.id || x.label).slice(0, 25)}`); }
-    else if (x.required || /\*/.test(x.label) || x.tag === 'textarea') report.unknown.push(`${x.tag}[${x.type}] ${desc.slice(0, 100)}`);
+    else if (DECOR.test(desc)) continue; // site search box and the like
+    else if (x.required || /\*/.test(x.label)) report.unknown.push(`${x.tag}[${x.type}] ${desc.slice(0, 100)}`);
+    // an optional free-text box ("your message") is left empty, it does not block the participation
   }
   for (const [g, items] of Object.entries(radioGroups)) {
+    if (DECOR.test(g) || items.every((x) => DECOR.test(x.label))) continue; // menu, tabs, filters: not a question
     const labels = items.map((x) => x.label.replace(/\s+/g, ' ').trim());
     let idx = labels.findIndex((t) => /^(herr|monsieur|m\.?|mr\.?)$/i.test(t));
     if (idx < 0 && cfg.radios) { // one answer per radio group: { "regex du groupe": "regex de la réponse" }
@@ -442,6 +450,9 @@ async function runOne(browser, cfg) {
       }
     }
     const ADV = /^(participez dès maintenant|participez maintenant|heute öffnen|zum türchen von heute|jetzt loslegen|frage beantworten|rejoignez la fête de noël|commencer|participer|je participe|participer maintenant|jetzt teilnehmen|teilnehmen|mitmachen|jetzt mitmachen|start|starten|los geht'?s|los|weiter|continuer|zum formular|zur teilnahme|zum gewinnspiel|jouer|spielen|ouvrir|öffnen|türchen öffnen|ouvrir la fenêtre|jetzt öffnen|tenter ma chance|gewinnen|jetzt gewinnen|play|i'm in|ich bin dabei|zum wettbewerb|au concours|participer au concours|am gewinnspiel teilnehmen|zum gewinnspiel)!?$/i;
+    // looser second pass: a short button that merely mentions taking part ("Jetzt teilnehmen und gewinnen", "Zum Wettbewerb →")
+    const ADV2 = /teilnehm|mitmach|mitspiel|particip|concours|gewinnspiel|wettbewerb|verlosung|zum formular|jetzt gewinnen|gewinnchance/i;
+    const ADV_NO = /bedingung|règlement|reglement|datenschutz|conditions|\bagb\b|impressum|gewinner|résultat|archiv|newsletter|abonn/i;
     for (let step = 0; !frame && step < 3; step++) {
       let clicked = false;
       for (const f of page.frames()) {
@@ -450,7 +461,8 @@ async function runOne(browser, cfg) {
         for (let i = 0; i < n && !clicked; i++) {
           const e = c.nth(i);
           const t = ((await e.innerText({ timeout: 300 }).catch(() => '')) || (await e.getAttribute('value').catch(() => '')) || '').trim();
-          if (ADV.test(t) && await e.isVisible().catch(() => false)) {
+          const good = ADV.test(t) || (t.length > 2 && t.length <= 45 && ADV2.test(t) && !ADV_NO.test(t));
+          if (good && await e.isVisible().catch(() => false)) {
             const before = page.context().pages().length;
             clicked = await e.click({ timeout: 4000 }).then(() => true).catch(() => false);
             if (clicked) { r.steps = (r.steps || []).concat(t); await page.waitForTimeout(4500); const ps = page.context().pages(); if (ps.length > before) { page = ps[ps.length - 1]; await page.waitForTimeout(4000); await acceptCookies(page); } }
@@ -468,6 +480,7 @@ async function runOne(browser, cfg) {
     r.filled = rep.filled; r.checked = rep.checked; r.radios = rep.radios;
     if (rep.consentBlock) { r.status = 'consent-required'; r.detail = rep.consentBlock; return r; } // participation needs a marketing consent: skipped
     await page.screenshot({ path: `${SHOTS}/${slug}-filled.png`, fullPage: true }).catch(() => {});
+    if (cfg.skipUnknown) rep.unknown = rep.unknown.filter((u) => !cfg.skipUnknown.some((rx) => new RegExp(rx, 'i').test(u)));
     if (rep.unknown.length) { r.status = 'needs-answer'; r.detail = rep.unknown; r.text = txtBefore.slice(0, 600); return r; }
     if (await visibleCaptcha(page)) { r.status = 'captcha'; return r; }
     const sub = await findSubmit(frame);
