@@ -27,8 +27,8 @@ const RULES_LINK = /teilnahmebedingung|teilnahmebestimmung|conditions de partici
 const AUTO_CLAUSE = /.{0,160}(automatisiert|automatische[nr]? (teilnahme|eintr)|automatisch(e|en)? generiert|participations? automatis|moyens? automatis|automatisch teilnehm|robot|\bbots?\b|skript|\bscripts?\b|gewinnspiel-?(service|club|agentur|eintragsdienst)|eintragsdienst|teilnahmedienst|services? de participation|maschinell|computergesteuert|massenhaft|logiciels? de participation|participation de masse).{0,160}/i;
 const CONFIRM = /(merci pour (votre|ta) participation|merci de (votre|ta) participation|participation (a bien été|est) (enregistrée|prise en compte)|vielen dank für (deine|ihre|die) teilnahme|danke für (deine|ihre|die) teilnahme|teilnahme (war )?erfolgreich|erfolgreich teilgenommen|übermittlung war erfolgreich|thank you for (your )?participat|remercions de votre participation|participé avec succès|wir wünschen ihnen viel glück|leider hast du heute kein glück|vielen dank für die teilnahme|merci pour ta participation|wir danken (ihnen|dir) für (ihre|deine) teilnahme|deine teilnahme ist eingegangen|votre participation a été|herzlichen dank fürs mitmachen|danke fürs mitmachen|merci beaucoup pour ta participation|merci beaucoup pour votre participation|wir haben ihre teilnahme registriert|nehmen damit automatisch an der verlosung|ab jetzt entscheidet das glück|du nimmst an der verlosung teil|sie nehmen an der verlosung teil|tu participes|vous participez)/i;
 const ALREADY = /(bereits.{0,30}teilgenommen|déjà.{0,25}particip|schon teilgenommen|déjà participé|already participated|nur einmal (pro tag )?teilnehmen|déjà joué|bereits mitgemacht)/i;
-const SUBMIT = /^(senden|absenden|abschicken|teilnehmen|jetzt teilnehmen|mitmachen|jetzt mitmachen|participer|je participe|envoyer|valider|soumettre|submit|send|weiter zur teilnahme|gewinnen|jetzt gewinnen|tenter ma chance|teilnahme absenden|confirmer|bestätigen|participer maintenant|go|los|jetzt senden|sign up|anmelden zur verlosung|continuer|continuer vers le cadeau|weiter|weiter zum geschenk|zum geschenk|weiter zum gewinn|découvrir mon cadeau|jetzt öffnen|türchen öffnen|ouvrir|ouvrir la fenêtre|teilnahme senden|jetzt teilnahme sichern|participez|inscription|enregistrer|speichern|valider ma participation|ich möchte den tagespreis gewinnen|jetzt dabei sein|absenden und türchen öffnen|commencer|confirmer ma participation|teilnahme bestätigen)$/i;
-const NEWSLETTER = /newsletter|infolettre|werbung|marketing|offres|angebote|news\b|actualités|e-mail-kommunikation|informations commerciales|partenaires|partner|kontaktier|sms/i;
+const SUBMIT = /^(senden|absenden|abschicken|teilnehmen|jetzt teilnehmen|mitmachen|jetzt mitmachen|participer|je participe|envoyer|valider|soumettre|submit|send|weiter zur teilnahme|gewinnen|jetzt gewinnen|tenter ma chance|teilnahme absenden|confirmer|bestätigen|participer maintenant|go|los|jetzt senden|sign up|anmelden zur verlosung|continuer|continuer vers le cadeau|weiter|weiter zum geschenk|zum geschenk|weiter zum gewinn|découvrir mon cadeau|jetzt öffnen|türchen öffnen|ouvrir|ouvrir la fenêtre|teilnahme senden|jetzt teilnahme sichern|participez|inscription|enregistrer|speichern|valider ma participation|ich möchte den tagespreis gewinnen|je participe au cadeau du jour|envoyer ma participation|jetzt dabei sein|absenden und türchen öffnen|commencer|confirmer ma participation|teilnahme bestätigen)$/i;
+const NEWSLETTER = /newsletter|auf dem laufenden|per e-?mail.{0,60}(informationen|informiert|informieren)|tenir informé|informé.{0,20}par e-?mail|rappel|erinnerung|infolettre|werbung|marketing|offres|angebote|news\b|actualités|e-mail-kommunikation|informations commerciales|partenaires|partner|kontaktier|sms/i;
 const EXTRA_DRAW = /participer au tirage|participer également|an der verlosung teilnehmen|zusätzlich.{0,40}(verlosung|gewinnspiel)|teilnehmen am gewinnspiel/i;
 const TERMS = /teilnahme|bedingung|bestimmung|conditions|règlement|reglement|datenschutz|confidentialit|privacy|agb|j'accepte|ich akzeptiere|einverstanden|cgu|terms|zur kenntnis|politique de protection|protection des données|volljährig|18 ans|majeur|älter als 18|mindestens 18/i;
 
@@ -46,7 +46,7 @@ function valueFor(desc, type, ctxInfo) {
   if (/\bort\b|stadt|city|localité|localite|\blieu\b|ville|wohnort|gemeinde/.test(d)) return ME.localite;
   if (/nachname|nom de famille|last.?name|lname|surname|familienname|\bnom\b(?! complet)|^nom/.test(d) && !/prénom|prenom|vorname/.test(d)) return ME.nom;
   if (/vorname|prénom|prenom|first.?name|fname|given/.test(d)) return ME.prenom;
-  if (/full.?name|nom complet|vor- und nachname|vorname und name|name und vorname|prénom et nom|nom et prénom|^name\b|\bname\*?$|^name-input/.test(d)) return ctxInfo.hasLast && !ctxInfo.hasFirst ? ME.prenom : (ctxInfo.hasLast ? ME.prenom : `${ME.prenom} ${ME.nom}`);
+  if (/full.?name|nom complet|vor- und nachname|vorname und name|name und vorname|prénom et nom|nom et prénom|^name\b|\bname\*?$|^name-input/.test(d)) return ctxInfo.hasFirst && !ctxInfo.hasLast ? ME.nom : (ctxInfo.hasLast && !ctxInfo.hasFirst ? ME.prenom : `${ME.prenom} ${ME.nom}`);
   if (/\bland\b|pays|country/.test(d)) return 'Suisse';
   if (/kanton|canton/.test(d)) return 'VD';
   return null;
@@ -107,7 +107,7 @@ async function checkRules(ctx, page, name) {
 async function clickDoor(page, cfg) {
   if (cfg.door === false) return 'no-door';
   const frames = cfg.frame ? page.frames().filter((f) => f.url().includes(cfg.frame)) : page.frames();
-  const rx = new RegExp(`^\\s*(0?${DAY}|${DAY}\\.?\\s*(déc|dez|dec)\\w*\\.?)\\s*$`, 'i');
+  const rx = new RegExp(`^\\s*((türchen|tag|jour|case|fenêtre|fenster|door|day|porte)\\s*(nr\\.?\\s*)?0?${DAY}(\\s+(öffnen|heute|ouvrir|aujourd'hui|heute öffnen))*|0?${DAY}|${DAY}\\.?\\s*(déc|dez|dec)\\w*\\.?)\\s*$`, 'i');
   for (const f of frames) {
     const cand = f.locator(cfg.doorSelector || 'a, button, [role=button], li, div, span, p, h2, h3, td, img').filter({ hasText: rx });
     const n = await cand.count().catch(() => 0);
@@ -257,7 +257,7 @@ async function fillForm(frame, cfg) {
     if (x.tag === 'select') {
       const o = x.opts || [];
       let pick = null;
-      if (/anrede|civilit|titre|salutation|gender|geschlecht|title|anredeform/i.test(desc) || o.some((t) => /^(herr|monsieur|m\.|mr\.?)$/i.test(t))) pick = o.find((t) => /^(herr|monsieur|m\.?|mr\.?|homme|männlich)$/i.test(t));
+      if (/anrede|civilit|titre|salutation|gender|geschlecht|title|anredeform/i.test(desc) || o.some((t) => /^(herr|monsieur|m\.|mr\.?|monsignore)$/i.test(t.trim()))) pick = o.find((t) => /^(herr|monsieur|m\.?|mr\.?|homme|männlich|monsignore|signore|sig\.)$/i.test(t.trim()));
       else if (/\bland\b|pays|country|nation/i.test(desc) || o.some((t) => /^(suisse|schweiz)/i.test(t.trim()))) pick = o.find((t) => /^(suisse|schweiz|switzerland|svizzera)\b|^ch$/i.test(t.trim()));
       else if (/kanton|canton/i.test(desc)) pick = o.find((t) => /^(vd|vaud|waadt)$/i.test(t));
       else if (cfg.selects && cfg.selects[x.name || x.id]) pick = cfg.selects[x.name || x.id];
@@ -292,7 +292,7 @@ async function findSubmit(frame) {
   for (let i = 0; i < nf; i++) {
     const e = inForm.nth(i);
     const t = ((await e.innerText({ timeout: 300 }).catch(() => '')) || (await e.getAttribute('value').catch(() => '')) || '').trim();
-    if (SUBMIT.test(t.replace(/[\s»!.›>]+$/, '')) && await e.isVisible().catch(() => false)) return { e, t };
+    if (SUBMIT.test(t.replace(/[\s»!.›>↗→]+$/, '')) && await e.isVisible().catch(() => false)) return { e, t };
   }
   const emailBox = await frame.locator('input[type=email]:visible, input[name*=mail i]:visible').last().boundingBox().catch(() => null);
   const c = frame.locator('button, input[type=submit], a, [role=button], div.btn, span.btn');
@@ -301,7 +301,7 @@ async function findSubmit(frame) {
   for (let i = 0; i < n; i++) {
     const e = c.nth(i);
     const t = ((await e.innerText({ timeout: 300 }).catch(() => '')) || (await e.getAttribute('value').catch(() => '')) || '').trim();
-    if (!SUBMIT.test(t.replace(/[\s»!.›>]+$/, '')) || !(await e.isVisible().catch(() => false))) continue;
+    if (!SUBMIT.test(t.replace(/[\s»!.›>↗→]+$/, '')) || !(await e.isVisible().catch(() => false))) continue;
     const b = await e.boundingBox().catch(() => null);
     const dist = emailBox && b ? (b.y >= emailBox.y - 5 ? b.y - emailBox.y : 100000 + (emailBox.y - b.y)) : i;
     if (!best || dist < best.dist) best = { e, t, dist };
@@ -333,7 +333,13 @@ async function runOne(browser, cfg) {
       await page.waitForTimeout(3000);
     }
     let frame = await findFormFrame(page);
-    const ADV = /^(commencer|participer|je participe|participer maintenant|jetzt teilnehmen|teilnehmen|mitmachen|jetzt mitmachen|start|starten|los geht'?s|los|weiter|continuer|zum formular|zur teilnahme|zum gewinnspiel|jouer|spielen|ouvrir|öffnen|türchen öffnen|ouvrir la fenêtre|jetzt öffnen|tenter ma chance|gewinnen|jetzt gewinnen|play|i'm in|ich bin dabei|zum wettbewerb|au concours|participer au concours|am gewinnspiel teilnehmen|zum gewinnspiel)!?$/i;
+    if (!frame && cfg.radio) { // quiz shown before the form: tick the answer first
+      for (const f of page.frames()) {
+        const lab = f.locator('label').filter({ hasText: new RegExp(cfg.radio, 'i') });
+        if (await lab.count().catch(() => 0)) { await lab.first().click({ timeout: 3000 }).catch(() => {}); r.preAnswer = true; break; }
+      }
+    }
+    const ADV = /^(participez dès maintenant|participez maintenant|heute öffnen|zum türchen von heute|jetzt loslegen|frage beantworten|rejoignez la fête de noël|commencer|participer|je participe|participer maintenant|jetzt teilnehmen|teilnehmen|mitmachen|jetzt mitmachen|start|starten|los geht'?s|los|weiter|continuer|zum formular|zur teilnahme|zum gewinnspiel|jouer|spielen|ouvrir|öffnen|türchen öffnen|ouvrir la fenêtre|jetzt öffnen|tenter ma chance|gewinnen|jetzt gewinnen|play|i'm in|ich bin dabei|zum wettbewerb|au concours|participer au concours|am gewinnspiel teilnehmen|zum gewinnspiel)!?$/i;
     for (let step = 0; !frame && step < 3; step++) {
       let clicked = false;
       for (const f of page.frames()) {

@@ -690,7 +690,9 @@
   "url": "https://my2go.app/advent/advent-brugg-2026",
   "orig": "https://my2go.app/advent/advent-brugg-2026",
   "viaIframe": false,
-  "scan": "?"
+  "scan": "?",
+  "disabled": true,
+  "why": "participation électronique = consentement publicitaire obligatoire (sinon par la poste)"
  },
  {
   "name": "Nomady",
