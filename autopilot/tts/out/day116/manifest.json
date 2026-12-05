@@ -1,0 +1,85 @@
+{
+ "job": "day116",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton disjoncteur ne coupe pas toujours tout de suite.",
+   "file": "s01.wav",
+   "duration": 3.36,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans.",
+   "file": "s02.wav",
+   "duration": 2.96,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Dedans, il y a deux gardiens.",
+   "file": "s03.wav",
+   "duration": 3.2,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Le premier, c'est le bilame : une petite lame faite de deux métaux.",
+   "file": "s04.wav",
+   "duration": 5.8,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Trop d'appareils en même temps ? Le courant la chauffe, elle se plie… et elle finit par tout couper.",
+   "file": "s05.wav",
+   "duration": 6.08,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Mais ça prend du temps : deux minutes, ou même plusieurs minutes.",
+   "file": "s06.wav",
+   "duration": 4.2,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Le deuxième gardien, c'est un électroaimant, pour les courts-circuits.",
+   "file": "s07.wav",
+   "duration": 5.12,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Lui, il coupe en moins de deux centièmes de seconde.",
+   "file": "s08.wav",
+   "duration": 4.6,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "S'il saute : débranche les derniers appareils branchés, puis réarme. S'il ressaute, il y a un défaut à trouver.",
+   "file": "s09.wav",
+   "duration": 7.52,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi : c'est quel gardien qui a sauté ?",
+   "file": "s10.wav",
+   "duration": 4.24,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "file": "s11.wav",
+   "duration": 3.56,
+   "rate": 24000
+  }
+ ],
+ "total": 50.64
+}
