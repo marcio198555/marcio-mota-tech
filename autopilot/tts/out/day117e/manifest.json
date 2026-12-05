@@ -1,0 +1,15 @@
+{
+ "job": "day117e",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s08",
+   "text": "Et après une chute, méfie-toi : abîmée, ta batterie peut s'enflammer des heures, voire des jours plus tard.",
+   "file": "s08.wav",
+   "duration": 6.6,
+   "rate": 24000
+  }
+ ],
+ "total": 6.6
+}
