@@ -1,0 +1,18 @@
+{
+ "display": {
+  "s01": "Ton disjoncteur ne coupe pas | toujours tout de suite.",
+  "s02": "Regarde ce qui se passe | vraiment dedans.",
+  "s03": "Dedans, il y a | deux gardiens.",
+  "s04": "Le premier, c'est le bilame : | une petite lame | faite de deux métaux.",
+  "s05": "Trop d'appareils en même temps ? | Le courant la chauffe, elle se plie… | et elle finit par couper le courant.",
+  "s06": "Mais ça prend du temps : | 2 minutes, | ou même plusieurs minutes.",
+  "s07": "Le deuxième gardien | est magnétique : | il guette les courts-circuits.",
+  "s08": "Lui, il coupe en moins | de 2 centièmes de seconde.",
+  "s09": "S'il saute : débranche | les derniers appareils branchés, | puis réarme. | S'il ressaute, | il y a un défaut à trouver.",
+  "s10": "Alors, chez toi : | c'est quel gardien qui a sauté ?",
+  "s11": "Abonne-toi pour d'autres secrets | de ta maison."
+ },
+ "title": "Ton disjoncteur ne coupe pas toujours tout de suite.",
+ "slug": "disjoncteur-deux-gardiens",
+ "format": "recette2-A"
+}

@@ -41,3 +41,8 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | sl_buanderie | idem | 04.12.2026 | 115 | sèche-linge blanc hublot ouvert, panier de serviettes (texte et affichage effacés) | jour 115 |
 | sl_filtre | idem | 04.12.2026 | 1151 | main qui sort un filtre à peluches couvert de peluches grises (haut du panneau effacé) | jour 115 |
 | sl_tambour | idem | 04.12.2026 | 1152 | sèche-linge, linge coloré dans le tambour, fond bleu (petit texte effacé) | jour 115 ; 6 images ZeroGPU ce matin sans refus |
+| dj_tableau | Z-Image-Turbo (pont GitHub, Apache 2.0) | 05.12.2026 | 11 | couloir, tableau électrique ouvert, disjoncteurs blancs à manettes bleues (goutte bleue et petite étiquette effacées) | jour 116 |
+| dj_cuisine | idem | 05.12.2026 | 11 | plan de travail : bouilloire, grille-pain, machine à café, micro-ondes branchés | jour 116 |
+| tr_couloir | idem | 05.12.2026 | 11 | couloir devant la porte d'entrée, trottinette, chargeur à voyant vert | jour 117 |
+| tr_garage | idem | 05.12.2026 | 11 | garage ouvert sur la neige, trottinette | jour 117 |
+| tr_sol | idem | 05.12.2026 | 11 | batterie amovible et chargeur sur carrelage (étiquette à faux texte effacée) | jour 117 |
