@@ -1,0 +1,51 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi charge sa trottinette dans le couloir ?"
+  },
+  {
+   "id": "s02",
+   "text": "Écoute ce que dit le centre suisse de prévention des incendies."
+  },
+  {
+   "id": "s03",
+   "text": "La plupart des incendies de batteries démarrent pendant la recharge."
+  },
+  {
+   "id": "s04",
+   "text": "Et le couloir, c'est par là que tu dois pouvoir sortir."
+  },
+  {
+   "id": "s05",
+   "text": "Donc : jamais dans le couloir, jamais la nuit, jamais quand tu es absent."
+  },
+  {
+   "id": "s06",
+   "text": "Sur un sol qui ne brûle pas, rien d'inflammable autour, et avec le chargeur d'origine."
+  },
+  {
+   "id": "s07",
+   "text": "En hiver, pas de recharge dans un garage froid : attends que la batterie soit à la température de la pièce."
+  },
+  {
+   "id": "s08",
+   "text": "Et après une chute, méfie-toi : une batterie abîmée peut s'enflammer des heures, voire des jours plus tard."
+  },
+  {
+   "id": "s09",
+   "text": "Alors, chez toi, elle charge où, la trottinette ?"
+  },
+  {
+   "id": "s10",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}
