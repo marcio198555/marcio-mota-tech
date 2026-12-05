@@ -195,7 +195,9 @@
   "url": "https://www.clap.ch/post/calendrier-de-l-avent-clap-2026",
   "orig": "https://www.clap.ch/post/calendrier-de-l-avent-clap-2026",
   "viaIframe": false,
-  "scan": "?"
+  "scan": "?",
+  "disabled": true,
+  "why": "inscription newsletter, pas de formulaire de concours"
  },
  {
   "name": "Coop City",
@@ -369,7 +371,9 @@
   "url": "https://www.games.ch/gewinnspiele-ch/news/adventskalender-2026-mi5d/",
   "orig": "https://www.games.ch/gewinnspiele-ch/news/adventskalender-2026-mi5d/",
   "viaIframe": false,
-  "scan": "?"
+  "scan": "?",
+  "disabled": true,
+  "why": "compte obligatoire"
  },
  {
   "name": "Fritz & Fränzi",
@@ -501,7 +505,9 @@
   "url": "https://junior-world.ch/de/adventskalender-2026/",
   "orig": "https://junior-world.ch/de/adventskalender-2026/",
   "viaIframe": false,
-  "scan": "?"
+  "scan": "?",
+  "disabled": true,
+  "why": "compte membre obligatoire"
  },
  {
   "name": "Jack Wolfskin",
@@ -891,7 +897,9 @@
   "url": "https://www.sunrise.ch/fr/rewards/offers/",
   "orig": "https://www.sunrise.ch/fr/rewards/offers/",
   "viaIframe": false,
-  "scan": "?"
+  "scan": "?",
+  "disabled": true,
+  "why": "compte Sunrise Rewards obligatoire"
  },
  {
   "name": "Suisse Rando",
@@ -1334,7 +1342,9 @@
   "name": "Bildung Aargau",
   "url": "https://bildungaargau.ch/aktuelles/unser-grosses-adventsraetsel---24-tage-24-buchstaben-ein-loesungswort",
   "note": "(Täglich Buchstaben, ein Lösungswort)",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "enigme sur 24 jours, reponse a la fin"
  },
  {
   "name": "Biosphäre",
@@ -1566,7 +1576,9 @@
   "name": "Leihkasse Stammheim",
   "url": "https://tuerchen.app/Leihkasse-Stammheim-AGd4ub",
   "note": "(nur ab und zu Geiwnne)",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "quiz puis connexion requise"
  },
  {
   "name": "Lexa",
@@ -1608,7 +1620,9 @@
   "name": "Marcel Knecht",
   "url": "https://marcelknecht.ch/adventskalender/",
   "note": "(Täglich Buchstaben, ein Lösungswort)",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "cle a trouver sur le site (jeu)"
  },
  {
   "name": "Margo",
@@ -1638,7 +1652,9 @@
   "name": "Multiple Sklerose Gesellschaft",
   "url": "https://advent.multiplesklerose.ch/",
   "note": "(nur ab und zu Gewinne)",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "compte obligatoire"
  },
  {
   "name": "Musikschule Münchenbuchsee",
@@ -1668,13 +1684,17 @@
   "name": "Outdoor Magazin",
   "url": "https://www.outdoor-magazin.com/od-adventskalender/",
   "note": "(DE, offen für Schweizer)",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "compte obligatoire"
  },
  {
   "name": "Padelta",
   "url": "https://www.beyondcourt.ch/adventskalender-padelta/",
   "note": "",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "jeu de piste (Christmas Hunt)"
  },
  {
   "name": "Piper",
@@ -1746,7 +1766,9 @@
   "name": "Säntisbahn",
   "url": "https://tuerchen.app/saentisbahn",
   "note": "(Countdown Reihenfolge)",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "compte a rebours : la case du jour ne correspond pas a la date"
  },
  {
   "name": "SBTL",
@@ -2002,7 +2024,9 @@
   "name": "Twerenbold",
   "url": "https://www.twerenbold.ch/adventskalender",
   "note": "",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "jeu d adresse (Zum Spiel)"
  },
  {
   "name": "ubwg",
@@ -2140,7 +2164,9 @@
   "name": "Zürcher Landbank",
   "url": "https://tuerchen.app/Adventskalender-ZLB",
   "note": "",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "quiz puis connexion requise"
  },
  {
   "name": "Zürioberland24",
@@ -2155,7 +2181,9 @@
   "days": [
    5
   ],
-  "src": "asw2"
+  "src": "asw2",
+  "disabled": true,
+  "why": "roue de la fortune (jeu)"
  },
  {
   "name": "ERF Medien (unique)",

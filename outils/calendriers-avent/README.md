@@ -25,6 +25,21 @@ Les données personnelles ne sont **jamais** dans ce dépôt (il est public). La
 5. Vérifier les `submitted-unconfirmed` sur les captures `shots/AAAA-MM-JJ/<nom>-after.png`.
 6. Faire le rapport du jour (nombre de participations confirmées, liste de ce qui reste à faire à la main).
 
+## Pourquoi un calendrier ne donne rien
+
+Avant de s'acharner sur un site, regarder la capture `shots/AAAA-MM-JJ/<nom>-noform.png` : la cause est
+presque toujours visible. Les cas déjà rencontrés, et ce qu'on en fait :
+
+| Ce qu'on voit | Quoi faire |
+|---|---|
+| La case s'allume mais ne s'ouvre pas | clic forcé sur la case et son parent (déjà dans `daily.js`) |
+| Le formulaire arrive quelques secondes après | on le cherche quatre fois de plus (déjà dans `daily.js`) |
+| « Cette porte s'ouvre dans N jours » | calendrier compte à rebours : la case du jour ≠ la date → `disabled` |
+| « Zum Spiel », roue de la fortune, jeu de piste | jeu d'adresse → `disabled` |
+| « Login / Registrierung », « Connexion requise » | compte obligatoire → `disabled` |
+| Rabais, recette, article derrière la case | pas de concours → `disabled` |
+| Question à choix multiple puis rien | répondre via `radio` dans le fichier de réponses du jour |
+
 ## Règles
 
 - Cases newsletter **et publicité / marketing** jamais cochées ; cases règlement, protection des données,

@@ -444,9 +444,34 @@ async function runOne(browser, cfg) {
     }
     let frame = await findFormFrame(page, cfg);
     // a modal form often loads a few seconds after the door opens: look again before giving up
-    for (let w = 0; !frame && w < 3; w++) { await page.waitForTimeout(3000); frame = await findFormFrame(page, cfg); }
+    for (let w = 0; !frame && w < 4; w++) {
+      await page.waitForTimeout(2500);
+      // the opened door often shows the prize and the form further down, and a lazy form only
+      // builds itself once it is on screen: scroll a little each time before looking again
+      await page.evaluate(() => window.scrollBy(0, 700)).catch(() => {});
+      await page.mouse.wheel(0, 500).catch(() => {});
+      await page.waitForTimeout(1200);
+      frame = await findFormFrame(page, cfg);
+    }
     // the door sometimes reports a click that did nothing (the number is a text node under an image):
     // try every element that shows today's number, force-clicking its clickable ancestor, until a form shows up
+    // some calendars (countdowns, calendars whose doors are not numbered by date) mark the door of the
+    // day with a class instead: if the numbered door says "opens in N days", take the one marked open
+    if (!frame) {
+      for (const f of page.frames()) {
+        if (frame) break;
+        const marked = f.locator('[class*=openable]:not([class*=inactive]), [class*=is-open]:not([class*=inactive]), [class*=is-active], [class*=today], [class*=current-day], [data-open=true]');
+        const m = Math.min(await marked.count().catch(() => 0), 4);
+        for (let i = 0; i < m && !frame; i++) {
+          const e = marked.nth(i);
+          if (!(await e.isVisible().catch(() => false))) continue;
+          await e.click({ timeout: 3000, force: true }).catch(() => {});
+          await page.waitForTimeout(3500);
+          frame = await findFormFrame(page, cfg);
+          if (frame) r.door = `${r.door}+marked${i}`;
+        }
+      }
+    }
     if (!frame) {
       for (const f of page.frames()) {
         if (frame) break;
