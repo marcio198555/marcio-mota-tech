@@ -443,6 +443,26 @@ async function runOne(browser, cfg) {
       await page.waitForTimeout(3000);
     }
     let frame = await findFormFrame(page, cfg);
+    // a modal form often loads a few seconds after the door opens: look again before giving up
+    for (let w = 0; !frame && w < 3; w++) { await page.waitForTimeout(3000); frame = await findFormFrame(page, cfg); }
+    // the door sometimes reports a click that did nothing (the number is a text node under an image):
+    // try every element that shows today's number, force-clicking its clickable ancestor, until a form shows up
+    if (!frame) {
+      for (const f of page.frames()) {
+        if (frame) break;
+        const cands = f.getByText(new RegExp(`^\\s*0?${DAY}\\s*$`));
+        const n = Math.min(await cands.count().catch(() => 0), 6);
+        for (let i = 0; i < n && !frame; i++) {
+          const e = cands.nth(i);
+          if (!(await e.isVisible().catch(() => false))) continue;
+          const ok = await e.click({ timeout: 3000, force: true }).then(() => true).catch(() => false);
+          if (!ok) await e.evaluate((el) => { const c = el.closest('a, button, [role=button], li, div'); (c || el).click(); }).catch(() => {});
+          await page.waitForTimeout(3500);
+          frame = await findFormFrame(page, cfg);
+          if (frame) r.door = `${r.door}+force${i}`;
+        }
+      }
+    }
     if (!frame && cfg.radio) { // quiz shown before the form: tick the answer first
       for (const f of page.frames()) {
         const lab = f.locator('label').filter({ hasText: new RegExp(cfg.radio, 'i') });
