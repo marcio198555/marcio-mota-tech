@@ -257,7 +257,9 @@
   "url": "https://inmotion.dhl/fr/advent-calendar",
   "orig": "https://inmotion.dhl/fr/advent-calendar",
   "viaIframe": false,
-  "scan": "captcha"
+  "scan": "captcha",
+  "disabled": true,
+  "why": "compte client obligatoire"
  },
  {
   "name": "Dr. Oetker",

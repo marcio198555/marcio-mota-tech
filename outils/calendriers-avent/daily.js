@@ -370,7 +370,14 @@ async function fillForm(frame, cfg) {
   for (const [g, items] of Object.entries(radioGroups)) {
     const labels = items.map((x) => x.label.replace(/\s+/g, ' ').trim());
     let idx = labels.findIndex((t) => /^(herr|monsieur|m\.?|mr\.?)$/i.test(t));
-    if (idx < 0 && cfg.radio) idx = labels.findIndex((t) => new RegExp(cfg.radio, 'i').test(t));
+    if (idx < 0 && cfg.radios) { // one answer per radio group: { "regex du groupe": "regex de la réponse" }
+      for (const [gk, gv] of Object.entries(cfg.radios)) {
+        if (!new RegExp(gk, 'i').test(g)) continue;
+        const j = labels.findIndex((t) => new RegExp(gv, 'i').test(t));
+        if (j >= 0) { idx = j; break; }
+      }
+    }
+    if (idx < 0 && cfg.radio) for (const rx of [].concat(cfg.radio)) { idx = labels.findIndex((t) => new RegExp(rx, 'i').test(t)); if (idx >= 0) break; }
     if (idx < 0 && labels.some((t) => /^(non|nein|no)$/i.test(t)) && items.some((x) => NEWSLETTER.test(x.label + x.name))) idx = labels.findIndex((t) => /^(non|nein|no)$/i.test(t));
     if (idx >= 0) { await tick(frame, items[idx].i); report.radios.push(`${g}=${labels[idx]}`); }
     else report.unknown.push(`radio ${g}: ${labels.join(' / ').slice(0, 150)}`);
@@ -508,7 +515,10 @@ async function runOne(browser, cfg) {
   if (ONLY.length) cfgs = cfgs.filter((c) => ONLY.some((o) => c.name.toLowerCase().includes(o.toLowerCase())));
   const SRC = (args.find((a) => a.startsWith('--src=')) || '').slice(6);
   if (SRC) cfgs = cfgs.filter((c) => (c.src || '') === SRC);
-  if (!DRY) cfgs = cfgs.filter((c) => !(results[c.name] && ['ok', 'already'].includes(results[c.name].status)));
+  // Never take part twice in the same calendar on the same day: skip anything already tried for real today.
+  // `--retry=nom1,nom2` forces a new attempt (only for sites where nothing was sent, e.g. a form that never loaded).
+  const RETRY = (args.find((a) => a.startsWith('--retry=')) || '').slice(8).split(',').map((s) => s.trim()).filter(Boolean);
+  if (!DRY) cfgs = cfgs.filter((c) => !results[c.name] || RETRY.some((n) => c.name.toLowerCase().includes(n.toLowerCase())));
   console.log(`Jour ${DAY} (${DATE}) — ${cfgs.length} calendriers${DRY ? ' (DRY)' : ''}`);
   const browser = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY } });
   let idx = 0;

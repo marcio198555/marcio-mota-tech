@@ -15,10 +15,13 @@ Les données personnelles ne sont **jamais** dans ce dépôt (il est public). La
    - `dry-ok` : prêt à envoyer.
    - `needs-answer` : question du jour. Lire la question (champ `text` dans `results-AAAA-MM-JJ.json`, ou `node explore.js <nom> <url> <jour>`),
      puis écrire la réponse dans `answers-AAAA-MM-JJ.json` :
-     `{ "Nom": { "radio": "regex de la bonne réponse" } }` ou `{ "Nom": { "answers": [{ "label": "regex du libellé", "value": "réponse" }] } }`.
+     `{ "Nom": { "radio": "regex de la bonne réponse" } }`, `{ "Nom": { "radios": { "regex du groupe": "regex de la réponse" } } }` (plusieurs questions) ou `{ "Nom": { "answers": [{ "label": "regex du libellé", "value": "réponse" }] } }`.
    - `captcha` : ne pas soumettre (captcha visible). `rules-exclude-automation` : le règlement exclut la participation automatisée, ne pas participer.
    - `consent-required` : la participation exige une case publicité / newsletter obligatoire → on ne participe pas.
-4. Envoi réel : `node daily.js cfg-daily.json --conc=4` (les calendriers déjà `ok` du jour sont sautés).
+4. Envoi réel : `node daily.js cfg-daily.json --conc=4`
+   - Un calendrier déjà tenté pour de vrai le même jour est **sauté** : jamais deux participations
+     le même jour sur le même site. `--retry=nom1,nom2` force une nouvelle tentative (seulement si
+     rien n'a été envoyé, par exemple un formulaire qui n'a pas chargé).
 5. Vérifier les `submitted-unconfirmed` sur les captures `shots/AAAA-MM-JJ/<nom>-after.png`.
 6. Faire le rapport du jour (nombre de participations confirmées, liste de ce qui reste à faire à la main).
 
