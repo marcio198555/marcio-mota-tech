@@ -310,3 +310,13 @@ autopilot/vo/day117_s07.wav
 autopilot/vo/day117_s08.wav
 autopilot/vo/day117_s09.wav
 autopilot/vo/day117_s10.wav
+autopilot/vo/day116b_s05.wav
+autopilot/vo/day116c_s05.wav
+autopilot/vo/day116d_s05.wav
+autopilot/vo/day116e_s07.wav
+autopilot/vo/day116f_s07.wav
+autopilot/vo/day116g_s07.wav
+autopilot/vo/day117b_s08.wav
+autopilot/vo/day117c_s08.wav
+autopilot/vo/day117d_s08.wav
+autopilot/vo/day117e_s08.wav
