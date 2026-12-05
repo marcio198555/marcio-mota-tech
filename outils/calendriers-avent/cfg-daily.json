@@ -82,7 +82,9 @@
   "url": "https://art-of-nail.ch/advent/",
   "orig": "https://art-of-nail.ch/advent/",
   "viaIframe": false,
-  "scan": "?"
+  "scan": "?",
+  "disabled": true,
+  "why": "anti-bot (403)"
  },
  {
   "name": "Baselland Tourismus",
@@ -262,7 +264,9 @@
   "url": "https://www.oetker.ch/fr_CH/calendrier-de-lavent2026",
   "orig": "https://www.oetker.ch/fr_CH/calendrier-de-lavent2026",
   "viaIframe": false,
-  "scan": "?"
+  "scan": "?",
+  "disabled": true,
+  "why": "participation liée au choix d une newsletter"
  },
  {
   "name": "Dr. Hauschka",
@@ -1291,5 +1295,1004 @@
    13,
    20
   ]
+ },
+ {
+  "name": "Aargauer Zeitung",
+  "url": "https://live.brame-gamification.com/81f65c4f-d2d1-11f1-82f9-99114ed3b9ec/?lang=de",
+  "note": "( **NEU**)",
+  "src": "asw"
+ },
+ {
+  "name": "Backdoor Shop",
+  "url": "https://advent.backdoorshop.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Beatushöhlen",
+  "url": "https://www.beatushoehlen.swiss/adventskalender-gewinnspiel/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Bellinzona e Valli",
+  "url": "https://avvento-bellinzona.squarespace.com/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Bielersee",
+  "url": "https://bielersee-advent.ch/de",
+  "note": "( **NEU**)",
+  "src": "asw"
+ },
+ {
+  "name": "Bildung Aargau",
+  "url": "https://bildungaargau.ch/aktuelles/unser-grosses-adventsraetsel---24-tage-24-buchstaben-ein-loesungswort",
+  "note": "(Täglich Buchstaben, ein Lösungswort)",
+  "src": "asw"
+ },
+ {
+  "name": "Biosphäre",
+  "url": "https://www.biosphaere.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Birdlife",
+  "url": "https://nvvw.birdlife.ch/adventskalender",
+  "note": "(Täglich Rätsel, ein Lösungswort)",
+  "src": "asw"
+ },
+ {
+  "name": "Blauer Engel",
+  "url": "https://www.blauer-engel.de/de/adventskalender",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw",
+  "disabled": true,
+  "why": "captcha (Friendly Captcha)"
+ },
+ {
+  "name": "Brigitte",
+  "url": "https://www.brigitte.de/gewinnspiele/adventskalender-11205820.html",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Camp David",
+  "url": "https://www.campdavid-soccx.ch/X-MAS/Gewinnspiel/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Cave de La Côte",
+  "url": "https://cavedelacote.ch/pages/calendrier-avent-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Dehei",
+  "url": "https://restaurant-dehei.ch/Weihnachtskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Destillen",
+  "url": "https://destillen.ch/adventskalender/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Display Magazin",
+  "url": "https://www.display-magazin.ch/advent/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Einfach Lesen",
+  "url": "https://einfachlesen.ch/advent?layout=blog",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "EKZ",
+  "url": "https://www.ekz.ch/adventskalender",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Engeltraum",
+  "url": "https://adventkal.de/kalender/_NMuc6Se-b4NQTf9m80R3lqYBGLyaMRp",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Fahrschule Foxdrive",
+  "url": "https://fahrschule-foxdrive.ch/adventskalender/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Fastenaktion",
+  "url": "https://fastenaktion.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "FC Aarau",
+  "url": "https://116399.online-adventskalender.de/app/view/christmasCalendar/116399",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "FC Winterthur",
+  "url": "https://fcwinterthur.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Felix Canis",
+  "url": "https://www.felixcanis.ch/journal/krimi-adventskalender",
+  "note": "(3 Hauptpreise)",
+  "src": "asw"
+ },
+ {
+  "name": "Ferienregion Lenzerheide",
+  "url": "https://arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Adventskalender-Lenzerheide",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Ferienpiraten",
+  "url": "https://highlights.ferienpiraten.ch/adventskalender-2026-ch",
+  "note": "( **NEU**)",
+  "src": "asw"
+ },
+ {
+  "name": "focusshop",
+  "url": "https://focusshop.ch/weihnachts-gluecksrad",
+  "note": "(1 x täglich)",
+  "src": "asw"
+ },
+ {
+  "name": "Frankenspalter",
+  "url": "https://www.frankenspalter.ch/de/adventskalender",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Giger Verlag",
+  "url": "https://gigerverlag.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Gipfelfieber",
+  "url": "https://gipfelfieber.com/outdoor-adventskalender/#adventskalender",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw",
+  "disabled": true,
+  "why": "participation par commentaire public"
+ },
+ {
+  "name": "Glarnerland",
+  "url": "https://adventskalender.glarnerland.ch/",
+  "note": "(beginnt am 29. November)",
+  "src": "asw"
+ },
+ {
+  "name": "GO-IN / Kunz Sport",
+  "url": "https://go-in.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Graubünden Ferien",
+  "url": "https://graubunden-ferien.campaign.scratcher.io/adventskalender-2026-ch",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Hessnatur",
+  "url": "https://adventskalender.hessnatur.com/?local=ch",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Hogrefe",
+  "url": "https://www.hogrefe.com/ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Holidaycheck",
+  "url": "https://www.holidaycheck.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Hönggermarkt",
+  "url": "https://adventskalender.hoenggermarkt.ch/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Hurstmoos",
+  "url": "https://hurstmoos-adventskalender.ai.studio/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Jugglux",
+  "url": "https://www.jugglux.ch/online-adventskalender-2026",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Jurapark Aargau",
+  "url": "https://jurapark-aargau.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Kicker",
+  "url": "https://www.kicker.ch/jetzt-tolle-preise-im-kicker-adventskalender-gewinnen-1165627/artikel",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "kybun",
+  "url": "https://preview.brame-gamification.com/a34146be-9caf-11f1-bd16-e9ea39d8d737/?lang=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Le Chaudron 1818",
+  "url": "https://lechaudron1818.ch/de/adventskalender/?ami=IVO-C63",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Leading Spa Resorts",
+  "url": "https://www.leadingspa.com/de/service/adventskalender-2026/",
+  "note": "(AT, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Leihkasse Stammheim",
+  "url": "https://tuerchen.app/Leihkasse-Stammheim-AGd4ub",
+  "note": "(nur ab und zu Geiwnne)",
+  "src": "asw"
+ },
+ {
+  "name": "Lexa",
+  "url": "https://www.lexa-pferdefutter.ch/wir-helfen-ihnen/lexa-adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Liechtenstein Marketing",
+  "url": "https://tourismus.li/adventskalender.html",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Liestal",
+  "url": "https://www.lieschtler-advaent.ch/glueck/",
+  "note": "(Preise im Geschäft abholen)",
+  "src": "asw"
+ },
+ {
+  "name": "LucyBalu",
+  "url": "https://lucybalu.ch/pages/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Luzerner Zeitung",
+  "url": "https://live.brame-gamification.com/34cba5de-d156-11f1-8672-c9dc6605b157/?lang=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Lyssbachpark",
+  "url": "https://live.brame-gamification.com/594a4cac-698e-11f1-ad40-c314116fc8d0/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Marcel Knecht",
+  "url": "https://marcelknecht.ch/adventskalender/",
+  "note": "(Täglich Buchstaben, ein Lösungswort)",
+  "src": "asw"
+ },
+ {
+  "name": "Margo",
+  "url": "https://www.margo.ch/de/advent",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Megaschlaf",
+  "url": "https://wasserbett.contact/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Meine Gesundheit",
+  "url": "https://www.meinegesundheit-online.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Möbel Portmann",
+  "url": "https://moebel-portmann.ch/advent",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Multiple Sklerose Gesellschaft",
+  "url": "https://advent.multiplesklerose.ch/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Musikschule Münchenbuchsee",
+  "url": "https://tuerchen.app/KEfKq1FeDk0V1Qj7",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Nachhaltige Entwicklung",
+  "url": "https://www.online-adventskalender.info/2026/index.php?lang1=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Naturell",
+  "url": "https://naturell.ch/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Naturtalent",
+  "url": "https://www.naturtalent.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Outdoor Magazin",
+  "url": "https://www.outdoor-magazin.com/od-adventskalender/",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Padelta",
+  "url": "https://www.beyondcourt.ch/adventskalender-padelta/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Piper",
+  "url": "https://www.piper.de/adventskalender",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "PocketPC",
+  "url": "https://www.pocketpc.ch/magazin/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Polarzauber",
+  "url": "https://calendar.polarzauber.ch/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Pro Juventute",
+  "url": "https://www.projuventute.ch/de/eltern/familie-gesellschaft/adventskalender",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Raiffeisen – Cham Steinhausen",
+  "url": "https://live.brame-gamification.com/e59f233c-c6e8-11f1-99fd-9fd9634390ff/?lang=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Raiffeisen – Mittleres Toggenburg",
+  "url": "https://live.brame-gamification.com/c70b4ef7-d1ec-11f1-aeb2-0da7e3952014/?lang=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Raiffeisen – Thal",
+  "url": "https://live.brame-gamification.com/1941bf7d-d931-11f1-8ae2-fb9816d759a9/?lang=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Ravensburger",
+  "url": "https://www.ravensburger.de/de-CH/start/ravensburger-adventskalender",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "reach",
+  "url": "https://www.reachmag.ch/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Rheinwelten",
+  "url": "https://live.brame-gamification.com/e68bec85-e7e6-11f1-af5c-cf1ff11f1363/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Ritter Parfümerie",
+  "url": "https://www.ritterparfumerie.ch/adventskalender",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Säntisbahn",
+  "url": "https://tuerchen.app/saentisbahn",
+  "note": "(Countdown Reihenfolge)",
+  "src": "asw"
+ },
+ {
+  "name": "SBTL",
+  "url": "https://advent.sbtl.ch/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "SC Bern",
+  "url": "https://scbern.adventskalender.fans/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Schaffhausen24",
+  "url": "https://schaffhausen24.ch/dossiers/adventskalender-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Schaffhauser Nachrichten",
+  "url": "https://www.shn.ch/dossier/adventskalender-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Schaffhauserland",
+  "url": "https://schaffhauserland.ch/adventskalender.html",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Scheidweg-Garage",
+  "url": "https://advent.scheidweg-garage.ch/",
+  "note": "(nicht sicher ob Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Schneehöhen",
+  "url": "https://www.schneehoehen.de/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Schuler 1694",
+  "url": "https://www.schuler.ch/adventskalender/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Schwarzbubenland",
+  "url": "https://www.schwarzbubenland.info/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Schweizer Berghilfe",
+  "url": "https://www.berghilfe.ch/aktuell/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Schweizer Seifen",
+  "url": "https://schweizerseifen.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Schweizer Wanderwege",
+  "url": "https://www.schweizer-wanderwege.ch/de/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Seedamm-Center",
+  "url": "https://www.seedamm-center.ch/seedi-adventskalender-2026/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Sguardi sostenibili",
+  "url": "https://www.sguardisostenibili.ch/",
+  "note": "(italienische Schweiz)",
+  "src": "asw"
+ },
+ {
+  "name": "Siebe Dupf Kellerei",
+  "url": "https://www.siebe-dupf.ch/Adventskalender",
+  "note": "",
+  "src": "asw",
+  "disabled": true,
+  "why": "captcha"
+ },
+ {
+  "name": "Silberfuchs",
+  "url": "https://www.adullam.ch/magazin/adventskalender/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Sky",
+  "url": "https://show.sky.ch/de/xmas",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Sony Playstation",
+  "url": "https://blog.de.playstation.com/2026/11/30/das-grosse-playstation-weihnachtsgewinnspiel-2026-taeglich-mitmachen-gewinnen/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "St. Galler Kantonalbank",
+  "url": "https://www.sgkb.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "St. Galler Tagblatt",
+  "url": "https://live.brame-gamification.com/87cd6ab0-d2d1-11f1-82f9-a11fedf9e03b/?lang=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Strickcafe",
+  "url": "https://tuerchen.app/strickcafe2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "super.natural",
+  "url": "https://supernatural-merino.com/ch-de/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Surfari",
+  "url": "https://surfari.ch/pages/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Swiss Logistics",
+  "url": "https://www.svbl.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Swisslife",
+  "url": "https://www.swisslife.ch/de/ueber-uns/engagement/sponsoring/eishockey/adventskalender.html",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "t3n",
+  "url": "https://t3n.de/adventskalender/",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Tamina Therme",
+  "url": "https://www.adventskalender.cloud/f6ad304ff919268d73e8288b9ef98aa9",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Tennis Academy Seetal",
+  "url": "https://tas-hochdorf.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "The British Shop",
+  "url": "https://magazin.the-british-shop.ch/christmas-quiz",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "The Chic Advocate",
+  "url": "https://www.thechicadvocate.com/adventskalender-2026/",
+  "note": "",
+  "src": "asw",
+  "disabled": true,
+  "why": "participation par commentaire public"
+ },
+ {
+  "name": "The Style Mate",
+  "url": "https://www.thestylemate.com/category/adventkalender/",
+  "note": "(AT, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Therme Zurzach",
+  "url": "https://tuerchen.app/adventskalender-thermenglueck",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Thienemann-Esslinger",
+  "url": "https://www.thienemann.de/adventskalender",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Thurgauer Bodensee",
+  "url": "https://live.brame-gamification.com/9e911a92-be65-11f1-82a2-cb7d5547e448/?lang=de",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Thurgau Travel",
+  "url": "https://www.thurgautravel.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "toponline",
+  "url": "https://www.advent24.de/topadvent.htm",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "touriDat",
+  "url": "https://touridat.com/adventskalender?sharedBy=7bfb9bdc-ae3d-41b4-b619-062c9f2975c3",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Tourismus Rheinfelden",
+  "url": "https://adventskalender.tourismus-rheinfelden.ch/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Traumhaus",
+  "url": "https://www.traumhaus.ch/adventskalender/",
+  "note": "(alle zwei Tage)",
+  "src": "asw"
+ },
+ {
+  "name": "trend-24.ch",
+  "url": "https://www.trend-24.ch/shop_content.php?coID=3300013",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Tsüri",
+  "url": "https://tsri.ch/ts%C3%BCri-adventskalender-24-tage-24-preise",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Twerenbold",
+  "url": "https://www.twerenbold.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "ubwg",
+  "url": "https://ubwg.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "UNDY",
+  "url": "https://undy.ch/advent?r=5A7FUDG68R",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Unesco Welterbe",
+  "url": "https://wnf.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Veloplus",
+  "url": "https://www.veloplus.ch/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Vergani",
+  "url": "https://www.vergani.ch/pages/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Viamala",
+  "url": "https://viamala.ch/adventskalender.html",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Vogue",
+  "url": "https://www.vogue.de/artikel/adventskalender-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Volenergy",
+  "url": "https://www.volenergy.com/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Wacken",
+  "url": "https://xmas.wacken.com/",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Wanderdörfer",
+  "url": "https://www.wanderdoerfer.at/adventkalender/",
+  "note": "(AT, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Watson",
+  "url": "https://www.watson.ch/",
+  "note": "(Zum Kalender scrollen)",
+  "src": "asw"
+ },
+ {
+  "name": "We Love Aarau",
+  "url": "https://weloveaarau.ch/category/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Wiamedia",
+  "url": "https://www.wiamedia.ch/fr/concours/series/calendrier-de-l-avent-2026",
+  "note": "(französische Schweiz)",
+  "src": "asw"
+ },
+ {
+  "name": "Winterthur",
+  "url": "https://winterthur.com/winterthur-entdecken/winterthurer-adventskalender.html",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "WNTI",
+  "url": "https://wnti.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "WWZ",
+  "url": "https://www.wwz.ch/de/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Yamaha",
+  "url": "https://www.advent24.de/yamahamotorswitzerland.htm",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Young Circle",
+  "url": "https://youngcircle.ch/xmas/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zeitlupe",
+  "url": "https://zeitlupe.ch/panorama/adventskalender/adventskalender-im-dezember-2026/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zöli-Youth",
+  "url": "https://pollunit.com/de/polls/_6ejIL1A4_jB-jr3Ge7x0w",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zug Tourismus",
+  "url": "https://tuerchen.app/Zuger-Adventskalender-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zulauf",
+  "url": "https://www.zulauf.ch/de/ratgeber/news/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zürcher Landbank",
+  "url": "https://tuerchen.app/Adventskalender-ZLB",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zürioberland24",
+  "url": "https://zuerioberland24.ch/dossiers/adventskalender-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "AquaSpa Mineralbad (unique)",
+  "url": "https://campaigns.brame.io/d23c8875-2a77-11ec-a8c3-b90c95fb4a29/649dd061-e1aa-11f1-a338-d5a9ec727ce8/",
+  "note": "",
+  "days": [
+   5
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "ERF Medien (unique)",
+  "url": "https://erf-medien.ch/dossier/weihnachten/hauptpreisverlosung/",
+  "note": "",
+  "days": [
+   5
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Hotel Krone Wolfhalden (unique)",
+  "url": "https://hotelkronewolfhalden.ch/adventskalender-2026/",
+  "note": "",
+  "days": [
+   5
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Matterhorn Gotthard Bahn (unique)",
+  "url": "https://www.matterhorngotthardbahn.ch/de/stories/weihnachtszug-wettbewerb",
+  "note": "",
+  "days": [
+   5
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Lux.Revue (unique)",
+  "url": "https://luxrevue.com/adventskranz/",
+  "note": "",
+  "days": [
+   5
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Foodlovers (unique)",
+  "url": "https://www.foodlovers.ch/de/weihnachten",
+  "note": "",
+  "days": [
+   5
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Meiko (unique)",
+  "url": "https://www.meiko.ch/de/gewinnspiel",
+  "note": "",
+  "days": [
+   5
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Bauernzeitung",
+  "url": "https://www.bauernzeitung.ch/adventswettbewerb",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Bookfactory",
+  "url": "https://bookfactory66203.lp.page/verlosung-100chf-gutschein-advent-2026",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "FC Thun",
+  "url": "https://www.fcthun.ch/de/news/2026/adventskranz",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Freizeit",
+  "url": "https://www.freizeit.ch/wettbewerb/adventswettbewerb-vom-1-bis-7-dezember-2026/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Kaderverband",
+  "url": "https://www.kaderverband.ch/de/ueber-uns/adventswettbewerb2026",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Lenk-Simmental",
+  "url": "https://lenk-simmental.ch/wettbewerb-advent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Peter Hahn",
+  "url": "https://www.peterhahn.ch/gewinnen",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Zürcher Wanderwege",
+  "url": "https://www.zuercher-wanderwege.ch/de/advent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
  }
 ]

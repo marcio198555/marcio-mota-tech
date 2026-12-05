@@ -22,15 +22,23 @@ const RULES_CACHE = `${DIR}/rules-cache.json`;
 const rulesCache = fs.existsSync(RULES_CACHE) ? JSON.parse(fs.readFileSync(RULES_CACHE, 'utf8')) : {};
 const results = fs.existsSync(RESULTS) ? JSON.parse(fs.readFileSync(RESULTS, 'utf8')) : {};
 
-const COOKIE = /^(tout accepter|accepter tout|accepter|accepter et fermer|j'accepte|accept all|accept|alle akzeptieren|alle cookies akzeptieren|akzeptieren|einverstanden|zustimmen|allow all|alle zulassen|tout autoriser|accepter les cookies|ok|verstanden|ich stimme zu)$/i;
+const COOKIE = /^(tout accepter|accepter tout|accepter|accepter et fermer|j'accepte|accept all|accept|alle akzeptieren|alle cookies akzeptieren|akzeptieren|einverstanden|zustimmen|allow all|alle zulassen|tout autoriser|accepter les cookies|ok|verstanden|ich stimme zu|alle cookies erlauben|alle erlauben|alle cookies zulassen|alle annehmen|accept all cookies|allow all cookies|accepter tous les cookies|tout accepter et continuer|j'accepte tout|ich akzeptiere|akzeptieren und schliessen|akzeptieren und schließen|zustimmen und weiter|accetta tutti|accetta|alle akzeptieren und schliessen|cookies akzeptieren|got it|ok, verstanden)$/i;
 const RULES_LINK = /teilnahmebedingung|teilnahmebestimmung|conditions de participation|conditions du concours|règlement|reglement|wettbewerbsbedingung|spielregeln|gewinnspielbedingung|conditions générales de participation|bedingungen/i;
 const AUTO_CLAUSE = /.{0,160}(automatisiert|automatische[nr]? (teilnahme|eintr)|automatisch(e|en)? generiert|participations? automatis|moyens? automatis|automatisch teilnehm|robot|\bbots?\b|skript|\bscripts?\b|gewinnspiel-?(service|club|agentur|eintragsdienst)|eintragsdienst|teilnahmedienst|services? de participation|maschinell|computergesteuert|massenhaft|logiciels? de participation|participation de masse).{0,160}/i;
 const CONFIRM = /(merci pour (votre|ta) participation|merci de (votre|ta) participation|participation (a bien été|est) (enregistrée|prise en compte)|vielen dank für (deine|ihre|die) teilnahme|danke für (deine|ihre|die) teilnahme|teilnahme (war )?erfolgreich|erfolgreich teilgenommen|übermittlung war erfolgreich|thank you for (your )?participat|remercions de votre participation|participé avec succès|wir wünschen ihnen viel glück|leider hast du heute kein glück|vielen dank für die teilnahme|merci pour ta participation|wir danken (ihnen|dir) für (ihre|deine) teilnahme|deine teilnahme ist eingegangen|votre participation a été|herzlichen dank fürs mitmachen|danke fürs mitmachen|merci beaucoup pour ta participation|merci beaucoup pour votre participation|wir haben ihre teilnahme registriert|nehmen damit automatisch an der verlosung|ab jetzt entscheidet das glück|du nimmst an der verlosung teil|sie nehmen an der verlosung teil|tu participes|vous participez)/i;
 const ALREADY = /(bereits.{0,30}teilgenommen|déjà.{0,25}particip|schon teilgenommen|déjà participé|already participated|nur einmal (pro tag )?teilnehmen|déjà joué|bereits mitgemacht)/i;
 const SUBMIT = /^(senden|absenden|abschicken|teilnehmen|jetzt teilnehmen|mitmachen|jetzt mitmachen|participer|je participe|envoyer|valider|soumettre|submit|send|weiter zur teilnahme|gewinnen|jetzt gewinnen|tenter ma chance|teilnahme absenden|confirmer|bestätigen|participer maintenant|go|los|jetzt senden|sign up|anmelden zur verlosung|continuer|continuer vers le cadeau|weiter|weiter zum geschenk|zum geschenk|weiter zum gewinn|découvrir mon cadeau|jetzt öffnen|türchen öffnen|ouvrir|ouvrir la fenêtre|teilnahme senden|jetzt teilnahme sichern|participez|inscription|enregistrer|speichern|valider ma participation|ich möchte den tagespreis gewinnen|je participe au cadeau du jour|envoyer ma participation|jetzt dabei sein|absenden und türchen öffnen|commencer|confirmer ma participation|teilnahme bestätigen)$/i;
-const NEWSLETTER = /newsletter|auf dem laufenden|per e-?mail.{0,60}(informationen|informiert|informieren)|tenir informé|informé.{0,20}par e-?mail|rappel|erinnerung|infolettre|werbung|marketing|offres|angebote|news\b|actualités|e-mail-kommunikation|informations commerciales|partenaires|partner|kontaktier|sms/i;
+// Marketing consent detection. STRONG words always mean marketing (never ticked; a required one blocks the participation).
+// WEAK words (being contacted / e-mails) are only marketing when the label is not about contacting the winner.
+const NL_STRONG = /newsletter|infolettre|bulletin|neuigkeit|erlebnistipp|nouveaut|novità|auf dem laufenden|tenir informé|tenir au courant|(?<!be)werb|publicit|pubblicit|marketing|angebot|\boffres?\b|offerte|promotion(?!s?-?(bedingung|regel))|promotionnel|promozion|news\b|actualités|e-mail-kommunikation|informations commerciales|comunicazioni commerciali|informazioni commerciali|partenaire|partner|\btiers\b|\bdritte|\bterzi\b|\bsms\b|whatsapp/i;
+const NL_WEAK = /kontaktier|kontaktaufnahme|per e-?mail.{0,60}(informationen|informiert|informieren|zusenden|erhalten)|informé.{0,20}par e-?mail|information.{0,30}par e-?mail|recevoir.{0,50}(e-?mail|courriel|informations|actualit)|erhalten.{0,40}(e-?mail|informationen|news)|rappel|erinnerung|contatt/i;
+const NL_WINNER = /gewinnfall|bei (einem )?gewinn|falls ich gewinne|wenn ich gewinne|gewinner|gewinnbenachrichtigung|im rahmen de[rs] (gewinnspiel|wettbewerb|verlosung)|zur durchführung de[rs] (gewinnspiel|wettbewerb|verlosung)|en cas de gain|si je gagne|gagnant|dans le cadre du (concours|tirage|jeu)|in caso di vincita|vincit/i;
+// "data are NOT passed to third parties" is a reassurance, not a consent to share
+const NL_NEG = /(nicht|niemals|keine?)\b[^.;]{0,40}\b(dritte|partner)\w*|\b(dritte|partner)\w*[^.;]{0,25}\b(nicht|niemals)\b|\bne\b[^.;]{0,40}\b(pas|jamais)\b[^.;]{0,40}\b(tiers|partenaires)\b|\baucun\w*\s[^.;]{0,25}\b(tiers|partenaires)\b|\bnon\b[^.;]{0,40}\bterzi\b/gi;
+function isMarketing(label) { const s = String(label || '').replace(NL_NEG, ' '); if (NL_STRONG.test(s)) return true; return NL_WEAK.test(s) && !NL_WINNER.test(s); }
+const NEWSLETTER = { test: isMarketing }; // kept for older call sites
 const EXTRA_DRAW = /participer au tirage|participer également|an der verlosung teilnehmen|zusätzlich.{0,40}(verlosung|gewinnspiel)|teilnehmen am gewinnspiel/i;
-const TERMS = /teilnahme|bedingung|bestimmung|conditions|règlement|reglement|datenschutz|confidentialit|privacy|agb|j'accepte|ich akzeptiere|einverstanden|cgu|terms|zur kenntnis|politique de protection|protection des données|volljährig|18 ans|majeur|älter als 18|mindestens 18/i;
+const TERMS = /teilnahme|bedingung|bestimmung|conditions|règlement|reglement|datenschutz|confidentialit|privacy|agb|j'accepte|ich akzeptiere|einverstanden|cgu|terms|zur kenntnis|politique de protection|protection des données|volljährig|18 ans|majeur|älter als 18|mindestens 18|wohnsitz.{0,12}in der schweiz|in der schweiz wohnhaft|wohnhaft in der schweiz|domicilié en suisse|domicile en suisse|résid\w* en suisse|residenza in svizzera|domicilio in svizzera/i;
 
 const log = (n, ...a) => console.log(`[${n}]`, ...a);
 
@@ -42,10 +50,10 @@ function valueFor(desc, type, ctxInfo) {
   if (/hausnummer|haus-?nr|house.?(no|number)|numéro de rue|street_?(nr|no|number)|streetnr|housenr|hausnr|^\s*(nr|no|n°|numéro)\.?\s*\*?\s/.test(d)) return ME.numero;
   if (/plz.{0,3}ort|npa.{0,5}(lieu|localit|ville)|zip.{0,5}city/.test(d)) return `${ME.npa} ${ME.localite}`;
   if (/strasse|straße|street|adresse|address|rue\b|domicile/.test(d) && !/e-?mail/.test(d)) return ctxInfo.hasHouseNo ? ME.rue : ME.adresse;
-  if (/plz|npa|postal|zip|postleitzahl|code postal/.test(d)) return ME.npa;
-  if (/\bort\b|stadt|city|localité|localite|\blieu\b|ville|wohnort|gemeinde/.test(d)) return ME.localite;
-  if (/nachname|nom de famille|last.?name|lname|surname|familienname|\bnom\b(?! complet)|^nom/.test(d) && !/prénom|prenom|vorname/.test(d)) return ME.nom;
-  if (/vorname|prénom|prenom|first.?name|fname|given/.test(d)) return ME.prenom;
+  if (/plz|npa|postal|zip|postleitzahl|code postal|\bnap\b|cap\b|codice postale/.test(d)) return ME.npa;
+  if (/\bort\b|stadt|city|localité|localite|\blieu\b|ville|wohnort|gemeinde|località|localita|città|citta|comune/.test(d)) return ME.localite;
+  if (/nachname|nom de famille|last.?name|lname|surname|familienname|\bnom\b(?! complet)|^nom|cognome/.test(d) && !/prénom|prenom|vorname/.test(d)) return ME.nom;
+  if (/vorname|prénom|prenom|first.?name|fname|given|^\s*nome\b/.test(d)) return ME.prenom;
   if (/full.?name|nom complet|vor- und nachname|vorname und name|name und vorname|prénom et nom|nom et prénom|^name\b|\bname\*?$|^name-input/.test(d)) return ctxInfo.hasFirst && !ctxInfo.hasLast ? ME.nom : (ctxInfo.hasLast && !ctxInfo.hasFirst ? ME.prenom : `${ME.prenom} ${ME.nom}`);
   if (/\bland\b|pays|country/.test(d)) return 'Suisse';
   if (/kanton|canton/.test(d)) return 'VD';
@@ -116,12 +124,13 @@ async function clickDoor(page, cfg) {
       const c = cand.nth(i);
       if (!(await c.isVisible().catch(() => false))) continue;
       const pagesBefore = page.context().pages().length;
-      const ok = await c.click({ timeout: 4000 }).then(() => true).catch(() => false);
+      let ok = await c.click({ timeout: 4000 }).then(() => true).catch(() => false);
+      if (!ok) ok = await c.click({ timeout: 2500, force: true }).then(() => 'force').catch(() => false);
       if (ok) {
         await page.waitForTimeout(5000);
         const pages = page.context().pages();
         if (pages.length > pagesBefore) return { popup: pages[pages.length - 1] };
-        return 'clicked';
+        return ok === 'force' ? 'clicked:force' : 'clicked';
       }
     }
   }
@@ -142,6 +151,23 @@ async function clickDoor(page, cfg) {
       }
     }
   }
+  // Scratcher image maps: the first 24 .map-item are the doors in day order; today's is the one not marked is-inactive
+  for (const f of frames) {
+    const items = f.locator('.map-item');
+    if ((await items.count().catch(() => 0)) >= 24) {
+      const it = items.nth(DAY - 1);
+      const cls = (await it.getAttribute('class').catch(() => '')) || '';
+      if (!/is-inactive/.test(cls)) {
+        const pagesBefore = page.context().pages().length;
+        if (await it.click({ timeout: 4000 }).then(() => true).catch(() => false)) {
+          await page.waitForTimeout(5000);
+          const pages = page.context().pages();
+          if (pages.length > pagesBefore) return { popup: pages[pages.length - 1] };
+          return 'clicked:map-item-index';
+        }
+      }
+    }
+  }
   // generic "today/active door" markers (Scratcher image maps, other platforms)
   const ACTIVE = ['.map-item:not(.is-inactive)', '[class*="door"][class*="today"]', '[class*="today"]:not(body):not(html)', '[class*="door"][class*="current"]', '[class*="door"][class*="active"]:not([class*="inactive"])', `[data-day="${DAY}"]`, `[data-door="${DAY}"]`, `[data-tag="${DAY}"]`, `[data-number="${DAY}"]`, `[aria-label*="${DAY}. Dez"]`, `[aria-label*="${DAY} déc"]`];
   for (const f of frames) {
@@ -159,19 +185,85 @@ async function clickDoor(page, cfg) {
       }
     }
   }
+  const v2 = await clickDoorV2(page, cfg);
+  if (v2) return v2;
   return 'door-not-found';
 }
 
+// Fallback door finder: classes, ids, data-* attributes, links or labels that carry today's number
+// (e.g. class="calendar-door-5", data-day="5", data-date="2026-12-05", href=".../door/5", alt="Türchen 5").
+async function clickDoorV2(page, cfg) {
+  const frames = cfg.frame ? page.frames().filter((f) => f.url().includes(cfg.frame)) : page.frames();
+  for (const f of frames) {
+    const found = await f.evaluate((DAY) => {
+      const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 8 && r.height > 8 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0; };
+      const rxAttr = new RegExp(`(?:day|door|tag|tuer|türchen|turchen|jour|case|window|fenster|tile|kalender|calendar|advent|box|prize)[-_ ]?(?:nr|no|number)?[-_ ]?0?${DAY}(?![0-9])`, 'i');
+      const rxData = new RegExp(`^0?${DAY}$`);
+      const rxDate = new RegExp(`2026-12-0?${DAY}(?![0-9])|(?:^|[^0-9])0?${DAY}[.-]12[.-](?:20)?26`);
+      const rxHref = new RegExp(`(?:door|day|tag|tuer|tuerchen|jour|case|fenster)[/=_-]?0?${DAY}(?![0-9])`, 'i');
+      const rxLab = new RegExp(`^\\s*(?:tag|türchen|tuerchen|door|day|jour|case|fenster|fenêtre|porte)?\\s*0?${DAY}\\.?\\s*(?:dez\\w*|déc\\w*|dec\\w*)?\\s*$`, 'i');
+      let best = null;
+      for (const e of document.querySelectorAll('a, button, div, li, span, area, img, svg, g, [role=button], [onclick], article, figure')) {
+        if (e.tagName !== 'AREA' && !vis(e)) continue;
+        let score = 0; const why = [];
+        const cls = typeof e.className === 'string' ? e.className : (e.className && e.className.baseVal) || '';
+        if (rxAttr.test(cls) || rxAttr.test(e.id || '')) { score += 5; why.push('class/id'); }
+        for (const a of e.attributes) {
+          if (/^data-(day|door|tag|number|nr|date|tuer|turchen|day-number|door-number|daynumber)$/i.test(a.name) && (rxData.test(a.value.trim()) || rxDate.test(a.value))) { score += 6; why.push(a.name); }
+          if (['href', 'data-url', 'data-href', 'data-link'].includes(a.name) && rxHref.test(a.value)) { score += 4; why.push('href'); }
+          if (['alt', 'title', 'aria-label'].includes(a.name) && rxLab.test(a.value)) { score += 4; why.push(a.name); }
+        }
+        if (score && /inactive|disabled|locked|future|expired|gesperrt/i.test(cls)) score -= 3;
+        if (score >= 4 && (!best || score > best.score)) best = { score, why: why.join('+'), e };
+      }
+      if (!best) return null;
+      let t = best.e;
+      for (let q = t, i = 0; q && i < 4; q = q.parentElement, i++) { if (q.matches && q.matches('a, button, area, [role=button], [onclick]')) { t = q; break; } }
+      document.querySelectorAll('[data-cbot-door]').forEach((x) => x.removeAttribute('data-cbot-door'));
+      t.setAttribute('data-cbot-door', '1');
+      return `${best.why} <${t.tagName.toLowerCase()} ${(typeof t.className === 'string' ? t.className : '').slice(0, 50)}>`;
+    }, DAY).catch(() => null);
+    if (!found) continue;
+    const loc = f.locator('[data-cbot-door]').first();
+    const pagesBefore = page.context().pages().length;
+    let ok = await loc.click({ timeout: 4000 }).then(() => true).catch(() => false);
+    if (!ok) ok = await loc.click({ timeout: 3000, force: true }).then(() => true).catch(() => false);
+    if (!ok) ok = await loc.evaluate((e) => { e.click(); return true; }).catch(() => false);
+    if (ok) {
+      await page.waitForTimeout(5000);
+      const pages = page.context().pages();
+      if (pages.length > pagesBefore) return { popup: pages[pages.length - 1] };
+      return 'clicked:v2:' + found;
+    }
+  }
+  return null;
+}
+
+// Scroll through the page so that lazily loaded calendars and iframes appear, then go back up.
+async function autoScroll(page) {
+  for (let i = 0; i < 10; i++) {
+    await page.evaluate(() => window.scrollBy(0, 800)).catch(() => {});
+    await page.mouse.wheel(0, 400).catch(() => {});
+    await page.waitForTimeout(300);
+  }
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
+  await page.waitForTimeout(500);
+}
+
 // Find the frame holding the participation form (most fillable visible fields incl. an email field).
-async function findFormFrame(page) {
+async function findFormFrame(page, cfg) {
   let best = null;
   for (const f of page.frames()) {
-    const n = await f.evaluate(() => {
+    const n = await f.evaluate((emailOnly) => {
       const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden'; };
-      const ins = [...document.querySelectorAll('input, select, textarea')].filter((e) => vis(e) && !['hidden', 'search', 'submit', 'button'].includes(e.type));
+      const isNl = (e) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) { const s = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''} ${p.getAttribute('action') || ''} ${p.getAttribute('data-alturos') || ''}`; if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|sendinblue|brevo|mc4wp|mc-embedded/i.test(s)) return true; if (p.tagName === 'FOOTER' && !p.closest('[role=dialog], dialog, .modal')) return true; } return false; };
+      const ins = [...document.querySelectorAll('input, select, textarea')].filter((e) => vis(e) && !['hidden', 'search', 'submit', 'button'].includes(e.type) && !isNl(e));
       const hasEmail = ins.some((e) => e.type === 'email' || /mail/i.test(e.name + e.id + (e.placeholder || '')));
-      return hasEmail ? ins.length : 0;
-    }).catch(() => 0);
+      if (!hasEmail) return 0;
+      if (!emailOnly && ins.length < 2) return 0; // an e-mail field alone is almost always a newsletter sign-up
+      return ins.length;
+    }, !!(cfg && cfg.emailOnly)).catch(() => 0);
     if (n && (!best || n > best.n)) best = { f, n };
   }
   return best && best.f;
@@ -228,13 +320,14 @@ async function fillForm(frame, cfg) {
       if (!t) { const p = e.closest('label, .form-group, .field, .form-field, div'); if (p) t = p.innerText.slice(0, 200); }
       return t.replace(/\s+/g, ' ').trim();
     };
+    const isNl = (e) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) { const s = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''} ${p.getAttribute('action') || ''} ${p.getAttribute('data-alturos') || ''}`; if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|sendinblue|brevo|mc4wp|mc-embedded/i.test(s)) return true; if (p.tagName === 'FOOTER' && !p.closest('[role=dialog], dialog, .modal')) return true; } return false; };
     const all = [...document.querySelectorAll('input, select, textarea')];
     return all.map((e, i) => {
       e.setAttribute('data-cbot', String(i));
       const opts = e.tagName === 'SELECT' ? [...e.options].map((o) => o.text.trim()) : null;
       return { i, tag: e.tagName.toLowerCase(), type: (e.type || '').toLowerCase(), name: e.name || '', id: e.id || '', ph: e.placeholder || '',
-        label: labelOf(e).slice(0, 220), prefixed: !!e.closest('.iti, .vti, .vue-tel-input, .react-tel-input, [class*="tel-input"], [class*="phone-input"], [class*="PhoneInput"]') || /^\+\d/.test(e.value || ''), required: e.required || e.getAttribute('aria-required') === 'true', vis: vis(e) || (['checkbox', 'radio'].includes(e.type) && vis(e.parentElement || e)), opts, value: e.value };
-    }).filter((x) => !/^s2id_autogen|select2/.test(x.id) && x.vis && !['hidden', 'search', 'submit', 'button', 'image', 'reset', 'file'].includes(x.type));
+        label: labelOf(e).slice(0, 220), prefixed: !!e.closest('.iti, .vti, .vue-tel-input, .react-tel-input, [class*="tel-input"], [class*="phone-input"], [class*="PhoneInput"]') || /^\+\d/.test(e.value || ''), required: e.required || e.getAttribute('aria-required') === 'true', nl: isNl(e), vis: vis(e) || (['checkbox', 'radio'].includes(e.type) && vis(e.parentElement || e)), opts, value: e.value };
+    }).filter((x) => !x.nl && !/^s2id_autogen|select2/.test(x.id) && x.vis && !['hidden', 'search', 'submit', 'button', 'image', 'reset', 'file'].includes(x.type));
   });
   const descOf = (x) => `${x.label} ${x.name} ${x.id} ${x.ph}`;
   const ctxInfo = {
@@ -249,7 +342,7 @@ async function fillForm(frame, cfg) {
     const desc = descOf(x);
     if (x.type === 'checkbox') {
       const lbl = x.label.toLowerCase();
-      if (NEWSLETTER.test(lbl) && !x.required && !(TERMS.test(lbl) && !/newsletter|infolettre/.test(lbl))) continue;
+      if (NEWSLETTER.test(lbl)) { if (x.required) report.consentBlock = x.label.slice(0, 160); continue; } // never consent to marketing; a required marketing box blocks the participation
       if (TERMS.test(lbl) || x.required || EXTRA_DRAW.test(lbl)) { await tick(frame, x.i); report.checked.push(x.label.slice(0, 60)); }
       continue;
     }
@@ -292,7 +385,7 @@ async function findSubmit(frame) {
   for (let i = 0; i < nf; i++) {
     const e = inForm.nth(i);
     const t = ((await e.innerText({ timeout: 300 }).catch(() => '')) || (await e.getAttribute('value').catch(() => '')) || '').trim();
-    if (SUBMIT.test(t.replace(/[\s»!.›>↗→]+$/, '')) && await e.isVisible().catch(() => false)) return { e, t };
+    if (SUBMIT.test(t.replace(/[\s»!.›>↗→]+$/, '')) && await e.isVisible().catch(() => false) && !(await e.evaluate((el) => { const isNl = (e) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) { const s = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''} ${p.getAttribute('action') || ''} ${p.getAttribute('data-alturos') || ''}`; if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|sendinblue|brevo|mc4wp|mc-embedded/i.test(s)) return true; if (p.tagName === 'FOOTER' && !p.closest('[role=dialog], dialog, .modal')) return true; } return false; }; return isNl(el); }).catch(() => false))) return { e, t };
   }
   const emailBox = await frame.locator('input[type=email]:visible, input[name*=mail i]:visible').last().boundingBox().catch(() => null);
   const c = frame.locator('button, input[type=submit], a, [role=button], div.btn, span.btn');
@@ -302,6 +395,7 @@ async function findSubmit(frame) {
     const e = c.nth(i);
     const t = ((await e.innerText({ timeout: 300 }).catch(() => '')) || (await e.getAttribute('value').catch(() => '')) || '').trim();
     if (!SUBMIT.test(t.replace(/[\s»!.›>↗→]+$/, '')) || !(await e.isVisible().catch(() => false))) continue;
+    if (await e.evaluate((el) => { const isNl = (e) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) { const s = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''} ${p.getAttribute('action') || ''} ${p.getAttribute('data-alturos') || ''}`; if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|sendinblue|brevo|mc4wp|mc-embedded/i.test(s)) return true; if (p.tagName === 'FOOTER' && !p.closest('[role=dialog], dialog, .modal')) return true; } return false; }; return isNl(el); }).catch(() => false)) continue;
     const b = await e.boundingBox().catch(() => null);
     const dist = emailBox && b ? (b.y >= emailBox.y - 5 ? b.y - emailBox.y : 100000 + (emailBox.y - b.y)) : i;
     if (!best || dist < best.dist) best = { e, t, dist };
@@ -326,13 +420,14 @@ async function runOne(browser, cfg) {
       await f.getByText(pre, { exact: false }).first().click({ timeout: 6000 }).catch(() => {});
       await page.waitForTimeout(3000);
     }
+    await autoScroll(page);
     const d = await clickDoor(page, cfg);
     if (d && d.popup) { page = d.popup; await page.waitForLoadState('domcontentloaded').catch(() => {}); await page.waitForTimeout(5000); await acceptCookies(page); r.door = 'popup'; } else r.door = d;
     for (const post of cfg.post || []) { // optional clicks after the door, e.g. "Jetzt mitmachen"
       for (const f of page.frames()) { if (await f.getByText(post, { exact: false }).first().click({ timeout: 3000 }).then(() => true).catch(() => false)) break; }
       await page.waitForTimeout(3000);
     }
-    let frame = await findFormFrame(page);
+    let frame = await findFormFrame(page, cfg);
     if (!frame && cfg.radio) { // quiz shown before the form: tick the answer first
       for (const f of page.frames()) {
         const lab = f.locator('label').filter({ hasText: new RegExp(cfg.radio, 'i') });
@@ -357,13 +452,14 @@ async function runOne(browser, cfg) {
         if (clicked) break;
       }
       if (!clicked) break;
-      frame = await findFormFrame(page);
+      frame = await findFormFrame(page, cfg);
     }
     if (!frame) { r.status = 'no-form'; r.detail = (await allText(page)).slice(0, 400); await page.screenshot({ path: `${SHOTS}/${slug}-noform.png` }).catch(() => {}); return r; }
     const txtBefore = await allText(page);
     if (ALREADY.test(txtBefore)) { r.status = 'already'; return r; }
     const rep = await fillForm(frame, cfg);
     r.filled = rep.filled; r.checked = rep.checked; r.radios = rep.radios;
+    if (rep.consentBlock) { r.status = 'consent-required'; r.detail = rep.consentBlock; return r; } // participation needs a marketing consent: skipped
     await page.screenshot({ path: `${SHOTS}/${slug}-filled.png`, fullPage: true }).catch(() => {});
     if (rep.unknown.length) { r.status = 'needs-answer'; r.detail = rep.unknown; r.text = txtBefore.slice(0, 600); return r; }
     if (await visibleCaptcha(page)) { r.status = 'captcha'; return r; }
@@ -410,6 +506,8 @@ async function runOne(browser, cfg) {
   const ansFile = `${DIR}/answers-${DATE}.json`;
   if (fs.existsSync(ansFile)) { const A = JSON.parse(fs.readFileSync(ansFile, 'utf8')); cfgs = cfgs.map((c) => (A[c.name] ? { ...c, ...A[c.name] } : c)); }
   if (ONLY.length) cfgs = cfgs.filter((c) => ONLY.some((o) => c.name.toLowerCase().includes(o.toLowerCase())));
+  const SRC = (args.find((a) => a.startsWith('--src=')) || '').slice(6);
+  if (SRC) cfgs = cfgs.filter((c) => (c.src || '') === SRC);
   if (!DRY) cfgs = cfgs.filter((c) => !(results[c.name] && ['ok', 'already'].includes(results[c.name].status)));
   console.log(`Jour ${DAY} (${DATE}) — ${cfgs.length} calendriers${DRY ? ' (DRY)' : ''}`);
   const browser = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY } });
@@ -417,9 +515,13 @@ async function runOne(browser, cfg) {
   async function worker() {
     while (idx < cfgs.length) {
       const cfg = cfgs[idx++];
+      if (!DRY) { try { const cur = JSON.parse(fs.readFileSync(RESULTS, 'utf8')); if (cur[cfg.name] && ['ok', 'already'].includes(cur[cfg.name].status)) continue; } catch (e) { /* no file yet */ } }
       const r = await Promise.race([runOne(browser, cfg), new Promise((res) => setTimeout(() => res({ name: cfg.name, status: 'timeout' }), 150000))]);
-      if (!DRY) results[cfg.name] = r; else results[`DRY:${cfg.name}`] = r;
-      fs.writeFileSync(RESULTS, JSON.stringify(results, null, 1));
+      const key = DRY ? `DRY:${cfg.name}` : cfg.name;
+      results[key] = r;
+      // Merge into the file as it is now, so that two runs at the same time never erase each other's results.
+      let cur = {}; try { cur = JSON.parse(fs.readFileSync(RESULTS, 'utf8')); } catch (e) { cur = {}; }
+      cur[key] = r; fs.writeFileSync(RESULTS + '.tmp', JSON.stringify(cur, null, 1)); fs.renameSync(RESULTS + '.tmp', RESULTS);
       log(cfg.name, r.status, r.door ? `door=${typeof r.door === 'string' ? r.door : 'popup'}` : '', JSON.stringify(r.detail || '').slice(0, 220));
     }
   }
