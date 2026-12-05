@@ -999,5 +999,295 @@
   "scan": "?",
   "disabled": true,
   "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "AMAG",
+  "url": "https://www.amag.ch/fr/advent.html",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Art on Ice",
+  "url": "https://www.artonice.com/fr/concours-avent/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Avenches Tattoo",
+  "url": "https://avenchestattoo.ch/concours/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Basel",
+  "url": "https://games.basel.com/adventskalender-2025",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Beldona",
+  "url": "https://www.beldona.com/ch/de/lifestyle/adventsverlosung/WW-291126.html",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Brack (App)",
+  "url": "https://www.brack.ch/fr/appli",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Brändi",
+  "url": "https://www.braendi-shop.ch/de/page/Adventsgewinnspiel",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "CAS",
+  "url": "https://www.sac-cas.ch/fr/concours-de-lavent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Dar Vida",
+  "url": "https://24.darvida.ch/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Electrolux",
+  "url": "https://tidd.ly/4tBtXcg",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Familienleben",
+  "url": "https://www.familienleben.ch/adventskalender/#fla-rtitle",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Grand Hotel du Lac",
+  "url": "https://www.ghdl.ch/calendrier-de-lavent/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Grill & Chill",
+  "url": "https://www.grill-chill.ch/adventswettbewerb2026",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "ISA Bodywear",
+  "url": "https://www.isabodywear.ch/fr/advent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "It's Coop Travel",
+  "url": "https://www.itscoop.ch/adventskalender",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "KnowS",
+  "url": "https://www.knows.com/adventskalender-2026",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Marmite",
+  "url": "https://www.marmite.ch/marmite-adventskalender/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "MediaMarkt",
+  "url": "https://www.mediamarkt.ch/fr/specials/app-vent",
+  "note": "(App)",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Nahrin",
+  "url": "https://www.nahrin.ch/fr/sur-nous/tirage-au-sort-de-sets-cadeaux-de-lavent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "MOB-GoldenPass",
+  "url": "https://mobch.typeform.com/to/zfOUC1Rz",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Moon&Stars",
+  "url": "https://moonandstars.ch/de/adventsverlosung",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Pro Alps",
+  "url": "https://proalps.ch/fr/avent-2026/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "SayFlowers",
+  "url": "https://www.sayflowers.ch/de/gewinnspiel-advent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Simmentaler Bier",
+  "url": "https://game.simmentalerbier.ch/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "SOCAR",
+  "url": "https://socarenergy.ch/fr/tirage-au-sort.html",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Streetlife",
+  "url": "https://www.streetlife.ch/artikel/mach-mit-beim-grossen-streetlife-adventsquiz-und-gewinn-eine-vignette",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Tierwelt",
+  "url": "https://www.tierwelt.ch/adventswettbewerb-2026",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Trisa",
+  "url": "https://trisa.ch/de/adventskalender-2026",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Vögele Reisen (dimanche)",
+  "url": "https://www.voegele-reisen.ch/adventskranz/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
  }
 ]

@@ -399,7 +399,7 @@ async function runOne(browser, cfg) {
 }
 
 (async () => {
-  let cfgs = JSON.parse(fs.readFileSync(cfgFile, 'utf8')).filter((c) => !c.disabled);
+  let cfgs = JSON.parse(fs.readFileSync(cfgFile, 'utf8')).filter((c) => !c.disabled && (!c.days || c.days.includes(DAY)));
   // Answers of the day (quiz answers written each morning): answers-YYYY-MM-DD.json = { "<name>": { answers:[{label,value}], radio, fields, ... } }
   const ansFile = `${DIR}/answers-${DATE}.json`;
   if (fs.existsSync(ansFile)) { const A = JSON.parse(fs.readFileSync(ansFile, 'utf8')); cfgs = cfgs.map((c) => (A[c.name] ? { ...c, ...A[c.name] } : c)); }
