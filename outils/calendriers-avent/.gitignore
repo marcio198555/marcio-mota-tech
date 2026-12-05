@@ -1,0 +1,6 @@
+me.json
+results-*.json
+answers-*.json
+rules-cache.json
+shots/
+*.log

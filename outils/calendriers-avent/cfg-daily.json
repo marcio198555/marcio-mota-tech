@@ -1,0 +1,1003 @@
+[
+ {
+  "name": "AIDA",
+  "url": "https://aida.ch/buchung/aktionen/adventskalender",
+  "orig": "https://aida.ch/buchung/aktionen/adventskalender",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "AEK Bank",
+  "url": "https://live.brame-gamification.com/27db4cc0-e26a-11f1-974d-c76d34dcf980/",
+  "orig": "https://live.brame-gamification.com/27db4cc0-e26a-11f1-974d-c76d34dcf980/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Ades",
+  "url": "https://112871.online-adventskalender.de/app/view/christmasCalendar/112871?d=true",
+  "orig": "https://ades.ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Adelboden Lenk & Kandersteg",
+  "url": "https://adelboden-lenk-kandersteg.ch/aktivitaeten/winter/adventskalender",
+  "orig": "https://adelboden-lenk-kandersteg.ch/aktivitaeten/winter/adventskalender",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Agrola",
+  "url": "https://live.brame-gamification.com/9dc32b6c-dc4a-11f1-acd5-85a8d3f53b32/?lang=fr",
+  "orig": "https://agrola.ch/fr/agrola/calendrier-avent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Annabelle",
+  "url": "https://www.annabelle.ch/unser-digitaler-adventskalender-2026",
+  "orig": "https://www.annabelle.ch/unser-digitaler-adventskalender-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Apfelkiste",
+  "url": "https://www.apfelkiste.ch/fr-CH/calendrier-de-l-avent.html",
+  "orig": "https://www.apfelkiste.ch/fr-CH/calendrier-de-l-avent.html",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Appenzeller",
+  "url": "https://www.appenzeller.ch/de-ch/adventskalender",
+  "orig": "https://www.appenzeller.ch/de-ch/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Baden",
+  "url": "https://www.deinbaden.ch/de/aktuelles/adventskalender",
+  "orig": "https://www.deinbaden.ch/de/aktuelles/adventskalender",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "AEW Energie",
+  "url": "https://live.brame-gamification.com/1826f639-c51f-11f0-bdbe-e1bcfec6e811/?lang=de",
+  "orig": "https://www.aew.ch/fr/calendrier-de-lavent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Art of nail",
+  "url": "https://art-of-nail.ch/advent/",
+  "orig": "https://art-of-nail.ch/advent/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Baselland Tourismus",
+  "url": "https://www.baselland-tourismus.ch/fr/decouvertes-experiences/calendrier-de-lavent-2026",
+  "orig": "https://www.baselland-tourismus.ch/fr/decouvertes-experiences/calendrier-de-lavent-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Beauty2go",
+  "url": "https://beauty2go.ch/fr/calendrier-de-lavent/",
+  "orig": "https://beauty2go.ch/fr/calendrier-de-lavent/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Bergzeit",
+  "url": "https://www.bergzeit.ch/adventskalender/",
+  "orig": "https://www.bergzeit.ch/adventskalender/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Bernerland Bank",
+  "url": "https://www.bernerlandbank.ch/kampagnen/adventskalender",
+  "orig": "https://www.bernerlandbank.ch/kampagnen/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Blick",
+  "url": "https://link.blick.ch/join/6ma/signup-adventskalender",
+  "orig": "https://adventskalender.blick.ch/",
+  "viaIframe": true,
+  "scan": "?",
+  "disabled": true,
+  "why": "inscription newsletter/compte Blick"
+ },
+ {
+  "name": "BLS",
+  "url": "https://www.bls.ch/fr/freizeit-und-ferien/ausflug/adventskalender",
+  "orig": "https://www.bls.ch/fr/freizeit-und-ferien/ausflug/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Binelli",
+  "url": "https://www.binelli-group.ch/binelli-adventskalender/",
+  "orig": "https://www.binelli-group.ch/binelli-adventskalender/",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "participation = inscription newsletter"
+ },
+ {
+  "name": "Brunos",
+  "url": "https://brunos-best-ag.campaign.scratcher.io/adventskalender-2026",
+  "orig": "https://adventskalender.brunos.ch/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Bô Noël",
+  "url": "https://bo-noel.ch/calendrier-avent/",
+  "orig": "https://bo-noel.ch/calendrier-avent/",
+  "viaIframe": false,
+  "scan": "blocked"
+ },
+ {
+  "name": "Caran d'Ache",
+  "url": "https://www.carandache-adventcalendar.com/",
+  "orig": "https://www.carandache-adventcalendar.com/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "CHRIST Uhren & Schmuck",
+  "url": "https://www.christ-swiss.ch/fr/registrationform/advent2026",
+  "orig": "https://www.christ-swiss.ch/fr/registrationform/advent2026",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "CGN",
+  "url": "https://www.cgn.ch/calendrier",
+  "orig": "https://www.cgn.ch/calendrier",
+  "viaIframe": false,
+  "scan": "blocked"
+ },
+ {
+  "name": "Centres Manor",
+  "url": "https://centres-manor.ch/calendrier-avent",
+  "orig": "https://centres-manor.ch/calendrier-avent",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "CHRISTIAN Uhren Schmuck",
+  "url": "https://www.uhrenschmuck24.ch/fr/adventskalender",
+  "orig": "https://www.uhrenschmuck24.ch/fr/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Clap.ch",
+  "url": "https://www.clap.ch/post/calendrier-de-l-avent-clap-2026",
+  "orig": "https://www.clap.ch/post/calendrier-de-l-avent-clap-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Coop City",
+  "url": "https://www.coop-city.ch/fr/adventskalender",
+  "orig": "https://www.coop-city.ch/fr/adventskalender",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Davos",
+  "url": "https://adventskalender.davos.ch/",
+  "orig": "https://adventskalender.davos.ch/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Coop Pronto",
+  "url": "https://www.coop-pronto.ch/fr/assortiment/mondes-thematiques/magie-de-noel-pronto",
+  "orig": "https://www.coop-pronto.ch/fr/assortiment/mondes-thematiques/magie-de-noel-pronto",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Deal",
+  "url": "https://advent.deal.ch/",
+  "orig": "https://advent.deal.ch/",
+  "viaIframe": false,
+  "scan": "captcha",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Denner",
+  "url": "https://www.denner.ch/fr/a-propos-de-denner/publicit%C3%A9s/showmaster",
+  "orig": "https://www.denner.ch/fr/a-propos-de-denner/publicit%C3%A9s/showmaster",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Douglas",
+  "url": "https://tidd.ly/4jcvF07",
+  "orig": "https://tidd.ly/4jcvF07",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Dieci Pizza",
+  "url": "https://www.dieci.ch/fr/xmas",
+  "orig": "https://www.dieci.ch/fr/xmas",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "DHL",
+  "url": "https://inmotion.dhl/fr/advent-calendar",
+  "orig": "https://inmotion.dhl/fr/advent-calendar",
+  "viaIframe": false,
+  "scan": "captcha"
+ },
+ {
+  "name": "Dr. Oetker",
+  "url": "https://www.oetker.ch/fr_CH/calendrier-de-lavent2026",
+  "orig": "https://www.oetker.ch/fr_CH/calendrier-de-lavent2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Dr. Hauschka",
+  "url": "https://116303.online-adventskalender.de/app/view/christmasCalendar/116303?d=true&e=true&locale=de",
+  "orig": "https://www.drhauschka.ch/digitaler-adventskalender/",
+  "viaIframe": true,
+  "scan": "blocked"
+ },
+ {
+  "name": "Emil Frey Safenwil",
+  "url": "https://116426.online-adventskalender.de/app/view/christmasCalendar/116426?d=true&e=true",
+  "orig": "https://www.emilfrey.ch/de/garagen/safenwil/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Engadin",
+  "url": "https://www.engadin.ch/de/guide/engadin-ferienorte/engadin-im-winter/adventskalender",
+  "orig": "https://www.engadin.ch/de/guide/engadin-ferienorte/engadin-im-winter/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Erwin Müller",
+  "url": "https://ch.erwinmueller.com/adventskalender",
+  "orig": "https://ch.erwinmueller.com/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Emmentaler",
+  "url": "https://115867.online-adventskalender.de/app/view/christmasCalendar/115867?d=true&e=true",
+  "orig": "https://www.emmentaler.ch/de/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Ascona - Locarno",
+  "url": "https://adventcalendar-ascona-locarno.com/fr/",
+  "orig": "https://adventcalendar-ascona-locarno.com/fr/",
+  "viaIframe": false,
+  "scan": "error"
+ },
+ {
+  "name": "Evolon",
+  "url": "https://evolon-ag.campaign.scratcher.io/adventskalender-2026-1?_embed=1",
+  "orig": "https://www.evolon.ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Falstaff",
+  "url": "https://www.falstaff.com/ch",
+  "orig": "https://www.falstaff.com/ch",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Falstaff Goumet & Wine",
+  "url": "https://www.falstaff.com/ch/essen-trinken",
+  "orig": "https://www.falstaff.com/ch/essen-trinken",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Excellence Cruises",
+  "url": "https://live.brame-gamification.com/795b7789-de85-11f1-b1de-e965db1220f2/?lang=de",
+  "orig": "https://www.excellence.ch/excellence-adventskalender-2026",
+  "viaIframe": true,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Falstaff Travel",
+  "url": "https://www.falstaff.com/at/travel",
+  "orig": "https://www.falstaff.com/at/travel",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Falsatff Wein",
+  "url": "https://www.falstaff.com/ch/wein",
+  "orig": "https://www.falstaff.com/ch/wein",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Games",
+  "url": "https://www.games.ch/gewinnspiele-ch/news/adventskalender-2026-mi5d/",
+  "orig": "https://www.games.ch/gewinnspiele-ch/news/adventskalender-2026-mi5d/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Fritz & Fränzi",
+  "url": "https://www.fritzundfraenzi.ch/adventskalender-2026-taeglich-wunderbare-kinderbuecher-zu-gewinnen",
+  "orig": "https://www.fritzundfraenzi.ch/adventskalender-2026-taeglich-wunderbare-kinderbuecher-zu-gewinnen",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Frapp",
+  "url": "https://frapp.ch/fr",
+  "orig": "https://frapp.ch/fr",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Gardena",
+  "url": "https://gardena-de-sub-account-example.campaign.playable.com/2026-calendar-dach?iframe=dontbreakout",
+  "orig": "https://www.gardena.com/ch-fr/c/promotion/calendrier-de-l-avent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "GaultMillau",
+  "url": "https://www.gaultmillau.ch/fr/calendrier-de-lavent-2026",
+  "orig": "https://www.gaultmillau.ch/fr/calendrier-de-lavent-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Grand Resort Bad Ragaz",
+  "url": "https://www.adventskalender.cloud/f6ad304ff919268d73e8288b9ef98aa9",
+  "orig": "https://www.adventskalender.cloud/f6ad304ff919268d73e8288b9ef98aa9",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "GraubündenVIVA",
+  "url": "https://www.graubuendenviva.ch/de/graubuendenviva-adventskalender",
+  "orig": "https://www.graubuendenviva.ch/de/graubuendenviva-adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Hammam Basar",
+  "url": "https://www.hammambasar.ch/adventskalender/",
+  "orig": "https://www.hammambasar.ch/adventskalender/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Haribo",
+  "url": "https://www.haribo.com/de-ch/promotions/gewinnen-adventskalender",
+  "orig": "https://www.haribo.com/de-ch/promotions/gewinnen-adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "HCB",
+  "url": "https://www.ehcb.ch/fr/fans/calendrier-de-l-avent-du-hcb",
+  "orig": "https://www.ehcb.ch/fr/fans/calendrier-de-l-avent-du-hcb",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Edelvetica",
+  "url": "https://www.edelvetica.ch/pages/adventskalender26-hauptseite",
+  "orig": "https://www.edelvetica.ch/pages/adventskalender26-hauptseite",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "inscription newsletter / offres, pas de tirage"
+ },
+ {
+  "name": "HEV Schweiz",
+  "url": "https://www.hev-schweiz.ch/adventskalender",
+  "orig": "https://www.hev-schweiz.ch/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "I love Bern",
+  "url": "https://live.brame-gamification.com/77533b61-b0d2-11f1-810c-9f90fb9c5e3a/?lang=de",
+  "orig": "https://bern.com/de/erleben/berner-weihnachtsmaerkte/i-love-bern-adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Hipp",
+  "url": "https://www.hipp.ch/fileadmin/media_kk/animations/CH/fr_CH/0_advent_calendar_2025/HiPP_Adventskalender_Animation.html?__ts=1763984191",
+  "orig": "https://www.hipp.ch/fr/calendrier-de-lavent/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Impericon",
+  "url": "https://www.impericon.com/fr/pages/xmas-calendar",
+  "orig": "https://www.impericon.com/fr/pages/xmas-calendar",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Ikea Family",
+  "url": "https://www.ikea.com/ch/fr/campaigns/calendrier-de-lavent-ikea-family-pub16f2dce0/",
+  "orig": "https://www.ikea.com/ch/fr/campaigns/calendrier-de-lavent-ikea-family-pub16f2dce0/",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "jeu d adresse/quiz à jouer (non automatisé)"
+ },
+ {
+  "name": "Interdiscount",
+  "url": "https://mystere.interdiscount.ch/?geoip=CH",
+  "orig": "https://mystere.interdiscount.ch/?geoip=CH",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Jysk",
+  "url": "https://game.jysk.com/jch/jch-fr-christmas-calendar-2026",
+  "orig": "https://game.jysk.com/jch/jch-fr-christmas-calendar-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Junior World",
+  "url": "https://junior-world.ch/de/adventskalender-2026/",
+  "orig": "https://junior-world.ch/de/adventskalender-2026/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Jack Wolfskin",
+  "url": "https://www.jack-wolfskin.com/de-ch/pages/adventskalender",
+  "orig": "https://www.jack-wolfskin.com/de-ch/pages/adventskalender",
+  "viaIframe": false,
+  "scan": "?",
+  "rulesOk": true
+ },
+ {
+  "name": "La Praille",
+  "url": "https://avent.la-praille.ch/",
+  "orig": "https://avent.la-praille.ch/",
+  "viaIframe": false,
+  "scan": "captcha"
+ },
+ {
+  "name": "La Redoute",
+  "url": "https://www.laredoute.ch/christmas-game.aspx",
+  "orig": "https://www.laredoute.ch/christmas-game.aspx",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Lipo",
+  "url": "https://advent.lipo.ch/",
+  "orig": "https://advent.lipo.ch/",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "inscription newsletter / offres, pas de tirage"
+ },
+ {
+  "name": "LOEB",
+  "url": "https://loeb.ch/blog/adventskalender/",
+  "orig": "https://loeb.ch/blog/adventskalender/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Lifestylehotels",
+  "url": "https://www.lifestylehotels.net/de/adventkalender-2026",
+  "orig": "https://www.lifestylehotels.net/de/adventkalender-2026",
+  "viaIframe": false,
+  "scan": "captcha"
+ },
+ {
+  "name": "Lehner Versand",
+  "url": "https://lehner-versand-ag.campaign.scratcher.io/adventskalender-2026-ch",
+  "orig": "https://www.lehner-versand.ch/fr/m-calendrier-avent-2026/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Luzern Tourismus",
+  "url": "https://www.luzern.com/de/highlights/weihnachten-in-luzern/adventskalender",
+  "orig": "https://www.luzern.com/de/highlights/weihnachten-in-luzern/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Fellhof",
+  "url": "https://www.fellhof.com/de/adventkalender",
+  "orig": "https://www.fellhof.com/de/adventkalender",
+  "viaIframe": false,
+  "scan": "error"
+ },
+ {
+  "name": "Manor",
+  "url": "https://www.manor.ch/fr/u/daily-christmas-offers",
+  "orig": "https://www.manor.ch/fr/u/daily-christmas-offers",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Mediamarkt",
+  "url": "https://www.mediamarkt.ch/fr/specials/calendrier-avent/",
+  "orig": "https://www.mediamarkt.ch/fr/specials/calendrier-avent/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Mamalicious",
+  "url": "https://advent-engine.arch-deploy.workers.dev/mamalicious/embed",
+  "orig": "https://mamalicious.ch/adventskalender/",
+  "viaIframe": true,
+  "scan": "captcha"
+ },
+ {
+  "name": "Meier Tobler",
+  "url": "https://xmas.meiertobler.ch/fr/",
+  "orig": "https://xmas.meiertobler.ch/fr/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "MeteoNews",
+  "url": "https://meteonews.ch/de/Wettbewerb",
+  "orig": "https://meteonews.ch/de/Wettbewerb",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Migros",
+  "url": "https://weihnachten.migros.ch/fr/",
+  "orig": "https://weihnachten.migros.ch/fr/",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Meter Magazin",
+  "url": "https://meter-magazin.ch/ch/wettbewerb/adventskalender2026",
+  "orig": "https://meter-magazin.ch/ch/wettbewerb/adventskalender2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Migrol",
+  "url": "https://115765.online-adventskalender.de/app/view/christmasCalendar/115765?d=true&e=true&locale=fr",
+  "orig": "https://www.migrol.ch/fr/profiter-economiser/chauffage-chaleur/calendrier-avent/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "La Tavola",
+  "url": "https://www.latavola.ch/wettbewerbe/unser-adventskalender-2026/",
+  "orig": "https://www.latavola.ch/wettbewerbe/unser-adventskalender-2026/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Müller",
+  "url": "https://www.mueller.ch/aktuelles/gewinnspiele/spielwaren-adventskalender/",
+  "orig": "https://www.mueller.ch/aktuelles/gewinnspiele/spielwaren-adventskalender/",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Migros Golf",
+  "url": "https://migros-golf-ag.campaign.scratcher.io/adventskalender-2026-fr?_embed=1",
+  "orig": "https://www.migrosgolf.ch/fr/migros-golfcard/apercu/calendrier-de-lavent.html",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Moments",
+  "url": "https://moments.ch/fr/kategorie/win-more",
+  "orig": "https://moments.ch/fr/kategorie/win-more",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Nau",
+  "url": "https://www.nau.ch/adventskalender",
+  "orig": "https://www.nau.ch/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Molino",
+  "url": "https://ospena-group-ag.campaign.scratcher.io/adventskalender-2026-fr?_embed=1",
+  "orig": "https://molino.ch/fr/news/calendrier-de-lavent-2025/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Nettoshop",
+  "url": "https://www.nettoshop.ch/fr/newsletter_anmeldung",
+  "orig": "https://www.nettoshop.ch/fr/newsletter_anmeldung",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Newhome",
+  "url": "https://newhomech-ag.campaign.scratcher.io/2026-adventskalende?_embed=1",
+  "orig": "https://www.newhome.ch/blog/de/newhome-news/news/adventskalender_2026",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Neumarkt Brugg",
+  "url": "https://my2go.app/advent/advent-brugg-2026",
+  "orig": "https://my2go.app/advent/advent-brugg-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Nomady",
+  "url": "https://nomady.camp/adventskalender",
+  "orig": "https://nomady.camp/adventskalender",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Miss Mui",
+  "url": "https://www.miss-miu.ch/de/adventskalender",
+  "orig": "https://www.miss-miu.ch/de/adventskalender",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "jeu d adresse/quiz à jouer (non automatisé)"
+ },
+ {
+  "name": "Nooch",
+  "url": "https://www.nooch.ch/de/adventskalender",
+  "orig": "https://www.nooch.ch/de/adventskalender",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "jeu d adresse/quiz à jouer (non automatisé)"
+ },
+ {
+  "name": "Negishi Sushi Bar",
+  "url": "https://www.negishi.ch/en/advent-calendar",
+  "orig": "https://www.negishi.ch/en/advent-calendar",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "jeu d adresse/quiz à jouer (non automatisé)"
+ },
+ {
+  "name": "OBI",
+  "url": "https://live.brame-gamification.com/8713c537-c3b6-11f1-962c-517fcc26912a/?lang=fr",
+  "orig": "https://www.obi.ch/fr/promo/calendrier-avent-2026",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Objektbau",
+  "url": "https://app.myadvent.net/calendar?id=mo7uo35ll7o6ptabicssm6ktb6qwqulv",
+  "orig": "https://www.objektbau.ch/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Kitchen Republic",
+  "url": "https://www.kitchen-republic.ch/de/adventskalender",
+  "orig": "https://www.kitchen-republic.ch/de/adventskalender",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "jeu d adresse/quiz à jouer (non automatisé)"
+ },
+ {
+  "name": "OTTO's",
+  "url": "https://www.ottos.ch/fr/xmas",
+  "orig": "https://www.ottos.ch/fr/xmas",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "PCTipp",
+  "url": "https://nmgz.adventskalender.fans/",
+  "orig": "https://www.pctipp.ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Passeport Musées",
+  "url": "https://117172.online-adventskalender.de/app/view/christmasCalendar/117172?d=true&e=true",
+  "orig": "https://www.museumspass.ch/fr/calendrier-de-lavent/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Puravita",
+  "url": "https://puravita-ag.campaign.scratcher.io/online-adventskalender-2026-ch?_embed=1",
+  "orig": "https://www.puravita.ch/de_ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Pfister",
+  "url": "https://mobel-pfister-ag.campaign.scratcher.io/adventskalender-fr-26?_embed=1",
+  "orig": "https://www.pfister.ch/fr/saison/weihnachten/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Quickline",
+  "url": "https://quickline.campaign.scratcher.io/wettbewerbsleads-adventskalender-2026-ch",
+  "orig": "https://www.quickline.ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Raclette Suisse",
+  "url": "https://raclette-suisse.campaign.scratcher.io/adventskalender-2026-fr-1",
+  "orig": "https://www.raclette-suisse.ch/fr/divertissement/calendrier-de-lavent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Rituals",
+  "url": "https://play.rituals.com/advent/gifts?language=FRCH",
+  "orig": "https://play.rituals.com/advent/gifts?language=FRCH",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Salzburg Milch",
+  "url": "https://live.brame-gamification.com/e534c8ff-dce1-11f1-bfd0-09d15dd248fa/?lang=de",
+  "orig": "https://www.milch.com/de/erlebnis/spielplatz/gewinnspiel/#c5308",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Rominger",
+  "url": "https://rominger.ch/advent/",
+  "orig": "https://rominger.ch/advent/",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "ShopVille",
+  "url": "https://adventskalender.eksv.ch/",
+  "orig": "https://adventskalender.eksv.ch/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Socialize Magazine",
+  "url": "https://socialize-magazine.ch/calendrier-avent-2026/",
+  "orig": "https://socialize-magazine.ch/calendrier-avent-2026/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Sorell Hotel",
+  "url": "https://www.sorellhotels.com/de/adventskalender",
+  "orig": "https://www.sorellhotels.com/de/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Spick",
+  "url": "https://advent.spick.ch/",
+  "orig": "https://advent.spick.ch/",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Stilpalast",
+  "url": "https://www.stilpalast.ch/calendar/adventskalender-2026",
+  "orig": "https://www.stilpalast.ch/calendar/adventskalender-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Swarovski",
+  "url": "https://www.swarovski.com/fr-CH/s-swarovski-advent-calendar/",
+  "orig": "https://www.swarovski.com/fr-CH/s-swarovski-advent-calendar/",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Sweets",
+  "url": "https://www.sweets.ch/adventskalender/",
+  "orig": "https://www.sweets.ch/adventskalender/",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Sunrise",
+  "url": "https://www.sunrise.ch/fr/rewards/offers/",
+  "orig": "https://www.sunrise.ch/fr/rewards/offers/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Suisse Rando",
+  "url": "https://schweizer-wanderwege.campaign.scratcher.io/adventskalender-2026-fr",
+  "orig": "https://www.suisse-rando.ch/fr/calendrier-de-l-avent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Swissski",
+  "url": "https://campaign.swiss-ski.ch/adventskalender/?lang=fr",
+  "orig": "https://campaign.swiss-ski.ch/adventskalender/?lang=fr",
+  "viaIframe": false,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Teufel",
+  "url": "https://teufel.ch/fr-ch/newsletter/subscribe",
+  "orig": "https://teufel.ch/fr-ch/newsletter/subscribe",
+  "viaIframe": false,
+  "scan": "captcha"
+ },
+ {
+  "name": "TopCC",
+  "url": "https://www.topcc.ch/adventskalender",
+  "orig": "https://www.topcc.ch/adventskalender",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ },
+ {
+  "name": "Tour de Suisse",
+  "url": "https://tds.livxp.com/experience",
+  "orig": "https://tds.livxp.com/experience",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Tchibo",
+  "url": "https://www.fr.tchibo.ch/c/calendrier-de-lavent",
+  "orig": "https://www.fr.tchibo.ch/c/calendrier-de-lavent",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Vertbaudet",
+  "url": "https://www.vertbaudet.ch/fr/calendrier-avent.htm",
+  "orig": "https://www.vertbaudet.ch/fr/calendrier-avent.htm",
+  "viaIframe": false,
+  "scan": "blocked",
+  "disabled": true,
+  "why": "anti-bot (403/429)"
+ },
+ {
+  "name": "Vögele Reisen",
+  "url": "https://live.brame-gamification.com/4dcef52b-b67a-11f1-82fd-31e8bd9e87c2/?lang=de",
+  "orig": "https://www.voegele-reisen.ch/adventskalender/",
+  "viaIframe": true,
+  "scan": "?",
+  "disabled": true,
+  "why": "seulement le dimanche"
+ },
+ {
+  "name": "Vinum",
+  "url": "https://www.vinum.eu/ch/adventskalender-2026/",
+  "orig": "https://www.vinum.eu/ch/adventskalender-2026/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Valais",
+  "url": "https://www.valais.ch/fr/calendrier-de-lavent",
+  "orig": "https://www.valais.ch/fr/calendrier-de-lavent",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Vedia",
+  "url": "https://vedia.campaign.scratcher.io/fr-2026-vedia-adventskalender-ch?_embed=1",
+  "orig": "https://www.vedia.ch/fr/m-adventskalender-2026/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Young Boys",
+  "url": "https://www.bscyb.ch/cgi-bin/bscyb-advent/index.html?v=3",
+  "orig": "https://www.bscyb.ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Ticketcorner",
+  "url": "https://www.ticketcorner.ch/campaign/adventskalender",
+  "orig": "https://www.ticketcorner.ch/campaign/adventskalender",
+  "viaIframe": false,
+  "scan": "blocked"
+ },
+ {
+  "name": "Zoo Basel",
+  "url": "https://wettbewerb.zoobasel.ch/",
+  "orig": "https://wettbewerb.zoobasel.ch/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "20 minuten",
+  "url": "https://spiele.20min.ch/games/20minuten_Calendar2/?locale=de&path=%2F",
+  "orig": "https://spiele.20min.ch/adventskalender/",
+  "viaIframe": true,
+  "scan": "?",
+  "disabled": true,
+  "why": "règlement exclut la participation automatisée"
+ }
+]

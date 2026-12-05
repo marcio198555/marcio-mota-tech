@@ -1,0 +1,9 @@
+{
+ "civilite_fr": "Monsieur", "civilite_de": "Herr",
+ "prenom": "Prénom", "nom": "Nom",
+ "rue": "Rue de l'Exemple", "numero": "1", "adresse": "Rue de l'Exemple 1",
+ "npa": "1000", "localite": "Lausanne", "canton": "VD", "pays": "Suisse",
+ "tel": "+41 79 000 00 00", "tel_local": "0790000000",
+ "email": "adresse@example.com",
+ "naissance": "01.01.1990", "naissance_iso": "1990-01-01"
+}
