@@ -914,6 +914,28 @@
    "statut": "en attente",
    "cta": "envoi",
    "recette": 2
+  },
+  {
+   "id": "day116",
+   "prevu": "2026-12-09T11:00",
+   "source": "autopilot jour 116",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796471413/tiktok-autopilot/reels/day116_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Ton disjoncteur ne coupe pas toujours tout de suite. Pourquoi ?\n\nSelon un fabricant de disjoncteurs (Legrand), un disjoncteur est « magnétothermique » : la partie thermique, un bilame (deux lames de métaux qui se dilatent différemment), détecte les surcharges et réagit en 2 minutes à plusieurs minutes ; la partie magnétique détecte les courts-circuits et déclenche en moins de 0,02 seconde. S'il saute : débrancher les appareils récents ou suspects, puis réarmer ; s'il retombe, tester les circuits un par un et corriger le défaut.\n\nVoix de synthèse. Images générées par IA.\n\nEnvoie-la à celui qui réarme le disjoncteur sans rien débrancher.\n\n#disjoncteur #electricite #astucemaison #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 2
+  },
+  {
+   "id": "day117",
+   "prevu": "2026-12-09T19:00",
+   "source": "autopilot jour 117",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796471414/tiktok-autopilot/reels/day117_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Quelqu'un chez toi charge sa trottinette dans le couloir ?\n\nSelon le Centre d'information pour la prévention des incendies (CIPI, Suisse), la plupart des incendies de batteries lithium-ion se produisent pendant la recharge. Ne pas recharger dans les voies d'évacuation (couloir, devant la porte d'entrée), ni la nuit, ni pendant son absence ; sur une surface résistante au feu, loin de tout ce qui brûle, avec le chargeur d'origine, et débrancher une fois la charge terminée. En hiver, pas de recharge dans un local non chauffé comme un garage : attendre que la batterie soit à température ambiante. Après une chute ou un choc, une batterie peut s'enflammer seulement des heures, voire des jours plus tard : la vérifier.\n\nVoix de synthèse. Images générées par IA.\n\nEnvoie-la à celui qui laisse sa trottinette charger toute la nuit.\n\n#trottinette #batterie #astucemaison #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 2
   }
  ]
 }
