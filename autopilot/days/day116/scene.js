@@ -19,7 +19,7 @@
   function title(ctx, t, t0, lines, o = {}) {
     const k = t0 === undefined ? 1 : ease.back(prog(t, t0, 0.3)); if (k <= 0.001) return;
     ctx.save(); ctx.translate(520, o.y || 360); ctx.scale(k, k);
-    lines.forEach((ln, i) => text(ctx, ln, 0, i * (o.lh || 108), { size: o.size || 96, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 800 }));
+    lines.forEach((ln, i) => text(ctx, ln, 0, i * (o.lh || 108), { size: o.size || 96, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 760 }));
     ctx.restore();
   }
   function igEnd(ctx, t, t0) {
@@ -47,7 +47,7 @@
     ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(120,130,150,0.9)'; ctx.stroke();
     roundRect(ctx, L + 22, Y0 + 22, R - L - 44, Y1 - Y0 - 44, 24); ctx.fillStyle = 'rgba(214,220,230,1)'; ctx.fill();
     // manette en haut
-    const ang = lerp(-0.55, 0.55, o.off ? 1 : 0);
+    const ang = o.off ? 2.45 : -0.5;
     ctx.save(); ctx.translate(X, Y0 + 8); ctx.rotate(ang); roundRect(ctx, -26, -120, 52, 130, 16); ctx.fillStyle = '#3d6fd8'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#1c2f5c'; ctx.stroke(); ctx.restore();
     // barre de déclenchement
     const by = 740;
@@ -58,7 +58,7 @@
     ctx.strokeStyle = '#c0703a'; ctx.lineWidth = 9;
     ctx.beginPath(); ctx.moveTo(380, 1235); ctx.lineTo(380, 1262); ctx.lineTo(520, 1262); ctx.lineTo(660, 1262); ctx.lineTo(660, 1130); ctx.stroke();
     // bilame (2 couches) : pied en bas, pointe en haut qui se courbe vers la droite
-    const bx = 380, yb = 1235, yt = 790, dx = (o.bend || 0) * 78;
+    const bx = 380, yb = 1235, yt = 790 - (o.bend || 0) * 38, dx = (o.bend || 0) * 80;
     if (o.heat > 0.01) {
       const g = ctx.createRadialGradient(bx + dx * 0.5, 1010, 10, bx + dx * 0.5, 1010, 230);
       g.addColorStop(0, `rgba(255,110,40,${0.55 * o.heat})`); g.addColorStop(1, 'rgba(255,80,20,0)');
@@ -94,8 +94,8 @@
         bg(ctx, t, 's03');
         const inS4 = t >= S('s04');
         breaker(ctx, t, { hi: inS4 ? 'b' : null, badges: true });
-        if (!inS4) title(ctx, t, S('s03'), ['DEDANS :', '2 GARDIENS'], { y: 380, colors: [WHITE, GOLD] });
-        else title(ctx, t, S('s04'), ['① LE BILAME', '= 2 MÉTAUX'], { y: 380, colors: [GOLD, WHITE] });
+        if (!inS4) { title(ctx, t, S('s03'), ['DEDANS :'], { y: 380, colors: [WHITE] }); title(ctx, t, f('s03', 0.77), ['2 GARDIENS'], { y: 488, colors: [GOLD] }); }
+        else { title(ctx, t, f('s04', 0.30), ['① LE BILAME'], { y: 380, colors: [GOLD] }); title(ctx, t, f('s04', 0.87), ['= 2 MÉTAUX'], { y: 488, colors: [WHITE] }); }
       });
       block(ctx, t, S('s05'), S('s07'), () => {
         const kitchen = t < f('s05', 0.3);
@@ -110,10 +110,11 @@
           const off = t >= tripAt;
           breaker(ctx, t, { heat, bend, off, hi: 'b', badges: true });
           if (t < S('s06')) {
-            title(ctx, t, f('s05', 0.3), off ? ['…ET ÇA COUPE !', ''] : ['ÇA CHAUFFE,', 'ÇA SE PLIE…'], { y: 380, size: 92, colors: off ? [RED] : [HOT, HOT] });
+            if (off) title(ctx, t, tripAt, ['…ET ÇA COUPE !'], { y: 380, size: 92, colors: [RED] });
+            else { title(ctx, t, f('s05', 0.49), ['ÇA CHAUFFE,'], { y: 380, size: 92, colors: [HOT] }); title(ctx, t, f('s05', 0.62), ['ÇA SE PLIE…'], { y: 484, size: 92, colors: [HOT] }); }
           } else {
             title(ctx, t, S('s06'), ['MAIS LENTEMENT :'], { y: 380, size: 86, colors: [WHITE] });
-            title(ctx, t, f('s06', 0.34), ['2 MIN… OU PLUS'], { y: 488, size: 86, colors: [GOLD] });
+            if (t < f('s06', 0.74)) title(ctx, t, f('s06', 0.34), ['2 MIN…'], { y: 488, size: 86, colors: [GOLD] }); else title(ctx, t, undefined, ['2 MIN… OU PLUS'], { y: 488, size: 86, colors: [GOLD] });
             src(ctx, t, f('s06', 0.35), 'SOURCE : UN FABRICANT', 1560, 44);
           }
         }
@@ -122,12 +123,12 @@
         bg(ctx, t, 's07');
         if (t < S('s08')) {
           breaker(ctx, t, { hi: 'm', badges: true });
-          title(ctx, t, S('s07'), ['② LE GARDIEN', 'MAGNÉTIQUE'], { y: 380, colors: [COLD, COLD] });
-          if (t > f('s07', 0.70)) stamp(ctx, 'COURT-CIRCUIT ⚡', 520, 1185, t, f('s07', 0.70), { size: 50, color: GOLD });
+          title(ctx, t, S('s07'), ['② LE GARDIEN'], { y: 380, colors: [COLD] }); title(ctx, t, f('s07', 0.34), ['MAGNÉTIQUE'], { y: 488, colors: [COLD] });
+          if (t > f('s07', 0.80)) stamp(ctx, 'COURT-CIRCUIT ⚡', 520, 1560, t, f('s07', 0.80), { size: 50, color: GOLD });
         } else {
           const t0 = f('s08', 0.25); const pull = clamp((t - t0) / 0.05); const off = t >= t0 + 0.05;
           breaker(ctx, t, { hi: 'm', pull, off, badges: true });
-          title(ctx, t, f('s08', 0.18), ['COUPÉ EN', '< 0,02 s'], { y: 380, size: 100, colors: [WHITE, COLD] });
+          title(ctx, t, f('s08', 0.18), ['COUPÉ EN'], { y: 380, size: 100, colors: [WHITE] }); title(ctx, t, f('s08', 0.42), ['< 0,02 s'], { y: 488, size: 100, colors: [COLD] });
         }
       });
       block(ctx, t, S('s09'), S('s10'), () => {
@@ -146,9 +147,9 @@
       });
       block(ctx, t, S('s10'), S(LAST), () => {
         shot(ctx, t, 'dj_tableau', 's10', 's10', { z0: 1.2, z1: 1.04, focus: [0.5, 0.45] });
-        title(ctx, t, S('s10'), ['ET CHEZ TOI :', 'QUEL GARDIEN', 'A SAUTÉ ?'], { y: 380, size: 92, lh: 106, colors: [WHITE, GOLD, GOLD] });
+        title(ctx, t, S('s10'), ['ET CHEZ TOI :'], { y: 380, size: 92, colors: [WHITE] }); title(ctx, t, f('s10', 0.46), ['QUEL GARDIEN', 'A SAUTÉ ?'], { y: 486, size: 92, lh: 106, colors: [GOLD, GOLD] });
       });
-      block(ctx, t, S(LAST), END + 1, () => { shot(ctx, t, 'dj_tableau', LAST, LAST, { z0: 1.04, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S(LAST)); });
+      block(ctx, t, S(LAST), END + 1, () => { shot(ctx, t, 'dj_tableau', LAST, LAST, { z0: 1.04, z1: 1.04, focus: [0.5, 0.15] }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S(LAST)); });
       brand(ctx, t);
       captions(ctx, t, { y: 1420, size: 62, maxWidth: 740, x: 520 });
     }

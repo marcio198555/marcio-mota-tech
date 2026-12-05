@@ -1,81 +1,81 @@
 {
- "duration": 45.042,
+ "duration": 45.004,
  "segments": [
   {
    "id": "s01",
    "text": "Ton disjoncteur ne coupe pas toujours tout de suite.",
    "start": 0.12,
-   "end": 2.88,
+   "end": 3.049,
    "display": "Ton disjoncteur ne coupe pas | toujours tout de suite."
   },
   {
    "id": "s02",
    "text": "Regarde ce qui se passe vraiment dedans.",
-   "start": 2.93,
-   "end": 5.505,
+   "start": 3.099,
+   "end": 5.831,
    "display": "Regarde ce qui se passe | vraiment dedans."
   },
   {
    "id": "s03",
    "text": "Dedans, il y a deux gardiens.",
-   "start": 5.555,
-   "end": 8.377,
+   "start": 5.881,
+   "end": 8.875,
    "display": "Dedans, il y a | deux gardiens."
   },
   {
    "id": "s04",
    "text": "Le premier, c'est le bilame : une petite lame faite de deux métaux.",
-   "start": 8.427,
-   "end": 12.655,
+   "start": 8.925,
+   "end": 13.41,
    "display": "Le premier, c'est le bilame : | une petite lame | faite de deux métaux."
   },
   {
    "id": "s05",
-   "text": "Trop d'appareils en même temps ? Le courant la chauffe, elle se plie… et elle finit par tout couper.",
-   "start": 12.705,
-   "end": 18.371,
-   "display": "Trop d'appareils en même temps ? | Le courant la chauffe, elle se plie… | et elle finit par tout couper."
+   "text": "Trop d'appareils en même temps ? Le courant la chauffe, elle se plie… et elle finit par couper le courant.",
+   "start": 13.46,
+   "end": 18.754,
+   "display": "Trop d'appareils en même temps ? | Le courant la chauffe, elle se plie… | et elle finit par couper le courant."
   },
   {
    "id": "s06",
    "text": "Mais ça prend du temps : deux minutes, ou même plusieurs minutes.",
-   "start": 18.421,
-   "end": 21.83,
+   "start": 18.804,
+   "end": 22.421,
    "display": "Mais ça prend du temps : | 2 minutes, | ou même plusieurs minutes."
   },
   {
    "id": "s07",
-   "text": "Le deuxième gardien, c'est un électroaimant, pour les courts-circuits.",
-   "start": 21.88,
-   "end": 26.653,
-   "display": "Le deuxième gardien, | c'est un électroaimant, | pour les courts-circuits."
+   "text": "Le deuxième gardien est magnétique : il guette les courts-circuits.",
+   "start": 22.471,
+   "end": 25.521,
+   "display": "Le deuxième gardien | est magnétique : | il guette les courts-circuits."
   },
   {
    "id": "s08",
    "text": "Lui, il coupe en moins de deux centièmes de seconde.",
-   "start": 26.703,
-   "end": 30.896,
+   "start": 25.571,
+   "end": 30.02,
    "display": "Lui, il coupe en moins | de 2 centièmes de seconde."
   },
   {
    "id": "s09",
    "text": "S'il saute : débranche les derniers appareils branchés, puis réarme. S'il ressaute, il y a un défaut à trouver.",
-   "start": 30.946,
-   "end": 37.969,
+   "start": 30.07,
+   "end": 37.521,
    "display": "S'il saute : débranche | les derniers appareils branchés, | puis réarme. | S'il ressaute, | il y a un défaut à trouver."
   },
   {
    "id": "s10",
    "text": "Alors, chez toi : c'est quel gardien qui a sauté ?",
-   "start": 38.019,
-   "end": 41.728,
+   "start": 37.571,
+   "end": 41.506,
    "display": "Alors, chez toi : | c'est quel gardien qui a sauté ?"
   },
   {
    "id": "s11",
    "text": "Abonne-toi pour d'autres secrets de ta maison.",
-   "start": 41.778,
-   "end": 44.792,
+   "start": 41.556,
+   "end": 44.754,
    "display": "Abonne-toi pour d'autres secrets | de ta maison."
   }
  ]

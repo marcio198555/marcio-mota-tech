@@ -1,0 +1,779 @@
+{
+ "duration": 45.004,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton disjoncteur ne coupe pas toujours tout de suite.",
+   "start": 0.12,
+   "end": 3.049,
+   "display": "Ton disjoncteur ne coupe pas | toujours tout de suite.",
+   "words": [
+    [
+     0.15,
+     0.366,
+     "Ton"
+    ],
+    [
+     0.366,
+     1.013,
+     "disjoncteur"
+    ],
+    [
+     1.31,
+     1.419,
+     "ne"
+    ],
+    [
+     1.419,
+     1.635,
+     "coupe"
+    ],
+    [
+     1.635,
+     1.851,
+     "pas"
+    ],
+    [
+     1.851,
+     1.851,
+     "|"
+    ],
+    [
+     1.851,
+     2.282,
+     "toujours"
+    ],
+    [
+     2.282,
+     2.498,
+     "tout"
+    ],
+    [
+     2.498,
+     2.714,
+     "de"
+    ],
+    [
+     2.91,
+     3.03,
+     "suite."
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans.",
+   "start": 3.099,
+   "end": 5.831,
+   "display": "Regarde ce qui se passe | vraiment dedans.",
+   "words": [
+    [
+     3.12,
+     3.77,
+     "Regarde"
+    ],
+    [
+     3.77,
+     4.095,
+     "ce"
+    ],
+    [
+     4.095,
+     4.42,
+     "qui"
+    ],
+    [
+     4.42,
+     4.745,
+     "se"
+    ],
+    [
+     4.745,
+     5.07,
+     "passe"
+    ],
+    [
+     5.4,
+     5.4,
+     "|"
+    ],
+    [
+     5.4,
+     5.533,
+     "vraiment"
+    ],
+    [
+     5.533,
+     5.8,
+     "dedans."
+    ]
+   ]
+  },
+  {
+   "id": "s03",
+   "text": "Dedans, il y a deux gardiens.",
+   "start": 5.881,
+   "end": 8.875,
+   "display": "Dedans, il y a | deux gardiens.",
+   "words": [
+    [
+     5.91,
+     6.38,
+     "Dedans,"
+    ],
+    [
+     6.53,
+     6.78,
+     "il"
+    ],
+    [
+     6.78,
+     7.03,
+     "y"
+    ],
+    [
+     7.03,
+     7.53,
+     "a"
+    ],
+    [
+     8.21,
+     8.21,
+     "|"
+    ],
+    [
+     8.21,
+     8.26,
+     "deux"
+    ],
+    [
+     8.69,
+     8.84,
+     "gardiens."
+    ]
+   ]
+  },
+  {
+   "id": "s04",
+   "text": "Le premier, c'est le bilame : une petite lame faite de deux métaux.",
+   "start": 8.925,
+   "end": 13.41,
+   "display": "Le premier, c'est le bilame : | une petite lame | faite de deux métaux.",
+   "words": [
+    [
+     8.95,
+     9.183,
+     "Le"
+    ],
+    [
+     9.183,
+     9.65,
+     "premier,"
+    ],
+    [
+     9.78,
+     10.136,
+     "c'est"
+    ],
+    [
+     10.136,
+     10.314,
+     "le"
+    ],
+    [
+     10.314,
+     10.67,
+     "bilame :"
+    ],
+    [
+     11.28,
+     11.28,
+     "|"
+    ],
+    [
+     11.28,
+     11.575,
+     "une"
+    ],
+    [
+     11.575,
+     12.165,
+     "petite"
+    ],
+    [
+     12.165,
+     12.46,
+     "lame"
+    ],
+    [
+     12.56,
+     12.56,
+     "|"
+    ],
+    [
+     12.56,
+     12.708,
+     "faite"
+    ],
+    [
+     12.708,
+     12.856,
+     "de"
+    ],
+    [
+     12.856,
+     13.004,
+     "deux"
+    ],
+    [
+     13.004,
+     13.4,
+     "métaux."
+    ]
+   ]
+  },
+  {
+   "id": "s05",
+   "text": "Trop d'appareils en même temps ? Le courant la chauffe, elle se plie… et elle finit par couper le courant.",
+   "start": 13.46,
+   "end": 18.754,
+   "display": "Trop d'appareils en même temps ? | Le courant la chauffe, elle se plie… | et elle finit par couper le courant.",
+   "words": [
+    [
+     13.49,
+     13.644,
+     "Trop"
+    ],
+    [
+     13.644,
+     14.259,
+     "d'appareils"
+    ],
+    [
+     14.259,
+     14.413,
+     "en"
+    ],
+    [
+     14.413,
+     14.566,
+     "même"
+    ],
+    [
+     14.566,
+     14.72,
+     "temps ?"
+    ],
+    [
+     15.03,
+     15.03,
+     "|"
+    ],
+    [
+     15.03,
+     15.284,
+     "Le"
+    ],
+    [
+     15.284,
+     15.792,
+     "courant"
+    ],
+    [
+     15.792,
+     16.046,
+     "la"
+    ],
+    [
+     16.046,
+     16.3,
+     "chauffe,"
+    ],
+    [
+     16.4,
+     16.58,
+     "elle"
+    ],
+    [
+     16.58,
+     16.76,
+     "se"
+    ],
+    [
+     16.76,
+     16.94,
+     "plie…"
+    ],
+    [
+     16.94,
+     16.94,
+     "|"
+    ],
+    [
+     16.94,
+     17.12,
+     "et"
+    ],
+    [
+     17.12,
+     17.3,
+     "elle"
+    ],
+    [
+     17.3,
+     17.66,
+     "finit"
+    ],
+    [
+     17.66,
+     17.84,
+     "par"
+    ],
+    [
+     17.84,
+     18.2,
+     "couper"
+    ],
+    [
+     18.2,
+     18.38,
+     "le"
+    ],
+    [
+     18.38,
+     18.74,
+     "courant."
+    ]
+   ]
+  },
+  {
+   "id": "s06",
+   "text": "Mais ça prend du temps : deux minutes, ou même plusieurs minutes.",
+   "start": 18.804,
+   "end": 22.421,
+   "display": "Mais ça prend du temps : | 2 minutes, | ou même plusieurs minutes.",
+   "words": [
+    [
+     18.83,
+     19.032,
+     "Mais"
+    ],
+    [
+     19.032,
+     19.234,
+     "ça"
+    ],
+    [
+     19.234,
+     19.436,
+     "prend"
+    ],
+    [
+     19.436,
+     19.638,
+     "du"
+    ],
+    [
+     19.638,
+     19.84,
+     "temps :"
+    ],
+    [
+     20.03,
+     20.03,
+     "|"
+    ],
+    [
+     20.03,
+     20.287,
+     "2"
+    ],
+    [
+     20.287,
+     20.9,
+     "minutes,"
+    ],
+    [
+     21.07,
+     21.07,
+     "|"
+    ],
+    [
+     21.07,
+     21.293,
+     "ou"
+    ],
+    [
+     21.293,
+     21.517,
+     "même"
+    ],
+    [
+     21.517,
+     21.963,
+     "plusieurs"
+    ],
+    [
+     21.963,
+     22.41,
+     "minutes."
+    ]
+   ]
+  },
+  {
+   "id": "s07",
+   "text": "Le deuxième gardien est magnétique : il guette les courts-circuits.",
+   "start": 22.471,
+   "end": 25.521,
+   "display": "Le deuxième gardien | est magnétique : | il guette les courts-circuits.",
+   "words": [
+    [
+     22.5,
+     22.672,
+     "Le"
+    ],
+    [
+     22.672,
+     23.017,
+     "deuxième"
+    ],
+    [
+     23.017,
+     23.361,
+     "gardien"
+    ],
+    [
+     23.361,
+     23.361,
+     "|"
+    ],
+    [
+     23.361,
+     23.533,
+     "est"
+    ],
+    [
+     23.533,
+     24.15,
+     "magnétique :"
+    ],
+    [
+     24.25,
+     24.25,
+     "|"
+    ],
+    [
+     24.25,
+     24.458,
+     "il"
+    ],
+    [
+     24.458,
+     24.667,
+     "guette"
+    ],
+    [
+     24.667,
+     24.875,
+     "les"
+    ],
+    [
+     24.875,
+     25.5,
+     "courts-circuits."
+    ]
+   ]
+  },
+  {
+   "id": "s08",
+   "text": "Lui, il coupe en moins de deux centièmes de seconde.",
+   "start": 25.571,
+   "end": 30.02,
+   "display": "Lui, il coupe en moins | de 2 centièmes de seconde.",
+   "words": [
+    [
+     25.6,
+     25.87,
+     "Lui,"
+    ],
+    [
+     26.08,
+     26.353,
+     "il"
+    ],
+    [
+     26.353,
+     26.625,
+     "coupe"
+    ],
+    [
+     26.625,
+     26.898,
+     "en"
+    ],
+    [
+     26.898,
+     27.171,
+     "moins"
+    ],
+    [
+     27.171,
+     27.171,
+     "|"
+    ],
+    [
+     27.171,
+     27.444,
+     "de"
+    ],
+    [
+     27.444,
+     27.716,
+     "2"
+    ],
+    [
+     27.716,
+     28.262,
+     "centièmes"
+    ],
+    [
+     28.262,
+     28.535,
+     "de"
+    ],
+    [
+     28.535,
+     30.0,
+     "seconde."
+    ]
+   ]
+  },
+  {
+   "id": "s09",
+   "text": "S'il saute : débranche les derniers appareils branchés, puis réarme. S'il ressaute, il y a un défaut à trouver.",
+   "start": 30.07,
+   "end": 37.521,
+   "display": "S'il saute : débranche | les derniers appareils branchés, | puis réarme. | S'il ressaute, | il y a un défaut à trouver.",
+   "words": [
+    [
+     30.1,
+     30.56,
+     "S'il"
+    ],
+    [
+     30.77,
+     30.92,
+     "saute :"
+    ],
+    [
+     31.04,
+     31.448,
+     "débranche"
+    ],
+    [
+     31.448,
+     31.448,
+     "|"
+    ],
+    [
+     31.448,
+     31.652,
+     "les"
+    ],
+    [
+     31.652,
+     32.06,
+     "derniers"
+    ],
+    [
+     32.06,
+     32.672,
+     "appareils"
+    ],
+    [
+     32.672,
+     33.08,
+     "branchés,"
+    ],
+    [
+     33.19,
+     33.19,
+     "|"
+    ],
+    [
+     33.19,
+     33.55,
+     "puis"
+    ],
+    [
+     33.55,
+     33.91,
+     "réarme."
+    ],
+    [
+     34.08,
+     34.08,
+     "|"
+    ],
+    [
+     34.08,
+     34.496,
+     "S'il"
+    ],
+    [
+     34.496,
+     34.911,
+     "ressaute,"
+    ],
+    [
+     34.911,
+     34.911,
+     "|"
+    ],
+    [
+     34.911,
+     35.119,
+     "il"
+    ],
+    [
+     35.119,
+     35.327,
+     "y"
+    ],
+    [
+     35.327,
+     35.743,
+     "a"
+    ],
+    [
+     35.743,
+     35.951,
+     "un"
+    ],
+    [
+     35.951,
+     36.366,
+     "défaut"
+    ],
+    [
+     36.366,
+     36.574,
+     "à"
+    ],
+    [
+     36.574,
+     37.52,
+     "trouver."
+    ]
+   ]
+  },
+  {
+   "id": "s10",
+   "text": "Alors, chez toi : c'est quel gardien qui a sauté ?",
+   "start": 37.571,
+   "end": 41.506,
+   "display": "Alors, chez toi : | c'est quel gardien qui a sauté ?",
+   "words": [
+    [
+     37.6,
+     38.14,
+     "Alors,"
+    ],
+    [
+     38.14,
+     38.41,
+     "chez"
+    ],
+    [
+     38.41,
+     38.68,
+     "toi :"
+    ],
+    [
+     39.06,
+     39.06,
+     "|"
+    ],
+    [
+     39.06,
+     39.4,
+     "c'est"
+    ],
+    [
+     39.4,
+     39.57,
+     "quel"
+    ],
+    [
+     39.57,
+     39.91,
+     "gardien"
+    ],
+    [
+     39.91,
+     40.08,
+     "qui"
+    ],
+    [
+     40.08,
+     40.42,
+     "a"
+    ],
+    [
+     40.42,
+     41.5,
+     "sauté ?"
+    ]
+   ]
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 41.556,
+   "end": 44.754,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison.",
+   "words": [
+    [
+     41.59,
+     42.228,
+     "Abonne-toi"
+    ],
+    [
+     42.228,
+     42.44,
+     "pour"
+    ],
+    [
+     42.44,
+     42.865,
+     "d'autres"
+    ],
+    [
+     42.865,
+     43.29,
+     "secrets"
+    ],
+    [
+     43.29,
+     43.29,
+     "|"
+    ],
+    [
+     43.29,
+     43.502,
+     "de"
+    ],
+    [
+     43.502,
+     43.715,
+     "ta"
+    ],
+    [
+     43.715,
+     44.72,
+     "maison."
+    ]
+   ]
+  }
+ ]
+}

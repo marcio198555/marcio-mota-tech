@@ -15,7 +15,7 @@
   function title(ctx, t, t0, lines, o = {}) {
     const k = t0 === undefined ? 1 : ease.back(prog(t, t0, 0.3)); if (k <= 0.001) return;
     ctx.save(); ctx.translate(520, o.y || 360); ctx.scale(k, k);
-    lines.forEach((ln, i) => text(ctx, ln, 0, i * (o.lh || 108), { size: o.size || 96, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 800 }));
+    lines.forEach((ln, i) => text(ctx, ln, 0, i * (o.lh || 108), { size: o.size || 96, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 760 }));
     ctx.restore();
   }
   function igEnd(ctx, t, t0) {
@@ -60,46 +60,46 @@
       block(ctx, t, 0, S('s03'), () => {
         shot(ctx, t, 'tr_couloir', 's01', 's02', { z0: 1.04, z1: 1.18, focus: [0.5, 0.55] });
         title(ctx, t, undefined, ["QUELQU'UN CHEZ TOI", 'CHARGE SA TROTTINETTE', 'DANS LE COULOIR ?'], { y: 380, size: 80, lh: 98, colors: [WHITE, GOLD, WHITE] });
-        if (t > S('s02')) src(ctx, t, S('s02') + 0.15, 'CIPI · PRÉVENTION INCENDIE (CH)', 1180, 44);
+        if (t > f('s02', 0.34)) src(ctx, t, f('s02', 0.34), 'SOURCE : CIPI (SUISSE)', 1180, 44);
       });
       block(ctx, t, S('s03'), S('s04'), () => {
         shot(ctx, t, 'tr_couloir', 's03', 's03', { z0: 1.2, z1: 1.34, focus: [0.55, 0.6] });
         title(ctx, t, S('s03'), ['LA PLUPART', 'DES INCENDIES', 'DE BATTERIES :'], { y: 352, size: 86, lh: 100, colors: [WHITE, WHITE, WHITE] });
-        if (t > f('s03', 0.45)) stamp(ctx, 'PENDANT LA RECHARGE', 520, 700, t, f('s03', 0.45), { size: 58, color: HOT });
+        if (t > f('s03', 0.57)) stamp(ctx, 'PENDANT LA RECHARGE', 520, 700, t, f('s03', 0.57), { size: 58, color: HOT });
         charging(ctx, t, 520, 960);
       });
       block(ctx, t, S('s04'), S('s05'), () => {
         shot(ctx, t, 'tr_couloir', 's04', 's04', { z0: 1.1, z1: 1.22, focus: [0.4, 0.5] });
-        title(ctx, t, S('s04'), ['LE COULOIR', '= TA SORTIE'], { y: 380, colors: [WHITE, GREEN] });
-        exitArrow(ctx, t, 470, 900);
+        title(ctx, t, S('s04'), ['LE COULOIR'], { y: 380, colors: [WHITE] });
+        if (t > f('s04', 0.71)) { title(ctx, t, f('s04', 0.71), ['= TA SORTIE'], { y: 488, colors: [GREEN] }); exitArrow(ctx, t, 470, 900); }
       });
       block(ctx, t, S('s05'), S('s06'), () => {
         shot(ctx, t, 'tr_couloir', 's05', 's05', { z0: 1.06, z1: 1.14, dim: 0.35 });
-        title(ctx, t, S('s05'), ['JAMAIS :'], { y: 380, colors: [RED] });
-        card(ctx, t, f('s05', 0.14), 'DANS LE COULOIR', 620, false);
-        card(ctx, t, f('s05', 0.47), 'LA NUIT', 800, false);
-        card(ctx, t, f('s05', 0.68), 'QUAND TU ES ABSENT', 980, false);
+        title(ctx, t, f('s05', 0.14), ['JAMAIS :'], { y: 380, colors: [RED] });
+        card(ctx, t, f('s05', 0.30), 'DANS LE COULOIR', 620, false);
+        card(ctx, t, f('s05', 0.62), 'LA NUIT', 800, false);
+        card(ctx, t, f('s05', 0.82), 'QUAND TU ES ABSENT', 980, false);
       });
       block(ctx, t, S('s06'), S('s07'), () => {
         shot(ctx, t, 'tr_sol', 's06', 's06', { z0: 1.45, z1: 1.55, focus: [0.45, 0.92] });
         title(ctx, t, S('s06'), ['POUR CHARGER :'], { y: 380, colors: [GREEN] });
         card(ctx, t, f('s06', 0.05), 'SOL QUI NE BRÛLE PAS', 600, true);
-        card(ctx, t, f('s06', 0.35), "RIEN D'INFLAMMABLE", 780, true);
-        card(ctx, t, f('s06', 0.66), "CHARGEUR D'ORIGINE", 960, true);
+        card(ctx, t, f('s06', 0.27), "RIEN D'INFLAMMABLE", 780, true);
+        card(ctx, t, f('s06', 0.80), "CHARGEUR D'ORIGINE", 960, true);
       });
       block(ctx, t, S('s07'), S('s08'), () => {
         shot(ctx, t, 'tr_garage', 's07', 's07', { z0: 1.04, z1: 1.16, focus: [0.5, 0.55] });
-        if (t < f('s07', 0.45)) title(ctx, t, S('s07'), ['EN HIVER :', 'PAS DE RECHARGE', 'AU GARAGE FROID'], { y: 360, size: 86, lh: 102, colors: [COLD, WHITE, WHITE] });
-        else title(ctx, t, f('s07', 0.45), ['ATTENDS QUE', 'LA BATTERIE SOIT', 'À LA TEMPÉRATURE', 'DE LA PIÈCE'], { y: 352, size: 78, lh: 94, colors: [WHITE, WHITE, GOLD, GOLD] });
+        if (t < f('s07', 0.5)) { title(ctx, t, S('s07'), ['EN HIVER :'], { y: 360, size: 86, colors: [COLD] }); title(ctx, t, f('s07', 0.20), ['PAS DE RECHARGE'], { y: 462, size: 86, colors: [WHITE] }); title(ctx, t, f('s07', 0.38), ['AU GARAGE FROID'], { y: 564, size: 86, colors: [WHITE] }); }
+        else title(ctx, t, f('s07', 0.5), ['ATTENDS QUE', 'LA BATTERIE SOIT', 'À LA TEMPÉRATURE', 'DE LA PIÈCE'], { y: 352, size: 78, lh: 94, colors: [WHITE, WHITE, GOLD, GOLD] });
       });
       block(ctx, t, S('s08'), S('s09'), () => {
         shot(ctx, t, 'tr_sol', 's08', 's08', { z0: 1.55, z1: 1.7, focus: [0.45, 0.92] });
-        if (t < f('s08', 0.35)) title(ctx, t, S('s08'), ['APRÈS UNE CHUTE :', 'MÉFIE-TOI'], { y: 380, size: 86, colors: [WHITE, GOLD] });
-        else title(ctx, t, f('s08', 0.35), ['ENDOMMAGÉE, ELLE', "PEUT S'ENFLAMMER", 'DES HEURES, VOIRE', 'DES JOURS APRÈS'], { y: 352, size: 78, lh: 94, colors: [WHITE, HOT, HOT, HOT] });
+        if (t < f('s08', 0.38)) { title(ctx, t, S('s08'), ['APRÈS UNE CHUTE :'], { y: 380, size: 86, colors: [WHITE] }); title(ctx, t, f('s08', 0.23), ['MÉFIE-TOI'], { y: 486, size: 86, colors: [GOLD] }); }
+        else { title(ctx, t, f('s08', 0.38), ['ENDOMMAGÉE, ELLE', "PEUT S'ENFLAMMER"], { y: 352, size: 78, lh: 94, colors: [WHITE, HOT] }); title(ctx, t, f('s08', 0.79), ['DES HEURES, VOIRE', 'DES JOURS APRÈS'], { y: 540, size: 78, lh: 94, colors: [HOT, HOT] }); }
       });
       block(ctx, t, S('s09'), S(LAST), () => {
         shot(ctx, t, 'tr_couloir', 's09', 's09', { z0: 1.18, z1: 1.04, focus: [0.5, 0.55] });
-        title(ctx, t, S('s09'), ['ET CHEZ TOI :', 'ELLE CHARGE OÙ,', 'LA TROTTINETTE ?'], { y: 380, size: 88, lh: 104, colors: [WHITE, GOLD, GOLD] });
+        title(ctx, t, S('s09'), ['ET CHEZ TOI :'], { y: 380, size: 88, colors: [WHITE] }); title(ctx, t, f('s09', 0.35), ['ELLE CHARGE OÙ,', 'LA TROTTINETTE ?'], { y: 484, size: 88, lh: 104, colors: [GOLD, GOLD] });
       });
       block(ctx, t, S(LAST), END + 1, () => { shot(ctx, t, 'tr_couloir', LAST, LAST, { z0: 1.04, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.45)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S(LAST)); });
       brand(ctx, t);
