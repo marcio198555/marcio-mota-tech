@@ -1,0 +1,232 @@
+[
+ {
+  "name": "super.natural",
+  "url": "https://supernatural-merino.com/ch-de/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Surfari",
+  "url": "https://surfari.ch/pages/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Swiss Logistics",
+  "url": "https://www.svbl.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Swisslife",
+  "url": "https://www.swisslife.ch/de/ueber-uns/engagement/sponsoring/eishockey/adventskalender.html",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "The British Shop",
+  "url": "https://magazin.the-british-shop.ch/christmas-quiz",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "The Style Mate",
+  "url": "https://www.thestylemate.com/category/adventkalender/",
+  "note": "(AT, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Therme Zurzach",
+  "url": "https://tuerchen.app/adventskalender-thermenglueck",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Thurgau Travel",
+  "url": "https://www.thurgautravel.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Tourismus Rheinfelden",
+  "url": "https://adventskalender.tourismus-rheinfelden.ch/",
+  "note": "(nur ab und zu Gewinne)",
+  "src": "asw"
+ },
+ {
+  "name": "Traumhaus",
+  "url": "https://www.traumhaus.ch/adventskalender/",
+  "note": "(alle zwei Tage)",
+  "src": "asw"
+ },
+ {
+  "name": "trend-24.ch",
+  "url": "https://www.trend-24.ch/shop_content.php?coID=3300013",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "ubwg",
+  "url": "https://ubwg.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Unesco Welterbe",
+  "url": "https://wnf.ch/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Vergani",
+  "url": "https://www.vergani.ch/pages/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Volenergy",
+  "url": "https://www.volenergy.com/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Wacken",
+  "url": "https://xmas.wacken.com/",
+  "note": "(DE, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Wanderdörfer",
+  "url": "https://www.wanderdoerfer.at/adventkalender/",
+  "note": "(AT, offen für Schweizer)",
+  "src": "asw"
+ },
+ {
+  "name": "Watson",
+  "url": "https://www.watson.ch/",
+  "note": "(Zum Kalender scrollen)",
+  "src": "asw"
+ },
+ {
+  "name": "We Love Aarau",
+  "url": "https://weloveaarau.ch/category/adventskalender/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Wiamedia",
+  "url": "https://www.wiamedia.ch/fr/concours/series/calendrier-de-l-avent-2026",
+  "note": "(französische Schweiz)",
+  "src": "asw"
+ },
+ {
+  "name": "Winterthur",
+  "url": "https://winterthur.com/winterthur-entdecken/winterthurer-adventskalender.html",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "WNTI",
+  "url": "https://wnti.ch/adventskalender",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Yamaha",
+  "url": "https://www.advent24.de/yamahamotorswitzerland.htm",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Young Circle",
+  "url": "https://youngcircle.ch/xmas/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zeitlupe",
+  "url": "https://zeitlupe.ch/panorama/adventskalender/adventskalender-im-dezember-2026/",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zöli-Youth",
+  "url": "https://pollunit.com/de/polls/_6ejIL1A4_jB-jr3Ge7x0w",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zug Tourismus",
+  "url": "https://tuerchen.app/Zuger-Adventskalender-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Zürioberland24",
+  "url": "https://zuerioberland24.ch/dossiers/adventskalender-2026",
+  "note": "",
+  "src": "asw"
+ },
+ {
+  "name": "Bauernzeitung",
+  "url": "https://www.bauernzeitung.ch/adventswettbewerb",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "FC Thun",
+  "url": "https://www.fcthun.ch/de/news/2026/adventskranz",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Lenk-Simmental",
+  "url": "https://lenk-simmental.ch/wettbewerb-advent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Zürcher Wanderwege",
+  "url": "https://www.zuercher-wanderwege.ch/de/advent",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ],
+  "src": "asw2"
+ },
+ {
+  "name": "Fielmann Winterspiele",
+  "url": "https://www.fielmann.ch/winterspiele/",
+  "note": "Winterspiele",
+  "src": "asw"
+ },
+ {
+  "name": "Orell Fuessli",
+  "url": "https://www.orellfuessli.ch/themenwelten/weihnachten/digitaler-adventskalender",
+  "note": "digitaler Adventskalender",
+  "src": "asw"
+ },
+ {
+  "name": "Interdiscount Surprise",
+  "url": "https://surprise.interdiscount.ch/",
+  "note": "Surprise-Kalender",
+  "src": "asw"
+ }
+]
