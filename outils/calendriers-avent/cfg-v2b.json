@@ -1,0 +1,182 @@
+[
+ {
+  "name": "Fellhof",
+  "url": "https://www.fellhof.com/de/adventkalender",
+  "orig": "https://www.fellhof.com/de/adventkalender",
+  "viaIframe": false,
+  "scan": "error"
+ },
+ {
+  "name": "La Tavola",
+  "url": "https://www.latavola.ch/wettbewerbe/unser-adventskalender-2026/",
+  "orig": "https://www.latavola.ch/wettbewerbe/unser-adventskalender-2026/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Migros Golf",
+  "url": "https://migros-golf-ag.campaign.scratcher.io/adventskalender-2026-fr?_embed=1",
+  "orig": "https://www.migrosgolf.ch/fr/migros-golfcard/apercu/calendrier-de-lavent.html",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Newhome",
+  "url": "https://newhomech-ag.campaign.scratcher.io/2026-adventskalende?_embed=1",
+  "orig": "https://www.newhome.ch/blog/de/newhome-news/news/adventskalender_2026",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "OTTO's",
+  "url": "https://www.ottos.ch/fr/xmas",
+  "orig": "https://www.ottos.ch/fr/xmas",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "PCTipp",
+  "url": "https://nmgz.adventskalender.fans/",
+  "orig": "https://www.pctipp.ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Raclette Suisse",
+  "url": "https://raclette-suisse.campaign.scratcher.io/adventskalender-2026-fr-1",
+  "orig": "https://www.raclette-suisse.ch/fr/divertissement/calendrier-de-lavent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Rituals",
+  "url": "https://play.rituals.com/advent/gifts?language=FRCH",
+  "orig": "https://play.rituals.com/advent/gifts?language=FRCH",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Salzburg Milch",
+  "url": "https://live.brame-gamification.com/e534c8ff-dce1-11f1-bfd0-09d15dd248fa/?lang=de",
+  "orig": "https://www.milch.com/de/erlebnis/spielplatz/gewinnspiel/#c5308",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "ShopVille",
+  "url": "https://adventskalender.eksv.ch/",
+  "orig": "https://adventskalender.eksv.ch/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Socialize Magazine",
+  "url": "https://socialize-magazine.ch/calendrier-avent-2026/",
+  "orig": "https://socialize-magazine.ch/calendrier-avent-2026/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Sorell Hotel",
+  "url": "https://www.sorellhotels.com/de/adventskalender",
+  "orig": "https://www.sorellhotels.com/de/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Stilpalast",
+  "url": "https://www.stilpalast.ch/calendar/adventskalender-2026",
+  "orig": "https://www.stilpalast.ch/calendar/adventskalender-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Teufel",
+  "url": "https://teufel.ch/fr-ch/newsletter/subscribe",
+  "orig": "https://teufel.ch/fr-ch/newsletter/subscribe",
+  "viaIframe": false,
+  "scan": "captcha"
+ },
+ {
+  "name": "Tour de Suisse",
+  "url": "https://tds.livxp.com/experience",
+  "orig": "https://tds.livxp.com/experience",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Tchibo",
+  "url": "https://www.fr.tchibo.ch/c/calendrier-de-lavent",
+  "orig": "https://www.fr.tchibo.ch/c/calendrier-de-lavent",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Vinum",
+  "url": "https://www.vinum.eu/ch/adventskalender-2026/",
+  "orig": "https://www.vinum.eu/ch/adventskalender-2026/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Vedia",
+  "url": "https://vedia.campaign.scratcher.io/fr-2026-vedia-adventskalender-ch?_embed=1",
+  "orig": "https://www.vedia.ch/fr/m-adventskalender-2026/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Young Boys",
+  "url": "https://www.bscyb.ch/cgi-bin/bscyb-advent/index.html?v=3",
+  "orig": "https://www.bscyb.ch/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Ticketcorner",
+  "url": "https://www.ticketcorner.ch/campaign/adventskalender",
+  "orig": "https://www.ticketcorner.ch/campaign/adventskalender",
+  "viaIframe": false,
+  "scan": "blocked"
+ },
+ {
+  "name": "Avenches Tattoo",
+  "url": "https://avenchestattoo.ch/concours/",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Basel",
+  "url": "https://games.basel.com/adventskalender-2025",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Brack (App)",
+  "url": "https://www.brack.ch/fr/appli",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ },
+ {
+  "name": "Brändi",
+  "url": "https://www.braendi-shop.ch/de/page/Adventsgewinnspiel",
+  "note": "",
+  "days": [
+   6,
+   13,
+   20
+  ]
+ }
+]
