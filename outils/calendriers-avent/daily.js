@@ -421,6 +421,13 @@ async function fillForm(frame, cfg) {
       else if (/\bland\b|pays|country|nation/i.test(desc) || o.some((t) => /^(suisse|schweiz)/i.test(t.trim()))) pick = o.find((t) => /^(suisse|schweiz|switzerland|svizzera)\b|^ch$/i.test(t.trim()));
       else if (/kanton|canton/i.test(desc)) pick = o.find((t) => /^(vd|vaud|waadt)$/i.test(t));
       else if (cfg.selects && cfg.selects[x.name || x.id]) pick = cfg.selects[x.name || x.id];
+      if (!pick && (x.required || /\*/.test(x.label)) && o.length >= 2) {
+        // Generic fallback for a required select we have no rule for: a door/day select takes today's
+        // number, anything else takes the first real option (the first entry is usually "please choose").
+        const real = o.filter((t) => t && t.trim() && !/^(bitte|merci|veuillez|please|choisir|wählen|select|-+|\.\.\.)/i.test(t.trim()));
+        if (/t(ü|ue)r|t(ü|ue)rchen|fenster|jour|porte|case|door|\btag\b/i.test(desc)) pick = real.find((t) => new RegExp(`^0?${DAY}$`).test(t.trim()));
+        if (!pick) pick = real[0];
+      }
       if (pick) { await loc.selectOption({ label: pick }).catch(() => {}); report.filled.push(`${x.name || x.label.slice(0, 20)}=${pick}`); }
       else if (x.required || /\*/.test(x.label) || /merci de sélectionner|bitte wählen|veuillez (choisir|sélectionner)/i.test(o[0] || '')) report.unknown.push(`select ${desc.slice(0, 80)} [${o.slice(0, 6).join('/')}]`);
       continue;
@@ -638,7 +645,8 @@ async function runOne(browser, cfg) {
   // Never take part twice in the same calendar on the same day: skip anything already tried for real today.
   // `--retry=nom1,nom2` forces a new attempt (only for sites where nothing was sent, e.g. a form that never loaded).
   const RETRY = (args.find((a) => a.startsWith('--retry=')) || '').slice(8).split(',').map((s) => s.trim()).filter(Boolean);
-  if (!DRY) cfgs = cfgs.filter((c) => !results[c.name] || RETRY.some((n) => c.name.toLowerCase().includes(n.toLowerCase())));
+  const RETRY_ALL = args.includes('--retry-all');
+  if (!DRY) cfgs = cfgs.filter((c) => RETRY_ALL || !results[c.name] || RETRY.some((n) => c.name.toLowerCase().includes(n.toLowerCase())));
   console.log(`Jour ${DAY} (${DATE}) — ${cfgs.length} calendriers${DRY ? ' (DRY)' : ''}`);
   const browser = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY } });
   let idx = 0;
