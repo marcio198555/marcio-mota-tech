@@ -2326,5 +2326,35 @@
    20
   ],
   "src": "asw2"
+ },
+ {
+  "name": "Concours Calendrier de l Avent",
+  "url": "https://calendrier-avent.ch/?lang=fr_FR",
+  "note": "calendrier par e-mail, formulaire direct sur la page",
+  "src": "mail"
+ },
+ {
+  "name": "Fielmann Winterspiele",
+  "url": "https://www.fielmann.ch/winterspiele/",
+  "note": "Winterspiele",
+  "src": "asw"
+ },
+ {
+  "name": "Die Butter",
+  "url": "https://www.diebutter.ch/wettbewerb/",
+  "note": "Adventskampagne",
+  "src": "asw"
+ },
+ {
+  "name": "Orell Fuessli",
+  "url": "https://www.orellfuessli.ch/themenwelten/weihnachten/digitaler-adventskalender",
+  "note": "digitaler Adventskalender",
+  "src": "asw"
+ },
+ {
+  "name": "Interdiscount Surprise",
+  "url": "https://surprise.interdiscount.ch/",
+  "note": "Surprise-Kalender",
+  "src": "asw"
  }
 ]

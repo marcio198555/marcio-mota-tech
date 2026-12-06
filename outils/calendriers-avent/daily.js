@@ -192,7 +192,65 @@ async function clickDoor(page, cfg) {
   }
   const v2 = await clickDoorV2(page, cfg);
   if (v2) return v2;
+  const grid = await clickDoorGrid(page, cfg);
+  if (grid) return grid;
   return 'door-not-found';
+}
+
+
+// Last resort: a calendar is a grid of 24 sibling elements. Find the parent whose direct children
+// carry the numbers 1..24 (the number may sit inside an image caption or a nested span, so we read
+// the whole subtree text), then click the child that carries today's number — even if the number
+// itself is not clickable.
+async function clickDoorGrid(page, cfg) {
+  const frames = cfg.frame ? page.frames().filter((f) => f.url().includes(cfg.frame)) : page.frames();
+  for (const f of frames) {
+    const found = await f.evaluate((DAY) => {
+      document.querySelectorAll('[data-cbot-grid]').forEach((x) => x.removeAttribute('data-cbot-grid'));
+      const numOf = (el) => {
+        const t = (el.innerText || el.textContent || '').trim();
+        const m = t.match(/^\s*(?:türchen|tag|jour|case|fenster|door|day|porte)?\s*0?([0-9]{1,2})\b/i);
+        if (m) return parseInt(m[1], 10);
+        for (const a of ['data-day', 'data-door', 'data-number', 'data-tag', 'data-advent-number']) {
+          const v = el.getAttribute && el.getAttribute(a);
+          if (v && /^0?[0-9]{1,2}$/.test(v.trim())) return parseInt(v, 10);
+        }
+        const img = el.querySelector && el.querySelector('img[alt]');
+        if (img) { const m2 = img.alt.match(/0?([0-9]{1,2})/); if (m2) return parseInt(m2[1], 10); }
+        return null;
+      };
+      let best = null;
+      for (const parent of document.querySelectorAll('div, ul, ol, section, main, table, tbody, tr')) {
+        const kids = [...parent.children];
+        if (kids.length < 12 || kids.length > 40) continue;
+        const nums = kids.map(numOf);
+        const set = new Set(nums.filter((n) => n >= 1 && n <= 24));
+        if (set.size < 12) continue;
+        const idx = nums.findIndex((n) => n === DAY);
+        if (idx < 0) continue;
+        const el = kids[idx];
+        const r = el.getBoundingClientRect();
+        if (r.width < 15 || r.height < 15) continue;
+        if (!best || set.size > best.size) best = { size: set.size, el };
+      }
+      if (!best) return false;
+      const target = best.el.querySelector('a, button, [role=button]') || best.el;
+      target.setAttribute('data-cbot-grid', '1');
+      return true;
+    }, DAY).catch(() => false);
+    if (!found) continue;
+    const loc = f.locator('[data-cbot-grid]').first();
+    const pagesBefore = page.context().pages().length;
+    let ok = await loc.click({ timeout: 4000 }).then(() => true).catch(() => false);
+    if (!ok) ok = await loc.click({ timeout: 2500, force: true }).then(() => true).catch(() => false);
+    if (!ok) ok = await loc.evaluate((el) => { el.click(); return true; }).then(() => true).catch(() => false);
+    if (!ok) continue;
+    await page.waitForTimeout(5000);
+    const pages = page.context().pages();
+    if (pages.length > pagesBefore) return { popup: pages[pages.length - 1] };
+    return 'clicked:grid';
+  }
+  return null;
 }
 
 // Fallback door finder: classes, ids, data-* attributes, links or labels that carry today's number
