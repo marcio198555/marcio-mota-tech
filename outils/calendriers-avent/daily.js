@@ -69,6 +69,11 @@ function valueFor(desc, type, ctxInfo) {
   return null;
 }
 
+const CMP_SEL = ['#onetrust-accept-btn-handler', '#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll', '#CybotCookiebotDialogBodyButtonAccept',
+  '.cm-btn-accept-all', '.cc-allow', '.cc-btn.cc-allow', '#didomi-notice-agree-button', '.sp_choice_type_11', '.fc-cta-consent',
+  '[data-testid="uc-accept-all-button"]', '[data-testid*="accept-all" i]', '[aria-label*="accepter tout" i]', '[aria-label*="alle akzeptieren" i]',
+  '#axeptio_btn_acceptAll', '.orejime-Button--save', '#tarteaucitronPersonalize2', '.iubenda-cs-accept-btn'];
+
 async function acceptCookies(page) {
   for (const f of page.frames()) {
     const b = f.locator('button, a, [role=button], input[type=button], input[type=submit]').filter({ hasText: COOKIE });
@@ -77,6 +82,48 @@ async function acceptCookies(page) {
       if (await b.nth(i).isVisible().catch(() => false)) { await b.nth(i).click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(1200); return true; }
     }
   }
+  // Known consent platforms (OneTrust, Cookiebot, Usercentrics, Didomi, Sourcepoint...) whose button text
+  // we may not match, in the page and in every frame.
+  for (const f of page.frames()) {
+    for (const sel of CMP_SEL) {
+      const e = f.locator(sel).first();
+      if (await e.isVisible({ timeout: 200 }).catch(() => false)) { await e.click({ timeout: 2500 }).catch(() => {}); await page.waitForTimeout(1200); return true; }
+    }
+  }
+  // Buttons living inside a shadow root (Usercentrics and friends) are invisible to normal selectors.
+  const shadowHit = await page.evaluate((words) => {
+    const rx = new RegExp(words, 'i');
+    const walk = (root, out) => {
+      for (const el of root.querySelectorAll('*')) {
+        if (el.shadowRoot) walk(el.shadowRoot, out);
+        if (!/^(BUTTON|A)$/.test(el.tagName)) continue;
+        const t = (el.innerText || el.textContent || '').trim();
+        if (t && t.length < 60 && rx.test(t)) out.push(el);
+      }
+      return out;
+    };
+    const hits = walk(document, []);
+    if (!hits.length) return false;
+    hits[0].click();
+    return true;
+  }, 'alle akzeptieren|accept all|tout accepter|accepter|akzeptieren|einverstanden|zustimmen|j.accepte|accetta').catch(() => false);
+  if (shadowHit) { await page.waitForTimeout(1200); return true; }
+  // Last resort: a full-screen consent/language overlay that swallows every click is taken out of the way.
+  // Only elements that really cover the viewport and look like a consent or country gate are touched.
+  await page.evaluate(() => {
+    const rx = /cookie|consent|cmp|gdpr|privacy|datenschutz|usercentrics|onetrust|didomi|axeptio|tarteaucitron|country-?(select|gate)|language-?(select|gate)|geo-?modal/i;
+    for (const el of document.querySelectorAll('body *')) {
+      const s = getComputedStyle(el);
+      if (!['fixed', 'sticky'].includes(s.position) || s.display === 'none') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < innerWidth * 0.5 || r.height < innerHeight * 0.3) continue;
+      const id = `${el.id || ''} ${typeof el.className === 'string' ? el.className : ''}`;
+      if (!rx.test(id)) continue;
+      el.remove();
+    }
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }).catch(() => {});
   return false;
 }
 
@@ -178,7 +225,7 @@ async function clickDoor(page, cfg) {
     }
   }
   // generic "today/active door" markers (Scratcher image maps, other platforms)
-  const ACTIVE = ['.map-item:not(.is-inactive)', '[class*="door"][class*="today"]', '[class*="today"]:not(body):not(html)', '[class*="door"][class*="current"]', '[class*="door"][class*="active"]:not([class*="inactive"])', `[data-day="${DAY}"]`, `[data-door="${DAY}"]`, `[data-tag="${DAY}"]`, `[data-number="${DAY}"]`, `[aria-label*="${DAY}. Dez"]`, `[aria-label*="${DAY} déc"]`];
+  const ACTIVE = ['.map-item:not(.is-inactive)', '[class*="door"][class*="today"]', '[class*="today"]:not(body):not(html)', '[class*="door"][class*="current"]', '[class*="door"][class*="active"]:not([class*="inactive"])', `[data-day="${DAY}"]`, `[data-door="${DAY}"]`, `[data-tag="${DAY}"]`, `[data-number="${DAY}"]`, `[aria-label*="${DAY}. Dez"]:not([aria-label*="1${DAY}. Dez"]):not([aria-label*="2${DAY}. Dez"])`, `[aria-label*="${DAY} déc"]:not([aria-label*="1${DAY} déc"]):not([aria-label*="2${DAY} déc"])`];
   for (const f of frames) {
     for (const sel of ACTIVE) {
       const c = f.locator(sel);
@@ -325,7 +372,8 @@ async function findFormFrame(page, cfg) {
     const n = await f.evaluate((emailOnly) => {
       const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden'; };
       const isNl = (e) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) { const s = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''} ${p.getAttribute('action') || ''} ${p.getAttribute('data-alturos') || ''}`; if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|sendinblue|brevo|mc4wp|mc-embedded/i.test(s)) return true; if (p.tagName === 'FOOTER' && !p.closest('[role=dialog], dialog, .modal')) return true; } return false; };
-      const ins = [...document.querySelectorAll('input, select, textarea')].filter((e) => vis(e) && !['hidden', 'search', 'submit', 'button'].includes(e.type) && !isNl(e));
+      const deepAll = (sel) => { const out = []; const walk = (r) => { for (const el of r.querySelectorAll('*')) { if (el.matches(sel)) out.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document); return out; };
+      const ins = deepAll('input, select, textarea').filter((e) => vis(e) && !['hidden', 'search', 'submit', 'button'].includes(e.type) && !isNl(e));
       const hasEmail = ins.some((e) => e.type === 'email' || /mail/i.test(e.name + e.id + (e.placeholder || '')));
       if (!hasEmail) return 0;
       if (!emailOnly && ins.length < 2) return 0; // an e-mail field alone is almost always a newsletter sign-up
@@ -388,7 +436,8 @@ async function fillForm(frame, cfg) {
       return t.replace(/\s+/g, ' ').trim();
     };
     const isNl = (e) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) { const s = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''} ${p.getAttribute('action') || ''} ${p.getAttribute('data-alturos') || ''}`; if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|sendinblue|brevo|mc4wp|mc-embedded/i.test(s)) return true; if (p.tagName === 'FOOTER' && !p.closest('[role=dialog], dialog, .modal')) return true; } return false; };
-    const all = [...document.querySelectorAll('input, select, textarea')];
+    const deepAll = (sel) => { const out = []; const walk = (r) => { for (const el of r.querySelectorAll('*')) { if (el.matches(sel)) out.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document); return out; };
+    const all = deepAll('input, select, textarea');
     return all.map((e, i) => {
       e.setAttribute('data-cbot', String(i));
       const opts = e.tagName === 'SELECT' ? [...e.options].map((o) => o.text.trim()) : null;
@@ -456,6 +505,19 @@ async function fillForm(frame, cfg) {
     }
     if (idx < 0 && cfg.radio) for (const rx of [].concat(cfg.radio)) { idx = labels.findIndex((t) => new RegExp(rx, 'i').test(t)); if (idx >= 0) break; }
     if (idx < 0 && labels.some((t) => /^(non|nein|no)$/i.test(t)) && items.some((x) => NEWSLETTER.test(x.label + x.name))) idx = labels.findIndex((t) => /^(non|nein|no)$/i.test(t));
+    if (idx < 0 && labels.length === 2) {
+      // A plain two-way question we have no rule for. Age, residence and terms are answered yes, because
+      // they are conditions of entry; anything else is answered with the refusal, which can never
+      // subscribe Marcio to anything.
+      const all = labels.join(' ') + ' ' + g + ' ' + items.map((x) => x.label).join(' ');
+      const NEG = /^(nein|non|no|lieber nicht|nein,? danke|non,? merci|kein interesse|pas merci|nicht|plutôt pas)$/i;
+      const POS = /^(ja|oui|yes|ja,? gerne|ja,? bitte|einverstanden|j.accepte)$/i;
+      if (/volljährig|18 ans|majeur|älter als 18|mindestens 18|wohnhaft|domicil|résid|schweiz|suisse|teilnahmebedingung|conditions|einverstanden/i.test(all)) {
+        idx = labels.findIndex((t) => POS.test(t.trim()));
+      } else {
+        idx = labels.findIndex((t) => NEG.test(t.trim()));
+      }
+    }
     if (idx >= 0) { await tick(frame, items[idx].i); report.radios.push(`${g}=${labels[idx]}`); }
     else report.unknown.push(`radio ${g}: ${labels.join(' / ').slice(0, 150)}`);
   }
@@ -587,7 +649,23 @@ async function runOne(browser, cfg) {
       if (!clicked) break;
       frame = await findFormFrame(page, cfg);
     }
-    if (!frame) { r.status = 'no-form'; r.detail = (await allText(page)).slice(0, 400); await page.screenshot({ path: `${SHOTS}/${slug}-noform.png` }).catch(() => {}); return r; }
+    if (!frame) {
+      r.status = 'no-form'; r.detail = (await allText(page)).slice(0, 400);
+      // Diagnosis for the next day: what WAS on the page. Buttons, iframes and input count tell us
+      // whether a form exists at all, whether it sits in a widget, or whether this is not a contest.
+      r.diag = await page.evaluate(() => {
+        const vis = (e) => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
+        const deep = (sel) => { const out = []; const walk = (r) => { for (const el of r.querySelectorAll('*')) { if (el.matches(sel)) out.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document); return out; };
+        return {
+          btns: [...new Set(deep('button, a, [role=button], input[type=submit]').filter(vis)
+            .map((e) => ((e.innerText || e.value || '').trim().replace(/\s+/g, ' '))).filter((t) => t && t.length < 40))].slice(0, 25),
+          iframes: deep('iframe').filter(vis).map((f) => (f.src || '').slice(0, 90)).slice(0, 8),
+          inputs: deep('input, select, textarea').filter(vis).length,
+        };
+      }).catch(() => null);
+      await page.screenshot({ path: `${SHOTS}/${slug}-noform.png` }).catch(() => {});
+      return r;
+    }
     const txtBefore = await allText(page);
     if (ALREADY.test(txtBefore)) { r.status = 'already'; return r; }
     const rep = await fillForm(frame, cfg);
