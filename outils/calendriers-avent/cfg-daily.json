@@ -1406,7 +1406,8 @@
   "name": "Einfach Lesen",
   "url": "https://einfachlesen.ch/advent?layout=blog",
   "note": "",
-  "src": "asw"
+  "src": "asw",
+  "rulesOk": true
  },
  {
   "name": "EKZ",
@@ -1926,7 +1927,8 @@
   "name": "t3n",
   "url": "https://t3n.de/adventskalender/",
   "note": "(DE, offen für Schweizer)",
-  "src": "asw"
+  "src": "asw",
+  "rulesOk": true
  },
  {
   "name": "Tamina Therme",
@@ -1970,7 +1972,8 @@
   "name": "Thienemann-Esslinger",
   "url": "https://www.thienemann.de/adventskalender",
   "note": "(DE, offen für Schweizer)",
-  "src": "asw"
+  "src": "asw",
+  "rulesOk": true
  },
  {
   "name": "Thurgauer Bodensee",
@@ -2259,7 +2262,8 @@
    13,
    20
   ],
-  "src": "asw2"
+  "src": "asw2",
+  "rulesOk": true
  },
  {
   "name": "FC Thun",

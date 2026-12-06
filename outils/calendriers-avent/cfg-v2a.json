@@ -1,0 +1,227 @@
+[
+ {
+  "name": "AEW Energie",
+  "url": "https://live.brame-gamification.com/1826f639-c51f-11f0-bdbe-e1bcfec6e811/?lang=de",
+  "orig": "https://www.aew.ch/fr/calendrier-de-lavent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Baselland Tourismus",
+  "url": "https://www.baselland-tourismus.ch/fr/decouvertes-experiences/calendrier-de-lavent-2026",
+  "orig": "https://www.baselland-tourismus.ch/fr/decouvertes-experiences/calendrier-de-lavent-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Beauty2go",
+  "url": "https://beauty2go.ch/fr/calendrier-de-lavent/",
+  "orig": "https://beauty2go.ch/fr/calendrier-de-lavent/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Bergzeit",
+  "url": "https://www.bergzeit.ch/adventskalender/",
+  "orig": "https://www.bergzeit.ch/adventskalender/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "BLS",
+  "url": "https://www.bls.ch/fr/freizeit-und-ferien/ausflug/adventskalender",
+  "orig": "https://www.bls.ch/fr/freizeit-und-ferien/ausflug/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Bô Noël",
+  "url": "https://bo-noel.ch/calendrier-avent/",
+  "orig": "https://bo-noel.ch/calendrier-avent/",
+  "viaIframe": false,
+  "scan": "blocked"
+ },
+ {
+  "name": "Caran d'Ache",
+  "url": "https://www.carandache-adventcalendar.com/",
+  "orig": "https://www.carandache-adventcalendar.com/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "CGN",
+  "url": "https://www.cgn.ch/calendrier",
+  "orig": "https://www.cgn.ch/calendrier",
+  "viaIframe": false,
+  "scan": "blocked"
+ },
+ {
+  "name": "Centres Manor",
+  "url": "https://centres-manor.ch/calendrier-avent",
+  "orig": "https://centres-manor.ch/calendrier-avent",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Davos",
+  "url": "https://adventskalender.davos.ch/",
+  "orig": "https://adventskalender.davos.ch/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Coop Pronto",
+  "url": "https://www.coop-pronto.ch/fr/assortiment/mondes-thematiques/magie-de-noel-pronto",
+  "orig": "https://www.coop-pronto.ch/fr/assortiment/mondes-thematiques/magie-de-noel-pronto",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Denner",
+  "url": "https://www.denner.ch/fr/a-propos-de-denner/publicit%C3%A9s/showmaster",
+  "orig": "https://www.denner.ch/fr/a-propos-de-denner/publicit%C3%A9s/showmaster",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Dieci Pizza",
+  "url": "https://www.dieci.ch/fr/xmas",
+  "orig": "https://www.dieci.ch/fr/xmas",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Emil Frey Safenwil",
+  "url": "https://116426.online-adventskalender.de/app/view/christmasCalendar/116426?d=true&e=true",
+  "orig": "https://www.emilfrey.ch/de/garagen/safenwil/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Erwin Müller",
+  "url": "https://ch.erwinmueller.com/adventskalender",
+  "orig": "https://ch.erwinmueller.com/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Emmentaler",
+  "url": "https://115867.online-adventskalender.de/app/view/christmasCalendar/115867?d=true&e=true",
+  "orig": "https://www.emmentaler.ch/de/adventskalender",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Ascona - Locarno",
+  "url": "https://adventcalendar-ascona-locarno.com/fr/",
+  "orig": "https://adventcalendar-ascona-locarno.com/fr/",
+  "viaIframe": false,
+  "scan": "error"
+ },
+ {
+  "name": "Frapp",
+  "url": "https://frapp.ch/fr",
+  "orig": "https://frapp.ch/fr",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Gardena",
+  "url": "https://gardena-de-sub-account-example.campaign.playable.com/2026-calendar-dach?iframe=dontbreakout",
+  "orig": "https://www.gardena.com/ch-fr/c/promotion/calendrier-de-l-avent",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "GaultMillau",
+  "url": "https://www.gaultmillau.ch/fr/calendrier-de-lavent-2026",
+  "orig": "https://www.gaultmillau.ch/fr/calendrier-de-lavent-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "GraubündenVIVA",
+  "url": "https://www.graubuendenviva.ch/de/graubuendenviva-adventskalender",
+  "orig": "https://www.graubuendenviva.ch/de/graubuendenviva-adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "HCB",
+  "url": "https://www.ehcb.ch/fr/fans/calendrier-de-l-avent-du-hcb",
+  "orig": "https://www.ehcb.ch/fr/fans/calendrier-de-l-avent-du-hcb",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "HEV Schweiz",
+  "url": "https://www.hev-schweiz.ch/adventskalender",
+  "orig": "https://www.hev-schweiz.ch/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Hipp",
+  "url": "https://www.hipp.ch/fileadmin/media_kk/animations/CH/fr_CH/0_advent_calendar_2025/HiPP_Adventskalender_Animation.html?__ts=1763984191",
+  "orig": "https://www.hipp.ch/fr/calendrier-de-lavent/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Interdiscount",
+  "url": "https://mystere.interdiscount.ch/?geoip=CH",
+  "orig": "https://mystere.interdiscount.ch/?geoip=CH",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Jysk",
+  "url": "https://game.jysk.com/jch/jch-fr-christmas-calendar-2026",
+  "orig": "https://game.jysk.com/jch/jch-fr-christmas-calendar-2026",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Jack Wolfskin",
+  "url": "https://www.jack-wolfskin.com/de-ch/pages/adventskalender",
+  "orig": "https://www.jack-wolfskin.com/de-ch/pages/adventskalender",
+  "viaIframe": false,
+  "scan": "?",
+  "rulesOk": true
+ },
+ {
+  "name": "LOEB",
+  "url": "https://loeb.ch/blog/adventskalender/",
+  "orig": "https://loeb.ch/blog/adventskalender/",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Lehner Versand",
+  "url": "https://lehner-versand-ag.campaign.scratcher.io/adventskalender-2026-ch",
+  "orig": "https://www.lehner-versand.ch/fr/m-calendrier-avent-2026/",
+  "viaIframe": true,
+  "scan": "?"
+ },
+ {
+  "name": "Luzern Tourismus",
+  "url": "https://www.luzern.com/de/highlights/weihnachten-in-luzern/adventskalender",
+  "orig": "https://www.luzern.com/de/highlights/weihnachten-in-luzern/adventskalender",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Manor",
+  "url": "https://www.manor.ch/fr/u/daily-christmas-offers",
+  "orig": "https://www.manor.ch/fr/u/daily-christmas-offers",
+  "viaIframe": false,
+  "scan": "?"
+ },
+ {
+  "name": "Mediamarkt",
+  "url": "https://www.mediamarkt.ch/fr/specials/calendrier-avent/",
+  "orig": "https://www.mediamarkt.ch/fr/specials/calendrier-avent/",
+  "viaIframe": false,
+  "scan": "?"
+ }
+]
