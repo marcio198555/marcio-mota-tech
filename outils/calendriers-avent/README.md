@@ -61,3 +61,50 @@ presque toujours visible. Les cas déjà rencontrés, et ce qu'on en fait :
 - `explore.js` : ouvre une case et affiche texte, champs et boutons (pour régler un site).
 - `scan.js` : classement rapide d'une liste de calendriers.
 - `calendriers-avent-radin-ch.md`, `calendriers-avent-concours-ch.md` : listes sources.
+
+## Objectif de volume et méthode (révision du 6 décembre)
+
+Marcio veut le maximum de participations par jour (il a demandé 250). Le chiffre réel du 6 décembre
+a été de 60 envois sur 229 calendriers atteignables. L'écart ne vient pas des règles mais des
+calendriers où le formulaire n'est jamais atteint. Méthode à appliquer chaque jour, dans cet ordre :
+
+1. **Vague 1** — `node daily.js cfg-daily.json --conc=4` : l'envoi normal.
+2. **Vague 2** — reprendre tous les statuts `no-form`, `no-submit`, `timeout`, `form-error`,
+   `needs-answer` dans un fichier à part, puis `node daily.js <ce-fichier>.json --retry-all --conc=4`.
+   `--retry-all` relance tout le fichier sans lister les noms (le garde-fou « jamais deux fois le
+   même jour » reste actif pour tout ce qui est hors de ce fichier).
+3. **Vague 3 — la plus rentable** : chaque échec `no-form` enregistre maintenant un champ `diag`
+   dans `results-AAAA-MM-JJ.json` : les boutons visibles, les iframes et le nombre de champs de la
+   page. Trier les échecs par ce diagnostic et traiter par paquets, pas site par site :
+   - `inputs: 0` et aucun bouton de participation → ce n'est pas un concours (promotions, recette,
+     article) : `disabled` + `why`, et ça sort du dénominateur.
+   - `inputs > 0` → le formulaire existe et c'est le moteur qui l'a raté : regarder
+     `shots/AAAA-MM-JJ/<site>-noform.png`, puis corriger dans `daily.js` (gain général) plutôt que
+     dans la config.
+   - un bouton de participation listé mais non cliqué → ajouter son texte à `ADV`/`ADV2`.
+   - une iframe de campagne (brame, scratcher, leadfamly, jotform, viralsweep…) → champ `frame`.
+4. **Élargir la liste** : le plafond actuel est d'environ 250 calendriers quotidiens connus, dont
+   71 écartés et 21 interdits par leur règlement. Pour monter le chiffre il faut aussi de nouveaux
+   calendriers : `alle-schweizer-wettbewerbe.ch/wettbewerbe/adventskalender/` (6 pages), radin.ch,
+   konsum.ch, les pages « Adventskalender » des grands distributeurs et des offices de tourisme.
+   Ajouter au fur et à mesure dans `cfg-daily.json`.
+
+### Ce qui est hors limites, quelle que soit la demande de volume
+
+Ne jamais installer ni utiliser de module furtif (`playwright-extra`, `puppeteer-extra-plugin-stealth`,
+rotation d'empreinte ou de proxy) pour passer une protection anti-robot : Marcio l'a interdit et une
+participation obtenue ainsi est annulable. Les sites qui répondent 403/429, DataDome ou Cloudflare
+restent `disabled`. Idem pour les captchas visibles, les comptes avec mot de passe, les applis, les
+QR-codes, Instagram et Facebook.
+
+### Points techniques déjà corrigés (ne pas refaire)
+
+- `aria-label*="6. Dez"` correspondait aussi à « 16. Dez » et « 26. Dez » : la mauvaise case était
+  ouverte. Les sélecteurs excluent maintenant `1x` et `2x`.
+- L'analyse de la page traverse le **shadow DOM** (les widgets en composants web étaient invisibles).
+- Les bandeaux de consentement sont traités par les sélecteurs des plateformes connues (OneTrust,
+  Cookiebot, Usercentrics, Didomi, Sourcepoint, Axeptio, Iubenda), par une recherche dans le shadow
+  DOM, et en dernier recours par le retrait de l'écran bloquant.
+- Une question oui/non sans règle : oui pour majorité / domicile / conditions, **refus** ailleurs.
+- Une liste déroulante obligatoire sans règle : le numéro du jour si elle parle de case/Türchen,
+  sinon sa première vraie option.
