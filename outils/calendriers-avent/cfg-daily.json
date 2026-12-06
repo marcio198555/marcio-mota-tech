@@ -1108,7 +1108,9 @@
    6,
    13,
    20
-  ]
+  ],
+  "disabled": true,
+  "why": "il faut envoyer un colis à un tiers (nom et adresse d une autre personne), pas une simple participation"
  },
  {
   "name": "Electrolux",
@@ -1178,7 +1180,9 @@
    6,
    13,
    20
-  ]
+  ],
+  "disabled": true,
+  "why": "création de compte avec mot de passe obligatoire"
  },
  {
   "name": "Marmite",
@@ -1635,7 +1639,9 @@
   "name": "Margo",
   "url": "https://www.margo.ch/de/advent",
   "note": "",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "champ Firma obligatoire (Marcio n a pas d entreprise) et reCAPTCHA"
  },
  {
   "name": "Megaschlaf",
@@ -2075,7 +2081,9 @@
   "name": "Viamala",
   "url": "https://viamala.ch/adventskalender.html",
   "note": "",
-  "src": "asw"
+  "src": "asw",
+  "disabled": true,
+  "why": "formulaire de contact du musée, pas de concours"
  },
  {
   "name": "Vogue",
