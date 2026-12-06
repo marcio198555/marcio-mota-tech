@@ -381,7 +381,26 @@ async function findFormFrame(page, cfg) {
     }, !!(cfg && cfg.emailOnly)).catch(() => 0);
     if (n && (!best || n > best.n)) best = { f, n };
   }
-  return best && best.f;
+  if (best) return best.f;
+  // Last resort: a form with nothing but an e-mail field. We normally refuse it, because that is what a
+  // newsletter box looks like. We accept it only when the frame itself says it is a prize draw AND carries
+  // a taking-part button, and when the field is not inside a newsletter container (isNl already checks that).
+  for (const f of page.frames()) {
+    const ok = await f.evaluate(() => {
+      const vis = (e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden'; };
+      const isNl = (e) => { for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) { const s = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''} ${p.getAttribute('action') || ''}`; if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|sendinblue|brevo|mc4wp|mc-embedded/i.test(s)) return true; if (p.tagName === 'FOOTER' && !p.closest('[role=dialog], dialog, .modal')) return true; } return false; };
+      const deepAll = (sel) => { const out = []; const walk = (r) => { for (const el of r.querySelectorAll('*')) { if (el.matches(sel)) out.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(document); return out; };
+      const mails = deepAll('input').filter((e) => vis(e) && (e.type === 'email' || /mail/i.test(e.name + e.id + (e.placeholder || ''))) && !isNl(e));
+      if (mails.length !== 1) return false;
+      const txt = (document.body.innerText || '').slice(0, 6000);
+      const draw = /gewinnspiel|wettbewerb|verlosung|adventskalender|teilnahmebedingung|concours|calendrier de l.avent|tirage au sort|jeu-concours/i.test(txt);
+      const nl = /newsletter anmeld|zum newsletter|s.inscrire (à|a) la newsletter|infolettre/i.test(txt);
+      const btn = deepAll('button, input[type=submit], [role=button]').filter(vis).some((e) => /teilnehm|mitmach|mitspiel|particip|jouer|gewinnen|absenden|einsenden|envoyer|senden/i.test((e.innerText || e.value || '')));
+      return draw && btn && !nl;
+    }).catch(() => false);
+    if (ok) return f;
+  }
+  return null;
 }
 
 // Tick a checkbox/radio robustly (custom-styled inputs often ignore a forced check).
@@ -660,7 +679,19 @@ async function runOne(browser, cfg) {
           btns: [...new Set(deep('button, a, [role=button], input[type=submit]').filter(vis)
             .map((e) => ((e.innerText || e.value || '').trim().replace(/\s+/g, ' '))).filter((t) => t && t.length < 40))].slice(0, 25),
           iframes: deep('iframe').filter(vis).map((f) => (f.src || '').slice(0, 90)).slice(0, 8),
-          inputs: deep('input, select, textarea').filter(vis).length,
+          // Count only fields that could belong to an entry form: the site search box and a newsletter
+          // block must not make a page look like it holds a contest form (that reading cost us a whole
+          // wave on 6 December).
+          inputs: deep('input, select, textarea').filter(vis).filter((e) => {
+            if (['hidden', 'search', 'submit', 'button', 'image', 'reset', 'file'].includes(e.type)) return false;
+            if (/search|suche|recherche|\bq\b/i.test(e.name + e.id + (e.placeholder || ''))) return false;
+            for (let p = e; p && p.nodeType === 1 && p !== document.body; p = p.parentElement) {
+              const c = `${p.id || ''} ${typeof p.className === 'string' ? p.className : ''}`;
+              if (/newsletter|subscribe|abonnement|abonnier|infolettre|mailchimp|klaviyo|brevo|search|suche/i.test(c)) return false;
+              if (p.tagName === 'FOOTER') return false;
+            }
+            return true;
+          }).length,
         };
       }).catch(() => null);
       await page.screenshot({ path: `${SHOTS}/${slug}-noform.png` }).catch(() => {});
