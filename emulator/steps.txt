@@ -1,0 +1,22 @@
+[06:13:26] android 15 (api 35)
+[06:13:26] webview versionName=124.0.6367.219
+[06:13:26] screen Physical size: 1080x2400 Physical density: 420
+Performing Streamed Install
+Success
+[06:13:29] start: the game plays by itself
+Starting: Intent { cmp=com.motagames.arrows.dev/com.motagames.arrows.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.motagames.arrows.dev/com.motagames.arrows.MainActivity
+TotalTime: 3219
+WaitTime: 3288
+Complete
+[06:15:27] ad break on screen (#1)
+[06:16:24] ad break on screen (#2)
+[06:16:35] ad break on screen (#3)
+[06:17:19] ad breaks seen: 3
+[06:17:19] restart: ask for a rewarded video
+[06:17:38] rewarded video on screen
+[06:18:37] leave the app and come back
+[06:18:51] release build: install and start
+[06:19:10] levels finished: 22, ad breaks shown: 3, rewarded video shown: yes
