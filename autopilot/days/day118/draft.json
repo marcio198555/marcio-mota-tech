@@ -1,0 +1,19 @@
+{
+ "display": {
+  "s01": "Ta bouilloire s'arrête à 100 °C, | ou quand la vapeur arrive ?",
+  "s02": "Regarde ce qui se passe | vraiment dedans.",
+  "s03": "Au fond, une résistance | chauffe l'eau.",
+  "s04": "Mais le capteur, lui, | n'est même pas dans l'eau.",
+  "s05": "Un petit conduit, souvent dans la poignée, | descend jusqu'au socle.",
+  "s06": "Quand l'eau bout, | la vapeur file dans ce conduit.",
+  "s07": "Elle chauffe d'un coup | un petit disque fait de deux métaux.",
+  "s08": "Le disque claque, | comme le couvercle d'un pot de confiture, | et coupe le courant.",
+  "s09": "Pourquoi pas un simple thermostat | réglé à 100 °C ?",
+  "s10": "À 1500 mètres, | l'eau bout vers 95 °C : | il ne couperait jamais.",
+  "s11": "La réponse : la vapeur. | Et en refroidissant, tu entendras peut-être | le disque revenir.",
+  "s12": "Abonne-toi pour d'autres secrets | de ta maison."
+ },
+ "title": "Ta bouilloire s'arrête à 100 °C ou quand la vapeur arrive ?",
+ "slug": "bouilloire-vapeur",
+ "format": "recette2r-A"
+}

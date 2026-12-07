@@ -46,3 +46,10 @@ Règles : RUNBOOK § 11.6. Une ligne par image : nom, modèle et licence, date, 
 | tr_couloir | idem | 05.12.2026 | 11 | couloir devant la porte d'entrée, trottinette, chargeur à voyant vert | jour 117 |
 | tr_garage | idem | 05.12.2026 | 11 | garage ouvert sur la neige, trottinette | jour 117 |
 | tr_sol | idem | 05.12.2026 | 11 | batterie amovible et chargeur sur carrelage (étiquette à faux texte effacée) | jour 117 |
+| bo_cuisine | Z-Image-Turbo (Hugging Face Spaces mcp-tools/Z-Image-Turbo, Apache 2.0), 864×1536, 8 étapes | 07.12.2026 | 98728 | bouilloire inox sur son socle, cuisine claire, fenêtre sur les Alpes (petit rond sur la fenêtre de niveau effacé) | jour 118 |
+| bo_vapeur | idem | 07.12.2026 | 882688 | bouilloire inox, nuage de vapeur au bec, cuisine floue | jour 118 |
+| bo_chalet | idem | 07.12.2026 | 729683 | cabane en bois dans la neige en haute montagne, bouilloire derrière la fenêtre éclairée | jour 118 |
+| sa_bougies | idem | 07.12.2026 | 558443 | salon, sapin avec boules et petites bougies de cire allumées, cadeaux | jour 119 |
+| sa_led | idem | 07.12.2026 | 192897 | salon, sapin avec guirlandes LED seulement (petite bougie posée sur un cadeau effacée) | jour 119 |
+| sa_couronne | idem | 07.12.2026 | 91752 | couronne de l'Avent, 4 bougies rouges allumées, table en bois | jour 119 |
+| sa_bougie_branche | idem | 07.12.2026 | 662018 | gros plan : bougie blanche dans un bougeoir à pince sur une branche de sapin | jour 119 |
