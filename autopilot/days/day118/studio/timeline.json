@@ -1,5 +1,5 @@
 {
- "duration": 45.456,
+ "duration": 43.898,
  "segments": [
   {
    "id": "s01",
@@ -61,28 +61,28 @@
    "id": "s09",
    "text": "Pourquoi pas un simple thermostat réglé à cent degrés ?",
    "start": 26.442,
-   "end": 30.825,
+   "end": 29.611,
    "display": "Pourquoi pas un simple thermostat | réglé à 100 °C ?"
   },
   {
    "id": "s10",
    "text": "À mille cinq cents mètres, l'eau bout vers quatre-vingt-quinze degrés : il ne couperait jamais.",
-   "start": 30.875,
-   "end": 36.412,
+   "start": 29.661,
+   "end": 35.198,
    "display": "À 1500 mètres, | l'eau bout vers 95 °C : | il ne couperait jamais."
   },
   {
    "id": "s11",
    "text": "La réponse : la vapeur. Et en refroidissant, tu entendras peut-être le disque revenir.",
-   "start": 36.462,
-   "end": 42.318,
+   "start": 35.248,
+   "end": 41.104,
    "display": "La réponse : la vapeur. | Et en refroidissant, tu entendras peut-être | le disque revenir."
   },
   {
    "id": "s12",
    "text": "Abonne-toi pour d'autres secrets de ta maison.",
-   "start": 42.368,
-   "end": 45.206,
+   "start": 41.154,
+   "end": 43.648,
    "display": "Abonne-toi pour d'autres secrets | de ta maison."
   }
  ]

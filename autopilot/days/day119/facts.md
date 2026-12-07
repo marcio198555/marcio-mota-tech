@@ -13,3 +13,5 @@ Sources lues le 07.12.2026. Aucune marque. Images IA sans texte, sans flammes (l
 | Jusqu'à deux litres d'eau par jour au sapin | « versez chaque jour jusqu'à deux litres d'eau pour que votre sapin reste frais plus longtemps » | 2 | officiel |
 | Ne jamais laisser sans surveillance | « Ne jamais laisser de bougies allumées sans surveillance, toujours les éteindre avant de quitter la pièce. » | 1 | officiel |
 | LED plus sûres | « Utiliser des bougies et guirlandes lumineuses LED, car elles sont plus sûres que les bougies en cire. » ; « Pour votre sapin de Noël, choisissez la sécurité avec les bougies LED. » | 1, 2 | officiel |
+
+Note (contrôle du 07.12) : la voix ne dit plus « le centre suisse de prévention des incendies » (nom inexact) mais « les spécialistes suisses de la prévention des incendies » (CIPI, bpa, Suva, auteurs du communiqué).

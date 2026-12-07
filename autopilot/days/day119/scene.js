@@ -18,14 +18,14 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
   }
   function shot(ctx, t, name, id0, id1, o = {}) {
-    CHR.backdrop(ctx, t - S(id0), name, { dur: Math.max(1, E(id1) - S(id0)), z0: o.z0 ?? 1.04, z1: o.z1 ?? 1.16, focus: o.focus || [0.5, 0.6], dim: o.dim, blur: o.blur });
+    CHR.backdrop(ctx, t - S(id0), name, { dur: Math.max(1, E(id1) - S(id0)), z0: Math.max(1.06, o.z0 ?? 1.06), z1: o.z1 ?? 1.16, focus: o.focus || [0.5, 0.6], dim: o.dim, blur: o.blur });
     veil(ctx);
   }
   function title(ctx, t, times, lines, o = {}) {
     lines.forEach((ln, i) => {
       const t0 = Array.isArray(times) ? times[i] : times;
       const k = t0 === undefined ? 1 : ease.back(prog(t, t0, 0.28)); if (k <= 0.001) return;
-      ctx.save(); ctx.translate(520, (o.y || 360) + i * (o.lh || 108)); ctx.scale(k, k);
+      ctx.save(); ctx.translate(520, (o.y || 360) + 40 + i * (o.lh || 108)); ctx.scale(k, k);
       text(ctx, ln, 0, 0, { size: o.size || 92, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 780 });
       ctx.restore();
     });
@@ -88,8 +88,8 @@
       candle(ctx, t, 0, 70, 0.75, true);
       // accolade « 2 doigts » au-dessus de la branche
       ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(70, 40); ctx.lineTo(90, 40); ctx.lineTo(90, -40); ctx.lineTo(70, -40); ctx.stroke();
-      text(ctx, '2 DOIGTS', 200, 2, { size: 44, weight: 900, color: GOLD });
-      text(ctx, 'AU MINIMUM', 200, 50, { size: 34, weight: 800, color: WHITE });
+      text(ctx, '2 DOIGTS', 220, -18, { size: 44, weight: 900, color: GOLD });
+      text(ctx, 'AU MINIMUM', 220, 28, { size: 38, weight: 800, color: WHITE });
     });
   }
 
@@ -107,8 +107,8 @@
       });
       block(ctx, t, S('s02'), S('s03'), () => {
         shot(ctx, t, 'sa_bougies', 's02', 's02', { z0: 1.04, z1: 1.14, focus: [0.4, 0.55] });
-        title(ctx, t, [S('s02'), Wd('s02', 'prévention', 0.5)], ['LE CENTRE SUISSE DE', 'PRÉVENTION DES INCENDIES'], { y: 360, size: 70, lh: 90, colors: [WHITE, GOLD] });
-        src(ctx, t, S('s02') + 0.3, 'SOURCE : CIPI ET BPA, 25.11.2026', 1560, 38);
+        title(ctx, t, [S('s02'), Wd('s02', 'prévention', 0.5)], ['LES SPÉCIALISTES SUISSES', 'DE LA PRÉVENTION'], { y: 360, size: 70, lh: 90, colors: [WHITE, GOLD] });
+        src(ctx, t, S('s02') + 0.3, 'SOURCE : CIPI, BPA, SUVA (25.11.2026)', 1290, 38);
       });
       block(ctx, t, S('s03'), S('s04'), () => {
         shot(ctx, t, 'sa_bougies', 's03', 's03', { z0: 1.14, z1: 1.26, focus: [0.36, 0.5], dim: 0.35 });
@@ -125,7 +125,7 @@
         shot(ctx, t, 'sa_couronne', 's05', 's05', { z0: 1.04, z1: 1.14, focus: [0.5, 0.68] });
         title(ctx, t, [Wd('s05', 'moitié', 0.2), Wd('s05', 'quart', 0.5)], ['1 COURONNE SUR 2', '1 SAPIN SUR 4'], { y: 360, size: 88, lh: 108, colors: [GOLD, GOLD] });
         if (t > Wd('s05', 'encore', 0.7)) stamp(ctx, 'BOUGIES EN CIRE', 520, 640, t, Wd('s05', 'encore', 0.7), { size: 56, color: HOT });
-        src(ctx, t, S('s05') + 0.3, 'ENQUÊTE BPA : 51 % DES COURONNES', 1560, 36);
+        src(ctx, t, S('s05') + 0.3, 'ENQUÊTE BPA : 51 % DES COURONNES', 1290, 38);
       });
       block(ctx, t, S('s06'), S('s07'), () => {
         shot(ctx, t, 'sa_bougies', 's06', 's06', { z0: 1.2, z1: 1.32, focus: [0.36, 0.55] });
@@ -143,17 +143,17 @@
       });
       block(ctx, t, S('s09'), S('s10'), () => {
         shot(ctx, t, 'sa_led', 's09', 's09', { z0: 1.04, z1: 1.14, focus: [0.36, 0.55], dim: 0.25 });
-        title(ctx, t, [S('s09')], ['CHAQUE JOUR :'], { y: 360, size: 88, colors: [WHITE] });
+        title(ctx, t, [S('s09')], ['LES BONS RÉFLEXES :'], { y: 360, size: 84, colors: [WHITE] });
         card(ctx, t, Wd('s09', 'litres', 0.25), "JUSQU'À 2 L D'EAU", 620, true);
         card(ctx, t, Wd('s09', 'quitte', 0.7), 'BOUGIE ALLUMÉE SANS TOI', 800, false);
       });
       // retour à l'image 0 : même fond, même duel, le verdict
       block(ctx, t, S('s10'), S(LAST), () => {
         background(ctx, t);
-        const tv = Wd('s10', 'prévention', 0.6);
+        const sg10 = (TL.segments || []).find(s => s.id === 's10'); const ww = sg10 && sg10.words ? sg10.words.filter(w => w[2] !== '|') : []; const tv = ww.length ? ww[ww.length - 1][0] : f('s10', 0.85);
         title(ctx, t, undefined, ['CIRE OU LED ?'], { y: 400, size: 100, colors: [COLD] });
         versus(ctx, t, t > tv);
-        if (t > tv) { pop(ctx, t, tv, 890, 850, () => text(ctx, '✓', 0, 0, { size: 110, weight: 900, color: GREEN })); pop(ctx, t, tv + 0.1, 440, 850, () => text(ctx, '✗', 0, 0, { size: 110, weight: 900, color: RED })); title(ctx, t, [tv], ['POUR LES PRÉVENTEURS :'], { y: 560, size: 56, colors: [WHITE] }); }
+        if (t > tv) { pop(ctx, t, tv, 890, 850, () => text(ctx, '✓', 0, 0, { size: 110, weight: 900, color: GREEN })); pop(ctx, t, tv + 0.1, 440, 850, () => text(ctx, '✗', 0, 0, { size: 110, weight: 900, color: RED })); title(ctx, t, [tv], ['POUR LES SPÉCIALISTES :'], { y: 560, size: 56, colors: [WHITE] }); }
       });
       block(ctx, t, S(LAST), END + 1, () => { shot(ctx, t, 'sa_led', LAST, LAST, { z0: 1.04, z1: 1.04 }); ctx.fillStyle = 'rgba(3,4,8,0.5)'; ctx.fillRect(0, 0, 1080, 1920); igEnd(ctx, t, S(LAST)); });
       brand(ctx, t);

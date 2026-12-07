@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s02",
+   "text": "Écoute les spécialistes suisses de la prévention des incendies."
+  },
+  {
+   "id": "s10",
+   "text": "Alors, cire ou LED ? Pour les spécialistes, c'est LED."
+  }
+ ]
+}

@@ -19,7 +19,7 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
   }
   function shot(ctx, t, name, id0, id1, o = {}) {
-    CHR.backdrop(ctx, t - S(id0), name, { dur: Math.max(1, E(id1) - S(id0)), z0: o.z0 ?? 1.04, z1: o.z1 ?? 1.16, focus: o.focus || [0.5, 0.6], dim: o.dim, blur: o.blur });
+    CHR.backdrop(ctx, t - S(id0), name, { dur: Math.max(1, E(id1) - S(id0)), z0: Math.max(1.06, o.z0 ?? 1.06), z1: o.z1 ?? 1.16, focus: o.focus || [0.5, 0.6], dim: o.dim, blur: o.blur });
     veil(ctx);
   }
   // lignes de titre ; times[i] = apparition de la ligne i (undefined = visible tout de suite)
@@ -27,7 +27,7 @@
     lines.forEach((ln, i) => {
       const t0 = Array.isArray(times) ? times[i] : times;
       const k = t0 === undefined ? 1 : ease.back(prog(t, t0, 0.28)); if (k <= 0.001) return;
-      ctx.save(); ctx.translate(520, (o.y || 360) + i * (o.lh || 108)); ctx.scale(k, k);
+      ctx.save(); ctx.translate(520, (o.y || 360) + 40 + i * (o.lh || 108)); ctx.scale(k, k);
       text(ctx, ln, 0, 0, { size: o.size || 92, weight: 900, family: F.display, color: (o.colors && o.colors[i]) || WHITE, stroke: 'rgba(5,6,12,0.95)', strokeWidth: 18, maxWidth: 760 });
       ctx.restore();
     });
@@ -132,7 +132,7 @@
       block(ctx, t, S('s02'), S('s03'), () => {
         shot(ctx, t, 'bo_cuisine', 's02', 's02', { z0: 1.06, z1: 1.2, focus: [0.52, 0.66] });
         title(ctx, t, [S('s02'), Wd('s02', 'vraiment', 0.5)], ['REGARDE CE QUI', 'SE PASSE DEDANS'], { y: 360, size: 88, lh: 104, colors: [WHITE, GOLD] });
-        src(ctx, t, S('s02') + 0.3, 'SOURCE : ROYAL ACADEMY OF ENGINEERING', 1560, 36);
+        src(ctx, t, S('s02') + 0.3, 'SOURCE : ROYAL ACADEMY OF ENGINEERING', 1290, 38);
       });
       // schéma en coupe sur l'image floutée
       block(ctx, t, S('s03'), S('s09'), () => {
@@ -140,15 +140,15 @@
         const st = {};
         if (t < S('s04')) { st.heat = clamp((t - Wd('s03', 'résistance', 0.4)) * 2); title(ctx, t, [S('s03'), Wd('s03', 'résistance', 0.4)], ['AU FOND :', 'UNE RÉSISTANCE'], { y: 360, colors: [WHITE, HOT] }); }
         else if (t < S('s05')) { st.heat = 1; st.sensor = t > Wd('s04', 'capteur', 0.3); title(ctx, t, [Wd('s04', 'capteur', 0.2), Wd('s04', 'même', 0.6)], ['LE CAPTEUR', "N'EST PAS DANS L'EAU"], { y: 360, size: 84, colors: [GOLD, WHITE] }); }
-        else if (t < S('s06')) { st.heat = 1; st.tube = t > Wd('s05', 'conduit', 0.2); title(ctx, t, [Wd('s05', 'conduit', 0.2), Wd('s05', 'poignée', 0.5)], ['UN PETIT CONDUIT', 'DANS LA POIGNÉE'], { y: 360, size: 86, colors: [GOLD, WHITE] }); }
+        else if (t < S('s06')) { st.heat = 1; st.tube = t > Wd('s05', 'conduit', 0.2); title(ctx, t, [Wd('s05', 'conduit', 0.2), Wd('s05', 'poignée', 0.5)], ['UN PETIT CONDUIT', 'SOUVENT DANS LA POIGNÉE'], { y: 360, size: 80, colors: [GOLD, WHITE] }); }
         else if (t < S('s07')) { st.heat = 1; st.tube = true; st.boil = clamp((t - Wd('s06', 'bout', 0.3)) * 2); st.steam = clamp((t - Wd('s06', 'vapeur', 0.5)) / Math.max(0.6, E('s06') - Wd('s06', 'vapeur', 0.5))); title(ctx, t, [Wd('s06', 'bout', 0.25), Wd('s06', 'vapeur', 0.5)], ["L'EAU BOUT :", 'LA VAPEUR DESCEND'], { y: 360, size: 86, colors: [WHITE, COLD] }); }
         else if (t < S('s08')) { st.heat = 1; st.boil = 1; st.steam = 1; st.hotDisc = clamp((t - Wd('s07', 'coup', 0.3)) * 2); title(ctx, t, [Wd('s07', 'chauffe', 0.1), Wd('s07', 'disque', 0.6)], ["ELLE CHAUFFE D'UN COUP", 'UN DISQUE À 2 MÉTAUX'], { y: 360, size: 74, lh: 96, colors: [COLD, GOLD] }); }
         else { const ts = Wd('s08', 'claque', 0.15); st.snap = clamp((t - ts) * 5); st.heat = st.snap > 0.5 ? 0 : 1; st.boil = st.snap > 0.5 ? clamp(1 - (t - ts)) : 1; st.steam = st.snap > 0.5 ? 0 : 1; title(ctx, t, [ts, Wd('s08', 'coupe', 0.75)], ['CLAC !', 'COURANT COUPÉ'], { y: 360, colors: [GOLD, RED] }); }
         kettle(ctx, t, st);
         if (t >= S('s04') && t < S('s05') && t > Wd('s04', 'capteur', 0.3)) label(ctx, t, Wd('s04', 'capteur', 0.3), 'CAPTEUR', 790, 1160, GOLD);
         if (t < S('s04')) label(ctx, t, Wd('s03', 'résistance', 0.4), 'RÉSISTANCE', 500, 1120, HOT);
-        if (t >= S('s07') && t < S('s08')) discZoom(ctx, t, Wd('s07', 'disque', 0.6), 0, 520, 700);
-        if (t >= S('s08')) discZoom(ctx, t, S('s08'), clamp((t - Wd('s08', 'claque', 0.15)) * 5), 520, 700);
+        if (t >= S('s07') && t < S('s08')) discZoom(ctx, t, Wd('s07', 'disque', 0.6), 0, 520, 720);
+        if (t >= S('s08')) discZoom(ctx, t, S('s08'), clamp((t - Wd('s08', 'claque', 0.15)) * 5), 520, 720);
       });
       block(ctx, t, S('s09'), S('s10'), () => {
         shot(ctx, t, 'bo_chalet', 's09', 's09', { z0: 1.04, z1: 1.12, focus: [0.5, 0.6] });
@@ -160,7 +160,7 @@
         title(ctx, t, [S('s10')], ['À 1500 m :'], { y: 340, size: 96, colors: [WHITE] });
         title(ctx, t, [tb, Wd('s10', '95', 0.6)], ["L'EAU BOUT", 'VERS 95 °C'], { y: 470, size: 96, lh: 112, colors: [WHITE, COLD] });
         if (t > Wd('s10', 'couperait', 0.8)) stamp(ctx, 'IL NE COUPERAIT JAMAIS', 520, 1000, t, Wd('s10', 'couperait', 0.8), { size: 54, color: RED });
-        src(ctx, t, S('s10') + 0.4, '≈ −0,5 °C PAR 150 m (INGENIA)', 1560, 36);
+        src(ctx, t, S('s10') + 0.4, '≈ −0,5 °C PAR 150 m (INGENIA)', 1290, 38);
       });
       // retour à l'image 0 : fond sombre, la bouilloire dessinée, la réponse
       block(ctx, t, S('s11'), S(LAST), () => {
