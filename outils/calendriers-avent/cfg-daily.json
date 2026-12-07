@@ -2380,5 +2380,47 @@
   "url": "https://surprise.interdiscount.ch/",
   "note": "Surprise-Kalender",
   "src": "asw"
+ },
+ {
+  "name": "Raiffeisen Fribourg-Ouest",
+  "url": "https://www.universlabanque.ch/Noel2026",
+  "disabled": true,
+  "why": "concours quotidien reel, mais il faut regarder la video du jour et repondre a la question qu elle contient : pas lisible par le moteur, a traiter a la main"
+ },
+ {
+  "name": "Genedis",
+  "url": "https://www.genedis.ch/particuliers/concours-calendrier-de-l-avent",
+  "disabled": true,
+  "why": "Antibot form protection : l envoi est bloque cote site, rien n a ete soumis, pas de contournement"
+ },
+ {
+  "name": "Ben S. Shop",
+  "url": "https://bens-shop-change.ch/blog/le-calendrier-de-lavent-de-benny-2026",
+  "disabled": true,
+  "why": "Cloudflare bloque l acces automatise"
+ },
+ {
+  "name": "Hello Family",
+  "url": "https://www.hellofamily.ch/fr/univers-de-noel/calendrier-de-l-avent-hello-family.html",
+  "disabled": true,
+  "why": "detection de robot : acces temporairement restreint"
+ },
+ {
+  "name": "Rheinfelden Tourismus",
+  "url": "https://www.tourismus-rheinfelden.ch/de/adventskalender",
+  "disabled": true,
+  "why": "la page affiche encore le calendrier 2025, pas de concours 2026"
+ },
+ {
+  "name": "Bonne Maman CH",
+  "url": "https://www.bonnemaman.ch/",
+  "disabled": true,
+  "why": "page boutique : le concours calendrier n a pas d URL publique trouvee"
+ },
+ {
+  "name": "Confederation Centre",
+  "url": "https://avantages-familles.ch/concours-externe/calendrier-avent-confederation-centre-24-lots/",
+  "disabled": true,
+  "why": "page d agregateur, pas le formulaire du concours"
  }
 ]
