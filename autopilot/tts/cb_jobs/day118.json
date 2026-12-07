@@ -1,0 +1,59 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.7,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ta bouilloire s'arrête à cent degrés, ou quand la vapeur arrive ?"
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans."
+  },
+  {
+   "id": "s03",
+   "text": "Au fond, une résistance chauffe l'eau."
+  },
+  {
+   "id": "s04",
+   "text": "Mais le capteur, lui, n'est même pas dans l'eau."
+  },
+  {
+   "id": "s05",
+   "text": "Un petit conduit, souvent dans la poignée, descend jusqu'au socle."
+  },
+  {
+   "id": "s06",
+   "text": "Quand l'eau bout, la vapeur file dans ce conduit."
+  },
+  {
+   "id": "s07",
+   "text": "Elle chauffe d'un coup un petit disque fait de deux métaux."
+  },
+  {
+   "id": "s08",
+   "text": "Le disque claque, comme le couvercle d'un pot de confiture, et coupe le courant."
+  },
+  {
+   "id": "s09",
+   "text": "Pourquoi pas un simple thermostat réglé à cent degrés ?"
+  },
+  {
+   "id": "s10",
+   "text": "À mille cinq cents mètres, l'eau bout vers quatre-vingt-quinze degrés : il ne couperait jamais."
+  },
+  {
+   "id": "s11",
+   "text": "La réponse : la vapeur. Et en refroidissant, tu entendras peut-être le disque revenir."
+  },
+  {
+   "id": "s12",
+   "text": "Abonne-toi pour d'autres secrets de ta maison."
+  }
+ ]
+}
