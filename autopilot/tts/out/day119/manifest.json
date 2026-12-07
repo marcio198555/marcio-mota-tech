@@ -1,0 +1,85 @@
+{
+ "job": "day119",
+ "engine": "chatterbox-multilingual",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi met de vraies bougies sur le sapin ? Cire, ou LED ?",
+   "file": "s01.wav",
+   "duration": 4.8,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Écoute le centre suisse de prévention des incendies.",
+   "file": "s02.wav",
+   "duration": 5.2,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Pendant l'Avent, jusqu'à cinquante-cinq incendies par semaine.",
+   "file": "s03.wav",
+   "duration": 4.4,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Six fois plus qu'en novembre, et bien souvent à cause des bougies.",
+   "file": "s04.wav",
+   "duration": 4.56,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Pourtant, la moitié des couronnes et un quart des sapins ont encore des bougies en cire.",
+   "file": "s05.wav",
+   "duration": 5.64,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Dans une pièce chauffée, le sapin sèche vite.",
+   "file": "s06.wav",
+   "duration": 4.0,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Une bougie trop consumée, ou une branche qui pend, et le feu prend en quelques secondes.",
+   "file": "s07.wav",
+   "duration": 5.4,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Change la bougie au plus tard quand il en reste deux doigts au-dessus des branches.",
+   "file": "s08.wav",
+   "duration": 5.52,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Donne au sapin jusqu'à deux litres d'eau par jour. Et ne quitte jamais la pièce avec une bougie allumée.",
+   "file": "s09.wav",
+   "duration": 6.64,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Alors, cire ou LED ? Pour le centre de prévention, c'est LED.",
+   "file": "s10.wav",
+   "duration": 4.84,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "file": "s11.wav",
+   "duration": 3.56,
+   "rate": 24000
+  }
+ ],
+ "total": 54.56
+}
