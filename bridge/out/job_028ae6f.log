@@ -1,0 +1,91 @@
++ export -f early_push
++ P=/home/runner/.cache/piper
++ mkdir -p /home/runner/.cache/piper/voices
++ '[' '!' -x /home/runner/.cache/piper/piper/piper ']'
++ for v in fr/fr_FR/tom/medium/fr_FR-tom-medium fr/fr_FR/upmc/medium/fr_FR-upmc-medium fr/fr_FR/mls/medium/fr_FR-mls-medium fr/fr_FR/siwis/medium/fr_FR-siwis-medium
+++ basename fr/fr_FR/tom/medium/fr_FR-tom-medium
++ n=fr_FR-tom-medium
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-tom-medium.onnx ']'
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-tom-medium.onnx.json ']'
++ for v in fr/fr_FR/tom/medium/fr_FR-tom-medium fr/fr_FR/upmc/medium/fr_FR-upmc-medium fr/fr_FR/mls/medium/fr_FR-mls-medium fr/fr_FR/siwis/medium/fr_FR-siwis-medium
+++ basename fr/fr_FR/upmc/medium/fr_FR-upmc-medium
++ n=fr_FR-upmc-medium
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-upmc-medium.onnx ']'
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-upmc-medium.onnx.json ']'
++ for v in fr/fr_FR/tom/medium/fr_FR-tom-medium fr/fr_FR/upmc/medium/fr_FR-upmc-medium fr/fr_FR/mls/medium/fr_FR-mls-medium fr/fr_FR/siwis/medium/fr_FR-siwis-medium
+++ basename fr/fr_FR/mls/medium/fr_FR-mls-medium
++ n=fr_FR-mls-medium
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-mls-medium.onnx ']'
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-mls-medium.onnx.json ']'
++ for v in fr/fr_FR/tom/medium/fr_FR-tom-medium fr/fr_FR/upmc/medium/fr_FR-upmc-medium fr/fr_FR/mls/medium/fr_FR-mls-medium fr/fr_FR/siwis/medium/fr_FR-siwis-medium
+++ basename fr/fr_FR/siwis/medium/fr_FR-siwis-medium
++ n=fr_FR-siwis-medium
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-siwis-medium.onnx ']'
++ curl -fsSL -o /home/runner/.cache/piper/voices/fr_FR-siwis-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx
++ '[' -s /home/runner/.cache/piper/voices/fr_FR-siwis-medium.onnx.json ']'
++ curl -fsSL -o /home/runner/.cache/piper/voices/fr_FR-siwis-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json
++ python3 autopilot/tts/synth.py --piper /home/runner/.cache/piper/piper/piper --voices /home/runner/.cache/piper/voices
+skip day01
+skip day01fix
+skip day02
+skip day02cta
+skip day03
+skip day03cta
+skip day04
+skip day04cta
+skip day04fix
+skip day05
+skip day05cta
+skip day05fix
+skip day06
+skip day06cta
+skip day06cta2
+skip day07
+skip day07cta
+skip day07fix
+skip day08
+skip day08cta
+skip day09
+skip day09fix
+skip day12
+skip day12fix
+skip day13
+skip day13fix
+skip day16
+skip day17
+skip day20
+skip day21
+skip day21fix
+skip day23
+skip day23b
++ '[' -f autopilot/asr/todo.txt ']'
++ python3 -m pip install -q faster-whisper
++ tail -1
++ python3 autopilot/asr/asr.py
+asr autopilot/vo/day118_s01.wav -> Ta bouilloire s'arrête à 100 degrés ou quand la vapeur arrive.
+asr autopilot/vo/day118_s02.wav -> Regarde ce qui se passe vraiment dedans.
+asr autopilot/vo/day118_s03.wav -> Au fond, une résistance chauffe l'eau.
+asr autopilot/vo/day118_s04.wav -> Mais le capteur, lui, n'est même pas dans l'eau.
+asr autopilot/vo/day118_s05.wav -> Un petit conduit, souvent dans la poignée, descend jusqu'au socle.
+asr autopilot/vo/day118_s06.wav -> Quand l'eau bout, la vapeur file dans ce conduit.
+asr autopilot/vo/day118_s07.wav -> Elle chauffe d'un coup un petit disque fait de deux métaux.
+asr autopilot/vo/day118_s08.wav -> Le disque claque comme le couvercle d'un pot de confiture et coupe le courant.
+asr autopilot/vo/day118_s09.wav -> Pourquoi pas un simple thermostat réglé à 100 degrés ? À 100 degrés...
+asr autopilot/vo/day118_s10.wav -> A 1500 mètres, l'aubou vers 95 degrés, il ne couperait jamais.
+asr autopilot/vo/day118_s11.wav -> la réponse, la vapeur et en refroidissant, tu entendras peut-être le disque revenir.
+asr autopilot/vo/day118_s12.wav -> Abonne-toi pour d'autres secrets de ta maison et
+asr autopilot/vo/day119_s01.wav -> Quelqu'un chez toi met de vraies bougies sur le sapin, cire ou l'aide.
+asr autopilot/vo/day119_s02.wav -> Écoute le centre suisse de prévention des incendies.
+asr autopilot/vo/day119_s03.wav -> pendant l'avent jusqu'à 55 incendies par semaine.
+asr autopilot/vo/day119_s04.wav -> 6 fois plus qu'en novembre, et bien souvent à cause des bougies.
+asr autopilot/vo/day119_s05.wav -> Pourtant, la moitié des couronnes et un quart des sapins ont encore des bougies en cire.
+asr autopilot/vo/day119_s06.wav -> Dans une pièce chauffée, le sapin sèche vite.
+asr autopilot/vo/day119_s07.wav -> une bougie trop consumée ou une branche qui pend et le feu prend en quelques secondes.
+asr autopilot/vo/day119_s08.wav -> Change la bougie au plus tard, quand il en reste deux doigts au-dessus des branches.
+asr autopilot/vo/day119_s09.wav -> Donne au sapin jusqu'à 2 litres d'eau par jour et ne quitte jamais la pièce avec une bougie allumée.
+asr autopilot/vo/day119_s10.wav -> Alors, cire ou l'aide. Pour le centre de prévention, c'est l'aide.
+asr autopilot/vo/day119_s11.wav -> Abonne-toi pour d'autres secrets de ta maison et
++ early_push transcription
++ git config user.name 'github-actions[bot]'
++ git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
++ git add -f bridge/out autopilot/tts/out autopilot/asr/out
