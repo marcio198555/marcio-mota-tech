@@ -1,3 +1,16 @@
+# Révision du 07.12.2026 (point 9 de la Recette 2) — prime sur la Recette 2 là où elles diffèrent
+Jugement du lundi 07.12 (chiffres dans `learnings.md`) : recette 2 = médiane 137 vues, 59,6 % de passages, 15 % regardé,
+contre recette 1 = 271 vues, 41,1 %, 17,7 % sur la même semaine. Échec. On garde les deux types de sujets (A « dedans »,
+B « Quelqu'un chez toi… »), les faits vérifiés, la voix, la fin en boucle et la légende « Envoie-la à celui qui… », mais :
+1. **Image 0 à 2 s = fond sombre de la recette 1** (`CHR` fond tableau de bord), **la question A ou B en très gros**,
+   un chiffre ou l'objet dessiné par le moteur si possible ; les illustrations 3D Z-Image n'arrivent qu'après 2 s.
+2. **Accroche = question A ou B**, la réponse jamais dans la 1re ligne de la légende ni avant les 3 dernières phrases
+   (A : « Sur 5 ou sur 3 : lequel chauffe plus vite ? » ; B : « Quelqu'un chez toi… ? Danger ou pas ? »).
+3. Durée 40 à 50 s.
+4. Si le prochain jugement échoue encore : le sujet B devient « Suisse contre France sur un produit très connu »
+   (couteau suisse 1 390 vues et 21 % de passages, BILLY 1 246, Thermomix 1 144 : le seul format qui marche).
+Entrées concernées : à partir de 118. 116 et 117 (déjà en file) partent comme prévu.
+
 # Recette 2 des Reels d'essai (depuis le 01.12.2026) — prime sur la « Recette des vidéos » plus bas
 
 **Pourquoi** (01.12.2026, Marcio : « Ça marche ta stratégie ? Il n'a pas d'abonnés, repense ton contenu », puis « je veux

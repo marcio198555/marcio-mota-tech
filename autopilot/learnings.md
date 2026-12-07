@@ -832,3 +832,45 @@ Ce que je change pour les prochains sujets :
 - Le conteneur ne peut pas télécharger le modèle Whisper (Hugging Face bloqué) : Whisper seulement par le pont.
 - File après cette tâche : 4 en attente (114, 115, 116, 117).
 - Relevé vidIQ du jour (vers 13 h, Reels d'essai, à vie) : recette 2 — 110 radiateur 267 vues (60,2 % de passages, 14,2 % regardé), 111 enrouleur 149 (47,8 %, 25,4 %), 112 micro-ondes 67 (46,9 %, 15,0 %, ~3 h), 113 multiprise 139 (57,4 %, 15,1 %, ~3 h) ; recette 1 — 106 couteau suisse 1 388 vues (21,3 %, 35,2 %, toujours le meilleur, sous les 1 500), 104 KALLAX 413, 105 HDMI 269, 107 télé 127. Aucun Reel d'essai au-dessus de 1 500. Jugement de la recette 2 lundi 07.12 (point 9) : pour l'instant la part de passages reste au-dessus de 32 % sur tous les Reels de la recette 2.
+
+## 07.12.2026 (tâche de 10 h 19) — Reels 114 et 115 publiés
+- Publiés à 10 h 26 et 10 h 28 : 114 (four) https://www.instagram.com/reel/DgpGfvNzDiG/ et 115 (filtre du sèche-linge) https://www.instagram.com/reel/DgpGtbzx7YE/ , Reels d'essai SS_PERFORMANCE (environ 45 s chacun avant PUBLISHED).
+- Aucune trace d'une tâche le 06.12 (pas de commit ce jour-là) : rien n'a été publié le 06.12.
+
+## 07.12.2026 — Bilan du lundi : Reels d'essai de la semaine du 01.12 au 05.12 (file `reels_queue.json` seulement) et jugement de la recette 2 (point 9)
+Source : vidIQ `vidiq_instagram_my_post_analytics` (Reels, publiés du 01.12 au 07.12), relevé le 07.12 vers 10 h 30, chiffres à vie. Exclus : le Reel normal de Marcio (4 boîtes JLab, 03.12 : 18 649 vues, 38,3 % regardé, 9,4 % de passages) et 114/115 (publiés ce matin, 0 vue). « Comptes touchés » : non renvoyés par cet outil ; « partages » : 0 partout, y compris pour le Reel JLab à 18 649 vues, donc **donnée probablement absente** (pas un vrai zéro). 12 Reels d'essai de la file.
+
+| Jour | Sujet | Recette | Vues | Regardé | Passages | Durée |
+|---|---|---|---|---|---|---|
+| 83 (01.12) | Lampe torche 10 000 lumens | 1 | 272 | 17,4 % | 42,1 % | 63 s |
+| 103 (01.12) | Batterie externe en avion | 1 | 167 | 18,0 % | 48,4 % | 63 s |
+| 104 (02.12) | KALLAX Suisse/France | 1 | 417 | 27,2 % | 39,0 % | 63 s |
+| 105 (02.12) | Câble HDMI 18/48 Gbit/s | 1 | 269 | 15,0 % | 40,1 % | 63 s |
+| 106 (03.12) | Couteau suisse Suisse/France | 1 | 1 390 | 35,2 % | 21,3 % | 63 s |
+| 107 (03.12) | Télé 55 ou 65 pouces | 1 | 127 | 15,3 % | 60,0 % | 63 s |
+| 108 (01.12, 17 h 40) | Frigo (dedans) | 2 | 125 | 15,3 % | 61,2 % | 38 s |
+| 109 (01.12, 17 h 40) | Téléphone sous l'oreiller | 2 | 118 | 10,0 % | 63,0 % | 45 s |
+| 110 (04.12) | Radiateur sur 5 (dedans) | 2 | 267 | 14,6 % | 60,2 % | 45 s |
+| 111 (04.12) | Enrouleur enroulé | 2 | 149 | 25,4 % | 47,8 % | 45 s |
+| 112 (05.12) | Micro-ondes (dedans) | 2 | 104 | 12,7 % | 52,0 % | 45 s |
+| 113 (05.12) | Bouilloire + café, multiprise | 2 | 151 | 16,5 % | 59,0 % | 45 s |
+
+**Recette 2 contre recette 1 (médianes, n = 6 chacune)** : vues 137 contre 271 ; part regardée 15,0 % contre 17,7 % ; passages 59,6 % contre 41,1 %. La recette 2 fait moitié moins de vues et beaucoup plus de passages, malgré des vidéos plus courtes. Aucun Reel au-dessus de 1 500 vues (meilleur : couteau suisse 1 390).
+
+Ce qui a marché :
+- **Suisse contre France sur un produit très connu** reste de loin le meilleur : couteau suisse 1 390 vues, 21,3 % de passages (le plus bas jamais mesuré), 35,2 % regardé ; KALLAX 417. Avec BILLY (1 246) et Thermomix (1 144) la semaine d'avant, c'est 4 des 5 meilleurs Reels d'essai.
+- Dans la recette 2, le seul sujet regardé correctement est l'enrouleur (25,4 %, 47,8 % de passages) : un geste concret et une conséquence visible.
+
+Ce qui n'a pas marché :
+- **La 1re image « illustration 3D »** : les 6 Reels de la recette 2 ont 48 à 63 % de passages, contre 21 à 48 % pour la recette 1 (fond sombre, question et chiffre en gros), sauf la télé (60 %). Hypothèse la plus probable : le dessin 3D se lit comme une pub ou un dessin animé et se fait zapper avant la question.
+- « Ce qui se passe dedans » (frigo, radiateur, micro-ondes) : 104 à 267 vues ; « Quelqu'un chez toi… » : 118 à 151 vues. Aucun des deux types ne fonctionne mieux.
+- Une accroche affirmative (« Ton frigo ne fabrique pas de froid ») au lieu d'une question A ou B : la règle du bilan du 30.11 n'a pas été suivie par la recette 2.
+
+**Jugement (point 9) : la recette 2 échoue** (médiane 137 vues < 700, passages 59,6 % > 32 %). Ce que je change (écrit en tête d'INSTAGRAM.md, « Révision du 07.12 ») : on garde un sujet « dedans » et un sujet « Quelqu'un chez toi… » par jour (consigne de la tâche), mais
+1. **première seconde = fond sombre de la recette 1, la question A ou B en très gros (avec un chiffre si possible)** ; les illustrations 3D seulement après 2 s, en appui ;
+2. **accroche toujours en question A ou B**, réponse gardée pour la fin (« Sur 5 ou sur 3 : lequel chauffe plus vite ? ») ;
+3. durée 40 à 50 s ;
+4. si le prochain jugement échoue encore, le sujet B devient « Suisse contre France sur un produit très connu » (le seul format qui marche).
+Prochain jugement : quand 6 Reels de la révision auront 3 jours (les premiers partent le 10.12, après 116 et 117 déjà en file).
+
+Nouveaux outils (recherche du lundi, SearchSkills et SearchMcpRegistry : voix, images, montage, Instagram) : rien de nouveau, gratuit et utile ; les connecteurs déjà là (vidIQ, Hugging Face Spaces, Cloudinary, Supermetrics) restent les meilleurs.
