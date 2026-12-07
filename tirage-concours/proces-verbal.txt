@@ -1,0 +1,17 @@
+PROCÈS-VERBAL DE TIRAGE AU SORT
+Concours : caméra GoXtreme Vision Duo 4K
+Post : https://www.instagram.com/p/Df9sgTxkWBx/
+Date et heure du tirage : 07/12/2026 07:08:53 UTC
+Commentaires récupérés : 1082 (dont 95 réponses, non comptées)
+Commentaires principaux participants : 986 (1 exclu : message de l'organisateur)
+Règle : 1 commentaire = 1 ticket. Le gagnant tiré doit respecter le règlement, sinon on passe au suppléant suivant.
+Empreinte SHA-256 de la liste (IDs triés) : a8f205807cabc213cd52614e451d41016f290d29a1c4ebb5216f37d31618146b
+Graine aléatoire : 2026-12-07T07:08:53.772162+00:00-84a075f6449ff56d8cc155a9fcaf5bb3
+Méthode : mélange de Fisher-Yates piloté par SHA-256(graine:compteur) sur la liste des IDs triés.
+
+GAGNANT : commentaire du 2026-12-01 10:07 UTC, ID 18196064575399529, texte : « @erwan_rabate @babassedesbois »
+Suppléant 1 : commentaire du 2026-11-26 07:13 UTC, ID 18187556017425158, texte : « Merci @laurentper »
+Suppléant 2 : commentaire du 2026-11-21 10:17 UTC, ID 17916008307476290, texte : « 🤞🏼🍀 @ernestpignon @giudicemartinelo @lancho42 🙏🏼🎥💝📹✌🏼 »
+Suppléant 3 : commentaire du 2026-11-29 22:52 UTC, ID 18445642918194608, texte : « @azemamathis 🔥 »
+Suppléant 4 : commentaire du 2026-11-30 06:58 UTC, ID 18117334355174583, texte : « Merci @rmnhrtbs »
+Suppléant 5 : commentaire du 2026-11-20 17:08 UTC, ID 17928666255205482, texte : « 🎁🎄🎅 @r.prazsa »
