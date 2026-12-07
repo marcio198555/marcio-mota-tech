@@ -119,12 +119,12 @@
         background(ctx, t);
         title(ctx, t, [S('s04')], ['6 FOIS PLUS', "QU'EN NOVEMBRE"], { y: 360, size: 96, lh: 112, colors: [HOT, WHITE] });
         bars(ctx, t, S('s04') + 0.1, Wd('s04', 'fois', 0.15));
-        if (t > Wd('s04', 'bougies', 0.85)) stamp(ctx, 'SOUVENT : LES BOUGIES', 520, 1440 - 790, t, Wd('s04', 'bougies', 0.85), { size: 52, color: GOLD });
+        if (t > Wd('s04', 'souvent', 0.6)) stamp(ctx, 'SOUVENT : LES BOUGIES', 520, 650, t, Wd('s04', 'souvent', 0.6), { size: 52, color: GOLD });
       });
       block(ctx, t, S('s05'), S('s06'), () => {
         shot(ctx, t, 'sa_couronne', 's05', 's05', { z0: 1.04, z1: 1.14, focus: [0.5, 0.68] });
         title(ctx, t, [Wd('s05', 'moitié', 0.2), Wd('s05', 'quart', 0.5)], ['1 COURONNE SUR 2', '1 SAPIN SUR 4'], { y: 360, size: 88, lh: 108, colors: [GOLD, GOLD] });
-        if (t > Wd('s05', 'cire', 0.85)) stamp(ctx, 'BOUGIES EN CIRE', 520, 640, t, Wd('s05', 'cire', 0.85), { size: 56, color: HOT });
+        if (t > Wd('s05', 'encore', 0.7)) stamp(ctx, 'BOUGIES EN CIRE', 520, 640, t, Wd('s05', 'encore', 0.7), { size: 56, color: HOT });
         src(ctx, t, S('s05') + 0.3, 'ENQUÊTE BPA : 51 % DES COURONNES', 1560, 36);
       });
       block(ctx, t, S('s06'), S('s07'), () => {
@@ -150,7 +150,7 @@
       // retour à l'image 0 : même fond, même duel, le verdict
       block(ctx, t, S('s10'), S(LAST), () => {
         background(ctx, t);
-        const tv = Wd('s10', "c'est", 0.7);
+        const tv = Wd('s10', 'prévention', 0.6);
         title(ctx, t, undefined, ['CIRE OU LED ?'], { y: 400, size: 100, colors: [COLD] });
         versus(ctx, t, t > tv);
         if (t > tv) { pop(ctx, t, tv, 890, 850, () => text(ctx, '✓', 0, 0, { size: 110, weight: 900, color: GREEN })); pop(ctx, t, tv + 0.1, 440, 850, () => text(ctx, '✗', 0, 0, { size: 110, weight: 900, color: RED })); title(ctx, t, [tv], ['POUR LES PRÉVENTEURS :'], { y: 560, size: 56, colors: [WHITE] }); }

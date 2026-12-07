@@ -152,13 +152,13 @@
       });
       block(ctx, t, S('s09'), S('s10'), () => {
         shot(ctx, t, 'bo_chalet', 's09', 's09', { z0: 1.04, z1: 1.12, focus: [0.5, 0.6] });
-        title(ctx, t, [S('s09'), Wd('s09', 'thermostat', 0.4), Wd('s09', 'cent', 0.75)], ['POURQUOI PAS', 'UN THERMOSTAT', 'RÉGLÉ À 100 °C ?'], { y: 360, size: 88, lh: 104, colors: [WHITE, WHITE, GOLD] });
+        title(ctx, t, [S('s09'), Wd('s09', 'thermostat', 0.4), Wd('s09', '100', 0.75)], ['POURQUOI PAS', 'UN THERMOSTAT', 'RÉGLÉ À 100 °C ?'], { y: 360, size: 88, lh: 104, colors: [WHITE, WHITE, GOLD] });
       });
       block(ctx, t, S('s10'), S('s11'), () => {
         shot(ctx, t, 'bo_chalet', 's10', 's10', { z0: 1.12, z1: 1.24, focus: [0.5, 0.62] });
         const tb = Wd('s10', 'bout', 0.45), tj = Wd('s10', 'jamais', 0.85);
         title(ctx, t, [S('s10')], ['À 1500 m :'], { y: 340, size: 96, colors: [WHITE] });
-        title(ctx, t, [tb, Wd('s10', 'vingt', 0.6)], ["L'EAU BOUT", 'VERS 95 °C'], { y: 470, size: 96, lh: 112, colors: [WHITE, COLD] });
+        title(ctx, t, [tb, Wd('s10', '95', 0.6)], ["L'EAU BOUT", 'VERS 95 °C'], { y: 470, size: 96, lh: 112, colors: [WHITE, COLD] });
         if (t > Wd('s10', 'couperait', 0.8)) stamp(ctx, 'IL NE COUPERAIT JAMAIS', 520, 1000, t, Wd('s10', 'couperait', 0.8), { size: 54, color: RED });
         src(ctx, t, S('s10') + 0.4, '≈ −0,5 °C PAR 150 m (INGENIA)', 1560, 36);
       });
@@ -167,7 +167,7 @@
         background(ctx, t);
         kettle(ctx, t, { plain: true, scale: 0.62, dy: 40 });
         title(ctx, t, [S('s11'), Wd('s11', 'vapeur', 0.2)], ['LA RÉPONSE :', 'LA VAPEUR'], { y: 360, size: 100, lh: 120, colors: [WHITE, COLD] });
-        if (t > Wd('s11', 'disque', 0.75)) stamp(ctx, 'CLAC', 790, 900, t, Wd('s11', 'disque', 0.75), { size: 60, color: GOLD });
+        if (t > Wd('s11', 'entendras', 0.6)) stamp(ctx, 'CLAC', 790, 900, t, Wd('s11', 'entendras', 0.6), { size: 60, color: GOLD });
       });
       block(ctx, t, S(LAST), END + 1, () => { background(ctx, t); igEnd(ctx, t, S(LAST)); });
       brand(ctx, t);
