@@ -1,0 +1,768 @@
+{
+ "duration": 47.725,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ta bouilloire s'arrête à cent degrés, ou quand la vapeur arrive ?",
+   "start": 0.12,
+   "end": 4.222,
+   "display": "Ta bouilloire s'arrête à 100 °C, | ou quand la vapeur arrive ?",
+   "words": [
+    [
+     0.14,
+     0.325,
+     "Ta"
+    ],
+    [
+     0.325,
+     0.695,
+     "bouilloire"
+    ],
+    [
+     0.695,
+     1.25,
+     "s'arrête"
+    ],
+    [
+     1.25,
+     1.435,
+     "à"
+    ],
+    [
+     1.435,
+     2.25,
+     "100 °C,"
+    ],
+    [
+     2.38,
+     2.38,
+     "|"
+    ],
+    [
+     2.38,
+     2.577,
+     "ou"
+    ],
+    [
+     2.577,
+     2.774,
+     "quand"
+    ],
+    [
+     2.774,
+     2.971,
+     "la"
+    ],
+    [
+     2.971,
+     3.366,
+     "vapeur"
+    ],
+    [
+     3.366,
+     4.22,
+     "arrive ?"
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "text": "Regarde ce qui se passe vraiment dedans.",
+   "start": 4.272,
+   "end": 7.003,
+   "display": "Regarde ce qui se passe | vraiment dedans.",
+   "words": [
+    [
+     4.29,
+     4.943,
+     "Regarde"
+    ],
+    [
+     4.943,
+     5.27,
+     "ce"
+    ],
+    [
+     5.27,
+     5.597,
+     "qui"
+    ],
+    [
+     5.597,
+     5.923,
+     "se"
+    ],
+    [
+     5.923,
+     6.25,
+     "passe"
+    ],
+    [
+     6.57,
+     6.57,
+     "|"
+    ],
+    [
+     6.57,
+     6.707,
+     "vraiment"
+    ],
+    [
+     6.707,
+     6.98,
+     "dedans."
+    ]
+   ]
+  },
+  {
+   "id": "s03",
+   "text": "Au fond, une résistance chauffe l'eau.",
+   "start": 7.053,
+   "end": 10.105,
+   "display": "Au fond, une résistance | chauffe l'eau.",
+   "words": [
+    [
+     7.08,
+     7.3,
+     "Au"
+    ],
+    [
+     7.3,
+     7.52,
+     "fond,"
+    ],
+    [
+     7.63,
+     7.944,
+     "une"
+    ],
+    [
+     7.944,
+     8.887,
+     "résistance"
+    ],
+    [
+     8.887,
+     8.887,
+     "|"
+    ],
+    [
+     8.887,
+     9.201,
+     "chauffe"
+    ],
+    [
+     9.201,
+     10.11,
+     "l'eau."
+    ]
+   ]
+  },
+  {
+   "id": "s04",
+   "text": "Mais le capteur, lui, n'est même pas dans l'eau.",
+   "start": 10.155,
+   "end": 12.968,
+   "display": "Mais le capteur, lui, | n'est même pas dans l'eau.",
+   "words": [
+    [
+     10.18,
+     10.402,
+     "Mais"
+    ],
+    [
+     10.402,
+     10.624,
+     "le"
+    ],
+    [
+     10.624,
+     11.068,
+     "capteur,"
+    ],
+    [
+     11.068,
+     11.29,
+     "lui,"
+    ],
+    [
+     11.4,
+     11.4,
+     "|"
+    ],
+    [
+     11.4,
+     12.093,
+     "n'est"
+    ],
+    [
+     12.093,
+     12.264,
+     "même"
+    ],
+    [
+     12.264,
+     12.436,
+     "pas"
+    ],
+    [
+     12.436,
+     12.607,
+     "dans"
+    ],
+    [
+     12.607,
+     12.95,
+     "l'eau."
+    ]
+   ]
+  },
+  {
+   "id": "s05",
+   "text": "Un petit conduit, souvent dans la poignée, descend jusqu'au socle.",
+   "start": 13.018,
+   "end": 16.912,
+   "display": "Un petit conduit, souvent dans la poignée, | descend jusqu'au socle.",
+   "words": [
+    [
+     13.05,
+     13.224,
+     "Un"
+    ],
+    [
+     13.224,
+     13.572,
+     "petit"
+    ],
+    [
+     13.572,
+     13.92,
+     "conduit,"
+    ],
+    [
+     14.19,
+     14.452,
+     "souvent"
+    ],
+    [
+     14.452,
+     14.714,
+     "dans"
+    ],
+    [
+     14.714,
+     14.976,
+     "la"
+    ],
+    [
+     14.976,
+     15.5,
+     "poignée,"
+    ],
+    [
+     15.68,
+     15.68,
+     "|"
+    ],
+    [
+     15.68,
+     16.083,
+     "descend"
+    ],
+    [
+     16.083,
+     16.688,
+     "jusqu'au"
+    ],
+    [
+     16.688,
+     16.89,
+     "socle."
+    ]
+   ]
+  },
+  {
+   "id": "s06",
+   "text": "Quand l'eau bout, la vapeur file dans ce conduit.",
+   "start": 16.962,
+   "end": 19.621,
+   "display": "Quand l'eau bout, | la vapeur file dans ce conduit.",
+   "words": [
+    [
+     16.99,
+     17.135,
+     "Quand"
+    ],
+    [
+     17.135,
+     17.425,
+     "l'eau"
+    ],
+    [
+     17.425,
+     17.57,
+     "bout,"
+    ],
+    [
+     17.75,
+     17.75,
+     "|"
+    ],
+    [
+     17.75,
+     17.981,
+     "la"
+    ],
+    [
+     17.981,
+     18.444,
+     "vapeur"
+    ],
+    [
+     18.444,
+     18.675,
+     "file"
+    ],
+    [
+     18.675,
+     18.906,
+     "dans"
+    ],
+    [
+     18.906,
+     19.138,
+     "ce"
+    ],
+    [
+     19.138,
+     19.6,
+     "conduit."
+    ]
+   ]
+  },
+  {
+   "id": "s07",
+   "text": "Elle chauffe d'un coup un petit disque fait de deux métaux.",
+   "start": 19.671,
+   "end": 24.054,
+   "display": "Elle chauffe d'un coup | un petit disque fait de deux métaux.",
+   "words": [
+    [
+     19.7,
+     19.898,
+     "Elle"
+    ],
+    [
+     19.898,
+     20.096,
+     "chauffe"
+    ],
+    [
+     20.096,
+     20.492,
+     "d'un"
+    ],
+    [
+     20.492,
+     20.69,
+     "coup"
+    ],
+    [
+     20.89,
+     20.89,
+     "|"
+    ],
+    [
+     20.89,
+     21.169,
+     "un"
+    ],
+    [
+     21.169,
+     21.727,
+     "petit"
+    ],
+    [
+     21.727,
+     22.006,
+     "disque"
+    ],
+    [
+     22.006,
+     22.284,
+     "fait"
+    ],
+    [
+     22.284,
+     22.563,
+     "de"
+    ],
+    [
+     22.563,
+     22.842,
+     "deux"
+    ],
+    [
+     23.33,
+     24.05,
+     "métaux."
+    ]
+   ]
+  },
+  {
+   "id": "s08",
+   "text": "Le disque claque, comme le couvercle d'un pot de confiture, et coupe le courant.",
+   "start": 24.104,
+   "end": 29.37,
+   "display": "Le disque claque, | comme le couvercle d'un pot de confiture, | et coupe le courant.",
+   "words": [
+    [
+     24.12,
+     24.367,
+     "Le"
+    ],
+    [
+     24.367,
+     24.613,
+     "disque"
+    ],
+    [
+     24.613,
+     24.86,
+     "claque,"
+    ],
+    [
+     25.26,
+     25.26,
+     "|"
+    ],
+    [
+     25.26,
+     25.387,
+     "comme"
+    ],
+    [
+     25.387,
+     25.605,
+     "le"
+    ],
+    [
+     25.605,
+     26.039,
+     "couvercle"
+    ],
+    [
+     26.039,
+     26.474,
+     "d'un"
+    ],
+    [
+     26.474,
+     26.691,
+     "pot"
+    ],
+    [
+     26.691,
+     26.908,
+     "de"
+    ],
+    [
+     26.908,
+     27.56,
+     "confiture,"
+    ],
+    [
+     27.71,
+     27.71,
+     "|"
+    ],
+    [
+     27.71,
+     27.93,
+     "et"
+    ],
+    [
+     27.93,
+     28.15,
+     "coupe"
+    ],
+    [
+     28.15,
+     28.37,
+     "le"
+    ],
+    [
+     28.37,
+     29.37,
+     "courant."
+    ]
+   ]
+  },
+  {
+   "id": "s09",
+   "text": "Pourquoi pas un simple thermostat réglé à cent degrés ?",
+   "start": 29.42,
+   "end": 32.589,
+   "display": "Pourquoi pas un simple thermostat | réglé à 100 °C ?",
+   "words": [
+    [
+     29.45,
+     29.896,
+     "Pourquoi"
+    ],
+    [
+     29.896,
+     30.119,
+     "pas"
+    ],
+    [
+     30.119,
+     30.341,
+     "un"
+    ],
+    [
+     30.341,
+     30.564,
+     "simple"
+    ],
+    [
+     30.564,
+     31.233,
+     "thermostat"
+    ],
+    [
+     31.233,
+     31.233,
+     "|"
+    ],
+    [
+     31.233,
+     31.679,
+     "réglé"
+    ],
+    [
+     31.679,
+     31.901,
+     "à"
+    ],
+    [
+     31.901,
+     32.57,
+     "100 °C ?"
+    ]
+   ]
+  },
+  {
+   "id": "s10",
+   "text": "À mille cinq cents mètres, l'eau bout vers quatre-vingt-quinze degrés : il ne couperait jamais.",
+   "start": 32.639,
+   "end": 38.576,
+   "display": "À 1500 mètres, | l'eau bout vers 95 °C : | il ne couperait jamais.",
+   "words": [
+    [
+     32.67,
+     32.948,
+     "À"
+    ],
+    [
+     32.948,
+     33.782,
+     "1500"
+    ],
+    [
+     33.782,
+     34.06,
+     "mètres,"
+    ],
+    [
+     34.22,
+     34.22,
+     "|"
+    ],
+    [
+     34.22,
+     34.761,
+     "l'eau"
+    ],
+    [
+     34.761,
+     34.967,
+     "bout"
+    ],
+    [
+     34.967,
+     35.172,
+     "vers"
+    ],
+    [
+     35.172,
+     36.201,
+     "95 °C :"
+    ],
+    [
+     36.201,
+     36.201,
+     "|"
+    ],
+    [
+     36.201,
+     36.406,
+     "il"
+    ],
+    [
+     36.406,
+     36.882,
+     "ne"
+    ],
+    [
+     36.882,
+     37.499,
+     "couperait"
+    ],
+    [
+     37.499,
+     38.57,
+     "jamais."
+    ]
+   ]
+  },
+  {
+   "id": "s11",
+   "text": "La réponse : la vapeur. Et en refroidissant, tu entendras peut-être le disque revenir.",
+   "start": 38.626,
+   "end": 44.932,
+   "display": "La réponse : | la vapeur. | Et en refroidissant, tu entendras peut-être | le disque revenir.",
+   "words": [
+    [
+     38.65,
+     38.997,
+     "La"
+    ],
+    [
+     38.997,
+     39.47,
+     "réponse :"
+    ],
+    [
+     39.63,
+     39.63,
+     "|"
+    ],
+    [
+     39.63,
+     39.873,
+     "la"
+    ],
+    [
+     39.873,
+     40.48,
+     "vapeur."
+    ],
+    [
+     40.64,
+     40.64,
+     "|"
+    ],
+    [
+     40.64,
+     40.868,
+     "Et"
+    ],
+    [
+     40.868,
+     41.097,
+     "en"
+    ],
+    [
+     41.097,
+     42.01,
+     "refroidissant,"
+    ],
+    [
+     42.29,
+     42.495,
+     "tu"
+    ],
+    [
+     42.495,
+     43.108,
+     "entendras"
+    ],
+    [
+     43.108,
+     43.517,
+     "peut-être"
+    ],
+    [
+     43.517,
+     43.517,
+     "|"
+    ],
+    [
+     43.517,
+     43.722,
+     "le"
+    ],
+    [
+     43.722,
+     43.926,
+     "disque"
+    ],
+    [
+     43.926,
+     44.9,
+     "revenir."
+    ]
+   ]
+  },
+  {
+   "id": "s12",
+   "text": "Abonne-toi pour d'autres secrets de ta maison.",
+   "start": 44.982,
+   "end": 47.475,
+   "display": "Abonne-toi pour d'autres secrets | de ta maison.",
+   "words": [
+    [
+     45.01,
+     45.625,
+     "Abonne-toi"
+    ],
+    [
+     45.625,
+     45.83,
+     "pour"
+    ],
+    [
+     45.83,
+     46.24,
+     "d'autres"
+    ],
+    [
+     46.24,
+     46.65,
+     "secrets"
+    ],
+    [
+     46.65,
+     46.65,
+     "|"
+    ],
+    [
+     46.65,
+     46.855,
+     "de"
+    ],
+    [
+     46.855,
+     47.06,
+     "ta"
+    ],
+    [
+     47.06,
+     47.47,
+     "maison."
+    ]
+   ]
+  }
+ ]
+}

@@ -1,88 +1,88 @@
 {
- "duration": 43.898,
+ "duration": 47.725,
  "segments": [
   {
    "id": "s01",
    "text": "Ta bouilloire s'arrête à cent degrés, ou quand la vapeur arrive ?",
    "start": 0.12,
-   "end": 3.448,
+   "end": 4.222,
    "display": "Ta bouilloire s'arrête à 100 °C, | ou quand la vapeur arrive ?"
   },
   {
    "id": "s02",
    "text": "Regarde ce qui se passe vraiment dedans.",
-   "start": 3.498,
-   "end": 6.008,
+   "start": 4.272,
+   "end": 7.003,
    "display": "Regarde ce qui se passe | vraiment dedans."
   },
   {
    "id": "s03",
    "text": "Au fond, une résistance chauffe l'eau.",
-   "start": 6.058,
-   "end": 8.91,
+   "start": 7.053,
+   "end": 10.105,
    "display": "Au fond, une résistance | chauffe l'eau."
   },
   {
    "id": "s04",
    "text": "Mais le capteur, lui, n'est même pas dans l'eau.",
-   "start": 8.96,
-   "end": 11.773,
+   "start": 10.155,
+   "end": 12.968,
    "display": "Mais le capteur, lui, | n'est même pas dans l'eau."
   },
   {
    "id": "s05",
    "text": "Un petit conduit, souvent dans la poignée, descend jusqu'au socle.",
-   "start": 11.823,
-   "end": 15.717,
+   "start": 13.018,
+   "end": 16.912,
    "display": "Un petit conduit, souvent dans la poignée, | descend jusqu'au socle."
   },
   {
    "id": "s06",
    "text": "Quand l'eau bout, la vapeur file dans ce conduit.",
-   "start": 15.767,
-   "end": 18.425,
+   "start": 16.962,
+   "end": 19.621,
    "display": "Quand l'eau bout, | la vapeur file dans ce conduit."
   },
   {
    "id": "s07",
    "text": "Elle chauffe d'un coup un petit disque fait de deux métaux.",
-   "start": 18.475,
-   "end": 21.596,
+   "start": 19.671,
+   "end": 24.054,
    "display": "Elle chauffe d'un coup | un petit disque fait de deux métaux."
   },
   {
    "id": "s08",
    "text": "Le disque claque, comme le couvercle d'un pot de confiture, et coupe le courant.",
-   "start": 21.646,
-   "end": 26.392,
+   "start": 24.104,
+   "end": 29.37,
    "display": "Le disque claque, | comme le couvercle d'un pot de confiture, | et coupe le courant."
   },
   {
    "id": "s09",
    "text": "Pourquoi pas un simple thermostat réglé à cent degrés ?",
-   "start": 26.442,
-   "end": 29.611,
+   "start": 29.42,
+   "end": 32.589,
    "display": "Pourquoi pas un simple thermostat | réglé à 100 °C ?"
   },
   {
    "id": "s10",
    "text": "À mille cinq cents mètres, l'eau bout vers quatre-vingt-quinze degrés : il ne couperait jamais.",
-   "start": 29.661,
-   "end": 35.198,
+   "start": 32.639,
+   "end": 38.576,
    "display": "À 1500 mètres, | l'eau bout vers 95 °C : | il ne couperait jamais."
   },
   {
    "id": "s11",
    "text": "La réponse : la vapeur. Et en refroidissant, tu entendras peut-être le disque revenir.",
-   "start": 35.248,
-   "end": 41.104,
-   "display": "La réponse : la vapeur. | Et en refroidissant, tu entendras peut-être | le disque revenir."
+   "start": 38.626,
+   "end": 44.932,
+   "display": "La réponse : | la vapeur. | Et en refroidissant, tu entendras peut-être | le disque revenir."
   },
   {
    "id": "s12",
    "text": "Abonne-toi pour d'autres secrets de ta maison.",
-   "start": 41.154,
-   "end": 43.648,
+   "start": 44.982,
+   "end": 47.475,
    "display": "Abonne-toi pour d'autres secrets | de ta maison."
   }
  ]

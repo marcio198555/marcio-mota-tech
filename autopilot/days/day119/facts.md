@@ -1,5 +1,5 @@
 # Vidéo 119 — Quelqu'un chez toi met de vraies bougies sur le sapin ? Cire ou LED ? (Reel d'essai, recette 2 révisée du 07.12, type B)
-Sources lues le 07.12.2026. Aucune marque. Images IA sans texte, sans flammes (les flammes sont dessinées par le moteur si besoin).
+Sources lues le 07.12.2026. Aucune marque. Images IA sans texte ; les images de bougies montrent de petites flammes de bougie (le sujet), sans fumée ni incendie.
 1. Communiqué CIPI / bpa / Suva du 25.11.2026 « Bougies en cire : un risque accru d'incendie pour les couronnes de l'Avent et les sapins de Noël » : https://www.bfu.ch/media/11elokzh/bougies-en-cire-un-risque-accru-d-incendie.pdf
 2. CIPI, « L'Avent et Noël en toute sécurité » : https://www.bfb-cipi.ch/fr/conseils-prevention-incendie/detail/avent-noel
 
