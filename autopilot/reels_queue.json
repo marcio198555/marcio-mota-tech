@@ -952,9 +952,10 @@
    "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796723393/tiktok-autopilot/reels/day118_reel.mp4",
    "isAiGenerated": true,
    "caption": "Ta bouilloire s'arrête à 100 °C, ou quand la vapeur arrive ?\n\nSelon Ingenia, le magazine de la Royal Academy of Engineering (Royaume-Uni) : le capteur n'est pas dans l'eau ; un conduit, souvent dans la poignée, amène la vapeur vers le capteur, souvent près du socle. Quand l'eau bout, la vapeur chauffe très vite un disque fait de deux métaux, qui « claque » comme un couvercle de pot de confiture et coupe le courant. En altitude, l'eau bout plus bas (environ 0,5 °C de moins tous les 150 m) : un simple thermostat réglé à 100 °C ne couperait jamais. En refroidissant, on peut parfois entendre le disque revenir.\n\nVoix de synthèse. Images générées par IA.\n\nEnvoie-la à celui qui croit que sa bouilloire a un thermomètre.\n\n#bouilloire #cuisine #astucemaison #suisseromande #jemesuretout",
-   "statut": "en attente",
+   "statut": "en pause",
    "cta": "envoi",
-   "recette": "2r"
+   "recette": "2r",
+   "note": "Recette 2 arrêtée le 08.12.2026 (Marcio : « change de stratégie ») ; pas publié, gardé."
   },
   {
    "id": "day119",
@@ -963,9 +964,32 @@
    "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796723395/tiktok-autopilot/reels/day119_reel.mp4",
    "isAiGenerated": true,
    "caption": "Quelqu'un chez toi met de vraies bougies sur le sapin ? Cire ou LED ?\n\nSelon le CIPI, le bpa et la Suva (communiqué du 25.11.2026) : pendant la période de l'Avent et de Noël, les établissements cantonaux d'assurance enregistrent jusqu'à 55 incendies par semaine, soit six fois plus qu'en novembre, et bien souvent les bougies en sont la cause. Les bougies en cire sont encore utilisées sur 51 % des couronnes de l'Avent et un quart des sapins (enquête du bpa). Dans une pièce chauffée, couronnes et sapins sèchent vite. Changer les bougies au plus tard quand elles ne dépassent plus que de deux doigts, ne jamais les laisser allumées sans surveillance, donner au sapin jusqu'à deux litres d'eau par jour (CIPI) et préférer les bougies LED, plus sûres que la cire.\n\nVoix de synthèse. Images générées par IA.\n\nEnvoie-la à celui qui allume encore les bougies du sapin.\n\n#sapindenoel #noel #astucemaison #suisseromande #jemesuretout",
+   "statut": "en pause",
+   "cta": "envoi",
+   "recette": "2r",
+   "note": "Recette 2 arrêtée le 08.12.2026 (Marcio : « change de stratégie ») ; pas publié, gardé."
+  },
+  {
+   "id": "r120",
+   "prevu": "2026-12-09T11:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/Dc1oggUCm5w/ (ses plans seulement)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796725166/tiktok-autopilot/reels/r120_paj_montre_gps.mp4",
+   "isAiGenerated": true,
+   "caption": "Où est ton enfant ? Cette montre le dit en direct.\nPublicité · produit offert par @paj_gps (via @influenster)\n\nMontre GPS 4G pensée pour les enfants et les personnes âgées : localisation en temps réel avec le Finder Portal, SOS, détection de chute, zones et appels. IP67, batterie de 700 mAh, jusqu'à 3 jours d'autonomie.\n\nEnvoie-la à celui qui s'inquiète dès que son enfant sort seul.\n\n#montregps #enfants #testproduit #suisseromande #jemesuretout",
    "statut": "en attente",
    "cta": "envoi",
-   "recette": "2r"
+   "recette": 3
+  },
+  {
+   "id": "r121",
+   "prevu": "2026-12-09T19:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/DdMALi2j44w/ (ses plans seulement)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796725168/tiktok-autopilot/reels/r121_fritzbox_fibre.mp4",
+   "isAiGenerated": true,
+   "caption": "Box fibre jusqu'à 10 Gbit/s : je l'ouvre avec toi.\nPublicité · produit offert par @fritz.com_ch\n\nDéballage de la FRITZ!Box 5690 XGS : fibre XGS-PON jusqu'à 10 Gbit/s, Wi-Fi 7, port 10 Gbit, 4 ports LAN, USB 3.0, câble fibre de 4 mètres fourni.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui se plaint encore de son Wi-Fi.\n\n#fritzbox #fibre #testproduit #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 3
   }
  ]
 }
