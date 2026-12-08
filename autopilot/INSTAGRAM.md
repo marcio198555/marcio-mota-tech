@@ -1,3 +1,37 @@
+# Recette 3 des Reels d'essai (depuis le 08.12.2026) — prime sur tout ce qui suit dans ce fichier
+
+**Pourquoi** (08.12.2026, Marcio : « Tes reels d'essai ne marchent pas, change de stratégie pour les reels d'essai »).
+Chiffres vidIQ du 08.12 (Reels publiés du 08.11 au 08.12, à vie) :
+- **Les vraies vidéos de Marcio (ses mains, de vrais produits, Reels normaux)** : JLab 18 659 vues (9,4 % de passages),
+  platine vinyle 11 283 (13,8 %), tournevis 10 296 (16,8 %), Connect with Plants 8 053 (23,6 %).
+- **Meilleurs Reels d'essai IA** (recette 1, fond sombre, « chiffre de la boîte » et « Suisse contre France ») :
+  1 145 à 1 498 vues, 21 à 38 % de passages. Médiane de toute la recette 1 : environ 270.
+- **Recette 2** (illustrations 3D, « dedans » et « Quelqu'un chez toi… ») : 94 à 267 vues, 48 à 68 % de passages.
+Donc la vraie vidéo de Marcio fait 10 à 100 fois mieux que tout ce que l'IA a produit. Changement :
+
+1. **Format R d'abord : les vraies vidéos de Marcio, remontées en Reel d'essai.** Source : `r_queue.json`
+   (« à faire », vues Instagram décroissantes, en français ; jamais celles publiées sur Instagram depuis moins de
+   60 jours). On garde seulement **ses plans à lui** (ses mains, le produit, la mesure) : on coupe les rendus 3D,
+   les publicités et les cartes de fin de la marque (**jamais la vidéo d'un autre**). 20 à 30 s, l'action la plus
+   visuelle en premier (pas le carton lent du déballage) ; accroche écrite en gros pendant 2 à 3 s avec un fait
+   tiré de la vidéo ou de la légende d'origine ; outil `tools/ig_cut.py` (§ 12 du RUNBOOK). Son : sa voix si elle
+   existe ; sinon `--mute --music` (musique libre `audio/synth.py bed`, jamais la musique Instagram d'origine).
+   Fichier source : `bridge/out/ig_<shortcode>.mp4` ; s'il manque, l'importer avec `vidiq_video_upload`
+   (lien du Reel) ou par Windsor (§ 12), puis `bridge/urls.txt`.
+2. **Légende** : ligne 1 = l'accroche ; 1 à 2 phrases vraies sur le produit (tirées de la légende d'origine) ;
+   **si la légende d'origine dit « Publicité », « produit offert » ou tague la marque en collaboration :
+   « Publicité · produit offert par @marque » en ligne 2** ; « Envoie-la à celui qui… » ; 5 hashtags
+   (produit, catégorie, #testproduit, #suisseromande, #jemesuretout). `isAiGenerated` : false (aucune voix ni
+   image IA ; true seulement si on ajoute une voix ou une image IA).
+3. **Rythme** : 2 Reels d'essai par jour, comme avant. Tant qu'il reste des sources R : **les deux du jour en
+   format R**. La réserve n'est plus faite avec la recette 2 (arrêtée) ; s'il n'y a plus de source R, on refait
+   la recette 1 (fond sombre, « Suisse contre France » ou « chiffre de la boîte » d'un produit très connu), la seule
+   recette IA qui a atteint 1 000 à 1 500 vues.
+4. **Recette 2 arrêtée** : 118 (bouilloire) et 119 (bougies du sapin), déjà faits, passent en « en pause » dans
+   `reels_queue.json` (pas publiés, pas effacés).
+5. **Jugement** le lundi 14.12 : on garde le format R si sa médiane dépasse 1 000 vues ou si la part de passages
+   passe sous 30 %. Sinon, on mélange : un format R + un Reel de la recette 1 par jour.
+
 # Révision du 07.12.2026 (point 9 de la Recette 2) — prime sur la Recette 2 là où elles diffèrent
 Jugement du lundi 07.12 (chiffres dans `learnings.md`) : recette 2 = médiane 137 vues, 59,6 % de passages, 15 % regardé,
 contre recette 1 = 271 vues, 41,1 %, 17,7 % sur la même semaine. Échec. On garde les deux types de sujets (A « dedans »,
