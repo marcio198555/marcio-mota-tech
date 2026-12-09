@@ -994,6 +994,28 @@
    "recette": 3,
    "publie_le": "2026-12-09T10:26+01:00",
    "permalink": "https://www.instagram.com/reel/DguQMjnsvOb/"
+  },
+  {
+   "id": "r122",
+   "prevu": "2026-12-10T11:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/DdMDjmvCNHk/ (ses plans seulement)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796809110/tiktok-autopilot/reels/r122_picocalc_kit.mp4",
+   "isAiGenerated": false,
+   "caption": "Du kit en pièces au premier démarrage : je monte le PicoCalc.\nPublicité · produit offert par @clockworkpi\n\nHaut-parleurs, écran, membrane du clavier, module Raspberry Pi Pico H, nappe, carte microSD, coque : tout se monte à la main. Écran IPS de 4 pouces en 320 × 320, clavier QWERTY rétroéclairé. Au premier démarrage, le BASIC s'affiche : la machine est prête à programmer.\n\nEnvoie-la à celui qui veut tout monter lui-même.\n\n#picocalc #raspberrypi #testproduit #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 3
+  },
+  {
+   "id": "r123",
+   "prevu": "2026-12-10T19:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/DeFV83ilHZB/ (ses plans seulement ; voix IA et décors IA d'origine retirés)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796809112/tiktok-autopilot/reels/r123_jlab_5_boites.mp4",
+   "isAiGenerated": false,
+   "caption": "5 boîtes JLab : laquelle tu ouvres en premier ?\nPublicité · produit offert par @jlabaudio\n\nCasque JBuds Lux ANC (plus de 70 h d'autonomie sans réduction de bruit), Epic Open Sport (conduction aérienne, IP55), Epic Lab Edition (Hi-Res Audio, LDAC avec source compatible), JBuds Mini ANC (compatible Localiser d'Apple pour le boîtier) et enceinte JBuds Party de 30 W. Réponds 1, 2, 3, 4 ou 5 en commentaire.\n\nEnvoie-la à celui qui a toujours des écouteurs sur les oreilles.\n\n#jlab #ecouteurs #testproduit #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 3
   }
  ]
 }
