@@ -1020,6 +1020,29 @@
    "recette": 3,
    "publie_le": "2026-12-10T10:26+01:00",
    "permalink": "https://www.instagram.com/reel/Dgw1A7PBVcW/"
+  },
+  {
+   "id": "r124",
+   "prevu": "2026-12-11T11:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/DeFc8Qlm7Z1/ (ses plans seulement ; rendus 3D, décors et carte de fin de la marque coupés)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796895835/tiktok-autopilot/reels/r124_temtop_w100.mp4",
+   "isAiGenerated": true,
+   "caption": "Je déballe une station météo… qui mesure aussi l'air de mon appart.\nPublicité · partenariat avec @temtopaqm\n\nDehors, le capteur suit le vent et sa direction, la pluie, les UV, l'ensoleillement et la pression. Dedans, la station mesure PM2.5, PM10, CO2, COV, température et humidité, avec un indice de qualité de l'air en temps réel. Écran tactile HD de 7 pouces, liaison sans fil LoRa jusqu'à 1000 m en terrain dégagé.\n\nEnvoie-la à celui qui n'ouvre jamais la fenêtre.\n\n#temtop #stationmeteo #testproduit #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 3,
+   "note": "Voix d'origine de la vidéo gardée ; on ne sait pas si c'est la voix de Marcio ou une voix de synthèse : isAiGenerated true par prudence."
+  },
+  {
+   "id": "r125",
+   "prevu": "2026-12-11T19:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/DcqoC13gTrE/ (ses plans seulement ; plans extérieurs de la marque coupés)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796895837/tiktok-autopilot/reels/r125_ecowitt_ws3901.mp4",
+   "isAiGenerated": false,
+   "caption": "Pluie, vent, UV : tout passe par un seul capteur.\nPublicité · produit offert par @ecowitt_fineoffset et @influenster\n\nJe déballe la station météo connectée Ecowitt Wittboy WS3901 : le capteur extérieur WS90, la console couleur de 7,5 pouces et les accessoires. Le capteur suit la pluie, le vent, la température, l'humidité, les UV et la lumière solaire, avec un suivi par Wi‑Fi dans l'application Ecowitt.\n\nEnvoie-la à celui qui regarde la météo dix fois par jour.\n\n#ecowitt #stationmeteo #testproduit #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 3
   }
  ]
 }

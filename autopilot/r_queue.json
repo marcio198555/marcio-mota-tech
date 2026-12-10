@@ -102,8 +102,9 @@
    "vues_instagram": 5376,
    "enregistrements": 0,
    "debut_legende": "Je pensais acheter une simple station météo… et en fait, c'est l'air de mon appart qui m'a scotché.  Unboxing ",
-   "statut": "à faire",
-   "telechargee": true
+   "statut": "faite",
+   "telechargee": true,
+   "reel_essai": "r124"
   },
   {
    "shortcode": "DewZUCXjCS-",
@@ -143,8 +144,9 @@
    "vues_instagram": 3575,
    "enregistrements": 0,
    "debut_legende": "Le coffret arrive fermé, et déjà on sent que ce n'est pas un casque comme les autres.  Audeze Maxwell 2. Du pl",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "exclue",
+   "telechargee": true,
+   "raison": "doute : mains tatouées et plans de studio, peut-être pas les images de Marcio (10.12.2026)"
   },
   {
    "shortcode": "DYgs7spiJU0",
@@ -173,8 +175,9 @@
    "vues_instagram": 3388,
    "enregistrements": 0,
    "debut_legende": "Le Wi‑Fi peine à atteindre votre bureau, votre TV ou votre console ? 🇨🇭  J’ai testé le devolo Magic 2 WiFi 6 n",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "exclue",
+   "telechargee": true,
+   "raison": "présentateur filmé de face et rendus de la marque : pas les images de Marcio (10.12.2026)"
   },
   {
    "shortcode": "DcRlK3Xlc47",
@@ -184,7 +187,8 @@
    "enregistrements": 1,
    "debut_legende": "Ce que vos appareils consomment vraiment ne devrait pas rester invisible.  Avec la Meross MSS315, je branche l",
    "statut": "à faire",
-   "telechargee": true
+   "telechargee": true,
+   "raison_sautee": "vidéo paysage dans un cadre avec captures d'appli : trop petite en 9:16 (10.12.2026)"
   },
   {
    "shortcode": "DcF9frbFc2f",
@@ -214,8 +218,9 @@
    "vues_instagram": 3044,
    "enregistrements": 0,
    "debut_legende": "Déballage de la station météo connectée Ecowitt Wittboy WS3901.  J’ai découvert le capteur extérieur WS90, la ",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "faite",
+   "telechargee": true,
+   "reel_essai": "r125"
   },
   {
    "shortcode": "Db1YrNSkYVK",
