@@ -909,3 +909,4 @@ Nouveaux outils (recherche du lundi, SearchSkills et SearchMcpRegistry : voix, i
 - Voix de r124 : on ne sait pas si c'est la voix de Marcio ou une voix de synthèse → `isAiGenerated` true par prudence.
 - Deux stations météo le même jour (r124, r125) : à éviter ensuite (varier les catégories). Prochaines sources : Kinera Sylvie (Db1YrNSkYVK), manette (Db48wigAoAL), écouteurs (Db41fIfiWO_), DcF9frbFc2f (outil de mesure) ; Kaiweets possible dès le 20.12.
 - File après cette tâche : 2 en attente (r124, r125) ; 118 et 119 en pause. Jugement de la recette 3 lundi 14.12.
+- Relevé vidIQ du jour (vers 10 h 45, à vie) : premiers R après ~1 jour : r120 montre GPS 119 vues (13,4 % regardé, 48,2 % de passages), r121 FRITZ!Box 73 vues (12,9 %, 72,2 %). Pour l'instant pas mieux que la recette 2 (116 disjoncteur 191, 117 trottinette 183). À confirmer au jugement du 14.12. Aucun Reel d'essai au-dessus de 1 500.
