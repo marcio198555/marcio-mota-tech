@@ -1,0 +1,96 @@
+{
+ "duration": 63.081,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Toi, tu achètes ton aïe-pad Air en Suisse. Ton pote, lui, file en France.",
+   "start": 0.12,
+   "end": 4.323,
+   "display": "Toi, tu achètes ton iPad Air en Suisse. | Ton pote, lui, file en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même puce, même mémoire. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 4.403,
+   "end": 8.862,
+   "display": "Même modèle, même puce, même mémoire. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et à la fin, je te fais aussi le grand modèle.",
+   "start": 8.942,
+   "end": 11.663,
+   "display": "Et à la fin, je te fais | aussi le grand modèle."
+  },
+  {
+   "id": "s04",
+   "text": "Boutiques officielles d'Apple. D'abord le petit : onze pouces, cent vingt-huit gigas.",
+   "start": 11.743,
+   "end": 17.628,
+   "display": "Boutiques officielles d'Apple. | D'abord le petit : | 11 pouces, 128 Go."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : sept cent vingt-neuf francs. En France : huit cent dix-neuf euros.",
+   "start": 17.708,
+   "end": 22.111,
+   "display": "En Suisse : 729 francs. | En France : 819 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu plus de nonante-trois centimes.",
+   "start": 22.191,
+   "end": 28.602,
+   "display": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu plus | de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc huit cent dix-neuf euros… ça fait presque sept cent soixante-quatre francs.",
+   "start": 28.682,
+   "end": 34.494,
+   "display": "Donc 819 euros… | ça fait presque 764 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Ton pote paie presque trente-cinq francs de plus. En France !",
+   "start": 34.574,
+   "end": 38.958,
+   "display": "Ton pote paie presque | 35 francs de plus. | En France !"
+  },
+  {
+   "id": "s09",
+   "text": "Pourquoi ? Là-bas, la TVA est à vingt pour cent. Chez nous, à huit virgule un.",
+   "start": 39.038,
+   "end": 43.75,
+   "display": "Pourquoi ? Là-bas, | la TVA est à 20 %. | Chez nous, à 8,1 %."
+  },
+  {
+   "id": "s10",
+   "text": "Bon. Et le grand, treize pouces ? Huit cent nonante-neuf francs en Suisse. Mille dix-neuf euros en France.",
+   "start": 43.83,
+   "end": 49.874,
+   "display": "Bon. Et le grand, 13 pouces ? | 899 francs en Suisse. | 1019 euros en France."
+  },
+  {
+   "id": "s11",
+   "text": "Ça fait neuf cent cinquante francs. Cinquante et un francs de plus en France.",
+   "start": 49.954,
+   "end": 54.302,
+   "display": "Ça fait 950 francs. | 51 francs de plus | en France."
+  },
+  {
+   "id": "s12",
+   "text": "Prix du site Apple, sans livraison, au cours du dix décembre.",
+   "start": 54.382,
+   "end": 58.037,
+   "display": "Prix du site Apple, | sans livraison, | au cours du 10 décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui veut acheter son aïe-pad en France.",
+   "start": 58.117,
+   "end": 62.801,
+   "display": "Moi, je mesure tout. | Toi, envoie-la à celui qui veut | acheter son iPad en France."
+  }
+ ]
+}

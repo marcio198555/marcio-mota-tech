@@ -1,0 +1,96 @@
+{
+ "duration": 63.086,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le Légo Titanic pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, en France.",
+   "start": 0.12,
+   "end": 4.996,
+   "display": "Le LEGO Titanic pour Noël. | Toi, tu l'achètes en Suisse. | Ton voisin, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même boîte, neuf mille nonante pièces. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.076,
+   "end": 9.298,
+   "display": "Même boîte, 9090 pièces. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et à la fin, il y a un piège. Celui de la douane.",
+   "start": 9.378,
+   "end": 12.465,
+   "display": "Et à la fin, il y a un piège. | Celui de la douane."
+  },
+  {
+   "id": "s04",
+   "text": "Site officiel Légo, des deux côtés.",
+   "start": 12.545,
+   "end": 15.71,
+   "display": "Site officiel LEGO, | des deux côtés."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : sept cent dix-neuf francs. En France : six cent septante-neuf euros nonante-neuf.",
+   "start": 15.79,
+   "end": 22.018,
+   "display": "En Suisse : 719 francs. | En France : 679,99 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu plus de nonante-trois centimes.",
+   "start": 22.098,
+   "end": 28.54,
+   "display": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu plus | de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc six cent septante-neuf euros nonante-neuf… six cent trente-quatre francs seize.",
+   "start": 28.62,
+   "end": 35.374,
+   "display": "Donc 679,99 euros… | 634.16 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Presque quatre-vingt-cinq francs de moins.",
+   "start": 35.454,
+   "end": 39.707,
+   "display": "Là, ton voisin gagne. | Presque 85 francs de moins."
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane lui demande la TVA suisse.",
+   "start": 39.787,
+   "end": 44.431,
+   "display": "Mais attends. | Au-dessus de 150 francs, | la douane lui demande la TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent. Cinquante et un francs trente-sept.",
+   "start": 44.511,
+   "end": 48.381,
+   "display": "8,1 %. | 51.37 francs."
+  },
+  {
+   "id": "s11",
+   "text": "Il lui reste trente-trois francs quarante-sept d'économie. Sans compter le trajet.",
+   "start": 48.461,
+   "end": 53.242,
+   "display": "Il lui reste 33.47 francs | d'économie. | Sans compter le trajet."
+  },
+  {
+   "id": "s12",
+   "text": "Prix du site Légo, sans livraison, sans détaxe, au cours du dix décembre.",
+   "start": 53.322,
+   "end": 57.438,
+   "display": "Prix du site LEGO, | sans livraison, sans détaxe, | au cours du 10 décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui fait ses cadeaux de Noël en France.",
+   "start": 57.518,
+   "end": 62.806,
+   "display": "Moi, je mesure tout. | Toi, envoie-la à celui qui fait | ses cadeaux de Noël en France."
+  }
+ ]
+}
