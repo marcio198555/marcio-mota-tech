@@ -1,0 +1,63 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Quelqu'un chez toi veut le Légo Titanic pour Noël ?"
+  },
+  {
+   "id": "s02",
+   "text": "Même boîte, neuf mille nonante pièces. Suisse ou France : qui paie le moins ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : le piège de la douane, en francs."
+  },
+  {
+   "id": "s04",
+   "text": "Prix du site officiel Légo, en Suisse et en France."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : sept cent dix-neuf francs. En France : six cent septante-neuf euros nonante-neuf."
+  },
+  {
+   "id": "s06",
+   "text": "Au cours de la Banque nationale suisse, un euro vaut un peu plus de nonante-trois centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Six cent septante-neuf euros nonante-neuf font six cent trente-quatre francs seize."
+  },
+  {
+   "id": "s08",
+   "text": "Cette fois, la France gagne : quatre-vingt-quatre francs de moins."
+  },
+  {
+   "id": "s09",
+   "text": "Mais attention : au-dessus de cent cinquante francs, la douane te demande la TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent : cinquante et un francs trente-sept."
+  },
+  {
+   "id": "s11",
+   "text": "Il reste trente-trois francs quarante-sept d'économie. Sans compter le trajet."
+  },
+  {
+   "id": "s12",
+   "text": "Prix sans livraison, au cours du dix décembre, sans détaxe."
+  },
+  {
+   "id": "s13",
+   "text": "Envoie-la à celui qui fait ses cadeaux de Noël en France."
+  }
+ ]
+}

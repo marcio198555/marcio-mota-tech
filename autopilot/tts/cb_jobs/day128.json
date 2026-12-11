@@ -1,0 +1,63 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "autopilot/tts/refs/tom_ref.wav",
+ "exaggeration": 0.55,
+ "cfg": 0.5,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ton pote va acheter son aïe-fone en France pour payer moins cher ?"
+  },
+  {
+   "id": "s02",
+   "text": "Même aïe-fone dix-sept, même mémoire. Suisse ou France : qui paie le moins ?"
+  },
+  {
+   "id": "s03",
+   "text": "À la fin : la version cinq cent douze gigas, et l'écart exact en francs."
+  },
+  {
+   "id": "s04",
+   "text": "D'abord, deux cent cinquante-six gigas, sur les boutiques officielles d'Apple."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : huit cent nonante-neuf francs. En France : mille cent dix-neuf euros."
+  },
+  {
+   "id": "s06",
+   "text": "Au cours de la Banque nationale suisse, un euro vaut un peu plus de nonante-trois centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Mille cent dix-neuf euros font donc mille quarante-trois francs cinquante-huit."
+  },
+  {
+   "id": "s08",
+   "text": "Ton pote paie cent quarante-quatre francs de plus. En France !"
+  },
+  {
+   "id": "s09",
+   "text": "La raison : la TVA française est de vingt pour cent. La suisse, de huit virgule un."
+  },
+  {
+   "id": "s10",
+   "text": "Et en cinq cent douze gigas ? Mille nonante-neuf francs en Suisse. Mille trois cent soixante-neuf euros en France."
+  },
+  {
+   "id": "s11",
+   "text": "Soit mille deux cent septante-six francs septante-trois. Cent septante-sept francs de plus en France."
+  },
+  {
+   "id": "s12",
+   "text": "Prix sans livraison, au cours du dix décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Envoie-la à celui qui veut acheter son aïe-fone en France."
+  }
+ ]
+}
