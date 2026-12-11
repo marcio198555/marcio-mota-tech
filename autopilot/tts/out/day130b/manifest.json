@@ -1,0 +1,22 @@
+{
+ "job": "day130b",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu plus de nonante-trois centimes.",
+   "file": "s06.wav",
+   "duration": 7.4,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Ton pote paie presque trente-cinq francs de plus, en France !",
+   "file": "s08.wav",
+   "duration": 5.52,
+   "rate": 24000
+  }
+ ],
+ "total": 12.92
+}
