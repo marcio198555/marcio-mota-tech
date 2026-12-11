@@ -1,0 +1,15 @@
+{
+ "job": "day131c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui fait ses cadeaux de Noël en France.",
+   "file": "s13.wav",
+   "duration": 6.28,
+   "rate": 24000
+  }
+ ],
+ "total": 6.28
+}
