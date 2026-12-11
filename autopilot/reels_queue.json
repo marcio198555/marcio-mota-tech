@@ -1047,6 +1047,30 @@
    "recette": 3,
    "publie_le": "2026-12-11T10:25+01:00",
    "permalink": "https://www.instagram.com/reel/DgzZrvavYtQ/"
+  },
+  {
+   "id": "r126",
+   "prevu": "2026-12-12T11:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/Db1YrNSkYVK/ (ses plans seulement ; plans de l'emballage avec le rendu et le titre coupés)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796982480/tiktok-autopilot/reels/r126_kinera_sylvie.mp4",
+   "isAiGenerated": false,
+   "caption": "On dirait un bijou… ce sont des écouteurs.\nPublicité · produit offert par @kinera_official\n\nLes Kinera Sylvie : boîtier en cuir grainé, intérieur bleu marine et écouteurs en émail bleu-violet. Un driver dynamique Tesla de 10 mm associé à un micro planaire de 7 mm ; la buse se rétracte pour passer du mode ouvert au mode intra. Bluetooth 6.0, 6 h d'autonomie, 24 h avec le boîtier, 5,8 g par écouteur.\n\nEnvoie-la à celui qui perd toujours ses écouteurs.\n\n#kinera #ecouteurs #testproduit #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 3,
+   "note": "Son d'origine (musique) remplacé par une musique libre (synth.py bed)."
+  },
+  {
+   "id": "r127",
+   "prevu": "2026-12-12T19:00",
+   "source": "vraie vidéo de Marcio https://www.instagram.com/reel/Db6eMfAFS_E/ (ses plans seulement ; écran « New York City » et carte de fin de la marque coupés)",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796982319/tiktok-autopilot/reels/r127_qingping_air2.mp4",
+   "isAiGenerated": false,
+   "caption": "Ce que je respire chez moi, en direct.\nPublicité · produit offert par @qingping.co\n\nLe Qingping Air Monitor 2 suit le CO₂, les particules fines PM2,5 et PM10, la température, l'humidité, les composés organiques volatils et le niveau sonore, sur un écran tactile de 4 pouces avec un code couleur. Depuis que je l'utilise, j'ouvre la fenêtre au bon moment plutôt qu'au hasard.\n\nEnvoie-la à celui qui n'aère jamais.\n\n#qingping #qualitedelair #testproduit #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 3,
+   "note": "Son d'origine remplacé par une musique libre (synth.py bed)."
   }
  ]
 }

@@ -197,8 +197,9 @@
    "vues_instagram": 3246,
    "enregistrements": 1,
    "debut_legende": "Quand une mesure doit être fiable, le bon outil fait la différence.  La KAIWEETS HT208D est pensée pour les di",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "exclue",
+   "telechargee": true,
+   "raison": "doute : seul le kit sur la table est marqué « mon vrai kit » ; les tests sur l'établi (autre décor) viennent peut-être de la marque"
   },
   {
    "shortcode": "DcGgJ0Un8IS",
@@ -229,8 +230,9 @@
    "vues_instagram": 2723,
    "enregistrements": 1,
    "debut_legende": "Reçu les Kinera Sylvie, et le niveau de finition surprend dès l'ouverture. Boîtier cuir grainé, intérieur bleu",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "faite",
+   "telechargee": true,
+   "reel_essai": "r126"
   },
   {
    "shortcode": "DYcF9YjCH9I",
@@ -249,8 +251,9 @@
    "vues_instagram": 2468,
    "enregistrements": 0,
    "debut_legende": "Honnêtement, pour ce prix-là, c'est la manette la plus complète que j'ai eue entre les mains.  La @mygamesir G",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "exclue",
+   "telechargee": true,
+   "raison": "doute : plusieurs décors (table, bureau avec écrans) et mains différentes, sans doute des plans de la marque"
   },
   {
    "shortcode": "DbwYLTaE6sZ",
@@ -280,7 +283,8 @@
    "enregistrements": 0,
    "debut_legende": "Le résultat AVANT / APRÈS qui fait du bien 🤩💦  Rien de plus satisfaisant que de voir la saleté disparaître en ",
    "statut": "à faire",
-   "telechargee": false
+   "telechargee": true,
+   "raison_sautee": "8 s seulement : trop court"
   },
   {
    "shortcode": "DcHPll7iAHs",
@@ -290,7 +294,8 @@
    "enregistrements": 1,
    "debut_legende": "Quatre boutons, zéro câble. Le Zemismart ZMR4 déclenche mes scènes Zigbee sans sortir le téléphone : lumières,",
    "statut": "à faire",
-   "telechargee": false
+   "telechargee": true,
+   "raison_sautee": "vidéo dans un cadre avec titres (trop petite en 9:16), photo de la marque au début"
   },
   {
    "shortcode": "DYfDQgWCRg1",
@@ -319,8 +324,9 @@
    "vues_instagram": 2028,
    "enregistrements": 1,
    "debut_legende": "Le Meta Quest 3 gagne en confort et en autonomie avec le BOBOVR M3 Pro+ et son kit BM60.  Sangle ajustable, ba",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "exclue",
+   "telechargee": true,
+   "raison": "surtout des images de la marque dans un cadre (fond blanc, carte « Complete VR Power Setup »)"
   },
   {
    "shortcode": "DYUj5UzC1pm",
@@ -339,8 +345,9 @@
    "vues_instagram": 1778,
    "enregistrements": 1,
    "debut_legende": "On respire quoi, exactement chez soi ?  Je teste le Qingping Air Monitor 2 pour enfin visualiser la qualité de",
-   "statut": "à faire",
-   "telechargee": false
+   "statut": "faite",
+   "telechargee": true,
+   "reel_essai": "r127"
   },
   {
    "shortcode": "DcHNegNgg61",
