@@ -1,0 +1,22 @@
+{
+ "display": {
+  "s01": "Le LEGO Titanic pour Noël. | Toi, tu l'achètes en Suisse. | Ton voisin, en France.",
+  "s02": "Même boîte, 9090 pièces. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "Et à la fin, il y a un piège. | Celui de la douane.",
+  "s04": "Site officiel LEGO, | des deux côtés.",
+  "s05": "En Suisse : 719 francs. | En France : 679,99 euros.",
+  "s06": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu plus | de 93 centimes.",
+  "s07": "Donc 679,99 euros… | 634.16 francs.",
+  "s08": "Là, ton voisin gagne. | Presque 85 francs de moins.",
+  "s09": "Mais attends. | Au-dessus de 150 francs, | la douane lui demande la TVA suisse.",
+  "s10": "8,1 %. | 51.37 francs.",
+  "s11": "Il lui reste 33.47 francs | d'économie. | Sans compter le trajet.",
+  "s12": "Prix du site LEGO, | sans livraison, sans détaxe, | au cours du 10 décembre.",
+  "s13": "Moi, je mesure tout. | Toi, envoie-la à celui qui fait | ses cadeaux de Noël en France."
+ },
+ "title": "LEGO Titanic : Suisse ou France, qui paie le moins ?",
+ "slug": "lego-titanic-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

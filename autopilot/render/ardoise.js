@@ -1,0 +1,170 @@
+// « Le tableau de Marcio » (recette 4, depuis le 11.12.2026) : tout est écrit et dessiné à la craie, à la main,
+// sur une ardoise. Objet global ARD. Polices manuscrites libres (OFL) : Caveat et Kalam (autopilot/assets/fonts/).
+// Rien n'est généré par IA : traits, flèches, cercles, objets et chiffres sont dessinés par le moteur.
+window.ARD = (function () {
+  const ROOT = 'file:///home/claude/marcio-mota-tech/autopilot/assets/fonts/';
+  const COL = { white: '#f3f1e7', yellow: '#f6d76b', red: '#ff6b6b', blue: '#7cc0ff', green: '#8ee59b', pink: '#ffa3c4', dim: 'rgba(243,241,231,0.55)' };
+  const PAT = {};
+  let BOARD = null;
+  // nombres pseudo-aléatoires reproductibles (même rendu à chaque image)
+  function rng(seed) { let s = (seed * 9301 + 49297) % 233280; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function hash(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 100000; return h; }
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const prog = (t, t0, d) => clamp((t - t0) / Math.max(d, 0.001));
+
+  // motif « craie » : couleur pleine percée de petits trous (texture granuleuse)
+  function pattern(ctx, col) {
+    if (PAT[col]) return PAT[col];
+    const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d');
+    g.fillStyle = col; g.fillRect(0, 0, 160, 160);
+    g.globalCompositeOperation = 'destination-out'; const r = rng(hash(col));
+    for (let i = 0; i < 1500; i++) { g.globalAlpha = 0.15 + r() * 0.55; const s = 0.6 + r() * 1.8; g.fillRect(r() * 160, r() * 160, s, s * (0.6 + r())); }
+    for (let i = 0; i < 40; i++) { g.globalAlpha = 0.08 + r() * 0.12; g.fillRect(r() * 160, r() * 160, 6 + r() * 18, 1); }
+    PAT[col] = ctx.createPattern(c, 'repeat'); return PAT[col];
+  }
+  function buildBoard() {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d');
+    const bg = g.createRadialGradient(540, 820, 120, 540, 960, 1250); bg.addColorStop(0, '#2b3a33'); bg.addColorStop(0.6, '#1d2823'); bg.addColorStop(1, '#101613');
+    g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+    const r = rng(42);
+    // traces d'éponge (anciens effacements) : larges passages horizontaux, très discrets
+    for (let i = 0; i < 7; i++) {
+      g.save(); g.globalAlpha = 0.018 + r() * 0.018; g.strokeStyle = '#e8e6da'; g.lineWidth = 70 + r() * 80; g.lineCap = 'round';
+      const y = 250 + r() * 1450, x = -100 + r() * 300, len = 500 + r() * 600;
+      g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + len * 0.3, y - 30 + r() * 60, x + len * 0.7, y - 30 + r() * 60, x + len, y - 20 + r() * 40); g.stroke(); g.restore();
+    }
+    // poussière de craie
+    for (let i = 0; i < 9000; i++) { g.globalAlpha = 0.02 + r() * 0.07; g.fillStyle = '#f0eee2'; const s = 0.7 + r() * 1.6; g.fillRect(r() * 1080, r() * 1920, s, s); }
+    // cadre en bois (haut et bas), discret
+    for (const [y0, h] of [[0, 26], [1894, 26]]) {
+      const w = g.createLinearGradient(0, y0, 0, y0 + h); w.addColorStop(0, '#6b4a2b'); w.addColorStop(1, '#3d2916');
+      g.globalAlpha = 1; g.fillStyle = w; g.fillRect(0, y0, 1080, h);
+    }
+    BOARD = c;
+  }
+  async function load() {
+    const faces = [new FontFace('Craie', `url(${ROOT}Caveat-Variable.ttf)`, { weight: '400 700' }), new FontFace('CraieGras', `url(${ROOT}Kalam-Bold.ttf)`, { weight: '700' })];
+    for (const f of faces) { const ok = await f.load(); document.fonts.add(ok); }
+    await document.fonts.load('700 60px "Craie"', 'AZaz09€'); await document.fonts.load('700 60px "CraieGras"', 'AZaz09€');
+    buildBoard();
+  }
+  function board(ctx) { if (!BOARD) buildBoard(); ctx.drawImage(BOARD, 0, 0); }
+
+  // texte à la craie ; o.t0/o.dur : écrit de gauche à droite (avec le bâton de craie au bout) ; sans t0 : déjà écrit
+  function write(ctx, str, x, y, t, o = {}) {
+    const size = o.size || 64, col = o.color || COL.white, font = o.font || 'Craie', w8 = o.weight || 700;
+    ctx.save(); ctx.font = `${w8} ${size}px "${font}"`; ctx.textBaseline = 'middle';
+    let tw = ctx.measureText(str).width; let sc = 1; if (o.maxWidth && tw > o.maxWidth) { sc = o.maxWidth / tw; }
+    const align = o.align || 'center'; const x0 = align === 'center' ? x - tw * sc / 2 : align === 'right' ? x - tw * sc : x;
+    const p = o.t0 === undefined ? 1 : prog(t, o.t0, o.dur ?? Math.max(0.35, str.length * 0.045));
+    if (p <= 0) { ctx.restore(); return; }
+    ctx.translate(x0, y); ctx.rotate(o.rot ?? (((hash(str) % 7) - 3) * 0.004)); ctx.scale(sc, sc);
+    ctx.beginPath(); ctx.rect(-10, -size, (tw + 20) * p, size * 2); ctx.clip();
+    ctx.fillStyle = pattern(ctx, col); ctx.globalAlpha *= o.alpha ?? 0.96; ctx.fillText(str, 0, 0);
+    ctx.restore();
+    if (p > 0 && p < 1 && !o.noChalk) chalk(ctx, x0 + tw * sc * p, y + size * 0.15);
+  }
+  // petit bâton de craie qui écrit
+  function chalk(ctx, x, y) {
+    ctx.save(); ctx.translate(x + 10, y + 18); ctx.rotate(-0.7);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-4, 4, 64, 18);
+    const g = ctx.createLinearGradient(0, 0, 0, 16); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfcab8');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(0, 0, 62, 16, 5); ctx.fill(); ctx.restore();
+  }
+  // tracé à main levée (points tremblés) dessiné progressivement
+  function path(ctx, pts, t, o = {}) {
+    const col = o.color || COL.white, lw = o.width || 7, seed = o.seed || hash(JSON.stringify(pts.slice(0, 2)));
+    const r = rng(seed), J = o.jitter ?? 2.2; const P = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1]; const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 14));
+      for (let k = 0; k < n; k++) { const u = k / n; P.push([ax + (bx - ax) * u + (r() - 0.5) * J, ay + (by - ay) * u + (r() - 0.5) * J]); }
+    }
+    P.push(pts[pts.length - 1]);
+    const p = o.t0 === undefined ? 1 : prog(t, o.t0, o.dur ?? 0.45); if (p <= 0) return;
+    const m = Math.max(2, Math.ceil(P.length * p));
+    ctx.save(); ctx.strokeStyle = pattern(ctx, col); ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha *= o.alpha ?? 0.92;
+    if (o.dash) ctx.setLineDash(o.dash);
+    ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < m; i++) ctx.lineTo(P[i][0], P[i][1]); ctx.stroke(); ctx.restore();
+  }
+  function line(ctx, x1, y1, x2, y2, t, o = {}) { path(ctx, [[x1, y1], [x2, y2]], t, o); }
+  function underline(ctx, x1, x2, y, t, o = {}) { path(ctx, [[x1, y], [(x1 + x2) / 2, y + 5], [x2, y - 3]], t, o); }
+  function circle(ctx, x, y, rx, ry, t, o = {}) {
+    const pts = []; const n = 40; for (let i = 0; i <= n + 4; i++) { const a = -2.2 + (i / n) * Math.PI * 2; const k = 1 + 0.04 * Math.sin(i * 1.7); pts.push([x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]); }
+    path(ctx, pts, t, { width: 6, jitter: 1.2, dur: 0.5, ...o });
+  }
+  function arrow(ctx, x1, y1, x2, y2, t, o = {}) {
+    path(ctx, [[x1, y1], [(x1 + x2) / 2 + (o.bend || 20), (y1 + y2) / 2 - (o.bend || 20)], [x2, y2]], t, o);
+    const a = Math.atan2(y2 - y1, x2 - x1), L = 34, p = o.t0 === undefined ? 1 : prog(t, (o.t0 || 0) + (o.dur ?? 0.45) * 0.8, 0.15);
+    if (p > 0) { path(ctx, [[x2 - L * Math.cos(a - 0.5), y2 - L * Math.sin(a - 0.5)], [x2, y2], [x2 - L * Math.cos(a + 0.5), y2 - L * Math.sin(a + 0.5)]], t, { ...o, t0: undefined }); }
+  }
+  // remplissage hachuré (comme un coloriage à la craie)
+  function hatch(ctx, x, y, w, h, col, t, o = {}) {
+    const p = o.t0 === undefined ? 1 : prog(t, o.t0, o.dur ?? 0.5); if (p <= 0) return;
+    ctx.save(); ctx.beginPath();
+    if (o.vertical) ctx.rect(x, y + h * (1 - p), w, h * p); else ctx.rect(x, y, w * p, h);
+    ctx.clip();
+    ctx.strokeStyle = pattern(ctx, col); ctx.lineWidth = o.lw || 5; ctx.globalAlpha *= 0.8; const step = o.step || 11;
+    ctx.beginPath(); for (let k = -h; k < w + h; k += step) { ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + h, y); } ctx.stroke(); ctx.restore();
+  }
+  function rect(ctx, x, y, w, h, t, o = {}) { path(ctx, [[x, y], [x + w, y + 2], [x + w - 1, y + h], [x + 1, y + h - 1], [x, y - 2]], t, o); }
+  // drapeaux dessinés à la craie
+  function flagCH(ctx, x, y, s, t, o = {}) {
+    const w = 120 * s; hatch(ctx, x - w / 2, y - w / 2, w, w, COL.red, t, { ...o, step: 8, lw: 6 });
+    const c = w * 0.18, L = w * 0.62; ctx.save(); ctx.fillStyle = pattern(ctx, COL.white); ctx.globalAlpha *= (o.t0 === undefined ? 1 : prog(t, o.t0 + 0.3, 0.2));
+    ctx.fillRect(x - c / 2, y - L / 2, c, L); ctx.fillRect(x - L / 2, y - c / 2, L, c); ctx.restore();
+    rect(ctx, x - w / 2, y - w / 2, w, w, t, { ...o, width: 5, color: COL.white, alpha: 0.7 });
+  }
+  function flagFR(ctx, x, y, s, t, o = {}) {
+    const w = 150 * s, h = 100 * s; const cols = [COL.blue, COL.white, COL.red];
+    cols.forEach((c, i) => hatch(ctx, x - w / 2 + i * w / 3, y - h / 2, w / 3, h, c, t, { ...o, step: 8, lw: 6, t0: o.t0 === undefined ? undefined : o.t0 + i * 0.12 }));
+    rect(ctx, x - w / 2, y - h / 2, w, h, t, { ...o, width: 5, color: COL.white, alpha: 0.7 });
+  }
+  // tablette générique (sans pomme, sans marque)
+  function tablet(ctx, x, y, s, t, o = {}) {
+    const w = 230 * s, h = 320 * s, r = 26 * s;
+    const pts = [[x - w / 2 + r, y - h / 2], [x + w / 2 - r, y - h / 2], [x + w / 2, y - h / 2 + r], [x + w / 2, y + h / 2 - r], [x + w / 2 - r, y + h / 2], [x - w / 2 + r, y + h / 2], [x - w / 2, y + h / 2 - r], [x - w / 2, y - h / 2 + r], [x - w / 2 + r, y - h / 2]];
+    path(ctx, pts, t, { width: 7, ...o });
+    const m = 18 * s; hatch(ctx, x - w / 2 + m, y - h / 2 + m, w - 2 * m, h - 2 * m, o.screen || 'rgba(124,192,255,0.55)', t, { step: 14, lw: 4, t0: o.t0 === undefined ? undefined : o.t0 + 0.3, dur: 0.4 });
+    circle(ctx, x, y - h / 2 + m * 0.55, 4 * s, 4 * s, t, { width: 4, t0: o.t0 === undefined ? undefined : o.t0 + 0.45, dur: 0.1 });
+  }
+  // boîte avec un paquebot dessiné dessus (sans logo)
+  function shipBox(ctx, x, y, s, t, o = {}) {
+    const w = 330 * s, h = 230 * s; rect(ctx, x - w / 2, y - h / 2, w, h, t, { width: 7, ...o });
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.35;
+    // coque
+    path(ctx, [[x - 120 * s, y + 30 * s], [x + 120 * s, y + 30 * s], [x + 98 * s, y + 70 * s], [x - 104 * s, y + 70 * s], [x - 120 * s, y + 30 * s]], t, { width: 6, t0: t1, dur: 0.4 });
+    hatch(ctx, x - 108 * s, y + 52 * s, 210 * s, 16 * s, COL.red, t, { step: 7, lw: 4, t0: t1 === undefined ? undefined : t1 + 0.2, dur: 0.3 });
+    // pont
+    rect(ctx, x - 95 * s, y + 8 * s, 190 * s, 22 * s, t, { width: 5, t0: t1 === undefined ? undefined : t1 + 0.3, dur: 0.3 });
+    // 4 cheminées
+    for (let i = 0; i < 4; i++) {
+      const cx = x - 66 * s + i * 44 * s; hatch(ctx, cx - 10 * s, y - 40 * s, 20 * s, 48 * s, COL.yellow, t, { step: 6, lw: 4, t0: t1 === undefined ? undefined : t1 + 0.45 + i * 0.06, dur: 0.15 });
+      rect(ctx, cx - 10 * s, y - 40 * s, 20 * s, 48 * s, t, { width: 4, t0: t1 === undefined ? undefined : t1 + 0.45 + i * 0.06, dur: 0.15 });
+    }
+    write(ctx, '9090', x + w / 2 - 50 * s, y - h / 2 + 30 * s, t, { size: 34 * s, color: COL.yellow, noChalk: true });
+  }
+  // barrière de douane (descend)
+  function barrier(ctx, x, y, s, k) {
+    rect(ctx, x - 20 * s, y - 10 * s, 40 * s, 200 * s, 0, { width: 6 });
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-1.25 * (1 - k));
+    for (let i = 0; i < 6; i++) hatch(ctx, 10 * s + i * 70 * s, -18 * s, 70 * s, 36 * s, i % 2 ? COL.white : COL.red, 0, { step: 7, lw: 4 });
+    rect(ctx, 10 * s, -18 * s, 420 * s, 36 * s, 0, { width: 5 });
+    ctx.restore();
+  }
+  // enveloppe (envoyer)
+  function envelope(ctx, x, y, s, t, o = {}) {
+    const w = 200 * s, h = 130 * s; rect(ctx, x - w / 2, y - h / 2, w, h, t, { width: 7, ...o });
+    path(ctx, [[x - w / 2, y - h / 2], [x, y + 10 * s], [x + w / 2, y - h / 2]], t, { width: 6, t0: o.t0 === undefined ? undefined : o.t0 + 0.3, dur: 0.3 });
+    arrow(ctx, x + w / 2 + 20 * s, y + 30 * s, x + w / 2 + 120 * s, y - 50 * s, t, { width: 6, t0: o.t0 === undefined ? undefined : o.t0 + 0.5, dur: 0.3, bend: 10 });
+  }
+  // signature en haut à gauche : « je mesure tout » + petit mètre
+  function signature(ctx) {
+    write(ctx, 'je mesure tout', 92, 118, 0, { size: 44, align: 'left', color: COL.yellow, rot: -0.03 });
+    ctx.save(); ctx.translate(372, 106); ctx.rotate(-0.03); rect(ctx, 0, 0, 120, 26, 0, { width: 4, color: COL.yellow, alpha: 0.8 });
+    for (let i = 1; i < 8; i++) line(ctx, i * 15, 0, i * 15, i % 2 ? 9 : 15, 0, { width: 3, color: COL.yellow, alpha: 0.8, jitter: 0.5 });
+    ctx.restore();
+  }
+  // séparation verticale Suisse | France
+  function divider(ctx, t, o = {}) { path(ctx, [[540, 430], [542, 820], [538, 1180]], t, { width: 5, dash: [18, 16], alpha: 0.6, ...o }); }
+  return { COL, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+})();

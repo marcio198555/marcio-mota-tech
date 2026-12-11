@@ -17,6 +17,7 @@ const stillsDir = path.resolve(opt('stillsDir', 'stills'));
 const engine = path.join(__dirname, 'engine.js');
 const chars = path.join(__dirname, 'characters.js');
 const kit = path.join(__dirname, 'kit.js');
+const ardoise = path.join(__dirname, 'ardoise.js');
 
 const IN = '/usr/share/fonts/opentype/inter/';
 const faces = [
@@ -38,6 +39,7 @@ html,body{margin:0;background:#000;overflow:hidden} canvas{display:block}</style
 <script src="file://${engine}"></script>
 <script src="file://${chars}"></script>
 <script src="file://${kit}"></script>
+<script src="file://${ardoise}"></script>
 <script src="file://${scene}"></script>
 <script>
 window.__ready = (async () => { await Promise.all(${JSON.stringify(loads)}.map(f => document.fonts.load(f, 'AZaz09%°🌧👇'))); if (window.SCENE && SCENE.load) await SCENE.load(); return true; })();

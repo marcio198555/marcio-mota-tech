@@ -1,0 +1,22 @@
+{
+ "display": {
+  "s01": "Toi, tu achètes ton iPad Air en Suisse. | Ton pote, lui, file en France.",
+  "s02": "Même modèle, même puce, même mémoire. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "Et à la fin, je te fais | aussi le grand modèle.",
+  "s04": "Boutiques officielles d'Apple. | D'abord le petit : | 11 pouces, 128 Go.",
+  "s05": "En Suisse : 729 francs. | En France : 819 euros.",
+  "s06": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu plus | de 93 centimes.",
+  "s07": "Donc 819 euros… | ça fait presque 764 francs.",
+  "s08": "Ton pote paie presque | 35 francs de plus. | En France !",
+  "s09": "Pourquoi ? Là-bas, | la TVA est à 20 %. | Chez nous, à 8,1 %.",
+  "s10": "Bon. Et le grand, 13 pouces ? | 899 francs en Suisse. | 1019 euros en France.",
+  "s11": "Ça fait 950 francs. | 51 francs de plus | en France.",
+  "s12": "Prix du site Apple, | sans livraison, | au cours du 10 décembre.",
+  "s13": "Moi, je mesure tout. | Toi, envoie-la à celui qui veut | acheter son iPad en France."
+ },
+ "title": "iPad Air : Suisse ou France, qui paie le moins ?",
+ "slug": "ipad-air-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

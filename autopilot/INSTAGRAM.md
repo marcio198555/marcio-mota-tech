@@ -1,4 +1,87 @@
-# Recette 3 des Reels d'essai (depuis le 08.12.2026) — prime sur tout ce qui suit dans ce fichier
+# Recette 4 des Reels d'essai (depuis le 11.12.2026) — prime sur tout ce qui suit dans ce fichier (recettes 1, 2 et 3)
+
+**Note pour la tâche programmée de 10 h 19** : là où son texte dit encore « Recette 2 » (points 1, 3 et 4), il faut lire
+« la Recette 4 ci-dessous » : décision de Marcio du 11.12.2026 (« ta stratégie ne fonctionne pas, change »). Le texte de la
+tâche n'a pas pu être modifié pendant la session du 11.12 (il faut l'accord de Marcio dans un nouveau message).
+
+**Pourquoi** (11.12.2026, Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer… aide-toi de tes
+agents, va regarder sur le web s'il y a des skills… fais vraiment un effort de réflexion pour réussir »).
+
+**Ce que disent nos chiffres** (vidIQ, Reels d'essai seulement, à vie, relevé du 11.12 ; comparer un essai à un essai,
+jamais à un Reel normal) :
+- Recette 1 (fond sombre, voix, question + chiffre dès la 1re seconde, environ 60 s), 21.11 → 03.12 : médiane 324 vues,
+  40 % de passages, 8 Reels sur 29 au-dessus de 1 000 vues.
+  **Famille « Suisse ou France » : 5 sur 6 au-dessus de 1 000 vues** (couteau suisse 1 390 vues et 21 % de passages,
+  le meilleur jamais mesuré ; BILLY 1 246 ; AirPods 1 154 ; Thermomix 1 145 ; les deux échecs : KALLAX 417, 2e IKEA de
+  la semaine, et Spotify 155, un abonnement et pas un objet).
+- Recette 2 (illustrations 3D claires) : médiane 148 vues, 58 % de passages.
+- Recette 3 (vraies vidéos de Marcio déjà publiées, remontées) : médiane 110 vues, 57 % de passages. **Explication
+  officielle** : le Centre d'aide Instagram dit qu'un Reel d'essai « may get limited reach if Instagram detects that
+  you've previously shared the same content » (https://help.instagram.com/1013292530224018) ; Adam Mosseri a annoncé en
+  octobre 2026 qu'Instagram sévit contre les essais répétés du même contenu. **Ne plus jamais republier une vidéo déjà
+  publiée, même celle de Marcio.**
+- Le thème est validé ailleurs (vidIQ, recherche d'exceptions du 11.12, comptes romands et français) : comparaisons
+  France/Suisse en écran partagé avec drapeaux et chiffres qui s'additionnent (« Le même métier » 1,1 M de vues, 541 fois la
+  médiane du compte ; infirmier France/Suisse 179 000 ; classement des stations de ski France/Suisse 1,7 M ; prix de
+  l'iPhone Dubaï/France 564 000 sur TikTok).
+- Ce qu'Instagram regarde pour les non-abonnés (fiche Meta « Reels chaining », mise à jour 11.11.2025, et Mosseri) :
+  le temps regardé, les **envois** (plus importants pour les non-abonnés), les j'aime, et la part de gens qui passent
+  avant 2–3 s. Règle du 02.12.2026 : un contenu IA réaliste non déclaré (y compris une voix réaliste) n'est plus
+  recommandé, et le compte entier peut l'être s'il recommence → `isAiGenerated` true pour toute voix de synthèse.
+
+**Plus humain, moins « IA »** (11.12.2026, Marcio : « Je veux que le contenu soit plus humanoïde pour ne pas ressembler
+à tous les autres contenus faits par d'autres intelligences artificielles ») :
+- **Style « Le tableau de Marcio »** : tout est écrit et dessiné à la craie sur une ardoise, comme si quelqu'un faisait
+  le calcul devant toi (`render/ardoise.js`, objet `ARD` : craie granuleuse, écriture qui se trace avec le bâton de craie,
+  cercles et flèches à main levée, drapeaux et objets dessinés, signature « je mesure tout » avec un petit mètre).
+  Polices manuscrites libres Caveat et Kalam (OFL, `assets/fonts/`). Plus d'emoji 3D, plus de fond « tableau de bord »,
+  plus d'illustrations IA. Bruits de craie générés (`tools/sfx_craie.py`, `tools/make_cues_craie.py`).
+- **Voix** : Chatterbox avec une **vraie voix humaine de référence** (voix d'homme française « fabieng », donnée par
+  Kyutai sous licence CC0 : https://huggingface.co/kyutai/tts-voices, dossier `unmute-prod-website/` ; fichier
+  `bridge/out/ref_fabieng.wav`), `exaggeration` 0,65, `cfg` 0,4. Toujours « Voix de synthèse » et `isAiGenerated` true.
+- **Texte parlé, pas lu** : phrases courtes, « je » et « toi », réactions naturelles (« J'ai fait le calcul. »,
+  « Attends. », « Bon. », « Là, ton voisin gagne. »), mots romands (septante, nonante), jamais d'anecdote inventée.
+  Fin signature : « Moi, je mesure tout. Toi, envoie-la à celui qui … ». Éviter les tics d'IA : « Le saviez-vous ? »,
+  « Voici pourquoi », « Dans cette vidéo », « incroyable », listes génériques.
+
+**La recette** :
+1. **Sujet : toujours « Suisse ou France : qui paie le moins ? »** sur un objet très connu, même numéro d'article,
+   prix des boutiques officielles de la marque, TVA comprise, cours du jour de la BNS. Jusqu'au 24.12 : des cadeaux de
+   Noël. Priorité aux surprises : un produit suisse moins cher en France (comme le couteau suisse), ou la Suisse moins
+   chère qu'on croit (comme l'iPhone 17), ou un piège (la TVA suisse à la douane au-dessus de 150 francs, OFDF).
+   Jamais un abonnement ou un service ; jamais la même marque deux fois en 7 jours ; jamais une marque qui a offert un
+   produit à Marcio (`r_queue.json`). Idées à vérifier (boutiques officielles CH et FR) : Nespresso (machine ou capsules),
+   Lindt, Swatch, Dyson, Apple Watch, iPad, MacBook Air, Samsung Galaxy, Sonos, Bose, GoPro, Philips Hue, KitchenAid,
+   De'Longhi, autres LEGO, IKEA (pas avant le 18.12), Garmin. Si aucun prix officiel n'est lisible des deux côtés :
+   « le chiffre de la boîte » sur un produit très connu (931 Go sous Windows, SSD 7 000 Mo/s, HDR 1000 : environ 1 150
+   à 1 190 vues), jamais un sujet IA « dedans » ou « quelqu'un chez toi » de la recette 2.
+   Une fois par semaine au plus, essai « le même panier » (3 à 5 objets du même rayon, total Suisse contre France), sur
+   le modèle « Le même métier ».
+2. **Les 2 premières secondes (3 couches)** : image = ardoise partagée en deux, drapeau suisse / drapeau français,
+   l'objet dessiné en grand des deux côtés, « ? CHF » et « ? € » qui battent ; titre en haut ≤ 6 mots (« Ton iPad en
+   France ? ») ; voix dès 0,12 s avec **le duel** (prouvé : 7 sur 7 des meilleurs Reels, `learnings.md`) : « Toi, tu
+   l'achètes en Suisse. Ton pote / ton voisin, en France. », puis « Même …, même … Qui paie le moins ? J'ai fait le
+   calcul. » en s02. **Un premier changement à l'image avant 1,5 s** (« Qui paie le moins ? » s'écrit à la craie).
+   La réponse jamais avant le dernier tiers. (« Quelqu'un chez toi… » : 118 à 151 vues en recette 2, à éviter.)
+3. **50 à 60 s**, 13 segments, 140 à 170 mots, `TGT=58` (tempo 1,1 au plus ; sinon raccourcir le texte). Un plan par
+   phrase, chiffres écrits par le moteur, calcul ligne à ligne, tampon vert (moins cher) ou rouge (plus cher).
+4. **Fin** : la voix dit « Envoie-la à celui qui … » (personne précise, liée au sujet), carte « ENVOIE-LA », puis
+   **retour à l'image 0** pendant 0,6 s pour que la vidéo boucle. Plus de carte « Abonne-toi » (les Reels « envoi »
+   faisaient 1 007 vues de médiane contre 218 pour « abonnement », bilan du 30.11).
+5. **Légende** : ligne 1 = la question avec les mots-clés (objet + Suisse + France) ; un paragraphe de faits avec
+   leurs sources et la date ; « Voix de synthèse. » ; « Envoie-la à celui qui … » ; 4 à 5 hashtags.
+6. Modèles : `days/day130` (iPad Air, la Suisse gagne) et `days/day131` (LEGO Titanic, la France gagne mais la
+   douane reprend une partie). Faits dans `days/dayNN/facts.md`, voix Chatterbox avec `ref_fabieng.wav` (ci-dessus),
+   Whisper, contrôle par un agent neuf, Cloudinary. Un sujet déjà fait (liste : iPhone 17, Switch 2, Netflix, AirPods
+   Pro 3, Spotify, Thermomix, BILLY, KALLAX, couteau suisse, kWh de la machine à laver) ne revient pas, même mis à jour.
+7. Skills installés dans `autopilot/skills/` (MIT) : lire `viral-hooks` avant d'écrire s01–s03 et
+   `viral-captions-and-ctas` avant la légende ; nos chiffres priment sur leurs conseils.
+8. **Jugement le lundi 21.12** (quand 6 à 10 Reels de la recette 4 auront 3 jours) : on garde si la médiane dépasse
+   800 vues ou si 2 Reels sur 6 dépassent 1 000 vues ; on regarde aussi la part de passages (objectif < 35 %) et les
+   envois. Sinon : la moitié des Reels en « le chiffre de la boîte » et un nouveau test d'accroche.
+9. r126 et r127 (reprises de vraies vidéos) passent « en pause » ; la recette 3 est arrêtée.
+
+# Recette 3 des Reels d'essai (du 08.12 au 11.12.2026, arrêtée : reprises = portée limitée par Instagram)
 
 **Pourquoi** (08.12.2026, Marcio : « Tes reels d'essai ne marchent pas, change de stratégie pour les reels d'essai »).
 Chiffres vidIQ du 08.12 (Reels publiés du 08.11 au 08.12, à vie) :
