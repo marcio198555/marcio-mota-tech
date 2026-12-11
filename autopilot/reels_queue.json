@@ -1028,10 +1028,12 @@
    "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1796895835/tiktok-autopilot/reels/r124_temtop_w100.mp4",
    "isAiGenerated": true,
    "caption": "Je déballe une station météo… qui mesure aussi l'air de mon appart.\nPublicité · partenariat avec @temtopaqm\n\nDehors, le capteur suit le vent et sa direction, la pluie, les UV, l'ensoleillement et la pression. Dedans, la station mesure PM2.5, PM10, CO2, COV, température et humidité, avec un indice de qualité de l'air en temps réel. Écran tactile HD de 7 pouces, liaison sans fil LoRa jusqu'à 1000 m en terrain dégagé.\n\nEnvoie-la à celui qui n'ouvre jamais la fenêtre.\n\n#temtop #stationmeteo #testproduit #suisseromande #jemesuretout",
-   "statut": "en attente",
+   "statut": "publié",
    "cta": "envoi",
    "recette": 3,
-   "note": "Voix d'origine de la vidéo gardée ; on ne sait pas si c'est la voix de Marcio ou une voix de synthèse : isAiGenerated true par prudence."
+   "note": "Voix d'origine de la vidéo gardée ; on ne sait pas si c'est la voix de Marcio ou une voix de synthèse : isAiGenerated true par prudence.",
+   "publie_le": "2026-12-11T10:24+01:00",
+   "permalink": "https://www.instagram.com/reel/DgzZklWRa8K/"
   },
   {
    "id": "r125",
