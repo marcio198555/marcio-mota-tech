@@ -1,0 +1,22 @@
+{
+ "job": "a00_reftest",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Toi, tu achètes ton aïe-pad en Suisse. Ton pote, lui, file en France.",
+   "file": "s01.wav",
+   "duration": 6.12,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même puce, même mémoire. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 5.08,
+   "rate": 24000
+  }
+ ],
+ "total": 11.2
+}
