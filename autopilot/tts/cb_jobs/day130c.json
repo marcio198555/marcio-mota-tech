@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu plus de nonante-trois centimes."
+  },
+  {
+   "id": "s08",
+   "text": "Ton pote paie presque trente-cinq francs de plus, en France !"
+  }
+ ]
+}
