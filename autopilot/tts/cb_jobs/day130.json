@@ -1,0 +1,63 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Toi, tu achètes ton aïe-pad Air en Suisse. Ton pote, lui, file en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même puce, même mémoire. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et à la fin, je te fais aussi le grand modèle."
+  },
+  {
+   "id": "s04",
+   "text": "Boutiques officielles d'Apple. D'abord le petit : onze pouces, cent vingt-huit gigas."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : sept cent vingt-neuf francs. En France : huit cent dix-neuf euros."
+  },
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu plus de nonante-trois centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc huit cent dix-neuf euros… ça fait presque sept cent soixante-quatre francs."
+  },
+  {
+   "id": "s08",
+   "text": "Ton pote paie presque trente-cinq francs de plus. En France !"
+  },
+  {
+   "id": "s09",
+   "text": "Pourquoi ? Là-bas, la TVA est à vingt pour cent. Chez nous, à huit virgule un."
+  },
+  {
+   "id": "s10",
+   "text": "Bon. Et le grand, treize pouces ? Huit cent nonante-neuf francs en Suisse. Mille dix-neuf euros en France."
+  },
+  {
+   "id": "s11",
+   "text": "Ça fait neuf cent cinquante francs. Cinquante et un francs de plus en France."
+  },
+  {
+   "id": "s12",
+   "text": "Prix du site Apple, sans livraison, au cours du dix décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui veut acheter son aïe-pad en France."
+  }
+ ]
+}
