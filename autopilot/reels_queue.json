@@ -1071,6 +1071,28 @@
    "cta": "envoi",
    "recette": 3,
    "note": "Son d'origine remplacé par une musique libre (synth.py bed). En pause le 11.12.2026 (recette 4) : reprise d'une vidéo déjà publiée, portée limitée par Instagram pour les Reels d'essai déjà partagés (Centre d'aide)."
+  },
+  {
+   "id": "day130",
+   "prevu": "2026-12-12T11:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797003531/tiktok-autopilot/reels/day130_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "iPad Air : même modèle, Suisse ou France, qui paie le moins ?\n\nBoutiques officielles Apple, TVA comprise, puce M4, Wi-Fi, 128 Go (page Apple Suisse du 03.12.2026, page Apple France du 11.12.2026) : 11 pouces 729.00 CHF en Suisse, 819,00 € en France ; 13 pouces 899.00 CHF en Suisse, 1 019,00 € en France. Au cours de la Banque nationale suisse du 10.12.2026 (1 € = 0,9326 CHF) : 819 € = 763.80 CHF (+34.80 CHF en France) et 1 019 € = 950.32 CHF (+51.32 CHF en France). TVA : 20 % en France, 8,1 % en Suisse. Livraison non comprise.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui veut acheter son iPad en France.\n\n#ipad #suissefrance #bonplan #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise"
+  },
+  {
+   "id": "day131",
+   "prevu": "2026-12-12T19:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797003534/tiktok-autopilot/reels/day131_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "LEGO Titanic pour Noël : Suisse ou France, qui paie le moins ?\n\nSite officiel LEGO (11.12.2026), set 10294, 9090 pièces : 719,00 CHF en Suisse, 679,99 € en France. Au cours de la Banque nationale suisse du 10.12.2026 (1 € = 0,9326 CHF) : 679,99 € = 634.16 CHF, soit 84.84 CHF de moins en France. Mais au-dessus de 150 francs, la TVA suisse de 8,1 % est due à la douane sur la valeur totale (Office fédéral de la douane et de la sécurité des frontières) : environ 51.37 CHF. Économie restante : environ 33.47 CHF, sans détaxe, sans livraison ni trajet. Les deux sites annoncent le set en réapprovisionnement.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui fait ses cadeaux de Noël en France.\n\n#lego #legotitanic #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise"
   }
  ]
 }
