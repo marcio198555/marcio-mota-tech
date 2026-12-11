@@ -67,15 +67,17 @@ def hook_png(text, path, y0=330):
     size = 84
     while True:
         f = ImageFont.truetype(FONT, size)
-        words, lines, cur = text.split(), [], ""
-        for wd in words:
-            t = (cur + " " + wd).strip()
-            if d.textlength(t, font=f) <= 920:
-                cur = t
-            else:
-                lines.append(cur)
-                cur = wd
-        lines.append(cur)
+        lines = []
+        for part in text.split("|"):  # « | » = retour à la ligne forcé
+            cur = ""
+            for wd in part.split():
+                t = (cur + " " + wd).strip()
+                if d.textlength(t, font=f) <= 920:
+                    cur = t
+                else:
+                    lines.append(cur)
+                    cur = wd
+            lines.append(cur)
         if len(lines) <= 3 or size <= 56:
             break
         size -= 6
