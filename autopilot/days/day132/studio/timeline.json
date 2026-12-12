@@ -1,0 +1,96 @@
+{
+ "duration": 63.184,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La montre de course Garmin, pour Noël. Toi, tu l'achètes en Suisse. Ton pote, lui, file en France.",
+   "start": 0.12,
+   "end": 5.79,
+   "display": "La montre de course Garmin, pour Noël. | Toi, tu l'achètes en Suisse. | Ton pote, lui, file en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même référence, même boîtier, même bracelet. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.89,
+   "end": 10.419,
+   "display": "Même référence, même boîtier, | même bracelet. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et à la fin, il y a une promo de Noël qui creuse l'écart.",
+   "start": 10.519,
+   "end": 13.75,
+   "display": "Et à la fin, il y a | une promo de Noël | qui creuse l'écart."
+  },
+  {
+   "id": "s04",
+   "text": "Boutiques officielles de Garmin, des deux côtés. D'abord, le prix normal.",
+   "start": 13.85,
+   "end": 17.531,
+   "display": "Boutiques officielles de Garmin, | des deux côtés. | D'abord, le prix normal."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : trois cent cinquante-neuf francs nonante. En France : quatre cent dix-neuf euros nonante-neuf.",
+   "start": 17.631,
+   "end": 23.277,
+   "display": "En Suisse : 359.90 francs. | En France : 419,99 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu moins de nonante-trois centimes.",
+   "start": 23.377,
+   "end": 29.449,
+   "display": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu moins | de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc quatre cent dix-neuf euros nonante-neuf… ça fait trois cent quatre-vingt-neuf francs septante et un.",
+   "start": 29.549,
+   "end": 34.791,
+   "display": "Donc 419,99 euros… | ça fait 389.71 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, c'est toi qui gagnes. Presque trente francs de moins. En Suisse !",
+   "start": 34.891,
+   "end": 38.356,
+   "display": "Là, c'est toi qui gagnes. | Presque 30 francs de moins. | En Suisse !"
+  },
+  {
+   "id": "s09",
+   "text": "Pourquoi ? En France, la té-vé-a est à vingt pour cent. Chez nous, à huit virgule un.",
+   "start": 38.456,
+   "end": 43.741,
+   "display": "Pourquoi ? En France, | la TVA est à 20 %. | Chez nous, à 8,1 %."
+  },
+  {
+   "id": "s10",
+   "text": "Mais attends. En ce moment, Garmin Suisse fait une remise de cinquante francs.",
+   "start": 43.841,
+   "end": 47.514,
+   "display": "Mais attends. En ce moment, | Garmin Suisse fait une remise | de 50 francs."
+  },
+  {
+   "id": "s11",
+   "text": "Trois cent neuf francs nonante. Ton pote paie presque quatre-vingts francs de plus.",
+   "start": 47.614,
+   "end": 51.722,
+   "display": "309.90 francs. | Ton pote paie presque | 80 francs de plus."
+  },
+  {
+   "id": "s12",
+   "text": "Prix des sites Garmin, sans livraison, promo jusqu'au vingt-sept décembre, au cours du onze décembre.",
+   "start": 51.822,
+   "end": 57.485,
+   "display": "Prix des sites Garmin, | sans livraison, | promo jusqu'au 27 décembre, | au cours du 11 décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la donc à celui qui veut acheter sa montre en France.",
+   "start": 57.585,
+   "end": 62.884,
+   "display": "Moi, je mesure tout. | Toi, envoie-la donc à celui qui veut | acheter sa montre en France."
+  }
+ ]
+}

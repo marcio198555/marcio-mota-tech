@@ -1,0 +1,22 @@
+{
+ "display": {
+  "s01": "Le mousseur à lait Nespresso, pour Noël. | Toi, tu l'achètes en Suisse. | Ton voisin, lui, en France.",
+  "s02": "Même Aeroccino 3, même couleur, | même taille. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "Et attention : Nespresso, | c'est une marque suisse. | Ça va compter.",
+  "s04": "Boutiques officielles de Nespresso, | des deux côtés.",
+  "s05": "En Suisse : 89 francs. | En France : 79 euros, | plus 36 centimes d'éco-participation.",
+  "s06": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu moins | de 93 centimes.",
+  "s07": "Donc 79,36 euros… | ça fait 73.64 francs.",
+  "s08": "Là, ton voisin gagne. | Plus de 15 francs de moins. | En France !",
+  "s09": "Bon. Une marque suisse… | plus chère en Suisse. | De plus de 20 %.",
+  "s10": "Et la douane ? | Jusqu'à 150 francs, | pas de TVA suisse à payer.",
+  "s11": "À une condition : | que tous ses achats du jour | ne dépassent pas 150 francs.",
+  "s12": "Les prix viennent des sites Nespresso, | sans livraison, | au cours du 11 décembre.",
+  "s13": "Moi, je mesure tout. | Toi, envoie-la à celui qui boit | son cappuccino tous les matins."
+ },
+ "title": "Mousseur Nespresso : Suisse ou France, qui paie le moins ?",
+ "slug": "nespresso-aeroccino-3-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

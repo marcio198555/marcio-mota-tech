@@ -1,0 +1,96 @@
+{
+ "duration": 63.172,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le mousseur à lait Nespresso, pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "start": 0.12,
+   "end": 6.316,
+   "display": "Le mousseur à lait Nespresso, pour Noël. | Toi, tu l'achètes en Suisse. | Ton voisin, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même Aéro-tchino trois, même couleur, même taille. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 6.416,
+   "end": 11.411,
+   "display": "Même Aeroccino 3, même couleur, | même taille. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et attention : Nespresso, c'est une marque suisse. Ça va compter.",
+   "start": 11.511,
+   "end": 15.778,
+   "display": "Et attention : Nespresso, | c'est une marque suisse. | Ça va compter."
+  },
+  {
+   "id": "s04",
+   "text": "Boutiques officielles de Nespresso, des deux côtés.",
+   "start": 15.878,
+   "end": 18.983,
+   "display": "Boutiques officielles de Nespresso, | des deux côtés."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : quatre-vingt-neuf francs. En France : septante-neuf euros, plus trente-six centimes d'éco-participation.",
+   "start": 19.083,
+   "end": 24.589,
+   "display": "En Suisse : 89 francs. | En France : 79 euros, | plus 36 centimes d'éco-participation."
+  },
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu moins de nonante-trois centimes.",
+   "start": 24.689,
+   "end": 30.681,
+   "display": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu moins | de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc septante-neuf euros trente-six… ça fait septante-trois francs soixante-quatre.",
+   "start": 30.781,
+   "end": 35.782,
+   "display": "Donc 79,36 euros… | ça fait 73.64 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Plus de quinze francs de moins. En France !",
+   "start": 35.882,
+   "end": 40.257,
+   "display": "Là, ton voisin gagne. | Plus de 15 francs de moins. | En France !"
+  },
+  {
+   "id": "s09",
+   "text": "Bon. Une marque suisse… plus chère en Suisse. De plus de vingt pour cent.",
+   "start": 40.357,
+   "end": 44.255,
+   "display": "Bon. Une marque suisse… | plus chère en Suisse. | De plus de 20 %."
+  },
+  {
+   "id": "s10",
+   "text": "Et la douane ? Jusqu'à cent cinquante francs, pas de té-vé-a suisse à payer.",
+   "start": 44.355,
+   "end": 49.178,
+   "display": "Et la douane ? | Jusqu'à 150 francs, | pas de TVA suisse à payer."
+  },
+  {
+   "id": "s11",
+   "text": "À une condition : que tous ses achats du jour ne dépassent pas cent cinquante francs.",
+   "start": 49.278,
+   "end": 53.778,
+   "display": "À une condition : | que tous ses achats du jour | ne dépassent pas 150 francs."
+  },
+  {
+   "id": "s12",
+   "text": "Les prix viennent des sites Nespresso, sans livraison, au cours du onze décembre.",
+   "start": 53.878,
+   "end": 58.572,
+   "display": "Les prix viennent des sites Nespresso, | sans livraison, | au cours du 11 décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui boit son cappuccino tous les matins.",
+   "start": 58.672,
+   "end": 62.872,
+   "display": "Moi, je mesure tout. | Toi, envoie-la à celui qui boit | son cappuccino tous les matins."
+  }
+ ]
+}

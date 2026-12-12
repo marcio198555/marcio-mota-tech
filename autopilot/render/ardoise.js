@@ -165,6 +165,29 @@ window.ARD = (function () {
     ctx.restore();
   }
   // séparation verticale Suisse | France
-  function divider(ctx, t, o = {}) { path(ctx, [[540, 430], [542, 820], [538, 1180]], t, { width: 5, dash: [18, 16], alpha: 0.6, ...o }); }
-  return { COL, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+  function divider(ctx, t, o = {}) { path(ctx, [[540, 430], [542, 820], [538, o.y2 || 1180]], t, { width: 5, dash: [18, 16], alpha: 0.6, ...o }); }
+  // montre de sport ronde (sans logo) : boîtier, lunette, bracelet, écran avec une courbe de course
+  function watch(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    rect(ctx, x - 55 * s, y - 230 * s, 110 * s, 120 * s, t, { width: 6, ...o });
+    rect(ctx, x - 55 * s, y + 110 * s, 110 * s, 120 * s, t, { width: 6, ...o });
+    for (let i = 0; i < 4; i++) { line(ctx, x - 40 * s, y + 140 * s + i * 22 * s, x + 40 * s, y + 140 * s + i * 22 * s, t, { width: 3, alpha: 0.6, t0: t2, dur: 0.2 }); }
+    circle(ctx, x, y, 125 * s, 125 * s, t, { width: 8, t0: t1, dur: 0.45 });
+    circle(ctx, x, y, 100 * s, 100 * s, t, { width: 4, t0: t1, dur: 0.45 });
+    hatch(ctx, x - 62 * s, y - 62 * s, 124 * s, 124 * s, o.screen || 'rgba(124,192,255,0.45)', t, { step: 12, lw: 3, t0: t2, dur: 0.4 });
+    path(ctx, [[x - 60 * s, y + 20 * s], [x - 30 * s, y - 10 * s], [x, y + 15 * s], [x + 25 * s, y - 35 * s], [x + 60 * s, y - 5 * s]], t, { width: 5, color: COL.yellow, t0: t2, dur: 0.4 });
+    for (const dy of [-55, 55]) rect(ctx, x + 125 * s, y + dy * s - 12 * s, 18 * s, 24 * s, t, { width: 4, t0: t2, dur: 0.15 });
+  }
+  // mousseur à lait (pot cylindrique sans anse, couvercle, socle) sans logo
+  function frother(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const w = 150 * s, h = 270 * s;
+    path(ctx, [[x - w / 2, y - h / 2], [x - w / 2 + 4 * s, y + h / 2], [x + w / 2 - 4 * s, y + h / 2], [x + w / 2, y - h / 2]], t, { width: 7, ...o });
+    rect(ctx, x - w / 2 - 12 * s, y - h / 2 - 34 * s, w + 24 * s, 34 * s, t, { width: 6, t0: t1, dur: 0.3 });
+    rect(ctx, x - 16 * s, y - h / 2 - 54 * s, 32 * s, 20 * s, t, { width: 5, t0: t1, dur: 0.2 });
+    rect(ctx, x - w / 2 - 25 * s, y + h / 2, w + 50 * s, 40 * s, t, { width: 6, t0: t2, dur: 0.3 });
+    hatch(ctx, x - w / 2 + 10 * s, y - h / 2 + 20 * s, w - 20 * s, 70 * s, 'rgba(255,255,255,0.55)', t, { step: 9, lw: 4, t0: t2, dur: 0.35 });
+    circle(ctx, x, y + h / 2 + 20 * s, 8 * s, 8 * s, t, { width: 4, color: COL.red, t0: t2, dur: 0.1 });
+  }
+  return { COL, watch, frother, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();
