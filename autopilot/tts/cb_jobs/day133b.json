@@ -1,0 +1,23 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s05",
+   "text": "En Suisse : quatre-vingt-neuf francs. En France : septante-neuf euros, plus trente-six centimes d'éco-participation."
+  },
+  {
+   "id": "s10",
+   "text": "Et la douane ? Sous cent cinquante francs, pas de té-vé-a suisse à payer."
+  },
+  {
+   "id": "s12",
+   "text": "Prix des sites Nespresso, sans livraison, au cours du onze décembre."
+  }
+ ]
+}

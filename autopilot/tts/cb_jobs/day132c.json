@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s09",
+   "text": "Pourquoi ? En France, la té-vé-a est à vingt pour cent. Chez nous, à huit virgule un."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la… à celui qui veut acheter sa montre de course en France."
+  }
+ ]
+}
