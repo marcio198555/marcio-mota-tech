@@ -1,0 +1,22 @@
+{
+ "job": "day132b",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s09",
+   "text": "Pourquoi ? En France, la té-vé-a est à vingt pour cent. Chez nous, à huit virgule un.",
+   "file": "s09.wav",
+   "duration": 6.72,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la… à celui qui veut acheter sa montre de course en France.",
+   "file": "s13.wav",
+   "duration": 6.6,
+   "rate": 24000
+  }
+ ],
+ "total": 13.32
+}
