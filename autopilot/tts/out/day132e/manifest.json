@@ -1,0 +1,15 @@
+{
+ "job": "day132e",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s03",
+   "text": "Et à la fin, il y a une promo de Noël qui creuse l'écart.",
+   "file": "s03.wav",
+   "duration": 4.68,
+   "rate": 24000
+  }
+ ],
+ "total": 4.68
+}
