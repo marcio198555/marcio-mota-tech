@@ -362,3 +362,9 @@ autopilot/vo/day131b_s13.wav
 autopilot/vo/day131c_s13.wav
 autopilot/vo/day132_vo.wav
 autopilot/vo/day133_vo.wav
+autopilot/vo/day132b_s09.wav
+autopilot/vo/day132b_s13.wav
+autopilot/vo/day132c_s09.wav
+autopilot/vo/day132c_s13.wav
+autopilot/vo/day132d_s03.wav
+autopilot/vo/day132e_s03.wav
