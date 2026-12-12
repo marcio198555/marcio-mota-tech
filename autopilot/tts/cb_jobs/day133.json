@@ -1,0 +1,63 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le mousseur à lait Nespresso, pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même Aéro-tchino trois, même couleur, même taille. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et attention : Nespresso, c'est une marque suisse. Ça va compter."
+  },
+  {
+   "id": "s04",
+   "text": "Boutiques officielles de Nespresso, des deux côtés."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : quatre-vingt-neuf francs. En France : septante-neuf euros, plus trente-six centimes d'éco-participation."
+  },
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu moins de nonante-trois centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc septante-neuf euros trente-six… ça fait septante-trois francs soixante-quatre."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Plus de quinze francs de moins. En France !"
+  },
+  {
+   "id": "s09",
+   "text": "Bon. Une marque suisse… plus chère en Suisse. De plus de vingt pour cent."
+  },
+  {
+   "id": "s10",
+   "text": "Et la douane ? Sous cent cinquante francs, pas de TVA suisse à payer."
+  },
+  {
+   "id": "s11",
+   "text": "À une condition : que tous ses achats du jour restent sous cent cinquante francs."
+  },
+  {
+   "id": "s12",
+   "text": "Prix des sites Nespresso, sans livraison, au cours du onze décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui boit son cappuccino tous les matins."
+  }
+ ]
+}
