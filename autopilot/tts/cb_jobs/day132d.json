@@ -1,0 +1,15 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s03",
+   "text": "Et à la fin, il y a une promo de Noël qui creuse l'écart."
+  }
+ ]
+}

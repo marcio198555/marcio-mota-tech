@@ -1,0 +1,27 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s10",
+   "text": "Et la douane ? Jusqu'à cent cinquante francs, pas de té-vé-a suisse à payer."
+  },
+  {
+   "id": "s11",
+   "text": "À une condition : que tous ses achats du jour ne dépassent pas cent cinquante francs."
+  },
+  {
+   "id": "s12",
+   "text": "Les prix viennent des sites Nespresso, sans livraison, au cours du onze décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la… à celui qui achète tout son café en Suisse."
+  }
+ ]
+}
