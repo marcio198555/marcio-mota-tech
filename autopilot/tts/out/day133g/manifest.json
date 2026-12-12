@@ -1,0 +1,15 @@
+{
+ "job": "day133g",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la donc à celui qui achète tout son café en Suisse.",
+   "file": "s13.wav",
+   "duration": 6.84,
+   "rate": 24000
+  }
+ ],
+ "total": 6.84
+}
