@@ -360,3 +360,4 @@ autopilot/vo/day130c_s06.wav
 autopilot/vo/day130c_s08.wav
 autopilot/vo/day131b_s13.wav
 autopilot/vo/day131c_s13.wav
+autopilot/vo/day132_vo.wav
