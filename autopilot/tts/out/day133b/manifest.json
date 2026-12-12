@@ -1,0 +1,29 @@
+{
+ "job": "day133b",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s05",
+   "text": "En Suisse : quatre-vingt-neuf francs. En France : septante-neuf euros, plus trente-six centimes d'éco-participation.",
+   "file": "s05.wav",
+   "duration": 6.84,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Et la douane ? Sous cent cinquante francs, pas de té-vé-a suisse à payer.",
+   "file": "s10.wav",
+   "duration": 5.48,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Prix des sites Nespresso, sans livraison, au cours du onze décembre.",
+   "file": "s12.wav",
+   "duration": 6.2,
+   "rate": 24000
+  }
+ ],
+ "total": 18.52
+}
