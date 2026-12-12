@@ -1,0 +1,99 @@
+{
+ "job": "day132",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La montre de course Garmin, pour Noël. Toi, tu l'achètes en Suisse. Ton pote, lui, file en France.",
+   "file": "s01.wav",
+   "duration": 7.52,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même référence, même boîtier, même bracelet. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 5.88,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Et à la fin, il y a une promo de Noël qui change tout.",
+   "file": "s03.wav",
+   "duration": 4.6,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Boutiques officielles de Garmin, des deux côtés. D'abord, le prix normal.",
+   "file": "s04.wav",
+   "duration": 4.68,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : trois cent cinquante-neuf francs nonante. En France : quatre cent dix-neuf euros nonante-neuf.",
+   "file": "s05.wav",
+   "duration": 7.72,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Le cours du jour de la Banque nationale suisse : un euro, c'est un peu moins de nonante-trois centimes.",
+   "file": "s06.wav",
+   "duration": 8.04,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Donc quatre cent dix-neuf euros nonante-neuf… ça fait trois cent quatre-vingt-neuf francs septante et un.",
+   "file": "s07.wav",
+   "duration": 6.72,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Là, c'est toi qui gagnes. Presque trente francs de moins. En Suisse !",
+   "file": "s08.wav",
+   "duration": 5.08,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Pourquoi ? En France, la TVA est à vingt pour cent. Chez nous, à huit virgule un.",
+   "file": "s09.wav",
+   "duration": 5.36,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Mais attends. En ce moment, Garmin Suisse fait une remise de cinquante francs.",
+   "file": "s10.wav",
+   "duration": 5.6,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Trois cent neuf francs nonante. Ton pote paie presque quatre-vingts francs de plus.",
+   "file": "s11.wav",
+   "duration": 5.44,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Prix des sites Garmin, sans livraison, promo jusqu'au vingt-sept décembre, au cours du onze décembre.",
+   "file": "s12.wav",
+   "duration": 7.24,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui veut acheter sa montre de course en France.",
+   "file": "s13.wav",
+   "duration": 6.4,
+   "rate": 24000
+  }
+ ],
+ "total": 80.28
+}
