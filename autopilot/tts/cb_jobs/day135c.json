@@ -1,0 +1,15 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s11",
+   "text": "Il lui reste environ quarante-huit francs d'économie. Sans compter le trajet."
+  }
+ ]
+}
