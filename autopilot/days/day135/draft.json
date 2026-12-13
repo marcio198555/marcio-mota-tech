@@ -1,0 +1,22 @@
+{
+ "display": {
+  "s01": "Le robot pâtissier KitchenAid, pour Noël. | Toi, tu l'achètes en Suisse. | Ton voisin, lui, en France.",
+  "s02": "Même Artisan, 4,7 litres, | même couleur crème. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "Et à la fin, | la douane va s'en mêler.",
+  "s04": "Sites officiels de KitchenAid, | des deux côtés.",
+  "s05": "En Suisse : 619 francs. | En France : 569 euros.",
+  "s06": "Le cours du jour de la Banque nationale suisse : | 1 euro, c'est un peu moins | de 93 centimes.",
+  "s07": "Donc 569 euros, | ça fait 527.98 francs.",
+  "s08": "Là, ton voisin gagne. | Plus de 91 francs de moins.",
+  "s09": "Mais attends. | Au-dessus de 150 francs, | la douane lui demande la TVA suisse.",
+  "s10": "8,1 %. | 42.77 francs.",
+  "s11": "Il lui reste environ 48.25 francs | d'économie. | Sans compter le trajet.",
+  "s12": "Les prix viennent des sites KitchenAid, | sans livraison, | au cours du 11 décembre.",
+  "s13": "Moi, je mesure tout. | Toi, envoie-la à celui qui fait | des gâteaux tout le week-end."
+ },
+ "title": "Robot KitchenAid : Suisse ou France, qui paie le moins ?",
+ "slug": "kitchenaid-artisan-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

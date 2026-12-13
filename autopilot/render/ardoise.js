@@ -189,5 +189,41 @@ window.ARD = (function () {
     hatch(ctx, x - w / 2 + 10 * s, y - h / 2 + 20 * s, w - 20 * s, 70 * s, 'rgba(255,255,255,0.55)', t, { step: 9, lw: 4, t0: t2, dur: 0.35 });
     circle(ctx, x, y + h / 2 + 20 * s, 8 * s, 8 * s, t, { width: 4, color: COL.red, t0: t2, dur: 0.1 });
   }
-  return { COL, watch, frother, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+  // enceinte portable (corps arrondi, poignée, grille hachurée, boutons) sans logo
+  function speaker(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const w = 190 * s, h = 300 * s, r = 40 * s, pts = [];
+    for (let i = 0; i <= 8; i++) { const a = Math.PI + i * Math.PI / 16; pts.push([x - w / 2 + r + Math.cos(a) * r, y - h / 2 + r + Math.sin(a) * r]); }
+    for (let i = 0; i <= 8; i++) { const a = 1.5 * Math.PI + i * Math.PI / 16; pts.push([x + w / 2 - r + Math.cos(a) * r, y - h / 2 + r + Math.sin(a) * r]); }
+    for (let i = 0; i <= 8; i++) { const a = i * Math.PI / 16; pts.push([x + w / 2 - r + Math.cos(a) * r, y + h / 2 - r + Math.sin(a) * r]); }
+    for (let i = 0; i <= 8; i++) { const a = 0.5 * Math.PI + i * Math.PI / 16; pts.push([x - w / 2 + r + Math.cos(a) * r, y + h / 2 - r + Math.sin(a) * r]); }
+    pts.push(pts[0]);
+    path(ctx, pts, t, { width: 7, ...o });
+    path(ctx, [[x - 45 * s, y - h / 2 + 4 * s], [x - 40 * s, y - h / 2 - 45 * s], [x + 40 * s, y - h / 2 - 45 * s], [x + 45 * s, y - h / 2 + 4 * s]], t, { width: 7, t0: t1, dur: 0.3 });
+    hatch(ctx, x - w / 2 + 18 * s, y - h / 2 + 70 * s, w - 36 * s, h - 110 * s, 'rgba(255,255,255,0.45)', t, { step: 10, lw: 3, t0: t2, dur: 0.4 });
+    for (const dx of [-36, 0, 36]) circle(ctx, x + dx * s, y - h / 2 + 38 * s, 9 * s, 9 * s, t, { width: 4, t0: t2, dur: 0.15 });
+    line(ctx, x - w / 2 + 30 * s, y + h / 2 + 12 * s, x + w / 2 - 30 * s, y + h / 2 + 12 * s, t, { width: 5, alpha: 0.5, t0: t2, dur: 0.2 });
+  }
+  // robot pâtissier à tête inclinable (socle, colonne, tête, bol, fouet) sans logo
+  function mixer(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    // socle
+    path(ctx, [[x - 150 * s, y + 150 * s], [x + 150 * s, y + 150 * s], [x + 140 * s, y + 120 * s], [x - 140 * s, y + 120 * s], [x - 150 * s, y + 150 * s]], t, { width: 7, ...o });
+    // colonne (à gauche)
+    path(ctx, [[x - 130 * s, y + 120 * s], [x - 120 * s, y - 60 * s], [x - 70 * s, y - 60 * s], [x - 60 * s, y + 120 * s]], t, { width: 7, ...o });
+    // tête arrondie vers la droite
+    const head = [[x - 140 * s, y - 60 * s], [x - 150 * s, y - 110 * s], [x - 110 * s, y - 150 * s]];
+    for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 10; head.push([x + 90 * s + Math.cos(a) * 60 * s, y - 100 * s + Math.sin(a) * 52 * s]); }
+    head.push([x - 140 * s, y - 50 * s]);
+    path(ctx, head, t, { width: 7, t0: t1, dur: 0.4 });
+    // tige et fouet
+    line(ctx, x + 70 * s, y - 48 * s, x + 70 * s, y - 5 * s, t, { width: 6, t0: t2, dur: 0.2 });
+    path(ctx, [[x + 50 * s, y - 5 * s], [x + 55 * s, y + 55 * s], [x + 70 * s, y + 70 * s], [x + 85 * s, y + 55 * s], [x + 90 * s, y - 5 * s]], t, { width: 4, t0: t2, dur: 0.3 });
+    // bol
+    path(ctx, [[x - 30 * s, y + 5 * s], [x - 15 * s, y + 110 * s], [x + 155 * s, y + 110 * s], [x + 170 * s, y + 5 * s]], t, { width: 7, t0: t2, dur: 0.4 });
+    line(ctx, x - 40 * s, y + 5 * s, x + 180 * s, y + 5 * s, t, { width: 6, t0: t2, dur: 0.25 });
+    hatch(ctx, x - 135 * s, y - 135 * s, 70 * s, 60 * s, o.fill || 'rgba(246,215,107,0.35)', t, { step: 10, lw: 3, t0: t2, dur: 0.3 });
+    circle(ctx, x - 95 * s, y - 20 * s, 10 * s, 10 * s, t, { width: 4, t0: t2, dur: 0.15 });
+  }
+  return { COL, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();
