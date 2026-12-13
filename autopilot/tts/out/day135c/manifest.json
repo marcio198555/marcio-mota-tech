@@ -1,0 +1,15 @@
+{
+ "job": "day135c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s11",
+   "text": "Il lui reste environ quarante-huit francs d'économie. Sans compter le trajet.",
+   "file": "s11.wav",
+   "duration": 5.68,
+   "rate": 24000
+  }
+ ],
+ "total": 5.68
+}
