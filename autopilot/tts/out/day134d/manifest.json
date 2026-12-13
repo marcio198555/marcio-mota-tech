@@ -1,0 +1,15 @@
+{
+ "job": "day134d",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui croit que la France, c'est toujours moins cher.",
+   "file": "s13.wav",
+   "duration": 6.6,
+   "rate": 24000
+  }
+ ],
+ "total": 6.6
+}
