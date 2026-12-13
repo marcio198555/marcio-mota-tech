@@ -1,0 +1,15 @@
+{
+ "job": "day135e",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s12",
+   "text": "Les prix viennent des sites Kitchène-Èd, sans livraison, au cours du onze décembre.",
+   "file": "s12.wav",
+   "duration": 5.6,
+   "rate": 24000
+  }
+ ],
+ "total": 5.6
+}
