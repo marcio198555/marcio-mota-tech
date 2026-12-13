@@ -388,3 +388,5 @@ autopilot/vo/day133f_s13.wav
 autopilot/vo/day133g_s13.wav
 autopilot/vo/day134_vo.wav
 autopilot/vo/day135_vo.wav
+autopilot/vo/day135b_s11.wav
+autopilot/vo/day135c_s11.wav
