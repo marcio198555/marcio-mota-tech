@@ -67,7 +67,7 @@
         A.write(ctx, '499 × 0,9279', 540, 520, t, { size: 110, font: 'CraieGras', t0: S('s07') + 0.1, dur: 0.6 });
         A.line(ctx, 210, 610, 870, 612, t, { t0: S('s07') + 0.7, dur: 0.3 });
         A.write(ctx, '= 463.02 CHF', 540, 740, t, { size: 124, font: 'CraieGras', color: K.blue, t0: mid('s07', 0.55), dur: 0.6 });
-        A.circle(ctx, 540, 745, 330, 95, t, { color: K.yellow, t0: mid('s07', 0.55) + 0.6, dur: 0.45 });
+        A.circle(ctx, 560, 745, 370, 105, t, { color: K.yellow, t0: mid('s07', 0.55) + 0.6, dur: 0.45 });
       });
       block(ctx, t, S('s08'), S('s09'), () => {
         A.divider(ctx, t); A.flagCH(ctx, 300, 520, 0.7, t); A.flagFR(ctx, 780, 520, 0.7, t);
@@ -81,7 +81,7 @@
         A.barrier(ctx, 250, 760, 1, ease.out(prog(t, S('s09') + 0.4, 0.7)));
         A.write(ctx, 'plus de 150 CHF', 600, 600, t, { size: 76, font: 'CraieGras', t0: mid('s09', 0.35), dur: 0.5 });
         A.write(ctx, '= TVA suisse', 640, 960, t, { size: 92, font: 'CraieGras', color: K.red, t0: mid('s09', 0.7), dur: 0.5 });
-        A.write(ctx, 'Office fédéral de la douane', 540, 1130, t, { size: 52, color: K.dim, t0: mid('s09', 0.75), dur: 0.5 });
+        A.write(ctx, 'Office fédéral de la douane', 540, 1130, t, { size: 58, color: K.white, t0: mid('s09', 0.75), dur: 0.5 });
       });
       block(ctx, t, S('s10'), S('s11'), () => {
         A.write(ctx, 'TVA suisse : 8,1 %', 540, 400, t, { size: 76, color: K.yellow, t0: S('s10'), dur: 0.5 });
@@ -94,8 +94,8 @@
         A.line(ctx, 220, 540, 860, 542, t, { t0: S('s11') + 0.5, dur: 0.25 });
         A.write(ctx, '≈ 500.52 CHF', 540, 680, t, { size: 124, font: 'CraieGras', color: K.blue, t0: mid('s11', 0.15), dur: 0.5 });
         A.write(ctx, 'en Suisse : 499.00', 540, 840, t, { size: 76, color: K.white, t0: mid('s11', 0.45), dur: 0.5 });
-        A.write(ctx, '+ 1.52 CHF en France', 540, 1000, t, { size: 96, font: 'CraieGras', color: K.red, t0: mid('s11', 0.6), dur: 0.5 });
-        A.circle(ctx, 540, 1005, 470, 95, t, { color: K.yellow, t0: mid('s11', 0.6) + 0.5, dur: 0.45 });
+        A.write(ctx, '≈ + 1.52 CHF en France', 540, 1000, t, { size: 84, maxWidth: 860, font: 'CraieGras', color: K.red, t0: mid('s11', 0.6), dur: 0.5 });
+        A.circle(ctx, 540, 1005, 480, 100, t, { color: K.yellow, t0: mid('s11', 0.6) + 0.5, dur: 0.45 });
       });
       block(ctx, t, S('s12'), S('s13'), () => {
         A.write(ctx, 'Mes sources :', 540, 420, t, { size: 74, color: K.yellow, t0: S('s12'), dur: 0.4 });
