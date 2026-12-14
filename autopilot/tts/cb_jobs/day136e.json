@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s05",
+   "text": "En Suisse, il coûte six cent nonante-neuf francs, et en France, sept cent nonante-neuf euros."
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent : encore soixante francs suisses."
+  }
+ ]
+}
