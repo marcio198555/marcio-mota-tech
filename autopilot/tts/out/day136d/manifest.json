@@ -1,0 +1,22 @@
+{
+ "job": "day136d",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s05",
+   "text": "En Suisse : six cent nonante-neuf francs. En France : sept cent nonante-neuf euros.",
+   "file": "s05.wav",
+   "duration": 6.52,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Cours de la Banque nationale suisse : un peu moins de nonante-trois centimes.",
+   "file": "s06.wav",
+   "duration": 8.12,
+   "rate": 24000
+  }
+ ],
+ "total": 14.64
+}
