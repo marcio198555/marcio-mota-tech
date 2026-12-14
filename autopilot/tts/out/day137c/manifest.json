@@ -1,0 +1,15 @@
+{
+ "job": "day137c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s02",
+   "text": "Même montre, même numéro. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 4.16,
+   "rate": 24000
+  }
+ ],
+ "total": 4.16
+}
