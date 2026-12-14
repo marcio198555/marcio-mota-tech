@@ -1,0 +1,99 @@
+{
+ "job": "day136",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le téléphone Google Pixel dix, pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "file": "s01.wav",
+   "duration": 7.84,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même téléphone, même mémoire. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 4.88,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Et attention : à la fin, il y a encore la douane.",
+   "file": "s03.wav",
+   "duration": 4.48,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Prix du Google Store, des deux côtés. Cent vingt-huit gigas.",
+   "file": "s04.wav",
+   "duration": 4.32,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : six cent nonante-neuf francs. En France : sept cent nonante-neuf euros.",
+   "file": "s05.wav",
+   "duration": 2.96,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Cours de la Banque nationale suisse : un peu moins de nonante-trois centimes.",
+   "file": "s06.wav",
+   "duration": 2.64,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Donc sept cent nonante-neuf euros, ça fait sept cent quarante et un francs et trente-neuf centimes.",
+   "file": "s07.wav",
+   "duration": 7.72,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Attends. La France est déjà plus chère. Quarante-deux francs de plus.",
+   "file": "s08.wav",
+   "duration": 5.2,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Et au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse.",
+   "file": "s09.wav",
+   "duration": 6.48,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent. Encore soixante francs.",
+   "file": "s10.wav",
+   "duration": 5.32,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Résultat : environ huit cent un francs. Plus de cent francs de plus qu'en Suisse !",
+   "file": "s11.wav",
+   "duration": 7.16,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Prix du Google Store, sans les offres de Noël, sans livraison, au cours du onze décembre.",
+   "file": "s12.wav",
+   "duration": 6.04,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui veut acheter son téléphone en France.",
+   "file": "s13.wav",
+   "duration": 7.12,
+   "rate": 24000
+  }
+ ],
+ "total": 72.16
+}
