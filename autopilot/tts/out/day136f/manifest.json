@@ -1,0 +1,22 @@
+{
+ "job": "day136f",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s05",
+   "text": "En Suisse, il coûte six cent nonante-neuf francs, et en France, sept cent nonante-neuf euros.",
+   "file": "s05.wav",
+   "duration": 7.28,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent : encore soixante francs suisses.",
+   "file": "s10.wav",
+   "duration": 4.68,
+   "rate": 24000
+  }
+ ],
+ "total": 11.96
+}
