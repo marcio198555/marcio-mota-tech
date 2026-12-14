@@ -1,0 +1,96 @@
+{
+ "duration": 63.044,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La montre Souatch noire en biocéramique, pour Noël. Toi, tu l'achètes en Suisse. Ton pote, lui, en France.",
+   "start": 0.12,
+   "end": 6.536,
+   "display": "La montre Swatch noire en biocéramique, | pour Noël. | Toi, tu l'achètes en Suisse. | Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même montre, même numéro. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 6.636,
+   "end": 10.454,
+   "display": "Même montre, même numéro. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Une montre suisse. Tu crois que c'est plus cher en Suisse ? Regarde.",
+   "start": 10.554,
+   "end": 15.112,
+   "display": "Une montre suisse. | Tu crois que c'est plus cher en Suisse ? | Regarde."
+  },
+  {
+   "id": "s04",
+   "text": "Sites officiels de Souatch, des deux côtés.",
+   "start": 15.212,
+   "end": 17.769,
+   "display": "Sites officiels de Swatch, | des deux côtés."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse : cent trente francs. En France : cent cinquante euros.",
+   "start": 17.869,
+   "end": 21.735,
+   "display": "En Suisse : 130 francs. | En France : 150 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Cours de la Banque nationale suisse : un peu moins de nonante-trois centimes.",
+   "start": 21.835,
+   "end": 28.441,
+   "display": "Bon. Un euro vaut moins qu'un franc. | Cours de la Banque nationale suisse : | un peu moins de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc cent cinquante euros, ça fait cent trente-neuf francs et dix-neuf centimes.",
+   "start": 28.541,
+   "end": 33.705,
+   "display": "Donc 150 euros, | ça fait 139.19 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Attends. Là, c'est la Suisse qui gagne. Neuf francs de moins.",
+   "start": 33.805,
+   "end": 37.587,
+   "display": "Attends. | Là, c'est la Suisse qui gagne. | 9 francs de moins."
+  },
+  {
+   "id": "s09",
+   "text": "Et la douane ? En dessous de cent cinquante francs, pas de té-vé-a suisse.",
+   "start": 37.687,
+   "end": 41.827,
+   "display": "Et la douane ? | En dessous de 150 francs, | pas de TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Cent trente-neuf francs, c'est en dessous. Donc rien de plus à payer.",
+   "start": 41.927,
+   "end": 46.366,
+   "display": "139 francs, c'est en dessous. | Donc rien de plus à payer."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat : la montre suisse est moins chère en Suisse. Neuf francs et dix-neuf centimes de moins !",
+   "start": 46.466,
+   "end": 51.818,
+   "display": "Résultat : la montre suisse | est moins chère en Suisse. | 9.19 francs de moins !"
+  },
+  {
+   "id": "s12",
+   "text": "Les prix viennent des sites Souatch, sans livraison, au cours du onze décembre.",
+   "start": 51.918,
+   "end": 56.484,
+   "display": "Les prix viennent des sites Swatch, | sans livraison, au cours du 11 décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui achète tous ses cadeaux en France.",
+   "start": 56.584,
+   "end": 62.744,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui qui achète | tous ses cadeaux en France."
+  }
+ ]
+}

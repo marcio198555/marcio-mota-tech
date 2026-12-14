@@ -225,5 +225,38 @@ window.ARD = (function () {
     hatch(ctx, x - 135 * s, y - 135 * s, 70 * s, 60 * s, o.fill || 'rgba(246,215,107,0.35)', t, { step: 10, lw: 3, t0: t2, dur: 0.3 });
     circle(ctx, x - 95 * s, y - 20 * s, 10 * s, 10 * s, t, { width: 4, t0: t2, dur: 0.15 });
   }
-  return { COL, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+  // téléphone générique vu de dos (coins arrondis, barre d'appareil photo horizontale) sans logo
+  function phone(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const w = 160 * s, h = 330 * s, r = 30 * s, pts = [];
+    const corner = (cx, cy, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + i * Math.PI / 12; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } };
+    corner(x - w / 2 + r, y - h / 2 + r, Math.PI); corner(x + w / 2 - r, y - h / 2 + r, 1.5 * Math.PI);
+    corner(x + w / 2 - r, y + h / 2 - r, 0); corner(x - w / 2 + r, y + h / 2 - r, 0.5 * Math.PI); pts.push(pts[0]);
+    path(ctx, pts, t, { width: 7, ...o });
+    const by = y - h / 2 + 70 * s;
+    path(ctx, [[x - w / 2, by - 22 * s], [x + w / 2, by - 22 * s]], t, { width: 5, t0: t1, dur: 0.25 });
+    path(ctx, [[x - w / 2, by + 22 * s], [x + w / 2, by + 22 * s]], t, { width: 5, t0: t1, dur: 0.25 });
+    hatch(ctx, x - w / 2 + 6 * s, by - 18 * s, w - 12 * s, 36 * s, 'rgba(255,255,255,0.35)', t, { step: 8, lw: 3, t0: t2, dur: 0.3 });
+    for (const dx of [-38, 0]) circle(ctx, x + dx * s, by, 13 * s, 13 * s, t, { width: 4, t0: t2, dur: 0.15 });
+    circle(ctx, x + 40 * s, by, 6 * s, 6 * s, t, { width: 3, color: COL.yellow, t0: t2, dur: 0.1 });
+    hatch(ctx, x - w / 2 + 16 * s, y - 10 * s, w - 32 * s, h / 2 - 30 * s, o.fill || 'rgba(124,192,255,0.25)', t, { step: 14, lw: 3, t0: t2, dur: 0.35 });
+  }
+  // montre à aiguilles ronde et épaisse (boîtier, lunette, bracelet, index, aiguilles) sans logo
+  function analogWatch(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    rect(ctx, x - 62 * s, y - 250 * s, 124 * s, 130 * s, t, { width: 6, ...o });
+    rect(ctx, x - 62 * s, y + 120 * s, 124 * s, 130 * s, t, { width: 6, ...o });
+    hatch(ctx, x - 58 * s, y - 246 * s, 116 * s, 120 * s, 'rgba(255,255,255,0.18)', t, { step: 12, lw: 3, t0: t2, dur: 0.3 });
+    hatch(ctx, x - 58 * s, y + 124 * s, 116 * s, 120 * s, 'rgba(255,255,255,0.18)', t, { step: 12, lw: 3, t0: t2, dur: 0.3 });
+    circle(ctx, x, y, 135 * s, 135 * s, t, { width: 9, t0: t1, dur: 0.45 });
+    circle(ctx, x, y, 108 * s, 108 * s, t, { width: 4, t0: t1, dur: 0.45 });
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r1 = (i % 3 ? 88 : 78) * s, r2 = 100 * s;
+      line(ctx, x + Math.cos(a) * r1, y + Math.sin(a) * r1, x + Math.cos(a) * r2, y + Math.sin(a) * r2, t, { width: i % 3 ? 3 : 5, jitter: 0.5, t0: t2, dur: 0.1 }); }
+    const k = o.spin ? t * 0.8 : 0;
+    line(ctx, x, y, x + Math.cos(-1.1 + k * 0.08) * 55 * s, y + Math.sin(-1.1 + k * 0.08) * 55 * s, t, { width: 7, jitter: 0.5, t0: t2, dur: 0.15 });
+    line(ctx, x, y, x + Math.cos(0.9 + k) * 85 * s, y + Math.sin(0.9 + k) * 85 * s, t, { width: 5, jitter: 0.5, t0: t2, dur: 0.15 });
+    circle(ctx, x, y, 7 * s, 7 * s, t, { width: 4, color: COL.yellow, t0: t2, dur: 0.1 });
+    rect(ctx, x + 133 * s, y - 14 * s, 20 * s, 28 * s, t, { width: 4, t0: t2, dur: 0.15 });
+  }
+  return { COL, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();
