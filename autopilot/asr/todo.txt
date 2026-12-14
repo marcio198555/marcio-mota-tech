@@ -431,3 +431,5 @@ autopilot/vo/day136e_s05.wav
 autopilot/vo/day136e_s10.wav
 autopilot/vo/day136f_s05.wav
 autopilot/vo/day136f_s10.wav
+autopilot/vo/day137b_s02.wav
+autopilot/vo/day137c_s02.wav
