@@ -409,3 +409,16 @@ autopilot/vo/day136_s10.wav
 autopilot/vo/day136_s11.wav
 autopilot/vo/day136_s12.wav
 autopilot/vo/day136_s13.wav
+autopilot/vo/day137_s01.wav
+autopilot/vo/day137_s02.wav
+autopilot/vo/day137_s03.wav
+autopilot/vo/day137_s04.wav
+autopilot/vo/day137_s05.wav
+autopilot/vo/day137_s06.wav
+autopilot/vo/day137_s07.wav
+autopilot/vo/day137_s08.wav
+autopilot/vo/day137_s09.wav
+autopilot/vo/day137_s10.wav
+autopilot/vo/day137_s11.wav
+autopilot/vo/day137_s12.wav
+autopilot/vo/day137_s13.wav
