@@ -40,17 +40,13 @@
         A.divider(ctx, t, { y2: 1080 }); OBJ(ctx, 300, 820, 0.8, t); OBJ(ctx, 780, 820, 0.8, t);
         A.write(ctx, "J'ai fait le calcul.", 540, 1150, t, { size: 74, t0: mid('s02', 0.6), dur: 0.6 });
       });
-      block(ctx, t, S('s03'), S('s04'), () => {
+      block(ctx, t, S('s03'), S('s05'), () => {
         A.write(ctx, 'Garde ton ticket !', 540, 400, t, { size: 96, font: 'CraieGras', color: K.yellow, t0: S('s03'), dur: 0.55 });
         A.receipt(ctx, 540, 740, 1.15, t, { t0: S('s03') + 0.5, dur: 0.6 });
         A.write(ctx, 'il fait la différence', 540, 1110, t, { size: 74, t0: mid('s03', 0.55), dur: 0.5 });
       });
-      block(ctx, t, S('s04'), S('s05'), () => {
-        A.write(ctx, 'Site officiel Birkenstock', 540, 380, t, { size: 74, color: K.yellow, t0: S('s04'), dur: 0.5 });
-        OBJ(ctx, 540, 780, 1.25, t, { t0: S('s04') + 0.25, dur: 0.6 });
-        A.write(ctx, 'en Suisse et en France', 540, 1130, t, { size: 70, t0: mid('s04', 0.5), dur: 0.5 });
-      });
       block(ctx, t, S('s05'), S('s06'), () => {
+        A.write(ctx, 'Site officiel Birkenstock · 15.12.2026', 540, 370, t, { size: 62, color: K.yellow, t0: S('s05'), dur: 0.5, maxWidth: 900 });
         A.divider(ctx, t); A.flagCH(ctx, 300, 520, 0.7, t); A.flagFR(ctx, 780, 520, 0.7, t);
         OBJ(ctx, 300, 790, 0.7, t); OBJ(ctx, 780, 790, 0.7, t);
         price(ctx, '185.00 CHF', 300, 1080, t, S('s05') + 0.15, K.red, { size: 72, rx: 190 });
