@@ -1,0 +1,44 @@
+// Trophies: long-term goals worked out from the saved progress, so nothing new
+// has to be recorded and old saves already count.
+
+import type { Save } from './store';
+import { totalStars } from './palettes';
+
+export interface Trophy {
+  id: string;
+  /** Text key (trophy.<kind>), with {n} replaced by the goal. */
+  kind: 'first' | 'levels' | 'perfect' | 'daily1' | 'daily' | 'streak' | 'stars';
+  /** Target value. */
+  goal: number;
+  /** Current value for this save. */
+  value: (s: Save) => number;
+}
+
+const levelsDone = (s: Save) => Math.max(0, s.level - 1);
+const perfect = (s: Save) => Object.keys(s.stars).filter((k) => s.stars[k] >= 3).length;
+const dailies = (s: Save) => Object.keys(s.daily.done).length;
+const bestStreak = (s: Save) => s.daily.best;
+const stars = (s: Save) => totalStars(s.stars, s.daily.done);
+
+export const TROPHIES: readonly Trophy[] = [
+  { id: 'first', kind: 'first', goal: 1, value: levelsDone },
+  { id: 'lv10', kind: 'levels', goal: 10, value: levelsDone },
+  { id: 'lv50', kind: 'levels', goal: 50, value: levelsDone },
+  { id: 'lv100', kind: 'levels', goal: 100, value: levelsDone },
+  { id: 'lv250', kind: 'levels', goal: 250, value: levelsDone },
+  { id: 'lv500', kind: 'levels', goal: 500, value: levelsDone },
+  { id: 'perfect10', kind: 'perfect', goal: 10, value: perfect },
+  { id: 'perfect100', kind: 'perfect', goal: 100, value: perfect },
+  { id: 'daily1', kind: 'daily1', goal: 1, value: dailies },
+  { id: 'daily30', kind: 'daily', goal: 30, value: dailies },
+  { id: 'streak7', kind: 'streak', goal: 7, value: bestStreak },
+  { id: 'streak30', kind: 'streak', goal: 30, value: bestStreak },
+  { id: 'stars100', kind: 'stars', goal: 100, value: stars },
+  { id: 'stars500', kind: 'stars', goal: 500, value: stars },
+];
+
+export function earned(s: Save): Set<string> {
+  const out = new Set<string>();
+  for (const tr of TROPHIES) if (tr.value(s) >= tr.goal) out.add(tr.id);
+  return out;
+}

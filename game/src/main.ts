@@ -5,6 +5,8 @@ import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
+import { TROPHIES, earned } from './trophies';
+import type { Trophy } from './trophies';
 import { Store } from './store';
 import type { Settings } from './store';
 import { Sfx } from './audio';
@@ -71,6 +73,7 @@ class Game {
       play: () => this.click(() => this.begin('level', this.store.data.level, 0)),
       openDaily: () => this.click(() => this.openDaily()),
       openLevels: () => this.click(() => this.openLevels()),
+      openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
       home: () => this.click(() => this.showHome()),
       restart: () => this.click(() => this.restart()),
@@ -198,6 +201,8 @@ class Game {
       level: this.store.data.level,
       dailyDone: (this.store.data.daily.done[String(this.today())] ?? 0) > 0,
       streak: this.streak(),
+      trophies: earned(this.store.data).size,
+      trophiesTotal: TROPHIES.length,
     });
     this.view.setInteractive(false);
     this.layout();
@@ -236,6 +241,25 @@ class Game {
     this.stopAttract();
     this.ui.show('levels');
     this.ui.renderLevels(this.store.data.level, this.store.data.stars);
+  }
+
+  private trophyName(tr: Trophy): string {
+    return t('trophy.' + tr.kind, { n: tr.goal });
+  }
+
+  private openTrophies(): void {
+    const s = this.store.data;
+    const got = earned(s);
+    this.ui.modal({
+      title: t('trophies.title') + ` · ${got.size}/${TROPHIES.length}`,
+      lines: TROPHIES.map((tr) =>
+        got.has(tr.id)
+          ? `🏆 ${this.trophyName(tr)}`
+          : `🔒 ${this.trophyName(tr)} (${Math.min(tr.value(s), tr.goal)}/${tr.goal})`,
+      ),
+      actions: [{ label: t('common.ok'), kind: 'primary', run: () => {} }],
+      onDismiss: () => {},
+    });
   }
 
   private openSettings(): void {
@@ -427,7 +451,7 @@ class Game {
       return;
     }
     p.mistakes++;
-    p.hearts--;
+    if (!this.store.data.settings.zen) p.hearts--;
     p.combo = 0;
     this.view.bump(a, pr.steps, pr.blocker);
     this.sfx.bump();
@@ -460,6 +484,7 @@ class Game {
     this.trace(`won ${p.kind} ${p.kind === 'level' ? p.n : p.day} stars=${stars}`);
     const secs = Math.max(1, Math.round((Date.now() - p.start) / 1000));
     const starsBefore = this.stars();
+    const trophiesBefore = earned(s);
     let bonus = false;
     if (p.kind === 'level') {
       const key = String(p.n);
@@ -502,6 +527,8 @@ class Game {
     if (bonus) lines.push(t('win.bonus'));
     const unlocked = newlyUnlocked(starsBefore, this.stars());
     for (const u of unlocked) lines.push(t('win.unlock', { name: t('palette.' + u.id) }));
+    const got = earned(s);
+    for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.trophyName(tr) }));
     const newest = unlocked.length ? unlocked[unlocked.length - 1] : null;
     const tryIt: ModalAction[] = newest
       ? [{ label: t('win.try'), keepOpen: true, run: () => this.change({ palette: newest.id }) }]

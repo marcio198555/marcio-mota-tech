@@ -9,6 +9,8 @@ export interface Settings {
   palette: string;
   /** 'auto' or a language code. */
   lang: string;
+  /** Zen mode: a blocked arrow costs no heart (it still costs a star). */
+  zen: boolean;
 }
 
 export interface Save {
@@ -42,7 +44,7 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
-    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto' },
+    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false },
     daily: { done: {}, streak: 0, best: 0, last: -1 },
     seen: { blocked: false, zoom: false, review: 0, peek: false },
     ads: { lastAt: 0, since: 0 },

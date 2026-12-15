@@ -31,6 +31,7 @@ export interface Handlers {
   play(): void;
   openDaily(): void;
   openLevels(): void;
+  openTrophies(): void;
   openSettings(): void;
   home(): void;
   restart(): void;
@@ -144,7 +145,7 @@ export class UI {
     $(this.root, '#b-hint-label').textContent = t('game.hint');
   }
 
-  renderHome(info: { level: number; dailyDone: boolean; streak: number }): void {
+  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number }): void {
     const el = $(this.root, '#scr-home');
     el.innerHTML = `
 <div class="home">
@@ -160,6 +161,9 @@ export class UI {
     )}${info.streak > 1 ? ' · ' + esc(t('home.streak', { n: info.streak })) : ''}</small></span>${
       info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
     }</button>
+    <button id="a-trophies" class="card-btn">${ICON.trophy}<span><b>${esc(t('home.trophies'))}</b><small>${esc(
+      t('home.trophies.count', { n: info.trophies, t: info.trophiesTotal }),
+    )}</small></span></button>
     <div class="row2">
       <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('home.levels'))}</span></button>
       <button id="a-settings" class="small-btn">${ICON.gear}<span>${esc(t('home.settings'))}</span></button>
@@ -169,6 +173,7 @@ export class UI {
     $(el, '#a-play').addEventListener('click', () => this.h.play());
     $(el, '#a-daily').addEventListener('click', () => this.h.openDaily());
     $(el, '#a-levels').addEventListener('click', () => this.h.openLevels());
+    $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
     $(el, '#a-settings').addEventListener('click', () => this.h.openSettings());
   }
 
@@ -268,6 +273,7 @@ export class UI {
   <div class="group">
     ${toggle('s-sound', t('settings.sound'), s.sound)}
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
+    ${toggle('s-zen', t('settings.zen'), s.zen)}
   </div>
   <div class="group">
     ${seg('s-theme', t('settings.theme'), [['dark', t('settings.theme.dark')], ['light', t('settings.theme.light')]], s.theme)}
@@ -292,6 +298,9 @@ export class UI {
     this.bindBack(el);
     $<HTMLInputElement>(el, '#s-sound').addEventListener('change', (e) =>
       this.h.change({ sound: (e.target as HTMLInputElement).checked }),
+    );
+    $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
+      this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
     $<HTMLInputElement>(el, '#s-haptics').addEventListener('change', (e) =>
       this.h.change({ haptics: (e.target as HTMLInputElement).checked }),

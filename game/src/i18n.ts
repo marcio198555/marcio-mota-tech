@@ -6,6 +6,18 @@ export const BRAND = 'Fletch';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'home.trophies': "Trophies",
+  'home.trophies.count': "{n} of {t} won",
+  'trophies.title': "Trophies",
+  'win.trophy': "🏆 Trophy won: {name}",
+  'settings.zen': "Zen mode (no lost hearts)",
+  'trophy.first': "First level cleared",
+  'trophy.levels': "{n} levels cleared",
+  'trophy.perfect': "{n} levels without a mistake",
+  'trophy.daily1': "First daily challenge",
+  'trophy.daily': "{n} daily challenges",
+  'trophy.streak': "{n} days in a row",
+  'trophy.stars': "{n} stars",
   'daily.archive': "Tap a past day to play it again",
   'settings.palette': 'Arrow colours',
   'settings.palette.need': '{n} ★',
@@ -106,6 +118,18 @@ const en: Dict = {
 };
 
 const fr: Dict = {
+  'home.trophies': "Trophées",
+  'home.trophies.count': "{n} sur {t} gagnés",
+  'trophies.title': "Trophées",
+  'win.trophy': "🏆 Trophée gagné : {name}",
+  'settings.zen': "Mode zen (aucun cœur perdu)",
+  'trophy.first': "Premier niveau réussi",
+  'trophy.levels': "{n} niveaux réussis",
+  'trophy.perfect': "{n} niveaux sans faute",
+  'trophy.daily1': "Premier défi du jour",
+  'trophy.daily': "{n} défis du jour",
+  'trophy.streak': "{n} jours de suite",
+  'trophy.stars': "{n} étoiles",
   'daily.archive': "Touche un jour passé pour le jouer",
   'settings.palette': 'Couleurs des flèches',
   'settings.palette.need': '{n} ★',
@@ -206,6 +230,18 @@ const fr: Dict = {
 };
 
 const pt: Dict = {
+  'home.trophies': "Troféus",
+  'home.trophies.count': "{n} de {t} ganhos",
+  'trophies.title': "Troféus",
+  'win.trophy': "🏆 Troféu ganho: {name}",
+  'settings.zen': "Modo zen (sem perder corações)",
+  'trophy.first': "Primeiro nível concluído",
+  'trophy.levels': "{n} níveis concluídos",
+  'trophy.perfect': "{n} níveis sem erros",
+  'trophy.daily1': "Primeiro desafio diário",
+  'trophy.daily': "{n} desafios diários",
+  'trophy.streak': "{n} dias seguidos",
+  'trophy.stars': "{n} estrelas",
   'daily.archive': "Toca num dia passado para o jogar",
   'settings.palette': 'Cores das setas',
   'settings.palette.need': '{n} ★',
@@ -306,6 +342,18 @@ const pt: Dict = {
 };
 
 const es: Dict = {
+  'home.trophies': "Trofeos",
+  'home.trophies.count': "{n} de {t} ganados",
+  'trophies.title': "Trofeos",
+  'win.trophy': "🏆 Trofeo ganado: {name}",
+  'settings.zen': "Modo zen (sin perder corazones)",
+  'trophy.first': "Primer nivel superado",
+  'trophy.levels': "{n} niveles superados",
+  'trophy.perfect': "{n} niveles sin fallos",
+  'trophy.daily1': "Primer reto diario",
+  'trophy.daily': "{n} retos diarios",
+  'trophy.streak': "{n} días seguidos",
+  'trophy.stars': "{n} estrellas",
   'daily.archive': "Toca un día pasado para jugarlo",
   'settings.palette': 'Colores de las flechas',
   'settings.palette.need': '{n} ★',
@@ -406,6 +454,18 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'home.trophies': "Trophäen",
+  'home.trophies.count': "{n} von {t} gewonnen",
+  'trophies.title': "Trophäen",
+  'win.trophy': "🏆 Trophäe gewonnen: {name}",
+  'settings.zen': "Zen-Modus (keine Herzen verlieren)",
+  'trophy.first': "Erstes Level geschafft",
+  'trophy.levels': "{n} Level geschafft",
+  'trophy.perfect': "{n} Level ohne Fehler",
+  'trophy.daily1': "Erste Tagesaufgabe",
+  'trophy.daily': "{n} Tagesaufgaben",
+  'trophy.streak': "{n} Tage am Stück",
+  'trophy.stars': "{n} Sterne",
   'daily.archive': "Tippe auf einen vergangenen Tag, um ihn zu spielen",
   'settings.palette': 'Pfeilfarben',
   'settings.palette.need': '{n} ★',
@@ -506,6 +566,18 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'home.trophies': "Trofei",
+  'home.trophies.count': "{n} su {t} vinti",
+  'trophies.title': "Trofei",
+  'win.trophy': "🏆 Trofeo vinto: {name}",
+  'settings.zen': "Modalità zen (nessun cuore perso)",
+  'trophy.first': "Primo livello superato",
+  'trophy.levels': "{n} livelli superati",
+  'trophy.perfect': "{n} livelli senza errori",
+  'trophy.daily1': "Prima sfida del giorno",
+  'trophy.daily': "{n} sfide del giorno",
+  'trophy.streak': "{n} giorni di fila",
+  'trophy.stars': "{n} stelle",
   'daily.archive': "Tocca un giorno passato per giocarlo",
   'settings.palette': 'Colori delle frecce',
   'settings.palette.need': '{n} ★',
