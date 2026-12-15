@@ -1,0 +1,63 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Les Birkenstock Boston, pour Noël. Toi, tu les achètes en Suisse. Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et garde bien ton ticket de caisse : à la fin, c'est lui qui fait la différence."
+  },
+  {
+   "id": "s04",
+   "text": "Les prix viennent du site officiel de Birkenstock, pour les deux pays."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, cent quatre-vingt-cinq francs, et en France, cent soixante-cinq euros."
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Pour la Banque nationale suisse, c'est un peu plus de nonante-trois centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc cent soixante-cinq euros, ça fait cent cinquante-trois francs et septante-trois centimes."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton pote gagne. Il paie trente et un francs de moins que toi."
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse. Et lui, il dépasse de trois francs !"
+  },
+  {
+   "id": "s10",
+   "text": "Sauf que la douane regarde le prix sans la té-vé-a française, si elle est écrite sur le ticket."
+  },
+  {
+   "id": "s11",
+   "text": "Sans elle, il reste cent vingt-huit francs. Donc rien à payer à la douane !"
+  },
+  {
+   "id": "s12",
+   "text": "Résultat, trente et un francs de moins en France, sans compter le trajet."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui jette toujours ses tickets de caisse."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "display": {
+  "s01": "Les Birkenstock Boston, pour Noël. | Toi, tu les achètes en Suisse. | Ton pote, lui, en France.",
+  "s02": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "Et garde bien ton ticket de caisse : | à la fin, c'est lui | qui fait la différence.",
+  "s04": "Les prix viennent du site officiel | de Birkenstock, pour les deux pays.",
+  "s05": "En Suisse, 185 francs, | et en France, 165 euros.",
+  "s06": "Bon. Un euro vaut moins qu'un franc. | Pour la Banque nationale suisse, | c'est un peu plus de 93 centimes.",
+  "s07": "Donc 165 euros, | ça fait 153.73 francs.",
+  "s08": "Là, ton pote gagne. | Il paie 31 francs de moins que toi.",
+  "s09": "Mais attends. | Au-dessus de 150 francs, | la douane demande la TVA suisse. | Et lui, il dépasse de 3 francs !",
+  "s10": "Sauf que la douane regarde le prix | sans la TVA française, | si elle est écrite sur le ticket.",
+  "s11": "Sans elle, il reste 128 francs. | Donc rien à payer à la douane !",
+  "s12": "Résultat, 31 francs de moins en France, | sans compter le trajet.",
+  "s13": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui jette toujours ses tickets de caisse."
+ },
+ "title": "Birkenstock Boston : Suisse ou France, qui paie le moins ?",
+ "slug": "birkenstock-boston-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

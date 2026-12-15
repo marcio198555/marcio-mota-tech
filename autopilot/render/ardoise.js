@@ -258,5 +258,49 @@ window.ARD = (function () {
     circle(ctx, x, y, 7 * s, 7 * s, t, { width: 4, color: COL.yellow, t0: t2, dur: 0.1 });
     rect(ctx, x + 133 * s, y - 14 * s, 20 * s, 28 * s, t, { width: 4, t0: t2, dur: 0.15 });
   }
-  return { COL, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+  // sabot en cuir vu de côté (bout rond, talon ouvert, semelle épaisse, bride à boucle), sans logo
+  function clog(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    // courbe lisse (Catmull-Rom) passant par les points
+    const P = (a) => { const q = [], g = (i) => a[Math.max(0, Math.min(a.length - 1, i))];
+      for (let i = 0; i < a.length - 1; i++) for (let k = 0; k < 6; k++) { const u = k / 6, r = [0, 1].map((d) => 0.5 * (2 * g(i)[d] + (g(i + 1)[d] - g(i - 1)[d]) * u + (2 * g(i - 1)[d] - 5 * g(i)[d] + 4 * g(i + 1)[d] - g(i + 2)[d]) * u * u + (3 * g(i)[d] - g(i - 1)[d] - 3 * g(i + 1)[d] + g(i + 2)[d]) * u * u * u)); q.push(r); }
+      q.push(a[a.length - 1]); return q.map(([u, v]) => [x + u * s, y + v * s]); };
+    // semelle : talon relevé à gauche, bout arrondi à droite
+    path(ctx, P([[-165, 18], [-176, 40], [-172, 72], [-150, 84], [-60, 82], [40, 86], [130, 84], [168, 72], [178, 52]]), t, { width: 8, ...o });
+    path(ctx, P([[-165, 18], [-140, 26], [-95, 40], [-40, 44], [40, 46], [120, 48], [178, 52]]), t, { width: 7, t0: t1, dur: 0.3 });
+    for (let i = 0; i < 9; i++) line(ctx, x + (-150 + i * 36) * s, y + (62 + (i % 2) * 5) * s, x + (-132 + i * 36) * s, y + (62 + (i % 2) * 5) * s, t, { width: 4, color: COL.yellow, alpha: 0.7, t0: t2, dur: 0.1 });
+    // dessus : bombé, ouvert à l'arrière
+    path(ctx, P([[176, 50], [182, 18], [164, -18], [122, -44], [70, -58], [18, -72], [-26, -84], [-50, -78], [-56, -50], [-62, -10], [-74, 40]]), t, { width: 8, t0: t1, dur: 0.45 });
+    path(ctx, P([[-50, -78], [-30, -66], [-40, -36], [-56, -30]]), t, { width: 4, alpha: 0.7, t0: t2, dur: 0.2 });
+    // bride et boucle sur le cou-de-pied
+    path(ctx, P([[28, -70], [20, -20], [6, 44]]), t, { width: 5, t0: t2, dur: 0.25 });
+    path(ctx, P([[66, -60], [60, -14], [48, 46]]), t, { width: 5, t0: t2, dur: 0.25 });
+    rect(ctx, x + 12 * s, y - 34 * s, 58 * s, 36 * s, t, { width: 6, color: COL.yellow, t0: t2, dur: 0.25 });
+    line(ctx, x + 18 * s, y - 16 * s, x + 64 * s, y - 16 * s, t, { width: 4, color: COL.yellow, t0: t2, dur: 0.15 });
+    // plis du cuir au bout
+    path(ctx, P([[110, -30], [128, -4], [132, 24]]), t, { width: 4, alpha: 0.5, t0: t2, dur: 0.2 });
+  }
+  // ticket de caisse ; o.tva : la ligne TVA est entourée
+  function receipt(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.35, w = 250 * s, h = 360 * s, pts = [[x - w / 2, y + h / 2], [x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2]];
+    for (let i = 1; i <= 10; i++) pts.push([x + w / 2 - i * w / 10, y + h / 2 + (i % 2 ? -16 * s : 0)]);
+    path(ctx, pts, t, { width: 7, ...o });
+    write(ctx, 'TICKET', x, y - h / 2 + 48 * s, t, { size: 46 * s, font: 'CraieGras', color: COL.yellow, t0: t1, dur: 0.25 });
+    for (let i = 0; i < 3; i++) line(ctx, x - w / 2 + 28 * s, y - 70 * s + i * 42 * s, x + w / 2 - (i === 1 ? 90 : 40) * s, y - 70 * s + i * 42 * s, t, { width: 5, alpha: 0.6, t0: t1, dur: 0.3 });
+    write(ctx, 'TVA 20 %', x, y + 92 * s, t, { size: 52 * s, font: 'CraieGras', color: COL.blue, t0: t1, dur: 0.4 });
+  }
+  // grande souris d'ordinateur vue de dessus (molette, repose-pouce), sans logo
+  function mouse(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const P = (a) => a.map(([u, v]) => [x + u * s, y + v * s]);
+    path(ctx, P([[-50, -160], [0, -172], [52, -162], [88, -120], [100, -40], [104, 50], [88, 124], [44, 164], [-14, 170], [-70, 152], [-112, 110], [-140, 50], [-134, -6], [-104, -40], [-92, -110], [-50, -160]]), t, { width: 8, ...o });
+    line(ctx, x + 2 * s, y - 170 * s, x + 4 * s, y - 20 * s, t, { width: 5, t0: t1, dur: 0.25 });
+    path(ctx, P([[-100, -40], [-40, -22], [4, -20], [60, -24], [100, -38]]), t, { width: 5, t0: t1, dur: 0.3 });
+    rect(ctx, x - 14 * s, y - 130 * s, 32 * s, 66 * s, t, { width: 6, color: COL.yellow, t0: t2, dur: 0.25 });
+    hatch(ctx, x - 12 * s, y - 128 * s, 28 * s, 62 * s, COL.yellow, t, { step: 9, lw: 3, t0: t2, dur: 0.25 });
+    path(ctx, P([[-104, -38], [-84, 20], [-86, 80], [-108, 108]]), t, { width: 5, t0: t2, dur: 0.3 });
+    path(ctx, P([[-122, 20], [-104, 26], [-104, 62], [-124, 60]]), t, { width: 4, color: COL.blue, t0: t2, dur: 0.2 });
+    hatch(ctx, x - 70 * s, y + 10 * s, 150 * s, 120 * s, 'rgba(255,255,255,0.18)', t, { step: 14, lw: 3, t0: t2, dur: 0.35 });
+  }
+  return { COL, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();

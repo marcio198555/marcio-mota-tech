@@ -83,17 +83,18 @@
         A.write(ctx, 'Office fédéral de la douane', 540, 1130, t, { size: 58, color: K.white, t0: mid('s09', 0.75), dur: 0.5 });
       });
       block(ctx, t, S('s10'), S('s11'), () => {
-        A.write(ctx, 'TVA suisse : 8,1 %', 540, 400, t, { size: 76, color: K.yellow, t0: S('s10'), dur: 0.5 });
-        A.write(ctx, '741.39 × 8,1 %', 540, 600, t, { size: 104, font: 'CraieGras', t0: S('s10') + 0.3, dur: 0.6 });
+        A.write(ctx, 'TVA suisse : 8,1 %', 540, 340, t, { size: 76, color: K.yellow, t0: S('s10'), dur: 0.5 });
+        A.write(ctx, 'sur le prix sans la TVA française', 540, 440, t, { size: 62, t0: S('s10') + 0.5, dur: 0.5, maxWidth: 900 });
+        A.write(ctx, '617.83 × 8,1 %', 540, 600, t, { size: 104, font: 'CraieGras', t0: S('s10') + 0.3, dur: 0.6 });
         A.line(ctx, 210, 690, 870, 692, t, { t0: S('s10') + 0.9, dur: 0.25 });
-        A.write(ctx, '+ 60.05 CHF', 540, 830, t, { size: 124, font: 'CraieGras', color: K.red, t0: mid('s10', 0.5), dur: 0.5 });
+        A.write(ctx, '+ 50.04 CHF', 540, 830, t, { size: 124, font: 'CraieGras', color: K.red, t0: mid('s10', 0.5), dur: 0.5 });
       });
       block(ctx, t, S('s11'), S('s12'), () => {
-        A.write(ctx, '741.39 + 60.05', 540, 450, t, { size: 104, font: 'CraieGras', t0: S('s11'), dur: 0.5 });
+        A.write(ctx, '741.39 + 50.04', 540, 450, t, { size: 104, font: 'CraieGras', t0: S('s11'), dur: 0.5 });
         A.line(ctx, 220, 540, 860, 542, t, { t0: S('s11') + 0.5, dur: 0.25 });
-        A.write(ctx, '≈ 801.44 CHF', 540, 680, t, { size: 124, font: 'CraieGras', color: K.blue, t0: mid('s11', 0.15), dur: 0.5 });
+        A.write(ctx, '≈ 791.43 CHF', 540, 680, t, { size: 124, font: 'CraieGras', color: K.blue, t0: mid('s11', 0.15), dur: 0.5 });
         A.write(ctx, 'en Suisse : 699.00', 540, 840, t, { size: 76, color: K.white, t0: mid('s11', 0.45), dur: 0.5 });
-        A.write(ctx, '≈ + 102.44 CHF en France', 540, 1000, t, { size: 84, maxWidth: 860, font: 'CraieGras', color: K.red, t0: mid('s11', 0.6), dur: 0.5 });
+        A.write(ctx, '≈ + 92.43 CHF en France', 540, 1000, t, { size: 84, maxWidth: 860, font: 'CraieGras', color: K.red, t0: mid('s11', 0.6), dur: 0.5 });
         A.circle(ctx, 540, 1005, 480, 100, t, { color: K.yellow, t0: mid('s11', 0.6) + 0.5, dur: 0.45 });
       });
       block(ctx, t, S('s12'), S('s13'), () => {
@@ -101,7 +102,7 @@
         A.write(ctx, '· Google Store Suisse et France', 120, 560, t, { size: 56, align: 'left', t0: S('s12') + 0.2, dur: 0.6, maxWidth: 880 });
         A.write(ctx, '· cours BNS du 11.12.2026', 120, 660, t, { size: 56, align: 'left', t0: S('s12') + 0.5, dur: 0.6 });
         A.write(ctx, '· sans offres de Noël ni livraison', 120, 760, t, { size: 56, align: 'left', t0: S('s12') + 0.8, dur: 0.6 });
-        A.write(ctx, '· douane : OFDF', 120, 860, t, { size: 56, align: 'left', t0: S('s12') + 1.1, dur: 0.5 });
+        A.write(ctx, '· douane : OFDF · sans détaxe', 120, 860, t, { size: 56, align: 'left', t0: S('s12') + 1.1, dur: 0.5 });
       });
       block(ctx, t, S('s13'), E('s13') + 0.25, () => {
         A.write(ctx, 'Moi, je mesure tout.', 540, 420, t, { size: 84, font: 'CraieGras', color: K.yellow, t0: S('s13'), dur: 0.6 });

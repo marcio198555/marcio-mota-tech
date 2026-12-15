@@ -14,8 +14,9 @@ Téléphone dessiné à la craie, sans logo.
 
 ## Calculs (cours BNS du 11.12.2026 : 0,9279)
 - 799 × 0,9279 = 741,3921 → 741.39 CHF ; 741.39 − 699.00 = 42.39 CHF de plus en France (dit : « quarante-deux francs »).
-- TVA à la douane : 741.39 × 8,1 % = 60,05 CHF (dit : « soixante francs »).
-- 741.39 + 60.05 = 801.44 CHF, soit 102.44 CHF de plus qu'en Suisse (dit : « environ huit cent un francs », « plus de cent francs » : la douane convertit au cours qu'elle publie).
+- **Corrigé le 15.12.2026** : l'OFDF retient « la valeur après déduction de la TVA étrangère, pour autant que cette dernière soit indiquée sur la quittance ou la facture » (même page que la franchise-valeur). La 1re version calculait la TVA sur le prix TTC (60.05 CHF) : faux.
+- Prix sans la TVA française (20 %) : 799 ÷ 1,20 = 665,83 € × 0,9279 = 617.83 CHF ; TVA suisse 8,1 % = 50.04 CHF (dit : « cinquante francs »).
+- 741.39 + 50.04 = 791.43 CHF, soit 92.43 CHF de plus qu'en Suisse (dit : « environ sept cent nonante et un francs », « nonante-deux francs de plus »). Sans détaxe.
 
 ## Prudence
 - Sans les offres groupées avec la coque (différentes des deux côtés), sans livraison ni trajet.
