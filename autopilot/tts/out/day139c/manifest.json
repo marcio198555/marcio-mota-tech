@@ -1,0 +1,15 @@
+{
+ "job": "day139c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s12",
+   "text": "Et la douane ? Tu ne paies rien du tout, parce qu'on reste en dessous de cent cinquante francs.",
+   "file": "s12.wav",
+   "duration": 7.0,
+   "rate": 24000
+  }
+ ],
+ "total": 7.0
+}
