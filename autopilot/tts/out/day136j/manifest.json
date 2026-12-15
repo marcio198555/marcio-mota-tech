@@ -1,0 +1,15 @@
+{
+ "job": "day136j",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent, sur le prix sans la té-vé-a française. Encore cinquante francs suisses.",
+   "file": "s10.wav",
+   "duration": 7.64,
+   "rate": 24000
+  }
+ ],
+ "total": 7.64
+}
