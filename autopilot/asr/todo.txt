@@ -451,3 +451,16 @@ autopilot/vo/day138_s10.wav
 autopilot/vo/day138_s11.wav
 autopilot/vo/day138_s12.wav
 autopilot/vo/day138_s13.wav
+autopilot/vo/day139_s01.wav
+autopilot/vo/day139_s02.wav
+autopilot/vo/day139_s03.wav
+autopilot/vo/day139_s04.wav
+autopilot/vo/day139_s05.wav
+autopilot/vo/day139_s06.wav
+autopilot/vo/day139_s07.wav
+autopilot/vo/day139_s08.wav
+autopilot/vo/day139_s09.wav
+autopilot/vo/day139_s10.wav
+autopilot/vo/day139_s11.wav
+autopilot/vo/day139_s12.wav
+autopilot/vo/day139_s13.wav
