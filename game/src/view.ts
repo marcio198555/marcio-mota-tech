@@ -72,6 +72,17 @@ interface Spark {
 }
 
 const PAD = 14;
+/** Arrival wave: time for the wave to cross the board, and for one arrow to appear. */
+const INTRO_SPREAD = 420;
+const INTRO_MS = 320;
+
+function reducedMotion(): boolean {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
 const MAX_CELL = 58;
 const MAX_ZOOM = 3.5;
 /** A finger held this long on an arrow shows its path instead of firing it. */
@@ -108,6 +119,8 @@ export class BoardView {
   private ripples: Ripple[] = [];
   private sparks: Spark[] = [];
   private hintId = -1;
+  /** Start of the wave that brings the arrows in when a board appears. */
+  private introT0 = 0;
   private raf = 0;
   private dirty = true;
   private interactive = true;
@@ -168,6 +181,7 @@ export class BoardView {
     this.panY = 0;
     this.dots = [];
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
+    this.introT0 = reducedMotion() ? 0 : performance.now();
     this.onZoomChange(false);
     this.layout();
   }
@@ -664,8 +678,22 @@ export class BoardView {
     if (probe && !probe.free) struck.add(probe.blocker);
 
     const pulse = this.hintId >= 0 ? 0.5 + 0.5 * Math.sin(now / 190) : 0;
+    // Arrival wave: arrows fade in from the centre of the board outwards.
+    const introAge = this.introT0 ? now - this.introT0 : Infinity;
+    const introOn = introAge < INTRO_SPREAD + INTRO_MS;
+    const cx = lvl.w / 2;
+    const cy = lvl.h / 2;
+    const maxD = Math.hypot(cx, cy) || 1;
     for (const a of board.arrows) {
       if (!a || bumping.has(a.id)) continue;
+      let alpha = 1;
+      if (introOn) {
+        const hc = a.cells[a.cells.length - 1];
+        const d = Math.hypot((hc % w) + 0.5 - cx, Math.floor(hc / w) + 0.5 - cy) / maxD;
+        const k = Math.min(1, Math.max(0, (introAge - d * INTRO_SPREAD) / INTRO_MS));
+        alpha = k * k * (3 - 2 * k);
+        if (alpha <= 0) continue;
+      }
       const color = struck.has(a.id) ? this.theme.danger : this.colorOf(a);
       let glow = a.id === this.hintId ? 0.4 + 0.6 * pulse : 0;
       let glowColor: string | undefined;
@@ -675,7 +703,7 @@ export class BoardView {
         glow = 0.55 + 0.35 * Math.sin(now / 170);
         glowColor = this.theme.danger;
       }
-      this.snake(a, 0, color, 1, glow, glowColor);
+      this.snake(a, 0, color, alpha, glow, glowColor);
     }
     if (looked && probe) this.path(looked, probe.free, probe.steps, now);
 
@@ -754,7 +782,8 @@ export class BoardView {
       this.ripples.length > 0 ||
       this.sparks.length > 0 ||
       this.hintId >= 0 ||
-      this.peekId >= 0
+      this.peekId >= 0 ||
+      introOn
     );
   }
 

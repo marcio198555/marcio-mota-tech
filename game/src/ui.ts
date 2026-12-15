@@ -393,7 +393,7 @@ export class UI {
             .join('')}</div>`
         : '';
     sheet.innerHTML = `${stars}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
-      o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''
+      o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
     }<div class="actions">${o.actions
       .map(
         (a, i) =>
