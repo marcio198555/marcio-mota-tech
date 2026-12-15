@@ -4,6 +4,7 @@ import { BRAND, LANGS, t } from './i18n';
 import { ICON, emblem } from './icons';
 import type { Settings } from './store';
 import type { Difficulty } from './types';
+import { PALETTES, usablePalette } from './palettes';
 
 export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings';
 
@@ -233,7 +234,7 @@ export class UI {
     $(el, '#d-play').addEventListener('click', () => this.h.playDaily());
   }
 
-  renderSettings(s: Settings, version: string, privacyUrl: string, adChoices: boolean): void {
+  renderSettings(s: Settings, version: string, privacyUrl: string, adChoices: boolean, stars = 0): void {
     const el = $(this.root, '#scr-settings');
     const toggle = (id: string, label: string, on: boolean) =>
       `<label class="rowi"><span>${esc(label)}</span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><i class="sw"></i></label>`;
@@ -244,6 +245,13 @@ export class UI {
     const langs = [['auto', t('settings.language.auto')] as [string, string]].concat(
       Object.keys(LANGS).map((k) => [k, LANGS[k].name] as [string, string]),
     );
+    const current = usablePalette(s.palette, stars).id;
+    const pals = PALETTES.map((p) => {
+      const open = p.need <= stars;
+      const dots = p[s.theme].map((c) => `<i style="background:${c}"></i>`).join('');
+      const label = open ? t('palette.' + p.id) : `🔒 ${t('settings.palette.need', { n: p.need })}`;
+      return `<button class="pal${p.id === current ? ' on' : ''}${open ? '' : ' locked'}" data-p="${p.id}" ${open ? '' : 'disabled'} aria-label="${esc(t('palette.' + p.id))}"><span class="dots">${dots}</span><span class="pn">${esc(label)}</span></button>`;
+    }).join('');
     el.innerHTML = `${this.header(t('settings.title'))}
 <div class="scroll"><div class="settings">
   <div class="group">
@@ -253,6 +261,7 @@ export class UI {
   <div class="group">
     ${seg('s-theme', t('settings.theme'), [['dark', t('settings.theme.dark')], ['light', t('settings.theme.light')]], s.theme)}
     ${seg('s-colors', t('settings.colors'), [['dir', t('settings.colors.dir')], ['mono', t('settings.colors.mono')]], s.colors)}
+    <div class="rowi col"><span>${esc(t('settings.palette'))} <b class="star-total">★ ${stars}</b></span><div class="pals" id="s-pal">${pals}</div></div>
     <label class="rowi"><span>${esc(t('settings.language'))}</span><select id="s-lang">${langs
       .map(([v, l]) => `<option value="${v}" ${v === s.lang ? 'selected' : ''}>${esc(l)}</option>`)
       .join('')}</select></label>
@@ -283,6 +292,10 @@ export class UI {
       });
     segBind('#s-theme', 'theme');
     segBind('#s-colors', 'colors');
+    $(el, '#s-pal').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-p]') as HTMLButtonElement | null;
+      if (b && !b.disabled) this.h.change({ palette: b.dataset.p as string });
+    });
     $<HTMLSelectElement>(el, '#s-lang').addEventListener('change', (e) =>
       this.h.change({ lang: (e.target as HTMLSelectElement).value }),
     );

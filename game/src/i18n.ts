@@ -6,6 +6,17 @@ export const BRAND = 'Fletch';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'settings.palette': 'Arrow colours',
+  'settings.palette.need': '{n} ★',
+  'win.unlock': '🎨 New colours unlocked: {name}',
+  'win.try': 'Try the new colours',
+  'palette.classic': 'Classic',
+  'palette.ocean': 'Ocean',
+  'palette.sunset': 'Sunset',
+  'palette.forest': 'Forest',
+  'palette.neon': 'Neon',
+  'palette.candy': 'Candy',
+  'palette.gold': 'Gold',
   'home.tagline': 'Free every arrow',
   'home.play': 'Play',
   'home.level': 'Level {n}',
@@ -94,6 +105,17 @@ const en: Dict = {
 };
 
 const fr: Dict = {
+  'settings.palette': 'Couleurs des flèches',
+  'settings.palette.need': '{n} ★',
+  'win.unlock': '🎨 Nouvelles couleurs débloquées : {name}',
+  'win.try': 'Essayer les couleurs',
+  'palette.classic': 'Classique',
+  'palette.ocean': 'Océan',
+  'palette.sunset': 'Coucher de soleil',
+  'palette.forest': 'Forêt',
+  'palette.neon': 'Néon',
+  'palette.candy': 'Bonbon',
+  'palette.gold': 'Or',
   'home.tagline': 'Libère toutes les flèches',
   'home.play': 'Jouer',
   'home.level': 'Niveau {n}',
@@ -182,6 +204,17 @@ const fr: Dict = {
 };
 
 const pt: Dict = {
+  'settings.palette': 'Cores das setas',
+  'settings.palette.need': '{n} ★',
+  'win.unlock': '🎨 Novas cores desbloqueadas: {name}',
+  'win.try': 'Experimentar as cores',
+  'palette.classic': 'Clássico',
+  'palette.ocean': 'Oceano',
+  'palette.sunset': 'Pôr do sol',
+  'palette.forest': 'Floresta',
+  'palette.neon': 'Néon',
+  'palette.candy': 'Doce',
+  'palette.gold': 'Ouro',
   'home.tagline': 'Liberta todas as setas',
   'home.play': 'Jogar',
   'home.level': 'Nível {n}',
@@ -270,6 +303,17 @@ const pt: Dict = {
 };
 
 const es: Dict = {
+  'settings.palette': 'Colores de las flechas',
+  'settings.palette.need': '{n} ★',
+  'win.unlock': '🎨 Nuevos colores desbloqueados: {name}',
+  'win.try': 'Probar los colores',
+  'palette.classic': 'Clásico',
+  'palette.ocean': 'Océano',
+  'palette.sunset': 'Atardecer',
+  'palette.forest': 'Bosque',
+  'palette.neon': 'Neón',
+  'palette.candy': 'Caramelo',
+  'palette.gold': 'Oro',
   'home.tagline': 'Libera todas las flechas',
   'home.play': 'Jugar',
   'home.level': 'Nivel {n}',
@@ -358,6 +402,17 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'settings.palette': 'Pfeilfarben',
+  'settings.palette.need': '{n} ★',
+  'win.unlock': '🎨 Neue Farben freigeschaltet: {name}',
+  'win.try': 'Farben ausprobieren',
+  'palette.classic': 'Klassisch',
+  'palette.ocean': 'Ozean',
+  'palette.sunset': 'Sonnenuntergang',
+  'palette.forest': 'Wald',
+  'palette.neon': 'Neon',
+  'palette.candy': 'Bonbon',
+  'palette.gold': 'Gold',
   'home.tagline': 'Befreie jeden Pfeil',
   'home.play': 'Spielen',
   'home.level': 'Level {n}',
@@ -446,6 +501,17 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'settings.palette': 'Colori delle frecce',
+  'settings.palette.need': '{n} ★',
+  'win.unlock': '🎨 Nuovi colori sbloccati: {name}',
+  'win.try': 'Prova i colori',
+  'palette.classic': 'Classico',
+  'palette.ocean': 'Oceano',
+  'palette.sunset': 'Tramonto',
+  'palette.forest': 'Foresta',
+  'palette.neon': 'Neon',
+  'palette.candy': 'Caramella',
+  'palette.gold': 'Oro',
   'home.tagline': 'Libera tutte le frecce',
   'home.play': 'Gioca',
   'home.level': 'Livello {n}',

@@ -4,11 +4,13 @@
 import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
+import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { Store } from './store';
 import type { Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
 import { UI } from './ui';
+import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { detectLanguage, language, setLanguage, t } from './i18n';
 import './locales';
@@ -150,13 +152,19 @@ class Game {
     return d.last === today || d.last === today - 1 ? d.streak : 0;
   }
 
+  private stars(): number {
+    return totalStars(this.store.data.stars, this.store.data.daily.done);
+  }
+
   private applySettings(): void {
     const s = this.store.data.settings;
     setLanguage(s.lang === 'auto' ? detectLanguage() : s.lang);
     document.documentElement.dataset.theme = s.theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#0C1022' : '#F4F1EA');
-    this.view.setTheme(THEMES[s.theme], s.colors === 'mono');
+    const base = THEMES[s.theme];
+    const pal = usablePalette(s.palette, this.stars())[s.theme];
+    this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
     this.native.hapticsOn = s.haptics;
     this.native.setTheme(s.theme === 'dark');
@@ -230,7 +238,7 @@ class Game {
   private openSettings(): void {
     this.stopAttract();
     this.ui.show('settings');
-    this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired());
+    this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
   }
 
   private openDaily(): void {
@@ -276,7 +284,7 @@ class Game {
     this.applySettings();
     this.sfx.unlock();
     this.sfx.click();
-    this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired());
+    this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
   }
 
   /** Opens the e-mail app so that a player (or a tester) can send a remark or a bug. */
@@ -446,6 +454,7 @@ class Game {
     const stars = Math.max(1, 3 - p.mistakes);
     this.trace(`won ${p.kind} ${p.kind === 'level' ? p.n : p.day} stars=${stars}`);
     const secs = Math.max(1, Math.round((Date.now() - p.start) / 1000));
+    const starsBefore = this.stars();
     let bonus = false;
     if (p.kind === 'level') {
       const key = String(p.n);
@@ -486,6 +495,12 @@ class Game {
       t('win.time', { t: `${mm}:${ss}` }),
     ];
     if (bonus) lines.push(t('win.bonus'));
+    const unlocked = newlyUnlocked(starsBefore, this.stars());
+    for (const u of unlocked) lines.push(t('win.unlock', { name: t('palette.' + u.id) }));
+    const newest = unlocked.length ? unlocked[unlocked.length - 1] : null;
+    const tryIt: ModalAction[] = newest
+      ? [{ label: t('win.try'), keepOpen: true, run: () => this.change({ palette: newest.id }) }]
+      : [];
     window.setTimeout(() => {
       if (this.play !== p) return;
       if (p.kind === 'level') {
@@ -495,6 +510,7 @@ class Game {
           lines,
           actions: [
             { label: t('win.next'), kind: 'primary', run: () => void this.next(p.n + 1) },
+            ...tryIt,
             {
               label: t('win.share'),
               icon: ICON.share,
@@ -512,6 +528,7 @@ class Game {
           lines,
           actions: [
             { label: t('win.home'), kind: 'primary', run: () => this.showHome() },
+            ...tryIt,
             {
               label: t('win.share'),
               icon: ICON.share,
