@@ -1,95 +1,88 @@
 {
- "duration": 63.107,
+ "duration": 63.085,
  "segments": [
   {
    "id": "s01",
    "text": "Le téléphone Google Pixel dix, pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
    "start": 0.12,
-   "end": 6.396,
+   "end": 6.484,
    "display": "Le Google Pixel 10, pour Noël. | Toi, tu l'achètes en Suisse. | Ton voisin, lui, en France."
   },
   {
    "id": "s02",
    "text": "Même téléphone, même mémoire. Qui paie le moins ? J'ai fait le calcul.",
-   "start": 6.496,
-   "end": 10.273,
+   "start": 6.584,
+   "end": 10.414,
    "display": "Même téléphone, même mémoire. | Qui paie le moins ? | J'ai fait le calcul."
   },
   {
    "id": "s03",
    "text": "Et attention : à la fin, il y a encore la douane.",
-   "start": 10.373,
-   "end": 13.673,
+   "start": 10.514,
+   "end": 13.861,
    "display": "Et attention : à la fin, | il y a encore la douane."
-  },
-  {
-   "id": "s04",
-   "text": "Prix du Google Store, des deux côtés. Cent vingt-huit gigas.",
-   "start": 13.773,
-   "end": 17.201,
-   "display": "Prix du Google Store, des deux côtés. | 128 Go."
   },
   {
    "id": "s05",
    "text": "En Suisse : six cent nonante-neuf francs. En France : sept cent nonante-neuf euros.",
-   "start": 17.301,
-   "end": 22.341,
+   "start": 13.961,
+   "end": 19.072,
    "display": "En Suisse : 699 francs. | En France : 799 euros."
   },
   {
    "id": "s06",
    "text": "Bon. Un euro vaut moins qu'un franc. Cours de la Banque nationale suisse : un peu moins de nonante-trois centimes.",
-   "start": 22.441,
-   "end": 28.7,
+   "start": 19.172,
+   "end": 25.518,
    "display": "Bon. Un euro vaut moins qu'un franc. | Cours de la Banque nationale suisse : | un peu moins de 93 centimes."
   },
   {
    "id": "s07",
    "text": "Donc sept cent nonante-neuf euros, ça fait sept cent quarante et un francs et trente-neuf centimes.",
-   "start": 28.8,
-   "end": 34.695,
+   "start": 25.618,
+   "end": 31.447,
    "display": "Donc 799 euros, | ça fait 741.39 francs."
   },
   {
    "id": "s08",
    "text": "Attends. La France est déjà plus chère. Quarante-deux francs de plus.",
-   "start": 34.795,
-   "end": 38.817,
+   "start": 31.547,
+   "end": 35.626,
    "display": "Attends. | La France est déjà plus chère. | 42 francs de plus."
   },
   {
    "id": "s09",
    "text": "Et au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse.",
-   "start": 38.917,
-   "end": 43.698,
+   "start": 35.726,
+   "end": 40.574,
    "display": "Et au-dessus de 150 francs, | la douane demande la TVA suisse."
   },
   {
    "id": "s10",
-   "text": "Huit virgule un pour cent : encore soixante francs suisses.",
-   "start": 43.798,
-   "end": 46.739,
-   "display": "8,1 % : | encore 60 francs suisses."
+   "text": "Huit virgule un pour cent, sur le prix sans la té-vé-a française. Encore cinquante francs suisses.",
+   "start": 40.674,
+   "end": 46.118,
+   "display": "8,1 %, sur le prix sans la TVA française. | Encore 50 francs suisses."
   },
   {
    "id": "s11",
-   "text": "Résultat : environ huit cent un francs. Plus de cent francs de plus qu'en Suisse !",
-   "start": 46.839,
-   "end": 52.247,
-   "display": "Résultat : environ 801 francs. | Plus de 100 francs de plus qu'en Suisse !"
+   "text": "Résultat, environ sept cent nonante et un francs. C'est nonante-deux francs de plus qu'en Suisse !",
+   "start": 46.218,
+   "end": 52.079,
+   "display": "Résultat, environ 791 francs. | C'est 92 francs de plus qu'en Suisse !"
   },
   {
    "id": "s12",
    "text": "Prix du Google Store, sans les offres de Noël, sans livraison, au cours du onze décembre.",
-   "start": 52.347,
-   "end": 57.038,
+   "start": 52.179,
+   "end": 56.936,
    "display": "Prix du Google Store, sans les offres de Noël, | sans livraison, au cours du 11 décembre."
   },
   {
    "id": "s13",
    "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui veut acheter son téléphone en France.",
-   "start": 57.138,
-   "end": 62.807,
+   "start": 57.036,
+   "end": 62.785,
    "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui qui veut | acheter son téléphone en France."
   }
  ]

@@ -470,3 +470,4 @@ autopilot/vo/day136j_s10.wav
 autopilot/vo/day138_v1.wav
 autopilot/vo/day139_v1.wav
 autopilot/vo/day136_v1.wav
+autopilot/vo/day136_v2.wav

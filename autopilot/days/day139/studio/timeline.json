@@ -1,0 +1,96 @@
+{
+ "duration": 63.13,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La grande souris Logitech, pour Noël. Toi, tu l'achètes en Suisse. Ton collègue, lui, en France.",
+   "start": 0.12,
+   "end": 5.627,
+   "display": "La grande souris Logitech, pour Noël. | Toi, tu l'achètes en Suisse. | Ton collègue, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même souris, même couleur. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.727,
+   "end": 9.326,
+   "display": "Même souris, même couleur. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Logitech, c'est une marque née en Suisse. Tu crois que c'est moins cher chez nous ? Regarde.",
+   "start": 9.426,
+   "end": 13.931,
+   "display": "Logitech, c'est une marque née en Suisse. | Tu crois que c'est moins cher chez nous ? | Regarde."
+  },
+  {
+   "id": "s04",
+   "text": "Les prix viennent du site officiel de Logitech, pour les deux pays.",
+   "start": 14.031,
+   "end": 17.281,
+   "display": "Les prix viennent du site officiel | de Logitech, pour les deux pays."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, cent vingt-neuf francs nonante, et en France, cent vingt-neuf euros nonante-neuf.",
+   "start": 17.381,
+   "end": 22.929,
+   "display": "En Suisse, 129.90 francs, | et en France, 129,99 euros."
+  },
+  {
+   "id": "s06",
+   "text": "C'est presque le même chiffre ! Mais un euro, ça vaut seulement un peu plus de nonante-trois centimes.",
+   "start": 23.029,
+   "end": 27.962,
+   "display": "C'est presque le même chiffre ! | Mais un euro, ça vaut seulement | un peu plus de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc ce prix en euros, ça fait cent vingt et un francs et onze centimes.",
+   "start": 28.062,
+   "end": 33.001,
+   "display": "Donc ce prix en euros, | ça fait 121.11 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton collègue gagne déjà. Il paie presque neuf francs de moins que toi.",
+   "start": 33.101,
+   "end": 38.441,
+   "display": "Là, ton collègue gagne déjà. | Il paie presque 9 francs de moins que toi."
+  },
+  {
+   "id": "s09",
+   "text": "Et attends. Le quinze décembre, le site français faisait encore vingt euros de remise.",
+   "start": 38.541,
+   "end": 42.652,
+   "display": "Et attends. | Le 15 décembre, le site français | faisait encore 20 euros de remise."
+  },
+  {
+   "id": "s10",
+   "text": "Avec la remise, cent neuf euros nonante-neuf, ça fait environ cent deux francs.",
+   "start": 42.752,
+   "end": 48.149,
+   "display": "Avec la remise, 109,99 euros, | ça fait environ 102 francs."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, vingt-sept francs de moins pour ton collègue !",
+   "start": 48.249,
+   "end": 51.482,
+   "display": "Résultat, 27 francs de moins | pour ton collègue !"
+  },
+  {
+   "id": "s12",
+   "text": "Et la douane ? Tu ne paies rien du tout, parce qu'on reste en dessous de cent cinquante francs.",
+   "start": 51.582,
+   "end": 57.498,
+   "display": "Et la douane ? | Tu ne paies rien du tout, | parce qu'on reste en dessous | de 150 francs."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui passe sa journée devant l'ordinateur.",
+   "start": 57.598,
+   "end": 62.83,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui passe sa journée devant l'ordinateur."
+  }
+ ]
+}

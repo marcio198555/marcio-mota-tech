@@ -6,77 +6,72 @@
  },
  {
   "file": "/home/claude/studio/sfx/chalk2.wav",
-  "t": 5.318,
+  "t": 5.521,
   "db": -22
  },
  {
   "file": "/home/claude/studio/sfx/chalk3.wav",
-  "t": 10.098,
+  "t": 10.486,
   "db": -22
  },
  {
   "file": "/home/claude/studio/sfx/chalk1.wav",
-  "t": 14.434,
+  "t": 14.992,
   "db": -22
  },
  {
   "file": "/home/claude/studio/sfx/chalk2.wav",
-  "t": 17.835,
+  "t": 19.557,
   "db": -22
  },
  {
   "file": "/home/claude/studio/sfx/chalk3.wav",
-  "t": 22.229,
-  "db": -22
- },
- {
-  "file": "/home/claude/studio/sfx/chalk1.wav",
-  "t": 28.443,
+  "t": 26.015,
   "db": -22
  },
  {
   "file": "/home/claude/studio/sfx/tap.wav",
-  "t": 30.491,
+  "t": 28.145,
+  "db": -16
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk1.wav",
+  "t": 30.893,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/tap.wav",
+  "t": 32.453,
   "db": -16
  },
  {
   "file": "/home/claude/studio/sfx/chalk2.wav",
-  "t": 33.138,
+  "t": 34.503,
   "db": -22
  },
  {
-  "file": "/home/claude/studio/sfx/tap.wav",
-  "t": 34.637,
-  "db": -16
- },
- {
   "file": "/home/claude/studio/sfx/chalk3.wav",
-  "t": 36.614,
+  "t": 39.986,
   "db": -22
  },
  {
   "file": "/home/claude/studio/sfx/chalk1.wav",
-  "t": 41.89,
+  "t": 45.536,
   "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/tap.wav",
+  "t": 48.028,
+  "db": -16
  },
  {
   "file": "/home/claude/studio/sfx/chalk2.wav",
-  "t": 47.231,
+  "t": 51.218,
   "db": -22
- },
- {
-  "file": "/home/claude/studio/sfx/tap.wav",
-  "t": 49.627,
-  "db": -16
  },
  {
   "file": "/home/claude/studio/sfx/chalk3.wav",
-  "t": 52.699,
-  "db": -22
- },
- {
-  "file": "/home/claude/studio/sfx/chalk1.wav",
-  "t": 57.686,
+  "t": 56.399,
   "db": -22
  }
 ]
