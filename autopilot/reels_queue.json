@@ -1136,7 +1136,8 @@
    "style": "ardoise",
    "publie_le": null,
    "permalink": null,
-   "erreur": "14.12.2026 10:27 (Zurich) : Instagram publishing rejected this request: Instagram access expired or was revoked. Reconnect Instagram at https://app.vidiq.com (Meta code 190). Pas de nouvel essai ; day135 pas tenté (même accès expiré)."
+   "erreur": "14.12.2026 10:27 (Zurich) : Instagram publishing rejected this request: Instagram access expired or was revoked. Reconnect Instagram at https://app.vidiq.com (Meta code 190). Pas de nouvel essai ; day135 pas tenté (même accès expiré).",
+   "note": "15.12.2026 : NE PAS REMETTRE EN FILE sans refaire la vidéo : TVA à la douane calculée sur le prix TTC, alors que l'OFDF retient la valeur sans la TVA étrangère si elle figure sur la facture."
   },
   {
    "id": "day135",
@@ -1150,21 +1151,22 @@
    "style": "ardoise",
    "publie_le": null,
    "permalink": null,
-   "erreur": "15.12.2026 21:27 (Zurich) : Instagram publishing rejected this request: Instagram access expired or was revoked. Reconnect Instagram at https://app.vidiq.com (Meta code 190). Pas de nouvel essai ; day136 pas tenté (même accès expiré)."
+   "erreur": "15.12.2026 21:27 (Zurich) : Instagram publishing rejected this request: Instagram access expired or was revoked. Reconnect Instagram at https://app.vidiq.com (Meta code 190). Pas de nouvel essai ; day136 pas tenté (même accès expiré).",
+   "note": "15.12.2026 : NE PAS REMETTRE EN FILE sans refaire la vidéo : TVA à la douane calculée sur le prix TTC, alors que l'OFDF retient la valeur sans la TVA étrangère si elle figure sur la facture."
   },
   {
    "id": "day136",
    "prevu": "2026-12-15T11:00",
-   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797246119/tiktok-autopilot/reels/day136_reel.mp4",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797371815/tiktok-autopilot/reels/day136v2_reel.mp4",
    "isAiGenerated": true,
-   "caption": "Google Pixel 10 pour Noël : Suisse ou France, qui paie le moins ?\n\nGoogle Store (14.12.2026), Pixel 10 128 Go : 699 CHF en Suisse, 799 € en France, sans les offres groupées avec une coque. Au cours de la Banque nationale suisse du 11.12.2026 (1 € = 0,9279 CHF) : 799 € = 741.39 CHF, soit 42.39 CHF de plus en France. Et au-dessus de 150 francs, la TVA suisse de 8,1 % est due à la douane sur la valeur totale (Office fédéral de la douane et de la sécurité des frontières) : environ 60.05 CHF. Total : environ 801.44 CHF, soit environ 102.44 CHF de plus qu'en Suisse. Sans livraison ni trajet.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui veut acheter son téléphone en France.\n\n#googlepixel #smartphone #suissefrance #suisseromande #jemesuretout",
-   "statut": "en pause",
+   "caption": "Google Pixel 10 pour Noël : Suisse ou France, qui paie le moins ?\n\nGoogle Store (14.12.2026), Pixel 10 128 Go : 699 CHF en Suisse, 799 € en France, sans les offres groupées avec une coque. Au cours de la Banque nationale suisse du 11.12.2026 (1 € = 0,9279 CHF) : 799 € = 741.39 CHF, soit 42.39 CHF de plus en France. Et au-dessus de 150 francs, la TVA suisse de 8,1 % est due : la douane suisse retient la valeur sans la TVA française si celle-ci figure sur la facture (Office fédéral de la douane et de la sécurité des frontières), soit 8,1 % de 617.83 CHF = environ 50.04 CHF. Total : environ 791.43 CHF, soit environ 92.43 CHF de plus qu'en Suisse. Sans livraison, trajet ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui veut acheter son téléphone en France.\n\n#googlepixel #smartphone #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
    "cta": "envoi",
    "recette": 4,
    "style": "ardoise",
    "publie_le": null,
    "permalink": null,
-   "note": "15.12.2026 : TVA à la douane mal calculée (règle OFDF : valeur sans la TVA étrangère si elle figure sur la facture) ; version corrigée en cours."
+   "note": "15.12.2026 : vidéo refaite (TVA à la douane calculée sur le prix sans la TVA française : 50.04 CHF, et non 60.05)."
   },
   {
    "id": "day137",
@@ -1172,6 +1174,32 @@
    "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797246121/tiktok-autopilot/reels/day137_reel.mp4",
    "isAiGenerated": true,
    "caption": "Montre Swatch pour Noël : Suisse ou France, qui paie le moins ?\n\nSites officiels Swatch (14.12.2026), C-BLACK (SB03B100) : 130 CHF en Suisse, 150 € en France. Au cours de la Banque nationale suisse du 11.12.2026 (1 € = 0,9279 CHF) : 150 € = 139.19 CHF, soit 9.19 CHF de plus en France. Sous 150 francs de marchandises par personne et par jour, pas de TVA suisse à la douane (Office fédéral de la douane et de la sécurité des frontières). Sans livraison ni trajet.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui achète tous ses cadeaux en France.\n\n#swatch #montre #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null
+  },
+  {
+   "id": "day138",
+   "prevu": "2026-12-16T11:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797371811/tiktok-autopilot/reels/day138_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Birkenstock Boston pour Noël : Suisse ou France, qui paie le moins ?\n\nSites officiels Birkenstock (15.12.2026), Boston lit de pied souple, suède taupe (art. 0560771) : 185 CHF en Suisse, 165 € en France. Au cours de la Banque nationale suisse du 15.12.2026 (1 € = 0,9317 CHF) : 165 € = 153.73 CHF, soit 31.27 CHF de moins en France. C'est plus que la franchise de 150 francs, mais la douane suisse retient la valeur sans la TVA française si celle-ci figure sur la facture (Office fédéral de la douane et de la sécurité des frontières) : 137,50 € = environ 128.11 CHF, donc pas de TVA suisse. Valable pour un achat privé ramené soi-même, avec 150 francs au plus d'achats par personne et par jour. Autres règles pour un colis. Sans trajet ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui jette toujours ses tickets de caisse.\n\n#birkenstock #chaussures #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null
+  },
+  {
+   "id": "day139",
+   "prevu": "2026-12-16T19:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797371813/tiktok-autopilot/reels/day139_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Souris Logitech MX Master 4 pour Noël : Suisse ou France, qui paie le moins ?\n\nSites officiels Logitech (15.12.2026), couleur graphite : 129.90 CHF en Suisse, 129,99 € en France. Au cours de la Banque nationale suisse du 15.12.2026 (1 € = 0,9317 CHF) : 129,99 € = 121.11 CHF, soit 8.79 CHF de moins en France. Le 15.12.2026, le site français affichait aussi 20 € de remise : 109,99 € = 102.48 CHF, soit 27.42 CHF de moins. Cette remise peut finir à tout moment. Pas de TVA suisse jusqu'à 150 francs d'achats par personne et par jour, si tu la ramènes toi-même (Office fédéral de la douane et de la sécurité des frontières). Sans trajet ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui passe sa journée devant l'ordinateur.\n\n#logitech #souris #suissefrance #suisseromande #jemesuretout",
    "statut": "en attente",
    "cta": "envoi",
    "recette": 4,

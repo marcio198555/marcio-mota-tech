@@ -57,6 +57,9 @@ jamais à un Reel normal) :
    à 1 190 vues), jamais un sujet IA « dedans » ou « quelqu'un chez toi » de la recette 2.
    Une fois par semaine au plus, essai « le même panier » (3 à 5 objets du même rayon, total Suisse contre France), sur
    le modèle « Le même métier ».
+   **Douane (règle OFDF, corrigée le 15.12.2026)** : le seuil de 150 francs et la TVA suisse de 8,1 % se calculent sur le
+   prix **sans la TVA française** (÷ 1,20) si elle figure sur la facture, jamais sur le prix TTC. Ne pas copier le calcul
+   de day131, day134 ou day135. Modèle juste : `days/day138/facts.md`.
 2. **Les 2 premières secondes (3 couches)** : image = ardoise partagée en deux, drapeau suisse / drapeau français,
    l'objet dessiné en grand des deux côtés, « ? CHF » et « ? € » qui battent ; titre en haut ≤ 6 mots (« Ton iPad en
    France ? ») ; voix dès 0,12 s avec **le duel** (prouvé : 7 sur 7 des meilleurs Reels, `learnings.md`) : « Toi, tu
