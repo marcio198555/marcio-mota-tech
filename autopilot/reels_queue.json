@@ -1144,12 +1144,13 @@
    "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797160659/tiktok-autopilot/reels/day135_reel.mp4",
    "isAiGenerated": true,
    "caption": "Robot KitchenAid pour Noël : Suisse ou France, qui paie le moins ?\n\nSites officiels KitchenAid (13.12.2026), Artisan 4,7 L avec accessoires, crème (5KSM175) : 619 CHF en Suisse, 569 € en France. Au cours de la Banque nationale suisse du 11.12.2026 (1 € = 0,9279 CHF) : 569 € = 527.98 CHF, soit 91.02 CHF de moins en France. Mais au-dessus de 150 francs, la TVA suisse de 8,1 % est due à la douane sur la valeur totale (Office fédéral de la douane et de la sécurité des frontières) : environ 42.77 CHF. Économie restante : environ 48.25 CHF, sans livraison ni trajet. Accessoire à pâtes 3-en-1 offert des deux côtés (avec un livre de cuisine en plus en France).\n\nVoix de synthèse.\n\nEnvoie-la à celui qui fait des gâteaux tout le week-end.\n\n#kitchenaid #robotpatissier #suissefrance #suisseromande #jemesuretout",
-   "statut": "en attente",
+   "statut": "erreur",
    "cta": "envoi",
    "recette": 4,
    "style": "ardoise",
    "publie_le": null,
-   "permalink": null
+   "permalink": null,
+   "erreur": "15.12.2026 21:27 (Zurich) : Instagram publishing rejected this request: Instagram access expired or was revoked. Reconnect Instagram at https://app.vidiq.com (Meta code 190). Pas de nouvel essai ; day136 pas tenté (même accès expiré)."
   },
   {
    "id": "day136",
