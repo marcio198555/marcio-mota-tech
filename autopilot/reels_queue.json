@@ -1158,12 +1158,13 @@
    "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1797246119/tiktok-autopilot/reels/day136_reel.mp4",
    "isAiGenerated": true,
    "caption": "Google Pixel 10 pour Noël : Suisse ou France, qui paie le moins ?\n\nGoogle Store (14.12.2026), Pixel 10 128 Go : 699 CHF en Suisse, 799 € en France, sans les offres groupées avec une coque. Au cours de la Banque nationale suisse du 11.12.2026 (1 € = 0,9279 CHF) : 799 € = 741.39 CHF, soit 42.39 CHF de plus en France. Et au-dessus de 150 francs, la TVA suisse de 8,1 % est due à la douane sur la valeur totale (Office fédéral de la douane et de la sécurité des frontières) : environ 60.05 CHF. Total : environ 801.44 CHF, soit environ 102.44 CHF de plus qu'en Suisse. Sans livraison ni trajet.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui veut acheter son téléphone en France.\n\n#googlepixel #smartphone #suissefrance #suisseromande #jemesuretout",
-   "statut": "en attente",
+   "statut": "en pause",
    "cta": "envoi",
    "recette": 4,
    "style": "ardoise",
    "publie_le": null,
-   "permalink": null
+   "permalink": null,
+   "note": "15.12.2026 : TVA à la douane mal calculée (règle OFDF : valeur sans la TVA étrangère si elle figure sur la facture) ; version corrigée en cours."
   },
   {
    "id": "day137",

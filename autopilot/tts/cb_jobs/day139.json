@@ -1,0 +1,63 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La grande souris Logitech, pour Noël. Toi, tu l'achètes en Suisse. Ton collègue, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même souris, même couleur. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Logitech, c'est une marque née en Suisse. Tu crois que c'est moins cher chez nous ? Regarde."
+  },
+  {
+   "id": "s04",
+   "text": "Les prix viennent du site officiel de Logitech, pour les deux pays."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, cent vingt-neuf francs nonante, et en France, cent vingt-neuf euros nonante-neuf."
+  },
+  {
+   "id": "s06",
+   "text": "C'est presque le même chiffre ! Mais un euro, ça vaut seulement un peu plus de nonante-trois centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc ce prix en euros, ça fait cent vingt et un francs et onze centimes."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton collègue gagne déjà. Il paie presque neuf francs de moins que toi."
+  },
+  {
+   "id": "s09",
+   "text": "Et attends. Le quinze décembre, le site français faisait encore vingt euros de remise."
+  },
+  {
+   "id": "s10",
+   "text": "Avec la remise, cent neuf euros nonante-neuf, ça fait environ cent deux francs."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, vingt-sept francs de moins pour ton collègue !"
+  },
+  {
+   "id": "s12",
+   "text": "Et à la douane, rien à payer, parce qu'on reste en dessous de cent cinquante francs."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui passe sa journée devant l'ordinateur."
+  }
+ ]
+}

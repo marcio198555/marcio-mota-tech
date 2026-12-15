@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent, sur le prix sans la té-vé-a française. Encore cinquante francs suisses."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, environ sept cent nonante et un francs. C'est nonante-deux francs de plus qu'en Suisse !"
+  }
+ ]
+}
