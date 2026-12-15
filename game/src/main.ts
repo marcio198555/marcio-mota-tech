@@ -50,6 +50,8 @@ interface Play {
   won: boolean;
   over: boolean;
   guide: boolean;
+  /** Today's daily challenge (counts for the streak), not one from the archive. */
+  live: boolean;
 }
 
 class Game {
@@ -76,6 +78,7 @@ class Game {
       fit: () => this.view.resetZoom(),
       pickLevel: (n) => this.click(() => this.begin('level', n, 0)),
       playDaily: () => this.click(() => this.begin('daily', 0, this.today())),
+      playPastDay: (d) => this.click(() => this.begin('daily', 0, d)),
       change: (patch) => this.change(patch),
       howTo: () => this.howTo(),
       privacy: (e) => {
@@ -274,6 +277,7 @@ class Game {
         days,
         doneDays,
         today: now.getDate(),
+        firstIdx,
       },
     });
   }
@@ -355,6 +359,7 @@ class Game {
       combo: 0,
       lastOk: 0,
       start: Date.now(),
+      live: kind === 'daily' && day === this.today(),
       freeHint: true,
       total: level.arrows.length,
       done: false,
@@ -472,7 +477,7 @@ class Game {
       const key = String(p.day);
       const first = !((s.daily.done[key] ?? 0) > 0);
       s.daily.done[key] = Math.max(s.daily.done[key] ?? 0, stars);
-      if (first) {
+      if (first && p.live) {
         s.daily.streak = s.daily.last === p.day - 1 ? s.daily.streak + 1 : 1;
         s.daily.last = p.day;
         s.daily.best = Math.max(s.daily.best, s.daily.streak);

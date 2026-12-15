@@ -38,6 +38,8 @@ export interface Handlers {
   fit(): void;
   pickLevel(n: number): void;
   playDaily(): void;
+  /** Plays a past daily challenge from the calendar (day index). */
+  playPastDay(day: number): void;
   change(patch: Partial<Settings>): void;
   howTo(): void;
   privacy(e: Event): void;
@@ -208,14 +210,17 @@ export class UI {
     streak: number;
     best: number;
     total: number;
-    month: { label: string; firstWeekday: number; days: number; doneDays: number[]; today: number };
+    month: { label: string; firstWeekday: number; days: number; doneDays: number[]; today: number; firstIdx: number };
   }): void {
     const el = $(this.root, '#scr-daily');
     let cells = '';
     for (let i = 0; i < info.month.firstWeekday; i++) cells += '<i class="pad"></i>';
     for (let d = 1; d <= info.month.days; d++) {
       const cls = [info.month.doneDays.indexOf(d) >= 0 ? 'on' : '', d === info.month.today ? 'today' : ''].join(' ');
-      cells += `<i class="${cls}">${d}</i>`;
+      cells +=
+        d < info.month.today
+          ? `<button class="${cls} past" data-day="${info.month.firstIdx + d - 1}">${d}</button>`
+          : `<i class="${cls}">${d}</i>`;
     }
     el.innerHTML = `${this.header(t('daily.title'))}
 <div class="scroll"><div class="daily">
@@ -228,10 +233,16 @@ export class UI {
     <div><b>${info.best}</b><span>${esc(t('daily.best'))}</span></div>
     <div><b>${info.total}</b><span>${esc(t('daily.total'))}</span></div>
   </div>
-  <div class="cal"><h3>${esc(info.month.label)}</h3><div class="cal-grid">${cells}</div></div>
+  <div class="cal"><h3>${esc(info.month.label)}</h3><div class="cal-grid" id="d-cal">${cells}</div>${
+    info.month.today > 1 ? `<p class="cal-note">${esc(t('daily.archive'))}</p>` : ''
+  }</div>
 </div></div>`;
     this.bindBack(el);
     $(el, '#d-play').addEventListener('click', () => this.h.playDaily());
+    $(el, '#d-cal').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-day]') as HTMLElement | null;
+      if (b) this.h.playPastDay(Number(b.dataset.day));
+    });
   }
 
   renderSettings(s: Settings, version: string, privacyUrl: string, adChoices: boolean, stars = 0): void {

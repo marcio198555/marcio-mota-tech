@@ -6,6 +6,7 @@ export const BRAND = 'Fletch';
 type Dict = Record<string, string>;
 
 const en: Dict = {
+  'daily.archive': "Tap a past day to play it again",
   'settings.palette': 'Arrow colours',
   'settings.palette.need': '{n} ★',
   'win.unlock': '🎨 New colours unlocked: {name}',
@@ -105,6 +106,7 @@ const en: Dict = {
 };
 
 const fr: Dict = {
+  'daily.archive': "Touche un jour passé pour le jouer",
   'settings.palette': 'Couleurs des flèches',
   'settings.palette.need': '{n} ★',
   'win.unlock': '🎨 Nouvelles couleurs débloquées : {name}',
@@ -204,6 +206,7 @@ const fr: Dict = {
 };
 
 const pt: Dict = {
+  'daily.archive': "Toca num dia passado para o jogar",
   'settings.palette': 'Cores das setas',
   'settings.palette.need': '{n} ★',
   'win.unlock': '🎨 Novas cores desbloqueadas: {name}',
@@ -303,6 +306,7 @@ const pt: Dict = {
 };
 
 const es: Dict = {
+  'daily.archive': "Toca un día pasado para jugarlo",
   'settings.palette': 'Colores de las flechas',
   'settings.palette.need': '{n} ★',
   'win.unlock': '🎨 Nuevos colores desbloqueados: {name}',
@@ -402,6 +406,7 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'daily.archive': "Tippe auf einen vergangenen Tag, um ihn zu spielen",
   'settings.palette': 'Pfeilfarben',
   'settings.palette.need': '{n} ★',
   'win.unlock': '🎨 Neue Farben freigeschaltet: {name}',
@@ -501,6 +506,7 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'daily.archive': "Tocca un giorno passato per giocarlo",
   'settings.palette': 'Colori delle frecce',
   'settings.palette.need': '{n} ★',
   'win.unlock': '🎨 Nuovi colori sbloccati: {name}',
