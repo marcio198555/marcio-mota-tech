@@ -40,17 +40,13 @@
         A.divider(ctx, t, { y2: 1080 }); OBJ(ctx, 300, 820, 0.8, t); OBJ(ctx, 780, 820, 0.8, t);
         A.write(ctx, "J'ai fait le calcul.", 540, 1150, t, { size: 74, t0: mid('s02', 0.6), dur: 0.6 });
       });
-      block(ctx, t, S('s03'), S('s04'), () => {
+      block(ctx, t, S('s03'), S('s05'), () => {
         A.write(ctx, 'marque née en Suisse', 540, 390, t, { size: 84, color: K.yellow, t0: S('s03'), dur: 0.5 });
         A.write(ctx, 'moins cher chez nous ?', 540, 510, t, { size: 88, font: 'CraieGras', t0: mid('s03', 0.45), dur: 0.6, maxWidth: 900 });
         OBJ(ctx, 400, 850, 1.2, t, { t0: S('s03') + 0.3, dur: 0.6 }); A.flagCH(ctx, 790, 830, 1.3, t, { t0: S('s03') + 0.6 });
       });
-      block(ctx, t, S('s04'), S('s05'), () => {
-        A.write(ctx, 'Site officiel On', 540, 380, t, { size: 74, color: K.yellow, t0: S('s04'), dur: 0.5, maxWidth: 900 });
-        OBJ(ctx, 540, 760, 1.35, t, { t0: S('s04') + 0.25, dur: 0.6 });
-        A.write(ctx, 'en Suisse et en France, le 16.12.2026', 540, 1130, t, { size: 64, t0: mid('s04', 0.5), dur: 0.5, maxWidth: 900 });
-      });
       block(ctx, t, S('s05'), S('s06'), () => {
+        A.write(ctx, 'Site officiel On · 16.12.2026', 540, 370, t, { size: 66, color: K.yellow, t0: S('s05'), dur: 0.5, maxWidth: 900 });
         A.divider(ctx, t); A.flagCH(ctx, 300, 520, 0.7, t); A.flagFR(ctx, 780, 520, 0.7, t);
         OBJ(ctx, 300, 790, 0.7, t); OBJ(ctx, 780, 790, 0.7, t);
         price(ctx, '190.00 CHF', 300, 1080, t, S('s05') + 0.15, K.red, { size: 72, rx: 212 });
