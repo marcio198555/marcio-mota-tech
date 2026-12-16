@@ -1,0 +1,31 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces baskets de marque suisse, pour Noël. Toi, tu les achètes en Suisse. Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s07",
+   "text": "Donc cent soixante euros, ça fait cent quarante-neuf francs et sept centimes."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton pote gagne. Il paie presque quarante et un francs de moins que toi."
+  },
+  {
+   "id": "s12",
+   "text": "Résultat, la marque suisse coûte quarante et un francs de moins en France, sans compter le trajet."
+  }
+ ]
+}

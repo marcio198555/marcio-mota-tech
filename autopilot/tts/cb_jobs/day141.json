@@ -1,0 +1,55 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 7,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La tour Eiffel en Lego, pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même boîte, même numéro d'article. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Il y a dix mille et une pièces. Et à la fin du calcul, il y a encore la douane."
+  },
+  {
+   "id": "s04",
+   "text": "Les prix viennent du site officiel de Lego, pour les deux pays."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, six cent soixante-neuf francs, et en France, presque six cent trente euros."
+  },
+  {
+   "id": "s07",
+   "text": "Donc ce prix en euros, ça fait presque cinq cent quatre-vingt-sept francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Il paie quatre-vingt-deux francs de moins que toi."
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent, sur le prix sans la té-vé-a française. Encore quarante francs suisses."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, il lui reste environ quarante-deux francs d'économie."
+  },
+  {
+   "id": "s12",
+   "text": "Donc la tour Eiffel reste moins chère en France, sans compter le trajet."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui ne finit jamais ses Lego."
+  }
+ ]
+}
