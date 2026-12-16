@@ -1,0 +1,22 @@
+{
+ "job": "day141g",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La tour Eiffel en Légo, pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "file": "s01.wav",
+   "duration": 7.96,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui ne finit jamais ses Légo.",
+   "file": "s13.wav",
+   "duration": 6.28,
+   "rate": 24000
+  }
+ ],
+ "total": 14.24
+}
