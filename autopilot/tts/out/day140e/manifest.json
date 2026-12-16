@@ -1,0 +1,15 @@
+{
+ "job": "day140e",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s03",
+   "text": "La marque est née en Suisse. Alors, tu crois que c'est moins cher chez nous ?",
+   "file": "s03.wav",
+   "duration": 40.0,
+   "rate": 24000
+  }
+ ],
+ "total": 40.0
+}
