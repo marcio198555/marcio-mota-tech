@@ -1,0 +1,15 @@
+{
+ "job": "day141e",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s11",
+   "text": "Résultat, il lui reste environ quarante-deux francs d'économie.",
+   "file": "s11.wav",
+   "duration": 4.64,
+   "rate": 24000
+  }
+ ],
+ "total": 4.64
+}
