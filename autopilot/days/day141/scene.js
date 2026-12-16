@@ -43,8 +43,8 @@
       block(ctx, t, S('s03'), S('s05'), () => {
         A.write(ctx, '10 001 pièces !', 540, 390, t, { size: 110, font: 'CraieGras', color: K.yellow, t0: S('s03') + 0.1, dur: 0.6 });
         OBJ(ctx, 330, 780, 1.35, t, { t0: S('s03') + 0.3, dur: 0.6 });
-        A.barrier(ctx, 560, 760, 0.85, ease.out(prog(t, mid('s03', 0.6), 0.6)));
-        A.write(ctx, 'et la douane ?', 730, 620, t, { size: 78, font: 'CraieGras', color: K.red, t0: mid('s03', 0.65), dur: 0.5, maxWidth: 400 });
+        A.barrier(ctx, 560, 860, 0.85, ease.out(prog(t, mid('s03', 0.6), 0.6)));
+        A.write(ctx, 'et la douane ?', 730, 720, t, { size: 78, font: 'CraieGras', color: K.red, t0: mid('s03', 0.65), dur: 0.5, maxWidth: 400 });
       });
       block(ctx, t, S('s05'), S('s06'), () => {
         A.write(ctx, 'Site officiel LEGO · 16.12.2026', 540, 370, t, { size: 66, color: K.yellow, t0: S('s05'), dur: 0.5, maxWidth: 900 });
