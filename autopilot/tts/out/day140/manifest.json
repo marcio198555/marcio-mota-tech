@@ -1,0 +1,92 @@
+{
+ "job": "day140",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces baskets de marque suisse, pour Noël. Toi, tu les achètes en Suisse. Ton pote, lui, en France.",
+   "file": "s01.wav",
+   "duration": 7.32,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 5.44,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "La marque est née à Zurich. Alors, tu crois que c'est moins cher chez nous ?",
+   "file": "s03.wav",
+   "duration": 4.36,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Les prix viennent du site officiel de la marque, pour les deux pays.",
+   "file": "s04.wav",
+   "duration": 4.56,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, cent nonante francs, et en France, cent soixante euros.",
+   "file": "s05.wav",
+   "duration": 5.4,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Donc cent soixante euros, ça fait cent quarante-neuf francs et sept centimes.",
+   "file": "s07.wav",
+   "duration": 5.56,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton pote gagne. Il paie presque quarante et un francs de moins que toi.",
+   "file": "s08.wav",
+   "duration": 6.6,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse.",
+   "file": "s09.wav",
+   "duration": 6.24,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Et lui, il passe juste en dessous, à nonante-trois centimes près !",
+   "file": "s10.wav",
+   "duration": 5.44,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Donc il ne paie rien du tout à la douane, s'il les ramène lui-même.",
+   "file": "s11.wav",
+   "duration": 5.16,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Résultat, la marque suisse coûte quarante et un francs de moins en France, sans compter le trajet.",
+   "file": "s12.wav",
+   "duration": 6.44,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui court tous les dimanches.",
+   "file": "s13.wav",
+   "duration": 6.44,
+   "rate": 24000
+  }
+ ],
+ "total": 68.96
+}
