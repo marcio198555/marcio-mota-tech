@@ -1,0 +1,89 @@
+{
+ "duration": 63.023,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La tour Eiffel en Légo, pour Noël. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "start": 0.12,
+   "end": 6.413,
+   "display": "La tour Eiffel en LEGO, pour Noël. | Toi, tu l'achètes en Suisse. | Ton voisin, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même boîte, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 6.463,
+   "end": 11.133,
+   "display": "Même boîte, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Il y a dix mille et une pièces. Et à la fin du calcul, il y a encore la douane.",
+   "start": 11.183,
+   "end": 15.319,
+   "display": "Il y a 10 001 pièces. | Et à la fin du calcul, | il y a encore la douane."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, six cent soixante-neuf francs, et en France, presque six cent trente euros.",
+   "start": 15.369,
+   "end": 20.717,
+   "display": "En Suisse, 669 francs, | et en France, presque 630 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Pour la Banque nationale suisse, c'est un peu plus de nonante-trois centimes.",
+   "start": 20.767,
+   "end": 27.483,
+   "display": "Bon. Un euro vaut moins qu'un franc. | Pour la Banque nationale suisse, | c'est un peu plus de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc ce prix en euros, ça fait presque cinq cent quatre-vingt-sept francs.",
+   "start": 27.533,
+   "end": 32.952,
+   "display": "Donc ce prix en euros, | ça fait presque 587 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Il paie quatre-vingt-deux francs de moins que toi.",
+   "start": 33.002,
+   "end": 36.873,
+   "display": "Là, ton voisin gagne. | Il paie 82 francs de moins que toi."
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse.",
+   "start": 36.923,
+   "end": 41.966,
+   "display": "Mais attends. | Au-dessus de 150 francs, | la douane demande la TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent, sur le prix sans la té-vé-a française. Encore quarante francs suisses.",
+   "start": 42.016,
+   "end": 48.075,
+   "display": "8,1 %, sur le prix | sans la TVA française. | Encore 40 francs suisses."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, il lui reste environ quarante-deux francs d'économie.",
+   "start": 48.125,
+   "end": 52.08,
+   "display": "Résultat, il lui reste | environ 42 francs d'économie."
+  },
+  {
+   "id": "s12",
+   "text": "Donc la tour Eiffel reste moins chère en France, sans compter le trajet.",
+   "start": 52.13,
+   "end": 57.348,
+   "display": "Donc la tour Eiffel reste | moins chère en France, | sans compter le trajet."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui ne finit jamais ses Légo.",
+   "start": 57.398,
+   "end": 62.773,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui ne finit jamais ses LEGO."
+  }
+ ]
+}

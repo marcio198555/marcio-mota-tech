@@ -482,3 +482,4 @@ autopilot/vo/day141g_s13.wav
 autopilot/vo/day141d_s11.wav
 autopilot/vo/day141e_s11.wav
 autopilot/vo/day140_v2.wav
+autopilot/vo/day141_v2.wav
