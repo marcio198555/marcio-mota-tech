@@ -302,5 +302,49 @@ window.ARD = (function () {
     path(ctx, P([[-122, 20], [-104, 26], [-104, 62], [-124, 60]]), t, { width: 4, color: COL.blue, t0: t2, dur: 0.2 });
     hatch(ctx, x - 70 * s, y + 10 * s, 150 * s, 120 * s, 'rgba(255,255,255,0.18)', t, { step: 14, lw: 3, t0: t2, dur: 0.35 });
   }
-  return { COL, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+  // basket de course vue de côté (bout à droite, semelle en nuages creux, lacets), sans logo
+  function sneaker(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const P = (a) => { const q = [], g = (i) => a[Math.max(0, Math.min(a.length - 1, i))];
+      for (let i = 0; i < a.length - 1; i++) for (let k = 0; k < 6; k++) { const u = k / 6, r = [0, 1].map((d) => 0.5 * (2 * g(i)[d] + (g(i + 1)[d] - g(i - 1)[d]) * u + (2 * g(i - 1)[d] - 5 * g(i)[d] + 4 * g(i + 1)[d] - g(i + 2)[d]) * u * u + (3 * g(i)[d] - g(i - 1)[d] - 3 * g(i + 1)[d] + g(i + 2)[d]) * u * u * u)); q.push(r); }
+      q.push(a[a.length - 1]); return q.map(([u, v]) => [x + u * s, y + v * s]); };
+    // tige : talon, col, languette, dessus, bout
+    path(ctx, P([[-160, 42], [-168, -10], [-158, -62], [-146, -92], [-128, -84], [-96, -62], [-58, -70], [-34, -104], [-10, -100], [20, -58], [74, -24], [128, -8], [164, 14], [174, 42]]), t, { width: 8, ...o });
+    // semelle intermédiaire
+    path(ctx, P([[-164, 42], [-80, 44], [20, 42], [110, 42], [178, 40]]), t, { width: 6, t0: t1, dur: 0.3 });
+    // alvéoles rondes sous la semelle
+    for (let i = 0; i < 4; i++) circle(ctx, x + (-122 + i * 82) * s, y + 67 * s, 33 * s, 11 * s, t, { width: 4, color: COL.white, alpha: 0.6, t0: t1 === undefined ? undefined : t1 + i * 0.05, dur: 0.15 });
+    path(ctx, P([[-166, 44], [-172, 70], [-150, 90], [-60, 92], [40, 92], [130, 90], [168, 70], [178, 42]]), t, { width: 7, t0: t1, dur: 0.4 });
+    // lacets
+    for (let i = 0; i < 4; i++) line(ctx, x + (-22 + i * 27) * s, y + (-74 + i * 16) * s, x + (-50 + i * 27) * s, y + (-40 + i * 14) * s, t, { width: 6, color: COL.blue, t0: t2, dur: 0.12 });
+    // contrefort et pli du bout
+    path(ctx, P([[-112, -70], [-104, -20], [-116, 40]]), t, { width: 4, alpha: 0.7, t0: t2, dur: 0.2 });
+    path(ctx, P([[112, -12], [104, 14], [112, 40]]), t, { width: 4, alpha: 0.6, t0: t2, dur: 0.2 });
+    hatch(ctx, x - 96 * s, y - 18 * s, 180 * s, 48 * s, 'rgba(255,255,255,0.16)', t, { step: 13, lw: 3, t0: t2, dur: 0.3 });
+  }
+  // tour en treillis de fer (tour Eiffel), environ 350 de haut
+  function eiffel(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const P = (a, m = 1) => a.map(([u, v]) => [x + m * u * s, y + v * s]);
+    const outer = [[7, -150], [12, -70], [24, 5], [42, 70], [66, 120], [104, 170]], inner = [[0, -20], [6, 5], [16, 60]];
+    for (const m of [-1, 1]) {
+      path(ctx, P(outer, m), t, { width: 7, ...o });
+      path(ctx, P([[18, 78], [34, 120], [58, 170]], m), t, { width: 6, t0: t1, dur: 0.25 });
+      line(ctx, x + m * 58 * s, y + 170 * s, x + m * 104 * s, y + 170 * s, t, { width: 7, t0: t1, dur: 0.15 });
+      path(ctx, P(inner, m), t, { width: 4, alpha: 0.7, t0: t2, dur: 0.2 });
+      // croisillons des pieds
+      path(ctx, P([[24, 92], [58, 106], [36, 122], [80, 138], [48, 148], [100, 166]], m), t, { width: 4, color: COL.yellow, alpha: 0.85, t0: t2, dur: 0.3 });
+    }
+    // étages
+    rect(ctx, x - 52 * s, y + 66 * s, 104 * s, 14 * s, t, { width: 6, t0: t1, dur: 0.25 });
+    rect(ctx, x - 32 * s, y - 2 * s, 64 * s, 12 * s, t, { width: 5, t0: t1, dur: 0.25 });
+    rect(ctx, x - 13 * s, y - 158 * s, 26 * s, 12 * s, t, { width: 5, t0: t1, dur: 0.2 });
+    line(ctx, x, y - 160 * s, x, y - 196 * s, t, { width: 5, t0: t1, dur: 0.15 });
+    // arche
+    path(ctx, [[-50, 150], [-40, 118], [-22, 98], [0, 92], [22, 98], [40, 118], [50, 150]].map(([u, v]) => [x + u * s, y + v * s]), t, { width: 5, t0: t2, dur: 0.25 });
+    // croisillons du haut
+    path(ctx, P([[-20, -4], [13, -28], [-13, -54], [10, -80], [-9, -104], [7, -126]]), t, { width: 4, color: COL.yellow, alpha: 0.85, t0: t2, dur: 0.3 });
+    path(ctx, P([[-38, 62], [22, 12], [-22, 12], [38, 62]]), t, { width: 4, color: COL.yellow, alpha: 0.85, t0: t2, dur: 0.3 });
+  }
+  return { COL, sneaker, eiffel, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();
