@@ -992,3 +992,15 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 - Pont : le départ d'un passage prend environ 5 min (dépôt lourd), puis environ 1 min par phrase ; un passage lit le commit du push, pas les suivants.
 - Contrôle par un agent neuf : aucun défaut critique ni majeur sur les 3 vidéos ; règle OFDF relue en direct et confirmée.
 - File après cette tâche : 4 en attente (day137, day136, day138, day139).
+
+## 16.12.2026 (tâche de 10 h 19) — accès Instagram toujours expiré (3e jour) : rien publié ; réserve day140 et day141 (recette 4)
+- **Publication impossible** : contrôle de l'accès avant de publier avec `vidiq_instagram_my_post_analytics` (même jeton) : « access expired or been revoked » à 10 h 25, vers 12 h et encore à 12 h 10, alors que `canPublish` dit toujours `true`. **Aucune entrée n'a été tentée, donc aucune n'est passée en « erreur »** : faire toujours ce contrôle d'abord, pour ne pas brûler une vidéo par jour. Notification et message envoyés à Marcio. Aucun chiffre disponible aujourd'hui.
+- **day140 On Cloud 6** : 190 CHF contre 160 € = 149.07 CHF (−40.93). Marque suisse moins chère en France, et 0.93 CHF sous la limite de 150 francs. Dire « née en Suisse » (rapport annuel), pas « née à Zurich » (pas écrit).
+- **day141 LEGO tour Eiffel 10307** : 669 CHF contre 629,99 € = 586.96 CHF (−82.04), TVA 39.62 (calcul OFDF corrigé) → environ 42.42 CHF d'économie. Même type que le Titanic (meilleur début de la recette 4) : à comparer. Pas avant le 19.12 (7 jours après le Titanic).
+- Autre prix relevé (16.12) : Nike Air Force 1 '07 CW2288-111 : 119,99 € en France, prix suisse à relire.
+- Nouveaux dessins : `ARD.sneaker` (basket) et `ARD.eiffel` (tour Eiffel). Une barrière levée touche le titre si son pied est à moins de 480 px sous le titre.
+- Voix : « Lego » est dit « logo » → écrire **« Légo »** (juste, graines 7 et 23). Charabia après la phrase : 141 s11 (14,8 s, graine 7) et 140 s03 (graine 23). Phrases réutilisables sans rien recalculer : BNS à 0,9317 (`day138` s06), « Mais attends. Au-dessus de cent cinquante francs… » (`day140` s09).
+- Phrase « Les prix viennent du site… » retirée des deux (source écrite à l'image) : tempo 1,075 et 1,045. Pour les prochains scripts : 12 phrases, pas 13.
+- Pont : environ 1 min par phrase ; 4 passages pour 2 vidéos. Ne rien pousser (même avec [skip-bridge]) tant qu'un passage utile est en attente : il est annulé. Toujours `git pull` avant de copier les voix.
+- Contrôle par un agent neuf : aucun défaut critique ni majeur ; prix, cours BNS et règle OFDF relus en direct. Corrigé : barrière qui touchait « pièces ». Laissés : « Qui paie le moins ? » serré contre le sous-titre, petit saut à la boucle (la question est déjà écrite sur l'image de fin).
+- File après cette tâche : 6 en attente (day136 à day141). Les prix sont datés dans les légendes ; les sujets disent « pour Noël » : après le 24.12, refaire plutôt que publier ce qui reste.
