@@ -1004,3 +1004,7 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 - Pont : environ 1 min par phrase ; 4 passages pour 2 vidéos. Ne rien pousser (même avec [skip-bridge]) tant qu'un passage utile est en attente : il est annulé. Toujours `git pull` avant de copier les voix.
 - Contrôle par un agent neuf : aucun défaut critique ni majeur ; prix, cours BNS et règle OFDF relus en direct. Corrigé : barrière qui touchait « pièces ». Laissés : « Qui paie le moins ? » serré contre le sous-titre, petit saut à la boucle (la question est déjà écrite sur l'image de fin).
 - File après cette tâche : 6 en attente (day136 à day141). Les prix sont datés dans les légendes ; les sujets disent « pour Noël » : après le 24.12, refaire plutôt que publier ce qui reste.
+
+## 17.12.2026 (tâche de 10 h 19) — accès Instagram toujours expiré (4e jour) : rien publié ; réserve inchangée
+- **Publication impossible** : contrôle de l'accès avec `vidiq_instagram_my_post_analytics` avant de publier : « access expired or been revoked », alors que `canPublish` dit toujours `true`. Aucune entrée tentée, donc aucune passée en « erreur ». Notification et message envoyés à Marcio. Aucun chiffre disponible.
+- File : 6 en attente (day136 à day141), donc pas de nouvelle vidéo (seuil : moins de 6). À 2 par jour, il faut 3 jours pour les publier : après le 24.12, refaire plutôt que publier ce qui reste (sujets « pour Noël », prix datés du 14 au 16.12).
