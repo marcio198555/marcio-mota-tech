@@ -4,6 +4,7 @@
 import { Board } from './board';
 import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
+import { calm } from './motion';
 
 export interface Theme {
   dirs: readonly [string, string, string, string];
@@ -77,11 +78,7 @@ const INTRO_SPREAD = 420;
 const INTRO_MS = 320;
 
 function reducedMotion(): boolean {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
+  return calm();
 }
 const MAX_CELL = 58;
 const MAX_ZOOM = 3.5;

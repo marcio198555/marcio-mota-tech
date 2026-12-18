@@ -14,7 +14,9 @@ PRIVACY_URL="${PRIVACY_URL:-}"
   --define:__PRIVACY_URL__="\"$PRIVACY_URL\"" --outfile=dist/app.js --log-level=warning
 node - <<'JS'
 const fs = require('fs');
-const css = fs.readFileSync('src/style.css', 'utf8');
+// Main styles first, then one file per feature (src/css/*.css, in name order).
+const extra = fs.existsSync('src/css') ? fs.readdirSync('src/css').filter((f) => f.endsWith('.css')).sort() : [];
+const css = [fs.readFileSync('src/style.css', 'utf8'), ...extra.map((f) => fs.readFileSync('src/css/' + f, 'utf8'))].join('\n');
 const js = fs.readFileSync('dist/app.js', 'utf8');
 if (js.includes('</script')) throw new Error('script would close early');
 let html = fs.readFileSync('index.template.html', 'utf8');

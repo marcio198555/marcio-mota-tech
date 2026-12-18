@@ -13,6 +13,12 @@ export interface Settings {
   zen: boolean;
   /** Background music (separate from the sound effects). */
   music: boolean;
+  /** Special arrows (padlocks, mystery arrows, bombs). Off: every level is classic. */
+  special: boolean;
+  /** Moving effects: particles, animated backgrounds, snow. Off = calm display. */
+  effects: boolean;
+  /** Short encouragements such as "Combo x5" (never drawn over the board). */
+  praise: boolean;
 }
 
 /** One of the three missions of the day. */
@@ -87,7 +93,7 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
-    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true },
+    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, special: true, effects: true, praise: true },
     daily: { done: {}, streak: 0, best: 0, last: -1 },
     seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
     ads: { lastAt: 0, since: 0 },

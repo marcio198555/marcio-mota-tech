@@ -2,7 +2,8 @@
 // same keys. Placeholders in braces, like {n}, are replaced at run time.
 
 import { STRINGS_PLAY } from './strings-play';
-import { STRINGS_META } from './strings-meta';
+import { STRINGS_JOURNEY } from './strings-journey';
+import { STRINGS_SOCIAL } from './strings-social';
 
 export const BRAND = 'Fletch';
 
@@ -682,7 +683,7 @@ const it: Dict = {
 
 // Feature texts kept in their own files, merged into the dictionaries here.
 for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
-  Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_META[code] ?? {});
+  Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_JOURNEY[code] ?? {}, STRINGS_SOCIAL[code] ?? {});
 }
 
 export const LANGS: Record<string, { name: string; dict: Dict }> = {

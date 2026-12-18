@@ -15,6 +15,7 @@ import { UI } from './ui';
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit } from './events';
+import { setCalm } from './motion';
 import { detectLanguage, language, setLanguage, t } from './i18n';
 import './locales';
 import type { Level } from './types';
@@ -173,6 +174,7 @@ class Game {
     const pal = usablePalette(s.palette, this.stars())[s.theme];
     this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
+    setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
     this.native.setTheme(s.theme === 'dark');
     this.native.setSound(s.sound);
