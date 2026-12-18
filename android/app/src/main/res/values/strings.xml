@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Fletch</string>
+    <!-- 2.0.1: daily reminder and app shortcuts (the game texts live in game/src). -->
+    <string name="reminder_title">Your daily challenge is waiting 🏹</string>
+    <string name="reminder_text">A few minutes, one puzzle: your move!</string>
+    <string name="reminder_channel">Daily challenge reminder</string>
+    <string name="reminder_channel_info">A quiet reminder at 6 pm when today’s challenge is not done yet.</string>
+    <string name="shortcut_daily">Daily</string>
+    <string name="shortcut_daily_long">Daily challenge</string>
+    <string name="shortcut_continue">Continue</string>
+    <string name="shortcut_continue_long">Continue playing</string>
 </resources>

@@ -1,18 +1,24 @@
 package com.motagames.arrows;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.util.Log;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -27,26 +33,34 @@ import android.widget.FrameLayout;
 import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.SystemBarStyle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.pm.ShortcutInfoCompat;
+import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.graphics.drawable.IconCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The whole game is a web page shipped inside the app. This activity shows it
  * full screen and gives it what a web page cannot do alone: ads, vibration,
  * the back button, a backed-up copy of the saved game.
  */
-public final class MainActivity extends ComponentActivity implements Ads.Listener {
+public final class MainActivity extends ComponentActivity implements Ads.Listener, Updates.Listener {
 
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/assets/index.html";
@@ -62,12 +76,26 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private SharedPreferences prefs;
     private boolean pageReady;
     private String insetsJs = "";
+    // 2.0.1 native: screens asked from outside (shortcut, notification), updates, reminder.
+    /** Screen to open once the page is ready ("daily", "continue"...). */
+    private final AtomicReference<String> pendingOpen = new AtomicReference<>(null);
+    /** Calls into the page made before it finished loading. */
+    private final List<String> queuedJs = new ArrayList<>();
+    private Updates updates;
+    private ActivityResultLauncher<String> notificationPermission;
+    /** The player said yes but notifications are off in the phone settings. */
+    private boolean reminderWanted;
+    private String shortcutLang = null;
+    private OnBackPressedCallback backCallback;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
+        applyBars(true);
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        updates = new Updates(this, this);
+        notificationPermission = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), this::onNotificationPermission);
 
         root = new FrameLayout(this);
         root.setBackgroundColor(NIGHT);
@@ -94,24 +122,208 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
         setUpWeb();
         ads = new Ads(this, this, main);
+        holdSplash();
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+        // Back (button or gesture, predictive back included): the game closes its
+        // dialog or goes back one screen; on the home screen Android does what it
+        // does for any app (back to the launcher, with its animation).
+        backCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 if (!pageReady) {
-                    finish();
+                    systemBack();
                     return;
                 }
                 web.evaluateJavascript(
                         "(function(){try{return !!(window.__fletch&&window.__fletch.back())}catch(e){return false}})()",
                         value -> {
-                            if (!"true".equals(value)) finish();
+                            if (!"true".equals(value)) systemBack();
                         });
             }
-        });
+        };
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
 
+        if (savedInstanceState == null) takeOpen(getIntent());
+        if (BuildConfig.DEBUG && savedInstanceState == null && getIntent() != null
+                && getIntent().getBooleanExtra("reminder_test", false)) {
+            // Test builds only (emulator test): reminder on, and shown once right away.
+            Reminder.setEnabled(this, true);
+            Reminder.post(this);
+        }
         web.loadUrl(startUrl());
         ads.start();
+        Reminder.schedule(this); // the alarm may have been lost (app stopped by force)
+        publishShortcuts(null);
+    }
+
+    // ---- 2.0.1 native: splash, back, screens from outside ----
+
+    /** Keeps the splash screen (Android 12+) or the plain dark window until the page is drawn. */
+    private void holdSplash() {
+        final View content = findViewById(android.R.id.content);
+        final long until = SystemClock.uptimeMillis() + 1800;
+        content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (pageReady || SystemClock.uptimeMillis() > until) {
+                    content.getViewTreeObserver().removeOnPreDrawListener(this);
+                    return true;
+                }
+                return false;
+            }
+        });
+    }
+
+    /** What Android does on back when the game has nothing to close. */
+    private void systemBack() {
+        backCallback.setEnabled(false);
+        getOnBackPressedDispatcher().onBackPressed();
+        backCallback.setEnabled(true);
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        takeOpen(intent);
+    }
+
+    /** A shortcut or the reminder asks for a screen: open it now, or once the page is ready. */
+    private void takeOpen(@Nullable Intent intent) {
+        if (intent == null || (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String screen = intent.getStringExtra(Reminder.EXTRA_OPEN);
+        intent.removeExtra(Reminder.EXTRA_OPEN);
+        if (screen == null || !screen.matches("[a-z]{1,16}")) return;
+        try {
+            ShortcutManagerCompat.reportShortcutUsed(this, screen);
+        } catch (RuntimeException ignored) {
+            // shortcut statistics only
+        }
+        if (pageReady) {
+            pendingOpen.set(null);
+            js("window.fletchOpen&&window.fletchOpen('" + screen + "')");
+        } else {
+            pendingOpen.set(screen);
+        }
+    }
+
+    /**
+     * Long press on the app icon. Labels follow the game language. To add one
+     * (e.g. Blitz), add a line here; the page opens it with window.fletchOpen(id).
+     */
+    private void publishShortcuts(@Nullable String lang) {
+        if (lang != null && lang.equals(shortcutLang)) return;
+        shortcutLang = lang;
+        try {
+            android.content.Context l = Reminder.localized(this);
+            List<ShortcutInfoCompat> list = new ArrayList<>();
+            list.add(shortcut(l, "daily", R.string.shortcut_daily, R.string.shortcut_daily_long, R.drawable.ic_shortcut_daily));
+            list.add(shortcut(l, "continue", R.string.shortcut_continue, R.string.shortcut_continue_long, R.drawable.ic_shortcut_play));
+            ShortcutManagerCompat.setDynamicShortcuts(this, list);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "shortcuts not set", e);
+        }
+    }
+
+    private ShortcutInfoCompat shortcut(android.content.Context l, String id, int label, int longLabel, int icon) {
+        Intent open = new Intent(this, MainActivity.class)
+                .setAction(Intent.ACTION_VIEW)
+                .putExtra(Reminder.EXTRA_OPEN, id);
+        return new ShortcutInfoCompat.Builder(this, id)
+                .setShortLabel(l.getString(label))
+                .setLongLabel(l.getString(longLabel))
+                .setIcon(IconCompat.createWithResource(this, icon))
+                .setIntent(open)
+                .build();
+    }
+
+    /** Sends a small event to the page (queued until the page is ready). Values are fixed words. */
+    private void event(String kind, String value) {
+        String code = "window.__fletch&&window.__fletch.event&&window.__fletch.event('" + kind + "','" + value + "')";
+        if (pageReady) js(code);
+        else queuedJs.add(code);
+    }
+
+    // ---- 2.0.1 native: daily reminder ----
+
+    private String reminderInfo() {
+        return String.format(Locale.US, "{\"on\":%b,\"allowed\":%b,\"offered\":%b,\"hour\":%d,\"minute\":%d}",
+                Reminder.enabled(this), Reminder.allowed(this), Reminder.offered(this), Reminder.HOUR, Reminder.MINUTE);
+    }
+
+    /** The player turned the reminder on or off (Settings switch or the one-time offer). */
+    private void reminderSet(boolean on) {
+        Reminder.markOffered(this);
+        reminderWanted = false;
+        if (!on) {
+            Reminder.setEnabled(this, false);
+            event("reminder", "off");
+            return;
+        }
+        if (Reminder.allowed(this)) {
+            Reminder.setEnabled(this, true);
+            event("reminder", "on");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+                && (!Reminder.permissionAsked(this)
+                || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))) {
+            Reminder.markPermissionAsked(this);
+            try {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                return;
+            } catch (RuntimeException e) {
+                Log.w(TAG, "reminder: permission not asked", e);
+            }
+        }
+        // Android will not ask again: only the phone settings can allow notifications now.
+        reminderWanted = true;
+        event("reminder", "blocked");
+    }
+
+    private void onNotificationPermission(boolean granted) {
+        if (granted && Reminder.allowed(this)) {
+            Reminder.setEnabled(this, true);
+            event("reminder", "on");
+        } else {
+            Reminder.setEnabled(this, false);
+            event("reminder", granted ? "blocked" : "denied");
+            reminderWanted = granted;
+        }
+    }
+
+    private void openNotificationSettings() {
+        Intent i;
+        if (Build.VERSION.SDK_INT >= 26) {
+            i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        } else {
+            i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+        }
+        try {
+            startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (ActivityNotFoundException ignored) {
+                // no settings screen on this device
+            }
+        }
+    }
+
+    // ---- 2.0.1 native: in-app updates (Google Play) ----
+
+    @Override
+    public void updateAvailable() {
+        main.post(() -> event("update", "available"));
+    }
+
+    @Override
+    public void updateReady() {
+        main.post(() -> event("update", "ready"));
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
@@ -155,6 +367,11 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             public void onPageFinished(WebView view, String url) {
                 pageReady = true;
                 if (!insetsJs.isEmpty()) js(insetsJs);
+                // 2.0.1 native: what arrived while the page was loading.
+                for (String code : queuedJs) js(code);
+                queuedJs.clear();
+                String screen = pendingOpen.getAndSet(null);
+                if (screen != null) js("window.fletchOpen&&window.fletchOpen('" + screen + "')");
             }
 
             @Override
@@ -217,9 +434,19 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         int color = dark ? NIGHT : DAY;
         root.setBackgroundColor(color);
         web.setBackgroundColor(color);
-        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), root);
-        c.setAppearanceLightStatusBars(!dark);
-        c.setAppearanceLightNavigationBars(!dark);
+        applyBars(dark);
+    }
+
+    /**
+     * The game draws under see-through system bars (Android 15+ requires it,
+     * older versions get the same look). Bar icons are light on the dark theme
+     * and dark on the light one, whatever the phone's own dark mode says.
+     */
+    private void applyBars(boolean dark) {
+        SystemBarStyle style = dark
+                ? SystemBarStyle.dark(Color.TRANSPARENT)
+                : SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT);
+        EdgeToEdge.enable(this, style, style);
     }
 
     /** System share sheet with a short text (the "Challenge a friend" button). */
@@ -278,6 +505,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     @Override
     protected void onPause() {
+        Reminder.gameVisible = false;
         if (pageReady) js("window.__fletch&&window.__fletch.pause()");
         if (ads != null) ads.pause();
         web.onPause();
@@ -290,11 +518,21 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         web.onResume();
         if (ads != null) ads.resume();
         if (pageReady) js("window.__fletch&&window.__fletch.resume()");
+        // 2.0.1 native
+        Reminder.gameVisible = true;
+        if (reminderWanted && Reminder.allowed(this)) {
+            // Back from the phone settings with notifications now allowed.
+            reminderWanted = false;
+            Reminder.setEnabled(this, true);
+            event("reminder", "on");
+        }
+        updates.check();
     }
 
     @Override
     protected void onDestroy() {
         ads.stop();
+        updates.stop();
         main.removeCallbacksAndMessages(null);
         root.removeView(web);
         web.destroy();
@@ -381,6 +619,59 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         @JavascriptInterface
         public void setSound(boolean on) {
             main.post(() -> ads.setMuted(!on));
+        }
+
+        // ---- 2.0.1 native ----
+
+        /** Screen asked by a shortcut or the reminder before the page was ready, or "". */
+        @JavascriptInterface
+        public String takeOpen() {
+            String s = pendingOpen.getAndSet(null);
+            return s == null ? "" : s;
+        }
+
+        /** JSON: on, allowed (notifications can be shown), offered, hour, minute. */
+        @JavascriptInterface
+        public String reminderInfo() {
+            return MainActivity.this.reminderInfo();
+        }
+
+        /** Turns the reminder on or off; the answer comes back as event('reminder', ...). */
+        @JavascriptInterface
+        public void reminderSet(boolean on) {
+            main.post(() -> MainActivity.this.reminderSet(on));
+        }
+
+        /** The one-time offer was shown and declined. */
+        @JavascriptInterface
+        public void reminderOffered() {
+            Reminder.markOffered(MainActivity.this);
+        }
+
+        /** Game language and whether today's daily challenge is done. */
+        @JavascriptInterface
+        public void reminderSync(String lang, boolean doneToday) {
+            main.post(() -> {
+                Reminder.sync(MainActivity.this, lang, doneToday);
+                publishShortcuts(lang);
+            });
+        }
+
+        @JavascriptInterface
+        public void openNotificationSettings() {
+            main.post(MainActivity.this::openNotificationSettings);
+        }
+
+        /** Shows Play's download dialog for the newer version announced by event('update', 'available'). */
+        @JavascriptInterface
+        public void updateStart() {
+            main.post(() -> updates.start());
+        }
+
+        /** Installs the downloaded version (announced by event('update', 'ready')); the game restarts. */
+        @JavascriptInterface
+        public void updateRestart() {
+            main.post(() -> updates.complete());
         }
     }
 }

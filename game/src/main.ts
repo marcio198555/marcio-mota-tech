@@ -138,6 +138,11 @@ class Game {
       this.store.flush();
     };
     this.native.onResume = () => this.view.invalidate();
+    // 2.0.1 NATIVE: news from Android; Android hears about the day and the language on resume.
+    this.native.onEvent = (kind, value) => this.nativeEvent(kind, value);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) this.syncNative();
+    });
 
     window.addEventListener('resize', () => this.layout());
     window.addEventListener('keydown', (e) => {
@@ -161,6 +166,10 @@ class Game {
 
     this.applySettings();
     this.showHome();
+    // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
+    window.fletchOpen = (screen: string) => this.openFromOutside(screen);
+    const asked = this.native.takeOpen();
+    if (asked) this.openFromOutside(asked);
   }
 
   // ---- 2.0: journey -------------------------------------------------------
@@ -246,6 +255,131 @@ class Game {
     );
   }
 
+  // ---- 2.0.1 NATIVE: daily reminder, app shortcuts, Play updates ----------
+
+  /** Offer of the daily reminder, waiting for the home screen after a daily win. */
+  private reminderOffer = false;
+  /** Google Play: a newer version to offer, or a downloaded one to install. */
+  private updateState: '' | 'available' | 'ready' = '';
+  private updateAsked = false;
+
+  /** Screens that app shortcuts and the reminder can open by name (window.fletchOpen). */
+  private readonly opens: Record<string, () => void> = {
+    home: () => this.showHome(),
+    daily: () => this.openDaily(),
+    continue: () => {
+      const p = this.play;
+      if (this.ui.current === 'game' && p && !p.done) return; // already playing: keep the board
+      this.begin('level', this.store.data.level, 0);
+    },
+  };
+
+  private openFromOutside(screen: string): void {
+    const run = Object.prototype.hasOwnProperty.call(this.opens, screen) ? this.opens[screen] : null;
+    if (!run) return;
+    this.trace('open from outside: ' + screen);
+    this.ui.closeModal(false);
+    run();
+  }
+
+  /** Tells Android the game language and whether today's daily challenge is done. */
+  private syncNative(): void {
+    this.native.syncReminder(language(), (this.store.data.daily.done[String(this.today())] ?? 0) > 0);
+  }
+
+  private afterDailyWin(): void {
+    this.syncNative();
+    const r = this.native.reminder();
+    if (r && !r.offered && !(r.on && r.allowed)) this.reminderOffer = true;
+  }
+
+  private reminderTime(): string {
+    const r = this.native.reminder();
+    const d = new Date(2000, 0, 1, r ? r.hour : 18, r ? r.minute : 0);
+    try {
+      return d.toLocaleTimeString(language(), { hour: 'numeric', minute: '2-digit' });
+    } catch {
+      return '18:00';
+    }
+  }
+
+  /** The "Daily reminder" switch in Settings (Android only). */
+  private reminderRow(): void {
+    const r = this.native.reminder();
+    if (!r || this.ui.current !== 'settings') return;
+    const hint = t('native.reminder.hint', { time: this.reminderTime() });
+    this.ui.reminderRow(t('native.reminder.setting'), hint, r.on && r.allowed, (on) => {
+      this.sfx.click();
+      this.native.setReminder(on);
+    });
+  }
+
+  private nativeEvent(kind: string, value: string): void {
+    this.trace('native: ' + kind + ' ' + value);
+    if (kind === 'reminder') {
+      if (value === 'on') this.ui.toast(t('native.reminder.on', { time: this.reminderTime() }));
+      else if (value === 'denied') this.ui.toast(t('native.reminder.denied'));
+      else if (value === 'blocked' && this.ui.current !== 'game') {
+        this.ui.modal({
+          title: t('native.reminder.blocked.title'),
+          body: t('native.reminder.blocked.body'),
+          actions: [
+            { label: t('native.reminder.blocked.open'), kind: 'primary', run: () => this.native.openNotificationSettings() },
+            { label: t('common.cancel'), run: () => undefined },
+          ],
+          onDismiss: () => undefined,
+        });
+      }
+      this.reminderRow();
+    } else if (kind === 'update' && (value === 'available' || value === 'ready')) {
+      if (value === 'ready' || this.updateState !== 'ready') this.updateState = value;
+      this.nativeCalm();
+    }
+  }
+
+  /** Offers that wait for a calm moment: never during a board, never over another dialog. */
+  private nativeCalm(): void {
+    if (this.ui.current === 'game' || this.ui.modalOpen) return;
+    if (this.updateState === 'available') {
+      this.updateState = '';
+      this.native.updateStart(); // Google Play's own small dialog; the download goes on while playing
+      return;
+    }
+    if (this.updateState === 'ready' && !this.updateAsked) {
+      this.updateAsked = true; // once per session; Play keeps the update for the next start
+      this.ui.modal({
+        title: t('native.update.title'),
+        body: t('native.update.body'),
+        actions: [
+          {
+            label: t('native.update.restart'),
+            kind: 'primary',
+            run: () => {
+              this.store.flush();
+              this.native.updateRestart();
+            },
+          },
+          { label: t('native.update.later'), run: () => undefined },
+        ],
+        onDismiss: () => undefined,
+      });
+      return;
+    }
+    if (this.reminderOffer && this.ui.current === 'home') {
+      this.reminderOffer = false;
+      this.native.reminderOffered();
+      this.ui.modal({
+        title: t('native.reminder.title'),
+        body: t('native.reminder.body', { time: this.reminderTime() }),
+        actions: [
+          { label: t('native.reminder.yes'), kind: 'primary', run: () => this.native.setReminder(true) },
+          { label: t('native.reminder.no'), run: () => undefined },
+        ],
+        onDismiss: () => undefined,
+      });
+    }
+  }
+
   // ---- helpers ------------------------------------------------------------
 
   /** Test builds write what happens to the console (read from the device log). */
@@ -291,6 +425,7 @@ class Game {
     this.ui.labels();
     this.backdropFx?.sync(); // 2.0: journey: calm() may have changed
     this.snowFx?.sync();
+    this.syncNative(); // 2.0.1 NATIVE: the language may have changed
   }
 
   private layout(): void {
@@ -321,6 +456,7 @@ class Game {
     this.layout();
     this.view.setDim(this.ui.insets().roomy ? 0.62 : 0.22);
     this.startAttract();
+    window.setTimeout(() => this.nativeCalm(), 700); // 2.0.1 NATIVE
   }
 
   /** Behind the home screen, a board quietly solves itself. */
@@ -381,6 +517,7 @@ class Game {
     this.ui.show('settings');
     this.screenFx(); // 2.0: journey
     this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
+    this.reminderRow(); // 2.0.1 NATIVE
   }
 
   private openDaily(): void {
@@ -429,6 +566,7 @@ class Game {
     this.sfx.unlock();
     this.sfx.click();
     this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
+    this.reminderRow(); // 2.0.1 NATIVE
   }
 
   /** Opens the e-mail app so that a player (or a tester) can send a remark or a bug. */
@@ -706,6 +844,7 @@ class Game {
       }
     }
     s.ads.since++;
+    if (p.kind === 'daily') this.afterDailyWin(); // 2.0.1 NATIVE
     // Ask for a rating at two happy moments, never more than twice.
     if (p.kind === 'level' && stars === 3 && ((p.n === 8 && s.seen.review < 1) || (p.n === 25 && s.seen.review < 2))) {
       s.seen.review++;

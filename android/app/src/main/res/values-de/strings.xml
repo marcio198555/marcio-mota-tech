@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Dein Tagesrätsel wartet 🏹</string>
+    <string name="reminder_text">Ein paar Minuten, ein Rätsel: Du bist dran!</string>
+    <string name="reminder_channel">Erinnerung ans Tagesrätsel</string>
+    <string name="reminder_channel_info">Eine leise Erinnerung um 18 Uhr, wenn das Tagesrätsel noch offen ist.</string>
+    <string name="shortcut_daily">Tagesrätsel</string>
+    <string name="shortcut_daily_long">Tagesrätsel</string>
+    <string name="shortcut_continue">Weiter</string>
+    <string name="shortcut_continue_long">Weiterspielen</string>
+</resources>

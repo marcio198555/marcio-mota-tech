@@ -2,4 +2,7 @@
 <resources>
     <color name="night">#0A0E1D</color>
     <color name="ic_launcher_background">#131A36</color>
+    <!-- 2.0.1: splash screen (Android 12+) in the dark theme colour, notification accent. -->
+    <color name="splash">#0C1022</color>
+    <color name="accent">#FFD166</color>
 </resources>

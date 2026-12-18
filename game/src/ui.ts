@@ -438,6 +438,22 @@ export class UI {
     el.classList.remove('hidden');
   }
 
+  /** 2.0.1 NATIVE: "Daily reminder" switch (Android only), last row of the first Settings group. */
+  reminderRow(label: string, hint: string, on: boolean, change: (on: boolean) => void): void {
+    const group = this.root.querySelector('#scr-settings .settings .group');
+    if (!group) return;
+    let input = group.querySelector<HTMLInputElement>('#s-reminder');
+    if (!input) {
+      const row = document.createElement('label');
+      row.className = 'rowi';
+      row.innerHTML = `<span>${esc(label)}<small class="hint">${esc(hint)}</small></span><input type="checkbox" id="s-reminder"><i class="sw"></i>`;
+      group.appendChild(row);
+      input = $<HTMLInputElement>(row, '#s-reminder');
+      input.addEventListener('change', (e) => change((e.target as HTMLInputElement).checked));
+    }
+    input.checked = on;
+  }
+
   // ---- dialogs ------------------------------------------------------------
 
   get modalOpen(): boolean {

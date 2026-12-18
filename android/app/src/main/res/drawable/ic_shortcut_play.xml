@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.0.1: app shortcut icon for Android 7.1 (newer versions use drawable-anydpi-v26). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,54 a54,54 0 1,0 108,0 a54,54 0 1,0 -108,0 Z" android:fillColor="#131A36" />
+    <path android:pathData="M46,37 L73,54 L46,71 Z" android:fillColor="#FFD166" android:strokeColor="#FFD166" android:strokeWidth="5" android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">La tua sfida del giorno ti aspetta 🏹</string>
+    <string name="reminder_text">Pochi minuti, un puzzle: tocca a te!</string>
+    <string name="reminder_channel">Promemoria della sfida del giorno</string>
+    <string name="reminder_channel_info">Un promemoria discreto alle 18:00 se la sfida del giorno non è ancora fatta.</string>
+    <string name="shortcut_daily">Sfida</string>
+    <string name="shortcut_daily_long">Sfida del giorno</string>
+    <string name="shortcut_continue">Continua</string>
+    <string name="shortcut_continue_long">Continua a giocare</string>
+</resources>

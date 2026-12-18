@@ -25,6 +25,32 @@ interface AndroidBridge {
   share?(text: string): void;
   /** E-mail app with a message ready to write (added in 1.1.0). */
   mail?(to: string, subject: string, body: string): void;
+  // 2.0.1 NATIVE: added in 2.0.1; older shells do not have them.
+  /** Screen asked by an app shortcut or the reminder before the page was ready, or ''. */
+  takeOpen?(): string;
+  /** JSON {on, allowed, offered, hour, minute} of the daily reminder. */
+  reminderInfo?(): string;
+  /** Turns the reminder on (asks Android 13+ for the permission) or off. Answer: event('reminder', ...). */
+  reminderSet?(on: boolean): void;
+  /** The one-time reminder offer was shown. */
+  reminderOffered?(): void;
+  /** Game language and whether today's daily challenge is done (no reminder then). */
+  reminderSync?(lang: string, doneToday: boolean): void;
+  openNotificationSettings?(): void;
+  /** Google Play's download dialog for a newer version (after event('update', 'available')). */
+  updateStart?(): void;
+  /** Installs the downloaded version (after event('update', 'ready')); the app restarts. */
+  updateRestart?(): void;
+}
+
+// 2.0.1 NATIVE
+export interface ReminderInfo {
+  on: boolean;
+  /** Android lets the app show notifications. */
+  allowed: boolean;
+  offered: boolean;
+  hour: number;
+  minute: number;
 }
 
 interface FletchCallbacks {
@@ -34,12 +60,16 @@ interface FletchCallbacks {
   back(): boolean;
   pause(): void;
   resume(): void;
+  /** 2.0.1 NATIVE: news from Android: ('reminder', 'on'|'off'|'denied'|'blocked'), ('update', 'available'|'ready'). */
+  event?(kind: string, value: string): void;
 }
 
 declare global {
   interface Window {
     FletchNative?: AndroidBridge;
     __fletch?: FletchCallbacks;
+    /** 2.0.1 NATIVE: opens a screen by name ('daily', 'continue', ...): app shortcuts, the reminder. */
+    fletchOpen?: (screen: string) => void;
   }
 }
 
@@ -54,6 +84,8 @@ export class Native {
   onBack: () => boolean = () => false;
   onPause: () => void = () => {};
   onResume: () => void = () => {};
+  /** 2.0.1 NATIVE: see FletchCallbacks.event. */
+  onEvent: (kind: string, value: string) => void = () => {};
 
   private interDone: (() => void) | null = null;
   private rewardDone: ((earned: boolean) => void) | null = null;
@@ -77,6 +109,7 @@ export class Native {
       back: () => this.onBack(),
       pause: () => this.onPause(),
       resume: () => this.onResume(),
+      event: (kind: string, value: string) => this.onEvent(String(kind), String(value)), // 2.0.1 NATIVE
     };
   }
 
@@ -259,6 +292,67 @@ export class Native {
       }
     } catch {
       /* no e-mail app: fine */
+    }
+  }
+
+  // ---- 2.0.1 NATIVE: reminder, screens from outside, Play updates ----------
+
+  /** The daily reminder, or null where there is none (web, older Android shells). */
+  reminder(): ReminderInfo | null {
+    try {
+      if (!this.bridge || typeof this.bridge.reminderInfo !== 'function') return null;
+      const r = JSON.parse(this.bridge.reminderInfo()) as Partial<ReminderInfo>;
+      return {
+        on: !!r.on,
+        allowed: !!r.allowed,
+        offered: !!r.offered,
+        hour: typeof r.hour === 'number' ? r.hour : 18,
+        minute: typeof r.minute === 'number' ? r.minute : 0,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  setReminder(on: boolean): void {
+    this.call(() => this.bridge?.reminderSet?.(on));
+  }
+
+  reminderOffered(): void {
+    this.call(() => this.bridge?.reminderOffered?.());
+  }
+
+  syncReminder(lang: string, doneToday: boolean): void {
+    this.call(() => this.bridge?.reminderSync?.(lang, doneToday));
+  }
+
+  openNotificationSettings(): void {
+    this.call(() => this.bridge?.openNotificationSettings?.());
+  }
+
+  /** Screen asked by a shortcut or the reminder while the game was starting, or ''. */
+  takeOpen(): string {
+    try {
+      const s = this.bridge && typeof this.bridge.takeOpen === 'function' ? this.bridge.takeOpen() : '';
+      return typeof s === 'string' ? s : '';
+    } catch {
+      return '';
+    }
+  }
+
+  updateStart(): void {
+    this.call(() => this.bridge?.updateStart?.());
+  }
+
+  updateRestart(): void {
+    this.call(() => this.bridge?.updateRestart?.());
+  }
+
+  private call(run: () => void): void {
+    try {
+      run();
+    } catch {
+      /* older shell or bridge error: nothing to do */
     }
   }
 }

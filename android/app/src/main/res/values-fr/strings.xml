@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Ton défi du jour t’attend 🏹</string>
+    <string name="reminder_text">Quelques minutes, une grille : à toi de jouer !</string>
+    <string name="reminder_channel">Rappel du défi du jour</string>
+    <string name="reminder_channel_info">Un rappel discret à 18 h si le défi du jour n’est pas encore fait.</string>
+    <string name="shortcut_daily">Défi du jour</string>
+    <string name="shortcut_daily_long">Défi du jour</string>
+    <string name="shortcut_continue">Continuer</string>
+    <string name="shortcut_continue_long">Continuer la partie</string>
+</resources>

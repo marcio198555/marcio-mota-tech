@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Tu reto del día te espera 🏹</string>
+    <string name="reminder_text">Unos minutos, un puzle: ¡te toca!</string>
+    <string name="reminder_channel">Recordatorio del reto del día</string>
+    <string name="reminder_channel_info">Un aviso discreto a las 18:00 si aún no has hecho el reto del día.</string>
+    <string name="shortcut_daily">Reto del día</string>
+    <string name="shortcut_daily_long">Reto del día</string>
+    <string name="shortcut_continue">Continuar</string>
+    <string name="shortcut_continue_long">Seguir jugando</string>
+</resources>
