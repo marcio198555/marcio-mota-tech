@@ -5,9 +5,10 @@ import { ICON, emblem } from './icons';
 import type { Save, Settings } from './store';
 import { heroHtml, mapHtml, missionsCardHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
-import { PALETTES, usablePalette } from './palettes';
+import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
+import { STATS_ICON } from './progress'; // 2.0.1 PROGRESS
 
-export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings';
+export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats'; // 2.0.1 PROGRESS: stats
 
 export interface ModalAction {
   label: string;
@@ -39,6 +40,7 @@ export interface Handlers {
   openTrophies(): void;
   openSettings(): void;
   openMissions(): void; // 2.0: journey
+  openStats(): void; // 2.0.1 PROGRESS
   home(): void;
   restart(): void;
   hint(): void;
@@ -97,6 +99,7 @@ export class UI {
 <main id="scr-levels" class="screen solid hidden"></main>
 <main id="scr-daily" class="screen solid hidden"></main>
 <main id="scr-settings" class="screen solid hidden"></main>
+<main id="scr-stats" class="screen solid hidden"></main>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <canvas id="snow" class="snow hidden"></canvas>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -119,7 +122,7 @@ export class UI {
 
   show(screen: Screen): void {
     this.screen = screen;
-    for (const s of ['home', 'levels', 'daily', 'settings']) {
+    for (const s of ['home', 'levels', 'daily', 'settings', 'stats']) { // 2.0.1 PROGRESS: stats
       $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);
     }
     const game = screen === 'game';
@@ -175,9 +178,10 @@ export class UI {
       info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
     }</button>
     ${info.missions ? missionsCardHtml(info.save) : ''}
-    <div class="row3">
+    <div class="row3 row4">
       <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('journey.btn.map'))}</span></button>
       <button id="a-trophies" class="small-btn">${ICON.trophy}<span>${esc(t('home.trophies'))}</span></button>
+      <button id="a-stats" class="small-btn">${STATS_ICON}<span>${esc(t('social.btn.stats'))}</span></button>
       <button id="a-settings" class="small-btn">${ICON.gear}<span>${esc(t('home.settings'))}</span></button>
     </div>
   </div>
@@ -187,6 +191,7 @@ export class UI {
     $(el, '#a-levels').addEventListener('click', () => this.h.openLevels());
     $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
     $(el, '#a-settings').addEventListener('click', () => this.h.openSettings());
+    $(el, '#a-stats').addEventListener('click', () => this.h.openStats()); // 2.0.1 PROGRESS
     const mi = el.querySelector('#a-missions');
     if (mi) mi.addEventListener('click', () => this.h.openMissions());
   }
@@ -291,10 +296,11 @@ export class UI {
     );
     const current = usablePalette(s.palette, stars).id;
     const pals = PALETTES.map((p) => {
-      const open = p.need <= stars;
+      const open = isOpen(p, stars); // 2.0.1 PROGRESS: winter set
       const dots = p[s.theme].map((c) => `<i style="background:${c}"></i>`).join('');
-      const label = open ? t('palette.' + p.id) : `🔒 ${t('settings.palette.need', { n: p.need })}`;
-      return `<button class="pal${p.id === current ? ' on' : ''}${open ? '' : ' locked'}" data-p="${p.id}" ${open ? '' : 'disabled'} aria-label="${esc(t('palette.' + p.id))}"><span class="dots">${dots}</span><span class="pn">${esc(label)}</span></button>`;
+      const name = p.winter ? t('social.palette.frost') : t('palette.' + p.id); // 2.0.1 PROGRESS
+      const label = open ? name : p.winter ? `❄️ ${t('social.frost.locked')}` : `🔒 ${t('settings.palette.need', { n: p.need })}`;
+      return `<button class="pal${p.winter ? ' winter' : ''}${p.id === current ? ' on' : ''}${open ? '' : ' locked'}" data-p="${p.id}" ${open ? '' : 'disabled'} aria-label="${esc(name)}"><span class="dots">${dots}</span><span class="pn">${esc(label)}</span></button>`;
     }).join('');
     el.innerHTML = `${this.header(t('settings.title'))}
 <div class="scroll"><div class="settings">
@@ -363,6 +369,13 @@ export class UI {
     const ac = el.querySelector('#s-adchoices');
     if (ac) ac.addEventListener('click', () => this.h.adChoices());
     $(el, '#s-reset').addEventListener('click', () => this.h.reset());
+  }
+
+  /** 2.0.1 PROGRESS: a simple page under a header with a back button (statistics). `html` is trusted markup. */
+  renderPage(screen: 'stats', title: string, html: string): void {
+    const el = $(this.root, '#scr-' + screen);
+    el.innerHTML = `${this.header(title)}<div class="scroll">${html}</div>`;
+    this.bindBack(el);
   }
 
   // ---- game bars ----------------------------------------------------------

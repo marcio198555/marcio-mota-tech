@@ -231,6 +231,7 @@ export class Native {
 
   /** Opens the share sheet with a ready-made message. */
   share(text: string): void {
+    if (typeof text !== 'string' || !text) return; // 2.0.1 PROGRESS: never hand an empty text to the share sheet
     try {
       if (this.bridge && typeof this.bridge.share === 'function') {
         this.bridge.share(text);

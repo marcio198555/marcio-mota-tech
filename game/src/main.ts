@@ -27,6 +27,12 @@ import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { missionsPanelHtml } from './journey-ui'; // 2.0: journey
 import { dailyShareText } from './share'; // 2.0: journey
 import { winterEvent } from './season'; // 2.0: journey
+// 2.0.1 PROGRESS
+import { Progress } from './progress';
+import type { FriendCode } from './challenge';
+import { streakInfo } from './streak';
+import { winterWins } from './season';
+import { setWinterOpen } from './palettes';
 
 declare const __PRIVACY_URL__: string;
 
@@ -66,6 +72,9 @@ interface Play {
   live: boolean;
   /** 2.0 PLAY: the "padlock" tip was shown on this board. */
   lockTip?: boolean;
+  /** 2.0.1 PROGRESS: friend challenge on this board; `trial`: a level not reached yet, nothing is saved. */
+  friend?: FriendCode | null;
+  trial?: boolean;
 }
 
 class Game {
@@ -85,6 +94,10 @@ class Game {
   private fxKey = '';
   /** Tests can force the winter event on or off (?debug only). */
   winterForce: boolean | null = null;
+  // 2.0.1 PROGRESS
+  private readonly progress: Progress;
+  /** Friend challenge waiting for its board (kept while that board is restarted). */
+  private friend: FriendCode | null = null;
 
   constructor(root: HTMLElement) {
     this.ui = new UI(root, {
@@ -94,13 +107,14 @@ class Game {
       openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
       openMissions: () => this.click(() => this.openMissions()), // 2.0: journey
+      openStats: () => this.click(() => this.openStats()), // 2.0.1 PROGRESS
       home: () => this.click(() => this.showHome()),
       restart: () => this.click(() => this.restart()),
       hint: () => this.hint(),
       fit: () => this.view.resetZoom(),
       pickLevel: (n) => this.click(() => this.begin('level', n, 0)),
       playDaily: () => this.click(() => this.begin('daily', 0, this.today())),
-      playPastDay: (d) => this.click(() => this.begin('daily', 0, d)),
+      playPastDay: (d) => this.click(() => this.progress.dayTapped(d)), // 2.0.1 PROGRESS: share or replay a finished day
       change: (patch) => this.change(patch),
       howTo: () => this.howTo(),
       privacy: (e) => {
@@ -118,6 +132,29 @@ class Game {
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
     this.view = new BoardView(this.ui.canvas);
+    // 2.0.1 PROGRESS: streak shield and repair, friend codes, statistics, chests, backup
+    this.progress = new Progress({
+      store: this.store,
+      ui: this.ui,
+      native: this.native,
+      sfx: this.sfx,
+      url: STORE_URL,
+      today: () => this.today(),
+      playFriend: (f) => {
+        this.friend = f;
+        this.begin(f.kind, f.kind === 'level' ? f.n : 0, f.kind === 'daily' ? f.n : 0);
+      },
+      playDay: (d) => this.begin('daily', 0, d),
+      restart: () => this.restart(),
+      home: () => this.showHome(),
+      reload: () => {
+        this.applySettings();
+        this.showHome();
+      },
+      map: () => {
+        if (this.ui.current === 'levels') this.ui.renderLevels(this.store.data, null);
+      },
+    });
     this.view.onTap = (id) => this.tap(id);
     this.view.onPeek = () => {
       this.native.haptic('tap');
@@ -195,7 +232,7 @@ class Game {
       bd.classList.add('hidden');
       this.backdropFx.want(false);
     }
-    const flakes = (scr === 'home' || scr === 'levels') && this.winterNow();
+    const flakes = (scr === 'home' || scr === 'levels' || scr === 'daily') && this.winterNow(); // 2.0.1 PROGRESS: daily too
     snow.classList.toggle('hidden', !flakes);
     if (flakes) {
       key += `|snow:${mode}`;
@@ -265,9 +302,7 @@ class Game {
   }
 
   private streak(): number {
-    const d = this.store.data.daily;
-    const today = this.today();
-    return d.last === today || d.last === today - 1 ? d.streak : 0;
+    return streakInfo(this.store.data.daily, this.today()).value; // 2.0.1 PROGRESS: shield and repair keep it alive
   }
 
   private stars(): number {
@@ -281,6 +316,7 @@ class Game {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#0C1022' : '#F4F1EA');
     const base = THEMES[s.theme];
+    setWinterOpen(this.winterNow() || winterWins(this.store.data.daily.done) > 0); // 2.0.1 PROGRESS: Frost palette
     const pal = usablePalette(s.palette, this.stars())[s.theme];
     this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
@@ -358,7 +394,7 @@ class Game {
   }
 
   private trophyName(tr: Trophy): string {
-    return t('trophy.' + tr.kind, { n: tr.goal });
+    return t(tr.key ?? 'trophy.' + tr.kind, { n: tr.goal }); // 2.0.1 PROGRESS: key
   }
 
   private openTrophies(): void {
@@ -374,6 +410,14 @@ class Game {
       actions: [{ label: t('common.ok'), kind: 'primary', run: () => {} }],
       onDismiss: () => {},
     });
+  }
+
+  // 2.0.1 PROGRESS: statistics screen
+  private openStats(): void {
+    this.stopAttract();
+    this.ui.show('stats');
+    this.screenFx();
+    this.ui.renderPage('stats', t('social.stats.title'), this.progress.statsHtml(this.streak()));
   }
 
   private openSettings(): void {
@@ -510,6 +554,12 @@ class Game {
       over: false,
       guide: kind === 'level' && n === 1,
     };
+    // 2.0.1 PROGRESS: a friend challenge goes with its board (and its restarts), nothing else.
+    const fr = this.friend;
+    if (fr && fr.kind === kind && fr.n === (kind === 'level' ? n : day)) {
+      this.play.friend = fr;
+      this.play.trial = kind === 'level' && n > this.store.data.level;
+    } else this.friend = null;
     this.trace(`begin ${kind} ${kind === 'level' ? n : day}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
@@ -531,6 +581,7 @@ class Game {
       // Shown now and then until the player has tried it once.
       tip = t('tut.4');
     }
+    if (this.play.friend) tip = this.progress.friendBanner(this.play.friend, !!this.play.trial); // 2.0.1 PROGRESS
     this.ui.banner(tip);
     this.layout();
     this.view.load(level, board);
@@ -681,7 +732,8 @@ class Game {
     const trophiesBefore = earned(s);
     let bonus = false;
     let firstWin = false;
-    if (p.kind === 'level') {
+    let progressLines: string[] = []; // 2.0.1 PROGRESS
+    if (p.kind === 'level' && !p.trial) { // 2.0.1 PROGRESS: a friend's level not reached yet saves nothing
       const key = String(p.n);
       const first = !((s.stars[key] ?? 0) > 0);
       firstWin = first;
@@ -694,17 +746,16 @@ class Game {
           bonus = true;
         }
       }
-    } else {
+    } else if (p.kind === 'daily') {
       const key = String(p.day);
       const first = !((s.daily.done[key] ?? 0) > 0);
       firstWin = first;
+      const prevStars = s.daily.done[key] ?? 0; // 2.0.1 PROGRESS
       s.daily.done[key] = Math.max(s.daily.done[key] ?? 0, stars);
-      if (first && p.live) {
-        s.daily.streak = s.daily.last === p.day - 1 ? s.daily.streak + 1 : 1;
-        s.daily.last = p.day;
-        s.daily.best = Math.max(s.daily.best, s.daily.streak);
-      }
+      // 2.0.1 PROGRESS: streak with shield and repair (today's board, or yesterday's), score for the share card
+      progressLines = this.progress.dailyWon(p.day, stars, prevStars, p.hearts, secs, first);
     }
+    const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
     // Ask for a rating at two happy moments, never more than twice.
     if (p.kind === 'level' && stars === 3 && ((p.n === 8 && s.seen.review < 1) || (p.n === 25 && s.seen.review < 2))) {
@@ -734,6 +785,7 @@ class Game {
       t('win.time', { t: `${mm}:${ss}` }),
     ];
     if (bonus) lines.push(t('win.bonus'));
+    lines.push(...progressLines); // 2.0.1 PROGRESS
     const unlocked = newlyUnlocked(starsBefore, this.stars());
     for (const u of unlocked) lines.push(t('win.unlock', { name: t('palette.' + u.id) }));
     const got = earned(s);
@@ -744,8 +796,13 @@ class Game {
       : [];
     window.setTimeout(() => {
       if (this.play !== p) return;
+      // 2.0.1 PROGRESS: friend challenge result; the chest moment comes after the win dialog
+      if (p.friend) {
+        this.ui.modal(this.progress.withChest(this.progress.friendModal(p, stars, secs, lines.slice(2)), chest));
+        return;
+      }
       if (p.kind === 'level') {
-        this.ui.modal({
+        this.ui.modal(this.progress.withChest({
           title: t('win.title'),
           stars,
           lines,
@@ -756,12 +813,12 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(t('share.level', { n: p.n, t: `${mm}:${ss}`, s: stars, url: STORE_URL })),
+              run: () => this.native.share(this.progress.levelShare(p.n, stars, secs)), // 2.0.1 PROGRESS: with a friend code
             },
             { label: t('win.home'), run: () => this.showHome() },
           ],
           onDismiss: () => this.showHome(),
-        });
+        }, chest));
       } else {
         this.ui.modal({
           title: t('win.daily'),
