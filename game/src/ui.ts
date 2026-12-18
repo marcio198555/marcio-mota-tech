@@ -164,6 +164,7 @@ export class UI {
     const el = $(this.root, '#scr-home');
     el.innerHTML = `
 <div class="home">
+  <button id="a-settings" class="ibtn home-gear" aria-label="${esc(t('home.settings'))}">${ICON.gear}</button>
   <div class="brand">
     ${emblem(104)}
     <h1>${BRAND}</h1>
@@ -178,11 +179,10 @@ export class UI {
       info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
     }</button>
     ${info.missions ? missionsCardHtml(info.save) : ''}
-    <div class="row3 row4">
+    <div class="row3">
       <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('journey.btn.map'))}</span></button>
       <button id="a-trophies" class="small-btn">${ICON.trophy}<span>${esc(t('home.trophies'))}</span></button>
       <button id="a-stats" class="small-btn">${STATS_ICON}<span>${esc(t('social.btn.stats'))}</span></button>
-      <button id="a-settings" class="small-btn">${ICON.gear}<span>${esc(t('home.settings'))}</span></button>
     </div>
   </div>
 </div>`;
@@ -190,7 +190,7 @@ export class UI {
     $(el, '#a-daily').addEventListener('click', () => this.h.openDaily());
     $(el, '#a-levels').addEventListener('click', () => this.h.openLevels());
     $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
-    $(el, '#a-settings').addEventListener('click', () => this.h.openSettings());
+    $(el, '#a-settings').addEventListener('click', () => this.h.openSettings()); // 2.0.1 PROGRESS: now the gear at the top right
     $(el, '#a-stats').addEventListener('click', () => this.h.openStats()); // 2.0.1 PROGRESS
     const mi = el.querySelector('#a-missions');
     if (mi) mi.addEventListener('click', () => this.h.openMissions());

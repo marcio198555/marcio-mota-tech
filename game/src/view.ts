@@ -786,7 +786,9 @@ export class BoardView {
 
   private frame(now: number): void {
     this.raf = 0;
-    const active = this.draw(now);
+    // 2.0.1 PROGRESS: a tap handled after the frame started has a later t0 than the frame time;
+    // a negative age gave a negative arc radius, which threw and stopped the board for good.
+    const active = this.draw(Math.max(now, performance.now()));
     if (active || this.dirty) this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 

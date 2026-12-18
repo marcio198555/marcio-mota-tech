@@ -90,6 +90,15 @@ def main():
                 ev("__g.askReset()"); check('reset question')
                 ev("__g.ui.closeModal(false)")
                 ev("__g.store.data.level = 137; __g.openLevels()"); check('levels')
+                # 2.0.1 PROGRESS: statistics, streak repair, chest moment, backup, missions, friend result
+                ev("__g.store.data.stats.playMs = 4e7; __g.store.data.stats.arrows = 123456; __g.openStats()"); check('statistics')
+                ev("(() => { const d = __g.store.data.daily, t = __g.today(); d.done = {}; d.done[t - 2] = 3; d.streak = 12; d.last = t - 2; d.shield = Math.floor((t + 2) / 7); __g.openDaily(); })()"); check('daily repair')
+                ev("__g.progress.chestMoment({ w: 7, hints: 3 }, () => {})"); check('chest moment')
+                ev("__g.ui.closeModal(false); __g.progress.exportSave()"); check('backup export')
+                ev("__g.ui.closeModal(false); __g.progress.importSave()"); check('backup import')
+                ev("__g.ui.closeModal(false); __g.store.data.missions.list.forEach((m) => { m.have = m.goal; m.claimed = false; }); __g.openMissions()"); check('missions claim')
+                ev("__g.ui.closeModal(false); __g.ui.modal(__g.progress.friendModal({ kind: 'level', n: 88, day: 0, friend: { kind: 'level', n: 88, stars: 3, secs: 61 } }, 2, 75, []))"); check('friend result')
+                ev("__g.ui.closeModal(false)")
                 for e in errs:
                     problems.append(f'{lang} {w}x{h} console: {e[:120]}')
                 ctx.close()

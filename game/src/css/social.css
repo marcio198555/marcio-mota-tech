@@ -1,22 +1,24 @@
 /* Styles for the social and progress features of Fletch 2.0 / 2.0.1:
    streak shield and repair, friend codes, statistics, world chests, backup, Frost. */
 
-/* ---- home: four small buttons (map, trophies, statistics, settings) ---- */
-.row3.row4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+/* ---- home: Settings is a gear at the top right (the row keeps Map, Trophies, Stats) ---- */
+.home {
+  position: relative;
 }
-.row3.row4 .small-btn {
-  font-size: 12.5px;
-  padding: 0 3px;
+.home-gear {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px);
+  right: 12px;
+  background: var(--panel);
+  color: var(--text);
 }
-@media (max-width: 345px) {
-  .row3.row4 {
-    gap: 6px;
-  }
-  .row3.row4 .small-btn {
-    font-size: 11px;
-  }
+.home-gear svg {
+  width: 24px;
+  height: 24px;
+}
+.home-actions > .home-gear {
+  animation: none;
 }
 /* missions card: a gentle pulse on the red dot when a reward can be claimed */
 .slimcard .dot {
@@ -167,6 +169,9 @@ html[data-calm='1'] .slimcard .dot {
 }
 
 /* ---- daily screen: shield and repair ---- */
+.daily {
+  grid-template-columns: minmax(0, 1fr);
+}
 .s-streak {
   display: flex;
   align-items: center;
@@ -300,6 +305,7 @@ html[data-calm='1'] .cal-grid .fix {
 }
 .s-code input {
   flex: 1 1 auto;
+  width: 0;
   min-width: 0;
   height: 50px;
   padding: 0 14px;
@@ -494,7 +500,7 @@ html[data-calm='1'] .wchest.ready {
 }
 @keyframes s-rays-in {
   to {
-    opacity: 0.55;
+    opacity: 0.32;
   }
 }
 @keyframes s-spin {
@@ -534,7 +540,7 @@ html[data-calm='1'] .wchest.ready {
 }
 .chest-stage.still .ch-rays {
   animation: none;
-  opacity: 0.45;
+  opacity: 0.3;
 }
 .chest-stage.still .ch-spark,
 .chest-stage.still .chest-gain {

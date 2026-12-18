@@ -41,6 +41,9 @@ def main():
         def load(save=None):
             """Fresh page, optionally with a stored save (JSON text)."""
             page.goto(URL)
+            page.wait_for_timeout(200)
+            # the running game writes its save when the page goes away: stop it first
+            ev("__g.store.flush = () => {}; __g.store.save = () => {}")
             if save is not None:
                 ev("s => { localStorage.setItem('fletch.save.v1', s); }", save)
             else:
@@ -306,7 +309,7 @@ def main():
         check('Frost colours are yours' in txt, 'the first winter daily win keeps Frost for good (line in the win dialog)')
         ev("__g.applySettings()")
         check(ev("__g.view.theme.dirs[0]") == '#7FD4FF', 'Frost stays after the event once a winter daily is won')
-        ev("(() => { const d = __g.store.data.daily; for (let k = 351; k < 362; k++) d.done[k] = 1; })()")
+        ev("(() => { const d = __g.store.data.daily; for (let k = 351; k < 363; k++) d.done[k] = 1; })()")
         ev("__g.openTrophies()")
         check('12 winter daily challenges' in sheet() and '🏆 12 winter daily challenges' in sheet(), 'the winter trophy is earned with 12 winter daily challenges')
         check('/15' in sheet(), 'there are now 15 trophies')
@@ -334,7 +337,7 @@ def main():
                 check(bad == 0, 'missions %s %dx%d: Claim never covers the text' % (lang, w, h))
                 ev("__g.ui.closeModal(false); __g.openSettings()")
                 page.wait_for_timeout(100)
-                off = ev("""(() => { let bad = 0; document.querySelectorAll('.settings label.rowi').forEach(r => { const s = r.querySelector('.sw').getBoundingClientRect(), t = r.querySelector('span').getBoundingClientRect(); if (s.left < t.right - 1) bad++; }); return bad; })()""")
+                off = ev("""(() => { let bad = 0; document.querySelectorAll('.settings label.rowi').forEach(r => { const sw = r.querySelector('.sw'); if (!sw) return; const s = sw.getBoundingClientRect(), t = r.querySelector('span').getBoundingClientRect(); if (s.left < t.right - 1 || s.top > t.bottom) bad++; }); return bad; })()""")
                 check(off == 0, 'settings %s %dx%d: every switch stays on the right of its label' % (lang, w, h))
                 ev("__g.showHome()")
         page.set_viewport_size({'width': 360, 'height': 640})

@@ -93,6 +93,22 @@ def main():
                 ev("__g.ui.closeModal(false); __g.progress.importSave(); document.getElementById('s-paste').value = 'hello'; document.querySelector('#sheet .mbtn.primary').click()")
                 shot('17-backup-import-bad')
                 ctx.close()
+        # QA fixes: home on a small phone and in landscape, missions panel in French, settings in German
+        for (lang, w, h, what) in [('en', 360, 640, 'home'), ('en', 915, 412, 'home'), ('fr', 360, 640, 'missions'), ('de', 360, 640, 'settings')]:
+            ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, locale=lang)
+            page = ctx.new_page()
+            page.goto(URL)
+            page.wait_for_timeout(700)
+            ev = page.evaluate
+            ev(SETUP)
+            ev("__g.winterForce = false; __g.showHome()")
+            if what == 'missions':
+                ev("(() => { const d = __g.store.data; d.level = 80; d.missions.list = [{ kind: 'unlock', goal: 3, have: 3, claimed: false }, { kind: 'defuse', goal: 2, have: 2, claimed: false }, { kind: 'reveal', goal: 4, have: 4, claimed: false }]; __g.openMissions(); })()")
+            if what == 'settings':
+                ev("__g.openSettings()")
+            page.wait_for_timeout(900)
+            page.screenshot(path=os.path.join(OUT, '20-qa-%s-%s-%dx%d.png' % (what, lang, w, h)))
+            ctx.close()
         b.close()
 
 
