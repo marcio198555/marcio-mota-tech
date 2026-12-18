@@ -1,1 +1,3 @@
 /* Styles for the play features of Fletch 2.0. */
+/* Tutorial cards of the special arrows (padlocks, mystery, bombs). */
+.sheet .play-art { display: block; width: 168px; height: 67px; margin: 2px auto 12px; }

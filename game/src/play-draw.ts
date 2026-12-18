@@ -1,0 +1,138 @@
+// 2.0 PLAY: the little glyphs drawn on special arrows (padlock, key, bomb, "?"), and the same
+// drawings as SVG for the tutorial cards. Plain canvas calls, no allocation beyond the path.
+
+/** One tint per padlock/key pair, so a key and its padlock are easy to match. */
+export const TINTS = ['#F2B441', '#3FC7BD', '#C58CF2'] as const;
+const INK = '#1B1B24';
+
+export function drawPadlock(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  tint: string,
+  open: number,
+  wiggle: number,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(wiggle);
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.fillStyle = INK;
+  ctx.lineWidth = Math.max(1.5, r * 0.17);
+  ctx.lineCap = 'round';
+  // shackle
+  const lift = open * r * 0.22;
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.1 - lift, r * 0.3, Math.PI, Math.PI * 2);
+  ctx.moveTo(r * 0.3, -r * 0.1 - lift);
+  ctx.lineTo(r * 0.3, r * 0.02);
+  if (open < 0.5) {
+    ctx.moveTo(-r * 0.3, -r * 0.1 - lift);
+    ctx.lineTo(-r * 0.3, r * 0.02);
+  }
+  ctx.stroke();
+  // body
+  ctx.beginPath();
+  ctx.rect(-r * 0.46, -r * 0.02, r * 0.92, r * 0.62);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawKey(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, tint: string): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.6);
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = Math.max(1.5, r * 0.17);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(-r * 0.3, 0, r * 0.22, 0, Math.PI * 2);
+  ctx.moveTo(-r * 0.08, 0);
+  ctx.lineTo(r * 0.52, 0);
+  ctx.moveTo(r * 0.3, 0);
+  ctx.lineTo(r * 0.3, r * 0.26);
+  ctx.moveTo(r * 0.52, 0);
+  ctx.lineTo(r * 0.52, r * 0.22);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawBomb(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  count: number,
+  hot: boolean,
+  danger: string,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = hot ? danger : '#2A2A38';
+  ctx.strokeStyle = hot ? '#FFFFFF' : '#9AA3C7';
+  ctx.lineWidth = Math.max(1.5, r * 0.13);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // fuse
+  ctx.strokeStyle = hot ? '#FFFFFF' : '#FFB347';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(r * 0.62, -r * 0.72);
+  ctx.quadraticCurveTo(r * 0.95, -r * 0.95, r * 1.12, -r * 0.7);
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `800 ${Math.round(r * 1.15)}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(count), 0, r * 0.06);
+  ctx.restore();
+}
+
+export function drawQuestion(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#D5DAF0';
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = color;
+  ctx.font = `800 ${Math.round(r * 1.35)}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('?', 0, r * 0.06);
+  ctx.restore();
+}
+
+// ---- drawings for the tutorial cards (SVG, 160 x 64) ------------------------------------------
+
+const ARROW = (x: number, y: number, c: string, extra = ''): string =>
+  `<path d="M${x} ${y}h30" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"${extra}/><path d="M${x + 28} ${y - 9}l13 9l-13 9z" fill="${c}"/>`;
+
+export const TUTORIAL_ART: Record<'lock' | 'fog' | 'bomb', string> = {
+  lock:
+    `<svg viewBox="0 0 160 64" class="play-art" aria-hidden="true">${ARROW(14, 18, '#FFD166')}` +
+    `<circle cx="29" cy="18" r="11" fill="${TINTS[0]}"/><rect x="23" y="17" width="12" height="9" fill="${INK}"/><path d="M25 17v-3a4 4 0 0 1 8 0v3" stroke="${INK}" stroke-width="2.5" fill="none"/>` +
+    `${ARROW(100, 48, '#58C4FF')}<circle cx="115" cy="48" r="11" fill="${TINTS[0]}"/><circle cx="111" cy="48" r="3.5" stroke="${INK}" stroke-width="2.4" fill="none"/><path d="M114 48h9m-4 0v4m-4-4v3" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M104 40C90 30 70 24 48 20" stroke="${TINTS[0]}" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/></svg>`,
+  fog:
+    `<svg viewBox="0 0 160 64" class="play-art" aria-hidden="true"><path d="M16 32h38" stroke="#8C95B8" stroke-width="10" stroke-linecap="round"/>` +
+    `<circle cx="35" cy="32" r="11" fill="#D5DAF0"/><text x="35" y="38" text-anchor="middle" font-size="16" font-weight="800" fill="#1B1B24" font-family="system-ui,sans-serif">?</text>` +
+    `<path d="M70 32h14" stroke="#9AA3C7" stroke-width="3" stroke-dasharray="3 4"/><path d="M84 27l6 5l-6 5" stroke="#9AA3C7" stroke-width="3" fill="none"/>` +
+    `<path d="M106 32h30" stroke="#5FE3A1" stroke-width="10" stroke-linecap="round"/><path d="M134 22l14 10l-14 10z" fill="#5FE3A1"/></svg>`,
+  bomb:
+    `<svg viewBox="0 0 160 64" class="play-art" aria-hidden="true"><circle cx="38" cy="34" r="20" fill="#FF4558" stroke="#fff" stroke-width="3"/>` +
+    `<path d="M52 18q10-10 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+    `<text x="38" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">3</text>` +
+    `<path d="M80 32h14" stroke="#9AA3C7" stroke-width="3" stroke-dasharray="3 4"/>${ARROW(104, 32, '#FFD166')}</svg>`,
+};

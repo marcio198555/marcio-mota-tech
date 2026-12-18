@@ -21,6 +21,8 @@ export interface ModalOptions {
   title: string;
   body?: string;
   stars?: number;
+  /** 2.0 PLAY: small drawing shown above the title (trusted markup made in the code). */
+  art?: string;
   lines?: string[];
   actions: ModalAction[];
   /** Called when the dialog is closed by the back button or a tap outside. */
@@ -392,7 +394,7 @@ export class UI {
             .map((k) => `<i class="${k <= (o.stars as number) ? 'on' : ''}" style="animation-delay:${k * 110}ms">${ICON.star}</i>`)
             .join('')}</div>`
         : '';
-    sheet.innerHTML = `${stars}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
+    sheet.innerHTML = `${stars}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
       o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
     }<div class="actions">${o.actions
       .map(

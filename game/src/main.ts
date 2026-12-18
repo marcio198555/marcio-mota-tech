@@ -15,10 +15,12 @@ import { UI } from './ui';
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit } from './events';
-import { setCalm } from './motion';
+import { calm, setCalm } from './motion';
 import { detectLanguage, language, setLanguage, t } from './i18n';
 import './locales';
-import type { Level } from './types';
+import type { Arrow, Level } from './types';
+import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
+import type { RemoveResult } from './board'; // 2.0 PLAY
 
 declare const __PRIVACY_URL__: string;
 
@@ -56,6 +58,8 @@ interface Play {
   guide: boolean;
   /** Today's daily challenge (counts for the streak), not one from the archive. */
   live: boolean;
+  /** 2.0 PLAY: the "padlock" tip was shown on this board. */
+  lockTip?: boolean;
 }
 
 class Game {
@@ -216,7 +220,7 @@ class Game {
   /** Behind the home screen, a board quietly solves itself. */
   private startAttract(): void {
     this.stopAttract();
-    const lvl = makeLevel(16 + Math.floor(Math.random() * 30));
+    const lvl = makeLevel(16 + Math.floor(Math.random() * 30), false); // 2.0 PLAY: classic boards behind the home screen
     const board = new Board(lvl);
     this.attractBoard = board;
     this.view.load(lvl, board);
@@ -372,8 +376,10 @@ class Game {
   private begin(kind: 'level' | 'daily', n: number, day: number): void {
     this.stopAttract();
     this.ui.closeModal(false);
-    const level = kind === 'level' ? makeLevel(n) : makeDaily(day);
+    const special = this.store.data.settings.special !== false; // 2.0 PLAY
+    const level = kind === 'level' ? makeLevel(n, special) : makeDaily(day, special);
     const board = new Board(level);
+    board.zen = this.store.data.settings.zen; // 2.0 PLAY
     const seen = this.store.data.seen;
     this.play = {
       kind,
@@ -418,6 +424,57 @@ class Game {
     this.view.load(level, board);
     if (this.play.guide) this.view.setHint(board.bestHint());
     emit({ type: 'start', kind, n, day });
+    this.specialCard(this.play); // 2.0 PLAY
+  }
+
+  /** 2.0 PLAY: the first time a kind of special arrow shows up, a short card explains it. */
+  private specialCard(p: Play): void {
+    const seen = this.store.data.seen;
+    const kinds = p.level.special;
+    const kind = kinds ? (['lock', 'fog', 'bomb'] as const).find((k) => kinds.indexOf(k) >= 0 && !seen[k]) : undefined;
+    if (!kind) return;
+    seen[kind] = true;
+    this.store.save();
+    const go = () => {
+      p.start = Date.now();
+    };
+    this.ui.modal({
+      title: t(`play.tut.${kind}.title`),
+      body: t(`play.tut.${kind}.body`),
+      art: TUTORIAL_ART[kind],
+      actions: [{ label: t('play.tut.ok'), kind: 'primary', run: go }],
+      onDismiss: go,
+    });
+  }
+
+  /** 2.0 PLAY: padlocks that opened, mystery arrows that showed up, bombs that ticked, defused or went off. */
+  private afterExit(p: Play, a: Arrow, res: RemoveResult): void {
+    for (const l of res.unlocked) {
+      this.view.unlock(l, a);
+      emit({ type: 'unlock' });
+      window.setTimeout(() => this.sfx.opened(), calm() ? 0 : 400);
+    }
+    if (res.revealed.length) {
+      this.view.reveal(res.revealed);
+      emit({ type: 'reveal', count: res.revealed.length });
+      window.setTimeout(() => this.sfx.reveal(), 90);
+    }
+    if (res.defused) {
+      this.view.defuse(a);
+      emit({ type: 'defuse' });
+      window.setTimeout(() => this.sfx.defuse(), 120);
+    } else if (res.ticked > 0 && res.exploded < 0) {
+      let low = 99;
+      for (const b of p.board.arrows) if (b && p.board.bombLeft[b.id] >= 0) low = Math.min(low, p.board.bombLeft[b.id]);
+      if (low <= 3) window.setTimeout(() => this.sfx.tick(low), 110);
+    }
+    if (res.exploded >= 0 && !p.done) {
+      p.over = true;
+      this.view.explode(res.exploded);
+      this.sfx.boom();
+      this.native.haptic('bump');
+      window.setTimeout(() => this.failed(p, 'bomb'), calm() ? 500 : 950);
+    }
   }
 
   private restart(): void {
@@ -436,9 +493,16 @@ class Game {
     this.sfx.unlock();
     const a = p.board.get(id);
     if (!a) return;
+    p.board.zen = this.store.data.settings.zen; // 2.0 PLAY
+    if (p.board.isHidden(id)) {
+      // 2.0 PLAY: an unrevealed mystery arrow is never a mistake.
+      this.view.wobble(a);
+      this.sfx.click();
+      return;
+    }
     const pr = p.board.probe(id);
-    if (pr.free) {
-      p.board.remove(id);
+    if (pr.free && !p.board.locked(id)) {
+      const res = p.board.remove(id);
       this.view.exit(a, pr.steps);
       const now = performance.now();
       p.combo = now - p.lastOk < 2600 ? p.combo + 1 : 0;
@@ -446,6 +510,7 @@ class Game {
       this.sfx.note(p.combo);
       this.native.haptic('tap');
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
+      this.afterExit(p, a, res); // 2.0 PLAY
       this.ui.setProgress(1 - p.board.remaining / p.total);
       if (p.board.remaining === 0) {
         p.done = true;
@@ -458,13 +523,22 @@ class Game {
     p.mistakes++;
     if (!this.store.data.settings.zen) p.hearts--;
     p.combo = 0;
-    this.view.bump(a, pr.steps, pr.blocker);
-    this.sfx.bump();
+    if (pr.free) {
+      // 2.0 PLAY: the way is clear but the padlock is shut: shake in place, the key glows.
+      this.view.lockBump(a);
+      this.sfx.lock();
+    } else {
+      this.view.bump(a, pr.steps, pr.blocker);
+      this.sfx.bump();
+    }
     this.native.haptic('bump');
     emit({ type: 'mistake', kind: p.kind });
     this.ui.setHearts(p.hearts, true);
     const seen = this.store.data.seen;
-    if (!seen.blocked) {
+    if (pr.free && !p.lockTip) {
+      p.lockTip = true;
+      this.banner(t('play.lock.tip')); // 2.0 PLAY
+    } else if (!seen.blocked) {
       seen.blocked = true;
       this.store.save();
       this.banner(t('tut.2'));
@@ -608,34 +682,45 @@ class Game {
     this.begin('level', n, 0);
   }
 
-  private failed(p: Play): void {
+  private failed(p: Play, reason: 'hearts' | 'bomb' = 'hearts'): void {
     if (this.play !== p) return;
-    emit({ type: 'fail', kind: p.kind, reason: 'hearts' });
-    this.sfx.fail();
+    emit({ type: 'fail', kind: p.kind, reason });
+    if (reason === 'hearts') this.sfx.fail();
     const actions = [];
     if (this.native.rewardedReady()) {
       actions.push({
-        label: t('fail.continue'),
+        label: reason === 'bomb' ? t('play.bomb.continue') : t('fail.continue'),
         kind: 'primary' as const,
         run: () => {
           void this.native.rewarded('heart').then((ok) => {
             if (this.play !== p) return;
-            this.trace('video for hearts: ' + (ok ? 'earned' : 'not earned'));
+            this.trace('video for ' + (reason === 'bomb' ? 'bomb moves' : 'hearts') + ': ' + (ok ? 'earned' : 'not earned'));
             if (ok) {
-              // One video gives all the hearts back, not a single one.
-              p.hearts = HEARTS;
+              if (reason === 'bomb') {
+                // 2.0 PLAY: five more moves for every bomb still on the board.
+                for (const b of p.board.arrows) if (b && p.board.bombLeft[b.id] >= 0) p.board.bombLeft[b.id] += 5;
+                this.view.endBlast();
+              } else {
+                // One video gives all the hearts back, not a single one.
+                p.hearts = HEARTS;
+                this.ui.setHearts(HEARTS);
+              }
               p.over = false;
-              this.ui.setHearts(HEARTS);
             } else {
               this.ui.toast(t('ad.unavailable'));
-              this.failed(p);
+              this.failed(p, reason);
             }
           });
         },
       });
     }
     actions.push({ label: t('fail.retry'), kind: actions.length ? ('ghost' as const) : ('primary' as const), run: () => this.restart() });
-    this.ui.modal({ title: t('fail.title'), body: t('fail.body'), actions, onDismiss: () => this.restart() });
+    this.ui.modal({
+      title: reason === 'bomb' ? t('play.bomb.title') : t('fail.title'),
+      body: reason === 'bomb' ? t('play.bomb.body') : t('fail.body'),
+      actions,
+      onDismiss: () => this.restart(),
+    });
   }
 
   private hint(): void {
@@ -643,7 +728,7 @@ class Game {
     if (!p || p.done || p.over) return;
     this.sfx.unlock();
     const cur = this.view.hint;
-    if (cur >= 0 && p.board.get(cur) && p.board.isFree(cur)) {
+    if (cur >= 0 && p.board.get(cur) && p.board.canLeave(cur)) {
       this.sfx.hint();
       return;
     }

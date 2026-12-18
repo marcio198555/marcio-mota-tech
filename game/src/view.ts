@@ -5,6 +5,7 @@ import { Board } from './board';
 import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
 import { calm } from './motion';
+import { TINTS, drawBomb, drawKey, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY
 
 export interface Theme {
   dirs: readonly [string, string, string, string];
@@ -84,6 +85,20 @@ const MAX_CELL = 58;
 const MAX_ZOOM = 3.5;
 /** A finger held this long on an arrow shows its path instead of firing it. */
 const PEEK_MS = 320;
+// 2.0 PLAY: lengths of the special-arrow animations.
+const JOLT_MS = 460;
+const REVEAL_MS = 320;
+const OPEN_MS = 720;
+const BLAST_MS = 420;
+
+interface Jolt {
+  id: number;
+  /** Key arrow that glows while this padlocked arrow shakes (-1: none). */
+  key: number;
+  /** A refused tap (red) rather than a harmless wobble. */
+  bad: boolean;
+  t0: number;
+}
 
 export class BoardView {
   onTap: (id: number) => void = () => {};
@@ -116,6 +131,13 @@ export class BoardView {
   private ripples: Ripple[] = [];
   private sparks: Spark[] = [];
   private hintId = -1;
+  // 2.0 PLAY: special-arrow animations and look.
+  private jolts: Jolt[] = [];
+  private reveals: { id: number; t0: number }[] = [];
+  private opens: { id: number; fx: number; fy: number; t0: number }[] = [];
+  private boom: { id: number; t0: number } | null = null;
+  private tints = new Map<number, number>();
+  private alphas: number[] = [];
   /** Start of the wave that brings the arrows in when a board appears. */
   private introT0 = 0;
   private raf = 0;
@@ -172,6 +194,19 @@ export class BoardView {
     this.ripples = [];
     this.sparks = [];
     this.hintId = -1;
+    this.jolts = [];
+    this.reveals = [];
+    this.opens = [];
+    this.boom = null;
+    this.tints.clear();
+    let pair = 0;
+    for (const a of level.arrows) {
+      if (a.key !== undefined) {
+        this.tints.set(a.id, pair % TINTS.length);
+        this.tints.set(a.key, pair % TINTS.length);
+        pair++;
+      }
+    }
     this.endPeek();
     this.zoom = 1;
     this.panX = 0;
@@ -373,7 +408,8 @@ export class BoardView {
     const p = this.pointers.get(ts.id);
     if (!p) return;
     this.peeking = true;
-    this.setPeek(this.pick(p.x, p.y));
+    const id = this.pick(p.x, p.y);
+    this.setPeek(this.board && this.board.isHidden(id) ? -1 : id); // 2.0 PLAY: a mystery arrow keeps its secret
   }
 
   private setPeek(id: number): void {
@@ -474,7 +510,7 @@ export class BoardView {
         bestD = d;
         best = id;
       }
-      if (d < bestFreeD && board.isFree(id)) {
+      if (d < bestFreeD && board.canLeave(id)) { // 2.0 PLAY: a padlocked arrow is not 'the one that can leave'
         bestFreeD = d;
         bestFree = id;
       }
@@ -510,6 +546,202 @@ export class BoardView {
     this.bumps = this.bumps.filter((b) => b.a.id !== a.id);
     this.bumps.push({ a, t0: performance.now(), dur: 430, reach: steps + 0.22, blocker });
     this.invalidate();
+  }
+
+  // ---- 2.0 PLAY: special arrows ----------------------------------------------
+
+  private tintOf(id: number): string {
+    return TINTS[this.tints.get(id) ?? 0];
+  }
+
+  private midX(a: Arrow): number {
+    return (a.cells[(a.cells.length - 1) >> 1] % (this.level as Level).w) + 0.5;
+  }
+
+  private midY(a: Arrow): number {
+    return Math.floor(a.cells[(a.cells.length - 1) >> 1] / (this.level as Level).w) + 0.5;
+  }
+
+  /** A tap on a padlocked arrow: it shakes in place and its key glows. */
+  lockBump(a: Arrow): void {
+    this.jolts = this.jolts.filter((j) => j.id !== a.id);
+    this.jolts.push({ id: a.id, key: a.lock ?? -1, bad: true, t0: performance.now() });
+    this.invalidate();
+  }
+
+  /** A tap on a mystery arrow: a harmless little wobble. */
+  wobble(a: Arrow): void {
+    if (calm()) return;
+    this.jolts = this.jolts.filter((j) => j.id !== a.id);
+    this.jolts.push({ id: a.id, key: -1, bad: false, t0: performance.now() });
+    this.invalidate();
+  }
+
+  /** The key arrow `key` has just left: its key flies to the padlock of `locked`, which opens. */
+  unlock(locked: number, key: Arrow): void {
+    if (calm() || !this.board) return;
+    this.opens.push({ id: locked, fx: this.midX(key), fy: this.midY(key), t0: performance.now() });
+    this.invalidate();
+  }
+
+  /** Mystery arrows that just showed their direction: a quick flip. */
+  reveal(ids: number[]): void {
+    if (calm()) return;
+    const now = performance.now();
+    for (const id of ids) this.reveals.push({ id, t0: now });
+    this.invalidate();
+  }
+
+  /** The bomb left the board in time. */
+  defuse(a: Arrow): void {
+    if (calm()) return;
+    const now = performance.now();
+    const x = this.midX(a);
+    const y = this.midY(a);
+    this.ripples.push({ x, y, t0: now, color: '#5FE3A1' });
+    this.ripples.push({ x, y, t0: now + 90, color: '#FFFFFF' });
+    this.invalidate();
+  }
+
+  /** A bomb went off: flash and sparks (none when calm; the bomb just turns red). */
+  explode(id: number): void {
+    const now = performance.now();
+    this.boom = { id, t0: now };
+    const a = this.board ? this.board.get(id) : null;
+    if (a && !calm()) {
+      const colors = ['#FF4558', '#FFB347', '#FFFFFF'];
+      const x = this.sx(this.midX(a));
+      const y = this.sy(this.midY(a));
+      for (let i = 0; i < 36; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = 120 + Math.random() * 380;
+        this.sparks.push({
+          x, y,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp - 90,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 10,
+          t0: now,
+          life: 600 + Math.random() * 500,
+          color: colors[i % colors.length],
+          size: 6 + Math.random() * 7,
+        });
+      }
+    }
+    this.invalidate();
+  }
+
+  /** After a rewarded video the bomb is back in play: its blast look goes away. */
+  endBlast(): void {
+    this.boom = null;
+    this.invalidate();
+  }
+
+  /** Offset of an arrow that is shaking (a refused tap or a wobble). */
+  private joltDx(id: number, now: number): number {
+    if (calm()) return 0;
+    for (const j of this.jolts) {
+      const age = now - j.t0;
+      if (j.id === id && age < JOLT_MS) return Math.sin(age / 22) * this.cell * this.zoom * 0.09 * (1 - age / JOLT_MS);
+    }
+    return 0;
+  }
+
+  /** Draws one arrow of the board, with the effects of the special kinds. */
+  private playArrow(a: Arrow, color: string, alpha: number, glow: number, glowColor: string | undefined, now: number, looked: Arrow | null): void {
+    const board = this.board as Board;
+    let c = color;
+    let g = glow;
+    let gc = glowColor;
+    let bare = board.isHidden(a.id);
+    let scaleX = 1;
+    if (looked && looked.lock === a.id) {
+      // Peek on a padlocked arrow: its key glows.
+      g = Math.max(g, 0.85);
+      gc = this.tintOf(a.id);
+    }
+    for (const j of this.jolts) {
+      const u = (now - j.t0) / JOLT_MS;
+      if (u >= 1) continue;
+      if (j.id === a.id && j.bad) c = this.theme.danger;
+      if (j.key === a.id) {
+        g = Math.max(g, 1.0 - 0.6 * u);
+        gc = this.tintOf(a.id);
+      }
+    }
+    for (const r of this.reveals) {
+      const u = (now - r.t0) / REVEAL_MS;
+      if (r.id !== a.id || u >= 1) continue;
+      bare = u < 0.5;
+      scaleX = Math.max(0.05, Math.abs(Math.cos(u * Math.PI)));
+    }
+    if (this.boom && this.boom.id === a.id) c = this.theme.danger;
+    if (bare) {
+      c = this.theme.mono;
+      g = 0;
+    }
+    const dx = this.joltDx(a.id, now);
+    if (dx === 0 && scaleX === 1) {
+      this.snake(a, 0, c, bare ? alpha * 0.75 : alpha, g, gc, bare);
+      return;
+    }
+    const ctx = this.ctx;
+    const X = this.sx(this.midX(a));
+    const Y = this.sy(this.midY(a));
+    ctx.save();
+    ctx.translate(X + dx, Y);
+    ctx.scale(scaleX, 1);
+    ctx.translate(-X, -Y);
+    this.snake(a, 0, c, bare ? alpha * 0.75 : alpha, g, gc, bare);
+    ctx.restore();
+  }
+
+  /** Padlock, key, bomb and "?" badges on top of an arrow. */
+  private marks(a: Arrow, now: number): void {
+    const board = this.board as Board;
+    const ctx = this.ctx;
+    const cs = this.cell * this.zoom;
+    const r = Math.max(6, cs * 0.3);
+    const alpha = this.alphas[a.id] ?? 1;
+    if (alpha <= 0) return;
+    const X = this.sx(this.midX(a)) + this.joltDx(a.id, now);
+    const Y = this.sy(this.midY(a));
+    ctx.globalAlpha = alpha;
+    let flip = false;
+    for (const f of this.reveals) if (f.id === a.id && now - f.t0 < REVEAL_MS * 0.5) flip = true;
+    if (board.isHidden(a.id) || flip) drawQuestion(ctx, X, Y, r, '#1B1B24');
+    // Padlock (shut, or opening while the key flies to it).
+    let open = -1;
+    let flyX = 0;
+    let flyY = 0;
+    let flying = false;
+    for (const o of this.opens) {
+      const u = (now - o.t0) / OPEN_MS;
+      if (o.id !== a.id || u >= 1) continue;
+      open = Math.min(1, Math.max(0, (u - 0.55) / 0.35));
+      if (u < 0.55) {
+        const k = 1 - (1 - u / 0.55) * (1 - u / 0.55);
+        flyX = this.sx(o.fx + (this.midX(a) - o.fx) * k);
+        flyY = this.sy(o.fy + (this.midY(a) - o.fy) * k);
+        flying = true;
+      }
+      if (u > 0.9) ctx.globalAlpha = alpha * (1 - (u - 0.9) / 0.1);
+    }
+    if (board.locked(a.id) || open >= 0) {
+      let wig = 0;
+      for (const j of this.jolts) if (j.id === a.id && now - j.t0 < JOLT_MS && !calm()) wig = Math.sin((now - j.t0) / 30) * 0.5 * (1 - (now - j.t0) / JOLT_MS);
+      drawPadlock(ctx, X, Y, r, this.tintOf(a.id), Math.max(0, open), wig);
+    }
+    ctx.globalAlpha = alpha;
+    if (flying) drawKey(ctx, flyX, flyY, r * 0.9, this.tintOf(a.id));
+    if (a.key !== undefined && board.get(a.key)) drawKey(ctx, X, Y, r, this.tintOf(a.id));
+    const left = board.bombLeft[a.id];
+    if (left >= 0) {
+      const hot = left <= 3;
+      const pulse = hot && !calm() ? 1 + 0.1 * Math.sin(now / 110) : 1;
+      drawBomb(ctx, X, Y, r * 1.3 * pulse, left, hot, this.theme.danger);
+    }
+    ctx.globalAlpha = 1;
   }
 
   setHint(id: number): void {
@@ -561,7 +793,7 @@ export class BoardView {
   // ---- drawing ------------------------------------------------------------
 
   /** Draws one arrow whose tail has travelled `offset` cells along its track. */
-  private snake(a: Arrow, offset: number, color: string, alpha: number, glow: number, glowColor?: string): void {
+  private snake(a: Arrow, offset: number, color: string, alpha: number, glow: number, glowColor?: string, bare = false): void {
     const ctx = this.ctx;
     const w = (this.level as Level).w;
     const n = a.cells.length;
@@ -615,8 +847,10 @@ export class BoardView {
       ctx.lineWidth = lw + cs * (0.2 + 0.16 * glow);
       trace();
       ctx.stroke();
-      head(cs * (0.1 + 0.08 * glow));
-      ctx.fill();
+      if (!bare) {
+        head(cs * (0.1 + 0.08 * glow));
+        ctx.fill();
+      }
       ctx.globalAlpha = alpha;
     }
 
@@ -629,10 +863,12 @@ export class BoardView {
     ctx.beginPath();
     ctx.arc(this.sx(tailX), this.sy(tailY), lw * 0.78, 0, Math.PI * 2);
     ctx.fill();
-    head(0);
-    ctx.lineWidth = Math.max(1, cs * 0.07);
-    ctx.fill();
-    ctx.stroke();
+    if (!bare) {
+      head(0);
+      ctx.lineWidth = Math.max(1, cs * 0.07);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -670,7 +906,7 @@ export class BoardView {
 
     // Path preview: the arrow under a held finger, and what stands in its way.
     let looked: Arrow | null = this.peekId >= 0 ? (board.get(this.peekId) ?? null) : null;
-    if (looked && bumping.has(looked.id)) looked = null;
+    if (looked && (bumping.has(looked.id) || board.isHidden(looked.id))) looked = null;
     const probe = looked ? board.probe(looked.id) : null;
     if (probe && !probe.free) struck.add(probe.blocker);
 
@@ -700,8 +936,10 @@ export class BoardView {
         glow = 0.55 + 0.35 * Math.sin(now / 170);
         glowColor = this.theme.danger;
       }
-      this.snake(a, 0, color, alpha, glow, glowColor);
+      this.alphas[a.id] = alpha;
+      this.playArrow(a, color, alpha, glow, glowColor, now, looked); // 2.0 PLAY
     }
+    for (const a of board.arrows) if (a && !bumping.has(a.id)) this.marks(a, now); // 2.0 PLAY
     if (looked && probe) this.path(looked, probe.free, probe.steps, now);
 
     for (const b of this.bumps) {
@@ -736,6 +974,18 @@ export class BoardView {
     }
     const wasFlying = this.exits.length > 0;
     this.exits = exits;
+    // 2.0 PLAY: drop finished special animations, flash of a blast.
+    this.jolts = this.jolts.filter((j) => now - j.t0 < JOLT_MS);
+    this.reveals = this.reveals.filter((r) => now - r.t0 < REVEAL_MS);
+    this.opens = this.opens.filter((o) => now - o.t0 < OPEN_MS);
+    if (this.boom && !calm() && now - this.boom.t0 < BLAST_MS) {
+      ctx.globalAlpha = 0.55 * (1 - (now - this.boom.t0) / BLAST_MS);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, this.vw, this.vh);
+      ctx.globalAlpha = 1;
+    }
+    let hotBomb = false;
+    if (!calm()) for (const a of board.arrows) if (a && board.bombLeft[a.id] >= 0 && board.bombLeft[a.id] <= 3) hotBomb = true;
 
     this.ripples = this.ripples.filter((p) => now - p.t0 < 420);
     for (const p of this.ripples) {
@@ -780,7 +1030,12 @@ export class BoardView {
       this.sparks.length > 0 ||
       this.hintId >= 0 ||
       this.peekId >= 0 ||
-      introOn
+      introOn ||
+      this.jolts.length > 0 ||
+      this.reveals.length > 0 ||
+      this.opens.length > 0 ||
+      hotBomb ||
+      (this.boom !== null && now - this.boom.t0 < BLAST_MS)
     );
   }
 

@@ -2,6 +2,7 @@
 
 import { hash32, RNG } from './rng';
 import { generate } from './gen';
+import { applySpecial, planDaily, planLevel } from './special'; // 2.0 PLAY
 import type { GenParams } from './gen';
 import type { Difficulty, Level, ShapeName } from './types';
 
@@ -76,8 +77,10 @@ export function levelParams(n: number): GenParams {
   return { n, w, h, shape, difficulty, lenMin, lenMax, freeTarget, straight, seed };
 }
 
-export function makeLevel(n: number): Level {
-  return generate(levelParams(n));
+/** `special` false gives the classic board (the Settings switch for special arrows). */
+export function makeLevel(n: number, special = true): Level {
+  const lvl = generate(levelParams(n));
+  return special ? applySpecial(lvl, planLevel(n)) : lvl; // 2.0 PLAY
 }
 
 /** Days since 1 January 2026 for a local calendar date. */
@@ -110,6 +113,7 @@ export function dailyParams(day: number): GenParams {
   };
 }
 
-export function makeDaily(day: number): Level {
-  return generate(dailyParams(day));
+export function makeDaily(day: number, special = true): Level {
+  const lvl = generate(dailyParams(day));
+  return special ? applySpecial(lvl, planDaily(day)) : lvl; // 2.0 PLAY
 }

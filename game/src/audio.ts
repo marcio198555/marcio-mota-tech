@@ -94,4 +94,43 @@ export class Sfx {
     this.tone(784, 0.14, 'sine', 0.3);
     this.tone(1175, 0.2, 'sine', 0.3, 0.09);
   }
+
+  // ---- 2.0 PLAY: special arrows (short, synthesized) ----
+
+  /** Tap on a padlocked arrow: a dull metallic clunk. */
+  lock(): void {
+    this.tone(210, 0.1, 'square', 0.18, 0, 140);
+    this.tone(1400, 0.05, 'triangle', 0.12, 0.03);
+  }
+
+  /** The padlock opens: a click and a bright little rise. */
+  opened(): void {
+    this.tone(1200, 0.04, 'square', 0.14);
+    this.tone(660, 0.12, 'sine', 0.3, 0.05);
+    this.tone(990, 0.2, 'sine', 0.3, 0.12);
+  }
+
+  /** A mystery arrow shows its direction. */
+  reveal(): void {
+    this.tone(520, 0.1, 'triangle', 0.22, 0, 780);
+  }
+
+  /** One bomb tick, higher and more urgent the closer to zero. */
+  tick(left: number): void {
+    this.tone(left <= 1 ? 1500 : left <= 2 ? 1250 : 1000, 0.05, 'square', 0.16);
+  }
+
+  /** The bomb left in time. */
+  defuse(): void {
+    this.tone(500, 0.08, 'sine', 0.3);
+    this.tone(750, 0.1, 'sine', 0.3, 0.07);
+    this.tone(1000, 0.26, 'sine', 0.32, 0.14);
+  }
+
+  /** The bomb goes off. */
+  boom(): void {
+    this.tone(120, 0.5, 'sawtooth', 0.5, 0, 38);
+    this.tone(70, 0.6, 'square', 0.35, 0.02, 30);
+    this.tone(900, 0.18, 'triangle', 0.2, 0, 200);
+  }
 }

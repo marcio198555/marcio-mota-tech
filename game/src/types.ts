@@ -12,7 +12,18 @@ export interface Arrow {
   cells: number[];
   /** Direction the head points to. Always the direction of the last segment. */
   dir: Dir;
+  // 2.0 PLAY: special arrows. All optional, so classic boards keep exactly their old shape.
+  /** Padlock: id of the key arrow that must leave first. */
+  lock?: number;
+  /** Key: id of the arrow it opens. */
+  key?: number;
+  /** Mystery arrow: hidden (no head) until a neighbour cell is empty. */
+  fog?: boolean;
+  /** Bomb: number of exits of other arrows before it goes off. */
+  bomb?: number;
 }
+
+export type SpecialKind = 'lock' | 'fog' | 'bomb';
 
 export type ShapeName =
   | 'rect'
@@ -44,6 +55,8 @@ export interface Level {
   arrows: Arrow[];
   /** Number of cells of the shape (filled or not). */
   cellCount: number;
+  /** 2.0 PLAY: kinds of special arrow placed on this board (absent on classic boards). */
+  special?: SpecialKind[];
 }
 
 export interface LevelStats {
