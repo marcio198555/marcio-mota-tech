@@ -67,15 +67,19 @@ html[data-calm='1'] .hearts.clock.plus b {
   background: rgba(178, 140, 255, 0.2);
   color: #8a5be8;
 }
-html:not([data-theme='light']) .tag.mult {
+html:not([data-theme='light']) .tag.mult.m2 {
   color: #c9b2ff;
+}
+html:not([data-theme='light']) .tag.mult.m3 {
+  color: #ff8fc0;
 }
 .tag.mult.m3 {
   background: rgba(255, 95, 162, 0.2);
   color: #d0306f;
 }
-.tag.mult.m4 {
-  background: linear-gradient(90deg, #ffb23e, #ff5fa2);
+.tag.mult.m4,
+html:not([data-theme='light']) .tag.mult.m4 {
+  background: linear-gradient(90deg, #f08a1c, #e0407e);
   color: #fff;
 }
 /* No restart and no hint during a run (they keep their place so the board does not move) */
@@ -294,8 +298,32 @@ html[data-calm='1'] .hud-note.big.pop {
 }
 .row2 .card-btn {
   min-width: 0;
-  padding: 0 12px;
-  gap: 10px;
+  padding: 0 10px 0 12px;
+  gap: 9px;
+}
+.row2 .card-btn b {
+  font-size: 16px;
+}
+.row2 .m-ic {
+  font-size: 20px;
+  width: 22px;
+}
+@media (max-width: 379px) {
+  .row2 .card-btn {
+    padding: 0 8px 0 10px;
+    gap: 7px;
+  }
+  .row2 .card-btn b {
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .row2 .card-btn small {
+    font-size: 12px;
+  }
+  .row2 .m-ic {
+    font-size: 18px;
+    width: 19px;
+  }
 }
 .row2 .card-btn b,
 .row2 .card-btn small {

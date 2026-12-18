@@ -93,6 +93,8 @@ const SLIDE_MS = 300;
 const SHAKE_MS = 340;
 const DOUBT_MS = 950;
 const GLOW_MS = 650;
+/** 2.0.1 DYNAMIC: warm glow of the two arrows of a doubtful touch (readable on dark and light boards). */
+const DOUBT_GLOW = '#FFC23D';
 
 const PAD = 14;
 /** Arrival wave: time for the wave to cross the board, and for one arrow to appear. */
@@ -1097,7 +1099,8 @@ export class BoardView {
       // 2.0.1 DYNAMIC: a doubtful touch (both arrows glow) and a padlock that just opened.
       if (this.doubts && this.doubts.ids.indexOf(a.id) >= 0 && now - this.doubts.t0 < DOUBT_MS) {
         const u = (now - this.doubts.t0) / DOUBT_MS;
-        glow = Math.max(glow, (0.6 + 0.4 * Math.cos(u * Math.PI * 4)) * (1 - u * u));
+        glow = Math.max(glow, (0.8 + 0.2 * Math.cos(u * Math.PI * 4)) * (1 - u * u * u));
+        glowColor = DOUBT_GLOW;
       }
       for (const gl of this.glows) {
         if (gl.id === a.id && now - gl.t0 < GLOW_MS) {

@@ -68,22 +68,28 @@ export function rushHudOff(root: HTMLElement): void {
   rushCount(root, null);
 }
 
+let flashTimer = 0;
+
 /** Red flash of the clock after a mistake (and the time it cost, beside it). */
 export function rushHit(root: HTMLElement): void {
   const el = q(root, '#h-hearts');
   if (!el) return;
-  el.classList.remove('hit');
+  el.classList.remove('hit', 'plus');
   void el.offsetWidth;
   el.classList.add('hit');
+  window.clearTimeout(flashTimer);
+  flashTimer = window.setTimeout(() => el.classList.remove('hit'), 600);
 }
 
 /** Green flash of the clock when a board is cleared (time added). */
 export function rushBonus(root: HTMLElement): void {
   const el = q(root, '#h-hearts');
   if (!el) return;
-  el.classList.remove('plus');
+  el.classList.remove('hit', 'plus');
   void el.offsetWidth;
   el.classList.add('plus');
+  window.clearTimeout(flashTimer);
+  flashTimer = window.setTimeout(() => el.classList.remove('plus'), 600);
 }
 
 /** The 3-2-1 before a run, in the middle of the empty board area (no board is on screen yet). */
