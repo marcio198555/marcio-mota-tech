@@ -46,7 +46,7 @@ const PROGS: readonly (readonly number[])[] = [
 
 /** The mood for a key: 'home', 'daily', 'rush' or 'w<number>' (a world of the map, 1-based). */
 export function moodOf(key: string): Mood {
-  if (key === 'rush') return { root: 261.63, bpm: 104, minor: false, prog: [0, 3, 4, 2], density: 0.62, bright: 3600, bell: 0.3, pulse: true, pad: 0.6 };
+  if (key === 'rush') return { root: 261.63, bpm: 104, minor: false, prog: [0, 3, 4, 2], density: 0.62, bright: 3600, bell: 0.3, pulse: true, pad: 0.8 };
   if (key === 'daily') return { root: 293.66, bpm: 74, minor: false, prog: [0, 4, 3, 1], density: 0.42, bright: 2600, bell: 0.55, pulse: false, pad: 0.9 };
   if (key === 'home') return { root: 261.63, bpm: 66, minor: false, prog: [0, 3, 4, 1], density: 0.32, bright: 2200, bell: 0.4, pulse: false, pad: 1 };
   const w = Math.max(1, Math.floor(Number(key.slice(1))) || 1);
@@ -66,7 +66,7 @@ export function moodOf(key: string): Mood {
 }
 
 /** Final level of the music, before the limiter: low, so the sound effects stay clear. */
-export const MUSIC_LEVEL = 0.32;
+export const MUSIC_LEVEL = 0.42;
 const LOOKAHEAD = 1.0;
 
 function freqOf(root: number, minor: boolean, deg: number): number {
