@@ -1,6 +1,7 @@
 package com.motagames.arrows;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -207,7 +208,11 @@ final class Reminder {
         nm.createNotificationChannel(ch); // updates the name when the channel exists
     }
 
-    /** Resources in the language the game uses (English when it is not one of the six). */
+    /**
+     * Resources in the language the game uses (English when it is not one of the six).
+     * The app bundle keeps every language in every install (build.gradle: enableSplit = false).
+     */
+    @SuppressLint("AppBundleLocaleChanges")
     static Context localized(Context c) {
         String lang = prefs(c).getString("lang", "");
         if (lang.isEmpty()) return c; // the phone's own language

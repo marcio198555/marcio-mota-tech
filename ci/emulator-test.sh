@@ -136,57 +136,75 @@ adb shell input keyevent 4
 sleep 3
 shot resume-2-after-back
 
-# ---- 5. 2.0.1 native: splash, shortcuts, screen from outside, reminder, back --
+# ---- 5. 2.0.1 native: splash, shortcuts, screens from outside, reminder, back --
+# (outputs are saved to files first: grep -q in a pipe would break under pipefail)
 log "2.0.1 native features"
 native=ok
 nfail() {
   native=failed
   log "NATIVE PROBLEM: $*"
 }
+pagelog() { adb logcat -d -v threadtime 2>/dev/null | tr -d '\r' > "$OUT/.native-log.txt"; grep -c "$1" "$OUT/.native-log.txt"; }
 adb shell am force-stop "$PKG"
 sleep 1
-adb shell "am start -n $PKG/$ACT" >/dev/null 2>&1
+adb shell "am start -n $PKG/$ACT --es q debug" >/dev/null 2>&1
 sleep 0.4
 shot native-1-splash
-sleep 6
-shot native-2-home
-if adb shell dumpsys shortcut 2>/dev/null | tr -d '\r' | grep -A40 "Package: $PKG" | grep -q "id=daily"; then
+sleep 2.5
+shot native-2-start
+sleep 5
+shot native-3-home
+adb shell dumpsys shortcut 2>/dev/null | tr -d '\r' > "$OUT/.native-shortcuts.txt"
+if grep -A60 "Package: $PKG" "$OUT/.native-shortcuts.txt" | grep -q "id=daily"; then
   log "app shortcuts published (daily, continue)"
 else
   nfail "the app shortcuts are not published"
 fi
-adb logcat -c
+# app running: the shortcut arrives through onNewIntent
+before="$(pagelog 'open from outside: daily')"
 adb shell "am start -n $PKG/$ACT -a android.intent.action.VIEW --es open daily" >/dev/null 2>&1
 sleep 3
-shot native-3-shortcut-daily
-adb logcat -d -v threadtime | grep -q "open from outside: daily" && log "the daily shortcut opened the daily screen" \
-  || nfail "the daily shortcut did not reach the page"
+shot native-4-shortcut-daily
+[ "$(pagelog 'open from outside: daily')" -gt "$before" ] && log "daily shortcut (app running): daily screen opened" \
+  || nfail "the daily shortcut did not reach the running page"
+# app stopped: the screen waits until the page is ready
+adb shell am force-stop "$PKG"
+sleep 1
+before="$(pagelog 'open from outside: continue')"
+adb shell "am start -n $PKG/$ACT -a android.intent.action.VIEW --es q debug --es open continue" >/dev/null 2>&1
+sleep 9
+shot native-5-shortcut-continue-cold
+[ "$(pagelog 'open from outside: continue')" -gt "$before" ] && log "continue shortcut (cold start): level opened" \
+  || nfail "the continue shortcut did not reach the page after a cold start"
+# reminder: permission granted by the test, reminder on and shown once (test builds only)
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb shell am force-stop "$PKG"
 sleep 1
 adb shell "am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/$ACT --ez reminder_test true" >/dev/null 2>&1
 sleep 4
-if adb shell dumpsys notification --noredact 2>/dev/null | tr -d '\r' | grep -q "pkg=$PKG.*id=1 "; then
+adb shell dumpsys notification --noredact 2>/dev/null | tr -d '\r' > "$OUT/.native-notif.txt"
+if grep -q "pkg=$PKG .*id=1 " "$OUT/.native-notif.txt"; then
   log "the daily reminder notification is shown"
 else
-  adb shell dumpsys notification --noredact 2>/dev/null | tr -d '\r' | grep -m3 "$PKG" | tee -a "$OUT/steps.txt"
   nfail "no reminder notification"
 fi
-adb shell dumpsys alarm 2>/dev/null | tr -d '\r' | grep -q "DAILY_REMINDER" && log "the next reminder alarm is set" \
-  || nfail "no reminder alarm"
+adb shell dumpsys alarm 2>/dev/null | tr -d '\r' > "$OUT/.native-alarm.txt"
+grep -q "DAILY_REMINDER" "$OUT/.native-alarm.txt" && log "the next reminder alarm is set" || nfail "no reminder alarm"
 adb shell cmd statusbar expand-notifications >/dev/null 2>&1
 sleep 2
-shot native-4-reminder
+shot native-6-reminder
 adb shell cmd statusbar collapse >/dev/null 2>&1
 sleep 1
 adb shell input keyevent 4
 sleep 2
-shot native-5-after-back-on-home
-if adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -q "$PKG/$ACT"; then
+shot native-7-after-back-on-home
+adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' > "$OUT/.native-act.txt"
+if grep -q "$PKG/$ACT" "$OUT/.native-act.txt"; then
   log "back on the home screen: the game went to the background (Android's own back behaviour)"
 else
   log "back on the home screen: the game was closed"
 fi
+rm -f "$OUT"/.native-*.txt
 adb shell am force-stop "$PKG"
 echo "emulator_native=$native" >> "$OUT_ROOT/STATUS.txt"
 

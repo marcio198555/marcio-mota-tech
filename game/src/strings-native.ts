@@ -7,7 +7,7 @@
 
 export const STRINGS_NATIVE: Record<string, Record<string, string>> = {
   en: {
-    'native.reminder.title': 'Daily reminder? ⏰',
+    'native.reminder.title': 'Daily reminder?\u00a0⏰',
     'native.reminder.body': "A quiet reminder at {time}, only on days when the daily challenge isn't done yet. You can turn it off in Settings.",
     'native.reminder.yes': 'Yes, remind me',
     'native.reminder.no': 'No thanks',
@@ -24,24 +24,24 @@ export const STRINGS_NATIVE: Record<string, Record<string, string>> = {
     'native.update.later': 'Later',
   },
   fr: {
-    'native.reminder.title': 'Un rappel chaque jour ? ⏰',
+    'native.reminder.title': 'Rappel quotidien\u00a0?\u00a0⏰',
     'native.reminder.body': "Un rappel discret à {time}, seulement les jours où tu n'as pas encore fait le défi du jour. Tu peux le couper dans les Réglages.",
     'native.reminder.yes': 'Oui, rappelle-moi',
     'native.reminder.no': 'Non merci',
     'native.reminder.setting': 'Rappel quotidien',
     'native.reminder.hint': "À {time}, si le défi du jour n'est pas fait",
     'native.reminder.on': 'Rappel activé · {time}',
-    'native.reminder.denied': 'Pas de rappel. Tu peux l’activer dans les Réglages.',
+    'native.reminder.denied': "Pas de rappel. Tu peux l'activer dans les Réglages.",
     'native.reminder.blocked.title': 'Notifications désactivées',
     'native.reminder.blocked.body': 'Pour recevoir le rappel, autorise les notifications de Fletch dans les réglages de ton téléphone.',
     'native.reminder.blocked.open': 'Ouvrir les réglages',
     'native.update.title': 'Mise à jour prête',
-    'native.update.body': 'Une nouvelle version de Fletch est téléchargée. Redémarre pour l’utiliser. Ta progression est conservée.',
+    'native.update.body': "Une nouvelle version de Fletch est téléchargée. Redémarre pour l'utiliser. Ta progression est conservée.",
     'native.update.restart': 'Redémarrer',
     'native.update.later': 'Plus tard',
   },
   pt: {
-    'native.reminder.title': 'Lembrete diário? ⏰',
+    'native.reminder.title': 'Lembrete diário?\u00a0⏰',
     'native.reminder.body': 'Um lembrete discreto às {time}, só nos dias em que o desafio do dia ainda não está feito. Podes desligá-lo nas Definições.',
     'native.reminder.yes': 'Sim, lembra-me',
     'native.reminder.no': 'Não, obrigado',
@@ -58,7 +58,7 @@ export const STRINGS_NATIVE: Record<string, Record<string, string>> = {
     'native.update.later': 'Mais tarde',
   },
   es: {
-    'native.reminder.title': '¿Recordatorio diario? ⏰',
+    'native.reminder.title': '¿Recordatorio diario?\u00a0⏰',
     'native.reminder.body': 'Un aviso discreto a las {time}, solo los días en que aún no hayas hecho el reto del día. Puedes quitarlo en Ajustes.',
     'native.reminder.yes': 'Sí, avísame',
     'native.reminder.no': 'No, gracias',
@@ -75,7 +75,7 @@ export const STRINGS_NATIVE: Record<string, Record<string, string>> = {
     'native.update.later': 'Más tarde',
   },
   de: {
-    'native.reminder.title': 'Tägliche Erinnerung? ⏰',
+    'native.reminder.title': 'Tägliche Erinnerung?\u00a0⏰',
     'native.reminder.body': 'Eine leise Erinnerung um {time}, nur an Tagen, an denen das Tagesrätsel noch offen ist. Du kannst sie in den Einstellungen ausschalten.',
     'native.reminder.yes': 'Ja, erinnere mich',
     'native.reminder.no': 'Nein danke',
@@ -92,7 +92,7 @@ export const STRINGS_NATIVE: Record<string, Record<string, string>> = {
     'native.update.later': 'Später',
   },
   it: {
-    'native.reminder.title': 'Promemoria giornaliero? ⏰',
+    'native.reminder.title': 'Promemoria giornaliero?\u00a0⏰',
     'native.reminder.body': 'Un promemoria discreto alle {time}, solo nei giorni in cui la sfida del giorno non è ancora fatta. Puoi disattivarlo nelle Impostazioni.',
     'native.reminder.yes': 'Sì, ricordamelo',
     'native.reminder.no': 'No, grazie',

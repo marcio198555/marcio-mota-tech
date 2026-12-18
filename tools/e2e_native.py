@@ -150,7 +150,7 @@ def main():
         check(sheet_title() != '' and 'reminder' not in sheet_title().lower(), 'the win dialog comes first, not the offer')
         page.click('#sheet .mbtn.primary')  # Home
         page.wait_for_timeout(1100)
-        check(ev("__g.ui.current") == 'home' and sheet_title() == 'Daily reminder? ⏰', 'the reminder is offered on the home screen')
+        check(ev("__g.ui.current") == 'home' and sheet_title() == 'Daily reminder?\u00a0⏰', 'the reminder is offered on the home screen')
         check('6:00' in ev("document.querySelector('#sheet p').textContent"), 'the offer names the time (6:00 PM)')
         check(len(calls('reminderOffered')) == 1, 'Android remembers the offer was made')
         page.click('#sheet .mbtn.primary')  # Yes
