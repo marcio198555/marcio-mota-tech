@@ -65,6 +65,17 @@ export interface Save {
     streak: number;
     best: number;
     last: number;
+    // 2.0.1 PROGRESS: streak shield, repair, scores of the days
+    /** Week (see streak.ts weekOf) whose shield was used, -1 = never. */
+    shield: number;
+    /** Missed days saved by the shield. */
+    kept: number[];
+    /** Days whose board was won the next day (repaired). */
+    fixed: number[];
+    /** Streak broken by today's win, still repairable today: [streak, last day]; empty = none. */
+    lost: number[];
+    /** Day index -> [hearts left, seconds] of the best win, for the share card. */
+    score: Record<string, number[]>;
   };
   seen: {
     blocked: boolean;
@@ -75,6 +86,8 @@ export interface Save {
     lock: boolean;
     bomb: boolean;
     fog: boolean;
+    /** 2.0.1 DYNAMIC: the "two arrows here, tap again" tip was shown. */
+    tap?: boolean;
   };
   ads: { lastAt: number; since: number };
   stats: Stats;
@@ -82,6 +95,8 @@ export interface Save {
   missions: { day: number; list: Mission[]; bonus: boolean };
   /** World chests already opened, by world number (1-based). */
   chests: Record<string, boolean>;
+  /** 2.0.1 DYNAMIC: Blitz mode: best score and number of runs finished. */
+  rush: { best: number; runs: number };
 }
 
 const KEY = 'fletch.save.v1';
@@ -94,13 +109,42 @@ function defaults(): Save {
     hints: 2,
     wins: 0,
     settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, special: true, effects: true, praise: true },
-    daily: { done: {}, streak: 0, best: 0, last: -1 },
+    daily: { done: {}, streak: 0, best: 0, last: -1, shield: -1, kept: [], fixed: [], lost: [], score: {} }, // 2.0.1 PROGRESS: new daily fields
     seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
     ads: { lastAt: 0, since: 0 },
     stats: { arrows: 0, levels: 0, perfect: 0, bestCombo: 0, playMs: 0, unlocks: 0, defuses: 0, reveals: 0, hints: 0, dailies: 0 },
     missions: { day: -1, list: [], bonus: false },
     chests: {},
+    rush: { best: 0, runs: 0 }, // 2.0.1 DYNAMIC:
   };
+}
+
+// 2.0.1 PROGRESS: one merge for a stored save and an imported backup: defaults for every missing field.
+export function mergeSave(parsed: Partial<Save>): Save {
+  const d = defaults();
+  const out: Save = {
+    ...d,
+    ...parsed,
+    settings: { ...d.settings, ...(parsed.settings ?? {}) },
+    daily: { ...d.daily, ...(parsed.daily ?? {}) },
+    seen: { ...d.seen, ...(parsed.seen ?? {}) },
+    ads: { ...d.ads, ...(parsed.ads ?? {}) },
+    stars: { ...(parsed.stars ?? {}) },
+    stats: { ...d.stats, ...(parsed.stats ?? {}) },
+    missions: { ...d.missions, ...(parsed.missions ?? {}) },
+    chests: { ...(parsed.chests ?? {}) },
+    rush: { ...d.rush, ...(parsed.rush ?? {}) }, // 2.0.1 DYNAMIC:
+  };
+  if (!Array.isArray(out.missions.list)) out.missions = d.missions;
+  if (!(out.level >= 1)) out.level = 1;
+  if (!(out.hints >= 0)) out.hints = 0;
+  const dl = out.daily;
+  for (const k of ['kept', 'fixed', 'lost'] as const) if (!Array.isArray(dl[k])) dl[k] = [];
+  if (!dl.score || typeof dl.score !== 'object') dl.score = {};
+  if (typeof dl.shield !== 'number') dl.shield = -1;
+  if (!out.stars || typeof out.stars !== 'object') out.stars = {};
+  if (!dl.done || typeof dl.done !== 'object') dl.done = {};
+  return out;
 }
 
 export interface Mirror {
@@ -126,23 +170,7 @@ export class Store {
       }
       if (!raw && mirror) raw = mirror.load() || null;
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<Save>;
-        const d = defaults();
-        this.data = {
-          ...d,
-          ...parsed,
-          settings: { ...d.settings, ...(parsed.settings ?? {}) },
-          daily: { ...d.daily, ...(parsed.daily ?? {}) },
-          seen: { ...d.seen, ...(parsed.seen ?? {}) },
-          ads: { ...d.ads, ...(parsed.ads ?? {}) },
-          stars: { ...(parsed.stars ?? {}) },
-          stats: { ...d.stats, ...(parsed.stats ?? {}) },
-          missions: { ...d.missions, ...(parsed.missions ?? {}) },
-          chests: { ...(parsed.chests ?? {}) },
-        };
-        if (!Array.isArray(this.data.missions.list)) this.data.missions = d.missions;
-        if (!(this.data.level >= 1)) this.data.level = 1;
-        if (!(this.data.hints >= 0)) this.data.hints = 0;
+        this.data = mergeSave(JSON.parse(raw) as Partial<Save>); // 2.0.1 PROGRESS: shared with the backup import
       }
     } catch {
       // Unreadable or blocked storage: start fresh, keep playing.
@@ -167,6 +195,12 @@ export class Store {
       // Storage full or blocked: progress simply is not kept here.
     }
     if (this.mirror) this.mirror.save(json);
+  }
+
+  /** 2.0.1 PROGRESS: replaces the whole save (backup import), written at once. */
+  replace(data: Save): void {
+    this.data = data;
+    this.flush();
   }
 
   reset(): void {

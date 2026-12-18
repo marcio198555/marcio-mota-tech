@@ -48,6 +48,7 @@ window.FletchNative = {
   openNotificationSettings() { rec('openNotificationSettings', []); },
   updateStart() { rec('updateStart', []); },
   updateRestart() { rec('updateRestart', []); },
+  shortcuts(ids) { rec('shortcuts', [ids]); },
 };
 """
 
@@ -93,7 +94,10 @@ def main():
             for _ in range(left):
                 ev("__g.tap(__g.play.board.bestHint())")
                 page.wait_for_timeout(50)
-            page.wait_for_timeout(1300)
+            for _ in range(40):  # the win dialog comes after the last arrow has flown out
+                page.wait_for_timeout(100)
+                if ev("!document.querySelector('#modal').classList.contains('hidden')"):
+                    break
 
         def sheet_title():
             return ev("(document.querySelector('#modal:not(.hidden) #sheet h2')||{}).textContent || ''")
@@ -120,6 +124,33 @@ def main():
         page.wait_for_timeout(200)
         check(ev("__g.ui.current") == 'home', "'home' opens the home screen")
 
+        # ---- Blitz shortcut -------------------------------------------------------------------
+        print('Blitz shortcut')
+        page.wait_for_timeout(900)
+        check(calls('shortcuts')[-1] == ['shortcuts', 'daily,continue'], 'no Blitz shortcut before level 6')
+        ev("__g.begin('level', 3, 0)")
+        page.wait_for_timeout(200)
+        ev("window.fletchOpen('blitz')")
+        page.wait_for_timeout(300)
+        check(ev("__g.ui.current") == 'home', "'blitz' before level 6 opens the home screen")
+        ev("__g.store.data.level = 6; __g.showHome()")
+        page.wait_for_timeout(1000)
+        check(calls('shortcuts')[-1] == ['shortcuts', 'daily,blitz,continue'], 'the Blitz shortcut appears once Blitz is unlocked')
+        ev("window.fletchOpen('blitz')")
+        page.wait_for_timeout(300)
+        check(ev("__g.ui.current") == 'game' and ev("!!(__g.play && __g.play.rush)"), "'blitz' starts a Blitz run")
+        ev("window.__run = __g.play")
+        ev("window.fletchOpen('blitz'); window.fletchOpen('continue')")
+        page.wait_for_timeout(300)
+        check(ev("__g.play === window.__run"), "'blitz' or 'continue' during a run keeps the run")
+        page.wait_for_timeout(3200)
+        ev("window.fletchOpen('daily')")
+        page.wait_for_timeout(400)
+        check(ev("__g.ui.current") == 'daily' and not ev("__g.rushRunning") and not ev("__g.appRoot.classList.contains('rushing')"), "'daily' during a run stops its clock")
+        ev("__g.store.data.level = 1; __g.showHome()")
+        page.wait_for_timeout(1000)
+        check(ev("__g.ui.current") == 'home' and ev("document.querySelector('#modal').classList.contains('hidden')"), 'back home after Blitz, no dialog left over')
+
         # ---- update offers wait for a calm moment -------------------------------------------
         print('Google Play updates')
         ev("__g.begin('level', 2, 0)")
@@ -142,20 +173,26 @@ def main():
 
         # ---- the daily reminder offer -------------------------------------------------------
         print('daily reminder offer')
-        ev("__g.begin('daily', 0, __g.today())")
+        # today's daily played as a friend challenge: its result dialog comes first, then the offer
+        ev("__g.progress.h.playFriend({ kind: 'daily', n: __g.today(), stars: 3, secs: 5 })")
         page.wait_for_timeout(400)
+        check(ev("!!(__g.play && __g.play.friend)"), "a friend's daily challenge is played")
         win_current()
         check(ev("__g.play.won") if ev("!!__g.play") else False, 'the daily challenge is won')
         check(calls('reminderSync')[-1][2] is True, 'Android hears that the daily is done')
-        check(sheet_title() != '' and 'reminder' not in sheet_title().lower(), 'the win dialog comes first, not the offer')
-        page.click('#sheet .mbtn.primary')  # Home
+        t1 = sheet_title()
+        check(t1 != '' and 'reminder' not in t1.lower() and 'Daily challenge done' not in t1, 'the friend result comes first, not the offer: ' + t1)
+        page.wait_for_timeout(1200)
+        check(sheet_title() == t1, 'the offer never replaces the friend result')
+        page.click('#sheet .mbtn:has-text("Home")')
         page.wait_for_timeout(1100)
         check(ev("__g.ui.current") == 'home' and sheet_title() == 'Daily reminder?\u00a0⏰', 'the reminder is offered on the home screen')
         check('6:00' in ev("document.querySelector('#sheet p').textContent"), 'the offer names the time (6:00 PM)')
-        check(len(calls('reminderOffered')) == 1, 'Android remembers the offer was made')
+        check(calls('reminderOffered') == [], 'the offer counts as made only once answered')
         page.click('#sheet .mbtn.primary')  # Yes
         page.wait_for_timeout(300)
         check(calls('reminderSet') == [['reminderSet', True]], 'yes turns the reminder on')
+        check(ev("window.__rem.offered"), 'Android remembers the offer was made')
         check('Reminder on' in ev("document.getElementById('toast').textContent") and page.is_visible('#toast'), 'a toast confirms the reminder')
         ev("__g.begin('daily', 0, __g.today() - 1)")
         page.wait_for_timeout(400)

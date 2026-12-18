@@ -85,7 +85,10 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private ActivityResultLauncher<String> notificationPermission;
     /** The player said yes but notifications are off in the phone settings. */
     private boolean reminderWanted;
-    private String shortcutLang = null;
+    /** Shortcuts on the app icon as last published ("lang|ids"), to publish only changes. */
+    private String shortcutKey = null;
+    /** Shortcuts the game wants (Blitz only once it is unlocked). */
+    private String shortcutIds = "daily,continue";
     private OnBackPressedCallback backCallback;
 
     @Override
@@ -153,7 +156,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         web.loadUrl(startUrl());
         ads.start();
         Reminder.schedule(this); // the alarm may have been lost (app stopped by force)
-        publishShortcuts(null);
+        // App shortcuts are published when the page tells which ones it wants (shortcuts()).
     }
 
     // ---- 2.0.1 native: splash, back, screens from outside ----
@@ -208,24 +211,33 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     }
 
     /**
-     * Long press on the app icon. Labels follow the game language. To add one
-     * (e.g. Blitz), add a line here; the page opens it with window.fletchOpen(id).
+     * Long press on the app icon, in the game language. The game says which
+     * shortcuts it wants (shortcuts(ids)); the page opens them with
+     * window.fletchOpen(id). A new one needs a line here and a line in main.ts.
      */
-    private void publishShortcuts(@Nullable String lang) {
-        if (lang != null && lang.equals(shortcutLang)) return;
-        shortcutLang = lang;
+    private void publishShortcuts() {
+        String key = Reminder.language(this) + "|" + shortcutIds;
+        if (key.equals(shortcutKey)) return;
+        shortcutKey = key;
         try {
             android.content.Context l = Reminder.localized(this);
             List<ShortcutInfoCompat> list = new ArrayList<>();
-            list.add(shortcut(l, "daily", R.string.shortcut_daily, R.string.shortcut_daily_long, R.drawable.ic_shortcut_daily));
-            list.add(shortcut(l, "continue", R.string.shortcut_continue, R.string.shortcut_continue_long, R.drawable.ic_shortcut_play));
+            for (String id : shortcutIds.split(",")) {
+                if ("daily".equals(id)) {
+                    list.add(shortcut(l, id, list.size(), R.string.shortcut_daily, R.string.shortcut_daily_long, R.drawable.ic_shortcut_daily));
+                } else if ("blitz".equals(id)) {
+                    list.add(shortcut(l, id, list.size(), R.string.shortcut_blitz, R.string.shortcut_blitz_long, R.drawable.ic_shortcut_blitz));
+                } else if ("continue".equals(id)) {
+                    list.add(shortcut(l, id, list.size(), R.string.shortcut_continue, R.string.shortcut_continue_long, R.drawable.ic_shortcut_play));
+                }
+            }
             ShortcutManagerCompat.setDynamicShortcuts(this, list);
         } catch (RuntimeException e) {
             Log.w(TAG, "shortcuts not set", e);
         }
     }
 
-    private ShortcutInfoCompat shortcut(android.content.Context l, String id, int label, int longLabel, int icon) {
+    private ShortcutInfoCompat shortcut(android.content.Context l, String id, int rank, int label, int longLabel, int icon) {
         Intent open = new Intent(this, MainActivity.class)
                 .setAction(Intent.ACTION_VIEW)
                 .putExtra(Reminder.EXTRA_OPEN, id);
@@ -234,6 +246,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
                 .setLongLabel(l.getString(longLabel))
                 .setIcon(IconCompat.createWithResource(this, icon))
                 .setIntent(open)
+                .setRank(rank)
                 .build();
     }
 
@@ -653,7 +666,17 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         public void reminderSync(String lang, boolean doneToday) {
             main.post(() -> {
                 Reminder.sync(MainActivity.this, lang, doneToday);
-                publishShortcuts(lang);
+                publishShortcuts();
+            });
+        }
+
+        /** Shortcuts the game wants on the app icon, e.g. "daily,blitz,continue" (known ids only). */
+        @JavascriptInterface
+        public void shortcuts(String ids) {
+            if (ids == null || !ids.matches("[a-z]{1,16}(,[a-z]{1,16}){0,4}")) return;
+            main.post(() -> {
+                shortcutIds = ids;
+                publishShortcuts();
             });
         }
 

@@ -206,6 +206,8 @@ def main():
 
         # ---- missions -------------------------------------------------------------------------
         print('missions')
+        # 2.0.1 PROGRESS: worlds already finished have their chest opened, so a win here gives only mission hints
+        ev("__g.store.data.chests = { '1': true, '2': true, '3': true }")
         ev("__g.store.data.missions = { day: __g.today(), bonus: false, list: [ {kind:'arrows', goal:3, have:0, claimed:false}, {kind:'levels', goal:1, have:0, claimed:false}, {kind:'combo', goal:3, have:0, claimed:false} ] }; __g.store.data.hints = 0; __g.showHome()")
         page.wait_for_timeout(200)
         check('0/3' in page.inner_text('#a-missions'), 'home shows the missions card 0/3')

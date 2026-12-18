@@ -3,11 +3,14 @@
 
 import type { Save } from './store';
 import { totalStars } from './palettes';
+import { winterWins } from './season'; // 2.0.1 PROGRESS
 
 export interface Trophy {
   id: string;
   /** Text key (trophy.<kind>), with {n} replaced by the goal. */
-  kind: 'first' | 'levels' | 'perfect' | 'daily1' | 'daily' | 'streak' | 'stars';
+  kind: 'first' | 'levels' | 'perfect' | 'daily1' | 'daily' | 'streak' | 'stars' | 'rush' | 'winter'; // 2.0.1 DYNAMIC: rush; 2.0.1 PROGRESS: winter
+  /** 2.0.1 PROGRESS: text key when it is not trophy.<kind>. */
+  key?: string;
   /** Target value. */
   goal: number;
   /** Current value for this save. */
@@ -19,6 +22,7 @@ const perfect = (s: Save) => Object.keys(s.stars).filter((k) => s.stars[k] >= 3)
 const dailies = (s: Save) => Object.keys(s.daily.done).length;
 const bestStreak = (s: Save) => s.daily.best;
 const stars = (s: Save) => totalStars(s.stars, s.daily.done);
+const rushBest = (s: Save) => (s.rush ? s.rush.best : 0); // 2.0.1 DYNAMIC:
 
 export const TROPHIES: readonly Trophy[] = [
   { id: 'first', kind: 'first', goal: 1, value: levelsDone },
@@ -35,6 +39,9 @@ export const TROPHIES: readonly Trophy[] = [
   { id: 'streak30', kind: 'streak', goal: 30, value: bestStreak },
   { id: 'stars100', kind: 'stars', goal: 100, value: stars },
   { id: 'stars500', kind: 'stars', goal: 500, value: stars },
+  { id: 'rush50', kind: 'rush', goal: 50, value: rushBest }, // 2.0.1 DYNAMIC: Blitz trophy
+  // 2.0.1 PROGRESS: winter trophy: 12 daily challenges of the winter event won.
+  { id: 'winter12', kind: 'winter', key: 'social.trophy.winter', goal: 12, value: (s) => winterWins(s.daily.done) },
 ];
 
 export function earned(s: Save): Set<string> {

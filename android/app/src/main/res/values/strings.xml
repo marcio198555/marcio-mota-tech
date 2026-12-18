@@ -10,4 +10,6 @@
     <string name="shortcut_daily_long">Daily challenge</string>
     <string name="shortcut_continue">Continue</string>
     <string name="shortcut_continue_long">Continue playing</string>
+    <string name="shortcut_blitz">Blitz</string>
+    <string name="shortcut_blitz_long">Blitz · 60 seconds</string>
 </resources>

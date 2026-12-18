@@ -8,4 +8,6 @@
     <string name="shortcut_daily_long">Reto del día</string>
     <string name="shortcut_continue">Continuar</string>
     <string name="shortcut_continue_long">Seguir jugando</string>
+    <string name="shortcut_blitz">Relámpago</string>
+    <string name="shortcut_blitz_long">Relámpago · 60 segundos</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="shortcut_daily_long">Défi du jour</string>
     <string name="shortcut_continue">Continuer</string>
     <string name="shortcut_continue_long">Continuer la partie</string>
+    <string name="shortcut_blitz">Éclair</string>
+    <string name="shortcut_blitz_long">Éclair · 60 secondes</string>
 </resources>

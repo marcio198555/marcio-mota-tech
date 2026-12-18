@@ -8,4 +8,6 @@
     <string name="shortcut_daily_long">Tagesrätsel</string>
     <string name="shortcut_continue">Weiter</string>
     <string name="shortcut_continue_long">Weiterspielen</string>
+    <string name="shortcut_blitz">Blitz</string>
+    <string name="shortcut_blitz_long">Blitz · 60 Sekunden</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="shortcut_daily_long">Sfida del giorno</string>
     <string name="shortcut_continue">Continua</string>
     <string name="shortcut_continue_long">Continua a giocare</string>
+    <string name="shortcut_blitz">Lampo</string>
+    <string name="shortcut_blitz_long">Lampo · 60 secondi</string>
 </resources>

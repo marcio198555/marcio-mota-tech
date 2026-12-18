@@ -272,8 +272,10 @@ def main():
             page.set_viewport_size({'width': w, 'height': h})
             ev("__g.begin('level', 200, 0)")
             page.wait_for_timeout(250)
-            box = ev("""(() => { const v = __g.view, l = __g.play.level; const t = document.getElementById('hud-top').offsetHeight, b = document.getElementById('hud-bottom').offsetHeight;
-              return { x0: v.sx(0), x1: v.sx(l.w), y0: v.sy(0), y1: v.sy(l.h), top: t, bottom: window.innerHeight - b, w: window.innerWidth }; })()""")
+            # 2.0.1 DYNAMIC: on low landscape screens the buttons stand on the right side, not below.
+            box = ev("""(() => { const v = __g.view, l = __g.play.level; const t = document.getElementById('hud-top').offsetHeight, hb = document.getElementById('hud-bottom');
+              const side = hb.offsetHeight > window.innerHeight * 0.6, b = side ? 0 : hb.offsetHeight;
+              return { x0: v.sx(0), x1: v.sx(l.w), y0: v.sy(0), y1: v.sy(l.h), top: t, bottom: window.innerHeight - b, w: window.innerWidth - (side ? hb.offsetWidth : 0) }; })()""")
             ok = box['x0'] >= 0 and box['x1'] <= box['w'] and box['y0'] >= box['top'] - 1 and box['y1'] <= box['bottom'] + 1
             check(ok, f'big board fits between the bars at {w}x{h}')
         browser.close()

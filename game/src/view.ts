@@ -6,6 +6,8 @@ import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
 import { calm } from './motion';
 import { TINTS, drawBomb, drawKey, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY
+import { chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
+import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
 
 export interface Theme {
   dirs: readonly [string, string, string, string];
@@ -58,6 +60,13 @@ interface Ripple {
   y: number;
   t0: number;
   color: string;
+  /** 2.0.1 DYNAMIC: size factor and life of big rings (bursts, shock waves). */
+  k?: number;
+  life?: number;
+  /** 2.0.1 DYNAMIC: x and y are screen pixels (they survive a change of board). */
+  px?: boolean;
+  /** 2.0.1 DYNAMIC: a soft filled glow instead of a ring. */
+  fill?: boolean;
 }
 
 interface Spark {
@@ -71,7 +80,21 @@ interface Spark {
   life: number;
   color: string;
   size: number;
+  /** 2.0.1 DYNAMIC: a round dot (exit puff) instead of an arrow-head shaped confetti. */
+  dot?: boolean;
+  /** 2.0.1 DYNAMIC: debris of a blast: slow motion for a moment, then full speed. */
+  slow?: boolean;
 }
+
+/** 2.0.1 DYNAMIC: no more than this many particles at a time. */
+const MAX_SPARKS = 40;
+/** 2.0.1 DYNAMIC: Blitz, next board sliding in; screen shake of a blast; glow of a doubtful tap; glow of an opened padlock. */
+const SLIDE_MS = 300;
+const SHAKE_MS = 340;
+const DOUBT_MS = 950;
+const GLOW_MS = 650;
+/** 2.0.1 DYNAMIC: warm glow of the two arrows of a doubtful touch (readable on dark and light boards). */
+const DOUBT_GLOW = '#FFC23D';
 
 const PAD = 14;
 /** Arrival wave: time for the wave to cross the board, and for one arrow to appear. */
@@ -101,7 +124,8 @@ interface Jolt {
 }
 
 export class BoardView {
-  onTap: (id: number) => void = () => {};
+  /** 2.0.1 DYNAMIC: `alt` >= 0 when the touch could mean two blocked arrows (nothing should fire). */
+  onTap: (id: number, alt: number) => void = () => {};
   /** Called when a held finger starts showing the path of an arrow. */
   onPeek: (id: number) => void = () => {};
   onZoomChange: (zoomed: boolean) => void = () => {};
@@ -120,6 +144,7 @@ export class BoardView {
   private dpr = 1;
   private insetTop = 0;
   private insetBottom = 0;
+  private insetSide = 0; // 2.0.1 DYNAMIC:
   private cell = 20;
   private zoom = 1;
   private panX = 0;
@@ -134,7 +159,12 @@ export class BoardView {
   // 2.0 PLAY: special-arrow animations and look.
   private jolts: Jolt[] = [];
   private reveals: { id: number; t0: number }[] = [];
-  private opens: { id: number; fx: number; fy: number; t0: number }[] = [];
+  private opens: { id: number; fx: number; fy: number; t0: number; clicked?: boolean }[] = [];
+  // 2.0.1 DYNAMIC: Blitz slide, blast shake, doubtful-tap glow, opened-padlock glow.
+  private slideT0 = 0;
+  private shakeT0 = 0;
+  private doubts: { ids: number[]; t0: number } | null = null;
+  private glows: { id: number; t0: number }[] = [];
   private boom: { id: number; t0: number } | null = null;
   private tints = new Map<number, number>();
   private alphas: number[] = [];
@@ -170,9 +200,10 @@ export class BoardView {
     this.invalidate();
   }
 
-  setInsets(top: number, bottom: number): void {
+  setInsets(top: number, bottom: number, side = 0): void {
     this.insetTop = top;
     this.insetBottom = bottom;
+    this.insetSide = side; // 2.0.1 DYNAMIC: landscape, buttons on the side
     this.layout();
   }
 
@@ -186,13 +217,22 @@ export class BoardView {
     if (!on) this.endPeek();
   }
 
-  load(level: Level, board: Board): void {
+  /**
+   * Shows a new board. 2.0.1 DYNAMIC: `keep` keeps the zoom and pan (the same board again);
+   * `slide` makes the board slide in (Blitz) and keeps the bursts that are still flying.
+   */
+  load(level: Level, board: Board, opt: { keep?: boolean; slide?: boolean } = {}): void {
+    const keep = !!opt.keep && !!this.level && this.level.w === level.w && this.level.h === level.h;
     this.level = level;
     this.board = board;
     this.exits = [];
     this.bumps = [];
-    this.ripples = [];
-    this.sparks = [];
+    this.ripples = opt.slide ? this.ripples.filter((r) => r.px) : [];
+    if (!opt.slide) this.sparks = [];
+    this.doubts = null;
+    this.glows = [];
+    this.shakeT0 = 0;
+    this.slideT0 = opt.slide && !calm() ? performance.now() : 0;
     this.hintId = -1;
     this.jolts = [];
     this.reveals = [];
@@ -208,13 +248,15 @@ export class BoardView {
       }
     }
     this.endPeek();
-    this.zoom = 1;
-    this.panX = 0;
-    this.panY = 0;
+    if (!keep) {
+      this.zoom = 1;
+      this.panX = 0;
+      this.panY = 0;
+    }
     this.dots = [];
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
-    this.introT0 = reducedMotion() ? 0 : performance.now();
-    this.onZoomChange(false);
+    this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now();
+    this.onZoomChange(this.zoomed);
     this.layout();
   }
 
@@ -234,7 +276,7 @@ export class BoardView {
 
   private layout(): void {
     if (!this.level) return;
-    const availW = this.vw - 2 * PAD;
+    const availW = this.vw - 2 * PAD - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
     const availH = this.vh - this.insetTop - this.insetBottom - 2 * PAD;
     this.cell = Math.max(4, Math.min(availW / this.level.w, availH / this.level.h, MAX_CELL));
     this.clampPan();
@@ -280,7 +322,7 @@ export class BoardView {
       this.panY = 0;
       return;
     }
-    const availW = this.vw - 2 * PAD;
+    const availW = this.vw - 2 * PAD - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
     const availH = this.vh - this.insetTop - this.insetBottom - 2 * PAD;
     const maxX = Math.max(0, (this.cell * this.level.w * this.zoom - availW) / 2 + 24);
     const maxY = Math.max(0, (this.cell * this.level.h * this.zoom - availH) / 2 + 24);
@@ -322,6 +364,7 @@ export class BoardView {
 
   private down(e: PointerEvent): void {
     if (!this.interactive || !this.level) return;
+    if (this.slideT0 && performance.now() - this.slideT0 < SLIDE_MS) return; // 2.0.1 DYNAMIC: the board is still coming in
     try {
       this.canvas.setPointerCapture(e.pointerId);
     } catch {
@@ -387,8 +430,8 @@ export class BoardView {
       performance.now() - ts.t < 700
     ) {
       const p = this.pos(e);
-      const id = this.pick(p.x, p.y);
-      if (id >= 0) this.onTap(id);
+      const ch = this.pickTap(p.x, p.y); // 2.0.1 DYNAMIC: fair taps
+      if (ch.id >= 0) this.onTap(ch.id, ch.alt);
     }
     if (this.pointers.size < 2) this.pinch = null;
     if (this.pointers.size === 0) this.tapStart = null;
@@ -466,57 +509,63 @@ export class BoardView {
     return best;
   }
 
+  /** 2.0.1 DYNAMIC: distance, in cells, from a point to the head of an arrow (its point and the base of it). */
+  private headDist(a: Arrow, px: number, py: number): number {
+    const w = (this.level as Level).w;
+    const hc = a.cells[a.cells.length - 1];
+    const x1 = (hc % w) + 0.5;
+    const y1 = Math.floor(hc / w) + 0.5;
+    const x2 = x1 + DX[a.dir] * 0.42;
+    const y2 = y1 + DY[a.dir] * 0.42;
+    const vx = x2 - x1;
+    const vy = y2 - y1;
+    const u = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / (vx * vx + vy * vy)));
+    return Math.hypot(px - (x1 + u * vx), py - (y1 + u * vy));
+  }
+
   /**
-   * Which arrow a touch means. A touch clearly on an arrow picks that arrow.
-   * A touch between two arrows picks the one that can leave, so that a fat
-   * finger on a dense board does not cost a heart.
+   * 2.0.1 DYNAMIC: which arrow a touch means (see taps.ts): a touch on an arrow or near its head is
+   * that arrow; between a free and a blocked arrow, the free one; between two blocked arrows that are
+   * about as close, `alt` names the second one and nothing should fire.
    */
-  pick(px: number, py: number): number {
+  pickTap(px: number, py: number): TapChoice {
     const lvl = this.level;
     const board = this.board;
-    if (!lvl || !board) return -1;
+    if (!lvl || !board) return { id: -1, alt: -1 };
     const fx = this.bx(px);
     const fy = this.by(py);
     const cx = Math.floor(fx);
     const cy = Math.floor(fy);
     const cs = this.cell * this.zoom;
     const radius = Math.max(0.6, 18 / cs);
-    const reach = Math.ceil(radius);
+    const reach = Math.ceil(radius) + 1;
     const seen: number[] = [];
-    let direct = -1;
     for (let y = cy - reach; y <= cy + reach; y++) {
       for (let x = cx - reach; x <= cx + reach; x++) {
         if (x < 0 || y < 0 || x >= lvl.w || y >= lvl.h) continue;
         const o = board.owner[y * lvl.w + x];
-        if (o < 0) continue;
-        if (x === cx && y === cy) direct = o;
-        if (seen.indexOf(o) < 0) seen.push(o);
+        if (o >= 0 && seen.indexOf(o) < 0) seen.push(o);
       }
     }
-    if (direct >= 0) {
-      const a = board.get(direct);
-      if (a && this.distTo(a, fx, fy) <= 0.24) return direct;
-    }
-    let best = -1;
-    let bestD = Infinity;
-    let bestFree = -1;
-    let bestFreeD = Infinity;
+    const cands: TapCandidate[] = [];
     for (const id of seen) {
       const a = board.get(id);
       if (!a) continue;
-      const d = this.distTo(a, fx, fy);
-      if (d > radius) continue;
-      if (d < bestD) {
-        bestD = d;
-        best = id;
-      }
-      if (d < bestFreeD && board.canLeave(id)) { // 2.0 PLAY: a padlocked arrow is not 'the one that can leave'
-        bestFreeD = d;
-        bestFree = id;
-      }
+      // 2.0 PLAY: a padlocked arrow is not 'the one that can leave'; a mystery arrow's tap is harmless.
+      cands.push({ id, body: this.distTo(a, fx, fy), head: this.headDist(a, fx, fy), free: board.canLeave(id) || board.isHidden(id) });
     }
-    if (bestFree >= 0 && bestFreeD <= bestD + 0.45) return bestFree;
-    return best;
+    return chooseTap(cands, radius);
+  }
+
+  /** The arrow a touch means (the first choice when it is doubtful). */
+  pick(px: number, py: number): number {
+    return this.pickTap(px, py).id;
+  }
+
+  /** 2.0.1 DYNAMIC: a doubtful touch: the two arrows it could mean glow for a moment. */
+  doubt(ids: number[]): void {
+    this.doubts = { ids, t0: performance.now() };
+    this.invalidate();
   }
 
   // ---- animations ---------------------------------------------------------
@@ -603,18 +652,27 @@ export class BoardView {
     this.invalidate();
   }
 
-  /** A bomb went off: flash and sparks (none when calm; the bomb just turns red). */
+  /**
+   * A bomb went off: flash, a shock wave, a short shake of the picture and debris that hangs in
+   * slow motion for a moment (2.0.1 DYNAMIC). Calm: none of it; the bomb just turns red.
+   */
   explode(id: number): void {
     const now = performance.now();
     this.boom = { id, t0: now };
     const a = this.board ? this.board.get(id) : null;
     if (a && !calm()) {
-      const colors = ['#FF4558', '#FFB347', '#FFFFFF'];
+      this.shakeT0 = now;
+      const colors = ['#FF4558', '#FFB347', '#FFFFFF', '#FFD166'];
       const x = this.sx(this.midX(a));
       const y = this.sy(this.midY(a));
-      for (let i = 0; i < 36; i++) {
+      this.ripples.push({ x, y, t0: now, color: '#FFB347', k: 3.2, life: 380, px: true, fill: true });
+      this.ripples.push({ x, y, t0: now, color: '#FF4558', k: 6, life: 520, px: true });
+      this.ripples.push({ x, y, t0: now + 70, color: '#FFFFFF', k: 9, life: 620, px: true });
+      const n = Math.min(36, MAX_SPARKS - this.sparks.length + 6);
+      this.sparks.splice(0, Math.max(0, this.sparks.length + n - MAX_SPARKS));
+      for (let i = 0; i < n; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const sp = 120 + Math.random() * 380;
+        const sp = 140 + Math.random() * 420;
         this.sparks.push({
           x, y,
           vx: Math.cos(ang) * sp,
@@ -622,13 +680,34 @@ export class BoardView {
           rot: Math.random() * Math.PI * 2,
           vr: (Math.random() - 0.5) * 10,
           t0: now,
-          life: 600 + Math.random() * 500,
+          life: 800 + Math.random() * 500,
           color: colors[i % colors.length],
           size: 6 + Math.random() * 7,
+          dot: i % 3 === 0,
+          slow: true,
         });
       }
     }
     this.invalidate();
+  }
+
+  /** 2.0.1 DYNAMIC: the key reached the padlock of `a`: a click of its colour, a glow on the arrow, a few sparks. */
+  private opened(a: Arrow, now: number): void {
+    const tint = this.tintOf(a.id);
+    const x = this.midX(a);
+    const y = this.midY(a);
+    this.ripples.push({ x, y, t0: now, color: tint, k: 1.3, life: 360, fill: true });
+    this.ripples.push({ x, y, t0: now, color: tint, k: 2.2, life: 520 });
+    this.ripples.push({ x, y, t0: now + 90, color: '#FFFFFF', k: 1.4, life: 420 });
+    this.glows.push({ id: a.id, t0: now });
+    const n = Math.min(8, MAX_SPARKS - this.sparks.length);
+    const X = this.sx(x);
+    const Y = this.sy(y);
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 + 0.3;
+      const sp = 90 + Math.random() * 60;
+      this.sparks.push({ x: X, y: Y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 40, rot: 0, vr: 0, t0: now, life: 420, color: i % 2 ? '#FFFFFF' : tint, size: 5, dot: true });
+    }
   }
 
   /** After a rewarded video the bomb is back in play: its blast look goes away. */
@@ -718,6 +797,11 @@ export class BoardView {
     for (const o of this.opens) {
       const u = (now - o.t0) / OPEN_MS;
       if (o.id !== a.id || u >= 1) continue;
+      if (u >= 0.55 && !o.clicked) {
+        // 2.0.1 DYNAMIC: the key reaches the padlock: a click, a ring of its colour and a glow.
+        o.clicked = true;
+        this.opened(a, now);
+      }
       open = Math.min(1, Math.max(0, (u - 0.55) / 0.35));
       if (u < 0.55) {
         const k = 1 - (1 - u / 0.55) * (1 - u / 0.55);
@@ -757,15 +841,83 @@ export class BoardView {
     return this.exits.length > 0;
   }
 
-  celebrate(): void {
-    const now = performance.now();
+  /** 2.0.1 DYNAMIC: a few coloured dots fly out where an arrow leaves the board. */
+  private puff(x: number, y: number, dir: number, color: string, now: number): void {
+    if (calm()) return;
+    const n = Math.min(5, MAX_SPARKS - this.sparks.length);
+    const cs = this.cell * this.zoom;
+    const px = this.sx(x);
+    const py = this.sy(y);
+    const base = Math.atan2(DY[dir], DX[dir]);
+    for (let i = 0; i < n; i++) {
+      const ang = base + (Math.random() - 0.5) * 2.2;
+      const sp = 60 + Math.random() * 130;
+      this.sparks.push({
+        x: px,
+        y: py,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 20,
+        rot: 0,
+        vr: 0,
+        t0: now,
+        life: 340 + Math.random() * 180,
+        color,
+        size: Math.max(4, cs * 0.16) * (0.7 + Math.random() * 0.6),
+        dot: true,
+      });
+    }
+  }
+
+  /** 2.0.1 DYNAMIC: rings and a fan of dots from the middle of the board area (screen pixels, so it survives the next board). */
+  private burst(now: number, rings: number, dots: number, speed: number): void {
     const colors = this.theme.spark;
-    for (let i = 0; i < 46; i++) {
+    const x = this.cx;
+    const y = this.cy;
+    const cs = this.cell * this.zoom || 20;
+    const big = Math.min(this.vw, this.vh) / cs;
+    this.ripples.push({ x, y, t0: now, color: colors[0], k: big * 0.35, life: 420, px: true, fill: true });
+    for (let i = 0; i < rings; i++) {
+      this.ripples.push({ x, y, t0: now + i * 110, color: colors[(i + 1) % colors.length] ?? '#fff', k: big * (0.45 + 0.2 * i), life: 620 + 80 * i, px: true });
+    }
+    const n = Math.min(dots, MAX_SPARKS - this.sparks.length);
+    for (let i = 0; i < n; i++) {
+      const ang = (i / Math.max(1, n)) * Math.PI * 2 + Math.random() * 0.25;
+      const sp = speed * (0.6 + Math.random() * 0.6);
+      this.sparks.push({
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 60,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 9,
+        t0: now + Math.random() * 60,
+        life: 600 + Math.random() * 300,
+        color: colors[i % colors.length],
+        size: 6 + Math.random() * 6,
+        dot: i % 2 === 0,
+      });
+    }
+    this.invalidate();
+  }
+
+  /** 2.0.1 DYNAMIC: Blitz, a board was cleared (call before loading the next one). */
+  clearBurst(): void {
+    if (calm()) return;
+    this.burst(performance.now(), 1, 18, 340);
+  }
+
+  /** A level is won: shock rings and confetti from the middle (none when calm: the dialog is enough). */
+  celebrate(): void {
+    if (calm()) return;
+    const now = performance.now();
+    this.burst(now, 2, 14, 420);
+    const colors = this.theme.spark;
+    const n = Math.min(26, MAX_SPARKS - this.sparks.length);
+    for (let i = 0; i < n; i++) {
       const ang = Math.random() * Math.PI * 2;
       const sp = 140 + Math.random() * 360;
       this.sparks.push({
-        x: this.cx + (Math.random() - 0.5) * 40,
-        y: this.cy + (Math.random() - 0.5) * 40,
+        x: this.cx,
+        y: this.cy,
         vx: Math.cos(ang) * sp,
         vy: Math.sin(ang) * sp - 160,
         rot: Math.random() * Math.PI * 2,
@@ -786,7 +938,9 @@ export class BoardView {
 
   private frame(now: number): void {
     this.raf = 0;
-    const active = this.draw(now);
+    // 2.0.1 PROGRESS: a tap handled after the frame started has a later t0 than the frame time;
+    // a negative age gave a negative arc radius, which threw and stopped the board for good.
+    const active = this.draw(Math.max(now, performance.now()));
     if (active || this.dirty) this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 
@@ -883,6 +1037,19 @@ export class BoardView {
     if (!lvl || !board) return false;
     const cs = this.cell * this.zoom;
     const w = lvl.w;
+    // 2.0.1 DYNAMIC: a blast shakes the whole picture for a moment; a new Blitz board slides in.
+    let shX = 0;
+    let shY = 0;
+    const shAge = this.shakeT0 ? now - this.shakeT0 : SHAKE_MS;
+    if (shAge < SHAKE_MS) {
+      const k = (1 - shAge / SHAKE_MS) * (1 - shAge / SHAKE_MS) * Math.min(9, cs * 0.35);
+      shX = Math.sin(shAge / 17) * k;
+      shY = Math.cos(shAge / 23) * k * 0.7;
+    }
+    const slAge = this.slideT0 ? now - this.slideT0 : SLIDE_MS;
+    const slU = Math.min(1, slAge / SLIDE_MS);
+    const slOff = slU < 1 ? (1 - slU) * (1 - slU) * (1 - slU) * this.vw * 0.7 : 0;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * (shX + slOff), this.dpr * shY);
 
     // Faint dots mark the cells, so the outline of the board stays visible.
     ctx.fillStyle = this.theme.dot;
@@ -931,6 +1098,18 @@ export class BoardView {
       let glow = a.id === this.hintId ? 0.4 + 0.6 * pulse : 0;
       let glowColor: string | undefined;
       if (looked && a.id === looked.id) glow = Math.max(glow, 0.75);
+      // 2.0.1 DYNAMIC: a doubtful touch (both arrows glow) and a padlock that just opened.
+      if (this.doubts && this.doubts.ids.indexOf(a.id) >= 0 && now - this.doubts.t0 < DOUBT_MS) {
+        const u = (now - this.doubts.t0) / DOUBT_MS;
+        glow = Math.max(glow, (0.8 + 0.2 * Math.cos(u * Math.PI * 4)) * (1 - u * u * u));
+        glowColor = DOUBT_GLOW;
+      }
+      for (const gl of this.glows) {
+        if (gl.id === a.id && now - gl.t0 < GLOW_MS) {
+          glow = Math.max(glow, 1 - (now - gl.t0) / GLOW_MS);
+          glowColor = this.tintOf(a.id);
+        }
+      }
       if (probe && !probe.free && a.id === probe.blocker) {
         // What stands in the way glows red.
         glow = 0.55 + 0.35 * Math.sin(now / 170);
@@ -963,6 +1142,8 @@ export class BoardView {
       const s = e.total * u * u;
       const out = e.steps + 0.6;
       const alpha = s <= out ? 1 : Math.max(0, 1 - (s - out) / (e.total - out));
+      // 2.0.1 DYNAMIC: a faint trail behind a flying arrow.
+      if (!calm() && s > 0.5) this.snake(e.a, Math.max(0, s - 1.1), e.color, alpha * 0.22, 0, undefined, true);
       this.snake(e.a, s, e.color, alpha, 0);
       if (!e.rippled && s >= out) {
         e.rippled = true;
@@ -970,10 +1151,12 @@ export class BoardView {
         const hx = (e.a.cells[n - 1] % w) + 0.5 + DX[e.a.dir] * (e.steps + 0.5);
         const hy = Math.floor(e.a.cells[n - 1] / w) + 0.5 + DY[e.a.dir] * (e.steps + 0.5);
         this.ripples.push({ x: hx, y: hy, t0: now, color: e.color });
+        this.puff(hx, hy, e.a.dir, e.color, now); // 2.0.1 DYNAMIC:
       }
     }
     const wasFlying = this.exits.length > 0;
     this.exits = exits;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * shX, this.dpr * shY); // 2.0.1 DYNAMIC: effects do not slide
     // 2.0 PLAY: drop finished special animations, flash of a blast.
     this.jolts = this.jolts.filter((j) => now - j.t0 < JOLT_MS);
     this.reveals = this.reveals.filter((r) => now - r.t0 < REVEAL_MS);
@@ -987,22 +1170,34 @@ export class BoardView {
     let hotBomb = false;
     if (!calm()) for (const a of board.arrows) if (a && board.bombLeft[a.id] >= 0 && board.bombLeft[a.id] <= 3) hotBomb = true;
 
-    this.ripples = this.ripples.filter((p) => now - p.t0 < 420);
+    this.ripples = this.ripples.filter((p) => now - p.t0 < (p.life ?? 420));
     for (const p of this.ripples) {
-      const u = (now - p.t0) / 420;
+      const u = (now - p.t0) / (p.life ?? 420);
+      if (u < 0) continue; // 2.0.1 DYNAMIC: a ring that starts a little later
+      const X = p.px ? p.x : this.sx(p.x);
+      const Y = p.px ? p.y : this.sy(p.y);
+      const R = Math.max(1, cs * (0.2 + 0.75 * (1 - (1 - u) * (1 - u))) * (p.k ?? 1));
+      ctx.beginPath();
+      ctx.arc(X, Y, R, 0, Math.PI * 2);
+      if (p.fill) {
+        ctx.globalAlpha = (1 - u) * 0.32;
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        continue;
+      }
       ctx.globalAlpha = (1 - u) * 0.7;
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = Math.max(1.5, cs * 0.09 * (1 - u));
-      ctx.beginPath();
-      ctx.arc(this.sx(p.x), this.sy(p.y), cs * (0.2 + 0.75 * u), 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(1.5, cs * 0.09 * (1 - u) * Math.sqrt(p.k ?? 1));
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
     this.sparks = this.sparks.filter((p) => now - p.t0 < p.life);
     for (const p of this.sparks) {
-      const age = (now - p.t0) / 1000;
-      if (age < 0) continue;
+      const raw = now - p.t0;
+      if (raw < 0) continue;
+      // 2.0.1 DYNAMIC: blast debris hangs in slow motion for a moment.
+      const age = (p.slow ? (raw < 240 ? raw * 0.28 : 67 + (raw - 240)) : raw) / 1000;
       const u = (now - p.t0) / p.life;
       const x = p.x + p.vx * age;
       const y = p.y + p.vy * age + 420 * age * age;
@@ -1012,6 +1207,12 @@ export class BoardView {
       ctx.globalAlpha = Math.max(0, 1 - u * u);
       ctx.fillStyle = p.color;
       ctx.beginPath();
+      if (p.dot) {
+        ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
       ctx.moveTo(p.size, 0);
       ctx.lineTo(-p.size * 0.6, p.size * 0.62);
       ctx.lineTo(-p.size * 0.25, 0);
@@ -1035,7 +1236,11 @@ export class BoardView {
       this.reveals.length > 0 ||
       this.opens.length > 0 ||
       hotBomb ||
-      (this.boom !== null && now - this.boom.t0 < BLAST_MS)
+      (this.boom !== null && now - this.boom.t0 < BLAST_MS) ||
+      shAge < SHAKE_MS || // 2.0.1 DYNAMIC:
+      slU < 1 ||
+      (this.doubts !== null && now - this.doubts.t0 < DOUBT_MS) ||
+      this.glows.some((g) => now - g.t0 < GLOW_MS)
     );
   }
 

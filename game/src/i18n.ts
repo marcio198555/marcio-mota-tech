@@ -4,6 +4,7 @@
 import { STRINGS_PLAY } from './strings-play';
 import { STRINGS_JOURNEY } from './strings-journey';
 import { STRINGS_SOCIAL } from './strings-social';
+import { STRINGS_NEXT } from './strings-next'; // 2.0.1 DYNAMIC:
 import { STRINGS_NATIVE } from './strings-native'; // 2.0.1 NATIVE
 
 export const BRAND = 'Fletch';
@@ -684,7 +685,7 @@ const it: Dict = {
 
 // Feature texts kept in their own files, merged into the dictionaries here.
 for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
-  Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_JOURNEY[code] ?? {}, STRINGS_SOCIAL[code] ?? {});
+  Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_JOURNEY[code] ?? {}, STRINGS_SOCIAL[code] ?? {}, STRINGS_NEXT[code] ?? {}); // 2.0.1 DYNAMIC:
   Object.assign(dict, STRINGS_NATIVE[code] ?? {}); // 2.0.1 NATIVE
 }
 

@@ -5,9 +5,11 @@ import { ICON, emblem } from './icons';
 import type { Save, Settings } from './store';
 import { heroHtml, mapHtml, missionsCardHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
-import { PALETTES, usablePalette } from './palettes';
+import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
+import { STATS_ICON } from './progress'; // 2.0.1 PROGRESS
+import { rushCardHtml } from './rush-ui'; // 2.0.1 DYNAMIC:
 
-export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings';
+export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats'; // 2.0.1 PROGRESS: stats
 
 export interface ModalAction {
   label: string;
@@ -39,6 +41,8 @@ export interface Handlers {
   openTrophies(): void;
   openSettings(): void;
   openMissions(): void; // 2.0: journey
+  openStats(): void; // 2.0.1 PROGRESS
+  openRush(): void; // 2.0.1 DYNAMIC:
   home(): void;
   restart(): void;
   hint(): void;
@@ -97,6 +101,7 @@ export class UI {
 <main id="scr-levels" class="screen solid hidden"></main>
 <main id="scr-daily" class="screen solid hidden"></main>
 <main id="scr-settings" class="screen solid hidden"></main>
+<main id="scr-stats" class="screen solid hidden"></main>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <canvas id="snow" class="snow hidden"></canvas>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -119,7 +124,7 @@ export class UI {
 
   show(screen: Screen): void {
     this.screen = screen;
-    for (const s of ['home', 'levels', 'daily', 'settings']) {
+    for (const s of ['home', 'levels', 'daily', 'settings', 'stats']) { // 2.0.1 PROGRESS: stats
       $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);
     }
     const game = screen === 'game';
@@ -129,11 +134,15 @@ export class UI {
   }
 
   /** Heights of the two bars, so the board can be laid out between them. */
-  insets(): { top: number; bottom: number; roomy: boolean } {
+  insets(): { top: number; bottom: number; roomy: boolean; side?: number } {
     if (this.screen === 'game') {
+      // 2.0.1 DYNAMIC: on a low landscape screen the buttons stand on the right side (css/next.css).
+      const hb = $(this.root, '#hud-bottom');
+      const side = hb.offsetHeight > this.root.clientHeight * 0.6;
       return {
         top: $(this.root, '#hud-top').offsetHeight,
-        bottom: $(this.root, '#hud-bottom').offsetHeight,
+        bottom: side ? 0 : hb.offsetHeight,
+        side: side ? hb.offsetWidth : 0,
         roomy: true,
       };
     }
@@ -157,10 +166,11 @@ export class UI {
     $(this.root, '#b-hint-label').textContent = t('game.hint');
   }
 
-  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean }): void {
+  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean; rush?: { open: boolean; best: number } }): void {
     const el = $(this.root, '#scr-home');
     el.innerHTML = `
 <div class="home">
+  <button id="a-settings" class="ibtn home-gear" aria-label="${esc(t('home.settings'))}">${ICON.gear}</button>
   <div class="brand">
     ${emblem(104)}
     <h1>${BRAND}</h1>
@@ -169,16 +179,17 @@ export class UI {
   </div>
   <div class="home-actions">
     ${heroHtml(info.save)}
-    <button id="a-daily" class="card-btn">${ICON.calendar}<span><b>${esc(t('home.daily'))}</b><small>${esc(
-      info.dailyDone ? t('home.daily.done') : t('home.daily.todo'),
-    )}${info.streak > 1 ? ' · ' + esc(t('home.streak', { n: info.streak })) : ''}</small></span>${
+    <button id="a-daily" class="card-btn">${ICON.calendar}<span><b>${esc(t('home.daily'))}</b><small>${
+      // 2.0.1 PROGRESS: with a streak, one short line (it no longer wraps on small phones)
+      info.streak > 1 ? '🔥 ' + esc(t('home.streak', { n: info.streak })) : esc(info.dailyDone ? t('home.daily.done') : t('home.daily.todo'))
+    }</small></span>${
       info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
     }</button>
-    ${info.missions ? missionsCardHtml(info.save) : ''}
+    ${info.rush ? `<div class="row2">${rushCardHtml(info.rush)}${info.missions ? missionsCardHtml(info.save) : ''}</div>` : info.missions ? missionsCardHtml(info.save) : ''}
     <div class="row3">
       <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('journey.btn.map'))}</span></button>
       <button id="a-trophies" class="small-btn">${ICON.trophy}<span>${esc(t('home.trophies'))}</span></button>
-      <button id="a-settings" class="small-btn">${ICON.gear}<span>${esc(t('home.settings'))}</span></button>
+      <button id="a-stats" class="small-btn">${STATS_ICON}<span>${esc(t('social.btn.stats'))}</span></button>
     </div>
   </div>
 </div>`;
@@ -186,7 +197,10 @@ export class UI {
     $(el, '#a-daily').addEventListener('click', () => this.h.openDaily());
     $(el, '#a-levels').addEventListener('click', () => this.h.openLevels());
     $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
-    $(el, '#a-settings').addEventListener('click', () => this.h.openSettings());
+    $(el, '#a-settings').addEventListener('click', () => this.h.openSettings()); // 2.0.1 PROGRESS: now the gear at the top right
+    $(el, '#a-stats').addEventListener('click', () => this.h.openStats()); // 2.0.1 PROGRESS
+    const ru = el.querySelector('#a-rush'); // 2.0.1 DYNAMIC:
+    if (ru) ru.addEventListener('click', () => this.h.openRush());
     const mi = el.querySelector('#a-missions');
     if (mi) mi.addEventListener('click', () => this.h.openMissions());
   }
@@ -291,15 +305,17 @@ export class UI {
     );
     const current = usablePalette(s.palette, stars).id;
     const pals = PALETTES.map((p) => {
-      const open = p.need <= stars;
+      const open = isOpen(p, stars); // 2.0.1 PROGRESS: winter set
       const dots = p[s.theme].map((c) => `<i style="background:${c}"></i>`).join('');
-      const label = open ? t('palette.' + p.id) : `🔒 ${t('settings.palette.need', { n: p.need })}`;
-      return `<button class="pal${p.id === current ? ' on' : ''}${open ? '' : ' locked'}" data-p="${p.id}" ${open ? '' : 'disabled'} aria-label="${esc(t('palette.' + p.id))}"><span class="dots">${dots}</span><span class="pn">${esc(label)}</span></button>`;
+      const name = p.winter ? t('social.palette.frost') : t('palette.' + p.id); // 2.0.1 PROGRESS
+      const label = open ? name : p.winter ? `❄️ ${t('social.frost.locked')}` : `🔒 ${t('settings.palette.need', { n: p.need })}`;
+      return `<button class="pal${p.winter ? ' winter' : ''}${p.id === current ? ' on' : ''}${open ? '' : ' locked'}" data-p="${p.id}" ${open ? '' : 'disabled'} aria-label="${esc(name)}"><span class="dots">${dots}</span><span class="pn">${esc(label)}</span></button>`;
     }).join('');
     el.innerHTML = `${this.header(t('settings.title'))}
 <div class="scroll"><div class="settings">
   <div class="group">
     ${toggle('s-sound', t('settings.sound'), s.sound)}
+    ${toggle('s-music', t('settings.music'), s.music !== false)}
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
@@ -333,7 +349,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
-    for (const k of ['special', 'effects', 'praise'] as const) {
+    for (const k of ['music', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music
       $<HTMLInputElement>(el, '#s-' + k).addEventListener('change', (e) =>
         this.h.change({ [k]: (e.target as HTMLInputElement).checked } as Partial<Settings>),
       );
@@ -363,6 +379,13 @@ export class UI {
     const ac = el.querySelector('#s-adchoices');
     if (ac) ac.addEventListener('click', () => this.h.adChoices());
     $(el, '#s-reset').addEventListener('click', () => this.h.reset());
+  }
+
+  /** 2.0.1 PROGRESS: a simple page under a header with a back button (statistics). `html` is trusted markup. */
+  renderPage(screen: 'stats', title: string, html: string): void {
+    const el = $(this.root, '#scr-' + screen);
+    el.innerHTML = `${this.header(title)}<div class="scroll">${html}</div>`;
+    this.bindBack(el);
   }
 
   // ---- game bars ----------------------------------------------------------

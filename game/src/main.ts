@@ -27,6 +27,16 @@ import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { missionsPanelHtml } from './journey-ui'; // 2.0: journey
 import { dailyShareText } from './share'; // 2.0: journey
 import { winterEvent } from './season'; // 2.0: journey
+// 2.0.1 PROGRESS
+import { Progress } from './progress';
+import type { FriendCode } from './challenge';
+import { streakInfo } from './streak';
+import { winterWins } from './season';
+import { setWinterOpen } from './palettes';
+import { Music } from './music'; // 2.0.1 DYNAMIC:
+import { newRush, rushCleared, rushExit, rushLevel, rushMistake, rushMult, rushTick, RUSH_CHAIN_MS, RUSH_LOW_MS, RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
+import type { RushState } from './rush'; // 2.0.1 DYNAMIC:
+import { RUSH_THEME, rushBonus, rushCount, rushHit, rushHud, rushHudOff, rushResultHtml } from './rush-ui'; // 2.0.1 DYNAMIC:
 
 declare const __PRIVACY_URL__: string;
 
@@ -66,10 +76,23 @@ interface Play {
   live: boolean;
   /** 2.0 PLAY: the "padlock" tip was shown on this board. */
   lockTip?: boolean;
+  /** 2.0.1 PROGRESS: friend challenge on this board; `trial`: a level not reached yet, nothing is saved. */
+  friend?: FriendCode | null;
+  trial?: boolean;
+  /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
+  rush?: RushState;
 }
 
 class Game {
   private readonly sfx = new Sfx();
+  private readonly music = new Music(); // 2.0.1 DYNAMIC:
+  // 2.0.1 DYNAMIC: Blitz clock
+  private rushTimer = 0;
+  private rushCountTimer = 0;
+  private rushRunning = false;
+  private rushLast = 0;
+  private rushSec = 0;
+  private readonly appRoot: HTMLElement;
   private readonly native = new Native();
   private readonly store = new Store(
     this.native.bridge ? { load: () => this.native.loadState(), save: (j) => this.native.saveState(j) } : null,
@@ -85,8 +108,13 @@ class Game {
   private fxKey = '';
   /** Tests can force the winter event on or off (?debug only). */
   winterForce: boolean | null = null;
+  // 2.0.1 PROGRESS
+  private readonly progress: Progress;
+  /** Friend challenge waiting for its board (kept while that board is restarted). */
+  private friend: FriendCode | null = null;
 
   constructor(root: HTMLElement) {
+    this.appRoot = root; // 2.0.1 DYNAMIC:
     this.ui = new UI(root, {
       play: () => this.click(() => this.begin('level', this.store.data.level, 0)),
       openDaily: () => this.click(() => this.openDaily()),
@@ -94,13 +122,15 @@ class Game {
       openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
       openMissions: () => this.click(() => this.openMissions()), // 2.0: journey
-      home: () => this.click(() => this.showHome()),
+      openStats: () => this.click(() => this.openStats()), // 2.0.1 PROGRESS
+      openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
+      home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
       restart: () => this.click(() => this.restart()),
       hint: () => this.hint(),
       fit: () => this.view.resetZoom(),
       pickLevel: (n) => this.click(() => this.begin('level', n, 0)),
       playDaily: () => this.click(() => this.begin('daily', 0, this.today())),
-      playPastDay: (d) => this.click(() => this.begin('daily', 0, d)),
+      playPastDay: (d) => this.click(() => this.progress.dayTapped(d)), // 2.0.1 PROGRESS: share or replay a finished day
       change: (patch) => this.change(patch),
       howTo: () => this.howTo(),
       privacy: (e) => {
@@ -118,7 +148,30 @@ class Game {
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
     this.view = new BoardView(this.ui.canvas);
-    this.view.onTap = (id) => this.tap(id);
+    // 2.0.1 PROGRESS: streak shield and repair, friend codes, statistics, chests, backup
+    this.progress = new Progress({
+      store: this.store,
+      ui: this.ui,
+      native: this.native,
+      sfx: this.sfx,
+      url: STORE_URL,
+      today: () => this.today(),
+      playFriend: (f) => {
+        this.friend = f;
+        this.begin(f.kind, f.kind === 'level' ? f.n : 0, f.kind === 'daily' ? f.n : 0);
+      },
+      playDay: (d) => this.begin('daily', 0, d),
+      restart: () => this.restart(),
+      home: () => this.showHome(),
+      reload: () => {
+        this.applySettings();
+        this.showHome();
+      },
+      map: () => {
+        if (this.ui.current === 'levels') this.ui.renderLevels(this.store.data, null);
+      },
+    });
+    this.view.onTap = (id, alt) => (alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
       this.native.haptic('tap');
       const seen = this.store.data.seen;
@@ -135,9 +188,15 @@ class Game {
     this.native.onBack = () => this.back();
     this.native.onPause = () => {
       this.sfx.suspend();
+      this.music.setHidden(true); // 2.0.1 DYNAMIC:
+      this.rushPause();
       this.store.flush();
     };
-    this.native.onResume = () => this.view.invalidate();
+    this.native.onResume = () => {
+      this.view.invalidate();
+      this.music.setHidden(document.hidden); // 2.0.1 DYNAMIC:
+      if (!document.hidden) this.rushResume();
+    };
     // 2.0.1 NATIVE: news from Android; Android hears about the day and the language on resume.
     this.native.onEvent = (kind, value) => this.nativeEvent(kind, value);
     document.addEventListener('visibilitychange', () => {
@@ -149,10 +208,15 @@ class Game {
       if (e.key === 'Escape') this.back();
     });
     document.addEventListener('visibilitychange', () => {
+      this.music.setHidden(document.hidden); // 2.0.1 DYNAMIC:
       if (document.hidden) {
         this.sfx.suspend();
+        this.rushPause(); // 2.0.1 DYNAMIC:
         this.store.flush();
-      } else if (this.newMissionDay()) this.refreshHome(); // 2.0: journey
+      } else {
+        this.rushResume(); // 2.0.1 DYNAMIC:
+        if (this.newMissionDay()) this.refreshHome(); // 2.0: journey
+      }
     });
     // 2.0: journey: missions follow the game events
     on((e) => {
@@ -162,6 +226,7 @@ class Game {
         if (this.ui.current === 'game') this.ui.note(t('journey.missions.toast'), 2300, 'mission');
       }
     });
+    window.addEventListener('pagehide', () => this.music.setHidden(true)); // 2.0.1 DYNAMIC:
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     this.applySettings();
@@ -194,7 +259,7 @@ class Game {
     const p = this.play;
     let key = '';
     if (scr === 'game' && p) {
-      const th = p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME;
+      const th = p.rush ? RUSH_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME; // 2.0.1 DYNAMIC:
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
@@ -204,7 +269,7 @@ class Game {
       bd.classList.add('hidden');
       this.backdropFx.want(false);
     }
-    const flakes = (scr === 'home' || scr === 'levels') && this.winterNow();
+    const flakes = (scr === 'home' || scr === 'levels' || scr === 'daily') && this.winterNow(); // 2.0.1 PROGRESS: daily too
     snow.classList.toggle('hidden', !flakes);
     if (flakes) {
       key += `|snow:${mode}`;
@@ -212,6 +277,7 @@ class Game {
     }
     this.snowFx.want(flakes);
     this.fxKey = key;
+    this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? 'daily' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1 DYNAMIC:
   }
 
   private homeInfo() {
@@ -224,6 +290,7 @@ class Game {
       save: this.store.data,
       winter: this.winterNow(),
       missions: true,
+      rush: { open: this.store.data.level >= RUSH_UNLOCK, best: this.store.data.rush.best }, // 2.0.1 DYNAMIC:
     };
   }
 
@@ -272,6 +339,12 @@ class Game {
       if (this.ui.current === 'game' && p && !p.done) return; // already playing: keep the board
       this.begin('level', this.store.data.level, 0);
     },
+    blitz: () => {
+      if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
+      const p = this.play;
+      if (this.ui.current === 'game' && p && p.rush && !p.rush.ended) return; // a run is on: keep it
+      this.beginRush();
+    },
   };
 
   private openFromOutside(screen: string): void {
@@ -279,11 +352,13 @@ class Game {
     if (!run) return;
     this.trace('open from outside: ' + screen);
     this.ui.closeModal(false);
+    if (screen !== 'continue' && screen !== 'blitz') this.rushStop(); // leaving a Blitz run stops its clock
     run();
   }
 
   /** Tells Android the game language and whether today's daily challenge is done. */
   private syncNative(): void {
+    this.native.setShortcuts(this.store.data.level >= RUSH_UNLOCK ? ['daily', 'blitz', 'continue'] : ['daily', 'continue']);
     this.native.syncReminder(language(), (this.store.data.daily.done[String(this.today())] ?? 0) > 0);
   }
 
@@ -339,6 +414,7 @@ class Game {
 
   /** Offers that wait for a calm moment: never during a board, never over another dialog. */
   private nativeCalm(): void {
+    if (this.ui.current === 'home') this.syncNative(); // e.g. Blitz just unlocked: its shortcut appears
     if (this.ui.current === 'game' || this.ui.modalOpen) return;
     if (this.updateState === 'available') {
       this.updateState = '';
@@ -367,15 +443,15 @@ class Game {
     }
     if (this.reminderOffer && this.ui.current === 'home') {
       this.reminderOffer = false;
-      this.native.reminderOffered();
+      // Counted as made once answered (yes, no, or closed): a dialog that replaced it does not count.
       this.ui.modal({
         title: t('native.reminder.title'),
         body: t('native.reminder.body', { time: this.reminderTime() }),
         actions: [
           { label: t('native.reminder.yes'), kind: 'primary', run: () => this.native.setReminder(true) },
-          { label: t('native.reminder.no'), run: () => undefined },
+          { label: t('native.reminder.no'), run: () => this.native.reminderOffered() },
         ],
-        onDismiss: () => undefined,
+        onDismiss: () => this.native.reminderOffered(),
       });
     }
   }
@@ -387,8 +463,24 @@ class Game {
     if (DEBUG) console.log('[fletch] ' + msg);
   }
 
-  private click(run: () => void): void {
+  /** 2.0.1: first touch starts the sound effects and the music. */
+  private unlock(): void {
     this.sfx.unlock();
+    this.music.unlock();
+  }
+
+  /** 2.0.1: an ad (or a rewarded video) is on screen: the music waits. */
+  private async ad<T>(run: () => Promise<T>): Promise<T> {
+    this.music.hold(true);
+    try {
+      return await run();
+    } finally {
+      this.music.hold(false);
+    }
+  }
+
+  private click(run: () => void): void {
+    this.unlock();
     this.sfx.click();
     run();
   }
@@ -399,9 +491,7 @@ class Game {
   }
 
   private streak(): number {
-    const d = this.store.data.daily;
-    const today = this.today();
-    return d.last === today || d.last === today - 1 ? d.streak : 0;
+    return streakInfo(this.store.data.daily, this.today()).value; // 2.0.1 PROGRESS: shield and repair keep it alive
   }
 
   private stars(): number {
@@ -415,9 +505,11 @@ class Game {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#0C1022' : '#F4F1EA');
     const base = THEMES[s.theme];
+    setWinterOpen(this.winterNow() || winterWins(this.store.data.daily.done) > 0); // 2.0.1 PROGRESS: Frost palette
     const pal = usablePalette(s.palette, this.stars())[s.theme];
     this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
+    this.music.setWanted(s.sound && s.music !== false); // 2.0.1 DYNAMIC:
     setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
     this.native.setTheme(s.theme === 'dark');
@@ -432,7 +524,7 @@ class Game {
     const i = this.ui.insets();
     const banner = document.getElementById('banner');
     const extra = banner && !banner.classList.contains('hidden') ? banner.offsetHeight + 10 : 0;
-    this.view.setInsets(i.top + extra, i.bottom);
+    this.view.setInsets(i.top + extra, i.bottom, i.side ?? 0); // 2.0.1 DYNAMIC: side inset in landscape
     this.view.resize();
     this.backdropFx.resize(); // 2.0: journey
     this.snowFx.resize();
@@ -446,6 +538,7 @@ class Game {
   // ---- screens ------------------------------------------------------------
 
   private showHome(): void {
+    this.rushStop(); // 2.0.1 DYNAMIC:
     this.play = null;
     this.ui.closeModal(false);
     this.ui.show('home');
@@ -494,7 +587,7 @@ class Game {
   }
 
   private trophyName(tr: Trophy): string {
-    return t('trophy.' + tr.kind, { n: tr.goal });
+    return t(tr.key ?? 'trophy.' + tr.kind, { n: tr.goal }); // 2.0.1 PROGRESS: key
   }
 
   private openTrophies(): void {
@@ -510,6 +603,14 @@ class Game {
       actions: [{ label: t('common.ok'), kind: 'primary', run: () => {} }],
       onDismiss: () => {},
     });
+  }
+
+  // 2.0.1 PROGRESS: statistics screen
+  private openStats(): void {
+    this.stopAttract();
+    this.ui.show('stats');
+    this.screenFx();
+    this.ui.renderPage('stats', t('social.stats.title'), this.progress.statsHtml(this.streak()));
   }
 
   private openSettings(): void {
@@ -563,7 +664,7 @@ class Game {
     Object.assign(this.store.data.settings, patch);
     this.store.save();
     this.applySettings();
-    this.sfx.unlock();
+    this.unlock();
     this.sfx.click();
     this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
     this.reminderRow(); // 2.0.1 NATIVE
@@ -611,6 +712,10 @@ class Game {
       this.ui.closeModal(true);
       return true;
     }
+    if (this.play && this.play.rush && !this.play.rush.ended && this.ui.current === 'game') {
+      this.leave(); // 2.0.1 DYNAMIC: Blitz asks before leaving
+      return true;
+    }
     if (this.ui.levelsBack(this.store.data)) return true; // 2.0: journey: world levels -> map
     if (this.ui.current !== 'home') {
       this.showHome();
@@ -622,6 +727,9 @@ class Game {
   // ---- playing ------------------------------------------------------------
 
   private begin(kind: 'level' | 'daily', n: number, day: number): void {
+    const prev = this.play; // 2.0.1 DYNAMIC: the same board again keeps its zoom
+    const same = !!prev && !prev.rush && prev.kind === kind && prev.n === n && prev.day === day;
+    this.rushStop(); // 2.0.1 DYNAMIC:
     this.stopAttract();
     this.ui.closeModal(false);
     const special = this.store.data.settings.special !== false; // 2.0 PLAY
@@ -648,6 +756,12 @@ class Game {
       over: false,
       guide: kind === 'level' && n === 1,
     };
+    // 2.0.1 PROGRESS: a friend challenge goes with its board (and its restarts), nothing else.
+    const fr = this.friend;
+    if (fr && fr.kind === kind && fr.n === (kind === 'level' ? n : day)) {
+      this.play.friend = fr;
+      this.play.trial = kind === 'level' && n > this.store.data.level;
+    } else this.friend = null;
     this.trace(`begin ${kind} ${kind === 'level' ? n : day}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
@@ -669,9 +783,10 @@ class Game {
       // Shown now and then until the player has tried it once.
       tip = t('tut.4');
     }
+    if (this.play.friend) tip = this.progress.friendBanner(this.play.friend, !!this.play.trial); // 2.0.1 PROGRESS
     this.ui.banner(tip);
     this.layout();
-    this.view.load(level, board);
+    this.view.load(level, board, { keep: same }); // 2.0.1 DYNAMIC:
     if (this.play.guide) this.view.setHint(board.bestHint());
     emit({ type: 'start', kind, n, day });
     this.specialCard(this.play); // 2.0 PLAY
@@ -699,6 +814,7 @@ class Game {
 
   /** 2.0 PLAY: padlocks that opened, mystery arrows that showed up, bombs that ticked, defused or went off. */
   private afterExit(p: Play, a: Arrow, res: RemoveResult): void {
+    if (res.unlocked.length && p.lockTip) this.banner(null); // 2.0.1 DYNAMIC: the padlock tip no longer applies
     for (const l of res.unlocked) {
       this.view.unlock(l, a);
       emit({ type: 'unlock' });
@@ -729,7 +845,8 @@ class Game {
 
   private restart(): void {
     const p = this.play;
-    if (p) this.begin(p.kind, p.n, p.day);
+    if (p && p.rush) this.beginRush(); // 2.0.1 DYNAMIC:
+    else if (p) this.begin(p.kind, p.n, p.day);
   }
 
   private refreshHints(): void {
@@ -740,7 +857,7 @@ class Game {
   private tap(id: number): void {
     const p = this.play;
     if (!p || p.done || p.over) return;
-    this.sfx.unlock();
+    this.unlock();
     const a = p.board.get(id);
     if (!a) return;
     p.board.zen = this.store.data.settings.zen; // 2.0 PLAY
@@ -755,11 +872,19 @@ class Game {
       const res = p.board.remove(id);
       this.view.exit(a, pr.steps);
       const now = performance.now();
-      p.combo = now - p.lastOk < 2600 ? p.combo + 1 : 0;
+      p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
       this.sfx.note(p.combo);
       this.native.haptic('tap');
-      if (p.combo >= 2 && this.store.data.settings.praise !== false) this.ui.note(t('journey.combo', { n: p.combo + 1 }), 1500, 'combo'); // 2.0: journey
+      // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
+      const chain = p.combo + 1;
+      const tier = Math.min(4, Math.floor(chain / 5) + 1);
+      if (chain >= 5 && chain % 5 === 0) this.sfx.combo(tier - 1);
+      if (p.combo >= 2 && this.store.data.settings.praise !== false) {
+        const step = chain % 5 === 0 && chain >= 5;
+        this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey
+      }
+      if (p.rush) this.rushScore(p); // 2.0.1 DYNAMIC:
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
       this.afterExit(p, a, res); // 2.0 PLAY
       this.ui.setProgress(1 - p.board.remaining / p.total);
@@ -772,7 +897,7 @@ class Game {
       return;
     }
     p.mistakes++;
-    if (!this.store.data.settings.zen) p.hearts--;
+    if (!this.store.data.settings.zen && !p.rush) p.hearts--; // 2.0.1 DYNAMIC:
     p.combo = 0;
     if (pr.free) {
       // 2.0 PLAY: the way is clear but the padlock is shut: shake in place, the key glows.
@@ -785,6 +910,10 @@ class Game {
     this.native.haptic('bump');
     emit({ type: 'mistake', kind: p.kind });
     this.ui.note(null); // 2.0: journey
+    if (p.rush) {
+      this.rushMistake(p); // 2.0.1 DYNAMIC: −3 s, no hearts, no tips
+      return;
+    }
     this.ui.setHearts(p.hearts, true);
     const seen = this.store.data.seen;
     if (pr.free && !p.lockTip) {
@@ -801,12 +930,34 @@ class Game {
     }
   }
 
+  /**
+   * 2.0.1 DYNAMIC: a touch that could mean two blocked arrows: nothing fires, nothing is lost.
+   * Both arrows glow; the first time, a banner asks to tap the wanted one again.
+   */
+  private doubtTap(a: number, b: number): void {
+    const p = this.play;
+    if (!p || p.done || p.over) return;
+    this.unlock();
+    this.view.doubt([a, b]);
+    this.sfx.click();
+    const seen = this.store.data.seen;
+    if (!seen.tap) {
+      seen.tap = true;
+      this.store.save();
+      this.banner(t('tap.again'));
+      window.setTimeout(() => {
+        if (this.play === p) this.banner(null);
+      }, 3200);
+    }
+  }
+
   /** All flying arrows have left the screen. */
   private settled(): void {
     const p = this.play;
     if (p && p.done && !p.won) {
       p.won = true;
-      this.won(p);
+      if (p.rush) this.rushCleared(p); // 2.0.1 DYNAMIC:
+      else this.won(p);
     }
   }
 
@@ -819,7 +970,8 @@ class Game {
     const trophiesBefore = earned(s);
     let bonus = false;
     let firstWin = false;
-    if (p.kind === 'level') {
+    let progressLines: string[] = []; // 2.0.1 PROGRESS
+    if (p.kind === 'level' && !p.trial) { // 2.0.1 PROGRESS: a friend's level not reached yet saves nothing
       const key = String(p.n);
       const first = !((s.stars[key] ?? 0) > 0);
       firstWin = first;
@@ -832,17 +984,16 @@ class Game {
           bonus = true;
         }
       }
-    } else {
+    } else if (p.kind === 'daily') {
       const key = String(p.day);
       const first = !((s.daily.done[key] ?? 0) > 0);
       firstWin = first;
+      const prevStars = s.daily.done[key] ?? 0; // 2.0.1 PROGRESS
       s.daily.done[key] = Math.max(s.daily.done[key] ?? 0, stars);
-      if (first && p.live) {
-        s.daily.streak = s.daily.last === p.day - 1 ? s.daily.streak + 1 : 1;
-        s.daily.last = p.day;
-        s.daily.best = Math.max(s.daily.best, s.daily.streak);
-      }
+      // 2.0.1 PROGRESS: streak with shield and repair (today's board, or yesterday's), score for the share card
+      progressLines = this.progress.dailyWon(p.day, stars, prevStars, p.hearts, secs, first);
     }
+    const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
     if (p.kind === 'daily') this.afterDailyWin(); // 2.0.1 NATIVE
     // Ask for a rating at two happy moments, never more than twice.
@@ -873,6 +1024,7 @@ class Game {
       t('win.time', { t: `${mm}:${ss}` }),
     ];
     if (bonus) lines.push(t('win.bonus'));
+    lines.push(...progressLines); // 2.0.1 PROGRESS
     const unlocked = newlyUnlocked(starsBefore, this.stars());
     for (const u of unlocked) lines.push(t('win.unlock', { name: t('palette.' + u.id) }));
     const got = earned(s);
@@ -883,8 +1035,13 @@ class Game {
       : [];
     window.setTimeout(() => {
       if (this.play !== p) return;
+      // 2.0.1 PROGRESS: friend challenge result; the chest moment comes after the win dialog
+      if (p.friend) {
+        this.ui.modal(this.progress.withChest(this.progress.friendModal(p, stars, secs, lines.slice(2)), chest));
+        return;
+      }
       if (p.kind === 'level') {
-        this.ui.modal({
+        this.ui.modal(this.progress.withChest({
           title: t('win.title'),
           stars,
           lines,
@@ -895,12 +1052,12 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(t('share.level', { n: p.n, t: `${mm}:${ss}`, s: stars, url: STORE_URL })),
+              run: () => this.native.share(this.progress.levelShare(p.n, stars, secs)), // 2.0.1 PROGRESS: with a friend code
             },
             { label: t('win.home'), run: () => this.showHome() },
           ],
           onDismiss: () => this.showHome(),
-        });
+        }, chest));
       } else {
         this.ui.modal({
           title: t('win.daily'),
@@ -924,16 +1081,21 @@ class Game {
   }
 
   private async next(n: number): Promise<void> {
+    await this.adBreak();
+    this.begin('level', n, 0);
+  }
+
+  /** The ad break between boards (shared by "next level" and "play Blitz again"). */
+  private async adBreak(): Promise<void> {
     const s = this.store.data;
     if (s.wins >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && Date.now() - s.ads.lastAt > ADS_GAP_MS) {
       s.ads.since = 0;
       s.ads.lastAt = Date.now();
       this.store.save();
       this.trace('ad break: start');
-      await this.native.interstitial();
+      await this.ad(() => this.native.interstitial()); // 2.0.1 DYNAMIC:
       this.trace('ad break: done');
     }
-    this.begin('level', n, 0);
   }
 
   private failed(p: Play, reason: 'hearts' | 'bomb' = 'hearts'): void {
@@ -946,7 +1108,7 @@ class Game {
         label: reason === 'bomb' ? t('play.bomb.continue') : t('fail.continue'),
         kind: 'primary' as const,
         run: () => {
-          void this.native.rewarded('heart').then((ok) => {
+          void this.ad(() => this.native.rewarded('heart')).then((ok) => {
             if (this.play !== p) return;
             this.trace('video for ' + (reason === 'bomb' ? 'bomb moves' : 'hearts') + ': ' + (ok ? 'earned' : 'not earned'));
             if (ok) {
@@ -977,10 +1139,248 @@ class Game {
     });
   }
 
+  // ---- 2.0.1 DYNAMIC: Blitz ⚡ ----------------------------------------------
+  // Rules in rush.ts, what is shown in rush-ui.ts. One run: a 3-2-1 start, then small boards one
+  // after another on a 60 s clock that stops while the app is hidden or a dialog is open.
+
+  private openRush(): void {
+    if (this.store.data.level < RUSH_UNLOCK) {
+      this.ui.toast(t('rush.locked.toast'));
+      return;
+    }
+    this.beginRush();
+  }
+
+  /** Home button of the game bars: a Blitz run asks first, everything else goes home. */
+  private leave(): void {
+    const p = this.play;
+    if (p && p.rush && !p.rush.ended && this.rushRunning && this.ui.current === 'game') {
+      if (this.ui.modalOpen) return;
+      this.ui.modal({
+        title: t('rush.quit.title'),
+        body: t('rush.quit.body'),
+        actions: [
+          { label: t('rush.quit.stay'), kind: 'primary', run: () => this.rushResume() },
+          { label: t('rush.quit.go'), kind: 'ghost', run: () => this.showHome() },
+        ],
+        onDismiss: () => this.rushResume(),
+      });
+      return;
+    }
+    this.showHome();
+  }
+
+  private beginRush(): void {
+    this.rushStop();
+    this.stopAttract();
+    this.ui.closeModal(false);
+    const s = this.store.data;
+    const seed = (Math.random() * 0x7fffffff) | 0;
+    const run = newRush(seed, s.settings.special !== false && s.seen.lock);
+    const level = rushLevel(0, seed, run.locks);
+    const board = new Board(level);
+    const p: Play = {
+      kind: 'level',
+      n: 0,
+      day: 0,
+      level,
+      board,
+      hearts: HEARTS,
+      mistakes: 0,
+      combo: 0,
+      lastOk: 0,
+      start: Date.now(),
+      live: false,
+      freeHint: false,
+      total: level.arrows.length,
+      done: false,
+      won: false,
+      over: false,
+      guide: false,
+      rush: run,
+    };
+    this.play = p;
+    this.friend = null; // 2.0.1 PROGRESS: a Blitz run ends any friend challenge
+    this.trace(`begin rush: seed ${seed}`);
+    this.ui.show('game');
+    this.ui.note(null);
+    this.ui.banner(null);
+    this.screenFx();
+    this.ui.setHud('', null);
+    this.ui.setProgress(0);
+    rushHud(this.appRoot, run.left, 0, 1);
+    this.view.setInteractive(false);
+    this.view.setDim(0);
+    this.layout();
+    // 3, 2, 1, go: the board comes in on "go".
+    const steps = ['3', '2', '1', t('rush.go')];
+    let i = 0;
+    const step = () => {
+      if (this.play !== p) return;
+      if (i < steps.length) {
+        rushCount(this.appRoot, steps[i]);
+        this.sfx.count(i === steps.length - 1);
+        this.native.haptic('tap');
+        i++;
+        this.rushCountTimer = window.setTimeout(step, i === steps.length ? 420 : 620);
+        return;
+      }
+      rushCount(this.appRoot, null);
+      this.view.setDim(1);
+      this.view.setInteractive(true);
+      this.view.load(level, board);
+      p.start = Date.now();
+      this.rushRunning = true;
+      this.rushLast = performance.now() + 350; // the arrows arrive first
+      this.rushResume();
+    };
+    this.rushCountTimer = window.setTimeout(step, 250);
+  }
+
+  /** Top bar: clock, score and multiplier of the chain going on. */
+  private rushHudNow(p: Play): void {
+    const r = p.rush as RushState;
+    const chainAlive = performance.now() - p.lastOk < RUSH_CHAIN_MS;
+    rushHud(this.appRoot, r.left, r.score, rushMult(chainAlive ? p.combo + 2 : 1));
+  }
+
+  /** An arrow left: points for the chain it is part of. */
+  private rushScore(p: Play): void {
+    rushExit(p.rush as RushState, p.combo + 1);
+    this.rushHudNow(p);
+  }
+
+  /** A refused tap: −3 s, the chain is lost. */
+  private rushMistake(p: Play): void {
+    const r = p.rush as RushState;
+    const out = rushMistake(r);
+    rushHit(this.appRoot);
+    this.ui.note(t('rush.penalty'), 900, 'penalty');
+    this.rushHudNow(p);
+    if (out) this.rushEnd(p);
+  }
+
+  /** The board is clear and its arrows have left: time back, a burst, the next board slides in. */
+  private rushCleared(p: Play): void {
+    const r = p.rush as RushState;
+    if (r.ended) return;
+    rushCleared(r);
+    this.view.clearBurst();
+    this.sfx.cleared();
+    this.native.haptic('win');
+    this.ui.note(t('rush.clear'), 1100, 'bonus');
+    rushBonus(this.appRoot);
+    const level = rushLevel(r.index, r.seed, r.locks);
+    p.level = level;
+    p.board = new Board(level);
+    p.total = level.arrows.length;
+    p.done = false;
+    p.won = false;
+    this.ui.setProgress(0);
+    this.view.load(level, p.board, { slide: true });
+    this.rushLast = performance.now() + (calm() ? 0 : 300);
+    this.rushHudNow(p);
+  }
+
+  private rushTick(): void {
+    const p = this.play;
+    const r = p ? p.rush : undefined;
+    if (!p || !r || r.ended || !this.rushRunning) return;
+    const now = performance.now();
+    const dt = Math.min(250, now - this.rushLast);
+    if (dt <= 0) return; // a new board is still coming in
+    this.rushLast = now;
+    if (document.hidden || this.ui.modalOpen || p.done) return;
+    if (rushTick(r, dt)) {
+      this.rushHudNow(p);
+      this.rushEnd(p);
+      return;
+    }
+    this.rushHudNow(p);
+    const sec = Math.ceil(r.left / 1000);
+    if (r.left <= RUSH_LOW_MS && sec !== this.rushSec) {
+      this.rushSec = sec;
+      this.sfx.clockTick(sec <= 3);
+    }
+  }
+
+  /** Starts (or restarts) the clock loop; it stops whenever the app is hidden. */
+  private rushResume(): void {
+    const p = this.play;
+    if (!p || !p.rush || p.rush.ended || !this.rushRunning || document.hidden || this.rushTimer) return;
+    this.rushLast = Math.max(this.rushLast, performance.now());
+    this.rushTimer = window.setInterval(() => this.rushTick(), 100);
+  }
+
+  private rushPause(): void {
+    if (this.rushTimer) window.clearInterval(this.rushTimer);
+    this.rushTimer = 0;
+  }
+
+  /** Leaves Blitz mode (home, another board, a new run): stops the clock and puts the hearts back. */
+  private rushStop(): void {
+    this.rushPause();
+    window.clearTimeout(this.rushCountTimer);
+    this.rushRunning = false;
+    this.rushSec = 0;
+    rushHudOff(this.appRoot);
+  }
+
+  private rushEnd(p: Play): void {
+    const r = p.rush as RushState;
+    if (r.ended) return;
+    r.ended = true;
+    p.over = true;
+    this.rushPause();
+    this.view.setInteractive(false);
+    const s = this.store.data;
+    const before = s.rush.best;
+    const trophiesBefore = earned(s);
+    const record = r.score > before && r.score > 0;
+    if (record) s.rush.best = r.score;
+    s.rush.runs++;
+    s.ads.since++; // a finished run counts like one win for the ad rule (ads only between runs)
+    this.store.save();
+    emit({ type: 'rush', score: r.score, boards: r.boards, combo: r.bestCombo, record });
+    this.trace(`rush end: score ${r.score}, boards ${r.boards}, combo ${r.bestCombo}${record ? ', record' : ''}`);
+    this.native.haptic('win');
+    if (record) {
+      this.sfx.win();
+      this.view.celebrate();
+    } else this.sfx.timeUp();
+    const lines: string[] = [];
+    const got = earned(s);
+    for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.trophyName(tr) }));
+    window.setTimeout(() => {
+      if (this.play !== p) return;
+      this.ui.modal({
+        title: t('rush.title'),
+        html: rushResultHtml({ score: r.score, boards: r.boards, combo: r.bestCombo, best: s.rush.best, record, before }),
+        lines,
+        actions: [
+          { label: t('rush.again'), kind: 'primary', icon: ICON.restart, run: () => void this.rushAgain() },
+          {
+            label: t('win.share'),
+            icon: ICON.share,
+            keepOpen: true,
+            run: () => this.native.share(t('rush.share', { n: r.score, b: r.boards, c: r.bestCombo, url: STORE_URL })),
+          },
+          { label: t('win.home'), run: () => this.showHome() },
+        ],
+        onDismiss: () => this.showHome(),
+      });
+    }, record && !calm() ? 900 : 500);
+  }
+
+  private async rushAgain(): Promise<void> {
+    await this.adBreak();
+    this.beginRush();
+  }
+
   private hint(): void {
     const p = this.play;
-    if (!p || p.done || p.over) return;
-    this.sfx.unlock();
+    if (!p || p.done || p.over || p.rush) return; // 2.0.1 DYNAMIC: no hints in Blitz
+    this.unlock();
     const cur = this.view.hint;
     if (cur >= 0 && p.board.get(cur) && p.board.canLeave(cur)) {
       this.sfx.hint();
@@ -1012,7 +1412,7 @@ class Game {
         window.setTimeout(attempt, 3000);
         return;
       }
-      void this.native.rewarded('test').then((ok) => this.trace('test video: ' + (ok ? 'earned' : 'not earned')));
+      void this.ad(() => this.native.rewarded('test')).then((ok) => this.trace('test video: ' + (ok ? 'earned' : 'not earned')));
     };
     window.setTimeout(attempt, delaySeconds * 1000);
   }
@@ -1045,7 +1445,7 @@ class Game {
               label: t('hint.watch', { n: HINTS_PER_VIDEO }),
               kind: 'primary',
               run: () => {
-                void this.native.rewarded('hint').then((ok) => {
+                void this.ad(() => this.native.rewarded('hint')).then((ok) => {
                   this.trace('video for hints: ' + (ok ? 'earned' : 'not earned'));
                   if (!ok) {
                     this.ui.toast(t('ad.unavailable'));
@@ -1074,6 +1474,7 @@ if (root) {
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.
   if (DEBUG) {
     (window as unknown as { __g: Game }).__g = game;
+    (window as unknown as { __Music: typeof Music }).__Music = Music; // 2.0.1 DYNAMIC: offline music check
     const q = new URLSearchParams(location.search);
     const auto = q.get('autoplay');
     if (auto !== null) game.autoplay(Number(auto) || 0);

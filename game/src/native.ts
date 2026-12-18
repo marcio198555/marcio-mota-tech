@@ -41,6 +41,8 @@ interface AndroidBridge {
   updateStart?(): void;
   /** Installs the downloaded version (after event('update', 'ready')); the app restarts. */
   updateRestart?(): void;
+  /** App shortcuts wanted on the icon, e.g. 'daily,blitz,continue'. */
+  shortcuts?(ids: string): void;
 }
 
 // 2.0.1 NATIVE
@@ -264,6 +266,7 @@ export class Native {
 
   /** Opens the share sheet with a ready-made message. */
   share(text: string): void {
+    if (typeof text !== 'string' || !text) return; // 2.0.1 PROGRESS: never hand an empty text to the share sheet
     try {
       if (this.bridge && typeof this.bridge.share === 'function') {
         this.bridge.share(text);
@@ -346,6 +349,11 @@ export class Native {
 
   updateRestart(): void {
     this.call(() => this.bridge?.updateRestart?.());
+  }
+
+  /** Shortcuts shown on a long press on the app icon (Android knows 'daily', 'blitz', 'continue'). */
+  setShortcuts(ids: string[]): void {
+    this.call(() => this.bridge?.shortcuts?.(ids.join(',')));
   }
 
   private call(run: () => void): void {

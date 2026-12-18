@@ -8,6 +8,8 @@ export interface Palette {
   need: number;
   dark: readonly [string, string, string, string];
   light: readonly [string, string, string, string];
+  /** 2.0.1 PROGRESS: winter set, open during the winter event and kept after a winter daily win. */
+  winter?: boolean;
 }
 
 export const PALETTES: readonly Palette[] = [
@@ -53,7 +55,27 @@ export const PALETTES: readonly Palette[] = [
     dark: ['#FFD86B', '#FFB347', '#FFF0B3', '#E8A93C'],
     light: ['#A67C00', '#B35F00', '#7F6A1F', '#8C5A12'],
   },
+  // 2.0.1 PROGRESS: winter event palette (ice, lilac, snow, mint)
+  {
+    id: 'frost',
+    need: 0,
+    winter: true,
+    dark: ['#7FD4FF', '#B9A4FF', '#E8F1FF', '#62E6C8'],
+    light: ['#1C6FA8', '#6A4FC2', '#3F5A78', '#0B8A80'],
+  },
 ];
+
+// 2.0.1 PROGRESS: is the winter set usable right now (event running or already won)?
+let winterOpen = false;
+
+export function setWinterOpen(open: boolean): void {
+  winterOpen = open;
+}
+
+/** The set can be chosen with `total` stars. */
+export function isOpen(p: Palette, total: number): boolean {
+  return p.winter ? winterOpen : p.need <= total;
+}
 
 export function paletteById(id: string): Palette {
   return PALETTES.find((p) => p.id === id) ?? PALETTES[0];
@@ -69,11 +91,11 @@ export function totalStars(stars: Record<string, number>, daily: Record<string, 
 
 /** Palettes unlocked by going from `before` to `after` stars, in order. */
 export function newlyUnlocked(before: number, after: number): Palette[] {
-  return PALETTES.filter((p) => p.need > 0 && p.need > before && p.need <= after);
+  return PALETTES.filter((p) => !p.winter && p.need > 0 && p.need > before && p.need <= after);
 }
 
 /** The palette to use: the chosen one if it is unlocked, otherwise the classic set. */
 export function usablePalette(id: string, total: number): Palette {
   const p = paletteById(id);
-  return p.need <= total ? p : PALETTES[0];
+  return isOpen(p, total) ? p : PALETTES[0]; // 2.0.1 PROGRESS: winter set
 }

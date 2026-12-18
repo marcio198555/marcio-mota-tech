@@ -14,3 +14,10 @@ export function winterDay(dayIdx: number): boolean {
   const day = d.getUTCDate();
   return (m === 11 && day >= 18) || (m === 0 && day <= 6);
 }
+
+// 2.0.1 PROGRESS: daily challenges of winter days already won (winter trophy, Frost palette kept).
+export function winterWins(done: Record<string, number>): number {
+  let n = 0;
+  for (const k of Object.keys(done)) if ((done[k] ?? 0) > 0 && winterDay(Number(k))) n++;
+  return n;
+}

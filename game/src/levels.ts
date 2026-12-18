@@ -4,6 +4,8 @@ import { hash32, RNG } from './rng';
 import { generate } from './gen';
 import { applySpecial, planDaily, planLevel } from './special'; // 2.0 PLAY
 import type { GenParams } from './gen';
+import { WINTER_SHAPES } from './shapes'; // 2.0.1 DYNAMIC:
+import { winterDay } from './season'; // 2.0.1 DYNAMIC:
 import type { Difficulty, Level, ShapeName } from './types';
 
 const SHAPES_EARLY: readonly ShapeName[] = ['rect', 'round', 'diamond', 'plus'];
@@ -103,7 +105,10 @@ export function dailyParams(day: number): GenParams {
     n: 0,
     w,
     h,
-    shape: shapes[((day % shapes.length) + shapes.length) % shapes.length],
+    // 2.0.1 DYNAMIC: tree, snowflake and gift boards during the winter event
+    shape: winterDay(day)
+      ? WINTER_SHAPES[((day % WINTER_SHAPES.length) + WINTER_SHAPES.length) % WINTER_SHAPES.length]
+      : shapes[((day % shapes.length) + shapes.length) % shapes.length],
     difficulty: 'hard',
     lenMin: 2,
     lenMax: 13,

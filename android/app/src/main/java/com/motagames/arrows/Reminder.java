@@ -208,6 +208,11 @@ final class Reminder {
         nm.createNotificationChannel(ch); // updates the name when the channel exists
     }
 
+    /** The game language as last told by the game ("" before that). */
+    static String language(Context c) {
+        return prefs(c).getString("lang", "");
+    }
+
     /**
      * Resources in the language the game uses (English when it is not one of the six).
      * The app bundle keeps every language in every install (build.gradle: enableSplit = false).

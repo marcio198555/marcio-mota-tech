@@ -58,6 +58,30 @@ function shapeFn(name: ShapeName, rng: RNG): Inside {
     case 'arrow':
       // A big arrow pointing up: a triangular head on a shaft.
       return (u, v) => (v < 0 ? Math.abs(u) <= (v + 1) * 1.02 + 0.06 : Math.abs(u) <= 0.42);
+    // 2.0.1 DYNAMIC: winter silhouettes (daily challenge during the winter event)
+    case 'tree':
+      // Three tiers of branches, each wider than the one above it, on a short trunk.
+      return (u, v) => {
+        const a = Math.abs(u);
+        if (v < -0.3) return v >= -1 && a <= 0.1 + (0.4 * (v + 1)) / 0.7;
+        if (v < 0.3) return a <= 0.25 + (0.5 * (v + 0.3)) / 0.6;
+        if (v < 0.78) return a <= 0.4 + (0.58 * (v - 0.3)) / 0.48;
+        return a <= 0.17;
+      };
+    case 'snowflake':
+      // Eight arms (a plus and a cross) on a small hub, inside a round outline.
+      return (u, v) =>
+        u * u + v * v <= 1.04 &&
+        (Math.abs(u) <= 0.14 || Math.abs(v) <= 0.14 || Math.abs(u - v) <= 0.2 || Math.abs(u + v) <= 0.2 || u * u + v * v <= 0.12);
+    case 'gift':
+      // A box with a lid and two loops of ribbon on top.
+      return (u, v) => {
+        if (v >= -0.35 && v < -0.05) return Math.abs(u) <= 0.98;
+        if (v >= -0.05) return v <= 1 && Math.abs(u) <= 0.88;
+        const du = (Math.abs(u) - 0.38) / 0.31;
+        const dv = (v + 0.52) / 0.27;
+        return du * du + dv * dv <= 1;
+      };
     case 'blob': {
       // Soft random island: a circle whose radius wobbles with the angle.
       const p1 = rng.next() * Math.PI * 2;
@@ -126,3 +150,6 @@ export const ALL_SHAPES: readonly ShapeName[] = [
   'rect', 'round', 'diamond', 'ellipse', 'heart', 'plus', 'ring', 'hexagon',
   'triangle', 'hourglass', 'star', 'frame', 'cross', 'arrow', 'blob',
 ];
+
+/** 2.0.1 DYNAMIC: shapes of the winter daily challenges, by day. */
+export const WINTER_SHAPES: readonly ShapeName[] = ['tree', 'snowflake', 'gift'];
