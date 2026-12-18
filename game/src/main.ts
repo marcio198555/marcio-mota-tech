@@ -14,13 +14,19 @@ import { Native } from './native';
 import { UI } from './ui';
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
-import { emit } from './events';
+import { emit, on } from './events';
 import { calm, setCalm } from './motion';
 import { detectLanguage, language, setLanguage, t } from './i18n';
 import './locales';
 import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
+import { Fx } from './fx'; // 2.0: journey
+import { DAILY_THEME, themeOf, worldOf } from './worlds'; // 2.0: journey
+import { claim, ensureDay, track } from './missions'; // 2.0: journey
+import { missionsPanelHtml } from './journey-ui'; // 2.0: journey
+import { dailyShareText } from './share'; // 2.0: journey
+import { winterEvent } from './season'; // 2.0: journey
 
 declare const __PRIVACY_URL__: string;
 
@@ -73,6 +79,12 @@ class Game {
   private play: Play | null = null;
   private attract = 0;
   private attractBoard: Board | null = null;
+  // 2.0: journey
+  private backdropFx!: Fx;
+  private snowFx!: Fx;
+  private fxKey = '';
+  /** Tests can force the winter event on or off (?debug only). */
+  winterForce: boolean | null = null;
 
   constructor(root: HTMLElement) {
     this.ui = new UI(root, {
@@ -81,6 +93,7 @@ class Game {
       openLevels: () => this.click(() => this.openLevels()),
       openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
+      openMissions: () => this.click(() => this.openMissions()), // 2.0: journey
       home: () => this.click(() => this.showHome()),
       restart: () => this.click(() => this.restart()),
       hint: () => this.hint(),
@@ -102,6 +115,8 @@ class Game {
       feedback: () => this.feedback(),
       rate: () => this.native.openUrl(STORE_URL),
     });
+    this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
+    this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
     this.view = new BoardView(this.ui.canvas);
     this.view.onTap = (id) => this.tap(id);
     this.view.onPeek = () => {
@@ -132,12 +147,103 @@ class Game {
       if (document.hidden) {
         this.sfx.suspend();
         this.store.flush();
+      } else if (this.newMissionDay()) this.refreshHome(); // 2.0: journey
+    });
+    // 2.0: journey: missions follow the game events
+    on((e) => {
+      this.newMissionDay();
+      if (track(this.store.data, e).length) {
+        this.store.save();
+        if (this.ui.current === 'game') this.ui.note(t('journey.missions.toast'), 2300, 'mission');
       }
     });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     this.applySettings();
     this.showHome();
+  }
+
+  // ---- 2.0: journey -------------------------------------------------------
+
+  /** Starts today's missions when the day changed. True when the list was replaced. */
+  private newMissionDay(): boolean {
+    const changed = ensureDay(this.store.data, this.today());
+    if (changed) this.store.save();
+    return changed;
+  }
+
+  private winterNow(): boolean {
+    return this.winterForce !== null ? this.winterForce : winterEvent();
+  }
+
+  /** World backdrop behind the board, snow on home and map: the right layers for the screen shown. */
+  private screenFx(): void {
+    const scr = this.ui.current;
+    const mode = this.store.data.settings.theme;
+    const bd = this.ui.backdropEl;
+    const snow = this.ui.snowEl;
+    const p = this.play;
+    let key = '';
+    if (scr === 'game' && p) {
+      const th = p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME;
+      key = `bd:${th.id}:${mode}`;
+      bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
+      bd.classList.remove('hidden');
+      if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint[mode], 18);
+      this.backdropFx.want(true);
+    } else {
+      bd.classList.add('hidden');
+      this.backdropFx.want(false);
+    }
+    const flakes = (scr === 'home' || scr === 'levels') && this.winterNow();
+    snow.classList.toggle('hidden', !flakes);
+    if (flakes) {
+      key += `|snow:${mode}`;
+      if (key !== this.fxKey) this.snowFx.setMotif('snow', [mode === 'dark' ? '#ffffff' : '#7FA9D6'], 32);
+    }
+    this.snowFx.want(flakes);
+    this.fxKey = key;
+  }
+
+  private homeInfo() {
+    return {
+      level: this.store.data.level,
+      dailyDone: (this.store.data.daily.done[String(this.today())] ?? 0) > 0,
+      streak: this.streak(),
+      trophies: earned(this.store.data).size,
+      trophiesTotal: TROPHIES.length,
+      save: this.store.data,
+      winter: this.winterNow(),
+      missions: true,
+    };
+  }
+
+  /** Draws the home cards again (new day, missions claimed) without restarting the demo board. */
+  private refreshHome(): void {
+    if (this.ui.current !== 'home') return;
+    this.newMissionDay();
+    this.ui.renderHome(this.homeInfo());
+  }
+
+  private openMissions(): void {
+    this.newMissionDay();
+    const s = this.store.data;
+    this.ui.modal({
+      title: t('journey.missions'),
+      html: missionsPanelHtml(s),
+      actions: [{ label: t('common.close'), kind: 'primary', run: () => this.refreshHome() }],
+      onDismiss: () => this.refreshHome(),
+    });
+    document.querySelectorAll('#sheet [data-claim]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const r = claim(s, Number((b as HTMLElement).dataset.claim));
+        if (!r.hints) return;
+        this.store.save();
+        this.sfx.win();
+        this.ui.toast(t('journey.missions.got', { n: r.hints }));
+        this.openMissions();
+      }),
+    );
   }
 
   // ---- helpers ------------------------------------------------------------
@@ -183,6 +289,8 @@ class Game {
     this.native.setTheme(s.theme === 'dark');
     this.native.setSound(s.sound);
     this.ui.labels();
+    this.backdropFx?.sync(); // 2.0: journey: calm() may have changed
+    this.snowFx?.sync();
   }
 
   private layout(): void {
@@ -191,6 +299,8 @@ class Game {
     const extra = banner && !banner.classList.contains('hidden') ? banner.offsetHeight + 10 : 0;
     this.view.setInsets(i.top + extra, i.bottom);
     this.view.resize();
+    this.backdropFx.resize(); // 2.0: journey
+    this.snowFx.resize();
   }
 
   private banner(text: string | null): void {
@@ -204,13 +314,9 @@ class Game {
     this.play = null;
     this.ui.closeModal(false);
     this.ui.show('home');
-    this.ui.renderHome({
-      level: this.store.data.level,
-      dailyDone: (this.store.data.daily.done[String(this.today())] ?? 0) > 0,
-      streak: this.streak(),
-      trophies: earned(this.store.data).size,
-      trophiesTotal: TROPHIES.length,
-    });
+    this.newMissionDay(); // 2.0: journey
+    this.ui.renderHome(this.homeInfo());
+    this.screenFx();
     this.view.setInteractive(false);
     this.layout();
     this.view.setDim(this.ui.insets().roomy ? 0.62 : 0.22);
@@ -247,7 +353,8 @@ class Game {
   private openLevels(): void {
     this.stopAttract();
     this.ui.show('levels');
-    this.ui.renderLevels(this.store.data.level, this.store.data.stars);
+    this.ui.renderLevels(this.store.data, null); // 2.0: journey: world map
+    this.screenFx();
   }
 
   private trophyName(tr: Trophy): string {
@@ -272,6 +379,7 @@ class Game {
   private openSettings(): void {
     this.stopAttract();
     this.ui.show('settings');
+    this.screenFx(); // 2.0: journey
     this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
   }
 
@@ -296,6 +404,7 @@ class Game {
       monthLabel = String(now.getFullYear());
     }
     this.ui.show('daily');
+    this.screenFx(); // 2.0: journey
     this.ui.renderDaily({
       dateLabel,
       done: (d.done[String(today)] ?? 0) > 0,
@@ -364,6 +473,7 @@ class Game {
       this.ui.closeModal(true);
       return true;
     }
+    if (this.ui.levelsBack(this.store.data)) return true; // 2.0: journey: world levels -> map
     if (this.ui.current !== 'home') {
       this.showHome();
       return true;
@@ -402,6 +512,8 @@ class Game {
     };
     this.trace(`begin ${kind} ${kind === 'level' ? n : day}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
+    this.ui.note(null); // 2.0: journey
+    this.screenFx();
     this.ui.setHud(kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : null);
     this.ui.setHearts(HEARTS);
     this.ui.setProgress(0);
@@ -509,6 +621,7 @@ class Game {
       p.lastOk = now;
       this.sfx.note(p.combo);
       this.native.haptic('tap');
+      if (p.combo >= 2 && this.store.data.settings.praise !== false) this.ui.note(t('journey.combo', { n: p.combo + 1 }), 1500, 'combo'); // 2.0: journey
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
       this.afterExit(p, a, res); // 2.0 PLAY
       this.ui.setProgress(1 - p.board.remaining / p.total);
@@ -533,6 +646,7 @@ class Game {
     }
     this.native.haptic('bump');
     emit({ type: 'mistake', kind: p.kind });
+    this.ui.note(null); // 2.0: journey
     this.ui.setHearts(p.hearts, true);
     const seen = this.store.data.seen;
     if (pr.free && !p.lockTip) {
@@ -612,6 +726,7 @@ class Game {
     this.view.celebrate();
     this.sfx.win();
     this.native.haptic('win');
+    const streakNow = this.streak(); // 2.0: journey
     const mm = Math.floor(secs / 60);
     const ss = String(secs % 60).padStart(2, '0');
     const lines = [
@@ -659,7 +774,7 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(t('share.daily', { t: `${mm}:${ss}`, s: stars, url: STORE_URL })),
+              run: () => this.native.share(dailyShareText({ day: p.day, stars, hearts: p.hearts, secs, streak: p.live ? streakNow : 0, url: STORE_URL })), // 2.0: journey
             },
             { label: t('win.replay'), run: () => this.restart() },
           ],

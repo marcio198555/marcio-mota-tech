@@ -2,7 +2,8 @@
 
 import { BRAND, LANGS, t } from './i18n';
 import { ICON, emblem } from './icons';
-import type { Settings } from './store';
+import type { Save, Settings } from './store';
+import { heroHtml, mapHtml, missionsCardHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
 import { PALETTES, usablePalette } from './palettes';
 
@@ -24,6 +25,8 @@ export interface ModalOptions {
   /** 2.0 PLAY: small drawing shown above the title (trusted markup made in the code). */
   art?: string;
   lines?: string[];
+  /** 2.0: trusted markup shown under the text (missions panel). */
+  html?: string;
   actions: ModalAction[];
   /** Called when the dialog is closed by the back button or a tap outside. */
   onDismiss?: () => void;
@@ -35,6 +38,7 @@ export interface Handlers {
   openLevels(): void;
   openTrophies(): void;
   openSettings(): void;
+  openMissions(): void; // 2.0: journey
   home(): void;
   restart(): void;
   hint(): void;
@@ -64,11 +68,15 @@ export class UI {
   private screen: Screen = 'home';
   private dismiss: (() => void) | null = null;
   private toastTimer = 0;
+  /** 2.0: world whose levels are shown on the levels screen (null = the map). */
+  world: number | null = null;
+  private noteTimer = 0;
 
   constructor(root: HTMLElement, handlers: Handlers) {
     this.root = root;
     this.h = handlers;
     root.innerHTML = `
+<div id="backdrop" class="backdrop hidden"><canvas></canvas></div>
 <canvas id="board"></canvas>
 <header id="hud-top" class="hud hud-top hidden">
   <div class="hud-row">
@@ -77,6 +85,7 @@ export class UI {
     <div id="h-hearts" class="hearts"></div>
   </div>
   <div class="prog"><i id="h-prog"></i></div>
+  <div id="h-note" class="hud-note" role="status"></div>
 </header>
 <div id="banner" class="banner hidden" role="status"></div>
 <footer id="hud-bottom" class="hud hud-bottom hidden">
@@ -89,6 +98,7 @@ export class UI {
 <main id="scr-daily" class="screen solid hidden"></main>
 <main id="scr-settings" class="screen solid hidden"></main>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<canvas id="snow" class="snow hidden"></canvas>
 <div id="toast" class="toast hidden" role="status"></div>
 <div id="veil" class="veil hidden"><div class="veil-box">${ICON.video}<p id="veil-text"></p><div class="veil-bar"><i id="veil-fill"></i></div></div></div>`;
     this.canvas = $<HTMLCanvasElement>(root, '#board');
@@ -147,7 +157,7 @@ export class UI {
     $(this.root, '#b-hint-label').textContent = t('game.hint');
   }
 
-  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number }): void {
+  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean }): void {
     const el = $(this.root, '#scr-home');
     el.innerHTML = `
 <div class="home">
@@ -155,19 +165,19 @@ export class UI {
     ${emblem(104)}
     <h1>${BRAND}</h1>
     <p>${esc(t('home.tagline'))}</p>
+    ${info.winter ? `<span class="ribbon">❄️ ${esc(t('social.winter'))}</span>` : ''}
   </div>
   <div class="home-actions">
-    <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: info.level }))}</small></span></button>
+    ${heroHtml(info.save)}
     <button id="a-daily" class="card-btn">${ICON.calendar}<span><b>${esc(t('home.daily'))}</b><small>${esc(
       info.dailyDone ? t('home.daily.done') : t('home.daily.todo'),
     )}${info.streak > 1 ? ' · ' + esc(t('home.streak', { n: info.streak })) : ''}</small></span>${
       info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
     }</button>
-    <button id="a-trophies" class="card-btn">${ICON.trophy}<span><b>${esc(t('home.trophies'))}</b><small>${esc(
-      t('home.trophies.count', { n: info.trophies, t: info.trophiesTotal }),
-    )}</small></span></button>
-    <div class="row2">
-      <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('home.levels'))}</span></button>
+    ${info.missions ? missionsCardHtml(info.save) : ''}
+    <div class="row3">
+      <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('journey.btn.map'))}</span></button>
+      <button id="a-trophies" class="small-btn">${ICON.trophy}<span>${esc(t('home.trophies'))}</span></button>
       <button id="a-settings" class="small-btn">${ICON.gear}<span>${esc(t('home.settings'))}</span></button>
     </div>
   </div>
@@ -177,6 +187,8 @@ export class UI {
     $(el, '#a-levels').addEventListener('click', () => this.h.openLevels());
     $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
     $(el, '#a-settings').addEventListener('click', () => this.h.openSettings());
+    const mi = el.querySelector('#a-missions');
+    if (mi) mi.addEventListener('click', () => this.h.openMissions());
   }
 
   private header(title: string): string {
@@ -191,24 +203,38 @@ export class UI {
     }
   }
 
-  renderLevels(max: number, stars: Record<string, number>): void {
+  /** The world map (`world` null) or the level tiles of one world. */
+  renderLevels(save: Save, world: number | null = null): void {
     const el = $(this.root, '#scr-levels');
-    let tiles = '';
-    for (let n = 1; n <= max; n++) {
-      const s = stars[String(n)] ?? 0;
-      const cur = n === max;
-      tiles += `<button class="tile${cur ? ' cur' : ''}" data-n="${n}"><b>${n}</b><span class="st">${[1, 2, 3]
-        .map((k) => `<i class="${k <= s ? 'on' : ''}">${ICON.star}</i>`)
-        .join('')}</span></button>`;
+    this.world = world;
+    if (world === null) {
+      el.innerHTML = `${this.header(t('journey.map.title'))}<div class="scroll">${mapHtml(save)}</div>`;
+      this.bindBack(el);
+      $(el, '.wmap').addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest('[data-w]') as HTMLElement | null;
+        if (b) this.renderLevels(save, Number(b.dataset.w));
+      });
+      const cur = el.querySelector('.wcard.cur') as HTMLElement | null;
+      if (cur) cur.scrollIntoView({ block: 'center' });
+      return;
     }
-    el.innerHTML = `${this.header(t('levels.title'))}<div class="scroll"><div class="tiles">${tiles}</div></div>`;
-    this.bindBack(el);
+    el.innerHTML = `${this.header(worldName(world))}<div class="scroll">${worldHtml(save, world)}</div>`;
+    const back = $(el, '[data-back]');
+    back.setAttribute('aria-label', t('common.back'));
+    back.addEventListener('click', () => this.renderLevels(save, null));
     $(el, '.tiles').addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest('[data-n]') as HTMLElement | null;
-      if (b) this.h.pickLevel(Number(b.dataset.n));
+      const b = (e.target as HTMLElement).closest('[data-n]') as HTMLButtonElement | null;
+      if (b && !b.disabled) this.h.pickLevel(Number(b.dataset.n));
     });
     const cur = el.querySelector('.tile.cur') as HTMLElement | null;
     if (cur) cur.scrollIntoView({ block: 'center' });
+  }
+
+  /** Back button inside the levels screen: from a world to the map. Returns false when already on the map. */
+  levelsBack(save: Save): boolean {
+    if (this.screen !== 'levels' || this.world === null) return false;
+    this.renderLevels(save, null);
+    return true;
   }
 
   renderDaily(info: {
@@ -276,6 +302,9 @@ export class UI {
     ${toggle('s-sound', t('settings.sound'), s.sound)}
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
+    <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
+    ${toggle('s-effects', t('journey.settings.effects'), s.effects !== false)}
+    ${toggle('s-praise', t('journey.settings.praise'), s.praise !== false)}
   </div>
   <div class="group">
     ${seg('s-theme', t('settings.theme'), [['dark', t('settings.theme.dark')], ['light', t('settings.theme.light')]], s.theme)}
@@ -304,6 +333,11 @@ export class UI {
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
+    for (const k of ['special', 'effects', 'praise'] as const) {
+      $<HTMLInputElement>(el, '#s-' + k).addEventListener('change', (e) =>
+        this.h.change({ [k]: (e.target as HTMLInputElement).checked } as Partial<Settings>),
+      );
+    }
     $<HTMLInputElement>(el, '#s-haptics').addEventListener('change', (e) =>
       this.h.change({ haptics: (e.target as HTMLInputElement).checked }),
     );
@@ -370,6 +404,30 @@ export class UI {
     $(this.root, '#b-fit').classList.toggle('ghosted', !visible);
   }
 
+  /** 2.0: short note in the bar above the board (combo, mission done). Never over the board. */
+  note(text: string | null, ms = 1500, kind = ''): void {
+    const el = $(this.root, '#h-note');
+    window.clearTimeout(this.noteTimer);
+    if (!text) {
+      el.textContent = '';
+      el.className = 'hud-note';
+      return;
+    }
+    el.textContent = text;
+    el.className = 'hud-note on ' + kind;
+    void el.offsetWidth;
+    el.classList.add('pop');
+    this.noteTimer = window.setTimeout(() => this.note(null), ms);
+  }
+
+  get backdropEl(): HTMLElement {
+    return $(this.root, '#backdrop');
+  }
+
+  get snowEl(): HTMLCanvasElement {
+    return $(this.root, '#snow');
+  }
+
   banner(text: string | null): void {
     const el = $(this.root, '#banner');
     if (!text) {
@@ -395,6 +453,7 @@ export class UI {
             .join('')}</div>`
         : '';
     sheet.innerHTML = `${stars}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
+      o.html ?? ''}${
       o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
     }<div class="actions">${o.actions
       .map(

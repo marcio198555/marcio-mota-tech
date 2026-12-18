@@ -258,7 +258,11 @@ def main():
         print('levels list')
         ev("__g.store.data.level = 40; __g.openLevels()")
         page.wait_for_timeout(250)
-        check(len(page.query_selector_all('.tile')) == 40, 'level list shows every unlocked level')
+        # 2.0: the levels screen is now a world map; tapping a world shows its 20 tiles
+        check(len(page.query_selector_all('.wcard:not(.locked)')) == 2, 'world map shows the two unlocked worlds at level 40')
+        page.tap('.wcard[data-w="1"]')
+        page.wait_for_timeout(200)
+        check(len(page.query_selector_all('.tile')) == 20, 'world shows its 20 level tiles')
         page.tap('.tile[data-n="17"]')
         page.wait_for_timeout(250)
         check(ev("__g.play.n") == 17, 'a finished level can be replayed')
