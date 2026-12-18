@@ -20,7 +20,9 @@ export type GameEvent =
   /** Mystery arrows showed their direction. */
   | { type: 'reveal'; count: number }
   /** A level or daily board started. */
-  | { type: 'start'; kind: 'level' | 'daily'; n: number; day: number };
+  | { type: 'start'; kind: 'level' | 'daily'; n: number; day: number }
+  /** 2.0.1 DYNAMIC: a Blitz run ended. */
+  | { type: 'rush'; score: number; boards: number; combo: number; record: boolean };
 
 type Listener = (e: GameEvent) => void;
 

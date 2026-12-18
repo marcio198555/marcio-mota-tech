@@ -41,7 +41,7 @@ export type ShapeName =
   | 'cross'
   | 'arrow'
   | 'blob'
-  // 2.0.1: winter silhouettes for the daily challenge
+  // 2.0.1 DYNAMIC: winter silhouettes for the daily challenge
   | 'tree'
   | 'snowflake'
   | 'gift';

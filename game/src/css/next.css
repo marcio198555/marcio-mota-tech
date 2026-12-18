@@ -1,6 +1,6 @@
-/* 2.0.1: Blitz mode, bigger combo pop, music switch row */
+/* 2.0.1 DYNAMIC: Blitz mode, combo note, landscape layout */
 
-/* Countdown in the place of the hearts */
+/* ---- Blitz: the clock in the place of the hearts ---- */
 .hearts.clock {
   width: 80px;
   justify-content: flex-end;
@@ -8,17 +8,18 @@
 }
 .hearts.clock b {
   display: inline-block;
-  min-width: 56px;
-  padding: 3px 0;
+  min-width: 62px;
+  padding: 5px 0;
   border-radius: 999px;
   background: var(--panel);
   border: 1.5px solid var(--line);
   color: var(--text);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.1;
   font-weight: 850;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 .hearts.clock.low b {
   color: var(--danger);
@@ -27,12 +28,18 @@
 }
 .hearts.clock.hit b {
   animation: clockhit 0.5s ease;
-  color: var(--danger);
+  color: #fff;
   border-color: var(--danger);
-  background: rgba(255, 70, 90, 0.2);
+  background: var(--danger);
+}
+.hearts.clock.plus b {
+  animation: clockhit 0.5s ease;
+  border-color: var(--ok);
+  color: var(--ok);
 }
 html[data-calm='1'] .hearts.clock.low b,
-html[data-calm='1'] .hearts.clock.hit b {
+html[data-calm='1'] .hearts.clock.hit b,
+html[data-calm='1'] .hearts.clock.plus b {
   animation: none;
 }
 @keyframes clockpulse {
@@ -41,32 +48,226 @@ html[data-calm='1'] .hearts.clock.hit b {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.12);
   }
 }
 @keyframes clockhit {
   0% {
-    transform: scale(1.25);
+    transform: scale(1.28);
   }
   100% {
     transform: scale(1);
   }
 }
-/* No restart and no hint during a Blitz run (they stay in place so the board does not move) */
+/* Score and multiplier in the title */
+.rushing #h-name {
+  font-variant-numeric: tabular-nums;
+}
+.tag.mult {
+  background: rgba(178, 140, 255, 0.2);
+  color: #8a5be8;
+}
+html:not([data-theme='light']) .tag.mult {
+  color: #c9b2ff;
+}
+.tag.mult.m3 {
+  background: rgba(255, 95, 162, 0.2);
+  color: #d0306f;
+}
+.tag.mult.m4 {
+  background: linear-gradient(90deg, #ffb23e, #ff5fa2);
+  color: #fff;
+}
+/* No restart and no hint during a run (they keep their place so the board does not move) */
 .rushing #b-restart,
 .rushing #b-hint {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* 3, 2, 1, go: in the middle of the board area, before any board is on screen */
+.rush-count {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.rush-count b {
+  font-size: 104px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-shadow: 0 0 34px rgba(178, 140, 255, 0.75);
+  animation: countpop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+html[data-calm='1'] .rush-count b {
+  animation: fadein 0.2s ease;
+}
+@keyframes countpop {
+  0% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(0.94);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Blitz results (inside the dialog) ---- */
+.rush-res {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 2px 0 12px;
+}
+.rush-big {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 58px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.rush-big span {
+  font-size: 38px;
+}
+.rush-pts {
+  margin-top: -2px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rush-rec {
+  margin-top: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  color: var(--on-accent);
+  font-weight: 850;
+  font-size: 15px;
+  box-shadow: 0 8px 22px var(--glow);
+  animation: recpop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.15s both;
+}
+.rush-rec small {
+  font-weight: 700;
+  opacity: 0.8;
+}
+.rush-res.rec .rush-big b {
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rush-prev {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.rush-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+.rush-stats div {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.rush-stats b {
+  font-size: 22px;
+  font-weight: 850;
+}
+.rush-stats small {
+  font-size: 12px;
+  color: var(--muted);
+}
+html[data-calm='1'] .rush-rec {
+  animation: none;
+}
+@keyframes recpop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---- note above the board: a pill that stays readable on every backdrop; combos escalate ---- */
+.hud-note.on {
+  width: max-content;
+  max-width: 92%;
+  margin: 4px auto 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.hud-note.combo.c1 {
+  color: #ffb23e;
+}
+.hud-note.combo.c2 {
+  color: #ff8a3d;
+  border-color: rgba(255, 138, 61, 0.6);
+}
+.hud-note.combo.c3 {
+  color: #ff5fa2;
+  border-color: rgba(255, 95, 162, 0.65);
+}
+.hud-note.combo.c4 {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(90deg, #ff8a3d, #ff5fa2, #b28cff);
+}
+html[data-theme='light'] .hud-note.combo.c1 {
+  color: #9a5800;
+}
+html[data-theme='light'] .hud-note.combo.c2 {
+  color: #c2410c;
+}
+html[data-theme='light'] .hud-note.combo.c3 {
+  color: #be185d;
+}
+html[data-theme='light'] .hud-note.mission,
+html[data-theme='light'] .hud-note.bonus {
+  color: #0b7a54;
+}
 .hud-note.bonus {
   color: var(--ok);
 }
+.hud-note.penalty {
+  color: var(--danger);
+}
 .hud-note.big {
-  font-size: 19px;
-  font-weight: 900;
+  font-size: 17px;
 }
 .hud-note.big.pop {
-  animation: notebig 0.4s ease;
+  animation: notebig 0.42s ease;
 }
 html[data-calm='1'] .hud-note.big.pop {
   animation: none;
@@ -77,7 +278,7 @@ html[data-calm='1'] .hud-note.big.pop {
     opacity: 0;
   }
   55% {
-    transform: scale(1.35);
+    transform: scale(1.3);
   }
   100% {
     transform: scale(1);
@@ -85,10 +286,65 @@ html[data-calm='1'] .hud-note.big.pop {
   }
 }
 
-/* The Blitz card on the home screen */
-.rushcard.off {
-  opacity: 0.6;
+/* ---- home: Blitz and missions side by side ---- */
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.row2 .card-btn {
+  min-width: 0;
+  padding: 0 12px;
+  gap: 10px;
+}
+.row2 .card-btn b,
+.row2 .card-btn small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .rushcard:not(.off) {
-  border-color: var(--accent2);
+  border-color: rgba(178, 140, 255, 0.55);
+  background: linear-gradient(135deg, rgba(178, 140, 255, 0.22), rgba(178, 140, 255, 0.04)), var(--panel);
+}
+.rushcard.off {
+  opacity: 0.62;
+}
+
+/* ---- low landscape screens: the buttons go to the right side, the board gets the height ---- */
+@media (orientation: landscape) and (max-height: 540px) {
+  .hud-top {
+    padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px);
+    padding-bottom: 2px;
+  }
+  .hud-row {
+    height: 44px;
+  }
+  .prog {
+    margin-top: 4px;
+  }
+  .hud-bottom {
+    top: 0;
+    left: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 70px calc(var(--sar, env(safe-area-inset-right, 0px)) + 14px) 12px 8px;
+  }
+  .hintbtn {
+    flex-direction: column;
+    height: auto;
+    min-width: 0;
+    width: 92px;
+    padding: 10px 6px;
+    gap: 3px;
+    font-size: 14px;
+    border-radius: 22px;
+  }
+  .banner {
+    top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 64px);
+  }
+  .rush-count b {
+    font-size: 80px;
+  }
 }

@@ -58,7 +58,7 @@ function shapeFn(name: ShapeName, rng: RNG): Inside {
     case 'arrow':
       // A big arrow pointing up: a triangular head on a shaft.
       return (u, v) => (v < 0 ? Math.abs(u) <= (v + 1) * 1.02 + 0.06 : Math.abs(u) <= 0.42);
-    // 2.0.1: winter silhouettes (daily challenge during the winter event)
+    // 2.0.1 DYNAMIC: winter silhouettes (daily challenge during the winter event)
     case 'tree':
       // Three tiers of branches, each wider than the one above it, on a short trunk.
       return (u, v) => {
@@ -151,5 +151,5 @@ export const ALL_SHAPES: readonly ShapeName[] = [
   'triangle', 'hourglass', 'star', 'frame', 'cross', 'arrow', 'blob',
 ];
 
-/** 2.0.1: shapes of the winter daily challenges, by day. */
+/** 2.0.1 DYNAMIC: shapes of the winter daily challenges, by day. */
 export const WINTER_SHAPES: readonly ShapeName[] = ['tree', 'snowflake', 'gift'];
