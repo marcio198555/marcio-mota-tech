@@ -83,6 +83,9 @@ export interface StatsView {
   chests: number;
   trophies: number;
   trophiesTotal: number;
+  /** Blitz record and runs played. */
+  rushBest: number;
+  rushRuns: number;
 }
 
 export function statsView(s: Save, streakNow: number): StatsView {
@@ -113,5 +116,7 @@ export function statsView(s: Save, streakNow: number): StatsView {
     chests: Object.keys(s.chests).filter((k) => s.chests[k]).length,
     trophies: earned(s).size,
     trophiesTotal: TROPHIES.length,
+    rushBest: s.rush ? s.rush.best : 0,
+    rushRuns: s.rush ? s.rush.runs : 0,
   };
 }

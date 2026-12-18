@@ -7,6 +7,7 @@ import { heroHtml, mapHtml, missionsCardHtml, worldHtml, worldName } from './jou
 import type { Difficulty } from './types';
 import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
 import { STATS_ICON } from './progress'; // 2.0.1 PROGRESS
+import { rushCardHtml } from './rush-ui'; // 2.0.1 DYNAMIC:
 
 export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats'; // 2.0.1 PROGRESS: stats
 
@@ -41,6 +42,7 @@ export interface Handlers {
   openSettings(): void;
   openMissions(): void; // 2.0: journey
   openStats(): void; // 2.0.1 PROGRESS
+  openRush(): void; // 2.0.1 DYNAMIC:
   home(): void;
   restart(): void;
   hint(): void;
@@ -132,11 +134,15 @@ export class UI {
   }
 
   /** Heights of the two bars, so the board can be laid out between them. */
-  insets(): { top: number; bottom: number; roomy: boolean } {
+  insets(): { top: number; bottom: number; roomy: boolean; side?: number } {
     if (this.screen === 'game') {
+      // 2.0.1 DYNAMIC: on a low landscape screen the buttons stand on the right side (css/next.css).
+      const hb = $(this.root, '#hud-bottom');
+      const side = hb.offsetHeight > this.root.clientHeight * 0.6;
       return {
         top: $(this.root, '#hud-top').offsetHeight,
-        bottom: $(this.root, '#hud-bottom').offsetHeight,
+        bottom: side ? 0 : hb.offsetHeight,
+        side: side ? hb.offsetWidth : 0,
         roomy: true,
       };
     }
@@ -160,7 +166,7 @@ export class UI {
     $(this.root, '#b-hint-label').textContent = t('game.hint');
   }
 
-  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean }): void {
+  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean; rush?: { open: boolean; best: number } }): void {
     const el = $(this.root, '#scr-home');
     el.innerHTML = `
 <div class="home">
@@ -173,12 +179,13 @@ export class UI {
   </div>
   <div class="home-actions">
     ${heroHtml(info.save)}
-    <button id="a-daily" class="card-btn">${ICON.calendar}<span><b>${esc(t('home.daily'))}</b><small>${esc(
-      info.dailyDone ? t('home.daily.done') : t('home.daily.todo'),
-    )}${info.streak > 1 ? ' · ' + esc(t('home.streak', { n: info.streak })) : ''}</small></span>${
+    <button id="a-daily" class="card-btn">${ICON.calendar}<span><b>${esc(t('home.daily'))}</b><small>${
+      // 2.0.1 PROGRESS: with a streak, one short line (it no longer wraps on small phones)
+      info.streak > 1 ? '🔥 ' + esc(t('home.streak', { n: info.streak })) : esc(info.dailyDone ? t('home.daily.done') : t('home.daily.todo'))
+    }</small></span>${
       info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
     }</button>
-    ${info.missions ? missionsCardHtml(info.save) : ''}
+    ${info.rush ? `<div class="row2">${rushCardHtml(info.rush)}${info.missions ? missionsCardHtml(info.save) : ''}</div>` : info.missions ? missionsCardHtml(info.save) : ''}
     <div class="row3">
       <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('journey.btn.map'))}</span></button>
       <button id="a-trophies" class="small-btn">${ICON.trophy}<span>${esc(t('home.trophies'))}</span></button>
@@ -192,6 +199,8 @@ export class UI {
     $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
     $(el, '#a-settings').addEventListener('click', () => this.h.openSettings()); // 2.0.1 PROGRESS: now the gear at the top right
     $(el, '#a-stats').addEventListener('click', () => this.h.openStats()); // 2.0.1 PROGRESS
+    const ru = el.querySelector('#a-rush'); // 2.0.1 DYNAMIC:
+    if (ru) ru.addEventListener('click', () => this.h.openRush());
     const mi = el.querySelector('#a-missions');
     if (mi) mi.addEventListener('click', () => this.h.openMissions());
   }
@@ -306,6 +315,7 @@ export class UI {
 <div class="scroll"><div class="settings">
   <div class="group">
     ${toggle('s-sound', t('settings.sound'), s.sound)}
+    ${toggle('s-music', t('settings.music'), s.music !== false)}
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
@@ -339,7 +349,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
-    for (const k of ['special', 'effects', 'praise'] as const) {
+    for (const k of ['music', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music
       $<HTMLInputElement>(el, '#s-' + k).addEventListener('change', (e) =>
         this.h.change({ [k]: (e.target as HTMLInputElement).checked } as Partial<Settings>),
       );

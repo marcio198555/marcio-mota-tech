@@ -562,6 +562,7 @@ ${section(
     tile('🎁', nf(v.chests), t('social.stats.chests')) +
     tile('🏆', `${v.trophies}/${v.trophiesTotal}`, t('social.stats.trophies')),
 )}
+${section(t('rush.name'), tile('⚡', v.rushBest > 0 ? nf(v.rushBest) : '—', t('social.stats.rushbest')) + tile('🔁', nf(v.rushRuns), t('social.stats.rushruns')))}
 ${section(
   t('social.stats.daily'),
   tile('📅', nf(v.dailies), t('social.stats.dailies')) +

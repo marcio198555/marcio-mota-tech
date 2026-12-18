@@ -9,6 +9,7 @@ export class Sfx {
   enabled = true;
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private noiseBuf: AudioBuffer | null = null; // 2.0.1 DYNAMIC:
 
   /** Browsers only allow sound after a touch: call this from a touch handler. */
   unlock(): void {
@@ -105,9 +106,13 @@ export class Sfx {
 
   /** The padlock opens: a click and a bright little rise. */
   opened(): void {
-    this.tone(1200, 0.04, 'square', 0.14);
+    // 2.0.1 DYNAMIC: a crisper click, then a little shimmer.
+    this.noise(0.03, 0.3, 7000, 3000);
+    this.tone(1800, 0.03, 'square', 0.1);
     this.tone(660, 0.12, 'sine', 0.3, 0.05);
     this.tone(990, 0.2, 'sine', 0.3, 0.12);
+    this.tone(1320, 0.3, 'sine', 0.16, 0.2);
+    this.tone(1980, 0.25, 'triangle', 0.05, 0.2);
   }
 
   /** A mystery arrow shows its direction. */
@@ -129,8 +134,83 @@ export class Sfx {
 
   /** The bomb goes off. */
   boom(): void {
-    this.tone(120, 0.5, 'sawtooth', 0.5, 0, 38);
-    this.tone(70, 0.6, 'square', 0.35, 0.02, 30);
-    this.tone(900, 0.18, 'triangle', 0.2, 0, 200);
+    this.blast(); // 2.0.1 DYNAMIC: noise-based blast
+  }
+
+  // ---- 2.0.1 DYNAMIC: Blitz, combos, a stronger blast ----
+
+  /** Short burst of filtered noise (the body of a blast). */
+  private noise(dur: number, vol: number, from: number, to: number, delay = 0): void {
+    const ctx = this.ctx;
+    if (!this.enabled || !ctx || !this.master || ctx.state !== 'running') return;
+    if (!this.noiseBuf) {
+      const len = Math.round(ctx.sampleRate * 0.8);
+      this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = this.noiseBuf.getChannelData(0);
+      let seed = 12345;
+      for (let i = 0; i < len; i++) {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        d[i] = (seed / 0x7fffffff) * 2 - 1;
+      }
+    }
+    const t = ctx.currentTime + delay;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(from, t);
+    lp.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(lp);
+    lp.connect(g);
+    g.connect(this.master);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  /** The bomb goes off: a thump, a crack and a rumble that fades. */
+  blast(): void {
+    this.noise(0.7, 0.75, 2400, 90);
+    this.tone(110, 0.55, 'sine', 0.7, 0, 34);
+    this.tone(64, 0.7, 'triangle', 0.4, 0.03, 28);
+    this.noise(0.08, 0.35, 6000, 2500, 0.01);
+  }
+
+  /** A combo reaches ×5, ×10, ×15...: a bright little arpeggio, higher at each step. */
+  combo(tier: number): void {
+    const k = Math.min(3, Math.max(1, tier));
+    const base = BASE * Math.pow(2, (k * 2) / 12) * 2;
+    [0, 4, 7, 12].forEach((semi, i) => {
+      const f = base * Math.pow(2, semi / 12);
+      this.tone(f, 0.22, 'sine', 0.26, 0.05 + i * 0.05);
+      this.tone(f * 2, 0.12, 'triangle', 0.07, 0.05 + i * 0.05);
+    });
+  }
+
+  /** Blitz start: 3, 2, 1 (and a higher note for "go"). */
+  count(go: boolean): void {
+    if (go) {
+      this.tone(880, 0.32, 'sine', 0.4);
+      this.tone(1320, 0.24, 'triangle', 0.12);
+    } else this.tone(587, 0.14, 'sine', 0.35);
+  }
+
+  /** Blitz: a board is cleared (time back). */
+  cleared(): void {
+    [0, 7, 12].forEach((semi, i) => this.tone(BASE * 1.5 * Math.pow(2, semi / 12), 0.2, 'sine', 0.3, i * 0.06));
+  }
+
+  /** Blitz, last ten seconds: one quiet tick per second, a little stronger in the last three. */
+  clockTick(urgent = false): void {
+    this.tone(urgent ? 1560 : 1320, 0.05, 'sine', urgent ? 0.16 : 0.1);
+  }
+
+  /** Blitz: time is up (no record). */
+  timeUp(): void {
+    this.tone(660, 0.18, 'sine', 0.35);
+    this.tone(440, 0.4, 'sine', 0.35, 0.16);
   }
 }

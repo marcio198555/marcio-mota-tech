@@ -6,6 +6,8 @@
 
 export const STRINGS_SOCIAL: Record<string, Record<string, string>> = {
   en: {
+    'social.stats.rushbest': "Best score",
+    'social.stats.rushruns': "Runs played",
     'social.winter': "Winter event · until 6 January",
     'social.share.title': "Fletch 🏹 Daily challenge #{n}",
     'social.share.streak': "🔥 {n} days in a row",
@@ -97,6 +99,8 @@ export const STRINGS_SOCIAL: Record<string, Record<string, string>> = {
     'social.trophy.winter': "{n} winter daily challenges",
   },
   fr: {
+    'social.stats.rushbest': "Meilleur score",
+    'social.stats.rushruns': "Parties jouées",
     'social.winter': "Événement d'hiver · jusqu'au 6 janvier",
     'social.share.title': "Fletch 🏹 Défi du jour #{n}",
     'social.share.streak': "🔥 {n} jours de suite",
@@ -188,6 +192,8 @@ export const STRINGS_SOCIAL: Record<string, Record<string, string>> = {
     'social.trophy.winter': "{n} défis du jour d'hiver",
   },
   pt: {
+    'social.stats.rushbest': "Melhor pontuação",
+    'social.stats.rushruns': "Partidas jogadas",
     'social.winter': "Evento de inverno · até 6 de janeiro",
     'social.share.title': "Fletch 🏹 Desafio do dia #{n}",
     'social.share.streak': "🔥 {n} dias seguidos",
@@ -279,6 +285,8 @@ export const STRINGS_SOCIAL: Record<string, Record<string, string>> = {
     'social.trophy.winter': "{n} desafios do dia de inverno",
   },
   es: {
+    'social.stats.rushbest': "Mejor puntuación",
+    'social.stats.rushruns': "Partidas jugadas",
     'social.winter': "Evento de invierno · hasta el 6 de enero",
     'social.share.title': "Fletch 🏹 Desafío del día #{n}",
     'social.share.streak': "🔥 {n} días seguidos",
@@ -370,6 +378,8 @@ export const STRINGS_SOCIAL: Record<string, Record<string, string>> = {
     'social.trophy.winter': "{n} desafíos del día de invierno",
   },
   de: {
+    'social.stats.rushbest': "Bestwert",
+    'social.stats.rushruns': "Runden gespielt",
     'social.winter': "Winter-Event · bis 6. Januar",
     'social.share.title': "Fletch 🏹 Tagesaufgabe #{n}",
     'social.share.streak': "🔥 {n} Tage in Folge",
@@ -461,6 +471,8 @@ export const STRINGS_SOCIAL: Record<string, Record<string, string>> = {
     'social.trophy.winter': "{n} Winter-Tagesaufgaben",
   },
   it: {
+    'social.stats.rushbest': "Punteggio migliore",
+    'social.stats.rushruns': "Partite giocate",
     'social.winter': "Evento invernale · fino al 6 gennaio",
     'social.share.title': "Fletch 🏹 Sfida del giorno #{n}",
     'social.share.streak': "🔥 {n} giorni di fila",

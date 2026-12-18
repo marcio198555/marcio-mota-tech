@@ -86,6 +86,8 @@ export interface Save {
     lock: boolean;
     bomb: boolean;
     fog: boolean;
+    /** 2.0.1 DYNAMIC: the "two arrows here, tap again" tip was shown. */
+    tap?: boolean;
   };
   ads: { lastAt: number; since: number };
   stats: Stats;
@@ -93,6 +95,8 @@ export interface Save {
   missions: { day: number; list: Mission[]; bonus: boolean };
   /** World chests already opened, by world number (1-based). */
   chests: Record<string, boolean>;
+  /** 2.0.1 DYNAMIC: Blitz mode: best score and number of runs finished. */
+  rush: { best: number; runs: number };
 }
 
 const KEY = 'fletch.save.v1';
@@ -111,6 +115,7 @@ function defaults(): Save {
     stats: { arrows: 0, levels: 0, perfect: 0, bestCombo: 0, playMs: 0, unlocks: 0, defuses: 0, reveals: 0, hints: 0, dailies: 0 },
     missions: { day: -1, list: [], bonus: false },
     chests: {},
+    rush: { best: 0, runs: 0 }, // 2.0.1 DYNAMIC:
   };
 }
 
@@ -128,6 +133,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     stats: { ...d.stats, ...(parsed.stats ?? {}) },
     missions: { ...d.missions, ...(parsed.missions ?? {}) },
     chests: { ...(parsed.chests ?? {}) },
+    rush: { ...d.rush, ...(parsed.rush ?? {}) }, // 2.0.1 DYNAMIC:
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;
