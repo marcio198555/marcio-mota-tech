@@ -14,6 +14,7 @@ import { Native } from './native';
 import { UI } from './ui';
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
+import { emit } from './events';
 import { detectLanguage, language, setLanguage, t } from './i18n';
 import './locales';
 import type { Level } from './types';
@@ -414,6 +415,7 @@ class Game {
     this.layout();
     this.view.load(level, board);
     if (this.play.guide) this.view.setHint(board.bestHint());
+    emit({ type: 'start', kind, n, day });
   }
 
   private restart(): void {
@@ -441,6 +443,7 @@ class Game {
       p.lastOk = now;
       this.sfx.note(p.combo);
       this.native.haptic('tap');
+      emit({ type: 'exit', combo: p.combo, kind: p.kind });
       this.ui.setProgress(1 - p.board.remaining / p.total);
       if (p.board.remaining === 0) {
         p.done = true;
@@ -456,6 +459,7 @@ class Game {
     this.view.bump(a, pr.steps, pr.blocker);
     this.sfx.bump();
     this.native.haptic('bump');
+    emit({ type: 'mistake', kind: p.kind });
     this.ui.setHearts(p.hearts, true);
     const seen = this.store.data.seen;
     if (!seen.blocked) {
@@ -486,9 +490,11 @@ class Game {
     const starsBefore = this.stars();
     const trophiesBefore = earned(s);
     let bonus = false;
+    let firstWin = false;
     if (p.kind === 'level') {
       const key = String(p.n);
       const first = !((s.stars[key] ?? 0) > 0);
+      firstWin = first;
       s.stars[key] = Math.max(s.stars[key] ?? 0, stars);
       if (p.n >= s.level) s.level = p.n + 1;
       if (first) {
@@ -501,6 +507,7 @@ class Game {
     } else {
       const key = String(p.day);
       const first = !((s.daily.done[key] ?? 0) > 0);
+      firstWin = first;
       s.daily.done[key] = Math.max(s.daily.done[key] ?? 0, stars);
       if (first && p.live) {
         s.daily.streak = s.daily.last === p.day - 1 ? s.daily.streak + 1 : 1;
@@ -515,6 +522,17 @@ class Game {
       window.setTimeout(() => this.native.review(), 2600);
     }
     this.store.save();
+    emit({
+      type: 'win',
+      kind: p.kind,
+      n: p.n,
+      day: p.day,
+      stars,
+      mistakes: p.mistakes,
+      ms: Date.now() - p.start,
+      first: firstWin,
+      live: p.live,
+    });
     this.view.celebrate();
     this.sfx.win();
     this.native.haptic('win');
@@ -590,6 +608,7 @@ class Game {
 
   private failed(p: Play): void {
     if (this.play !== p) return;
+    emit({ type: 'fail', kind: p.kind, reason: 'hearts' });
     this.sfx.fail();
     const actions = [];
     if (this.native.rewardedReady()) {
@@ -637,6 +656,7 @@ class Game {
     }
     this.view.setHint(p.board.bestHint());
     this.sfx.hint();
+    emit({ type: 'hint' });
     this.refreshHints();
   }
 

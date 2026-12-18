@@ -11,6 +11,35 @@ export interface Settings {
   lang: string;
   /** Zen mode: a blocked arrow costs no heart (it still costs a star). */
   zen: boolean;
+  /** Background music (separate from the sound effects). */
+  music: boolean;
+}
+
+/** One of the three missions of the day. */
+export interface Mission {
+  /** What to do, e.g. 'levels', 'perfect', 'combo', 'daily', 'unlock', 'defuse'. */
+  kind: string;
+  /** How many times. */
+  goal: number;
+  /** Progress so far. */
+  have: number;
+  /** Reward collected. */
+  claimed: boolean;
+}
+
+/** Lifetime numbers shown on the statistics screen. */
+export interface Stats {
+  arrows: number;
+  levels: number;
+  perfect: number;
+  bestCombo: number;
+  /** Time spent on boards, in milliseconds. */
+  playMs: number;
+  unlocks: number;
+  defuses: number;
+  reveals: number;
+  hints: number;
+  dailies: number;
 }
 
 export interface Save {
@@ -31,8 +60,22 @@ export interface Save {
     best: number;
     last: number;
   };
-  seen: { blocked: boolean; zoom: boolean; review: number; peek: boolean };
+  seen: {
+    blocked: boolean;
+    zoom: boolean;
+    review: number;
+    peek: boolean;
+    /** Tutorials of the new arrow kinds already shown. */
+    lock: boolean;
+    bomb: boolean;
+    fog: boolean;
+  };
   ads: { lastAt: number; since: number };
+  stats: Stats;
+  /** Missions of the day `day` (day index, see levels.ts dayIndex). */
+  missions: { day: number; list: Mission[]; bonus: boolean };
+  /** World chests already opened, by world number (1-based). */
+  chests: Record<string, boolean>;
 }
 
 const KEY = 'fletch.save.v1';
@@ -44,10 +87,13 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
-    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false },
+    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true },
     daily: { done: {}, streak: 0, best: 0, last: -1 },
-    seen: { blocked: false, zoom: false, review: 0, peek: false },
+    seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
     ads: { lastAt: 0, since: 0 },
+    stats: { arrows: 0, levels: 0, perfect: 0, bestCombo: 0, playMs: 0, unlocks: 0, defuses: 0, reveals: 0, hints: 0, dailies: 0 },
+    missions: { day: -1, list: [], bonus: false },
+    chests: {},
   };
 }
 
@@ -84,7 +130,11 @@ export class Store {
           seen: { ...d.seen, ...(parsed.seen ?? {}) },
           ads: { ...d.ads, ...(parsed.ads ?? {}) },
           stars: { ...(parsed.stars ?? {}) },
+          stats: { ...d.stats, ...(parsed.stats ?? {}) },
+          missions: { ...d.missions, ...(parsed.missions ?? {}) },
+          chests: { ...(parsed.chests ?? {}) },
         };
+        if (!Array.isArray(this.data.missions.list)) this.data.missions = d.missions;
         if (!(this.data.level >= 1)) this.data.level = 1;
         if (!(this.data.hints >= 0)) this.data.hints = 0;
       }

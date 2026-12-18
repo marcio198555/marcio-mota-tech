@@ -1,6 +1,9 @@
 // Interface texts. English is the master copy: every other language uses the
 // same keys. Placeholders in braces, like {n}, are replaced at run time.
 
+import { STRINGS_PLAY } from './strings-play';
+import { STRINGS_META } from './strings-meta';
+
 export const BRAND = 'Fletch';
 
 type Dict = Record<string, string>;
@@ -676,6 +679,11 @@ const it: Dict = {
   'common.back': 'Indietro',
   'common.erase': 'Cancella',
 };
+
+// Feature texts kept in their own files, merged into the dictionaries here.
+for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
+  Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_META[code] ?? {});
+}
 
 export const LANGS: Record<string, { name: string; dict: Dict }> = {
   en: { name: 'English', dict: en },
