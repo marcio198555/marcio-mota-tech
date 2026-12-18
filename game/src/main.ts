@@ -27,6 +27,10 @@ import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { missionsPanelHtml } from './journey-ui'; // 2.0: journey
 import { dailyShareText } from './share'; // 2.0: journey
 import { winterEvent } from './season'; // 2.0: journey
+import { Music } from './music'; // 2.0.1:
+import { newRush, rushLevel, rushMult, RUSH_BONUS_MS, RUSH_CAP_MS, RUSH_CHAIN_MS, RUSH_PENALTY_MS, RUSH_UNLOCK } from './rush'; // 2.0.1:
+import type { RushState } from './rush'; // 2.0.1:
+import { RUSH_THEME } from './rush-ui'; // 2.0.1:
 
 declare const __PRIVACY_URL__: string;
 
@@ -66,10 +70,15 @@ interface Play {
   live: boolean;
   /** 2.0 PLAY: the "padlock" tip was shown on this board. */
   lockTip?: boolean;
+  /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
+  rush?: RushState;
 }
 
 class Game {
   private readonly sfx = new Sfx();
+  private readonly music = new Music(); // 2.0.1:
+  private rushTimer = 0; // 2.0.1:
+  private rushSec = 0; // 2.0.1:
   private readonly native = new Native();
   private readonly store = new Store(
     this.native.bridge ? { load: () => this.native.loadState(), save: (j) => this.native.saveState(j) } : null,
@@ -94,7 +103,8 @@ class Game {
       openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
       openMissions: () => this.click(() => this.openMissions()), // 2.0: journey
-      home: () => this.click(() => this.showHome()),
+      openRush: () => this.click(() => this.openRush()), // 2.0.1:
+      home: () => this.click(() => this.leave()), // 2.0.1: Blitz asks first
       restart: () => this.click(() => this.restart()),
       hint: () => this.hint(),
       fit: () => this.view.resetZoom(),
@@ -135,19 +145,30 @@ class Game {
     this.native.onBack = () => this.back();
     this.native.onPause = () => {
       this.sfx.suspend();
+      this.music.setHidden(true); // 2.0.1:
+      this.rushPause();
       this.store.flush();
     };
-    this.native.onResume = () => this.view.invalidate();
+    this.native.onResume = () => {
+      this.view.invalidate();
+      this.music.setHidden(document.hidden); // 2.0.1:
+      if (!document.hidden) this.rushResume();
+    };
 
     window.addEventListener('resize', () => this.layout());
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.back();
     });
     document.addEventListener('visibilitychange', () => {
+      this.music.setHidden(document.hidden); // 2.0.1:
       if (document.hidden) {
         this.sfx.suspend();
+        this.rushPause(); // 2.0.1:
         this.store.flush();
-      } else if (this.newMissionDay()) this.refreshHome(); // 2.0: journey
+      } else {
+        this.rushResume(); // 2.0.1:
+        if (this.newMissionDay()) this.refreshHome(); // 2.0: journey
+      }
     });
     // 2.0: journey: missions follow the game events
     on((e) => {
@@ -157,6 +178,7 @@ class Game {
         if (this.ui.current === 'game') this.ui.note(t('journey.missions.toast'), 2300, 'mission');
       }
     });
+    window.addEventListener('pagehide', () => this.music.setHidden(true)); // 2.0.1:
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     this.applySettings();
@@ -185,7 +207,7 @@ class Game {
     const p = this.play;
     let key = '';
     if (scr === 'game' && p) {
-      const th = p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME;
+      const th = p.rush ? RUSH_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME; // 2.0.1:
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
@@ -203,6 +225,7 @@ class Game {
     }
     this.snowFx.want(flakes);
     this.fxKey = key;
+    this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? 'daily' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1:
   }
 
   private homeInfo() {
@@ -215,6 +238,7 @@ class Game {
       save: this.store.data,
       winter: this.winterNow(),
       missions: true,
+      rush: { open: this.store.data.level >= RUSH_UNLOCK, best: this.store.data.rush.best }, // 2.0.1:
     };
   }
 
@@ -253,8 +277,24 @@ class Game {
     if (DEBUG) console.log('[fletch] ' + msg);
   }
 
-  private click(run: () => void): void {
+  /** 2.0.1: first touch starts the sound effects and the music. */
+  private unlock(): void {
     this.sfx.unlock();
+    this.music.unlock();
+  }
+
+  /** 2.0.1: an ad (or a rewarded video) is on screen: the music waits. */
+  private async ad<T>(run: () => Promise<T>): Promise<T> {
+    this.music.hold(true);
+    try {
+      return await run();
+    } finally {
+      this.music.hold(false);
+    }
+  }
+
+  private click(run: () => void): void {
+    this.unlock();
     this.sfx.click();
     run();
   }
@@ -284,6 +324,7 @@ class Game {
     const pal = usablePalette(s.palette, this.stars())[s.theme];
     this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
+    this.music.setWanted(s.sound && s.music !== false); // 2.0.1:
     setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
     this.native.setTheme(s.theme === 'dark');
@@ -311,6 +352,7 @@ class Game {
   // ---- screens ------------------------------------------------------------
 
   private showHome(): void {
+    this.rushStop(); // 2.0.1:
     this.play = null;
     this.ui.closeModal(false);
     this.ui.show('home');
@@ -426,7 +468,7 @@ class Game {
     Object.assign(this.store.data.settings, patch);
     this.store.save();
     this.applySettings();
-    this.sfx.unlock();
+    this.unlock();
     this.sfx.click();
     this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
   }
@@ -473,6 +515,10 @@ class Game {
       this.ui.closeModal(true);
       return true;
     }
+    if (this.play && this.play.rush && !this.play.rush.ended && this.ui.current === 'game') {
+      this.leave(); // 2.0.1: Blitz asks before leaving
+      return true;
+    }
     if (this.ui.levelsBack(this.store.data)) return true; // 2.0: journey: world levels -> map
     if (this.ui.current !== 'home') {
       this.showHome();
@@ -484,6 +530,7 @@ class Game {
   // ---- playing ------------------------------------------------------------
 
   private begin(kind: 'level' | 'daily', n: number, day: number): void {
+    this.rushStop(); // 2.0.1:
     this.stopAttract();
     this.ui.closeModal(false);
     const special = this.store.data.settings.special !== false; // 2.0 PLAY
@@ -591,7 +638,8 @@ class Game {
 
   private restart(): void {
     const p = this.play;
-    if (p) this.begin(p.kind, p.n, p.day);
+    if (p && p.rush) this.beginRush(); // 2.0.1:
+    else if (p) this.begin(p.kind, p.n, p.day);
   }
 
   private refreshHints(): void {
@@ -602,7 +650,7 @@ class Game {
   private tap(id: number): void {
     const p = this.play;
     if (!p || p.done || p.over) return;
-    this.sfx.unlock();
+    this.unlock();
     const a = p.board.get(id);
     if (!a) return;
     p.board.zen = this.store.data.settings.zen; // 2.0 PLAY
@@ -617,11 +665,16 @@ class Game {
       const res = p.board.remove(id);
       this.view.exit(a, pr.steps);
       const now = performance.now();
-      p.combo = now - p.lastOk < 2600 ? p.combo + 1 : 0;
+      p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1:
       p.lastOk = now;
       this.sfx.note(p.combo);
       this.native.haptic('tap');
-      if (p.combo >= 2 && this.store.data.settings.praise !== false) this.ui.note(t('journey.combo', { n: p.combo + 1 }), 1500, 'combo'); // 2.0: journey
+      if (p.combo >= 2 && this.store.data.settings.praise !== false) {
+        // 2.0.1: a bigger pop at 5, 10 and 15 in a row
+        const big = p.combo === 4 || p.combo === 9 || p.combo === 14;
+        this.ui.note(t('journey.combo', { n: p.combo + 1 }), big ? 1900 : 1500, big ? 'combo big' : 'combo'); // 2.0: journey
+      }
+      if (p.rush) this.rushScore(p); // 2.0.1:
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
       this.afterExit(p, a, res); // 2.0 PLAY
       this.ui.setProgress(1 - p.board.remaining / p.total);
@@ -634,7 +687,7 @@ class Game {
       return;
     }
     p.mistakes++;
-    if (!this.store.data.settings.zen) p.hearts--;
+    if (!this.store.data.settings.zen && !p.rush) p.hearts--; // 2.0.1:
     p.combo = 0;
     if (pr.free) {
       // 2.0 PLAY: the way is clear but the padlock is shut: shake in place, the key glows.
@@ -647,6 +700,10 @@ class Game {
     this.native.haptic('bump');
     emit({ type: 'mistake', kind: p.kind });
     this.ui.note(null); // 2.0: journey
+    if (p.rush) {
+      this.rushMistake(p); // 2.0.1: −3 s, no hearts, no tips
+      return;
+    }
     this.ui.setHearts(p.hearts, true);
     const seen = this.store.data.seen;
     if (pr.free && !p.lockTip) {
@@ -668,7 +725,8 @@ class Game {
     const p = this.play;
     if (p && p.done && !p.won) {
       p.won = true;
-      this.won(p);
+      if (p.rush) this.rushCleared(p); // 2.0.1:
+      else this.won(p);
     }
   }
 
@@ -785,16 +843,21 @@ class Game {
   }
 
   private async next(n: number): Promise<void> {
+    await this.adBreak();
+    this.begin('level', n, 0);
+  }
+
+  /** The ad break between boards (shared by "next level" and "play Blitz again"). */
+  private async adBreak(): Promise<void> {
     const s = this.store.data;
     if (s.wins >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && Date.now() - s.ads.lastAt > ADS_GAP_MS) {
       s.ads.since = 0;
       s.ads.lastAt = Date.now();
       this.store.save();
       this.trace('ad break: start');
-      await this.native.interstitial();
+      await this.ad(() => this.native.interstitial()); // 2.0.1:
       this.trace('ad break: done');
     }
-    this.begin('level', n, 0);
   }
 
   private failed(p: Play, reason: 'hearts' | 'bomb' = 'hearts'): void {
@@ -807,7 +870,7 @@ class Game {
         label: reason === 'bomb' ? t('play.bomb.continue') : t('fail.continue'),
         kind: 'primary' as const,
         run: () => {
-          void this.native.rewarded('heart').then((ok) => {
+          void this.ad(() => this.native.rewarded('heart')).then((ok) => {
             if (this.play !== p) return;
             this.trace('video for ' + (reason === 'bomb' ? 'bomb moves' : 'hearts') + ': ' + (ok ? 'earned' : 'not earned'));
             if (ok) {
@@ -838,10 +901,222 @@ class Game {
     });
   }
 
+  // ---- 2.0.1: Blitz ⚡ ------------------------------------------------------
+
+  private openRush(): void {
+    if (this.store.data.level < RUSH_UNLOCK) {
+      this.ui.toast(t('rush.locked'));
+      return;
+    }
+    this.beginRush();
+  }
+
+  /** Home button of the game bars: a Blitz run asks first, everything else goes home. */
+  private leave(): void {
+    const p = this.play;
+    if (p && p.rush && !p.rush.ended && this.ui.current === 'game') {
+      if (this.ui.modalOpen) return;
+      this.ui.modal({
+        title: t('rush.quit.title'),
+        body: t('rush.quit.body'),
+        actions: [
+          { label: t('rush.quit.stay'), kind: 'primary', run: () => { if (p.rush) p.rush.last = performance.now(); } },
+          { label: t('rush.quit.go'), kind: 'ghost', run: () => this.showHome() },
+        ],
+        onDismiss: () => { if (p.rush) p.rush.last = performance.now(); },
+      });
+      return;
+    }
+    this.showHome();
+  }
+
+  private beginRush(): void {
+    this.rushStop();
+    this.stopAttract();
+    this.ui.closeModal(false);
+    const s = this.store.data;
+    const seed = (Math.random() * 0x7fffffff) | 0;
+    const run = newRush(seed, s.settings.special !== false && s.seen.lock);
+    const level = rushLevel(0, seed, run.locks);
+    const board = new Board(level);
+    this.play = {
+      kind: 'level',
+      n: 0,
+      day: 0,
+      level,
+      board,
+      hearts: HEARTS,
+      mistakes: 0,
+      combo: 0,
+      lastOk: 0,
+      start: Date.now(),
+      live: false,
+      freeHint: false,
+      total: level.arrows.length,
+      done: false,
+      won: false,
+      over: false,
+      guide: false,
+      rush: run,
+    };
+    this.trace(`begin rush: seed ${seed}`);
+    this.ui.show('game');
+    this.ui.note(null);
+    this.screenFx();
+    this.ui.setHud('', null);
+    this.ui.setClock(run.left, 0, 1);
+    this.ui.setProgress(0);
+    this.ui.banner(null);
+    this.view.setDim(1);
+    this.view.setInteractive(true);
+    this.layout();
+    this.view.load(level, board);
+    run.last = performance.now() + 450; // the arrows slide in first
+    this.rushResume();
+  }
+
+  /** Next board of the run (the clock is paused while a board is being swapped). */
+  private rushNext(p: Play): void {
+    const r = p.rush as RushState;
+    const level = rushLevel(r.index, r.seed, r.locks);
+    p.level = level;
+    p.board = new Board(level);
+    p.total = level.arrows.length;
+    p.done = false;
+    p.won = false;
+    this.ui.setProgress(0);
+    this.view.load(level, p.board);
+    r.last = performance.now() + 300;
+  }
+
+  private rushHud(p: Play): void {
+    const r = p.rush as RushState;
+    this.ui.setClock(r.left, r.score, rushMult(p.combo + 1));
+  }
+
+  /** An arrow left: points for the chain it is part of. */
+  private rushScore(p: Play): void {
+    const r = p.rush as RushState;
+    const chain = p.combo + 1;
+    r.score += rushMult(chain);
+    r.bestCombo = Math.max(r.bestCombo, chain);
+    this.rushHud(p);
+  }
+
+  private rushMistake(p: Play): void {
+    const r = p.rush as RushState;
+    r.left = Math.max(0, r.left - RUSH_PENALTY_MS);
+    this.ui.clockHit();
+    this.rushHud(p);
+    if (r.left <= 0) this.rushEnd(p);
+  }
+
+  /** The board is clear and its arrows have left: time back, burst, next board. */
+  private rushCleared(p: Play): void {
+    const r = p.rush as RushState;
+    if (r.ended) return;
+    r.boards++;
+    r.index++;
+    r.left = Math.min(RUSH_CAP_MS, r.left + RUSH_BONUS_MS);
+    this.view.clearBurst();
+    this.sfx.opened();
+    this.native.haptic('win');
+    this.ui.note(t('rush.clear'), 1200, 'bonus');
+    this.rushNext(p);
+    this.rushHud(p);
+  }
+
+  private rushTick(): void {
+    const p = this.play;
+    const r = p ? p.rush : undefined;
+    if (!p || !r || r.ended) return;
+    const now = performance.now();
+    const dt = Math.min(250, Math.max(0, now - r.last));
+    r.last = now;
+    if (document.hidden || this.ui.modalOpen || p.done || dt <= 0) return;
+    r.left -= dt;
+    if (r.left <= 0) {
+      r.left = 0;
+      this.rushHud(p);
+      this.rushEnd(p);
+      return;
+    }
+    this.rushHud(p);
+    const sec = Math.ceil(r.left / 1000);
+    if (r.left <= 10000 && sec !== this.rushSec) {
+      this.rushSec = sec;
+      if (!calm()) this.sfx.clockTick(); // soft tick, quiet when calm
+    }
+  }
+
+  /** Starts (or restarts) the clock loop; it stops whenever the app is hidden. */
+  private rushResume(): void {
+    const p = this.play;
+    if (!p || !p.rush || p.rush.ended || document.hidden || this.rushTimer) return;
+    p.rush.last = performance.now();
+    this.rushTimer = window.setInterval(() => this.rushTick(), 100);
+  }
+
+  private rushPause(): void {
+    if (this.rushTimer) window.clearInterval(this.rushTimer);
+    this.rushTimer = 0;
+  }
+
+  /** Leaves Blitz mode (home, another board, a new run): stops the clock and puts the hearts back. */
+  private rushStop(): void {
+    this.rushPause();
+    this.rushSec = 0;
+    this.ui.endClock();
+  }
+
+  private rushEnd(p: Play): void {
+    const r = p.rush as RushState;
+    if (r.ended) return;
+    r.ended = true;
+    p.over = true;
+    this.rushPause();
+    const s = this.store.data;
+    const before = s.rush.best;
+    const record = r.score > before;
+    if (record) s.rush.best = r.score;
+    s.rush.runs++;
+    s.ads.since++; // a finished run counts like one win for the ad rule (ads only between runs)
+    this.store.save();
+    this.trace(`rush end: score ${r.score}, boards ${r.boards}, combo ${r.bestCombo}${record ? ', record' : ''}`);
+    this.sfx.fail();
+    this.native.haptic('win');
+    if (record) this.view.celebrate();
+    window.setTimeout(() => {
+      if (this.play !== p) return;
+      const lines = [t('rush.score', { n: r.score }), t('rush.boards', { n: r.boards }), t('rush.combo', { n: r.bestCombo })];
+      lines.push(record ? t('rush.record') : t('rush.prevbest', { n: s.rush.best }));
+      this.ui.modal({
+        title: t('rush.title'),
+        lines,
+        actions: [
+          { label: t('rush.again'), kind: 'primary', run: () => void this.rushAgain() },
+          {
+            label: t('win.share'),
+            icon: ICON.share,
+            keepOpen: true,
+            run: () => this.native.share(t('rush.share', { n: r.score, b: r.boards, c: r.bestCombo, url: STORE_URL })),
+          },
+          { label: t('win.home'), run: () => this.showHome() },
+        ],
+        onDismiss: () => this.showHome(),
+      });
+    }, record && !calm() ? 900 : 450);
+  }
+
+  private async rushAgain(): Promise<void> {
+    await this.adBreak();
+    this.beginRush();
+  }
+
   private hint(): void {
     const p = this.play;
-    if (!p || p.done || p.over) return;
-    this.sfx.unlock();
+    if (!p || p.done || p.over || p.rush) return; // 2.0.1: no hints in Blitz
+    this.unlock();
     const cur = this.view.hint;
     if (cur >= 0 && p.board.get(cur) && p.board.canLeave(cur)) {
       this.sfx.hint();
@@ -873,7 +1148,7 @@ class Game {
         window.setTimeout(attempt, 3000);
         return;
       }
-      void this.native.rewarded('test').then((ok) => this.trace('test video: ' + (ok ? 'earned' : 'not earned')));
+      void this.ad(() => this.native.rewarded('test')).then((ok) => this.trace('test video: ' + (ok ? 'earned' : 'not earned')));
     };
     window.setTimeout(attempt, delaySeconds * 1000);
   }
@@ -906,7 +1181,7 @@ class Game {
               label: t('hint.watch', { n: HINTS_PER_VIDEO }),
               kind: 'primary',
               run: () => {
-                void this.native.rewarded('hint').then((ok) => {
+                void this.ad(() => this.native.rewarded('hint')).then((ok) => {
                   this.trace('video for hints: ' + (ok ? 'earned' : 'not earned'));
                   if (!ok) {
                     this.ui.toast(t('ad.unavailable'));

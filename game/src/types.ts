@@ -40,7 +40,11 @@ export type ShapeName =
   | 'frame'
   | 'cross'
   | 'arrow'
-  | 'blob';
+  | 'blob'
+  // 2.0.1: winter silhouettes for the daily challenge
+  | 'tree'
+  | 'snowflake'
+  | 'gift';
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
 

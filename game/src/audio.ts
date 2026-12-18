@@ -133,4 +133,9 @@ export class Sfx {
     this.tone(70, 0.6, 'square', 0.35, 0.02, 30);
     this.tone(900, 0.18, 'triangle', 0.2, 0, 200);
   }
+
+  /** 2.0.1: Blitz, last ten seconds: one quiet tick per second. */
+  clockTick(): void {
+    this.tone(1320, 0.05, 'sine', 0.1);
+  }
 }

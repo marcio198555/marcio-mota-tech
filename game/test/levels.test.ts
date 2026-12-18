@@ -6,6 +6,7 @@ declare const process: { argv: string[]; exit(code: number): never };
 import { makeLevel, makeDaily, levelParams } from '../src/levels';
 import { validateLevel, levelStats, Board } from '../src/board';
 import { solvesInTime } from '../src/special';
+import { winterDay } from '../src/season'; // 2.0.1:
 import { FULL_1_20, GEOM_LEVELS, GEOM_DAILIES } from './baseline';
 import type { Level } from '../src/types';
 
@@ -133,7 +134,7 @@ console.log('hints checked');
   }
   const gd = GEOM_DAILIES.split(' ');
   for (let d = 0; d <= 730; d++) {
-    if (geom(makeDaily(d)) !== gd[d]) fail(`daily ${d}: arrows moved`);
+    if (!winterDay(d) && geom(makeDaily(d)) !== gd[d]) fail(`daily ${d}: arrows moved`); // 2.0.1: winter days get a winter shape
     if (d % 40 === 0 && makeDaily(d, false).special) fail(`daily ${d}: special=false has special arrows`);
   }
   console.log('levels 1-20 identical to 1.2; geometry of 400 levels and 731 dailies unchanged');

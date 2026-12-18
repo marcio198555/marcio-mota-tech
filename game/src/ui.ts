@@ -6,6 +6,7 @@ import type { Save, Settings } from './store';
 import { heroHtml, mapHtml, missionsCardHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
 import { PALETTES, usablePalette } from './palettes';
+import { rushCardHtml } from './rush-ui'; // 2.0.1:
 
 export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings';
 
@@ -39,6 +40,7 @@ export interface Handlers {
   openTrophies(): void;
   openSettings(): void;
   openMissions(): void; // 2.0: journey
+  openRush(): void; // 2.0.1:
   home(): void;
   restart(): void;
   hint(): void;
@@ -157,7 +159,7 @@ export class UI {
     $(this.root, '#b-hint-label').textContent = t('game.hint');
   }
 
-  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean }): void {
+  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean; rush?: { open: boolean; best: number } }): void {
     const el = $(this.root, '#scr-home');
     el.innerHTML = `
 <div class="home">
@@ -174,6 +176,7 @@ export class UI {
     )}${info.streak > 1 ? ' · ' + esc(t('home.streak', { n: info.streak })) : ''}</small></span>${
       info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
     }</button>
+    ${info.rush ? rushCardHtml(info.rush) : ''}
     ${info.missions ? missionsCardHtml(info.save) : ''}
     <div class="row3">
       <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('journey.btn.map'))}</span></button>
@@ -187,6 +190,8 @@ export class UI {
     $(el, '#a-levels').addEventListener('click', () => this.h.openLevels());
     $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
     $(el, '#a-settings').addEventListener('click', () => this.h.openSettings());
+    const ru = el.querySelector('#a-rush'); // 2.0.1:
+    if (ru) ru.addEventListener('click', () => this.h.openRush());
     const mi = el.querySelector('#a-missions');
     if (mi) mi.addEventListener('click', () => this.h.openMissions());
   }
@@ -300,6 +305,7 @@ export class UI {
 <div class="scroll"><div class="settings">
   <div class="group">
     ${toggle('s-sound', t('settings.sound'), s.sound)}
+    ${toggle('s-music', t('settings.music'), s.music !== false)}
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
@@ -333,7 +339,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
-    for (const k of ['special', 'effects', 'praise'] as const) {
+    for (const k of ['music', 'special', 'effects', 'praise'] as const) { // 2.0.1: music
       $<HTMLInputElement>(el, '#s-' + k).addEventListener('change', (e) =>
         this.h.change({ [k]: (e.target as HTMLInputElement).checked } as Partial<Settings>),
       );
@@ -388,6 +394,40 @@ export class UI {
       void el.offsetWidth;
       el.classList.add('shake');
     }
+  }
+
+  /** 2.0.1: Blitz: the countdown takes the place of the hearts, the score the place of the level name. */
+  setClock(ms: number, score: number, mult: number): void {
+    const el = $(this.root, '#h-hearts');
+    const sec = Math.max(0, Math.ceil(ms / 1000));
+    const low = ms <= 10000;
+    if (!el.classList.contains('clock')) {
+      el.className = 'hearts clock';
+      this.root.classList.add('rushing');
+    }
+    const txt = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    if (el.textContent !== txt) el.innerHTML = `<b>${txt}</b>`;
+    el.classList.toggle('low', low);
+    el.setAttribute('aria-label', txt);
+    $(this.root, '#h-name').textContent = `⚡ ${score}`;
+    const tag = $(this.root, '#h-tag');
+    tag.textContent = mult > 1 ? `×${mult}` : '';
+    tag.className = mult > 1 ? 'tag expert' : 'tag none';
+  }
+
+  /** 2.0.1: back to the hearts (any normal board). */
+  endClock(): void {
+    const el = $(this.root, '#h-hearts');
+    if (el.classList.contains('clock')) el.className = 'hearts';
+    this.root.classList.remove('rushing');
+  }
+
+  /** 2.0.1: red flash of the countdown after a mistake. */
+  clockHit(): void {
+    const el = $(this.root, '#h-hearts');
+    el.classList.remove('hit');
+    void el.offsetWidth;
+    el.classList.add('hit');
   }
 
   setProgress(frac: number): void {

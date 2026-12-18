@@ -1,0 +1,94 @@
+/* 2.0.1: Blitz mode, bigger combo pop, music switch row */
+
+/* Countdown in the place of the hearts */
+.hearts.clock {
+  width: 80px;
+  justify-content: flex-end;
+  align-items: center;
+}
+.hearts.clock b {
+  display: inline-block;
+  min-width: 56px;
+  padding: 3px 0;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.1;
+  font-weight: 850;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.hearts.clock.low b {
+  color: var(--danger);
+  border-color: var(--danger);
+  animation: clockpulse 1s ease-in-out infinite;
+}
+.hearts.clock.hit b {
+  animation: clockhit 0.5s ease;
+  color: var(--danger);
+  border-color: var(--danger);
+  background: rgba(255, 70, 90, 0.2);
+}
+html[data-calm='1'] .hearts.clock.low b,
+html[data-calm='1'] .hearts.clock.hit b {
+  animation: none;
+}
+@keyframes clockpulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+@keyframes clockhit {
+  0% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* No restart and no hint during a Blitz run (they stay in place so the board does not move) */
+.rushing #b-restart,
+.rushing #b-hint {
+  visibility: hidden;
+  pointer-events: none;
+}
+.hud-note.bonus {
+  color: var(--ok);
+}
+.hud-note.big {
+  font-size: 19px;
+  font-weight: 900;
+}
+.hud-note.big.pop {
+  animation: notebig 0.4s ease;
+}
+html[data-calm='1'] .hud-note.big.pop {
+  animation: none;
+}
+@keyframes notebig {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* The Blitz card on the home screen */
+.rushcard.off {
+  opacity: 0.6;
+}
+.rushcard:not(.off) {
+  border-color: var(--accent2);
+}

@@ -58,6 +58,9 @@ interface Ripple {
   y: number;
   t0: number;
   color: string;
+  /** 2.0.1: size factor and life of big rings (board-clear burst). */
+  k?: number;
+  life?: number;
 }
 
 interface Spark {
@@ -71,7 +74,12 @@ interface Spark {
   life: number;
   color: string;
   size: number;
+  /** 2.0.1: a round dot (exit puff) instead of an arrow-head shaped confetti. */
+  dot?: boolean;
 }
+
+/** 2.0.1: no more than this many particles at a time. */
+const MAX_SPARKS = 40;
 
 const PAD = 14;
 /** Arrival wave: time for the wave to cross the board, and for one arrow to appear. */
@@ -757,10 +765,68 @@ export class BoardView {
     return this.exits.length > 0;
   }
 
+  /** 2.0.1: a few coloured dots fly out where an arrow leaves the board. */
+  private puff(x: number, y: number, dir: number, color: string, now: number): void {
+    if (calm()) return;
+    const n = Math.min(6, MAX_SPARKS - this.sparks.length);
+    const cs = this.cell * this.zoom;
+    const px = this.sx(x);
+    const py = this.sy(y);
+    const base = Math.atan2(DY[dir], DX[dir]);
+    for (let i = 0; i < n; i++) {
+      const ang = base + (Math.random() - 0.5) * 2.2;
+      const sp = 60 + Math.random() * 130;
+      this.sparks.push({
+        x: px,
+        y: py,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 20,
+        rot: 0,
+        vr: 0,
+        t0: now,
+        life: 340 + Math.random() * 180,
+        color,
+        size: Math.max(4, cs * 0.16) * (0.7 + Math.random() * 0.6),
+        dot: true,
+      });
+    }
+  }
+
+  /** 2.0.1: a bright ring and a fan of dots from the middle of the board (Blitz: a board was cleared). */
+  clearBurst(): void {
+    if (calm()) return;
+    const now = performance.now();
+    this.ripples.push({ x: this.level ? this.level.w / 2 : 0, y: this.level ? this.level.h / 2 : 0, t0: now, color: this.theme.spark[1] ?? '#fff', k: 7, life: 520 });
+    const colors = this.theme.spark;
+    const n = Math.min(24, MAX_SPARKS - this.sparks.length);
+    for (let i = 0; i < n; i++) {
+      const ang = (i / Math.max(1, n)) * Math.PI * 2 + Math.random() * 0.2;
+      const sp = 200 + Math.random() * 220;
+      this.sparks.push({
+        x: this.cx,
+        y: this.cy,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        rot: 0,
+        vr: 0,
+        t0: now,
+        life: 520 + Math.random() * 200,
+        color: colors[i % colors.length],
+        size: 5 + Math.random() * 4,
+        dot: true,
+      });
+    }
+    this.invalidate();
+  }
+
   celebrate(): void {
+    if (calm()) return; // 2.0.1: calm display: the winning dialog is enough
     const now = performance.now();
     const colors = this.theme.spark;
-    for (let i = 0; i < 46; i++) {
+    // 2.0.1: shock rings from the middle, then at most MAX_SPARKS confetti
+    this.ripples.push({ x: this.level ? this.level.w / 2 : 0, y: this.level ? this.level.h / 2 : 0, t0: now, color: colors[0], k: 8, life: 600 });
+    this.ripples.push({ x: this.level ? this.level.w / 2 : 0, y: this.level ? this.level.h / 2 : 0, t0: now + 120, color: colors[1] ?? '#fff', k: 12, life: 700 });
+    for (let i = 0; i < Math.min(40, MAX_SPARKS - this.sparks.length); i++) {
       const ang = Math.random() * Math.PI * 2;
       const sp = 140 + Math.random() * 360;
       this.sparks.push({
@@ -970,6 +1036,7 @@ export class BoardView {
         const hx = (e.a.cells[n - 1] % w) + 0.5 + DX[e.a.dir] * (e.steps + 0.5);
         const hy = Math.floor(e.a.cells[n - 1] / w) + 0.5 + DY[e.a.dir] * (e.steps + 0.5);
         this.ripples.push({ x: hx, y: hy, t0: now, color: e.color });
+        this.puff(hx, hy, e.a.dir, e.color, now); // 2.0.1:
       }
     }
     const wasFlying = this.exits.length > 0;
@@ -987,14 +1054,14 @@ export class BoardView {
     let hotBomb = false;
     if (!calm()) for (const a of board.arrows) if (a && board.bombLeft[a.id] >= 0 && board.bombLeft[a.id] <= 3) hotBomb = true;
 
-    this.ripples = this.ripples.filter((p) => now - p.t0 < 420);
+    this.ripples = this.ripples.filter((p) => now - p.t0 < (p.life ?? 420));
     for (const p of this.ripples) {
-      const u = (now - p.t0) / 420;
+      const u = (now - p.t0) / (p.life ?? 420);
       ctx.globalAlpha = (1 - u) * 0.7;
       ctx.strokeStyle = p.color;
       ctx.lineWidth = Math.max(1.5, cs * 0.09 * (1 - u));
       ctx.beginPath();
-      ctx.arc(this.sx(p.x), this.sy(p.y), cs * (0.2 + 0.75 * u), 0, Math.PI * 2);
+      ctx.arc(this.sx(p.x), this.sy(p.y), cs * (0.2 + 0.75 * u) * (p.k ?? 1), 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -1012,6 +1079,12 @@ export class BoardView {
       ctx.globalAlpha = Math.max(0, 1 - u * u);
       ctx.fillStyle = p.color;
       ctx.beginPath();
+      if (p.dot) {
+        ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
       ctx.moveTo(p.size, 0);
       ctx.lineTo(-p.size * 0.6, p.size * 0.62);
       ctx.lineTo(-p.size * 0.25, 0);
