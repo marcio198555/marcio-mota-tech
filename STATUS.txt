@@ -1,0 +1,13 @@
+sha=966ca25321f1468c077b2d9ae132b3f65e6cc171
+run=50460177695
+started=2026-12-19T07:31:21Z
+game=ok
+android=ok
+published=2026-12-19T07:35:21Z
+emulator_native=ok
+emulator=ok
+emulator_levels=19
+emulator_ad_breaks=2
+emulator_video=yes
+emulator_release_build=ok
+published=2026-12-19T07:43:42Z

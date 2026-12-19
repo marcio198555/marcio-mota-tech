@@ -1,0 +1,133 @@
+12-19 07:36:57.578  1329  1642 I Ads     : Parental control value is stale. Refreshing.
+12-19 07:36:57.578  1329  1642 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-19 07:36:57.578  1329  1642 I Ads     : Initialized AdMob in container 24.23.35 (190800-646585959)
+12-19 07:37:01.996  2690  2918 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+12-19 07:37:02.036  2690  2918 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 07:37:02.037  2690  2918 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 07:37:02.037  2690  2918 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 07:37:02.037  2690  2918 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+12-19 07:37:03.508  2690  2918 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+12-19 07:37:03.721  2690  2690 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:37:03.758  2690  2690 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:37:18.198  2690  2690 D Fletch  : page: [fletch] autoplay: start at level 1
+12-19 07:37:18.199  2690  2690 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-19 07:37:18.406  2690  2690 I Fletch  : ads: ready
+12-19 07:37:20.980  2690  2690 D Fletch  : page: [fletch] won level 1 stars=3
+12-19 07:37:22.065  2690  2690 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-19 07:37:24.310  2690  2690 D Fletch  : page: [fletch] won level 2 stars=3
+12-19 07:37:26.222  2690  2690 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-19 07:37:30.429  2690  2690 D Fletch  : page: [fletch] won level 3 stars=3
+12-19 07:37:31.209  2690  2690 D Fletch  : page: [fletch] ad break: start
+12-19 07:37:31.906  2690  2690 D Fletch  : page: [fletch] ad break: done
+12-19 07:37:31.906  2690  2690 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-19 07:37:36.198  2690  2690 D Fletch  : page: [fletch] won level 4 stars=3
+12-19 07:37:38.673  2690  2690 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+12-19 07:37:41.874  2690  2690 D Fletch  : page: [fletch] won level 5 stars=3
+12-19 07:37:42.143  2690  2690 I Fletch  : ads: break ad loaded
+12-19 07:37:42.143  2690  2690 I Fletch  : ads: video loaded
+12-19 07:37:42.846  2690  2690 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+12-19 07:37:46.088  1329  3770 I Ads     : Initialized AdMob in container 24.23.35 (190800-646585959)
+12-19 07:37:46.425  2690  2690 D Fletch  : page: [fletch] won level 6 stars=3
+12-19 07:37:47.126  2690  2690 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+12-19 07:37:52.246  2690  2690 D Fletch  : page: [fletch] won level 7 stars=3
+12-19 07:37:53.042  2690  2690 D Fletch  : page: [fletch] begin level 8: 6x8, 10 arrows
+12-19 07:37:57.790  2690  2690 D Fletch  : page: [fletch] won level 8 stars=3
+12-19 07:37:58.533  2690  2690 D Fletch  : page: [fletch] begin level 9: 6x8, 11 arrows
+12-19 07:38:03.776  2690  2690 D Fletch  : page: [fletch] won level 9 stars=3
+12-19 07:38:04.929  2690  2690 D Fletch  : page: [fletch] begin level 10: 9x13, 24 arrows
+12-19 07:38:15.343  2690  2690 D Fletch  : page: [fletch] won level 10 stars=3
+12-19 07:38:17.002  2690  2690 D Fletch  : page: [fletch] begin level 11: 7x9, 13 arrows
+12-19 07:38:22.701  2690  2690 D Fletch  : page: [fletch] won level 11 stars=3
+12-19 07:38:23.968  2690  2690 D Fletch  : page: [fletch] begin level 12: 7x9, 16 arrows
+12-19 07:38:31.154  2690  2690 D Fletch  : page: [fletch] won level 12 stars=3
+12-19 07:38:31.802  2690  2690 D Fletch  : page: [fletch] begin level 13: 7x10, 18 arrows
+12-19 07:38:39.946  2690  2690 D Fletch  : page: [fletch] won level 13 stars=3
+12-19 07:38:40.551  2690  2690 D Fletch  : page: [fletch] begin level 14: 7x10, 17 arrows
+12-19 07:38:48.437  2690  2690 D Fletch  : page: [fletch] won level 14 stars=3
+12-19 07:38:49.555  2690  2690 D Fletch  : page: [fletch] ad break: start
+12-19 07:38:50.296  2690  3051 I Fletch  : ads: break ad on screen
+12-19 07:39:52.813  2690  2690 D Fletch  : page: [fletch] ad break: done
+12-19 07:39:52.813  2690  2690 D Fletch  : page: [fletch] begin level 15: 8x11, 20 arrows
+12-19 07:40:00.529  2690  2690 I Fletch  : ads: break ad loaded
+12-19 07:40:01.354  2690  2690 D Fletch  : page: [fletch] won level 15 stars=3
+12-19 07:40:02.526  2690  2690 D Fletch  : page: [fletch] begin level 16: 8x11, 18 arrows
+12-19 07:40:10.491  2690  2690 D Fletch  : page: [fletch] won level 16 stars=3
+12-19 07:40:11.176  2690  2690 D Fletch  : page: [fletch] ad break: start
+12-19 07:40:11.349  2690  3052 I Fletch  : ads: break ad on screen
+12-19 07:40:31.482  2690  2690 D Fletch  : page: [fletch] ad break: done
+12-19 07:40:31.512  2690  2690 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+12-19 07:40:36.046  2690  2690 I Fletch  : ads: break ad loaded
+12-19 07:40:38.674  2690  2690 D Fletch  : page: [fletch] won level 17 stars=3
+12-19 07:40:39.772  2690  2690 D Fletch  : page: [fletch] begin level 18: 8x12, 14 arrows
+12-19 07:40:46.187  2690  2690 D Fletch  : page: [fletch] won level 18 stars=3
+12-19 07:40:46.883  2690  2690 D Fletch  : page: [fletch] begin level 19: 8x10, 14 arrows
+12-19 07:40:53.396  2690  2690 D Fletch  : page: [fletch] won level 19 stars=3
+12-19 07:40:54.020  2690  2690 D Fletch  : page: [fletch] begin level 20: 10x14, 19 arrows
+12-19 07:41:01.538  2840  2840 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-19 07:41:04.058  5389  5488 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+12-19 07:41:04.077  5389  5488 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 07:41:04.077  5389  5488 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 07:41:04.077  5389  5488 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 07:41:04.077  5389  5488 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+12-19 07:41:04.699  5389  5488 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+12-19 07:41:04.702  5389  5389 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:41:04.722  5389  5389 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:41:07.874  5389  5389 I Fletch  : ads: ready
+12-19 07:41:12.899  5389  5389 D Fletch  : page: [fletch] test video: ready=false try=1
+12-19 07:41:13.042  5389  5389 D Fletch  : page: [fletch] test video: ready=false try=2
+12-19 07:41:16.107  5389  5389 D Fletch  : page: [fletch] test video: ready=false try=3
+12-19 07:41:19.375  5389  5389 D Fletch  : page: [fletch] test video: ready=false try=4
+12-19 07:41:22.651  5389  5389 D Fletch  : page: [fletch] test video: ready=false try=5
+12-19 07:41:24.636  5389  5389 I Fletch  : ads: break ad loaded
+12-19 07:41:24.636  5389  5389 I Fletch  : ads: video loaded
+12-19 07:41:25.520  5389  5389 D Fletch  : page: [fletch] test video: ready=true try=6
+12-19 07:41:25.976  5389  5520 I Fletch  : ads: video on screen
+12-19 07:42:21.914  5389  5389 D Fletch  : page: [fletch] test video: earned
+12-19 07:42:26.060  5389  5389 I Fletch  : ads: video loaded
+12-19 07:42:41.442  5800  5866 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+12-19 07:42:41.456  5800  5866 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 07:42:41.456  5800  5866 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 07:42:41.456  5800  5866 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 07:42:41.456  5800  5866 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+12-19 07:42:42.184  5800  5866 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+12-19 07:42:42.187  5800  5800 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:42:42.204  5800  5800 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:42:44.959  5800  5800 I Fletch  : ads: ready
+12-19 07:42:52.345  5800  5800 D Fletch  : page: [fletch] open from outside: daily
+12-19 07:42:54.851  5800  5800 I Fletch  : ads: video loaded
+12-19 07:42:54.922  5800  5800 I Fletch  : ads: break ad loaded
+12-19 07:42:55.626  5837  5837 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-19 07:42:57.607  6034  6093 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+12-19 07:42:57.642  6034  6093 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 07:42:57.643  6034  6093 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 07:42:57.643  6034  6093 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 07:42:57.643  6034  6093 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+12-19 07:42:58.222  6034  6034 D Fletch  : page: [fletch] open from outside: continue
+12-19 07:42:58.230  6034  6034 D Fletch  : page: [fletch] begin level 20: 10x14, 19 arrows
+12-19 07:42:58.355  6034  6093 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+12-19 07:43:01.774  6034  6034 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:43:01.787  6034  6034 I Fletch  : ads: ready
+12-19 07:43:01.810  6034  6034 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:43:05.064  6034  6034 I Fletch  : ads: video loaded
+12-19 07:43:05.070  6034  6034 I Fletch  : ads: break ad loaded
+12-19 07:43:06.440  6061  6061 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-19 07:43:08.303  6211  6277 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+12-19 07:43:08.311  6211  6277 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 07:43:08.311  6211  6277 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 07:43:08.312  6211  6277 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 07:43:08.312  6211  6277 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+12-19 07:43:09.214  6211  6277 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+12-19 07:43:11.737  6211  6211 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:43:11.756  6211  6211 I Fletch  : ads: ready
+12-19 07:43:11.843  6211  6211 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:43:23.053  6427  6518 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+12-19 07:43:23.057  6427  6518 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 07:43:23.057  6427  6518 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 07:43:23.057  6427  6518 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 07:43:23.057  6427  6518 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+12-19 07:43:23.228  6427  6518 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+12-19 07:43:23.236  6427  6427 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:43:23.238  6427  6427 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-19 07:43:25.969  6427  6427 I Fletch  : ads: ready
+12-19 07:43:36.543  6427  6427 I Fletch  : ads: video loaded
+12-19 07:43:36.554  6427  6427 I Fletch  : ads: break ad loaded

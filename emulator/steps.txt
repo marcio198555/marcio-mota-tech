@@ -1,0 +1,28 @@
+[07:36:54] android 15 (api 35)
+[07:36:54] webview versionName=124.0.6367.219
+[07:36:55] screen Physical size: 1080x2400 Physical density: 420
+Performing Streamed Install
+Success
+[07:36:57] start: the game plays by itself
+Starting: Intent { cmp=com.motagames.arrows.dev/com.motagames.arrows.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.motagames.arrows.dev/com.motagames.arrows.MainActivity
+TotalTime: 6902
+WaitTime: 6909
+Complete
+[07:39:44] ad break on screen (#1)
+[07:40:26] ad break on screen (#2)
+[07:41:02] ad breaks seen: 2
+[07:41:02] restart: ask for a rewarded video
+[07:41:28] rewarded video on screen
+[07:42:28] leave the app and come back
+[07:42:40] 2.0.1 native features
+[07:42:52] app shortcuts published (daily, continue)
+[07:42:56] daily shortcut (app running): daily screen opened
+[07:43:07] continue shortcut (cold start): level opened
+[07:43:14] the daily reminder notification is shown
+[07:43:14] the next reminder alarm is set
+[07:43:22] back on the home screen: the game went to the background (Android's own back behaviour)
+[07:43:22] release build: install and start
+[07:43:41] levels finished: 19, ad breaks shown: 2, rewarded video shown: yes
