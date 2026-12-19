@@ -130,7 +130,7 @@ export function rushResultHtml(r: RushResult): string {
   ${badge}
   <div class="rush-stats">
     <div><b>${r.boards}</b><small>${esc(t('rush.boards'))}</small></div>
-    <div><b>×${r.combo}</b><small>${esc(t('rush.combo'))}</small></div>
+    <div><b>${r.combo > 0 ? "×" + r.combo : "—"}</b><small>${esc(t('rush.combo'))}</small></div>
   </div>
 </div>`;
 }

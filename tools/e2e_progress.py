@@ -212,7 +212,8 @@ def main():
         page.wait_for_timeout(250)
         txt = page.inner_text('#scr-stats')
         check(ev("__g.ui.current") == 'stats' and 'Statistics' in txt, 'statistics open from home')
-        check('Levels cleared' in txt and 'Time played' in txt and 'Best streak' in txt and 'Bombs defused' in txt, 'statistics show the expected lines')
+        # The bomb line shows its count once a bomb was defused, else "from level 61" (depends on the day's daily).
+        check('Levels cleared' in txt and 'Time played' in txt and 'Best streak' in txt and ('Bombs defused' in txt or '61' in txt), 'statistics show the expected lines')
         lv = ev("Object.keys(__g.store.data.stars).filter(k => __g.store.data.stars[k] > 0).length")
         check(page.inner_text('.st-hero .st-tile:first-child b') == str(lv), 'levels cleared counts the saved progress (%d)' % lv)
         a0 = ev("__g.store.data.stats.arrows")

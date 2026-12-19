@@ -94,7 +94,7 @@ export function missionsPanelHtml(s: Save): string {
           ? `<button class="mbtn primary m-claim" data-claim="${i}"><span>${esc(t('journey.claim'))} 💡+1</span></button>`
           : `<span class="m-n">${Math.min(m.have, m.goal)}/${m.goal}</span>`;
       return `<div class="mrow${m.claimed ? ' got' : ''}"><span class="m-ic">${MISSION_EMOJI[m.kind] ?? '🎯'}</span><span class="m-txt"><b>${esc(
-        t('journey.mission.' + m.kind, { n: m.goal }),
+        t('journey.mission.' + m.kind + (m.goal === 1 && (m.kind === 'perfect' || m.kind === 'defuse') ? '.one' : ''), { n: m.goal }), // 2.0.1: singular
       )}</b><span class="wbar"><i style="width:${pct}%"></i></span></span>${act}</div>`;
     })
     .join('');

@@ -682,3 +682,14 @@ html[data-theme='light'] .tkind .k-bomb {
     font-size: 11px;
   }
 }
+
+/* 2.0.1: QA fixes — readable gold lines in the light theme, backup rows keep the chevron on the right. */
+html[data-theme='light'] .sheet .lines li.gain {
+  color: #8a5a00;
+}
+.s-backup .rowi {
+  flex-wrap: nowrap;
+}
+.s-backup .rowi > span {
+  flex: 1 1 0;
+}
