@@ -1008,3 +1008,7 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 ## 17.12.2026 (tâche de 10 h 19) — accès Instagram toujours expiré (4e jour) : rien publié ; réserve inchangée
 - **Publication impossible** : contrôle de l'accès avec `vidiq_instagram_my_post_analytics` avant de publier : « access expired or been revoked », alors que `canPublish` dit toujours `true`. Aucune entrée tentée, donc aucune passée en « erreur ». Notification et message envoyés à Marcio. Aucun chiffre disponible.
 - File : 6 en attente (day136 à day141), donc pas de nouvelle vidéo (seuil : moins de 6). À 2 par jour, il faut 3 jours pour les publier : après le 24.12, refaire plutôt que publier ce qui reste (sujets « pour Noël », prix datés du 14 au 16.12).
+
+## 20.12.2026 (tâche de 10 h 19, dimanche) — accès Instagram toujours expiré : rien publié ; réserve inchangée
+- `vidiq_social_account_list` dit maintenant `connectionActive: false` et `canPublish: false` (avant, il disait encore `true`) ; `vidiq_instagram_my_post_analytics` : « access expired or been revoked ». Aucune entrée tentée, donc aucune passée en « erreur ». Message et notification envoyés à Marcio : reconnecter Instagram dans vidIQ. Aucun chiffre disponible.
+- File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Rappel : les sujets disent « pour Noël » et les prix datent du 14 au 16.12 ; si l'accès revient après le 24.12, refaire plutôt que publier ce qui reste.
