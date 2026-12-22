@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Fletch is made</title>
+<meta name="description" content="Who makes the arrow puzzle Fletch, what the AI assistant Claude did, and what is original in it.">
+<link rel="canonical" href="https://marcio198555.github.io/made/">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="How Fletch is made">
+<meta property="og:image" content="https://marcio198555.github.io/img/og.jpg">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12163c; color: #e9ebfb; font: 18px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  main { max-width: 660px; margin: 0 auto; padding: 28px 20px 64px; }
+  img { display: block; width: 100%; height: auto; border-radius: 22px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 28px 0 14px; }
+  h2 { font-size: 21px; margin: 30px 0 6px; }
+  p, ul { margin: 0 0 14px; }
+  ul { padding-left: 22px; }
+  a { color: #ffd45e; }
+  a:focus-visible { outline: 3px solid #ffd45e; outline-offset: 3px; border-radius: 6px; }
+  .go { display: inline-block; margin-top: 18px; padding: 13px 26px; border-radius: 99px; background: linear-gradient(180deg, #ffd873, #ffb02e); color: #2b1c00; font-weight: 800; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <a href="/"><img src="/img/og.jpg" width="1200" height="630" alt="Fletch: a clay fox beside an arrow board that hides its picture"></a>
+  <h1>How Fletch is made</h1>
+  <p>Fletch is made by one person, Marcio, in Switzerland, with the AI assistant Claude (Anthropic).</p>
+  <h2>What Claude did</h2>
+  <ul>
+    <li><b>Code:</b> the game itself, in TypeScript with HTML5 canvas and WebGL, without a game engine.</li>
+    <li><b>Pictures:</b> the program that models the clay landscapes and the clay figures. They are calculated from shapes and light, not made by an image generator.</li>
+    <li><b>Sound:</b> the sounds and the music are played by code, not recorded.</li>
+    <li><b>Words:</b> most of the texts and the translations.</li>
+  </ul>
+  <h2>What people did</h2>
+  <p>The idea, the choices and the direction are Marcio's. He decides what goes in, what is thrown away and when a version is ready.</p>
+  <h2>While you play</h2>
+  <p>No AI runs in the game. The boards are made by the game's own rules, and before a version goes out an automatic test solves the 400 levels, a year of daily boards and all the hidden pictures.</p>
+  <h2>With thanks</h2>
+  <p>The shapes of the hidden pictures are based on Noto Emoji by Google (Apache License 2.0). The tunes of the winter boards are traditional carols.</p>
+  <a class="go" href="/play/">Play Fletch</a>
+</main>
+</body>
+</html>

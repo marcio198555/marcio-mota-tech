@@ -34,7 +34,7 @@ def main():
         browser = pw.chromium.launch(args=GL)
 
         def page(*scripts, small=True):
-            ctx = browser.new_context(viewport={'width': 240, 'height': 400} if small else {'width': 412, 'height': 915}, device_scale_factor=1, has_touch=True)
+            ctx = browser.new_context(viewport={'width': 240, 'height': 400} if small else {'width': 412, 'height': 915}, device_scale_factor=1 if small else 2.5, has_touch=True)
             pg = ctx.new_page()
             pg.errors = []
             pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -44,13 +44,16 @@ def main():
             pg.goto(URL)
             return pg
 
-        state = """() => { const c = __g.view.clay; return { ready: c.ready, w: c.canvas.width, scale: c.scale, stopped: c.stopped, guard: localStorage.getItem('fletch.3d'), asked: window.__asked || 0 }; }"""
+        state = """() => { const c = __g.view.clay; return { lite: document.documentElement.dataset.lite || '', dpr: __g.view.canvas.width / __g.view.canvas.clientWidth, ready: c.ready, w: c.canvas.width, scale: c.scale, stopped: c.stopped, guard: localStorage.getItem('fletch.3d'), asked: window.__asked || 0 }; }"""
         drawn = """() => { const g = __g, c = document.getElementById('clay'), u = document.getElementById('under'), b = document.getElementById('board'); return { board: g.play.board.remaining, tiles: c.width > 1 }; }"""
 
         print('no graphics chip')
-        pg = page()
+        pg = page(small=False)
         pg.wait_for_timeout(900)
         s = pg.evaluate(state)
+        check(s['lite'] == '1' and s['dpr'] <= 1.26, 'the light way of drawing: %s' % s)
+        land = pg.evaluate("() => { const c = document.querySelector('canvas.bd-pic'), i = document.querySelector('img.bd-pic'); return [c && c.classList.contains('on'), c && c.width, i.hidden, i.getAttribute('src')]; }")
+        check(land == [True, 360, True, None], 'a small landscape instead of the big one: %s' % land)
         check(not s['ready'] and s['w'] == 1 and s['stopped'], 'flat arrows, and no memory for the 3D view: %s' % s)
         check(s['guard'] is None, 'this is no accident: nothing is counted')
         pg.evaluate("__g.begin('level', 5, 0)")
@@ -67,7 +70,7 @@ def main():
         pg.evaluate("__g.begin('level', 5, 0)")
         pg.wait_for_timeout(1500)
         s = pg.evaluate(state)
-        check(s['ready'] and s['w'] == 240 and s['scale'] == 1, '3D arrows at full size: %s' % s)
+        check(s['ready'] and s['w'] == 240 and s['scale'] == 1 and not s['lite'], '3D arrows at full size: %s' % s)
         pg.wait_for_function("localStorage.getItem('fletch.3d') === null", timeout=20000)
         check(True, 'after some seconds of pictures the start is no longer counted')
         pg.evaluate("document.getElementById('clay').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
@@ -91,6 +94,12 @@ def main():
                 break
         check(0.5 in seen, 'first half of the pixels: %s' % sorted(set(seen)))
         check(s['stopped'] and s['w'] == 1, 'then flat arrows: %s' % s)
+        check(not s['lite'], 'the phone draws fast enough otherwise: nothing else changes')
+        pg.evaluate("(() => { const v = __g.view; let t = performance.now(); for (let i = 0; i < 40; i++) v.pace(t += 110, true); })()")
+        pg.wait_for_timeout(700)
+        s = pg.evaluate(state)
+        check(s['lite'] == '1', 'pictures still come too slowly: the light way')
+        pg.screenshot(path='/tmp/lite.png')
         check(not pg.errors, 'no error: %s' % pg.errors[:2])
         pg.context.close()
 

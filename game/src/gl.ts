@@ -13,6 +13,8 @@
 // - the first pictures are timed: a slow chip gets fewer pixels, then flat arrows;
 // - if the app dies twice in a row while the 3D view starts, the next starts do without it.
 
+import { goLite } from './lite';
+
 const FLOATS = 16;
 const MAX = 1600;
 const NO_CHIP = /swiftshader|llvmpipe|softpipe|software|emulator|basic render/i;
@@ -191,6 +193,7 @@ export class ClayArrows {
     if (!keep) {
       if (!this.mayStart()) {
         this.stopped = true;
+        goLite();
         return;
       }
       document.addEventListener('visibilitychange', () => {
@@ -233,13 +236,20 @@ export class ClayArrows {
     this.lastKey = '';
     try {
       const gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: this.keep, failIfMajorPerformanceCaveat: !this.keep });
-      if (!gl || gl.isContextLost()) return;
+      if (!gl) {
+        // An older phone with a chip still shows sharp flat arrows; without any chip, the light way.
+        if (!this.keep && !document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true })) goLite();
+        if (!this.keep) this.fine();
+        return;
+      }
+      if (gl.isContextLost()) return;
       if (!this.keep) {
         const info = gl.getExtension('WEBGL_debug_renderer_info');
         if (NO_CHIP.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) {
           this.gl = gl;
           this.off();
           this.fine();
+          goLite();
           return;
         }
       }

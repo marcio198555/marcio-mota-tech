@@ -16,6 +16,7 @@ import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit, on } from './events';
+import { onLite } from './lite'; // 2.1
 import { calm, setCalm } from './motion';
 import { detectLanguage, language, setLanguage, stop, t } from './i18n';
 import './locales';
@@ -169,6 +170,12 @@ class Game {
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => this.ui.arrived();
+    onLite(() => {
+      this.layout();
+      this.backdropFx.sync();
+      this.snowFx.sync();
+      this.screenFx();
+    });
     // 2.0.1 PROGRESS: streak shield and repair, friend codes, statistics, chests, backup
     this.progress = new Progress({
       store: this.store,

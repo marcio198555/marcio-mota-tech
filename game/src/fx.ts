@@ -2,6 +2,7 @@
 // for the light winter snow. At most `max` shapes, ~30 images a second, nothing
 // runs when calm() is on, when the screen is hidden or when the layer is off.
 
+import { dprUpTo, lite } from './lite'; // 2.1
 import { calm } from './motion';
 import type { Motif } from './worlds';
 
@@ -88,7 +89,7 @@ export class Fx {
   resize(): void {
     const w = this.canvas.clientWidth || 360;
     const h = this.canvas.clientHeight || 640;
-    const k = Math.min(window.devicePixelRatio || 1, 2); // 2.1: small things stay crisp on dense screens
+    const k = dprUpTo(2); // 2.1: small things stay crisp on dense screens
     if (w !== this.w || h !== this.h || this.canvas.width !== Math.round(w * k)) {
       this.w = w;
       this.h = h;
@@ -106,7 +107,7 @@ export class Fx {
 
   /** Call after anything that may change whether it is allowed to run. */
   sync(): void {
-    const go = this.wanted && !calm() && !document.hidden && this.n > 0;
+    const go = this.wanted && !calm() && !lite() && !document.hidden && this.n > 0;
     if (go && !this.running) {
       this.running = true;
       this.last = 0;

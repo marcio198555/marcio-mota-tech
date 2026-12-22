@@ -5,6 +5,7 @@ import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
 import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
+import { dprUpTo, goLite } from './lite'; // 2.1
 import { calm } from './motion';
 import { TINTS, drawBomb, drawHand, drawKey, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY; 2.1: drawHand
 import { chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
@@ -361,7 +362,7 @@ export class BoardView {
     const r = this.canvas.getBoundingClientRect();
     this.vw = Math.max(1, r.width);
     this.vh = Math.max(1, r.height);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 4); // 2.1: as sharp as the screen, up to 4K
+    this.dpr = dprUpTo(4); // 2.1: as sharp as the screen, up to 4K
     const w = Math.round(this.vw * this.dpr);
     const h = Math.round(this.vh * this.dpr);
     if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -945,10 +946,10 @@ export class BoardView {
     }
   }
 
-  /** 2.1: a phone that cannot follow gets fewer pixels in 3D (the picture stays the same), and flat arrows as a last resort. */
+  /** 2.1: a phone that cannot follow gets fewer pixels in 3D, then flat arrows, then the light way of drawing. */
   private pace(now: number, moving: boolean): void {
     const clay = this.clay;
-    if (!clay || clay.keep || !clay.ready) return;
+    if (!clay || clay.keep) return;
     const dt = now - this.paceT;
     this.paceT = moving ? now : 0;
     if (!moving || dt <= 0 || dt > 1500) return;
@@ -957,7 +958,9 @@ export class BoardView {
     const mean = this.paceSum / this.paceN;
     this.paceSum = this.paceN = 0;
     if (mean < 26) return;
-    if (clay.scale > 0.5 || mean > 45) this.lighter(mean > 90);
+    if (clay.ready) {
+      if (clay.scale > 0.5 || mean > 45) this.lighter(mean > 90);
+    } else if (mean > 45) goLite();
   }
 
   /** Fewer pixels for the 3D view; `much`: half of them at once. Already at the smallest: flat arrows. */

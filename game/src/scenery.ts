@@ -2,6 +2,8 @@
 // files next to the page (assets/worlds/<id>.webp, <id>-day.webp for the light theme), loaded when a world
 // is shown; without them its colours stay.
 
+import { lite } from './lite';
+
 export function sceneryUrl(id: string, mode: 'dark' | 'light'): string {
   return `assets/worlds/${id}${mode === 'light' ? '-day' : ''}.webp`;
 }
@@ -17,10 +19,41 @@ export function showScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
   const img = box.querySelector('.bd-pic') as HTMLImageElement | null;
   if (!img) return;
   const url = sceneryUrl(id, mode);
+  if (lite()) {
+    small(box, img, url);
+    return;
+  }
   if (img.dataset.url === url) return;
   img.dataset.url = url;
   img.classList.remove('on');
   img.onload = () => img.classList.add('on');
   img.onerror = () => img.classList.remove('on');
   img.src = url;
+}
+
+/** The light way: the landscape on a small canvas, which costs a slow phone much less than the big picture. */
+function small(box: HTMLElement, img: HTMLImageElement, url: string): void {
+  let c = box.querySelector('canvas.bd-pic') as HTMLCanvasElement | null;
+  if (!c) {
+    c = document.createElement('canvas');
+    c.className = 'bd-pic';
+    c.width = 360;
+    c.height = 720;
+    img.after(c);
+    img.classList.remove('on');
+    img.removeAttribute('src');
+    img.hidden = true;
+  }
+  if (c.dataset.url === url) return;
+  c.dataset.url = url;
+  c.classList.remove('on');
+  const canvas = c;
+  const big = new Image();
+  big.decoding = 'async';
+  big.onload = () => {
+    if (canvas.dataset.url !== url) return;
+    canvas.getContext('2d')?.drawImage(big, 0, 0, canvas.width, canvas.height);
+    canvas.classList.add('on');
+  };
+  big.src = url;
 }
