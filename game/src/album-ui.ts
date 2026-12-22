@@ -137,7 +137,8 @@ function runTeaser(canvas: HTMLCanvasElement): void {
   let last: Arrow | null = null;
   let n = 0;
   const step = () => {
-    if (!canvas.isConnected || n++ >= TEASER_MOVES) return;
+    // The dialog was closed: its board stops too (a hidden element has no box).
+    if (!canvas.isConnected || !canvas.getClientRects().length || n++ >= TEASER_MOVES) return;
     const a = niceMove(board, last);
     if (!a) return;
     const steps = board.probe(a.id).steps;

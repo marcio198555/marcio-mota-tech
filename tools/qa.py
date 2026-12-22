@@ -18,15 +18,12 @@ OVERFLOW = """() => {
   const all = document.querySelectorAll('#app *');
   for (const el of all) {
     if (el.id === 'board' || el.tagName === 'CANVAS' || el.tagName === 'svg' || el.closest('svg')) continue;
+    const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+    if (!own || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
     const st = getComputedStyle(el);
-    if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) continue;
+    if (Number(st.opacity) === 0) continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
-    let hiddenParent = false;
-    for (let p = el.parentElement; p; p = p.parentElement) { const ps = getComputedStyle(p); if (ps.display === 'none' || ps.visibility === 'hidden') { hiddenParent = true; break; } }
-    if (hiddenParent) continue;
-    const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
-    if (!own) continue;
     const text = el.textContent.trim().slice(0, 40);
     let clipped = false;
     for (let p = el.parentElement; p && p.id !== 'app'; p = p.parentElement) {
@@ -39,7 +36,7 @@ OVERFLOW = """() => {
     if (el.id === 'h-name' && r.height > 30) { bad.push('level name on two lines: ' + text); continue; }
     if (r.right > vw + 1 || r.left < -1) bad.push('outside screen: ' + text);
     else if (el.scrollWidth > el.clientWidth + 1 && st.overflowX !== 'visible') bad.push('cut off: ' + text);
-    else if (r.bottom > vh + 1 && !el.closest('.scroll, #scr-levels, #scr-settings, #scr-daily, #sheet')) bad.push('below screen: ' + text);
+    else if (r.bottom > vh + 1 && !el.closest('.scroll, #scr-levels, #scr-settings, #scr-daily, #scr-album, #sheet')) bad.push('below screen: ' + text);
   }
   return bad;
 }"""
@@ -65,7 +62,14 @@ def main():
                     for b in ev(OVERFLOW):
                         problems.append(f'{lang} {w}x{h} [{name}] {b}')
 
-                check('home')
+                check('first launch')  # 2.1: a new player starts on level 1
+                ev("__g.showHome()"); check('home of a new player')
+                for lv in (4, 6, 30):
+                    ev("n => __g.setSave({ level: n, pics: n > 6 ? { 1: 3, 2: 2 } : {} })", lv); check('home at level %d' % lv)
+                ev("__g.album()"); check('album')
+                ev("__g.picture(3)"); check('picture')
+                ev("__g.solve(1)"); page.wait_for_selector('#modal:not(.hidden) #sheet h2', timeout=6000); check('picture win')
+                ev("__g.ui.closeModal(false); __g.setSave({ level: 1, pics: {} })")
                 ev("__g.store.data.daily.streak = 12; __g.store.data.daily.best = 31; __g.store.data.daily.last = __g.today() - 1")
                 ev("__g.begin('level', 1, 0)"); check('level 1 tip')
                 ev("__g.begin('level', 2, 0)"); check('level 2 tip')
