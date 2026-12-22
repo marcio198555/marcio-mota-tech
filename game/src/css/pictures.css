@@ -510,7 +510,7 @@ html[data-calm='1'] .pcard.is-new::after {
   align-items: center;
 }
 .hcard > b {
-  font-size: 16px;
+  font-size: min(16px, 4.1vw);
   font-weight: 800;
   line-height: 1.25;
 }

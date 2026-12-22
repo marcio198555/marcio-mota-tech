@@ -257,6 +257,12 @@ export class BoardView {
         this.stillSign = '';
         this.invalidate();
       };
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        clay.again();
+        this.stillSign = '';
+        this.invalidate();
+      });
     }
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     canvas.addEventListener('pointermove', (e) => this.move(e));

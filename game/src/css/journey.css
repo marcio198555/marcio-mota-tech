@@ -301,7 +301,7 @@ html[data-calm='1'] .hud-note.pop {
   color: var(--muted);
 }
 .w-txt b {
-  font-size: 19px;
+  font-size: min(19px, 5vw);
   font-weight: 850;
   overflow: hidden;
   text-overflow: ellipsis;

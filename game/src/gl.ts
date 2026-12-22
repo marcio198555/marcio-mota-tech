@@ -235,6 +235,11 @@ export class ClayArrows {
     this.stopped = true;
   }
 
+  /** The next flush() draws, even if nothing changed: a phone may drop the picture of an app that was in the background. */
+  again(): void {
+    this.lastKey = '';
+  }
+
   begin(): void {
     this.n = 0;
   }
