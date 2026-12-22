@@ -48,6 +48,8 @@ const PROGS: readonly (readonly number[])[] = [
 export function moodOf(key: string): Mood {
   if (key === 'rush') return { root: 261.63, bpm: 104, minor: false, prog: [0, 3, 4, 2], density: 0.62, bright: 3600, bell: 0.3, pulse: true, pad: 0.8 };
   if (key === 'daily') return { root: 293.66, bpm: 74, minor: false, prog: [0, 4, 3, 1], density: 0.42, bright: 2600, bell: 0.55, pulse: false, pad: 0.9 };
+  // 2.1: winter boards: only soft chords in G, the arrows themselves play the carol.
+  if (key === 'winter') return { root: 196, bpm: 60, minor: false, prog: [0, 3, 0, 3], density: 0, bright: 2200, bell: 0, pulse: false, pad: 0.9 };
   if (key === 'home') return { root: 261.63, bpm: 66, minor: false, prog: [0, 3, 4, 1], density: 0.32, bright: 2200, bell: 0.4, pulse: false, pad: 1 };
   const w = Math.max(1, Math.floor(Number(key.slice(1))) || 1);
   // Unsigned shifts only: hash32 may set the top bit.
@@ -291,6 +293,10 @@ class Engine {
     const m = this.mood;
     const r = this.rand;
     const part = bar % 4;
+    if (m.density <= 0) {
+      this.motif = []; // 2.1: chords alone
+      return;
+    }
     const busy = Math.min(RHYTHMS.length - 1, Math.floor(m.density * RHYTHMS.length + r.next() * 1.5));
     // A bar of rest now and then lets the music breathe.
     if (part !== 0 && r.next() > 0.55 + m.density * 0.5) {

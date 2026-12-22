@@ -62,6 +62,18 @@ export const WORLDS: readonly World[] = [
   { id: 'rainbow', emoji: '🌈', hue: 200, dark: ['#1D2F38', '#0C141A'], light: ['#EEF5F9', '#D2DEE7'], accent: '#5CB4E0', motif: 'sparkles', tint: { dark: ['#FF8A8A', '#FFD166', '#5FE3A1', '#58C4FF', '#C38BFF'], light: ['#C2333F', '#A87400', '#0B8F62', '#1273C4', '#7A3DC2'] } },
 ];
 
+/** 2.1: theme of the winter boards of the daily challenge (18 December to 6 January). */
+export const WINTER_THEME: World = {
+  id: 'winter',
+  emoji: '🎄',
+  hue: 214,
+  dark: ['#16305C', '#081226'],
+  light: ['#EAF4FC', '#C9DDEF'],
+  accent: '#7FD4FF',
+  motif: 'snow',
+  tint: { dark: ['#FFFFFF', '#CFE8FF'], light: ['#5E9CC6', '#7FA9D6'] },
+};
+
 /** Theme of the daily challenge board (not one of the 20 worlds). */
 export const DAILY_THEME: World = {
   id: 'daily',
