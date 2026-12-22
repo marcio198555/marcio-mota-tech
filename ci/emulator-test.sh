@@ -71,6 +71,9 @@ if ! adb install -r "$APK" 2>&1 | tee -a "$OUT/steps.txt" | grep -q Success; the
 fi
 adb logcat -c
 adb logcat -G 16M >/dev/null 2>&1
+# 2.1: read along from the start: a dump at the end sometimes breaks off
+adb logcat -v threadtime > "$OUT/logcat-stream.txt" 2>/dev/null &
+LOGPID=$!
 
 # ---- 1. the game plays by itself ------------------------------------------
 log "start: the game plays by itself"
@@ -340,6 +343,9 @@ fi
 
 # ---- device log and verdict -------------------------------------------------
 adb logcat -d -v threadtime > "$OUT/logcat-full.txt" 2>/dev/null
+kill "$LOGPID" 2>/dev/null
+if [ "$(wc -l < "$OUT/logcat-stream.txt")" -gt "$(wc -l < "$OUT/logcat-full.txt")" ]; then mv -f "$OUT/logcat-stream.txt" "$OUT/logcat-full.txt"; else rm -f "$OUT/logcat-stream.txt"; fi
+frozen="$(grep -c "ANR in com.motagames" "$OUT/logcat-full.txt")"
 grep -E " [VDIWE] Fletch *:| [IWE] Ads *:|AndroidRuntime|FATAL EXCEPTION|UserMessagingPlatform|chromium.*Uncaught" \
   "$OUT/logcat-full.txt" | head -800 > "$OUT/logcat.txt"
 gzip -9 -f "$OUT/logcat-full.txt"
@@ -348,12 +354,14 @@ if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt" && grep -A3 "FATAL EXCEPTION" "$O
   fail "the app crashed (see logcat.txt)"
 fi
 grep -q "\[fletch\] won level" "$OUT/logcat.txt" || fail "no level was finished"
+[ "$frozen" -eq 0 ] || fail "Android found the app frozen $frozen time(s)"
 grep -q "page: .*line" "$OUT/logcat.txt" && grep " E Fletch" "$OUT/logcat.txt" | head -5 | tee -a "$OUT/steps.txt"
 wins="$(grep -c "\[fletch\] won level" "$OUT/logcat.txt")"
 log "levels finished: $wins, ad breaks shown: $breaks, rewarded video shown: $video"
 {
   echo "emulator=$verdict"
   echo "emulator_levels=$wins"
+  echo "emulator_frozen=$frozen"
   echo "emulator_ad_breaks=$breaks"
   echo "emulator_video=$video"
   echo "emulator_release_build=$release"

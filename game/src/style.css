@@ -148,9 +148,24 @@ svg {
 .ibtn.spacer {
   visibility: hidden;
 }
+.hud-top .ibtn {
+  background: var(--panel);
+}
+/* 2.1: as high as the bars of the phone; the game looks at it, because a phone may tell their size late */
+#safe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding-top: var(--sat, env(safe-area-inset-top, 0px));
+  padding-bottom: var(--sab, env(safe-area-inset-bottom, 0px));
+}
 .hud-title {
   flex: 1;
   min-width: 0;
+  text-shadow: 0 1px 4px var(--bg0);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,12 +210,18 @@ svg {
   background: rgba(255, 190, 80, 0.2);
   color: var(--accent2);
 }
+/* 2.1: on a plate of their own, like the buttons: they stay readable on a moon or a splash of paint */
 .hearts {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
   gap: 1px;
-  width: 80px;
+  width: 94px;
+  height: 36px;
   flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
 }
 .hearts i {
   color: var(--heart);

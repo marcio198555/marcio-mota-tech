@@ -252,6 +252,19 @@ class Game {
       this.layout();
       if (this.ui.current === 'home') this.homeDemo(); // 2.1: more or less room for the demo picture
     });
+    // 2.1: at a cold start Android gives the size of its bars late, and without an event: the board follows the title.
+    const safe = document.createElement('div');
+    safe.id = 'safe';
+    document.body.appendChild(safe);
+    if ('ResizeObserver' in window) {
+      let bars = safe.offsetHeight;
+      new ResizeObserver(() => {
+        if (safe.offsetHeight === bars) return;
+        bars = safe.offsetHeight;
+        this.layout();
+        if (this.ui.current === 'home') this.homeDemo();
+      }).observe(safe, { box: 'border-box' });
+    }
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.back();
     });
