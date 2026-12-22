@@ -61,8 +61,8 @@ export interface PicHost {
   trace(msg: string): void;
 }
 
-/** Levels whose win dialog only says "next": the first minute of a new player. */
-const QUICK_LEVELS = 3;
+/** Levels whose win dialog only says "next": the first minute of a new player (always below SURPRISE_LEVEL). */
+const QUICK_LEVELS = 1;
 /** The win of this level opens the first picture: the best of the game comes in the first minute. */
 const SURPRISE_LEVEL = 2;
 
@@ -269,7 +269,7 @@ export class PictureMode {
 
   // ---- after a level -----------------------------------------------------------
 
-  /** Short dialogs of the first levels, and the surprise after level 4. Null: the usual win dialog. */
+  /** Short dialog of the first level, and the surprise after level 2. Null: the usual win dialog. */
   quickWin(n: number, first: boolean, stars: number): ModalOptions | null {
     if (!first || n > SURPRISE_LEVEL || this.h.store.data.level !== n + 1) return null;
     if (n <= QUICK_LEVELS) {

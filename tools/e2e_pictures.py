@@ -46,6 +46,12 @@ PIXEL = """([c, at]) => { const g = __g, p = g.view.paint.pic, cv = document.get
   const x = Math.round(g.view.sx((c % p.w) + at) * d), y = Math.round(g.view.sy(Math.floor(c / p.w) + at) * d);
   const q = cv.getContext('2d').getImageData(x, y, 1, 1).data; return '#' + [q[0], q[1], q[2]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase(); }"""
 
+def near(a, b, tol=46):
+    """Two colours that look the same (tiles and arrows have light and shade now)."""
+    pa, pb = ([int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in (a, b))
+    return max(abs(x - y) for x, y in zip(pa, pb)) <= tol
+
+
 XY = """([id, head]) => { const p = __g.play; const a = p.board.get(id); const w = p.level.w;
   const c = head ? a.cells[a.cells.length - 1] : a.cells[a.cells.length >> 1];
   const r = document.getElementById('board').getBoundingClientRect();
@@ -59,7 +65,7 @@ HOME = ['a-play', 'a-daily', 'a-pictures', 'a-rush', 'a-missions', 'a-levels', '
 
 def main():
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=['--allow-file-access-from-files'])  # the page reads its own pictures back, as it can online
 
         def context(w=412, h=915, lang='en-US', **more):
             ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, locale=lang, **more)
@@ -124,18 +130,12 @@ def main():
         page.wait_for_timeout(250)
         check(shown(page) == ['a-play', 'a-daily', 'a-levels'], 'home of a beginner: play, daily challenge, map')
         check(not ev(VISIBLE, '.ribbon') and page.is_hidden('#snow, .snow'), 'no ribbon and no snow yet')
-        for n in (2, 3):
-            page.click('#a-play') if n == 2 else button(page, 'Next level')
-            page.wait_for_timeout(200)
-            check(ev("__g.play.n") == n, 'level %d starts' % n)
-            clear()
-            dialog()
-            check(len(page.query_selector_all('#sheet .mbtn')) == 2, 'level %d: short dialog' % n)
-        button(page, 'Next level')
+        page.click('#a-play')
         page.wait_for_timeout(200)
+        check(ev("__g.play.n") == 2, 'level 2 starts')
         clear()
         txt = dialog()
-        check('hidden picture' in txt.lower() and page.is_visible('#sheet canvas[data-teaser]') and 'Reveal' in txt and 'Later' in txt, 'level 4 done: the surprise with its drawing')
+        check('hidden picture' in txt.lower() and page.is_visible('#sheet canvas[data-teaser]') and 'Reveal' in txt and 'Later' in txt, 'level 2 done: the surprise with its drawing')
         page.wait_for_timeout(3200)
         check(ev("""(() => { const c = document.querySelector('#sheet canvas[data-teaser]'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
             let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200 && d[i] > 200 && d[i + 1] < 160 && d[i + 2] < 90) n++; return n; })()""") > 20, 'the drawing comes alive: some of the picture is painted')
@@ -145,21 +145,21 @@ def main():
         check(page.inner_text('#h-name').strip() == 'Picture 1' and not page.is_visible('#h-diff'), 'the title says "Picture 1", nothing about what it is')
         page.keyboard.press('Escape')
         page.wait_for_timeout(250)
-        check('a-pictures' in shown(page) and 'a-missions' not in shown(page) and ev(VISIBLE, '#a-pictures .dot'), 'back home at level 5: the pictures card with its gold dot')
-        check(ev("JSON.parse(localStorage.getItem('fletch.save.v1') || '{}').level") == 5 or ev("__g.store.data.level") == 5, 'four levels are saved')
+        check('a-pictures' in shown(page) and 'a-missions' not in shown(page) and ev(VISIBLE, '#a-pictures .dot'), 'back home at level 3: the pictures card with its gold dot')
+        check(ev("JSON.parse(localStorage.getItem('fletch.save.v1') || '{}').level") == 3 or ev("__g.store.data.level") == 3, 'two levels are saved')
         ctx.close()
 
         # ---- later instead of now, and the first card -----------------------------------------------
         print('later, and the first card')
         ctx, page = context()
         ev, load, dialog, clear = tools(page)
-        load({'v': 1, 'level': 4, 'born': 21, 'stars': {'1': 3, '2': 3, '3': 3}, 'wins': 3})
-        ev("__g.begin('level', 4, 0)")
+        load({'v': 1, 'level': 2, 'born': 21, 'stars': {'1': 3}, 'wins': 1})
+        ev("__g.begin('level', 2, 0)")
         clear()
         dialog()
         button(page, 'Later')
         page.wait_for_timeout(300)
-        check(ev("__g.play.kind === 'level' && __g.play.n === 5"), '"Later" goes on with level 5')
+        check(ev("__g.play.kind === 'level' && __g.play.n === 3"), '"Later" goes on with level 3')
         clear()
         txt = dialog()
         check('hidden picture' not in txt.lower(), 'nothing insists after the next level')
@@ -180,11 +180,11 @@ def main():
         info = ev("""(() => { const p = __g.view.paint.pic; return { cells: Array.from(p.cells), colors: p.colors, w: p.w, share: __g.view.paint.share, tile: __g.view.theme.tile, ink: __g.view.theme.ink }; })()""")
         inked = [i for i, c in enumerate(info['cells']) if c]
         page.wait_for_timeout(500)
-        corner = {ev(PIXEL, [c, 0.14]) for c in inked[::9]}
-        check(info['share'] == 0 and corner == {info['tile'].upper()}, 'at the start every tile is grey: %s' % sorted(corner))
+        corner = {ev(PIXEL, [c, 0.24]) for c in inked[::9]}
+        check(info['share'] == 0 and all(near(c, info['tile']) for c in corner), 'at the start every tile is grey: %s' % sorted(corner))
         check(ev("__g.view.paint.tiles") == 0, 'nothing is painted yet')
         first = ev("(() => { const a = __g.play.board.get(__g.play.board.bestHint()); return { id: a.id, cells: a.cells }; })()")
-        check(ev(PIXEL, [first['cells'][0], 0.5]) == info['ink'].upper(), 'arrows are ivory')
+        check(near(ev(PIXEL, [first['cells'][0], 0.5]), info['ink']), 'arrows are ivory')
         blocked = ev("(() => { const b = __g.play.board; for (const a of b.arrows) if (a && !b.canLeave(a.id)) return a.id; })()")
         ev("id => __g.tap(id)", blocked)
         page.wait_for_timeout(500)
@@ -192,23 +192,35 @@ def main():
         x, y = ev(XY, [first['id'], True])
         page.touchscreen.tap(x, y)
         page.wait_for_timeout(1100)
-        good = [ev(PIXEL, [c, 0.5]) == info['colors'][info['cells'][c] - 1].upper() for c in first['cells']]
+        good = [near(ev(PIXEL, [c, 0.5]), info['colors'][info['cells'][c] - 1]) for c in first['cells']]
         check(all(good) and ev("__g.view.paint.tiles") == len(first['cells']), 'the arrow leaves its %d tiles painted in the right colours' % len(good))
         rest = [c for c in inked if c not in first['cells']]
-        check({ev(PIXEL, [c, 0.14]) for c in rest[::11]} == {info['tile'].upper()}, 'and no other tile')
+        check(all(near(ev(PIXEL, [c, 0.24]), info['tile']) for c in rest[::11]), 'and no other tile')
         page.wait_for_timeout(400)
         n0 = ev("__raf")
         page.wait_for_timeout(500)
         n1 = ev("__raf") - n0
         check(n1 <= 40, 'the board rests between two moves (%d frames)' % n1)  # the backdrop alone moves
-        ev("__g.solve(0.5)")
+        ev("(() => { const p = __g.play; while (__g.view.paint.share < 0.5) __g.tap(p.board.bestHint()); })()")
         page.wait_for_timeout(200)
         share = ev("__g.view.paint.share")
         check(0.5 <= share < 0.62 and ev("__g.play.board.remaining") > 0, 'half painted (%.2f)' % share)
         ev("__g.hint()")
         page.wait_for_timeout(150)
         check(ev("(() => { const v = __g.view, id = v.hint ?? v.hintId; return id >= 0 && __g.play.board.canLeave(id); })()"), 'a hint shows an arrow that can leave')
+        left = ev("__g.view.paint.share")
+        ev("__g.showHome()")
+        page.wait_for_timeout(200)
         ev("__g.begin('picture', 1, 0)")
+        page.wait_for_timeout(200)
+        check(abs(ev("__g.view.paint.share") - left) < 0.001 and ev("__g.play.hearts") == 2, 'left halfway, it goes on where it was, with its hearts')
+        page.click('#b-restart')
+        page.wait_for_timeout(200)
+        check(page.is_visible('#modal') and '%' in page.inner_text('#sheet'), 'starting over asks first')
+        page.click('#sheet .mbtn.primary')
+        page.wait_for_timeout(150)
+        check(abs(ev("__g.view.paint.share") - left) < 0.001 and not page.is_visible('#modal'), 'and "keep playing" changes nothing')
+        ev("__g.restart()")
         page.wait_for_timeout(200)
         check(ev("__g.view.paint.share") == 0 and ev("__g.play.hearts") == 3, 'restart: grey again')
 
@@ -224,22 +236,22 @@ def main():
         want = [info['colors'][info['cells'][c] - 1].upper() for c in inked[::7]]
         seen = [False] * len(want)  # a light sweeps over the picture: each point must show its colour at some moment
         for _ in range(12):
-            seen = [ok or ev(PIXEL, [c, 0.5]) == w for ok, c, w in zip(seen, inked[::7], want)]
+            seen = [ok or near(ev(PIXEL, [c, 0.5]), w, 70) for ok, c, w in zip(seen, inked[::7], want)]
             if all(seen):
                 break
             page.wait_for_timeout(50)
         check(sum(seen) >= len(want) * 0.9, 'the whole picture is there (%d of %d points)' % (sum(seen), len(want)))
         txt = dialog()
-        check('A fox!' in txt and 'Album 1/60' in txt and 'No mistakes' in txt, 'the dialog names the picture: ' + txt.replace('\n', ' | ')[:90])
+        check('A heart!' in txt and 'Page 1' in txt and '1/6' in txt, 'the dialog names the picture: ' + txt.replace('\n', ' | ')[:90])
         full = [ev(PIXEL, [c, 0.5]) for c in inked[::7]]
         check(page.is_visible('#sheet canvas[data-pic="1"]'), 'and shows it')
         labels = [b.inner_text().strip() for b in page.query_selector_all('#sheet .mbtn')]
-        check(labels[0].startswith('Level') and 'Share' in labels and 'Album' in labels, 'no picture waits: next is the level (%s)' % labels)
+        check(labels[0].startswith('Level') and 'Challenge a friend' in labels and 'Album' in labels, 'no picture waits: next is the level (%s)' % labels)
         d = ev("__g.store.data")
         check(d['wins'] == wins and d['stats']['levels'] == levels and d['ads']['since'] == 1, 'it counts for the ad breaks like a level, and for nothing else')
         check(d['picBest'].get('1', 0) >= 1 and '🏆' in txt, 'time kept, first trophy won')
         ev("__cards.length = 0")
-        button(page, 'Share')
+        button(page, 'Challenge')
         page.wait_for_timeout(400)
         cards = ev("__cards")
         check(len(cards) == 1 and page.is_visible('#modal'), 'sharing keeps the dialog open')
@@ -252,22 +264,22 @@ def main():
 
         # ---- a new one with the levels, next picture, the ad break -------------------------------------------
         print('new pictures come with the levels')
-        load({'v': 1, 'level': 11, 'born': 21, 'stars': {str(k): 3 for k in range(1, 11)}, 'wins': 10, 'pics': {'1': 3, '2': 2}, 'seen': SEEN})
+        load({'v': 1, 'level': 11, 'born': 21, 'stars': {str(k): 3 for k in range(1, 11)}, 'wins': 10, 'pics': {'1': 3, '2': 2, '4': 3}, 'seen': SEEN})
         ev("__g.begin('level', 11, 0)")
         clear()
         txt = dialog()
         check('hidden picture' in txt.lower() and 'Reveal' in txt and 'Next level' in txt, 'a level that opens a picture offers it in its own dialog')
-        ev("__g.store.data.ads = { lastAt: 0, since: 2 }")
+        ev("__g.store.data.ads = { lastAt: 0, since: 3 }")
         button(page, 'Reveal')
         page.wait_for_timeout(400)
-        check(ev("__g.play.kind") == 'picture' and ev("__g.play.n") == 4 and ev("__ads") == 1, 'it starts the new picture, after the usual ad break')
+        check(ev("__g.play.kind") == 'picture' and ev("__g.play.n") == 5 and ev("__ads") == 1, 'it starts the new picture, after the usual ad break')
         ev("__g.solve(1)")
         txt = dialog()
         check('Next picture' in txt, 'picture 3 still waits: "Next picture"')
-        ev("__g.store.data.ads = { lastAt: Date.now(), since: 2 }")
+        ev("__g.store.data.ads = { lastAt: 0, since: 9 }")
         button(page, 'Next picture')
         page.wait_for_timeout(300)
-        check(ev("__g.play.kind") == 'picture' and ev("__g.play.n") == 3 and ev("__ads") == 1, 'no second ad within a minute')
+        check(ev("__g.play.kind") == 'picture' and ev("__g.play.n") == 3 and ev("__ads") == 1, 'never an ad right after a picture')
 
         # ---- tap to go on, leaving -----------------------------------------------------------------------------
         print('during the finale')
@@ -305,40 +317,44 @@ def main():
 
         # ---- the rating request -------------------------------------------------------------------------------------
         print('rating request')
-        load({'v': 1, 'level': 20, 'born': 21, 'wins': 19, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': dict(SEEN, review=1)})
-        ev("__g.picture(2); __g.solve(1)")
-        dialog()
-        page.wait_for_timeout(1700)
-        check(ev("__review") == 0, 'not after the second picture')
-        ev("__g.picture(3)")
-        ev("(() => { const b = __g.play.board; for (const a of b.arrows) if (a && !b.canLeave(a.id)) { __g.tap(a.id); break; } })()")
-        ev("__g.solve(1)")
-        dialog()
-        page.wait_for_timeout(1700)
-        check(ev("__review") == 0, 'not after a picture with a mistake')
-        ev("__g.picture(4); __g.solve(1)")
-        dialog()
-        page.wait_for_timeout(1700)
-        check(ev("__review") == 1 and ev("__g.store.data.seen.review") == 2, 'once, after a picture without a mistake')
-        ev("__g.picture(5); __g.solve(1)")
-        dialog()
-        page.wait_for_timeout(1700)
-        check(ev("__review") == 1, 'never a third time')
+        load({'v': 1, 'level': 20, 'born': 21, 'wins': 19, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': dict(SEEN, review=0)})
 
-        # ---- a finished collection --------------------------------------------------------------------------------------
-        print('a finished collection')
-        nine = {str(1 + 6 * k): 3 for k in range(9)}
-        load({'v': 1, 'level': 170, 'born': 21, 'hints': 4, 'wins': 169, 'stars': {'1': 3}, 'pics': nine, 'seen': SEEN})
-        ev("__g.picture(55); __g.solve(1)")
+        def paint(id, slip=False):
+            ev("id => __g.picture(id)", id)
+            if slip:
+                ev("(() => { const b = __g.play.board; for (const a of b.arrows) if (a && !b.canLeave(a.id)) { __g.tap(a.id); break; } })()")
+            ev("__g.solve(1)")
+            dialog()
+            page.wait_for_timeout(1700)
+
+        paint(2)
+        check(ev("__review") == 0, 'not after the second picture')
+        paint(3, True)
+        check(ev("__review") == 0, 'not after a picture with a mistake')
+        paint(4)
+        check(ev("__review") == 1 and ev("__g.store.data.seen.review") == 1, 'once, after a picture without a mistake')
+        paint(5)
+        check(ev("__review") == 1, 'not again with the next one')
+        ev("__g.store.data.pics = { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 7: 3, 8: 3, 9: 3, 10: 3 }")
+        paint(11)
+        check(ev("__review") == 2 and ev("__g.store.data.seen.review") == 2, 'a second time after the tenth')
+        paint(12)
+        check(ev("__review") == 2, 'never a third time')
+
+        # ---- a finished page ------------------------------------------------------------------------------------------------
+        print('a finished page')
+        five = {str(k): 3 for k in range(1, 6)}
+        load({'v': 1, 'level': 20, 'born': 21, 'hints': 4, 'wins': 19, 'stars': {'1': 3}, 'pics': five, 'seen': SEEN})
+        ev("__g.picture(6); __g.solve(1)")
         txt = dialog()
-        check('Animals' in txt and len(page.query_selector_all('#sheet .pic-strip canvas')) == 10, 'the tenth animal: a small celebration with all ten')
-        check(ev("__g.store.data.hints") == 9 and ev("__g.store.data.picSets['0']") is True, 'five hints')
+        check('Page complete' in txt and len(page.query_selector_all('#sheet .pic-strip canvas')) == 6, 'the sixth picture: a small celebration with all six')
+        check(ev("__g.store.data.hints") == 7 and ev("__g.store.data.picPages['0']") is True, 'three hints')
         page.click('#sheet .mbtn.primary')
         txt = dialog()
-        check('An owl!' in txt and 'Album 10/60' in txt, 'then the picture itself')
-        ev("__g.picture(55); __g.solve(1)")
+        check('A rocket!' in txt and '6/6' in txt, 'then the picture itself')
+        ev("__g.picture(6); __g.solve(1)")
         txt = dialog()
-        check('An owl!' in txt and ev("__g.store.data.hints") == 9, 'the celebration comes only once: ' + ' / '.join(txt.split('\n')[:3]))
+        check('A rocket!' in txt and ev("__g.store.data.hints") == 7, 'the celebration comes only once: ' + ' / '.join(txt.split('\n')[:3]))
         ev("__g.ui.closeModal(false)")
 
         # ---- the album -----------------------------------------------------------------------------------------------------
@@ -347,19 +363,19 @@ def main():
         ev("__g.album()")
         page.wait_for_timeout(300)
         states = ev("Array.from(document.querySelectorAll('.pcard')).reduce((o, c) => { o[c.dataset.state] = (o[c.dataset.state] || 0) + 1; return o; }, {})")
-        check(states == {'done': 3, 'open': 5, 'locked': 52}, 'painted, open and locked cards: %s' % states)
-        check(ev("Array.from(document.querySelectorAll('.pcard.is-new')).map((c) => c.dataset.id).sort().join()") == '7,8', 'the two latest are marked as new')
+        check(states == {'done': 3, 'open': 6, 'locked': 51}, 'painted, open and locked cards: %s' % states)
+        check(ev("Array.from(document.querySelectorAll('.pcard.is-new')).map((c) => c.dataset.id).sort().join()") == '7,8,9', 'the three latest are marked as new')
         heads = ev("Array.from(document.querySelectorAll('.al-set h3')).map((h) => h.innerText.replace(/\\s+/g, ' ').trim())")
-        check(len(heads) == 6 and heads[0].startswith('Animals 1/10'), 'six collections with their count: %s' % heads)
+        check(len(heads) == 10 and heads[0].startswith('Page 1 3/6'), 'ten pages with their count: %s' % heads[:3])
         check(ev("Array.from(document.querySelectorAll('.pcard.is-open')).every((c) => !/fox|melon/i.test(c.innerText))"), 'an open picture keeps its secret')
         page.click('.pcard[data-id="60"]')
         page.wait_for_timeout(200)
-        check(page.is_visible('#toast') and '180' in page.inner_text('#toast'), 'a locked one says when it opens')
+        check(page.is_visible('#toast') and '177' in page.inner_text('#toast'), 'a locked one says when it opens')
         page.evaluate("document.querySelector('.pcard[data-id=\"1\"]').scrollIntoView()")
         page.click('.pcard[data-id="1"]')
         txt = dialog()
-        check('A fox' in txt and '0:41' in txt and 'Play again' in txt and 'Share' in txt, 'a painted one opens big: ' + txt.replace('\n', ' | ')[:80])
-        button(page, 'Share')
+        check('A heart' in txt and '0:41' in txt and 'Play again' in txt and 'Challenge' in txt, 'a painted one opens big: ' + txt.replace('\n', ' | ')[:80])
+        button(page, 'Challenge')
         page.wait_for_timeout(300)
         check('P1-3-41' in ev("__cards[0][1]"), 'and can be shared with its best time')
         button(page, 'Play again')
@@ -386,7 +402,7 @@ def main():
 
         # ---- a friend's picture ------------------------------------------------------------------------------------------------
         print("a friend's picture")
-        load({'v': 1, 'level': 3, 'born': 21, 'wins': 2, 'stars': {'1': 3, '2': 3}, 'seen': SEEN})
+        load({'v': 1, 'level': 2, 'born': 21, 'wins': 1, 'stars': {'1': 3}, 'seen': SEEN})
         ev("__g.openDaily()")
         page.fill('#d-code', 'Look! https://marcio198555.github.io/play/?c=P12-3-72')
         page.click('#d-code-form button')
@@ -396,7 +412,7 @@ def main():
         ev("__g.play.start = Date.now() - 65000; __g.solve(1)")
         txt = dialog()
         check(page.is_visible('#sheet canvas[data-pic="12"]') and '1:12' in txt and '🎁' in txt, 'the result against the friend, with the picture on top: ' + txt.replace('\n', ' | ')[:110])
-        check(ev("__g.store.data.pics['12']") == 3 and ev("__g.store.data.level") == 3, 'it stays in the album')
+        check(ev("__g.store.data.pics['12']") == 3 and ev("__g.store.data.level") == 2, 'it stays in the album')
         ev("__cards.length = 0; __shared.length = 0")
         page.click('#sheet .mbtn.primary')
         page.wait_for_timeout(300)
@@ -437,8 +453,8 @@ def main():
         # ---- home at several levels -------------------------------------------------------------------------------------------------
         print('home grows')
         base = {'v': 1, 'born': 21, 'stars': {'1': 3}, 'seen': SEEN}
-        grow = {1: ['a-play', 'a-daily', 'a-levels'], 3: ['a-play', 'a-daily', 'a-levels'],
-                4: ['a-play', 'a-daily', 'a-pictures', 'a-rush', 'a-levels', 'a-trophies', 'a-stats'],
+        grow = {1: ['a-play', 'a-daily', 'a-levels'], 2: ['a-play', 'a-daily', 'a-levels'],
+                3: ['a-play', 'a-daily', 'a-pictures', 'a-rush', 'a-levels', 'a-trophies', 'a-stats'],
                 6: HOME, 20: HOME, 60: HOME}
         for lv, ids in grow.items():
             load(dict(base, level=lv, stars={} if lv == 1 else {'1': 3}))
@@ -490,7 +506,7 @@ def main():
         t0 = time.time()
         ev("__g.solve(1)")
         txt = dialog()
-        check('A fox!' in txt and time.time() - t0 < 2.4, 'the finished picture and its dialog come without a show')
+        check('A heart!' in txt and time.time() - t0 < 2.4, 'the finished picture and its dialog come without a show')
         ev("__g.ui.closeModal(false); __g.store.data.seen.pic = false; __g.pics.open(2)")
         page.wait_for_timeout(500)
         n0 = ev("__raf")
@@ -507,9 +523,9 @@ def main():
         page.wait_for_timeout(700)
         look = ev("({ tile: __g.view.theme.tile, ink: __g.view.theme.ink })")
         c0 = ev("__g.play.board.arrows[0].cells[0]")
-        check(look['ink'] == '#232B45' and ev(PIXEL, [c0, 0.14]) == look['tile'].upper() and ev(PIXEL, [c0, 0.5]) == look['ink'], 'dark arrows on light tiles')
+        check(look['ink'] == '#232B45' and near(ev(PIXEL, [c0, 0.24]), look['tile']) and near(ev(PIXEL, [c0, 0.5]), look['ink']), 'dark arrows on light tiles')
         ev("__g.solve(1)")
-        check('A fox!' in dialog(), 'the same win')
+        check('A heart!' in dialog(), 'the same win')
         ctx.close()
 
         # ---- share texts and cards in six languages ----------------------------------------------------------------------------------------------
@@ -545,8 +561,8 @@ def main():
                     bad.append('%s [%s] the main button is out of reach' % (lang, name))
 
             for lang in LANGS:
-                for lv, born, winter in ((1, 21, False), (4, 21, True), (6, 21, True), (60, 0, True)):
-                    ev("([l, b, w, lang]) => { __g.winterForce = w; __g.setSave({ level: l, born: b, pics: l < 5 ? {} : { 1: 3, 2: 2 }, settings: { lang } }); }", [lv, born, winter, lang])
+                for lv, born, winter in ((1, 21, False), (3, 21, True), (6, 21, True), (60, 0, True)):
+                    ev("([l, b, w, lang]) => { __g.winterForce = w; __g.setSave({ level: l, born: b, pics: l < 4 ? {} : { 1: 3, 2: 2 }, settings: { lang } }); }", [lv, born, winter, lang])
                     look_at('home %d' % lv, lang)
                     fit = ev("""(() => { const a = document.querySelector('.home-actions').getBoundingClientRect(), b = document.querySelector('.brand').getBoundingClientRect(), s = document.getElementById('scr-home');
                         return [Math.round(a.bottom), s.scrollHeight - s.clientHeight, Math.round(b.top), Math.round(a.top - b.bottom)]; })()""")
@@ -562,9 +578,9 @@ def main():
                 look_at('board', lang)
                 ev("__g.play.won = true; __g.pics.dialog(__g.play, 2, 83, [__g.pics.offer ? '🏆 ' + document.title : ''], '')")
                 look_at('win', lang, True)
-                ev("__g.pics.setMoment(1, () => {})")
-                look_at('collection', lang, True)
-                ev("(() => { __g.store.data.level = 5; __g.store.data.pics = {}; __g.pics.show(__g.pics.quickWin(4, true, 3)); })()")
+                ev("__g.pics.pageMoment(1, () => {})")
+                look_at('page', lang, True)
+                ev("(() => { __g.store.data.level = 3; __g.store.data.pics = {}; __g.pics.show(__g.pics.quickWin(2, true, 3)); })()")
                 look_at('surprise', lang, True)
                 ev("(() => { __g.store.data.level = 2; __g.pics.show(__g.pics.quickWin(1, true, 3)); })()")
                 look_at('quick win', lang, True)

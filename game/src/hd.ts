@@ -2,6 +2,8 @@
 // page). It is loaded when its board opens; until then, or without it, the pixel picture is shown.
 
 const cache = new Map<string, HTMLImageElement>();
+/** Big drawings kept in memory. */
+const KEEP = 6;
 
 /** The 3D drawing of a picture; starts loading it. */
 export function hdImage(key: string): HTMLImageElement {
@@ -11,6 +13,7 @@ export function hdImage(key: string): HTMLImageElement {
     img.decoding = 'async';
     img.src = `assets/pics/${key}.webp`;
     cache.set(key, img);
+    if (cache.size > KEEP) cache.delete(cache.keys().next().value as string);
   }
   return img;
 }
@@ -19,9 +22,16 @@ export function hdReady(img: HTMLImageElement): boolean {
   return img.complete && img.naturalWidth > 0;
 }
 
-/** Calls `then` once the drawing can be shown (at once if it is already here), never if it is missing. */
-export function whenHd(key: string, then: (img: HTMLImageElement) => void): void {
-  const img = hdImage(key);
+/**
+ * Calls `then` once the drawing can be shown (at once if it is already here), never if it is missing.
+ * `small`: the light version for cards; the album shows sixty of them.
+ */
+export function whenHd(key: string, then: (img: HTMLImageElement) => void, small = false): void {
+  let img: HTMLImageElement;
+  if (small) {
+    img = new Image();
+    img.src = `assets/pics/t/${key}.webp`;
+  } else img = hdImage(key);
   if (hdReady(img)) then(img);
   else if (!img.complete) img.addEventListener('load', () => hdReady(img) && then(img), { once: true });
 }

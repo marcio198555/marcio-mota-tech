@@ -27,7 +27,7 @@ export interface HomeInfo {
 }
 
 /** Levels from which a new player sees the pictures card (and the bottom row), then the missions and Blitz. */
-const FROM_PICTURES = 4;
+const FROM_PICTURES = 3;
 const FROM_ALL = 6;
 
 const esc = (s: string): string =>

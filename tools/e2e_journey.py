@@ -68,7 +68,7 @@ def main():
 
         # ---- backdrop -------------------------------------------------------------------------
         print('backdrop')
-        check(not page.is_visible('#backdrop'), 'no backdrop on the home screen')
+        check(page.is_visible('#backdrop') and ev("document.querySelector('#backdrop').classList.contains('at-home')"), 'the landscape of the world stands behind the home screen')
         ev("__g.begin('level', 1, 0)")
         page.wait_for_timeout(700)
         check(page.is_visible('#backdrop'), 'the backdrop shows behind the board')
@@ -98,7 +98,7 @@ def main():
         check(not ev("__g.backdropFx.active"), 'phone reduced motion: backdrop is still')
         page.emulate_media(reduced_motion='no-preference')
         ev("__g.showHome()")
-        check(not page.is_visible('#backdrop') and not ev("__g.backdropFx.active"), 'backdrop off back on the home screen')
+        check(not ev("__g.backdropFx.active"), 'moving backdrop off back on the home screen')
 
         # ---- home -----------------------------------------------------------------------------
         print('home')

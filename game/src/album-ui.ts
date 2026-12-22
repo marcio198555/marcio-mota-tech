@@ -104,9 +104,12 @@ export function albumHtml(s: Save): string {
   return `<div class="album">${head}<div class="al-total"><span>${esc(t('pic.album.count', { n, t: PICTURE_COUNT }))}</span>${bar}</div>${pages}</div>`;
 }
 
+/** Up to this size a picture is shown with its light drawing. */
+const SMALL_BOX = 88;
+
 /** Draws every picture canvas under `root` (and starts the teasers). */
 export function drawThumbs(root: ParentNode): void {
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, 4);
   root.querySelectorAll('canvas[data-pic]').forEach((el) => {
     const c = el as HTMLCanvasElement;
     const p = picture(Number(c.dataset.pic));
@@ -135,7 +138,7 @@ export function drawThumbs(root: ParentNode): void {
         if (!g) return;
         g.imageSmoothingQuality = 'high';
         g.drawImage(img, 0, 0, n, n);
-      });
+      }, box <= SMALL_BOX);
     }
   });
   root.querySelectorAll('canvas[data-teaser]').forEach((el) => runTeaser(el as HTMLCanvasElement));

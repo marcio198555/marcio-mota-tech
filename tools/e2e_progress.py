@@ -233,7 +233,7 @@ def main():
         solve()
         txt = sheet()
         check('chest' in txt.lower() and ev("__g.store.data.chests['1']") is True and ev("__g.store.data.hints") == 5, 'finishing world 1: chest line, +3 hints, saved')
-        page.click('#sheet .mbtn.primary')  # Next
+        page.click('#sheet .mbtn:has-text("Next")')
         page.wait_for_timeout(200)
         check(page.is_visible('.chest-stage') and 'World chest!' in sheet() and ev("__g.ui.current") == 'game', 'the chest moment comes after the win dialog, before the next level')
         page.click('#sheet .mbtn.primary')
