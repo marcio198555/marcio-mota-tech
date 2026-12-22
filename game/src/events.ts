@@ -2,15 +2,17 @@
 // level is won...) and the other features (missions, statistics, trophies,
 // effects) listen, so they never need to reach into the game code itself.
 
+import type { BoardKind } from './challenge';
+
 export type GameEvent =
   /** An arrow left the board. `combo` counts quick successive exits (0 = first). */
-  | { type: 'exit'; combo: number; kind: 'level' | 'daily' }
+  | { type: 'exit'; combo: number; kind: BoardKind }
   /** The player tapped an arrow that could not leave. */
-  | { type: 'mistake'; kind: 'level' | 'daily' }
+  | { type: 'mistake'; kind: BoardKind }
   /** A board was cleared. `first` is true the first time this level or day is won. */
-  | { type: 'win'; kind: 'level' | 'daily'; n: number; day: number; stars: number; mistakes: number; ms: number; first: boolean; live: boolean }
+  | { type: 'win'; kind: BoardKind; n: number; day: number; stars: number; mistakes: number; ms: number; first: boolean; live: boolean }
   /** A board was lost: out of hearts, or a bomb went off. */
-  | { type: 'fail'; kind: 'level' | 'daily'; reason: 'hearts' | 'bomb' }
+  | { type: 'fail'; kind: BoardKind; reason: 'hearts' | 'bomb' }
   /** A hint was used. */
   | { type: 'hint' }
   /** A padlock opened because its key arrow left. */
@@ -20,7 +22,7 @@ export type GameEvent =
   /** Mystery arrows showed their direction. */
   | { type: 'reveal'; count: number }
   /** A level or daily board started. */
-  | { type: 'start'; kind: 'level' | 'daily'; n: number; day: number }
+  | { type: 'start'; kind: BoardKind; n: number; day: number }
   /** 2.0.1 DYNAMIC: a Blitz run ended. */
   | { type: 'rush'; score: number; boards: number; combo: number; record: boolean };
 

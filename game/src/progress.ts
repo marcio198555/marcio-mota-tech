@@ -7,7 +7,7 @@
 
 import { chestAfterWin, chestState, chestSvg, openChest, CHEST_HINTS } from './chests';
 import { clock, compare, makeCode, parseCode } from './challenge';
-import type { FriendCode } from './challenge';
+import type { BoardKind, FriendCode } from './challenge';
 import { language, t } from './i18n';
 import { ICON } from './icons';
 import { worldName } from './journey-ui';
@@ -46,7 +46,7 @@ export interface Host {
 
 /** What the current board needs to know about a friend challenge. */
 export interface FriendPlay {
-  kind: 'level' | 'daily';
+  kind: BoardKind;
   n: number;
   day: number;
   friend?: FriendCode | null;
@@ -584,7 +584,7 @@ ${section(
   }
 
   /** The friend code of a board with a score (shown in tests and share texts). */
-  code(kind: 'level' | 'daily', n: number, stars: number, secs: number): string {
+  code(kind: BoardKind, n: number, stars: number, secs: number): string {
     return makeCode(kind, n, stars, secs);
   }
 }

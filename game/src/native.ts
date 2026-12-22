@@ -23,6 +23,8 @@ interface AndroidBridge {
   setSound(on: boolean): void;
   /** Android share sheet (added in 1.1.0; older shells do not have it). */
   share?(text: string): void;
+  /** 2.1: share sheet with a PNG picture (base64, no data: prefix) and a text. */
+  shareImage?(base64Png: string, text: string): void;
   /** E-mail app with a message ready to write (added in 1.1.0). */
   mail?(to: string, subject: string, body: string): void;
   // 2.0.1 NATIVE: added in 2.0.1; older shells do not have them.
@@ -281,6 +283,20 @@ export class Native {
     } catch {
       /* nothing to share with: fine */
     }
+  }
+
+  /** 2.1: shares a picture (PNG data URL) with a text; falls back to the text alone. */
+  shareImage(dataUrl: string, text: string): void {
+    try {
+      const b64 = dataUrl.startsWith('data:image/png;base64,') ? dataUrl.slice(22) : '';
+      if (this.bridge && b64 && typeof this.bridge.shareImage === 'function') {
+        this.bridge.shareImage(b64, text);
+        return;
+      }
+    } catch {
+      /* no picture: the text alone */
+    }
+    this.share(text);
   }
 
   /** Opens the e-mail app with the address and subject filled in. */

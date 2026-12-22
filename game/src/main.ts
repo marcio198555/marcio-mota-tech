@@ -29,7 +29,8 @@ import { dailyShareText } from './share'; // 2.0: journey
 import { winterEvent } from './season'; // 2.0: journey
 // 2.0.1 PROGRESS
 import { Progress } from './progress';
-import type { FriendCode } from './challenge';
+import type { BoardKind, FriendCode } from './challenge';
+import { STORE_URL } from './links'; // 2.1
 import { streakInfo } from './streak';
 import { winterWins } from './season';
 import { setWinterOpen } from './palettes';
@@ -40,8 +41,6 @@ import { RUSH_THEME, rushBonus, rushCount, rushHit, rushHud, rushHudOff, rushRes
 
 declare const __PRIVACY_URL__: string;
 
-/** Google Play page of the game (shared with friends, used by "Rate Fletch"). */
-const STORE_URL = 'https://play.google.com/store/apps/details?id=com.motagames.arrows';
 /** Where "Send feedback" writes to (the developer's public contact address). */
 const FEEDBACK_EMAIL = 'marcio.m1985@gmail.com';
 
@@ -56,7 +55,7 @@ const ADS_GAP_MS = 70000;
 const DEBUG = new URLSearchParams(location.search).has('debug');
 
 interface Play {
-  kind: 'level' | 'daily';
+  kind: BoardKind;
   n: number;
   day: number;
   level: Level;
@@ -158,7 +157,8 @@ class Game {
       today: () => this.today(),
       playFriend: (f) => {
         this.friend = f;
-        this.begin(f.kind, f.kind === 'level' ? f.n : 0, f.kind === 'daily' ? f.n : 0);
+        if (f.kind === 'picture') this.beginPicture(f.n); // 2.1
+        else this.begin(f.kind, f.kind === 'level' ? f.n : 0, f.kind === 'daily' ? f.n : 0);
       },
       playDay: (d) => this.begin('daily', 0, d),
       restart: () => this.restart(),
@@ -726,6 +726,12 @@ class Game {
 
   // ---- playing ------------------------------------------------------------
 
+  /** 2.1: starts a hidden picture board (built by the pictures feature). */
+  private beginPicture(id: number): void {
+    void id;
+    this.begin('level', this.store.data.level, 0);
+  }
+
   private begin(kind: 'level' | 'daily', n: number, day: number): void {
     const prev = this.play; // 2.0.1 DYNAMIC: the same board again keeps its zoom
     const same = !!prev && !prev.rush && prev.kind === kind && prev.n === n && prev.day === day;
@@ -846,7 +852,8 @@ class Game {
   private restart(): void {
     const p = this.play;
     if (p && p.rush) this.beginRush(); // 2.0.1 DYNAMIC:
-    else if (p) this.begin(p.kind, p.n, p.day);
+    else if (p && p.kind === 'picture') this.beginPicture(p.n); // 2.1
+    else if (p) this.begin(p.kind as 'level' | 'daily', p.n, p.day);
   }
 
   private refreshHints(): void {
