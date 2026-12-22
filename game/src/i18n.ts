@@ -6,6 +6,7 @@ import { STRINGS_JOURNEY } from './strings-journey';
 import { STRINGS_SOCIAL } from './strings-social';
 import { STRINGS_NEXT } from './strings-next'; // 2.0.1 DYNAMIC:
 import { STRINGS_NATIVE } from './strings-native'; // 2.0.1 NATIVE
+import { STRINGS_LINKS } from './strings-links'; // 2.1
 
 export const BRAND = 'Fletch';
 
@@ -62,8 +63,6 @@ const en: Dict = {
   'win.replay': 'Play again',
   'win.home': 'Home',
   'win.share': "Challenge a friend",
-  'share.level': "I cleared level {n} of Fletch in {t} with {s}/3 stars 🧩 Can you beat me? {url}",
-  'share.daily': "I solved today's Fletch daily challenge in {t} with {s}/3 stars 🧩 Your turn! {url}",
   'settings.feedback': "Send feedback",
   'settings.rate': "Rate Fletch",
   'feedback.subject': "Fletch: my feedback",
@@ -174,8 +173,6 @@ const fr: Dict = {
   'win.replay': 'Rejouer',
   'win.home': 'Accueil',
   'win.share': "Défier un ami",
-  'share.level': "J'ai fini le niveau {n} de Fletch en {t} avec {s}/3 étoiles 🧩 Tu fais mieux ? {url}",
-  'share.daily': "J'ai réussi le défi du jour de Fletch en {t} avec {s}/3 étoiles 🧩 À toi ! {url}",
   'settings.feedback': "Donner mon avis",
   'settings.rate': "Noter Fletch",
   'feedback.subject': "Fletch : mon avis",
@@ -286,8 +283,6 @@ const pt: Dict = {
   'win.replay': 'Jogar de novo',
   'win.home': 'Início',
   'win.share': "Desafiar um amigo",
-  'share.level': "Terminei o nível {n} do Fletch em {t} com {s}/3 estrelas 🧩 Consegues fazer melhor? {url}",
-  'share.daily': "Resolvi o desafio do dia do Fletch em {t} com {s}/3 estrelas 🧩 A tua vez! {url}",
   'settings.feedback': "Dar a minha opinião",
   'settings.rate': "Avaliar o Fletch",
   'feedback.subject': "Fletch: a minha opinião",
@@ -398,8 +393,6 @@ const es: Dict = {
   'win.replay': 'Jugar otra vez',
   'win.home': 'Inicio',
   'win.share': "Reta a un amigo",
-  'share.level': "He completado el nivel {n} de Fletch en {t} con {s}/3 estrellas 🧩 ¿Puedes superarme? {url}",
-  'share.daily': "He completado el reto del día de Fletch en {t} con {s}/3 estrellas 🧩 ¡Te toca! {url}",
   'settings.feedback': "Dar mi opinión",
   'settings.rate': "Valorar Fletch",
   'feedback.subject': "Fletch: mi opinión",
@@ -510,8 +503,6 @@ const de: Dict = {
   'win.replay': 'Nochmal spielen',
   'win.home': 'Start',
   'win.share': "Freund herausfordern",
-  'share.level': "Ich habe Level {n} von Fletch in {t} mit {s}/3 Sternen geschafft 🧩 Schaffst du es besser? {url}",
-  'share.daily': "Ich habe das Tagesrätsel von Fletch in {t} mit {s}/3 Sternen gelöst 🧩 Du bist dran! {url}",
   'settings.feedback': "Feedback senden",
   'settings.rate': "Fletch bewerten",
   'feedback.subject': "Fletch: mein Feedback",
@@ -622,8 +613,6 @@ const it: Dict = {
   'win.replay': 'Gioca ancora',
   'win.home': 'Home',
   'win.share': "Sfida un amico",
-  'share.level': "Ho finito il livello {n} di Fletch in {t} con {s}/3 stelle 🧩 Riesci a fare meglio? {url}",
-  'share.daily': "Ho risolto la sfida del giorno di Fletch in {t} con {s}/3 stelle 🧩 Tocca a te! {url}",
   'settings.feedback': "Invia un parere",
   'settings.rate': "Valuta Fletch",
   'feedback.subject': "Fletch: il mio parere",
@@ -687,6 +676,7 @@ const it: Dict = {
 for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
   Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_JOURNEY[code] ?? {}, STRINGS_SOCIAL[code] ?? {}, STRINGS_NEXT[code] ?? {}); // 2.0.1 DYNAMIC:
   Object.assign(dict, STRINGS_NATIVE[code] ?? {}); // 2.0.1 NATIVE
+  Object.assign(dict, STRINGS_LINKS[code] ?? {}); // 2.1
 }
 
 export const LANGS: Record<string, { name: string; dict: Dict }> = {

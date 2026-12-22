@@ -24,6 +24,8 @@ export interface FriendCode {
 export const MAX_LEVEL = 9999;
 /** 2.1: highest picture number a code may name (the game checks that the picture exists). */
 export const MAX_PICTURE = 999;
+/** 2.1: number of hidden pictures there are; a play link to a higher one opens the game instead. */
+export const MAX_PICTURE_ID = 60;
 
 const RE = /(?:^|[^a-z0-9])([ldp])[\s#:-]*(\d{1,5})(?:\s*-\s*([1-3])(?:\s*-\s*(\d{1,5}))?)?(?![0-9])/i;
 

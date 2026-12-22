@@ -135,7 +135,7 @@ def main():
         page.click('#sheet .mbtn.primary')
         sh = ev("window.__shared || ''")
         check(('#%d' % (today - 2)) in sh and '❤️❤️🖤' in sh and '1:23' in sh and ('D%d-3-83' % (today - 2)) in sh, 'past-day share text: number, hearts, time and friend code')
-        check('play.google.com' in sh, 'the share text has the store link')
+        check(sh.endswith('/play/?c=D%d-3-83' % (today - 2)) and 'play.google.com' not in sh, 'the share text ends with the link to that board')
         ev("__g.ui.closeModal(false)")
         ev("d => { const s = __g.store.data.daily; s.done[d - 4] = 2; delete s.score[d - 4]; }", today)
         ev("d => __g.progress.dayTapped(d - 4)", today)
@@ -160,12 +160,12 @@ def main():
             page.wait_for_timeout(200)
 
         enter('hello')
-        check(ev("__g.ui.current") == 'daily' and "doesn't look right" in page.inner_text('#d-code-err'), 'an invalid code is rejected kindly')
+        check(ev("__g.ui.current") == 'daily' and "link or code doesn't work" in page.inner_text('#d-code-err'), 'an invalid code is rejected kindly')
         enter('D%d' % (today + 5))
         check(ev("__g.ui.current") == 'daily' and "hasn't come yet" in page.inner_text('#d-code-err'), 'a future day is rejected')
-        for code, n in [('L12', 12), ('l-12', 12), ('Fletch L12', 12), ('fletch 🏹 level 12 🎯 Code: L12-3-83', 12)]:
+        for code, n in [('L12', 12), ('l-12', 12), ('Fletch L12', 12), ('fletch 🏹 level 12 🎯 Code: L12-3-83', 12), ('Can you beat me? 👉 https://marcio198555.github.io/play/?c=L12-3-83', 12)]:
             enter(code)
-            check(ev("__g.ui.current") == 'game' and ev("__g.play.kind") == 'level' and ev("__g.play.n") == n, 'code "%s" plays level %d' % (code, n))
+            check(ev("__g.ui.current") == 'game' and ev("__g.play.kind") == 'level' and ev("__g.play.n") == n, 'code "%s" plays level %d' % (code[-48:], n))
         check('beat ★★★ · 1:23' in page.inner_text('#banner'), 'the banner shows the score to beat')
         enter('D%d' % (today - 9 + 1))
         check(ev("__g.play.kind") == 'daily' and ev("__g.play.day") == today - 9 and not ev("__g.play.live"), 'a day code plays that day (not live)')
@@ -200,7 +200,7 @@ def main():
         if btn:
             btn.click()
         sh = ev("window.__shared || ''")
-        check(sh.startswith('Fletch 🏹 Level 3') and 'Code: L3-' in sh and '⏱' in sh, 'level share text has the friend code with the score')
+        check(sh.startswith('Fletch level 3 cleared in 0:') and '/play/?c=L3-' in sh and 'Code' not in sh, 'level share text has the time and the link with the score')
         ev("__g.ui.closeModal(false)")
         win_day(today)
         ev("window.__shared = ''")

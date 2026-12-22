@@ -30,7 +30,10 @@ import { winterEvent } from './season'; // 2.0: journey
 // 2.0.1 PROGRESS
 import { Progress } from './progress';
 import type { BoardKind, FriendCode } from './challenge';
-import { STORE_URL } from './links'; // 2.1
+import { FIRST_TRANSFER, LAST_TRANSFER, STORE_URL } from './links'; // 2.1
+import { MAX_PICTURE_ID, parseCode } from './challenge'; // 2.1
+import { rushShareText } from './share'; // 2.1
+import { Web, addressCode, cleanAddress } from './web'; // 2.1
 import { streakInfo } from './streak';
 import { winterWins } from './season';
 import { setWinterOpen } from './palettes';
@@ -51,6 +54,10 @@ const MAX_STOCK = 9;
 const ADS_AFTER_WINS = 3;
 const ADS_EVERY = 2;
 const ADS_GAP_MS = 70000;
+/** 2.1: moves shown to a newcomer who starts on a friend's board. */
+const COACHED = 3;
+/** 2.1: messages about how the game was opened stay longer: the player is still discovering the screen. */
+const TOAST_START_MS = 3600;
 /** Test hooks are active only with ?debug in the address. */
 const DEBUG = new URLSearchParams(location.search).has('debug');
 
@@ -78,6 +85,9 @@ interface Play {
   /** 2.0.1 PROGRESS: friend challenge on this board; `trial`: a level not reached yet, nothing is saved. */
   friend?: FriendCode | null;
   trial?: boolean;
+  /** 2.1: first board of someone who came through a friend's link; the next `coach` moves are shown. */
+  newcomer?: boolean;
+  coach?: number;
   /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
   rush?: RushState;
 }
@@ -153,16 +163,12 @@ class Game {
       ui: this.ui,
       native: this.native,
       sfx: this.sfx,
-      url: STORE_URL,
       today: () => this.today(),
-      playFriend: (f) => {
-        this.friend = f;
-        if (f.kind === 'picture') this.beginPicture(f.n); // 2.1
-        else this.begin(f.kind, f.kind === 'level' ? f.n : 0, f.kind === 'daily' ? f.n : 0);
-      },
+      playFriend: (f) => this.playFriend(f), // 2.1: shared with the play links
       playDay: (d) => this.begin('daily', 0, d),
       restart: () => this.restart(),
       home: () => this.showHome(),
+      play: () => this.begin('level', this.store.data.level, 0), // 2.1
       reload: () => {
         this.applySettings();
         this.showHome();
@@ -186,6 +192,7 @@ class Game {
     this.native.demoNotice = (kind) =>
       this.ui.veil(t(kind === 'reward' ? 'ad.demo.reward' : 'ad.demo.break'), kind === 'reward' ? 2200 : 1500);
     this.native.onBack = () => this.back();
+    this.native.onCopied = () => this.ui.toast(t('links.copied')); // 2.1
     this.native.onPause = () => {
       this.sfx.suspend();
       this.music.setHidden(true); // 2.0.1 DYNAMIC:
@@ -230,7 +237,12 @@ class Game {
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     this.applySettings();
-    this.showHome();
+    // 2.1: a play link (the address on the web, an App Link on Android) opens its board at once, before any screen.
+    new Web({ store: this.store, startAt: (n) => this.startAt(n) }).start();
+    const code = this.native.bridge ? this.native.takeLink() : addressCode();
+    if (code === null || !this.openLink(code)) this.showHome();
+    if (code !== null && !this.native.bridge) cleanAddress();
+    window.fletchLink = (c: string) => void this.openLink(String(c));
     // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
     window.fletchOpen = (screen: string) => this.openFromOutside(screen);
     const asked = this.native.takeOpen();
@@ -356,6 +368,66 @@ class Game {
     run();
   }
 
+  // ---- 2.1: play links ------------------------------------------------------
+
+  /** Starts the board of a friend's challenge (a code typed in the daily screen, or a play link). */
+  private playFriend(f: FriendCode): void {
+    this.friend = f;
+    if (f.kind === 'picture') this.beginPicture(f.n);
+    else this.begin(f.kind, f.kind === 'level' ? f.n : 0, f.kind === 'daily' ? f.n : 0);
+  }
+
+  /**
+   * A friend challenge goes with its board (and its restarts), nothing else. Call it from everything that
+   * starts a board, once `play` is set: score to beat, practice run (a level or a day not reached yet: nothing
+   * is saved), and the first moves shown to someone who has never played.
+   */
+  private joinFriend(p: Play): void {
+    this.native.help.begin(`${p.kind} ${p.n} ${p.day}`); // on the web: one free help per board
+    const f = this.friend;
+    if (!f || f.kind !== p.kind || f.n !== (p.kind === 'daily' ? p.day : p.n)) {
+      this.friend = null;
+      return;
+    }
+    const s = this.store.data;
+    p.friend = f;
+    p.trial = p.kind === 'level' ? p.n > s.level : p.kind === 'daily' && p.day > this.today();
+    p.newcomer = s.level === 1 && !(s.stats.levels + s.stats.dailies);
+    if (p.newcomer) p.coach = COACHED;
+  }
+
+  /**
+   * A play link asks for the board named by `code`. False when there is no such board: a toast says so
+   * and whatever is on screen stays. A day that has begun further east (tomorrow here) can be played.
+   */
+  private openLink(code: string): boolean {
+    const f = parseCode(code);
+    const known = f && !(f.kind === 'picture' && f.n > MAX_PICTURE_ID);
+    if (!f || !known || (f.kind === 'daily' && f.n > this.today() + 1)) {
+      this.trace('link: no board');
+      this.ui.toast(t(f && known ? 'social.friend.future' : 'links.bad'), TOAST_START_MS);
+      return false;
+    }
+    this.trace(`link: ${f.kind} ${f.n}`);
+    this.ui.closeModal(false);
+    this.playFriend(f);
+    return true;
+  }
+
+  /** This player already did the first levels in the browser: an app or a home-screen icon without progress starts there. */
+  private startAt(n: number): void {
+    const s = this.store.data;
+    if (!(n >= FIRST_TRANSFER && n <= LAST_TRANSFER) || s.level !== 1 || s.wins > 0 || Object.keys(s.daily.done).length) return;
+    s.level = n;
+    this.store.save();
+    this.trace('from the browser: level ' + n);
+    this.ui.toast(t('links.welcome', { n }), TOAST_START_MS);
+    const p = this.play;
+    // A first launch may already show level 1 (Android answers a moment after the start): it makes way.
+    if (this.ui.current === 'game' && p && p.kind === 'level' && p.n === 1 && !p.friend && !p.done) this.begin('level', n, 0);
+    else this.refreshHome();
+  }
+
   /** Tells Android the game language and whether today's daily challenge is done. */
   private syncNative(): void {
     this.native.setShortcuts(this.store.data.level >= RUSH_UNLOCK ? ['daily', 'blitz', 'continue'] : ['daily', 'continue']);
@@ -409,7 +481,7 @@ class Game {
     } else if (kind === 'update' && (value === 'available' || value === 'ready')) {
       if (value === 'ready' || this.updateState !== 'ready') this.updateState = value;
       this.nativeCalm();
-    }
+    } else if (kind === 'level') this.startAt(Number(value)); // 2.1: installed from the web version
   }
 
   /** Offers that wait for a calm moment: never during a board, never over another dialog. */
@@ -762,12 +834,7 @@ class Game {
       over: false,
       guide: kind === 'level' && n === 1,
     };
-    // 2.0.1 PROGRESS: a friend challenge goes with its board (and its restarts), nothing else.
-    const fr = this.friend;
-    if (fr && fr.kind === kind && fr.n === (kind === 'level' ? n : day)) {
-      this.play.friend = fr;
-      this.play.trial = kind === 'level' && n > this.store.data.level;
-    } else this.friend = null;
+    this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     this.trace(`begin ${kind} ${kind === 'level' ? n : day}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
@@ -789,13 +856,13 @@ class Game {
       // Shown now and then until the player has tried it once.
       tip = t('tut.4');
     }
-    if (this.play.friend) tip = this.progress.friendBanner(this.play.friend, !!this.play.trial); // 2.0.1 PROGRESS
+    if (this.play.friend) tip = this.progress.friendBanner(this.play.friend, !!this.play.trial, this.play.newcomer); // 2.0.1 PROGRESS
     this.ui.banner(tip);
     this.layout();
     this.view.load(level, board, { keep: same }); // 2.0.1 DYNAMIC:
-    if (this.play.guide) this.view.setHint(board.bestHint());
+    if (this.play.guide || this.play.coach) this.view.setHint(board.bestHint());
     emit({ type: 'start', kind, n, day });
-    this.specialCard(this.play); // 2.0 PLAY
+    if (!this.play.coach) this.specialCard(this.play); // 2.0 PLAY; 2.1: a newcomer first learns the one rule of the game
   }
 
   /** 2.0 PLAY: the first time a kind of special arrow shows up, a short card explains it. */
@@ -806,8 +873,9 @@ class Game {
     if (!kind) return;
     seen[kind] = true;
     this.store.save();
+    const played = Date.now() - p.start; // 2.1: reading the card does not count, what was played before does
     const go = () => {
-      p.start = Date.now();
+      p.start = Date.now() - played;
     };
     this.ui.modal({
       title: t(`play.tut.${kind}.title`),
@@ -898,8 +966,12 @@ class Game {
       if (p.board.remaining === 0) {
         p.done = true;
         this.ui.banner(null);
-      } else if (p.guide) {
+      } else if (p.guide || (p.coach && --p.coach > 0)) {
         this.view.setHint(p.board.bestHint());
+      } else if (p.coach === 0) {
+        p.coach = undefined; // 2.1: the newcomer goes on alone, with the score to beat still in view
+        this.banner(p.friend ? this.progress.friendBanner(p.friend, false) : null);
+        this.specialCard(p);
       }
       return;
     }
@@ -991,7 +1063,7 @@ class Game {
           bonus = true;
         }
       }
-    } else if (p.kind === 'daily') {
+    } else if (p.kind === 'daily' && !p.trial) {
       const key = String(p.day);
       const first = !((s.daily.done[key] ?? 0) > 0);
       firstWin = first;
@@ -1002,7 +1074,7 @@ class Game {
     }
     const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
-    if (p.kind === 'daily') this.afterDailyWin(); // 2.0.1 NATIVE
+    if (p.kind === 'daily' && !p.trial) this.afterDailyWin(); // 2.0.1 NATIVE
     // Ask for a rating at two happy moments, never more than twice.
     if (p.kind === 'level' && stars === 3 && ((p.n === 8 && s.seen.review < 1) || (p.n === 25 && s.seen.review < 2))) {
       s.seen.review++;
@@ -1019,6 +1091,7 @@ class Game {
       ms: Date.now() - p.start,
       first: firstWin,
       live: p.live,
+      friend: !!p.friend, // 2.1
     });
     this.view.celebrate();
     this.sfx.win();
@@ -1077,7 +1150,7 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(dailyShareText({ day: p.day, stars, hearts: p.hearts, secs, streak: p.live ? streakNow : 0, url: STORE_URL })), // 2.0: journey
+              run: () => this.native.share(dailyShareText({ day: p.day, stars, hearts: p.hearts, secs, streak: p.live ? streakNow : 0 })), // 2.0: journey
             },
             { label: t('win.replay'), run: () => this.restart() },
           ],
@@ -1088,7 +1161,9 @@ class Game {
   }
 
   private async next(n: number): Promise<void> {
+    const p = this.play;
     await this.adBreak();
+    if (this.play !== p) return; // 2.1: a play link opened its board during the ad
     this.begin('level', n, 0);
   }
 
@@ -1110,9 +1185,10 @@ class Game {
     emit({ type: 'fail', kind: p.kind, reason });
     if (reason === 'hearts') this.sfx.fail();
     const actions = [];
-    if (this.native.rewardedReady()) {
+    const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
+    if (this.native.rewardedReady('heart')) {
       actions.push({
-        label: reason === 'bomb' ? t('play.bomb.continue') : t('fail.continue'),
+        label: reason === 'bomb' ? t(web ? 'links.free.moves' : 'play.bomb.continue') : t(web ? 'links.free.hearts' : 'fail.continue'),
         kind: 'primary' as const,
         run: () => {
           void this.ad(() => this.native.rewarded('heart')).then((ok) => {
@@ -1370,7 +1446,7 @@ class Game {
             label: t('win.share'),
             icon: ICON.share,
             keepOpen: true,
-            run: () => this.native.share(t('rush.share', { n: r.score, b: r.boards, c: r.bestCombo, url: STORE_URL })),
+            run: () => this.native.share(rushShareText(r.score)), // 2.1
           },
           { label: t('win.home'), run: () => this.showHome() },
         ],
@@ -1380,7 +1456,9 @@ class Game {
   }
 
   private async rushAgain(): Promise<void> {
+    const p = this.play;
     await this.adBreak();
+    if (this.play !== p) return; // 2.1
     this.beginRush();
   }
 
@@ -1424,6 +1502,22 @@ class Game {
     window.setTimeout(attempt, delaySeconds * 1000);
   }
 
+  /** 2.1: test mode: shares a picture after a delay, as a win dialog does (used on the emulator). */
+  testShare(delaySeconds: number): void {
+    window.setTimeout(() => {
+      const c = document.createElement('canvas');
+      c.width = 1080;
+      c.height = 1350;
+      const g = c.getContext('2d') as CanvasRenderingContext2D;
+      for (let i = 0; i < 90; i++) {
+        g.fillStyle = `hsl(${i * 37} 80% 60%)`;
+        g.fillRect((i % 9) * 120, Math.floor(i / 9) * 135, 112, 127);
+      }
+      this.trace('test share: picture');
+      this.native.shareImage(c.toDataURL('image/png'), t('home.tagline'));
+    }, delaySeconds * 1000);
+  }
+
   /** Test mode: the game plays itself (used to check the Android build on an emulator). */
   autoplay(delaySeconds: number): void {
     window.setTimeout(() => {
@@ -1442,14 +1536,15 @@ class Game {
   }
 
   private offerHints(p: Play): void {
-    const ready = this.native.rewardedReady();
+    const ready = this.native.rewardedReady('hint');
+    const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
     this.ui.modal({
       title: t('hint.title'),
-      body: ready ? t('hint.body') : t('hint.body') + ' ' + t('ad.unavailable') + '.',
+      body: ready || web ? t('hint.body') : t('hint.body') + ' ' + t('ad.unavailable') + '.',
       actions: ready
         ? [
             {
-              label: t('hint.watch', { n: HINTS_PER_VIDEO }),
+              label: t(web ? 'hint.added' : 'hint.watch', { n: HINTS_PER_VIDEO }),
               kind: 'primary',
               run: () => {
                 void this.ad(() => this.native.rewarded('hint')).then((ok) => {
@@ -1487,5 +1582,7 @@ if (root) {
     if (auto !== null) game.autoplay(Number(auto) || 0);
     const video = q.get('video');
     if (video !== null) game.testVideo(Number(video) || 0);
+    const share = q.get('share'); // 2.1
+    if (share !== null) game.testShare(Number(share) || 0);
   }
 }

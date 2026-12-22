@@ -9,6 +9,10 @@ export const PLAY_URL = 'https://marcio198555.github.io/play/';
 /** Google Play page of the game. */
 export const STORE_URL = 'https://play.google.com/store/apps/details?id=com.motagames.arrows';
 
+/** Levels a new install can take over from the browser (install referrer, lv=N). */
+export const FIRST_TRANSFER = 2;
+export const LAST_TRANSFER = 60;
+
 /** Link to a board, e.g. https://marcio198555.github.io/play/?c=L37-3-83 (no code: the game itself). */
 export function playLink(code = ''): string {
   return code ? `${PLAY_URL}?c=${encodeURIComponent(code)}` : PLAY_URL;
@@ -21,8 +25,29 @@ export function storeLink(source: string, extra: Record<string, string | number>
   return `${STORE_URL}&referrer=${encodeURIComponent(ref.toString())}`;
 }
 
+/** Google Play link of the web version: the level reached goes along, and the app starts there. */
+export function appLink(level: number): string {
+  return storeLink('web', level >= FIRST_TRANSFER ? { lv: Math.min(LAST_TRANSFER, Math.floor(level)) } : {});
+}
+
+/**
+ * What a play link asks for: null when the address names no board at all, '' when it tries to but
+ * the code cannot be one. Whatever a messenger glues behind the code (a full stop, a bracket) is ignored.
+ */
+export function rawCode(url: string): string | null {
+  const m = /[?&#]c=([^&#\s]*)/.exec(url);
+  if (!m) return null;
+  const code = /^[A-Za-z0-9-]{2,24}/.exec(m[1]);
+  return code ? code[0] : '';
+}
+
 /** The friend code inside a play link or a query string, if any. */
 export function codeFromUrl(url: string): FriendCode | null {
-  const m = /[?&#]c=([A-Za-z0-9-]{2,24})/.exec(url);
-  return m ? parseCode(m[1]) : null;
+  const code = rawCode(url);
+  return code ? parseCode(code) : null;
+}
+
+/** Reads what a player pastes: a play link, a whole message with a link in it, or a code typed by hand. */
+export function readCode(text: string): FriendCode | null {
+  return codeFromUrl(text) ?? parseCode(text);
 }

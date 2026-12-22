@@ -522,12 +522,13 @@ export class UI {
     return true;
   }
 
-  toast(text: string): void {
+  /** 2.1: `ms` leaves more time to read what appears while the game is still opening. */
+  toast(text: string, ms = 1900): void {
     const el = $(this.root, '#toast');
     el.textContent = text;
     el.classList.remove('hidden');
     window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => el.classList.add('hidden'), 1900);
+    this.toastTimer = window.setTimeout(() => el.classList.add('hidden'), ms);
   }
 
   /** Short full-screen notice used by the web demo where an ad would play. */

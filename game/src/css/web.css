@@ -1,0 +1,145 @@
+/* 2.1: the web version: the way to the Android app (home, win dialog) and the iPhone tip. */
+
+/* ---- home, Android: a small pill opposite the settings button ---- */
+.w-app {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px);
+  left: 12px;
+  height: 46px;
+  padding: 0 11px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.w-app svg {
+  width: 21px;
+  height: 21px;
+  color: var(--accent2);
+}
+.w-app:active,
+.w-card:active {
+  transform: scale(0.98);
+}
+.w-app:focus-visible,
+.w-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* no room beside the title: the icon alone, like the settings button */
+@media (max-width: 345px), (max-height: 600px) {
+  .w-app {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .w-app span {
+    display: none;
+  }
+}
+
+/* ---- win dialog, Android: one card under the buttons, never over them ---- */
+.w-card {
+  margin-top: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  animation: rise 0.35s ease 0.5s backwards;
+}
+.w-card > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.w-card b {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.w-card small {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.w-card .w-keep {
+  color: var(--ok);
+  font-weight: 700;
+}
+.w-card i {
+  flex: none;
+  color: var(--accent2);
+}
+.w-card i svg {
+  width: 24px;
+  height: 24px;
+}
+html[data-calm='1'] .w-card {
+  animation: none;
+}
+
+/* ---- home, iPhone: one line about the home screen, until it is closed ---- */
+.w-tip {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 10px);
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 10px 6px 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: left;
+}
+.w-tip > svg {
+  width: 24px;
+  height: 24px;
+  color: #4aa8ff;
+}
+.w-tip span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.w-tip button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.w-tip button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* the browser's own long-press menu has no place on a board of arrows */
+#app {
+  -webkit-touch-callout: none;
+}
