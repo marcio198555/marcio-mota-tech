@@ -679,3 +679,68 @@ footer nav a {
     transition: none !important;
   }
 }
+
+/* 2.1: the clay look of the game */
+body {
+  position: relative;
+  background: none;
+}
+body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(1080px, 135vh);
+  background:
+    linear-gradient(180deg, rgba(11, 16, 38, 0.5) 0, rgba(11, 16, 38, 0.36) 30%, rgba(11, 16, 38, 0.5) 62%, var(--night) 100%),
+    url(/play/assets/worlds/meadow.webp) 50% 88% / cover;
+}
+html {
+  background: var(--night);
+}
+.brand img {
+  display: block;
+  width: 118px;
+  height: auto;
+}
+.hero h1,
+.hero p,
+.hero small {
+  text-shadow: 0 2px 14px rgba(6, 9, 30, 0.55);
+}
+.shots {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 26px 4px 30px;
+  margin: 0 -4px;
+}
+.shots img {
+  flex: none;
+  width: min(62vw, 270px);
+  height: auto;
+  border-radius: 26px;
+  scroll-snap-align: center;
+  box-shadow: 0 18px 40px rgba(3, 5, 20, 0.55);
+}
+@media (min-width: 900px) {
+  .shots {
+    justify-content: space-between;
+  }
+  .shots img {
+    width: 23.4%;
+  }
+}
+.figs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0 0 18px;
+}
+.figs img {
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 8px 10px rgba(3, 5, 20, 0.5));
+}

@@ -32,7 +32,7 @@
 <div class="suggest" id="suggest" dir="auto" hidden><p></p><a></a><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <script>%%suggest%%</script>
 <header class="top">
-  <a class="brand" href="%%path%%">%%emblem%%<span>Fletch</span></a>
+  <a class="brand" href="%%path%%"><img src="/play/assets/ui/logo.webp" width="120" height="50" alt="Fletch"></a>
   <details class="langs" id="langs">
     <summary aria-label="%%t.languages%%: %%t.name%%"><span>%%t.name%%</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <ul>%%menu%%</ul>
@@ -52,6 +52,8 @@
     </div>
     <p class="lead">%%t.lead%%</p>
   </section>
+
+  <div class="shots" tabindex="0" role="group" aria-label="%%t.video_title%%">%%shots%%</div>
 
   <section class="why">
     <i class="ar ar-t"></i><i class="ar ar-r"></i><i class="ar ar-b"></i><i class="ar ar-l"></i>
@@ -80,6 +82,7 @@
   </section>
 
   <section class="end">
+    <p class="figs" aria-hidden="true">%%figs%%</p>
     <h2>%%t.end_title%%</h2>
     <a class="play" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><span>%%t.play%%</span></a>
   </section>

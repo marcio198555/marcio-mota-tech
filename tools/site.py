@@ -131,6 +131,7 @@ def landing(cfg, texts, css, js):
     emblem = (SITE / 'emblem.svg').read_text(encoding='utf-8').strip()
     in_font = set((SITE / 'font-chars.txt').read_text(encoding='utf-8')) | {' '}
     boards = json.loads((SITE / 'boards.json').read_text(encoding='utf-8'))
+    captions = json.loads((SITE / 'captions.json').read_text(encoding='utf-8'))
 
     alternates = [f'<link rel="alternate" hreflang="{l["hreflang"]}" href="{base}{l["path"]}">' for l in languages.values()]
     alternates.append(f'<link rel="alternate" hreflang="x-default" href="{base}/">')
@@ -173,6 +174,9 @@ def landing(cfg, texts, css, js):
             'footlangs': links(('', '')),
             'pictures': ''.join(f' data-{b["id"]}="{text["demo_" + b["id"]]}"' for b in boards),
             'jsonld': script(jsonld(cfg, texts[code], url, code)),
+            # 2.1: pictures of the game in this language, and some of its figures.
+            'shots': ''.join(f'<img src="/img/shots/{code}-{n}.webp" width="270" height="480" loading="lazy" alt="{html.escape(captions[code][n - 1].replace(chr(10), chr(32)))}">' for n in (1, 2, 3, 6)),
+            'figs': ''.join(f'<img src="/play/assets/pics/t/{k}.webp" width="96" height="96" loading="lazy" alt="">' for k in ('fox', 'whale', 'panda', 'unicorn', 'rocket', 'owl', 'bee', 'heart')),
             'css': css,
             'js': js,
             # A language whose letters are not in the font keeps the letters of the device everywhere.
@@ -207,6 +211,8 @@ def play_page(cfg, texts, build):
     }
     body = body.replace('%%play.noscript%%', '<h1>Fletch</h1><p>The game needs JavaScript.</p>' + noscript)
     write('play/index.html', fill(head, values) + '<style>' + body)
+    # 2.1: the landscapes, the pictures and the logo are files next to the page.
+    shutil.copytree(GAME / 'assets', OUT / 'play/assets', dirs_exist_ok=True)
     # No start_url on purpose: an icon added to an iPhone's home screen then opens the address of that moment,
     # which carries the level reached (see iosHome in game/src/web.ts).
     write('play/manifest.webmanifest', json.dumps({
