@@ -176,7 +176,7 @@ def part_site(_browser):
                     if not local.startswith('/marcio-mota-tech/') and not exists(local):
                         missing.append(os.path.join(folder, name) + ' ' + address)
     check(not missing, 'every address inside the site leads somewhere ' + str(missing[:3] or ''))
-    size = os.path.getsize(os.path.join(DIST, 'img/og.png'))
+    size = os.path.getsize(os.path.join(DIST, 'img/og.jpg'))
     check(size < 300_000, f'the link preview is light enough for every messenger ({size // 1000} kB)')
     weights = []
     for path in LANGS.values():
@@ -184,7 +184,7 @@ def part_site(_browser):
         weights.append(len(page.encode()) + sum(os.path.getsize(os.path.join(DIST, n)) for n in ('fonts/poppins-700.woff2', 'favicon.ico', 'img/icon.svg', CFG['video']['poster'].lstrip('/'))))
     check(max(weights) < 150_000, f'every landing page is under 150 kB with all it loads ({max(weights) // 1000} kB)')
     head = read('play/index.html').split('<style>')[0]
-    for mark in ('<link rel="canonical" href="' + PLAY + '">', 'property="og:title"', 'property="og:image" content="' + ONLINE + '/img/og.png"', 'name="description"', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-capable"'):
+    for mark in ('<link rel="canonical" href="' + PLAY + '">', 'property="og:title"', 'property="og:image" content="' + ONLINE + '/img/og.jpg"', 'name="description"', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-capable"'):
         check(mark in head, 'head of the game page: ' + re.sub(r'[<>]', '', mark)[:60])
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S)[1])
     check(ld['@graph'] and not RATED.search(json.dumps(ld)), 'structured data without any rating')
@@ -495,7 +495,7 @@ def part_web(browser):
     ev("__g.tap(__g.view.hint); __g.store.data.hints = 0; __g.hint()")
     page.wait_for_timeout(300)
     check(page.is_visible('#modal') and page.locator('#sheet .mbtn').count() == 1, 'also once per board')
-    ev("__g.ui.closeModal(false); __g.store.data.ads.since = 50; __g.store.data.level = 30; __g.begin('level', 29, 0)")
+    ev("__g.ui.closeModal(false); __g.store.data.ads.since = 50; __g.store.data.level = 30; __g.store.data.seen.pic = __g.store.data.seen.picAsk = true; __g.begin('level', 29, 0)")
     v.solve()
     page.locator('#sheet .mbtn.primary').first.click()
     page.wait_for_timeout(500)

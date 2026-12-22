@@ -94,7 +94,7 @@ def jsonld(cfg, text, url, code):
         'name': 'Fletch',
         'url': base + '/play/',
         'description': text['description'],
-        'image': base + '/img/og.png',
+        'image': base + '/img/og.jpg',
         'genre': 'Puzzle',
         'applicationCategory': 'GameApplication',
         'gamePlatform': ['Web browser', 'Android'],
