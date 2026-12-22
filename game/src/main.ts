@@ -22,7 +22,7 @@ import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
 import { Fx } from './fx'; // 2.0: journey
-import { DAILY_THEME, themeOf, worldOf } from './worlds'; // 2.0: journey
+import { DAILY_THEME, WINTER_THEME, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { missionsPanelHtml } from './journey-ui'; // 2.0: journey
 import { dailyShareText } from './share'; // 2.0: journey
@@ -37,7 +37,8 @@ import { Web, addressCode, cleanAddress, keepLanguage } from './web'; // 2.1
 import { PictureMode } from './picture-mode'; // 2.1
 import { PICTURE_THEME, makePicture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
-import { winterWins } from './season';
+import { winterDay, winterWins } from './season';
+import { carolNote } from './carols'; // 2.1: winter boards play a carol
 import { setWinterOpen } from './palettes';
 import { Music } from './music'; // 2.0.1 DYNAMIC:
 import { newRush, rushCleared, rushExit, rushLevel, rushMistake, rushMult, rushTick, RUSH_CHAIN_MS, RUSH_LOW_MS, RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
@@ -308,7 +309,7 @@ class Game {
     const p = this.play;
     let key = '';
     if (scr === 'game' && p) {
-      const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME; // 2.0.1 DYNAMIC: (2.1: picture)
+      const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : winterDay(p.day) ? WINTER_THEME : DAILY_THEME; // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
@@ -328,7 +329,7 @@ class Game {
     }
     this.snowFx.want(flakes);
     this.fxKey = key;
-    this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? 'daily' : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1 DYNAMIC:
+    this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1 DYNAMIC:
   }
 
   private homeInfo() {
@@ -981,13 +982,16 @@ class Game {
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
       const paint = this.view.paint; // 2.1: on a picture the melody climbs with the painted share
+      // 2.1: on a winter board each arrow plays the next note of a carol, whatever the speed.
+      const carol = p.kind === 'daily' && !p.rush ? carolNote(p.level.shape, p.total - p.board.remaining - 1) : null;
       if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
+      else if (carol !== null) this.sfx.bell(carol);
       else this.sfx.note(p.combo);
       this.native.haptic('tap');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
       const tier = Math.min(4, Math.floor(chain / 5) + 1);
-      if (chain >= 5 && chain % 5 === 0 && !paint) this.sfx.combo(tier - 1);
+      if (chain >= 5 && chain % 5 === 0 && !paint && carol === null) this.sfx.combo(tier - 1); // 2.1: not over a melody
       if (p.combo >= 2 && this.store.data.settings.praise !== false) {
         const step = chain % 5 === 0 && chain >= 5;
         this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey

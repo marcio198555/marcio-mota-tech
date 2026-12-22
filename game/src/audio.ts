@@ -68,6 +68,15 @@ export class Sfx {
     this.tone(f * 2, 0.16, 'triangle', 0.16);
   }
 
+  /** 2.1: one note of a carol, with a small bell sound (winter boards). */
+  bell(semi: number): void {
+    const f = BASE * Math.pow(2, semi / 12);
+    this.tone(f, 0.75, 'sine', 0.46);
+    this.tone(f * 2, 0.5, 'sine', 0.2);
+    this.tone(f * 3, 0.3, 'sine', 0.09);
+    this.tone(f * 5.4, 0.12, 'sine', 0.05);
+  }
+
   bump(): void {
     this.tone(150, 0.2, 'triangle', 0.6, 0, 70);
     this.tone(104, 0.16, 'square', 0.1, 0.02);
