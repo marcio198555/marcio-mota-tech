@@ -161,6 +161,8 @@ export class BoardView {
   /** Called when a held finger starts showing the path of an arrow. */
   onPeek: (id: number) => void = () => {};
   onZoomChange: (zoomed: boolean) => void = () => {};
+  /** 2.1: called when a touch cuts the wait before a board short. */
+  onHurry: () => void = () => {};
   /** Called when the last flying arrow has left the screen. */
   onSettled: () => void = () => {};
 
@@ -208,10 +210,11 @@ export class BoardView {
   /** 2.1: first level of a new player: a hand taps the arrow of the hint. */
   pointer = false;
   private pointT0 = 0;
-  // 2.1: the layer of the arrows at rest
-  private layer: HTMLCanvasElement | null = null;
-  private layerSign = '';
-  private layerBoard: Board | null = null;
+  // 2.1: what stands still (plate, dots, tiles, arrows at rest) has a canvas of its own under the board. It is
+  // painted again only when it changes, so a frame of the game costs little more than the arrow that flies.
+  private readonly under: CanvasRenderingContext2D | null;
+  private stillSign = '';
+  private stillBoard: Board | null = null;
   private lastPlace = '';
   private readonly resting = new Set<number>();
   /** Counts the changes of theme and colours. */
@@ -234,9 +237,10 @@ export class BoardView {
   private peeking = false;
   private peekId = -1;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, under?: HTMLCanvasElement) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    this.under = under ? under.getContext('2d') : null;
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     canvas.addEventListener('pointermove', (e) => this.move(e));
     canvas.addEventListener('pointerup', (e) => this.up(e));
@@ -263,6 +267,13 @@ export class BoardView {
   /** 1 = normal, lower = faded (used behind the home screen). */
   setDim(alpha: number): void {
     this.canvas.style.opacity = String(alpha);
+    if (this.under) this.under.canvas.style.opacity = String(alpha);
+  }
+
+  /** 2.1: a class on the board (and on the canvas under it). */
+  mark(cls: string, on: boolean): void {
+    this.canvas.classList.toggle(cls, on);
+    if (this.under) this.under.canvas.classList.toggle(cls, on);
   }
 
   setInteractive(on: boolean): void {
@@ -274,7 +285,7 @@ export class BoardView {
    * Shows a new board. 2.0.1 DYNAMIC: `keep` keeps the zoom and pan (the same board again);
    * `slide` makes the board slide in (Blitz) and keeps the bursts that are still flying.
    */
-  load(level: Level, board: Board, opt: { keep?: boolean; slide?: boolean } = {}): void {
+  load(level: Level, board: Board, opt: { keep?: boolean; slide?: boolean; wait?: number } = {}): void {
     const keep = !!opt.keep && !!this.level && this.level.w === level.w && this.level.h === level.h;
     this.level = level;
     this.board = board;
@@ -309,12 +320,12 @@ export class BoardView {
     this.dots = [];
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
     this.plateCell = 0; // 2.1: another outline
-    this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now();
+    this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now() + (opt.wait ?? 0); // 2.1: `wait`: the board comes in later
     const pic = level.pic ? picture(level.pic) : null; // 2.1
     this.paint = pic ? new PicturePaint(pic, performance.now()) : null;
     this.unzoom = null;
     this.pointer = false;
-    this.deaf = opt.slide ? 0 : performance.now() + 330;
+    this.deaf = opt.slide ? 0 : performance.now() + 330 + (reducedMotion() ? 0 : (opt.wait ?? 0));
     this.onZoomChange(this.zoomed);
     this.layout();
   }
@@ -329,6 +340,12 @@ export class BoardView {
     if (this.canvas.width !== w || this.canvas.height !== h) {
       this.canvas.width = w;
       this.canvas.height = h;
+    }
+    const u = this.under?.canvas;
+    if (u && (u.width !== w || u.height !== h)) {
+      u.width = w;
+      u.height = h;
+      this.stillSign = '';
     }
     this.layout();
   }
@@ -422,7 +439,16 @@ export class BoardView {
   }
 
   private down(e: PointerEvent): void {
-    if (performance.now() < this.deaf) return;
+    const now = performance.now();
+    if (this.introT0 > now + 60) {
+      // 2.1: the name of a new world is up: a touch brings the board in at once.
+      this.introT0 = now;
+      this.deaf = now + 330;
+      this.onHurry();
+      this.invalidate();
+      return;
+    }
+    if (now < this.deaf) return;
     if (!this.interactive || !this.level) return;
     if (this.slideT0 && performance.now() - this.slideT0 < SLIDE_MS) return; // 2.0.1 DYNAMIC: the board is still coming in
     try {
@@ -1166,8 +1192,11 @@ export class BoardView {
     return this.joltDx(id, now) === 0;
   }
 
-  /** 2.1: puts the layer of the arrows at rest on screen; it is drawn again only when one of them leaves it or joins it. */
-  private drawResting(board: Board, bumping: Map<number, BumpAnim>, struck: Set<number>, looked: Arrow | null, now: number): void {
+  /**
+   * 2.1: brings the canvas under the board up to date: the plate, the dots or the tiles, and every arrow nothing happens to.
+   * All of it again when an arrow leaves or joins the ones at rest; only the new tiles when that is all that changed.
+   */
+  private drawStill(g: CanvasRenderingContext2D, board: Board, bumping: Map<number, BumpAnim>, struck: Set<number>, looked: Arrow | null, now: number): void {
     const rest: Arrow[] = [];
     this.resting.clear();
     let sign = '';
@@ -1177,30 +1206,51 @@ export class BoardView {
       this.resting.add(a.id);
       sign += (board.isHidden(a.id) ? 'h' : '.') + a.id;
     }
-    const layer = this.layer ?? (this.layer = document.createElement('canvas'));
-    if (layer.width !== this.canvas.width || layer.height !== this.canvas.height) {
-      layer.width = this.canvas.width;
-      layer.height = this.canvas.height;
-      this.layerSign = '';
-    }
     sign += `|${this.lastPlace}|${this.mono}|${this.look}`;
-    if (sign !== this.layerSign || this.layerBoard !== board) {
-      const g = layer.getContext('2d');
-      if (!g) {
-        this.resting.clear();
-        return;
-      }
-      this.layerSign = sign;
-      this.layerBoard = board;
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.clearRect(0, 0, layer.width, layer.height);
-      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      const screen = this.ctx;
-      this.ctx = g;
+    const cs = this.cell * this.zoom;
+    const same = sign === this.stillSign && this.stillBoard === board;
+    const fresh = this.paint ? this.paint.takeFresh() : null;
+    if (same && !(fresh && fresh.length)) return;
+    const screen = this.ctx;
+    this.ctx = g;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (same && this.paint && fresh) {
+      this.paint.painted(g, this.sx(0), this.sy(0), cs, fresh);
+    } else {
+      this.stillSign = sign;
+      this.stillBoard = board;
+      g.clearRect(0, 0, this.vw, this.vh);
+      this.plate();
+      if (this.paint) this.paint.still(g, this.sx(0), this.sy(0), cs, this.theme, now);
+      else this.drawDots();
       for (const a of rest) this.playArrow(a, this.colorOf(a), 1, 0, undefined, now, null);
-      this.ctx = screen;
     }
-    this.ctx.drawImage(layer, 0, 0, layer.width / this.dpr, layer.height / this.dpr);
+    this.ctx = screen;
+  }
+
+  /** 2.1: everything is drawn on the board itself for now (it appears, moves or closes up): nothing under it. */
+  private clearStill(): void {
+    this.resting.clear();
+    if (!this.under || !this.stillSign) return;
+    this.stillSign = '';
+    this.under.setTransform(1, 0, 0, 1, 0, 0);
+    this.under.clearRect(0, 0, this.under.canvas.width, this.under.canvas.height);
+  }
+
+  /** Faint dots mark the cells, so the outline of the board stays visible. */
+  private drawDots(): void {
+    const ctx = this.ctx;
+    const w = (this.level as Level).w;
+    ctx.fillStyle = this.theme.dot;
+    const r = Math.max(1, this.cell * this.zoom * 0.05);
+    ctx.beginPath();
+    for (const c of this.dots) {
+      const x = this.sx((c % w) + 0.5);
+      const y = this.sy(Math.floor(c / w) + 0.5);
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
   }
 
   /** 2.1: the board lies on a plate of dark glass that follows its outline, so the arrows read well on every scenery. */
@@ -1293,25 +1343,36 @@ export class BoardView {
     const slOff = slU < 1 ? (1 - slU) * (1 - slU) * (1 - slU) * this.vw * 0.7 : 0;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * (shX + slOff), this.dpr * shY);
 
+    // Arrival wave: arrows fade in from the centre of the board outwards.
+    const introAge = this.introT0 ? now - this.introT0 : Infinity;
+    const introOn = introAge < INTRO_SPREAD + INTRO_MS;
     let painting = false;
-    if (this.paint) {
-      // 2.1: the tiles of the hidden picture take the place of the dots.
-      if (this.unzoom) this.stepUnzoom(now);
-      if (!this.paint.closing) this.plate();
-      painting = this.paint.draw(ctx, this.sx(0), this.sy(0), this.cell * this.zoom, this.theme, now, this.dpr) || !!this.unzoom;
+    if (this.unzoom) this.stepUnzoom(now);
+    // 2.1: once the board has arrived and stays in place, only what moves is drawn here (see drawStill).
+    const place = `${this.vw},${this.vh},${this.cell},${this.zoom},${this.panX},${this.panY}`;
+    const layered = !!this.under && !introOn && place === this.lastPlace && shAge >= SHAKE_MS && slU >= 1 && !(this.paint && this.paint.busy(now));
+    this.lastPlace = place;
+    if (layered) {
+      if (this.paint) painting = this.paint.move(ctx, this.sx(0), this.sy(0), cs, now);
     } else {
-      this.plate(); // 2.1
-      // Faint dots mark the cells, so the outline of the board stays visible.
-      ctx.fillStyle = this.theme.dot;
-      const r = Math.max(1, cs * 0.05);
-      ctx.beginPath();
-      for (const c of this.dots) {
-        const x = this.sx((c % w) + 0.5);
-        const y = this.sy(Math.floor(c / w) + 0.5);
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+      this.clearStill();
+      if (this.paint) {
+        // 2.1: the tiles of the hidden picture take the place of the dots; the plate fades away when they close up.
+        const plate = Math.min(this.paint.plateAlpha(now), Math.max(0, introAge / 220));
+        if (plate > 0) {
+          ctx.globalAlpha = plate;
+          this.plate();
+          ctx.globalAlpha = 1;
+        }
+        painting = this.paint.draw(ctx, this.sx(0), this.sy(0), this.cell * this.zoom, this.theme, now, this.dpr) || !!this.unzoom;
+      } else {
+        ctx.globalAlpha = Math.max(0, Math.min(1, introAge / 220)); // 2.1: the plate comes in with the first arrows
+        if (ctx.globalAlpha > 0 && introAge > 0) {
+          this.plate();
+          this.drawDots();
+        }
+        ctx.globalAlpha = 1;
       }
-      ctx.fill();
     }
 
     const bumping = new Map<number, BumpAnim>();
@@ -1329,17 +1390,10 @@ export class BoardView {
     if (probe && !probe.free) struck.add(probe.blocker);
 
     const pulse = this.hintId >= 0 ? 0.5 + 0.5 * Math.sin(now / 190) : 0;
-    // Arrival wave: arrows fade in from the centre of the board outwards.
-    const introAge = this.introT0 ? now - this.introT0 : Infinity;
-    const introOn = introAge < INTRO_SPREAD + INTRO_MS;
     const cx = lvl.w / 2;
     const cy = lvl.h / 2;
     const maxD = Math.hypot(cx, cy) || 1;
-    // 2.1: arrows at rest are drawn once on a layer of their own; only the others are drawn at every frame.
-    const place = `${this.vw},${this.vh},${this.cell},${this.zoom},${this.panX},${this.panY}`;
-    const layered = !introOn && place === this.lastPlace;
-    this.lastPlace = place;
-    if (layered) this.drawResting(board, bumping, struck, looked, now);
+    if (layered && this.under) this.drawStill(this.under, board, bumping, struck, looked, now); // 2.1
     for (const a of board.arrows) {
       if (!a || bumping.has(a.id)) continue;
       if (layered && this.resting.has(a.id)) {
@@ -1352,7 +1406,10 @@ export class BoardView {
         const d = Math.hypot((hc % w) + 0.5 - cx, Math.floor(hc / w) + 0.5 - cy) / maxD;
         const k = Math.min(1, Math.max(0, (introAge - d * INTRO_SPREAD) / INTRO_MS));
         alpha = k * k * (3 - 2 * k);
-        if (alpha <= 0) continue;
+        if (alpha <= 0) {
+          this.alphas[a.id] = 0;
+          continue;
+        }
       }
       const color = struck.has(a.id) ? this.theme.danger : this.colorOf(a);
       let glow = a.id === this.hintId ? 0.4 + 0.6 * pulse : 0;

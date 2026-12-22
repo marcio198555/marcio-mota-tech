@@ -464,7 +464,7 @@ export class PictureDemo {
     this.board = board;
     this.last = null;
     this.view.load(level, board);
-    this.view.canvas.classList.remove('demo-out');
+    this.view.mark('demo-out', false);
     if (calm()) {
       // Nothing moves: a picture painted halfway says it all.
       while (this.view.paint && this.view.paint.share < 0.5) {
@@ -493,7 +493,7 @@ export class PictureDemo {
     }
     const times = this.view.finishPicture();
     this.wait(times.end + DEMO_HOLD, () => {
-      this.view.canvas.classList.add('demo-out');
+      this.view.mark('demo-out', true);
       this.wait(DEMO_FADE, () => this.load());
     });
   }

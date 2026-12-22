@@ -40,6 +40,8 @@ const HD_SIZE = 1.02;
 const GAP = 0.045;
 const ROUND = 0.2;
 const EDGE = 0.07;
+/** A tile that is not painted yet is smaller than a painted one: clear in every colour. */
+const GREY = 0.76;
 /** Paint sparks and, at the end, square confetti. */
 const MAX_BITS = 46;
 
@@ -99,6 +101,8 @@ export class PicturePaint {
   private readonly pending: Int16Array;
   private pendingN = 0;
   private readonly popped: Uint8Array;
+  /** Cells painted for good since the last takeFresh(). */
+  private fresh: number[] = [];
   /** Cells of each colour. */
   private readonly byColor: Int16Array[] = [];
   private readonly edges: string[] = [];
@@ -112,7 +116,7 @@ export class PicturePaint {
   /** Time the gaps start to close (0: the board is still played). */
   private closeT0 = 0;
   private burst = false;
-  private still = false;
+  private calmEnd = false;
   private readonly hd: HTMLImageElement;
   /** The drawing was here in time for the finale. */
   private hdOn = false;
@@ -195,6 +199,7 @@ export class PicturePaint {
     else {
       this.popped[c] = 1;
       this.tiles++;
+      this.fresh.push(c);
     }
   }
 
@@ -203,8 +208,8 @@ export class PicturePaint {
    * Returns when things happen, in ms from now, so that sounds and dialogs can follow.
    */
   finish(now: number): { close: number; crisp: number; end: number } {
-    this.still = calm();
-    if (this.still) {
+    this.calmEnd = calm();
+    if (this.calmEnd) {
       for (let i = 0; i < this.all.length; i++) this.reveal(this.all[i], 0);
       for (let i = 0; i < this.pendingN; i++) this.at[this.pending[i]] = 0;
       this.pendingN = 0;
@@ -221,17 +226,104 @@ export class PicturePaint {
     }
     const close = left ? FILL_MS + 60 : 110;
     this.closeT0 = now + close;
-    return { close, crisp: close + CLOSE_MS, end: close + CLOSE_MS + SWEEP_WAIT + SWEEP_MS };
+    return { close, crisp: close + CLOSE_MS, end: close + CLOSE_MS + Math.max(SWEEP_WAIT + SWEEP_MS, HD_AT + SHINE_AT + SHINE_MS) };
   }
 
   /** Jumps to the finished picture (the player taps to go on). */
   skip(now: number): void {
-    if (!this.closing || this.still) return;
+    if (!this.closing || this.calmEnd) return;
     this.closeT0 = Math.min(this.closeT0, now - CLOSE_MS - BOUNCE_MS - SWEEP_WAIT - SWEEP_MS - STARS_MS);
     for (let i = 0; i < this.pendingN; i++) this.at[this.pending[i]] = 0;
   }
 
   // ---- drawing --------------------------------------------------------------
+  // Between the arrival of the board and the finale, BoardView keeps the tiles that stand still on a canvas of
+  // their own: still() paints them all, painted() adds the new ones, move() draws only those that are popping.
+
+  /** The tiles arrive or close up: draw() must be used. */
+  busy(now: number): boolean {
+    return this.closing || (this.introT0 > 0 && now - this.introT0 < INTRO_SPREAD + INTRO_MS);
+  }
+
+  /** Strength of the plate under the tiles: it fades away while they close up. */
+  plateAlpha(now: number): number {
+    return this.closeT0 ? (this.calmEnd ? 0 : 1 - clamp01((now - this.closeT0) / 260)) : 1;
+  }
+
+  /** The cells painted for good since the last call. */
+  takeFresh(): number[] {
+    const f = this.fresh;
+    if (f.length) this.fresh = [];
+    return f;
+  }
+
+  /** Every tile that stands still: the grey ones (also under those that are popping), then the painted ones. */
+  still(ctx: CanvasRenderingContext2D, x0: number, y0: number, cs: number, look: TileLook, now: number): void {
+    const s = cs * (1 - 2 * GAP) * GREY;
+    const o = (cs - s) / 2;
+    const grey: number[] = [];
+    const done: number[] = [];
+    for (let i = 0; i < this.all.length; i++) {
+      const c = this.all[i];
+      if (this.popped[c] && now - this.at[c] >= POP_MS) done.push(c);
+      else grey.push(c);
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.beginPath();
+      for (const c of grey) tilePath(ctx, x0 + (c % this.pic.w) * cs + o, y0 + Math.floor(c / this.pic.w) * cs + o + (pass ? 0 : cs * EDGE), s, s, cs * ROUND);
+      ctx.fillStyle = pass ? look.tile : look.edge;
+      ctx.fill();
+    }
+    this.painted(ctx, x0, y0, cs, done);
+  }
+
+  /** These cells in their colour, with a darker lower edge. */
+  painted(ctx: CanvasRenderingContext2D, x0: number, y0: number, cs: number, cells: readonly number[]): void {
+    const gap = cs * GAP;
+    const size = cs - 2 * gap;
+    const e = cs * EDGE;
+    for (let k = 0; k < this.byColor.length; k++) {
+      const list = cells.filter((c) => this.pic.cells[c] === k + 1);
+      if (!list.length) continue;
+      for (let pass = e > 0.3 ? 0 : 1; pass < 2; pass++) {
+        ctx.beginPath();
+        for (const c of list) tilePath(ctx, x0 + (c % this.pic.w) * cs + gap, y0 + Math.floor(c / this.pic.w) * cs + gap + (pass ? 0 : e), size, size, cs * ROUND);
+        ctx.fillStyle = pass ? this.pic.colors[k] : this.edges[k];
+        ctx.fill();
+      }
+    }
+  }
+
+  /** Only what moves while the board is played. True while something does. */
+  move(ctx: CanvasRenderingContext2D, x0: number, y0: number, cs: number, now: number): boolean {
+    this.x0 = x0;
+    this.y0 = y0;
+    this.cs = cs;
+    this.settle(now);
+    const gap = cs * GAP;
+    this.pops(ctx, now, cs - 2 * gap, cs * ROUND);
+    return this.pendingN > 0 || this.bitN > 0;
+  }
+
+  /** Tiles that are popping: bigger than their place for a moment, and white hot at first. */
+  private pops(ctx: CanvasRenderingContext2D, now: number, size: number, r: number): void {
+    const cs = this.cs;
+    for (let i = 0; i < this.pendingN; i++) {
+      const c = this.pending[i];
+      const u = (now - this.at[c]) / POP_MS;
+      if (u < 0 || u >= 1) continue;
+      const s = size * (0.35 + 0.65 * backOut(u));
+      const o = (cs - s) / 2;
+      ctx.fillStyle = this.pic.colors[this.pic.cells[c] - 1];
+      ctx.beginPath();
+      tilePath(ctx, this.x0 + (c % this.pic.w) * cs + o, this.y0 + Math.floor(c / this.pic.w) * cs + o, s, s, r);
+      ctx.fill();
+      ctx.globalAlpha = 0.75 * (1 - u) * (1 - u);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
 
   /** Tiles, halo and finished image. `x0`, `y0`: top left of the picture; `cs`: size of a cell. True while something moves. */
   draw(ctx: CanvasRenderingContext2D, x0: number, y0: number, cs: number, look: TileLook, now: number, dpr: number): boolean {
@@ -240,10 +332,10 @@ export class PicturePaint {
     this.cs = cs;
     this.settle(now);
     const since = this.closeT0 ? now - this.closeT0 : -1;
-    const close = since < 0 ? 0 : this.still ? 1 : easeInOut(clamp01(since / CLOSE_MS));
+    const close = since < 0 ? 0 : this.calmEnd ? 1 : easeInOut(clamp01(since / CLOSE_MS));
     if (close >= 1) {
       this.crisp(ctx, look, since - CLOSE_MS, dpr);
-      return !this.still && since < CLOSE_MS + SWEEP_WAIT + Math.max(SWEEP_MS, STARS_MS);
+      return !this.calmEnd && since < CLOSE_MS + SWEEP_WAIT + Math.max(SWEEP_MS, STARS_MS);
     }
     if (close > 0) {
       this.glow(ctx, look.halo * close, 1);
@@ -273,7 +365,7 @@ export class PicturePaint {
             if (k <= 0) continue;
             k = backOut(k);
           }
-          const s = size * k * 0.76; // smaller than a painted one: clear in every colour
+          const s = size * k * GREY;
           const o = (cs - s) / 2;
           tilePath(ctx, x0 + (c % this.pic.w) * cs + o, y0 + Math.floor(c / this.pic.w) * cs + o + (pass ? 0 : e), s, s, r * k);
         }
@@ -298,24 +390,7 @@ export class PicturePaint {
         ctx.fill();
       }
     }
-    // Tiles that are popping: bigger than their place for a moment, and white hot at first.
-    for (let i = 0; i < this.pendingN; i++) {
-      const c = this.pending[i];
-      const u = (now - this.at[c]) / POP_MS;
-      if (u < 0 || u >= 1) continue;
-      const s = size * (0.35 + 0.65 * backOut(u));
-      const o = (cs - s) / 2;
-      const X = x0 + (c % this.pic.w) * cs + o;
-      const Y = y0 + Math.floor(c / this.pic.w) * cs + o;
-      ctx.fillStyle = this.pic.colors[this.pic.cells[c] - 1];
-      ctx.beginPath();
-      tilePath(ctx, X, Y, s, s, r);
-      ctx.fill();
-      ctx.globalAlpha = 0.75 * (1 - u) * (1 - u);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
+    this.pops(ctx, now, size, r);
     return this.pendingN > 0 || intro || this.closing || this.bitN > 0;
   }
 
@@ -330,7 +405,10 @@ export class PicturePaint {
         this.tiles++;
         if (!this.closing && age < 200) this.splash(c, now);
       }
-      if (age >= POP_MS) this.pending[i] = this.pending[--this.pendingN];
+      if (age >= POP_MS) {
+        this.pending[i] = this.pending[--this.pendingN];
+        this.fresh.push(c);
+      }
     }
   }
 
@@ -339,16 +417,16 @@ export class PicturePaint {
     const p = this.pic;
     if (!this.burst) {
       this.burst = true;
-      if (!this.still && since < 200) this.confetti();
+      if (!this.calmEnd && since < 200) this.confetti();
     }
-    if (!this.hdOn && hdReady(this.hd) && (this.still || since < HD_AT)) this.hdOn = true;
-    const age = this.still ? NEVER : since - HD_AT;
+    if (!this.hdOn && hdReady(this.hd) && (this.calmEnd || since < HD_AT)) this.hdOn = true;
+    const age = this.calmEnd ? NEVER : since - HD_AT;
     if (this.hdOn && age >= HD_MS * 0.4) {
       this.drawing(ctx, look, since, age);
       return;
     }
     let k = 1;
-    if (!this.still && since < BOUNCE_MS) {
+    if (!this.calmEnd && since < BOUNCE_MS) {
       const u = since / BOUNCE_MS;
       k = 1 + 0.085 * Math.sin(u * Math.PI * 2.1) * (1 - u) * (1 - u) * 1.9;
     }
@@ -361,7 +439,7 @@ export class PicturePaint {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.image, x0, y0, snap(cs * p.w), snap(cs * p.h));
     ctx.imageSmoothingEnabled = true;
-    if (this.still) return;
+    if (this.calmEnd) return;
     if (this.hdOn) {
       if (age > 0) this.drawing(ctx, look, since, age);
       return;
@@ -420,7 +498,7 @@ export class PicturePaint {
     ctx.globalAlpha = clamp01(u * 3.2);
     ctx.drawImage(this.hd, X - s / 2, Y - s / 2, s, s);
     ctx.globalAlpha = 1;
-    if (this.still) return;
+    if (this.calmEnd) return;
     if (u < 1) {
       // The flash: strongest in the middle of the change.
       const f = Math.sin(Math.min(1, u * 1.15) * Math.PI);

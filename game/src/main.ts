@@ -11,7 +11,7 @@ import { Store, mergeSave } from './store';
 import type { Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
-import { UI } from './ui';
+import { ARRIVE_MS, UI } from './ui';
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit, on } from './events';
@@ -23,9 +23,9 @@ import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
 import { Fx } from './fx';
 import { showScenery } from './scenery'; // 2.1 // 2.0: journey
-import { DAILY_THEME, WINTER_THEME, themeOf, worldOf } from './worlds'; // 2.0: journey
+import { DAILY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
-import { missionsPanelHtml } from './journey-ui'; // 2.0: journey
+import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
 import { dailyShareText } from './share'; // 2.0: journey
 import { winterEvent } from './season'; // 2.0: journey
 // 2.0.1 PROGRESS
@@ -166,7 +166,8 @@ class Game {
     });
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
-    this.view = new BoardView(this.ui.canvas);
+    this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement); // 2.1: two layers
+    this.view.onHurry = () => this.ui.arrived();
     // 2.0.1 PROGRESS: streak shield and repair, friend codes, statistics, chests, backup
     this.progress = new Progress({
       store: this.store,
@@ -905,7 +906,16 @@ class Game {
     if (this.play.friend) tip = this.progress.friendBanner(this.play.friend, !!this.play.trial, this.play.newcomer); // 2.0.1 PROGRESS
     this.ui.banner(tip);
     this.layout();
-    this.view.load(level, board, { keep: same }); // 2.0.1 DYNAMIC:
+    // 2.1: the first board of a new world: its name over its landscape for a moment, then the board comes in.
+    const w = worldOf(n);
+    const arrival = kind === 'level' && n > 1 && n === firstLevel(w) && !same && n === this.store.data.level && !this.play.friend && !this.play.trial;
+    this.ui.arrived();
+    this.view.load(level, board, { keep: same, wait: arrival ? ARRIVE_MS - 250 : 0 }); // 2.0.1 DYNAMIC:
+    if (arrival) {
+      this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), themeOf(w).emoji);
+      this.play.start = Date.now() + (calm() ? 0 : ARRIVE_MS - 250);
+      window.setTimeout(() => this.sfx.unlock(), 120);
+    }
     this.resumePicture(this.play); // 2.1
     if (this.play.guide || this.play.coach) {
       this.view.pointer = !!this.play.coach || !(this.store.data.stars['1'] > 0); // 2.1: a new player sees where to tap

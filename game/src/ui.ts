@@ -69,6 +69,9 @@ const $ = <T extends HTMLElement>(root: ParentNode, sel: string): T => root.quer
 const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
+/** 2.1: how long the name of a new world stays. */
+export const ARRIVE_MS = 1700;
+
 export class UI {
   readonly canvas: HTMLCanvasElement;
   private readonly root: HTMLElement;
@@ -78,6 +81,7 @@ export class UI {
   private toastTimer = 0;
   /** 2.0: world whose levels are shown on the levels screen (null = the map). */
   world: number | null = null;
+  private arriveTimer = 0;
   private noteTimer = 0;
 
   constructor(root: HTMLElement, handlers: Handlers) {
@@ -85,7 +89,9 @@ export class UI {
     this.h = handlers;
     root.innerHTML = `
 <div id="backdrop" class="backdrop hidden"><img class="bd-pic" alt="" decoding="async"><i class="bd-veil"></i><canvas></canvas></div>
+<canvas id="under" aria-hidden="true"></canvas>
 <canvas id="board"></canvas>
+<div id="arrive" class="arrive" aria-live="polite"></div>
 <header id="hud-top" class="hud hud-top hidden">
   <div class="hud-row">
     <button id="b-home" class="ibtn">${ICON.back}</button>
@@ -427,6 +433,24 @@ export class UI {
     void el.offsetWidth;
     el.classList.add('pop');
     this.noteTimer = window.setTimeout(() => this.note(null), ms);
+  }
+
+  /** 2.1: a new world: its name over its landscape, before the board comes in. Goes away by itself; a touch goes through. */
+  arrive(line: string, name: string, emoji: string): void {
+    const box = $(this.root, '#arrive');
+    window.clearTimeout(this.arriveTimer);
+    box.innerHTML = '<span class="ar-emoji"></span><small></small><b></b>';
+    (box.children[0] as HTMLElement).textContent = emoji;
+    (box.children[1] as HTMLElement).textContent = line;
+    (box.children[2] as HTMLElement).textContent = name;
+    box.className = 'arrive on';
+    this.arriveTimer = window.setTimeout(() => this.arrived(), ARRIVE_MS);
+  }
+
+  /** Takes the name of the world away. */
+  arrived(): void {
+    window.clearTimeout(this.arriveTimer);
+    $(this.root, '#arrive').className = 'arrive';
   }
 
   get backdropEl(): HTMLElement {

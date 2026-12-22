@@ -42,9 +42,10 @@ SPY = """(() => { window.__shared = []; window.__cards = []; window.__review = 0
 SEEN = {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'tap': True, 'review': 9, 'pic': True, 'picAsk': True}
 
 # Colour of the middle (or of the corner) of a cell on the board canvas.
-PIXEL = """([c, at]) => { const g = __g, p = g.view.paint.pic, cv = document.getElementById('board'), d = cv.width / cv.clientWidth;
+PIXEL = """([c, at]) => { const g = __g, p = g.view.paint.pic, top = document.getElementById('board'), under = document.getElementById('under'), d = top.width / top.clientWidth;
   const x = Math.round(g.view.sx((c % p.w) + at) * d), y = Math.round(g.view.sy(Math.floor(c / p.w) + at) * d);
-  const q = cv.getContext('2d').getImageData(x, y, 1, 1).data; return '#' + [q[0], q[1], q[2]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase(); }"""
+  const read = (cv) => cv.getContext('2d').getImageData(x, y, 1, 1).data, a = read(top), b = read(under), k = a[3] / 255;
+  return '#' + [0, 1, 2].map((i) => Math.round(a[i] * k + b[i] * (1 - k)).toString(16).padStart(2, '0')).join('').toUpperCase(); }"""
 
 def near(a, b, tol=46):
     """Two colours that look the same (tiles and arrows have light and shade now)."""
@@ -117,6 +118,7 @@ def main():
         ev(SPY)
         check(not page.is_visible('#modal') and page.inner_text('#banner').strip() != '', 'the guide is a line of text, no dialog')
         check(ev("__g.view.pointer") is True, 'a hand shows where to tap')
+        page.wait_for_timeout(400)  # a board that has just appeared does not listen for a moment
         for _ in range(2):
             x, y = ev(XY, [ev("__g.play.board.bestHint()"), True])
             page.touchscreen.tap(x, y)

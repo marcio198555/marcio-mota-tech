@@ -88,11 +88,13 @@ export class Fx {
   resize(): void {
     const w = this.canvas.clientWidth || 360;
     const h = this.canvas.clientHeight || 640;
-    if (w !== this.w || h !== this.h || this.canvas.width !== w) {
+    const k = Math.min(window.devicePixelRatio || 1, 2); // 2.1: small things stay crisp on dense screens
+    if (w !== this.w || h !== this.h || this.canvas.width !== Math.round(w * k)) {
       this.w = w;
       this.h = h;
-      this.canvas.width = w;
-      this.canvas.height = h;
+      this.canvas.width = Math.round(w * k);
+      this.canvas.height = Math.round(h * k);
+      this.ctx?.setTransform(k, 0, 0, k, 0, 0);
     }
   }
 

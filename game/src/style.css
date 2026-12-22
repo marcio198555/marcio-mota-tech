@@ -1,4 +1,6 @@
 :root {
+  /* 2.1: soft relief of a big button: light on its upper edge, shade on its lower one */
+  --clay: inset 0 2px 1px rgba(255, 255, 255, 0.55), inset 0 -4px 6px rgba(150, 74, 0, 0.3);
   color-scheme: dark;
   --bg0: #0a0e1d;
   --bg1: #171d3c;
@@ -66,6 +68,7 @@ body {
   right: var(--sar, env(safe-area-inset-right, 0px));
   overflow: hidden;
 }
+#under,
 #board {
   position: absolute;
   top: 0;
@@ -76,6 +79,9 @@ body {
   height: 100%;
   touch-action: none;
   transition: opacity 0.35s ease;
+}
+#under {
+  pointer-events: none;
 }
 .hidden {
   display: none !important;
@@ -262,7 +268,7 @@ svg {
   color: var(--on-accent);
   font-size: 18px;
   font-weight: 800;
-  box-shadow: 0 10px 26px var(--glow);
+  box-shadow: var(--clay), 0 9px 20px var(--glow);
 }
 .hintbtn b {
   min-width: 26px;
@@ -349,7 +355,7 @@ svg {
   border-radius: 24px;
   background: linear-gradient(180deg, var(--accent), var(--accent2));
   color: var(--on-accent);
-  box-shadow: 0 14px 34px var(--glow);
+  box-shadow: var(--clay), 0 12px 28px var(--glow);
 }
 .cta svg {
   width: 30px;
@@ -814,7 +820,7 @@ select {
   border: 0;
   background: linear-gradient(180deg, var(--accent), var(--accent2));
   color: var(--on-accent);
-  box-shadow: 0 10px 24px var(--glow);
+  box-shadow: var(--clay), 0 9px 20px var(--glow);
 }
 .mbtn.danger {
   border: 0;

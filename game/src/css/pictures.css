@@ -18,6 +18,7 @@ canvas[data-teaser] {
   display: block;
 }
 /* the demo picture fades out before the next one */
+#under.demo-out,
 #board.demo-out {
   opacity: 0 !important;
 }
