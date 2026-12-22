@@ -167,7 +167,7 @@ class Game {
     });
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
-    this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG)); // 2.1: what stands still, the arrows in 3D, what moves
+    this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => this.ui.arrived();
     // 2.0.1 PROGRESS: streak shield and repair, friend codes, statistics, chests, backup
     this.progress = new Progress({

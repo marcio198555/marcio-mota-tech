@@ -199,7 +199,7 @@ def main():
         good = [near(ev(PIXEL, [c, 0.5]), info['colors'][info['cells'][c] - 1]) for c in first['cells']]
         check(all(good) and ev("__g.view.paint.tiles") == len(first['cells']), 'the arrow leaves its %d tiles painted in the right colours' % len(good))
         rest = [c for c in inked if c not in first['cells']]
-        check(all(near(ev(PIXEL, [c, 0.24]), info['tile'], 64) for c in rest[::11]), 'and no other tile')
+        check(all(not near(ev(PIXEL, [c, 0.24]), info['colors'][info['cells'][c] - 1], 60) for c in rest[::3]), 'and no other tile')  # the shadow of an arrow may darken a grey tile
         page.wait_for_timeout(400)
         n0 = ev("__raf")
         page.wait_for_timeout(500)

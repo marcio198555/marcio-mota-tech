@@ -254,9 +254,11 @@ export class BoardView {
     this.clay = clay;
     if (clay) {
       clay.onBack = () => {
+        this.fitClay();
         this.stillSign = '';
         this.invalidate();
       };
+      clay.onSlow = () => this.lighter(true);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
         clay.again();
@@ -934,8 +936,9 @@ export class BoardView {
   private fitClay(): void {
     if (!this.clay) return;
     const c = this.clay.canvas;
-    const w = Math.round(this.canvas.width * this.clay.scale);
-    const h = Math.round(this.canvas.height * this.clay.scale);
+    const on = this.clay.ready;
+    const w = on ? Math.round(this.canvas.width * this.clay.scale) : 1; // no 3D view: no memory for it
+    const h = on ? Math.round(this.canvas.height * this.clay.scale) : 1;
     if (c.width !== w || c.height !== h) {
       c.width = w;
       c.height = h;
@@ -948,21 +951,27 @@ export class BoardView {
     if (!clay || clay.keep || !clay.ready) return;
     const dt = now - this.paceT;
     this.paceT = moving ? now : 0;
-    if (!moving || dt <= 0 || dt > 120) return;
-    this.paceSum += dt;
-    if (++this.paceN < 50) return;
+    if (!moving || dt <= 0 || dt > 1500) return;
+    this.paceSum += Math.min(dt, 400);
+    if (++this.paceN < (this.paceSum > 1600 ? 10 : 50)) return;
     const mean = this.paceSum / this.paceN;
     this.paceSum = this.paceN = 0;
     if (mean < 26) return;
+    if (clay.scale > 0.5 || mean > 45) this.lighter(mean > 90);
+  }
+
+  /** Fewer pixels for the 3D view; `much`: half of them at once. Already at the smallest: flat arrows. */
+  private lighter(much: boolean): void {
+    const clay = this.clay;
+    if (!clay || clay.keep || !clay.ready) return;
     if (clay.scale > 0.5) {
-      clay.scale = Math.max(0.5, clay.scale * 0.72);
+      clay.scale = Math.max(0.5, clay.scale * (much ? 0.5 : 0.72));
       this.fitClay();
-      this.invalidate();
-    } else if (mean > 45) {
+    } else {
       clay.off();
       this.stillSign = '';
-      this.invalidate();
     }
+    this.invalidate();
   }
 
   /** Padlock, key, bomb and "?" badges on top of an arrow. */

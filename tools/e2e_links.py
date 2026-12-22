@@ -170,7 +170,7 @@ def part_site(_browser):
         for name in names:
             if name.endswith('.html'):
                 text = open(os.path.join(folder, name), encoding='utf-8').read()
-                head = text.split('<style>')[0] + ' ' + text.split('</style>', 1)[1] if name != 'index.html' or not folder.endswith('play') else text.split('<style>')[0]
+                head = text.split('<style>')[0] + ' ' + (text.split('</style>', 1) + [''])[1] if name != 'index.html' or not folder.endswith('play') else text.split('<style>')[0]
                 for address in re.findall(r'(?:href|src|content)="((?:/|' + re.escape(ONLINE) + r'/)[^"]*)"', head):
                     local = address[len(ONLINE):] if address.startswith(ONLINE) else address
                     if not local.startswith('/marcio-mota-tech/') and not exists(local):

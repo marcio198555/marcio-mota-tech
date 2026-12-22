@@ -7,8 +7,19 @@
 // of one arrow do not add up), then the depth of every pixel (its distance to the outline: the innermost piece
 // wins, which joins the pieces without a seam), then the lit colour.
 
+// The 3D view must never make a slow phone freeze:
+// - a phone (or an emulator) without a graphics chip keeps the flat arrows;
+// - the program is compiled beside the game, which shows flat arrows until it is ready;
+// - the first pictures are timed: a slow chip gets fewer pixels, then flat arrows;
+// - if the app dies twice in a row while the 3D view starts, the next starts do without it.
+
 const FLOATS = 16;
 const MAX = 1600;
+const NO_CHIP = /swiftshader|llvmpipe|softpipe|software|emulator|basic render/i;
+const GUARD = 'fletch.3d';
+const SLOW_MS = 260;
+const FINE_MS = 4000;
+const FINE_FRAMES = 90;
 
 const VERT = `#version 300 es
 precision highp float;
@@ -155,8 +166,15 @@ export class ClayArrows {
   readonly keep: boolean;
   /** Pixels of this canvas for one pixel of the board: less than 1 on a phone that cannot follow. */
   scale = 1;
-  /** Called when the phone gives the context back: the board must be drawn again. */
+  /** Called when the 3D view becomes ready, or is lost: the board must be drawn again. */
   onBack: () => void = () => {};
+  /** Called when the graphics chip needs too long for a picture. */
+  onSlow: () => void = () => {};
+  /** The first pictures are timed: a mark in the queue of the chip, and when it was put there. */
+  private timer: { mark: WebGLSync; at: number; looks: number } | null = null;
+  private timed = 0;
+  private slow = 0;
+  private born = 0;
 
   constructor(canvas: HTMLCanvasElement, keep: boolean) {
     this.canvas = canvas;
@@ -170,7 +188,38 @@ export class ClayArrows {
       this.start();
       this.onBack();
     });
+    if (!keep) {
+      if (!this.mayStart()) {
+        this.stopped = true;
+        return;
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) return;
+        this.timer = null; // an app in the background is not a slow one
+        if (this.gl) this.fine(); // left the normal way: it was not frozen
+      });
+    }
     this.start();
+  }
+
+  /** Counts the starts of the 3D view that never got as far as fine(). After two in a row the next six starts do without it. */
+  private mayStart(): boolean {
+    try {
+      const n = Number(localStorage.getItem(GUARD)) || 0;
+      localStorage.setItem(GUARD, String(n >= 8 ? 0 : n + 1));
+      return n < 2 || n >= 8;
+    } catch {
+      return true;
+    }
+  }
+
+  private fine(): void {
+    this.born = -1;
+    try {
+      localStorage.removeItem(GUARD);
+    } catch {
+      /* no storage: nothing to forget */
+    }
   }
 
   /** False: draw flat arrows instead. */
@@ -183,44 +232,82 @@ export class ClayArrows {
     this.prog = null;
     this.lastKey = '';
     try {
-      const gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: this.keep });
+      const gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: this.keep, failIfMajorPerformanceCaveat: !this.keep });
       if (!gl || gl.isContextLost()) return;
+      if (!this.keep) {
+        const info = gl.getExtension('WEBGL_debug_renderer_info');
+        if (NO_CHIP.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) {
+          this.gl = gl;
+          this.off();
+          this.fine();
+          return;
+        }
+      }
       const prog = gl.createProgram() as WebGLProgram;
-      for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+      const parts = ([[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const).map(([type, src]) => {
         const sh = gl.createShader(type) as WebGLShader;
         gl.shaderSource(sh, src);
         gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return;
         gl.attachShader(prog, sh);
-      }
+        return sh;
+      });
       gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-      gl.useProgram(prog);
-      const quad = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      this.buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
-      gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
-      for (let i = 0; i < 4; i++) {
-        gl.enableVertexAttribArray(i + 1);
-        gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, FLOATS * 4, i * 16);
-        gl.vertexAttribDivisor(i + 1, 1);
-      }
-      this.uV = gl.getUniformLocation(prog, 'V');
-      this.uP = gl.getUniformLocation(prog, 'P');
-      this.uD = gl.getUniformLocation(prog, 'D');
-      this.uR = gl.getUniformLocation(prog, 'R');
-      gl.clearColor(0, 0, 0, 0);
-      gl.clearDepth(0);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      this.gl = gl;
-      this.prog = prog;
+      // Asking for the result would make the game wait for the compiler: look now and then instead.
+      const side = this.keep ? null : gl.getExtension('KHR_parallel_shader_compile');
+      const look = () => {
+        if (this.stopped || gl.isContextLost()) return;
+        if (side && !gl.getProgramParameter(prog, side.COMPLETION_STATUS_KHR)) {
+          window.setTimeout(look, 30);
+          return;
+        }
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+        for (const sh of parts) gl.deleteShader(sh);
+        this.set(gl, prog);
+        if (!this.keep) this.onBack();
+      };
+      if (this.keep) look();
+      else window.setTimeout(look, 0);
     } catch {
       this.prog = null;
     }
+  }
+
+  private set(gl: WebGL2RenderingContext, prog: WebGLProgram): void {
+    gl.useProgram(prog);
+    const quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
+    for (let i = 0; i < 4; i++) {
+      gl.enableVertexAttribArray(i + 1);
+      gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, FLOATS * 4, i * 16);
+      gl.vertexAttribDivisor(i + 1, 1);
+    }
+    this.uV = gl.getUniformLocation(prog, 'V');
+    this.uP = gl.getUniformLocation(prog, 'P');
+    this.uD = gl.getUniformLocation(prog, 'D');
+    this.uR = gl.getUniformLocation(prog, 'R');
+    gl.clearColor(0, 0, 0, 0);
+    gl.clearDepth(0);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    this.gl = gl;
+    this.prog = prog;
+    this.timer = null;
+    this.timed = this.slow = 0;
+    if (this.keep || this.born !== 0) return;
+    // Some seconds of pictures that really came to the screen: the 3D view works on this phone.
+    this.born = performance.now();
+    let k = 0;
+    const tick = () => {
+      if (this.born < 0 || this.stopped) return;
+      if (++k >= FINE_FRAMES && performance.now() - this.born > FINE_MS) this.fine();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 
   /** For good: flat arrows from now on. */
@@ -233,6 +320,34 @@ export class ClayArrows {
     this.prog = null;
     this.gl = null;
     this.stopped = true;
+    this.timer = null;
+    this.canvas.width = this.canvas.height = 1; // gives the memory back
+  }
+
+  /**
+   * How long did the chip work on one of the first pictures? The very first one also prepares the program: it does not
+   * count. `looks`: the game itself was free to look several times, so it was the chip that needed so long.
+   */
+  private look(): void {
+    const gl = this.gl;
+    const t = this.timer;
+    if (!t || !gl || !this.prog || gl.isContextLost()) return;
+    const ms = performance.now() - t.at;
+    const done = gl.getSyncParameter(t.mark, gl.SYNC_STATUS) === gl.SIGNALED;
+    if (!done && ms < 1500) {
+      t.looks++;
+      window.setTimeout(() => this.look(), 20);
+      return;
+    }
+    gl.deleteSync(t.mark);
+    this.timer = null;
+    if (this.timed++ === 0) return;
+    if (ms > SLOW_MS && t.looks >= 6) {
+      if (++this.slow >= 2 || ms > SLOW_MS * 3) {
+        this.slow = this.timed = 0;
+        this.onSlow();
+      }
+    } else if (this.slow > 0) this.slow--;
   }
 
   /** The next flush() draws, even if nothing changed: a phone may drop the picture of an app that was in the background. */
@@ -346,5 +461,13 @@ export class ClayArrows {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     pass(3, 0, 0, 0);
     gl.blendFunc(gl.ONE, gl.ONE);
+    if (!this.keep && !this.timer && this.timed < 12) {
+      const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      if (mark) {
+        this.timer = { mark, at: performance.now(), looks: 0 };
+        window.setTimeout(() => this.look(), 20);
+      }
+    }
   }
 }
