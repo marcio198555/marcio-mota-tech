@@ -64,7 +64,7 @@ def main():
                 page.keyboard.press('Escape')
                 page.wait_for_timeout(200)
 
-        ev("Object.assign(__g.store.data.seen, { lock: true, fog: true, bomb: true, zoom: true, blocked: true, peek: true }); __g.winterForce = false")
+        ev("Object.assign(__g.store.data.seen, { lock: true, fog: true, bomb: true, zoom: true, blocked: true, peek: true }); __g.winterForce = false; __g.showHome()")  # 2.1: the first launch opens level 1
 
         # ---- music ---------------------------------------------------------------------------
         print('music')
@@ -98,7 +98,7 @@ def main():
 
         # ---- Blitz: entry ----------------------------------------------------------------------
         print('Blitz')
-        ev("__g.store.data.level = 3; __g.showHome()")
+        ev("__g.store.data.level = 5; __g.showHome()")  # 2.1: a new player sees the locked card from level 4
         page.wait_for_timeout(200)
         check(page.is_visible('#a-rush') and 'Level 6' in page.inner_text('#a-rush'), 'home shows Blitz, locked before level 6')
         page.locator('#a-rush').click(force=True)

@@ -136,3 +136,47 @@ export const TUTORIAL_ART: Record<'lock' | 'fog' | 'bomb', string> = {
     `<text x="38" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">3</text>` +
     `<path d="M80 32h14" stroke="#9AA3C7" stroke-width="3" stroke-dasharray="3 4"/>${ARROW(104, 32, '#FFD166')}</svg>`,
 };
+
+/** 2.1: a small pointing hand, the tip of its finger at (x, y): the very first level shows where to tap. */
+export function drawHand(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+  const k = size / 24;
+  const shape = () => {
+    ctx.beginPath();
+    // finger, three folded fingers, thumb, palm
+    for (const [px, py, w, h, r] of [
+      [-2.4, 0, 4.8, 15, 2.4],
+      [1.6, 8.2, 4.4, 9, 2.2],
+      [5.4, 9.4, 4.2, 9, 2.1],
+      [8.8, 11, 3.8, 8, 1.9],
+      [-2.4, 11, 15, 12.6, 5.2],
+      [-7.2, 11.6, 7.6, 5, 2.5],
+    ] as const) {
+      const a = px * k;
+      const b = py * k;
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(a, b, w * k, h * k, r * k);
+      else ctx.rect(a, b, w * k, h * k);
+    }
+  };
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.32);
+  ctx.lineJoin = 'round';
+  shape();
+  ctx.strokeStyle = '#1B2140';
+  ctx.lineWidth = 3.4 * k;
+  ctx.stroke();
+  shape();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  // the folds between the fingers
+  ctx.strokeStyle = 'rgba(27,33,64,0.28)';
+  ctx.lineWidth = 1.1 * k;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const fx of [2, 5.7, 9.1]) {
+    ctx.moveTo(fx * k, 12.4 * k);
+    ctx.lineTo(fx * k, 15.6 * k);
+  }
+  ctx.stroke();
+  ctx.restore();
+}

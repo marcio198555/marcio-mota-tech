@@ -313,7 +313,7 @@ def main():
         ev("(() => { const d = __g.store.data.daily; for (let k = 351; k < 363; k++) d.done[k] = 1; })()")
         ev("__g.openTrophies()")
         check('12 winter daily challenges' in sheet() and '🏆 12 winter daily challenges' in sheet(), 'the winter trophy is earned with 12 winter daily challenges')
-        check('/16' in sheet() and ev("__g.store.data && document.querySelectorAll('#sheet .lines li').length") == 16, 'there are now 16 trophies (Blitz and winter included)')
+        check('/20' in sheet() and ev("__g.store.data && document.querySelectorAll('#sheet .lines li').length") == 20, 'there are now 20 trophies (Blitz, winter and, since 2.1, four for the pictures)')
         ev("__g.ui.closeModal(false); __g.change({ palette: 'classic' })")
 
         # ---- calm display ----------------------------------------------------------------------

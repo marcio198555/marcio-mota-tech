@@ -16,6 +16,8 @@ import { calm } from './motion';
 import type { Native } from './native';
 import type { Sfx } from './audio';
 import { totalStars } from './palettes';
+import { painted, setsComplete } from './album'; // 2.1
+import { PICTURE_COUNT, SETS } from './pictures'; // 2.1
 import { winterDay, winterWins } from './season';
 import { dailyShareText, levelShareText } from './share';
 import { statsView, trackStats } from './stats';
@@ -561,6 +563,13 @@ ${section(
     tile('🗺️', nf(v.worlds), t('social.stats.worlds')) +
     tile('🎁', nf(v.chests), t('social.stats.chests')) +
     tile('🏆', `${v.trophies}/${v.trophiesTotal}`, t('social.stats.trophies')),
+)}
+${section(
+  // 2.1: hidden pictures
+  t('pic.home'),
+  tile('🖼️', `${painted(this.save)}/${PICTURE_COUNT}`, t('pic.stats.painted')) +
+    tile('✨', nf(Object.keys(this.save.pics).filter((k) => this.save.pics[k] >= 3).length), t('pic.stats.perfect')) +
+    tile('📚', `${setsComplete(this.save)}/${SETS.length}`, t('pic.stats.sets')),
 )}
 ${section(t('rush.name'), tile('⚡', v.rushBest > 0 ? nf(v.rushBest) : '—', t('social.stats.rushbest')) + tile('🔁', nf(v.rushRuns), t('social.stats.rushruns')))}
 ${section(

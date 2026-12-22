@@ -62,6 +62,10 @@ def main():
             return True
 
         print('home')
+        # 2.1: a brand-new player starts right on level 1; the back button leads to the home screen.
+        check(ev("!!__g.play && __g.play.kind === 'level' && __g.play.n === 1"), 'the very first launch opens level 1')
+        page.tap('#b-home')
+        page.wait_for_timeout(300)
         check(page.is_visible('#a-play'), 'home screen shows the play button')
         check('Jouer' in page.inner_text('#a-play'), 'French is picked from the phone language')
         page.tap('#a-play')

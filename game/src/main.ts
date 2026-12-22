@@ -819,7 +819,10 @@ class Game {
     this.ui.banner(tip);
     this.layout();
     this.view.load(level, board, { keep: same }); // 2.0.1 DYNAMIC:
-    if (this.play.guide) this.view.setHint(board.bestHint());
+    if (this.play.guide) {
+      this.view.pointer = !(this.store.data.stars['1'] > 0); // 2.1: a new player sees where to tap
+      this.view.setHint(board.bestHint());
+    }
     emit({ type: 'start', kind, n, day });
     this.specialCard(this.play); // 2.0 PLAY
   }
@@ -926,6 +929,7 @@ class Game {
         p.done = true;
         this.ui.banner(null);
       } else if (p.guide) {
+        if (p.total - p.board.remaining >= 2) this.view.pointer = false; // 2.1: the hand shows the first two taps
         this.view.setHint(p.board.bestHint());
       }
       return;

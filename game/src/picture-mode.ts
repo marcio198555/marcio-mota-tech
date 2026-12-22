@@ -326,8 +326,6 @@ export class PictureMode {
       else if (state === 'open') void this.next(id);
       else this.h.ui.toast(t('pic.album.locked', { n: b.dataset.need ?? '' }));
     });
-    const cur = el.querySelector('.pcard.new, .pcard.open') as HTMLElement | null;
-    if (cur && painted(s) > 6) cur.scrollIntoView({ block: 'center' });
     // Seen now: the badges go away the next time.
     let top = s.picSeen;
     for (let id = 1; id <= PICTURE_COUNT; id++) if (el.querySelector(`[data-id="${id}"]:not([data-state="locked"])`)) top = Math.max(top, id);

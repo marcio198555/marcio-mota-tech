@@ -10,7 +10,7 @@ export type PicState = 'done' | 'open' | 'locked';
 
 /** Best stars of a picture, 0 when it is not painted yet. */
 export function picStars(s: Save, id: number): number {
-  return Math.max(0, Math.min(3, s.pics[String(id)] ?? 0));
+  return Math.max(0, Math.min(3, (s.pics ?? {})[String(id)] ?? 0));
 }
 
 export function picState(s: Save, id: number): PicState {
@@ -20,7 +20,8 @@ export function picState(s: Save, id: number): PicState {
 /** Pictures painted so far. */
 export function painted(s: Save): number {
   let n = 0;
-  for (const k of Object.keys(s.pics)) if ((s.pics[k] ?? 0) > 0 && Number(k) >= 1 && Number(k) <= PICTURE_COUNT) n++;
+  const pics = s.pics ?? {};
+  for (const k of Object.keys(pics)) if ((pics[k] ?? 0) > 0 && Number(k) >= 1 && Number(k) <= PICTURE_COUNT) n++;
   return n;
 }
 

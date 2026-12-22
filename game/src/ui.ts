@@ -324,6 +324,7 @@ export class UI {
     ${adChoices ? `<button class="rowi link" id="s-adchoices"><span>${esc(t('settings.adchoices'))}</span></button>` : ''}
     <button class="rowi link danger" id="s-reset"><span>${esc(t('settings.reset'))}</span></button>
   </div>
+  <div class="group credits"><div class="rowi" id="s-credits"><span>${esc(t('pic.credits'))}<small class="hint">${esc(t('pic.credits.text'))}</small></span></div></div>
   <p class="ver">${BRAND} · ${esc(t('settings.version', { v: version }))}</p>
 </div></div>`;
     this.bindBack(el);

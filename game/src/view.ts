@@ -5,7 +5,7 @@ import { Board } from './board';
 import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
 import { calm } from './motion';
-import { TINTS, drawBomb, drawKey, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY
+import { TINTS, drawBomb, drawHand, drawKey, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY; 2.1: drawHand
 import { chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
 import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
 import { PicturePaint } from './picture-paint'; // 2.1
@@ -194,6 +194,9 @@ export class BoardView {
   /** 2.1: the hidden picture under the arrows (null on every other board). */
   paint: PicturePaint | null = null;
   private unzoom: { t0: number; z: number; x: number; y: number } | null = null;
+  /** 2.1: first level of a new player: a hand taps the arrow of the hint. */
+  pointer = false;
+  private pointT0 = 0;
   private raf = 0;
   private dirty = true;
   private interactive = true;
@@ -283,6 +286,7 @@ export class BoardView {
     const pic = level.pic ? picture(level.pic) : null; // 2.1
     this.paint = pic ? new PicturePaint(pic, performance.now()) : null;
     this.unzoom = null;
+    this.pointer = false;
     this.onZoomChange(this.zoomed);
     this.layout();
   }
@@ -885,6 +889,7 @@ export class BoardView {
 
   setHint(id: number): void {
     this.hintId = id;
+    this.pointT0 = performance.now(); // 2.1
     this.invalidate();
   }
 
@@ -1197,6 +1202,7 @@ export class BoardView {
     }
     for (const a of board.arrows) if (a && !bumping.has(a.id)) this.marks(a, now); // 2.0 PLAY
     if (looked && probe) this.path(looked, probe.free, probe.steps, now);
+    if (this.pointer && !introOn) this.point(now); // 2.1
 
     for (const b of this.bumps) {
       const u = (now - b.t0) / b.dur;
@@ -1321,6 +1327,38 @@ export class BoardView {
       (this.doubts !== null && now - this.doubts.t0 < DOUBT_MS) ||
       this.glows.some((g) => now - g.t0 < GLOW_MS)
     );
+  }
+
+  /** 2.1: the hand comes to the arrow of the hint, taps it, and again, until the player does. */
+  private point(now: number): void {
+    const a = this.board && this.hintId >= 0 ? this.board.get(this.hintId) : null;
+    if (!a) return;
+    const ctx = this.ctx;
+    const cs = this.cell * this.zoom;
+    const x = this.sx(this.midX(a));
+    const y = this.sy(this.midY(a));
+    const size = Math.max(40, Math.min(58, cs * 0.95));
+    if (calm()) {
+      drawHand(ctx, x, y, size);
+      return;
+    }
+    const age = now - this.pointT0 - 250;
+    if (age < 0) return;
+    const u = (age % 1500) / 1500;
+    // away, down on the arrow, up again
+    const near = u < 0.3 ? 1 - (1 - u / 0.3) * (1 - u / 0.3) : u < 0.52 ? 1 : Math.max(0, 1 - (u - 0.52) / 0.3);
+    if (u > 0.32 && u < 0.72) {
+      const r = (u - 0.32) / 0.4;
+      ctx.globalAlpha = (1 - r) * 0.85;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3.5 * (1 - r) + 1;
+      ctx.beginPath();
+      ctx.arc(x, y, size * (0.2 + 0.62 * r), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = Math.min(1, age / 220);
+    drawHand(ctx, x + (1 - near) * size * 0.3, y + (1 - near) * size * 0.42, size * (u > 0.3 && u < 0.46 ? 0.93 : 1));
+    ctx.globalAlpha = 1;
   }
 
   /** 2.1: a zoomed board eases back to its full size. */

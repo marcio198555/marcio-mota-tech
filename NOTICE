@@ -1,0 +1,18 @@
+Fletch
+Copyright 2026 Marcio (com.motagames.arrows)
+
+This product includes material derived from the following work:
+
+Noto Emoji (https://github.com/googlefonts/noto-emoji)
+Copyright Google LLC
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this material except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+What was used and what changed: the shapes of the hidden pictures in
+tools/pictures.txt (and in game/src/pictures-data.ts, made from it) are based on
+emoji of the Noto Color Emoji font. They were redrawn by hand as pixel pictures
+of at most 16 x 20 cells, in a palette of our own. The font itself is not
+part of this repository nor of the app.

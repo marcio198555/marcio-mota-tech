@@ -57,20 +57,20 @@ export function winHtml(o: { id: number; stars: number; secs: number; mistakes: 
 function card(s: Save, id: number): string {
   const state = picState(s, id);
   if (state === 'done') {
-    return `<button class="pcard done" data-id="${id}" data-state="done"><span class="pc-art">${thumb(id, 60)}</span>${starsHtml(picStars(s, id), 'pc-stars')}<span class="pc-name">${esc(
+    return `<button class="pcard is-done" data-id="${id}" data-state="done"><span class="pc-art">${thumb(id, 60)}</span>${starsHtml(picStars(s, id), 'pc-stars')}<span class="pc-name">${esc(
       nameOf(id),
     )}</span></button>`;
   }
   if (state === 'open') {
     const fresh = id > s.picSeen;
-    return `<button class="pcard open${fresh ? ' new' : ''}" data-id="${id}" data-state="open" aria-label="${esc(t('pic.hud', { n: id }))}"><span class="pc-art">${thumb(
+    return `<button class="pcard is-open${fresh ? ' is-new' : ''}" data-id="${id}" data-state="open" aria-label="${esc(t('pic.hud', { n: id }))}"><span class="pc-art">${thumb(
       id,
       60,
       'flat',
     )}<b>?</b></span><span class="pc-go">${ICON.play}<span>${esc(fresh ? t('pic.new') : t('home.play'))}</span></span></button>`;
   }
   const need = needLevel(id);
-  return `<button class="pcard lock" data-id="${id}" data-state="locked" data-need="${need}"><span class="pc-lock">${LOCK}</span><span class="pc-name">${esc(t('home.level', { n: need }))}</span></button>`;
+  return `<button class="pcard is-lock" data-id="${id}" data-state="locked" data-need="${need}"><span class="pc-lock">${LOCK}</span><span class="pc-name">${esc(t('home.level', { n: need }))}</span></button>`;
 }
 
 /** The album: what is next, then the six collections. */
