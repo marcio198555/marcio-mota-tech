@@ -10,7 +10,111 @@
   z-index: 0;
   pointer-events: none;
 }
+/* 2.1: the painted scenery of the world, over its colours; the veil keeps the bars and the board easy to read */
+.bd-pic {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.bd-pic.on {
+  opacity: 1;
+}
+.bd-veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(180deg, rgba(4, 6, 20, 0.5), rgba(4, 6, 20, 0.12) 22%, rgba(4, 6, 20, 0.12) 72%, rgba(4, 6, 20, 0.42));
+}
+.backdrop.at-home .bd-pic {
+  top: auto;
+  bottom: 36%;
+  height: auto;
+  min-height: 68%;
+  -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent);
+  mask-image: linear-gradient(180deg, #000 86%, transparent);
+}
+.backdrop.at-home .bd-veil {
+  background: linear-gradient(180deg, rgba(4, 6, 20, 0.34), rgba(4, 6, 20, 0.06) 30%, rgba(4, 6, 20, 0) 52%, rgba(4, 6, 20, 0.62) 74%);
+}
+html[data-theme='light'] .bd-veil,
+html[data-theme='light'] .backdrop.at-home .bd-veil {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0.08) 74%, rgba(255, 255, 255, 0.4));
+}
+/* the logo, modelled like everything else */
+.home .brand h1.logo {
+  margin: 0;
+  line-height: 0;
+}
+.home .brand h1.logo img {
+  width: min(62vw, 246px);
+  height: auto;
+  filter: drop-shadow(0 6px 12px rgba(3, 5, 20, 0.35));
+}
+html[data-theme='dark'] .home .brand p {
+  color: #eef3ff;
+  text-shadow: 0 1px 6px rgba(3, 5, 18, 0.6);
+}
+/* the ground of a world on its cards; the words stay on a calm side */
+.w-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 55%;
+  z-index: -2;
+}
+.hero,
+.whead,
+.wcard {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero::before,
+.whead::before,
+.wcard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(5, 8, 24, 0.82), rgba(5, 8, 24, 0.42) 58%, rgba(5, 8, 24, 0.16));
+}
+.hero::before {
+  background: linear-gradient(180deg, rgba(5, 8, 24, 0.5), rgba(5, 8, 24, 0.22) 45%, rgba(5, 8, 24, 0.66));
+}
+html[data-theme='light'] .hero::before,
+html[data-theme='light'] .whead::before,
+html[data-theme='light'] .wcard::before {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.55) 58%, rgba(255, 255, 255, 0.2));
+}
+html[data-theme='dark'] .hero .w-txt small,
+html[data-theme='dark'] .wcard .w-txt small,
+html[data-theme='dark'] .wcard .w-meta,
+html[data-theme='dark'] .whead .w-txt small,
+html[data-theme='dark'] .whead .w-meta {
+  color: rgba(236, 241, 255, 0.86);
+}
+html[data-theme='dark'] .hero .w-txt b,
+html[data-theme='dark'] .wcard .w-txt b,
+html[data-theme='dark'] .whead .w-txt b {
+  text-shadow: 0 1px 6px rgba(3, 5, 18, 0.7);
+}
 .backdrop canvas {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;

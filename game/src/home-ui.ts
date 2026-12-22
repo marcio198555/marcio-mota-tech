@@ -81,7 +81,7 @@ export function homeHtml(info: HomeInfo): string {
 <div class="home">
   <button id="a-settings" class="ibtn home-gear" aria-label="${esc(t('home.settings'))}">${ICON.gear}</button>
   <div class="brand">
-    <h1>${BRAND}</h1>
+    <h1 class="logo"><img src="assets/ui/logo.webp" alt="${BRAND}" width="225" height="94" onerror="this.replaceWith(this.alt)"></h1>
     <p>${esc(t('home.tagline'))}</p>
     ${info.winter && more ? `<span class="ribbon">❄️ ${esc(t('social.winter'))}</span>` : ''}
   </div>

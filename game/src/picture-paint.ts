@@ -5,6 +5,7 @@
 // BoardView owns one of these for a picture board and calls draw() before the arrows and
 // over() after them. No object is created per frame: all state sits in typed arrays.
 
+import { hdImage, hdReady } from './hd';
 import { calm } from './motion';
 import type { Picture } from './pictures';
 
@@ -28,6 +29,13 @@ const BOUNCE_MS = 460;
 const SWEEP_WAIT = 170;
 const SWEEP_MS = 880;
 const STARS_MS = 1200;
+// The pixel picture gives way to its 3D drawing: a flash, a pop, then a shine that slides over it.
+const HD_AT = 330;
+const HD_MS = 460;
+const SHINE_AT = 640;
+const SHINE_MS = 560;
+/** Side of the drawing, compared with the longer side of the picture. */
+const HD_SIZE = 1.02;
 /** Space around a tile and roundness of its corners, in cells. */
 const GAP = 0.045;
 const ROUND = 0.2;
@@ -105,6 +113,10 @@ export class PicturePaint {
   private closeT0 = 0;
   private burst = false;
   private still = false;
+  private readonly hd: HTMLImageElement;
+  /** The drawing was here in time for the finale. */
+  private hdOn = false;
+  private shine: HTMLCanvasElement | null = null;
   // sparks and confetti, in cells from the top left of the picture
   private readonly bx = new Float32Array(MAX_BITS);
   private readonly by = new Float32Array(MAX_BITS);
@@ -146,6 +158,7 @@ export class PicturePaint {
       this.edges.push(shade(pic.colors[k], 0.8));
     });
     this.image = pixelImage(pic);
+    this.hd = hdImage(pic.key);
     this.introT0 = calm() ? 0 : now;
     this.pickGlints();
   }
@@ -260,7 +273,7 @@ export class PicturePaint {
             if (k <= 0) continue;
             k = backOut(k);
           }
-          const s = size * k;
+          const s = size * k * 0.76; // smaller than a painted one: clear in every colour
           const o = (cs - s) / 2;
           tilePath(ctx, x0 + (c % this.pic.w) * cs + o, y0 + Math.floor(c / this.pic.w) * cs + o + (pass ? 0 : e), s, s, r * k);
         }
@@ -328,6 +341,12 @@ export class PicturePaint {
       this.burst = true;
       if (!this.still && since < 200) this.confetti();
     }
+    if (!this.hdOn && hdReady(this.hd) && (this.still || since < HD_AT)) this.hdOn = true;
+    const age = this.still ? NEVER : since - HD_AT;
+    if (this.hdOn && age >= HD_MS * 0.4) {
+      this.drawing(ctx, look, since, age);
+      return;
+    }
     let k = 1;
     if (!this.still && since < BOUNCE_MS) {
       const u = since / BOUNCE_MS;
@@ -343,6 +362,10 @@ export class PicturePaint {
     ctx.drawImage(this.image, x0, y0, snap(cs * p.w), snap(cs * p.h));
     ctx.imageSmoothingEnabled = true;
     if (this.still) return;
+    if (this.hdOn) {
+      if (age > 0) this.drawing(ctx, look, since, age);
+      return;
+    }
     const u = (since - SWEEP_WAIT) / SWEEP_MS;
     if (u > 0 && u < 1) {
       // The light moves cell by cell, like the picture itself.
@@ -363,7 +386,12 @@ export class PicturePaint {
       }
       ctx.globalAlpha = 1;
     }
-    // Glints just outside the outline, one after another.
+    this.twinkle(ctx, since, x0, y0, cs);
+  }
+
+  /** Glints just outside the outline, one after another. */
+  private twinkle(ctx: CanvasRenderingContext2D, since: number, x0: number, y0: number, cs: number): void {
+    const p = this.pic;
     for (let i = 0; i < this.glints.length; i++) {
       const v = (since - 100 - i * 170) / 560;
       if (v <= 0 || v >= 1) continue;
@@ -378,6 +406,62 @@ export class PicturePaint {
         cs * (0.42 + 0.3 * (i % 2)) * Math.sin(v * Math.PI),
       );
     }
+  }
+
+  /** The 3D drawing of the picture: it pops out of a flash of light, then a shine slides over it. */
+  private drawing(ctx: CanvasRenderingContext2D, look: TileLook, since: number, age: number): void {
+    const p = this.pic;
+    const X = this.x0 + (p.w * this.cs) / 2;
+    const Y = this.y0 + (p.h * this.cs) / 2;
+    const side = Math.max(p.w, p.h) * this.cs * HD_SIZE;
+    const u = clamp01(age / HD_MS);
+    if (u >= 0.4) this.glow(ctx, look.halo * 1.25, 1.12);
+    const s = side * (u < 1 ? 0.55 + 0.45 * backOut(u) : 1);
+    ctx.globalAlpha = clamp01(u * 3.2);
+    ctx.drawImage(this.hd, X - s / 2, Y - s / 2, s, s);
+    ctx.globalAlpha = 1;
+    if (this.still) return;
+    if (u < 1) {
+      // The flash: strongest in the middle of the change.
+      const f = Math.sin(Math.min(1, u * 1.15) * Math.PI);
+      if (f > 0) {
+        const r = side * (0.5 + 0.35 * u);
+        const g = ctx.createRadialGradient(X, Y, 0, X, Y, r);
+        g.addColorStop(0, `rgba(255,255,255,${0.95 * f})`);
+        g.addColorStop(0.5, `rgba(255,255,255,${0.55 * f})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(X - r, Y - r, 2 * r, 2 * r);
+      }
+    }
+    const v = (since - SHINE_AT) / SHINE_MS;
+    if (v > 0 && v < 1) this.shineOver(ctx, v, X, Y, s);
+    this.twinkle(ctx, since - 160, this.x0, this.y0, this.cs);
+  }
+
+  /** A band of light that only touches the drawing. */
+  private shineOver(ctx: CanvasRenderingContext2D, v: number, X: number, Y: number, s: number): void {
+    const n = 360;
+    const c = this.shine ?? document.createElement('canvas');
+    if (!this.shine) {
+      c.width = c.height = n;
+      this.shine = c;
+    }
+    const g = c.getContext('2d');
+    if (!g) return;
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, n, n);
+    g.drawImage(this.hd, 0, 0, n, n);
+    g.globalCompositeOperation = 'source-in';
+    const e = v * v * (3 - 2 * v);
+    const m = -n * 0.35 + e * n * 2.1;
+    const band = g.createLinearGradient(m - 90, 0, m + 90, 70);
+    band.addColorStop(0, 'rgba(255,255,255,0)');
+    band.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+    band.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = band;
+    g.fillRect(0, 0, n, n);
+    ctx.drawImage(c, X - s / 2, Y - s / 2, s, s);
   }
 
   private glint(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {

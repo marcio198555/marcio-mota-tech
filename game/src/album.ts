@@ -27,6 +27,7 @@ export function painted(s: Save): number {
 
 /** The first open picture that is not painted yet, or 0. */
 export function waiting(s: Save): number {
+  if (s.picRun && picState(s, s.picRun.id) === 'open') return s.picRun.id; // left halfway: that one first
   const open = unlockedCount(s.level);
   for (let id = 1; id <= open; id++) if (!picStars(s, id)) return id;
   return 0;

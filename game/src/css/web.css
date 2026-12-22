@@ -35,7 +35,7 @@
   outline-offset: 2px;
 }
 /* no room beside the title: the icon alone, like the settings button */
-@media (max-width: 345px), (max-height: 600px) {
+@media (max-width: 400px), (max-height: 600px) {
   .w-app {
     width: 46px;
     padding: 0;

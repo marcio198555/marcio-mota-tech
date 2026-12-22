@@ -70,6 +70,9 @@ html[data-calm='1'] .slimcard .dot {
     margin-top: 10px;
     font-size: 44px;
   }
+  .home .hero-count {
+    margin-right: 40px; /* the gear is in this corner */
+  }
   .home .brand p {
     display: block;
     max-width: 230px;

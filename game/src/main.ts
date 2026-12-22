@@ -21,7 +21,8 @@ import './locales';
 import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
-import { Fx } from './fx'; // 2.0: journey
+import { Fx } from './fx';
+import { showScenery } from './scenery'; // 2.1 // 2.0: journey
 import { DAILY_THEME, WINTER_THEME, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { missionsPanelHtml } from './journey-ui'; // 2.0: journey
@@ -66,6 +67,8 @@ const TOAST_START_MS = 3600;
 const DEBUG = new URLSearchParams(location.search).has('debug');
 
 interface Play {
+  /** 2.1: the free refill of the hearts of this picture was used. */
+  helped?: boolean;
   kind: BoardKind;
   n: number;
   day: number;
@@ -141,7 +144,7 @@ class Game {
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
-      restart: () => this.click(() => this.restart()),
+      restart: () => this.click(() => this.askRestart()),
       hint: () => this.hint(),
       fit: () => this.view.resetZoom(),
       pickLevel: (n) => this.click(() => this.begin('level', n, 0)),
@@ -274,6 +277,7 @@ class Game {
 
     keepLanguage(this.store); // 2.1: from a translated page of the site
     this.applySettings();
+    if (!this.store.fresh || this.store.data.wins > 0) this.native.startAds(); // 2.1: a new player first plays a board in peace
     new Web({ store: this.store, startAt: (n) => this.startAt(n) }).start(); // 2.1
     window.fletchLink = (c: string) => void this.openLink(String(c)); // 2.1
     // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
@@ -316,8 +320,16 @@ class Game {
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
+      showScenery(bd, th.id, mode, 'game'); // 2.1
       if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint[mode], 18);
       this.backdropFx.want(true);
+    } else if (scr === 'home') {
+      // 2.1: the home screen stands in the world the player is in.
+      const th = themeOf(worldOf(this.store.data.level));
+      bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
+      bd.classList.remove('hidden');
+      showScenery(bd, th.id, mode, 'home');
+      this.backdropFx.want(false);
     } else {
       bd.classList.add('hidden');
       this.backdropFx.want(false);
@@ -724,6 +736,7 @@ class Game {
   }
 
   private openDaily(): void {
+    this.play = null; // 2.1: a reminder or a shortcut may come during a finale or an ad: that board is over
     this.stopAttract();
     const now = new Date();
     const today = this.today();
@@ -872,7 +885,7 @@ class Game {
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
     this.screenFx();
-    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : null);
+    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
     this.ui.setHearts(HEARTS);
     this.ui.setProgress(0);
     this.refreshHints();
@@ -893,6 +906,7 @@ class Game {
     this.ui.banner(tip);
     this.layout();
     this.view.load(level, board, { keep: same }); // 2.0.1 DYNAMIC:
+    this.resumePicture(this.play); // 2.1
     if (this.play.guide || this.play.coach) {
       this.view.pointer = !!this.play.coach || !(this.store.data.stars['1'] > 0); // 2.1: a new player sees where to tap
       this.view.setHint(board.bestHint());
@@ -953,8 +967,62 @@ class Game {
     }
   }
 
+  /** The button under the board. On a picture that is well under way it asks first. */
+  private askRestart(): void {
+    const p = this.play;
+    const share = this.view.paint ? this.view.paint.share : 0;
+    if (!p || p.kind !== 'picture' || p.done || p.over || share < 0.2) {
+      this.restart();
+      return;
+    }
+    this.ui.modal({
+      title: t('pic.again.title'),
+      body: t('pic.again.body', { n: Math.round(share * 100) }),
+      actions: [
+        { label: t('rush.quit.stay'), kind: 'primary', run: () => undefined },
+        { label: t('game.restart'), kind: 'ghost', run: () => this.restart() },
+      ],
+      onDismiss: () => undefined,
+    });
+  }
+
+  /** 2.1: keeps the picture in play as it is now, so that leaving (or a phone call) loses nothing. */
+  private keepPicture(p: Play, gone = -1): void {
+    if (p.kind !== 'picture' || p.friend) return;
+    const s = this.store.data;
+    const run = s.picRun && s.picRun.id === p.n ? s.picRun : { id: p.n, gone: [], hearts: 0, mistakes: 0, secs: 0, helped: false };
+    if (gone >= 0) run.gone.push(gone);
+    run.hearts = p.hearts;
+    run.mistakes = p.mistakes;
+    run.secs = Math.round((Date.now() - p.start) / 1000);
+    run.helped = !!p.helped;
+    s.picRun = run.gone.length ? run : null;
+    this.store.save();
+  }
+
+  /** 2.1: a picture left halfway goes on where it was. */
+  private resumePicture(p: Play): void {
+    const run = this.store.data.picRun;
+    if (p.kind !== 'picture' || !run || run.id !== p.n) return;
+    if (p.friend) return; // a friend's challenge starts from the beginning
+    for (const id of run.gone) {
+      const a = p.board.get(id);
+      if (!a || !p.board.probe(id).free || p.board.remaining <= 1) break;
+      p.board.remove(id);
+      this.view.paint?.fill(a.cells);
+    }
+    p.hearts = Math.max(1, Math.min(HEARTS, run.hearts));
+    p.mistakes = run.mistakes;
+    p.helped = run.helped;
+    p.start = Date.now() - run.secs * 1000;
+    this.ui.setHearts(p.hearts);
+    this.ui.setProgress(1 - p.board.remaining / p.total);
+    this.trace(`picture ${p.n} goes on at ${p.total - p.board.remaining}/${p.total}`);
+  }
+
   private restart(): void {
     const p = this.play;
+    if (p && p.kind === 'picture') this.store.data.picRun = null; // 2.1: from the beginning
     if (p && p.rush) this.beginRush(); // 2.0.1 DYNAMIC:
     else if (p) this.begin(p.kind, p.n, p.day);
   }
@@ -1003,6 +1071,7 @@ class Game {
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
       this.afterExit(p, a, res); // 2.0 PLAY
       this.ui.setProgress(1 - p.board.remaining / p.total);
+      if (p.board.remaining) this.keepPicture(p, id); // 2.1
       if (p.board.remaining === 0) {
         p.done = true;
         this.ui.banner(null);
@@ -1020,6 +1089,7 @@ class Game {
     p.mistakes++;
     if (!this.store.data.settings.zen && !p.rush) p.hearts--; // 2.0.1 DYNAMIC:
     p.combo = 0;
+    this.keepPicture(p); // 2.1
     if (pr.free) {
       // 2.0 PLAY: the way is clear but the padlock is shut: shake in place, the key glows.
       this.view.lockBump(a);
@@ -1120,12 +1190,8 @@ class Game {
     const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
     if (p.kind === 'daily' && !p.trial) this.afterDailyWin(); // 2.0.1 NATIVE
-    // Ask for a rating at two happy moments, never more than twice (2.1: the second one is the third picture painted).
-    if (p.kind === 'level' && stars === 3 && p.n === 8 && s.seen.review < 1) {
-      s.seen.review++;
-      window.setTimeout(() => this.native.review(), 2600);
-    }
     this.store.save();
+    this.native.startAds(); // 2.1: a new player has won a board: Google's consent question may come now
     emit({
       type: 'win',
       kind: p.kind,
@@ -1173,13 +1239,15 @@ class Game {
         return;
       }
       if (p.kind === 'level') {
-        this.ui.modal(this.progress.withChest({
+        this.pics.show(this.progress.withChest({
           title: t('win.title'),
           stars,
+          art: offer ? offer.art : undefined, // 2.1: a new picture is the best thing to play next
+          cls: offer ? 'has-pic' : undefined,
           lines,
           actions: [
-            { label: t('win.next'), kind: 'primary', run: () => void this.next(p.n + 1) },
-            ...(offer ? [offer.action] : []), // 2.1
+            ...(offer ? [offer.action] : []),
+            { label: t('win.next'), kind: offer ? undefined : 'primary', run: () => void this.next(p.n + 1) },
             ...tryIt,
             {
               label: t('win.share'),
@@ -1244,7 +1312,18 @@ class Game {
     if (reason === 'hearts') this.sfx.fail();
     const actions = [];
     const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
-    if (this.native.rewardedReady('heart')) {
+    // 2.1: a picture is never lost at the first try: its hearts come back once, for nothing.
+    const gift = p.kind === 'picture' && reason === 'hearts' && !p.helped;
+    const refill = () => {
+      if (this.play !== p) return;
+      p.helped = true;
+      p.hearts = HEARTS;
+      p.over = false;
+      this.ui.setHearts(HEARTS);
+      this.keepPicture(p);
+    };
+    if (gift) actions.push({ label: t('links.free.hearts'), kind: 'primary' as const, run: refill });
+    else if (this.native.rewardedReady('heart')) {
       actions.push({
         label: reason === 'bomb' ? t(web ? 'links.free.moves' : 'play.bomb.continue') : t(web ? 'links.free.hearts' : 'fail.continue'),
         kind: 'primary' as const,
@@ -1276,7 +1355,7 @@ class Game {
       title: reason === 'bomb' ? t('play.bomb.title') : t('fail.title'),
       body: reason === 'bomb' ? t('play.bomb.body') : t('fail.body'),
       actions,
-      onDismiss: () => this.restart(),
+      onDismiss: gift ? refill : () => this.restart(),
     });
   }
 

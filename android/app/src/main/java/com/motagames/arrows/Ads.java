@@ -75,7 +75,12 @@ final class Ads {
 
     // ---- consent ----
 
-    void start() {
+    /** 2.1: starts once, whatever the number of calls. */
+    void begin() {
+        if (consent == null && !stopped) start();
+    }
+
+    private void start() {
         consent = UserMessagingPlatform.getConsentInformation(activity);
         requestConsent();
         // Consent given in an earlier session is still valid: start right away.

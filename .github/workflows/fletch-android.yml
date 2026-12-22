@@ -49,6 +49,7 @@ jobs:
           npm run build
           mkdir -p ../android/app/src/main/assets
           cp dist/index.html ../android/app/src/main/assets/index.html
+          rm -rf ../android/app/src/main/assets/assets && cp -r dist/assets ../android/app/src/main/assets/assets
           echo "game=ok" >> "$OUT/STATUS.txt"
 
       - name: Newest library versions (information only)

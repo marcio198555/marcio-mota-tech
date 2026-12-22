@@ -34,7 +34,7 @@ export const STRINGS_JOURNEY: Record<string, Record<string, string>> = {
     'journey.settings.special': "Special arrows",
     'journey.settings.special.hint': "Padlocks, mystery arrows and bombs.",
     'journey.settings.effects': "Effects & animations",
-    'journey.settings.praise': "Encouragements",
+    'journey.settings.praise': "Combo messages",
     'journey.combo': "Combo ×{n}",
     'journey.missions': "Missions",
     'journey.missions.sub': "{n}/3 done",

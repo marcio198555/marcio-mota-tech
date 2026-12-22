@@ -27,6 +27,9 @@ VERSION="$(node -p "require('./package.json').version")"
 "$BIN/esbuild" src/main.ts --bundle --minify --format=iife --target=es2019 \
   --define:__PRIVACY_URL__="\"$PRIVACY_URL\"" --define:__SITE__="$SITE" --define:__PORTAL__="$PORTAL" --define:__APP_READY__="$APP_READY" --define:__VERSION__="\"$VERSION\"" \
   --outfile="$DIR/app.js" --log-level=warning
+# 2.1: pictures next to the page: clay landscapes of the worlds, 3D drawings of the hidden pictures (made by tools/clay).
+rm -rf "$DIR/assets"
+if [ -d assets ]; then cp -r assets "$DIR/assets"; fi
 node - <<'JS'
 const fs = require('fs');
 const { TEMPLATE, DIR } = process.env;

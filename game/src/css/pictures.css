@@ -122,6 +122,38 @@ canvas[data-teaser] {
   color: var(--muted);
 }
 
+/* a new picture after a level: its shape, waiting */
+.pic-shadow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 118px;
+  margin: 2px 0 10px;
+  color: var(--pic-flat);
+}
+.pic-shadow b {
+  position: absolute;
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--accent);
+  text-shadow: 0 2px 8px rgba(3, 5, 18, 0.55);
+}
+.pic-shadow canvas {
+  animation: pic-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.35) backwards;
+}
+.sheet.has-pic .lines {
+  margin-bottom: 12px;
+  gap: 5px;
+}
+@media (max-height: 640px) {
+  .pic-shadow {
+    height: 84px;
+  }
+  .pic-shadow canvas {
+    transform: scale(0.72);
+  }
+}
+
 /* the hidden picture, a few arrows already gone */
 .pic-teaser {
   position: relative;
@@ -390,16 +422,30 @@ html[data-theme='light'] .al-next {
   height: 12px;
 }
 .pcard.is-new {
+  position: relative;
+}
+/* the light only fades in and out: nothing is painted again while the album is open */
+.pcard.is-new::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2.5px rgba(255, 206, 96, 1), 0 8px 18px var(--glow);
+  opacity: 0;
+  pointer-events: none;
   animation: pic-new 1.9s ease-in-out infinite;
 }
 @keyframes pic-new {
   50% {
-    transform: translateY(-3px);
-    box-shadow: inset 0 0 0 2px rgba(255, 200, 90, 1), 0 8px 18px var(--glow);
+    opacity: 1;
   }
 }
-html[data-calm='1'] .pcard.is-new {
+html[data-calm='1'] .pcard.is-new::after {
   animation: none;
+  opacity: 0.7;
 }
 /* locked: quiet */
 .pcard.is-lock {
@@ -691,4 +737,49 @@ html[data-theme='light'] .home .card-btn {
 /* ---- settings: credits ---- */
 .credits .rowi .hint {
   line-height: 1.4;
+}
+
+/* phones held sideways: the picture on the left, the words and the buttons on the right */
+@media (orientation: landscape) and (max-height: 540px) {
+  .sheet.pic-sheet,
+  .sheet.has-pic {
+    display: grid;
+    grid-template-columns: minmax(150px, 38%) minmax(0, 1fr);
+    column-gap: 18px;
+    align-content: center;
+    width: min(100%, 620px);
+    padding: 16px 20px;
+  }
+  .sheet.pic-sheet > *,
+  .sheet.has-pic > * {
+    grid-column: 2;
+  }
+  .sheet.pic-sheet > .pic-hero,
+  .sheet.pic-sheet > .pic-teaser,
+  .sheet.pic-sheet > .pic-strip,
+  .sheet.has-pic > .pic-shadow {
+    grid-column: 1;
+    grid-row: 1 / span 9;
+    align-self: center;
+    margin: 0;
+  }
+  .sheet.pic-sheet .actions,
+  .sheet.has-pic .actions {
+    gap: 8px;
+  }
+  .sheet.pic-sheet .mbtn,
+  .sheet.has-pic .mbtn {
+    min-height: 44px;
+  }
+  .sheet.pic-sheet h2,
+  .sheet.has-pic h2 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .sheet.pic-sheet p,
+  .sheet.pic-sheet .lines,
+  .sheet.has-pic .lines {
+    margin: 2px 0 8px;
+    font-size: 14px;
+  }
 }

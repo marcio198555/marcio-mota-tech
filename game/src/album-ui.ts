@@ -5,6 +5,7 @@
 import { pageDone, painted, picState, picStars, upcoming, waiting } from './album';
 import { Board } from './board';
 import { clock } from './challenge';
+import { whenHd } from './hd';
 import { t } from './i18n';
 import { ICON } from './icons';
 import { calm } from './motion';
@@ -31,7 +32,12 @@ export function thumb(id: number, box: number, look = ''): string {
 
 /** The picture at the top of a dialog. */
 export function bigPicture(id: number): string {
-  return `<div class="pic-hero">${thumb(id, 172)}</div>`;
+  return `<div class="pic-hero">${thumb(id, 196)}</div>`;
+}
+
+/** A picture that waits to be painted: its shape and a question mark. */
+export function shadowPicture(id: number): string {
+  return `<div class="pic-shadow">${thumb(id, 96, 'flat')}<b>?</b></div>`;
 }
 
 /** The hidden picture as the player will find it: arrows on grey tiles, a few of them already leaving colour behind. */
@@ -118,6 +124,18 @@ export function drawThumbs(root: ParentNode): void {
       if (!p.cells[i]) continue;
       ctx.fillStyle = flat || p.colors[p.cells[i] - 1];
       ctx.fillRect((i % p.w) * px, Math.floor(i / p.w) * px, px, px);
+    }
+    // A painted picture is shown as its 3D drawing.
+    if (!flat) {
+      whenHd(p.key, (img) => {
+        const n = Math.round(box * dpr);
+        c.width = c.height = n;
+        c.style.width = c.style.height = `${box}px`;
+        const g = c.getContext('2d');
+        if (!g) return;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, 0, 0, n, n);
+      });
     }
   });
   root.querySelectorAll('canvas[data-teaser]').forEach((el) => runTeaser(el as HTMLCanvasElement));

@@ -84,7 +84,7 @@ export class UI {
     this.root = root;
     this.h = handlers;
     root.innerHTML = `
-<div id="backdrop" class="backdrop hidden"><canvas></canvas></div>
+<div id="backdrop" class="backdrop hidden"><img class="bd-pic" alt="" decoding="async"><i class="bd-veil"></i><canvas></canvas></div>
 <canvas id="board"></canvas>
 <header id="hud-top" class="hud hud-top hidden">
   <div class="hud-row">

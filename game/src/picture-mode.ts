@@ -4,7 +4,7 @@
 // itself behind the home screen.
 
 import { PAGE_HINTS, openedBetween, pageDone, painted, picStars, upcoming, waiting } from './album';
-import { albumHtml, bigPicture, drawThumbs, teaser, winHtml } from './album-ui';
+import { albumHtml, bigPicture, drawThumbs, shadowPicture, teaser, winHtml } from './album-ui';
 import type { Sfx } from './audio';
 import { Board } from './board';
 import { makeCode } from './challenge';
@@ -106,7 +106,9 @@ export class PictureMode {
 
   /** The next picture, after the ad break that any next board has. */
   async next(id: number): Promise<void> {
+    const before = this.h.current();
     await this.h.adBreak();
+    if (this.h.current() !== before) return; // a play link opened its board during the ad
     this.open(id);
   }
 
@@ -133,11 +135,11 @@ export class PictureMode {
       s.picPages[String(page)] = true;
       s.hints = Math.min(HINT_CAP, s.hints + PAGE_HINTS);
     }
-    // The second of the two rating requests: the third picture painted without a mistake.
-    const review = first && stars === 3 && painted(s) >= 3 && s.seen.review < 2;
-    if (review) s.seen.review++;
+    // The two rating requests: the third picture painted without a mistake, and one after the tenth.
+    const review = first && stars === 3 && ((painted(s) >= 3 && s.seen.review < 1) || (painted(s) >= 10 && s.seen.review < 2));
+    if (s.picRun && s.picRun.id === id) s.picRun = null;
     store.save();
-    emit({ type: 'win', kind: 'picture', n: id, day: 0, stars, mistakes: p.mistakes, ms, first, live: false });
+    emit({ type: 'win', kind: 'picture', n: id, day: 0, stars, mistakes: p.mistakes, ms, first, live: false, friend: !!p.friend });
 
     const lines: string[] = [];
     if (first && p.friend) lines.push(t('pic.win.gift'));
@@ -161,7 +163,15 @@ export class PictureMode {
       const next = () => this.dialog(p, stars, secs, lines, unlocked.length ? unlocked[unlocked.length - 1].id : '');
       if (pageFull) this.pageMoment(page, next);
       else next();
-      if (review) window.setTimeout(() => native.review(), 1400);
+      if (review) {
+        later(() => {
+          // Only while the picture is still on show, and counted only when it is really asked.
+          if (!this.h.ui.modalOpen) return;
+          s.seen.review++;
+          store.save();
+          native.review();
+        }, 1400);
+      }
     };
     later(dialog, times.end + (calm() ? 250 : 120));
     // Once the picture is there, a tap is enough to go on.
@@ -301,16 +311,19 @@ export class PictureMode {
   }
 
   /** A level win that opened a picture (or the first win since this version): a line and a button for its dialog. */
-  offer(before: number, after: number): { line: string; action: ModalAction } | null {
+  offer(before: number, after: number): { line: string; art: string; action: ModalAction } | null {
     const s = this.h.store.data;
-    const opened = openedBetween(before, after);
+    const last = openedBetween(before, after);
+    const opened = last && !picStars(s, last) ? last : 0; // a friend may have sent it before
     const id = waiting(s);
     if (!id || (!opened && s.seen.picAsk)) return null;
     s.seen.picAsk = true;
     this.h.store.save();
+    const show = opened || id;
     return {
       line: t('pic.win.opened'),
-      action: { label: t('pic.reveal'), icon: ICON_PICTURE, run: () => void this.next(opened || id) },
+      art: shadowPicture(show),
+      action: { label: t('pic.reveal'), kind: 'primary', icon: ICON_PICTURE, run: () => void this.next(show) },
     };
   }
 

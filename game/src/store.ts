@@ -48,6 +48,17 @@ export interface Stats {
   dailies: number;
 }
 
+/** 2.1: a picture that is not finished: the arrows already gone (in order) and the state of the board. */
+export interface PicRun {
+  id: number;
+  gone: number[];
+  hearts: number;
+  mistakes: number;
+  secs: number;
+  /** The free refill of the hearts was used. */
+  helped: boolean;
+}
+
 export interface Save {
   v: 1;
   /** Next level to play: the highest one unlocked. */
@@ -110,6 +121,8 @@ export interface Save {
   picSeen: number;
   /** Pages of the album (from 0) whose reward was given. */
   picPages: Record<string, boolean>;
+  /** A picture left before its end: it goes on from there. */
+  picRun: PicRun | null;
   /** Version that created this save (21 = 2.1), 0 before 2.1: those players keep the whole home screen. */
   born: number;
 }
@@ -138,6 +151,7 @@ function defaults(): Save {
     picBest: {},
     picSeen: 0,
     picPages: {},
+    picRun: null,
     born: BORN,
   };
 }
@@ -161,6 +175,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     picBest: { ...(parsed.picBest ?? {}) },
     picPages: { ...(parsed.picPages ?? {}) },
     picSeen: Number(parsed.picSeen) || 0,
+    picRun: parsed.picRun && parsed.picRun.id > 0 && Array.isArray(parsed.picRun.gone) ? parsed.picRun : null,
     born: Number(parsed.born) || 0, // a save made before 2.1 does not have it
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
@@ -191,21 +206,19 @@ export class Store {
   constructor(mirror: Mirror | null = null) {
     this.mirror = mirror;
     this.data = defaults();
-    try {
-      let raw: string | null = null;
+    // 2.1: the copy of the page, or, when it is missing or damaged, the one kept by Android.
+    const copies = [() => localStorage.getItem(KEY), () => (mirror ? mirror.load() : null)];
+    for (const read of copies) {
       try {
-        raw = localStorage.getItem(KEY);
-      } catch {
-        raw = null;
-      }
-      if (!raw && mirror) raw = mirror.load() || null;
-      if (raw) {
-        this.fresh = false; // 2.1
+        const raw = read();
+        if (!raw) continue;
         this.data = mergeSave(JSON.parse(raw) as Partial<Save>); // 2.0.1 PROGRESS: shared with the backup import
+        this.fresh = false; // 2.1
+        break;
+      } catch {
+        // Unreadable or blocked storage: the next copy, or a fresh start.
+        this.data = defaults();
       }
-    } catch {
-      // Unreadable or blocked storage: start fresh, keep playing.
-      this.data = defaults();
     }
   }
 

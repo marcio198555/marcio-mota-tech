@@ -10,6 +10,7 @@ import { chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
 import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
 import { PicturePaint } from './picture-paint'; // 2.1
 import { picture } from './pictures'; // 2.1
+import { tones } from './relief'; // 2.1
 
 export interface Theme {
   dirs: readonly [string, string, string, string];
@@ -25,6 +26,10 @@ export interface Theme {
   shadow: string;
   /** Strength of the light behind a finished picture. */
   halo: number;
+  /** 2.1: the glass plate under the board, its bright rim, and the shadow of the arrows on it. */
+  plate: string;
+  rim: string;
+  drop: string;
 }
 
 export const THEMES: Record<'dark' | 'light', Theme> = {
@@ -40,6 +45,9 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#282E4B',
     shadow: 'rgba(12,15,36,0.5)',
     halo: 0.42,
+    plate: 'rgba(9,13,34,0.52)',
+    rim: 'rgba(214,226,255,0.20)',
+    drop: 'rgba(2,4,18,0.50)',
   },
   light: {
     dirs: ['#1273C4', '#B87400', '#D42F5C', '#0B8F62'],
@@ -53,6 +61,9 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#A3AECB',
     shadow: 'rgba(255,255,255,0.55)',
     halo: 0.25,
+    plate: 'rgba(255,255,255,0.55)',
+    rim: 'rgba(255,255,255,0.95)',
+    drop: 'rgba(40,52,96,0.24)',
   },
 };
 
@@ -154,7 +165,7 @@ export class BoardView {
   onSettled: () => void = () => {};
 
   readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D;
+  private ctx: CanvasRenderingContext2D;
   private level: Level | null = null;
   private board: Board | null = null;
   private theme: Theme = THEMES.dark;
@@ -197,9 +208,23 @@ export class BoardView {
   /** 2.1: first level of a new player: a hand taps the arrow of the hint. */
   pointer = false;
   private pointT0 = 0;
+  // 2.1: the layer of the arrows at rest
+  private layer: HTMLCanvasElement | null = null;
+  private layerSign = '';
+  private layerBoard: Board | null = null;
+  private lastPlace = '';
+  private readonly resting = new Set<number>();
+  /** Counts the changes of theme and colours. */
+  private look = 0;
+  private plateImg: HTMLCanvasElement | null = null;
+  private plateCell = 0;
+  private plateTheme: Theme | null = null;
+  private platePad = 0;
   private raf = 0;
   private dirty = true;
   private interactive = true;
+  /** 2.1: a new board does not listen at once: the second tap of a double tap on a button is not a move. */
+  private deaf = 0;
 
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private tapStart: { x: number; y: number; t: number; id: number } | null = null;
@@ -224,6 +249,7 @@ export class BoardView {
   setTheme(theme: Theme, mono: boolean): void {
     this.theme = theme;
     this.mono = mono;
+    this.look++;
     this.invalidate();
   }
 
@@ -282,11 +308,13 @@ export class BoardView {
     }
     this.dots = [];
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
+    this.plateCell = 0; // 2.1: another outline
     this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now();
     const pic = level.pic ? picture(level.pic) : null; // 2.1
     this.paint = pic ? new PicturePaint(pic, performance.now()) : null;
     this.unzoom = null;
     this.pointer = false;
+    this.deaf = opt.slide ? 0 : performance.now() + 330;
     this.onZoomChange(this.zoomed);
     this.layout();
   }
@@ -295,7 +323,7 @@ export class BoardView {
     const r = this.canvas.getBoundingClientRect();
     this.vw = Math.max(1, r.width);
     this.vh = Math.max(1, r.height);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 4); // 2.1: as sharp as the screen, up to 4K
     const w = Math.round(this.vw * this.dpr);
     const h = Math.round(this.vh * this.dpr);
     if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -394,6 +422,7 @@ export class BoardView {
   }
 
   private down(e: PointerEvent): void {
+    if (performance.now() < this.deaf) return;
     if (!this.interactive || !this.level) return;
     if (this.slideT0 && performance.now() - this.slideT0 < SLIDE_MS) return; // 2.0.1 DYNAMIC: the board is still coming in
     try {
@@ -585,7 +614,7 @@ export class BoardView {
       // 2.0 PLAY: a padlocked arrow is not 'the one that can leave'; a mystery arrow's tap is harmless.
       cands.push({ id, body: this.distTo(a, fx, fy), head: this.headDist(a, fx, fy), free: board.canLeave(id) || board.isHidden(id) });
     }
-    return chooseTap(cands, radius);
+    return chooseTap(cands, radius, this.cell * this.zoom);
   }
 
   /** The arrow a touch means (the first choice when it is doubtful). */
@@ -1036,69 +1065,207 @@ export class BoardView {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    const trace = () => {
-      ctx.beginPath();
-      ctx.moveTo(this.sx(tailX), this.sy(tailY));
-      for (let i = i0 + 1; i <= i1; i++) ctx.lineTo(this.sx(nodeX(i)), this.sy(nodeY(i)));
-      ctx.lineTo(this.sx(endX), this.sy(endY));
-    };
+    // 2.1: one path for the body and one for the head, drawn several times: shadow, shade, colour, shine.
+    const body = new Path2D();
+    const TX = this.sx(tailX);
+    const TY = this.sy(tailY);
+    body.moveTo(TX, TY);
+    for (let i = i0 + 1; i <= i1; i++) body.lineTo(this.sx(nodeX(i)), this.sy(nodeY(i)));
+    body.lineTo(this.sx(endX), this.sy(endY));
     const head = (grow: number) => {
       const tipX = this.sx(endX + dx * 0.42);
       const tipY = this.sy(endY + dy * 0.42);
       const baseX = this.sx(endX - dx * 0.1);
       const baseY = this.sy(endY - dy * 0.1);
       const half = cs * 0.31 + grow;
+      const h = new Path2D();
+      h.moveTo(tipX + dx * grow, tipY + dy * grow);
+      h.lineTo(baseX - dy * half, baseY + dx * half);
+      h.lineTo(baseX + dy * half, baseY - dx * half);
+      h.closePath();
+      return h;
+    };
+    const tip = bare ? null : head(0);
+    const round = Math.max(1, cs * 0.1);
+    /** The whole arrow in one colour, moved by (ox, oy), a little thinner or not. */
+    const coat = (tone: string, ox: number, oy: number, thin: number) => {
+      ctx.translate(ox, oy);
+      ctx.strokeStyle = tone;
+      ctx.fillStyle = tone;
+      ctx.lineWidth = lw * thin;
+      ctx.stroke(body);
+      // The tail ends in a small bead, so both ends are easy to tell apart.
       ctx.beginPath();
-      ctx.moveTo(tipX + dx * grow, tipY + dy * grow);
-      ctx.lineTo(baseX - dy * half, baseY + dx * half);
-      ctx.lineTo(baseX + dy * half, baseY - dx * half);
-      ctx.closePath();
+      ctx.arc(TX, TY, lw * 0.8 * thin, 0, Math.PI * 2);
+      ctx.fill();
+      if (tip) {
+        ctx.lineWidth = Math.max(0.5, round - lw * (1 - thin));
+        ctx.fill(tip);
+        ctx.stroke(tip);
+      }
+      ctx.translate(-ox, -oy);
     };
 
-    if (this.paint && !bare) {
-      // 2.1: the arrows lie on the tiles: a soft shadow lifts them off.
-      const drop = Math.max(1, cs * 0.075);
-      ctx.translate(0, drop);
-      ctx.strokeStyle = this.theme.shadow;
-      ctx.fillStyle = this.theme.shadow;
-      ctx.lineWidth = lw;
-      trace();
-      ctx.stroke();
-      head(0);
-      ctx.fill();
-      ctx.translate(0, -drop);
-    }
+    if (!bare) coat(this.paint ? this.theme.shadow : this.theme.drop, 0, Math.max(1, cs * 0.085), 1);
 
     if (glow > 0) {
       ctx.globalAlpha = alpha * (0.28 + 0.3 * glow);
       ctx.strokeStyle = glowColor ?? this.theme.hint;
       ctx.fillStyle = glowColor ?? this.theme.hint;
       ctx.lineWidth = lw + cs * (0.2 + 0.16 * glow);
-      trace();
-      ctx.stroke();
-      if (!bare) {
-        head(cs * (0.1 + 0.08 * glow));
-        ctx.fill();
-      }
+      ctx.stroke(body);
+      if (!bare) ctx.fill(head(cs * (0.1 + 0.08 * glow)));
       ctx.globalAlpha = alpha;
     }
 
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = lw;
-    trace();
-    ctx.stroke();
-    // The tail ends in a small bead, so both ends are easy to tell apart.
-    ctx.beginPath();
-    ctx.arc(this.sx(tailX), this.sy(tailY), lw * 0.78, 0, Math.PI * 2);
-    ctx.fill();
-    if (!bare) {
-      head(0);
-      ctx.lineWidth = Math.max(1, cs * 0.07);
-      ctx.fill();
+    if (bare || lw < 3) {
+      coat(color, 0, 0, 1);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    const tone = tones(color);
+    coat(tone.deep, 0, lw * 0.05, 1);
+    coat(color, 0, -lw * 0.05, 0.84);
+    // The shine, on the side of the lamp (top left): a wide soft light, then a thin bright one.
+    ctx.strokeStyle = tone.shine;
+    ctx.globalAlpha = alpha * 0.26;
+    ctx.lineWidth = lw * 0.5;
+    ctx.translate(-lw * 0.07, -lw * 0.14);
+    ctx.stroke(body);
+    ctx.translate(lw * 0.07, lw * 0.14);
+    ctx.globalAlpha = alpha * 0.72;
+    ctx.lineWidth = lw * 0.15;
+    ctx.translate(-lw * 0.13, -lw * 0.24);
+    ctx.stroke(body);
+    ctx.translate(lw * 0.13, lw * 0.24);
+    if (tip) {
+      const side = dx !== 0 ? -1 : 1; // the edge of the head that faces the lamp
+      const sx = dx !== 0 ? 0 : -1;
+      const half = cs * 0.31;
+      const bx = this.sx(endX - dx * 0.02) + sx * half * 0.62;
+      const by = this.sy(endY - dy * 0.02) + (dx !== 0 ? side * half * 0.62 : 0);
+      const ex = this.sx(endX + dx * 0.27) + sx * half * 0.16;
+      const ey = this.sy(endY + dy * 0.27) + (dx !== 0 ? side * half * 0.16 : 0);
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(ex, ey);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** 2.1: nothing happens to this arrow now: no light, no shake, no colour of its own. */
+  private atRest(a: Arrow, struck: Set<number>, looked: Arrow | null, now: number): boolean {
+    const id = a.id;
+    if (struck.has(id) || id === this.hintId || (looked && (looked.id === id || looked.lock === id))) return false;
+    if (this.doubts && now - this.doubts.t0 < DOUBT_MS && this.doubts.ids.indexOf(id) >= 0) return false;
+    if (this.boom && this.boom.id === id) return false;
+    for (const g of this.glows) if (g.id === id && now - g.t0 < GLOW_MS) return false;
+    for (const j of this.jolts) if (j.id === id || j.key === id) return false;
+    for (const r of this.reveals) if (r.id === id) return false;
+    return this.joltDx(id, now) === 0;
+  }
+
+  /** 2.1: puts the layer of the arrows at rest on screen; it is drawn again only when one of them leaves it or joins it. */
+  private drawResting(board: Board, bumping: Map<number, BumpAnim>, struck: Set<number>, looked: Arrow | null, now: number): void {
+    const rest: Arrow[] = [];
+    this.resting.clear();
+    let sign = '';
+    for (const a of board.arrows) {
+      if (!a || bumping.has(a.id) || !this.atRest(a, struck, looked, now)) continue;
+      rest.push(a);
+      this.resting.add(a.id);
+      sign += (board.isHidden(a.id) ? 'h' : '.') + a.id;
+    }
+    const layer = this.layer ?? (this.layer = document.createElement('canvas'));
+    if (layer.width !== this.canvas.width || layer.height !== this.canvas.height) {
+      layer.width = this.canvas.width;
+      layer.height = this.canvas.height;
+      this.layerSign = '';
+    }
+    sign += `|${this.lastPlace}|${this.mono}|${this.look}`;
+    if (sign !== this.layerSign || this.layerBoard !== board) {
+      const g = layer.getContext('2d');
+      if (!g) {
+        this.resting.clear();
+        return;
+      }
+      this.layerSign = sign;
+      this.layerBoard = board;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, layer.width, layer.height);
+      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      const screen = this.ctx;
+      this.ctx = g;
+      for (const a of rest) this.playArrow(a, this.colorOf(a), 1, 0, undefined, now, null);
+      this.ctx = screen;
+    }
+    this.ctx.drawImage(layer, 0, 0, layer.width / this.dpr, layer.height / this.dpr);
+  }
+
+  /** 2.1: the board lies on a plate of dark glass that follows its outline, so the arrows read well on every scenery. */
+  private plate(): void {
+    const lvl = this.level as Level;
+    const ctx = this.ctx;
+    if (this.plateCell !== this.cell || this.plateTheme !== this.theme || !this.plateImg) {
+      this.plateCell = this.cell;
+      this.plateTheme = this.theme;
+      const k = this.dpr;
+      const pad = this.cell * 0.9;
+      const img = this.plateImg ?? document.createElement('canvas');
+      img.width = Math.ceil((lvl.w * this.cell + 2 * pad) * k);
+      img.height = Math.ceil((lvl.h * this.cell + 2 * pad) * k);
+      const g = img.getContext('2d');
+      if (!g) return;
+      const p = new Path2D();
+      for (const c of this.dots) p.rect(pad + (c % lvl.w) * this.cell, pad + Math.floor(c / lvl.w) * this.cell, this.cell, this.cell);
+      const shape = (grow: number, tone: string) => {
+        g.fillStyle = tone;
+        g.strokeStyle = tone;
+        g.lineJoin = 'round';
+        g.lineWidth = grow * 2;
+        g.fill(p);
+        g.stroke(p);
+      };
+      g.setTransform(k, 0, 0, k, 0, 0);
+      const out = this.cell * 0.42;
+      const line = Math.max(1, this.cell * 0.035);
+      // Rim: the shape in the rim colour, then the inside taken out; the glass goes underneath.
+      shape(out, '#000');
+      g.globalCompositeOperation = 'source-in';
+      const h = img.height / k;
+      const rim = g.createLinearGradient(0, 0, 0, h);
+      rim.addColorStop(0, this.theme.rim);
+      rim.addColorStop(0.55, 'rgba(160,180,255,0.05)');
+      rim.addColorStop(1, 'rgba(160,180,255,0.12)');
+      g.fillStyle = rim;
+      g.fillRect(0, 0, img.width / k, h);
+      g.globalCompositeOperation = 'destination-out';
+      shape(out - line, '#000');
+      const glass = document.createElement('canvas');
+      glass.width = img.width;
+      glass.height = img.height;
+      const q = glass.getContext('2d');
+      if (q) {
+        q.setTransform(k, 0, 0, k, 0, 0);
+        q.lineJoin = 'round';
+        q.lineWidth = (out - line * 0.5) * 2;
+        q.fillStyle = q.strokeStyle = '#000';
+        q.fill(p);
+        q.stroke(p);
+        q.globalCompositeOperation = 'source-in';
+        q.fillStyle = this.theme.plate;
+        q.fillRect(0, 0, img.width / k, h);
+        g.globalCompositeOperation = 'destination-over';
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.drawImage(glass, 0, 0);
+      }
+      g.globalCompositeOperation = 'source-over';
+      this.plateImg = img;
+      this.platePad = pad;
+    }
+    const z = this.zoom;
+    ctx.drawImage(this.plateImg, this.sx(0) - this.platePad * z, this.sy(0) - this.platePad * z, (this.plateImg.width / this.dpr) * z, (this.plateImg.height / this.dpr) * z);
   }
 
   /** Returns true while something is still moving. */
@@ -1130,8 +1297,10 @@ export class BoardView {
     if (this.paint) {
       // 2.1: the tiles of the hidden picture take the place of the dots.
       if (this.unzoom) this.stepUnzoom(now);
+      if (!this.paint.closing) this.plate();
       painting = this.paint.draw(ctx, this.sx(0), this.sy(0), this.cell * this.zoom, this.theme, now, this.dpr) || !!this.unzoom;
     } else {
+      this.plate(); // 2.1
       // Faint dots mark the cells, so the outline of the board stays visible.
       ctx.fillStyle = this.theme.dot;
       const r = Math.max(1, cs * 0.05);
@@ -1166,8 +1335,17 @@ export class BoardView {
     const cx = lvl.w / 2;
     const cy = lvl.h / 2;
     const maxD = Math.hypot(cx, cy) || 1;
+    // 2.1: arrows at rest are drawn once on a layer of their own; only the others are drawn at every frame.
+    const place = `${this.vw},${this.vh},${this.cell},${this.zoom},${this.panX},${this.panY}`;
+    const layered = !introOn && place === this.lastPlace;
+    this.lastPlace = place;
+    if (layered) this.drawResting(board, bumping, struck, looked, now);
     for (const a of board.arrows) {
       if (!a || bumping.has(a.id)) continue;
+      if (layered && this.resting.has(a.id)) {
+        this.alphas[a.id] = 1;
+        continue;
+      }
       let alpha = 1;
       if (introOn) {
         const hc = a.cells[a.cells.length - 1];

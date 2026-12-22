@@ -29,6 +29,8 @@ interface AndroidBridge {
   setSound(on: boolean): void;
   /** Android share sheet (added in 1.1.0; older shells do not have it). */
   share?(text: string): void;
+  /** 2.1: asks for ad consent where needed, then loads the first ads. */
+  startAds?(): void;
   /** 2.1: share sheet with a PNG picture (base64, no data: prefix) and a text. */
   shareImage?(base64Png: string, text: string): void;
   /** 2.1: code of the play link that opened the app before the page was ready, or ''. Given once. */
@@ -93,6 +95,7 @@ declare global {
 export type AdsMode = 'app' | 'demo' | 'off' | 'web'; // 2.1: web
 
 export class Native {
+  private adsOn = false;
   readonly bridge: AndroidBridge | null;
   readonly mode: AdsMode;
   hapticsOn = true;
@@ -297,12 +300,48 @@ export class Native {
       }
       const nav = navigator as Navigator & { share?: (d: { text: string }) => Promise<void> };
       if (nav.share) {
-        nav.share({ text }).catch(() => undefined);
+        nav.share({ text }).catch((e: { name?: string }) => {
+          if (!e || e.name !== 'AbortError') this.copy(text); // refused (inside another site): copied instead
+        });
         return;
       }
-      navigator.clipboard?.writeText(text).then(() => this.onCopied()).catch(() => undefined); // 2.1: says so
+      this.copy(text);
     } catch {
       /* nothing to share with: fine */
+    }
+  }
+
+  /** 2.1: copies a text and says so; the old way where the clipboard is closed (a page inside another site). */
+  private copy(text: string): void {
+    const old = () => {
+      const a = document.createElement('textarea');
+      a.value = text;
+      a.setAttribute('readonly', '');
+      a.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(a);
+      a.select();
+      a.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      a.remove();
+      if (ok) this.onCopied();
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => this.onCopied()).catch(old);
+    else old();
+  }
+
+  /** 2.1: ads (and Google's consent question) only start once a new player has won a board. */
+  startAds(): void {
+    if (this.adsOn) return;
+    this.adsOn = true;
+    try {
+      this.bridge?.startAds?.();
+    } catch {
+      /* no ads: fine */
     }
   }
 

@@ -166,7 +166,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         // 2.1: very first launch, no saved game (not even from a phone backup): the player may come from the web version.
         if (savedInstanceState == null && !prefs.contains("save")) readReferrer();
         web.loadUrl(startUrl());
-        ads.start();
+        // 2.1: ads start when the page says so (Bridge.startAds): at once for a returning player, after the first win for a new one.
         Reminder.schedule(this); // the alarm may have been lost (app stopped by force)
         // App shortcuts are published when the page tells which ones it wants (shortcuts()).
     }
@@ -649,6 +649,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     /** Methods the game page can call. They arrive on a background thread. */
     private final class Bridge {
+        /** 2.1: Google's consent question (Europe), then the first ads. Once per start of the page. */
+        @JavascriptInterface
+        public void startAds() {
+            main.post(() -> {
+                if (!isFinishing() && !isDestroyed()) ads.begin();
+            });
+        }
+
         @JavascriptInterface
         public void showInterstitial() {
             main.post(() -> ads.showInterstitial());

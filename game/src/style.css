@@ -280,6 +280,7 @@ svg {
   color: var(--on-accent);
 }
 .ghosted {
+  position: absolute; /* keeps no place: the buttons beside it stay in the middle */
   opacity: 0;
   pointer-events: none !important;
 }
