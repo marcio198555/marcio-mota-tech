@@ -19,6 +19,7 @@ canvas[data-teaser] {
 }
 /* the demo picture fades out before the next one */
 #under.demo-out,
+#clay.demo-out,
 #board.demo-out {
   opacity: 0 !important;
 }
@@ -263,7 +264,7 @@ html[data-calm='1'] .pic-strip canvas {
   border: 0;
   border-radius: 24px;
   background: linear-gradient(150deg, #2c3563, #1a2045);
-  text-align: left;
+  text-align: start;
 }
 html[data-theme='light'] .al-next {
   background: linear-gradient(150deg, #ffffff, #e3e8f5);
@@ -500,7 +501,7 @@ html[data-calm='1'] .pcard.is-new::after {
   border: 0;
   border-radius: 22px;
   background: var(--panel);
-  text-align: left;
+  text-align: start;
 }
 .hc-top {
   height: 44px;

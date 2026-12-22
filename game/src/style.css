@@ -69,6 +69,7 @@ body {
   overflow: hidden;
 }
 #under,
+#clay,
 #board {
   position: absolute;
   top: 0;
@@ -80,7 +81,8 @@ body {
   touch-action: none;
   transition: opacity 0.35s ease;
 }
-#under {
+#under,
+#clay {
   pointer-events: none;
 }
 .hidden {
@@ -363,7 +365,7 @@ svg {
 }
 .cta span {
   display: grid;
-  text-align: left;
+  text-align: start;
   line-height: 1.12;
 }
 .cta b {
@@ -389,7 +391,7 @@ svg {
   gap: 14px;
   border: 1px solid var(--line);
   background: var(--panel);
-  text-align: left;
+  text-align: start;
 }
 .card-btn {
   height: 70px;
@@ -612,7 +614,7 @@ svg {
   border-bottom: 1px solid var(--line);
   background: none;
   font-size: 16px;
-  text-align: left;
+  text-align: start;
 }
 a.rowi {
   color: inherit;
@@ -1005,4 +1007,13 @@ select {
   .brand h1 {
     font-size: 46px;
   }
+}
+
+/* 2.1: Korean lines break between words, Arabic numbers and icons keep their order */
+html:lang(ko) body {
+  word-break: keep-all;
+}
+html[dir='rtl'] #b-home svg,
+html[dir='rtl'] [data-back] svg {
+  transform: scaleX(-1);
 }

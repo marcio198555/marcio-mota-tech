@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Wyzwanie dnia czeka na ciebie 🏹</string>
+    <string name="reminder_text">Kilka minut, jedna plansza: twój ruch!</string>
+    <string name="reminder_channel">Przypomnienie o wyzwaniu dnia</string>
+    <string name="reminder_channel_info">Ciche przypomnienie o 18:00, jeśli wyzwanie dnia nie jest jeszcze zaliczone.</string>
+    <string name="shortcut_daily">Wyzwanie dnia</string>
+    <string name="shortcut_daily_long">Wyzwanie dnia</string>
+    <string name="shortcut_continue">Graj dalej</string>
+    <string name="shortcut_continue_long">Kontynuuj grę</string>
+    <string name="shortcut_blitz">Blitz</string>
+    <string name="shortcut_blitz_long">Blitz · 60 sekund</string>
+</resources>

@@ -701,9 +701,12 @@ export function detectLanguage(): string {
   const list = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || ['en'];
   for (const tag of list) {
     if (!tag) continue;
-    const lower = tag.toLowerCase();
+    const lower = tag.toLowerCase().replace(/_/g, '-');
     if (LANGS[lower]) return lower;
-    const base = lower.split('-')[0];
+    let base = lower.split('-')[0];
+    // 2.1: Chinese by script (Hong Kong and Macao read the traditional one), the old code of Indonesian.
+    if (base === 'zh') return /hant|-(tw|hk|mo)\b/.test(lower) ? 'zh-tw' : 'zh-cn';
+    if (base === 'in') base = 'id';
     if (LANGS[base]) return base;
   }
   return 'en';
@@ -728,3 +731,13 @@ export function t(key: string, vars?: Record<string, string | number>): string {
 }
 
 export const MASTER_KEYS: string[] = Object.keys(en);
+
+/** 2.1: what ends a sentence in this language. */
+export function stop(): string {
+  return current.startsWith('zh') || current === 'ja' ? '。' : current === 'hi' ? '।' : current === 'th' ? '' : '.';
+}
+
+/** 2.1: "💡+1" stays in this order, also inside right-to-left text. */
+export function ltr(s: string): string {
+  return current === 'ar' ? '\u2066' + s + '\u2069' : s;
+}

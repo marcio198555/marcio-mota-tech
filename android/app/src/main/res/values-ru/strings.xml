@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Испытание дня ждёт тебя 🏹</string>
+    <string name="reminder_text">Пара минут, одно поле — твой ход!</string>
+    <string name="reminder_channel">Напоминание об испытании дня</string>
+    <string name="reminder_channel_info">Тихое напоминание в 18:00, если испытание дня ещё не пройдено.</string>
+    <string name="shortcut_daily">Испытание дня</string>
+    <string name="shortcut_daily_long">Испытание дня</string>
+    <string name="shortcut_continue">Продолжить</string>
+    <string name="shortcut_continue_long">Продолжить игру</string>
+    <string name="shortcut_blitz">Блиц</string>
+    <string name="shortcut_blitz_long">Блиц · 60 секунд</string>
+</resources>

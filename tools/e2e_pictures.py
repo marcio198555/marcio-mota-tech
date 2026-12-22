@@ -5,6 +5,7 @@ Exit code 1 on any failure.
 
 Usage: python3 tools/e2e_pictures.py   (build first: cd game && npm run build)
 """
+import sys
 import base64, json, os, struct, sys, time
 from playwright.sync_api import sync_playwright
 from qa import OVERFLOW
@@ -42,10 +43,11 @@ SPY = """(() => { window.__shared = []; window.__cards = []; window.__review = 0
 SEEN = {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'tap': True, 'review': 9, 'pic': True, 'picAsk': True}
 
 # Colour of the middle (or of the corner) of a cell on the board canvas.
-PIXEL = """([c, at]) => { const g = __g, p = g.view.paint.pic, top = document.getElementById('board'), under = document.getElementById('under'), d = top.width / top.clientWidth;
+PIXEL = """([c, at]) => { const g = __g, p = g.view.paint.pic, top = document.getElementById('board'), d = top.width / top.clientWidth;
   const x = Math.round(g.view.sx((c % p.w) + at) * d), y = Math.round(g.view.sy(Math.floor(c / p.w) + at) * d);
-  const read = (cv) => cv.getContext('2d').getImageData(x, y, 1, 1).data, a = read(top), b = read(under), k = a[3] / 255;
-  return '#' + [0, 1, 2].map((i) => Math.round(a[i] * k + b[i] * (1 - k)).toString(16).padStart(2, '0')).join('').toUpperCase(); }"""
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1; const k = cv.getContext('2d');
+  for (const id of ['under', 'clay', 'board']) { const e = document.getElementById(id), q = e.width / top.width; k.drawImage(e, x * q, y * q, q, q, 0, 0, 1, 1); }
+  return '#' + [...k.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase(); }"""
 
 def near(a, b, tol=46):
     """Two colours that look the same (tiles and arrows have light and shade now)."""
@@ -66,7 +68,7 @@ HOME = ['a-play', 'a-daily', 'a-pictures', 'a-rush', 'a-missions', 'a-levels', '
 
 def main():
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=['--allow-file-access-from-files'])  # the page reads its own pictures back, as it can online
+        browser = pw.chromium.launch(args=['--allow-file-access-from-files'] + (['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] if '--3d' in sys.argv else []))  # the page reads its own pictures back, as it can online
 
         def context(w=412, h=915, lang='en-US', **more):
             ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, locale=lang, **more)
@@ -197,7 +199,7 @@ def main():
         good = [near(ev(PIXEL, [c, 0.5]), info['colors'][info['cells'][c] - 1]) for c in first['cells']]
         check(all(good) and ev("__g.view.paint.tiles") == len(first['cells']), 'the arrow leaves its %d tiles painted in the right colours' % len(good))
         rest = [c for c in inked if c not in first['cells']]
-        check(all(near(ev(PIXEL, [c, 0.24]), info['tile']) for c in rest[::11]), 'and no other tile')
+        check(all(near(ev(PIXEL, [c, 0.24]), info['tile'], 64) for c in rest[::11]), 'and no other tile')
         page.wait_for_timeout(400)
         n0 = ev("__raf")
         page.wait_for_timeout(500)

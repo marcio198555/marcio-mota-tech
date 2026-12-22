@@ -10,7 +10,7 @@ import { Board } from './board';
 import { makeCode } from './challenge';
 import type { FriendCode } from './challenge';
 import { emit } from './events';
-import { t } from './i18n';
+import { ltr, t } from './i18n';
 import { ICON } from './icons';
 import { playLink } from './links';
 import { HINT_CAP } from './missions';
@@ -241,7 +241,7 @@ export class PictureMode {
         .map((id) => `<canvas data-pic="${id}" data-box="34"></canvas>`)
         .join('')}</div>`,
       body: t('pic.page.done.body', { page: t('pic.page', { n: page + 1 }), t: pageIds(page).length, n: PAGE_HINTS }),
-      actions: [{ label: t('social.chest.btn') + ' 💡+' + PAGE_HINTS, kind: 'primary', run: go }],
+      actions: [{ label: t('social.chest.btn') + ' ' + ltr('💡+' + PAGE_HINTS), kind: 'primary', run: go }],
       cls: 'pic-sheet',
       onDismiss: go,
     });

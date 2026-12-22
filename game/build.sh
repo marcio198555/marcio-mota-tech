@@ -24,7 +24,7 @@ APP_READY="${APP_READY:-true}"
 PRIVACY_URL="${PRIVACY_URL:-}"
 VERSION="$(node -p "require('./package.json').version")"
 "$BIN/tsc" -p .
-"$BIN/esbuild" src/main.ts --bundle --minify --format=iife --target=es2019 \
+"$BIN/esbuild" src/main.ts --bundle --minify --charset=utf8 --format=iife --target=es2019 \
   --define:__PRIVACY_URL__="\"$PRIVACY_URL\"" --define:__SITE__="$SITE" --define:__PORTAL__="$PORTAL" --define:__APP_READY__="$APP_READY" --define:__VERSION__="\"$VERSION\"" \
   --outfile="$DIR/app.js" --log-level=warning
 # 2.1: pictures next to the page: clay landscapes of the worlds, 3D drawings of the hidden pictures (made by tools/clay).

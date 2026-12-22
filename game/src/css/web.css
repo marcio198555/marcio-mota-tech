@@ -57,7 +57,7 @@
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--text);
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   animation: rise 0.35s ease 0.5s backwards;
 }
@@ -113,7 +113,7 @@ html[data-calm='1'] .w-card {
   font-size: 14px;
   font-weight: 650;
   line-height: 1.35;
-  text-align: left;
+  text-align: start;
 }
 .w-tip > svg {
   width: 24px;

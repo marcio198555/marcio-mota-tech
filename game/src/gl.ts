@@ -1,0 +1,345 @@
+// 2.1: the arrows in real 3D. Each arrow is a soft tube of clay with a round tail and a cushioned head;
+// a small WebGL program works out the light on it for every pixel of the screen, so it is as sharp as the
+// screen itself at any zoom. Without WebGL 2 (or while the phone has taken the context away) BoardView draws
+// its flat arrows instead.
+//
+// One instance = one straight piece (or a head). Passes: soft shadows and glows (the strongest wins, so pieces
+// of one arrow do not add up), then the depth of every pixel (its distance to the outline: the innermost piece
+// wins, which joins the pieces without a seam), then the lit colour.
+
+const FLOATS = 16;
+const MAX = 1600;
+
+const VERT = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 q;
+layout(location=1) in vec4 ab;
+layout(location=2) in vec4 m;
+layout(location=3) in vec4 col;
+layout(location=4) in vec4 glo;
+uniform vec4 V;
+uniform vec4 P;
+out vec2 at;
+flat out vec4 seg;
+flat out vec4 mat;
+flat out vec4 tint;
+flat out vec4 halo;
+void main() {
+  vec2 d = ab.zw - ab.xy;
+  float l = length(d);
+  vec2 u = l > 0.001 ? d / l : vec2(1.0, 0.0);
+  float r = m.x + P.y + 2.0;
+  vec2 c = (ab.xy + ab.zw) * 0.5;
+  at = c + u * q.x * (l * 0.5 + r) + vec2(-u.y, u.x) * q.y * r;
+  seg = ab; mat = m; tint = col; halo = glo;
+  vec2 s = at + V.zw + P.zw;
+  gl_Position = vec4(s.x * V.x - 1.0, 1.0 - s.y * V.y, 0.0, 1.0);
+  // nothing to draw: no glow on this piece; cushions have one shadow, not two
+  if ((P.x > 0.5 && P.x < 1.5 && glo.a <= 0.0) || (P.x < 0.5 && m.y > 1.5 && P.z < 0.05 * P.y * 4.0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 at;
+flat in vec4 seg;
+flat in vec4 mat;
+flat in vec4 tint;
+flat in vec4 halo;
+uniform vec4 P;
+uniform vec4 D;
+uniform float R;
+out vec4 o;
+float tri(vec2 p, vec2 q) {
+  p.x = abs(p.x);
+  vec2 a = p - q * clamp(dot(p, q) / dot(q, q), 0.0, 1.0);
+  vec2 b = p - q * vec2(clamp(p.x / q.x, 0.0, 1.0), 1.0);
+  float k = -sign(q.y);
+  vec2 d = min(vec2(dot(a, a), k * (p.x * q.y - p.y * q.x)), vec2(dot(b, b), k * (p.y - q.y)));
+  return -sqrt(d.x) * sign(d.y);
+}
+// Distance to the outline of the piece (negative inside).
+float dist(vec2 p) {
+  if (mat.y > 1.5) { // a cushion
+    vec2 c = abs(p - seg.xy) - (mat.x - mat.w);
+    return length(max(c, 0.0)) + min(max(c.x, c.y), 0.0) - mat.w;
+  }
+  vec2 ba = seg.zw - seg.xy;
+  if (mat.y < 0.5) {
+    float h = clamp(dot(p - seg.xy, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+    return length(p - seg.xy - ba * h) - mat.x;
+  }
+  float H = length(ba);
+  vec2 u = ba / H;
+  vec2 e = p - seg.zw;
+  vec2 l = vec2(dot(e, vec2(-u.y, u.x)), -dot(e, u));
+  float w = mat.x, g = w * 0.27, s = w / sqrt(w * w + H * H), t = g / s, h = H - g - t;
+  return tri(l - vec2(0.0, t), vec2(h * w / H, h)) - g;
+}
+void main() {
+  float sd = dist(at);
+  if (P.x < 0.5) { // shadow
+    float f = clamp(1.0 - (sd + R * 0.55) / (P.y + R * 0.55), 0.0, 1.0);
+    float a = D.a * mat.z * f * f * (3.0 - 2.0 * f) * (mat.y > 1.5 ? 0.6 : 1.0);
+    o = vec4(D.rgb * a, a);
+    return;
+  }
+  if (P.x < 1.5) { // glow
+    float f = clamp(1.0 - sd / P.y, 0.0, 1.0);
+    float a = halo.a * mat.z * f * f;
+    o = vec4(halo.rgb * a, a);
+    return;
+  }
+  float e = -sd;
+  if (e < -0.6) discard;
+  bool tile = mat.y > 1.5; // cushions lie lower than arrows
+  gl_FragDepth = clamp((tile ? 0.1 : 0.5) + e * 0.003 + (P.x > 2.5 ? 0.00003 : 0.0), 0.0, 1.0);
+  if (P.x < 2.5) { o = vec4(0.0); return; }
+  float t = clamp(1.0 - e / R, 0.0, 1.0);
+  vec2 g = vec2(dist(at + vec2(0.75, 0.0)) - dist(at - vec2(0.75, 0.0)), dist(at + vec2(0.0, 0.75)) - dist(at - vec2(0.0, 0.75)));
+  g /= max(length(g), 0.0001);
+  float th = 1.38 * pow(t, 1.5);
+  vec3 n = vec3(g * sin(th), cos(th));
+  if (tile) {
+    t = clamp(1.0 - e / (mat.x * 0.5), 0.0, 1.0);
+    vec2 v = clamp((at - seg.xy) / mat.x, -1.0, 1.0);
+    n = normalize(vec3(v * v * v * 0.95 + g * pow(t, 5.0) * 1.3, 1.0));
+  }
+  vec3 L = vec3(-0.389, -0.574, 0.722);
+  float dif = clamp((dot(n, L) + 0.30) / 1.30, 0.0, 1.0);
+  float sky = 0.5 - 0.5 * n.y;
+  vec3 alb = pow(tint.rgb, vec3(2.2));
+  float ao = tile ? mix(0.74, 1.0, smoothstep(0.0, 0.3, 1.0 - t)) : mix(0.62, 1.0, smoothstep(0.0, 0.5, 1.0 - t));
+  vec3 lit = alb * (dif * vec3(0.98, 0.95, 0.90) + sky * vec3(0.36, 0.40, 0.50) + vec3(0.06, 0.055, 0.08)) * ao;
+  float nh = max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0);
+  lit += vec3(1.0, 0.98, 0.94) * (pow(nh, 110.0) * 0.34 + pow(nh, 14.0) * 0.06) * smoothstep(0.02, 0.3, t);
+  // clay lets a little light through at its thin edge
+  lit += alb * alb * 0.25 * t * t * sky;
+  float a = clamp(e + 0.5, 0.0, 1.0) * mat.z;
+  o = vec4(pow(clamp(lit, 0.0, 1.0), vec3(0.4545)) * a, a);
+}`;
+
+type RGBA = [number, number, number, number];
+const parsed = new Map<string, RGBA>();
+
+/** '#RRGGBB' or 'rgba(r,g,b,a)' as four numbers from 0 to 1. */
+function rgba(css: string): RGBA {
+  let c = parsed.get(css);
+  if (!c) {
+    if (css[0] === '#') {
+      const n = parseInt(css.slice(1, 7), 16);
+      c = [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, 1];
+    } else {
+      const v = (css.match(/[\d.]+/g) ?? ['0', '0', '0', '1']).map(Number);
+      c = [v[0] / 255, v[1] / 255, v[2] / 255, v[3] ?? 1];
+    }
+    parsed.set(css, c);
+  }
+  return c;
+}
+
+export class ClayArrows {
+  readonly canvas: HTMLCanvasElement;
+  private gl: WebGL2RenderingContext | null = null;
+  private prog: WebGLProgram | null = null;
+  private buf: WebGLBuffer | null = null;
+  private readonly data = new Float32Array(MAX * FLOATS);
+  private last = new Float32Array(0);
+  private lastKey = '';
+  private n = 0;
+  private stopped = false;
+  private uV: WebGLUniformLocation | null = null;
+  private uP: WebGLUniformLocation | null = null;
+  private uD: WebGLUniformLocation | null = null;
+  private uR: WebGLUniformLocation | null = null;
+  /** Tests and screenshots: pixels can be read back, and the size never adapts. */
+  readonly keep: boolean;
+  /** Pixels of this canvas for one pixel of the board: less than 1 on a phone that cannot follow. */
+  scale = 1;
+  /** Called when the phone gives the context back: the board must be drawn again. */
+  onBack: () => void = () => {};
+
+  constructor(canvas: HTMLCanvasElement, keep: boolean) {
+    this.canvas = canvas;
+    this.keep = keep;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.prog = null;
+      this.onBack();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.start();
+      this.onBack();
+    });
+    this.start();
+  }
+
+  /** False: draw flat arrows instead. */
+  get ready(): boolean {
+    return !!this.prog;
+  }
+
+  private start(): void {
+    if (this.stopped) return;
+    this.prog = null;
+    this.lastKey = '';
+    try {
+      const gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: this.keep });
+      if (!gl || gl.isContextLost()) return;
+      const prog = gl.createProgram() as WebGLProgram;
+      for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+        const sh = gl.createShader(type) as WebGLShader;
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return;
+        gl.attachShader(prog, sh);
+      }
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+      const quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      this.buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
+      for (let i = 0; i < 4; i++) {
+        gl.enableVertexAttribArray(i + 1);
+        gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, FLOATS * 4, i * 16);
+        gl.vertexAttribDivisor(i + 1, 1);
+      }
+      this.uV = gl.getUniformLocation(prog, 'V');
+      this.uP = gl.getUniformLocation(prog, 'P');
+      this.uD = gl.getUniformLocation(prog, 'D');
+      this.uR = gl.getUniformLocation(prog, 'R');
+      gl.clearColor(0, 0, 0, 0);
+      gl.clearDepth(0);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      this.gl = gl;
+      this.prog = prog;
+    } catch {
+      this.prog = null;
+    }
+  }
+
+  /** For good: flat arrows from now on. */
+  off(): void {
+    const gl = this.gl;
+    if (gl && !gl.isContextLost()) {
+      gl.colorMask(true, true, true, true);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    this.prog = null;
+    this.gl = null;
+    this.stopped = true;
+  }
+
+  begin(): void {
+    this.n = 0;
+  }
+
+  /** Adds a piece, in device pixels. `head`: from the middle of its base to its tip, `r` is half its width. */
+  piece(ax: number, ay: number, bx: number, by: number, r: number, head: boolean, color: string, alpha: number, glow: number, glowColor: string): void {
+    if (this.n >= MAX) return;
+    const d = this.data;
+    const i = this.n++ * FLOATS;
+    const c = rgba(color);
+    const g = glow > 0 ? rgba(glowColor) : c;
+    d[i] = ax;
+    d[i + 1] = ay;
+    d[i + 2] = bx;
+    d[i + 3] = by;
+    d[i + 4] = r;
+    d[i + 5] = head ? 1 : 0;
+    d[i + 6] = alpha;
+    d[i + 7] = 0;
+    d[i + 8] = c[0];
+    d[i + 9] = c[1];
+    d[i + 10] = c[2];
+    d[i + 11] = 1;
+    d[i + 12] = g[0];
+    d[i + 13] = g[1];
+    d[i + 14] = g[2];
+    d[i + 15] = glow;
+  }
+
+  /** Adds a cushion (a painted tile of a picture): its middle, half its side, the radius of its corners, all in device pixels. `white`: 0 to 1. */
+  cushion(x: number, y: number, half: number, round: number, color: string, white: number, alpha: number): void {
+    if (this.n >= MAX) return;
+    const d = this.data;
+    const i = this.n++ * FLOATS;
+    const c = rgba(color);
+    d[i] = d[i + 2] = x;
+    d[i + 1] = d[i + 3] = y;
+    d[i + 4] = half;
+    d[i + 5] = 2;
+    d[i + 6] = alpha;
+    d[i + 7] = round;
+    for (let k = 0; k < 3; k++) {
+      d[i + 8 + k] = c[k] + (1 - c[k]) * white;
+      d[i + 12 + k] = 0;
+    }
+    d[i + 11] = 1;
+    d[i + 15] = 0;
+  }
+
+  /** Draws every piece added since begin(). `cs`: size of a cell, `r`: radius of a tube, (ox, oy): shift of the whole board. */
+  flush(cs: number, r: number, drop: string, ox: number, oy: number): void {
+    const gl = this.gl;
+    if (!gl || !this.prog || gl.isContextLost()) return;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const len = this.n * FLOATS;
+    const key = `${w},${h},${cs},${r},${drop},${ox},${oy},${this.n}`;
+    if (key === this.lastKey) {
+      let same = true;
+      for (let i = 0; i < len; i++) {
+        if (this.data[i] !== this.last[i]) {
+          same = false;
+          break;
+        }
+      }
+      if (same) return;
+    }
+    this.lastKey = key;
+    this.last = this.data.slice(0, len);
+    gl.viewport(0, 0, w, h);
+    gl.depthMask(true);
+    gl.colorMask(true, true, true, true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (!this.n) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.last);
+    gl.uniform4f(this.uV, 2 / w, 2 / h, ox, oy);
+    gl.uniform1f(this.uR, r);
+    const c = rgba(drop);
+    const pass = (kind: number, spread: number, sx: number, sy: number) => {
+      gl.uniform4f(this.uP, kind, spread, sx, sy);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
+    };
+    // Shadows: a wide one away from the lamp, a tight one all round. Then the glows.
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MAX);
+    gl.uniform4f(this.uD, c[0], c[1], c[2], c[3]);
+    pass(0, cs * 0.3, cs * 0.075, cs * 0.17);
+    gl.uniform4f(this.uD, c[0], c[1], c[2], c[3] * 0.8);
+    pass(0, cs * 0.1, cs * 0.01, cs * 0.03);
+    pass(1, cs * 0.42, 0, 0);
+    // The arrows.
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.colorMask(false, false, false, false);
+    gl.depthFunc(gl.GREATER);
+    pass(2, 0, 0, 0);
+    gl.colorMask(true, true, true, true);
+    gl.depthMask(false);
+    gl.depthFunc(gl.GEQUAL);
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.FUNC_ADD);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    pass(3, 0, 0, 0);
+    gl.blendFunc(gl.ONE, gl.ONE);
+  }
+}

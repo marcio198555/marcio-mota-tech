@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">डेली चैलेंज आपका इंतज़ार कर रहा है 🏹</string>
+    <string name="reminder_text">बस कुछ मिनट, एक बोर्ड: अब आपकी बारी!</string>
+    <string name="reminder_channel">डेली चैलेंज रिमाइंडर</string>
+    <string name="reminder_channel_info">अगर आज का चैलेंज बाकी हो, तो शाम 6 बजे एक हल्का-सा रिमाइंडर।</string>
+    <string name="shortcut_daily">डेली चैलेंज</string>
+    <string name="shortcut_daily_long">डेली चैलेंज</string>
+    <string name="shortcut_continue">जारी रखें</string>
+    <string name="shortcut_continue_long">खेलना जारी रखें</string>
+    <string name="shortcut_blitz">फटाफट</string>
+    <string name="shortcut_blitz_long">फटाफट · 60 सेकंड</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Je dagpuzzel staat klaar 🏹</string>
+    <string name="reminder_text">Een paar minuten, één bord: jouw beurt!</string>
+    <string name="reminder_channel">Herinnering aan de dagpuzzel</string>
+    <string name="reminder_channel_info">Een rustige herinnering om 18.00 uur als de dagpuzzel nog niet gedaan is.</string>
+    <string name="shortcut_daily">Dagpuzzel</string>
+    <string name="shortcut_daily_long">Dagpuzzel van vandaag</string>
+    <string name="shortcut_continue">Doorspelen</string>
+    <string name="shortcut_continue_long">Verder spelen</string>
+    <string name="shortcut_blitz">Blitz</string>
+    <string name="shortcut_blitz_long">Blitz · 60 seconden</string>
+</resources>

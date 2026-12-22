@@ -1,7 +1,7 @@
 // 2.0: Markup of the journey screens (world map, world levels, home hero card,
 // missions panel). Pure functions: they return HTML text, ui.ts puts it on screen.
 
-import { t } from './i18n';
+import { ltr, t } from './i18n';
 import { ICON } from './icons';
 import { claimable, done, finished, MISSION_EMOJI } from './missions';
 import type { Save } from './store';
@@ -92,7 +92,7 @@ export function missionsPanelHtml(s: Save): string {
       const act = m.claimed
         ? `<span class="m-done">${ICON.check}</span>`
         : ok
-          ? `<button class="mbtn primary m-claim" data-claim="${i}"><span>${esc(t('journey.claim'))} 💡+1</span></button>`
+          ? `<button class="mbtn primary m-claim" data-claim="${i}"><span>${esc(t('journey.claim'))} ${ltr('💡+1')}</span></button>`
           : `<span class="m-n">${Math.min(m.have, m.goal)}/${m.goal}</span>`;
       return `<div class="mrow${m.claimed ? ' got' : ''}"><span class="m-ic">${MISSION_EMOJI[m.kind] ?? '🎯'}</span><span class="m-txt"><b>${esc(
         t('journey.mission.' + m.kind + (m.goal === 1 && (m.kind === 'perfect' || m.kind === 'defuse') ? '.one' : ''), { n: m.goal }), // 2.0.1: singular

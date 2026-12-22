@@ -1,6 +1,7 @@
 // Draws the board on a canvas and turns touches into taps on arrows.
 // The canvas is only redrawn while something moves, to spare the battery.
 
+import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
 import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
@@ -168,6 +169,7 @@ export class BoardView {
 
   readonly canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
+  private readonly canvasCtx: CanvasRenderingContext2D;
   private level: Level | null = null;
   private board: Board | null = null;
   private theme: Theme = THEMES.dark;
@@ -237,10 +239,25 @@ export class BoardView {
   private peeking = false;
   private peekId = -1;
 
-  constructor(canvas: HTMLCanvasElement, under?: HTMLCanvasElement) {
+  /** 2.1: the arrows in 3D, on a canvas between the two others. Null: flat arrows. */
+  private readonly clay: ClayArrows | null;
+  private paceT = 0;
+  private paceSum = 0;
+  private paceN = 0;
+  /** Shift and squeeze of the arrow being drawn (a jolt, a mystery arrow that turns over), around `x`. */
+  private bend: { x: number; dx: number; k: number } | null = null;
+
+  constructor(canvas: HTMLCanvasElement, under?: HTMLCanvasElement, clay: ClayArrows | null = null) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+    this.ctx = this.canvasCtx = canvas.getContext('2d') as CanvasRenderingContext2D;
     this.under = under ? under.getContext('2d') : null;
+    this.clay = clay;
+    if (clay) {
+      clay.onBack = () => {
+        this.stillSign = '';
+        this.invalidate();
+      };
+    }
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     canvas.addEventListener('pointermove', (e) => this.move(e));
     canvas.addEventListener('pointerup', (e) => this.up(e));
@@ -268,12 +285,14 @@ export class BoardView {
   setDim(alpha: number): void {
     this.canvas.style.opacity = String(alpha);
     if (this.under) this.under.canvas.style.opacity = String(alpha);
+    if (this.clay) this.clay.canvas.style.opacity = String(alpha);
   }
 
   /** 2.1: a class on the board (and on the canvas under it). */
   mark(cls: string, on: boolean): void {
     this.canvas.classList.toggle(cls, on);
     if (this.under) this.under.canvas.classList.toggle(cls, on);
+    if (this.clay) this.clay.canvas.classList.toggle(cls, on);
   }
 
   setInteractive(on: boolean): void {
@@ -347,6 +366,7 @@ export class BoardView {
       u.height = h;
       this.stillSign = '';
     }
+    this.fitClay();
     this.layout();
   }
 
@@ -881,12 +901,62 @@ export class BoardView {
     const ctx = this.ctx;
     const X = this.sx(this.midX(a));
     const Y = this.sy(this.midY(a));
+    if (this.clay?.ready) {
+      this.bend = { x: X, dx, k: scaleX };
+      this.snake(a, 0, c, bare ? alpha * 0.75 : alpha, g, gc, bare);
+      this.bend = null;
+      return;
+    }
     ctx.save();
     ctx.translate(X + dx, Y);
     ctx.scale(scaleX, 1);
     ctx.translate(-X, -Y);
     this.snake(a, 0, c, bare ? alpha * 0.75 : alpha, g, gc, bare);
     ctx.restore();
+  }
+
+  /** 2.1: radius of an arrow in 3D, in pixels of its canvas. */
+  private tube(): number {
+    return Math.max(1.6, this.cell * this.zoom * 0.18 * this.clayDpr());
+  }
+
+  /** Pixels of the 3D canvas for one pixel of the page. */
+  private clayDpr(): number {
+    return this.dpr * (this.clay ? this.clay.scale : 1);
+  }
+
+  private fitClay(): void {
+    if (!this.clay) return;
+    const c = this.clay.canvas;
+    const w = Math.round(this.canvas.width * this.clay.scale);
+    const h = Math.round(this.canvas.height * this.clay.scale);
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+    }
+  }
+
+  /** 2.1: a phone that cannot follow gets fewer pixels in 3D (the picture stays the same), and flat arrows as a last resort. */
+  private pace(now: number, moving: boolean): void {
+    const clay = this.clay;
+    if (!clay || clay.keep || !clay.ready) return;
+    const dt = now - this.paceT;
+    this.paceT = moving ? now : 0;
+    if (!moving || dt <= 0 || dt > 120) return;
+    this.paceSum += dt;
+    if (++this.paceN < 50) return;
+    const mean = this.paceSum / this.paceN;
+    this.paceSum = this.paceN = 0;
+    if (mean < 26) return;
+    if (clay.scale > 0.5) {
+      clay.scale = Math.max(0.5, clay.scale * 0.72);
+      this.fitClay();
+      this.invalidate();
+    } else if (mean > 45) {
+      clay.off();
+      this.stillSign = '';
+      this.invalidate();
+    }
   }
 
   /** Padlock, key, bomb and "?" badges on top of an arrow. */
@@ -1056,6 +1126,7 @@ export class BoardView {
     // 2.0.1 PROGRESS: a tap handled after the frame started has a later t0 than the frame time;
     // a negative age gave a negative arc radius, which threw and stopped the board for good.
     const active = this.draw(Math.max(now, performance.now()));
+    this.pace(now, active);
     // 2.1: only one loop at a time (what happens at the end of a board may already have asked for a frame).
     if ((active || this.dirty) && !this.raf) this.raf = requestAnimationFrame((t) => this.frame(t));
   }
@@ -1085,6 +1156,39 @@ export class BoardView {
     const tailY = nodeY(i0) + (nodeY(i0 + 1) - nodeY(i0)) * f0;
     const endX = nodeX(i1) + (nodeX(i1 + 1) - nodeX(i1)) * f1;
     const endY = nodeY(i1) + (nodeY(i1 + 1) - nodeY(i1)) * f1;
+
+    if (this.clay?.ready) {
+      const k = this.clayDpr();
+      const bend = this.bend;
+      const px = (x: number) => (bend ? bend.x + bend.dx + (this.sx(x) - bend.x) * bend.k : this.sx(x)) * k;
+      const py = (y: number) => this.sy(y) * k;
+      const r = this.tube();
+      const gc = glowColor ?? this.theme.hint;
+      const g = glow > 0 ? 0.35 + 0.6 * glow : 0;
+      const add = (ax: number, ay: number, bx: number, by: number, rr: number, head: boolean) => (this.clay as ClayArrows).piece(px(ax), py(ay), px(bx), py(by), rr, head, color, alpha, g, gc);
+      let ax = tailX;
+      let ay = tailY;
+      let bx = tailX;
+      let by = tailY;
+      add(ax, ay, ax, ay, r * 1.42, false); // the round tail
+      // One piece per straight run.
+      const to = (x: number, y: number) => {
+        if (x === bx && y === by) return;
+        const turn = (bx - ax) * (y - by) - (by - ay) * (x - bx);
+        if (Math.abs(turn) > 1e-6) {
+          add(ax, ay, bx, by, r, false);
+          ax = bx;
+          ay = by;
+        }
+        bx = x;
+        by = y;
+      };
+      for (let i = i0 + 1; i <= i1; i++) to(nodeX(i), nodeY(i));
+      to(endX, endY);
+      add(ax, ay, bx, by, r, false);
+      if (!bare) add(endX - dx * 0.19, endY - dy * 0.19, endX + dx * 0.48, endY + dy * 0.48, cs * 0.37 * k, true);
+      return;
+    }
 
     const lw = Math.max(2, cs * 0.27);
     ctx.globalAlpha = alpha;
@@ -1200,13 +1304,15 @@ export class BoardView {
     const rest: Arrow[] = [];
     this.resting.clear();
     let sign = '';
+    const solid = !!this.clay?.ready; // 2.1: the arrows have a canvas of their own
     for (const a of board.arrows) {
+      if (solid) break;
       if (!a || bumping.has(a.id) || !this.atRest(a, struck, looked, now)) continue;
       rest.push(a);
       this.resting.add(a.id);
       sign += (board.isHidden(a.id) ? 'h' : '.') + a.id;
     }
-    sign += `|${this.lastPlace}|${this.mono}|${this.look}`;
+    sign += `|${this.lastPlace}|${this.mono}|${this.look}|${solid}`;
     const cs = this.cell * this.zoom;
     const same = sign === this.stillSign && this.stillBoard === board;
     const fresh = this.paint ? this.paint.takeFresh() : null;
@@ -1326,7 +1432,12 @@ export class BoardView {
     ctx.clearRect(0, 0, this.vw, this.vh);
     const lvl = this.level;
     const board = this.board;
-    if (!lvl || !board) return false;
+    const clay = this.clay?.ready ? this.clay : null; // 2.1
+    clay?.begin();
+    if (!lvl || !board) {
+      clay?.flush(1, 1, this.theme.drop, 0, 0);
+      return false;
+    }
     const cs = this.cell * this.zoom;
     const w = lvl.w;
     // 2.0.1 DYNAMIC: a blast shakes the whole picture for a moment; a new Blitz board slides in.
@@ -1352,10 +1463,21 @@ export class BoardView {
     const place = `${this.vw},${this.vh},${this.cell},${this.zoom},${this.panX},${this.panY}`;
     const layered = !!this.under && !introOn && place === this.lastPlace && shAge >= SHAKE_MS && slU >= 1 && !(this.paint && this.paint.busy(now));
     this.lastPlace = place;
+    if (this.paint && !clay) this.paint.cushion = null;
+    else if (this.paint && clay && !this.paint.cushion) this.paint.cushion = () => {};
     if (layered) {
       if (this.paint) painting = this.paint.move(ctx, this.sx(0), this.sy(0), cs, now);
     } else {
       this.clearStill();
+      let ctx = this.ctx;
+      if (clay && this.under) {
+        // 2.1: the arrows in 3D stand on another canvas: whatever lies under them must be painted below it.
+        const u = this.under;
+        u.setTransform(1, 0, 0, 1, 0, 0);
+        u.clearRect(0, 0, u.canvas.width, u.canvas.height);
+        u.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * (shX + slOff), this.dpr * shY);
+        ctx = this.ctx = u;
+      }
       if (this.paint) {
         // 2.1: the tiles of the hidden picture take the place of the dots; the plate fades away when they close up.
         const plate = Math.min(this.paint.plateAlpha(now), Math.max(0, introAge / 220));
@@ -1373,6 +1495,7 @@ export class BoardView {
         }
         ctx.globalAlpha = 1;
       }
+      this.ctx = this.canvasCtx;
     }
 
     const bumping = new Map<number, BumpAnim>();
@@ -1474,6 +1597,13 @@ export class BoardView {
     }
     const wasFlying = this.exits.length > 0;
     this.exits = exits;
+    if (this.paint) {
+      // 2.1: the painted tiles are cushions of clay.
+      const k = this.clayDpr();
+      this.paint.cushion = clay ? (x, y, half, round, color, white, alpha) => clay.cushion(x * k, y * k, half * k, round * k, color, white, alpha) : null;
+      this.paint.cushions(now);
+    }
+    clay?.flush(cs * this.clayDpr(), this.tube(), this.theme.drop, (shX + slOff) * this.clayDpr(), shY * this.clayDpr()); // 2.1
     ctx.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * shX, this.dpr * shY); // 2.0.1 DYNAMIC: effects do not slide
     // 2.0 PLAY: drop finished special animations, flash of a blast.
     this.jolts = this.jolts.filter((j) => now - j.t0 < JOLT_MS);

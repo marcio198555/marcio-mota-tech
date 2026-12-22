@@ -12,11 +12,12 @@ import type { Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
 import { ARRIVE_MS, UI } from './ui';
+import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit, on } from './events';
 import { calm, setCalm } from './motion';
-import { detectLanguage, language, setLanguage, t } from './i18n';
+import { detectLanguage, language, setLanguage, stop, t } from './i18n';
 import './locales';
 import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
@@ -166,7 +167,7 @@ class Game {
     });
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
-    this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement); // 2.1: two layers
+    this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG)); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => this.ui.arrived();
     // 2.0.1 PROGRESS: streak shield and repair, friend codes, statistics, chests, backup
     this.progress = new Progress({
@@ -397,6 +398,11 @@ class Game {
   /** Google Play: a newer version to offer, or a downloaded one to install. */
   private updateState: '' | 'available' | 'ready' = '';
   private updateAsked = false;
+
+  /** 2.1: one of the screens below, by name. */
+  openScreen(name: string): void {
+    this.opens[name]?.();
+  }
 
   /** Screens that app shortcuts and the reminder can open by name (window.fletchOpen). */
   private readonly opens: Record<string, () => void> = {
@@ -1715,7 +1721,7 @@ class Game {
     const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
     this.ui.modal({
       title: t('hint.title'),
-      body: ready || web ? t('hint.body') : t('hint.body') + ' ' + t('ad.unavailable') + '.',
+      body: ready || web ? t('hint.body') : t('hint.body') + ' ' + t('ad.unavailable') + stop(),
       actions: ready
         ? [
             {
@@ -1747,6 +1753,8 @@ class Game {
 const root = document.getElementById('app');
 if (root) {
   const game = new Game(root);
+  // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
+  if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');
   // Test hooks, only with ?debug in the address: automated tests drive the game,
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.
   if (DEBUG) {

@@ -183,7 +183,7 @@ html[data-calm='1'] .slimcard .dot {
   border-radius: 20px;
   border: 1px solid var(--line);
   background: var(--card);
-  text-align: left;
+  text-align: start;
 }
 .s-ic {
   flex: none;

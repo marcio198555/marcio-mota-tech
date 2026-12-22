@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Виклик дня чекає на тебе 🏹</string>
+    <string name="reminder_text">Кілька хвилин, одне поле — твій хід!</string>
+    <string name="reminder_channel">Нагадування про виклик дня</string>
+    <string name="reminder_channel_info">Тихе нагадування о 18:00, якщо виклик дня ще не виконано.</string>
+    <string name="shortcut_daily">Виклик дня</string>
+    <string name="shortcut_daily_long">Виклик дня</string>
+    <string name="shortcut_continue">Продовжити</string>
+    <string name="shortcut_continue_long">Продовжити гру</string>
+    <string name="shortcut_blitz">Бліц</string>
+    <string name="shortcut_blitz_long">Бліц · 60 секунд</string>
+</resources>

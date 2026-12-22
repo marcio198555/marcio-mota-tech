@@ -250,6 +250,56 @@ export class PicturePaint {
     return this.closeT0 ? (this.calmEnd ? 0 : 1 - clamp01((now - this.closeT0) / 260)) : 1;
   }
 
+  /**
+   * 2.1: with this set, painted tiles are little cushions in 3D on a canvas over the grey ones; it adds one
+   * (its middle, half its side and the radius of its corners in screen pixels, white from 0 to 1).
+   */
+  cushion: ((x: number, y: number, half: number, round: number, color: string, white: number, alpha: number) => void) | null = null;
+
+  /** Adds every painted tile through `cushion`: at rest, popping, closing up, then fading behind the 3D drawing. */
+  cushions(now: number): void {
+    const add = this.cushion;
+    if (!add) return;
+    const p = this.pic;
+    const cs = this.cs;
+    const since = this.closeT0 ? now - this.closeT0 : -1;
+    const close = since < 0 ? 0 : this.calmEnd ? 1 : easeInOut(clamp01(since / CLOSE_MS));
+    const late = since - CLOSE_MS;
+    let alpha = 1;
+    if (this.hdOn) alpha = this.calmEnd ? 0 : 1 - clamp01((late - HD_AT) / (HD_MS * 0.42));
+    if (alpha <= 0) return;
+    let k = 1;
+    if (close >= 1 && !this.calmEnd && late < BOUNCE_MS) {
+      const u = late / BOUNCE_MS;
+      k = 1 + 0.085 * Math.sin(u * Math.PI * 2.1) * (1 - u) * (1 - u) * 1.9;
+    }
+    const mx = this.x0 + (p.w * cs) / 2;
+    const my = this.y0 + (p.h * cs) / 2;
+    const half = cs * k * (0.5 - GAP * (1 - close));
+    const round = cs * (0.27 - 0.12 * close);
+    const sweep = this.hdOn || this.calmEnd || close < 1 ? -1 : (late - SWEEP_WAIT) / SWEEP_MS;
+    const band = 3.4;
+    const front = sweep > 0 && sweep < 1 ? -band + (p.w + p.h * 0.55 + band * 2) * (0.35 * sweep + 0.65 * sweep * sweep * (3 - 2 * sweep)) : NEVER;
+    for (let i = 0; i < this.all.length; i++) {
+      const c = this.all[i];
+      if (!this.popped[c]) continue;
+      const cx = (c % p.w) + 0.5;
+      const cy = Math.floor(c / p.w) + 0.5;
+      const u = (now - this.at[c]) / POP_MS;
+      let s = half;
+      let white = 0;
+      if (u < 1) {
+        s = half * (0.35 + 0.65 * backOut(Math.max(0, u)));
+        white = 0.75 * (1 - u) * (1 - u);
+      }
+      if (front !== NEVER) {
+        const d = Math.abs(cx + cy * 0.55 - front) / band;
+        if (d < 1) white = Math.max(white, 0.8 * (1 - d) * Math.sqrt(1 - d));
+      }
+      add(mx + (this.x0 + cx * cs - mx) * k, my + (this.y0 + cy * cs - my) * k, s, Math.min(round, s * 0.6), p.colors[p.cells[c] - 1], white, alpha);
+    }
+  }
+
   /** The cells painted for good since the last call. */
   takeFresh(): number[] {
     const f = this.fresh;
@@ -279,6 +329,7 @@ export class PicturePaint {
 
   /** These cells in their colour, with a darker lower edge. */
   painted(ctx: CanvasRenderingContext2D, x0: number, y0: number, cs: number, cells: readonly number[]): void {
+    if (this.cushion) return;
     const gap = cs * GAP;
     const size = cs - 2 * gap;
     const e = cs * EDGE;
@@ -307,6 +358,7 @@ export class PicturePaint {
 
   /** Tiles that are popping: bigger than their place for a moment, and white hot at first. */
   private pops(ctx: CanvasRenderingContext2D, now: number, size: number, r: number): void {
+    if (this.cushion) return;
     const cs = this.cs;
     for (let i = 0; i < this.pendingN; i++) {
       const c = this.pending[i];
@@ -374,7 +426,7 @@ export class PicturePaint {
       }
     }
     // Painted tiles, one path per colour.
-    for (let k = 0; k < this.byColor.length; k++) {
+    for (let k = 0; !this.cushion && k < this.byColor.length; k++) {
       const list = this.byColor[k];
       for (let pass = e > 0.3 ? 0 : 1; pass < 2; pass++) {
         let any = false;

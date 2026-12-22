@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Thử thách hôm nay đang chờ bạn 🏹</string>
+    <string name="reminder_text">Chỉ vài phút, một bàn thôi: đến lượt bạn!</string>
+    <string name="reminder_channel">Nhắc thử thách ngày</string>
+    <string name="reminder_channel_info">Một lời nhắc nhẹ lúc 18 giờ nếu hôm nay bạn chưa xong thử thách.</string>
+    <string name="shortcut_daily">Thử thách ngày</string>
+    <string name="shortcut_daily_long">Thử thách ngày</string>
+    <string name="shortcut_continue">Chơi tiếp</string>
+    <string name="shortcut_continue_long">Tiếp tục chơi</string>
+    <string name="shortcut_blitz">Tia chớp</string>
+    <string name="shortcut_blitz_long">Tia chớp · 60 giây</string>
+</resources>

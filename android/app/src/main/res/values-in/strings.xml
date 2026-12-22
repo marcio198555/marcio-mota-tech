@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">Puzzle harianmu menunggu 🏹</string>
+    <string name="reminder_text">Cuma beberapa menit, satu papan: giliranmu!</string>
+    <string name="reminder_channel">Pengingat puzzle harian</string>
+    <string name="reminder_channel_info">Pengingat lembut pukul 18.00 kalau puzzle hari ini belum selesai.</string>
+    <string name="shortcut_daily">Puzzle harian</string>
+    <string name="shortcut_daily_long">Puzzle harian</string>
+    <string name="shortcut_continue">Lanjutkan</string>
+    <string name="shortcut_continue_long">Lanjut main</string>
+    <string name="shortcut_blitz">Kilat</string>
+    <string name="shortcut_blitz_long">Kilat · 60 detik</string>
+</resources>

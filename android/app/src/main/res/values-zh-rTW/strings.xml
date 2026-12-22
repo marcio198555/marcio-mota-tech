@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">每日挑戰在等你 🏹</string>
+    <string name="reminder_text">只要幾分鐘，換你出手了！</string>
+    <string name="reminder_channel">每日挑戰提醒</string>
+    <string name="reminder_channel_info">如果當天的每日挑戰還沒完成，會在下午 6 點輕輕提醒你。</string>
+    <string name="shortcut_daily">每日挑戰</string>
+    <string name="shortcut_daily_long">開始每日挑戰</string>
+    <string name="shortcut_continue">繼續</string>
+    <string name="shortcut_continue_long">繼續遊戲</string>
+    <string name="shortcut_blitz">閃電戰</string>
+    <string name="shortcut_blitz_long">閃電戰 · 60 秒</string>
+</resources>

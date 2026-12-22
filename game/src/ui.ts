@@ -90,6 +90,7 @@ export class UI {
     root.innerHTML = `
 <div id="backdrop" class="backdrop hidden"><img class="bd-pic" alt="" decoding="async"><i class="bd-veil"></i><canvas></canvas></div>
 <canvas id="under" aria-hidden="true"></canvas>
+<canvas id="clay" aria-hidden="true"></canvas>
 <canvas id="board"></canvas>
 <div id="arrive" class="arrive" aria-live="polite"></div>
 <header id="hud-top" class="hud hud-top hidden">

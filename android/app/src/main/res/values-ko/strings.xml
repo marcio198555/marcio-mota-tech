@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">일일 챌린지가 기다리고 있어요 🏹</string>
+    <string name="reminder_text">몇 분이면 충분해요. 오늘도 한 판 어때요?</string>
+    <string name="reminder_channel">일일 챌린지 알림</string>
+    <string name="reminder_channel_info">오늘의 챌린지를 아직 완료하지 않았으면 오후 6시에 조용히 알려 드려요.</string>
+    <string name="shortcut_daily">일일 챌린지</string>
+    <string name="shortcut_daily_long">일일 챌린지 플레이</string>
+    <string name="shortcut_continue">이어하기</string>
+    <string name="shortcut_continue_long">이어서 플레이하기</string>
+    <string name="shortcut_blitz">블리츠</string>
+    <string name="shortcut_blitz_long">블리츠 · 60초</string>
+</resources>

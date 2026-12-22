@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">التحدي اليومي بانتظارك 🏹</string>
+    <string name="reminder_text">دقائق قليلة ولوحة واحدة: حان دورك!</string>
+    <string name="reminder_channel">تذكير التحدي اليومي</string>
+    <string name="reminder_channel_info">تذكير هادئ في السادسة مساءً إذا لم يكتمل تحدي اليوم.</string>
+    <string name="shortcut_daily">التحدي اليومي</string>
+    <string name="shortcut_daily_long">التحدي اليومي</string>
+    <string name="shortcut_continue">متابعة</string>
+    <string name="shortcut_continue_long">متابعة اللعب</string>
+    <string name="shortcut_blitz">البرق</string>
+    <string name="shortcut_blitz_long">البرق · 60 ثانية</string>
+</resources>

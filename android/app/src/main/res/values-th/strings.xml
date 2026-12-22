@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_title">ชาเลนจ์​วันนี้​รอ​คุณ​อยู่ 🏹</string>
+    <string name="reminder_text">แค่​ไม่​กี่​นาที กระดาน​เดียว: ถึง​ตา​คุณ​แล้ว!</string>
+    <string name="reminder_channel">เตือน​ชาเลนจ์​รายวัน</string>
+    <string name="reminder_channel_info">เตือน​เบา ๆ ตอน 6 โมง​เย็น ถ้า​วันนี้​ยัง​ไม่​ได้​ทำ​ชาเลนจ์</string>
+    <string name="shortcut_daily">ชาเลนจ์รายวัน</string>
+    <string name="shortcut_daily_long">ชาเลนจ์รายวัน</string>
+    <string name="shortcut_continue">เล่นต่อ</string>
+    <string name="shortcut_continue_long">เล่นต่อเลย</string>
+    <string name="shortcut_blitz">สายฟ้าแลบ</string>
+    <string name="shortcut_blitz_long">สายฟ้าแลบ · 60 วินาที</string>
+</resources>

@@ -43,7 +43,7 @@ final class Reminder {
     static final int HOUR = 18;
     static final int MINUTE = 0;
     /** Languages the reminder text exists in (the game's own six). */
-    private static final String[] LANGS = {"en", "fr", "pt", "es", "de", "it"};
+    private static final String[] LANGS = {"en", "fr", "pt", "es", "de", "it", "ja", "ko", "zh-cn", "zh-tw", "ru", "uk", "pl", "tr", "nl", "hi", "id", "vi", "th", "ar"};
 
     /** True while the game is on screen: no reminder is posted over it. */
     static volatile boolean gameVisible;
@@ -214,7 +214,7 @@ final class Reminder {
     }
 
     /**
-     * Resources in the language the game uses (English when it is not one of the six).
+     * Resources in the language the game uses (English when it is not one of the twenty).
      * The app bundle keeps every language in every install (build.gradle: enableSplit = false).
      */
     @SuppressLint("AppBundleLocaleChanges")
