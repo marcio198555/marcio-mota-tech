@@ -24,7 +24,8 @@ export class Sfx {
         this.master.gain.value = 0.5;
         this.master.connect(this.ctx.destination);
       }
-      if (this.ctx.state === 'suspended') void this.ctx.resume();
+      // 2.1: 'suspended', or 'interrupted' on an iPhone after a call or a change of app
+      if (this.ctx.state !== 'running') this.ctx.resume().catch(() => undefined);
     } catch {
       this.ctx = null;
     }

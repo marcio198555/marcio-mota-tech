@@ -18,7 +18,8 @@ Tous droits réservés — © Marcio Mota.
 | `game/` | Le jeu lui-même : une page web (TypeScript + Canvas) assemblée en **un seul fichier** `dist/index.html`. |
 | `android/` | L'application Android : une coquille Java qui affiche cette page en plein écran et lui apporte les publicités, les vibrations, la touche Retour et la sauvegarde. |
 | `ci/` + `.github/workflows/fletch-android.yml` | La fabrication automatique de l'application à chaque modification. |
-| `tools/` | Tests de bout en bout (un navigateur joue au jeu), captures d'écran, génération de l'icône. |
+| `site/` | Les sources du site <https://marcio198555.github.io> : page d'accueil en 6 langues, page du jeu dans le navigateur. |
+| `tools/` | Tests de bout en bout (un navigateur joue au jeu), captures d'écran, génération de l'icône et du site. |
 | `store/` | Fiche Google Play : textes en 6 langues (`listing.json`), icône, bannière, captures d'écran (`python3 tools/store.py`). |
 | `docs/` | Politique de confidentialité (français et anglais). |
 
@@ -40,6 +41,36 @@ cd game && npm ci && npm test && npm run build
 cp dist/index.html ../android/app/src/main/assets/index.html
 cd ../android && ./gradlew assembleDebug        # demande le SDK Android
 ```
+
+## Liens de jeu et version navigateur (2.1)
+
+Chaque partage se termine par un lien, par exemple `https://marcio198555.github.io/play/?c=L37-3-83`
+(niveau 37, 3 étoiles, 83 secondes ; `D352-…` pour un défi du jour, `P12-…` pour une image cachée).
+
+- **Appli installée** : Android ouvre le plateau directement dans l'appli (App Links : `intent-filter` du
+  manifeste + `.well-known/assetlinks.json` du site, qui contient l'empreinte de la clé de signature de Google Play).
+- **Sans l'appli, ou sur iPhone** : le même plateau s'ouvre dans le navigateur, sans publicité ni installation.
+  Sur Android, une carte propose l'appli après la victoire ; elle reprend au niveau déjà atteint (Install Referrer).
+
+La version navigateur est le même code, assemblé avec `npm run build:site` (`__SITE__`, module `game/src/web.ts`).
+
+## Le site
+
+```bash
+cd game && npm ci && cd ..
+python3 tools/site.py          # assemble tout dans site-dist/ (y compris le jeu, sous play/)
+```
+
+Le contenu de `site-dist/` (fichiers cachés compris : `.nojekyll`, `.well-known/`) se copie tel quel à la racine du
+dépôt `marcio198555.github.io`.
+
+- Textes : `site/texts.json`, un bloc par langue. Il manque un texte : l'assemblage s'arrête et dit lequel.
+- Nouvelle langue : un bloc dans `site/texts.json` et une ligne dans `site/config.json` (`also` : autres codes de langue
+  servis par cette page ; `dir: "rtl"` pour l'arabe). Menu, liens entre langues et plan du site suivent tout seuls.
+- Vidéo : `video` dans `site/config.json` (identifiant YouTube, `vertical`, image d'attente). Elle ne se charge qu'au clic.
+- Clé de signature changée dans la Play Console : ajouter son empreinte SHA-256 à `fingerprints` dans `site/config.json`.
+- Dessins de la page : `site/pictures.json`, puis `game/node_modules/.bin/tsx site/make-boards.ts` ;
+  icônes, aperçu des liens et police : `python3 tools/site_art.py`.
 
 ## Signature
 
@@ -72,6 +103,14 @@ Numéro de version : `versionCode` et `versionName` dans `android/app/build.grad
 ## Tests
 
 ```bash
-cd game && npm test            # générateur de niveaux
-python3 tools/e2e.py           # 60 contrôles : un navigateur joue avec de vrais touchers
+cd game && npm test            # niveaux, règles, liens et textes partagés
+cd game && npm run build && cd .. && python3 tools/site.py
+python3 tools/e2e.py           # un navigateur joue avec de vrais touchers
+python3 tools/e2e_journey.py   # carte des mondes, accueil, réglages, missions
+python3 tools/e2e_play.py      # cadenas et clés, flèches mystère, bombes
+python3 tools/e2e_next.py      # Éclair, zoom, musique, neige, paysage
+python3 tools/e2e_progress.py  # série, défis entre amis, statistiques, sauvegarde
+python3 tools/e2e_native.py    # ce que l'appli Android apporte au jeu
+python3 tools/e2e_links.py     # liens de jeu, version navigateur, site
+python3 tools/qa.py            # tous les écrans, toutes les langues
 ```

@@ -110,7 +110,12 @@ writeFileSync(join(out, 'icon-maskable.svg'), svg(100, 100, `${ground}<rect widt
 // ---- the board shown without JavaScript, and behind the video button ----
 
 const fox = boards.find((b) => b.id === 'fox') as Board;
-writeFileSync(join(out, 'board.svg'), svg(640, 600, board(fox, 19, 40)));
+{
+  const cs = 40;
+  const x = (fox.w * cs - 640) / 2;
+  const y = (fox.h * cs - 600) / 2;
+  writeFileSync(join(out, 'board.svg'), svg(640, 600, board(fox, Math.round(fox.arrows.length * 0.55), cs), `${x} ${y} 640 600`));
+}
 
 // ---- a field of arrows; in the middle, where they have left, the picture ----
 
@@ -136,9 +141,11 @@ function field(b: Board, gone: number, w: number, h: number, cs: number): string
 }
 
 /** Link preview (og:image), 1200 x 630; the square that WhatsApp cuts out of the middle holds the whole fox. */
-writeFileSync(join(out, 'og.svg'), svg(1200, 630, field(fox, 27, 30, 17, 40), '0 25 1200 630'));
+const wide = 30 + (fox.w % 2); // the picture in the very middle
+const high = 16 + (fox.h % 2);
+writeFileSync(join(out, 'og.svg'), svg(1200, 630, field(fox, fox.arrows.length, wide, high, 40), `${(wide * 40 - 1200) / 2} ${(high * 40 - 630) / 2} 1200 630`));
 /** Behind the play button of the video: a square that can be cut to an upright or a wide shape. */
 const mushroom = boards.find((b) => b.id === 'mushroom') as Board;
-writeFileSync(join(out, 'poster.svg'), svg(640, 640, field(mushroom, 25, 32, 32, 20)));
+writeFileSync(join(out, 'poster.svg'), svg(640, 640, field(mushroom, mushroom.arrows.length - 9, 32, 32, 20)));
 
 console.log('art written to', out);
