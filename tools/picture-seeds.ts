@@ -1,12 +1,14 @@
 // Chooses the board of each hidden picture: builds many candidates, keeps the best one and writes
 // its seed to game/src/pictures-seeds.ts, so the game builds a single, good board in no time.
-// Run in the game folder, only when a picture changed shape:  npx tsx ../tools/picture-seeds.ts [tries]
+// Run in the game folder, only when a picture changed shape:  npx tsx ../tools/picture-seeds.ts [tries] [ids]
+// (ids: only these pictures, e.g. 48,-2; the others keep their seed)
 // The seeds of a released version must never change (game/test/pictures.test.ts protects them).
 
 import { writeFileSync } from 'node:fs';
 import { Board, levelStats } from '../game/src/board';
 import { hash32 } from '../game/src/rng';
 import { makePicture, picture, pictureParams, PICTURE_COUNT, RESERVE_COUNT } from '../game/src/pictures';
+import { PICTURE_SEEDS, RESERVE_SEEDS } from '../game/src/pictures-seeds';
 import type { Picture } from '../game/src/pictures';
 import type { Level } from '../game/src/types';
 
@@ -63,10 +65,14 @@ function score(p: Picture, level: Level): number {
   );
 }
 
-const tries = Number((globalThis as unknown as { process: { argv: string[] } }).process.argv[2]) || 1500;
+const argv = (globalThis as unknown as { process: { argv: string[] } }).process.argv;
+const tries = Number(argv[2]) || 1500;
+const only = argv[3] ? argv[3].split(',').map(Number) : null;
 
 function choose(id: number): number {
   const p = picture(id) as Picture;
+  const old = id > 0 ? PICTURE_SEEDS[id - 1] : RESERVE_SEEDS[-id - 1];
+  if (only && only.indexOf(id) < 0 && old !== undefined) return old;
   let best = 1;
   let bestScore = Infinity;
   for (let i = 0; i < tries; i++) {

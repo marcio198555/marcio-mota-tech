@@ -1,0 +1,6 @@
+// Order of the album and fingerprints of the picture boards (arrow geometry, same function as baseline.ts).
+// A friend's link must open the same board on every phone and in every version: never change a released one.
+
+export const PICTURE_SHAPES = 'fox watermelon bee whale rocket crown catface strawberry tulip fish car trophy panda donut mushroom turtle ufo snowman frog cherries ladybug crab house gift koala burger cactus octopus train teddy rabbit icecream sunflower penguin plane bell dogface cupcake rose sailboat bus santa unicorn avocado palm dolphin camera tree lion apple leaf shell tractor cake owl pineapple clover ship castle gem';
+export const PICTURE_BOARDS = 'b8ccdcc7 313512fe 8c6b7aaa 86e71b84 086db4fb 8bfbcd48 e8aabd57 95552740 e2186410 35464869 279560db c338d8e3 bc22d1bd 38504103 220fb2ea d21c794e 4c584bab bc23be83 6081fae0 9ab999ea 1d766583 ca08623a 8760a378 867979a7 567d34b2 cd1bd450 07aa71a3 528edad6 d64f2a24 ad0af3ca 09e6631e 1ad83bb8 56e42a95 1443eb69 e513de65 1c79e2af 314ef3da b9598f11 41fa5ff7 df8a4993 e79c85d7 a876838f 365f7cba f7f21c88 bd4e9773 9a03c118 25d043f4 8797eed7 b10bf8c2 b7eb3b3a a684292c a0e074d6 552978ad 77217444 06a707e5 d68f0dcd 6aaf2a49 ae5bd9c0 1ada3800 10ab3e03';
+export const RESERVE_BOARDS = '06120f5e db83d756 c8984eb3 54a3ae40 2bd847c3 06c720e8 458ed33b';

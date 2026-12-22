@@ -6,9 +6,7 @@
   "description": "Fletch - arrow escape puzzle (the game page shipped inside the Android app)",
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "tsx test/levels.test.ts && tsx test/next.test.ts && tsx test/links.test.ts",
-    "build": "bash build.sh",
-    "build:site": "bash build.sh site"
+    "test": "tsx test/levels.test.ts && tsx test/next.test.ts && tsx test/links.test.ts && tsx test/pictures.test.ts",
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -641,7 +641,7 @@ vwwwwkw
 uvwwwwk
 .uvwwww
 ..uuuuu
-+2,10,w +9,10,w
++2,10,s +9,10,s
 
 # 32 Treats
 @icecream full
@@ -771,7 +771,7 @@ Bbbckkcc
 ...tcckk
 ....tccP
 ......cP
-+4,5,w +9,5,w +10,4,n +9,4,n +8,5,n +11,5,n +8,6,n +11,6,n +8,7,n +11,7,n +10,8,n +9,8,n
++4,5,s +9,5,s +10,4,n +9,4,n +8,5,n +11,5,n +8,6,n +11,6,n +8,7,n +11,7,n +10,8,n +9,8,n
 
 # 38 Treats
 @cupcake odd
@@ -982,8 +982,8 @@ uuuuuuuuuuuuuuuu
 # 48 Party
 @tree odd
 .......y
+.....yyy
 ......yy
-.......y
 ......gg
 .....ggg
 ....gggg
@@ -999,7 +999,7 @@ uuuuuuuuuuuuuuuu
 ..grgggg
 .gggggyg
 gggggggg
-.......b
+......bb
 ......bb
 
 # 49 Animals

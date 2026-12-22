@@ -52,7 +52,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     tile: '#C3CBE0',
     edge: '#A3AECB',
     shadow: 'rgba(255,255,255,0.55)',
-    halo: 0.3,
+    halo: 0.25,
   },
 };
 
