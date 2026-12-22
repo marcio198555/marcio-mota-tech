@@ -168,6 +168,8 @@ export class PictureMode {
     this.hurry = null;
     later(() => {
       this.hurry = () => {
+        this.hurry = null;
+        if (shown || this.h.current() !== p) return; // the player left meanwhile
         view.skipFinale();
         dialog();
       };
