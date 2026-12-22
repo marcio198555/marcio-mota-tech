@@ -24,8 +24,8 @@ android {
         applicationId 'com.motagames.arrows'
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName '2.0.1'
+        versionCode 6
+        versionName '2.1.0'
         manifestPlaceholders = [admobAppId: admobAppId]
         buildConfigField 'String', 'INTERSTITIAL_ID', "\"${interstitialId}\""
         buildConfigField 'String', 'REWARDED_ID', "\"${rewardedId}\""
@@ -114,6 +114,8 @@ dependencies {
     implementation 'com.google.android.play:review:2.0.2'
     // 2.0.1: Google Play in-app updates (flexible: the game goes on while the update downloads).
     implementation 'com.google.android.play:app-update:2.1.0'
+    // 2.1: where the install came from, read once: the web version passes the level reached (Referrer.java).
+    implementation 'com.android.installreferrer:installreferrer:2.2'
 }
 
 // The older ads SDK must never come in next to the Next-Gen one.

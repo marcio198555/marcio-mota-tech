@@ -38,7 +38,28 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- 2.1: App Links. A friend's play link opens its board in the game. Android checks once, at install,
+                 that the site knows this app: https://marcio198555.github.io/.well-known/assetlinks.json (tools/site.py). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="marcio198555.github.io" />
+                <data android:pathPrefix="/play" />
+            </intent-filter>
         </activity>
+
+        <!-- 2.1: hands the one shared picture (cache/share/) to the app the player picks; nothing else can be read. -->
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
 
         <!-- 2.0.1: daily reminder alarm, set again after a restart, an update or a time change. -->
         <receiver

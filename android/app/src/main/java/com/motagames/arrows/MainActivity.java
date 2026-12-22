@@ -53,7 +53,10 @@ import com.google.android.play.core.review.ReviewManagerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The whole game is a web page shipped inside the app. This activity shows it
@@ -68,6 +71,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     static final String TAG = "Fletch";
     private static final int NIGHT = 0xFF0A0E1D;
     private static final int DAY = 0xFFECE7DC;
+    /** 2.1: the site of the play links (the same host as in the manifest). */
+    private static final String LINK_HOST = "marcio198555.github.io";
+    private static final Pattern LINK_CODE = Pattern.compile("[A-Za-z0-9-]{2,24}");
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private FrameLayout root;
@@ -79,6 +85,10 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     // 2.0.1 native: screens asked from outside (shortcut, notification), updates, reminder.
     /** Screen to open once the page is ready ("daily", "continue"...). */
     private final AtomicReference<String> pendingOpen = new AtomicReference<>(null);
+    /** 2.1: code of the play link that opened the app, until the page takes it. */
+    private final AtomicReference<String> pendingLink = new AtomicReference<>(null);
+    /** 2.1: a picture is on its way to the share sheet. */
+    private final AtomicBoolean sharing = new AtomicBoolean(false);
     /** Calls into the page made before it finished loading. */
     private final List<String> queuedJs = new ArrayList<>();
     private Updates updates;
@@ -153,6 +163,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             Reminder.setEnabled(this, true);
             Reminder.post(this);
         }
+        // 2.1: very first launch, no saved game (not even from a phone backup): the player may come from the web version.
+        if (savedInstanceState == null && !prefs.contains("save")) readReferrer();
         web.loadUrl(startUrl());
         ads.start();
         Reminder.schedule(this); // the alarm may have been lost (app stopped by force)
@@ -194,6 +206,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     /** A shortcut or the reminder asks for a screen: open it now, or once the page is ready. */
     private void takeOpen(@Nullable Intent intent) {
         if (intent == null || (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        takeLink(intent); // 2.1
         String screen = intent.getStringExtra(Reminder.EXTRA_OPEN);
         intent.removeExtra(Reminder.EXTRA_OPEN);
         if (screen == null || !screen.matches("[a-z]{1,16}")) return;
@@ -208,6 +221,86 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         } else {
             pendingOpen.set(screen);
         }
+    }
+
+    // ---- 2.1: play links (App Links), pictures to share, players from the web version ----
+
+    /**
+     * A friend's play link asks for a board: open it now, or once the page is
+     * ready. One link opens one board, once: a new start from the recent apps
+     * or after Android closed the app does not bring it back (see takeOpen and onCreate).
+     */
+    private void takeLink(Intent intent) {
+        String code = linkCode(intent);
+        if (code == null) return;
+        intent.setData(null);
+        if (pageReady) {
+            pendingLink.set(null);
+            openLink(code);
+        } else {
+            pendingLink.set(code);
+        }
+    }
+
+    private void openLink(String code) {
+        js("window.fletchLink&&window.fletchLink('" + code + "')");
+    }
+
+    /**
+     * L37-3-83 from https://marcio198555.github.io/play/?c=L37-3-83, or null when
+     * the link names no board. Only letters, digits and dashes ever reach the
+     * page; a code made of anything else becomes "none", and the game says that
+     * the link is unknown.
+     */
+    @Nullable
+    private static String linkCode(Intent intent) {
+        Uri uri = intent.getData();
+        if (uri == null || !Intent.ACTION_VIEW.equals(intent.getAction()) || !uri.isHierarchical()
+                || !"https".equals(uri.getScheme()) || !LINK_HOST.equals(uri.getHost())) {
+            return null;
+        }
+        String path = uri.getPath();
+        String code = path != null && path.startsWith("/play") ? uri.getQueryParameter("c") : null;
+        if (code == null) return null;
+        Matcher m = LINK_CODE.matcher(code);
+        return m.lookingAt() ? m.group() : "none";
+    }
+
+    /** The level reached in the browser, passed on by Google Play (Referrer.java): the game starts there. */
+    private void readReferrer() {
+        String test = BuildConfig.DEBUG && getIntent() != null ? getIntent().getStringExtra("referrer") : null;
+        if (test != null) {
+            // Test builds only: there is no Google Play install on the emulator.
+            fromBrowser(Referrer.levelIn(test));
+        } else {
+            Referrer.read(this, this::fromBrowser);
+        }
+    }
+
+    private void fromBrowser(int level) {
+        if (level > 0 && !isDestroyed()) event("level", String.valueOf(level));
+    }
+
+    /** Share sheet with a picture (PNG in base64) and a text; the text alone when the picture cannot be used. */
+    private void shareImage(String base64, String text) {
+        if (text == null || text.isEmpty() || text.length() > 1000) return;
+        if (!sharing.compareAndSet(false, true)) return; // a second tap while the first picture is being written
+        new Thread(() -> {
+            final Uri picture = SharePicture.write(getApplicationContext(), base64);
+            main.post(() -> {
+                sharing.set(false);
+                if (isDestroyed()) return;
+                if (picture == null) {
+                    doShare(text);
+                    return;
+                }
+                try {
+                    startActivity(SharePicture.chooser(picture, text));
+                } catch (ActivityNotFoundException ignored) {
+                    // Nothing can share a picture on this device.
+                }
+            });
+        }, "share-picture").start();
     }
 
     /**
@@ -385,6 +478,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
                 queuedJs.clear();
                 String screen = pendingOpen.getAndSet(null);
                 if (screen != null) js("window.fletchOpen&&window.fletchOpen('" + screen + "')");
+                String code = pendingLink.getAndSet(null); // 2.1
+                if (code != null) openLink(code);
             }
 
             @Override
@@ -632,6 +727,21 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         @JavascriptInterface
         public void setSound(boolean on) {
             main.post(() -> ads.setMuted(!on));
+        }
+
+        // ---- 2.1 ----
+
+        /** Code of the play link that started the app, or "". Given once. */
+        @JavascriptInterface
+        public String takeLink() {
+            String s = pendingLink.getAndSet(null);
+            return s == null ? "" : s;
+        }
+
+        /** Share sheet with a PNG picture (base64, no "data:" in front) and a text. */
+        @JavascriptInterface
+        public void shareImage(String base64Png, String text) {
+            MainActivity.this.shareImage(base64Png, text);
         }
 
         // ---- 2.0.1 native ----
