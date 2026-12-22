@@ -54,9 +54,10 @@ const HEARTS = 3;
 const HINTS_PER_VIDEO = 2;
 const MAX_STOCK = 9;
 /** No ad break before this many levels are won, then at most one every two levels and 70 s. */
-const ADS_AFTER_WINS = 3;
-const ADS_EVERY = 2;
-const ADS_GAP_MS = 70000;
+// 2.1: later and less often than in 2.0: a new player meets the pictures, the album and the home screen before any ad.
+const ADS_AFTER_WINS = 8;
+const ADS_EVERY = 3;
+const ADS_GAP_MS = 120000;
 /** 2.1: moves shown to a newcomer who starts on a friend's board. */
 const COACHED = 3;
 /** 2.1: messages about how the game was opened stay longer: the player is still discovering the screen. */
@@ -116,6 +117,8 @@ class Game {
   private backdropFx!: Fx;
   private snowFx!: Fx;
   private fxKey = '';
+  /** 2.1: a picture was just finished: the next change of board comes without an ad. */
+  private afterPicture = false;
   /** Tests can force the winter event on or off (?debug only). */
   winterForce: boolean | null = null;
   // 2.0.1 PROGRESS
@@ -1080,6 +1083,7 @@ class Game {
   }
 
   private won(p: Play): void {
+    this.afterPicture = p.kind === 'picture'; // 2.1: see adBreak
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
     const s = this.store.data;
     const levelBefore = s.level; // 2.1
@@ -1219,6 +1223,11 @@ class Game {
   /** The ad break between boards (shared by "next level" and "play Blitz again"). */
   private async adBreak(): Promise<void> {
     const s = this.store.data;
+    // 2.1: never right after a hidden picture: that moment belongs to the picture and to sharing it.
+    if (this.afterPicture) {
+      this.afterPicture = false;
+      return;
+    }
     if (s.wins >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && Date.now() - s.ads.lastAt > ADS_GAP_MS) {
       s.ads.since = 0;
       s.ads.lastAt = Date.now();

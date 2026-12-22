@@ -1,9 +1,9 @@
 // 2.1: playing the hidden pictures. main.ts starts a picture board like any other board; this
 // module knows the rest: the card that explains them, what a win brings, the finale and its
-// dialog, the surprise after level 4, the album screen, the share, and the board that paints
+// dialog, the surprise after level 2, the album screen, the share, and the board that paints
 // itself behind the home screen.
 
-import { SET_HINTS, openedBetween, painted, picStars, setDone, waiting } from './album';
+import { PAGE_HINTS, openedBetween, pageDone, painted, picStars, upcoming, waiting } from './album';
 import { albumHtml, bigPicture, drawThumbs, teaser, winHtml } from './album-ui';
 import type { Sfx } from './audio';
 import { Board } from './board';
@@ -18,7 +18,7 @@ import { calm } from './motion';
 import type { Native } from './native';
 import { newlyUnlocked } from './palettes';
 import { pictureCard } from './picture-card';
-import { PICTURE_COUNT, RESERVE_COUNT, SETS, makePicture, niceMove, picture, setIds } from './pictures';
+import { PICTURE_COUNT, RESERVE_COUNT, makePicture, needLevel, niceMove, pageIds, picture } from './pictures';
 import type { Progress } from './progress';
 import type { Settings, Store } from './store';
 import { TROPHIES, earned } from './trophies';
@@ -63,8 +63,8 @@ export interface PicHost {
 
 /** Levels whose win dialog only says "next": the first minute of a new player. */
 const QUICK_LEVELS = 3;
-/** The win of this level opens the first picture. */
-const SURPRISE_LEVEL = 4;
+/** The win of this level opens the first picture: the best of the game comes in the first minute. */
+const SURPRISE_LEVEL = 2;
 
 export class PictureMode {
   private readonly h: PicHost;
@@ -127,11 +127,11 @@ export class PictureMode {
     if (stars > old || (stars === old && secs < (s.picBest[key] || Infinity))) s.picBest[key] = secs;
     s.pics[key] = Math.max(old, stars);
     s.ads.since++; // counts like a level for the ad breaks between boards
-    const set = (id - 1) % SETS.length;
-    const setFull = first && !s.picSets[String(set)] && setDone(s, set) === setIds(set).length;
-    if (setFull) {
-      s.picSets[String(set)] = true;
-      s.hints = Math.min(HINT_CAP, s.hints + SET_HINTS);
+    const page = Math.floor((id - 1) / pageIds(0).length);
+    const pageFull = first && !s.picPages[String(page)] && pageDone(s, page) === pageIds(page).length;
+    if (pageFull) {
+      s.picPages[String(page)] = true;
+      s.hints = Math.min(HINT_CAP, s.hints + PAGE_HINTS);
     }
     // The second of the two rating requests: the third picture painted without a mistake.
     const review = first && stars === 3 && painted(s) >= 3 && s.seen.review < 2;
@@ -159,7 +159,7 @@ export class PictureMode {
       shown = true;
       this.hurry = null;
       const next = () => this.dialog(p, stars, secs, lines, unlocked.length ? unlocked[unlocked.length - 1].id : '');
-      if (setFull) this.setMoment(set, next);
+      if (pageFull) this.pageMoment(page, next);
       else next();
       if (review) window.setTimeout(() => native.review(), 1400);
     };
@@ -179,7 +179,9 @@ export class PictureMode {
   private dialog(p: PicPlay, stars: number, secs: number, lines: string[], palette: string): void {
     const s = this.h.store.data;
     const id = p.n;
-    const html = winHtml({ id, stars, secs, mistakes: p.mistakes, painted: painted(s), total: PICTURE_COUNT });
+    // The picture is the reward: under it only the stars, the time and the page of the album, whose end is always near.
+    const page = Math.floor((id - 1) / pageIds(0).length);
+    const html = winHtml({ id, stars, secs, page: page + 1, done: pageDone(s, page), of: pageIds(page).length });
     const share: ModalAction = {
       label: t('pic.share.btn'),
       icon: ICON.share,
@@ -195,6 +197,8 @@ export class PictureMode {
       return;
     }
     const wait = waiting(s);
+    const coming = upcoming(s);
+    if (!wait && coming) lines = [...lines, t('pic.album.at', { n: needLevel(coming) })];
     const go: ModalAction = wait
       ? { label: t('pic.win.next'), kind: 'primary', run: () => void this.next(wait) }
       : { label: t('home.level', { n: s.level }), kind: 'primary', run: () => this.h.nextLevel() };
@@ -207,13 +211,13 @@ export class PictureMode {
       html,
       lines,
       actions,
-      cls: 'pic-sheet',
+      cls: 'pic-sheet pic-win',
       onDismiss: () => this.h.home(),
     });
   }
 
-  /** A whole collection is painted: a small celebration before the dialog. */
-  private setMoment(set: number, then: () => void): void {
+  /** A whole page is painted: a small celebration before the dialog. */
+  private pageMoment(page: number, then: () => void): void {
     let done = false;
     const go = () => {
       if (done) return;
@@ -222,12 +226,12 @@ export class PictureMode {
     };
     window.setTimeout(() => this.h.sfx.win(), calm() ? 0 : 300);
     this.show({
-      title: t('pic.set.done'),
-      art: `<div class="pic-strip">${setIds(set)
+      title: t('pic.page.done'),
+      art: `<div class="pic-strip">${pageIds(page)
         .map((id) => `<canvas data-pic="${id}" data-box="34"></canvas>`)
         .join('')}</div>`,
-      body: t('pic.set.done.body', { set: t('pic.set.' + SETS[set]), t: setIds(set).length, n: SET_HINTS }),
-      actions: [{ label: t('social.chest.btn') + ' 💡+' + SET_HINTS, kind: 'primary', run: go }],
+      body: t('pic.page.done.body', { page: t('pic.page', { n: page + 1 }), t: pageIds(page).length, n: PAGE_HINTS }),
+      actions: [{ label: t('social.chest.btn') + ' 💡+' + PAGE_HINTS, kind: 'primary', run: go }],
       cls: 'pic-sheet',
       onDismiss: go,
     });
@@ -345,7 +349,7 @@ export class PictureMode {
     this.show({
       title: t('pic.name.' + (picture(id)?.key ?? '')),
       art: bigPicture(id),
-      html: winHtml({ id, stars, secs, mistakes: -1, painted: 0, total: 0 }),
+      html: winHtml({ id, stars, secs, page: 0, done: 0, of: 0 }),
       actions: [
         { label: t('win.replay'), kind: 'primary', icon: ICON.restart, run: () => void this.next(id) },
         { label: t('pic.share.btn'), icon: ICON.share, keepOpen: true, run: () => this.share(id, stars, secs) },

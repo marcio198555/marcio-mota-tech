@@ -1,6 +1,6 @@
 // 2.1: the hidden pictures. Each one is a small pixel drawing covered with arrows: every
-// arrow that leaves uncovers the colours under it. This file knows the pictures, their six
-// collections, when each one opens, and builds the board that hides it. Everything is
+// arrow that leaves uncovers the colours under it. This file knows the pictures, the pages of
+// the album, when each one opens, and builds the board that hides it. Everything is
 // deterministic: picture 12 is the same drawing under the same arrows on every phone.
 
 import { generateOnce } from './gen';
@@ -16,8 +16,8 @@ export interface Picture {
   id: number;
   /** Its name is the text `pic.name.<key>`. */
   key: string;
-  /** Collection (index in SETS), -1 outside the album. */
-  set: number;
+  /** Page of the album (from 0), -1 outside the album. */
+  page: number;
   w: number;
   h: number;
   /** Colour of each cell: 0 = not part of the picture, k = colors[k - 1]. */
@@ -29,11 +29,11 @@ export interface Picture {
   main: string;
 }
 
-/** Collections of ten, in turn: picture 1 is the first animal, 2 the first treat... Text keys: pic.set.<name>. */
-export const SETS = ['animals', 'treats', 'garden', 'sea', 'journey', 'party'] as const;
 export const PICTURE_COUNT = PICTURE_ROWS.length;
 export const RESERVE_COUNT = RESERVE_ROWS.length;
-export const SET_SIZE = PICTURE_COUNT / SETS.length;
+/** The album has short pages: the next reward is never more than a few pictures away. */
+export const PAGE_SIZE = 6;
+export const PAGE_COUNT = Math.ceil(PICTURE_COUNT / PAGE_SIZE);
 
 /** Backdrop behind a picture board: plain and deep, so that the painting is the only colour. */
 export const PICTURE_THEME: World = {
@@ -86,7 +86,7 @@ function parse(id: number, key: string, text: string): Picture {
   for (let k = 1; k < colors.length; k++) {
     if (counts[k] * (0.15 + vivid(colors[k])) > counts[main] * (0.15 + vivid(colors[main]))) main = k;
   }
-  return { id, key, set: id > 0 ? (id - 1) % SETS.length : -1, w, h, cells, colors, count, main: colors[main] };
+  return { id, key, page: id > 0 ? Math.floor((id - 1) / PAGE_SIZE) : -1, w, h, cells, colors, count, main: colors[main] };
 }
 
 /** The picture number `id` (below 0: home demo), or null when there is none. */
@@ -105,18 +105,18 @@ export function pictures(): Picture[] {
   return PICTURE_ROWS.map((_, i) => picture(i + 1) as Picture);
 }
 
-/** Album numbers of a collection. */
-export function setIds(set: number): number[] {
+/** Album numbers of a page. */
+export function pageIds(page: number): number[] {
   const out: number[] = [];
-  for (let id = set + 1; id <= PICTURE_COUNT; id += SETS.length) out.push(id);
+  for (let id = page * PAGE_SIZE + 1; id <= Math.min(PICTURE_COUNT, (page + 1) * PAGE_SIZE); id++) out.push(id);
   return out;
 }
 
 // ---- unlocking ---------------------------------------------------------------
 
-/** Level the player must have reached to open picture `id`: 5, 7, 9, then one every three levels. */
+/** Level the player must have reached to open picture `id`: 3 (right after level 2), 5, 7, 9, then one every three levels. */
 export function needLevel(id: number): number {
-  return id <= 3 ? 3 + 2 * id : 9 + 3 * (id - 3);
+  return id <= 4 ? 1 + 2 * id : 9 + 3 * (id - 4);
 }
 
 /** How many pictures are open for a player at `level`. */
@@ -128,7 +128,7 @@ export function unlockedCount(level: number): number {
 
 // ---- boards --------------------------------------------------------------------
 
-/** Recipe of a picture board. The share of free arrows goes gently from 0.42 down to 0.2. */
+/** Recipe of a picture board. The share of free arrows goes gently from 0.42 (0.5 for the first one) down to 0.2. */
 export function pictureParams(id: number): GenParams {
   const p = picture(id) as Picture;
   const mask = new Uint8Array(p.cells.length);
@@ -143,7 +143,8 @@ export function pictureParams(id: number): GenParams {
     lenMin: 2,
     // The first pictures have longer arrows, so fewer of them.
     lenMax: id > 0 && id <= 12 ? 13 : 10,
-    freeTarget: 0.42 - 0.22 * ramp,
+    // The very first one comes after two tiny levels: half of its arrows can leave at once.
+    freeTarget: id === 1 ? 0.5 : 0.42 - 0.22 * ramp,
     straight: 0.45,
     seed: 0,
     mask,

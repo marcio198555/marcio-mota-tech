@@ -108,8 +108,8 @@ export interface Save {
   picBest: Record<string, number>;
   /** Pictures open at the last visit of the album (later ones wear a "new" badge). */
   picSeen: number;
-  /** Collections (index in SETS) whose reward was given. */
-  picSets: Record<string, boolean>;
+  /** Pages of the album (from 0) whose reward was given. */
+  picPages: Record<string, boolean>;
   /** Version that created this save (21 = 2.1), 0 before 2.1: those players keep the whole home screen. */
   born: number;
 }
@@ -137,7 +137,7 @@ function defaults(): Save {
     pics: {}, // 2.1
     picBest: {},
     picSeen: 0,
-    picSets: {},
+    picPages: {},
     born: BORN,
   };
 }
@@ -159,7 +159,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     rush: { ...d.rush, ...(parsed.rush ?? {}) }, // 2.0.1 DYNAMIC:
     pics: { ...(parsed.pics ?? {}) }, // 2.1
     picBest: { ...(parsed.picBest ?? {}) },
-    picSets: { ...(parsed.picSets ?? {}) },
+    picPages: { ...(parsed.picPages ?? {}) },
     picSeen: Number(parsed.picSeen) || 0,
     born: Number(parsed.born) || 0, // a save made before 2.1 does not have it
   };

@@ -8,6 +8,7 @@ export const PICTURE_COLORS: Readonly<Record<string, string>> = {
 
 /** Album pictures in unlock order (id = place in the list, from 1): [key, rows from the top, separated by '/', '.' = empty]. */
 export const PICTURE_ROWS: readonly (readonly [string, string])[] = [
+  ['heart', '..rr...rr/.rLer.rrrr/rLerrrrrrrr/rerrrrrrrrR/rrrrrrrrrRR/.rrrrrrrRR/..rrrrrRR/...rrrrR/....rrR/.....R'],
   ['fox', '.B.........B/.BB.......BB/.oao.....oao/.oaaoooooaao/.ooooooooooo/ooooooooooooo/ookkoooookkoo/OokkoooookkoO/wwOoooooooOww/wwwOoooooOwww/.wwwwooowwww/..wwwkkkwww/...vwwkwwv/.....vvv'],
   ['watermelon', 'Gleeeeeeee...elG/Glekeeeeeee.eelG/GleeeeekeeeeeklG/GgleeeeeeeeeelgG/.GleekeeeekeelG/.GgleeeeeeeelgG/..GgleeekeelgG/..GgglleellggG/...GGggllggGG/.....GGGGGG'],
   ['bee', '......iii/.....iiiii.ii/..KK.iIiiiiiii/KK.K.iiIiiIiii/.K.K..iIiIiIi/.yyyyyKyyKyy/yyyyyyKyyKyyK/yykkyyKyyKyyK/yykkyyKyyKyyKKK/yyyyyyKyyKyyK/ppyyyyKyyKyyK/.yyyyYKYYKYY/..YYYYKYYKY/....K..K..K'],
@@ -57,7 +58,6 @@ export const PICTURE_ROWS: readonly (readonly [string, string])[] = [
   ['camera', '...ss.......rr/..ssss..ddd.rr/uuuuuuuuuuuuuuuu/uvvvvvvvvvvvvylu/uuuuuuKKKKuuuuuu/bbbbbKssssKbbbbb/bnnnKsdzzdsKnnnb/bnnnKszIizsKnnnb/bnnnKszIzzsKnnnb/bnnnKsdzzdsKnnnb/bnnnbKssssKbnnnb/bbbbbbKKKKbbbbbb/uuuuuuuuuuuuuuuu'],
   ['tree', '.......y/.....yyyyy/......yyy/......ggg/.....ggggg/....ggggggg/.....ggggg/....gggrggg/...ggggggggg/..ggggggggggg/....ygggggy/...ggggggggg/..ggggzgzgggg/.ggggggggggggg/...ggggggggg/..grgggggggrg/.gggggygyggggg/ggggggggggggggg/......bbb/......bbb'],
   ['lion', '....BBBBBBB/..BBbbbbbbbBB/.BbbbbbbbbbbbB/.BbbbbbbbbbbbB/BbyybbbbbbbyybB/BbyoyyyyyyyoybB/BbyyyyyyyyyyybB/BbywkyyyyywkybB/BbykkyyyyykkybB/BbykkycccykkybB/BbyyyckkkcyyybB/BbbyycckccyybbB/.BbyyckckcyybB/.BbbycccccybbB/..BbbbcccbbbB/..BBbbbbbbbBB/....BBBBBBB'],
-  ['apple', '.......B.ggg/.......BggG/...rrr.BGGrr/.rrrrrrRrrrrrr/.rewrrrrrrrrrr/rrwerrrrrrrrrrr/rrwrrrrrrrrrrrR/rrerrrrrrrrrrrR/rrrrrrrrrrrrrrR/rrrrrrrrrrrrrRR/.rrrrrrrrrrrrR/.rrrrrrrrrrrRR/..rrrrrrrrrRR/...rrrrrrrrR/....rrr.rRR'],
   ['leaf', '.......r/......rrr/......ror/...r.rrorr.r/...rrrrorrrr/....rrrorrr/r.r.rrrorrr.r.r/rrrrrrooorrrrrr/rroorrooorroorr/.rrooororooorr/.rrrooaoaoorrr/rrooooaoaoooorr/.rrrraoooarrrr/...r.rrrrr.r/.......B/.......B/.......B'],
   ['shell', '.....LL.LL/...LLpLLLpLL/..LLpLLpLLpLL/.LLpLLpLpLLpLL/.LpLLpLLLpLLpL/LLpLpLLpLLpLpLL/LpLLpLLpLLpLLpL/LLpLLpLpLpLLpLL/.LpLLpLpLpLLpL/.PLpLpLpLpLpLP/..PLpLpLpLpLP/...PLpLpLpLP/....PPLpLPP/.....PPPPP/...PPPPPPPPP'],
   ['tractor', '........ggggggg/.KK.....gIIgIIg/..K.....gIIgIIg/..K.....gIIgIIg/..K.....gIIgIIg/.gggggggggggggg/yggggggggkkkkkgg/yggGGGggkkkkkkkg/gggGGGgkkyyyykkk/gkkkkggkkyOOykkk/kkyykkGkkyOOykkk/kyOOykGkkyyyykkk/kkyykk.kkkkkkkk/.kkkk...kkkkkk'],
@@ -72,6 +72,7 @@ export const PICTURE_ROWS: readonly (readonly [string, string])[] = [
 
 /** Pictures of the home demo board, not in the album (ids -1, -2...). */
 export const RESERVE_ROWS: readonly (readonly [string, string])[] = [
+  ['apple', '.......B.ggg/.......BggG/...rrr.BGGrr/.rrrrrrRrrrrrr/.rewrrrrrrrrrr/rrwerrrrrrrrrrr/rrwrrrrrrrrrrrR/rrerrrrrrrrrrrR/rrrrrrrrrrrrrrR/rrrrrrrrrrrrrRR/.rrrrrrrrrrrrR/.rrrrrrrrrrrRR/..rrrrrrrrrRR/...rrrrrrrrR/....rrr.rRR'],
   ['robot', '.......r/.......r/......ddd/..uuuuuuuuuuu/.uuuuuuuuuuuuu/.usssssssssssu/rusqqsssssqqsur/rusqqsssssqqsur/rusqqsssssqqsur/.usssssssssssu/.uskkkkkkkkksu/.usskkkkkkkssu/.uuuuuuuuuuuuu/...ddddddddd'],
   ['mug', '...u...u/..uu..uu/..u...u/..uu..uu/rrrrrrrrrrr/rBBBBBBBBBr/rrrrrrrrrrrrrr/rrrrrrrrrrr..rr/rerwwrwwrrr...r/rewwwwwwwrr...r/rewwwwwwwrr...r/rerwwwwwrrr..rr/rrrrwwwrrrrrrr/rrrrrwrrrrr/.rrrrrrrrr/.RRRRRRRRR'],
   ['ghost', '....wwwwwww/..wwwwwwwwwww/.wwwwwwwwwwwww/.wwwwwwwwwwwww/.wwkkwwwwwkkww/.wwkkwwwwwkkww/.wwkkwwwwwkkww/.wppwwkkkwwppw/.wwwwwkkkwwwww/.wwwwwwwwwwwww/wwwwwwwwwwwwwww/wvwwwwwwwwwwwvw/.vwwwwwwwwwwwv/.vwwwwwwwwwwwv/.uwwuwwwwwuwwu/..w..wwwww..w/.....u...u'],

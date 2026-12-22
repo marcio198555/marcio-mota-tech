@@ -2,13 +2,13 @@
 // the dialogs, the small moving teaser. Pictures are canvases marked with data-pic; drawThumbs()
 // draws them at a whole number of device pixels per cell, so they stay sharp at any size.
 
-import { painted, picState, picStars, setDone, upcoming, waiting } from './album';
+import { pageDone, painted, picState, picStars, upcoming, waiting } from './album';
 import { Board } from './board';
 import { clock } from './challenge';
 import { t } from './i18n';
 import { ICON } from './icons';
 import { calm } from './motion';
-import { PICTURE_COUNT, SETS, makePicture, needLevel, niceMove, picture, setIds } from './pictures';
+import { PAGE_COUNT, PICTURE_COUNT, makePicture, needLevel, niceMove, pageIds, picture } from './pictures';
 import type { Save } from './store';
 import type { Arrow } from './types';
 import { BoardView, THEMES } from './view';
@@ -39,17 +39,17 @@ export function teaser(id: number): string {
   return `<div class="pic-teaser"><canvas data-teaser="${id}" aria-hidden="true"></canvas><b>?</b></div>`;
 }
 
-/** Stars, time and album progress of the win dialog (and of a painted picture seen from the album: `total` 0). */
-export function winHtml(o: { id: number; stars: number; secs: number; mistakes: number; painted: number; total: number }): string {
+/** Stars, time and page of the album in the win dialog (and of a painted picture seen from the album: `of` 0). */
+export function winHtml(o: { id: number; stars: number; secs: number; page: number; done: number; of: number }): string {
   const facts: string[] = [];
-  if (o.secs > 0) facts.push(o.total ? t('win.time', { t: clock(o.secs) }) : t('pic.album.best', { t: clock(o.secs) }));
-  if (o.mistakes >= 0) facts.push(o.mistakes ? t('win.mistakes', { n: o.mistakes }) : t('win.perfect'));
-  const pct = o.total ? Math.max(3, Math.round((100 * o.painted) / o.total)) : 0;
+  if (o.secs > 0) facts.push(o.of ? t('win.time', { t: clock(o.secs) }) : t('pic.album.best', { t: clock(o.secs) }));
   return `<div class="stars small">${[1, 2, 3]
     .map((k) => `<i class="${k <= o.stars ? 'on' : ''}" style="animation-delay:${k * 110}ms">${ICON.star}</i>`)
     .join('')}</div>${facts.length ? `<p class="pic-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}${
-    o.total
-      ? `<div class="pic-album"><span>${esc(t('pic.win.album', { n: o.painted, t: o.total }))}</span><span class="wbar"><i style="width:${pct}%"></i></span></div>`
+    o.of
+      ? `<div class="pic-album"><span>${esc(t('pic.page', { n: o.page }))}</span><span class="pic-dots">${Array.from({ length: o.of }, (_, i) => `<i${i < o.done ? ' class="on"' : ''}></i>`).join(
+          '',
+        )}</span><span>${o.done}/${o.of}</span></div>`
       : ''
   }`;
 }
@@ -73,7 +73,7 @@ function card(s: Save, id: number): string {
   return `<button class="pcard is-lock" data-id="${id}" data-state="locked" data-need="${need}"><span class="pc-lock">${LOCK}</span><span class="pc-name">${esc(t('home.level', { n: need }))}</span></button>`;
 }
 
-/** The album: what is next, then the six collections. */
+/** The album: what is next, then its pages of six. */
 export function albumHtml(s: Save): string {
   const n = painted(s);
   const wait = waiting(s);
@@ -88,14 +88,14 @@ export function albumHtml(s: Save): string {
     const line = next ? t('pic.album.at', { n: needLevel(next) }) : t('pic.album.full');
     head = `<div class="al-next rest"><span class="al-txt"><b>${esc(line)}</b></span></div>`;
   }
-  const sets = SETS.map((name, i) => {
-    const ids = setIds(i);
-    const have = setDone(s, i);
-    return `<section class="al-set${have === ids.length ? ' full' : ''}"><h3><span>${esc(t('pic.set.' + name))}</span><small>${have}/${ids.length}</small><span class="wbar"><i style="width:${Math.round(
+  const pages = Array.from({ length: PAGE_COUNT }, (_, i) => {
+    const ids = pageIds(i);
+    const have = pageDone(s, i);
+    return `<section class="al-set${have === ids.length ? ' full' : ''}"><h3><span>${esc(t('pic.page', { n: i + 1 }))}</span><small>${have}/${ids.length}</small><span class="wbar"><i style="width:${Math.round(
       (100 * have) / ids.length,
     )}%"></i></span></h3><div class="al-grid">${ids.map((id) => card(s, id)).join('')}</div></section>`;
   }).join('');
-  return `<div class="album">${head}<div class="al-total"><span>${esc(t('pic.album.count', { n, t: PICTURE_COUNT }))}</span>${bar}</div>${sets}</div>`;
+  return `<div class="album">${head}<div class="al-total"><span>${esc(t('pic.album.count', { n, t: PICTURE_COUNT }))}</span>${bar}</div>${pages}</div>`;
 }
 
 /** Draws every picture canvas under `root` (and starts the teasers). */

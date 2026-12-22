@@ -3,11 +3,11 @@ declare const process: { argv: string[]; exit(code: number): never };
 // nearly, the same forever), the unlocking, the album and old saves. Run: tsx test/pictures.test.ts
 // `--print` prints the fingerprints for test/pictures-baseline.ts (only before a version is released).
 
-import { openedBetween, painted, picState, setDone, setsComplete, upcoming, waiting } from '../src/album';
+import { openedBetween, pageDone, pagesComplete, painted, picState, upcoming, waiting } from '../src/album';
 import { Board, levelStats, validateLevel } from '../src/board';
 import { totalStars } from '../src/palettes';
 import {
-  PICTURE_COUNT, RESERVE_COUNT, SETS, SET_SIZE, makePicture, needLevel, niceMove, picture, pictures, setIds, unlockedCount,
+  PAGE_COUNT, PAGE_SIZE, PICTURE_COUNT, RESERVE_COUNT, makePicture, needLevel, niceMove, pageIds, picture, pictures, unlockedCount,
 } from '../src/pictures';
 import { mergeSave } from '../src/store';
 import type { Save } from '../src/store';
@@ -47,18 +47,18 @@ if (process.argv.includes('--print')) {
 }
 
 // ---- drawings ----------------------------------------------------------------------------------
-check(PICTURE_COUNT === 60 && SETS.length === 6 && SET_SIZE === 10, '60 pictures in 6 collections of 10');
+check(PICTURE_COUNT === 60 && PAGE_COUNT === 10 && PAGE_SIZE === 6, '60 pictures on 10 pages of 6');
 check(pictures().map((p) => p.key).join(' ') === PICTURE_SHAPES, 'the order of the pictures never changes');
 check(new Set(pictures().map((p) => p.key)).size === 60, 'every picture has its own key');
 for (const id of [...album, ...reserve]) {
   const p = picture(id);
-  check(!!p && p.w <= 16 && p.h <= 20 && p.count >= 100 && p.count === p.cells.filter((c) => c > 0).length, `picture ${id}: a size that fits a phone`);
+  check(!!p && p.w <= 16 && p.h <= 20 && p.count >= (id === 1 ? 60 : 100) && p.count === p.cells.filter((c) => c > 0).length, `picture ${id}: a size that fits a phone`);
   if (p) check(p.colors.every((c) => /^#[0-9A-F]{6}$/i.test(c)) && p.colors.indexOf(p.main) >= 0, `picture ${id}: known colours`);
 }
 check(picture(0) === null && picture(61) === null && picture(-99) === null, 'no picture 0, 61 or -99');
-for (let i = 0; i < SETS.length; i++) {
-  const ids = setIds(i);
-  check(ids.length === 10 && ids.every((id) => (picture(id)?.set ?? -1) === i), `collection ${SETS[i]} has its 10 pictures`);
+for (let i = 0; i < PAGE_COUNT; i++) {
+  const ids = pageIds(i);
+  check(ids.length === 6 && ids.every((id) => (picture(id)?.page ?? -1) === i), `page ${i + 1} has its 6 pictures`);
 }
 
 // ---- texts ---------------------------------------------------------------------------------------
@@ -116,27 +116,28 @@ for (let i = 0; i < SETS.length; i++) {
   }
   const avg = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
   check(avg(free.slice(0, 15)) > avg(free.slice(45)) + 0.05, `pictures get gently harder (free arrows ${avg(free.slice(0, 15)).toFixed(2)} -> ${avg(free.slice(45)).toFixed(2)})`);
-  console.log(`67 boards checked, ${holes} cells without an arrow in all, slowest ${worst} ms`);
+  console.log(`${album.length + reserve.length} boards checked, ${holes} cells without an arrow in all, slowest ${worst} ms`);
 }
 
 // ---- unlocking and album -----------------------------------------------------------------------------
-check([1, 2, 3, 4, 5, 60].map(needLevel).join() === '5,7,9,12,15,180', 'pictures open at levels 5, 7, 9, 12, 15... 180');
-check(unlockedCount(4) === 0 && unlockedCount(5) === 1 && unlockedCount(8) === 2 && unlockedCount(180) === 60 && unlockedCount(999) === 60, 'number of open pictures by level');
-check(openedBetween(4, 5) === 1 && openedBetween(5, 6) === 0 && openedBetween(11, 12) === 4 && openedBetween(30, 30) === 0, 'which win opens a picture');
+check([1, 2, 3, 4, 5, 6, 60].map(needLevel).join() === '3,5,7,9,12,15,177', 'pictures open at levels 3, 5, 7, 9, 12, 15... 177');
+check(unlockedCount(2) === 0 && unlockedCount(3) === 1 && unlockedCount(6) === 2 && unlockedCount(177) === 60 && unlockedCount(999) === 60, 'number of open pictures by level');
+check(openedBetween(2, 3) === 1 && openedBetween(3, 4) === 0 && openedBetween(11, 12) === 5 && openedBetween(30, 30) === 0, 'which win opens a picture');
 {
   const s = mergeSave({ level: 9, stars: { '1': 3 }, pics: { '1': 2, '7': 3 } } as Partial<Save>);
   check(painted(s) === 2, 'a picture got from a friend counts');
   check(waiting(s) === 2 && upcoming(s) === 2, 'the next picture is the first open one that is not painted');
-  check(picState(s, 1) === 'done' && picState(s, 3) === 'open' && picState(s, 4) === 'locked' && picState(s, 7) === 'done', 'states of the album');
-  check(setDone(s, 0) === 2 && setsComplete(s) === 0, 'progress of a collection');
-  for (const id of setIds(0)) s.pics[String(id)] = 1;
-  check(setDone(s, 0) === 10 && setsComplete(s) === 1, 'a complete collection');
-  check(totalStars(s.stars, s.daily.done, s.pics) === 3 + 10, 'picture stars count');
+  check(picState(s, 1) === 'done' && picState(s, 4) === 'open' && picState(s, 5) === 'locked' && picState(s, 7) === 'done', 'states of the album');
+  check(pageDone(s, 0) === 1 && pageDone(s, 1) === 1 && pagesComplete(s) === 0, 'progress of a page');
+  for (const id of pageIds(0)) s.pics[String(id)] = 1;
+  check(pageDone(s, 0) === 6 && pagesComplete(s) === 1, 'a complete page');
+  check(totalStars(s.stars, s.daily.done, s.pics) === 3 + 6 + 3, 'picture stars count');
+  for (const id of [8, 9, 10]) s.pics[String(id)] = 2;
   check(earned(s).has('pic1') && earned(s).has('pic10') && !earned(s).has('pic30'), 'picture trophies');
   check(TROPHIES.filter((t) => t.kind === 'picture').map((t) => t.goal).join() === '1,10,30,60', 'trophies at 1, 10, 30 and 60 pictures');
   const none = mergeSave({ level: 5 } as Partial<Save>);
   for (const id of album) none.pics[String(id)] = 3;
-  check(waiting(none) === 0 && upcoming(none) === 0 && setsComplete(none) === 6, 'a full album');
+  check(waiting(none) === 0 && upcoming(none) === 0 && pagesComplete(none) === 10, 'a full album');
 }
 
 // ---- a save of 2.0.1 ------------------------------------------------------------------------------------
@@ -151,7 +152,7 @@ check(openedBetween(4, 5) === 1 && openedBetween(5, 6) === 0 && openedBetween(11
   };
   const s = mergeSave(JSON.parse(JSON.stringify(old)) as Partial<Save>) as unknown as Record<string, unknown>;
   for (const k of Object.keys(old) as (keyof typeof old)[]) check(JSON.stringify(s[k]) === JSON.stringify(old[k]), `2.0.1 save: ${k} is kept as it was`);
-  check(JSON.stringify([s.pics, s.picBest, s.picSets, s.picSeen, s.born]) === '[{},{},{},0,0]', '2.0.1 save: an empty album, and the whole home screen');
+  check(JSON.stringify([s.pics, s.picBest, s.picPages, s.picSeen, s.born]) === '[{},{},{},0,0]', '2.0.1 save: an empty album, and the whole home screen');
 }
 
 console.log(`${checks} checks`);

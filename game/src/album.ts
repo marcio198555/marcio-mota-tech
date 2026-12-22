@@ -1,10 +1,10 @@
 // 2.1: progress in the album of hidden pictures, worked out from the save (no screen code here).
 
-import { PICTURE_COUNT, SETS, needLevel, setIds, unlockedCount } from './pictures';
+import { PAGE_COUNT, PICTURE_COUNT, needLevel, pageIds, unlockedCount } from './pictures';
 import type { Save } from './store';
 
-/** Hints given for a finished collection. */
-export const SET_HINTS = 5;
+/** Hints given for a finished page. */
+export const PAGE_HINTS = 3;
 
 export type PicState = 'done' | 'open' | 'locked';
 
@@ -44,11 +44,14 @@ export function openedBetween(before: number, after: number): number {
   return id > unlockedCount(before) ? id : 0;
 }
 
-/** Painted pictures of a collection. */
-export function setDone(s: Save, set: number): number {
-  return setIds(set).filter((id) => picStars(s, id) > 0).length;
+/** Painted pictures of a page. */
+export function pageDone(s: Save, page: number): number {
+  return pageIds(page).filter((id) => picStars(s, id) > 0).length;
 }
 
-export function setsComplete(s: Save): number {
-  return SETS.filter((_, i) => setDone(s, i) === setIds(i).length).length;
+/** Finished pages. */
+export function pagesComplete(s: Save): number {
+  let n = 0;
+  for (let i = 0; i < PAGE_COUNT; i++) if (pageDone(s, i) === pageIds(i).length) n++;
+  return n;
 }

@@ -77,6 +77,21 @@ canvas[data-teaser] {
 .pic-album .wbar {
   flex: 1;
 }
+/* one dot for each picture of the page */
+.pic-dots {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+.pic-dots i {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.pic-dots i.on {
+  background: var(--accent-bg, #ffd166);
+}
 .pic-sheet .lines {
   margin: 2px 0 12px;
   font-size: 15px;
@@ -94,6 +109,17 @@ canvas[data-teaser] {
 .pic-sheet .actions > :last-child:nth-child(2),
 .pic-sheet .actions > :nth-child(2):nth-last-child(3) {
   grid-column: 1 / -1;
+}
+
+/* the win: one button after the other, the album as a quiet link */
+.pic-win .actions {
+  grid-template-columns: 1fr;
+}
+.pic-win .actions > .ghost:last-child {
+  min-height: 44px;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
 }
 
 /* the hidden picture, a few arrows already gone */
@@ -163,8 +189,8 @@ html[data-calm='1'] .pic-hero canvas {
 /* a finished collection */
 .pic-strip {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 10px;
   margin: 0 0 14px;
   padding: 14px 8px;
   border-radius: 22px;
@@ -291,7 +317,7 @@ html[data-theme='light'] .al-next {
 }
 .al-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 .pcard {

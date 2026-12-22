@@ -60,7 +60,7 @@ function score(p: Picture, level: Level): number {
     Math.abs(st.freeRatio - target) * 45 +
     short * 16 +
     lopsided * 14 +
-    Math.abs(st.avgLen - (p.id > 0 && p.id <= 12 ? 5.9 : 5.1)) * 3 -
+    Math.abs(st.avgLen - (p.id === 1 ? 6.6 : p.id > 0 && p.id <= 12 ? 5.9 : 5.1)) * 3 -
     late * 9
   );
 }

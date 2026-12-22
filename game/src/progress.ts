@@ -17,8 +17,8 @@ import { calm } from './motion';
 import type { Native } from './native';
 import type { Sfx } from './audio';
 import { totalStars } from './palettes';
-import { painted, setsComplete } from './album'; // 2.1
-import { PICTURE_COUNT, SETS } from './pictures'; // 2.1
+import { painted, pagesComplete } from './album'; // 2.1
+import { PAGE_COUNT, PICTURE_COUNT } from './pictures'; // 2.1
 import { winterDay, winterWins } from './season';
 import { answerText, dailyShareText, levelShareText } from './share'; // 2.1: answerText
 import { statsView, trackStats } from './stats';
@@ -575,7 +575,7 @@ ${section(
   t('pic.home'),
   tile('🖼️', `${painted(this.save)}/${PICTURE_COUNT}`, t('pic.stats.painted')) +
     tile('✨', nf(Object.keys(this.save.pics).filter((k) => this.save.pics[k] >= 3).length), t('pic.stats.perfect')) +
-    tile('📚', `${setsComplete(this.save)}/${SETS.length}`, t('pic.stats.sets')),
+    tile('📚', `${pagesComplete(this.save)}/${PAGE_COUNT}`, t('pic.stats.pages')),
 )}
 ${section(t('rush.name'), tile('⚡', v.rushBest > 0 ? nf(v.rushBest) : '—', t('social.stats.rushbest')) + tile('🔁', nf(v.rushRuns), t('social.stats.rushruns')))}
 ${section(
