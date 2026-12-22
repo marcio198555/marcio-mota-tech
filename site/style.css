@@ -1,0 +1,681 @@
+/* 2.1: landing page of Fletch. Ivory on night, like a board nobody has touched yet; colour arrives with
+   the first finished picture (html.painted, set by demo.ts). Only the Play button is gold from the start. */
+@font-face {
+  font-family: Poppins;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/poppins-700.woff2) format('woff2');
+}
+:root {
+  --night: #0b1026;
+  --deep: #131a3a;
+  --line: #2b3666;
+  --ivory: #f6f1e3;
+  --dust: #b3bbdc;
+  --gold: #ffd166;
+  --gold2: #ffb23e;
+  --sky: #58c4ff;
+  --rose: #ff6b8b;
+  --mint: #5fe3a1;
+  --display: Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --side: max(20px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+/* languages whose letters the font does not have (set by tools/site.py) */
+.plain {
+  --display: var(--text);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  /* arrows that fly off the board must not make the page wider */
+  overflow-x: clip;
+  background: var(--night);
+  color: var(--dust);
+  font: 400 17px/1.55 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+.brand span,
+.play {
+  color: var(--ivory);
+  font-family: var(--display);
+  font-weight: 700;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(31px, 8.9vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0;
+  font-size: clamp(26px, 6.6vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--ivory);
+  text-underline-offset: 0.2em;
+}
+svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.top,
+main,
+footer {
+  width: min(100%, 1160px);
+  margin-inline: auto;
+  padding-inline: var(--side);
+}
+
+/* ---- offer of another language: a bar the visitor can take, close or ignore ---- */
+.suggest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 0 8px;
+  background: var(--ivory);
+  color: var(--night);
+  font-size: 15px;
+}
+.suggest[hidden] {
+  display: none;
+}
+/* on a phone the link alone says it all, on one line */
+@media (max-width: 559px) {
+  .suggest p {
+    display: none;
+  }
+  .suggest a {
+    flex: 1;
+    text-align: center;
+    padding-inline-start: 24px;
+  }
+}
+.suggest a {
+  color: inherit;
+  font-weight: 700;
+  padding-block: 11px;
+}
+.suggest button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.suggest button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- top ---- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+.brand svg {
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+}
+.brand span {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+.k {
+  color: var(--c);
+  transition: color 0.8s ease;
+}
+.langs {
+  position: relative;
+  z-index: 5;
+}
+.langs summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 10px 4px;
+  margin-inline-end: -4px;
+  color: var(--ivory);
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+.langs summary::-webkit-details-marker {
+  display: none;
+}
+.langs summary svg {
+  width: 20px;
+  height: 20px;
+}
+.langs[open] summary svg {
+  transform: rotate(180deg);
+}
+.langs ul {
+  position: absolute;
+  inset-inline-end: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+  margin: 2px 0 0;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--ivory);
+  list-style: none;
+}
+.langs li a {
+  display: block;
+  min-width: 160px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  color: var(--night);
+  text-decoration: none;
+}
+.langs li a:hover {
+  background: #e4dcc6;
+}
+.langs li a[aria-current] {
+  font-weight: 700;
+}
+
+/* ---- hero: the board is the picture of the page ---- */
+.hero {
+  display: grid;
+  padding-block: 8px 56px;
+}
+.demo {
+  position: relative;
+  margin-top: 16px;
+}
+.stage {
+  position: relative;
+  width: min(100%, 48vh, 400px);
+  min-width: 270px;
+  aspect-ratio: 1 / 0.94;
+  margin-inline: auto;
+}
+/* the canvas is larger than the board, so that arrows can fly off it */
+.stage canvas {
+  position: absolute;
+  left: -14%;
+  top: -14%;
+  width: 128%;
+  height: 128%;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage noscript img,
+.stage > img {
+  width: 100%;
+  height: 100%;
+}
+.under {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+}
+.under button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--dust);
+  cursor: pointer;
+}
+.under button[hidden],
+html:not(.js) .under {
+  display: none;
+}
+.under button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.6;
+}
+.under .paused .i-pause,
+.under button:not(.paused) .i-play {
+  display: none;
+}
+.go {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: stretch;
+  gap: 6px;
+  margin-top: 4px;
+  text-align: center;
+  font-size: 15px;
+}
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 8px 34px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--gold), var(--gold2));
+  color: #231700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.play svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  stroke: none;
+}
+.play:active {
+  transform: scale(0.98);
+}
+.app {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 8px;
+  text-align: start;
+  text-decoration: none;
+}
+.app svg {
+  width: 28px;
+  height: 28px;
+}
+.app span {
+  display: grid;
+  line-height: 1.3;
+}
+.app b {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+}
+.app small {
+  font-size: 13.5px;
+  color: var(--dust);
+}
+.lead {
+  margin-top: 26px;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+/* ---- four reasons, framed by the four arrows of the emblem: each one points at the tail of the next ---- */
+.why {
+  --t: 9px;
+  --head: 28px;
+  position: relative;
+  padding: 54px 34px;
+}
+.four {
+  display: grid;
+  gap: 26px 48px;
+  margin-top: 28px;
+}
+.four p,
+.faq p {
+  margin-top: 5px;
+}
+.ar {
+  position: absolute;
+  background: var(--c);
+  transition: background 0.8s ease;
+}
+.ar::before,
+.ar::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+}
+.ar::before {
+  width: calc(var(--t) * 1.9);
+  height: calc(var(--t) * 1.9);
+  border-radius: 50%;
+}
+.ar::after {
+  width: var(--head);
+  height: var(--head);
+}
+.ar-t,
+.ar-b {
+  height: var(--t);
+  left: 8px;
+  right: calc(8px + var(--head));
+}
+.ar-l,
+.ar-r {
+  width: var(--t);
+  top: 38px;
+  bottom: calc(10px + var(--head));
+}
+.ar-t {
+  top: 8px;
+}
+.ar-b {
+  bottom: 8px;
+  left: calc(8px + var(--head) + 26px);
+  right: 38px;
+}
+.ar-r {
+  right: 8px;
+}
+.ar-l {
+  left: 8px;
+  top: calc(38px + var(--head));
+  bottom: 10px;
+}
+.ar-t::before {
+  left: -4px;
+  top: calc(var(--t) * -0.45);
+}
+.ar-t::after {
+  right: calc(var(--head) * -0.9);
+  top: calc((var(--t) - var(--head)) / 2);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.ar-r::before {
+  top: -4px;
+  left: calc(var(--t) * -0.45);
+}
+.ar-r::after {
+  bottom: calc(var(--head) * -0.9);
+  left: calc((var(--t) - var(--head)) / 2);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ar-b::before {
+  right: -4px;
+  top: calc(var(--t) * -0.45);
+}
+.ar-b::after {
+  left: calc(var(--head) * -0.9);
+  top: calc((var(--t) - var(--head)) / 2);
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+.ar-l::before {
+  bottom: -4px;
+  left: calc(var(--t) * -0.45);
+}
+.ar-l::after {
+  top: calc(var(--head) * -0.9);
+  left: calc((var(--t) - var(--head)) / 2);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.k0,
+.ar-l {
+  --c: var(--sky);
+}
+.k1,
+.ar-t {
+  --c: var(--gold);
+}
+.k2,
+.ar-r {
+  --c: var(--rose);
+}
+.k3,
+.ar-b {
+  --c: var(--mint);
+}
+/* nothing has a colour until a picture is painted */
+.js:not(.painted) .k,
+.js:not(.painted) .ar {
+  --c: var(--ivory);
+}
+
+/* ---- video and questions ---- */
+.more {
+  display: grid;
+  gap: 56px;
+  padding-block: 72px;
+}
+.film {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  align-content: start;
+  font-size: 15px;
+}
+.poster,
+.film iframe {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 560px);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--deep);
+}
+.film.tall .poster,
+.film.tall iframe {
+  width: min(100%, 300px);
+  aspect-ratio: 9 / 16;
+}
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster .round {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--ivory);
+  color: var(--night);
+}
+.poster .round svg {
+  width: 38px;
+  height: 38px;
+  fill: currentColor;
+  stroke: none;
+}
+.poster b {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 14px;
+  background: var(--deep);
+  text-align: center;
+  font-size: 17px;
+}
+.faq {
+  max-width: 62ch;
+}
+.faq h3 {
+  margin-top: 26px;
+}
+
+/* ---- 404 ---- */
+.lost {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 18px;
+  min-height: 70vh;
+  padding-block: 9vh 60px;
+}
+.away {
+  width: min(100%, 420px);
+  margin-bottom: 8px;
+  overflow: visible;
+  color: var(--ivory);
+  stroke-width: 9;
+}
+.away circle,
+.away .tip {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ---- end ---- */
+.end {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding-block: 24px 88px;
+  text-align: center;
+}
+footer {
+  width: min(100% - 2 * var(--side), 1120px);
+  padding: 26px 0 calc(34px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+footer a {
+  display: inline-block;
+  padding-block: 10px;
+  margin-inline-end: 14px;
+}
+footer nav a {
+  margin: 0;
+}
+.fine {
+  margin-top: 6px;
+  font-size: 13.5px;
+}
+
+@media (min-width: 900px) {
+  .top {
+    height: 84px;
+  }
+  .hero {
+    grid-template: 'h d' auto 'l d' auto 'g d' 1fr / minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: start;
+    padding-block: 28px 96px;
+  }
+  .hero h1 {
+    grid-area: h;
+    padding-top: 26px;
+    font-size: clamp(44px, 4.9vw, 64px);
+  }
+  .lead {
+    grid-area: l;
+    max-width: 34ch;
+    margin-top: 24px;
+    font-size: 20px;
+  }
+  .demo {
+    grid-area: d;
+    margin: 0;
+  }
+  .stage {
+    width: min(100%, 72vh);
+  }
+  .go {
+    grid-area: g;
+    justify-items: start;
+    margin-top: 34px;
+    text-align: start;
+  }
+  .app {
+    justify-self: start;
+    margin-top: 16px;
+  }
+  .why {
+    --t: 13px;
+    --head: 40px;
+    padding: 92px 88px;
+  }
+  .four {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 72px;
+    margin-top: 44px;
+  }
+  .more {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 96px;
+    padding-block: 110px;
+  }
+  .more:has(.film:not(.tall)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 72px;
+  }
+  .end {
+    padding-block: 30px 130px;
+  }
+  .end h2 {
+    font-size: 56px;
+  }
+}
+@media (hover: hover) {
+  .play:hover {
+    background: linear-gradient(180deg, #ffdb85, #ffbd57);
+  }
+  .app:hover b {
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

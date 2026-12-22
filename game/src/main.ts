@@ -33,7 +33,7 @@ import type { BoardKind, FriendCode } from './challenge';
 import { FIRST_TRANSFER, LAST_TRANSFER, STORE_URL } from './links'; // 2.1
 import { MAX_PICTURE_ID, parseCode } from './challenge'; // 2.1
 import { rushShareText } from './share'; // 2.1
-import { Web, addressCode, cleanAddress } from './web'; // 2.1
+import { Web, addressCode, cleanAddress, keepLanguage } from './web'; // 2.1
 import { streakInfo } from './streak';
 import { winterWins } from './season';
 import { setWinterOpen } from './palettes';
@@ -236,6 +236,7 @@ class Game {
     window.addEventListener('pagehide', () => this.music.setHidden(true)); // 2.0.1 DYNAMIC:
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
+    keepLanguage(this.store); // 2.1: from a translated page of the site
     this.applySettings();
     // 2.1: a play link (the address on the web, an App Link on Android) opens its board at once, before any screen.
     new Web({ store: this.store, startAt: (n) => this.startAt(n) }).start();

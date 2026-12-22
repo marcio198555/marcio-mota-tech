@@ -6,7 +6,7 @@
 
 import { on } from './events';
 import { emblem } from './icons';
-import { t } from './i18n';
+import { detectLanguage, LANGS, t } from './i18n';
 import { appLink, rawCode, FIRST_TRANSFER, LAST_TRANSFER } from './links';
 import type { Store } from './store';
 
@@ -127,6 +127,26 @@ function remember(patch: Memory): void {
     localStorage.setItem(KEY, JSON.stringify({ ...recall(), ...patch }));
   } catch {
     /* storage blocked: the tip may come back, nothing worse */
+  }
+}
+
+/**
+ * Someone who comes from a translated page of the site (/pt/) plays in the language of that page, even
+ * when the browser speaks another one. The page leaves a note (site/page.ts); a language chosen in
+ * Settings wins. Call before the settings are applied.
+ */
+export function keepLanguage(store: Store): void {
+  if (!SITE) return;
+  try {
+    const asked = localStorage.getItem('fletch.hl');
+    if (!asked) return;
+    localStorage.removeItem('fletch.hl');
+    const s = store.data.settings;
+    if (s.lang !== 'auto' || asked === detectLanguage() || !Object.prototype.hasOwnProperty.call(LANGS, asked)) return;
+    s.lang = asked;
+    store.save();
+  } catch {
+    /* storage blocked: the language of the browser, as always */
   }
 }
 
