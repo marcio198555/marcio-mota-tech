@@ -213,4 +213,39 @@ export class Sfx {
     this.tone(660, 0.18, 'sine', 0.35);
     this.tone(440, 0.4, 'sine', 0.35, 0.16);
   }
+
+  // ---- 2.1: hidden pictures ----
+
+  /**
+   * An arrow paints its piece of the picture: a soft mallet note and a stroke of the brush.
+   * The melody climbs with the painted share (0..1); `move` makes it wave a little on the way.
+   */
+  paint(share: number, move: number): void {
+    const k = Math.min(16, Math.round(Math.max(0, Math.min(1, share)) * 13) + [0, 2, 1, 3][move & 3]);
+    const f = BASE * 0.5 * Math.pow(2, Math.floor(k / 5) + SCALE[k % 5] / 12);
+    this.tone(f, 0.55, 'sine', 0.44);
+    this.tone(f * 2, 0.26, 'sine', 0.13);
+    this.tone(f * 4.01, 0.08, 'triangle', 0.07);
+    this.noise(0.17, 0.045, 1100, 4200);
+  }
+
+  /** The tiles close up into one image. */
+  gather(): void {
+    this.noise(0.36, 0.06, 500, 5200);
+    [0, 2, 4, 7, 9].forEach((semi, i) => this.tone(BASE * Math.pow(2, semi / 12), 0.16, 'sine', 0.12, i * 0.055));
+  }
+
+  /** The picture is finished: a warm chord that opens, then a shimmer with the light. */
+  picture(): void {
+    [0, 7, 12, 16].forEach((semi, i) => {
+      const f = BASE * 0.5 * Math.pow(2, semi / 12);
+      this.tone(f, 1.1, 'sine', 0.3, i * 0.012);
+      this.tone(f * 2, 0.5, 'triangle', 0.06, i * 0.012);
+    });
+    [12, 16, 19, 24, 28].forEach((semi, i) => {
+      const f = BASE * Math.pow(2, semi / 12);
+      this.tone(f, 0.55, 'sine', 0.2, 0.12 + i * 0.085);
+      this.tone(f * 2.01, 0.22, 'sine', 0.05, 0.12 + i * 0.085);
+    });
+  }
 }

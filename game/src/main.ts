@@ -7,8 +7,8 @@ import { BoardView, THEMES } from './view';
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
-import { Store } from './store';
-import type { Settings } from './store';
+import { Store, mergeSave } from './store';
+import type { Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
 import { UI } from './ui';
@@ -30,7 +30,9 @@ import { winterEvent } from './season'; // 2.0: journey
 // 2.0.1 PROGRESS
 import { Progress } from './progress';
 import type { BoardKind, FriendCode } from './challenge';
-import { STORE_URL } from './links'; // 2.1
+import { STORE_URL, codeFromUrl } from './links'; // 2.1
+import { PictureMode } from './picture-mode'; // 2.1
+import { PICTURE_THEME, makePicture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { winterWins } from './season';
 import { setWinterOpen } from './palettes';
@@ -99,8 +101,6 @@ class Game {
   private readonly ui: UI;
   private readonly view: BoardView;
   private play: Play | null = null;
-  private attract = 0;
-  private attractBoard: Board | null = null;
   // 2.0: journey
   private backdropFx!: Fx;
   private snowFx!: Fx;
@@ -111,6 +111,8 @@ class Game {
   private readonly progress: Progress;
   /** Friend challenge waiting for its board (kept while that board is restarted). */
   private friend: FriendCode | null = null;
+  /** 2.1: hidden pictures: win, album, home demo. */
+  private readonly pics: PictureMode;
 
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
@@ -123,6 +125,7 @@ class Game {
       openMissions: () => this.click(() => this.openMissions()), // 2.0: journey
       openStats: () => this.click(() => this.openStats()), // 2.0.1 PROGRESS
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
+      openAlbum: () => this.click(() => this.pics.album()), // 2.1
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
       restart: () => this.click(() => this.restart()),
       hint: () => this.hint(),
@@ -171,6 +174,32 @@ class Game {
         if (this.ui.current === 'levels') this.ui.renderLevels(this.store.data, null);
       },
     });
+    // 2.1: hidden pictures
+    this.pics = new PictureMode({
+      store: this.store,
+      ui: this.ui,
+      native: this.native,
+      sfx: this.sfx,
+      view: this.view,
+      progress: this.progress,
+      begin: (id) => this.begin('picture', id, 0),
+      nextLevel: () => void this.next(this.store.data.level),
+      adBreak: () => this.adBreak(),
+      home: () => this.showHome(),
+      showAlbum: () => {
+        this.rushStop();
+        this.play = null;
+        this.stopAttract();
+        this.ui.closeModal(false);
+        this.ui.show('album');
+        this.screenFx();
+      },
+      current: () => this.play,
+      stars: () => this.stars(),
+      trophyName: (tr) => this.trophyName(tr),
+      change: (patch) => this.change(patch),
+      trace: (msg) => this.trace(msg),
+    });
     this.view.onTap = (id, alt) => (alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
       this.native.haptic('tap');
@@ -203,7 +232,10 @@ class Game {
       if (!document.hidden) this.syncNative();
     });
 
-    window.addEventListener('resize', () => this.layout());
+    window.addEventListener('resize', () => {
+      this.layout();
+      if (this.ui.current === 'home') this.homeDemo(); // 2.1: more or less room for the demo picture
+    });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.back();
     });
@@ -230,10 +262,12 @@ class Game {
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
     this.applySettings();
-    this.showHome();
     // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
     window.fletchOpen = (screen: string) => this.openFromOutside(screen);
     const asked = this.native.takeOpen();
+    // 2.1: a brand-new player who came for nothing in particular starts right on level 1.
+    if (this.store.fresh && !asked && !codeFromUrl(location.href)) this.begin('level', 1, 0);
+    else this.showHome();
     if (asked) this.openFromOutside(asked);
   }
 
@@ -259,7 +293,7 @@ class Game {
     const p = this.play;
     let key = '';
     if (scr === 'game' && p) {
-      const th = p.rush ? RUSH_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME; // 2.0.1 DYNAMIC:
+      const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : DAILY_THEME; // 2.0.1 DYNAMIC: (2.1: picture)
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
@@ -269,15 +303,17 @@ class Game {
       bd.classList.add('hidden');
       this.backdropFx.want(false);
     }
-    const flakes = (scr === 'home' || scr === 'levels' || scr === 'daily') && this.winterNow(); // 2.0.1 PROGRESS: daily too
+    const calmStart = !!this.store.data.born && this.store.data.level < 4; // 2.1: nothing extra in the first minutes
+    const flakes = (scr === 'home' || scr === 'levels' || scr === 'daily') && this.winterNow() && !calmStart; // 2.0.1 PROGRESS: daily too
     snow.classList.toggle('hidden', !flakes);
+    snow.classList.toggle('behind', scr === 'home'); // 2.1: on home it falls behind the picture and the cards
     if (flakes) {
       key += `|snow:${mode}`;
       if (key !== this.fxKey) this.snowFx.setMotif('snow', [mode === 'dark' ? '#ffffff' : '#7FA9D6'], 32);
     }
     this.snowFx.want(flakes);
     this.fxKey = key;
-    this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? 'daily' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1 DYNAMIC:
+    this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? 'daily' : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1 DYNAMIC:
   }
 
   private homeInfo() {
@@ -495,7 +531,7 @@ class Game {
   }
 
   private stars(): number {
-    return totalStars(this.store.data.stars, this.store.data.daily.done);
+    return totalStars(this.store.data.stars, this.store.data.daily.done, this.store.data.pics); // 2.1: pictures too
   }
 
   private applySettings(): void {
@@ -547,36 +583,23 @@ class Game {
     this.screenFx();
     this.view.setInteractive(false);
     this.layout();
-    this.view.setDim(this.ui.insets().roomy ? 0.62 : 0.22);
-    this.startAttract();
+    this.homeDemo(true);
     window.setTimeout(() => this.nativeCalm(), 700); // 2.0.1 NATIVE
   }
 
-  /** Behind the home screen, a board quietly solves itself. */
-  private startAttract(): void {
-    this.stopAttract();
-    const lvl = makeLevel(16 + Math.floor(Math.random() * 30), false); // 2.0 PLAY: classic boards behind the home screen
-    const board = new Board(lvl);
-    this.attractBoard = board;
-    this.view.load(lvl, board);
-    this.attract = window.setInterval(() => {
-      if (document.hidden || this.attractBoard !== board) return;
-      const id = board.bestHint();
-      const a = id >= 0 ? board.get(id) : null;
-      if (!a) {
-        this.startAttract();
-        return;
-      }
-      const pr = board.probe(id);
-      board.remove(id);
-      this.view.exit(a, pr.steps);
-    }, 900);
+  /**
+   * 2.1: between the title and the buttons a picture paints itself (see PictureDemo): the poster of the
+   * game, in full colours, or nothing at all when there is no room for it.
+   */
+  private homeDemo(restart = false): void {
+    const roomy = this.ui.insets().roomy;
+    this.view.setDim(roomy ? 1 : 0);
+    if (!roomy) this.pics.demo.stop();
+    else if (restart || !this.pics.demo.running) this.pics.demo.start();
   }
 
   private stopAttract(): void {
-    if (this.attract) window.clearInterval(this.attract);
-    this.attract = 0;
-    this.attractBoard = null;
+    this.pics.demo.stop();
   }
 
   private openLevels(): void {
@@ -726,20 +749,23 @@ class Game {
 
   // ---- playing ------------------------------------------------------------
 
-  /** 2.1: starts a hidden picture board (built by the pictures feature). */
+  /** 2.1: starts a hidden picture board; a number that names no picture (a friend's code) changes nothing. */
   private beginPicture(id: number): void {
-    void id;
-    this.begin('level', this.store.data.level, 0);
+    if (!this.pics.open(id)) {
+      this.friend = null;
+      this.ui.toast(t('social.friend.bad'));
+    }
   }
 
-  private begin(kind: 'level' | 'daily', n: number, day: number): void {
+  /** Starts a board. `n`: level or picture number (2.1), `day`: day of a daily challenge. */
+  private begin(kind: BoardKind, n: number, day: number): void {
     const prev = this.play; // 2.0.1 DYNAMIC: the same board again keeps its zoom
     const same = !!prev && !prev.rush && prev.kind === kind && prev.n === n && prev.day === day;
     this.rushStop(); // 2.0.1 DYNAMIC:
     this.stopAttract();
     this.ui.closeModal(false);
     const special = this.store.data.settings.special !== false; // 2.0 PLAY
-    const level = kind === 'level' ? makeLevel(n, special) : makeDaily(day, special);
+    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? makeLevel(n, special) : makeDaily(day, special);
     const board = new Board(level);
     board.zen = this.store.data.settings.zen; // 2.0 PLAY
     const seen = this.store.data.seen;
@@ -764,15 +790,15 @@ class Game {
     };
     // 2.0.1 PROGRESS: a friend challenge goes with its board (and its restarts), nothing else.
     const fr = this.friend;
-    if (fr && fr.kind === kind && fr.n === (kind === 'level' ? n : day)) {
+    if (fr && fr.kind === kind && fr.n === (kind === 'daily' ? day : n)) {
       this.play.friend = fr;
       this.play.trial = kind === 'level' && n > this.store.data.level;
     } else this.friend = null;
-    this.trace(`begin ${kind} ${kind === 'level' ? n : day}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
+    this.trace(`begin ${kind} ${kind === 'daily' ? day : n}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
     this.screenFx();
-    this.ui.setHud(kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : null);
+    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : null);
     this.ui.setHearts(HEARTS);
     this.ui.setProgress(0);
     this.refreshHints();
@@ -781,7 +807,7 @@ class Game {
     let tip: string | null = null;
     if (this.play.guide) tip = t('tut.1');
     else if (kind === 'level' && n === 2 && !seen.blocked) tip = t('tut.2');
-    else if (level.w >= 12 && !seen.zoom) {
+    else if (level.w >= 12 && !seen.zoom && kind !== 'picture') {
       tip = t('tut.3');
       seen.zoom = true;
       this.store.save();
@@ -852,8 +878,7 @@ class Game {
   private restart(): void {
     const p = this.play;
     if (p && p.rush) this.beginRush(); // 2.0.1 DYNAMIC:
-    else if (p && p.kind === 'picture') this.beginPicture(p.n); // 2.1
-    else if (p) this.begin(p.kind as 'level' | 'daily', p.n, p.day);
+    else if (p) this.begin(p.kind, p.n, p.day);
   }
 
   private refreshHints(): void {
@@ -881,12 +906,14 @@ class Game {
       const now = performance.now();
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
-      this.sfx.note(p.combo);
+      const paint = this.view.paint; // 2.1: on a picture the melody climbs with the painted share
+      if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
+      else this.sfx.note(p.combo);
       this.native.haptic('tap');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
       const tier = Math.min(4, Math.floor(chain / 5) + 1);
-      if (chain >= 5 && chain % 5 === 0) this.sfx.combo(tier - 1);
+      if (chain >= 5 && chain % 5 === 0 && !paint) this.sfx.combo(tier - 1);
       if (p.combo >= 2 && this.store.data.settings.praise !== false) {
         const step = chain % 5 === 0 && chain >= 5;
         this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey
@@ -969,7 +996,9 @@ class Game {
   }
 
   private won(p: Play): void {
+    if (p.kind === 'picture') return this.pics.won(p); // 2.1
     const s = this.store.data;
+    const levelBefore = s.level; // 2.1
     const stars = Math.max(1, 3 - p.mistakes);
     this.trace(`won ${p.kind} ${p.kind === 'level' ? p.n : p.day} stars=${stars}`);
     const secs = Math.max(1, Math.round((Date.now() - p.start) / 1000));
@@ -1003,8 +1032,8 @@ class Game {
     const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
     if (p.kind === 'daily') this.afterDailyWin(); // 2.0.1 NATIVE
-    // Ask for a rating at two happy moments, never more than twice.
-    if (p.kind === 'level' && stars === 3 && ((p.n === 8 && s.seen.review < 1) || (p.n === 25 && s.seen.review < 2))) {
+    // Ask for a rating at two happy moments, never more than twice (2.1: the second one is the third picture painted).
+    if (p.kind === 'level' && stars === 3 && p.n === 8 && s.seen.review < 1) {
       s.seen.review++;
       window.setTimeout(() => this.native.review(), 2600);
     }
@@ -1040,8 +1069,15 @@ class Game {
     const tryIt: ModalAction[] = newest
       ? [{ label: t('win.try'), keepOpen: true, run: () => this.change({ palette: newest.id }) }]
       : [];
+    const quick = p.kind === 'level' && !p.trial && !p.friend ? this.pics.quickWin(p.n, firstWin, stars) : null; // 2.1: first minute
+    const offer = p.kind === 'level' && !p.trial && !quick ? this.pics.offer(levelBefore, s.level) : null; // 2.1: a hidden picture opened
+    if (offer) lines.push(offer.line);
     window.setTimeout(() => {
       if (this.play !== p) return;
+      if (quick) {
+        this.pics.show(quick);
+        return;
+      }
       // 2.0.1 PROGRESS: friend challenge result; the chest moment comes after the win dialog
       if (p.friend) {
         this.ui.modal(this.progress.withChest(this.progress.friendModal(p, stars, secs, lines.slice(2)), chest));
@@ -1054,6 +1090,7 @@ class Game {
           lines,
           actions: [
             { label: t('win.next'), kind: 'primary', run: () => void this.next(p.n + 1) },
+            ...(offer ? [offer.action] : []), // 2.1
             ...tryIt,
             {
               label: t('win.share'),
@@ -1084,7 +1121,7 @@ class Game {
           onDismiss: () => this.showHome(),
         });
       }
-    }, 750);
+    }, quick ? 520 : 750);
   }
 
   private async next(n: number): Promise<void> {
@@ -1441,6 +1478,34 @@ class Game {
     }, delaySeconds * 1000);
   }
 
+  /** 2.1: hooks of the tests, the screenshots and the trailer (window.__g, only with ?debug). */
+  hooks(): Record<string, unknown> {
+    const tap = (id: number) => this.tap(id);
+    return {
+      /** Starts picture `id` (no first card). */
+      picture: (id: number) => {
+        this.store.data.seen.pic = true;
+        this.beginPicture(id);
+      },
+      /** Plays free arrows at once until that share of the picture is painted; 1 ends with the real finale. */
+      solve: (fraction = 1) => this.pics.solve(fraction, tap),
+      /** Plays one arrow every `ms` like a good player. */
+      solveSlow: (ms = 450) => this.pics.solveSlow(ms, tap),
+      album: () => this.pics.album(),
+      /** Changes the save (settings and seen are merged) and goes home. */
+      setSave: (patch: Partial<Save>) => {
+        const d = this.store.data;
+        const settings = { ...d.settings, ...(patch.settings ?? {}) };
+        const seen = { ...d.seen, ...(patch.seen ?? {}) };
+        this.store.replace(mergeSave({ ...d, ...patch, settings, seen }));
+        this.applySettings();
+        this.showHome();
+      },
+      /** The share card as a PNG data URL. */
+      cardUrl: (id: number, stars = 3, secs = 72) => this.pics.cardUrl(id, stars, secs),
+    };
+  }
+
   private offerHints(p: Play): void {
     const ready = this.native.rewardedReady();
     this.ui.modal({
@@ -1480,7 +1545,7 @@ if (root) {
   // Test hooks, only with ?debug in the address: automated tests drive the game,
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.
   if (DEBUG) {
-    (window as unknown as { __g: Game }).__g = game;
+    (window as unknown as { __g: Game }).__g = Object.assign(game, game.hooks()); // 2.1: hooks
     (window as unknown as { __Music: typeof Music }).__Music = Music; // 2.0.1 DYNAMIC: offline music check
     const q = new URLSearchParams(location.search);
     const auto = q.get('autoplay');

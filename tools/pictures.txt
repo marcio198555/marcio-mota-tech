@@ -1,0 +1,1366 @@
+# The hidden pictures of Fletch, drawn by hand cell by cell after the shapes of
+# Noto Emoji (c) Google, Apache License 2.0 (see NOTICE). `python3 tools/pictures.py`
+# checks this file and writes game/src/pictures-data.ts from it.
+#
+# =c #RRGGBB name    a colour of the shared palette and its letter
+# @key mode          a picture: "full" rows, or left halves mirrored ("odd": the last
+#                    column is the middle one, "even": it is repeated)
+# +x,y,c ...         single cells changed after the mirror (highlights, shadows)
+#
+# At most 16 x 20 cells. The order is the unlock order and must never change once a
+# version is out (the number of a picture is its id); one picture of each collection in turn:
+# Animals, Treats, Garden, Sea, Journey, Party. Pictures under "# reserve" are not in the
+# album: they paint themselves behind the home screen.
+
+=k #2A304E ink
+=K #4A5276 slate dark
+=d #646F92 slate
+=s #8E9ABA steel
+=u #B3BFDA cool grey
+=v #D8E1F2 cool light
+=w #FFFFFF white
+=R #B3203C red dark
+=r #EE3E42 red
+=e #FF7F72 coral
+=O #DE5B1C orange dark
+=o #FF8629 orange
+=a #FFB04A amber
+=Y #F2A51C gold
+=y #FFCD38 yellow
+=l #FFEC9C lemon
+=c #FFF3D9 cream
+=t #F4D3A0 sand
+=T #D6A56C sand dark
+=n #C08350 light brown
+=b #9A5C38 brown
+=B #693C2C dark brown
+=h #B5E352 lime
+=g #62C746 green
+=G #2F9A45 green dark
+=H #1E6E45 forest
+=q #7EF0DC aqua
+=Q #27B3A6 teal
+=i #CDEFFF ice
+=I #79CCFF sky
+=z #3194F2 blue
+=Z #2263C8 blue dark
+=x #2B4587 navy
+=L #FFD0DC blush
+=p #FF9DC2 pink
+=P #EE4F97 hot pink
+=m #B32B73 plum
+=X #D3BDFF lavender
+=V #9C6EF3 violet
+=W #6B42C6 violet dark
+
+# 1 Animals
+@fox odd
+.B.....
+.BB....
+.oao...
+.oaaooo
+.oooooo
+ooooooo
+ookkooo
+Ookkooo
+wwOoooo
+wwwOooo
+.wwwwoo
+..wwwkk
+...vwwk
+.....vv
+
+# 2 Treats
+@watermelon even
+Gleeeeee
+Gleeeeee
+Gleeeeee
+Ggleeeee
+.Gleeeee
+.Ggleeee
+..Ggleee
+..Ggglle
+...GGggl
+.....GGG
++3,1,k +7,2,k +13,2,k +5,4,k +10,4,k +8,6,k +10,0,. +11,0,. +12,0,. +11,1,.
+
+# 3 Garden
+@bee full
+.......iii......
+......iiiii.ii..
+...KK.iIiiiiiii.
+.KK.K.iiIiiIiii.
+..K.K..iIiIiIi..
+..yyyyyKyyKyy...
+.yyyyyyKyyKyyK..
+.yykkyyKyyKyyK..
+.yykkyyKyyKyyKKK
+.yyyyyyKyyKyyK..
+.ppyyyyKyyKyyK..
+..yyyyYKYYKYY...
+...YYYYKYYKY....
+.....K..K..K....
+
+# 4 Sea
+@whale full
+....I..I........
+....IIII........
+.....II.....z..z
+.....II.....zzzz
+.....I.......zz.
+...zzzzzz....zz.
+..zzzzzzzzz.zzz.
+.zzzzzzzzzzzzzz.
+.zzkkzzzzzzzzzz.
+zzzkkzzzzzzzzz..
+zzzzzzzzZzzzzz..
+ccccczzzZZzzz...
+.ccccccZZZzz....
+..ccccccZZ......
+
+# 5 Journey
+@rocket odd
+......r
+.....rr
+....rrr
+....rrr
+...wwww
+...wwww
+...wdII
+...wdIi
+...wdII
+...wwdd
+..rwwww
+.rrwwww
+rrrvwww
+rrRvvvv
+rR.dddd
+...yyyy
+...oyll
+....oyl
+.....oy
+......o
++9,4,v +9,5,v +9,6,v +9,7,v +9,8,v +9,9,v +9,10,v +9,11,v +9,12,u +9,13,u +8,13,u
+
+# 6 Party
+@crown odd
+.......e
+.......y
+e..e..yy
+y..y..yy
+yy.yy.yy
+yyyyyyyy
+yyylyyyl
+yyyyyyyr
+yyQyyyrr
+yQqQyrre
+yyQyyyrr
+yyyyyyyr
+YYYYYYYY
+yyyyyyyy
+.YYYYYYY
+
+# 7 Animals
+@catface odd
+.y......
+.yy.....
+.ypy....
+.yppyyoy
+.yyyyyoy
+yyyyyyyy
+yyykkyyy
+oyykkyyy
+yyykkyyy
+oppyyyyp
+yyyyykyk
+.yyyyyky
+.YYyyyyy
+...YYYYY
++3,6,w +10,6,w
+
+# 8 Treats
+@strawberry even
+......G
+...G.GG
+..GGGGG
+...rrGG
+..errrr
+.errrrr
+rrrlrrr
+rrrrrrl
+rrrrrrr
+rlrrrrr
+rrrrlrr
+.rrrrrr
+.rrrrrr
+..rrlrr
+...rrrr
+....rrr
+......r
++13,8,R +13,9,R +13,10,R +12,11,R +12,12,R +12,10,R +11,13,R +11,12,R +10,14,R +10,13,R +9,15,R +9,14,R +11,4,r +12,5,r +13,7,R
+
+# 9 Garden
+@tulip odd
+...P..P
+..PPP.P
+..pPPPp
+..ppPpp
+..ppppp
+..ppppp
+..ppppp
+..Ppppp
+...Pppp
+....PPP
+......G
+G.....G
+gG....G
+ggG...G
+.ggG..G
+.gggG.G
+..gggGG
+...gggG
+....ggG
+
+# 10 Sea
+@fish full
+.....ooooo......
+....ooooooo.....
+..ooowwooowwo...
+.oooowwooowwo.oo
+.owkowwkoowwkooo
+ookkowwkoowwkooO
+oookowwkoowwkooO
+oooookwwkowwkooO
+.OoooowwooowwoOO
+..OoooowoooowO.O
+...OOooooooO....
+.....OOO.OO.....
+
+# 11 Journey
+@car full
+.....rrrrrrr....
+....rIIIrIIIrr..
+...rIiIIrIiIIrr.
+..rrIIIIrIIIIIrr
+.rrrrrrrrrrrrrrr
+lrrrrrrrrrwwrrrr
+lrrrrrrrrrrrrrre
+rrRkkRrrrrRkkRrr
+RRksskRRRRksskRR
+..kssk....kssk..
+...kk......kk...
+
+# 12 Party
+@trophy odd
+..yyyyyy
+yyylyyyy
+y.ylyyyO
+y.ylyOOO
+y.ylyyOO
+yyylyyOy
+.yyylyyy
+...ylyyy
+...yylyy
+....YYyy
+.....YYy
+......YY
+......yy
+.....yyy
+...BBBBB
+...BByyy
+..BBBBBB
+
+# 13 Animals
+@panda odd
+.KKK....
+KKKKKwww
+KKKKwwww
+KKwwwwww
+.wwwwwww
+wwwKKKww
+wwKKKKww
+wwKkkKww
+wwKkkwww
+wwKKwwkk
+vwwwwwwk
+vwwwwkwk
+.vwwwwkw
+.uvwwwww
+...uuuuu
++3,7,w +10,7,w
+
+# 14 Treats
+@donut even
+....pppp
+..pppppp
+.ppppppp
+.pppppmm
+ppppmm..
+ppppT...
+ppppTT..
+ppppppTT
+pppppppp
+appppppp
+aappappp
+.aaaapaa
+.YYaaaaa
+...YYYYY
++5,1,y +10,2,I +3,3,V +12,4,y +2,6,w +13,6,h +4,8,I +10,8,r +7,9,h +12,9,V +2,4,r +8,1,w
+
+# 15 Garden
+@mushroom even
+.....rrr
+...rrrww
+..rrrrww
+.rrwwrrr
+.rwwwrrr
+rrrwwrrw
+rrrrrrww
+rwrrrrww
+Rwwrrrrw
+.RRrrrrr
+...RRRRR
+....Tccc
+....Tccc
+....tccc
+...ttccc
+...TTttt
+
+# 16 Sea
+@turtle full
+......HHHHHH....
+....HHGGGGGGHH..
+...HGGHHGGHHGGH.
+...HGHGGHHGGHGH.
+.gggHGGGHHGGGHHH
+gggggHGGHHGGHGGH
+gkggkgHHHHHHHHHH
+gkggkghhhhhhhhg.
+gggggghhhhhhhggg
+gRRRggggggggggg.
+.gggggg....ggg..
+..hh.gg....ghh..
+
+# 17 Journey
+@ufo odd
+.....qqq
+....qqqq
+...qqggg
+...qgkgg
+...qgkgg
+..sssggg
+.suuuuuu
+suuuuuuu
+dsyssyss
+.ddddddd
+...ddddd
+....llll
+....llll
+...lllll
+...lllll
+..llllll
+..llllll
++5,1,w +4,2,w
+
+# 18 Party
+@snowman odd
+...KKKKK
+...KKKKK
+...KKKKK
+...rrrrr
+.KKKKKKK
+...wwwww
+..wwwwww
+..wwwkww
+..wwwwwo
+..wwkwww
+...wwkkk
+..rrrrrr
+...rrrRR
+b.wwwwww
+bbwwwwwk
+.bwwwwww
+.wwwwwwk
+.wwwwwww
+.vwwwwww
+..uuuuuu
++8,8,o +9,8,o +9,13,r +10,13,r +9,14,r +10,14,r +10,15,R
+
+# 19 Animals
+@frog odd
+..ggg...
+.ggggg..
+.gkkgg..
+.gkkgggg
+.gkkgggg
+gggggggg
+gggggggg
+ppgggggg
+ggRggggg
+gggRRRRR
+.gggeeee
+.hhhgggg
+...hhhhh
++2,2,w +11,2,w
+
+# 20 Treats
+@cherries full
+......GGGG....
+....GGgggGGG..
+...GGggGGGGGG.
+...bGGGGGGG...
+...bb.........
+...bbbb.......
+..bb..bbb.....
+..b.....bb....
+..b......b....
+.rbrr...rbrr..
+rrrrrr.rrrrrr.
+rLrrrrRrLrrrrR
+rerrrrRrerrrrR
+rrrrrRRrrrrrRR
+RrrrRR.RrrrRR.
+.RRRR...RRRR..
+
+# 21 Garden
+@ladybug odd
+..K.....
+..KK....
+...K.KKK
+...KKKKK
+....KwKK
+....KKKK
+K..rrrrK
+KKrrrrrK
+.rrKKrrK
+.rrKKrrK
+KrrrrrrK
+KrrrrKrK
+.rrrrrrK
+.rKKrrrK
+.RKKrrrK
+KKRrrKrK
+K..RRrrK
+.....RRK
++3,7,e +2,8,e
+
+# 22 Sea
+@crab even
+..rr....
+.rrrr...
+rrr.r...
+rrrr.ww.
+.rrr.wk.
+..R..oo.
+..RRoooo
+...ooooo
+rrrooooo
+r..oaooo
+.rrooooo
+rr.ooook
+.rrOoooo
+rr..OOOO
+
+# 23 Journey
+@house odd
+.......O
+......Oo
+.....Ooo
+....Oooo
+...Ooooo
+..Oooooo
+.Ooooooo
+OOOOOOOO
+.ccccccc
+.cyyyccc
+.cylycbb
+.cyyycbb
+.cnnncbb
+.cccccbb
+GgGggcbb
+gGgGgsss
++11,1,n +12,1,n +11,2,n +12,2,n +11,3,b +12,3,b +12,4,b +8,12,y
+
+# 24 Party
+@gift even
+..PP....
+.PPPP...
+.PpPPP.P
+.PPpPPPP
+..PPPPPP
+....PPPP
+zzzzzzPP
+zIIIIIPp
+zzzzzzPP
+.zzzzzPp
+.zIzzzPp
+.zzzzzPp
+.zzzIzPp
+.zzzzzPp
+.zIzzzPp
+.zzzzzPp
+.ZZZZZmP
+
+# 25 Animals
+@koala odd
+..sss...
+.sssss.u
+sspppuuu
+ssppuuuu
+sspuuuuu
+.ssuuuuu
+..ukkuuu
+..ukkukk
+..uuuukk
+..LLuukk
+..uuuukk
+...uuuuk
+...suuuu
+....ssss
+
+# 26 Treats
+@burger even
+....oooo
+..ooocoo
+.ooooooo
+.oocoooo
+oooooooo
+YOOOOOOO
+hhghhhgh
+ghhghhhg
+rrrrrrrr
+yyyyyyyy
+BByyBBBB
+BBByBBBB
+BBBBBBBB
+aaaaaaaa
+Yaaaaaaa
+.YYYYYYY
++9,2,c +12,3,c +6,4,c
+
+# 27 Garden
+@cactus full
+.....PPP.....
+.....PyP.....
+....ghggG....
+....ghggG....
+.gg.ghggG....
+.ghGghggG....
+.ghGghggG.gg.
+.ghGghggG.hgG
+.ghgghggG.hgG
+.gggghggGghgG
+..GGghggGgggG
+....ghggGGGG.
+....ghggG....
+....ghggG....
+.nnnnnnnnnnn.
+.nOOOOOOOOOb.
+..nOOOOOOOb..
+..nOOOOOOOb..
+..nOOOOOOOb..
+...nbbbbbb...
+
+# 28 Sea
+@octopus odd
+....VVVV
+..VVVVVV
+.VVXXVVV
+.VXXVVVV
+.VVVVVVV
+.VVkkVVV
+.VVkkVVV
+.VVVVVVV
+.VppVkVV
+..VVVVkk
+W.VVVVVV
+VWVVVVVV
+VVVVWVVW
+.VVWVVW.
+...VV.VV
+..WV..V.
+
+# 29 Journey
+@train full
+...uuu.uu.......
+..uuuuuuus......
+...uss..........
+..KKKK..rrrrrrrr
+...KK....rrrrrr.
+...KK.YY.rIIIIr.
+..GGGGGGGrIiIIr.
+.GGhGGYGGrIIIIr.
+.GhGGGYGGrrrrrr.
+.GGGGGYGGrrrrrr.
+.GGGGGYGGrRRRRr.
+KKKKKKKKKKKKKKKK
+rrrr.rrr..rrrrr.
+rkkrrkkrrrrkkrrr
+rkkrrkkrrrrkkrrr
+.rr..rr...rrrrr.
+
+# 30 Party
+@teddy odd
+.bb.....
+bnnb.bbb
+bnnbbbbb
+.bbbbbbb
+.bbkbbbb
+.bbkbttt
+.bbbttkk
+..bbtttk
+...bbttt
+...PP.PP
+.bbPPPPm
+bbbPPbPP
+bbbbbttt
+.bbbbttt
+..bbbttt
+..bbbttt
+.nnnbbtt
+bnTnbbbb
+bnnnbb..
+
+# 31 Animals
+@rabbit odd
+..ww...
+.wpw...
+.wpw...
+.wpw...
+.wppw..
+.wppw..
+.vwpw..
+..wwwww
+.wwwwww
+wwwwwww
+wwkkwww
+wwkkwww
+wwkkwww
+vppwwwP
+vwwwwkw
+uvwwwwk
+.uvwwww
+..uuuuu
++2,10,w +9,10,w
+
+# 32 Treats
+@icecream full
+.....L.....
+....Lp.....
+....Lpp....
+...Lppp....
+...LpppP...
+...PPPPP...
+..LppppP...
+..LLppppP..
+..PPPPPPP..
+.LpppppppP.
+.LLppppppP.
+.PPPPPPPPP.
+LLppppppppP
+.PPPPPPPPP.
+.YaYaYaYaY.
+.aYaYaYaYa.
+..YaYaYaY..
+..aYaYaYa..
+...YaYaY...
+....aYa....
+
+# 33 Garden
+@sunflower odd
+.......y
+...y..yy
+...yyYyy
+.yyyYyYy
+..yYYBBB
+.yYBBBbB
+yyYBbBBb
+.yYBBbBB
+yyYBbBBb
+.yYBBBbB
+..yYYBBB
+.yyyYyYy
+...yyYyy
+...y..yy
+.......G
+.gg....G
+..ggg..G
+...ggGGG
+......GG
+.......G
+
+# 34 Sea
+@penguin odd
+.....xxx
+....xxxx
+...xxxxx
+...xwwxx
+...wwwwx
+...wkkww
+...wkkwo
+..xwwwoo
+..xppwwo
+.xxxwwww
+.xxwwwww
+xxxwwwww
+xxxwwwww
+x.xwwwww
+..xwwwww
+..xxwwww
+...xvwww
+...oovvv
+..oooo..
+
+# 35 Journey
+@plane odd
+.......w
+......ww
+......dd
+......ww
+......ww
+......ww
+...s..ww
+...szzww
+..zzzzww
+.zzzzzww
+zzzzzzww
+zzzZ..ww
+zZ....ww
+......ww
+....zzww
+..zzzzww
+..zz..wr
+.......r
++8,1,u +8,3,u +8,4,u +8,5,u +8,6,u +8,7,u +8,8,u +8,9,u +8,10,u +8,11,u +8,12,u +8,13,u +8,14,u +8,15,u +8,16,u
+
+# 36 Party
+@bell odd
+..rrr...
+..rRrrrr
+..rrr.rR
+......yy
+....yyyy
+...yyyyy
+...yyyyy
+..yyyyyy
+..yyyyyy
+..yyyyyy
+..yyyyyy
+.yyyyyyy
+.yyyyyyy
+yyyyyyyy
+YYYYYYYY
+.....bbb
+......bb
++5,5,l +5,6,l +4,7,l +4,8,l +4,9,l +4,10,l +3,11,l +11,6,Y +11,5,Y +12,7,Y +12,8,Y +12,9,Y +12,10,Y +13,11,Y +13,12,Y +12,11,Y
+
+# 37 Animals
+@dogface odd
+...ccccc
+.bbccccc
+bbbbcccc
+bbbbcccc
+bbbbcccc
+bbbckkcc
+Bbbckkcc
+Bbbckkcc
+.BBcccck
+...ccckk
+..tcccck
+..tcckck
+...tcckk
+....tccP
+......cP
++4,5,w +9,5,w +10,4,n +9,4,n +8,5,n +11,5,n +8,6,n +11,6,n +8,7,n +11,7,n +10,8,n +9,8,n
+
+# 38 Treats
+@cupcake odd
+.......r
+......rr
+......rr
+.....LLL
+....LLpp
+...LLppp
+...PPPPP
+..LLpppp
+.LLppppp
+.PPPPPPP
+LLpppppp
+Lppppppp
+PPPPPPPP
+.zIIzIIz
+.zIIzIIz
+.zIIzIIz
+..zIzIIz
+..zIzIIz
++7,1,L +5,5,y +9,4,I +4,8,h +8,8,y +11,8,V +3,11,I +7,11,r +11,11,h
+
+# 39 Garden
+@rose full
+...rrrRrrr...
+..rRRRrrrrr..
+.rRrrrRRRrrr.
+.rRrRRrrrRrr.
+rrRrrRRRrRrrr
+rrrRrrrrrRrrr
+rrrrRRRRRrrrr
+rrrrrrrrrrrrR
+.rrrrrrrrrrR.
+.rrrrrrrrrRR.
+..rrrrrrrRR..
+..GRrrrrRRG..
+..GGRRRRRGG..
+.GG.GGGGG.GG.
+.G....G....G.
+......G......
+.ggg..G......
+..GggGG.ggg..
+...GGGGggG...
+......GGG....
+
+# 40 Sea
+@sailboat full
+.......s.......
+......rsw......
+.....rrsww.....
+.....rrsww.....
+....rrrswww....
+....cccswww....
+...ccccswwww...
+...rrrrswwww...
+..rrrrrswwwww..
+..cccccsvwwww..
+.ccccccsvvvvvv.
+.......s.......
+bnnnnnnnnnnnnnn
+.bnnnnnnnnnnnb.
+..bbbbbbbbbbb..
+zIzzzIzzzIzzzIz
+.zzIzzzIzzzIzz.
+
+# 41 Journey
+@bus full
+..rrrrrrrrrrrr..
+.rrrrrrrrrrrrrr.
+.rIIrIIrIIrIIrr.
+.rIIrIIrIIrIIrr.
+.rIIrIIrIIrIIrr.
+.rrrrrrrrrrrrrr.
+.rwwwwwwwwwwwwr.
+.rrrrrrrrrrrrrr.
+.rIIrIIrIIrdddr.
+.rIIrIIrIIrdIdr.
+.rIIrIIrIIrdIdr.
+.rrrrrrrrrrdIdr.
+lrrrrrrrrrrdddre
+RRkkkRRRRRRkkkRR
+..kskd....dksk..
+..kkk......kkk..
+
+# 42 Party
+@santa odd
+....rrrr
+..rrrrrr
+.rrrrrrr
+.rrrrrrr
+wwwwwwww
+wwwwwwww
+.ttttttt
+.twwwttt
+wttkkttt
+wttkkttt
+wLLttttp
+wwwtwwwp
+wwwwwwww
+wwwwwwRR
+.wwwwwwR
+.wwwwwww
+..wwwwww
+...vwwww
+.....vvv
+
+# 43 Animals
+@unicorn full
+..V.............
+..IV...w........
+...hI..wv.PPP...
+...yh.wwvPPPPP..
+....ywwwvPpPPPP.
+...PPwwwwPPppPP.
+..PPwwwwwwPPppPP
+...wwkkwwwPPPpPP
+..wwwkkwwwwPPPPP
+.wwwwwwwwwwPPpPP
+LLwwwwwwwwwPPpPP
+LLLwwwwvwwwwPPPP
+LmLLwwvvwwwwPpPP
+.LLL..vwwwwwPpPP
+......vwwwwwwPPP
+.....vwwwwwwwPP.
+.....vwwwwwwwwP.
+....vvwwwwwwwww.
+
+# 44 Treats
+@avocado odd
+.....HH
+....Hgg
+...Hghh
+...Hhll
+..Hghll
+..Hhlll
+.Hghlll
+.Hhllbb
+Hghlbbb
+Hhllbbb
+Hhllbbb
+Hhllbbb
+Hghllbb
+.Hhllll
+.Hghhll
+..HHggg
+....HHH
++5,8,n +5,9,n +6,8,n
+
+# 45 Garden
+@palm full
+.....GGG...GG...
+..GGGggGG.GGGGG.
+.GGgggGGGGGggGGG
+GGgGGGGGGGGGGgGG
+Gg.GggGGBGggGG.G
+G.GGgGGBbBGGgG..
+..Gg.G.nb..GgGG.
+.GG....nb...GgG.
+.G.....nB....GG.
+.......nb.....G.
+......nb........
+......nb........
+......nB........
+.....nnb........
+.....nbb........
+...ttttttttt....
+.ttttttTttttTtt.
+zzIzzzzIzzzzIzzz
+.zzzIzzzzIzzzzz.
+
+# 46 Sea
+@dolphin full
+........zz......
+.......zzz......
+....zzzzzz......
+..zzzzzzzzzz....
+.zzzzzzzzzzzz...
+.zzkkzzzzzzzzz..
+zzzkkzzzzzzzzzz.
+zzzzzzzzzzzzzzz.
+zzwwwwwzzzzzzzzz
+ZZwwwwwwZZwwzzzz
+...wwwwZZZwwwzzz
+......ZZZ...wzzz
+......ZZ.....zzz
+.............zzz
+...........zzzzz
+..........zzzzzz
+..........zz..zz
+
+# 47 Journey
+@camera full
+...ss.......rr..
+..ssss..ddd.rr..
+uuuuuuuuuuuuuuuu
+uvvvvvvvvvvvvylu
+uuuuuuKKKKuuuuuu
+bbbbbKssssKbbbbb
+bnnnKsdzzdsKnnnb
+bnnnKszIizsKnnnb
+bnnnKszIzzsKnnnb
+bnnnKsdzzdsKnnnb
+bnnnbKssssKbnnnb
+bbbbbbKKKKbbbbbb
+uuuuuuuuuuuuuuuu
+
+# 48 Party
+@tree odd
+.......y
+......yy
+.......y
+......gg
+.....ggg
+....gggg
+.....ggg
+....gggr
+...ggggg
+..gggggg
+....yggg
+...ggggg
+..ggggzg
+.ggggggg
+...ggggg
+..grgggg
+.gggggyg
+gggggggg
+.......b
+......bb
+
+# 49 Animals
+@lion odd
+....BBBB
+..BBbbbb
+.Bbbbbbb
+.Bbbbbbb
+Bbyybbbb
+Bbyoyyyy
+Bbyyyyyy
+Bbykkyyy
+Bbykkyyy
+Bbykkycc
+Bbyyyckk
+Bbbyycck
+.Bbyyckc
+.Bbbyccc
+..Bbbbcc
+..BBbbbb
+....BBBB
++3,7,w +10,7,w
+
+# 50 Treats
+@apple odd
+.......B
+.......B
+...rrr.B
+.rrrrrrR
+.rrrrrrr
+rrrrrrrr
+rrrrrrrr
+rrrrrrrr
+rrrrrrrr
+rrrrrrrr
+.rrrrrrr
+.rrrrrrr
+..rrrrrr
+...rrrrr
+....rrr.
++9,0,g +10,0,g +11,0,g +8,1,g +9,1,g +10,1,G +8,2,G +9,2,G +2,5,w +2,6,w +3,4,w +2,4,e +3,5,e +2,7,e +14,6,R +14,7,R +14,8,R +14,9,R +13,10,R +13,11,R +12,12,R +11,13,R +10,14,R +13,9,R +12,11,R +11,12,R +9,14,R
+
+# 51 Garden
+@leaf odd
+.......r
+......rr
+......ro
+...r.rro
+...rrrro
+....rrro
+r.r.rrro
+rrrrrroo
+rroorroo
+.rroooro
+.rrrooao
+rrooooao
+.rrrraoo
+...r.rrr
+.......B
+.......B
+.......B
+
+# 52 Sea
+@shell odd
+.....LL.
+...LLpLL
+..LLpLLp
+.LLpLLpL
+.LpLLpLL
+LLpLpLLp
+LpLLpLLp
+LLpLLpLp
+.LpLLpLp
+.PLpLpLp
+..PLpLpL
+...PLpLp
+....PPLp
+.....PPP
+...PPPPP
+
+# 53 Journey
+@tractor full
+........ggggggg.
+.KK.....gIIgIIg.
+..K.....gIIgIIg.
+..K.....gIIgIIg.
+..K.....gIIgIIg.
+.gggggggggggggg.
+yggggggggkkkkkgg
+yggGGGggkkkkkkkg
+gggGGGgkkyyyykkk
+gkkkkggkkyOOykkk
+kkyykkGkkyOOykkk
+kyOOykGkkyyyykkk
+kkyykk.kkkkkkkk.
+.kkkk...kkkkkk..
+
+# 54 Party
+@cake odd
+...o...o
+...y...y
+...w...I
+...z...w
+.wwwwwww
+wwwwwwww
+wwpwwwpw
+wpppwppp
+pppppppp
+Pppppppp
+cccccccc
+pppppppp
+pPpppPpp
+Pppppppp
+PPPPPPPP
+ssssssss
+
+# 55 Animals
+@owl odd
+bb......
+bbbb...b
+.bbbbbbb
+.baaaaba
+baawwaaa
+bawwwwaa
+bawkkwaa
+bawkkwaO
+baawwaOO
+.bbaaaaO
+BBbttttt
+BBbtTttT
+BBbttttt
+BBbTttTt
+.BBttttt
+..Bbtttt
+...Bbbbb
+...YY...
+
+# 56 Treats
+@pineapple odd
+.....G
+...G.G
+.G.GGg
+.GGGgg
+G.GGgg
+GGGgGg
+.GGGgg
+..GGGg
+...yyy
+..yYyy
+.yyyYy
+.YyyyY
+yyYyYy
+yyyYyy
+yyYyYy
+.YyyyY
+.yyyYy
+..YyyY
+...YYY
+
+# 57 Garden
+@clover odd
+...ggg..
+...gggg.
+..ggggg.
+ggghhgg.
+ggghggg.
+gggggggG
+.ggggGGG
+....GGGG
+.ggggGGG
+gggggggG
+ggghggg.
+ggghhgg.
+..ggggg.
+...gggg.
+...ggg..
+........
+........
++7,10,G +7,11,G +7,12,G +7,13,G +7,14,G +7,15,G +8,15,G +8,16,G +9,16,G
+
+# 58 Sea
+@ship full
+.....rr...rr....
+.....ww...ww....
+.....rr...rr....
+.....rr...rr....
+...wwwwwwwwwww..
+...wzzwzzwzzww..
+..wwwwwwwwwwwwv.
+..wzzwzzwzzwzzw.
+..wwwwwwwwwwwww.
+rrrrrrrrrrrrrrrr
+xxxxxxxxxxxxxxxx
+.xxwxxwxxwxxwxx.
+.xxxxxxxxxxxxx..
+IzzIzzzIzzzIzzzI
+zzzzIzzzIzzzIzz.
+
+# 59 Journey
+@castle even
+..r.....
+..r....r
+.rrr...r
+.rrr..rr
+rrrrr.rr
+.uuu.rrr
+.uku..uu
+.uuu..uk
+.uuu..uk
+.uuuu.uu
+.uuuuuuu
+.suuusuu
+.uuuuuuu
+.uuuuuBB
+.usuuBBB
+.uuuuBBB
+.uuusBBB
+suuuuBBB
+
+# 60 Party
+@gem odd
+...iiiii
+..iwiiiI
+.iwiiiII
+iiiiiIII
+zzzzzzzz
+zIIIiwww
+.zIIiwww
+..zIIiww
+...zIiww
+....zIiw
+.....zIw
+......zI
+.......z
++11,1,I +12,2,I +13,3,I +10,2,I +11,3,I +12,3,I +10,3,z +11,2,z
+
+# reserve
+@robot odd
+.......r
+.......r
+......dd
+..uuuuuu
+.uuuuuuu
+.ussssss
+rusqqsss
+rusqqsss
+rusqqsss
+.ussssss
+.uskkkkk
+.usskkkk
+.uuuuuuu
+...ddddd
+
+# reserve
+@mug full
+...u...u.......
+..uu..uu.......
+..u...u........
+..uu..uu.......
+rrrrrrrrrrr....
+rBBBBBBBBBr....
+rrrrrrrrrrrrrr.
+rrrrrrrrrrr..rr
+rerwwrwwrrr...r
+rewwwwwwwrr...r
+rewwwwwwwrr...r
+rerwwwwwrrr..rr
+rrrrwwwrrrrrrr.
+rrrrrwrrrrr....
+.rrrrrrrrr.....
+.RRRRRRRRR.....
+
+# reserve
+@ghost odd
+....wwww
+..wwwwww
+.wwwwwww
+.wwwwwww
+.wwkkwww
+.wwkkwww
+.wwkkwww
+.wppwwkk
+.wwwwwkk
+.wwwwwww
+wwwwwwww
+wvwwwwww
+.vwwwwww
+.vwwwwww
+.uwwuwww
+..w..www
+.....u..
+
+# reserve
+@teapot full
+.......yy.......
+.......yy.......
+.....zzzzzz.....
+...zzzzzzzzzz...
+zz.wwwwwwwwww.zz
+.zzzzzzzzzzzzzzz
+.zzIIzzwwzzzz.zz
+.zzIzzwyywzzz.zz
+..zzzzwyywzzz.zz
+..zzzzzwwzzzzzz.
+...zzzzzzzzzz...
+....zzzzzzzz....
+.....ZZZZZZ.....
+
+# reserve
+@soccer even
+.....www
+...wwwww
+..wwwwwk
+.wwwwwkk
+.kwwwwkk
+wkkwwwwk
+wkkwwwww
+wkwwwwww
+wwwwwwww
+wwwwkkww
+.wwkkkww
+.wwkkwww
+..vwwwww
+...vvwwk
+.....vkk
+
+# reserve
+@sock full
+...wwwwwwwww.
+..wwwwwwwwwww
+..vwwwwwwwwwv
+...rrrrrrrrr.
+...rrrrrrrrr.
+...wwwwwwwww.
+...rrrrrrrrr.
+...rrrrrrrrr.
+...wwwwwwwww.
+...rrrrrrrrr.
+..rrrrrrrGGG.
+.rrrrrrrrrGGG
+ggrrrrrrrrGGG
+gggrrrrrrrGG.
+gggrrrrrrrr..
+.ggrrrrrRR...
+..gRRRRR.....
+
+# reserve
+@pumpkin even
+.......G
+......GG
+.....hGG
+..ooo.oo
+.oooooOo
+oooOoooo
+ooOooooo
+oOollloo
+oOollloo
+oOoooooo
+oOoooool
+oOlooolo
+oOlllllo
+.oolllll
+.OoOoooo
+..OOOOOO

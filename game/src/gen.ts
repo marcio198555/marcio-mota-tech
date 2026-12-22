@@ -26,6 +26,8 @@ export interface GenParams {
   /** 0..1: how much bodies prefer going straight over turning. */
   straight: number;
   seed: number;
+  /** 2.1: cells of the board (1 = in it) for a hidden picture; `shape` is not used then. */
+  mask?: Uint8Array;
 }
 
 interface Cand {
@@ -36,10 +38,11 @@ interface Cand {
 
 const ATTEMPTS = 10;
 
-function generateOnce(p: GenParams, seed: number): Level {
+/** One board from one seed. `generate` below tries a few; the pictures come with a chosen seed (2.1). */
+export function generateOnce(p: GenParams, seed: number): Level {
   const { w, h } = p;
   const rng = new RNG(seed);
-  const mask = buildMask(p.shape, w, h, rng);
+  const mask = p.mask ?? buildMask(p.shape, w, h, rng); // 2.1: pictures bring their own cells
   const rem = mask.slice();
   let remCount = 0;
   for (let i = 0; i < rem.length; i++) remCount += rem[i];

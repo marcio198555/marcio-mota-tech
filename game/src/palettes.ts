@@ -81,9 +81,10 @@ export function paletteById(id: string): Palette {
   return PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 }
 
-/** Stars won so far: best stars of every level plus every daily challenge. */
-export function totalStars(stars: Record<string, number>, daily: Record<string, number>): number {
+/** Stars won so far: best stars of every level, every daily challenge and every hidden picture (2.1). */
+export function totalStars(stars: Record<string, number>, daily: Record<string, number>, pics: Record<string, number> = {}): number {
   let n = 0;
+  for (const k of Object.keys(pics)) n += pics[k] || 0;
   for (const k of Object.keys(stars)) n += stars[k] || 0;
   for (const k of Object.keys(daily)) n += daily[k] || 0;
   return n;

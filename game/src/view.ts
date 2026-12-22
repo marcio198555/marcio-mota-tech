@@ -8,6 +8,8 @@ import { calm } from './motion';
 import { TINTS, drawBomb, drawKey, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY
 import { chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
 import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
+import { PicturePaint } from './picture-paint'; // 2.1
+import { picture } from './pictures'; // 2.1
 
 export interface Theme {
   dirs: readonly [string, string, string, string];
@@ -16,6 +18,13 @@ export interface Theme {
   danger: string;
   hint: string;
   spark: readonly string[];
+  /** 2.1: hidden pictures: colour of all the arrows, tiles not painted yet, shadow under the arrows. */
+  ink: string;
+  tile: string;
+  edge: string;
+  shadow: string;
+  /** Strength of the light behind a finished picture. */
+  halo: number;
 }
 
 export const THEMES: Record<'dark' | 'light', Theme> = {
@@ -26,6 +35,11 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     danger: '#FF4558',
     hint: '#FFFFFF',
     spark: ['#58C4FF', '#FFD166', '#FF6B8B', '#5FE3A1', '#FFFFFF'],
+    ink: '#FFF4DC',
+    tile: '#3D4468',
+    edge: '#282E4B',
+    shadow: 'rgba(12,15,36,0.5)',
+    halo: 0.42,
   },
   light: {
     dirs: ['#1273C4', '#B87400', '#D42F5C', '#0B8F62'],
@@ -34,6 +48,11 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     danger: '#D81E34',
     hint: '#141A2E',
     spark: ['#1273C4', '#B87400', '#D42F5C', '#0B8F62', '#232B45'],
+    ink: '#232B45',
+    tile: '#C3CBE0',
+    edge: '#A3AECB',
+    shadow: 'rgba(255,255,255,0.55)',
+    halo: 0.3,
   },
 };
 
@@ -95,6 +114,8 @@ const DOUBT_MS = 950;
 const GLOW_MS = 650;
 /** 2.0.1 DYNAMIC: warm glow of the two arrows of a doubtful touch (readable on dark and light boards). */
 const DOUBT_GLOW = '#FFC23D';
+/** 2.1: a zoomed picture comes back to its full size in this time before it closes up. */
+const UNZOOM_MS = 300;
 
 const PAD = 14;
 /** Arrival wave: time for the wave to cross the board, and for one arrow to appear. */
@@ -132,7 +153,7 @@ export class BoardView {
   /** Called when the last flying arrow has left the screen. */
   onSettled: () => void = () => {};
 
-  private readonly canvas: HTMLCanvasElement;
+  readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private level: Level | null = null;
   private board: Board | null = null;
@@ -170,6 +191,9 @@ export class BoardView {
   private alphas: number[] = [];
   /** Start of the wave that brings the arrows in when a board appears. */
   private introT0 = 0;
+  /** 2.1: the hidden picture under the arrows (null on every other board). */
+  paint: PicturePaint | null = null;
+  private unzoom: { t0: number; z: number; x: number; y: number } | null = null;
   private raf = 0;
   private dirty = true;
   private interactive = true;
@@ -256,6 +280,9 @@ export class BoardView {
     this.dots = [];
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
     this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now();
+    const pic = level.pic ? picture(level.pic) : null; // 2.1
+    this.paint = pic ? new PicturePaint(pic, performance.now()) : null;
+    this.unzoom = null;
     this.onZoomChange(this.zoomed);
     this.layout();
   }
@@ -571,22 +598,50 @@ export class BoardView {
   // ---- animations ---------------------------------------------------------
 
   private colorOf(a: Arrow): string {
+    if (this.paint) return this.theme.ink; // 2.1: one colour, so that the painting is the show
     return this.mono ? this.theme.mono : this.theme.dirs[a.dir];
   }
 
   /** The arrow is already gone from the board: play its flight out. */
   exit(a: Arrow, steps: number): void {
     const total = steps + a.cells.length + 2.5;
+    const dur = Math.min(620, 230 + total * 17);
+    const t0 = performance.now();
+    if (this.paint) this.paint.leave(a.cells, t0, dur, total); // 2.1: its tiles take their colour behind it
     this.exits.push({
       a,
-      t0: performance.now(),
-      dur: Math.min(620, 230 + total * 17),
+      t0,
+      dur,
       steps,
       total,
       color: this.colorOf(a),
       rippled: false,
     });
     if (this.hintId === a.id) this.hintId = -1;
+    this.invalidate();
+  }
+
+  /**
+   * 2.1: the last arrow of a picture board is out: the tiles close up into one image.
+   * Returns when things happen (ms from now), so that sounds and the dialog can follow.
+   */
+  finishPicture(): { close: number; crisp: number; end: number } {
+    const now = performance.now();
+    if (!this.paint) return { close: 0, crisp: 0, end: 0 };
+    if (this.zoomed) {
+      if (calm()) this.resetZoom();
+      else this.unzoom = { t0: now, z: this.zoom, x: this.panX, y: this.panY };
+      this.onZoomChange(false);
+    }
+    this.hintId = -1;
+    const times = this.paint.finish(now);
+    this.invalidate();
+    return times;
+  }
+
+  /** 2.1: straight to the finished picture (the player taps to go on). */
+  skipFinale(): void {
+    if (this.paint) this.paint.skip(performance.now());
     this.invalidate();
   }
 
@@ -941,7 +996,8 @@ export class BoardView {
     // 2.0.1 PROGRESS: a tap handled after the frame started has a later t0 than the frame time;
     // a negative age gave a negative arc radius, which threw and stopped the board for good.
     const active = this.draw(Math.max(now, performance.now()));
-    if (active || this.dirty) this.raf = requestAnimationFrame((t) => this.frame(t));
+    // 2.1: only one loop at a time (what happens at the end of a board may already have asked for a frame).
+    if ((active || this.dirty) && !this.raf) this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 
   // ---- drawing ------------------------------------------------------------
@@ -993,6 +1049,20 @@ export class BoardView {
       ctx.lineTo(baseX + dy * half, baseY - dx * half);
       ctx.closePath();
     };
+
+    if (this.paint && !bare) {
+      // 2.1: the arrows lie on the tiles: a soft shadow lifts them off.
+      const drop = Math.max(1, cs * 0.075);
+      ctx.translate(0, drop);
+      ctx.strokeStyle = this.theme.shadow;
+      ctx.fillStyle = this.theme.shadow;
+      ctx.lineWidth = lw;
+      trace();
+      ctx.stroke();
+      head(0);
+      ctx.fill();
+      ctx.translate(0, -drop);
+    }
 
     if (glow > 0) {
       ctx.globalAlpha = alpha * (0.28 + 0.3 * glow);
@@ -1051,17 +1121,24 @@ export class BoardView {
     const slOff = slU < 1 ? (1 - slU) * (1 - slU) * (1 - slU) * this.vw * 0.7 : 0;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * (shX + slOff), this.dpr * shY);
 
-    // Faint dots mark the cells, so the outline of the board stays visible.
-    ctx.fillStyle = this.theme.dot;
-    const r = Math.max(1, cs * 0.05);
-    ctx.beginPath();
-    for (const c of this.dots) {
-      const x = this.sx((c % w) + 0.5);
-      const y = this.sy(Math.floor(c / w) + 0.5);
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+    let painting = false;
+    if (this.paint) {
+      // 2.1: the tiles of the hidden picture take the place of the dots.
+      if (this.unzoom) this.stepUnzoom(now);
+      painting = this.paint.draw(ctx, this.sx(0), this.sy(0), this.cell * this.zoom, this.theme, now, this.dpr) || !!this.unzoom;
+    } else {
+      // Faint dots mark the cells, so the outline of the board stays visible.
+      ctx.fillStyle = this.theme.dot;
+      const r = Math.max(1, cs * 0.05);
+      ctx.beginPath();
+      for (const c of this.dots) {
+        const x = this.sx((c % w) + 0.5);
+        const y = this.sy(Math.floor(c / w) + 0.5);
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+      ctx.fill();
     }
-    ctx.fill();
 
     const bumping = new Map<number, BumpAnim>();
     const struck = new Set<number>();
@@ -1096,7 +1173,7 @@ export class BoardView {
       }
       const color = struck.has(a.id) ? this.theme.danger : this.colorOf(a);
       let glow = a.id === this.hintId ? 0.4 + 0.6 * pulse : 0;
-      let glowColor: string | undefined;
+      let glowColor: string | undefined = this.paint ? DOUBT_GLOW : undefined; // 2.1: gold shows better on the tiles
       if (looked && a.id === looked.id) glow = Math.max(glow, 0.75);
       // 2.0.1 DYNAMIC: a doubtful touch (both arrows glow) and a padlock that just opened.
       if (this.doubts && this.doubts.ids.indexOf(a.id) >= 0 && now - this.doubts.t0 < DOUBT_MS) {
@@ -1143,7 +1220,7 @@ export class BoardView {
       const out = e.steps + 0.6;
       const alpha = s <= out ? 1 : Math.max(0, 1 - (s - out) / (e.total - out));
       // 2.0.1 DYNAMIC: a faint trail behind a flying arrow.
-      if (!calm() && s > 0.5) this.snake(e.a, Math.max(0, s - 1.1), e.color, alpha * 0.22, 0, undefined, true);
+      if (!calm() && s > 0.5 && !this.paint) this.snake(e.a, Math.max(0, s - 1.1), e.color, alpha * 0.22, 0, undefined, true);
       this.snake(e.a, s, e.color, alpha, 0);
       if (!e.rippled && s >= out) {
         e.rippled = true;
@@ -1151,7 +1228,7 @@ export class BoardView {
         const hx = (e.a.cells[n - 1] % w) + 0.5 + DX[e.a.dir] * (e.steps + 0.5);
         const hy = Math.floor(e.a.cells[n - 1] / w) + 0.5 + DY[e.a.dir] * (e.steps + 0.5);
         this.ripples.push({ x: hx, y: hy, t0: now, color: e.color });
-        this.puff(hx, hy, e.a.dir, e.color, now); // 2.0.1 DYNAMIC:
+        if (!this.paint) this.puff(hx, hy, e.a.dir, e.color, now); // 2.0.1 DYNAMIC: (2.1: on a picture the paint splashes instead)
       }
     }
     const wasFlying = this.exits.length > 0;
@@ -1222,9 +1299,11 @@ export class BoardView {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+    if (this.paint && this.paint.over(ctx, now)) painting = true; // 2.1
 
     if (wasFlying && !this.exits.length) this.onSettled();
     return (
+      painting || // 2.1
       this.exits.length > 0 ||
       this.bumps.length > 0 ||
       this.ripples.length > 0 ||
@@ -1242,6 +1321,18 @@ export class BoardView {
       (this.doubts !== null && now - this.doubts.t0 < DOUBT_MS) ||
       this.glows.some((g) => now - g.t0 < GLOW_MS)
     );
+  }
+
+  /** 2.1: a zoomed board eases back to its full size. */
+  private stepUnzoom(now: number): void {
+    const z = this.unzoom;
+    if (!z) return;
+    const u = Math.min(1, (now - z.t0) / UNZOOM_MS);
+    const k = (1 - u) * (1 - u) * (1 - u);
+    this.zoom = 1 + (z.z - 1) * k;
+    this.panX = z.x * k;
+    this.panY = z.y * k;
+    if (u >= 1) this.unzoom = null;
   }
 
   /** Dashes running from the head of an arrow to the edge, or to what blocks it. */

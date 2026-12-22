@@ -506,9 +506,9 @@ export class Progress {
       title: t('social.backup.ask'),
       body: t('social.backup.ask.body', {
         a: s.level,
-        s: totalStars(s.stars, s.daily.done),
+        s: totalStars(s.stars, s.daily.done, s.pics), // 2.1
         b: data.level,
-        t: totalStars(data.stars, data.daily.done),
+        t: totalStars(data.stars, data.daily.done, data.pics),
       }),
       actions: [
         {

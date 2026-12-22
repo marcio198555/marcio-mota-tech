@@ -61,6 +61,8 @@ export interface Level {
   cellCount: number;
   /** 2.0 PLAY: kinds of special arrow placed on this board (absent on classic boards). */
   special?: SpecialKind[];
+  /** 2.1: hidden picture under the arrows (album number from 1, below 0 for the home demo). */
+  pic?: number;
 }
 
 export interface LevelStats {

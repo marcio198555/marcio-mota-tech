@@ -88,6 +88,10 @@ export interface Save {
     fog: boolean;
     /** 2.0.1 DYNAMIC: the "two arrows here, tap again" tip was shown. */
     tap?: boolean;
+    /** 2.1: the card that explains the hidden pictures was shown. */
+    pic?: boolean;
+    /** 2.1: a win dialog already said that a hidden picture is waiting. */
+    picAsk?: boolean;
   };
   ads: { lastAt: number; since: number };
   stats: Stats;
@@ -97,7 +101,21 @@ export interface Save {
   chests: Record<string, boolean>;
   /** 2.0.1 DYNAMIC: Blitz mode: best score and number of runs finished. */
   rush: { best: number; runs: number };
+  // 2.1: hidden pictures
+  /** Album number -> best stars. */
+  pics: Record<string, number>;
+  /** Album number -> seconds of the best win (score to beat when it is shared). */
+  picBest: Record<string, number>;
+  /** Pictures open at the last visit of the album (later ones wear a "new" badge). */
+  picSeen: number;
+  /** Collections (index in SETS) whose reward was given. */
+  picSets: Record<string, boolean>;
+  /** Version that created this save (21 = 2.1), 0 before 2.1: those players keep the whole home screen. */
+  born: number;
 }
+
+/** 2.1: written in new saves. */
+const BORN = 21;
 
 const KEY = 'fletch.save.v1';
 
@@ -116,6 +134,11 @@ function defaults(): Save {
     missions: { day: -1, list: [], bonus: false },
     chests: {},
     rush: { best: 0, runs: 0 }, // 2.0.1 DYNAMIC:
+    pics: {}, // 2.1
+    picBest: {},
+    picSeen: 0,
+    picSets: {},
+    born: BORN,
   };
 }
 
@@ -134,6 +157,11 @@ export function mergeSave(parsed: Partial<Save>): Save {
     missions: { ...d.missions, ...(parsed.missions ?? {}) },
     chests: { ...(parsed.chests ?? {}) },
     rush: { ...d.rush, ...(parsed.rush ?? {}) }, // 2.0.1 DYNAMIC:
+    pics: { ...(parsed.pics ?? {}) }, // 2.1
+    picBest: { ...(parsed.picBest ?? {}) },
+    picSets: { ...(parsed.picSets ?? {}) },
+    picSeen: Number(parsed.picSeen) || 0,
+    born: Number(parsed.born) || 0, // a save made before 2.1 does not have it
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;
@@ -154,6 +182,8 @@ export interface Mirror {
 
 export class Store {
   data: Save;
+  /** 2.1: no save was found: a brand-new player. */
+  readonly fresh: boolean = true;
   private timer = 0;
   private readonly mirror: Mirror | null;
 
@@ -170,6 +200,7 @@ export class Store {
       }
       if (!raw && mirror) raw = mirror.load() || null;
       if (raw) {
+        this.fresh = false; // 2.1
         this.data = mergeSave(JSON.parse(raw) as Partial<Save>); // 2.0.1 PROGRESS: shared with the backup import
       }
     } catch {

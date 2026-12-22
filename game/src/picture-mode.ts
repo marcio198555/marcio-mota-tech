@@ -1,0 +1,483 @@
+// 2.1: playing the hidden pictures. main.ts starts a picture board like any other board; this
+// module knows the rest: the card that explains them, what a win brings, the finale and its
+// dialog, the surprise after level 4, the album screen, the share, and the board that paints
+// itself behind the home screen.
+
+import { SET_HINTS, openedBetween, painted, picStars, setDone, waiting } from './album';
+import { albumHtml, bigPicture, drawThumbs, teaser, winHtml } from './album-ui';
+import type { Sfx } from './audio';
+import { Board } from './board';
+import { makeCode } from './challenge';
+import type { FriendCode } from './challenge';
+import { emit } from './events';
+import { t } from './i18n';
+import { ICON } from './icons';
+import { playLink } from './links';
+import { HINT_CAP } from './missions';
+import { calm } from './motion';
+import type { Native } from './native';
+import { newlyUnlocked } from './palettes';
+import { pictureCard } from './picture-card';
+import { PICTURE_COUNT, RESERVE_COUNT, SETS, makePicture, niceMove, picture, setIds } from './pictures';
+import type { Progress } from './progress';
+import type { Settings, Store } from './store';
+import { TROPHIES, earned } from './trophies';
+import type { Trophy } from './trophies';
+import type { Arrow, Level } from './types';
+import type { ModalAction, ModalOptions, UI } from './ui';
+import type { BoardView } from './view';
+
+/** What this module needs to know about the board in play (see Play in main.ts). */
+export interface PicPlay {
+  n: number;
+  level: Level;
+  board: Board;
+  hearts: number;
+  mistakes: number;
+  start: number;
+  friend?: FriendCode | null;
+}
+
+export interface PicHost {
+  store: Store;
+  ui: UI;
+  native: Native;
+  sfx: Sfx;
+  view: BoardView;
+  progress: Progress;
+  /** Starts the board of a picture. */
+  begin(id: number): void;
+  /** The next level, after the usual ad break. */
+  nextLevel(): void;
+  adBreak(): Promise<void>;
+  home(): void;
+  /** Stops the home demo and shows the album screen behind the usual layers. */
+  showAlbum(): void;
+  /** The board in play (to know whether it is still the same one later on). */
+  current(): unknown;
+  stars(): number;
+  trophyName(tr: Trophy): string;
+  change(patch: Partial<Settings>): void;
+  trace(msg: string): void;
+}
+
+/** Levels whose win dialog only says "next": the first minute of a new player. */
+const QUICK_LEVELS = 3;
+/** The win of this level opens the first picture. */
+const SURPRISE_LEVEL = 4;
+
+export class PictureMode {
+  private readonly h: PicHost;
+  /** The picture whose finale is on screen: a tap goes straight to the dialog. */
+  private hurry: (() => void) | null = null;
+  readonly demo: PictureDemo;
+
+  constructor(host: PicHost) {
+    this.h = host;
+    this.demo = new PictureDemo(host.view);
+    host.ui.canvas.addEventListener('pointerup', () => this.hurry && this.hurry());
+  }
+
+  // ---- a board ---------------------------------------------------------------
+
+  /** Opens picture `id`; the very first one comes with a short card. False when there is no such picture. */
+  open(id: number): boolean {
+    if (id < 1 || !picture(id)) return false;
+    this.h.begin(id);
+    const seen = this.h.store.data.seen;
+    if (!seen.pic) {
+      seen.pic = true;
+      this.h.store.save();
+      const go = () => {
+        const p = this.h.current() as PicPlay | null;
+        if (p) p.start = Date.now();
+      };
+      this.h.ui.modal({
+        title: t('pic.first.title'),
+        body: t('pic.first.body'),
+        art: teaser(id),
+        actions: [{ label: t('pic.first.go'), kind: 'primary', run: go }],
+        onDismiss: go,
+      });
+      drawThumbs(this.h.ui.sheetEl);
+    }
+    return true;
+  }
+
+  /** The next picture, after the ad break that any next board has. */
+  async next(id: number): Promise<void> {
+    await this.h.adBreak();
+    this.open(id);
+  }
+
+  /** The last arrow is out: everything is counted at once, then the finale plays, then the dialog. */
+  won(p: PicPlay): void {
+    const { store, sfx, view, native } = this.h;
+    const s = store.data;
+    const id = p.n;
+    const key = String(id);
+    const stars = Math.max(1, 3 - p.mistakes);
+    const ms = Date.now() - p.start;
+    const secs = Math.max(1, Math.round(ms / 1000));
+    this.h.trace(`won picture ${id} stars=${stars}`);
+    const starsBefore = this.h.stars();
+    const trophiesBefore = earned(s);
+    const old = picStars(s, id);
+    const first = old === 0;
+    if (stars > old || (stars === old && secs < (s.picBest[key] || Infinity))) s.picBest[key] = secs;
+    s.pics[key] = Math.max(old, stars);
+    s.ads.since++; // counts like a level for the ad breaks between boards
+    const set = (id - 1) % SETS.length;
+    const setFull = first && !s.picSets[String(set)] && setDone(s, set) === setIds(set).length;
+    if (setFull) {
+      s.picSets[String(set)] = true;
+      s.hints = Math.min(HINT_CAP, s.hints + SET_HINTS);
+    }
+    // The second of the two rating requests: the third picture painted without a mistake.
+    const review = first && stars === 3 && painted(s) >= 3 && s.seen.review < 2;
+    if (review) s.seen.review++;
+    store.save();
+    emit({ type: 'win', kind: 'picture', n: id, day: 0, stars, mistakes: p.mistakes, ms, first, live: false });
+
+    const lines: string[] = [];
+    if (first && p.friend) lines.push(t('pic.win.gift'));
+    const unlocked = newlyUnlocked(starsBefore, this.h.stars());
+    for (const u of unlocked) lines.push(t('win.unlock', { name: t('palette.' + u.id) }));
+    const got = earned(s);
+    for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.h.trophyName(tr) }));
+
+    const times = view.finishPicture();
+    const later = (run: () => void, after: number) => window.setTimeout(() => this.h.current() === p && run(), after);
+    later(() => sfx.gather(), times.close);
+    later(() => {
+      sfx.picture();
+      native.haptic('win');
+    }, Math.max(0, times.crisp - 70));
+    let shown = false;
+    const dialog = () => {
+      if (shown || this.h.current() !== p) return;
+      shown = true;
+      this.hurry = null;
+      const next = () => this.dialog(p, stars, secs, lines, unlocked.length ? unlocked[unlocked.length - 1].id : '');
+      if (setFull) this.setMoment(set, next);
+      else next();
+      if (review) window.setTimeout(() => native.review(), 1400);
+    };
+    later(dialog, times.end + (calm() ? 250 : 120));
+    // Once the picture is there, a tap is enough to go on.
+    this.hurry = null;
+    later(() => {
+      this.hurry = () => {
+        view.skipFinale();
+        dialog();
+      };
+    }, times.crisp + 350);
+  }
+
+  private dialog(p: PicPlay, stars: number, secs: number, lines: string[], palette: string): void {
+    const s = this.h.store.data;
+    const id = p.n;
+    const html = winHtml({ id, stars, secs, mistakes: p.mistakes, painted: painted(s), total: PICTURE_COUNT });
+    const share: ModalAction = {
+      label: t('pic.share.btn'),
+      icon: ICON.share,
+      keepOpen: true,
+      run: () => this.share(id, stars, secs),
+    };
+    if (p.friend) {
+      // A friend sent it: their result first, with the picture on top.
+      const o = this.h.progress.friendModal({ kind: 'picture', n: id, day: 0, friend: p.friend }, stars, secs, lines);
+      o.art = bigPicture(id);
+      o.actions[0].run = share.run;
+      this.show(o);
+      return;
+    }
+    const wait = waiting(s);
+    const go: ModalAction = wait
+      ? { label: t('pic.win.next'), kind: 'primary', run: () => void this.next(wait) }
+      : { label: t('home.level', { n: s.level }), kind: 'primary', run: () => this.h.nextLevel() };
+    const actions: ModalAction[] = [go];
+    if (palette) actions.push({ label: t('win.try'), keepOpen: true, run: () => this.h.change({ palette }) });
+    actions.push(share, { label: t('pic.album'), run: () => this.album() });
+    this.show({
+      title: t('pic.win.title', { name: t('pic.name.' + (picture(id)?.key ?? '')) }),
+      art: bigPicture(id),
+      html,
+      lines,
+      actions,
+      cls: 'pic-sheet',
+      onDismiss: () => this.h.home(),
+    });
+  }
+
+  /** A whole collection is painted: a small celebration before the dialog. */
+  private setMoment(set: number, then: () => void): void {
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      then();
+    };
+    window.setTimeout(() => this.h.sfx.win(), calm() ? 0 : 300);
+    this.show({
+      title: t('pic.set.done'),
+      art: `<div class="pic-strip">${setIds(set)
+        .map((id) => `<canvas data-pic="${id}" data-box="34"></canvas>`)
+        .join('')}</div>`,
+      body: t('pic.set.done.body', { set: t('pic.set.' + SETS[set]), t: setIds(set).length, n: SET_HINTS }),
+      actions: [{ label: t('social.chest.btn') + ' 💡+' + SET_HINTS, kind: 'primary', run: go }],
+      cls: 'pic-sheet',
+      onDismiss: go,
+    });
+  }
+
+  /** Opens a dialog that holds pictures. */
+  show(o: ModalOptions): void {
+    this.h.ui.modal(o);
+    drawThumbs(this.h.ui.sheetEl);
+  }
+
+  share(id: number, stars: number, secs: number): void {
+    const text = t('pic.share.text', { url: playLink(makeCode('picture', id, stars, secs)) });
+    this.h.native.shareImage(this.cardUrl(id, stars, secs), text);
+  }
+
+  /** The share card as a PNG data URL ('' when it cannot be drawn: the text goes alone). */
+  cardUrl(id: number, stars: number, secs: number): string {
+    try {
+      return pictureCard(id, { stars, secs, line: t('pic.card.line') }).toDataURL('image/png');
+    } catch {
+      return '';
+    }
+  }
+
+  // ---- after a level -----------------------------------------------------------
+
+  /** Short dialogs of the first levels, and the surprise after level 4. Null: the usual win dialog. */
+  quickWin(n: number, first: boolean, stars: number): ModalOptions | null {
+    if (!first || n > SURPRISE_LEVEL || this.h.store.data.level !== n + 1) return null;
+    if (n <= QUICK_LEVELS) {
+      return {
+        title: t('win.title'),
+        stars,
+        cls: 'quick',
+        actions: [
+          { label: t('win.next'), kind: 'primary', run: () => this.h.nextLevel() },
+          { label: t('win.home'), run: () => this.h.home() },
+        ],
+        onDismiss: () => this.h.home(),
+      };
+    }
+    const id = waiting(this.h.store.data);
+    if (!id) return null;
+    const seen = this.h.store.data.seen;
+    seen.picAsk = true;
+    this.h.store.save();
+    return {
+      title: t('pic.first.title'),
+      stars,
+      art: teaser(id),
+      body: t('pic.first.body'),
+      cls: 'pic-sheet',
+      actions: [
+        {
+          label: t('pic.reveal'),
+          kind: 'primary',
+          run: () => {
+            seen.pic = true; // this dialog has just explained it
+            this.open(id);
+          },
+        },
+        { label: t('pic.later'), run: () => this.h.nextLevel() },
+      ],
+      onDismiss: () => this.h.home(),
+    };
+  }
+
+  /** A level win that opened a picture (or the first win since this version): a line and a button for its dialog. */
+  offer(before: number, after: number): { line: string; action: ModalAction } | null {
+    const s = this.h.store.data;
+    const opened = openedBetween(before, after);
+    const id = waiting(s);
+    if (!id || (!opened && s.seen.picAsk)) return null;
+    s.seen.picAsk = true;
+    this.h.store.save();
+    return {
+      line: t('pic.win.opened'),
+      action: { label: t('pic.reveal'), icon: ICON_PICTURE, run: () => void this.next(opened || id) },
+    };
+  }
+
+  // ---- album ---------------------------------------------------------------------
+
+  album(): void {
+    const s = this.h.store.data;
+    this.h.showAlbum();
+    const el = this.h.ui.renderPage('album', t('pic.album'), albumHtml(s));
+    drawThumbs(el);
+    el.querySelector('.album')?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-id]') as HTMLElement | null;
+      if (!b) return;
+      this.h.sfx.unlock();
+      this.h.sfx.click();
+      const id = Number(b.dataset.id);
+      const state = b.dataset.state;
+      if (state === 'done') this.big(id);
+      else if (state === 'open') void this.next(id);
+      else this.h.ui.toast(t('pic.album.locked', { n: b.dataset.need ?? '' }));
+    });
+    const cur = el.querySelector('.pcard.new, .pcard.open') as HTMLElement | null;
+    if (cur && painted(s) > 6) cur.scrollIntoView({ block: 'center' });
+    // Seen now: the badges go away the next time.
+    let top = s.picSeen;
+    for (let id = 1; id <= PICTURE_COUNT; id++) if (el.querySelector(`[data-id="${id}"]:not([data-state="locked"])`)) top = Math.max(top, id);
+    if (top !== s.picSeen) {
+      s.picSeen = top;
+      this.h.store.save();
+    }
+  }
+
+  /** A painted picture of the album, big. */
+  private big(id: number): void {
+    const s = this.h.store.data;
+    const stars = picStars(s, id);
+    const secs = s.picBest[String(id)] ?? 0;
+    this.show({
+      title: t('pic.name.' + (picture(id)?.key ?? '')),
+      art: bigPicture(id),
+      html: winHtml({ id, stars, secs, mistakes: -1, painted: 0, total: 0 }),
+      actions: [
+        { label: t('win.replay'), kind: 'primary', icon: ICON.restart, run: () => void this.next(id) },
+        { label: t('pic.share.btn'), icon: ICON.share, keepOpen: true, run: () => this.share(id, stars, secs) },
+        { label: t('common.close'), run: () => undefined },
+      ],
+      cls: 'pic-sheet',
+      onDismiss: () => undefined,
+    });
+  }
+
+  // ---- hooks for the tests, the screenshots and the trailer (?debug) ----------------
+
+  /** Plays free arrows at once until that share of the picture is painted (1: the last arrow flies out normally). */
+  solve(fraction: number, tap: (id: number) => void): void {
+    const p = this.h.current() as (PicPlay & { total: number }) | null;
+    const paint = this.h.view.paint;
+    if (!p || !paint) return;
+    let last: Arrow | null = null;
+    while (p.board.remaining > (fraction >= 1 ? 1 : 0) && paint.share < fraction) {
+      const a = niceMove(p.board, last);
+      if (!a) return;
+      p.board.remove(a.id);
+      paint.fill(a.cells);
+      last = a;
+    }
+    this.h.ui.setProgress(1 - p.board.remaining / p.total);
+    this.h.view.invalidate();
+    if (fraction >= 1) {
+      const a = niceMove(p.board, last);
+      if (a) tap(a.id);
+    }
+  }
+
+  /** Plays one arrow every `ms`, region after region, like a good player. Resolves when the board is empty. */
+  solveSlow(ms: number, tap: (id: number) => void): Promise<void> {
+    const p = this.h.current() as PicPlay | null;
+    return new Promise((resolve) => {
+      let last: Arrow | null = null;
+      const step = () => {
+        if (!p || this.h.current() !== p || !p.board.remaining) return resolve();
+        const a = niceMove(p.board, last);
+        if (!a) return resolve();
+        last = a;
+        tap(a.id);
+        window.setTimeout(step, ms);
+      };
+      step();
+    });
+  }
+}
+
+/** Framed picture (win dialog button, home card). Drawn for this game, same stroke as icons.ts. */
+export const ICON_PICTURE =
+  '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m4 16.5 4.6-4.4 3.6 3.4 2.6-2.4 5.2 4.6"/><circle cx="15.4" cy="9" r="1.4" fill="currentColor" stroke="none"/></svg>';
+
+/** Pace of the demo: one arrow, the finished picture on show, the change to the next one. */
+const DEMO_MOVE = 520;
+const DEMO_HOLD = 2300;
+const DEMO_FADE = 380;
+
+/** Behind the title of the home screen, a picture paints itself, then the next one. */
+export class PictureDemo {
+  private timer = 0;
+  private board: Board | null = null;
+  private last: Arrow | null = null;
+  /** Which picture of the reserve is on. */
+  private at = Math.floor(Math.random() * RESERVE_COUNT);
+  /** Tests ask for a given picture. */
+  force = 0;
+
+  constructor(private readonly view: BoardView) {}
+
+  get running(): boolean {
+    return this.board !== null;
+  }
+
+  start(): void {
+    this.stop();
+    this.load();
+  }
+
+  stop(): void {
+    window.clearTimeout(this.timer);
+    this.timer = 0;
+    this.board = null;
+  }
+
+  private wait(ms: number, run: () => void): void {
+    const board = this.board;
+    this.timer = window.setTimeout(() => {
+      if (this.board === board && board) run();
+    }, ms);
+  }
+
+  private load(): void {
+    const level = makePicture(this.force || -(this.at + 1));
+    this.at = (this.at + 1) % RESERVE_COUNT;
+    const board = new Board(level);
+    this.board = board;
+    this.last = null;
+    this.view.load(level, board);
+    this.view.canvas.classList.remove('demo-out');
+    if (calm()) {
+      // Nothing moves: a picture painted halfway says it all.
+      while (this.view.paint && this.view.paint.share < 0.5) {
+        const a = niceMove(board, this.last);
+        if (!a) break;
+        board.remove(a.id);
+        this.view.paint.fill(a.cells);
+        this.last = a;
+      }
+      this.view.invalidate();
+      return;
+    }
+    this.wait(900, () => this.step());
+  }
+
+  private step(): void {
+    const board = this.board as Board;
+    if (document.hidden) return this.wait(1000, () => this.step());
+    const a = niceMove(board, this.last);
+    if (a) {
+      const steps = board.probe(a.id).steps;
+      board.remove(a.id);
+      this.last = a;
+      this.view.exit(a, steps);
+      return this.wait(DEMO_MOVE, () => this.step());
+    }
+    const times = this.view.finishPicture();
+    this.wait(times.end + DEMO_HOLD, () => {
+      this.view.canvas.classList.add('demo-out');
+      this.wait(DEMO_FADE, () => this.load());
+    });
+  }
+}

@@ -1,0 +1,530 @@
+// 2.1: the painting. Draws a hidden picture under the arrows, one tile per cell: neutral at
+// first, then each tile pops into colour just behind the arrow that slides away. When the
+// board is empty the tiles close up into one crisp image, with a small bounce and a light sweep.
+//
+// BoardView owns one of these for a picture board and calls draw() before the arrows and
+// over() after them. No object is created per frame: all state sits in typed arrays.
+
+import { calm } from './motion';
+import type { Picture } from './pictures';
+
+/** Neutral colours of the tiles that are not painted yet. */
+export interface TileLook {
+  tile: string;
+  edge: string;
+  /** Strength of the halo behind the finished picture. */
+  halo: number;
+}
+
+/** A tile grows into its colour in this time (soft overshoot). */
+const POP_MS = 190;
+/** Tiles show up from the middle when the board appears. */
+const INTRO_SPREAD = 170;
+const INTRO_MS = 210;
+// Moments of the finale, one after another.
+const FILL_MS = 240;
+const CLOSE_MS = 380;
+const BOUNCE_MS = 460;
+const SWEEP_WAIT = 170;
+const SWEEP_MS = 880;
+const STARS_MS = 1200;
+/** Space around a tile and roundness of its corners, in cells. */
+const GAP = 0.045;
+const ROUND = 0.2;
+const EDGE = 0.07;
+/** Paint sparks and, at the end, square confetti. */
+const MAX_BITS = 46;
+
+const NEVER = Infinity;
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function easeInOut(u: number): number {
+  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+}
+
+/** 0 to 1 with a small overshoot. */
+function backOut(u: number): number {
+  const c = 1.9;
+  const v = u - 1;
+  return 1 + (c + 1) * v * v * v + c * v * v;
+}
+
+/** The same colour, darker (k < 1). */
+export function shade(hex: string, k: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+
+/** The picture at one pixel per cell, to be drawn bigger without smoothing. */
+export function pixelImage(p: Picture, flat?: string): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = p.w;
+  c.height = p.h;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    for (let i = 0; i < p.cells.length; i++) {
+      const k = p.cells[i];
+      if (!k) continue;
+      ctx.fillStyle = flat ?? p.colors[k - 1];
+      ctx.fillRect(i % p.w, Math.floor(i / p.w), 1, 1);
+    }
+  }
+  return c;
+}
+
+/** One tile of the mosaic; old web views without roundRect get square corners. */
+export function tilePath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  if (r > 0.4 && typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
+
+export class PicturePaint {
+  /** Called once for every tile that takes its colour (tests count them). */
+  tiles = 0;
+  /** When each cell starts to take its colour: NEVER = still neutral, 0 = long done. */
+  private readonly at: Float64Array;
+  /** Cells whose colour is coming or growing. */
+  private readonly pending: Int16Array;
+  private pendingN = 0;
+  private readonly popped: Uint8Array;
+  /** Cells of each colour. */
+  private readonly byColor: Int16Array[] = [];
+  private readonly edges: string[] = [];
+  private readonly all: Int16Array;
+  /** Distance from the middle, 0 to 1. */
+  private readonly far: Float32Array;
+  private readonly image: HTMLCanvasElement;
+  private halo: HTMLCanvasElement | null = null;
+  private covered = 0;
+  private introT0 = 0;
+  /** Time the gaps start to close (0: the board is still played). */
+  private closeT0 = 0;
+  private burst = false;
+  private still = false;
+  // sparks and confetti, in cells from the top left of the picture
+  private readonly bx = new Float32Array(MAX_BITS);
+  private readonly by = new Float32Array(MAX_BITS);
+  private readonly bvx = new Float32Array(MAX_BITS);
+  private readonly bvy = new Float32Array(MAX_BITS);
+  private readonly bs = new Float32Array(MAX_BITS);
+  private readonly bt = new Float64Array(MAX_BITS);
+  private readonly bl = new Float32Array(MAX_BITS);
+  private readonly bc = new Uint8Array(MAX_BITS);
+  private bitN = 0;
+  /** Cells on the outline that twinkle at the end. */
+  private readonly glints: number[] = [];
+  // place of the picture on screen at the last draw
+  private x0 = 0;
+  private y0 = 0;
+  private cs = 1;
+
+  constructor(readonly pic: Picture, now: number) {
+    const n = pic.cells.length;
+    this.at = new Float64Array(n).fill(NEVER);
+    this.popped = new Uint8Array(n);
+    this.pending = new Int16Array(pic.count);
+    const lists: number[][] = pic.colors.map(() => []);
+    const all: number[] = [];
+    this.far = new Float32Array(n);
+    const cx = pic.w / 2;
+    const cy = pic.h / 2;
+    const max = Math.hypot(cx, cy) || 1;
+    for (let i = 0; i < n; i++) {
+      const k = pic.cells[i];
+      if (!k) continue;
+      lists[k - 1].push(i);
+      all.push(i);
+      this.far[i] = Math.hypot((i % pic.w) + 0.5 - cx, Math.floor(i / pic.w) + 0.5 - cy) / max;
+    }
+    this.all = Int16Array.from(all);
+    lists.forEach((l, k) => {
+      this.byColor.push(Int16Array.from(l));
+      this.edges.push(shade(pic.colors[k], 0.8));
+    });
+    this.image = pixelImage(pic);
+    this.introT0 = calm() ? 0 : now;
+    this.pickGlints();
+  }
+
+  /** Share of the picture already uncovered, 0 to 1. */
+  get share(): number {
+    return this.covered / this.pic.count;
+  }
+
+  /** The finale has started. */
+  get closing(): boolean {
+    return this.closeT0 > 0;
+  }
+
+  /** The arrow on these cells slides away: they take their colour from the tail to the head, as its tail passes. */
+  leave(cells: readonly number[], t0: number, dur: number, total: number): void {
+    const still = calm();
+    for (let i = 0; i < cells.length; i++) {
+      // The tail of a flying arrow is `total * u * u` cells along its way (see BoardView.draw).
+      this.reveal(cells[i], still ? 0 : t0 + dur * Math.sqrt((i + 0.45) / total));
+    }
+  }
+
+  /** Paints these cells at once, without any animation (tests, screenshots, still pictures). */
+  fill(cells: readonly number[]): void {
+    for (const c of cells) this.reveal(c, 0);
+  }
+
+  private reveal(c: number, when: number): void {
+    if (!this.pic.cells[c] || this.at[c] !== NEVER) return;
+    this.at[c] = when;
+    this.covered++;
+    if (when > 0) this.pending[this.pendingN++] = c;
+    else {
+      this.popped[c] = 1;
+      this.tiles++;
+    }
+  }
+
+  /**
+   * The last arrow is out: cells no arrow covered fill in, then the picture closes up.
+   * Returns when things happen, in ms from now, so that sounds and dialogs can follow.
+   */
+  finish(now: number): { close: number; crisp: number; end: number } {
+    this.still = calm();
+    if (this.still) {
+      for (let i = 0; i < this.all.length; i++) this.reveal(this.all[i], 0);
+      for (let i = 0; i < this.pendingN; i++) this.at[this.pending[i]] = 0;
+      this.pendingN = 0;
+      this.closeT0 = 1;
+      this.bitN = 0;
+      return { close: 0, crisp: 0, end: 350 };
+    }
+    let left = 0;
+    for (let i = 0; i < this.all.length; i++) {
+      const c = this.all[i];
+      if (this.at[c] !== NEVER) continue;
+      this.reveal(c, now + 30 + this.far[c] * FILL_MS * 0.7);
+      left++;
+    }
+    const close = left ? FILL_MS + 60 : 110;
+    this.closeT0 = now + close;
+    return { close, crisp: close + CLOSE_MS, end: close + CLOSE_MS + SWEEP_WAIT + SWEEP_MS };
+  }
+
+  /** Jumps to the finished picture (the player taps to go on). */
+  skip(now: number): void {
+    if (!this.closing || this.still) return;
+    this.closeT0 = Math.min(this.closeT0, now - CLOSE_MS - BOUNCE_MS - SWEEP_WAIT - SWEEP_MS - STARS_MS);
+    for (let i = 0; i < this.pendingN; i++) this.at[this.pending[i]] = 0;
+  }
+
+  // ---- drawing --------------------------------------------------------------
+
+  /** Tiles, halo and finished image. `x0`, `y0`: top left of the picture; `cs`: size of a cell. True while something moves. */
+  draw(ctx: CanvasRenderingContext2D, x0: number, y0: number, cs: number, look: TileLook, now: number, dpr: number): boolean {
+    this.x0 = x0;
+    this.y0 = y0;
+    this.cs = cs;
+    this.settle(now);
+    const since = this.closeT0 ? now - this.closeT0 : -1;
+    const close = since < 0 ? 0 : this.still ? 1 : easeInOut(clamp01(since / CLOSE_MS));
+    if (close >= 1) {
+      this.crisp(ctx, look, since - CLOSE_MS, dpr);
+      return !this.still && since < CLOSE_MS + SWEEP_WAIT + Math.max(SWEEP_MS, STARS_MS);
+    }
+    if (close > 0) {
+      this.glow(ctx, look.halo * close, 1);
+      // The image comes in under the gaps, so that no seam shows while they close.
+      ctx.globalAlpha = close * close;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(this.image, x0, y0, cs * this.pic.w, cs * this.pic.h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalAlpha = 1;
+    }
+    const introAge = this.introT0 ? now - this.introT0 : NEVER;
+    const intro = introAge < INTRO_SPREAD + INTRO_MS;
+    const gap = cs * GAP * (1 - close);
+    const size = cs - 2 * gap;
+    const r = cs * ROUND * (1 - close);
+    const e = cs * EDGE * (1 - close);
+    // Neutral tiles: a darker lower edge first, then the face.
+    if (this.covered < this.pic.count || this.pendingN) {
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.beginPath();
+        for (let i = 0; i < this.all.length; i++) {
+          const c = this.all[i];
+          if (this.popped[c] && now - this.at[c] > POP_MS * 0.5) continue;
+          let k = 1;
+          if (intro) {
+            k = clamp01((introAge - this.far[c] * INTRO_SPREAD) / INTRO_MS);
+            if (k <= 0) continue;
+            k = backOut(k);
+          }
+          const s = size * k;
+          const o = (cs - s) / 2;
+          tilePath(ctx, x0 + (c % this.pic.w) * cs + o, y0 + Math.floor(c / this.pic.w) * cs + o + (pass ? 0 : e), s, s, r * k);
+        }
+        ctx.fillStyle = pass ? look.tile : look.edge;
+        ctx.fill();
+      }
+    }
+    // Painted tiles, one path per colour.
+    for (let k = 0; k < this.byColor.length; k++) {
+      const list = this.byColor[k];
+      for (let pass = e > 0.3 ? 0 : 1; pass < 2; pass++) {
+        let any = false;
+        ctx.beginPath();
+        for (let i = 0; i < list.length; i++) {
+          const c = list[i];
+          if (!this.popped[c] || now - this.at[c] < POP_MS) continue;
+          any = true;
+          tilePath(ctx, x0 + (c % this.pic.w) * cs + gap, y0 + Math.floor(c / this.pic.w) * cs + gap + (pass ? 0 : e), size, size, r);
+        }
+        if (!any) break;
+        ctx.fillStyle = pass ? this.pic.colors[k] : this.edges[k];
+        ctx.fill();
+      }
+    }
+    // Tiles that are popping: bigger than their place for a moment, and white hot at first.
+    for (let i = 0; i < this.pendingN; i++) {
+      const c = this.pending[i];
+      const u = (now - this.at[c]) / POP_MS;
+      if (u < 0 || u >= 1) continue;
+      const s = size * (0.35 + 0.65 * backOut(u));
+      const o = (cs - s) / 2;
+      const X = x0 + (c % this.pic.w) * cs + o;
+      const Y = y0 + Math.floor(c / this.pic.w) * cs + o;
+      ctx.fillStyle = this.pic.colors[this.pic.cells[c] - 1];
+      ctx.beginPath();
+      tilePath(ctx, X, Y, s, s, r);
+      ctx.fill();
+      ctx.globalAlpha = 0.75 * (1 - u) * (1 - u);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    return this.pendingN > 0 || intro || this.closing || this.bitN > 0;
+  }
+
+  /** Tiles whose time has come: a spark or two, and off the waiting list once grown. */
+  private settle(now: number): void {
+    for (let i = this.pendingN - 1; i >= 0; i--) {
+      const c = this.pending[i];
+      const age = now - this.at[c];
+      if (age < 0) continue;
+      if (!this.popped[c]) {
+        this.popped[c] = 1;
+        this.tiles++;
+        if (!this.closing && age < 200) this.splash(c, now);
+      }
+      if (age >= POP_MS) this.pending[i] = this.pending[--this.pendingN];
+    }
+  }
+
+  /** The finished picture: one image, a bounce, a pixel light that sweeps across, a few glints. */
+  private crisp(ctx: CanvasRenderingContext2D, look: TileLook, since: number, dpr: number): void {
+    const p = this.pic;
+    if (!this.burst) {
+      this.burst = true;
+      if (!this.still && since < 200) this.confetti();
+    }
+    let k = 1;
+    if (!this.still && since < BOUNCE_MS) {
+      const u = since / BOUNCE_MS;
+      k = 1 + 0.085 * Math.sin(u * Math.PI * 2.1) * (1 - u) * (1 - u) * 1.9;
+    }
+    this.glow(ctx, look.halo, k);
+    // Whole device pixels, so that every cell is sharp.
+    const cs = this.cs * k;
+    const snap = (v: number) => Math.round(v * dpr) / dpr;
+    const x0 = snap(this.x0 + ((this.cs - cs) * p.w) / 2);
+    const y0 = snap(this.y0 + ((this.cs - cs) * p.h) / 2);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.image, x0, y0, snap(cs * p.w), snap(cs * p.h));
+    ctx.imageSmoothingEnabled = true;
+    if (this.still) return;
+    const u = (since - SWEEP_WAIT) / SWEEP_MS;
+    if (u > 0 && u < 1) {
+      // The light moves cell by cell, like the picture itself.
+      const slope = 0.55;
+      const band = 3.4;
+      const front = -band + (p.w + p.h * slope + band * 2) * (0.35 * u + 0.65 * u * u * (3 - 2 * u));
+      ctx.fillStyle = '#FFFFFF';
+      for (let i = 0; i < this.all.length; i++) {
+        const c = this.all[i];
+        const x = c % p.w;
+        const y = Math.floor(c / p.w);
+        const d = Math.abs(x + 0.5 + (y + 0.5) * slope - front) / band;
+        if (d >= 1) continue;
+        ctx.globalAlpha = 0.8 * (1 - d) * Math.sqrt(1 - d);
+        const X = snap(x0 + x * cs);
+        const Y = snap(y0 + y * cs);
+        ctx.fillRect(X, Y, snap(x0 + (x + 1) * cs) - X, snap(y0 + (y + 1) * cs) - Y);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // Glints just outside the outline, one after another.
+    for (let i = 0; i < this.glints.length; i++) {
+      const v = (since - 100 - i * 170) / 560;
+      if (v <= 0 || v >= 1) continue;
+      const c = this.glints[i];
+      const gx = (c % p.w) + 0.5;
+      const gy = Math.floor(c / p.w) + 0.5;
+      const away = 0.95 / (Math.hypot(gx - p.w / 2, gy - p.h / 2) || 1);
+      this.glint(
+        ctx,
+        x0 + (gx + (gx - p.w / 2) * away) * cs,
+        y0 + (gy + (gy - p.h / 2) * away) * cs,
+        cs * (0.42 + 0.3 * (i % 2)) * Math.sin(v * Math.PI),
+      );
+    }
+  }
+
+  private glint(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+    const t = r * 0.2;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 1.5);
+    ctx.lineTo(x + t, y - t);
+    ctx.lineTo(x + r * 1.5, y);
+    ctx.lineTo(x + t, y + t);
+    ctx.lineTo(x, y + r * 1.5);
+    ctx.lineTo(x - t, y + t);
+    ctx.lineTo(x - r * 1.5, y);
+    ctx.lineTo(x - t, y - t);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /** Soft light of the picture's main colour behind it. */
+  private glow(ctx: CanvasRenderingContext2D, alpha: number, k: number): void {
+    if (alpha <= 0) return;
+    if (!this.halo) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const g = c.getContext('2d');
+      if (g) {
+        const grad = g.createRadialGradient(64, 64, 8, 64, 64, 64);
+        const m = parseInt(this.pic.main.slice(1), 16);
+        const rgb = `${m >> 16},${(m >> 8) & 255},${m & 255}`;
+        grad.addColorStop(0, `rgba(${rgb},0.95)`);
+        grad.addColorStop(0.45, `rgba(${rgb},0.42)`);
+        grad.addColorStop(1, `rgba(${rgb},0)`);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 128, 128);
+      }
+      this.halo = c;
+    }
+    const s = Math.max(this.pic.w, this.pic.h) * this.cs * 1.75 * k;
+    const X = this.x0 + (this.pic.w * this.cs) / 2;
+    const Y = this.y0 + (this.pic.h * this.cs) / 2;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(this.halo, X - s / 2, Y - s / 2, s, s);
+    ctx.globalAlpha = 1;
+  }
+
+  /** Paint sparks and confetti, above the arrows. True while some are flying. */
+  over(ctx: CanvasRenderingContext2D, now: number): boolean {
+    for (let i = this.bitN - 1; i >= 0; i--) {
+      const age = now - this.bt[i];
+      if (age >= this.bl[i]) {
+        this.drop(i);
+        continue;
+      }
+      if (age < 0) continue;
+      const s = age / 1000;
+      const u = age / this.bl[i];
+      const x = this.bx[i] + this.bvx[i] * s;
+      const y = this.by[i] + this.bvy[i] * s + 17 * s * s;
+      const size = this.bs[i] * this.cs * (1 - u * 0.45);
+      ctx.globalAlpha = u < 0.55 ? 1 : (1 - u) / 0.45;
+      ctx.fillStyle = this.pic.colors[this.bc[i]];
+      ctx.fillRect(this.x0 + x * this.cs - size / 2, this.y0 + y * this.cs - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+    return this.bitN > 0;
+  }
+
+  // ---- sparks ----------------------------------------------------------------
+
+  private drop(i: number): void {
+    const j = --this.bitN;
+    if (i === j) return;
+    this.bx[i] = this.bx[j];
+    this.by[i] = this.by[j];
+    this.bvx[i] = this.bvx[j];
+    this.bvy[i] = this.bvy[j];
+    this.bs[i] = this.bs[j];
+    this.bt[i] = this.bt[j];
+    this.bl[i] = this.bl[j];
+    this.bc[i] = this.bc[j];
+  }
+
+  private bit(x: number, y: number, vx: number, vy: number, size: number, life: number, color: number, now: number): void {
+    if (this.bitN >= MAX_BITS) return;
+    const i = this.bitN++;
+    this.bx[i] = x;
+    this.by[i] = y;
+    this.bvx[i] = vx;
+    this.bvy[i] = vy;
+    this.bs[i] = size;
+    this.bt[i] = now;
+    this.bl[i] = life;
+    this.bc[i] = color;
+  }
+
+  /** A tile takes its colour: one or two tiny drops of it. */
+  private splash(c: number, now: number): void {
+    const x = (c % this.pic.w) + 0.5;
+    const y = Math.floor(c / this.pic.w) + 0.5;
+    const n = Math.random() < 0.45 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 2.2 + Math.random() * 3.4;
+      this.bit(x + Math.cos(a) * 0.35, y + Math.sin(a) * 0.35, Math.cos(a) * v, Math.sin(a) * v - 2.6, 0.13 + Math.random() * 0.12, 300 + Math.random() * 190, this.pic.cells[c] - 1, now);
+    }
+  }
+
+  /** Square confetti in the colours of the picture, from its outline outwards. */
+  private confetti(): void {
+    const now = performance.now();
+    const p = this.pic;
+    const rim: number[] = [];
+    for (let i = 0; i < this.all.length; i++) if (this.onRim(this.all[i])) rim.push(this.all[i]);
+    for (let i = 0; i < 38; i++) {
+      const c = rim[Math.floor(Math.random() * rim.length)];
+      const x = (c % p.w) + 0.5;
+      const y = Math.floor(c / p.w) + 0.5;
+      const a = Math.atan2(y - p.h / 2, x - p.w / 2) + (Math.random() - 0.5) * 0.7;
+      const v = 5 + Math.random() * 9;
+      this.bit(x, y, Math.cos(a) * v, Math.sin(a) * v - 4.5, 0.22 + Math.random() * 0.3, 700 + Math.random() * 520, p.cells[c] - 1, now + Math.random() * 60);
+    }
+  }
+
+  private onRim(c: number): boolean {
+    const p = this.pic;
+    const x = c % p.w;
+    const y = Math.floor(c / p.w);
+    return x === 0 || y === 0 || x === p.w - 1 || y === p.h - 1 || !p.cells[c - 1] || !p.cells[c + 1] || !p.cells[c - p.w] || !p.cells[c + p.w];
+  }
+
+  /** Four cells spread around the outline, always the same for a picture. */
+  private pickGlints(): void {
+    const p = this.pic;
+    for (const a of [-2.35, -0.7, 2.5, 0.55]) {
+      let best = -1;
+      let far = -1;
+      for (let i = 0; i < this.all.length; i++) {
+        const c = this.all[i];
+        const x = (c % p.w) + 0.5 - p.w / 2;
+        const y = Math.floor(c / p.w) + 0.5 - p.h / 2;
+        const d = x * Math.cos(a) + y * Math.sin(a);
+        if (d > far) {
+          far = d;
+          best = c;
+        }
+      }
+      if (best >= 0 && this.glints.indexOf(best) < 0) this.glints.push(best);
+    }
+  }
+}

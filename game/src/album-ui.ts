@@ -1,0 +1,157 @@
+// 2.1: what the hidden pictures look like outside the board: the album screen, the picture in
+// the dialogs, the small moving teaser. Pictures are canvases marked with data-pic; drawThumbs()
+// draws them at a whole number of device pixels per cell, so they stay sharp at any size.
+
+import { painted, picState, picStars, setDone, upcoming, waiting } from './album';
+import { Board } from './board';
+import { clock } from './challenge';
+import { t } from './i18n';
+import { ICON } from './icons';
+import { calm } from './motion';
+import { PICTURE_COUNT, SETS, makePicture, needLevel, niceMove, picture, setIds } from './pictures';
+import type { Save } from './store';
+import type { Arrow } from './types';
+import { BoardView, THEMES } from './view';
+
+const esc = (s: string): string =>
+  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+
+const LOCK =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="11" width="14" height="9.5" rx="3" fill="currentColor"/></svg>';
+
+const nameOf = (id: number): string => t('pic.name.' + (picture(id)?.key ?? ''));
+
+const starsHtml = (n: number, cls: string): string =>
+  `<span class="${cls}">${[1, 2, 3].map((k) => `<i class="${k <= n ? 'on' : ''}">${ICON.star}</i>`).join('')}</span>`;
+
+/** Place of a picture. `look`: '' its colours, 'flat' a silhouette in the text colour. `box`: size in px. */
+export function thumb(id: number, box: number, look = ''): string {
+  return `<canvas data-pic="${id}" data-box="${box}"${look ? ` data-look="${look}"` : ''} aria-hidden="true"></canvas>`;
+}
+
+/** The picture at the top of a dialog. */
+export function bigPicture(id: number): string {
+  return `<div class="pic-hero">${thumb(id, 172)}</div>`;
+}
+
+/** The hidden picture as the player will find it: arrows on grey tiles, a few of them already leaving colour behind. */
+export function teaser(id: number): string {
+  return `<div class="pic-teaser"><canvas data-teaser="${id}" aria-hidden="true"></canvas><b>?</b></div>`;
+}
+
+/** Stars, time and album progress of the win dialog (and of a painted picture seen from the album: `total` 0). */
+export function winHtml(o: { id: number; stars: number; secs: number; mistakes: number; painted: number; total: number }): string {
+  const facts: string[] = [];
+  if (o.secs > 0) facts.push(o.total ? t('win.time', { t: clock(o.secs) }) : t('pic.album.best', { t: clock(o.secs) }));
+  if (o.mistakes >= 0) facts.push(o.mistakes ? t('win.mistakes', { n: o.mistakes }) : t('win.perfect'));
+  const pct = o.total ? Math.max(3, Math.round((100 * o.painted) / o.total)) : 0;
+  return `<div class="stars small">${[1, 2, 3]
+    .map((k) => `<i class="${k <= o.stars ? 'on' : ''}" style="animation-delay:${k * 110}ms">${ICON.star}</i>`)
+    .join('')}</div>${facts.length ? `<p class="pic-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}${
+    o.total
+      ? `<div class="pic-album"><span>${esc(t('pic.win.album', { n: o.painted, t: o.total }))}</span><span class="wbar"><i style="width:${pct}%"></i></span></div>`
+      : ''
+  }`;
+}
+
+function card(s: Save, id: number): string {
+  const state = picState(s, id);
+  if (state === 'done') {
+    return `<button class="pcard done" data-id="${id}" data-state="done"><span class="pc-art">${thumb(id, 60)}</span>${starsHtml(picStars(s, id), 'pc-stars')}<span class="pc-name">${esc(
+      nameOf(id),
+    )}</span></button>`;
+  }
+  if (state === 'open') {
+    const fresh = id > s.picSeen;
+    return `<button class="pcard open${fresh ? ' new' : ''}" data-id="${id}" data-state="open" aria-label="${esc(t('pic.hud', { n: id }))}"><span class="pc-art">${thumb(
+      id,
+      60,
+      'flat',
+    )}<b>?</b></span><span class="pc-go">${ICON.play}<span>${esc(fresh ? t('pic.new') : t('home.play'))}</span></span></button>`;
+  }
+  const need = needLevel(id);
+  return `<button class="pcard lock" data-id="${id}" data-state="locked" data-need="${need}"><span class="pc-lock">${LOCK}</span><span class="pc-name">${esc(t('home.level', { n: need }))}</span></button>`;
+}
+
+/** The album: what is next, then the six collections. */
+export function albumHtml(s: Save): string {
+  const n = painted(s);
+  const wait = waiting(s);
+  const next = upcoming(s);
+  const bar = `<span class="wbar"><i style="width:${Math.round((100 * n) / PICTURE_COUNT)}%"></i></span>`;
+  let head: string;
+  if (wait) {
+    head = `<button class="al-next" data-id="${wait}" data-state="open"><span class="al-art">${thumb(wait, 72, 'flat')}<b>?</b></span><span class="al-txt"><b>${esc(
+      t('pic.album.wait'),
+    )}</b><span class="mbtn primary">${ICON.play}<span>${esc(t('pic.reveal'))}</span></span></span></button>`;
+  } else {
+    const line = next ? t('pic.album.at', { n: needLevel(next) }) : t('pic.album.full');
+    head = `<div class="al-next rest"><span class="al-txt"><b>${esc(line)}</b></span></div>`;
+  }
+  const sets = SETS.map((name, i) => {
+    const ids = setIds(i);
+    const have = setDone(s, i);
+    return `<section class="al-set${have === ids.length ? ' full' : ''}"><h3><span>${esc(t('pic.set.' + name))}</span><small>${have}/${ids.length}</small><span class="wbar"><i style="width:${Math.round(
+      (100 * have) / ids.length,
+    )}%"></i></span></h3><div class="al-grid">${ids.map((id) => card(s, id)).join('')}</div></section>`;
+  }).join('');
+  return `<div class="album">${head}<div class="al-total"><span>${esc(t('pic.album.count', { n, t: PICTURE_COUNT }))}</span>${bar}</div>${sets}</div>`;
+}
+
+/** Draws every picture canvas under `root` (and starts the teasers). */
+export function drawThumbs(root: ParentNode): void {
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  root.querySelectorAll('canvas[data-pic]').forEach((el) => {
+    const c = el as HTMLCanvasElement;
+    const p = picture(Number(c.dataset.pic));
+    if (!p) return;
+    const box = Number(c.dataset.box) || 60;
+    const px = Math.max(1, Math.floor((box * dpr) / Math.max(p.w, p.h)));
+    c.width = p.w * px;
+    c.height = p.h * px;
+    c.style.width = `${c.width / dpr}px`;
+    c.style.height = `${c.height / dpr}px`;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    const flat = c.dataset.look === 'flat' ? getComputedStyle(c).color : '';
+    for (let i = 0; i < p.cells.length; i++) {
+      if (!p.cells[i]) continue;
+      ctx.fillStyle = flat || p.colors[p.cells[i] - 1];
+      ctx.fillRect((i % p.w) * px, Math.floor(i / p.w) * px, px, px);
+    }
+  });
+  root.querySelectorAll('canvas[data-teaser]').forEach((el) => runTeaser(el as HTMLCanvasElement));
+}
+
+const TEASER_MOVES = 5;
+
+/** A real board in miniature: a few arrows slide out and paint what they covered, then it waits for the player. */
+function runTeaser(canvas: HTMLCanvasElement): void {
+  const level = makePicture(Number(canvas.dataset.teaser));
+  const board = new Board(level);
+  const view = new BoardView(canvas);
+  view.setTheme(THEMES[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'], false);
+  view.setInteractive(false);
+  view.resize();
+  view.load(level, board);
+  let last: Arrow | null = null;
+  let n = 0;
+  const step = () => {
+    if (!canvas.isConnected || n++ >= TEASER_MOVES) return;
+    const a = niceMove(board, last);
+    if (!a) return;
+    const steps = board.probe(a.id).steps;
+    board.remove(a.id);
+    last = a;
+    if (calm()) {
+      view.paint?.fill(a.cells);
+      view.invalidate();
+      step();
+      return;
+    }
+    view.exit(a, steps);
+    window.setTimeout(step, 640);
+  };
+  if (calm()) step();
+  else window.setTimeout(step, 1000);
+}

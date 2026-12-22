@@ -9,7 +9,8 @@ export const ICON = {
   restart: svg('<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5v4.2h4.2"/>'),
   bulb: svg('<path d="M9 17.5h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/>'),
   fit: svg('<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>'),
-  gear: svg('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'),
+  // 2.1: a real gear, eight teeth (the old one looked like a sun)
+  gear: svg('<path stroke-width="2" d="M10.13 5.25L10.40 2.43L13.60 2.43L13.87 5.25L15.45 5.91L17.63 4.10L19.90 6.37L18.09 8.55L18.75 10.13L21.57 10.40L21.57 13.60L18.75 13.87L18.09 15.45L19.90 17.63L17.63 19.90L15.45 18.09L13.87 18.75L13.60 21.57L10.40 21.57L10.13 18.75L8.55 18.09L6.37 19.90L4.10 17.63L5.91 15.45L5.25 13.87L2.43 13.60L2.43 10.40L5.25 10.13L5.91 8.55L4.10 6.37L6.37 4.10L8.55 5.91Z"/><circle cx="12" cy="12" r="3.1" stroke-width="2"/>'),
   grid: svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
   calendar: svg('<rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M3.5 10.5h17M8 3v4M16 3v4"/>'),
   heart: svg('<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/>', true),

@@ -35,7 +35,7 @@ export function applyEvent(s: Save, e: GameEvent, now: number): boolean {
       break;
     case 'win':
       if (e.kind === 'daily') st.dailies++;
-      else st.levels++;
+      else if (e.kind === 'level') st.levels++; // 2.1: hidden pictures are counted in the album
       if (e.mistakes === 0) st.perfect++;
       break;
     case 'hint':
@@ -98,7 +98,7 @@ export function statsView(s: Save, streakNow: number): StatsView {
   }
   return {
     levels: lv.length,
-    stars: totalStars(s.stars, s.daily.done),
+    stars: totalStars(s.stars, s.daily.done, s.pics), // 2.1
     perfect: lv.filter((k) => s.stars[k] >= 3).length,
     arrows: s.stats.arrows,
     bestCombo: s.stats.bestCombo,

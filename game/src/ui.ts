@@ -1,15 +1,16 @@
 // Everything that is not the board: screens, bars, dialogs. Plain DOM.
 
 import { BRAND, LANGS, t } from './i18n';
-import { ICON, emblem } from './icons';
+import { ICON } from './icons';
 import type { Save, Settings } from './store';
-import { heroHtml, mapHtml, missionsCardHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
+import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
 import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
-import { STATS_ICON } from './progress'; // 2.0.1 PROGRESS
-import { rushCardHtml } from './rush-ui'; // 2.0.1 DYNAMIC:
+import { drawThumbs } from './album-ui'; // 2.1
+import { homeHtml } from './home-ui'; // 2.1
+import type { HomeInfo } from './home-ui'; // 2.1
 
-export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats'; // 2.0.1 PROGRESS: stats
+export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats' | 'album'; // 2.0.1 PROGRESS: stats; 2.1: album
 
 export interface ModalAction {
   label: string;
@@ -29,6 +30,8 @@ export interface ModalOptions {
   lines?: string[];
   /** 2.0: trusted markup shown under the text (missions panel). */
   html?: string;
+  /** 2.1: extra class of the dialog box. */
+  cls?: string;
   actions: ModalAction[];
   /** Called when the dialog is closed by the back button or a tap outside. */
   onDismiss?: () => void;
@@ -43,6 +46,7 @@ export interface Handlers {
   openMissions(): void; // 2.0: journey
   openStats(): void; // 2.0.1 PROGRESS
   openRush(): void; // 2.0.1 DYNAMIC:
+  openAlbum(): void; // 2.1
   home(): void;
   restart(): void;
   hint(): void;
@@ -102,6 +106,7 @@ export class UI {
 <main id="scr-daily" class="screen solid hidden"></main>
 <main id="scr-settings" class="screen solid hidden"></main>
 <main id="scr-stats" class="screen solid hidden"></main>
+<main id="scr-album" class="screen solid hidden"></main>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <canvas id="snow" class="snow hidden"></canvas>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -124,7 +129,7 @@ export class UI {
 
   show(screen: Screen): void {
     this.screen = screen;
-    for (const s of ['home', 'levels', 'daily', 'settings', 'stats']) { // 2.0.1 PROGRESS: stats
+    for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album']) { // 2.0.1 PROGRESS: stats; 2.1: album
       $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);
     }
     const game = screen === 'game';
@@ -151,9 +156,10 @@ export class UI {
       const brand = this.root.querySelector('.brand');
       const actions = this.root.querySelector('.home-actions');
       if (brand && actions) {
-        const top = brand.getBoundingClientRect().bottom + 10;
-        const bottom = this.root.clientHeight - actions.getBoundingClientRect().top + 10;
-        if (this.root.clientHeight - top - bottom > 150) return { top, bottom, roomy: true };
+        // 2.1: the board keeps its own margin; a small picture is fine too, and a big one keeps air on both sides
+        const top = brand.getBoundingClientRect().bottom - 2;
+        const bottom = this.root.clientHeight - actions.getBoundingClientRect().top - 2;
+        if (this.root.clientHeight - top - bottom > 112) return { top, bottom, roomy: true, side: Math.round(this.root.clientWidth * 0.11) };
       }
     }
     return { top: 0, bottom: 0, roomy: false };
@@ -166,43 +172,21 @@ export class UI {
     $(this.root, '#b-hint-label').textContent = t('game.hint');
   }
 
-  renderHome(info: { level: number; dailyDone: boolean; streak: number; trophies: number; trophiesTotal: number; save: Save; winter: boolean; missions: boolean; rush?: { open: boolean; best: number } }): void {
+  /** 2.1: the home screen lives in home-ui.ts; the buttons shown depend on the player's level. */
+  renderHome(info: HomeInfo): void {
     const el = $(this.root, '#scr-home');
-    el.innerHTML = `
-<div class="home">
-  <button id="a-settings" class="ibtn home-gear" aria-label="${esc(t('home.settings'))}">${ICON.gear}</button>
-  <div class="brand">
-    ${emblem(104)}
-    <h1>${BRAND}</h1>
-    <p>${esc(t('home.tagline'))}</p>
-    ${info.winter ? `<span class="ribbon">❄️ ${esc(t('social.winter'))}</span>` : ''}
-  </div>
-  <div class="home-actions">
-    ${heroHtml(info.save)}
-    <button id="a-daily" class="card-btn">${ICON.calendar}<span><b>${esc(t('home.daily'))}</b><small>${
-      // 2.0.1 PROGRESS: with a streak, one short line (it no longer wraps on small phones)
-      info.streak > 1 ? '🔥 ' + esc(t('home.streak', { n: info.streak })) : esc(info.dailyDone ? t('home.daily.done') : t('home.daily.todo'))
-    }</small></span>${
-      info.dailyDone ? `<i class="done">${ICON.check}</i>` : ''
-    }</button>
-    ${info.rush ? `<div class="row2">${rushCardHtml(info.rush)}${info.missions ? missionsCardHtml(info.save) : ''}</div>` : info.missions ? missionsCardHtml(info.save) : ''}
-    <div class="row3">
-      <button id="a-levels" class="small-btn">${ICON.grid}<span>${esc(t('journey.btn.map'))}</span></button>
-      <button id="a-trophies" class="small-btn">${ICON.trophy}<span>${esc(t('home.trophies'))}</span></button>
-      <button id="a-stats" class="small-btn">${STATS_ICON}<span>${esc(t('social.btn.stats'))}</span></button>
-    </div>
-  </div>
-</div>`;
-    $(el, '#a-play').addEventListener('click', () => this.h.play());
-    $(el, '#a-daily').addEventListener('click', () => this.h.openDaily());
-    $(el, '#a-levels').addEventListener('click', () => this.h.openLevels());
-    $(el, '#a-trophies').addEventListener('click', () => this.h.openTrophies());
-    $(el, '#a-settings').addEventListener('click', () => this.h.openSettings()); // 2.0.1 PROGRESS: now the gear at the top right
-    $(el, '#a-stats').addEventListener('click', () => this.h.openStats()); // 2.0.1 PROGRESS
-    const ru = el.querySelector('#a-rush'); // 2.0.1 DYNAMIC:
-    if (ru) ru.addEventListener('click', () => this.h.openRush());
-    const mi = el.querySelector('#a-missions');
-    if (mi) mi.addEventListener('click', () => this.h.openMissions());
+    el.innerHTML = homeHtml(info);
+    drawThumbs(el);
+    const bind = (sel: string, run: () => void) => el.querySelector(sel)?.addEventListener('click', run);
+    bind('#a-play', () => this.h.play());
+    bind('#a-daily', () => this.h.openDaily());
+    bind('#a-pictures', () => this.h.openAlbum());
+    bind('#a-levels', () => this.h.openLevels());
+    bind('#a-trophies', () => this.h.openTrophies());
+    bind('#a-settings', () => this.h.openSettings());
+    bind('#a-stats', () => this.h.openStats());
+    bind('#a-rush', () => this.h.openRush());
+    bind('#a-missions', () => this.h.openMissions());
   }
 
   private header(title: string): string {
@@ -381,11 +365,12 @@ export class UI {
     $(el, '#s-reset').addEventListener('click', () => this.h.reset());
   }
 
-  /** 2.0.1 PROGRESS: a simple page under a header with a back button (statistics). `html` is trusted markup. */
-  renderPage(screen: 'stats', title: string, html: string): void {
+  /** 2.0.1 PROGRESS: a simple page under a header with a back button (statistics; 2.1: the album). `html` is trusted markup. */
+  renderPage(screen: 'stats' | 'album', title: string, html: string): HTMLElement {
     const el = $(this.root, '#scr-' + screen);
     el.innerHTML = `${this.header(title)}<div class="scroll">${html}</div>`;
     this.bindBack(el);
+    return el;
   }
 
   // ---- game bars ----------------------------------------------------------
@@ -485,6 +470,7 @@ export class UI {
 
   modal(o: ModalOptions): void {
     const sheet = $(this.root, '#sheet');
+    sheet.className = o.cls ? 'sheet ' + o.cls : 'sheet'; // 2.1
     const stars =
       o.stars !== undefined
         ? `<div class="stars">${[1, 2, 3]
@@ -493,7 +479,7 @@ export class UI {
         : '';
     sheet.innerHTML = `${stars}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
       o.html ?? ''}${
-      o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
+      o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨|🖼|🎁)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
     }<div class="actions">${o.actions
       .map(
         (a, i) =>
@@ -509,6 +495,11 @@ export class UI {
     );
     this.dismiss = o.onDismiss ?? null;
     $(this.root, '#modal').classList.remove('hidden');
+  }
+
+  /** 2.1: the dialog box (pictures are drawn in it once it is open). */
+  get sheetEl(): HTMLElement {
+    return $(this.root, '#sheet');
   }
 
   /** Closes the dialog. `byUser` means back button or a tap outside. */
