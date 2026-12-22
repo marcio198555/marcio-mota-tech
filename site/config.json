@@ -1,0 +1,26 @@
+{
+  "base": "https://marcio198555.github.io",
+  "store": "https://play.google.com/store/apps/details?id=com.motagames.arrows",
+  "package": "com.motagames.arrows",
+  "fingerprints": [
+    "61:5A:F3:52:91:A4:AE:3D:ED:7E:9B:FE:38:52:63:E0:F2:6F:9D:10:16:CC:9D:FE:C1:01:18:77:67:53:71:51"
+  ],
+  "privacy": "https://marcio198555.github.io/marcio-mota-tech/fletch/privacy.html",
+  "contact": "marcio.m1985@gmail.com",
+  "video": { "id": "8uBcwjNT7F0", "vertical": true, "poster": "/img/poster.svg" },
+  "languages": {
+    "en": { "path": "/", "hreflang": "en", "og": "en_US" },
+    "fr": { "path": "/fr/", "hreflang": "fr", "og": "fr_FR" },
+    "pt": { "path": "/pt/", "hreflang": "pt", "og": "pt_PT" },
+    "es": { "path": "/es/", "hreflang": "es", "og": "es_ES" },
+    "de": { "path": "/de/", "hreflang": "de", "og": "de_DE" },
+    "it": { "path": "/it/", "hreflang": "it", "og": "it_IT" }
+  },
+  "play": {
+    "title": "Play Fletch: free arrow puzzle online, no download",
+    "description": "Play the Fletch arrow puzzle right now in your browser: free every arrow, uncover hidden pictures, challenge a friend. No timer, nothing to install.",
+    "og_title": "Fletch 🏹 arrow puzzle",
+    "og_description": "▶ Play · Jouer · Jogar · Jugar · Spielen · Gioca",
+    "og_alt": "Ivory arrows on a night-blue board; where some have left, a colourful picture appears."
+  }
+}

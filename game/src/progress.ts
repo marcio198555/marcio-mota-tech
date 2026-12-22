@@ -6,10 +6,11 @@
 // it at a few marked places.
 
 import { chestAfterWin, chestState, chestSvg, openChest, CHEST_HINTS } from './chests';
-import { clock, compare, makeCode, parseCode } from './challenge';
+import { clock, compare, makeCode } from './challenge';
 import type { BoardKind, FriendCode } from './challenge';
 import { language, t } from './i18n';
 import { ICON } from './icons';
+import { readCode } from './links'; // 2.1
 import { worldName } from './journey-ui';
 import { makeLevel } from './levels';
 import { calm } from './motion';
@@ -19,7 +20,7 @@ import { totalStars } from './palettes';
 import { painted, setsComplete } from './album'; // 2.1
 import { PICTURE_COUNT, SETS } from './pictures'; // 2.1
 import { winterDay, winterWins } from './season';
-import { dailyShareText, levelShareText } from './share';
+import { answerText, dailyShareText, levelShareText } from './share'; // 2.1: answerText
 import { statsView, trackStats } from './stats';
 import { mergeSave } from './store';
 import type { Save, Store } from './store';
@@ -32,7 +33,6 @@ export interface Host {
   ui: UI;
   native: Native;
   sfx: Sfx;
-  url: string;
   today(): number;
   /** Starts a board for a friend's code. */
   playFriend(f: FriendCode): void;
@@ -40,6 +40,8 @@ export interface Host {
   playDay(day: number): void;
   restart(): void;
   home(): void;
+  /** 2.1: goes on with the player's own current level. */
+  play(): void;
   /** Settings changed underneath (backup import): apply them and go home. */
   reload(): void;
   /** Draws the world map again. */
@@ -53,6 +55,8 @@ export interface FriendPlay {
   day: number;
   friend?: FriendCode | null;
   trial?: boolean;
+  /** 2.1: first board of someone who came through a friend's link. */
+  newcomer?: boolean;
 }
 
 const esc = (s: string): string =>
@@ -225,10 +229,10 @@ export class Progress {
       e.preventDefault();
       const input = box.querySelector('#d-code') as HTMLInputElement;
       const err = box.querySelector('#d-code-err') as HTMLElement;
-      const f = parseCode(input.value);
+      const f = readCode(input.value); // 2.1: a play link, a whole message, or a code
       let msg = '';
       if (!f) msg = t('social.friend.bad');
-      else if (f.kind === 'daily' && f.n > today) msg = t('social.friend.future');
+      else if (f.kind === 'daily' && f.n > today + 1) msg = t('social.friend.future'); // 2.1: tomorrow is already today further east
       if (msg || !f) {
         err.textContent = msg;
         input.classList.remove('bad');
@@ -281,7 +285,7 @@ export class Progress {
           kind: 'primary',
           icon: ICON.share,
           keepOpen: true,
-          run: () => this.h.native.share(dailyShareText({ day, stars, hearts, secs, streak: 0, url: this.h.url })),
+          run: () => this.h.native.share(dailyShareText({ day, stars, hearts, secs, streak: 0 })),
         },
         { label: t('win.replay'), run: () => this.h.playDay(day) },
         { label: t('common.close'), run: () => {} },
@@ -312,14 +316,18 @@ export class Progress {
 
   // ---- friend challenges ------------------------------------------------------
 
-  /** One line shown above the board while a friend challenge is played. */
-  friendBanner(f: FriendCode, trial: boolean): string {
+  /** One line shown above the board while a friend challenge is played. 2.1: a newcomer reads how to play under it. */
+  friendBanner(f: FriendCode, trial: boolean, newcomer = false): string {
     const head = f.stars ? t('social.friend.banner', { score: score(f.stars, f.secs) }) : t('social.friend.banner0');
+    if (newcomer) return `${head}\n${t('tut.1')}`;
     return trial ? `${head}\n${t('social.friend.trial')}` : head;
   }
 
-  /** Win dialog of a friend challenge. */
-  friendModal(p: FriendPlay, stars: number, secs: number, extra: string[]): ModalOptions {
+  /**
+   * Win dialog of a friend challenge (level, daily or picture). 2.1: `share` replaces the answer
+   * text, e.g. to send a picture card with it.
+   */
+  friendModal(p: FriendPlay, stars: number, secs: number, extra: string[], share?: () => void): ModalOptions {
     const f = p.friend as FriendCode;
     const r = compare(f, stars, secs);
     const title = !f.stars ? t('social.friend.won.title') : r > 0 ? t('social.friend.won.title') : r === 0 ? t('social.friend.tie.title') : t('social.friend.lost.title');
@@ -327,14 +335,12 @@ export class Progress {
     lines.push(t('social.friend.you', { score: score(stars, secs) }));
     if (f.stars) lines.push(t('social.friend.them', { score: score(f.stars, f.secs) }));
     lines.push(...extra);
-    const share = () =>
-      p.kind === 'level'
-        ? levelShareText({ n: p.n, stars, secs, url: this.h.url })
-        : dailyShareText({ day: p.day, stars, secs, streak: 0, url: this.h.url });
+    const answer = share ?? (() => this.h.native.share(answerText(p.kind, p.kind === 'daily' ? p.day : p.n, stars, secs, !!f.stars && r > 0)));
     const actions: ModalAction[] = [
-      { label: t('social.friend.back'), kind: 'primary', icon: ICON.share, keepOpen: true, run: () => this.h.native.share(share()) },
+      { label: t('social.friend.back'), kind: 'primary', icon: ICON.share, keepOpen: true, run: answer },
       { label: t('win.replay'), run: () => this.h.restart() },
-      { label: t('win.home'), run: () => this.h.home() },
+      // 2.1: someone who came through a friend's link and has not played yet goes straight on, without a menu.
+      p.newcomer || (this.save.level === 1 && !this.save.wins) ? { label: t('links.go'), run: () => this.h.play() } : { label: t('win.home'), run: () => this.h.home() },
     ];
     return { title, stars, lines, actions, onDismiss: () => this.h.home() };
   }
@@ -589,7 +595,7 @@ ${section(
 
   /** Text shared from the win dialog of a level. */
   levelShare(n: number, stars: number, secs: number): string {
-    return levelShareText({ n, stars, secs, url: this.h.url });
+    return levelShareText({ n, stars, secs });
   }
 
   /** The friend code of a board with a score (shown in tests and share texts). */

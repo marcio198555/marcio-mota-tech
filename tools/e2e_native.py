@@ -174,6 +174,7 @@ def main():
         # ---- the daily reminder offer -------------------------------------------------------
         print('daily reminder offer')
         # today's daily played as a friend challenge: its result dialog comes first, then the offer
+        ev("__g.store.data.level = 2; __g.store.data.wins = 1; __g.store.data.stats.levels = 1")  # 2.1: a newcomer would get 'Keep playing' instead of 'Home'
         ev("__g.progress.h.playFriend({ kind: 'daily', n: __g.today(), stars: 3, secs: 5 })")
         page.wait_for_timeout(400)
         check(ev("!!(__g.play && __g.play.friend)"), "a friend's daily challenge is played")

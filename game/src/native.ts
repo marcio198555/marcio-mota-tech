@@ -1,6 +1,12 @@
 // Bridge to the Android shell. In the Android app, ads and vibration are
 // handled by native code. In a web browser there are no ads: a short notice
 // shows where they would appear (demo), or nothing at all (?ads=off).
+// 2.1: the web version online (mode 'web') has neither ads nor notices: what a
+// video gives in the app is free there, once per board (see FreeHelp in web.ts).
+
+import { FreeHelp, SITE, sharePicture } from './web'; // 2.1
+
+declare const __VERSION__: string;
 
 interface AndroidBridge {
   showInterstitial(): void;
@@ -25,6 +31,8 @@ interface AndroidBridge {
   share?(text: string): void;
   /** 2.1: share sheet with a PNG picture (base64, no data: prefix) and a text. */
   shareImage?(base64Png: string, text: string): void;
+  /** 2.1: code of the play link that opened the app before the page was ready, or ''. Given once. */
+  takeLink?(): string;
   /** E-mail app with a message ready to write (added in 1.1.0). */
   mail?(to: string, subject: string, body: string): void;
   // 2.0.1 NATIVE: added in 2.0.1; older shells do not have them.
@@ -64,7 +72,10 @@ interface FletchCallbacks {
   back(): boolean;
   pause(): void;
   resume(): void;
-  /** 2.0.1 NATIVE: news from Android: ('reminder', 'on'|'off'|'denied'|'blocked'), ('update', 'available'|'ready'). */
+  /**
+   * 2.0.1 NATIVE: news from Android: ('reminder', 'on'|'off'|'denied'|'blocked'), ('update', 'available'|'ready').
+   * 2.1: ('level', '12'): first launch after an install from the web version, where the player reached level 12.
+   */
   event?(kind: string, value: string): void;
 }
 
@@ -74,10 +85,12 @@ declare global {
     __fletch?: FletchCallbacks;
     /** 2.0.1 NATIVE: opens a screen by name ('daily', 'continue', ...): app shortcuts, the reminder. */
     fletchOpen?: (screen: string) => void;
+    /** 2.1: opens the board of a play link by its code (L37-3-83) while the game runs. */
+    fletchLink?: (code: string) => void;
   }
 }
 
-export type AdsMode = 'app' | 'demo' | 'off';
+export type AdsMode = 'app' | 'demo' | 'off' | 'web'; // 2.1: web
 
 export class Native {
   readonly bridge: AndroidBridge | null;
@@ -90,6 +103,10 @@ export class Native {
   onResume: () => void = () => {};
   /** 2.0.1 NATIVE: see FletchCallbacks.event. */
   onEvent: (kind: string, value: string) => void = () => {};
+  /** 2.1: a text was copied because this browser has no share sheet; the UI says so. */
+  onCopied: () => void = () => {};
+  /** 2.1: help given for free on the web, where the app offers a video. */
+  readonly help = new FreeHelp();
 
   private interDone: (() => void) | null = null;
   private rewardDone: ((earned: boolean) => void) | null = null;
@@ -98,6 +115,7 @@ export class Native {
     this.bridge = window.FletchNative ?? null;
     const q = new URLSearchParams(location.search);
     if (this.bridge) this.mode = 'app';
+    else if (SITE) this.mode = 'web'; // 2.1
     else this.mode = q.get('ads') === 'off' ? 'off' : 'demo';
     window.__fletch = {
       interstitialDone: () => {
@@ -119,15 +137,15 @@ export class Native {
 
   get version(): string {
     try {
-      return this.bridge ? this.bridge.appVersion() : '1.0.0';
+      return this.bridge ? this.bridge.appVersion() : __VERSION__; // 2.1: the version of this build
     } catch {
-      return '1.0.0';
+      return __VERSION__;
     }
   }
 
   /** Full-screen ad between two levels. Always resolves, ad or no ad. */
   interstitial(): Promise<void> {
-    if (this.mode === 'off') return Promise.resolve();
+    if (this.mode === 'off' || this.mode === 'web') return Promise.resolve();
     if (this.mode === 'demo') return this.demoNotice('break');
     return new Promise<void>((resolve) => {
       let done = false;
@@ -148,8 +166,10 @@ export class Native {
     });
   }
 
-  rewardedReady(): boolean {
+  /** The help `tag` can be offered now (the tag only matters on the web). */
+  rewardedReady(tag = ''): boolean {
     if (this.mode === 'off') return false;
+    if (this.mode === 'web') return this.help.ready(tag); // 2.1
     if (this.mode === 'demo') return true;
     try {
       return (this.bridge as AndroidBridge).rewardedReady();
@@ -161,6 +181,7 @@ export class Native {
   /** Video the player chose to watch. Resolves true if the reward is earned. */
   rewarded(tag: string): Promise<boolean> {
     if (this.mode === 'off') return Promise.resolve(false);
+    if (this.mode === 'web') return Promise.resolve(this.help.take(tag)); // 2.1: at once, no video
     if (this.mode === 'demo') return this.demoNotice('reward').then(() => true);
     return new Promise<boolean>((resolve) => {
       let done = false;
@@ -279,7 +300,7 @@ export class Native {
         nav.share({ text }).catch(() => undefined);
         return;
       }
-      navigator.clipboard?.writeText(text).catch(() => undefined);
+      navigator.clipboard?.writeText(text).then(() => this.onCopied()).catch(() => undefined); // 2.1: says so
     } catch {
       /* nothing to share with: fine */
     }
@@ -293,6 +314,7 @@ export class Native {
         this.bridge.shareImage(b64, text);
         return;
       }
+      if (!this.bridge && b64 && sharePicture(b64, text)) return;
     } catch {
       /* no picture: the text alone */
     }
@@ -356,6 +378,16 @@ export class Native {
       return typeof s === 'string' ? s : '';
     } catch {
       return '';
+    }
+  }
+
+  /** 2.1: code of the play link that started the app, or null when there is none. Android gives it only once. */
+  takeLink(): string | null {
+    try {
+      const s = this.bridge && typeof this.bridge.takeLink === 'function' ? this.bridge.takeLink() : '';
+      return typeof s === 'string' && s ? s : null;
+    } catch {
+      return null;
     }
   }
 

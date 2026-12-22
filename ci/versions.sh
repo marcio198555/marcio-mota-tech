@@ -15,6 +15,7 @@ m com/google/android/gms/play-services-ads
 m com/google/android/ump/user-messaging-platform
 m com/google/android/play/review
 m com/google/android/play/app-update
+m com/android/installreferrer/installreferrer
 m com/android/billingclient/billing
 echo "== gradle"
 curl -fsSL --max-time 20 https://services.gradle.org/versions/current | tr -d '\n' | head -c 300

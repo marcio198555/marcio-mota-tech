@@ -1,0 +1,292 @@
+"""2.1: builds the website (https://marcio198555.github.io) into site-dist/, ready to be copied into its repository.
+
+    python3 tools/site.py               everything (about 10 s)
+    python3 tools/site.py --keep-game   without building the game again (uses game/dist/site/index.html)
+
+What goes in: site/ (page, styles, scripts, texts.json, config.json, static files) and the web version of
+the game (game/build.sh site). What comes out:
+
+    index.html, fr/index.html, ...     the landing page, one static page per language of site/config.json
+    play/index.html + manifest         the game in the browser: play/?c=L37-3-83 opens a friend's board
+    .well-known/assetlinks.json        lets the Android app open the play links
+    404.html robots.txt sitemap.xml .nojekyll app-ads.txt favicon.ico img/ fonts/
+
+A new language: its texts in site/texts.json, one line in site/config.json ("also" lists other tags it serves).
+The build stops when a text is missing. Needs only Python 3 and game/node_modules.
+"""
+import argparse
+import gzip
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / 'site'
+GAME = ROOT / 'game'
+OUT = ROOT / 'site-dist'
+ESBUILD = GAME / 'node_modules/.bin/esbuild'
+#: Most a landing page may weigh with everything it loads (the video comes only when asked for).
+PAGE_LIMIT = 150_000
+
+
+def fail(message):
+    sys.exit('site.py: ' + message)
+
+
+def fill(template, values):
+    """Puts values in place of %%name%%. A name without a value, or a value without a place in any page, is an error."""
+    def put(m):
+        if m[1] not in values:
+            fail(f'no value for %%{m[1]}%%')
+        return values[m[1]]
+    return re.sub(r'%%([\w.]+)%%', put, template)
+
+
+def script(data):
+    """JSON inside a <script>: nothing in it can close the element."""
+    return json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+
+
+def esbuild(path, *options):
+    run = subprocess.run([str(ESBUILD), str(path), '--minify', '--target=es2019', *options], stdout=subprocess.PIPE, check=True)
+    return run.stdout.decode().strip()
+
+
+def write(name, content):
+    path = OUT / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content if isinstance(content, bytes) else content.encode())
+
+
+def check_texts(texts, languages):
+    keys = set(texts['en'])
+    for code in languages:
+        if code not in texts:
+            fail(f'no texts for {code} in site/texts.json')
+        wrong = keys ^ set(texts[code])
+        if wrong:
+            fail(f'{code}: missing or unknown texts: {", ".join(sorted(wrong))}')
+        empty = [k for k, v in texts[code].items() if not v.strip()]
+        if empty:
+            fail(f'{code}: empty texts: {", ".join(empty)}')
+
+
+def last_change():
+    """Day of the last change of the site or the game (sitemap)."""
+    run = subprocess.run(['git', '-C', str(ROOT), 'log', '-1', '--format=%cs', '--', 'site', 'game/src'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    day = run.stdout.decode().strip()
+    return day if re.fullmatch(r'\d{4}-\d\d-\d\d', day) else ''
+
+
+def jsonld(cfg, text, url, code):
+    """What search engines may show. Only facts: no rating, no review, no number of players."""
+    base = cfg['base']
+    maker = {'@type': 'Person', 'name': 'Marcio Mota'}
+    free = {'@type': 'Offer', 'price': '0', 'priceCurrency': 'CHF'}
+    game = {
+        '@type': ['VideoGame', 'WebApplication'],
+        '@id': base + '/play/#game',
+        'name': 'Fletch',
+        'url': base + '/play/',
+        'description': text['description'],
+        'image': base + '/img/og.png',
+        'genre': 'Puzzle',
+        'applicationCategory': 'GameApplication',
+        'gamePlatform': ['Web browser', 'Android'],
+        'operatingSystem': 'Any',
+        'browserRequirements': 'Requires JavaScript',
+        'playMode': 'https://schema.org/SinglePlayer',
+        'inLanguage': [c for c in cfg['languages']],
+        'isAccessibleForFree': True,
+        'offers': free,
+        'author': maker,
+    }
+    app = {
+        '@type': 'MobileApplication',
+        '@id': base + '/#android',
+        'name': 'Fletch: Arrow Escape Puzzle',
+        'operatingSystem': 'Android 7.0 or later',
+        'applicationCategory': 'GameApplication',
+        'installUrl': cfg['store'],
+        'url': cfg['store'],
+        'image': base + '/img/icon-512.png',
+        'offers': free,
+        'author': maker,
+    }
+    page = {'@type': 'WebPage', '@id': url, 'url': url, 'name': text['title'], 'inLanguage': code, 'about': {'@id': game['@id']}}
+    site = {'@type': 'WebSite', '@id': base + '/#site', 'url': base + '/', 'name': 'Fletch'}
+    return {'@context': 'https://schema.org', '@graph': [site, page, game, app]}
+
+
+def landing(cfg, texts, css, js):
+    base = cfg['base']
+    languages = cfg['languages']
+    page = (SITE / 'page.html').read_text(encoding='utf-8')
+    suggest = esbuild(SITE / 'suggest.js')
+    emblem = (SITE / 'emblem.svg').read_text(encoding='utf-8').strip()
+    in_font = set((SITE / 'font-chars.txt').read_text(encoding='utf-8')) | {' '}
+    boards = json.loads((SITE / 'boards.json').read_text(encoding='utf-8'))
+
+    alternates = [f'<link rel="alternate" hreflang="{l["hreflang"]}" href="{base}{l["path"]}">' for l in languages.values()]
+    alternates.append(f'<link rel="alternate" hreflang="x-default" href="{base}/">')
+
+    # Offer of another language (suggest.js) and the words of the 404 page, by language tag.
+    offers = {c.lower(): [l['path'], texts[c]['suggest'], texts[c]['suggest_go'], texts[c]['close']] for c, l in languages.items()}
+    words = {c.lower(): [l['path'], *(texts[c][k] for k in ('lost_title', 'lost_text', 'play', 'lost_home')), l.get('dir', 'ltr')] for c, l in languages.items()}
+    for c, l in languages.items():
+        for tag in l.get('also', []):
+            offers[tag.lower()] = words[tag.lower()] = c.lower()
+
+    for code, lang in languages.items():
+        text = {k: html.escape(v) for k, v in texts[code].items()}
+        url = base + lang['path']
+
+        def links(tag):
+            out = []
+            for c, l in languages.items():
+                here = ' aria-current="page"' if c == code else ''
+                out.append(f'{tag[0]}<a href="{l["path"]}" hreflang="{l["hreflang"]}" lang="{c}"{here}>{html.escape(texts[c]["name"])}</a>{tag[1]}')
+            return ''.join(out)
+
+        values = {
+            **{'t.' + k: v for k, v in text.items()},
+            'lang': code,
+            'dir': lang.get('dir', 'ltr'),
+            'og': lang['og'],
+            'base': base,
+            'path': lang['path'],
+            'url': url,
+            'alternates': '\n'.join(alternates),
+            'store': html.escape(cfg['store']),
+            'privacy': html.escape(cfg['privacy']),
+            'contact': html.escape(cfg['contact']),
+            'video': html.escape(cfg['video']['id']),
+            'poster': html.escape(cfg['video']['poster']),
+            'film': ' tall' if cfg['video'].get('vertical') else '',
+            'emblem': emblem,
+            'menu': links(('<li>', '</li>')),
+            'footlangs': links(('', '')),
+            'pictures': ''.join(f' data-{b["id"]}="{text["demo_" + b["id"]]}"' for b in boards),
+            'jsonld': script(jsonld(cfg, texts[code], url, code)),
+            'css': css,
+            'js': js,
+            # A language whose letters are not in the font keeps the letters of the device everywhere.
+            'font': '' if set(texts[code]['h1'] + texts[code]['why_title'] + texts[code]['play']) <= in_font else ' class="plain"',
+        }
+        values['suggest'] = fill(suggest.replace('"%%languages%%"', '%%languages%%'), {**values, 'languages': script(offers)})
+        write(lang['path'].strip('/') + '/index.html' if lang['path'] != '/' else 'index.html', fill(page, values))
+
+    lost = (SITE / '404.html').read_text(encoding='utf-8')
+    write('404.html', fill(lost, {
+        **{'t.' + k: html.escape(v) for k, v in texts['en'].items()},
+        'css': css, 'emblem': emblem, 'words': script(words),
+    }))
+
+
+def play_page(cfg, texts, build):
+    if build:
+        env = {**os.environ, 'PRIVACY_URL': cfg['privacy']}
+        subprocess.run(['bash', str(GAME / 'build.sh'), 'site'], check=True, env=env)
+    built = GAME / 'dist/site/index.html'
+    if not built.exists():
+        fail('game/dist/site/index.html is missing: run without --keep-game')
+    page = built.read_text(encoding='utf-8')
+    head, body = page.split('<style>', 1)
+    # Only the head and the <noscript> hold places to fill; the game itself is left alone.
+    noscript = ''.join(
+        f'<p lang="{c}"><a style="color:#ffd166" href="{l["path"]}">Fletch</a> · {html.escape(texts[c]["description"])}</p>' for c, l in cfg['languages'].items())
+    values = {
+        'base': cfg['base'],
+        **{'play.' + k: html.escape(v) for k, v in cfg['play'].items()},
+        'play.jsonld': script(jsonld(cfg, texts['en'], cfg['base'] + '/play/', 'en')),
+    }
+    body = body.replace('%%play.noscript%%', '<h1>Fletch</h1><p>The game needs JavaScript.</p>' + noscript)
+    write('play/index.html', fill(head, values) + '<style>' + body)
+    # No start_url on purpose: an icon added to an iPhone's home screen then opens the address of that moment,
+    # which carries the level reached (see iosHome in game/src/web.ts).
+    write('play/manifest.webmanifest', json.dumps({
+        'id': '/play/',
+        'name': 'Fletch',
+        'short_name': 'Fletch',
+        'description': cfg['play']['description'],
+        'scope': '/play/',
+        'display': 'standalone',
+        'background_color': '#0B1026',
+        'theme_color': '#0C1022',
+        'categories': ['games'],
+        'icons': [
+            {'src': '/img/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+            {'src': '/img/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+            {'src': '/img/icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+        ],
+    }, ensure_ascii=False, indent=1) + '\n')
+
+
+def small_files(cfg):
+    base = cfg['base']
+    prints = cfg['fingerprints']
+    if not prints or any(not re.fullmatch(r'([0-9A-F]{2}:){31}[0-9A-F]{2}', p) for p in prints):
+        fail('fingerprints in site/config.json must be SHA-256 values like 61:5A:...')
+    write('.well-known/assetlinks.json', json.dumps([{
+        'relation': ['delegate_permission/common.handle_all_urls'],
+        'target': {'namespace': 'android_app', 'package_name': cfg['package'], 'sha256_cert_fingerprints': prints},
+    }], indent=2) + '\n')
+    # GitHub Pages would otherwise leave out .well-known.
+    write('.nojekyll', '')
+    write('robots.txt', f'User-agent: *\nDisallow:\n\nSitemap: {base}/sitemap.xml\n')
+    day = last_change()
+    changed = f'<lastmod>{day}</lastmod>' if day else ''
+    same = ''.join(f'<xhtml:link rel="alternate" hreflang="{l["hreflang"]}" href="{base}{l["path"]}"/>' for l in cfg['languages'].values())
+    same += f'<xhtml:link rel="alternate" hreflang="x-default" href="{base}/"/>'
+    urls = [f'<url><loc>{base}{l["path"]}</loc>{changed}{same}</url>' for l in cfg['languages'].values()]
+    urls.append(f'<url><loc>{base}/play/</loc>{changed}</url>')
+    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
+
+
+def report(cfg):
+    """Sizes as a visitor downloads them, and a last look for places left empty."""
+    packed = lambda p: len(gzip.compress(p.read_bytes(), 9)) if p.suffix in ('.html', '.svg', '.xml', '.txt', '.json', '.webmanifest') else p.stat().st_size
+    for path in sorted(OUT.rglob('*')):
+        if path.is_file() and path.suffix in ('.html', '.webmanifest', '.xml', '.json') and re.search(r'%%[\w.]+%%', path.read_text(encoding='utf-8')):
+            fail(f'{path.relative_to(ROOT)} still has a place to fill')
+    shared = sum(packed(OUT / n) for n in ('fonts/poppins-700.woff2', 'img/icon.svg', cfg['video']['poster'].lstrip('/'), 'favicon.ico'))
+    for lang in cfg['languages'].values():
+        page = OUT / lang['path'].strip('/') / 'index.html'
+        size = packed(page) + shared
+        print(f'{lang["path"]:<8} {page.stat().st_size / 1000:6.1f} kB, {size / 1000:5.1f} kB to download with its font and drawings')
+        if page.stat().st_size + shared > PAGE_LIMIT:
+            fail(f'{lang["path"]} is heavier than {PAGE_LIMIT / 1000:.0f} kB')
+    play = OUT / 'play/index.html'
+    print(f'/play/   {play.stat().st_size / 1000:6.1f} kB, {packed(play) / 1000:5.1f} kB to download')
+    print(f'{sum(1 for p in OUT.rglob("*") if p.is_file())} files in {OUT}')
+
+
+def main():
+    args = argparse.ArgumentParser(description='Builds the website into site-dist/.')
+    args.add_argument('--keep-game', action='store_true', help='use the web version of the game built last time')
+    opts = args.parse_args()
+    if not ESBUILD.exists():
+        fail("build tools missing: run 'npm ci' in the game folder first")
+    cfg = json.loads((SITE / 'config.json').read_text(encoding='utf-8'))
+    texts = json.loads((SITE / 'texts.json').read_text(encoding='utf-8'))
+    check_texts(texts, cfg['languages'])
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(SITE / 'static', OUT)
+    css = esbuild(SITE / 'style.css')
+    js = esbuild(SITE / 'page.ts', '--bundle', '--format=iife')
+    if '</script' in js:
+        fail('the page script would close early')
+    landing(cfg, texts, css, js)
+    play_page(cfg, texts, not opts.keep_game)
+    small_files(cfg)
+    report(cfg)
+
+
+if __name__ == '__main__':
+    main()

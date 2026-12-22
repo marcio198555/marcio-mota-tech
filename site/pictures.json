@@ -1,0 +1,66 @@
+{
+  "note": "Pictures of the board on the landing page, drawn for it. One character per cell, '.' is outside the board. make-boards.ts covers each one with arrows and writes boards.json.",
+  "fox": {
+    "colors": { "O": "#FF7A1F", "D": "#E85A08", "W": "#FFF4E2", "K": "#54404E", "N": "#33283A" },
+    "rows": [
+      ".O............O.",
+      ".OO..........OO.",
+      ".OKO........OKO.",
+      ".OKKOOOOOOOOKKO.",
+      ".OOOOOOOOOOOOOO.",
+      "OOOOOOOOOOOOOOOO",
+      "OOOOOOODDOOOOOOO",
+      "OOOKKOODDOOKKOOO",
+      "OOOKKOODDOOKKOOO",
+      "WWOOOOOOOOOOOOWW",
+      "WWWWOOOOOOOOWWWW",
+      ".WWWWOOOOOOWWWW.",
+      "..WWWWWOOWWWWW..",
+      "...WWWWNNWWWW...",
+      ".....WWNNWW....."
+    ]
+  },
+  "mushroom": {
+    "colors": { "R": "#F2413A", "D": "#C22B34", "W": "#FFF7EC", "C": "#F3DDB3", "S": "#D9BC87" },
+    "rows": [
+      ".....RRRRRR.....",
+      "...RRRRRRRRRR...",
+      "..RRRWWRRRRRRR..",
+      ".RRRWWWWRRRWWRR.",
+      ".RRRWWWWRRWWWWR.",
+      "RRRRRWWRRRWWWWRR",
+      "RWWRRRRRRRRWWRRR",
+      "WWWWRRRRRRRRRRRR",
+      "WWWWRRRWWRRRRRWW",
+      "RWWRRRWWWWRRRRWW",
+      ".DDDDDDDDDDDDDD.",
+      "....CCCCCCSS....",
+      "....CCCCCCSS....",
+      "....CCCCCCSS....",
+      "...CCCCCCCSSS...",
+      "...CCCCCCSSSS..."
+    ]
+  },
+  "cactus": {
+    "colors": { "P": "#FF7FB2", "Y": "#FFD166", "G": "#3FB165", "L": "#86DE8F", "T": "#C85F33", "O": "#EE8A4C" },
+    "rows": [
+      "......PPP.....",
+      ".....PPYPP....",
+      "......PPP.....",
+      ".....GGGGG....",
+      ".GG..GLGGG....",
+      ".LG..GLGGG.GG.",
+      ".LG..GGGLG.LG.",
+      ".LGGGGGGLG.LG.",
+      ".GGGGGLGGGGLG.",
+      "..GGGGLGGGGGG.",
+      ".....GGGLG....",
+      ".....GGGLG....",
+      "..TTTTTTTTTT..",
+      "..OOOOOOOOOO..",
+      "...OOOOOOOO...",
+      "...OOOOOOOO...",
+      "....OOOOOO...."
+    ]
+  }
+}

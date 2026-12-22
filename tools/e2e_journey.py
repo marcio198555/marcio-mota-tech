@@ -170,7 +170,7 @@ def main():
         sh = ev("window.__shared || ''")
         print('       ' + sh.replace('\n', ' | '))
         check(sh.startswith('Fletch 🏹 Daily challenge #') and '⭐' in sh and '❤️' in sh and '⏱' in sh, 'share text has title, stars, hearts, time')
-        check('🔥 5 days in a row' in sh and 'play.google.com' in sh, 'share text has the streak and the store link')
+        check('🔥 5 days in a row' in sh and '/play/?c=D' in sh and 'play.google.com' not in sh, 'share text has the streak and ends with the play link')
         ev("__g.ui.closeModal(false)")
         ev("__g.store.data.settings.lang = 'fr'; __g.applySettings()")
         fr = ev("(() => { const m = {}; return null; })()")
@@ -239,6 +239,8 @@ def main():
 
         # ---- old save ------------------------------------------------------------------------
         print('old save')
+        # the running game would write its own save (250 ms timer, or when the page goes away): stop it first
+        ev("__g.store.flush = () => {}; __g.store.save = () => {}")
         ev("localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 30, stars: {'1': 3}, hints: 4, wins: 5, settings: { theme: 'light' } }))")
         page.reload()
         page.wait_for_timeout(600)

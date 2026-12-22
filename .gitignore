@@ -1,6 +1,7 @@
 # tools and build results
 node_modules/
 game/dist/
+site-dist/
 android/.gradle/
 android/build/
 android/app/build/

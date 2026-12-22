@@ -4,6 +4,7 @@
 #   2. each time a full-screen ad shows up, takes a picture and closes it
 #   3. restarts the game and asks for a rewarded video
 #   4. leaves the app, comes back, presses the back button
+#   5. shortcuts, reminder; 6. 2.1: play links, a shared picture, a player who comes from the browser
 # Pictures and the device log are saved in $OUT/emulator. The verdict goes
 # to $OUT/STATUS.txt. This script never fails the build.
 set -uo pipefail
@@ -207,6 +208,107 @@ fi
 rm -f "$OUT"/.native-*.txt
 adb shell am force-stop "$PKG"
 echo "emulator_native=$native" >> "$OUT_ROOT/STATUS.txt"
+
+# ---- 6. 2.1: play links, a picture to share, a player who comes from the browser ----
+log "2.1 play links"
+links=ok
+lfail() {
+  links=failed
+  log "LINKS PROBLEM: $*"
+}
+# expect PATTERN NUMBER MEANING: the page wrote this line exactly that many times since the start of the test
+expect() {
+  local n
+  n="$(pagelog "$1")"
+  if [ "$n" -eq "$2" ]; then log "$3"; else lfail "$3: '$1' seen $n time(s) instead of $2"; fi
+}
+# The link as a messenger opens it: an address, no component. -p keeps it in the test build, which is
+# not the app named in assetlinks.json (Android would open the browser).
+play_link() {
+  local code="$1"
+  shift
+  adb shell "am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'https://marcio198555.github.io/play/?c=$code' -p $PKG $*" >> "$OUT/steps.txt" 2>&1
+}
+from_icon() { adb shell "am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $PKG/$ACT $*" >/dev/null 2>&1; }
+
+adb shell pm get-app-links "$PKG" 2>/dev/null | tr -d '\r' | tee -a "$OUT/steps.txt"
+seven="$(pagelog 'begin level 7:')"
+twelve="$(pagelog 'begin level 12:')"
+play_link L7-3-20 --es q debug
+sleep 9
+shot links-1-closed
+expect 'link: level 7' 1 "link with the app closed: level 7 asked once"
+expect 'begin level 7:' $((seven + 1)) "link with the app closed: level 7 on screen"
+play_link L12-2-45
+sleep 3
+shot links-2-running
+expect 'link: level 12' 1 "link with the app running: level 12 asked once"
+expect 'begin level 12:' $((twelve + 1)) "link with the app running: level 12 on screen"
+play_link D10-2-90
+sleep 3
+expect 'link: daily 9' 1 "link to a daily challenge"
+play_link P12-3-72
+sleep 3
+shot links-3-picture
+expect 'link: picture 12' 1 "link to a hidden picture"
+play_link 'zzz'
+sleep 2
+shot links-4-unknown
+expect 'link: no board' 1 "unknown code: refused, the game goes on"
+alive || lfail "the app stopped after a play link"
+# leave and come back by the icon, then again after Android has closed the app in the background
+adb shell input keyevent 3
+sleep 2
+from_icon
+sleep 3
+adb shell input keyevent 3
+sleep 2
+adb shell am kill "$PKG"
+sleep 2
+from_icon --es q debug
+sleep 8
+shot links-5-back-later
+expect '\] link: ' 5 "a link is never opened a second time (icon, app closed by Android)"
+alive || lfail "the app did not come back"
+
+log "2.1 a picture to share"
+adb shell am force-stop "$PKG"
+sleep 1
+from_icon --es q "'debug&share=3'"
+chooser=no
+for i in $(seq 1 12); do
+  sleep 2
+  case "$(top)" in
+    *[Cc]hooser* | *[Rr]esolver*)
+      chooser=yes
+      break
+      ;;
+  esac
+done
+sleep 2
+shot links-6-share-picture
+if [ "$chooser" = yes ]; then log "the share sheet opened with the picture"; else lfail "no share sheet for the picture"; fi
+adb shell run-as "$PKG" ls -l cache/share 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
+expect 'share: picture not written' 0 "the picture was written"
+adb shell input keyevent 4
+sleep 2
+alive || lfail "the app stopped after sharing a picture"
+
+log "2.1 a player who comes from the web version"
+adb shell pm clear "$PKG" >/dev/null 2>&1
+sleep 1
+from_icon --es q debug --es referrer "'utm_source=web&utm_medium=game&lv=7'"
+sleep 9
+shot links-7-from-browser
+expect 'from the browser: level 7' 1 "first launch: the game starts at level 7"
+adb shell am force-stop "$PKG"
+sleep 1
+from_icon --es q debug --es referrer "'utm_source=web&utm_medium=game&lv=9'"
+sleep 7
+expect 'from the browser' 1 "later launches: the browser is not asked again"
+rm -f "$OUT"/.native-*.txt
+adb shell am force-stop "$PKG"
+echo "emulator_links=$links" >> "$OUT_ROOT/STATUS.txt"
 
 # ---- 4. the release build starts and opens a level ---------------------------
 REL="${3:-}"

@@ -2,12 +2,13 @@
   "name": "fletch-game",
   "private": true,
   "type": "module",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Fletch - arrow escape puzzle (the game page shipped inside the Android app)",
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "tsx test/levels.test.ts && tsx test/next.test.ts",
-    "build": "bash build.sh"
+    "test": "tsx test/levels.test.ts && tsx test/next.test.ts && tsx test/links.test.ts",
+    "build": "bash build.sh",
+    "build:site": "bash build.sh site"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
