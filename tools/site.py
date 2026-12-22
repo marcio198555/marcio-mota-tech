@@ -190,7 +190,7 @@ def landing(cfg, texts, css, js):
 
 def play_page(cfg, texts, build):
     if build:
-        env = {**os.environ, 'PRIVACY_URL': cfg['privacy']}
+        env = {**os.environ, 'PRIVACY_URL': cfg['privacy'], 'APP_READY': 'true' if cfg['app_has_pictures'] else 'false'}
         subprocess.run(['bash', str(GAME / 'build.sh'), 'site'], check=True, env=env)
     built = GAME / 'dist/site/index.html'
     if not built.exists():
@@ -275,6 +275,11 @@ def main():
     cfg = json.loads((SITE / 'config.json').read_text(encoding='utf-8'))
     texts = json.loads((SITE / 'texts.json').read_text(encoding='utf-8'))
     check_texts(texts, cfg['languages'])
+    # Until the version with the hidden pictures is on Google Play, the page says so ("app_has_pictures" in config.json).
+    for t in texts.values():
+        soon = t.pop('app_note_soon')
+        if not cfg['app_has_pictures']:
+            t['app_note'] = soon
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SITE / 'static', OUT)

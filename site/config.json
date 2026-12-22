@@ -2,6 +2,7 @@
   "base": "https://marcio198555.github.io",
   "store": "https://play.google.com/store/apps/details?id=com.motagames.arrows",
   "package": "com.motagames.arrows",
+  "app_has_pictures": false,
   "fingerprints": [
     "61:5A:F3:52:91:A4:AE:3D:ED:7E:9B:FE:38:52:63:E0:F2:6F:9D:10:16:CC:9D:FE:C1:01:18:77:67:53:71:51"
   ],

@@ -2,6 +2,7 @@
 # Builds the game into one self-contained page.
 #   bash build.sh        dist/index.html       the page inside the Android app
 #   bash build.sh site   dist/site/index.html  2.1: the web version (tools/site.py puts it online under /play/)
+#   bash build.sh portal dist/portal/index.html  2.1: for game portals: like the web version, without any outside link
 set -euo pipefail
 cd "$(dirname "$0")"
 BIN="$PWD/node_modules/.bin"
@@ -10,17 +11,21 @@ if [ ! -x "$BIN/esbuild" ]; then
   exit 1
 fi
 # 2.1: the web version has no ads, no Android bridge and its own page head (site/play.template.html).
-export SITE=false TEMPLATE=index.template.html DIR=dist
+export SITE=false PORTAL=false TEMPLATE=index.template.html DIR=dist
 if [ "${1:-}" = site ]; then
   SITE=true TEMPLATE=../site/play.template.html DIR=dist/site
+elif [ "${1:-}" = portal ]; then
+  SITE=true PORTAL=true DIR=dist/portal PRIVACY_URL=
 fi
 mkdir -p "$DIR"
+# false: the version on Google Play cannot take over the level of the browser yet, so the web version does not promise it.
+APP_READY="${APP_READY:-true}"
 # Address of the public privacy policy page; empty hides the link in Settings.
 PRIVACY_URL="${PRIVACY_URL:-}"
 VERSION="$(node -p "require('./package.json').version")"
 "$BIN/tsc" -p .
 "$BIN/esbuild" src/main.ts --bundle --minify --format=iife --target=es2019 \
-  --define:__PRIVACY_URL__="\"$PRIVACY_URL\"" --define:__SITE__="$SITE" --define:__VERSION__="\"$VERSION\"" \
+  --define:__PRIVACY_URL__="\"$PRIVACY_URL\"" --define:__SITE__="$SITE" --define:__PORTAL__="$PORTAL" --define:__APP_READY__="$APP_READY" --define:__VERSION__="\"$VERSION\"" \
   --outfile="$DIR/app.js" --log-level=warning
 node - <<'JS'
 const fs = require('fs');

@@ -7,10 +7,13 @@
 import { on } from './events';
 import { emblem } from './icons';
 import { detectLanguage, LANGS, t } from './i18n';
-import { appLink, rawCode, FIRST_TRANSFER, LAST_TRANSFER } from './links';
+import { appLink, rawCode, FIRST_TRANSFER, LAST_TRANSFER, PORTAL } from './links';
 import type { Store } from './store';
 
 declare const __SITE__: boolean;
+declare const __APP_READY__: boolean;
+/** The app on Google Play goes on from the level reached here (version 2.1 and later; site/config.json says so). */
+const APP_READY: boolean = typeof __APP_READY__ === 'undefined' || __APP_READY__;
 
 /** True in the web version (npm run build:site), false in the page shipped inside the Android app. */
 export const SITE: boolean = typeof __SITE__ !== 'undefined' && __SITE__;
@@ -192,15 +195,16 @@ export class Web {
   /** Call once, when the screens exist and before the first one is shown. Does nothing inside the Android app. */
   start(): void {
     if (!SITE) return;
-    this.watch('scr-home', (el) => this.home(el));
     this.watch('scr-settings', (el) => this.settings(el));
+    // Closing the tab must not lose the last level (the game also saves when the page is hidden).
+    window.addEventListener('pagehide', () => this.h.store.flush());
+    if (PORTAL) return; // a game portal: no way to the app, no home-screen tip
+    this.watch('scr-home', (el) => this.home(el));
     this.watch('sheet', (el) => this.sheet(el));
     on((e) => {
       if (e.type === 'start') this.due = false;
       else if (e.type === 'win') this.due = this.device === 'android' && cardDue(e, Date.now(), recall().card ?? 0);
     });
-    // Closing the tab must not lose the last level (the game also saves when the page is hidden).
-    window.addEventListener('pagehide', () => this.h.store.flush());
     this.fromHomeScreen();
   }
 
@@ -224,7 +228,7 @@ export class Web {
 
   /** Google Play, with the level reached: the app goes on from there. */
   private appHref(): string {
-    return esc(appLink(this.level));
+    return esc(appLink(APP_READY ? this.level : 1));
   }
 
   private home(el: HTMLElement): void {
@@ -241,7 +245,7 @@ export class Web {
     if (!this.due || !el.querySelector('.stars') || el.querySelector('.w-card')) return;
     this.due = false;
     remember({ card: Date.now() });
-    const keep = this.level >= FIRST_TRANSFER ? `<small class="w-keep">${esc(t('links.app.keep', { n: Math.min(LAST_TRANSFER, this.level) }))}</small>` : '';
+    const keep = APP_READY && this.level >= FIRST_TRANSFER ? `<small class="w-keep">${esc(t('links.app.keep', { n: Math.min(LAST_TRANSFER, this.level) }))}</small>` : '';
     el.insertAdjacentHTML(
       'beforeend',
       `<a class="w-card" href="${this.appHref()}">${emblem(44)}<span><b>${esc(t('links.app.title'))}</b><small>${esc(t('links.app.text'))}</small>${keep}</span><i>${ICONS.get}</i></a>`,
@@ -251,6 +255,7 @@ export class Web {
   /** Settings: no rating here (there is no app to rate); the phone may have no vibration. */
   private settings(el: HTMLElement): void {
     el.querySelector('#s-rate')?.remove();
+    if (PORTAL) el.querySelector('#s-feedback')?.remove(); // an e-mail link is a way out of the portal too
     if (typeof navigator.vibrate !== 'function') el.querySelector('#s-haptics')?.closest('.rowi')?.remove();
   }
 

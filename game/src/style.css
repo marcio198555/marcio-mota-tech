@@ -163,8 +163,9 @@ svg {
     line-height: 1.1;
   }
   .hud-title .tag {
-    font-size: 9px;
-    padding: 2px 8px;
+    font-size: 11px; /* 2.1: never smaller than 11 px */
+    letter-spacing: 0.04em;
+    padding: 1px 8px;
   }
 }
 .tag {

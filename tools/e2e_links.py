@@ -510,6 +510,9 @@ def part_web(browser):
     v = Visitor(browser)
     page, ev = v.page, v.ev
     v.play()
+    check((v.board() or {}).get('n') == 1, 'a first visit without a link starts on level 1')
+    ev('__g.showHome()')
+    page.wait_for_timeout(200)
     link = page.locator('.w-app')
     check(link.count() == 1 and link.get_attribute('href').startswith(CFG['store'] + '&referrer=utm_source%3Dweb'), 'home: a discreet button to Google Play')
     check('lv' not in link.get_attribute('href'), 'at level 1 there is no level to take along')
@@ -528,7 +531,7 @@ def part_web(browser):
     ev("__g.ui.closeModal(false); localStorage.removeItem('fletch.web.v1'); __g.begin('level', 15, 0)")
     v.solve()
     href = page.locator('.w-card').get_attribute('href') or ''
-    check('lv%3D16' in href, 'level 15 does, and the link carries the level reached (16)')
+    check(('lv%3D16' in href) == CFG['app_has_pictures'] and href.startswith(CFG['store']), 'level 15 does, and the link carries the level reached (16) once the app can use it')
     ev("__g.ui.closeModal(false); __g.store.data.level = 20; __g.begin('level', 20, 0)")
     v.solve()
     check(page.locator('.w-card').count() == 0, 'at most one card in three minutes')

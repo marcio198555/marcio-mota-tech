@@ -4,10 +4,18 @@
 import { parseCode } from './challenge';
 import type { FriendCode } from './challenge';
 
+declare const __PORTAL__: boolean;
+
+/**
+ * True in the version made for game portals (npm run build:portal). Portals allow no link to a store or
+ * to another website inside the game: friends get the code of the board instead, to type in the game.
+ */
+export const PORTAL: boolean = typeof __PORTAL__ !== 'undefined' && __PORTAL__;
+
 /** The web version of the game. */
-export const PLAY_URL = 'https://marcio198555.github.io/play/';
+export const PLAY_URL: string = typeof __PORTAL__ !== 'undefined' && __PORTAL__ ? '' : 'https://marcio198555.github.io/play/';
 /** Google Play page of the game. */
-export const STORE_URL = 'https://play.google.com/store/apps/details?id=com.motagames.arrows';
+export const STORE_URL: string = typeof __PORTAL__ !== 'undefined' && __PORTAL__ ? '' : 'https://play.google.com/store/apps/details?id=com.motagames.arrows';
 
 /** Levels a new install can take over from the browser (install referrer, lv=N). */
 export const FIRST_TRANSFER = 2;
@@ -15,6 +23,7 @@ export const LAST_TRANSFER = 60;
 
 /** Link to a board, e.g. https://marcio198555.github.io/play/?c=L37-3-83 (no code: the game itself). */
 export function playLink(code = ''): string {
+  if (PORTAL) return code ? `Fletch ${code}` : 'Fletch';
   return code ? `${PLAY_URL}?c=${encodeURIComponent(code)}` : PLAY_URL;
 }
 
