@@ -415,7 +415,7 @@ export class PicturePaint {
       }
       this.halo = c;
     }
-    const s = Math.max(this.pic.w, this.pic.h) * this.cs * 1.75 * k;
+    const s = (this.pic.w + this.pic.h) * this.cs * 0.9 * k;
     const X = this.x0 + (this.pic.w * this.cs) / 2;
     const Y = this.y0 + (this.pic.h * this.cs) / 2;
     ctx.globalAlpha = alpha;
