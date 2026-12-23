@@ -1026,3 +1026,4 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 - L'outil `vidiq_instagram_publish_reel` n'apparaît plus dans cette session (seuls la liste des comptes, l'envoi de vidéo et les statistiques sont chargés) : au retour de l'accès, vérifier d'abord quel outil vidIQ publie un Reel d'essai.
 - Pas de note du 22.12 dans ce fichier (rien trouvé).
 - File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Si l'accès revient demain 24.12, seuls 2 partent à temps pour Noël ; à partir du 25.12, refaire plutôt que publier ce qui reste (sujets « pour Noël », prix du 14 au 16.12).
+- Relance du soir (23.12, 17 h 26, demandée par Marcio) : `vidiq_social_account_list` dit toujours `connectionActive: false`, `canPublish: false`. Aucun Reel publié aujourd'hui, rien tenté ; file inchangée (6 en attente), donc pas de nouvelle vidéo.
