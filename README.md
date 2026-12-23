@@ -2,7 +2,7 @@
 
 Jeu de réflexion : chaque flèche doit sortir du plateau, à condition que rien
 ne lui barre la route. Niveaux générés automatiquement et toujours résolubles,
-défi du jour, thème clair ou sombre, 6 langues.
+défi du jour, thème clair ou sombre, 20 langues.
 
 Revenus : publicités Google AdMob (une pause pub entre deux niveaux, au plus
 un niveau sur deux, et des vidéos que le joueur choisit de regarder pour
@@ -18,7 +18,7 @@ Tous droits réservés — © Marcio Mota.
 | `game/` | Le jeu lui-même : une page web (TypeScript + Canvas) assemblée en **un seul fichier** `dist/index.html`. |
 | `android/` | L'application Android : une coquille Java qui affiche cette page en plein écran et lui apporte les publicités, les vibrations, la touche Retour et la sauvegarde. |
 | `ci/` + `.github/workflows/fletch-android.yml` | La fabrication automatique de l'application à chaque modification. |
-| `site/` | Les sources du site <https://marcio198555.github.io> : page d'accueil en 6 langues, page du jeu dans le navigateur. |
+| `site/` | Les sources du site <https://marcio198555.github.io> : page d'accueil en 20 langues, page du jeu dans le navigateur. |
 | `tools/` | Tests de bout en bout (un navigateur joue au jeu), captures d'écran, génération de l'icône et du site. |
 | `store/` | Fiche Google Play : textes en 6 langues (`listing.json`), icône, bannière, captures d'écran (`python3 tools/store.py`). |
 | `docs/` | Politique de confidentialité (français et anglais). |
@@ -65,8 +65,12 @@ Le contenu de `site-dist/` (fichiers cachés compris : `.nojekyll`, `.well-known
 dépôt `marcio198555.github.io`.
 
 - Textes : `site/texts.json`, un bloc par langue. Il manque un texte : l'assemblage s'arrête et dit lequel.
-- Nouvelle langue : un bloc dans `site/texts.json` et une ligne dans `site/config.json` (`also` : autres codes de langue
-  servis par cette page ; `dir: "rtl"` pour l'arabe). Menu, liens entre langues et plan du site suivent tout seuls.
+- Nouvelle langue : un bloc dans `site/texts.json` et dans `site/captions.json`, une ligne dans `site/config.json`
+  (`also` : autres codes de langue servis par cette page ; `dir: "rtl"` pour l'arabe ; l'ordre des lignes est celui du
+  menu), puis ses images : `python3 tools/site_shots.py DOSSIER` (images de la fiche Google Play, une par langue et par
+  numéro). Menu, liens entre langues, proposition de langue, page 404 et plan du site suivent tout seuls.
+- Dans les titres de `site/texts.json`, `|` permet un retour à la ligne (japonais, chinois) et `~` est une espace qui
+  garde deux mots ensemble. Une langue dont la police du site n'a pas toutes les lettres prend la police de l'appareil.
 - Vidéo : `video` dans `site/config.json` (identifiant YouTube, `vertical`, image d'attente). Elle ne se charge qu'au clic.
 - Clé de signature changée dans la Play Console : ajouter son empreinte SHA-256 à `fingerprints` dans `site/config.json`.
 - Dessins de la page : `site/pictures.json`, puis `game/node_modules/.bin/tsx site/make-boards.ts` ;

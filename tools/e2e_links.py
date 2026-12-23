@@ -41,6 +41,17 @@ IN_APP = IPHONE.replace('Version/18.5 ', '').replace(' Safari/604.1', '') + ' In
 
 SOLVE = "(() => { const p = __g.play; let guard = 999; while (p.board.remaining && guard--) __g.tap(p.board.bestHint()); })()"
 #: Structured data must not claim ratings.
+#: Lays a page out at many widths in a frame: which are too narrow for something in it? (A style that crashes the
+#: browser at one width only shows here too: text-wrap: pretty with words kept whole does so in Chrome 158.)
+WIDTHS = [*range(280, 560, 4), *range(560, 900, 20), *range(900, 1500, 30)]
+AT_WIDTHS = """async (widths) => {
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;height:800px;border:0;width:400px'; document.body.append(f);
+  await new Promise((r) => { f.onload = r; f.src = location.href + '?frame'; });
+  const d = f.contentDocument, bad = [];
+  for (const w of widths) { f.style.width = w + 'px';
+    const over = [...d.querySelectorAll('h1,h2,h3,p,a,summary,b,small,span')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.shots') && (r.right > w + 1 || r.left < -1); });
+    if (over.length || d.documentElement.scrollWidth > w) bad.push(w + ' ' + over.map((e) => e.textContent.trim().slice(0, 20))[0]); }
+  return bad; }"""
 RATED = re.compile(r'aggregateRating|ratingValue|ratingCount|reviewCount|"review"', re.I)
 #: Words that must not appear in the web version, in any language: it has neither ads nor videos.
 ADS = r"\b(?:ads?|videos?|publicités?|pubs?|vidéos?|anúncios?|vídeos?|anuncios?|werbung|anzeigen?|pubblicità|video)\b"
@@ -287,8 +298,22 @@ def part_landing(browser):
         v.close()
     check(len(titles) == len(LANGS), 'every language has a title of its own')
 
+    print(f'every page at {len(WIDTHS)} widths from {WIDTHS[0]} to {WIDTHS[-1]} px')
+    for code, path in LANGS.items():
+        v = Visitor(browser, locale=code, size=(1500, 800), touch=False, ua=MAC)
+        try:
+            v.page.goto(BASE + path)
+            bad = v.ev(AT_WIDTHS, WIDTHS)
+        except Exception as e:  # noqa: BLE001  (a crashed page must not stop the other tests)
+            bad = [str(e).split('\n')[0]]
+        check(not bad, f'{code}: nothing wider than the screen {bad[:2] or ""}')
+        v.close()
+
     print('one font inside a word')
     for code in LANGS:
+        # Where the letters are Latin or Cyrillic. In other scripts the spaces and "iPhone" rightly come from a second font.
+        if not all(unicodedata.name(c, '').startswith(('LATIN', 'CYRILLIC')) for k in HEADINGS for c in TEXTS[code][k] if c.isalpha()):
+            continue
         v = Visitor(browser, locale=code)
         v.page.goto(BASE + LANGS[code])
         v.page.wait_for_timeout(250)
@@ -301,9 +326,7 @@ def part_landing(browser):
             fonts = [f['familyName'] for f in cdp.send('CSS.getPlatformFontsForNode', {'nodeId': node})['fonts']]
             if len(fonts) > 1:
                 mixed.append(fonts)
-        # A heading may hold a name in Latin letters (iPhone) next to other letters: only then two fonts are right.
-        latin = all(unicodedata.name(c, '').startswith('LATIN') for k in HEADINGS for c in TEXTS[code][k] if c.isalpha())
-        check(not mixed or not latin and len(mixed) <= 1, f'{code}: no heading mixes two fonts {mixed or ""}')
+        check(not mixed, f'{code}: no heading mixes two fonts {mixed or ""}')
         v.close()
 
     print('the living board')

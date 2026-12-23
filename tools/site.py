@@ -13,9 +13,9 @@ the game (game/build.sh site). What comes out:
 
 A new language: its texts in site/texts.json and site/captions.json, its pictures (tools/site_shots.py), one line in
 site/config.json ("also" lists other tags it serves, "dir" says rtl; the order there is the order of the menu). All
-that lists languages follows. The build stops when a text or a picture is missing. Two signs in the headings of
-texts.json say where a line may end: "|" allows it (Japanese and Chinese have no spaces), "~" is a space that keeps
-two words together (mũi~tên is one word). Needs only Python 3 and game/node_modules.
+that lists languages follows. The build stops when a text or a picture is missing. Two signs in texts.json say where
+a line may end: "|" allows it (headings in Japanese and Chinese have no spaces), "~" is a space that keeps two words
+together (mũi~tên is one word). Needs only Python 3 and game/node_modules.
 """
 import argparse
 import gzip
@@ -41,6 +41,8 @@ PAGE_LIMIT = 150_000
 FONT = 'fonts/poppins-700.woff2'
 DISPLAY = ('h1', 'play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_title', 'video_title',
            'faq_title', 'q1', 'q2', 'q3', 'q4', 'end_title', 'lost_title')
+#: Thai has no spaces between words. Browsers look for the words in a dictionary, which cuts these ones in two.
+WHOLE = {'th': re.compile('ลูกศร|กระดาน|ออนไลน์|ออฟไลน์|ติดตั้ง|มือถือ|คำตอบ|ข้างหน้า|ถูกต้อง|ความคืบหน้า|หน้าจอโฮม|ต่อเมื่อ|ภาพซ่อน|เด็ดขาด|ทีละส่วน|สวิตเซอร์แลนด์')}
 
 
 def fail(message):
@@ -80,8 +82,14 @@ def own_font(text):
 
 
 def flat(value, may='', keep=' '):
-    """A text with its two signs for line breaks replaced: left out here, <wbr> and &nbsp; in a heading."""
+    """A text without its two signs for line breaks, or with something else in their place."""
     return value.replace('|', may).replace('~', keep)
+
+
+def markup(value, code):
+    """A text as it stands in the page, with the places where a line may end and those where it may not."""
+    text = flat(html.escape(value), '<wbr>', '&nbsp;')
+    return WHOLE[code].sub(r'<wbr><span class="w">\g<0></span><wbr>', text) if code in WHOLE else text
 
 
 def check_texts(texts, languages):
@@ -95,9 +103,6 @@ def check_texts(texts, languages):
         empty = [k for k, v in texts[code].items() if not v.strip()]
         if empty:
             fail(f'{code}: empty texts: {", ".join(empty)}')
-        marked = [k for k, v in texts[code].items() if flat(v) != v and k not in DISPLAY]
-        if marked:
-            fail(f'{code}: "|" and "~" are for headings only: {", ".join(marked)}')
         for n in SHOTS:
             if not (SITE / f'static/img/shots/{code}-{n}.webp').exists():
                 fail(f'site/static/img/shots/{code}-{n}.webp is missing: tools/site_shots.py makes it')
@@ -184,8 +189,8 @@ def landing(cfg, texts, css, js):
 
         values = {
             **{'t.' + k: v for k, v in text.items()},
-            # The same texts for headings, with the places where a line may end.
-            **{'h.' + k: flat(html.escape(v), '<wbr>', '&nbsp;') for k, v in texts[code].items()},
+            # The same texts for the elements of the page: in attributes and in the head there is no markup.
+            **{'h.' + k: markup(v, code) for k, v in texts[code].items()},
             'lang': code,
             'dir': lang.get('dir', 'ltr'),
             'og': lang['og'],

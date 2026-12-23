@@ -92,6 +92,16 @@ h2:lang(zh),
 h3:lang(zh) {
   word-break: keep-all;
 }
+/* no line with a single sign at the end of a text */
+p:lang(ja),
+p:lang(ko),
+p:lang(zh) {
+  text-wrap: pretty;
+}
+/* A Thai word that stays whole (WHOLE in tools/site.py). Never together with text-wrap: pretty: that crashes Chrome 158. */
+.w {
+  white-space: nowrap;
+}
 * {
   box-sizing: border-box;
 }
@@ -141,7 +151,6 @@ h3 {
 }
 p {
   margin: 0;
-  text-wrap: pretty;
 }
 a {
   color: var(--ivory);
@@ -232,6 +241,7 @@ footer {
   overflow: visible;
 }
 .brand span {
+  font-family: Poppins, var(--text);
   font-size: 23px;
   letter-spacing: -0.035em;
 }
@@ -317,7 +327,7 @@ footer {
 .stage {
   position: relative;
   width: min(100%, 48vh, 400px);
-  min-width: 270px;
+  min-width: min(270px, 100%);
   aspect-ratio: 1 / 0.94;
   margin-inline: auto;
 }
@@ -437,6 +447,7 @@ html:not(.js) .under {
 .lead {
   margin-top: 26px;
   font-size: 18px;
+  text-wrap: pretty;
 }
 
 /* ---- four reasons, framed by the four arrows of the emblem: each one points at the tail of the next ---- */
@@ -688,6 +699,10 @@ footer nav a {
 .fine {
   margin-top: 6px;
   font-size: 13.5px;
+}
+
+.lead:lang(th) {
+  text-wrap: wrap;
 }
 
 @media (min-width: 900px) {

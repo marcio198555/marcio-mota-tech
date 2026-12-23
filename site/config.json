@@ -16,9 +16,15 @@
     "es": { "path": "/es/", "hreflang": "es", "og": "es_ES" },
     "fr": { "path": "/fr/", "hreflang": "fr", "og": "fr_FR" },
     "it": { "path": "/it/", "hreflang": "it", "og": "it_IT" },
+    "nl": { "path": "/nl/", "hreflang": "nl", "og": "nl_NL" },
+    "pl": { "path": "/pl/", "hreflang": "pl", "og": "pl_PL" },
     "pt": { "path": "/pt/", "hreflang": "pt", "og": "pt_PT" },
     "vi": { "path": "/vi/", "hreflang": "vi", "og": "vi_VN" },
     "tr": { "path": "/tr/", "hreflang": "tr", "og": "tr_TR" },
+    "ru": { "path": "/ru/", "hreflang": "ru", "og": "ru_RU" },
+    "uk": { "path": "/uk/", "hreflang": "uk", "og": "uk_UA" },
+    "hi": { "path": "/hi/", "hreflang": "hi", "og": "hi_IN" },
+    "th": { "path": "/th/", "hreflang": "th", "og": "th_TH" },
     "ko": { "path": "/ko/", "hreflang": "ko", "og": "ko_KR" },
     "zh-cn": { "path": "/zh-cn/", "hreflang": "zh-Hans", "og": "zh_CN", "also": ["zh", "zh-hans"] },
     "zh-tw": { "path": "/zh-tw/", "hreflang": "zh-Hant", "og": "zh_TW", "also": ["zh-hant", "zh-hk", "zh-mo", "yue"] }
@@ -27,7 +33,7 @@
     "title": "Play Fletch: free arrow puzzle online, no download",
     "description": "Play the Fletch arrow puzzle right now in your browser: free every arrow, uncover hidden pictures, challenge a friend. No timer, nothing to install.",
     "og_title": "Fletch 🏹 arrow puzzle",
-    "og_description": "▶ Play · Jouer · Jogar · Jugar · Spielen · Gioca",
+    "og_description": "▶ Play · Jouer · Jugar · Jogar · Spielen · Gioca · Играть · Oyna · Main · Chơi · Spelen · Graj · Грати · खेलें · เล่น · プレイ · 플레이 · 开始 · 開始 · العب",
     "og_alt": "Ivory arrows on a night-blue board; where some have left, a colourful picture appears."
   }
 }
