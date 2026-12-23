@@ -724,6 +724,8 @@ def part_web(browser):
 
 def part_share(browser):
     print('shared texts')
+    # The link ends the message. Written from right to left, the hand that points at it comes behind it.
+    LAST = '( 👉)?$'
     for code in LANGS:
         v = Visitor(browser, locale=code, init="navigator.share = (d) => { (window.__sent = window.__sent || []).push(d); return Promise.resolve(); }; navigator.canShare = () => true")
         v.play()
@@ -736,7 +738,7 @@ def part_share(browser):
         v.page.wait_for_timeout(200)
         sent = ev('window.__sent || []')
         texts = [d.get('text', '') for d in sent]
-        good = [s for s in texts if re.search(re.escape(PLAY) + r'\?c=L8-[1-3]-\d+$', s)]
+        good = [s for s in texts if re.search(re.escape(PLAY) + r'\?c=L8-[1-3]-\d+' + LAST, s)]
         check(len(sent) >= 1 and len(good) == len(texts) and '{' not in ''.join(texts), f'{code}: a level: {json.dumps(texts[:1], ensure_ascii=False)[:120]}')
         day = ev('__g.today()')
         ev("d => { window.__sent = []; __g.ui.closeModal(false); __g.begin('daily', 0, d); }", day)
@@ -744,7 +746,7 @@ def part_share(browser):
         ev(press, share_words(code))
         v.page.wait_for_timeout(200)
         texts = [d.get('text', '') for d in ev('window.__sent || []')]
-        check(len(texts) >= 1 and all(re.search(re.escape(PLAY) + rf'\?c=D{day + 1}-[1-3]-\d+$', s) for s in texts), f'{code}: a daily challenge')
+        check(len(texts) >= 1 and all(re.search(re.escape(PLAY) + rf'\?c=D{day + 1}-[1-3]-\d+' + LAST, s) for s in texts), f'{code}: a daily challenge')
         check(all('play.google.com' not in s and 'ode:' not in s for s in texts), f'{code}: one link, nothing to type')
         v.close()
     v = Visitor(browser, ua=MAC, size=(1280, 800), touch=False, init="delete Navigator.prototype.share; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (s) => { window.__copied = s; return Promise.resolve(); } } })")
