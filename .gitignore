@@ -11,6 +11,8 @@ __pycache__/
 *.pyc
 shots/
 out/
+# the pictures of the website belong to it
+!site/static/img/shots/
 
 # signing keys never go into the repository
 *.jks
