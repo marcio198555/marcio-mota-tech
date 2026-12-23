@@ -1,0 +1,62 @@
+name: fletch-render
+# Renders the clay films of the game Fletch with Blender (Cycles), many frames side by side.
+# jobs.json says what to render. The finished films go to the branch "fletch-renders" as one commit.
+on:
+  push:
+    branches: [fletch-art]
+    paths: ['jobs.json']
+permissions:
+  contents: write
+concurrency:
+  group: fletch-render
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.p.outputs.m }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json
+          m = [dict(job=j['job'], shard=s, of=j['shards'], frames=j['frames'], args=j.get('args', '')) for j in json.load(open('jobs.json')) for s in range(j['shards'])]
+          print('m=' + json.dumps({'include': m}))
+          P
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
+          pip install -q bpy==5.3.1 numpy pillow
+          cd toys && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC sdf.c -o libsdf.so -lm
+      - name: Render
+        run: python toys/farm.py ${{ matrix.job }} ${{ matrix.shard }} ${{ matrix.of }} ${{ matrix.frames }} out ${{ matrix.args }}
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.job }}-${{ matrix.shard }}", path: out, retention-days: 2, compression-level: 0 }
+  pack:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - name: Films
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p res && python3 toys/pack.py got res
+      - name: Push
+        run: |
+          cd res && git init -q -b fletch-renders . && git config user.name render && git config user.email render@users.noreply.github.com && git add -A && git commit -q -m "Render ${GITHUB_RUN_ID} of ${GITHUB_SHA}" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fletch-renders
