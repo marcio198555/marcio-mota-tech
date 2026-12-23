@@ -152,8 +152,9 @@ check(openedBetween(2, 3) === 1 && openedBetween(3, 4) === 0 && openedBetween(11
   };
   const s = mergeSave(JSON.parse(JSON.stringify(old)) as Partial<Save>) as unknown as Record<string, unknown>;
   // 3.0: one new setting, the melodies: on for everybody.
-  const kept: Record<string, unknown> = { ...old, settings: { ...old.settings, melodies: true } };
-  for (const k of Object.keys(kept)) check(JSON.stringify(s[k]) === JSON.stringify(kept[k]), `2.0.1 save: ${k} is kept as it was`);
+  check((s.settings as Record<string, unknown>).melodies === true, '2.0.1 save: the melodies are on');
+  delete (s.settings as Record<string, unknown>).melodies;
+  for (const k of Object.keys(old) as (keyof typeof old)[]) check(JSON.stringify(s[k]) === JSON.stringify(old[k]), `2.0.1 save: ${k} is kept as it was`);
   check(JSON.stringify([s.pics, s.picBest, s.picPages, s.picSeen, s.born]) === '[{},{},{},0,0]', '2.0.1 save: an empty album, and the whole home screen');
 }
 

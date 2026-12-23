@@ -331,8 +331,8 @@ export class MusicBox {
     if (this.ready()) {
       const t0 = (this.ctx as BaseAudioContext).currentTime;
       this.stopEcho(t0);
-      this.drop(first, t0);
-      for (let i = first; i < last; i++) this.note(s, i, t0 + wait[i - first], i < s.from[k] || (hurried > 3 && i > first), i + 1 < last ? wait[i + 1 - first] - wait[i - first] : 1);
+      const begun = this.drop(first, t0);
+      for (let i = first; i < last; i++) if (!begun.has(i)) this.note(s, i, t0 + wait[i - first], i < s.from[k] || (hurried > 3 && i > first), i + 1 < last ? wait[i + 1 - first] - wait[i - first] : 1);
       let end = wait[wait.length - 1] + 0.7;
       if (echo) {
         this.repeat(s, l, t0 + echo.wait[0]);
@@ -662,9 +662,15 @@ export class MusicBox {
     if (this.heard && v.heard) this.heard = this.heard.filter((x) => x !== v.heard);
   }
 
-  /** Takes back the sounds of the notes from `note` on that have not started: they get another time. */
-  private drop(note: number, now: number): void {
-    for (const v of this.playing.slice()) if (v.note >= note && v.start > now + 0.001) this.silence(v);
+  /**
+   * Takes back the sounds of the notes from `note` on that have not started: they get another time. The two clocks are
+   * not exactly alike: returns the notes that are starting at this very moment, they are not played again.
+   */
+  private drop(note: number, now: number): Set<number> {
+    const begun = new Set<number>();
+    for (const v of this.playing) if (v.note >= note && v.part === 'lead' && v.start <= now + 0.006) begun.add(v.note);
+    for (const v of this.playing.slice()) if (v.note >= note && !begun.has(v.note)) this.silence(v);
+    return begun;
   }
 
   // ---- drawings and recordings ---------------------------------------------------------
