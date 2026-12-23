@@ -12,6 +12,7 @@ import os
 import re
 import sys
 import threading
+import unicodedata
 import xml.etree.ElementTree as ET
 
 from playwright.sync_api import sync_playwright
@@ -20,10 +21,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'site-dist')
 APP = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html')
 CFG = json.load(open(os.path.join(ROOT, 'site', 'config.json'), encoding='utf-8'))
-TEXTS = json.load(open(os.path.join(ROOT, 'site', 'texts.json'), encoding='utf-8'))
+#: The texts as a visitor reads them: without the two signs for line breaks (see tools/site.py).
+TEXTS = {c: {k: v.replace('|', '').replace('~', ' ') for k, v in t.items()}
+         for c, t in json.load(open(os.path.join(ROOT, 'site', 'texts.json'), encoding='utf-8')).items()}
 ONLINE = CFG['base']
 PLAY = ONLINE + '/play/'
 LANGS = {c: l['path'] for c, l in CFG['languages'].items()}
+#: Pages in English only, without a list of languages in the sitemap.
+SINGLE = [PLAY, ONLINE + '/press/', ONLINE + '/made/']
+FONT = 'fonts/poppins-700.woff2'
+FONT_CHARS = set(open(os.path.join(ROOT, 'site', 'font-chars.txt'), encoding='utf-8').read()) | {' '}
+HEADINGS = ('h1', 'play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_title', 'video_title', 'faq_title', 'q1', 'q2', 'q3', 'q4', 'end_title')
 
 ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
@@ -35,11 +43,36 @@ SOLVE = "(() => { const p = __g.play; let guard = 999; while (p.board.remaining 
 #: Structured data must not claim ratings.
 RATED = re.compile(r'aggregateRating|ratingValue|ratingCount|reviewCount|"review"', re.I)
 #: Words that must not appear in the web version, in any language: it has neither ads nor videos.
-ADS = re.compile(r"\b(ads?|videos?|publicités?|pubs?|vidéos?|anúncios?|vídeos?|anuncios?|werbung|anzeigen?|pubblicità|video)\b", re.I)
+ADS = r"\b(?:ads?|videos?|publicités?|pubs?|vidéos?|anúncios?|vídeos?|anuncios?|werbung|anzeigen?|pubblicità|video)\b"
+#: The same words in the languages of 2.1 (no word borders: some of them write without spaces, others add endings).
+ADS_IN = {
+    'ar': 'إعلان|فيديو', 'hi': 'विज्ञापन|वीडियो', 'id': 'iklan', 'ja': '広告|動画', 'ko': '광고|동영상|비디오', 'nl': 'reclame|advertentie',
+    'pl': 'reklam|film|wideo', 'ru': 'реклам|видео', 'th': 'โฆษณา|วิดีโอ', 'tr': 'reklam', 'uk': 'реклам|відео', 'vi': 'quảng cáo',
+    'zh-cn': '广告|视频', 'zh-tw': '廣告|影片',
+}
 
 fails = []
 errors = []
 passed = 0
+
+
+def width(text):
+    """How wide a text is in a search result: a Chinese sign counts double, a mark above a letter not at all."""
+    return sum(0 if unicodedata.category(c) in ('Mn', 'Me', 'Cf') else 2 if unicodedata.east_asian_width(c) in 'WF' else 1 for c in text)
+
+
+def own_font(code):
+    """Does the font of the site have every letter of the headings in this language?"""
+    return all(set(TEXTS[code][k]) <= FONT_CHARS for k in HEADINGS)
+
+
+def share_words(code):
+    """What the buttons that send something say in the game, as a pattern."""
+    path = os.path.join(ROOT, 'game/src/lang', code + '.json')
+    if not os.path.isfile(path):
+        return 'share|partag|partilh|compart|teil|condiv|sfid|défi|desaf|reta|heraus|challenge'
+    words = json.load(open(path, encoding='utf-8'))
+    return '|'.join(re.escape(words[k]) for k in ('win.share', 'social.day.share'))
 
 
 def check(cond, label):
@@ -84,7 +117,10 @@ class Pages(http.server.SimpleHTTPRequestHandler):
             self.send_header('Content-Encoding', 'gzip')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the page went away before its last picture came
 
 
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Pages)
@@ -102,6 +138,8 @@ class Visitor:
             self.ctx.add_init_script(init)
         self.page = self.ctx.new_page()
         self.outside = []
+        self.asked = []
+        self.page.on('request', lambda r: self.asked.append(r.url[len(BASE):]) if r.url.startswith(BASE) else None)
         self.page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         self.page.on('pageerror', lambda e: errors.append('PAGEERROR ' + str(e)))
         self.page.on('request', lambda r: None if r.url.startswith((BASE, 'data:', 'blob:', 'file:')) else self.outside.append(r.url))
@@ -160,8 +198,9 @@ def part_site(_browser):
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9', 'x': 'http://www.w3.org/1999/xhtml'}
     tree = ET.fromstring(read('sitemap.xml'))
     places = [u.text for u in tree.findall('s:url/s:loc', ns)]
-    check(sorted(places) == sorted([ONLINE + p for p in LANGS.values()] + [PLAY]) and all(exists(p[len(ONLINE):]) for p in places), 'the sitemap lists every page, and every page exists')
-    check(all(len(u.findall('x:link', ns)) == len(LANGS) + 1 for u in tree.findall('s:url', ns)[:-1]), 'the sitemap links the languages with each other')
+    check(sorted(places) == sorted([ONLINE + p for p in LANGS.values()] + SINGLE) and all(exists(p[len(ONLINE):]) for p in places), f'the sitemap lists every page ({len(places)}), and every page exists')
+    tags = sorted([l['hreflang'] for l in CFG['languages'].values()] + ['x-default'])
+    check(all((sorted(x.get('hreflang') for x in u.findall('x:link', ns)) == tags) == (u.find('s:loc', ns).text not in SINGLE) for u in tree.findall('s:url', ns)), 'the sitemap links the languages with each other')
     manifest = json.loads(read('play/manifest.webmanifest'))
     check(manifest['display'] == 'standalone' and all(exists(i['src']) for i in manifest['icons']), 'the manifest and its icons')
     check('start_url' not in manifest, 'the manifest has no start_url (an iPhone icon opens the address that carries the level)')
@@ -181,13 +220,18 @@ def part_site(_browser):
     weights = []
     for path in LANGS.values():
         page = read(path.strip('/') + '/index.html' if path != '/' else 'index.html')
-        weights.append(len(page.encode()) + sum(os.path.getsize(os.path.join(DIST, n)) for n in ('fonts/poppins-700.woff2', 'favicon.ico', 'img/icon.svg', CFG['video']['poster'].lstrip('/'))))
+        weights.append(len(page.encode()) + sum(os.path.getsize(os.path.join(DIST, n)) for n in (FONT, 'favicon.ico', 'img/icon.svg', CFG['video']['poster'].lstrip('/'))))
+    shots = [os.path.getsize(os.path.join(DIST, 'img/shots', f'{c}-{n}.webp')) for c in LANGS for n in (1, 2, 3, 6)]
+    check(max(shots) < 60_000, f'{len(shots)} pictures of the game, four per language, none above 60 kB ({max(shots) // 1000} kB)')
     check(max(weights) < 150_000, f'every landing page is under 150 kB with all it loads ({max(weights) // 1000} kB)')
     head = read('play/index.html').split('<style>')[0]
     for mark in ('<link rel="canonical" href="' + PLAY + '">', 'property="og:title"', 'property="og:image" content="' + ONLINE + '/img/og.jpg"', 'name="description"', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-capable"'):
         check(mark in head, 'head of the game page: ' + re.sub(r'[<>]', '', mark)[:60])
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S)[1])
     check(ld['@graph'] and not RATED.search(json.dumps(ld)), 'structured data without any rating')
+    check([g for g in ld['@graph'] if 'VideoGame' in g['@type']][0]['inLanguage'] == [l['hreflang'] for l in CFG['languages'].values()], 'and with every language of the game')
+    lost = re.search(r'<noscript>.*?</noscript>', read('play/index.html'), re.S)[0]
+    check(all(f'<p lang="{c}" dir="{l.get("dir", "ltr")}"><a style="color:#ffd166" href="{l["path"]}">' in lost for c, l in CFG['languages'].items()), 'game page without JavaScript: the way to every language')
 
 
 # ---- the landing pages --------------------------------------------------------------------------------
@@ -204,6 +248,10 @@ def part_landing(browser):
           lang: document.documentElement.lang, title: document.title, h1: document.querySelectorAll('h1').length,
           description: document.querySelector('meta[name=description]').content,
           canonical: document.querySelector('link[rel=canonical]').href,
+          dir: getComputedStyle(document.body).direction,
+          families: [...new Set([...document.querySelectorAll('h1,h2,h3,.play')].map((e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g, '')))],
+          glued: [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).letterSpacing.startsWith('-')).length,
+          shots: [...document.querySelectorAll('.shots img')].map((i) => i.getAttribute('src').split('/').pop() + ' ' + (i.alt.length > 5)),
           alternates: [...document.querySelectorAll('link[rel=alternate]')].map((l) => l.hreflang + ' ' + l.href),
           wide: document.documentElement.scrollWidth,
           out: [...document.querySelectorAll('h1,h2,h3,p,a,summary')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.textContent.trim().slice(0, 30)),
@@ -211,10 +259,11 @@ def part_landing(browser):
           store: document.querySelector('a.app').href, privacy: document.querySelector('footer p a').href,
           menu: [...document.querySelectorAll('.langs li a')].map((a) => a.pathname),
           ld: JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent),
-          font: document.fonts.check('700 30px Poppins'), offer: !document.getElementById('suggest').hidden })""")
+          font: [...document.fonts].some((f) => f.family.includes('Poppins') && f.status === 'loaded'), offer: !document.getElementById('suggest').hidden })""")
         titles.add(facts['title'])
-        check(facts['lang'] == code and facts['title'] == t['title'] and 25 <= len(facts['title']) <= 62 and 90 <= len(facts['description']) <= 165 and facts['h1'] == 1,
-              f'{code}: language, title ({len(facts["title"])}), description ({len(facts["description"])}), one headline')
+        wide = width(facts['title']), width(facts['description'])
+        check(facts['lang'] == code and facts['title'] == t['title'] and 25 <= wide[0] <= 62 and 90 <= wide[1] <= 165 and facts['h1'] == 1,
+              f'{code}: language, title ({wide[0]} wide), description ({wide[1]}), one headline')
         check(facts['canonical'] == ONLINE + path and sorted(facts['alternates']) == sorted([f'{CFG["languages"][c]["hreflang"]} {ONLINE}{p}' for c, p in LANGS.items()] + ['x-default ' + ONLINE + '/']),
               f'{code}: canonical and hreflang links')
         check(facts['wide'] <= 320 and not facts['out'], f'{code}: nothing wider than a 320 px screen {facts["out"] or ""}')
@@ -222,9 +271,40 @@ def part_landing(browser):
               f'{code}: buttons, privacy and language menu')
         types = json.dumps([g['@type'] for g in facts['ld']['@graph']])
         check('VideoGame' in types and 'MobileApplication' in types and not RATED.search(json.dumps(facts['ld'])), f'{code}: structured data, no rating')
-        check(facts['font'] and not facts['offer'] and not v.outside, f'{code}: own font, no offer of another language, nothing from other sites {v.outside or ""}')
+        own = own_font(code)
+        check(facts['families'] == ['Poppins'] if own else 'Poppins' not in facts['families'] and len(facts['families']) == 1, f'{code}: all headings in one font, {facts["families"][0]}')
+        check(facts['font'] == own and (('/' + FONT) in v.asked) == own and not facts['offer'] and not v.outside, f'{code}: the font only where it is used, no offer of another language, nothing from other sites {v.outside or ""}')
+        check(facts['shots'] == [f'{code}-{n}.webp true' for n in (1, 2, 3, 6)], f'{code}: pictures of the game in this language')
+        rtl = CFG['languages'][code].get('dir') == 'rtl'
+        check(facts['dir'] == ('rtl' if rtl else 'ltr') and (not facts['glued'] or not rtl), f'{code}: written from {"right to left" if rtl else "left to right"}')
+        v.page.click('#langs summary')
+        menu = v.ev("""() => { const b = document.querySelector('.langs ul').getBoundingClientRect(); return {
+          list: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight + 1,
+          low: [...document.querySelectorAll('.langs li a')].filter((a) => a.getBoundingClientRect().height < 44 || a.scrollWidth > a.clientWidth).map((a) => a.textContent),
+          names: [...document.querySelectorAll('.langs li a')].map((a) => a.textContent),
+          here: [...document.querySelectorAll('.langs [aria-current]')].map((a) => a.textContent) }; }""")
+        check(menu['list'] and not menu['low'] and menu['names'] == [TEXTS[c]['name'] for c in LANGS] and menu['here'] == [t['name']], f'{code}: the open menu fits a small phone, every name whole and big enough to tap {menu["low"] or ""}')
         v.close()
     check(len(titles) == len(LANGS), 'every language has a title of its own')
+
+    print('one font inside a word')
+    for code in LANGS:
+        v = Visitor(browser, locale=code)
+        v.page.goto(BASE + LANGS[code])
+        v.page.wait_for_timeout(250)
+        cdp = v.ctx.new_cdp_session(v.page)
+        cdp.send('DOM.enable')
+        cdp.send('CSS.enable')
+        root = cdp.send('DOM.getDocument', {'depth': 0})['root']['nodeId']
+        mixed = []
+        for node in cdp.send('DOM.querySelectorAll', {'nodeId': root, 'selector': 'h1,h2,h3,.play span'})['nodeIds']:
+            fonts = [f['familyName'] for f in cdp.send('CSS.getPlatformFontsForNode', {'nodeId': node})['fonts']]
+            if len(fonts) > 1:
+                mixed.append(fonts)
+        # A heading may hold a name in Latin letters (iPhone) next to other letters: only then two fonts are right.
+        latin = all(unicodedata.name(c, '').startswith('LATIN') for k in HEADINGS for c in TEXTS[code][k] if c.isalpha())
+        check(not mixed or not latin and len(mixed) <= 1, f'{code}: no heading mixes two fonts {mixed or ""}')
+        v.close()
 
     print('the living board')
     v = Visitor(browser)
@@ -294,6 +374,14 @@ def part_landing(browser):
     v.page.wait_for_url(BASE + '/pt/')
     check(v.page.inner_text('h1') == TEXTS['pt']['h1'] and not v.page.is_visible('#suggest'), 'a Brazilian visitor goes from French to Portuguese with one tap')
     v.close()
+    for tag, code in [(c, c) for c in LANGS if c != 'en'] + [('zh-TW', 'zh-tw'), ('zh-HK', 'zh-tw'), ('zh-Hant-MO', 'zh-tw'), ('zh-CN', 'zh-cn'), ('zh-SG', 'zh-cn'), ('zh-Hans-HK', 'zh-cn'), ('zh', 'zh-cn'), ('in-ID', 'id'), ('ar-EG', 'ar'), ('uk-UA', 'uk')]:
+        if code not in LANGS:
+            continue
+        v = Visitor(browser, init=f"Object.defineProperty(navigator, 'languages', {{ get: () => [{json.dumps(tag)}, 'en-US'] }})")
+        v.page.goto(BASE + '/')
+        offer = v.ev("(() => { const b = document.getElementById('suggest'), a = b.querySelector('a'), r = a.getBoundingClientRect(); return { shown: !b.hidden, text: a.textContent, path: a.pathname, fits: r.left >= 0 && r.right <= innerWidth && r.height < 56, close: b.querySelector('button').getAttribute('aria-label') }; })()")
+        check(offer == {'shown': True, 'text': TEXTS[code]['suggest_go'], 'path': LANGS[code], 'fits': True, 'close': TEXTS[code]['close']}, f'a browser in {tag}: "{offer["text"]}"')
+        v.close()
     v = Visitor(browser, locale='sv-SE')
     v.page.goto(BASE + '/')
     check(not v.page.is_visible('#suggest'), 'a language the site does not have: no offer')
@@ -312,6 +400,17 @@ def part_landing(browser):
     v.page.wait_for_timeout(500)
     check(v.ev('document.documentElement.lang') == 'it', 'and keeps it')
     v.close()
+    wrong = []
+    for code, path in LANGS.items():
+        v = Visitor(browser, locale='sv-SE')
+        v.page.goto(BASE + path)
+        v.page.click('.hero a.play')
+        v.page.wait_for_url(BASE + '/play/')
+        v.page.wait_for_function("document.querySelector('#app').childElementCount > 0")
+        if v.ev('document.documentElement.lang') != code:
+            wrong.append(code)
+        v.close()
+    check(not wrong, f'every page opens the game in its own language ({len(LANGS)}) {wrong or ""}')
     v = Visitor(browser, locale='de-DE')
     v.page.goto(BASE + '/')
     v.page.click('.hero a.play')
@@ -344,6 +443,16 @@ def part_landing(browser):
     check(v.page.inner_text('h1') == TEXTS['es']['lost_title'] and v.page.get_attribute('.lost .play', 'href') == '/play/' and v.page.get_attribute('.home', 'href') == '/es/', '404: in the language of the visitor, with the way back')
     v.page.goto(BASE + '/fr/old-page')
     check(v.page.inner_text('h1') == TEXTS['fr']['lost_title'], '404: in the language of the address')
+    for code, path in LANGS.items():
+        if code == 'en':
+            continue
+        v.page.goto(BASE + path + 'old-page')
+        lost = v.ev("""() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, title: document.title, h1: document.querySelector('h1').textContent.replace(/\\u200b/g, '').replace(/\\u00a0/g, ' '),
+          text: document.querySelector('main p').textContent, play: document.querySelector('.play').innerText.trim(), home: document.querySelector('.home').textContent + ' ' + document.querySelector('.home').pathname,
+          plain: document.documentElement.classList.contains('plain'), wide: document.documentElement.scrollWidth <= innerWidth })""")
+        t = TEXTS[code]
+        check(lost == {'lang': code, 'dir': CFG['languages'][code].get('dir', 'ltr'), 'title': t['lost_title'] + ' · Fletch', 'h1': t['lost_title'], 'text': t['lost_text'], 'play': t['play'],
+                       'home': t['lost_home'] + ' ' + path, 'plain': not own_font(code) or not set(t['lost_title']) <= FONT_CHARS, 'wide': True}, f'404 in {t["name"]}')
     v.page.goto(BASE + '/play/L7-3-30')
     v.page.wait_for_url(BASE + '/play/')
     v.page.wait_for_timeout(500)
@@ -457,8 +566,9 @@ def part_web(browser):
         v.play()
         v.ev("(() => { const s = __g.store.data; s.level = 24; s.stats.levels = 23; s.wins = 23; __g.store.save(); __g.showHome(); })()")
         words = all_screens(v)
-        bad = sorted({m[0].lower() for m in ADS.finditer(words)})
-        check(len(words) > 1500 and not bad, f'{code}: not a word about ads or videos on any screen {bad or ""}')
+        # some languages carry invisible places for line breaks inside their words
+        bad = sorted({m[0].lower() for m in re.finditer(ADS + ('|' + ADS_IN[code] if code in ADS_IN else ''), re.sub('[\u200b\u00ad]', '', words), re.I)})
+        check(len(words) > (700 if code in ('ja', 'ko', 'zh-cn', 'zh-tw') else 1500) and not bad, f'{code}: not a word about ads or videos on any screen {bad or ""}')
         v.close()
     v = Visitor(browser)
     page, ev = v.page, v.ev
@@ -598,7 +708,8 @@ def part_share(browser):
         ev("__g.store.data.level = 9; __g.begin('level', 8, 0)")
         v.solve()
         # every button of the win dialog that sends something
-        ev("[...document.querySelectorAll('#sheet button')].forEach((b) => { if (/share|partag|partilh|compart|teil|condiv|sfid|défi|desaf|reta|heraus|challenge/i.test(b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + b.className)) b.click(); })")
+        press = "w => [...document.querySelectorAll('#sheet button')].forEach((b) => { if (new RegExp(w, 'i').test(b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + b.className)) b.click(); })"
+        ev(press, share_words(code))
         v.page.wait_for_timeout(200)
         sent = ev('window.__sent || []')
         texts = [d.get('text', '') for d in sent]
@@ -607,7 +718,7 @@ def part_share(browser):
         day = ev('__g.today()')
         ev("d => { window.__sent = []; __g.ui.closeModal(false); __g.begin('daily', 0, d); }", day)
         v.solve()
-        ev("[...document.querySelectorAll('#sheet button')].forEach((b) => { if (/share|partag|partilh|compart|teil|condiv|sfid|défi|desaf|reta|heraus|challenge/i.test(b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + b.className)) b.click(); })")
+        ev(press, share_words(code))
         v.page.wait_for_timeout(200)
         texts = [d.get('text', '') for d in ev('window.__sent || []')]
         check(len(texts) >= 1 and all(re.search(re.escape(PLAY) + rf'\?c=D{day + 1}-[1-3]-\d+$', s) for s in texts), f'{code}: a daily challenge')

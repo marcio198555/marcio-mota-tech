@@ -34,11 +34,14 @@
   for (var i = 0; i < list.length; i++) {
     var tag = String(list[i]).toLowerCase();
     for (; tag; tag = tag.slice(0, Math.max(0, tag.lastIndexOf('-')))) {
-      var w = typeof L[tag] === 'string' ? L[L[tag]] : L[tag];
+      // a text instead of a list names the language that also serves this tag (zh-hk: zh-tw)
+      var code = typeof L[tag] === 'string' ? L[tag] : tag;
+      var w = L[code];
       if (!w) continue;
-      document.documentElement.lang = tag;
-      document.documentElement.dir = w[5] || 'ltr';
-      document.title = w[1] + ' · Fletch';
+      document.documentElement.lang = code;
+      document.documentElement.dir = w[5];
+      document.documentElement.className = w[6];
+      document.title = w[1].replace(/\u200b/g, '').replace(/\u00a0/g, ' ') + ' · Fletch';
       document.querySelector('h1').textContent = w[1];
       document.querySelector('main p').textContent = w[2];
       document.querySelector('.play span').textContent = w[3];

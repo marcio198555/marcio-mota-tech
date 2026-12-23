@@ -10,12 +10,18 @@
   "contact": "marcio.m1985@gmail.com",
   "video": { "id": "8uBcwjNT7F0", "vertical": true, "poster": "/img/poster.svg" },
   "languages": {
-    "en": { "path": "/", "hreflang": "en", "og": "en_US" },
-    "fr": { "path": "/fr/", "hreflang": "fr", "og": "fr_FR" },
-    "pt": { "path": "/pt/", "hreflang": "pt", "og": "pt_PT" },
-    "es": { "path": "/es/", "hreflang": "es", "og": "es_ES" },
+    "id": { "path": "/id/", "hreflang": "id", "og": "id_ID", "also": ["in"] },
     "de": { "path": "/de/", "hreflang": "de", "og": "de_DE" },
-    "it": { "path": "/it/", "hreflang": "it", "og": "it_IT" }
+    "en": { "path": "/", "hreflang": "en", "og": "en_US" },
+    "es": { "path": "/es/", "hreflang": "es", "og": "es_ES" },
+    "fr": { "path": "/fr/", "hreflang": "fr", "og": "fr_FR" },
+    "it": { "path": "/it/", "hreflang": "it", "og": "it_IT" },
+    "pt": { "path": "/pt/", "hreflang": "pt", "og": "pt_PT" },
+    "vi": { "path": "/vi/", "hreflang": "vi", "og": "vi_VN" },
+    "tr": { "path": "/tr/", "hreflang": "tr", "og": "tr_TR" },
+    "ko": { "path": "/ko/", "hreflang": "ko", "og": "ko_KR" },
+    "zh-cn": { "path": "/zh-cn/", "hreflang": "zh-Hans", "og": "zh_CN", "also": ["zh", "zh-hans"] },
+    "zh-tw": { "path": "/zh-tw/", "hreflang": "zh-Hant", "og": "zh_TW", "also": ["zh-hant", "zh-hk", "zh-mo", "yue"] }
   },
   "play": {
     "title": "Play Fletch: free arrow puzzle online, no download",
