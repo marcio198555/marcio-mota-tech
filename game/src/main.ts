@@ -41,7 +41,7 @@ import { PictureMode } from './picture-mode'; // 2.1
 import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { winterDay, winterWins } from './season';
-import { arrange, tuneOfDay, tuneOfPicture, tuneOfWorld } from './tunes'; // 3.0: every board plays a tune
+import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
 import { NoteRow, tuneLine } from './tune-ui'; // 3.0
 import { setWinterOpen } from './palettes';
@@ -676,6 +676,7 @@ class Game {
     this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
     this.sfx.box.enabled = s.sound; // 3.0
+    this.sfx.box.strings = s.music !== false;
     this.music.setWanted(s.sound && s.music !== false); // 2.0.1 DYNAMIC:
     setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
@@ -706,8 +707,9 @@ class Game {
   /** 3.0: the tune of a board, shared out among its arrows. Null when Melodies are off. */
   private tuneOf(kind: BoardKind, n: number, day: number, level: Level): Score | null {
     if (this.store.data.settings.melodies === false) return null;
-    const t = kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : kind === 'level' ? tuneOfWorld(themeOf(worldOf(n)).id) : tuneOfDay(day, level.shape);
-    return arrange(t, level.arrows.length);
+    const arrows = level.arrows.length;
+    if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows);
+    return arrange(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape), arrows);
   }
 
   // ---- screens ------------------------------------------------------------

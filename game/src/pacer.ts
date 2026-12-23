@@ -1,7 +1,7 @@
-// 3.0: when the notes sound. The player leads: a tap always brings the next note at once. When an arrow has several
-// notes, they follow at the pace of the taps, so that the tune keeps an even flow whether somebody plays fast or slow.
-// Nobody has to keep time: after a pause the tune simply goes on, and a very fast hand only hurries it. Only numbers
-// here, no sound: musicbox.ts plays the plan and tune-ui.ts lights the notes up on it.
+// 3.0: when the notes sound. The player leads: a tap always brings the next note at once. The other notes of its bite
+// follow in the true rhythm of the tune, a little faster for somebody who plays faster than that. Nobody has to keep
+// time: after a pause the tune simply goes on, and a very fast hand only hurries it. Only numbers here, no sound:
+// musicbox.ts plays the plan and tune-ui.ts lights the notes up on it.
 
 import type { Score } from './tunes';
 
@@ -18,7 +18,7 @@ export class Pacer {
   /** Notes before this one have their time. */
   private planned = 0;
   /** Seconds from one tap to the next, as this player goes. */
-  private pace: number;
+  pace: number;
   private last = -Infinity;
 
   constructor(readonly score: Score) {
@@ -57,13 +57,12 @@ export class Pacer {
     let t = first > 0 ? Math.max(now, at[first - 1] + close) : now;
     for (let i = first; i < a; i++, t += close) at[i] = t;
     at[a] = t;
-    // Its other notes fill the time until the next tap, in the rhythm of the tune.
+    // Its other notes, in the rhythm of the tune.
     if (b - a > 1) {
       const span = (b < notes.length ? notes[b].at : beats) - notes[a].at;
       let short = Infinity;
       for (let i = a + 1; i < b; i++) short = Math.min(short, notes[i].at - notes[i - 1].at);
-      const slowest = Math.min(Math.max(beat * 1.15, 0.5 / short), beat * 1.6);
-      const sec = Math.max(GAP / short, Math.min((this.pace * 0.92) / span, slowest));
+      const sec = Math.min(beat, Math.max(GAP / short, (this.pace * 0.95) / span));
       for (let i = a + 1; i < b; i++) at[i] = t + (notes[i].at - notes[a].at) * sec;
     }
     this.planned = b;

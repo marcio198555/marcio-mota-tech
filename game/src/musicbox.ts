@@ -1,20 +1,23 @@
-// 3.0: the music box: plays a tune note by note, each time an arrow leaves the board.
+// 3.0: the music box: plays the tune of a board, a bite each time an arrow leaves.
 //
-// Every sound is worked out in the code (no audio files): a tine is a sum of dying sine waves, as on a real music
-// box or a kalimba, plus the small knock of the pin on the wood. It is drawn once into a buffer, one buffer for
-// three neighbouring notes, and from then on a note costs the phone next to nothing: a buffer, a volume.
+// The instruments are recordings (see samples.ts). Until they are here, and on phones that cannot spare the memory,
+// every sound is worked out in the code: a tine is a sum of dying sine waves, as on a real music box, plus the small
+// knock of the pin on the wood, drawn once into a buffer. Either way a note costs the phone next to nothing.
 //
-//   tines, bass, soft chords -> volume of this board -> (a little of it through a small room) -> limiter -> speaker
+//   notes -> volume of this board -> (a little of it through a small room) -> limiter -> speaker
+//   soft strings in the key of the tune, that step back while a bite sounds -^
 //
 // The limiter is a curve, not a compressor: a compressor would hold every sound back by 6 ms, and a note must start
-// with the tap.
+// with the tap. Nothing here waits for a timer: everything is written ahead on the audio clock.
 
+import type { Instrument } from './bank';
 import { lite } from './lite';
 import { Pacer } from './pacer';
-import { above, bassOf, closing, flourish, middleOf, tonicOf, under } from './tunes';
-import type { Score, Sound } from './tunes';
+import { Samples, pick } from './samples';
+import { above, around, bassOf, closing, flourish, homeOf, middleOf, passage, richness, under, whole } from './tunes';
+import type { Note, Role, Score, Sound, Tune } from './tunes';
 
-type Voice = Sound['voice'] | 'mute';
+type Voice = 'tine' | 'bass' | 'pad' | 'mute';
 
 // ---- drawing the sounds ------------------------------------------------------------------------------------------------
 
@@ -145,21 +148,42 @@ const DRAWN = new Map<string, Float32Array<ArrayBuffer>>();
 
 // ---- playing them ------------------------------------------------------------------------------------------------------
 
-/** Volume of each voice. */
-const LEVEL: Readonly<Record<Voice, number>> = { tine: 0.27, bass: 0.17, pad: 0.026, mute: 0.3 };
+/** What a sound is for: the parts of the music, the echo of a line, the strings behind the board, a blocked arrow. */
+type Part = Role | 'echo' | 'bed' | 'mute';
+
+/** Volume of each part, with recordings, and with the sounds of the code (which of them plays it). */
+const LEVEL: Readonly<Record<Part, number>> = { lead: 0.62, second: 0.2, bass: 0.36, chord: 0.12, fan: 0.36, echo: 0.3, bed: 0.085, mute: 0.3 };
+const DRAWN_LEVEL: Readonly<Record<Part, readonly [Voice, number]>> = {
+  lead: ['tine', 0.27], second: ['tine', 0.09], bass: ['bass', 0.15], chord: ['pad', 0.026], fan: ['tine', 0.13], echo: ['tine', 0.12], bed: ['pad', 0], mute: ['mute', 0.3],
+};
 /** Never more sounds than this at a time: the oldest makes room. */
-const MOST = 20;
-/** Notes sounding, for the tests. */
+const MOST = 30;
+/** The echo of a line waits at least this long after its last touch, and at most so long (seconds). */
+const ECHO_SOON = 0.95;
+const ECHO_LATE = 1.3;
+/** The strings behind the board while a bite sounds, compared with their own volume. */
+const BACK = 0.3;
+
 interface Playing {
-  voice: Voice;
+  part: Part;
   midi: number;
-  /** Time of the audio clock at which it starts, and stops by itself. */
+  /** Times of the audio clock: start, and when it stops by itself. */
   start: number;
   stop: number;
   /** Number of its note in the tune; -1: not one of them. */
   note: number;
   src: AudioBufferSourceNode;
   vol: GainNode;
+  heard: Heard | null;
+}
+
+/** What was really played, for films and tests: time of the audio clock, instrument, note. */
+export interface Heard {
+  t: number;
+  part: Part;
+  midi: number;
+  by: string;
+  vel: number;
 }
 
 /** What a tap brought: the notes whose time is new, and when each one sounds (seconds from now). */
@@ -167,14 +191,21 @@ export interface Plan {
   first: number;
   last: number;
   wait: number[];
+  /** The line that was finished: the music box repeats it, note by note, unless the next arrow comes first. */
+  echo: { first: number; last: number; wait: number[] } | null;
 }
 
-/** Higher notes sound louder to the ear: this evens them out. */
+/** Higher notes sound louder to the ear: this evens out the sounds of the code. */
 const even = (midi: number): number => Math.pow(10, (-2.3 * ((midi - 79) / 12)) / 20);
 
 export class MusicBox {
   /** Sound switch of the settings. */
   enabled = true;
+  /** Soft strings behind the board (the Music switch). */
+  strings = true;
+  /** Set by films and tests: every sound is written down here. */
+  heard: Heard[] | null = null;
+  readonly samples = new Samples();
   /** The board in play. */
   private score: Score | null = null;
   private pacer: Pacer | null = null;
@@ -183,14 +214,19 @@ export class MusicBox {
   private room: AudioNode | null = null;
   /** Volume of this board: it fades out when the player leaves. */
   private bus: GainNode | null = null;
+  /** Volume of the echo of a line, and of the strings: they make way for the arrows. */
+  private echo: GainNode | null = null;
+  private bed: { gain: GainNode; src: AudioBufferSourceNode[] } | null = null;
   private playing: Playing[] = [];
   private readonly tones = new Map<string, AudioBuffer>();
   private todo: [Voice, number][] = [];
   private timer = 0;
+  private late = 0;
   /** A chord (2) or a bass note (1) that was left out in a hurry comes with the next note that has time for it. */
   private due = 0;
   /** When the first note was given to a clock that stood still. */
   private asked = 0;
+  private begun = false;
 
   /** The audio clock is there (after the first touch), or another one for a film. */
   attach(ctx: BaseAudioContext): void {
@@ -198,6 +234,8 @@ export class MusicBox {
     this.ctx = ctx;
     this.tones.clear();
     this.playing = [];
+    this.echo = null;
+    this.bed = null;
     // Straight up to 0.6, then rounder and rounder: it never goes over 0.98.
     const limiter = ctx.createWaveShaper();
     const curve = new Float32Array(2049);
@@ -220,12 +258,13 @@ export class MusicBox {
       ir.forEach((d, c) => b.getChannelData(c).set(d));
       echo.buffer = b;
       const wet = ctx.createGain();
-      wet.gain.value = 0.34;
+      wet.gain.value = 0.3;
       echo.connect(wet);
       wet.connect(half);
       this.room = echo;
     }
     this.bus = this.newBus();
+    if (!lite()) this.samples.attach(ctx);
   }
 
   private newBus(): GainNode | null {
@@ -249,11 +288,7 @@ export class MusicBox {
     this.prepare(score);
   }
 
-  get on(): boolean {
-    return this.score !== null;
-  }
-
-  /** Arrow number `k` (from 0) leaves: its notes. The plan is the same with the sound off. */
+  /** Arrow number `k` (from 0) leaves: its bite. The plan is the same with the sound off. */
   tap(k: number): Plan | null {
     const s = this.score;
     const p = this.pacer;
@@ -263,56 +298,96 @@ export class MusicBox {
     const [first, last] = p.tap(k, now);
     const wait: number[] = [];
     for (let i = first; i < last; i++) wait.push(Math.max(0, p.at[i] - now));
+    // The end of a line, but not of the tune: the music box repeats it.
+    const l = s.lines.indexOf(last) - 1;
+    let echo: Plan['echo'] = null;
+    if (l >= 0 && l < s.lines.length - 2) {
+      const a = s.lines[l];
+      const from = Math.max(wait[wait.length - 1] + 0.55, Math.min(ECHO_LATE, Math.max(ECHO_SOON, p.pace * 1.15)));
+      echo = { first: a, last, wait: s.notes.slice(a, last).map((n) => from + (n.at - s.notes[a].at) * s.beat) };
+    }
     if (this.ready()) {
       const t0 = (this.ctx as BaseAudioContext).currentTime;
+      this.stopEcho(t0);
       this.drop(first, t0);
-      const share = k / Math.max(1, s.from.length - 2);
-      for (let i = first; i < last; i++) this.note(s, i, t0 + wait[i - first], share, i < s.from[k] || (hurried > 3 && i > first), i + 1 < last ? wait[i + 1 - first] - wait[i - first] : 1);
+      for (let i = first; i < last; i++) this.note(s, i, t0 + wait[i - first], i < s.from[k] || (hurried > 3 && i > first), i + 1 < last ? wait[i + 1 - first] - wait[i - first] : 1);
+      let end = wait[wait.length - 1] + 0.7;
+      if (echo) {
+        this.repeat(s, l, t0 + echo.wait[0]);
+        end = echo.wait[echo.wait.length - 1] + 0.9;
+      }
+      this.stepBack(t0, end);
     }
-    return { first, last, wait };
+    return { first, last, wait, echo };
   }
 
-  /** One note of the tune with what belongs to it: the music grows richer as the board empties. */
-  private note(s: Score, i: number, when: number, share: number, quick: boolean, next: number): void {
+  /** One note of the tune, and the harmony of its line. */
+  private note(s: Score, i: number, when: number, quick: boolean, next: number): void {
     const n = s.notes[i];
     const own = s.from.indexOf(i) >= 0;
-    this.play('tine', n.midi, when, (own ? 1 : 0.84) * (0.92 + 0.1 * share) * (quick ? 0.82 : 1) * even(n.midi), i);
-    if (!n.chord) return;
-    const onBeat = Math.abs(n.pos - Math.round(n.pos)) < 0.01;
-    if ((n.again > 0 || share > 0.55) && !quick && (onBeat || n.len >= 1)) {
-      const m = under(n);
-      this.play('tine', m, when + 0.006, 0.36 * even(m), i);
-      if (n.again > 1 && n.midi <= 79) this.play('tine', n.midi + 12, when + 0.012, 0.16, i);
+    this.play('lead', n.midi, when, (own ? 1 : 0.88) * (quick ? 0.82 : 1), n.len * s.beat, i);
+    const opening = s.lines.indexOf(i) >= 0;
+    const rich = richness(n.line, s.lines.length - 1);
+    this.due = Math.max(this.due, opening ? 2 : n.turn);
+    const hurry = next < 0.14;
+    for (const x of around({ ...n, turn: hurry ? 0 : (this.due as Note['turn']) }, quick ? Math.min(2, rich) : rich, false, s.beat)) {
+      if (x.role === 'chord') this.changeChord(when);
+      this.play(x.role, x.midi, when + x.at, x.vel, x.len, i);
     }
-    this.due = Math.max(this.due, n.turn);
-    if (!this.due || next < 0.14) return;
-    this.play('bass', bassOf(n.chord), when, 0.62 + 0.3 * share, i);
-    if (this.due === 2) this.chord(middleOf(n.chord), when, 0.62 + 0.38 * share, i);
-    this.due = 0;
+    if (!hurry) this.due = 0;
   }
 
-  /** A soft chord takes the place of the one before. */
-  private chord(tones: readonly number[], when: number, vel: number, note: number): void {
-    for (const v of this.playing) if (v.voice === 'pad' && v.start < when) this.damp(v, when, 0.14);
-    for (const m of tones) this.play('pad', m, when, vel, note);
+  /** The music box repeats line `l`, softly, from `when` on. */
+  private repeat(s: Score, l: number, when: number): void {
+    const c = this.ctx as BaseAudioContext;
+    const bus = this.newBus();
+    if (!bus) return;
+    this.echo = bus;
+    bus.gain.setValueAtTime(1, c.currentTime);
+    const rich = Math.min(2, richness(l + 1, s.lines.length - 1));
+    for (const x of passage(s.notes, s.lines[l], s.lines[l + 1], rich, s.beat)) {
+      this.play(x.role === 'lead' ? 'echo' : x.role, x.midi, when + x.at, x.role === 'lead' ? x.vel : x.vel * 0.55, x.len, -2, bus);
+    }
+  }
+
+  /** The next arrow plays: the echo stops at once. */
+  private stopEcho(now: number): void {
+    if (!this.echo) return;
+    const bus = this.echo;
+    this.echo = null;
+    bus.gain.setTargetAtTime(0, now, 0.02);
+    for (const v of this.playing.slice()) {
+      if (v.note !== -2) continue;
+      if (v.start > now + 0.001) this.silence(v);
+      else {
+        v.src.stop(now + 0.16);
+        this.playing = this.playing.filter((x) => x !== v);
+      }
+    }
+    window.setTimeout(() => bus.disconnect(), 600);
+  }
+
+  /** Chords take turns: the one before fades out. */
+  private changeChord(when: number): void {
+    for (const v of this.playing) if (v.part === 'chord' && v.start < when - 0.03) this.damp(v, when, 0.16);
   }
 
   /** A blocked arrow: a dull, short pluck. The tune does not move. */
   dull(): void {
     if (!this.ready() || !this.score) return;
-    const c = this.ctx as BaseAudioContext;
-    this.play('mute', above(50, (tonicOf(this.score.tune.key) + this.score.tune.up) % 12), c.currentTime, 1, -1);
+    this.play('mute', above(50, homeOf(this.score.tune)), (this.ctx as BaseAudioContext).currentTime, 1, 0.1, -1);
   }
 
   /**
    * The board is empty and its picture appears: the closing phrase once more, in tempo and with all its harmony.
-   * Returns when its last note sounds and when it has rung out (seconds from now), or null without sound.
+   * Returns when it starts, when its last note sounds and when it has rung out (seconds from now); null without sound.
    */
-  close(delay: number): { final: number; end: number } | null {
+  close(delay: number): { start: number; final: number; end: number } | null {
     if (!this.score || !this.ready()) return null;
     const c = closing(this.score.tune);
     const wait = this.sing(c.sounds, delay);
-    return { final: wait + c.final, end: wait + c.end };
+    this.stepBack((this.ctx as BaseAudioContext).currentTime, wait + c.end + 60);
+    return { start: wait, final: wait + c.final, end: wait + c.end };
   }
 
   /** The end of a level: the chord of its tune. */
@@ -320,14 +395,24 @@ export class MusicBox {
     if (this.score && this.ready()) this.sing(flourish(this.score.tune), delay);
   }
 
+  /** A toy of the album is touched: it plays its tune. Returns its length in seconds, 0 without sound. */
+  perform(t: Tune): number {
+    this.hush();
+    this.score = { tune: t, form: '', notes: [], from: [0], lines: [0], beat: 60 / t.tempo, beats: 0 };
+    this.samples.want(this.players(t));
+    if (!this.ready()) return 0;
+    const w = whole(t);
+    return this.sing(w.sounds, 0.12) + w.end;
+  }
+
   /** Plays these sounds; returns how long it waits before the first one. */
   private sing(sounds: readonly Sound[], delay: number): number {
     // Never on top of notes that still wait: they first have their turn.
     const c = this.ctx as BaseAudioContext;
-    const t0 = this.playing.reduce((t, v) => (v.voice === 'tine' ? Math.max(t, v.start + 0.12) : t), c.currentTime + delay);
+    const t0 = this.playing.reduce((t, v) => (v.part === 'lead' ? Math.max(t, v.start + 0.12) : t), c.currentTime + delay);
     for (const s of sounds) {
-      if (s.voice === 'pad') for (const v of this.playing) if (v.voice === 'pad' && v.start < t0 + s.at - 0.02) this.damp(v, t0 + s.at, 0.14);
-      this.play(s.voice, s.midi, t0 + s.at, s.vel * (s.voice === 'tine' ? even(s.midi) : 1), -1);
+      if (s.role === 'chord') this.changeChord(t0 + s.at);
+      this.play(s.role, s.midi, t0 + s.at, s.vel, s.len, -1);
     }
     return t0 - c.currentTime;
   }
@@ -344,8 +429,16 @@ export class MusicBox {
   /** What still sounds fades away; the tune can go on (an ad is coming). */
   rest(): void {
     const c = this.ctx;
-    if (!c || !this.bus || !this.playing.length) return;
+    if (!c || !this.bus) return;
     const t = c.currentTime;
+    this.stopEcho(t);
+    if (this.bed) {
+      this.bed.gain.gain.cancelScheduledValues(t);
+      this.bed.gain.gain.setTargetAtTime(0, t, 0.25);
+      for (const x of this.bed.src) x.stop(t + 1.6);
+      this.bed = null;
+    }
+    if (!this.playing.length) return;
     const old = this.bus;
     old.gain.setTargetAtTime(0, t, 0.09);
     for (const v of this.playing) {
@@ -355,6 +448,45 @@ export class MusicBox {
     this.playing = [];
     window.setTimeout(() => old.disconnect(), 900);
     this.bus = this.newBus();
+  }
+
+  // ---- the strings behind the board ------------------------------------------------
+
+  /** Tonic and fifth of the tune, very soft: they never rub against a note of it. */
+  private bedOn(): void {
+    const c = this.ctx as BaseAudioContext;
+    const s = this.score;
+    const all = this.samples.get('bed');
+    if (this.bed || !this.strings || !s || !all || !this.sum) return;
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0, c.currentTime);
+    gain.connect(this.sum);
+    const src = [above(46, homeOf(s.tune)), above(52, homeOf(s.tune) + 7)].map((midi, k) => {
+      const { row, speed } = pick('bed', midi);
+      const x = c.createBufferSource();
+      x.buffer = all.buffer;
+      x.playbackRate.value = speed;
+      x.loop = true;
+      x.loopStart = all.shift + row[1] + 0.05;
+      x.loopEnd = x.loopStart + row[2];
+      const v = c.createGain();
+      v.gain.value = LEVEL.bed * (k ? 0.8 : 1);
+      x.connect(v);
+      v.connect(gain);
+      x.start(c.currentTime, x.loopStart + k * 1.7);
+      return x;
+    });
+    this.bed = { gain, src };
+  }
+
+  /** They step back for the next `secs` seconds, then come forward again, slowly. */
+  private stepBack(now: number, secs: number): void {
+    this.bedOn();
+    if (!this.bed) return;
+    const g = this.bed.gain.gain;
+    g.cancelScheduledValues(now);
+    g.setTargetAtTime(BACK, now, 0.06);
+    g.setTargetAtTime(1, now + secs, 0.9);
   }
 
   // ---- voices --------------------------------------------------------------------
@@ -375,34 +507,85 @@ export class MusicBox {
     return performance.now() - this.asked < 600;
   }
 
-  private play(voice: Voice, midi: number, when: number, vel: number, note: number): void {
+  /** Who plays a part of this tune. */
+  private by(part: Part): Instrument | null {
+    const t = this.score?.tune;
+    if (!t || part === 'mute') return null;
+    if (part === 'chord') return 'strings';
+    if (part === 'fan') return 'harp';
+    if (part === 'echo') return 'box';
+    if (part === 'bed') return 'bed';
+    return t.band[part === 'lead' ? 0 : part === 'bass' ? 1 : 2];
+  }
+
+  /** The instruments of a tune, the most important first. */
+  private players(t: Tune): Instrument[] {
+    return [t.band[0], 'strings', 'box', 'bed', t.band[1], t.band[2], 'harp'];
+  }
+
+  private play(part: Part, midi: number, when: number, vel: number, len: number, note: number, bus = this.bus): void {
     const c = this.ctx as BaseAudioContext;
     this.playing = this.playing.filter((v) => v.stop > c.currentTime);
-    // The same tongue cannot swing twice; and there is a limit to how many swing at all.
-    for (const v of this.playing) if (v.midi === midi && v.voice === voice && v.start <= when) this.damp(v, when, 0.012);
-    while (this.playing.length >= MOST) this.damp(this.playing[0], c.currentTime, 0.03);
+    // The same string cannot sound twice; and there is a limit to how many sound at all.
+    for (const v of this.playing) if (v.midi === midi && v.part === part && v.start <= when) this.damp(v, when, 0.02);
+    while (this.playing.length >= MOST) this.damp(this.playing[0], c.currentTime, 0.04);
     const src = c.createBufferSource();
-    src.buffer = this.tone(voice, zone(midi));
-    src.playbackRate.value = Math.pow(2, (midi - zone(midi)) / 12);
     const vol = c.createGain();
-    vol.gain.value = LEVEL[voice] * vel;
+    const g = vol.gain;
+    const name = this.by(part);
+    const real = name ? this.samples.get(name) : null;
+    let stop: number;
+    if (name && real) {
+      const { row, speed } = pick(name, midi);
+      const loud = LEVEL[part] * vel * row[3];
+      src.buffer = real.buffer;
+      src.playbackRate.value = speed;
+      stop = when + row[2] / speed;
+      if (part === 'chord' || name === 'flute' || name === 'strings') {
+        // Bowed or blown: they swell, last as long as they are needed, and breathe out.
+        g.setValueAtTime(0, when);
+        g.setTargetAtTime(loud, when, part === 'chord' ? 0.11 : 0.03);
+        const hold = part === 'chord' ? Math.max(len, 2.4) : Math.max(0.25, len * 0.95);
+        g.setTargetAtTime(0, when + hold, part === 'chord' ? 0.55 : 0.11);
+        stop = Math.min(stop, when + hold + (part === 'chord' ? 2.8 : 0.7));
+      } else {
+        // Struck or plucked: it rings on after its time, but not into everything that follows.
+        g.setValueAtTime(loud, when);
+        g.setTargetAtTime(0, when + Math.max(0.35, len) + 0.75, 0.42);
+        stop = Math.min(stop, when + Math.max(0.35, len) + 3.2);
+      }
+      src.start(when, Math.max(0, real.shift + row[1]), row[2]);
+      src.stop(stop);
+    } else {
+      const [voice, level] = DRAWN_LEVEL[part];
+      src.buffer = this.tone(voice, zone(midi));
+      src.playbackRate.value = Math.pow(2, (midi - zone(midi)) / 12);
+      g.value = level * vel * (voice === 'tine' ? even(midi) : 1);
+      stop = when + (src.buffer as AudioBuffer).duration + 0.05;
+      src.start(when);
+    }
     src.connect(vol);
-    vol.connect(this.bus as GainNode);
-    src.start(when);
-    this.playing.push({ voice, midi, start: when, stop: when + (src.buffer as AudioBuffer).duration + 0.05, note, src, vol });
+    vol.connect(bus as GainNode);
+    let heard: Heard | null = null;
+    if (this.heard) this.heard.push((heard = { t: when, part, midi, by: name && real ? name : 'code', vel }));
+    this.playing.push({ part, midi, start: when, stop, note, src, vol, heard });
   }
 
   /** Fades a sound out from `when` on, and forgets it. */
   private damp(v: Playing, when: number, tau: number): void {
-    v.vol.gain.setTargetAtTime(0, Math.max(when, v.start), tau);
-    v.src.stop(Math.max(when, v.start) + tau * 6);
+    const t = Math.max(when, v.start);
+    v.vol.gain.cancelScheduledValues(t);
+    v.vol.gain.setTargetAtTime(0, t, tau);
+    v.src.stop(t + tau * 6);
     this.playing = this.playing.filter((x) => x !== v);
   }
 
+  /** It has not started: it never will. */
   private silence(v: Playing): void {
     v.src.stop();
     v.vol.disconnect();
     this.playing = this.playing.filter((x) => x !== v);
+    if (this.heard && v.heard) this.heard = this.heard.filter((x) => x !== v.heard);
   }
 
   /** Takes back the sounds of the notes from `note` on that have not started: they get another time. */
@@ -410,7 +593,7 @@ export class MusicBox {
     for (const v of this.playing.slice()) if (v.note >= note && v.start > now + 0.001) this.silence(v);
   }
 
-  // ---- drawings --------------------------------------------------------------------
+  // ---- drawings and recordings ---------------------------------------------------------
 
   private tone(voice: Voice, z: number): AudioBuffer {
     const c = this.ctx as BaseAudioContext;
@@ -427,9 +610,16 @@ export class MusicBox {
     return b;
   }
 
-  /** Draws the sounds of a tune while the board comes in, one at a time so that nothing stutters. */
+  /** While the board comes in: the sounds of its tune, the recordings if there is room for them. */
   private prepare(s: Score): void {
     if (!this.enabled) return;
+    if (!lite()) {
+      // The very first board first gets on the screen in peace.
+      window.clearTimeout(this.late);
+      this.late = window.setTimeout(() => this.samples.want(this.players(s.tune)), this.begun ? 0 : 900);
+      this.begun = true;
+      if (this.players(s.tune).every((n) => this.samples.get(n))) return;
+    }
     const want = new Set<string>();
     this.todo = [];
     const add = (voice: Voice, midi: number) => {
@@ -438,16 +628,14 @@ export class MusicBox {
       want.add(key);
       this.todo.push([voice, zone(midi)]);
     };
+    for (const n of s.notes) add('tine', n.midi);
+    add('mute', above(50, homeOf(s.tune)));
     for (const n of s.notes) {
-      add('tine', n.midi);
-      if (n.chord) {
-        add('bass', bassOf(n.chord));
-        for (const m of middleOf(n.chord)) add('pad', m);
-      }
+      if (!n.chord) continue;
+      add('bass', bassOf(n.chord));
+      for (const m of middleOf(n.chord)) add('pad', m);
+      add('tine', under(n));
     }
-    add('mute', above(50, (tonicOf(s.tune.key) + s.tune.up) % 12));
-    for (const n of s.notes) if (n.chord) add('tine', under(n));
-    for (const x of closing(s.tune).sounds) add(x.voice, x.midi);
     const step = () => {
       const next = this.todo.shift();
       if (!next) return;

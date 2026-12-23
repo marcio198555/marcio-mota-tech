@@ -1,10 +1,13 @@
-/* 3.0: the melodies: the row of notes under the progress bar, the title of the tune in the dialogs */
+/* 3.0: the melodies: the progress bar is a line of notes; the title of the tune in the dialogs */
 #h-tune {
   display: block;
   width: calc(100% - 4px);
-  height: 13px;
-  margin: 3px 2px 0;
+  height: 20px;
+  margin: 4px 2px 0;
   color: rgba(226, 233, 255, 0.34);
+}
+.hud-top.tuned .prog {
+  display: none;
 }
 html[data-theme='light'] #h-tune {
   color: rgba(22, 28, 60, 0.26);
@@ -52,7 +55,7 @@ html[data-calm='1'] .tune-line {
 /* low landscape screens: every pixel of height counts */
 @media (orientation: landscape) and (max-height: 540px) {
   #h-tune {
-    height: 10px;
-    margin-top: 2px;
+    height: 14px;
+    margin-top: 1px;
   }
 }

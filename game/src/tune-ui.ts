@@ -1,6 +1,7 @@
-// 3.0: the tune for the eyes, because most people play without sound: a very thin row of notes under the progress bar.
-// It is the melody itself, note by note, high notes higher; each one takes the colour of the arrow that played it, at
-// the very moment it sounds. And the title of the tune, small, in the dialog at the end.
+// 3.0: the tune for the eyes, because most people play without sound: the progress bar is a line of notes. It is the
+// melody itself, high notes higher; each one takes the colour of the arrow that played it, at the very moment it
+// sounds, and the notes of a line nod once more when the music box repeats it. The title of the tune stays secret
+// until the end (it would give the picture away): then it stands small in the dialog.
 
 import { t } from './i18n';
 import { dprUpTo } from './lite';
@@ -16,6 +17,8 @@ export class NoteRow {
   private score: Score | null = null;
   /** When each note was lit (ms, same clock as the frames): Infinity = not yet, 0 = long ago. */
   private when = new Float64Array(0);
+  /** When the echo of its line plays a note again (0: never). */
+  private nod = new Float64Array(0);
   private color: string[] = [];
   private raf = 0;
   /** Colour of the notes that have not been played. */
@@ -33,6 +36,7 @@ export class NoteRow {
     if (!score) return;
     const n = score.notes.length;
     this.when = new Float64Array(n).fill(Infinity);
+    this.nod = new Float64Array(n);
     this.color = new Array<string>(n).fill(color);
     this.fill(done, color);
     this.resize();
@@ -62,6 +66,10 @@ export class NoteRow {
       this.when[i] = calm() ? 0 : now + plan.wait[i - plan.first] * 1000;
       if (i >= own) this.color[i] = color;
     }
+    // The echo of the line before is over.
+    for (let i = 0; i < this.nod.length; i++) if (this.nod[i] > now) this.nod[i] = 0;
+    const e = plan.echo;
+    if (e && !calm()) for (let i = e.first; i < e.last; i++) this.nod[i] = now + e.wait[i - e.first] * 1000;
     this.draw();
   }
 
@@ -107,10 +115,12 @@ export class NoteRow {
     const step = (w - 8) / s.beats;
     let near = Infinity;
     for (let i = 1; i < s.notes.length; i++) near = Math.min(near, s.notes[i].at - s.notes[i - 1].at);
-    const rx = Math.max(1.15, Math.min(2.5, near * step * 0.46, (w / s.notes.length) * 0.42));
-    const ry = rx * 0.8;
-    const top = ry + 1.2;
-    const room = h - top - ry - 0.6;
+    const rx = Math.max(1.3, Math.min(3, near * step * 0.46, (w / s.notes.length) * 0.45));
+    const ry = rx * 0.78;
+    // With enough room every note has its stem.
+    const stem = rx > 1.9 ? 6.5 : 0;
+    const top = ry + stem + 0.8;
+    const room = h - top - ry - 0.8;
     const rtl = document.documentElement.dir === 'rtl';
     const now = performance.now();
     let more = false;
@@ -121,10 +131,21 @@ export class NoteRow {
       const age = now - this.when[i];
       const on = age >= 0;
       if (this.when[i] < Infinity && age < POP_MS) more = true;
-      const pop = on && age < POP_MS ? 1 + 0.9 * (1 - age / POP_MS) * (1 - age / POP_MS) : 1;
+      let pop = on && age < POP_MS ? 1 + 0.9 * (1 - age / POP_MS) * (1 - age / POP_MS) : 1;
+      let up = 0;
+      const nod = this.nod[i] ? now - this.nod[i] : -1;
+      if (nod < POP_MS && this.nod[i]) {
+        more = true;
+        if (nod >= 0) {
+          pop = 1 + 0.35 * (1 - nod / POP_MS);
+          up = Math.sin((nod / POP_MS) * Math.PI) * 2;
+        }
+      }
+      const X = rtl ? w - x : x;
       g.fillStyle = on ? this.color[i] || this.pale : this.pale;
       g.beginPath();
-      g.ellipse(rtl ? w - x : x, y, rx * pop, ry * pop, -0.35, 0, Math.PI * 2);
+      g.ellipse(X, y - up, rx * pop, ry * pop, -0.35, 0, Math.PI * 2);
+      if (stem) g.rect(X + rx * 0.62, y - up - stem, Math.max(0.8, rx * 0.36), stem);
       g.fill();
     }
     if (more) this.raf = requestAnimationFrame(() => this.draw());
