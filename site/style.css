@@ -75,13 +75,18 @@
 :lang(zh-tw) {
   --text: 'PingFang TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Noto Sans TC', 'Noto Sans CJK TC', system-ui, sans-serif;
 }
-/* Lines end between words: in Korean at the spaces, in Japanese between phrases where the browser knows them,
-   in headings without spaces where texts.json allows it (|). */
+/* Lines end between words: in Korean at the spaces, in the short Japanese texts between phrases where the browser
+   knows them, in headings without spaces where texts.json allows it (|). */
 :root:lang(ko) {
   word-break: keep-all;
 }
 :root:lang(ja) {
   line-break: strict;
+}
+.lead:lang(ja),
+.under:lang(ja),
+.go p:lang(ja),
+.film p:lang(ja) {
   word-break: auto-phrase;
 }
 h1:lang(ja),

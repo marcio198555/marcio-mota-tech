@@ -23,9 +23,11 @@
     "tr": { "path": "/tr/", "hreflang": "tr", "og": "tr_TR" },
     "ru": { "path": "/ru/", "hreflang": "ru", "og": "ru_RU" },
     "uk": { "path": "/uk/", "hreflang": "uk", "og": "uk_UA" },
+    "ar": { "path": "/ar/", "hreflang": "ar", "og": "ar_AR", "dir": "rtl" },
     "hi": { "path": "/hi/", "hreflang": "hi", "og": "hi_IN" },
     "th": { "path": "/th/", "hreflang": "th", "og": "th_TH" },
     "ko": { "path": "/ko/", "hreflang": "ko", "og": "ko_KR" },
+    "ja": { "path": "/ja/", "hreflang": "ja", "og": "ja_JP" },
     "zh-cn": { "path": "/zh-cn/", "hreflang": "zh-Hans", "og": "zh_CN", "also": ["zh", "zh-hans"] },
     "zh-tw": { "path": "/zh-tw/", "hreflang": "zh-Hant", "og": "zh_TW", "also": ["zh-hant", "zh-hk", "zh-mo", "yue"] }
   },
