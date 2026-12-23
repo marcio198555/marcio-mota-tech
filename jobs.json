@@ -1,1 +1,1 @@
-[{"job": "lagoon", "frames": 126, "shards": 18, "crf": 15}]
+[{"job": "lagoon", "frames": 126, "shards": 8, "crf": 15}, {"job": "wake", "frames": 180, "shards": 12, "crf": 15}]
