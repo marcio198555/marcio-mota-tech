@@ -1,0 +1,41 @@
+// 3.0: texts of the melodies: the switch in Settings and the titles of the tunes. English is the master copy; the
+// other languages follow when 3.0 is finished (a missing text is shown in English). French uses « tu ».
+
+export const STRINGS_MUSIC: Record<string, Record<string, string>> = {
+  en: {
+    'settings.melodies': "Melodies",
+    'settings.melodies.hint': "Every arrow plays the next note of a tune",
+    'tune.twinkle': "Twinkle, twinkle",
+    'tune.joy': "Ode to Joy",
+    'tune.elise': "Für Elise",
+    'tune.lullaby': "Brahms' Lullaby",
+    'tune.jacques': "Frère Jacques",
+    'tune.bells': "Jingle Bells",
+    'tune.spring': "Spring (Vivaldi)",
+    'tune.nacht': "Eine kleine Nachtmusik",
+    'tune.cancan': "Can-can",
+    'tune.king': "In the Hall of the Mountain King",
+    'tune.danube': "The Blue Danube",
+    'tune.promenade': "Promenade (Mussorgsky)",
+    'tune.tannenbaum': "O Christmas Tree",
+    'tune.halls': "Deck the Halls",
+  },
+  fr: {
+    'settings.melodies': "Mélodies",
+    'settings.melodies.hint': "Chaque flèche joue la note suivante d'un air",
+    'tune.twinkle': "Ah\u00a0! vous dirai-je, maman",
+    'tune.joy': "L'Hymne à la joie",
+    'tune.elise': "La Lettre à Élise",
+    'tune.lullaby': "Berceuse de Brahms",
+    'tune.jacques': "Frère Jacques",
+    'tune.bells': "Jingle Bells",
+    'tune.spring': "Le Printemps (Vivaldi)",
+    'tune.nacht': "Petite musique de nuit",
+    'tune.cancan': "Le french cancan",
+    'tune.king': "L'Antre du roi de la montagne",
+    'tune.danube': "Le Beau Danube bleu",
+    'tune.promenade': "Promenade (Mussorgsky)",
+    'tune.tannenbaum': "Mon beau sapin",
+    'tune.halls': "Deck the Halls",
+  },
+};

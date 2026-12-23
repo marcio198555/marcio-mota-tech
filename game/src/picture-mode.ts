@@ -7,6 +7,8 @@ import { PAGE_HINTS, openedBetween, pageDone, painted, picStars, upcoming, waiti
 import { albumHtml, bigPicture, drawThumbs, shadowPicture, teaser, winHtml } from './album-ui';
 import type { Sfx } from './audio';
 import { Board } from './board';
+import type { Score } from './tunes'; // 3.0
+import { tuneLine } from './tune-ui'; // 3.0
 import { makeCode } from './challenge';
 import type { FriendCode } from './challenge';
 import { emit } from './events';
@@ -36,6 +38,8 @@ export interface PicPlay {
   mistakes: number;
   start: number;
   friend?: FriendCode | null;
+  /** 3.0: the tune of the board. */
+  tune?: Score | null;
 }
 
 export interface PicHost {
@@ -149,10 +153,12 @@ export class PictureMode {
     for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.h.trophyName(tr) }));
 
     const times = view.finishPicture();
+    // 3.0: while the picture appears, the music box plays the closing phrase; its last note opens the dialog.
+    const song = p.tune ? sfx.box.close(times.close / 1000) : null;
     const later = (run: () => void, after: number) => window.setTimeout(() => this.h.current() === p && run(), after);
-    later(() => sfx.gather(), times.close);
+    later(() => (p.tune ? sfx.sweep() : sfx.gather()), times.close);
     later(() => {
-      sfx.picture();
+      if (!p.tune) sfx.picture();
       native.haptic('win');
     }, Math.max(0, times.crisp - 70));
     let shown = false;
@@ -173,7 +179,7 @@ export class PictureMode {
         }, 1400);
       }
     };
-    later(dialog, times.end + (calm() ? 250 : 120));
+    later(dialog, calm() ? times.end + 250 : Math.max(times.end + 120, song ? song.final * 1000 : 0));
     // Once the picture is there, a tap is enough to go on.
     this.hurry = null;
     later(() => {
@@ -191,7 +197,7 @@ export class PictureMode {
     const id = p.n;
     // The picture is the reward: under it only the stars, the time and the page of the album, whose end is always near.
     const page = Math.floor((id - 1) / pageIds(0).length);
-    const html = winHtml({ id, stars, secs, page: page + 1, done: pageDone(s, page), of: pageIds(page).length });
+    const html = tuneLine(p.tune) + winHtml({ id, stars, secs, page: page + 1, done: pageDone(s, page), of: pageIds(page).length });
     const share: ModalAction = {
       label: t('pic.share.btn'),
       icon: ICON.share,
@@ -202,6 +208,7 @@ export class PictureMode {
       // A friend sent it: their result first, with the picture on top.
       const o = this.h.progress.friendModal({ kind: 'picture', n: id, day: 0, friend: p.friend }, stars, secs, lines);
       o.art = bigPicture(id);
+      o.html = tuneLine(p.tune); // 3.0
       o.actions[0].run = share.run;
       this.show(o);
       return;
@@ -234,7 +241,9 @@ export class PictureMode {
       done = true;
       then();
     };
-    window.setTimeout(() => this.h.sfx.win(), calm() ? 0 : 300);
+    const p = this.h.current() as PicPlay | null;
+    if (p?.tune) this.h.sfx.box.cheer(0.9); // 3.0: after the last chord of the phrase, in the same key
+    else window.setTimeout(() => this.h.sfx.win(), calm() ? 0 : 300);
     this.show({
       title: t('pic.page.done'),
       art: `<div class="pic-strip">${pageIds(page)

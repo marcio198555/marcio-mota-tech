@@ -2,11 +2,15 @@
 // Each arrow that leaves plays the next note of a five-note scale, so a quick
 // run of good moves turns into a little rising melody.
 
+import { MusicBox } from './musicbox'; // 3.0
+
 const SCALE = [0, 2, 4, 7, 9];
 const BASE = 392; // G4
 
 export class Sfx {
   enabled = true;
+  /** 3.0: the arrows of a board play a tune on it. */
+  readonly box = new MusicBox();
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null; // 2.0.1 DYNAMIC:
@@ -23,6 +27,7 @@ export class Sfx {
         this.master = this.ctx.createGain();
         this.master.gain.value = 0.5;
         this.master.connect(this.ctx.destination);
+        this.box.attach(this.ctx); // 3.0
       }
       // 2.1: 'suspended', or 'interrupted' on an iPhone after a call or a change of app
       if (this.ctx.state !== 'running') this.ctx.resume().catch(() => undefined);
@@ -67,15 +72,6 @@ export class Sfx {
     const f = BASE * Math.pow(2, semi / 12);
     this.tone(f, 0.34, 'sine', 0.5);
     this.tone(f * 2, 0.16, 'triangle', 0.16);
-  }
-
-  /** 2.1: one note of a carol, with a small bell sound (winter boards). */
-  bell(semi: number): void {
-    const f = BASE * Math.pow(2, semi / 12);
-    this.tone(f, 0.75, 'sine', 0.46);
-    this.tone(f * 2, 0.5, 'sine', 0.2);
-    this.tone(f * 3, 0.3, 'sine', 0.09);
-    this.tone(f * 5.4, 0.12, 'sine', 0.05);
   }
 
   bump(): void {
@@ -237,6 +233,16 @@ export class Sfx {
     this.tone(f * 2, 0.26, 'sine', 0.13);
     this.tone(f * 4.01, 0.08, 'triangle', 0.07);
     this.noise(0.17, 0.045, 1100, 4200);
+  }
+
+  /** 3.0: only the stroke of the brush: the note belongs to the tune of the board. */
+  brush(): void {
+    this.noise(0.17, 0.03, 1100, 4200);
+  }
+
+  /** 3.0: the tiles close up into one image, without notes: the closing phrase is on. */
+  sweep(): void {
+    this.noise(0.36, 0.05, 500, 5200);
   }
 
   /** The tiles close up into one image. */

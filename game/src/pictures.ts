@@ -50,7 +50,7 @@ export const PICTURE_THEME: World = {
 const cache = new Map<number, Picture>();
 
 /** Saturation x brightness, to choose the colour people remember a picture by. */
-function vivid(hex: string): number {
+export function vivid(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
   const r = n >> 16;
   const g = (n >> 8) & 255;
