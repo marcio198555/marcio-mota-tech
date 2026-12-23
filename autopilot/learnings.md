@@ -1020,3 +1020,9 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 - **Jugement de la recette 4 (point 8, prévu aujourd'hui) reporté** : 4 Reels publiés seulement (day130 à day133), et les derniers chiffres datent du 13.12 (day131 LEGO 1 466 vues, day130 iPad 580 vues) ; il en faut 6 à 10 âgés de 3 jours. La recette 4 continue sans changement jusqu'à ce que les chiffres reviennent. Premier travail au retour de l'accès : relever day130 à day133.
 - **Outils (recherche hebdomadaire)** : SearchSkills : rien. SearchMcpRegistry : VideoDB, Cardboard et Picsart Media Studio (montage vidéo) existent et ne sont pas installés ; gratuité non vérifiée, et notre moteur fait déjà le montage. Rien d'installé.
 - File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Si l'accès revient avant la tâche du 22.12, les 6 partent les 22, 23 et 24.12, juste à temps pour Noël ; plus tard, refaire celles qui restent (sujets « pour Noël », prix du 14 au 16.12).
+
+## 23.12.2026 (tâche de 10 h 19, mercredi) — accès Instagram toujours expiré : rien publié ; réserve inchangée
+- `vidiq_social_account_list` : `connectionActive: false`, `canPublish: false` (proposition de reconnexion). Aucune entrée tentée, aucune passée en « erreur ». Message et notification envoyés à Marcio : reconnecter Instagram dans vidIQ. Aucun chiffre disponible.
+- L'outil `vidiq_instagram_publish_reel` n'apparaît plus dans cette session (seuls la liste des comptes, l'envoi de vidéo et les statistiques sont chargés) : au retour de l'accès, vérifier d'abord quel outil vidIQ publie un Reel d'essai.
+- Pas de note du 22.12 dans ce fichier (rien trouvé).
+- File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Si l'accès revient demain 24.12, seuls 2 partent à temps pour Noël ; à partir du 25.12, refaire plutôt que publier ce qui reste (sujets « pour Noël », prix du 14 au 16.12).
