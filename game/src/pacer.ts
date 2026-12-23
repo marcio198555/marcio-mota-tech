@@ -43,7 +43,7 @@ export class Pacer {
    * together. Returns the notes whose time is new: from the first to before the second.
    */
   tap(k: number, now: number): [number, number] {
-    const { notes, from, beat, beats } = this.score;
+    const { notes, from, beat } = this.score;
     const at = this.at;
     const a = from[k];
     const b = from[k + 1];
@@ -57,12 +57,11 @@ export class Pacer {
     let t = first > 0 ? Math.max(now, at[first - 1] + close) : now;
     for (let i = first; i < a; i++, t += close) at[i] = t;
     at[a] = t;
-    // Its other notes, in the rhythm of the tune.
+    // Its other notes, in the rhythm of the tune: quicker only when the next touch would come before the last of them.
     if (b - a > 1) {
-      const span = (b < notes.length ? notes[b].at : beats) - notes[a].at;
       let short = Infinity;
       for (let i = a + 1; i < b; i++) short = Math.min(short, notes[i].at - notes[i - 1].at);
-      const sec = Math.min(beat, Math.max(GAP / short, (this.pace * 0.95) / span));
+      const sec = Math.min(beat, Math.max(GAP / short, (this.pace * 0.95 - GAP) / (notes[b - 1].at - notes[a].at)));
       for (let i = a + 1; i < b; i++) at[i] = t + (notes[i].at - notes[a].at) * sec;
     }
     this.planned = b;

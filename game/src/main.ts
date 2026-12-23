@@ -1390,6 +1390,7 @@ class Game {
   private failed(p: Play, reason: 'hearts' | 'bomb' = 'hearts'): void {
     if (this.play !== p) return;
     emit({ type: 'fail', kind: p.kind, reason });
+    this.sfx.box.rest(); // 3.0: the tune waits
     if (reason === 'hearts') this.sfx.fail();
     const actions = [];
     const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board

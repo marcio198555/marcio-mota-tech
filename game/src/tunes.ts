@@ -80,11 +80,12 @@ export const TUNES: readonly Tune[] = [
     parts: {
       a: 'e^d|e^deB=dc|"Am"A2$zCEA|"E"B2zE^GB|"Am"c2$zEe^d|e^deB=dc|"Am"A2$zCEA|"E"B2zEcB|',
       b: '"Am"A2$zBcd|"C"e3Gfe|$"G"d3Fed|"Am"c3Edc|"E"B2$zE',
+      r: '"Am"A2z2$',
       z: '"Am"A4',
       p: 'e^d|e^de', // levels 1 and 2
       q: '"E"B=dc"Am"A3',
     },
-    forms: ['az', 'abaz', 'aabaz'], full: 'abaz', close: ['az', 9, 214],
+    forms: ['az', 'abaz', 'arabaz'], full: 'abaz', close: ['az', 9, 214],
     band: ['piano', 'piano', 'piano'],
   },
   // Johannes Brahms (1833-1897), Wiegenlied op. 49 no. 4, 1868.
@@ -171,10 +172,10 @@ export const TUNES: readonly Tune[] = [
     id: 'danube', composer: 'Johann Strauss', year: 1867, key: 'D', up: 3, unit: 1, meter: [3], tempo: 162,
     parts: {
       a: 'D|"D"DFA|Aaa|zff|zz$D|DFA|Aaa|"A7"zgg|zz$C|CEB|Bbb|zgg|zz$C|CEB|Bbb|"D"zff|zz$',
-      c: 'D|"D"DFA|dd\'d\'|zaa|zz$D|DFA|dd\'d\'|"G"zbb|zz$E|"Em"EGB|B3|"E7"z^GA|"D"f3|z$DF|"Em"F2E|"A7"B2A|"D"D2',
+      c: 'D|"D"DFA|dd\'d\'|zaa|zz$D|DFA|dd\'d\'|"G"zbb|zz$E|"Em"EGB|B3|"E7"z^GA|"D"f3|z$DF|"Em"F2E|"A7"B2A|"D"D2$',
     },
     forms: ['c', 'ac', 'acc'], full: 'ac', close: ['c', 8, 196],
-    band: ['harp', 'pizz', 'flute'],
+    band: ['harp', 'pizz', 'harp'],
   },
   // Modest Mussorgsky (1839-1881), Pictures at an Exhibition, 1874, printed in 1886: the walk from picture to picture.
   // Its two bars never rest on the tonic either: the last note is ours.
@@ -538,10 +539,10 @@ export function closing(t: Tune): { sounds: Sound[]; final: number; end: number 
   return { sounds: [...sounds, ...fan(last, final)], final, end: final + 1.7 };
 }
 
-/** A tune from its beginning to the end of its shortest form, as a touched toy plays it: it grows richer line by line. */
+/** A verse of a tune, as a toy of the album sings it: a quarter of a minute or less, richer line by line. */
 export function whole(t: Tune): { sounds: Sound[]; end: number } {
-  const { notes, lines } = read(t, t.forms[0]);
   const sec = 60 / t.tempo;
+  const { notes, lines } = read(t, t.forms.find((f) => read(t, f).beats * sec > 6.5) ?? t.full);
   const ends = [...lines.slice(1), notes.length];
   const last = notes[notes.length - 1];
   const sounds = lines.flatMap((from, l) =>

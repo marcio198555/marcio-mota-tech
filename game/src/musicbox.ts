@@ -292,6 +292,11 @@ export class MusicBox {
     return g;
   }
 
+  /** The key of the music on this board: its tonic (0 = C), or null without a tune. */
+  get home(): number | null {
+    return this.score ? homeOf(this.score.tune) : null;
+  }
+
   // ---- a board -----------------------------------------------------------------
 
   /** A board begins with this music (null: a board without a tune). `done`: arrows that are gone already. */
