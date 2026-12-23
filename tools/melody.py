@@ -5,19 +5,26 @@ ones that move in step with it: every note is played by the game's own code at t
 imitated. The script taps the arrows like a person (about 1.1 s each, a longer breath at some ends of lines, where the
 music box repeats the line), then lets the finale and the closing phrase play.
 
-Usage: python3 tools/melody.py <picture key> <out name> [folder]    (build first: cd game && npm run build)
+Usage: python3 tools/melody.py <picture key> <out name> [folder] [--first 0.4] [--every 0.62]
+(build first: cd game && npm run build). With --every the touches come evenly, without any longer breath.
 Writes <out>.wav (48 kHz, stereo, brought to -16 LUFS) and <out>.json: the time of every arrow (with its id, in the order they leave), of every
-note (time, midi note, voice, instrument) and of the closing phrase, in seconds from the start of the file.
+note (time, midi note, voice, instrument) and of the closing phrase, in seconds from the start of the file; and how far
+the mouth of the singing toy is open, 60 times a second.
 """
-import base64, functools, http.server, json, os, random, re, subprocess, sys, threading, wave
+import argparse, base64, functools, http.server, json, os, random, re, subprocess, sys, threading, wave
 import numpy as np
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEY, OUT = sys.argv[1], sys.argv[2]
-DIR = sys.argv[3] if len(sys.argv) > 3 else '/home/claude/design/music'
+ARGS = argparse.ArgumentParser()
+ARGS.add_argument('key')
+ARGS.add_argument('out')
+ARGS.add_argument('dir', nargs='?', default='/home/claude/design/music')
+ARGS.add_argument('--first', type=float, default=.5)  # seconds of the file before the first touch
+ARGS.add_argument('--every', type=float, default=0)
+ARGS = ARGS.parse_args()
+KEY, OUT, DIR, LEAD, EVERY = ARGS.key, ARGS.out, ARGS.dir, ARGS.first, ARGS.every
 RATE = 48000
-LEAD = 0.5  # seconds of the file before the first touch
 LUFS = -16.0  # loudness of the file
 # Breaths at the ends of lines, by picture: number of the line (from 1): how much of its echo is heard (1: all of it).
 BREATH = {'heart': {1: 1}, 'fox': {1: 1, 4: .5}, 'santa': {2: 1, 5: .5}, 'bell': {2: 1, 5: .5}}
@@ -143,8 +150,8 @@ def main():
             if k == total - 1:
                 break
             line = ends.index(k + 1) + 1 if (k + 1) in ends else 0
-            gap = max(.62, rnd.gauss(1.08, .16))
-            part = BREATH.get(KEY, {}).get(line, 0)
+            gap = EVERY or max(.62, rnd.gauss(1.08, .16))
+            part = 0 if EVERY else BREATH.get(KEY, {}).get(line, 0)
             if part and plan['echo']:
                 w = plan['echo']['wait']
                 gap = (w[-1] + .75 if part == 1 else w[0] + (w[-1] - w[0]) * part - .08)
@@ -155,14 +162,16 @@ def main():
                 go(min(left, 1000 / 60))
                 left -= 1000 / 60
         # the finale
-        ev("() => { const x = __g.sfx.box, f = x.close.bind(x); x.close = (d) => { const r = f(d); window.__close = [performance.now() / 1000, r]; return r; }; }")
+        ev("() => { const x = __g.sfx.box, f = x.close.bind(x); x.close = (...a) => { const r = f(...a); window.__close = [performance.now() / 1000, r]; return r; }; }")
         while not ev("!!window.__close"):
             go(1000 / 60)
         t, c = ev("window.__close")
         closing = {'start': round(t - start + c['start'], 3), 'final': round(t - start + c['final'], 3), 'end': round(t - start + c['end'], 3)}
         stop = t + c['end'] + .5
-        dialog = None
+        dialog, open_ = None, []
         while at() < stop + .1:
+            if at() < t + c['end']:
+                open_.append(round(ev("__g.sfx.box.mouth()"), 3))
             go(1000 / 60)
             if dialog is None and ev("!document.getElementById('modal').classList.contains('hidden')"):
                 dialog = round(at() - start, 3)
@@ -192,7 +201,7 @@ def main():
         x['t'] = round(x['t'] - start, 4)
     info = {'picture': KEY, 'number': n, 'title': s['tune'], 'composer': s['composer'], 'year': s['year'], 'tempo': s['tempo'], 'rate': RATE, 'loudness_in_game': played, 'gain_of_file': round(gain, 3), 'length': round(len(d) / RATE, 3), 'first_touch': LEAD,
             'seconds_per_arrow': round((arrows[-1]['t'] - arrows[0]['t']) / (total - 1), 3), 'arrows': arrows, 'lines': [{'line': i + 1, 'last_arrow': e} for i, e in enumerate(ends)], 'echoes': echoes,
-            'closing': closing, 'dialog': dialog, 'notes': sorted(heard, key=lambda x: x['t'])}
+            'closing': closing, 'dialog': dialog, 'mouth': {'start': round(t - start, 4), 'fps': 60, 'open': open_}, 'notes': sorted(heard, key=lambda x: x['t'])}
     json.dump(info, open(f'{DIR}/{OUT}.json', 'w'), indent=1)
     print(OUT, 'picture', n, KEY, s['tune'], s['form'], '%d arrows, %d notes, %.1f s, in the game %.1f LUFS, peak %.2f; file %.0f LUFS, peak %.2f; %.2f s per arrow' % (total, len(s['notes']), len(d) / RATE, played, top, LUFS, peak, info['seconds_per_arrow']), 'closing', closing, 'dialog', dialog, 'echoes', len(echoes))
 

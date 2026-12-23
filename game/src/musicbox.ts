@@ -11,6 +11,8 @@
 // with the tap. Nothing here waits for a timer: everything is written ahead on the audio clock.
 
 import type { Instrument } from './bank';
+import { mouthAt, phrase, register, sing } from './clayvoice';
+import type { Sung, Throat } from './clayvoice';
 import { lite } from './lite';
 import { Pacer } from './pacer';
 import { Samples, pick } from './samples';
@@ -150,13 +152,16 @@ const DRAWN = new Map<string, Float32Array<ArrayBuffer>>();
 
 /** What a sound is for: the parts of the music, the echo of a line, the strings behind the board, a blocked arrow. */
 type Part = Role | 'echo' | 'bed' | 'mute';
+/** Volume of a singing toy, and of the instrument that plays the same notes with it, compared with playing alone. */
+const VOICE = 0.38;
+const BESIDE = 0.42;
 
 /** Volume of each part, with recordings, and with the sounds of the code (which of them plays it). */
 const LEVEL: Readonly<Record<Part, number>> = { lead: 0.87, second: 0.28, bass: 0.5, chord: 0.17, fan: 0.48, echo: 0.42, bed: 0.12, mute: 0.4 };
 const DRAWN_LEVEL: Readonly<Record<Part, readonly [Voice, number]>> = {
   lead: ['tine', 0.36], second: ['tine', 0.12], bass: ['bass', 0.2], chord: ['pad', 0.035], fan: ['tine', 0.17], echo: ['tine', 0.17], bed: ['pad', 0], mute: ['mute', 0.38],
 };
-/** Never more sounds than this at a time: the oldest makes room. */
+/** No more sounds than this at a time: the oldest makes room. */
 const MOST = 30;
 /** The echo of a line waits at least this long after its last touch, and at most so long (seconds). */
 const ECHO_SOON = 0.95;
@@ -180,7 +185,7 @@ interface Playing {
 /** What was really played, for films and tests: time of the audio clock, instrument, note. */
 export interface Heard {
   t: number;
-  part: Part;
+  part: Part | 'voice';
   midi: number;
   by: string;
   vel: number;
@@ -197,6 +202,10 @@ export interface Plan {
 
 /** Higher notes sound louder to the ear: this evens out the sounds of the code. */
 const even = (midi: number): number => Math.pow(10, (-2.3 * ((midi - 79) / 12)) / 20);
+
+let box: MusicBox | null = null;
+/** For the picture: how far the mouth of the toy is open right now, 0 (closed, or it does not sing) to 1. */
+export const mouth = (): number => (box ? box.mouth() : 0);
 
 export class MusicBox {
   /** Sound switch of the settings. */
@@ -227,6 +236,14 @@ export class MusicBox {
   /** When the first note was given to a clock that stood still. */
   private asked = 0;
   private begun = false;
+  /** The toy that sings: when its song starts, on the clock of the picture (seconds). */
+  private song: { throat: Throat; sung: Sung[]; t0: number; stop: ((now: number) => void) | null } | null = null;
+  /** When the toy of the album has finished (milliseconds on the clock of the page). */
+  private until = 0;
+
+  constructor() {
+    box = this;
+  }
 
   /** The audio clock is there (after the first touch), or another one for a film. */
   attach(ctx: BaseAudioContext): void {
@@ -380,45 +397,92 @@ export class MusicBox {
 
   /**
    * The board is empty and its picture appears: the closing phrase once more, in tempo and with all its harmony.
-   * Returns when it starts, when its last note sounds and when it has rung out (seconds from now); null without sound.
+   * With a throat the toy sings it. Returns when it starts, when its last note sounds and when it has rung out (seconds
+   * from now); null without sound: then only the mouth of the toy moves.
    */
-  close(delay: number): { start: number; final: number; end: number } | null {
-    if (!this.score || !this.ready()) return null;
+  close(delay: number, throat: Throat | null = null): { start: number; final: number; end: number } | null {
+    if (!this.score) return null;
     const c = closing(this.score.tune);
-    const wait = this.sing(c.sounds, delay);
+    if (!this.ready()) {
+      if (throat) this.voice(throat, c.sounds, delay, false);
+      return null;
+    }
+    const wait = this.all(c.sounds, delay, throat);
     this.stepBack((this.ctx as BaseAudioContext).currentTime, wait + c.end + 60);
     return { start: wait, final: wait + c.final, end: wait + c.end };
   }
 
   /** The end of a level: the chord of its tune. */
   cheer(delay = 0): void {
-    if (this.score && this.ready()) this.sing(flourish(this.score.tune), delay);
+    if (this.score && this.ready()) this.all(flourish(this.score.tune), delay);
   }
 
-  /** A toy of the album is touched: it plays its tune. Returns its length in seconds, 0 without sound. */
-  perform(t: Tune): number {
+  /** A toy of the album is touched: it sings its tune, as soon as its instruments are there (they get a second). */
+  perform(t: Tune, throat: Throat | null = null): void {
     this.hush();
     this.score = { tune: t, form: '', notes: [], from: [0], lines: [0], beat: 60 / t.tempo, beats: 0 };
     this.samples.want(this.players(t));
-    if (!this.ready()) return 0;
-    const w = whole(t);
-    return this.sing(w.sounds, 0.12) + w.end;
+    this.until = Infinity;
+    const patience = performance.now() + 1000;
+    const go = () => {
+      if (!lite() && !this.samples.complete && performance.now() < patience) {
+        this.timer = window.setTimeout(go, 50);
+        return;
+      }
+      const w = whole(t);
+      let wait = 0.12;
+      if (this.ready()) wait = this.all(w.sounds, wait, throat);
+      else if (throat) this.voice(throat, w.sounds, wait, false);
+      this.until = performance.now() + (wait + w.end) * 1000;
+    };
+    go();
   }
 
-  /** Plays these sounds; returns how long it waits before the first one. */
-  private sing(sounds: readonly Sound[], delay: number): number {
+  /** A toy of the album is singing, or about to. */
+  get performing(): boolean {
+    return performance.now() < this.until;
+  }
+
+  /** How far the mouth of the singing toy is open right now, 0 to 1. Also with the sound off: then it sings in silence. */
+  mouth(): number {
+    const s = this.song;
+    return s ? mouthAt(s.throat, s.sung, performance.now() / 1000 - s.t0) : 0;
+  }
+
+  /** The toy sings the tune of these sounds, `wait` seconds from now. */
+  private voice(throat: Throat, sounds: readonly Sound[], wait: number, aloud: boolean): void {
+    const lead = sounds.filter((x) => x.role === 'lead');
+    const up = register(lead.map((x) => x.midi), throat.size);
+    // The last note is held until the chord has opened.
+    const sung = phrase(throat, lead.map((x, i) => ({ at: x.at, len: i === lead.length - 1 ? Math.max(1.25, x.len) : x.len, midi: x.midi + up, vel: x.vel })));
+    const c = this.ctx as AudioContext | null;
+    // The ear is a little behind the clock: the mouth waits for the sound.
+    const late = aloud && c ? Math.min(0.25, c.outputLatency || c.baseLatency || 0) : 0;
+    let stop = null;
+    if (aloud && c && this.bus) {
+      const t0 = c.currentTime + wait;
+      stop = sing(c, this.bus, throat, sung, t0, VOICE);
+      if (this.heard) for (const n of sung) this.heard.push({ t: t0 + n.at, part: 'voice', midi: n.midi, by: throat.word, vel: n.vel });
+    }
+    this.song = { throat, sung, t0: performance.now() / 1000 + wait + late, stop };
+  }
+
+  /** Plays these sounds, sung by a toy if it has a throat; returns how long it waits before the first one. */
+  private all(sounds: readonly Sound[], delay: number, throat: Throat | null = null): number {
     // Never on top of notes that still wait: they first have their turn.
     const c = this.ctx as BaseAudioContext;
     const t0 = this.playing.reduce((t, v) => (v.part === 'lead' ? Math.max(t, v.start + 0.12) : t), c.currentTime + delay);
     for (const s of sounds) {
       if (s.role === 'chord') this.changeChord(t0 + s.at);
-      this.play(s.role, s.midi, t0 + s.at, s.vel, s.len, -1);
+      this.play(s.role, s.midi, t0 + s.at, throat && s.role === 'lead' ? s.vel * BESIDE : s.vel, s.len, -1);
     }
+    if (throat) this.voice(throat, sounds, t0 - c.currentTime, true);
     return t0 - c.currentTime;
   }
 
   /** The player leaves the board: what still sounds fades away, and the tune is over. */
   hush(): void {
+    this.until = 0;
     this.score = null;
     this.pacer = null;
     window.clearTimeout(this.timer);
@@ -428,6 +492,8 @@ export class MusicBox {
 
   /** What still sounds fades away; the tune can go on (an ad is coming). */
   rest(): void {
+    this.song?.stop?.(this.ctx?.currentTime ?? 0);
+    this.song = null;
     const c = this.ctx;
     if (!c || !this.bus) return;
     const t = c.currentTime;
@@ -527,8 +593,9 @@ export class MusicBox {
     const c = this.ctx as BaseAudioContext;
     this.playing = this.playing.filter((v) => v.stop > c.currentTime);
     // The same string cannot sound twice; and there is a limit to how many sound at all.
-    for (const v of this.playing) if (v.midi === midi && v.part === part && v.start <= when) this.damp(v, when, 0.02);
-    while (this.playing.length >= MOST) this.damp(this.playing[0], c.currentTime, 0.04);
+    const busy = this.playing.filter((v) => v.start <= when && v.stop > when);
+    for (const v of busy) if (v.midi === midi && v.part === part) this.damp(v, when, 0.02);
+    if (busy.length >= MOST) this.damp(busy[0], when, 0.04);
     const src = c.createBufferSource();
     const vol = c.createGain();
     const g = vol.gain;
@@ -571,13 +638,15 @@ export class MusicBox {
     this.playing.push({ part, midi, start: when, stop, note, src, vol, heard });
   }
 
-  /** Fades a sound out from `when` on, and forgets it. */
+  /** Fades a sound out from `when` on. It stays in the list: as long as it has not started, it can still be taken back. */
   private damp(v: Playing, when: number, tau: number): void {
     const t = Math.max(when, v.start);
+    const end = t + tau * 6;
+    if (end >= v.stop) return;
     v.vol.gain.cancelScheduledValues(t);
     v.vol.gain.setTargetAtTime(0, t, tau);
-    v.src.stop(t + tau * 6);
-    this.playing = this.playing.filter((x) => x !== v);
+    v.src.stop(end);
+    v.stop = end;
   }
 
   /** It has not started: it never will. */

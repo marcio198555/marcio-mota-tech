@@ -37,6 +37,24 @@ html[data-theme='light'] #h-tune {
 html[data-calm='1'] .tune-line {
   animation: none;
 }
+/* in the album: a touch starts the tune and stops it */
+.tune-play {
+  display: inline-block;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tune-play.on {
+  color: var(--text);
+  background: rgba(127, 140, 190, 0.16);
+}
+.pic-hero {
+  transform-origin: 50% 88%;
+}
 @keyframes tune-in {
   0% {
     opacity: 0;

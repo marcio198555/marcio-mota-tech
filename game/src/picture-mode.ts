@@ -7,8 +7,9 @@ import { PAGE_HINTS, openedBetween, pageDone, painted, picStars, upcoming, waiti
 import { albumHtml, bigPicture, drawThumbs, shadowPicture, teaser, winHtml } from './album-ui';
 import type { Sfx } from './audio';
 import { Board } from './board';
+import { throatOf } from './clayvoice'; // 3.0
 import type { Score } from './tunes'; // 3.0
-import { tuneLine } from './tune-ui'; // 3.0
+import { toySings, tuneButton, tuneLine } from './tune-ui'; // 3.0
 import { makeCode } from './challenge';
 import type { FriendCode } from './challenge';
 import { emit } from './events';
@@ -63,6 +64,8 @@ export interface PicHost {
   trophyName(tr: Trophy): string;
   change(patch: Partial<Settings>): void;
   trace(msg: string): void;
+  /** 3.0: a toy of the album sings: the music of the game steps back. */
+  quiet(on: boolean): void;
 }
 
 /** Levels whose win dialog only says "next": the first minute of a new player (always below SURPRISE_LEVEL). */
@@ -153,8 +156,8 @@ export class PictureMode {
     for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.h.trophyName(tr) }));
 
     const times = view.finishPicture();
-    // 3.0: while the picture appears, the music box plays the closing phrase; its last note opens the dialog.
-    const song = p.tune ? sfx.box.close(times.close / 1000) : null;
+    // 3.0: while the picture appears, the toy sings the closing phrase; its last note opens the dialog.
+    const song = p.tune ? sfx.box.close(times.close / 1000, throatOf(picture(id)?.key ?? '')) : null;
     const later = (run: () => void, after: number) => window.setTimeout(() => this.h.current() === p && run(), after);
     later(() => (p.tune ? sfx.sweep() : sfx.gather()), times.close);
     later(() => {
@@ -347,9 +350,9 @@ export class PictureMode {
       const b = (e.target as HTMLElement).closest('[data-id]') as HTMLElement | null;
       if (!b) return;
       this.h.sfx.unlock();
-      this.h.sfx.click();
       const id = Number(b.dataset.id);
       const state = b.dataset.state;
+      if (state !== 'done' || !s.settings.melodies) this.h.sfx.click(); // 3.0: else its toy sings
       if (state === 'done') this.big(id);
       else if (state === 'open') void this.next(id);
       else this.h.ui.toast(t('pic.album.locked', { n: b.dataset.need ?? '' }));
@@ -363,23 +366,35 @@ export class PictureMode {
     }
   }
 
-  /** A painted picture of the album, big. */
+  /** A painted picture of the album, big. 3.0: it sings its tune. */
   private big(id: number): void {
     const s = this.h.store.data;
     const stars = picStars(s, id);
     const secs = s.picBest[String(id)] ?? 0;
+    const key = picture(id)?.key ?? '';
+    const sings = s.settings.melodies;
+    let stop = () => {};
     this.show({
-      title: t('pic.name.' + (picture(id)?.key ?? '')),
+      title: t('pic.name.' + key),
       art: bigPicture(id),
-      html: winHtml({ id, stars, secs, page: 0, done: 0, of: 0 }),
+      html: (sings ? tuneButton(key) : '') + winHtml({ id, stars, secs, page: 0, done: 0, of: 0 }),
       actions: [
-        { label: t('win.replay'), kind: 'primary', icon: ICON.restart, run: () => void this.next(id) },
+        {
+          label: t('win.replay'),
+          kind: 'primary',
+          icon: ICON.restart,
+          run: () => {
+            stop();
+            void this.next(id);
+          },
+        },
         { label: t('pic.share.btn'), icon: ICON.share, keepOpen: true, run: () => this.share(id, stars, secs) },
-        { label: t('common.close'), run: () => undefined },
+        { label: t('common.close'), run: () => stop() },
       ],
       cls: 'pic-sheet',
-      onDismiss: () => undefined,
+      onDismiss: () => stop(),
     });
+    if (sings) stop = toySings(this.h.ui.sheetEl, key, this.h.sfx.box, (on) => this.h.quiet(on));
   }
 
   // ---- hooks for the tests, the screenshots and the trailer (?debug) ----------------

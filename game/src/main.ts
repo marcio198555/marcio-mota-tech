@@ -228,6 +228,7 @@ class Game {
       trophyName: (tr) => this.trophyName(tr),
       change: (patch) => this.change(patch),
       trace: (msg) => this.trace(msg),
+      quiet: (on) => this.music.stepBack(on), // 3.0
     });
     this.view.onTap = (id, alt) => (alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {

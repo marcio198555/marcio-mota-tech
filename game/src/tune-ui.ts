@@ -1,12 +1,15 @@
 // 3.0: the tune for the eyes, because most people play without sound: the progress bar is a line of notes. It is the
 // melody itself, high notes higher; each one takes the colour of the arrow that played it, at the very moment it
 // sounds, and the notes of a line nod once more when the music box repeats it. The title of the tune stays secret
-// until the end (it would give the picture away): then it stands small in the dialog.
+// until the end (it would give the picture away): then it stands small in the dialog. In the album a touch on a painted
+// picture makes it sing.
 
+import { throatOf } from './clayvoice';
 import { t } from './i18n';
 import { dprUpTo } from './lite';
 import { calm } from './motion';
-import type { Plan } from './musicbox';
+import type { MusicBox, Plan } from './musicbox';
+import { tuneOfPicture } from './tunes';
 import type { Score } from './tunes';
 
 /** A note jumps up a little when it sounds. */
@@ -153,6 +156,49 @@ export class NoteRow {
 }
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+
+/** The title of a tune in the album: a touch makes the toy sing it, or stop. */
+export function tuneButton(key: string): string {
+  return `<button type="button" class="tune-line tune-play"><i>♪</i> ${esc(t('tune.' + tuneOfPicture(key).id))}</button>`;
+}
+
+/**
+ * The painted picture of the album sings its tune: at once when it opens, then at every touch of the picture or of the
+ * title. `quiet`: the music of the game makes room for it. Returns what makes it stop.
+ */
+export function toySings(sheet: HTMLElement, key: string, box: MusicBox, quiet: (on: boolean) => void): () => void {
+  const hero = sheet.querySelector('.pic-hero') as HTMLElement | null;
+  const title = sheet.querySelector('.tune-play') as HTMLElement | null;
+  let raf = 0;
+  const stop = () => {
+    if (!raf) return;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    box.hush();
+    quiet(false);
+    title?.classList.remove('on');
+    if (hero) hero.style.transform = '';
+  };
+  // It stretches with every note; the sheet may close in many ways: without its picture it falls silent.
+  const frame = () => {
+    if (!hero?.isConnected || !box.performing) {
+      stop();
+      return;
+    }
+    const m = calm() ? 0 : box.mouth();
+    hero.style.transform = m ? `scale(${(1 - 0.03 * m).toFixed(4)}, ${(1 + 0.05 * m).toFixed(4)})` : '';
+    raf = requestAnimationFrame(frame);
+  };
+  const play = () => {
+    quiet(true);
+    box.perform(tuneOfPicture(key), throatOf(key));
+    title?.classList.add('on');
+    raf = requestAnimationFrame(frame);
+  };
+  for (const e of [hero, title]) e?.addEventListener('click', () => (raf ? stop() : play()));
+  play();
+  return stop;
+}
 
 /** The title of the tune, small, for the dialog at the end ('' when the board had none). */
 export function tuneLine(score: Score | null | undefined): string {
