@@ -125,8 +125,8 @@ def main():
             d = take(lib, path)
             low = 440 * 2 ** ((midi - 69) / 12)
             d = sosfiltfilt(butter(2, max(30, low * .55), 'high', fs=SR, output='sos'), d)
-            if name == 'box':  # the lowest plate rings harder than the others
-                d = sosfilt(butter(1, 3000 if midi < 82 else 9000, 'low', fs=SR, output='sos'), d)
+            if name == 'box':  # an octave down its overtones come into the middle of the ear: softer, so that the tune is clear
+                d = sosfilt(butter(1, low * (1.7 if midi < 82 else 2.3), 'low', fs=SR, output='sos'), d)
             x = cut(d, secs, fade, soft)
             true = pitch(x, midi)
             heard = slice(int(.3 * SR), int(1.5 * SR)) if soft else slice(0, int(.35 * SR))

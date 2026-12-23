@@ -152,9 +152,9 @@ const DRAWN = new Map<string, Float32Array<ArrayBuffer>>();
 type Part = Role | 'echo' | 'bed' | 'mute';
 
 /** Volume of each part, with recordings, and with the sounds of the code (which of them plays it). */
-const LEVEL: Readonly<Record<Part, number>> = { lead: 0.62, second: 0.2, bass: 0.36, chord: 0.12, fan: 0.36, echo: 0.3, bed: 0.085, mute: 0.3 };
+const LEVEL: Readonly<Record<Part, number>> = { lead: 0.87, second: 0.28, bass: 0.5, chord: 0.17, fan: 0.48, echo: 0.42, bed: 0.12, mute: 0.4 };
 const DRAWN_LEVEL: Readonly<Record<Part, readonly [Voice, number]>> = {
-  lead: ['tine', 0.27], second: ['tine', 0.09], bass: ['bass', 0.15], chord: ['pad', 0.026], fan: ['tine', 0.13], echo: ['tine', 0.12], bed: ['pad', 0], mute: ['mute', 0.3],
+  lead: ['tine', 0.36], second: ['tine', 0.12], bass: ['bass', 0.2], chord: ['pad', 0.035], fan: ['tine', 0.17], echo: ['tine', 0.17], bed: ['pad', 0], mute: ['mute', 0.38],
 };
 /** Never more sounds than this at a time: the oldest makes room. */
 const MOST = 30;

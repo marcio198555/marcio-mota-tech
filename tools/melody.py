@@ -6,10 +6,10 @@ imitated. The script taps the arrows like a person (about 1.1 s each, a longer b
 music box repeats the line), then lets the finale and the closing phrase play.
 
 Usage: python3 tools/melody.py <picture key> <out name> [folder]    (build first: cd game && npm run build)
-Writes <out>.wav (48 kHz, stereo) and <out>.json: the time of every arrow (with its id, in the order they leave), of every
+Writes <out>.wav (48 kHz, stereo, brought to -16 LUFS) and <out>.json: the time of every arrow (with its id, in the order they leave), of every
 note (time, midi note, voice, instrument) and of the closing phrase, in seconds from the start of the file.
 """
-import base64, functools, http.server, json, os, random, sys, threading, wave
+import base64, functools, http.server, json, os, random, re, subprocess, sys, threading, wave
 import numpy as np
 from playwright.sync_api import sync_playwright
 
@@ -18,8 +18,9 @@ KEY, OUT = sys.argv[1], sys.argv[2]
 DIR = sys.argv[3] if len(sys.argv) > 3 else '/home/claude/design/music'
 RATE = 48000
 LEAD = 0.5  # seconds of the file before the first touch
-# Breaths at the ends of lines (seconds until the next touch), by picture: line number from 1.
-BREATH = {'heart': {1: 4.35}, 'fox': {1: 4.3, 3: 2.6, 4: 1.9}, 'santa': {2: 3.7, 4: 2.5, 6: 2.0}, 'bell': {2: 3.7, 4: 2.5, 6: 2.0}}
+LUFS = -16.0  # loudness of the file
+# Breaths at the ends of lines, by picture: number of the line (from 1): how much of its echo is heard (1: all of it).
+BREATH = {'heart': {1: 1}, 'fox': {1: 1, 4: .5}, 'santa': {2: 1, 5: .5}, 'bell': {2: 1, 5: .5}}
 
 CLOCK = """(() => {
   const RATE = %d, SECS = 150;
@@ -93,6 +94,12 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def loudness(d):
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-f', 'f32le', '-ar', str(RATE), '-ac', '2', '-i', '-', '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'],
+                       input=d.astype('<f4').tobytes(), capture_output=True).stderr.decode()
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.path.join(ROOT, 'game', 'dist')))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -137,9 +144,11 @@ def main():
                 break
             line = ends.index(k + 1) + 1 if (k + 1) in ends else 0
             gap = max(.62, rnd.gauss(1.08, .16))
-            if line:
-                gap = BREATH.get(KEY, {}).get(line, 1.2)
-                if plan['echo'] and plan['echo']['wait'][0] < gap:
+            part = BREATH.get(KEY, {}).get(line, 0)
+            if part and plan['echo']:
+                w = plan['echo']['wait']
+                gap = (w[-1] + .75 if part == 1 else w[0] + (w[-1] - w[0]) * part - .08)
+                if w[0] < gap:
                     echoes.append({'line': line, 'start': round(t - start + plan['echo']['wait'][0], 3), 'end': round(t - start + min(gap, plan['echo']['wait'][-1] + .5), 3), 'cut': plan['echo']['wait'][-1] > gap})
             left = gap * 1000
             while left > 0:
@@ -165,7 +174,14 @@ def main():
     assert not errors, errors
     n0 = int(.45 * RATE)
     d[-n0:] *= (.5 + .5 * np.cos(np.pi * np.arange(n0) / n0))[:, None]
+    played, top = loudness(d), float(np.abs(d).max())
+    gain = 10 ** ((LUFS - played) / 20)
+    d = d * gain
     peak = float(np.abs(d).max())
+    if peak > .89:  # rounder at the very top only
+        a, k = np.abs(d), .7
+        d = np.where(a > k, np.sign(d) * (k + (.89 - k) * np.tanh((a - k) / (.89 - k))), d)
+        peak = float(np.abs(d).max())
     os.makedirs(DIR, exist_ok=True)
     np.save(f'/tmp/{OUT}.npy', d.astype(np.float32))
     w = wave.open(f'{DIR}/{OUT}.wav', 'wb')
@@ -174,11 +190,11 @@ def main():
     w.close()
     for x in heard:
         x['t'] = round(x['t'] - start, 4)
-    info = {'picture': KEY, 'number': n, 'title': s['tune'], 'composer': s['composer'], 'year': s['year'], 'tempo': s['tempo'], 'rate': RATE, 'length': round(len(d) / RATE, 3), 'first_touch': LEAD,
+    info = {'picture': KEY, 'number': n, 'title': s['tune'], 'composer': s['composer'], 'year': s['year'], 'tempo': s['tempo'], 'rate': RATE, 'loudness_in_game': played, 'gain_of_file': round(gain, 3), 'length': round(len(d) / RATE, 3), 'first_touch': LEAD,
             'seconds_per_arrow': round((arrows[-1]['t'] - arrows[0]['t']) / (total - 1), 3), 'arrows': arrows, 'lines': [{'line': i + 1, 'last_arrow': e} for i, e in enumerate(ends)], 'echoes': echoes,
             'closing': closing, 'dialog': dialog, 'notes': sorted(heard, key=lambda x: x['t'])}
     json.dump(info, open(f'{DIR}/{OUT}.json', 'w'), indent=1)
-    print(OUT, 'picture', n, KEY, s['tune'], s['form'], '%d arrows, %d notes, %.1f s, peak %.2f, %.2f s per arrow' % (total, len(s['notes']), len(d) / RATE, peak, info['seconds_per_arrow']), 'closing', closing, 'dialog', dialog, 'echoes', len(echoes))
+    print(OUT, 'picture', n, KEY, s['tune'], s['form'], '%d arrows, %d notes, %.1f s, in the game %.1f LUFS, peak %.2f; file %.0f LUFS, peak %.2f; %.2f s per arrow' % (total, len(s['notes']), len(d) / RATE, played, top, LUFS, peak, info['seconds_per_arrow']), 'closing', closing, 'dialog', dialog, 'echoes', len(echoes))
 
 
 if __name__ == '__main__':
