@@ -22,6 +22,7 @@ def clay(kind='clay', bump=.35):
         t.links.new(n1.outputs[0], mx.inputs[0]); t.links.new(n2.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], bp.inputs['Height']); t.links.new(bp.outputs[0], I['Normal'])
     elif kind == 'gloss': I['Roughness'].default_value = .12; I['Coat Weight'].default_value = .6; I['Coat Roughness'].default_value = .03
     elif kind == 'light': I['Roughness'].default_value = .3; t.links.new(a.outputs[0], I['Emission Color']); I['Emission Strength'].default_value = .75
+    elif kind == 'sea': I['Roughness'].default_value = .20; I['Coat Weight'].default_value = .55; I['Coat Roughness'].default_value = .08; I['Subsurface Weight'].default_value = .12; I['Subsurface Radius'].default_value = (.05, .12, .12); I['Subsurface Scale'].default_value = 1
     elif kind == 'glass': I['Roughness'].default_value = .08; I['Coat Weight'].default_value = 1; I['Specular IOR Level'].default_value = .8
     elif kind == 'metal': I['Roughness'].default_value = .30; I['Metallic'].default_value = .55; I['Coat Weight'].default_value = .5; I['Coat Roughness'].default_value = .15
     return m
@@ -33,6 +34,12 @@ def add(r, name, bump=.35):
     c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.hstack([r['c'], np.ones((len(v), 1), 'f4')]).astype('f4').ravel()); me.update(calc_edges=True); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
 def move(o, v):
     o.data.vertices.foreach_set('co', _swap(v).astype('f4').ravel()); o.data.update()
+def grid(name, xs, ys, z, rgb, kind='sea'):
+    """A height sheet (Blender axes): z and rgb are arrays [y][x]. Update it with sheet(o, z, rgb)."""
+    X, Y = np.meshgrid(xs, ys); n, m = len(xs), len(ys); a = (np.arange(m - 1)[:, None] * n + np.arange(n - 1)[None]).ravel(); q = np.stack([a, a + 1, a + n + 1, a + n], 1).astype('i4'); me = bpy.data.meshes.new(name); me.vertices.add(n * m); me.loops.add(len(q) * 4); me.loops.foreach_set('vertex_index', q.ravel()); me.polygons.add(len(q)); me.polygons.foreach_set('loop_start', np.arange(0, len(q) * 4, 4, dtype='i4')); me.polygons.foreach_set('use_smooth', np.ones(len(q), bool)); me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); me.materials.append(clay(kind)); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o['nx'] = n; o['X'] = X.ravel().tolist() if False else 0; GR[name] = (X, Y); sheet(o, z, rgb); me.update(calc_edges=True); return o
+GR = {}
+def sheet(o, z, rgb):
+    X, Y = GR[o.name]; o.data.vertices.foreach_set('co', np.stack([X, Y, z], -1).astype('f4').ravel()); o.data.color_attributes['Col'].data.foreach_set('color', np.concatenate([rgb, np.ones((*z.shape, 1))], -1).astype('f4').ravel()); o.data.update()
 def area(p, look, size, power, color='#FFFFFF'):
     d = bpy.data.lights.new('a', 'AREA'); d.energy, d.size, d.color = power, size, lin(color); o = bpy.data.objects.new('a', d); bpy.context.collection.objects.link(o); o.location = p; aim(o, look); return o
 def aim(o, look):
