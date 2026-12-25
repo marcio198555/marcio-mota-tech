@@ -1,30 +1,30 @@
 [
  {
-  "job": "w_glacier",
-  "name": "glacier-day",
+  "job": "w_volcano",
+  "name": "volcano-day",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=day Q=.66667 SPP=24"
  },
  {
-  "job": "w_glacier",
-  "name": "glacier-day-still",
+  "job": "w_volcano",
+  "name": "volcano-day-still",
   "frames": "=125",
   "env": "LIGHT=day Q=2 SPP=48",
   "q": 92
  },
  {
-  "job": "w_glacier",
-  "name": "glacier-night",
+  "job": "w_volcano",
+  "name": "volcano-night",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=night Q=.66667 SPP=24"
  },
  {
-  "job": "w_glacier",
-  "name": "glacier-night-still",
+  "job": "w_volcano",
+  "name": "volcano-night-still",
   "frames": "=125",
   "env": "LIGHT=night Q=2 SPP=48",
   "q": 92
