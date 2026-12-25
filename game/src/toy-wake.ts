@@ -12,7 +12,7 @@ import type { ToyData } from './toy-data';
 import { FEET, STRIP, loadScene } from './toy-scene';
 import type { Scene } from './toy-scene';
 import { STAND_H, STAND_R, standData } from './toy-stand';
-import { ToyShow, dress, fetchToyData, stageColor, toyStage } from './toy-show';
+import { ToyShow, dress, fetchToyData, stageColor, toyStage, warmUp } from './toy-show';
 import type { Box, ShownToy, Shot } from './toy-show';
 
 const FIT = fits as unknown as Record<string, number[]>;
@@ -93,6 +93,7 @@ export class WakeUp {
       if (this.want !== key) return;
       void fetchToyData(key).then((d) => {
         if (this.want === key) this.data = d;
+        if (d) warmUp(d, () => this.want === key && !this.show);
         if (d && url && !this.scene)
           void loadScene(url, night).then((s) => {
             if (this.want === key) this.scene = s;
@@ -128,9 +129,13 @@ export class WakeUp {
     const land = this.scene;
     if (land) {
       show.stage.setLook(land.look);
-      show.stage.scenery(land.soft, land.strip, STRIP);
+      show.stage.scenery(land.soft, land.strip, STRIP, land.ground);
       show.tiltMost = 0.3; // the landscape is a picture: it cannot be seen from above
     } else dress(show.stage, stageColor(data.key));
+    show.onBack = () => {
+      if (this.scene) show.stage.scenery(this.scene.soft, this.scene.strip, STRIP, this.scene.ground);
+      if (this.toy) this.toy.picture = undefined; // that film is over
+    };
     const toy = show.add(data);
     this.toy = toy;
     toy.life.sleep(true);

@@ -452,6 +452,7 @@ precision highp float;
 in vec2 vAt;
 uniform sampler2D uSoft;
 uniform sampler2D uStrip;
+uniform vec3 uGround;     // average colour of the ground, as on the screen
 uniform vec4 uCut;        // where the strip begins, strength of it, the line of the feet, strength of the whole
 out vec4 o;
 void main() {
@@ -461,8 +462,7 @@ void main() {
   float k = uCut.y * smoothstep(uCut.z - 0.1, uCut.z - 0.03, vAt.y) * (1.0 - smoothstep(uCut.z + 0.03, 1.0, vAt.y));
   if (k > 0.0) c = mix(c, texture(uStrip, vec2(at.x, (at.y - uCut.x) / (1.0 - uCut.x))).rgb, k);
   if (vAt.y > 0.95) { // below its edge the ground runs out in one soft colour
-    vec3 e = vec3(0.0);
-    for (int i = 0; i < 4; i++) e += texture(uSoft, vec2(fract(at.x * 0.5 + 0.13 + 0.25 * float(i)), 0.965)).rgb * 0.25;
+    vec3 e = mix(texture(uSoft, vec2(at.x, 0.97)).rgb, uGround, smoothstep(0.95, 1.03, vAt.y));
     c = mix(c, e * (1.0 - 0.25 * smoothstep(1.0, 1.5, vAt.y)), smoothstep(0.95, 1.02, vAt.y));
   }
   float g = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
@@ -818,7 +818,7 @@ export class ToyStage {
   }
 
   /** A landscape behind the toys, or the room again (null). `from`: height at which the sharp strip begins. */
-  scenery(soft: HTMLCanvasElement | null, strip: HTMLCanvasElement | null = null, from = 0): void {
+  scenery(soft: HTMLCanvasElement | null, strip: HTMLCanvasElement | null = null, from = 0, ground: V3 = [0, 0, 0]): void {
     const gl = this.gl;
     if (this.soft) gl.deleteTexture(this.soft);
     if (this.strip) gl.deleteTexture(this.strip);
@@ -834,8 +834,10 @@ export class ToyStage {
     this.soft = soft && up(soft);
     this.strip = soft && strip && up(strip);
     this.stripFrom = from;
+    this.ground = ground;
   }
   private stripFrom = 0;
+  private ground: V3 = [0, 0, 0];
 
   /** The painted picture, one pixel per tile. */
   picture(pixels: Uint8Array, w: number, h: number): WebGLTexture {
@@ -1179,6 +1181,7 @@ export class ToyStage {
     gl.uniform1i(L.uSoft, 4);
     gl.uniform1i(L.uStrip, 5);
     gl.uniform4fv(L.uBox, this.landBox.slice(0, 4));
+    gl.uniform3fv(L.uGround, this.ground);
     gl.uniform4f(L.uCut, this.stripFrom, this.strip ? 1 : 0, this.landBox[4], this.alpha);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
