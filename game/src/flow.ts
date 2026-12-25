@@ -1,0 +1,63 @@
+// 3.0: the way from one board to the next. Only rules here, no screen code, so that they are tested on their own.
+//
+// - Somebody who has never played starts on picture 1, the heart. Everybody else goes on where they were.
+// - After an ordinary level its stars show for a moment and the next board comes by itself; the result waits in the
+//   top bar. A dialog comes only for a real event (a picture, a chest, a trophy), and one dialog says everything.
+// - A picture that opens is the next board of a player who has painted all the others. Nobody else is led to it.
+// - Google's consent question and the ads come late, between two levels, never next to a picture.
+
+import { openedBetween, painted, waiting } from './album';
+import type { Save } from './store';
+
+/** Saves made by 3.0 (Save.born). */
+export const BORN_3 = 30;
+/** The first board of all: a heart. */
+export const HEART = 1;
+
+/** The stars of a finished level stand in the middle for this long. */
+export const STARS_MS = 600;
+/** The result of a level stays in the top bar of the next board for this long. */
+export const STRIP_MS = 5000;
+
+/** Levels won before Google's consent question may come (only where the law asks for it); it gets ready one level earlier. */
+export const CONSENT_AFTER_WINS = 6;
+/** Levels won before the first full-screen ad, then at most one every ADS_EVERY wins and every ADS_GAP_MS. */
+export const ADS_AFTER_WINS = 8;
+export const ADS_EVERY = 3;
+export const ADS_GAP_MS = 120000;
+
+/** This player has finished nothing yet: the heart comes first. `fresh`: there was no save at all. */
+export function startsOnHeart(s: Save, fresh: boolean): boolean {
+  return (fresh || s.born >= BORN_3) && s.level === 1 && !s.wins && !painted(s) && !Object.keys(s.daily.done).length;
+}
+
+/** The picture that comes by itself after a level that took the player from one level to the next, or 0. */
+export function comesNext(s: Save, before: number, after: number): number {
+  const id = waiting(s);
+  if (!id || before === after) return 0;
+  if (openedBetween(before, after) === id) return id;
+  // A beginner of 2.1 who has not met the pictures yet.
+  return id === HEART && s.born > 0 && before <= 3 && !s.seen.picAsk ? id : 0;
+}
+
+/** An open picture to point at without leading there: one that has just opened, or the first time one waits. Or 0. */
+export function pointsAt(s: Save, before: number, after: number): number {
+  const id = waiting(s);
+  if (!id || comesNext(s, before, after)) return 0;
+  return openedBetween(before, after) || !s.seen.picAsk ? id : 0;
+}
+
+/** The consent question can be prepared, without showing anything. */
+export function adsMayWake(s: Save): boolean {
+  return s.wins >= CONSENT_AFTER_WINS - 1;
+}
+
+/** Between two levels: the consent question may be asked. */
+export function mayAsk(s: Save): boolean {
+  return s.wins >= CONSENT_AFTER_WINS;
+}
+
+/** Between two levels: an ad break is due. */
+export function adDue(s: Save, now: number): boolean {
+  return s.wins >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && now - s.ads.lastAt > ADS_GAP_MS;
+}

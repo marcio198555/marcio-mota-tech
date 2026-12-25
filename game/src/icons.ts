@@ -16,6 +16,10 @@ export const ICON = {
   heart: svg('<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/>', true),
   star: svg('<path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9L12 2.8Z"/>', true),
   play: svg('<path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/>', true),
+  // 3.0
+  pause: svg('<rect x="6.4" y="5" width="3.6" height="14" rx="1.2"/><rect x="14" y="5" width="3.6" height="14" rx="1.2"/>', true),
+  skip: svg('<path fill="currentColor" d="M6 6v12l8.5-6L6 6Z"/><path d="M18 6v12"/>'),
+  colors: svg('<circle cx="8.2" cy="9" r="4.2" fill="currentColor" stroke="none"/><circle cx="16.4" cy="10.4" r="3.4" fill="currentColor" stroke="none" opacity=".7"/><circle cx="11.6" cy="17" r="3.8" fill="currentColor" stroke="none" opacity=".85"/>'),
   check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   video: svg('<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/>'),
   share: svg('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>'),

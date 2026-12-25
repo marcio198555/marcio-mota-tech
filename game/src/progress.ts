@@ -352,25 +352,32 @@ export class Progress {
     return chestAfterWin(this.save, n);
   }
 
-  /** The win dialog, with the chest moment before whatever the player picks next. */
+  /** 3.0: the chest of a finished world opens in the dialog of its last level: one dialog says everything. */
   withChest(o: ModalOptions, chest: { w: number; hints: number } | null): ModalOptions {
     if (!chest) return o;
-    o.lines = [...(o.lines ?? []), t('social.chest.line')];
-    const wrap = (run: () => void) => () => this.chestMoment(chest, run);
-    return {
-      ...o,
-      actions: o.actions.map((a) => (a.keepOpen ? a : { ...a, run: wrap(a.run) })),
-      onDismiss: o.onDismiss ? wrap(o.onDismiss) : undefined,
-    };
+    this.chestSounds();
+    return { ...o, art: this.chestArt(chest) + (o.art ?? ''), body: this.chestText(chest) };
   }
 
-  /** The chest of world `w` opens: a short moment between dialogs, never over the board. */
-  chestMoment(c: { w: number; hints: number }, then: () => void): void {
+  private chestArt(c: { hints: number }): string {
+    return `<div class="chest-stage${calm() ? ' still' : ''}">${chestSvg('ready', true)}<span class="chest-gain">💡+${c.hints}</span></div>`;
+  }
+
+  private chestText(c: { w: number; hints: number }): string {
+    return t('social.chest.body', { world: worldName(c.w), n: c.hints || CHEST_HINTS });
+  }
+
+  private chestSounds(): void {
     const still = calm();
     this.h.sfx.unlock();
     this.h.native.haptic('win');
     if (!still) window.setTimeout(() => this.h.sfx.opened(), 620);
     window.setTimeout(() => this.h.sfx.win(), still ? 0 : 900);
+  }
+
+  /** The chest of world `w` opens (a touch on the map): a short moment of its own. */
+  chestMoment(c: { w: number; hints: number }, then: () => void): void {
+    this.chestSounds();
     let done = false;
     const go = () => {
       if (done) return;
@@ -379,8 +386,8 @@ export class Progress {
     };
     this.h.ui.modal({
       title: t('social.chest.title'),
-      art: `<div class="chest-stage${still ? ' still' : ''}">${chestSvg('ready', true)}<span class="chest-gain">💡+${c.hints}</span></div>`,
-      body: t('social.chest.body', { world: worldName(c.w), n: c.hints || CHEST_HINTS }),
+      art: this.chestArt(c),
+      body: this.chestText(c),
       actions: [{ label: t('social.chest.btn'), kind: 'primary', run: go }],
       onDismiss: go,
     });

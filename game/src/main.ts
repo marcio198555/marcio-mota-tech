@@ -44,6 +44,11 @@ import { winterDay, winterWins } from './season';
 import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
 import { NoteRow, tuneLine } from './tune-ui'; // 3.0
+import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, comesNext, mayAsk, pointsAt, startsOnHeart } from './flow'; // 3.0: from one board to the next
+import { Strip, WinStars } from './flow-ui'; // 3.0
+import type { StripAction } from './flow-ui'; // 3.0
+import { painted } from './album'; // 3.0
+import { ICON_PICTURE } from './picture-mode'; // 3.0
 import { setWinterOpen } from './palettes';
 import { Music } from './music'; // 2.0.1 DYNAMIC:
 import { newRush, rushCleared, rushExit, rushLevel, rushMistake, rushMult, rushTick, RUSH_CHAIN_MS, RUSH_LOW_MS, RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
@@ -58,13 +63,10 @@ const FEEDBACK_EMAIL = 'marcio.m1985@gmail.com';
 const HEARTS = 3;
 const HINTS_PER_VIDEO = 2;
 const MAX_STOCK = 9;
-/** No ad break before this many levels are won, then at most one every two levels and 70 s. */
-// 2.1: later and less often than in 2.0: a new player meets the pictures, the album and the home screen before any ad.
-const ADS_AFTER_WINS = 8;
-const ADS_EVERY = 3;
-const ADS_GAP_MS = 120000;
-/** 2.1: moves shown to a newcomer who starts on a friend's board. */
+/** 2.1: moves shown to a newcomer on the very first board (3.0: the heart; a friend's board; it may be any). */
 const COACHED = 3;
+/** 3.0: a picture that comes by itself shows its grey shape for this long before the arrows drop onto it. */
+const SHAPE_MS = 260;
 /** 2.1: messages about how the game was opened stay longer: the player is still discovering the screen. */
 const TOAST_START_MS = 3600;
 /** Test hooks are active only with ?debug in the address. */
@@ -103,6 +105,19 @@ interface Play {
   rush?: RushState;
   /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
   tune?: Score | null;
+  /** 3.0: the pause button was pressed at this moment: its clock stands still. */
+  held?: number;
+}
+
+/** 3.0: the level that was just finished: its result waits in the top bar of the next board. */
+interface Result {
+  n: number;
+  stars: number;
+  secs: number;
+  /** A small prize, and things to look at: a picture that is open, new colours. */
+  gain: string;
+  picture: number;
+  palette: string;
 }
 
 class Game {
@@ -138,6 +153,12 @@ class Game {
   private readonly pics: PictureMode;
   /** 3.0: the notes of the tune under the progress bar. */
   private readonly row: NoteRow;
+  /** 3.0: the result of the last level in the top bar, and its stars before that. */
+  private readonly strip: Strip;
+  private readonly winStars: WinStars;
+  private last: Result | null = null;
+  /** 3.0: the tune whose title was shown last. */
+  private toldTune = '';
 
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
@@ -152,6 +173,8 @@ class Game {
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
+      pause: () => this.click(() => this.pause()), // 3.0
+      skip: () => this.click(() => this.begin('level', this.store.data.level, 0, true)), // 3.0
       restart: () => this.click(() => this.askRestart()),
       hint: () => this.hint(),
       fit: () => this.view.resetZoom(),
@@ -177,6 +200,8 @@ class Game {
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => this.ui.arrived();
     this.row = new NoteRow(document.getElementById('h-tune') as HTMLCanvasElement); // 3.0
+    this.strip = new Strip(document.querySelector('.hud-row') as HTMLElement);
+    this.winStars = new WinStars(document.getElementById('wstars') as HTMLElement);
     onLite(() => {
       this.layout();
       this.backdropFx.sync();
@@ -194,7 +219,7 @@ class Game {
       playDay: (d) => this.begin('daily', 0, d),
       restart: () => this.restart(),
       home: () => this.showHome(),
-      play: () => this.begin('level', this.store.data.level, 0), // 2.1
+      play: () => this.goOn(), // 2.1
       reload: () => {
         this.applySettings();
         this.showHome();
@@ -213,7 +238,6 @@ class Game {
       progress: this.progress,
       begin: (id) => this.begin('picture', id, 0),
       nextLevel: () => void this.next(this.store.data.level),
-      adBreak: () => this.adBreak(),
       home: () => this.showHome(),
       showAlbum: () => {
         this.rushStop();
@@ -307,17 +331,17 @@ class Game {
 
     keepLanguage(this.store); // 2.1: from a translated page of the site
     this.applySettings();
-    if (!this.store.fresh || this.store.data.wins > 0) this.native.startAds(); // 2.1: a new player first plays a board in peace
+    if (adsMayWake(this.store.data)) this.native.startAds(); // 3.0: in silence; Google's question waits for a calm moment
     new Web({ store: this.store, startAt: (n) => this.startAt(n) }).start(); // 2.1
     window.fletchLink = (c: string) => void this.openLink(String(c)); // 2.1
     // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
     window.fletchOpen = (screen: string) => this.openFromOutside(screen);
     const asked = this.native.takeOpen();
     // 2.1: a play link (the address on the web, an App Link on Android) opens its board at once, before any screen;
-    // a brand-new player who came for nothing in particular starts right on level 1.
+    // 3.0: a brand-new player who came for nothing in particular starts right on the heart.
     const code = this.native.bridge ? this.native.takeLink() : addressCode();
     if (code === null || !this.openLink(code)) {
-      if (this.store.fresh && this.store.data.level === 1 && !asked && code === null) this.begin('level', 1, 0);
+      if (!asked && code === null && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
       else this.showHome();
     }
     if (code !== null && !this.native.bridge) cleanAddress();
@@ -363,6 +387,11 @@ class Game {
     } else {
       bd.classList.add('hidden');
       this.backdropFx.want(false);
+    }
+    if (scr !== 'game') { // 3.0: the way from board to board ends here
+      this.strip.hide();
+      this.winStars.clear();
+      this.last = null;
     }
     const calmStart = !!this.store.data.born && this.store.data.level < 4; // 2.1: nothing extra in the first minutes
     const flakes = (scr === 'home' || scr === 'levels' || scr === 'daily') && this.winterNow() && !calmStart; // 2.0.1 PROGRESS: daily too
@@ -486,7 +515,7 @@ class Game {
     const s = this.store.data;
     p.friend = f;
     p.trial = p.kind === 'level' ? p.n > s.level : p.kind === 'daily' && p.day > this.today();
-    p.newcomer = s.level === 1 && !(s.stats.levels + s.stats.dailies);
+    p.newcomer = s.level === 1 && !(s.stats.levels + s.stats.dailies) && !painted(s);
     if (p.newcomer) p.coach = COACHED;
   }
 
@@ -517,8 +546,8 @@ class Game {
     this.trace('from the browser: level ' + n);
     this.ui.toast(t('links.welcome', { n }), TOAST_START_MS);
     const p = this.play;
-    // A first launch may already show level 1 (Android answers a moment after the start): it makes way.
-    if (this.ui.current === 'game' && p && p.kind === 'level' && p.n === 1 && !p.friend && !p.done) this.begin('level', n, 0);
+    // A first launch already shows the heart (Android answers a moment after the start): untouched, it makes way.
+    if (this.ui.current === 'game' && p && p.kind === 'picture' && p.n === HEART && !p.friend && p.board.remaining === p.total) this.begin('level', n, 0);
     else this.refreshHome();
   }
 
@@ -900,8 +929,17 @@ class Game {
     }
   }
 
-  /** Starts a board. `n`: level or picture number (2.1), `day`: day of a daily challenge. */
-  private begin(kind: BoardKind, n: number, day: number): void {
+  /** 3.0: somebody new goes on: to the heart when nothing is finished yet, else to the next level. */
+  private goOn(): void {
+    if (startsOnHeart(this.store.data, true)) this.begin('picture', HEART, 0);
+    else this.begin('level', this.store.data.level, 0);
+  }
+
+  /**
+   * Starts a board. `n`: level or picture number (2.1), `day`: day of a daily challenge.
+   * 3.0: `flow`: it comes by itself after another one: a level slides in, the arrows of a picture drop onto its shape.
+   */
+  private begin(kind: BoardKind, n: number, day: number, flow = false): void {
     const prev = this.play; // 2.0.1 DYNAMIC: the same board again keeps its zoom
     const same = !!prev && !prev.rush && prev.kind === kind && prev.n === n && prev.day === day;
     this.rushStop(); // 2.0.1 DYNAMIC:
@@ -929,9 +967,10 @@ class Game {
       done: false,
       won: false,
       over: false,
-      guide: kind === 'level' && n === 1,
+      guide: kind === 'level' && n === 1 && !painted(this.store.data), // 3.0: the heart has taught the rule
       tune: this.tuneOf(kind, n, day, level), // 3.0
     };
+    if (kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     this.trace(`begin ${kind} ${kind === 'daily' ? day : n}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
@@ -944,8 +983,12 @@ class Game {
     this.refreshHints();
     this.view.setDim(1);
     this.view.setInteractive(true);
+    // 3.0: no strip on a board the player chose; the button that leaves a picture for later only when it came by itself.
+    this.strip.hide();
+    if (!same) this.last = null;
+    this.ui.setSkip(flow && kind === 'picture');
     let tip: string | null = null;
-    if (this.play.guide) tip = t('tut.1');
+    if (this.play.guide || this.play.coach) tip = t('tut.1');
     else if (kind === 'level' && n === 2 && !seen.blocked) tip = t('tut.2');
     else if (level.w >= 12 && !seen.zoom && kind !== 'picture') {
       tip = t('tut.3');
@@ -962,7 +1005,8 @@ class Game {
     const w = worldOf(n);
     const arrival = kind === 'level' && n > 1 && n === firstLevel(w) && !same && n === this.store.data.level && !this.play.friend && !this.play.trial;
     this.ui.arrived();
-    this.view.load(level, board, { keep: same, wait: arrival ? ARRIVE_MS - 250 : 0 }); // 2.0.1 DYNAMIC:
+    this.view.brisk = kind !== 'picture'; // 3.0
+    this.view.load(level, board, { keep: same, wait: arrival ? ARRIVE_MS - 250 : flow && kind === 'picture' ? SHAPE_MS : 0, slide: flow && !arrival && kind === 'level', flow }); // 2.0.1 DYNAMIC:
     if (arrival) {
       this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), themeOf(w).emoji);
       this.play.start = Date.now() + (calm() ? 0 : ARRIVE_MS - 250);
@@ -971,7 +1015,7 @@ class Game {
     this.resumePicture(this.play); // 2.1
     // 3.0: the music of the board; a picture left halfway goes on with the next note.
     const gone = this.play.total - board.remaining;
-    this.sfx.box.start(this.play.tune ?? null, gone);
+    this.sfx.box.start(this.play.tune ?? null, gone, flow);
     if (gone) this.store.data.picRun?.gone.slice(0, gone).forEach((id, i) => this.row.fill(i + 1, this.view.noteColor(level.arrows.find((a) => a.id === id) ?? level.arrows[0])));
     if (this.play.guide || this.play.coach) {
       this.view.pointer = !!this.play.coach || !(this.store.data.stars['1'] > 0); // 2.1: a new player sees where to tap
@@ -1102,6 +1146,7 @@ class Game {
     const p = this.play;
     if (!p || p.done || p.over) return;
     this.unlock();
+    this.goAhead(p); // 3.0
     const a = p.board.get(id);
     if (!a) return;
     p.board.zen = this.store.data.settings.zen; // 2.0 PLAY
@@ -1144,6 +1189,7 @@ class Game {
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
       this.afterExit(p, a, res); // 2.0 PLAY
       this.ui.setProgress(1 - p.board.remaining / p.total);
+      this.ui.setSkip(false); // 3.0
       if (p.board.remaining) this.keepPicture(p, id); // 2.1
       if (p.board.remaining === 0) {
         p.done = true;
@@ -1179,6 +1225,7 @@ class Game {
       this.rushMistake(p); // 2.0.1 DYNAMIC: −3 s, no hearts, no tips
       return;
     }
+    this.strip.hide(); // 3.0: the hearts are what counts now
     this.ui.setHearts(p.hearts, true);
     const seen = this.store.data.seen;
     if (pr.free && !p.lockTip) {
@@ -1203,6 +1250,7 @@ class Game {
     const p = this.play;
     if (!p || p.done || p.over) return;
     this.unlock();
+    this.goAhead(p); // 3.0
     this.view.doubt([a, b]);
     this.sfx.click();
     const seen = this.store.data.seen;
@@ -1229,6 +1277,7 @@ class Game {
   private won(p: Play): void {
     this.afterPicture = p.kind === 'picture'; // 2.1: see adBreak
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
+    this.strip.hide(); // 3.0
     const s = this.store.data;
     const levelBefore = s.level; // 2.1
     const stars = Math.max(1, 3 - p.mistakes);
@@ -1264,8 +1313,7 @@ class Game {
     const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
     if (p.kind === 'daily' && !p.trial) this.afterDailyWin(); // 2.0.1 NATIVE
-    this.store.save();
-    this.native.startAds(); // 2.1: a new player has won a board: Google's consent question may come now
+    if (adsMayWake(s)) this.native.startAds(); // 3.0: in silence: see adBreak()
     emit({
       type: 'win',
       kind: p.kind,
@@ -1283,34 +1331,38 @@ class Game {
     else this.sfx.win();
     this.native.haptic('win');
     const streakNow = this.streak(); // 2.0: journey
-    const mm = Math.floor(secs / 60);
-    const ss = String(secs % 60).padStart(2, '0');
+    const unlocked = newlyUnlocked(starsBefore, this.stars());
+    const newest = unlocked.length ? unlocked[unlocked.length - 1] : null;
+    const got = earned(s);
+    const trophies = TROPHIES.filter((tr) => got.has(tr.id) && !trophiesBefore.has(tr.id));
+    // 3.0: a picture that comes next by itself, or one that is only pointed at.
+    const own = p.kind === 'level' && !p.trial;
+    const coming = own ? comesNext(s, levelBefore, s.level) : 0;
+    const open = own ? pointsAt(s, levelBefore, s.level) : 0;
+    if (coming || open) s.seen.picAsk = true;
+    this.store.save();
+    // 3.0: an ordinary level: no dialog. (The trophy of the very first level only goes on its shelf.)
+    if (p.kind === 'level' && !p.friend && !chest && !trophies.some((tr) => tr.id !== 'first')) {
+      this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '' }, coming);
+      return;
+    }
     const lines = [
       p.mistakes ? t('win.mistakes', { n: p.mistakes }) : t('win.perfect'),
-      t('win.time', { t: `${mm}:${ss}` }),
+      t('win.time', { t: clock(secs) }),
     ];
     if (bonus) lines.push(t('win.bonus'));
     lines.push(...progressLines); // 2.0.1 PROGRESS
-    const unlocked = newlyUnlocked(starsBefore, this.stars());
     for (const u of unlocked) lines.push(t('win.unlock', { name: t('palette.' + u.id) }));
-    const got = earned(s);
-    for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.trophyName(tr) }));
-    const newest = unlocked.length ? unlocked[unlocked.length - 1] : null;
+    for (const tr of trophies) lines.push(t('win.trophy', { name: this.trophyName(tr) }));
     const tryIt: ModalAction[] = newest
       ? [{ label: t('win.try'), keepOpen: true, run: () => this.change({ palette: newest.id }) }]
       : [];
-    const quick = p.kind === 'level' && !p.trial && !p.friend ? this.pics.quickWin(p.n, firstWin, stars) : null; // 2.1: first minute
-    const offer = p.kind === 'level' && !p.trial && !quick ? this.pics.offer(levelBefore, s.level) : null; // 2.1: a hidden picture opened
+    const offer = coming || open ? this.pics.offer(coming || open) : null; // 2.1: a hidden picture opened
     if (offer) lines.push(offer.line);
     const title = tuneLine(p.tune); // 3.0: what they have just played
     window.setTimeout(() => {
       if (this.play !== p) return;
-      if (quick) {
-        quick.html = title;
-        this.pics.show(quick);
-        return;
-      }
-      // 2.0.1 PROGRESS: friend challenge result; the chest moment comes after the win dialog
+      // 2.0.1 PROGRESS: friend challenge result
       if (p.friend) {
         const o = this.progress.withChest(this.progress.friendModal(p, stars, secs, lines.slice(2)), chest);
         o.html = title; // 3.0
@@ -1359,7 +1411,74 @@ class Game {
           onDismiss: () => this.showHome(),
         });
       }
-    }, quick ? 520 : 750);
+    }, 750);
+  }
+
+  // ---- 3.0: from one board to the next --------------------------------------
+
+  /** An ordinary level is won: its stars for a moment, then the next board comes by itself, its result in the top bar. */
+  private flowOn(p: Play, r: Result, coming: number): void {
+    this.winStars.show(r.stars);
+    window.setTimeout(() => {
+      if (this.play === p) void this.comeNext(p, r, coming);
+    }, STARS_MS);
+  }
+
+  private async comeNext(p: Play, r: Result, coming: number): Promise<void> {
+    this.winStars.off();
+    if (!coming) await this.adBreak(); // never before a picture
+    if (this.play !== p) return; // the player left, or a play link opened its board during the ad
+    if (coming) this.begin('picture', coming, 0, true);
+    else this.begin('level', r.n + 1, 0, true);
+    this.last = r;
+    this.showLast(STRIP_MS);
+    // What is new is said in the little line under the bar; the title of the tune only when it changes.
+    const tune = p.tune ? p.tune.tune.id : '';
+    if (r.picture) this.ui.note(t('pic.win.opened'), 3200, 'mission');
+    else if (r.palette) this.ui.note(t('win.unlock', { name: t('palette.' + r.palette) }), 3200, 'mission');
+    else if (tune && tune !== this.toldTune) this.ui.note('♪ ' + t('tune.' + tune), 2600);
+    this.toldTune = tune;
+  }
+
+  /** The result of the last level in the top bar. `ms` 0: the pause button asked for it, it stays. */
+  private showLast(ms: number): void {
+    const p = this.play;
+    const r = this.last;
+    if (!p) return;
+    const actions: StripAction[] = [];
+    if (r) {
+      if (r.picture) actions.push({ id: 'picture', icon: ICON_PICTURE, label: t('pic.reveal'), run: () => this.click(() => this.pics.open(r.picture)) });
+      else if (r.palette) actions.push({ id: 'colors', icon: ICON.colors, label: t('win.try'), run: () => this.change({ palette: r.palette }) });
+      actions.push({ id: 'replay', icon: ICON.restart, label: t('win.replay'), run: () => this.click(() => this.begin('level', r.n, 0)) });
+      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs))) });
+    } else if (p.kind === 'picture' && !p.friend) {
+      actions.push({ id: 'next', icon: ICON.skip, label: t('home.level', { n: this.store.data.level }), run: () => this.click(() => this.begin('level', this.store.data.level, 0)) });
+    }
+    actions.push({ id: 'home', icon: ICON.home, label: t('win.home'), run: () => this.click(() => this.leave()) });
+    const name = r ? t('home.level', { n: r.n }) : (document.getElementById('h-name') as HTMLElement).textContent;
+    this.strip.show({
+      stars: r ? r.stars : -1,
+      gain: r ? r.gain : '',
+      text: `${name} · ${clock(r ? r.secs : Math.max(0, Math.round((Date.now() - p.start) / 1000)))}`,
+      actions,
+      resume: ms ? undefined : { id: 'resume', icon: ICON.play, label: t('rush.quit.stay'), run: () => this.click(() => this.goAhead(p, true)) },
+    }, ms);
+  }
+
+  /** The button at the top left: the clock stands still and the strip comes back, until the player goes on. */
+  private pause(): void {
+    const p = this.play;
+    if (!p || p.rush || p.done || p.over) return this.leave();
+    p.held = Date.now();
+    this.showLast(0);
+  }
+
+  /** The player goes on after a pause: with the button, or simply with the next arrow. */
+  private goAhead(p: Play, button = false): void {
+    if (!p.held && !button) return;
+    if (p.held) p.start += Date.now() - p.held;
+    p.held = 0;
+    this.strip.hide();
   }
 
   private async next(n: number): Promise<void> {
@@ -1369,7 +1488,10 @@ class Game {
     this.begin('level', n, 0);
   }
 
-  /** The ad break between boards (shared by "next level" and "play Blitz again"). */
+  /**
+   * The break between two levels (or two Blitz runs). 3.0: first Google's question about ads, once, where the law asks for
+   * it, and no ad right after it; else the ad when one is due.
+   */
   private async adBreak(): Promise<void> {
     const s = this.store.data;
     // 2.1: never right after a hidden picture: that moment belongs to the picture and to sharing it.
@@ -1377,7 +1499,11 @@ class Game {
       this.afterPicture = false;
       return;
     }
-    if (s.wins >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && Date.now() - s.ads.lastAt > ADS_GAP_MS) {
+    if (mayAsk(s) && (await this.native.askConsent())) {
+      this.trace('consent: answered');
+      return;
+    }
+    if (adDue(s, Date.now())) {
       s.ads.since = 0;
       s.ads.lastAt = Date.now();
       this.store.save();
@@ -1502,6 +1628,9 @@ class Game {
       rush: run,
     };
     this.play = p;
+    this.strip.hide(); // 3.0
+    this.ui.setSkip(false);
+    this.view.brisk = false;
     this.friend = null; // 2.0.1 PROGRESS: a Blitz run ends any friend challenge
     this.trace(`begin rush: seed ${seed}`);
     this.row.show(null); // 3.0: Blitz has its own sounds
@@ -1686,6 +1815,7 @@ class Game {
     const p = this.play;
     if (!p || p.done || p.over || p.rush) return; // 2.0.1 DYNAMIC: no hints in Blitz
     this.unlock();
+    this.goAhead(p); // 3.0
     const cur = this.view.hint;
     if (cur >= 0 && p.board.get(cur) && p.board.canLeave(cur)) {
       this.sfx.hint();
@@ -1815,6 +1945,11 @@ class Game {
       onDismiss: () => {},
     });
   }
+}
+
+/** Seconds as 1:05. */
+function clock(secs: number): string {
+  return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 }
 
 const root = document.getElementById('app');

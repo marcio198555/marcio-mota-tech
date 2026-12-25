@@ -116,7 +116,7 @@ export function pageIds(page: number): number[] {
 
 /** Level the player must have reached to open picture `id`: 3 (right after level 2), 5, 7, 9, then one every three levels. */
 export function needLevel(id: number): number {
-  return id <= 4 ? 1 + 2 * id : 9 + 3 * (id - 4);
+  return id <= 1 ? 1 : id <= 4 ? 1 + 2 * id : 9 + 3 * (id - 4); // 3.0: the first one is there from the start
 }
 
 /** How many pictures are open for a player at `level`. */

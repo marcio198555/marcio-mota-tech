@@ -134,6 +134,8 @@ interface Spark {
 const MAX_SPARKS = 40;
 /** 2.0.1 DYNAMIC: Blitz, next board sliding in; screen shake of a blast; glow of a doubtful tap; glow of an opened padlock. */
 const SLIDE_MS = 300;
+/** 3.0: it listens a little earlier: by the time the finger is up again, the board is in its place. */
+const SLIDE_OPEN_MS = 190;
 const SHAKE_MS = 340;
 const DOUBT_MS = 950;
 const GLOW_MS = 650;
@@ -217,6 +219,10 @@ export class BoardView {
   private opens: { id: number; fx: number; fy: number; t0: number; clicked?: boolean }[] = [];
   // 2.0.1 DYNAMIC: Blitz slide, blast shake, doubtful-tap glow, opened-padlock glow.
   private slideT0 = 0;
+  /** 3.0: the plate of the board before, on its way out. */
+  private leaving: { img: HTMLCanvasElement; x: number; y: number; w: number; h: number } | null = null;
+  /** 3.0: onSettled comes when the last arrow has crossed the edge, not when it has faded away. */
+  brisk = false;
   private shakeT0 = 0;
   private doubts: { ids: number[]; t0: number } | null = null;
   private glows: { id: number; t0: number }[] = [];
@@ -227,6 +233,7 @@ export class BoardView {
   private alphas: number[] = [];
   /** Start of the wave that brings the arrows in when a board appears. */
   private introT0 = 0;
+  private introWait = 0; // 3.0
   /** 2.1: the hidden picture under the arrows (null on every other board). */
   paint: PicturePaint | null = null;
   private unzoom: { t0: number; z: number; x: number; y: number } | null = null;
@@ -331,10 +338,19 @@ export class BoardView {
 
   /**
    * Shows a new board. 2.0.1 DYNAMIC: `keep` keeps the zoom and pan (the same board again);
-   * `slide` makes the board slide in (Blitz) and keeps the bursts that are still flying.
+   * `slide` makes the board slide in (Blitz, 3.0: the next level) and keeps the bursts that are still flying.
+   * 3.0: `flow`: no button was pressed: the board listens as soon as it is there.
    */
-  load(level: Level, board: Board, opt: { keep?: boolean; slide?: boolean; wait?: number } = {}): void {
+  load(level: Level, board: Board, opt: { keep?: boolean; slide?: boolean; wait?: number; flow?: boolean } = {}): void {
     const keep = !!opt.keep && !!this.level && this.level.w === level.w && this.level.h === level.h;
+    // 3.0: the plate of the last board leaves on one side while the next one comes in from the other.
+    const old = this.plateImg;
+    this.leaving = null;
+    if (opt.slide && !calm() && old && this.level && !this.paint) {
+      const z = this.zoom;
+      this.leaving = { img: old, x: this.sx(0) - this.platePad * z, y: this.sy(0) - this.platePad * z, w: (old.width / this.dpr) * z, h: (old.height / this.dpr) * z };
+      this.plateImg = null;
+    }
     this.level = level;
     this.board = board;
     this.exits = [];
@@ -371,11 +387,12 @@ export class BoardView {
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
     this.plateCell = 0; // 2.1: another outline
     this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now() + (opt.wait ?? 0); // 2.1: `wait`: the board comes in later
+    this.introWait = opt.wait ?? 0; // 3.0
     const pic = level.pic ? picture(level.pic) : null; // 2.1
     this.paint = pic ? new PicturePaint(pic, performance.now()) : null;
     this.unzoom = null;
     this.pointer = false;
-    this.deaf = opt.slide ? 0 : performance.now() + 330 + (reducedMotion() ? 0 : (opt.wait ?? 0));
+    this.deaf = opt.slide ? 0 : performance.now() + (opt.flow ? 120 : 330) + (reducedMotion() ? 0 : (opt.wait ?? 0));
     this.onZoomChange(this.zoomed);
     this.layout();
   }
@@ -501,7 +518,7 @@ export class BoardView {
     }
     if (now < this.deaf) return;
     if (!this.interactive || !this.level) return;
-    if (this.slideT0 && performance.now() - this.slideT0 < SLIDE_MS) return; // 2.0.1 DYNAMIC: the board is still coming in
+    if (this.slideT0 && performance.now() - this.slideT0 < SLIDE_OPEN_MS) return; // 2.0.1 DYNAMIC: the board is still coming in
     try {
       this.canvas.setPointerCapture(e.pointerId);
     } catch {
@@ -1516,7 +1533,9 @@ export class BoardView {
     }
     const slAge = this.slideT0 ? now - this.slideT0 : SLIDE_MS;
     const slU = Math.min(1, slAge / SLIDE_MS);
-    const slOff = slU < 1 ? (1 - slU) * (1 - slU) * (1 - slU) * this.vw * 0.7 : 0;
+    const slSide = document.documentElement.dir === 'rtl' ? -1 : 1; // 3.0: the next board comes from where a next page comes
+    const slOff = slU < 1 ? (1 - slU) * (1 - slU) * (1 - slU) * this.vw * 0.7 * slSide : 0;
+    if (slU >= 1) this.leaving = null;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * (shX + slOff), this.dpr * shY);
 
     // Arrival wave: arrows fade in from the centre of the board outwards.
@@ -1543,9 +1562,16 @@ export class BoardView {
         u.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * (shX + slOff), this.dpr * shY);
         ctx = this.ctx = u;
       }
+      if (this.leaving) {
+        const g = this.leaving;
+        ctx.globalAlpha = 1 - slU;
+        ctx.drawImage(g.img, g.x - this.vw * 0.7 * slSide, g.y, g.w, g.h);
+        ctx.globalAlpha = 1;
+      }
       if (this.paint) {
         // 2.1: the tiles of the hidden picture take the place of the dots; the plate fades away when they close up.
-        const plate = Math.min(this.paint.plateAlpha(now), Math.max(0, introAge / 220));
+        // 3.0: before the arrows drop in, the grey picture lies there on its plate.
+        const plate = Math.min(this.paint.plateAlpha(now), Math.max(0, (introAge + this.introWait) / 220));
         if (plate > 0) {
           ctx.globalAlpha = plate;
           this.plate();
@@ -1739,7 +1765,7 @@ export class BoardView {
     if (this.paint && this.paint.over(ctx, now)) painting = true; // 2.1
     if (this.notes.length) this.freeNotes(ctx, now); // 3.0
 
-    if (wasFlying && !this.exits.length) this.onSettled();
+    if (wasFlying && (!this.exits.length || (this.brisk && !board.remaining && this.exits.every((e) => e.rippled)))) this.onSettled();
     return (
       painting || // 2.1
       this.exits.length > 0 ||

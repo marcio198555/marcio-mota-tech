@@ -1,0 +1,82 @@
+// 3.0: what shows between two boards. The stars of the level that is done, in the middle, for a moment; then its result
+// in a slim strip that takes the place of the top bar, so it never lies over the board: the stars and the time, play
+// again, challenge a friend, home. It goes away by itself, or at once when a heart is lost; the pause button brings it back.
+
+import { ICON } from './icons';
+
+export interface StripAction {
+  /** Name for tests and styles. */
+  id: string;
+  icon: string;
+  label: string;
+  run: () => void;
+}
+
+export interface StripOptions {
+  /** 0 to 3; -1: a board that is still being played. */
+  stars: number;
+  /** Second line: which level, and its time. */
+  text: string;
+  /** A small prize next to the stars. */
+  gain?: string;
+  actions: StripAction[];
+  /** Opened by the pause button: it stays, and this goes on with the game. */
+  resume?: StripAction;
+}
+
+const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+
+const stars = (n: number): string => [1, 2, 3].map((k) => `<i class="${k <= n ? 'on' : ''}">${ICON.star}</i>`).join('');
+
+export class Strip {
+  private readonly el: HTMLElement;
+  private timer = 0;
+
+  constructor(private readonly row: HTMLElement) {
+    this.el = document.createElement('div');
+    this.el.id = 'strip';
+    this.el.className = 'strip';
+    row.appendChild(this.el);
+  }
+
+  get open(): boolean {
+    return this.row.classList.contains('stripped');
+  }
+
+  /** `ms` 0: until something closes it. */
+  show(o: StripOptions, ms: number): void {
+    window.clearTimeout(this.timer);
+    const button = (a: StripAction) => `<button class="ibtn" data-do="${a.id}" aria-label="${esc(a.label)}">${a.icon}</button>`;
+    this.el.innerHTML = `${o.resume ? button(o.resume) : ''}<div class="st-res" role="status">${
+      o.stars >= 0 ? `<span class="st-stars" role="img" aria-label="${o.stars}/3">${stars(o.stars)}${o.gain ? `<b dir="ltr">${esc(o.gain)}</b>` : ''}</span>` : ''
+    }<small>${esc(o.text)}</small></div>${o.actions.map(button).join('')}`;
+    const all = o.resume ? [o.resume, ...o.actions] : o.actions;
+    this.el.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => all.find((a) => a.id === (b as HTMLElement).dataset.do)?.run()));
+    this.row.classList.add('stripped');
+    if (ms) this.timer = window.setTimeout(() => this.hide(), ms);
+  }
+
+  hide(): void {
+    window.clearTimeout(this.timer);
+    this.row.classList.remove('stripped');
+  }
+}
+
+/** The stars of a level in the middle of the screen. `off`: they fly up into the strip. */
+export class WinStars {
+  constructor(private readonly el: HTMLElement) {}
+
+  show(n: number): void {
+    this.el.innerHTML = stars(n);
+    this.el.className = 'wstars on';
+  }
+
+  off(): void {
+    if (this.el.classList.contains('on')) this.el.className = 'wstars up';
+  }
+
+  clear(): void {
+    this.el.className = 'wstars';
+    this.el.innerHTML = '';
+  }
+}

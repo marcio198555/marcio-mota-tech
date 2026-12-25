@@ -48,6 +48,10 @@ export interface Handlers {
   openRush(): void; // 2.0.1 DYNAMIC:
   openAlbum(): void; // 2.1
   home(): void;
+  /** 3.0: the button at the top of a board. */
+  pause(): void;
+  /** 3.0: a picture that came by itself is left for later. */
+  skip(): void;
   restart(): void;
   hint(): void;
   fit(): void;
@@ -93,9 +97,10 @@ export class UI {
 <canvas id="clay" aria-hidden="true"></canvas>
 <canvas id="board"></canvas>
 <div id="arrive" class="arrive" aria-live="polite"></div>
+<div id="wstars" class="wstars" aria-hidden="true"></div>
 <header id="hud-top" class="hud hud-top hidden">
   <div class="hud-row">
-    <button id="b-home" class="ibtn">${ICON.back}</button>
+    <button id="b-pause" class="ibtn">${ICON.pause}</button>
     <div class="hud-title"><span id="h-name"></span><span id="h-tag" class="tag"></span></div>
     <div id="h-hearts" class="hearts"></div>
   </div>
@@ -108,6 +113,7 @@ export class UI {
   <button id="b-restart" class="ibtn round">${ICON.restart}</button>
   <button id="b-hint" class="hintbtn">${ICON.bulb}<span id="b-hint-label"></span><b id="b-hint-n">0</b></button>
   <button id="b-fit" class="ibtn round ghosted">${ICON.fit}</button>
+  <button id="b-skip" class="ibtn round ghosted">${ICON.skip}</button>
 </footer>
 <main id="scr-home" class="screen"></main>
 <main id="scr-levels" class="screen solid hidden"></main>
@@ -120,7 +126,8 @@ export class UI {
 <div id="toast" class="toast hidden" role="status"></div>
 <div id="veil" class="veil hidden"><div class="veil-box">${ICON.video}<p id="veil-text"></p><div class="veil-bar"><i id="veil-fill"></i></div></div></div>`;
     this.canvas = $<HTMLCanvasElement>(root, '#board');
-    $(root, '#b-home').addEventListener('click', () => this.h.home());
+    $(root, '#b-pause').addEventListener('click', () => this.h.pause());
+    $(root, '#b-skip').addEventListener('click', () => this.h.skip());
     $(root, '#b-restart').addEventListener('click', () => this.h.restart());
     $(root, '#b-hint').addEventListener('click', () => this.h.hint());
     $(root, '#b-fit').addEventListener('click', () => this.h.fit());
@@ -174,7 +181,8 @@ export class UI {
   }
 
   labels(): void {
-    $(this.root, '#b-home').setAttribute('aria-label', t('common.back'));
+    $(this.root, '#b-pause').setAttribute('aria-label', t('game.pause')); // 3.0
+    $(this.root, '#b-skip').setAttribute('aria-label', t('pic.later'));
     $(this.root, '#b-restart').setAttribute('aria-label', t('game.restart'));
     $(this.root, '#b-fit').setAttribute('aria-label', t('game.fit'));
     $(this.root, '#b-hint-label').textContent = t('game.hint');
@@ -420,6 +428,11 @@ export class UI {
 
   setFit(visible: boolean): void {
     $(this.root, '#b-fit').classList.toggle('ghosted', !visible);
+  }
+
+  /** 3.0: the button that leaves this picture for later (until its first arrow is out). */
+  setSkip(visible: boolean): void {
+    $(this.root, '#b-skip').classList.toggle('ghosted', !visible);
   }
 
   /** 2.0: short note in the bar above the board (combo, mission done). Never over the board. */

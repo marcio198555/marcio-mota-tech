@@ -7,12 +7,11 @@ import { painted, upcoming, waiting } from './album';
 import { thumb } from './album-ui';
 import { BRAND, language, t } from './i18n';
 import { ICON } from './icons';
-import { heroHtml, missionsCardHtml, worldName } from './journey-ui';
-import { PICTURE_COUNT, needLevel } from './pictures';
+import { heroHtml, missionsCardHtml } from './journey-ui';
+import { PICTURE_COUNT } from './pictures';
 import { STATS_ICON } from './progress';
 import { rushCardHtml } from './rush-ui';
 import type { Save } from './store';
-import { themeOf, worldOf } from './worlds';
 
 export interface HomeInfo {
   level: number;
@@ -26,8 +25,8 @@ export interface HomeInfo {
   rush?: { open: boolean; best: number };
 }
 
-/** Levels from which a new player sees the pictures card (and the bottom row), then the missions and Blitz. */
-const FROM_PICTURES = 3;
+/** Levels from which a new player sees Blitz and the bottom row, then the missions. */
+const FROM_MORE = 3;
 const FROM_ALL = 6;
 
 const esc = (s: string): string =>
@@ -59,22 +58,17 @@ function picturesCard(s: Save): string {
   const wait = waiting(s);
   const next = upcoming(s);
   const n = painted(s);
-  const first = needLevel(1);
-  // Before the first one opens: when it does. Then the count, and a gold dot while one is waiting.
-  const sub = !n && !wait ? t('home.level', { n: first }) : wait && !n ? t('pic.home.wait') : t('pic.home.sub', { n, t: PICTURE_COUNT });
+  // The count, and a gold dot while one is waiting. 3.0: the first one is open from the start.
+  const sub = n ? t('pic.home.sub', { n, t: PICTURE_COUNT }) : t('pic.home.wait');
   const art = `<span class="hc-pic">${thumb(next || PICTURE_COUNT, 42, next ? 'flat' : '')}${next ? '<b>?</b>' : ''}</span>`;
-  return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '', !n && !wait ? ' off' : '');
+  return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '');
 }
 
 export function homeHtml(info: HomeInfo): string {
   const s = info.save;
   const all = !s.born || s.level >= FROM_ALL;
-  const more = all || s.level >= FROM_PICTURES;
+  const more = all || s.level >= FROM_MORE;
   const nav = (id: string, icon: string, label: string) => `<button id="${id}" class="navbtn">${icon}<span>${esc(label)}</span></button>`;
-  const w = worldOf(s.level);
-  const second = more
-    ? picturesCard(s)
-    : hcard('a-levels', `<span class="hc-emoji">${themeOf(w).emoji}</span>`, t('journey.btn.map'), worldName(w));
   const blitz = info.rush && more ? rushCardHtml(info.rush) : '';
   const missions = info.missions && all ? missionsCardHtml(s) : '';
   return `
@@ -87,7 +81,7 @@ export function homeHtml(info: HomeInfo): string {
   </div>
   <div class="home-actions">
     ${heroHtml(s)}
-    <div class="duo">${dailyCard(info)}${second}</div>
+    <div class="duo">${dailyCard(info)}${picturesCard(s)}</div>
     ${blitz || missions ? `<div class="row2${blitz && missions ? '' : ' one'}">${blitz}${missions}</div>` : ''}
     ${
       more

@@ -29,8 +29,10 @@ interface AndroidBridge {
   setSound(on: boolean): void;
   /** Android share sheet (added in 1.1.0; older shells do not have it). */
   share?(text: string): void;
-  /** 2.1: asks for ad consent where needed, then loads the first ads. */
+  /** 2.1: wakes the ads up. 3.0: in silence: Google's consent question is loaded where the law asks for it, but not shown. */
   startAds?(): void;
+  /** 3.0: a calm moment: shows that question if it waits. Always answers with consentDone(shown). */
+  askConsent?(): void;
   /** 2.1: share sheet with a PNG picture (base64, no data: prefix) and a text. */
   shareImage?(base64Png: string, text: string): void;
   /** 2.1: code of the play link that opened the app before the page was ready, or ''. Given once. */
@@ -70,6 +72,8 @@ export interface ReminderInfo {
 interface FletchCallbacks {
   interstitialDone(): void;
   rewardedDone(earned: boolean): void;
+  /** 3.0: answer to askConsent(): true when the question was on screen. */
+  consentDone(shown: boolean): void;
   /** Returns true if the game handled the back button. */
   back(): boolean;
   pause(): void;
@@ -113,6 +117,7 @@ export class Native {
 
   private interDone: (() => void) | null = null;
   private rewardDone: ((earned: boolean) => void) | null = null;
+  private askDone: ((shown: boolean) => void) | null = null; // 3.0
 
   constructor() {
     this.bridge = window.FletchNative ?? null;
@@ -130,6 +135,11 @@ export class Native {
         const f = this.rewardDone;
         this.rewardDone = null;
         if (f) f(!!earned);
+      },
+      consentDone: (shown: boolean) => { // 3.0
+        const f = this.askDone;
+        this.askDone = null;
+        if (f) f(!!shown);
       },
       back: () => this.onBack(),
       pause: () => this.onPause(),
@@ -150,6 +160,7 @@ export class Native {
   interstitial(): Promise<void> {
     if (this.mode === 'off' || this.mode === 'web') return Promise.resolve();
     if (this.mode === 'demo') return this.demoNotice('break');
+    if (!this.adsOn) return Promise.resolve(); // 3.0: nobody was asked yet
     return new Promise<void>((resolve) => {
       let done = false;
       const finish = () => {
@@ -334,7 +345,27 @@ export class Native {
     else old();
   }
 
-  /** 2.1: ads (and Google's consent question) only start once a new player has won a board. */
+  /**
+   * 3.0: between two levels: Google's consent question, if one waits (see Ads.java). True when it was on screen. Until it
+   * is answered no ad is asked for.
+   */
+  askConsent(): Promise<boolean> {
+    const b = this.bridge;
+    if (!b || !this.adsOn || typeof b.askConsent !== 'function') return Promise.resolve(false);
+    return new Promise<boolean>((resolve) => {
+      this.askDone = resolve;
+      try {
+        (b as Required<AndroidBridge>).askConsent();
+      } catch {
+        this.askDone = null;
+        resolve(false);
+      }
+      // Last resort if the shell never answers.
+      window.setTimeout(() => resolve(false), 300000);
+    });
+  }
+
+  /** 2.1: the ads wake up late (see flow.ts). Nothing is shown. */
   startAds(): void {
     if (this.adsOn) return;
     this.adsOn = true;

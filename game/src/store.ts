@@ -103,7 +103,7 @@ export interface Save {
     tap?: boolean;
     /** 2.1: the card that explains the hidden pictures was shown. */
     pic?: boolean;
-    /** 2.1: a win dialog already said that a hidden picture is waiting. */
+    /** 2.1: the player already heard that a hidden picture is waiting. */
     picAsk?: boolean;
   };
   ads: { lastAt: number; since: number };
@@ -125,12 +125,12 @@ export interface Save {
   picPages: Record<string, boolean>;
   /** A picture left before its end: it goes on from there. */
   picRun: PicRun | null;
-  /** Version that created this save (21 = 2.1), 0 before 2.1: those players keep the whole home screen. */
+  /** Version that created this save (21 = 2.1, 30 = 3.0), 0 before 2.1: those players keep the whole home screen. */
   born: number;
 }
 
-/** 2.1: written in new saves. */
-const BORN = 21;
+/** 2.1: written in new saves (3.0: 30). */
+const BORN = 30;
 
 const KEY = 'fletch.save.v1';
 

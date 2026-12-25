@@ -166,7 +166,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         // 2.1: very first launch, no saved game (not even from a phone backup): the player may come from the web version.
         if (savedInstanceState == null && !prefs.contains("save")) readReferrer();
         web.loadUrl(startUrl());
-        // 2.1: ads start when the page says so (Bridge.startAds): at once for a returning player, after the first win for a new one.
+        // 2.1: ads start when the page says so (Bridge.startAds). 3.0: after the first levels, and nothing appears before a calm moment.
         Reminder.schedule(this); // the alarm may have been lost (app stopped by force)
         // App shortcuts are published when the page tells which ones it wants (shortcuts()).
     }
@@ -609,6 +609,12 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         js("window.__fletch&&window.__fletch.rewardedDone(" + (earned ? "true" : "false") + ")");
     }
 
+    /** 3.0 */
+    @Override
+    public void consentDone(boolean shown) {
+        js("window.__fletch&&window.__fletch.consentDone(" + (shown ? "true" : "false") + ")");
+    }
+
     // ---- lifecycle ----
 
     @Override
@@ -649,11 +655,19 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     /** Methods the game page can call. They arrive on a background thread. */
     private final class Bridge {
-        /** 2.1: Google's consent question (Europe), then the first ads. Once per start of the page. */
+        /** 2.1: the ads wake up, once per start of the page. 3.0: in silence: Google's question (Europe) waits for askConsent(). */
         @JavascriptInterface
         public void startAds() {
             main.post(() -> {
                 if (!isFinishing() && !isDestroyed()) ads.begin();
+            });
+        }
+
+        /** 3.0: a calm moment between two boards: Google's consent question, if one waits. Answer: consentDone(shown). */
+        @JavascriptInterface
+        public void askConsent() {
+            main.post(() -> {
+                if (!isFinishing() && !isDestroyed()) ads.ask();
             });
         }
 

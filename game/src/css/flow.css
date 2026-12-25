@@ -1,0 +1,193 @@
+/* 3.0: between two boards: the stars in the middle, then the result in a slim strip in the place of the top bar */
+.hud-row {
+  position: relative;
+}
+.hud-row.stripped > :not(.strip) {
+  visibility: hidden;
+}
+.strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 520px;
+  margin-inline: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
+}
+.hud-row.stripped > .strip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.st-res {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.st-stars {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.st-stars i {
+  color: var(--line);
+}
+.st-stars i.on {
+  color: var(--accent2);
+}
+.st-stars svg {
+  width: 19px;
+  height: 19px;
+}
+.st-stars b {
+  margin-inline-start: 6px;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 800;
+  color: var(--ok);
+}
+.st-res small {
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.st-res small:only-child {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text);
+}
+/* what is new: a picture, a set of colours */
+.strip [data-do='picture'],
+.strip [data-do='colors'] {
+  border: 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  color: var(--on-accent);
+}
+@media (max-width: 359px) {
+  .strip {
+    gap: 4px;
+  }
+  .strip .ibtn {
+    width: 42px;
+  }
+}
+
+.wstars {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  place-content: center;
+  grid-auto-flow: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.wstars.on,
+.wstars.up {
+  display: grid;
+}
+.wstars i {
+  color: var(--line);
+  filter: drop-shadow(0 5px 9px rgba(4, 7, 24, 0.4));
+}
+.wstars i.on {
+  color: var(--accent2);
+}
+.wstars i:nth-child(2) {
+  margin-top: -14px;
+}
+.wstars svg {
+  width: clamp(58px, 18vw, 84px);
+  height: clamp(58px, 18vw, 84px);
+}
+.wstars.on i {
+  animation: wstar 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5) backwards;
+}
+.wstars.on i:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.wstars.on i:nth-child(3) {
+  animation-delay: 0.14s;
+}
+/* up into the strip */
+.wstars.up {
+  opacity: 0;
+  transform: translateY(-42vh) scale(0.26);
+  transition: transform 0.26s cubic-bezier(0.5, 0, 0.8, 0.5), opacity 0.1s linear 0.17s;
+}
+@keyframes wstar {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+html[data-calm='1'] .strip,
+html[data-calm='1'] .hud-row.stripped > .strip,
+html[data-calm='1'] .wstars.up {
+  transform: none;
+  transition: none;
+}
+html[data-calm='1'] .wstars.on i {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip,
+  .hud-row.stripped > .strip,
+  .wstars.up {
+    transform: none;
+    transition: none;
+  }
+  .wstars.on i {
+    animation: none;
+  }
+}
+/* the prize of a finished page, inside the dialog of its last picture */
+.pic-page {
+  margin: 0 0 12px;
+}
+.pic-page p {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+.pic-page b {
+  color: var(--text);
+}
+
+/* the button that leaves a picture for later: at the edge, so the other buttons stay where they are */
+#b-skip {
+  position: absolute;
+  bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 21px);
+  inset-inline-end: max(6px, calc(50% - 192px));
+  width: 48px;
+  height: 48px;
+  transition: opacity 0.2s ease;
+}
+#b-fit:not(.ghosted) ~ #b-skip {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #b-skip:not(.ghosted) {
+    position: static;
+  }
+}

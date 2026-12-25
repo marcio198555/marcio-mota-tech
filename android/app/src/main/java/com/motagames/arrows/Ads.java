@@ -18,6 +18,7 @@ import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback;
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback;
+import com.google.android.ump.ConsentForm;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
@@ -30,7 +31,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * for hints and extra hearts.
  *
  * No ad is requested before the consent step has run (required in Europe and
- * Switzerland). The SDK reports its events on background threads; everything
+ * Switzerland). 3.0: Google's question is loaded in silence and shown only when
+ * the game says so, between two boards: ask(). The SDK reports its events on background threads; everything
  * here is brought back to the main thread before any state is touched.
  */
 final class Ads {
@@ -39,6 +41,9 @@ final class Ads {
         void interstitialDone();
 
         void rewardedDone(boolean earned);
+
+        /** 3.0: answer to ask(): true when Google's consent question was on screen. */
+        void consentDone(boolean shown);
     }
 
     private final ComponentActivity activity;
@@ -58,6 +63,11 @@ final class Ads {
     private boolean muted;
     private boolean consentBusy;
     private int consentFailures;
+    /** 3.0: Google's question, loaded and waiting for a calm moment. */
+    private ConsentForm form;
+    private boolean formBusy;
+    /** 3.0: the question is on screen. */
+    private boolean asking;
     /** Ends the ad on screen, whichever way it ends. Null when no ad is showing. */
     private Runnable closeShowing;
     /** True once the ad asked for has really taken the screen. */
@@ -75,7 +85,7 @@ final class Ads {
 
     // ---- consent ----
 
-    /** 2.1: starts once, whatever the number of calls. */
+    /** 2.1: starts once, whatever the number of calls. 3.0: nothing appears on screen. */
     void begin() {
         if (consent == null && !stopped) start();
     }
@@ -109,7 +119,7 @@ final class Ads {
 
     /** Called each time the game comes back to the front. */
     void resume() {
-        if (consent != null && !started.get() && !stopped) {
+        if (consent != null && !started.get() && !stopped && !asking) {
             consentFailures = 0;
             requestConsent();
         }
@@ -128,10 +138,8 @@ final class Ads {
                     consentBusy = false;
                     consentFailures = 0;
                     if (stopped) return;
-                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> ui(() -> {
-                        if (formError != null) Log.w(MainActivity.TAG, "consent form: " + formError.getMessage());
-                        initIfAllowed();
-                    }));
+                    if (questionWaits()) loadForm();
+                    else initIfAllowed();
                 }),
                 requestError -> ui(() -> {
                     initIfAllowed();
@@ -143,6 +151,47 @@ final class Ads {
                         main.postDelayed(this::requestConsent, 4000L << Math.min(consentFailures - 1, 5));
                     }
                 }));
+    }
+
+    /** 3.0: the law asks for an answer that this player has not given yet. */
+    private boolean questionWaits() {
+        return consent != null && consent.isConsentFormAvailable()
+                && consent.getConsentStatus() == ConsentInformation.ConsentStatus.REQUIRED;
+    }
+
+    private void loadForm() {
+        if (stopped || form != null || formBusy || asking) return;
+        formBusy = true;
+        UserMessagingPlatform.loadConsentForm(activity, loaded -> ui(() -> {
+            formBusy = false;
+            if (stopped || !questionWaits()) return;
+            form = loaded;
+            Log.i(MainActivity.TAG, "consent form: ready");
+        }), error -> ui(() -> {
+            formBusy = false;
+            Log.w(MainActivity.TAG, "consent form: " + error.getMessage());
+        }));
+    }
+
+    /** 3.0: a calm moment between two boards: the question, if one waits. The game always gets an answer. */
+    void ask() {
+        final ConsentForm ready = questionWaits() ? form : null;
+        if (stopped || asking || closeShowing != null || ready == null) {
+            // Not loaded yet (a slow network): it gets ready for the next calm moment.
+            if (questionWaits()) loadForm();
+            listener.consentDone(false);
+            return;
+        }
+        form = null;
+        asking = true;
+        ready.show(activity, formError -> ui(() -> {
+            if (!asking) return;
+            asking = false;
+            if (formError != null) Log.w(MainActivity.TAG, "consent form: " + formError.getMessage());
+            else Log.i(MainActivity.TAG, "consent form: answered");
+            initIfAllowed();
+            if (!stopped) listener.consentDone(true);
+        }));
     }
 
     boolean adChoicesRequired() {
@@ -206,6 +255,7 @@ final class Ads {
         rewarded = null;
         rewardedReady = false;
         closeShowing = null;
+        form = null;
     }
 
     /** Ads start silent when the player has turned the game sound off. */

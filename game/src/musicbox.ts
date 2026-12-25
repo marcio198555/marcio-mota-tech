@@ -299,9 +299,13 @@ export class MusicBox {
 
   // ---- a board -----------------------------------------------------------------
 
-  /** A board begins with this music (null: a board without a tune). `done`: arrows that are gone already. */
-  start(score: Score | null, done = 0): void {
-    this.hush();
+  /**
+   * A board begins with this music (null: a board without a tune). `done`: arrows that are gone already.
+   * `next`: it follows another one by itself: the last chord rings out under it, longer when both are in the same key.
+   */
+  start(score: Score | null, done = 0, next = false): void {
+    const same = !!score && !!this.score && homeOf(score.tune) === homeOf(this.score.tune);
+    this.hush(next ? (same ? 1.1 : 0.45) : 0);
     this.score = score;
     this.pacer = score ? new Pacer(score) : null;
     this.due = 0;
@@ -486,17 +490,17 @@ export class MusicBox {
   }
 
   /** The player leaves the board: what still sounds fades away, and the tune is over. */
-  hush(): void {
+  hush(ring = 0): void {
     this.until = 0;
     this.score = null;
     this.pacer = null;
     window.clearTimeout(this.timer);
     this.todo = [];
-    this.rest();
+    this.rest(ring);
   }
 
-  /** What still sounds fades away; the tune can go on (an ad is coming). */
-  rest(): void {
+  /** What still sounds fades away; the tune can go on (an ad is coming). `ring`: seconds that it may go on sounding first. */
+  rest(ring = 0): void {
     this.song?.stop?.(this.ctx?.currentTime ?? 0);
     this.song = null;
     const c = this.ctx;
@@ -511,13 +515,13 @@ export class MusicBox {
     }
     if (!this.playing.length) return;
     const old = this.bus;
-    old.gain.setTargetAtTime(0, t, 0.09);
+    old.gain.setTargetAtTime(0, t + ring, ring ? 0.2 : 0.09);
     for (const v of this.playing) {
-      if (v.start > t + 0.3) this.silence(v);
-      else if (v.stop > t + 0.6) v.src.stop(t + 0.6);
+      if (v.start > t + (ring || 0.3)) this.silence(v);
+      else if (v.stop > t + ring * 2 + 0.6) v.src.stop(t + ring * 2 + 0.6);
     }
     this.playing = [];
-    window.setTimeout(() => old.disconnect(), 900);
+    window.setTimeout(() => old.disconnect(), 900 + ring * 2000);
     this.bus = this.newBus();
   }
 
