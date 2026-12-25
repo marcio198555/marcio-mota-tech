@@ -25,5 +25,169 @@
   "free": "Free on Google Play",
   "card": "FlbiElnvYMc",
   "sub": "Arrow Escape Puzzle"
+ },
+ "fr": {
+  "code": "fr",
+  "locale": "fr-FR",
+  "a": [
+   "Touche une flèche :",
+   "elle joue une note !"
+  ],
+  "b": [
+   "Finis la chanson :",
+   "réveille le jouet !"
+  ],
+  "c": [
+   "20 mondes",
+   "en vraie 3D"
+  ],
+  "c2": [
+   "60 jouets",
+   "qui chantent"
+  ],
+  "d": [
+   "Envoie une",
+   "carte musicale"
+  ],
+  "free": "Gratuit sur Google Play",
+  "sub": "Puzzle de flèches",
+  "card": "FlbiElnvYMc"
+ },
+ "es": {
+  "code": "es",
+  "locale": "es-ES",
+  "a": [
+   "Toca una flecha:",
+   "¡suena una nota!"
+  ],
+  "b": [
+   "Acaba la canción:",
+   "¡despierta al juguete!"
+  ],
+  "c": [
+   "20 mundos",
+   "en 3D real"
+  ],
+  "c2": [
+   "60 juguetes",
+   "que cantan"
+  ],
+  "d": [
+   "Envía una",
+   "tarjeta musical"
+  ],
+  "free": "Gratis en Google Play",
+  "sub": "Puzle de flechas",
+  "card": "FlbiElnvYMc"
+ },
+ "pt": {
+  "code": "pt",
+  "locale": "pt-PT",
+  "a": [
+   "Toca numa seta:",
+   "ela toca uma nota!"
+  ],
+  "b": [
+   "Acaba a canção:",
+   "acorda o brinquedo!"
+  ],
+  "c": [
+   "20 mundos",
+   "em 3D verdadeiro"
+  ],
+  "c2": [
+   "60 brinquedos",
+   "que cantam"
+  ],
+  "d": [
+   "Envia um",
+   "postal musical"
+  ],
+  "free": "Grátis no Google Play",
+  "sub": "Puzzle de setas",
+  "card": "FlbiElnvYMc"
+ },
+ "de": {
+  "code": "de",
+  "locale": "de-DE",
+  "a": [
+   "Tippe auf einen Pfeil:",
+   "er spielt einen Ton!"
+  ],
+  "b": [
+   "Spiel das Lied fertig:",
+   "weck das Spielzeug!"
+  ],
+  "c": [
+   "20 Welten",
+   "in echtem 3D"
+  ],
+  "c2": [
+   "60 Spielzeuge,",
+   "die singen"
+  ],
+  "d": [
+   "Verschick eine",
+   "Musikkarte"
+  ],
+  "free": "Kostenlos bei Google Play",
+  "sub": "Pfeil-Puzzle",
+  "card": "FlbiElnvYMc"
+ },
+ "it": {
+  "code": "it",
+  "locale": "it-IT",
+  "a": [
+   "Tocca una freccia:",
+   "suona una nota!"
+  ],
+  "b": [
+   "Finisci la canzone:",
+   "sveglia il giocattolo!"
+  ],
+  "c": [
+   "20 mondi",
+   "in vero 3D"
+  ],
+  "c2": [
+   "60 giocattoli",
+   "che cantano"
+  ],
+  "d": [
+   "Manda una",
+   "cartolina musicale"
+  ],
+  "free": "Gratis su Google Play",
+  "sub": "Puzzle di frecce",
+  "card": "FlbiElnvYMc"
+ },
+ "ja": {
+  "code": "ja",
+  "locale": "ja-JP",
+  "a": [
+   "矢印をタップ：",
+   "音が鳴る！"
+  ],
+  "b": [
+   "曲を完成させて",
+   "おもちゃを起こそう！"
+  ],
+  "c": [
+   "20の世界を",
+   "本物の3Dで"
+  ],
+  "c2": [
+   "歌うおもちゃ",
+   "60種類"
+  ],
+  "d": [
+   "音楽カードを",
+   "送ろう"
+  ],
+  "free": "Google Playで無料",
+  "sub": "矢印パズル",
+  "card": "FlbiElnvYMc",
+  "font": "'Rounded'",
+  "file": "MPLUSRounded1c-Black.ttf"
  }
 }

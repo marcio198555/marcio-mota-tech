@@ -348,6 +348,14 @@ if [ -n "$REL" ] && [ -f "$REL" ]; then
       release=failed
       fail "the release build stopped"
     fi
+    # 3.0: the first second again and again: does it ever hang, and how long does it take?
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+      [ $((i % 4)) -eq 1 ] && adb shell pm clear com.motagames.arrows >/dev/null 2>&1
+      adb shell am force-stop com.motagames.arrows; sleep 1
+      total="$(timeout 60 adb shell "am start -W -n com.motagames.arrows/$ACT" 2>/dev/null | tr -d '\r' | sed -n 's/^TotalTime: //p')"
+      sleep 7
+      log "cold start $i: first picture after ${total:-?} ms, $([ -n "$(adb shell pidof com.motagames.arrows 2>/dev/null | tr -d '\r')" ] && echo running || echo STOPPED)"
+    done
   else
     release=failed
     fail "the release build could not be installed"
@@ -362,6 +370,8 @@ frozen="$(grep -c "ANR in com.motagames" "$OUT/logcat-full.txt")"
 grep -E " [VDIWE] Fletch *:| [IWE] Ads *:|AndroidRuntime|FATAL EXCEPTION|UserMessagingPlatform|chromium.*Uncaught" \
   "$OUT/logcat-full.txt" | head -800 > "$OUT/logcat.txt"
 gzip -9 -f "$OUT/logcat-full.txt"
+# 3.0: what every thread was doing when the app hung
+[ "$frozen" -eq 0 ] || timeout 60 adb shell dumpsys dropbox --print data_app_anr 2>/dev/null | tr -d '\r' | head -c 1500000 > "$OUT/anr.txt"
 
 if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt" && grep -A3 "FATAL EXCEPTION" "$OUT/logcat.txt" | grep -q "com.motagames"; then
   fail "the app crashed (see logcat.txt)"
