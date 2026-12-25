@@ -115,6 +115,7 @@ export interface Shot {
 export class ToyShow {
   readonly stage: ToyStage;
   readonly toys: ShownToy[] = [];
+  readonly props: Actor[] = [];
   /** Seconds since the show began. */
   clock = 0;
   shot: Shot = { at: [0, 0, 0], far: FAR, pitch: 0.1, x: 0, y: 0, px: 100 };
@@ -122,6 +123,8 @@ export class ToyShow {
   onFrame: (dt: number) => void = () => {};
   /** Called when a toy is touched (true: tapped, false: taken by the finger). */
   onTouch: (toy: ShownToy, tap: boolean) => void = () => {};
+  /** Called now and then while all toys sleep and nothing is drawn. */
+  onNap: () => void = () => {};
   /** A touch while the finger may not play yet. */
   onTap: () => void = () => {};
   /** The finger may play with the toys. */
@@ -161,7 +164,7 @@ export class ToyShow {
     stage.onLost = (back) => {
       if (!back) return this.stop();
       // the chip has come back: everything goes there again
-      for (const t of this.toys) t.mesh = stage.add(t.mesh.data);
+      for (const t of [...this.props, ...this.toys]) t.mesh = stage.add(t.mesh.data);
       this.play();
     };
     this.resize();
@@ -197,6 +200,14 @@ export class ToyShow {
     this.toys.push(toy);
     this.play();
     return toy;
+  }
+
+  /** A thing without a life of its own. */
+  prop(data: ToyData, o: Partial<Actor> = {}): Actor {
+    const pose = new Life(data).pose;
+    const thing: Actor = { mesh: this.stage.add(data), pose, x: 0, z: 0, scale: 1, ...o };
+    this.props.push(thing);
+    return thing;
   }
 
   /** The best shot of toys that stand between `left` and `right`, up to `top`, in this part of the page. */
@@ -253,9 +264,20 @@ export class ToyShow {
     if (!lazy) this.measure(dt);
     this.step(Math.min(dt, 80) / 1000);
     if (this.gone) return;
-    if (this.toys.length && this.toys.every((t) => t.life.still) && !this.finger) return; // all asleep
+    if (this.toys.length && this.toys.every((t) => t.life.still) && !this.finger) {
+      this.nap(); // all asleep
+      return;
+    }
     if (!this.raf) this.raf = requestAnimationFrame(this.tick);
   };
+
+  private nap(): void {
+    window.setTimeout(() => {
+      if (this.gone || this.raf) return;
+      this.onNap();
+      this.nap();
+    }, 400);
+  }
 
   /** Shows the picture `dt` seconds later. */
   step(dt: number): void {
@@ -266,7 +288,7 @@ export class ToyShow {
     if (!this.finger) this.tiltTo *= Math.exp(-dt * 1.4);
     for (const t of this.toys) t.life.step(dt);
     if (this.stage.ready()) {
-      this.stage.draw(this.camera(), this.toys, this.clock);
+      this.stage.draw(this.camera(), this.props.length ? [...this.props, ...this.toys] : this.toys, this.clock);
       if (!this.seen++ && !keep) count(-1);
     }
   }
@@ -398,8 +420,8 @@ export class ToyShow {
     this.stop();
     this.gone = true;
     for (const f of this.undo) f();
-    for (const t of this.toys) this.stage.free(t.mesh);
-    this.toys.length = 0;
+    for (const t of [...this.props, ...this.toys]) this.stage.free(t.mesh);
+    this.toys.length = this.props.length = 0;
     this.stage.onLost = () => {};
     this.stage.canvas.remove();
     this.stage.canvas.style.cssText = '';

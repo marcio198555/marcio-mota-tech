@@ -259,16 +259,18 @@ uniform vec4 uMat2[5];    // light through the clay, own light, metal, dents
 uniform vec4 uDebug;
 ${GLSL_ROOM}
 out vec4 o;
-// The room as a mirror sees it: sky above, floor below, blurred by the roughness.
-vec3 room(vec3 r, float rough) {
+// The room as a mirror sees it: sky above, floor below; the border between them as soft as the surface is rough.
+vec3 gRoomLow, gRoomTop;
+void seeRoom(vec3 r) {
   float t = (vP.y + 1.0) / max(-r.y, 0.02);
   vec3 q = vP + r * t;
-  float far = dot(q.xz, q.xz);
-  vec3 f = uFloor * (skyOn(vec3(0.0, 1.0, 0.0)) / PI + (lampOn(0, vec3(q.x, -1.0, q.z), vec3(0.0, 1.0, 0.0)) + lampOn(2, vec3(q.x, -1.0, q.z), vec3(0.0, 1.0, 0.0))) / PI);
-  f *= smoothstep(0.0, 1.4, far) * 0.6 + 0.4;
-  vec3 s = skyAt(r.y);
+  q.y = -1.0;
+  gRoomLow = uFloor * (skyOn(vec3(0.0, 1.0, 0.0)) + lampOn(0, q, vec3(0.0, 1.0, 0.0)) + lampOn(2, q, vec3(0.0, 1.0, 0.0))) / PI * (smoothstep(0.0, 1.4, dot(q.xz, q.xz)) * 0.6 + 0.4);
+  gRoomTop = skyAt(r.y);
+}
+vec3 room(float up, float rough) {
   float wide = 0.02 + rough * 0.7;
-  return mix(f, s, smoothstep(-wide, wide, r.y));
+  return mix(gRoomLow, gRoomTop, smoothstep(-wide, wide, up));
 }
 // Share of a square lamp in the mirror lobe of a smooth surface (GGX): a sharp window on glass, a soft one on varnish.
 float window(int i, vec3 r, vec3 across, float nv, float b0) {
@@ -351,7 +353,8 @@ void main() {
   float gv = 2.0 / (nv + sqrt(a1 * a1 + (1.0 - a1 * a1) * nv * nv));
   float occ = vFree;
   vec3 full = f0 * k1.x + k1.y;
-  vec3 s1 = room(r, m.x) * occ * full, s2 = m.w > 0.0 ? room(r, m.z) * occ : vec3(0.0), E = vAmb.rgb;
+  seeRoom(r);
+  vec3 s1 = room(r.y, m.x) * occ * full, s2 = m.w > 0.0 ? room(r.y, m.z) * occ : vec3(0.0), E = vAmb.rgb;
   for (int i = 0; i < 3; i++) {
     vec3 d = uLampAt[i] - vP;
     float r2 = dot(d, d);
@@ -379,25 +382,22 @@ void main() {
 }`;
 
 /** Floor and wall of the studio. */
+const ROOM_GRID = [36, 56];
 const ROOM_VERT = `#version 300 es
 precision highp float;
-out vec2 at;
-void main() {
-  at = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
-  gl_Position = vec4(at, 1.0, 1.0);
-}`;
-const ROOM_FRAG = `#version 300 es
-precision highp float;
-in vec2 at;
 uniform vec3 uEye;
 uniform vec3 uRight;      // to the edge of the picture
 uniform vec3 uTall;
 uniform vec3 uAhead;
-uniform float uAlpha;
 uniform vec3 uBounce;      // light of the floor on the wall
 ${GLSL_ROOM}
-out vec4 o;
+out vec3 vC;
+// Everything here is smooth: the light is worked out on a grid, not for every pixel.
 void main() {
+  int cell = gl_VertexID / 6, k = gl_VertexID % 6;
+  vec2 at = vec2(cell % ${ROOM_GRID[0]}, cell / ${ROOM_GRID[0]}) + vec2(k == 1 || k == 2 || k == 4 ? 1.0 : 0.0, k == 2 || k == 4 || k == 5 ? 1.0 : 0.0);
+  at = at / vec2(${ROOM_GRID[0]}.0, ${ROOM_GRID[1]}.0) * 2.0 - 1.0;
+  gl_Position = vec4(at, 1.0, 1.0);
   vec3 d = normalize(uAhead + uRight * at.x + uTall * at.y);
   // a floor that bends up into a wall
   float r = 2.2, tw = d.z < 0.0 ? (-uWall - uEye.z) / d.z : 1e6, tf = d.y < 0.0 ? (-1.0 - uEye.y) / d.y : 1e6;
@@ -424,7 +424,17 @@ void main() {
     float R = uLampS[2] * max(dot(l, uLampZ[2]), 0.0) / r2 / (12.56637 * vh * h.y * h.y * h.y) * a2;
     c += uLampL[2] * (0.016 + 0.984 * pow(1.0 - vh, 5.0)) * R / (q * q + R) * vh / h.y * 2.0 * l.y / ((1.0 - al) * 2.0 * l.y * nv + al * (l.y + nv));
   }
-  o = vec4(show(c) * uAlpha, uAlpha);
+  vC = show(c);
+}`;
+const ROOM_FRAG = `#version 300 es
+precision highp float;
+in vec3 vC;
+uniform float uFaint;
+out vec4 o;
+void main() {
+  // a grain finer than one step of colour: no bands
+  float g = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+  o = vec4((vC + g / 255.0) * uFaint, uFaint);
 }`;
 
 /** The shadow of a toy on the floor: darkens what is there already. */
@@ -434,10 +444,24 @@ uniform mat4 uView;
 uniform vec2 uShift;
 uniform vec4 uToy;        // place on the floor, height of the floor, size of the toy
 uniform float uHalf;
+${GLSL_ROOM}
 out vec3 at;
+out vec3 vSky;
+out vec3 vL0;
+out vec3 vL1;
+out vec3 vL2;
+out vec3 vShown;          // the floor without the shadow, as it is on the screen
 void main() {
-  vec2 q = vec2(gl_VertexID % 2 == 0 ? -1.0 : 1.0, gl_VertexID < 2 ? -1.0 : 1.0) * uHalf * 1.35;
+  int cell = gl_VertexID / 6, k = gl_VertexID % 6;
+  vec2 q = vec2(cell % 12, cell / 12) + vec2(k == 1 || k == 2 || k == 4 ? 1.0 : 0.0, k == 2 || k == 4 || k == 5 ? 1.0 : 0.0);
+  q = (q / 6.0 - 1.0) * uHalf * 1.1;
   at = vec3(uToy.x + q.x * uToy.w, uToy.z, uToy.y + q.y * uToy.w);
+  vec3 n = vec3(0.0, 1.0, 0.0);
+  vSky = skyOn(n);
+  vL0 = lampOn(0, at, n);
+  vL1 = lampOn(1, at, n);
+  vL2 = lampOn(2, at, n);
+  vShown = show(uFloor * (vSky + vL0 + vL1 + vL2) / PI);
   gl_Position = uView * vec4(at + vec3(0.0, 0.002, 0.0), 1.0);
   gl_Position.xy += uShift * gl_Position.w;
 }`;
@@ -445,6 +469,11 @@ const SHADE_FRAG = `#version 300 es
 precision highp float;
 precision mediump sampler3D;
 in vec3 at;
+in vec3 vSky;
+in vec3 vL0;
+in vec3 vL1;
+in vec3 vL2;
+in vec3 vShown;
 uniform vec4 uToy;
 uniform vec3 uGrid;       // turns, points per side, half its side
 uniform vec3 uPose;       // turn, height above the floor, strength
@@ -461,19 +490,18 @@ float look(vec2 q, int k, float lod) {
   return mix(1.0, v, e.x * e.y);
 }
 void main() {
-  vec3 n = vec3(0.0, 1.0, 0.0);
   vec2 q = (at.xz - uToy.xy) / uToy.w;
-  float up = uPose.y, lod = clamp(up * 2.6, 0.0, 2.4);
-  vec3 full = skyOn(n), lit;
+  float up = uPose.y, lod = clamp(up * 2.6, 0.0, 2.4), thin = smoothstep(0.2, 2.6, up);
   // in the air the shadow slides away from the lamps, gets wider and fainter
   float sky = mix(look(q / (1.0 + 0.35 * up), 3, lod), 1.0, smoothstep(0.0, 1.5, up));
-  lit = full * sky + uGlowT * (1.0 - sky) * (0.2 + sky);
-  for (int i = 0; i < 3; i++) {
-    vec3 l = lampOn(i, at, n), d = uLampAt[i] - at;
-    lit += l * mix(look(q + up * d.xz / d.y, i, lod), 1.0, smoothstep(0.2, 2.6, up));
-    full += l;
-  }
-  vec3 k = show(uFloor * lit / PI) / max(show(uFloor * full / PI), 0.004);
+  vec3 lit = vSky * sky + uGlowT * (1.0 - sky) * (0.2 + sky);
+  vec3 d = uLampAt[0] - at;
+  lit += vL0 * mix(look(q + up * d.xz / d.y, 0, lod), 1.0, thin);
+  d = uLampAt[1] - at;
+  lit += vL1 * mix(look(q + up * d.xz / d.y, 1, lod), 1.0, thin);
+  d = uLampAt[2] - at;
+  lit += vL2 * mix(look(q + up * d.xz / d.y, 2, lod), 1.0, thin);
+  vec3 k = min(show(uFloor * lit / PI) / max(vShown, 0.004), 1.0);
   if (uDisc > 0.0) k = mix(k, vec3(1.0), smoothstep(uDisc - 0.02, uDisc, length(q)));
   o = vec4(mix(vec3(1.0), min(k, 1.0), uPose.z), 1.0);
 }`;
@@ -1039,8 +1067,8 @@ export class ToyStage {
       gl.uniform3fv(this.uR.uRight, times(r, asp * 0.5));
       gl.uniform3fv(this.uR.uTall, times(u, 0.5));
       gl.uniform3fv(this.uR.uAhead, [0, 1, 2].map((k) => f[k] * cam.focal - r[k] * asp * 0.5 * this.shift[0] - u[k] * 0.5 * this.shift[1]));
-      gl.uniform1f(this.uR.uAlpha, this.alpha);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform1f(this.uR.uFaint, this.alpha);
+      gl.drawArrays(gl.TRIANGLES, 0, ROOM_GRID[0] * ROOM_GRID[1] * 6);
       // shadows darken what is there: floor or stand
       const S = this.uS;
       gl.useProgram(this.shade);
@@ -1060,7 +1088,7 @@ export class ToyStage {
         gl.uniform3f(S.uPose, a.pose.yaw, a.pose.lift, this.alpha);
         gl.uniform3fv(S.uGlowT, times(I.glow as V3, 1.6));
         gl.uniform1f(S.uDisc, (a.disc ?? 0) / a.scale);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.drawArrays(gl.TRIANGLES, 0, 864);
       }
       gl.disable(gl.BLEND);
       gl.depthMask(true);

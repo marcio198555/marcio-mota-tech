@@ -9,6 +9,7 @@ import fits from '../assets/toys/fit.json';
 import { calm } from './motion';
 import type { Picture } from './pictures';
 import type { ToyData } from './toy-data';
+import { STAND_H, STAND_R, standData } from './toy-stand';
 import { ToyShow, dress, fetchToyData, stageColor, toyStage } from './toy-show';
 import type { Box, ShownToy, Shot } from './toy-show';
 
@@ -136,6 +137,7 @@ export class WakeUp {
       o.onLand();
     };
     show.onFrame = (dt) => this.frame(dt);
+    show.onNap = () => !o.alive() && this.leave();
     show.open = false;
     show.onTap = o.onTap;
     const c = show.stage.canvas; // the pixels underneath do not end where the toy does: a very short change
@@ -148,6 +150,46 @@ export class WakeUp {
     show.step(0);
     show.play();
     return calm() ? { sing: 350, sheet: 500 } : { sing: SING * 1000, sheet: SHEET * 1000 };
+  }
+
+  /**
+   * The album: the toy on a small clay stand above the dialog. It is loaded first; without it the dialog shows the
+   * picture as before. `poked`: it was tapped.
+   */
+  visit(key: string, o: { mouth: () => number; alive: () => boolean; poked: () => void }): void {
+    const stage = FIT[key] ? toyStage() : null;
+    if (!stage) return;
+    this.leave(true);
+    this.host.classList.add('toy-on');
+    const start = (data: ToyData | null) => {
+      if (this.show || !o.alive() || !data || !stage.ready(true)) {
+        if (!this.show) this.host.classList.remove('toy-on'); // the picture is there instead
+        return;
+      }
+      const show = new ToyShow(this.host, stage);
+      this.show = show;
+      this.t = 99;
+      this.from = null;
+      this.free = null;
+      this.moved = 1;
+      dress(stage, stageColor(key));
+      stage.alpha = 1;
+      show.prop(standData('#FFF1DC'));
+      const toy = show.add(data, { y: STAND_H - 1, disc: STAND_R });
+      this.toy = toy;
+      const none = () => {};
+      this.o = { ...o, picture: null as unknown as Picture, rect: { x: 0, y: 0, w: 0, h: 0 }, onLand: none, onLeave: none, onTap: none };
+      show.onTouch = (_, tap) => tap && o.poked();
+      show.onNap = () => !o.alive() && this.leave();
+      show.onFrame = (dt) => this.frame(dt);
+      toy.life.drop(calm() ? 0.01 : 0.34);
+      const c = stage.canvas;
+      c.style.opacity = '0';
+      void c.offsetWidth;
+      c.style.opacity = '1';
+      show.play();
+    };
+    void fetchToyData(key).then(start);
   }
 
   /** A tap: straight to the toy that stands there and looks at the player. */
@@ -209,8 +251,10 @@ export class WakeUp {
     const f = this.space();
     if (!this.free || Math.abs(f.h - this.free.h) > 1 || Math.abs(f.w - this.free.w) > 1) {
       this.free = f;
+      const first = !this.from;
       this.from = this.t > BACK[1] ? { ...show.shot } : this.from;
-      this.to = show.frameToy(f, toy);
+      this.to = show.frameToy(f, toy, -1);
+      if (first) this.from = this.to;
       this.moved = this.t > BACK[1] ? 0 : this.moved;
     }
     this.moved = Math.min(1, this.moved + dt / 0.42);

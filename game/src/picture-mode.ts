@@ -453,6 +453,13 @@ export class PictureMode {
       cls: 'pic-sheet',
       onDismiss: () => stop(),
     });
+    // 3.0: the toy itself, on a small stand; a tap makes it giggle and sing
+    this.toy.visit(key, {
+      mouth: () => this.h.sfx.box.mouth(),
+      alive: () => this.h.ui.modalOpen,
+      poked: () => !this.h.sfx.box.performing && (this.h.ui.sheetEl.querySelector('.tune-play') as HTMLElement | null)?.click(),
+    });
+    this.toy.above(this.h.ui.sheetEl);
     if (sings) stop = toySings(this.h.ui.sheetEl, key, this.h.sfx.box, (on) => this.h.quiet(on));
   }
 

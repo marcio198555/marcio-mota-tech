@@ -5,6 +5,8 @@ import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
+import { toyDemo } from './toy-demo'; // 3.0
+import { SITE } from './web';
 import { allowAnyChip } from './toy-show'; // 3.0
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
@@ -1825,6 +1827,8 @@ if (root) {
   const game = new Game(root);
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
   if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');
+  // 3.0: a page to check the clay toys (never in the app, nor on the web site)
+  if (!SITE && new URLSearchParams(location.search).has('toys')) void toyDemo(document.getElementById('app') as HTMLElement);
   // Test hooks, only with ?debug in the address: automated tests drive the game,
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.
   if (DEBUG) {
