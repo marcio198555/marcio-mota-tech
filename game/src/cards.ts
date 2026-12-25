@@ -31,7 +31,11 @@ export interface OccasionInfo {
   emoji: string;
   /** Its song (tunes.ts). */
   song: string;
-  /** Its landscape (scenery.ts) and the ground colours until it is there. */
+  /** Its landscape: assets/worlds/<scene>.webp, and <scene>-day.webp for the light theme. It need not be a world of the game. */
+  scene: string;
+  /** Always at night, whatever the theme: its sky is for fireworks. */
+  night?: boolean;
+  /** Whose colours stand there until the landscape is loaded, and what floats in the air ('winter' or a world of worlds.ts). */
   world: string;
   /** Colours of the letters, one after another (pictures-data.ts). */
   colors: string;
@@ -46,11 +50,11 @@ export interface OccasionInfo {
 export const OCCASIONS: readonly Occasion[] = ['birthday', 'newyear', 'thinking', 'thanks', 'luck'];
 
 export const INFO: Readonly<Record<Occasion, OccasionInfo>> = {
-  birthday: { emoji: '🎂', song: 'birthday', world: 'candy', colors: 'pyIhaX', sign: 'cake', small: 'cake2', toys: ['cake', 'teddy', 'cupcake', 'gift', 'unicorn', 'icecream'] },
-  newyear: { emoji: '🎆', song: 'auld', world: 'winter', colors: 'yeIpha', sign: 'star', small: '', toys: ['penguin', 'snowman', 'rocket', 'clover', 'crown', 'unicorn'] },
-  thinking: { emoji: '❤️', song: 'lullaby', world: 'blossom', colors: 'epaLXI', sign: 'heart', small: 'heart2', toys: ['heart', 'teddy', 'owl', 'koala', 'rose', 'catface'] },
-  thanks: { emoji: '🙏', song: 'joy', world: 'meadow', colors: 'yaehpI', sign: 'star', small: 'star2', toys: ['sunflower', 'tulip', 'bee', 'dogface', 'strawberry', 'heart'] },
-  luck: { emoji: '🍀', song: 'saints', world: 'rainbow', colors: 'hyqgaI', sign: 'clover', small: 'clover2', toys: ['clover', 'ladybug', 'trophy', 'rocket', 'lion', 'frog'] },
+  birthday: { emoji: '🎂', song: 'birthday', scene: 'candy', world: 'candy', colors: 'pyIhaX', sign: 'cake', small: 'cake2', toys: ['cake', 'teddy', 'cupcake', 'gift', 'unicorn', 'icecream'] },
+  newyear: { emoji: '🎆', song: 'auld', scene: 'winter', night: true, world: 'winter', colors: 'yeIpha', sign: 'star', small: '', toys: ['penguin', 'snowman', 'rocket', 'clover', 'crown', 'unicorn'] },
+  thinking: { emoji: '❤️', song: 'lullaby', scene: 'blossom', world: 'blossom', colors: 'epaLXI', sign: 'heart', small: 'heart2', toys: ['heart', 'teddy', 'owl', 'koala', 'rose', 'catface'] },
+  thanks: { emoji: '🙏', song: 'joy', scene: 'meadow', world: 'meadow', colors: 'yaehpI', sign: 'star', small: 'star2', toys: ['sunflower', 'tulip', 'bee', 'dogface', 'strawberry', 'heart'] },
+  luck: { emoji: '🍀', song: 'saints', scene: 'rainbow', world: 'rainbow', colors: 'hyqgaI', sign: 'clover', small: 'clover2', toys: ['clover', 'ladybug', 'trophy', 'rocket', 'lion', 'frog'] },
 };
 
 /** Every toy that can wait in a card. Order in the link: never change it, only add at the end. */
