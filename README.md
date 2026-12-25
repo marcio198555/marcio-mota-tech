@@ -20,6 +20,7 @@ Tous droits réservés — © Marcio Mota.
 | `ci/` + `.github/workflows/fletch-android.yml` | La fabrication automatique de l'application à chaque modification. |
 | `site/` | Les sources du site <https://marcio198555.github.io> : page d'accueil en 20 langues, page du jeu dans le navigateur. |
 | `tools/` | Tests de bout en bout (un navigateur joue au jeu), captures d'écran, génération de l'icône et du site. |
+| `tools/toys/` | Les jouets en 3D : sculpture (`t_*.py`), cuisson de la lumière et export vers `game/assets/toys/` (`npm ci`, puis `python3 tools/toys/export.py [nom]` et `python3 tools/toys/fit.py`). Page d'essai : `index.html?toys`. |
 | `store/` | Fiche Google Play : textes en 6 langues (`listing.json`), icône, bannière, captures d'écran (`python3 tools/store.py`). |
 | `docs/` | Politique de confidentialité (français et anglais). |
 
@@ -116,5 +117,6 @@ python3 tools/e2e_next.py      # Éclair, zoom, musique, neige, paysage
 python3 tools/e2e_progress.py  # série, défis entre amis, statistiques, sauvegarde
 python3 tools/e2e_native.py    # ce que l'appli Android apporte au jeu
 python3 tools/e2e_links.py     # liens de jeu, version navigateur, site
+python3 tools/e2e_toys.py      # jouets en 3D : réveil après une image, album, secours sans WebGL 2
 python3 tools/qa.py            # tous les écrans, toutes les langues
 ```

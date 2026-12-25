@@ -234,12 +234,15 @@ export class WakeUp {
   /** The free part of the page: above the dialog when there is one. */
   private space(): Box {
     const show = this.show as ToyShow;
-    const h = this.host.getBoundingClientRect();
-    const s = this.sheet?.isConnected ? this.sheet.getBoundingClientRect() : null;
+    const s = this.sheet;
+    const box = s?.isConnected ? (s.offsetParent as HTMLElement | null) : null;
     const top = 26;
-    if (s && s.height > 0) {
-      if (s.left - h.left > show.width * 0.36) return { x: 8, y: top, w: s.left - h.left - 16, h: show.height - top - 26 }; // held sideways
-      return { x: 0, y: top, w: show.width, h: Math.max(120, s.top - h.top - top - 6) };
+    if (s && box && s.offsetHeight > 0) {
+      // where the dialog will lie once it has slid in (the layout knows it already): the toy moves together with it
+      const left = box.offsetLeft + s.offsetLeft;
+      const y = box.offsetTop + s.offsetTop;
+      if (left > show.width * 0.36) return { x: 8, y: top, w: left - 16, h: show.height - top - 26 }; // held sideways
+      return { x: 0, y: top, w: show.width, h: Math.max(120, y - top - 6) };
     }
     return { x: 0, y: show.height * 0.1, w: show.width, h: show.height * 0.8 };
   }
@@ -311,7 +314,7 @@ export class WakeUp {
       }
     }
     show.stage.alpha = ease(part(t, ROOM));
-    const k = t > BACK[1] ? ease(this.moved) : ease(part(t, BACK));
+    const k = t > BACK[1] ? 1 - (1 - this.moved) ** 3 : ease(part(t, BACK)); // away from the dialog at once
     const s = show.shot;
     // the way back in equal steps of size, so that it does not start with a jerk
     const far = from.far * (to.far / from.far) ** k;
