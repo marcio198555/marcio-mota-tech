@@ -104,7 +104,8 @@ const RHYTHMS: readonly (readonly number[])[] = [
 ];
 
 /** Graph and scheduler on one audio context (live, or offline for tests). */
-class Engine {
+/** Exported for the tests: they listen to what it plays. */
+export class Engine {
   readonly master: GainNode;
   private readonly bus: GainNode;
   private readonly pads: GainNode;

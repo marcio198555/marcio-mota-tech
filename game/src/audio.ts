@@ -1,11 +1,18 @@
 // Sound effects, made on the fly with the Web Audio API: no audio files.
 // Each arrow that leaves plays the next note of a five-note scale, so a quick
 // run of good moves turns into a little rising melody.
+// 3.0: one key for everything one hears: every sound with a pitch is written for G and played in the key of the
+// board: that of its tune, or of the music of its world when Melodies are off.
 
 import { MusicBox } from './musicbox'; // 3.0
 
 const SCALE = [0, 2, 4, 7, 9];
+const MINOR = [0, 3, 5, 7, 10];
 const BASE = 392; // G4
+const LN = 12 / Math.log(2);
+
+/** Semitones above C, as a number from 0 to 12 (not rounded). */
+const pitch = (f: number): number => (((Math.log(f / 261.63) * LN) % 12) + 12) % 12;
 
 export class Sfx {
   enabled = true;
@@ -65,32 +72,47 @@ export class Sfx {
     osc.stop(t + dur + 0.03);
   }
 
-  /** 3.0: on a board with a tune the little sounds keep to its key: by how much `f` moves to become its tonic. */
+  /** 3.0: key of the music behind the board (see music.ts): its tonic and mode. */
+  private home = BASE;
+  private minor = false;
+
+  setKey(root: number, minor: boolean): void {
+    this.home = root;
+    this.minor = minor;
+  }
+
+  /** 3.0: the little sounds keep to the key: by how much `f` moves (half an octave at most) to become its tonic. */
   private key(f: number): number {
-    const home = this.box.home;
-    if (home === null) return 1;
-    const up = (((home - 69 - 12 * Math.log2(f / 440)) % 12) + 18) % 12;
+    const home = this.box.home ?? pitch(this.home);
+    const up = (home - pitch(f) + 18) % 12;
     return Math.pow(2, (up - 6) / 12);
+  }
+
+  /** 3.0: step `i` of the five-note scale of the key, counted from the tonic near `f`. */
+  private step(f: number, i: number): number {
+    const scale = (this.box.home === null ? this.minor : this.box.minor) ? MINOR : SCALE;
+    const o = Math.floor(i / 5);
+    return f * this.key(f) * Math.pow(2, (scale[i - 5 * o] + 12 * o) / 12);
   }
 
   /** Note number `i` of the rising scale (0 = lowest). */
   note(i: number): void {
-    const k = Math.min(i, 14);
-    const semi = 12 * Math.floor(k / 5) + SCALE[k % 5];
-    const f = BASE * Math.pow(2, semi / 12);
+    const f = this.step(BASE, Math.min(i, 14));
     this.tone(f, 0.34, 'sine', 0.5);
     this.tone(f * 2, 0.16, 'triangle', 0.16);
   }
 
   bump(): void {
-    this.tone(150, 0.2, 'triangle', 0.6, 0, 70);
-    this.tone(104, 0.16, 'square', 0.1, 0.02);
+    const k = this.key(147);
+    this.tone(147 * k, 0.2, 'triangle', 0.6, 0, 73.5 * k);
+    this.tone(110 * k, 0.16, 'square', 0.1, 0.02);
   }
 
   win(): void {
-    const chord = [0, 4, 7, 12, 16];
-    chord.forEach((semi, i) => {
-      const f = BASE * Math.pow(2, semi / 12);
+    // tonic, third, fifth, and again above (in minor the third of the scale is its second step)
+    const third = this.third();
+    [0, third, 3, 5, 5 + third].forEach((k, i) => {
+      const f = this.step(BASE, k);
       this.tone(f, 0.5, 'sine', 0.42, i * 0.085);
       this.tone(f * 2, 0.25, 'triangle', 0.12, i * 0.085);
     });
@@ -98,12 +120,17 @@ export class Sfx {
 
   fail(): void {
     const k = this.key(147);
-    this.tone(330 * k, 0.3, 'triangle', 0.45, 0, 220 * k);
+    this.tone(294 * k, 0.3, 'triangle', 0.45, 0, 220 * k);
     this.tone(220 * k, 0.45, 'triangle', 0.4, 0.2, 147 * k);
   }
 
+  /** 3.0: the step of the scale that is its third. */
+  private third(): number {
+    return (this.box.home === null ? this.minor : this.box.minor) ? 1 : 2;
+  }
+
   click(): void {
-    this.tone(880, 0.05, 'sine', 0.22);
+    this.tone(880 * this.key(880), 0.05, 'sine', 0.22);
   }
 
   hint(): void {
@@ -116,16 +143,17 @@ export class Sfx {
 
   /** Tap on a padlocked arrow: a dull metallic clunk. */
   lock(): void {
-    this.tone(210, 0.1, 'square', 0.18, 0, 140);
-    this.tone(1400, 0.05, 'triangle', 0.12, 0.03);
+    const k = this.key(140);
+    this.tone(210 * k, 0.1, 'square', 0.18, 0, 140 * k);
+    this.tone(1120 * k, 0.05, 'triangle', 0.12, 0.03);
   }
 
   /** The padlock opens: a click and a bright little rise. */
   opened(): void {
     // 2.0.1 DYNAMIC: a crisper click, then a little shimmer.
     this.noise(0.03, 0.3, 7000, 3000);
-    this.tone(1800, 0.03, 'square', 0.1);
     const k = this.key(660);
+    this.tone(1980 * k, 0.03, 'square', 0.1);
     this.tone(660 * k, 0.12, 'sine', 0.3, 0.05);
     this.tone(990 * k, 0.2, 'sine', 0.3, 0.12);
     this.tone(1320 * k, 0.3, 'sine', 0.16, 0.2);
@@ -140,7 +168,7 @@ export class Sfx {
 
   /** One bomb tick, higher and more urgent the closer to zero. */
   tick(left: number): void {
-    this.tone(left <= 1 ? 1500 : left <= 2 ? 1250 : 1000, 0.05, 'square', 0.16);
+    this.tone(this.step(1000, left <= 1 ? 3 : left <= 2 ? this.third() : 0), 0.05, 'square', 0.16);
   }
 
   /** The bomb left in time. */
@@ -201,9 +229,8 @@ export class Sfx {
   /** A combo reaches ×5, ×10, ×15...: a bright little arpeggio, higher at each step. */
   combo(tier: number): void {
     const k = Math.min(3, Math.max(1, tier));
-    const base = BASE * Math.pow(2, (k * 2) / 12) * 2;
-    [0, 4, 7, 12].forEach((semi, i) => {
-      const f = base * Math.pow(2, semi / 12);
+    [0, 2, 3, 5].forEach((up, i) => {
+      const f = this.step(BASE * 2, k + up); // 3.0: up the scale, so it never leaves the key
       this.tone(f, 0.22, 'sine', 0.26, 0.05 + i * 0.05);
       this.tone(f * 2, 0.12, 'triangle', 0.07, 0.05 + i * 0.05);
     });
@@ -212,25 +239,25 @@ export class Sfx {
   /** Blitz start: 3, 2, 1 (and a higher note for "go"). */
   count(go: boolean): void {
     if (go) {
-      this.tone(880, 0.32, 'sine', 0.4);
-      this.tone(1320, 0.24, 'triangle', 0.12);
-    } else this.tone(587, 0.14, 'sine', 0.35);
+      this.tone(this.step(784, 0), 0.32, 'sine', 0.4);
+      this.tone(this.step(784, 3), 0.24, 'triangle', 0.12);
+    } else this.tone(this.step(392, 3), 0.14, 'sine', 0.35);
   }
 
   /** Blitz: a board is cleared (time back). */
   cleared(): void {
-    [0, 7, 12].forEach((semi, i) => this.tone(BASE * 1.5 * Math.pow(2, semi / 12), 0.2, 'sine', 0.3, i * 0.06));
+    [3, 5, 8].forEach((k, i) => this.tone(this.step(BASE, k), 0.2, 'sine', 0.3, i * 0.06));
   }
 
   /** Blitz, last ten seconds: one quiet tick per second, a little stronger in the last three. */
   clockTick(urgent = false): void {
-    this.tone(urgent ? 1560 : 1320, 0.05, 'sine', urgent ? 0.16 : 0.1);
+    this.tone(this.step(1175, urgent ? 3 : 0), 0.05, 'sine', urgent ? 0.16 : 0.1);
   }
 
   /** Blitz: time is up (no record). */
   timeUp(): void {
-    this.tone(660, 0.18, 'sine', 0.35);
-    this.tone(440, 0.4, 'sine', 0.35, 0.16);
+    this.tone(this.step(BASE, 3), 0.18, 'sine', 0.35);
+    this.tone(this.step(BASE, 0), 0.4, 'sine', 0.35, 0.16);
   }
 
   // ---- 2.1: hidden pictures ----
@@ -241,7 +268,7 @@ export class Sfx {
    */
   paint(share: number, move: number): void {
     const k = Math.min(16, Math.round(Math.max(0, Math.min(1, share)) * 13) + [0, 2, 1, 3][move & 3]);
-    const f = BASE * 0.5 * Math.pow(2, Math.floor(k / 5) + SCALE[k % 5] / 12);
+    const f = this.step(BASE * 0.5, k);
     this.tone(f, 0.55, 'sine', 0.44);
     this.tone(f * 2, 0.26, 'sine', 0.13);
     this.tone(f * 4.01, 0.08, 'triangle', 0.07);
@@ -261,18 +288,19 @@ export class Sfx {
   /** The tiles close up into one image. */
   gather(): void {
     this.noise(0.36, 0.06, 500, 5200);
-    [0, 2, 4, 7, 9].forEach((semi, i) => this.tone(BASE * Math.pow(2, semi / 12), 0.16, 'sine', 0.12, i * 0.055));
+    [0, 1, 2, 3, 4].forEach((k, i) => this.tone(this.step(BASE, k), 0.16, 'sine', 0.12, i * 0.055));
   }
 
   /** The picture is finished: a warm chord that opens, then a shimmer with the light. */
   picture(): void {
-    [0, 7, 12, 16].forEach((semi, i) => {
-      const f = BASE * 0.5 * Math.pow(2, semi / 12);
+    const third = this.third();
+    [0, 3, 5, 5 + third].forEach((k, i) => {
+      const f = this.step(BASE * 0.5, k);
       this.tone(f, 1.1, 'sine', 0.3, i * 0.012);
       this.tone(f * 2, 0.5, 'triangle', 0.06, i * 0.012);
     });
-    [12, 16, 19, 24, 28].forEach((semi, i) => {
-      const f = BASE * Math.pow(2, semi / 12);
+    [5, 5 + third, 8, 10, 10 + third].forEach((k, i) => {
+      const f = this.step(BASE, k);
       this.tone(f, 0.55, 'sine', 0.2, 0.12 + i * 0.085);
       this.tone(f * 2.01, 0.22, 'sine', 0.05, 0.12 + i * 0.085);
     });

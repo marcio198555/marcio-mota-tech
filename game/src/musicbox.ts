@@ -297,6 +297,11 @@ export class MusicBox {
     return this.score ? homeOf(this.score.tune) : null;
   }
 
+  /** 3.0: the key is a minor one. */
+  get minor(): boolean {
+    return !!this.score && this.score.tune.key.endsWith('m');
+  }
+
   // ---- a board -----------------------------------------------------------------
 
   /**

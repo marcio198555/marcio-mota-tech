@@ -50,7 +50,7 @@ import type { StripAction } from './flow-ui'; // 3.0
 import { painted } from './album'; // 3.0
 import { ICON_PICTURE } from './picture-mode'; // 3.0
 import { setWinterOpen } from './palettes';
-import { Music } from './music'; // 2.0.1 DYNAMIC:
+import { Music, moodOf } from './music'; // 2.0.1 DYNAMIC:
 import { newRush, rushCleared, rushExit, rushLevel, rushMistake, rushMult, rushTick, RUSH_CHAIN_MS, RUSH_LOW_MS, RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
 import type { RushState } from './rush'; // 2.0.1 DYNAMIC:
 import { RUSH_THEME, rushBonus, rushCount, rushHit, rushHud, rushHudOff, rushResultHtml } from './rush-ui'; // 2.0.1 DYNAMIC:
@@ -407,7 +407,10 @@ class Game {
     const tuned = scr === 'game' && !!p && !!p.tune;
     if (!tuned) this.sfx.box.hush();
     this.music.stepBack(tuned);
-    this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1 DYNAMIC:
+    const mood = scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
+    this.music.setMood(mood); // 2.0.1 DYNAMIC:
+    const m = moodOf(mood);
+    this.sfx.setKey(m.root, m.minor); // 3.0: one key for the music and for every other sound
   }
 
   private homeInfo() {
