@@ -1,0 +1,4 @@
+newyear-day: 126 of 126
+newyear-day-still: 1 of 1
+newyear-night: 126 of 126
+newyear-night-still: 1 of 1
