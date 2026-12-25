@@ -47,9 +47,12 @@ def flight(keys, t):
     k = [q[0] for q in keys]; n = len(k); P = [np.array([*q[1], *q[2], q[3]], float) for q in keys]; i = max(1, min(n - 1, next((j for j, a in enumerate(k) if a > t), n - 1))); h = k[i] - k[i - 1]; u = min(max((t - k[i - 1]) / h, 0), 1)
     tan = lambda j: np.zeros(7) if j >= n - 2 else (P[1] - P[0]) / (k[1] - k[0]) if j == 0 else (P[j + 1] - P[j - 1]) / (k[j + 1] - k[j - 1])
     return (2 * u ** 3 - 3 * u * u + 1) * P[i - 1] + (u ** 3 - 2 * u * u + u) * h * tan(i - 1) + (3 * u * u - 2 * u ** 3) * P[i] + (u ** 3 - u * u) * h * tan(i)
-def fly(cam, keys, t, bank=.5):
-    """Puts the camera on its way; it leans into the curves like a bird (bank: degrees per unit of sideways pull)."""
-    p = flight(keys, t); cam.location = p[:3]; S.aim(cam, p[3:6]); cam.data.dof.focus_distance = max(.2, p[6]); d = .07; a = (flight(keys, t + d) - 2 * p + flight(keys, max(0, t - d)))[:3] / d / d if t > d else np.zeros(3)
+def fly(cam, keys, t, bank=.5, follow=None):
+    """Puts the camera on its way; it leans into the curves like a bird (bank: degrees per unit of sideways pull).
+    follow = (point, 0..1): how much it looks at that point instead."""
+    p = flight(keys, t)
+    if follow: p[3:6] += (np.array(follow[0], float) - p[3:6]) * follow[1]; p[6] += (np.linalg.norm(p[3:6] - p[:3]) - p[6]) * follow[1]
+    cam.location = p[:3]; S.aim(cam, p[3:6]); cam.data.dof.focus_distance = max(.2, p[6]); d = .07; a = (flight(keys, t + d) - 2 * p + flight(keys, max(0, t - d)))[:3] / d / d if t > d else np.zeros(3)
     f = p[3:6] - p[:3]; r = np.array([f[1], -f[0], 0]) / (math.hypot(f[0], f[1]) + 1e-9); roll = max(-11, min(11, bank * float(a @ r))) * A.ease((keys[-2][0] - .1 - t) / .6); q = cam.rotation_euler.to_quaternion() @ Quaternion((0, 0, 1), math.radians(-roll)); cam.rotation_euler = q.to_euler(); return p
 def raw(src, h=None):
     if src not in RAW: RAW[src] = CAST[src]().mesh(h=(h or .016) * FINE)
@@ -96,3 +99,37 @@ def project(key, q, lens=50):
 def ahead(keys, t, u, v, d, lens=50):
     """The place that appears at u, v, d in front of the camera at the moment t of the flight."""
     p = flight(keys, t); return spot((0, p[:3], p[3:6]), u, v, d, lens)
+def bar(p, size, color, rot=(0, 0, 0), bevel=.02, kind='clay', name='bar'):
+    """A plank or block with soft edges: size = whole width, depth, height."""
+    import bmesh; bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); [setattr(v, 'co', v.co * 1) for v in bm.verts]
+    for v in bm.verts: v.co.x *= size[0]; v.co.y *= size[1]; v.co.z *= size[2]
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bevel, min(size) * .45), segments=3, profile=.5, affect='EDGES'); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(S.clay(kind)); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.tile([*lin(color), 1], (len(me.vertices), 1)).astype('f4').ravel()); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool))
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.location = p; o.rotation_euler = [math.radians(a) for a in rot]; me.set_sharp_from_angle(angle=.6) if hasattr(me, 'set_sharp_from_angle') else None; return o
+def wood(o, along=(9, .6, 9), k=.22):
+    """Gives an object a fine grain; along = how dense the lines are per axis."""
+    key = f'wood{along}{k}'; m = bpy.data.materials.get(key)
+    if not m:
+        m = S.clay('clay').copy(); m.name = key; t = m.node_tree; cheap(m); N, K = t.nodes.new, t.links.new; b = t.nodes['Principled BSDF']; col = next(x for x in t.nodes if x.type == 'VERTEX_COLOR'); tc, mp, ns, mr, mx, rnd = [N('ShaderNode' + x) for x in ('TexCoord', 'Mapping', 'TexNoise', 'MapRange', 'Mix', 'ObjectInfo')]; mp.inputs['Scale'].default_value = along; K(tc.outputs['Object'], mp.inputs[0]); K(rnd.outputs['Random'], mp.inputs['Location']); K(mp.outputs[0], ns.inputs['Vector']); ns.inputs['Scale'].default_value = 1.6; ns.inputs['Detail'].default_value = 4; ns.inputs['Distortion'].default_value = .6
+        mr.inputs[1].default_value, mr.inputs[2].default_value = .35, .65; mr.inputs[3].default_value, mr.inputs[4].default_value = 1 - k, 1 + k * .5; K(ns.outputs[0], mr.inputs[0]); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; mx.clamp_result = False; K(col.outputs[0], mx.inputs[6]); K(mr.outputs[0], mx.inputs[7]); K(mx.outputs[2], b.inputs['Base Color'])
+    o.data.materials[0] = m; return o
+def track(keys, t):
+    """keys = [(time, (x, y, z, ...))]: a smooth way through points, for toys that fly."""
+    k = [q[0] for q in keys]; P = [np.array(q[1], float) for q in keys]; n = len(k); i = max(1, min(n - 1, next((j for j, a in enumerate(k) if a > t), n - 1))); h = k[i] - k[i - 1]; u = min(max((t - k[i - 1]) / h, 0), 1); tan = lambda j: (P[min(j + 1, n - 1)] - P[max(j - 1, 0)]) / (k[min(j + 1, n - 1)] - k[max(j - 1, 0)])
+    return (2 * u ** 3 - 3 * u * u + 1) * P[i - 1] + (u ** 3 - 2 * u * u + u) * h * tan(i - 1) + (3 * u * u - 2 * u ** 3) * P[i] + (u ** 3 - u * u) * h * tan(i)
+class Drops:
+    """Drops that fly up from a point at a moment and fall down again."""
+    def __init__(s, src, n, p, t0, size=.04, up=2.4, wide=.8, fall=6, seed=1, floor=0):
+        r = random.Random(seed); s.p, s.t0, s.g, s.f, s.L = p, t0, fall, floor, []
+        for i in range(n): a = r.uniform(0, 6.283); w = wide * r.uniform(.15, 1); s.L.append((put(src, (0, 0, -9), size, h=.06), math.cos(a) * w, math.sin(a) * w, up * r.uniform(.45, 1.1), size * r.uniform(.5, 1.25)))
+    def set(s, t):
+        w = t - s.t0
+        for o, x, y, z, q in s.L: h = s.p[2] + z * w - s.g * w * w / 2; ok = w > 0 and h > s.f; o.hide_render = not ok; o.location = (s.p[0] + x * w, s.p[1] + y * w, h); o.scale = (q,) * 3
+def cheap(m, rough=.62):
+    """Takes the costly parts out of a material: for walls, tables, big ground."""
+    I = m.node_tree.nodes['Principled BSDF'].inputs; I['Subsurface Weight'].default_value = 0; I['Coat Weight'].default_value = 0; I['Roughness'].default_value = rough; return m
+def matt(o, rough=.62):
+    for i, m in enumerate(o.data.materials):
+        key = f'{m.name}-matt{rough}'; q = bpy.data.materials.get(key)
+        if not q: q = m.copy(); q.name = key; cheap(q, rough)
+        o.data.materials[i] = q
+    return o
