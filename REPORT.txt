@@ -1,0 +1,4 @@
+forest-day: 126 of 126
+forest-day-still: 1 of 1
+forest-night: 126 of 126
+forest-night-still: 1 of 1
