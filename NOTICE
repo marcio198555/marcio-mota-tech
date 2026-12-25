@@ -39,7 +39,8 @@ put one after another and saved as MP3 (tools/samples.py; the full paths are in
 game/assets/sound/SOURCES.txt). The licence files of both libraries were read:
 each is the text of CC0 1.0.
 
-The melodies (game/src/tunes.ts) are traditional or by composers who died more
-than 70 years ago, all printed before 1929. They were written down for this game;
-no edition or arrangement was copied. The voices of the toys and all other sounds
+The melodies (game/src/tunes.ts, where the source of each one is noted) are
+traditional or by composers who died more than 70 years ago, and all of them were
+printed, or recorded, before 1929. They were written down for this game; no
+edition or arrangement was copied. The voices of the toys and all other sounds
 are made by the game's own code.

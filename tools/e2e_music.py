@@ -13,7 +13,7 @@ SHOTS = sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else ''
 fails, errors, asked, passed = [], [], [], 0
 SEEN = "{ pic: true, picAsk: true, lock: true, bomb: true, fog: true, zoom: true, peek: true, tap: true, blocked: true, review: 9 }"
 SAVE = "(more) => { __g.winterForce = false; __g.setSave({ level: 150, born: 21, wins: 149, pics: { 60: 3 }, picSeen: 60, ...more, settings: { lang: 'en', praise: false, ...(more.settings || {}) }, seen: %s }); }" % SEEN
-TITLES = ['Twinkle', 'Ode to', 'Elise', 'Élise', 'Lullaby', 'Jacques', 'Jingle', 'Spring', 'Nachtmusik', 'Night Music', 'Can-can', 'Cancan', 'Mountain King', 'Danube', 'Promenade']
+TITLES = ['Twinkle', 'Ode to', 'Elise', 'Élise', 'Lullaby', 'Jacques', 'Jingle', 'Spring', 'Nachtmusik', 'Night Music', 'Can-can', 'Cancan', 'Mountain King', 'Danube', 'Promenade', 'Row, Row', 'Au clair', 'Minuet', 'Menuet', 'Entertainer', 'Sugar Plum', 'William Tell', 'Swan Lake', 'Susanna']
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -75,13 +75,19 @@ def main():
         page.wait_for_function("performance.getEntriesByType('resource').some((e) => e.name.includes('/sound/'))", timeout=9000)
         t = ev("[performance.getEntriesByName('first-contentful-paint')[0].startTime, performance.getEntriesByType('resource').find((e) => e.name.includes('/sound/')).startTime]")
         check(t[1] - t[0] > 500, 'the recordings come %.1f s after the first board' % ((t[1] - t[0]) / 1000))
-        check(ev("__g.play.n") == 1 and ev("__g.play.tune.form") == 'p' and page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'level 1 has a line of notes for a progress bar')
+        check(ev("__g.play.n") == 1 and page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'level 1 has a line of notes for a progress bar')
+        check(ev("__g.play.tune.tune.id") == 'row' and ev("__g.play.tune.from.length") == 6, 'an English phone opens the game with Row, Row, Row Your Boat')
         ev("() => { __g.unlock(); __g.sfx.box.heard = []; }")
         r = ev(TAP)
         h = ev("__g.sfx.box.heard[0]")
         check(h and h['part'] == 'lead' and 0 <= h['t'] - r['at'] < 0.01 and h['midi'] == ev(SCORE)[0], 'the first arrow sounds at once: %.1f ms' % ((h['t'] - r['at']) * 1000 if h else -1))
         check(secret(page), 'the title of the tune is not on the page')
         c.close()
+        for lang, song in (('fr-FR', 'clair'), ('ja-JP', 'sakura'), ('es-ES', 'jacques')):
+            c, page = game(lang=lang)
+            page.wait_for_function("__g.play && __g.play.tune")
+            check(page.evaluate("__g.play.tune.tune.id") == song, 'a phone in %s: %s' % (lang, song))
+            c.close()
 
         # ---- a whole picture --------------------------------------------------------------------------------------
         print('the fox')
