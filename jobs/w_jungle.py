@@ -44,7 +44,7 @@ def setup():
     O['door'] = []
     for i, y in enumerate((-32.9, -32.1, -31.0, -29.9, -28.7, -27.2, -25.6, -23.6)): s = 1 if i % 2 else -1; n = ('monstera', 'bigleaf', 'monstera2', 'bigleaf2')[i % 4]; O['door'].append((put(n, (0, 0, -9), .78, h=.022), np.array([s * 1.12, y, .55 + .2 * (i % 3)]), .78, s, 58, y + 1.0))
     O['cover'] = [(put(n, (0, 0, -9), q, h=.022), np.array(b), q, s, l) for n, b, q, s, l in (('monstera', (P[0] - .46, P[1] - .42, .0), .33, -1, 34), ('bigleaf', (P[0] + .46, P[1] - .36, .0), .32, 1, 38), ('monstera', (P[0] + .30, P[1] - .48, -.02), .27, 1, 16), ('bigleaf2', (P[0] - .20, P[1] - .50, -.02), .26, -1, 10))]
-    CAST['mote'] = lambda: dotmesh('#FFF6A0', 'light'); O['mote'] = [(put('mote', (0, 0, -9), .010 if N else .006, h=.2), rnd.uniform(-1.9, 1.9), rnd.uniform(-5.5, 6), rnd.uniform(.2, 3.2), rnd.uniform(0, 6)) for i in range(34)]; N and Z.shine(O['mote'][0][0], 2.4)
+    CAST['mote'] = lambda: dotmesh('#FFF6A0', 'light'); O['mote'] = [(put('mote', (0, 0, -9), .010 if N else .006, h=.2), rnd.uniform(-1.9, 1.9), rnd.uniform(-5.5, 6), rnd.uniform(.2, 3.2), rnd.uniform(0, 6)) for i in range(34)]; N and Z.shine(O['mote'][0][0], 2.4); [setattr(q[0], 'name', 'halo') for q in O['mote']]     # named halo: not in the depth picture
     S.area((-.5, -7.6, 3.2), (-.4, -1.4, .6), 2.2, S.pick(40, 84), S.pick('#FFFCE8', '#FFF6DC')); N and [Z.lamp(p, w, c, .15) for p, w, c in (((1.0, -2.3, .45), 4, '#7CFFC8'), ((-1.15, -2.1, .45), 4, '#FF9AE0'))]
 def hinge(o, B, q, s, lean, tw=0):
     """Leaf that stands on its base B and leans by `lean` degrees to the middle (side s = where it stands)."""
