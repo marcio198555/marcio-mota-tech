@@ -1,0 +1,4 @@
+meadow-day: 126 of 126
+meadow-day-still: 1 of 1
+meadow-night: 126 of 126
+meadow-night-still: 1 of 1
