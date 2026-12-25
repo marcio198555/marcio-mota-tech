@@ -1,0 +1,4 @@
+crystal-day: 126 of 126
+crystal-day-still: 1 of 1
+crystal-night: 126 of 126
+crystal-night-still: 1 of 1
