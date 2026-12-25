@@ -33,20 +33,29 @@
   left: 0;
   background: linear-gradient(180deg, rgba(4, 6, 20, 0.5), rgba(4, 6, 20, 0.12) 22%, rgba(4, 6, 20, 0.12) 72%, rgba(4, 6, 20, 0.42));
 }
+.backdrop canvas.bd-pic {
+  position: absolute;
+}
+/* 3.0: on the home screen the land is a stage: its lower edge lies just under the upper edge of the cards (ui.ts placeLand) */
+.backdrop.at-home {
+  background: var(--soil, var(--bg0)) !important;
+}
 .backdrop.at-home .bd-pic {
   top: auto;
-  bottom: 36%;
+  bottom: var(--ground, 55%);
   height: auto;
-  min-height: 68%;
-  -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent);
-  mask-image: linear-gradient(180deg, #000 86%, transparent);
+  min-height: calc(100% - var(--ground, 55%));
+  -webkit-mask-image: linear-gradient(180deg, #000 97%, transparent);
+  mask-image: linear-gradient(180deg, #000 97%, transparent);
 }
 .backdrop.at-home .bd-veil {
-  background: linear-gradient(180deg, rgba(4, 6, 20, 0.34), rgba(4, 6, 20, 0.06) 30%, rgba(4, 6, 20, 0) 52%, rgba(4, 6, 20, 0.62) 74%);
+  background: linear-gradient(180deg, rgba(4, 6, 20, 0.36), rgba(4, 6, 20, 0) 150px, rgba(4, 6, 20, 0) calc(var(--cut, 45%) - 4px), rgba(4, 6, 20, 0.44) calc(var(--cut, 45%) + 60px));
 }
-html[data-theme='light'] .bd-veil,
-html[data-theme='light'] .backdrop.at-home .bd-veil {
+html[data-theme='light'] .bd-veil {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0.08) 74%, rgba(255, 255, 255, 0.4));
+}
+html[data-theme='light'] .backdrop.at-home .bd-veil {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 150px, rgba(255, 255, 255, 0) calc(var(--cut, 45%) - 4px), rgba(255, 255, 255, 0.4) calc(var(--cut, 45%) + 60px));
 }
 /* 3.0: the film that opens a new world, in the same place as the picture it ends on; the bars wait until it is over */
 .bd-film {
@@ -163,7 +172,7 @@ html[data-film] .hud {
   line-height: 0;
 }
 .home .brand h1.logo img {
-  width: min(62vw, 246px);
+  width: min(52vw, 210px);
   height: auto;
   filter: drop-shadow(0 6px 12px rgba(3, 5, 20, 0.35));
 }
@@ -473,7 +482,7 @@ html[data-calm='1'] .hud-note.pop {
   }
 }
 
-/* ---- world map ---- */
+/* ---- world map: 3.0: every world is a window into its land ---- */
 .wmap {
   max-width: 480px;
   margin: 0 auto;
@@ -487,38 +496,50 @@ html[data-calm='1'] .hud-note.pop {
   top: 20px;
   bottom: 20px;
   left: 50%;
-  border-left: 3px dotted var(--line);
+  margin-left: -2px;
+  border-left: 4px dotted var(--line);
 }
 .wrow {
   position: relative;
-  display: flex;
-  padding: 7px 0;
-}
-.wrow.l {
-  padding-right: 22px;
-}
-.wrow.r {
-  padding-left: 22px;
-}
-.wrow.c {
-  padding: 7px 11px;
+  padding: 9px 0;
 }
 .wcard {
   position: relative;
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: linear-gradient(160deg, var(--c1), var(--c2));
+  gap: 0 12px;
+  padding: 0 16px 12px;
+  border-radius: 26px;
+  border: 0;
+  background: var(--panel);
   color: var(--text);
   text-align: start;
+  box-shadow: 0 10px 24px rgba(6, 10, 34, 0.24);
+}
+.wcard::before,
+html[data-theme='light'] .wcard::before {
+  display: none;
+}
+.w-land {
+  position: relative;
+  flex: 0 0 calc(100% + 32px);
+  margin: 0 -16px 9px;
+  height: min(39vw, 190px);
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+}
+.w-land .w-scene {
+  z-index: 0;
+  object-position: 50% 62%;
+}
+.wcard:active .w-scene {
+  transform: scale(1.03);
+  transition: transform 0.25s ease;
 }
 .wcard.cur {
-  border: 2px solid var(--wa);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.06), 0 10px 26px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 0 0 3px var(--accent2), 0 14px 30px rgba(6, 10, 34, 0.34);
 }
 .wcard.full::after {
   content: '✓';
@@ -528,13 +549,152 @@ html[data-calm='1'] .hud-note.pop {
   font-weight: 900;
   color: var(--ok);
 }
-.wcard.locked {
-  opacity: 0.55;
-  filter: grayscale(0.6);
+.wcard.locked .w-scene {
+  filter: saturate(0.42) brightness(0.62);
+}
+html[data-theme='light'] .wcard.locked .w-scene {
+  filter: saturate(0.42) brightness(0.86);
+}
+.wcard.locked.next .w-scene {
+  filter: saturate(0.8) brightness(0.82);
+}
+html[data-theme='light'] .wcard.locked.next .w-scene {
+  filter: saturate(0.85) brightness(0.95);
+}
+.w-lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(8, 12, 36, 0.52);
+}
+.w-lock svg {
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
 }
 .wcard .w-txt {
   flex: 1;
   gap: 3px;
+}
+.wcard .w-txt b {
+  font-size: 20px;
+}
+html[data-theme='dark'] .wcard .w-txt b {
+  text-shadow: none;
+}
+/* the card under the land of the home screen, and the world that waits */
+.home .hero {
+  background: var(--panel);
+}
+.home .hero::before,
+html[data-theme='light'] .home .hero::before {
+  display: none;
+}
+.home .hero .w-txt {
+  flex: 1;
+}
+.home .hero .hero-count {
+  margin: 0;
+}
+.hero-next {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: -4px 0 -10px;
+}
+.hero-next .w-face {
+  width: 44px;
+  height: 44px;
+  filter: saturate(0.75);
+}
+.hero-next > i:last-child {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #1b2350;
+  box-shadow: 0 0 0 2px #fff;
+}
+.hero-next > i svg {
+  width: 13px;
+  height: 13px;
+}
+.home .navbtn {
+  color: var(--text);
+}
+/* a short phone: the figure of the land needs the place of the ribbon */
+@media (max-height: 700px) {
+  .home .ribbon {
+    display: none;
+  }
+}
+/* the face of a world, round */
+.w-face {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.92), 0 4px 10px rgba(6, 10, 34, 0.35);
+}
+/* behind the map, the album, the settings: the land, out of focus */
+.backdrop .bd-soft {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.backdrop .bd-soft.on {
+  opacity: 1;
+}
+.backdrop.at-soft > * {
+  display: none;
+}
+.backdrop.at-soft > .bd-soft {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.backdrop.at-soft > .bd-veil {
+  display: block;
+  background: rgba(8, 11, 32, 0.56);
+}
+html[data-theme='light'] .backdrop.at-soft > .bd-veil {
+  background: rgba(255, 255, 255, 0.34);
+}
+.soft-land #under,
+.soft-land #clay,
+.soft-land #board {
+  visibility: hidden;
+}
+.soft-land .screen.solid {
+  background: none;
+  --card: rgba(14, 19, 48, 0.62);
+  --line: rgba(255, 255, 255, 0.13);
+}
+html[data-theme='light'].soft-land .screen.solid {
+  --card: rgba(255, 255, 255, 0.76);
+  --line: rgba(22, 28, 60, 0.1);
+  --muted: #4a5470;
+}
+html[data-theme='dark'].soft-land .screen.solid {
+  --muted: #b4bfe2;
 }
 .w-meta {
   display: flex;

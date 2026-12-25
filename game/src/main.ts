@@ -28,7 +28,7 @@ import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
-import { sceneryUrl, showScenery } from './scenery'; // 2.1 // 2.0: journey
+import { sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
 import { DAILY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
@@ -333,6 +333,7 @@ class Game {
     });
 
     window.addEventListener('resize', () => {
+      this.ui.placeLand(); // 3.0
       this.layout();
       if (this.ui.current === 'home') this.homeDemo(); // 2.1: more or less room for the demo picture
     });
@@ -418,6 +419,7 @@ class Game {
     const snow = this.ui.snowEl;
     const p = this.play;
     let key = '';
+    let soft = false;
     if (scr === 'game' && p) {
       const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : winterDay(p.day) ? WINTER_THEME : DAILY_THEME; // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
@@ -432,6 +434,8 @@ class Game {
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'home');
+      softScenery(bd, th.id, mode); // 3.0: the colour of the ground under the picture
+      this.ui.placeLand();
       this.backdropFx.want(false);
     } else if (scr === 'card') {
       // 3.0: a musical card stands in the landscape of its occasion.
@@ -444,9 +448,15 @@ class Game {
       if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint[mode], 18);
       this.backdropFx.want(true);
     } else {
-      bd.classList.add('hidden');
+      // 3.0: map, album, daily challenge, settings, statistics: over the landscape, out of focus.
+      const th = scr === 'daily' ? (winterDay(this.today()) ? WINTER_THEME : DAILY_THEME) : scr === 'album' ? PICTURE_THEME : themeOf(worldOf(this.store.data.level));
+      soft = softScenery(bd, th.id, mode);
+      bd.style.background = soft ? `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})` : '';
+      bd.classList.toggle('hidden', !soft);
       this.backdropFx.want(false);
     }
+    bd.classList.toggle('at-soft', soft);
+    document.documentElement.classList.toggle('soft-land', soft);
     if (scr !== 'card') bd.classList.remove('at-card'); // 3.0
     if (scr !== 'game') { // 3.0: the way from board to board ends here
       this.strip.hide();
@@ -847,19 +857,14 @@ class Game {
     this.screenFx();
     this.view.setInteractive(false);
     this.layout();
-    this.homeDemo(true);
+    this.homeDemo();
     window.setTimeout(() => this.nativeCalm(), 700); // 2.0.1 NATIVE
   }
 
-  /**
-   * 2.1: between the title and the buttons a picture paints itself (see PictureDemo): the poster of the
-   * game, in full colours, or nothing at all when there is no room for it.
-   */
-  private homeDemo(restart = false): void {
-    const roomy = this.ui.insets().roomy;
-    this.view.setDim(roomy ? 1 : 0);
-    if (!roomy) this.pics.demo.stop();
-    else if (restart || !this.pics.demo.running) this.pics.demo.start();
+  /** 3.0: the land of the world with its figure stands above the cards (ui.ts placeLand), so no board plays there any more. */
+  private homeDemo(): void {
+    this.view.setDim(0);
+    this.pics.demo.stop();
   }
 
   private stopAttract(): void {

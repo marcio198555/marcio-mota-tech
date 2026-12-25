@@ -157,6 +157,7 @@ export class UI {
     $(this.root, '#hud-top').classList.toggle('hidden', !game);
     $(this.root, '#hud-bottom').classList.toggle('hidden', !game);
     if (!game) this.banner(null);
+    if (screen === 'home') this.placeLand(); // 3.0
   }
 
   /** Heights of the two bars, so the board can be laid out between them. */
@@ -218,6 +219,18 @@ export class UI {
     bind('#a-stats', () => this.h.openStats());
     bind('#a-rush', () => this.h.openRush());
     bind('#a-missions', () => this.h.openMissions());
+    this.placeLand();
+  }
+
+  /** 3.0: the land of the world is a stage above the cards: its figure stands right on top of them (css/journey.css). */
+  placeLand(): void {
+    const cards = this.root.querySelector('#scr-home .home-actions') as HTMLElement | null;
+    const H = this.root.clientHeight;
+    if (!cards || !H || this.screen !== 'home') return;
+    const y = cards.getBoundingClientRect().top - this.root.getBoundingClientRect().top;
+    const s = this.backdropEl.style;
+    s.setProperty('--cut', `${Math.round(y)}px`);
+    s.setProperty('--ground', `${Math.round(H - y - 14)}px`);
   }
 
   private header(title: string): string {

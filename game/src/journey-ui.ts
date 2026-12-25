@@ -7,7 +7,7 @@ import { claimable, done, finished, MISSION_EMOJI } from './missions';
 import type { Save } from './store';
 import { cardColors, progressOf, themeOf, WORLD_SIZE, worldCount, worldOf } from './worlds';
 import type { WorldProgress } from './worlds';
-import { sceneryThumb } from './scenery'; // 2.1
+import { sceneryFace, sceneryThumb } from './scenery'; // 2.1
 
 const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -31,17 +31,18 @@ export function mapHtml(s: Save): string {
   const n = worldCount(s);
   for (let w = 1; w <= n; w++) {
     const p = progressOf(w, s);
-    const side = ['l', 'c', 'r', 'c'][(w - 1) % 4];
-    const body = `${sceneryThumb(p.theme.id, s.settings.theme)}<span class="w-emoji">${p.open ? p.theme.emoji : '🔒'}</span>
+    // 3.0: the land itself is the card; a world that is still closed shows what waits there, and at which level
+    const next = !p.open && w > 1 && progressOf(w - 1, s).open;
+    const body = `<span class="w-land">${sceneryThumb(p.theme.id, s.settings.theme)}${p.open ? '' : `<i class="w-lock">${ICON.lock}</i>`}</span>
 <span class="w-txt"><small>${esc(t('journey.world.num', { n: w }))}</small><b>${esc(worldName(w))}</b>${
       p.open
         ? `<span class="w-meta">${esc(t('journey.done', { n: p.done, t: WORLD_SIZE }))} · <i class="w-star">${ICON.star}</i>${p.stars}/${WORLD_SIZE * 3}</span>${bar(p.done, WORLD_SIZE)}`
-        : `<span class="w-meta">${esc(t('journey.locked'))}</span>`
+        : `<span class="w-meta" aria-label="${esc(t('journey.locked'))}">${esc(t('home.level', { n: p.first }))}</span>${next ? bar(progressOf(w - 1, s).done, WORLD_SIZE) : ''}`
     }</span>`;
-    out += `<div class="wrow ${side}">${
+    out += `<div class="wrow">${
       p.open
         ? `<button class="wcard${p.current ? ' cur' : ''}${p.complete ? ' full' : ''}" data-w="${w}" style="${colorsStyle(p, s)}">${body}</button>`
-        : `<div class="wcard locked" data-lock="${w}" style="${colorsStyle(p, s)}">${body}</div>`
+        : `<div class="wcard locked${next ? ' next' : ''}" data-lock="${w}" style="${colorsStyle(p, s)}">${body}</div>`
     }</div>`;
   }
   return `<div class="wmap">${out}</div>`;
@@ -64,12 +65,14 @@ export function worldHtml(s: Save, w: number): string {
   )}</small><b>${esc(worldName(w))}</b><span class="w-meta">${esc(t('journey.done', { n: p.done, t: WORLD_SIZE }))} · <i class="w-star">${ICON.star}</i>${p.stars}/${WORLD_SIZE * 3}</span></span></div><div class="tiles">${tiles}</div>`;
 }
 
-/** Hero card of the home screen: the world the player is in, progress and the Play button. */
+/** Card of the home screen under the land of the world: progress, the world that waits behind it (3.0), and the Play button. */
 export function heroHtml(s: Save): string {
   const w = worldOf(s.level);
   const p = progressOf(w, s);
-  return `<div class="hero" style="${colorsStyle(p, s)}">${sceneryThumb(p.theme.id, s.settings.theme)}
-  <div class="hero-top"><span class="w-emoji">${p.theme.emoji}</span><span class="w-txt"><small>${esc(t('journey.world.num', { n: w }))}</small><b>${esc(worldName(w))}</b></span><span class="hero-count">${p.done}/${WORLD_SIZE}</span></div>
+  const after = progressOf(w + 1, s).theme;
+  return `<div class="hero" style="${colorsStyle(p, s)}">
+  <div class="hero-top"><span class="w-txt"><small>${esc(t('journey.world.num', { n: w }))}</small><b>${esc(worldName(w))}</b></span><span class="hero-count">${p.done}/${WORLD_SIZE}</span>
+  <span class="hero-next">${sceneryFace(after.id, s.settings.theme) ?? `<span class="w-emoji">${after.emoji}</span>`}<i>${ICON.lock}</i></span></div>
   ${bar(p.done, WORLD_SIZE)}
   <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: s.level }))}</small></span></button>
 </div>`;

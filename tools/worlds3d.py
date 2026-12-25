@@ -11,13 +11,15 @@ if src:
         world, light = re.match(r'(.+)-(day|night)-still', os.path.basename(f)).groups(); name = world + ('-day' if light == 'day' else ''); im = Image.open(f).convert('RGB')
         im.resize((1080, 2160), Image.LANCZOS).save(f'{W}/{name}.webp', quality=88, method=6)
         if im.width >= 2160: os.makedirs(f'{W}/4k', exist_ok=True); im.save(f'{W}/4k/{name}.webp', quality=84, method=6)  # for screens with more than 1200 pixels across
-        old = Image.open(f'{W}/t/{name}.webp').size; k = im.width / old[0]; h = int(old[1] * k); top = int((im.height - h) * .62)
-        im.crop((0, top, im.width, top + h)).resize(old, Image.LANCZOS).save(f'{W}/t/{name}.webp', quality=84, method=6)
         d = f.replace('-still.webp', '-still-depth.webp')
         if os.path.exists(d): Image.open(d).convert('L').resize((360, 720), Image.LANCZOS).save(f'{W}/d/{name}.webp', quality=88, method=6)
     for f in sorted(glob.glob(f'{src}/*.mp4')):
         world, light = re.match(r'(.+)-(day|night)\.mp4', os.path.basename(f)).groups(); name = world + ('-day' if light == 'day' else '')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-an', '-vf', 'scale=720:1440:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '23', '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p', '-g', '30', '-movflags', '+faststart', f'{W}/{name}.mp4'], check=True)
+# small pictures for the map: the ground of every world with its figure, twice as wide as high (scenery.ts knows where the faces are)
+for f in sorted(glob.glob(f'{W}/*.webp')):
+    im = Image.open(f).convert('RGB'); low = int(im.height * .985)
+    im.crop((0, low - im.width // 2, im.width, low)).resize((720, 360), Image.LANCZOS).save(f'{W}/t/{os.path.basename(f)}', quality=82, method=6)
 films = sorted(os.path.basename(f)[:-4] for f in glob.glob(f'{W}/*.mp4')); fine = sorted(os.path.basename(f)[:-5] for f in glob.glob(f'{W}/4k/*.webp')); deep = sorted(os.path.basename(f)[:-5] for f in glob.glob(f'{W}/d/*.webp'))
 q = lambda a: '[' + ', '.join(f"'{x}'" for x in a) + ']'
 open(f'{ROOT}/game/src/films-list.ts', 'w').write(f'''// Written by tools/worlds3d.py: the films of the worlds that are in assets/worlds.

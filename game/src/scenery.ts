@@ -22,6 +22,73 @@ export function sceneryThumb(id: string, mode: 'dark' | 'light'): string {
   return `<img class="w-scene" src="assets/worlds/t/${id}${mode === 'light' ? '-day' : ''}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
 }
 
+/** 3.0: where the figure of a world has its face on the small picture (0 to 1), and how much of its width the face takes. */
+const FACE: Record<string, readonly [number, number, number]> = {
+  daily: [0.5, 0.66, 0.42],
+  desert: [0.175, 0.44, 0.22],
+  forest: [0.215, 0.46, 0.25],
+  glacier: [0.535, 0.82, 0.19],
+  lagoon: [0.22, 0.52, 0.34],
+  meadow: [0.31, 0.49, 0.26],
+  ocean: [0.645, 0.42, 0.28],
+  volcano: [0.235, 0.53, 0.25],
+};
+
+/** 3.0: the figure of a world as a round portrait; null when the world has none yet (then its emoji). */
+export function sceneryFace(id: string, mode: 'dark' | 'light'): string | null {
+  const f = FACE[id];
+  if (!f) return null;
+  const z = 1 / f[2];
+  const x = (0.5 - f[0] * z) / (1 - z);
+  const y = (0.5 - (f[1] * z) / 2) / (1 - z / 2);
+  const pc = (v: number) => `${Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10}%`;
+  return `<i class="w-face" style="background-image:url(assets/worlds/t/${id}${mode === 'light' ? '-day' : ''}.webp);background-size:${Math.round(z * 100)}% auto;background-position:${pc(x)} ${pc(y)}"></i>`;
+}
+
+/** 3.0: behind the map, the album, the settings...: the landscape very softly out of focus, painted once on a small canvas (no work while scrolling). */
+export function softScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'): boolean {
+  if (lite()) return false;
+  let c = box.querySelector('canvas.bd-soft') as HTMLCanvasElement | null;
+  if (!c) {
+    c = document.createElement('canvas');
+    c.className = 'bd-soft';
+    c.width = 60;
+    c.height = 120;
+    box.prepend(c);
+  }
+  const url = `assets/worlds/${id}${mode === 'light' ? '-day' : ''}.webp`;
+  if (c.dataset.url === url) return true;
+  c.dataset.url = url;
+  box.style.removeProperty('--soil');
+  c.classList.remove('on');
+  const canvas = c;
+  const big = new Image();
+  big.decoding = 'async';
+  big.onload = () => {
+    if (canvas.dataset.url !== url) return;
+    // in steps: a phone that reads only a few pixels for a very small copy would show spots
+    const mid = document.createElement('canvas');
+    mid.width = 240;
+    mid.height = 480;
+    const m = mid.getContext('2d');
+    const g = canvas.getContext('2d');
+    if (!m || !g) return;
+    m.imageSmoothingQuality = g.imageSmoothingQuality = 'high';
+    m.drawImage(big, 0, 0, 240, 480);
+    if ('filter' in g) g.filter = 'blur(1.4px)';
+    g.drawImage(mid, -2, -2, 64, 124);
+    canvas.classList.add('on');
+    // the colour of its ground, for what lies below the picture on the home screen
+    m.drawImage(big, 0, big.naturalHeight * 0.95, big.naturalWidth, big.naturalHeight * 0.05, 0, 0, 8, 8);
+    const d = m.getImageData(0, 0, 8, 8).data;
+    const sum = [0, 0, 0];
+    for (let i = 0; i < 256; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k] / 64;
+    box.style.setProperty('--soil', `rgb(${sum.map(Math.round).join(',')})`);
+  };
+  big.src = url;
+  return true;
+}
+
 /** Shows the landscape of a world behind the board, or behind the home screen (where the cards stand on its ground). */
 export function showScenery(box: HTMLElement, id: string, mode: 'dark' | 'light', place: 'game' | 'home'): void {
   box.classList.toggle('at-home', place === 'home');
