@@ -7,10 +7,10 @@
 <meta name="description" content="%%t.description%%">
 <link rel="canonical" href="%%url%%">
 %%alternates%%
-<meta name="theme-color" content="#0B1026">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#3FB4E3">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fletch">
@@ -21,7 +21,7 @@
 <meta property="og:image" content="%%base%%/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="%%t.demo_label%%">
+<meta property="og:image:alt" content="%%w.h1flat%%">
 <meta name="twitter:card" content="summary_large_image">%%preload%%
 <style>%%css%%</style>
 <script>document.documentElement.classList.add('js')</script>
@@ -30,60 +30,89 @@
 <body>
 <div class="suggest" id="suggest" dir="auto" hidden><p></p><a></a><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <script>%%suggest%%</script>
-<header class="top">
-  <a class="brand" href="%%path%%"><img src="/play/assets/ui/logo.webp" width="120" height="50" alt="Fletch"></a>
-  <details class="langs" id="langs">
-    <summary aria-label="%%t.languages%%: %%t.name%%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>%%h.name%%</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-    <ul style="--rows:%%rows%%">%%menu%%</ul>
-  </details>
-</header>
+<div class="hero">
+  <picture>
+    <source media="(min-aspect-ratio: 1/1)" srcset="/img/hero/wide-1600.webp 1600w, /img/hero/wide-2560.webp 2560w" sizes="max(100vw, 205vh)">
+    <img class="art" src="/img/hero/tall-1080.webp" srcset="/img/hero/tall-720.webp 720w, /img/hero/tall-1080.webp 1080w, /img/hero/tall-1440.webp 1440w" sizes="max(100vw, 57vh)" width="1080" height="1920" alt="" fetchpriority="high">
+  </picture>
+  <header class="top">
+    <a class="brand" href="%%path%%"><img src="/play/assets/ui/logo.webp" width="120" height="50" alt="Fletch"></a>
+    <details class="langs" id="langs">
+      <summary aria-label="%%t.languages%%: %%t.name%%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>%%h.name%%</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <ul style="--rows:%%rows%%">%%menu%%</ul>
+    </details>
+  </header>
+  <div class="say">
+    <h1>%%w.h1%%</h1>
+    <a class="play" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><span>%%h.play%%</span></a>
+    <p>%%h.play_note%%</p>
+  </div>
+  <a class="app" href="%%store%%"><img src="/img/icon-192.png" width="48" height="48" alt=""><span><b>%%h.app%%</b><small>%%h.app_note%%</small></span></a>
+</div>
 <main>
-  <section class="hero">
-    <h1>%%h.h1%%</h1>
-    <div class="demo" id="demo" data-tap="%%t.demo_tap%%" data-blocked="%%t.demo_blocked%%" data-pause="%%t.demo_pause%%" data-resume="%%t.demo_resume%%"%%pictures%%>
-      <div class="stage"><canvas role="img" aria-label="%%t.demo_label%%"></canvas><noscript><img src="/img/board.svg" width="640" height="600" alt="%%t.demo_label%%"></noscript></div>
-      <p class="under"><span data-say aria-live="polite">%%h.demo_tap%%</span><button type="button" aria-label="%%t.demo_pause%%"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button></p>
+  <section class="music">
+    <div class="text">
+      <h2>%%w.music%%</h2>
+      <p>%%w.lead%%</p>
+      <p>%%w.music_text%%</p>
     </div>
-    <div class="go">
-      <a class="play" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><span>%%h.play%%</span></a>
-      <p>%%h.play_note%%</p>
-      <a class="app" href="%%store%%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13.5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2"/><path d="M16 3v7"/><path d="m13 7.2 3 3 3-3"/></svg><span><b>%%h.app%%</b><small>%%h.app_note%%</small></span></a>
-    </div>
-    <p class="lead">%%h.lead%%</p>
+    <div class="frame"><video muted loop playsinline preload="none" width="540" height="960" poster="/media/music.webp" data-src="/media/music.mp4" aria-label="%%w.lead_flat%%"></video></div>
   </section>
 
-  <div class="shots" tabindex="0" role="group" aria-label="%%t.video_title%%">%%shots%%</div>
+  <section class="toys">
+    <div class="text">
+      <h2>%%w.toys%%</h2>
+      <p>%%w.toys_text%%</p>
+    </div>
+    <video muted loop playsinline preload="none" width="720" height="1044" poster="/media/toys-v.webp" data-src="/media/toys-v.mp4" data-wide="/media/toys-h.mp4" data-wide-poster="/media/toys-h.webp" aria-hidden="true"></video>
+  </section>
+
+  <section class="worlds">
+    <div class="text">
+      <h2>%%w.worlds%%</h2>
+      <p>%%w.worlds_text%%</p>
+    </div>
+    <ul class="strip" tabindex="0" aria-label="%%w.worlds_flat%%">%%lands%%</ul>
+  </section>
+
+  <section class="card">
+    <img src="/img/cards/birthday.jpg" width="1200" height="630" loading="lazy" alt="">
+    <div class="text">
+      <h2>%%w.card%%</h2>
+      <p>%%w.card_text%%</p>
+      <a class="soft" href="/card/">%%w.make%%</a>
+    </div>
+  </section>
 
   <section class="why">
-    <i class="ar ar-t"></i><i class="ar ar-r"></i><i class="ar ar-b"></i><i class="ar ar-l"></i>
     <h2>%%h.why_title%%</h2>
     <div class="four">
-      <div><h3>%%h.why1_title%%</h3><p>%%h.why1_text%%</p></div>
-      <div><h3>%%h.why2_title%%</h3><p>%%h.why2_text%%</p></div>
-      <div><h3>%%h.why3_title%%</h3><p>%%h.why3_text%%</p></div>
-      <div><h3>%%h.why4_title%%</h3><p>%%h.why4_text%%</p></div>
+      <div><img src="/img/toys/owl.webp" width="120" height="120" loading="lazy" alt=""><h3>%%h.why1_title%%</h3><p>%%h.why1_text%%</p></div>
+      <div><img src="/img/toys/turtle.webp" width="120" height="120" loading="lazy" alt=""><h3>%%h.why2_title%%</h3><p>%%h.why2_text%%</p></div>
+      <div><img src="/img/toys/bee.webp" width="120" height="120" loading="lazy" alt=""><h3>%%h.why3_title%%</h3><p>%%h.why3_text%%</p></div>
+      <div><img src="/img/toys/gift.webp" width="120" height="120" loading="lazy" alt=""><h3>%%h.why4_title%%</h3><p>%%h.why4_text%%</p></div>
     </div>
   </section>
 
   <section class="more">
     <div class="film%%film%%" id="film">
       <h2>%%h.video_title%%</h2>
-      <a class="poster" href="https://www.youtube.com/watch?v=%%video%%" data-video="%%video%%"><img src="%%poster%%" width="640" height="640" loading="lazy" alt=""><span class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></span><b>%%h.video_play%%</b></a>
+      <a class="poster" href="https://www.youtube.com/watch?v=%%video%%" data-video="%%video%%"><img src="%%poster%%" width="1280" height="720" loading="lazy" alt=""><span class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg></span><b>%%h.video_play%%</b></a>
       <p>%%h.video_note%%</p>
     </div>
     <div class="faq">
       <h2>%%h.faq_title%%</h2>
-      <h3>%%h.q1%%</h3><p>%%h.a1%%</p>
-      <h3>%%h.q2%%</h3><p>%%h.a2%%</p>
-      <h3>%%h.q3%%</h3><p>%%h.a3%%</p>
-      <h3>%%h.q4%%</h3><p>%%h.a4%%</p>
+      <details open><summary>%%h.q1%%</summary><p>%%h.a1%%</p></details>
+      <details><summary>%%h.q2%%</summary><p>%%h.a2%%</p></details>
+      <details><summary>%%h.q3%%</summary><p>%%h.a3%%</p></details>
+      <details><summary>%%h.q4%%</summary><p>%%h.a4%%</p></details>
     </div>
   </section>
 
   <section class="end">
-    <p class="figs" aria-hidden="true">%%figs%%</p>
     <h2>%%h.end_title%%</h2>
     <a class="play" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><span>%%h.play%%</span></a>
+    <p class="figs" aria-hidden="true">%%figs%%</p>
   </section>
 </main>
 <footer>

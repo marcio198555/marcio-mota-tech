@@ -11,7 +11,9 @@ the game (game/build.sh site). What comes out:
     .well-known/assetlinks.json        lets the Android app open the play links
     404.html robots.txt sitemap.xml .nojekyll app-ads.txt favicon.ico img/ fonts/
 
-A new language: its texts in site/texts.json and site/captions.json, its pictures (tools/site_shots.py), one line in
+3.0: headings and long texts come from the store and the game (tools/site_words.py -> site/words30.json), the font of the
+headings is one small file per language (tools/site_fonts.py), pictures and loops come from tools/site_media.py.
+A new language: its texts in site/texts.json and words30.json, its font, one line in
 site/config.json ("also" lists other tags it serves, "dir" says rtl; the order there is the order of the menu). All
 that lists languages follows. The build stops when a text or a picture is missing. Two signs in texts.json say where
 a line may end: "|" allows it (headings in Japanese and Chinese have no spaces), "~" is a space that keeps two words
@@ -28,19 +30,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-from site_shots import SHOTS
-
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / 'site'
 GAME = ROOT / 'game'
 OUT = ROOT / 'site-dist'
 ESBUILD = GAME / 'node_modules/.bin/esbuild'
-#: Most a landing page may weigh with everything it loads (the video comes only when asked for).
-PAGE_LIMIT = 150_000
-#: The font of the headings, and the texts written in it.
-FONT = 'fonts/poppins-700.woff2'
-DISPLAY = ('h1', 'play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_title', 'video_title',
-           'faq_title', 'q1', 'q2', 'q3', 'q4', 'end_title', 'lost_title')
+#: Most a landing page may weigh before anybody scrolls (page, font, great picture on a phone).
+PAGE_LIMIT = 420_000
+#: 3.0: the worlds in their order, and those that look best by night (site/static/media/lands, tools/site_media.py).
+WORLDS = ('meadow', 'lagoon', 'desert', 'forest', 'glacier', 'volcano', 'ocean', 'neon', 'zen', 'space', 'autumn', 'aurora', 'reef', 'peaks', 'jungle', 'blossom', 'storm', 'candy', 'crystal', 'rainbow')
 #: Thai has no spaces between words. Browsers look for the words in a dictionary, which cuts these ones in two.
 WHOLE = {'th': re.compile('ลูกศร|กระดาน|ออนไลน์|ออฟไลน์|ติดตั้ง|มือถือ|คำตอบ|ข้างหน้า|ถูกต้อง|ความคืบหน้า|หน้าจอโฮม|ต่อเมื่อ|ภาพซ่อน|เด็ดขาด|ทีละส่วน|สวิตเซอร์แลนด์')}
 
@@ -74,13 +72,6 @@ def write(name, content):
     path.write_bytes(content if isinstance(content, bytes) else content.encode())
 
 
-def own_font(text):
-    """Does the font have every letter of the headings? If not, all of them take the bold font of the device:
-    two fonts inside one word look like a mistake."""
-    have = set((SITE / 'font-chars.txt').read_text(encoding='utf-8')) | {' ', '\u00a0'}
-    return all(set(flat(text[k])) <= have for k in DISPLAY)
-
-
 def flat(value, may='', keep=' '):
     """A text without its two signs for line breaks, or with something else in their place."""
     return value.replace('|', may).replace('~', keep)
@@ -103,9 +94,8 @@ def check_texts(texts, languages):
         empty = [k for k, v in texts[code].items() if not v.strip()]
         if empty:
             fail(f'{code}: empty texts: {", ".join(empty)}')
-        for n in SHOTS:
-            if not (SITE / f'static/img/shots/{code}-{n}.webp').exists():
-                fail(f'site/static/img/shots/{code}-{n}.webp is missing: tools/site_shots.py makes it')
+        if not (SITE / f'static/fonts/h-{code}.woff2').exists():
+            fail(f'site/static/fonts/h-{code}.woff2 is missing: tools/site_fonts.py makes it')
 
 
 def last_change():
@@ -160,9 +150,10 @@ def landing(cfg, texts, css, js):
     languages = cfg['languages']
     page = (SITE / 'page.html').read_text(encoding='utf-8')
     suggest = esbuild(SITE / 'suggest.js')
-    emblem = (SITE / 'emblem.svg').read_text(encoding='utf-8').strip()
-    boards = json.loads((SITE / 'boards.json').read_text(encoding='utf-8'))
-    captions = json.loads((SITE / 'captions.json').read_text(encoding='utf-8'))
+    words30 = json.loads((SITE / 'words30.json').read_text(encoding='utf-8'))
+    for world in WORLDS:
+        if not (SITE / f'static/media/lands/{world}.webp').exists():
+            fail(f'site/static/media/lands/{world}.webp is missing: tools/site_media.py makes it')
 
     alternates = [f'<link rel="alternate" hreflang="{l["hreflang"]}" href="{base}{l["path"]}">' for l in languages.values()]
     alternates.append(f'<link rel="alternate" hreflang="x-default" href="{base}/">')
@@ -170,7 +161,7 @@ def landing(cfg, texts, css, js):
     # Offer of another language (suggest.js) and the words of the 404 page, by language tag.
     offers = {c.lower(): [l['path'], texts[c]['suggest'], texts[c]['suggest_go'], texts[c]['close']] for c, l in languages.items()}
     words = {c.lower(): [l['path'], *(flat(texts[c][k], '\u200b', '\u00a0') for k in ('lost_title', 'lost_text', 'play', 'lost_home')),
-                         l.get('dir', 'ltr'), '' if own_font(texts[c]) else 'plain'] for c, l in languages.items()}
+                         l.get('dir', 'ltr'), ''] for c, l in languages.items()}
     for c, l in languages.items():
         for tag in l.get('also', []):
             offers[tag.lower()] = words[tag.lower()] = c.lower()
@@ -178,7 +169,10 @@ def landing(cfg, texts, css, js):
     for code, lang in languages.items():
         text = {k: html.escape(flat(v)) for k, v in texts[code].items()}
         url = base + lang['path']
-        own = own_font(texts[code])
+        w = words30[code]
+        # 3.0: a heading has two lines, where the store pictures end them too
+        lines = lambda v: '<br>'.join(html.escape(x) for x in v.split('\n'))
+        flat30 = lambda v: html.escape(v.replace('\n', '' if code in ('ja', 'zh-cn', 'zh-tw') else ' '), quote=True)
 
         def links(tag):
             out = []
@@ -204,20 +198,18 @@ def landing(cfg, texts, css, js):
             'video': html.escape(cfg['video']['id']),
             'poster': html.escape(cfg['video']['poster']),
             'film': ' tall' if cfg['video'].get('vertical') else '',
-            'emblem': emblem,
             'menu': links(('<li>', '</li>')),
             'rows': str((len(languages) + 1) // 2),
             'footlangs': links(('', '')),
-            'pictures': ''.join(f' data-{b["id"]}="{text["demo_" + b["id"]]}"' for b in boards),
-            'jsonld': script(jsonld(cfg, texts[code], url, code)),
-            # 2.1: pictures of the game in this language, and some of its figures.
-            'shots': ''.join(f'<img src="/img/shots/{code}-{n}.webp" width="270" height="480" loading="lazy" alt="{html.escape(captions[code][n - 1].replace(chr(10), chr(32)))}">' for n in SHOTS),
-            'figs': ''.join(f'<img src="/play/assets/pics/t/{k}.webp" width="96" height="96" loading="lazy" alt="">' for k in ('fox', 'whale', 'panda', 'unicorn', 'rocket', 'owl', 'bee', 'heart')),
+            'jsonld': script(jsonld(cfg, {**texts[code], 'description': texts[code]['description']}, url, code)),
+            'w.h1': lines(w['h1']), 'w.h1flat': flat30(w['h1']), 'w.lead': html.escape(w['lead']), 'w.lead_flat': html.escape(w['lead'], quote=True), 'w.make': html.escape(w['make']),
+            **{f'w.{k}': lines(w[k][0]) for k in ('music', 'toys', 'worlds', 'card')}, **{f'w.{k}_text': html.escape(w[k][1]) for k in ('music', 'toys', 'worlds', 'card')}, 'w.worlds_flat': flat30(w['worlds'][0]),
+            'lands': ''.join(f'<li><img src="/media/lands/{k}.webp" width="480" height="800" loading="lazy" decoding="async" alt=""><p class="names">{html.escape(name)}</p></li>' for k, name in zip(WORLDS, w['names'])),
+            'figs': ''.join(f'<img src="/img/toys/{k}.webp" width="150" height="150" loading="lazy" alt="">' for k in ('penguin', 'unicorn', 'fox', 'heart', 'panda', 'whale', 'rocket')),
             'css': css,
             'js': js,
-            # A language whose letters are not in the font keeps the letters of the device everywhere, and does not load the font.
-            'font': '' if own else ' class="plain"',
-            'preload': f'\n<link rel="preload" href="/{FONT}" as="font" type="font/woff2" crossorigin>' if own else '',
+            'font': '',
+            'preload': f'\n<link rel="preload" href="/fonts/h-{code}.woff2" as="font" type="font/woff2" crossorigin>\n<style>@font-face{{font-family:Head;font-weight:800;font-display:swap;src:url(/fonts/h-{code}.woff2) format("woff2")}}</style>',
         }
         values['suggest'] = fill(suggest.replace('"%%languages%%"', '%%languages%%'), {**values, 'languages': script(offers)})
         write(lang['path'].strip('/') + '/index.html' if lang['path'] != '/' else 'index.html', fill(page, values))
@@ -225,7 +217,7 @@ def landing(cfg, texts, css, js):
     lost = (SITE / '404.html').read_text(encoding='utf-8')
     write('404.html', fill(lost, {
         **{'t.' + k: html.escape(flat(v)) for k, v in texts['en'].items()},
-        'css': css, 'emblem': emblem, 'words': script(words),
+        'css': css, 'words': script(words),
     }))
 
 
@@ -344,15 +336,11 @@ def report(cfg):
     for path in sorted(OUT.rglob('*')):
         if path.is_file() and path.suffix in ('.html', '.webmanifest', '.xml', '.json') and re.search(r'%%[\w.]+%%', path.read_text(encoding='utf-8')):
             fail(f'{path.relative_to(ROOT)} still has a place to fill')
-    drawings = sum(packed(OUT / n) for n in ('img/icon.svg', cfg['video']['poster'].lstrip('/'), 'favicon.ico'))
     for code, lang in cfg['languages'].items():
         page = OUT / lang['path'].strip('/') / 'index.html'
-        font = packed(OUT / FONT) if 'rel="preload"' in page.read_text(encoding='utf-8') else 0
-        shots = sum(packed(OUT / f'img/shots/{code}-{n}.webp') for n in SHOTS)
-        size = packed(page) + drawings + font
-        print(f'{lang["path"]:<8} {page.stat().st_size / 1000:6.1f} kB, {size / 1000:5.1f} kB to download with its drawings{" and font" if font else ""}, '
-              f'{shots / 1000:5.1f} kB of pictures when they come into view')
-        if page.stat().st_size + drawings + font > PAGE_LIMIT:
+        size = packed(page) + packed(OUT / f'fonts/h-{code}.woff2') + packed(OUT / 'img/hero/tall-1080.webp') + packed(OUT / 'play/assets/ui/logo.webp')
+        print(f'{lang["path"]:<8} {page.stat().st_size / 1000:6.1f} kB, {size / 1000:5.1f} kB before anybody scrolls')
+        if size > PAGE_LIMIT:
             fail(f'{lang["path"]} is heavier than {PAGE_LIMIT / 1000:.0f} kB')
     play = OUT / 'play/index.html'
     print(f'/play/   {play.stat().st_size / 1000:6.1f} kB, {packed(play) / 1000:5.1f} kB to download')

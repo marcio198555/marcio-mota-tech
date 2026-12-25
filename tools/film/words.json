@@ -189,5 +189,17 @@
   "card": "FlbiElnvYMc",
   "font": "'Rounded'",
   "file": "MPLUSRounded1c-Black.ttf"
+ },
+ "none": {
+  "code": "en",
+  "locale": "en-US",
+  "a": [],
+  "b": [],
+  "c": [],
+  "c2": [],
+  "d": [],
+  "free": "Free on Google Play",
+  "card": "FlbiElnvYMc",
+  "sub": "Arrow Escape Puzzle"
  }
 }

@@ -1,0 +1,882 @@
+{
+ "id": {
+  "h1": "Bebaskan panah,\nbangunkan mainan",
+  "lead": "Setiap panah ingin keluar. Ketuk satu panah dan ia akan terbang keluar papan, asalkan tidak ada yang menghalangi jalannya. Setiap panah memainkan nada berikutnya dari lagu yang kamu kenal. Dan saat papan kosong, sebuah mainan 3D sungguhan bangun, menari, dan bernyanyi.",
+  "short": "Puzzle panah bermusik: bebaskan panah, bangunkan mainan 3D. Bisa offline.",
+  "make": "Buat kartu",
+  "names": [
+   "Sabana",
+   "Laguna",
+   "Gurun",
+   "Hutan",
+   "Gletser",
+   "Kawah Api",
+   "Samudra",
+   "Kota Neon",
+   "Taman Zen",
+   "Angkasa",
+   "Gugur",
+   "Aurora",
+   "Karang",
+   "Puncak",
+   "Rimba",
+   "Sakura",
+   "Badai",
+   "Negeri Permen",
+   "Kristal",
+   "Pelangi"
+  ],
+  "music": [
+   "Setiap panah\nmemainkan nada",
+   "34 melodi terkenal, dari Für Elise sampai Jingle Bells: ketukan demi ketukan, kamulah yang memainkan lagunya."
+  ],
+  "toys": [
+   "60 mainan yang\nmenari dan bernyanyi",
+   "Selesaikan gambar tersembunyi, lalu mainannya bangun, menari, dan bernyanyi. Putar dengan jarimu, gelitik, kumpulkan semuanya."
+  ],
+  "worlds": [
+   "Jelajahi\ndunia 3D",
+   "Masing-masing dibuka dengan film animasi kecil, dan siang berubah menjadi malam mengikuti jammu."
+  ],
+  "card": [
+   "Kirim kartu\nmusik",
+   "Kirim nama temanmu yang ditulis dengan panah: kartunya terbuka di browser apa pun dan langsung berbunyi, tanpa aplikasi."
+  ]
+ },
+ "de": {
+  "h1": "Befreie die Pfeile,\nweck das Spielzeug",
+  "lead": "Jeder Pfeil will raus. Tippe einen an und er fliegt vom Spielfeld, solange ihm nichts im Weg steht. Jeder Pfeil spielt die nächsten Töne eines Liedes, das du kennst. Und ist das Feld leer, wacht ein Spielzeug in echtem 3D auf, tanzt und singt.",
+  "short": "Pfeil-Puzzle mit Musik: Befreie die Pfeile, weck das 3D-Spielzeug. Offline.",
+  "make": "Karte machen",
+  "names": [
+   "Wiese",
+   "Lagune",
+   "Wüste",
+   "Wald",
+   "Gletscher",
+   "Vulkan",
+   "Ozean",
+   "Neonstadt",
+   "Zen-Garten",
+   "Weltraum",
+   "Herbst",
+   "Polarlicht",
+   "Riff",
+   "Gipfel",
+   "Dschungel",
+   "Kirschblüte",
+   "Gewitter",
+   "Süßland",
+   "Kristall",
+   "Regenbogen"
+  ],
+  "music": [
+   "Jeder Pfeil\nspielt einen Ton",
+   "34 berühmte Melodien, von Für Elise bis Jingle Bells: Mit jedem Tippen spielst du das Lied weiter."
+  ],
+  "toys": [
+   "60 Spielzeuge\ntanzen und singen",
+   "Mal ein verstecktes Bild fertig, und das Spielzeug wacht auf, tanzt und singt. Dreh es mit dem Finger, kitzle es, sammle alle."
+  ],
+  "worlds": [
+   "Reise durch\nWelten in 3D",
+   "Jede beginnt mit einem kleinen Trickfilm, und mit deiner Uhr wird aus Tag Nacht."
+  ],
+  "card": [
+   "Verschick eine\nMusikkarte",
+   "Schick Freunden ihren Namen aus Pfeilen: Die Karte öffnet sich in jedem Browser und spielt sofort, ganz ohne App."
+  ]
+ },
+ "en": {
+  "h1": "Free the arrows,\nwake up the toys",
+  "lead": "Every arrow wants out. Tap one and it flies off the board, as long as nothing stands in its way. Every arrow plays the next notes of a song you know. And when the board is empty, a clay toy in real 3D wakes up, dances and sings.",
+  "short": "Arrow puzzle with music: free the arrows, wake up the 3D toys. Plays offline.",
+  "make": "Make a card",
+  "names": [
+   "Meadow",
+   "Lagoon",
+   "Desert",
+   "Forest",
+   "Glacier",
+   "Volcano",
+   "Ocean",
+   "Neon City",
+   "Zen Garden",
+   "Space",
+   "Autumn",
+   "Aurora",
+   "Coral Reef",
+   "Peaks",
+   "Jungle",
+   "Blossom",
+   "Storm",
+   "Candy Land",
+   "Crystal",
+   "Rainbow"
+  ],
+  "music": [
+   "Every arrow\nplays a note",
+   "34 famous melodies, from Für Elise to Jingle Bells: tap by tap, you play the song."
+  ],
+  "toys": [
+   "60 toys that\ndance and sing",
+   "Finish a hidden picture and its toy wakes up, dances and sings. Turn it with your finger, tickle it, collect them all."
+  ],
+  "worlds": [
+   "Travel through\nworlds in 3D",
+   "Each one opens with a little animated film, and day turns into night with your clock."
+  ],
+  "card": [
+   "Send a friend\na musical card",
+   "Send a friend their name written in arrows: the card opens in any browser and plays at once, no app needed."
+  ]
+ },
+ "es": {
+  "h1": "Libera las flechas,\ndespierta los juguetes",
+  "lead": "Todas las flechas quieren salir. Toca una y sale volando del tablero, siempre que nada se interponga en su camino. Cada flecha toca las siguientes notas de una canción que conoces. Y cuando el tablero queda vacío, un juguete en 3D real se despierta, baila y canta.",
+  "short": "Puzle de flechas con música: libera las flechas y despierta juguetes en 3D.",
+  "make": "Hacer una tarjeta",
+  "names": [
+   "Pradera",
+   "Laguna",
+   "Desierto",
+   "Bosque",
+   "Glaciar",
+   "Volcán",
+   "Océano",
+   "Ciudad neón",
+   "Jardín zen",
+   "Espacio",
+   "Otoño",
+   "Aurora",
+   "Arrecife",
+   "Cumbres",
+   "Selva",
+   "Cerezos",
+   "Tormenta",
+   "Dulcelandia",
+   "Cristal",
+   "Arcoíris"
+  ],
+  "music": [
+   "Cada flecha\ntoca una nota",
+   "34 melodías famosas, de Para Elisa a Jingle Bells: toque a toque, la canción la tocas tú."
+  ],
+  "toys": [
+   "60 juguetes que\nbailan y cantan",
+   "Termina una imagen oculta y su juguete se despierta, baila y canta. Gíralo con el dedo, hazle cosquillas, colecciónalos todos."
+  ],
+  "worlds": [
+   "Viaja por\nmundos en 3D",
+   "Cada uno se abre con una pequeña película de animación, y el día se hace noche con tu reloj."
+  ],
+  "card": [
+   "Envía una tarjeta\nmusical",
+   "Envía a un amigo su nombre escrito con flechas: la tarjeta se abre en cualquier navegador y suena al momento, sin instalar nada."
+  ]
+ },
+ "fr": {
+  "h1": "Libère les flèches,\nréveille les jouets",
+  "lead": "Chaque flèche veut sortir. Touche-la et elle s'envole du plateau, à condition que rien ne lui barre la route. Chaque flèche joue la suite d'un air que tu connais. Et quand le plateau est vide, un jouet en vraie 3D se réveille, danse et chante.",
+  "short": "Puzzle de flèches en musique : libère les flèches, réveille les jouets en 3D.",
+  "make": "Faire une carte",
+  "names": [
+   "Prairie",
+   "Lagon",
+   "Désert",
+   "Forêt",
+   "Glacier",
+   "Volcan",
+   "Océan",
+   "Ville néon",
+   "Jardin zen",
+   "Espace",
+   "Automne",
+   "Aurore",
+   "Récif",
+   "Sommets",
+   "Jungle",
+   "Cerisiers",
+   "Orage",
+   "Confiserie",
+   "Cristal",
+   "Arc-en-ciel"
+  ],
+  "music": [
+   "Chaque flèche\njoue une note",
+   "34 airs célèbres, de La Lettre à Élise à Vive le vent : flèche après flèche, c'est toi qui joues le morceau."
+  ],
+  "toys": [
+   "60 jouets qui\ndansent et chantent",
+   "Termine une image cachée : son jouet se réveille, danse et chante. Fais-le tourner avec ton doigt, chatouille-le, collectionne-les tous."
+  ],
+  "worlds": [
+   "Voyage dans\ndes mondes en 3D",
+   "Chacun s'ouvre avec un petit film d'animation, et le jour devient nuit selon ton horloge."
+  ],
+  "card": [
+   "Envoie une carte\nmusicale",
+   "Envoie à un ami son prénom écrit en flèches : la carte s'ouvre dans n'importe quel navigateur et se joue tout de suite, sans rien installer."
+  ]
+ },
+ "it": {
+  "h1": "Libera le frecce,\nsveglia i giocattoli",
+  "lead": "Ogni freccia vuole uscire. Toccane una e vola via dalla griglia, purché niente le sbarri la strada. Ogni freccia suona le note successive di una canzone che conosci. E quando la griglia è vuota, un giocattolo in vero 3D si sveglia, balla e canta.",
+  "short": "Puzzle di frecce in musica: libera le frecce, sveglia i giocattoli in 3D.",
+  "make": "Crea un biglietto",
+  "names": [
+   "Prato",
+   "Laguna",
+   "Deserto",
+   "Foresta",
+   "Ghiacciaio",
+   "Vulcano",
+   "Oceano",
+   "Città neon",
+   "Giardino zen",
+   "Spazio",
+   "Autunno",
+   "Aurora",
+   "Barriera",
+   "Vette",
+   "Giungla",
+   "Ciliegi",
+   "Temporale",
+   "Dolcezze",
+   "Cristallo",
+   "Arcobaleno"
+  ],
+  "music": [
+   "Ogni freccia\nsuona una nota",
+   "34 melodie famose, da Per Elisa a Jingle Bells: tocco dopo tocco, la canzone la suoni tu."
+  ],
+  "toys": [
+   "60 giocattoli che\nballano e cantano",
+   "Completa un'immagine nascosta e il suo giocattolo si sveglia, balla e canta. Giralo con il dito, fagli il solletico, collezionali tutti."
+  ],
+  "worlds": [
+   "Viaggia in\nmondi 3D",
+   "Ognuno si apre con un piccolo film d'animazione, e il giorno diventa notte con il tuo orologio."
+  ],
+  "card": [
+   "Manda una cartolina\nmusicale",
+   "Manda a un amico il suo nome scritto con le frecce: la cartolina si apre in qualsiasi browser e suona subito, senza installare nulla."
+  ]
+ },
+ "nl": {
+  "h1": "Bevrijd de pijlen,\nwek het speelgoed",
+  "lead": "Elke pijl wil eruit. Tik er een aan en hij vliegt van het bord, zolang er niets in de weg staat. Elke pijl speelt de volgende noten van een liedje dat je kent. En als het bord leeg is, wordt een speeltje in echt 3D wakker, danst en zingt.",
+  "short": "Pijlenpuzzel met muziek: bevrijd de pijlen, wek het 3D-speelgoed. Offline.",
+  "make": "Kaart maken",
+  "names": [
+   "Weide",
+   "Lagune",
+   "Woestijn",
+   "Bos",
+   "Gletsjer",
+   "Vulkaan",
+   "Oceaan",
+   "Neonstad",
+   "Zentuin",
+   "Heelal",
+   "Herfst",
+   "Poollicht",
+   "Koraalrif",
+   "Bergen",
+   "Jungle",
+   "Bloesem",
+   "Onweer",
+   "Snoepland",
+   "Kristal",
+   "Regenboog"
+  ],
+  "music": [
+   "Elke pijl\nspeelt een noot",
+   "34 beroemde melodieën, van Für Elise tot Jingle Bells: tik voor tik speel jij het lied."
+  ],
+  "toys": [
+   "60 speeltjes die\ndansen en zingen",
+   "Maak een verborgen plaatje af en het speeltje wordt wakker, danst en zingt. Draai het met je vinger, kietel het, verzamel ze allemaal."
+  ],
+  "worlds": [
+   "Reis door\nwerelden in 3D",
+   "Elke wereld opent met een klein animatiefilmpje, en met je klok wordt dag nacht."
+  ],
+  "card": [
+   "Stuur een\nmuzikale kaart",
+   "Stuur een vriend zijn naam in pijlen: de kaart opent in elke browser en speelt meteen, zonder app."
+  ]
+ },
+ "pl": {
+  "h1": "Uwolnij strzałki,\nobudź zabawki",
+  "lead": "Każda strzałka chce się wydostać. Dotknij jej, a odleci z planszy, o ile nic nie stoi jej na drodze. Każda strzałka gra kolejne nuty piosenki, którą znasz. A gdy plansza jest pusta, budzi się zabawka w prawdziwym 3D, tańczy i śpiewa.",
+  "short": "Muzyczna łamigłówka: uwolnij strzałki, obudź zabawki 3D. Działa offline.",
+  "make": "Zrób kartkę",
+  "names": [
+   "Łąka",
+   "Laguna",
+   "Pustynia",
+   "Las",
+   "Lodowiec",
+   "Wulkan",
+   "Ocean",
+   "Miasto neonów",
+   "Ogród zen",
+   "Kosmos",
+   "Jesień",
+   "Zorza",
+   "Rafa",
+   "Szczyty",
+   "Dżungla",
+   "Kwiat wiśni",
+   "Burza",
+   "Słodka kraina",
+   "Kryształ",
+   "Tęcza"
+  ],
+  "music": [
+   "Każda strzałka\ngra nutę",
+   "34 słynne melodie, od Dla Elizy po Jingle Bells: dotyk po dotyku to ty grasz piosenkę."
+  ],
+  "toys": [
+   "60 zabawek, które\ntańczą i śpiewają",
+   "Ukończ ukryty obrazek, a zabawka obudzi się, zatańczy i zaśpiewa. Obracaj ją palcem, łaskocz, zbierz wszystkie."
+  ],
+  "worlds": [
+   "Podróżuj przez\nświaty w 3D",
+   "Każdy zaczyna się krótkim filmem animowanym, a dzień zmienia się w noc razem z twoim zegarem."
+  ],
+  "card": [
+   "Wyślij muzyczną\nkartkę",
+   "Wyślij znajomemu jego imię ułożone ze strzałek: kartka otwiera się w każdej przeglądarce i od razu gra, bez instalowania."
+  ]
+ },
+ "pt": {
+  "h1": "Liberta as setas,\nacorda os brinquedos",
+  "lead": "Todas as setas querem sair. Toca numa e ela voa para fora do tabuleiro, desde que nada lhe barre o caminho. Cada seta toca as notas seguintes de uma canção que conheces. E quando o tabuleiro fica vazio, um brinquedo em 3D verdadeiro acorda, dança e canta.",
+  "short": "Puzzle de setas com música: liberta as setas e acorda os brinquedos em 3D.",
+  "make": "Fazer um postal",
+  "names": [
+   "Campo",
+   "Lagoa",
+   "Deserto",
+   "Floresta",
+   "Glaciar",
+   "Vulcão",
+   "Oceano",
+   "Cidade neon",
+   "Jardim zen",
+   "Espaço",
+   "Outono",
+   "Aurora",
+   "Recife",
+   "Picos",
+   "Selva",
+   "Cerejeiras",
+   "Tempestade",
+   "Doçaria",
+   "Cristal",
+   "Arco-íris"
+  ],
+  "music": [
+   "Cada seta\ntoca uma nota",
+   "34 melodias famosas, de Für Elise a Jingle Bells: toque a toque, és tu que tocas a canção."
+  ],
+  "toys": [
+   "60 brinquedos que\ndançam e cantam",
+   "Termina uma imagem escondida e o brinquedo acorda, dança e canta. Roda-o com o dedo, faz-lhe cócegas, coleciona-os todos."
+  ],
+  "worlds": [
+   "Viaja por\nmundos em 3D",
+   "Cada um abre com um pequeno filme de animação, e o dia torna-se noite com o teu relógio."
+  ],
+  "card": [
+   "Envia um postal\nmusical",
+   "Envia a um amigo o nome dele escrito em setas: o postal abre em qualquer navegador e toca logo, sem instalar nada."
+  ]
+ },
+ "vi": {
+  "h1": "Giải thoát mũi tên,\nđánh thức đồ chơi",
+  "lead": "Mũi tên nào cũng muốn thoát ra. Chạm vào một mũi tên và nó sẽ bay khỏi bàn chơi, miễn là không có gì cản đường. Mỗi mũi tên chơi những nốt tiếp theo của một bài hát bạn quen. Và khi bàn chơi trống, một món đồ chơi 3D thật sự sẽ thức dậy, nhảy múa và hát.",
+  "short": "Giải đố mũi tên có nhạc: giải thoát mũi tên, đánh thức đồ chơi 3D. Offline.",
+  "make": "Làm thiệp",
+  "names": [
+   "Đồng cỏ",
+   "Đầm phá",
+   "Sa mạc",
+   "Rừng thông",
+   "Sông băng",
+   "Núi lửa",
+   "Biển cả",
+   "Phố neon",
+   "Vườn thiền",
+   "Vũ trụ",
+   "Mùa thu",
+   "Cực quang",
+   "Rạn san hô",
+   "Đỉnh núi",
+   "Rừng rậm",
+   "Hoa anh đào",
+   "Giông bão",
+   "Xứ kẹo ngọt",
+   "Pha lê",
+   "Cầu vồng"
+  ],
+  "music": [
+   "Mỗi mũi tên\nlà một nốt nhạc",
+   "34 giai điệu nổi tiếng, từ Für Elise đến Jingle Bells: từng cú chạm, chính bạn chơi bài hát."
+  ],
+  "toys": [
+   "60 món đồ chơi\nbiết nhảy và hát",
+   "Hoàn thành một bức tranh ẩn, món đồ chơi sẽ thức dậy, nhảy múa và hát. Xoay bằng ngón tay, cù lét, sưu tập tất cả."
+  ],
+  "worlds": [
+   "Du hành qua\nthế giới 3D",
+   "Mỗi thế giới mở ra bằng một đoạn phim hoạt hình nhỏ, và ngày chuyển thành đêm theo đồng hồ của bạn."
+  ],
+  "card": [
+   "Gửi tấm thiệp\nâm nhạc",
+   "Gửi cho bạn bè tên của họ viết bằng mũi tên: thiệp mở được trong mọi trình duyệt và phát nhạc ngay, không cần cài ứng dụng."
+  ]
+ },
+ "tr": {
+  "h1": "Okları kurtar,\noyuncakları uyandır",
+  "lead": "Her ok dışarı çıkmak ister. Bir oka dokun; önünde engel yoksa tahtadan uçup gider. Her ok, bildiğin bir şarkının sonraki notalarını çalar. Tahta boşaldığında ise gerçek 3D bir oyuncak uyanır, dans eder ve şarkı söyler.",
+  "short": "Müzikli ok bulmacası: okları serbest bırak, 3D oyuncakları uyandır.",
+  "make": "Kart yap",
+  "names": [
+   "Çayır",
+   "Lagün",
+   "Çöl",
+   "Orman",
+   "Buzul",
+   "Yanardağ",
+   "Okyanus",
+   "Neon Şehir",
+   "Zen Bahçesi",
+   "Uzay",
+   "Sonbahar",
+   "Kutup Işığı",
+   "Mercan",
+   "Zirveler",
+   "Cangıl",
+   "Kiraz Çiçeği",
+   "Fırtına",
+   "Şeker Diyarı",
+   "Kristal",
+   "Gökkuşağı"
+  ],
+  "music": [
+   "Her ok\nbir nota çalar",
+   "Für Elise'den Jingle Bells'e 34 ünlü melodi: her dokunuşta şarkıyı sen çalarsın."
+  ],
+  "toys": [
+   "Dans edip şarkı\nsöyleyen 60 oyuncak",
+   "Gizli bir resmi tamamla; oyuncağı uyanır, dans eder ve şarkı söyler. Parmağınla döndür, gıdıkla, hepsini topla."
+  ],
+  "worlds": [
+   "3D dünyalarda\nyolculuk",
+   "Her biri kısa bir animasyon filmiyle açılır ve saatine göre gündüz geceye döner."
+  ],
+  "card": [
+   "Müzikli bir\nkart gönder",
+   "Arkadaşına adını oklarla yazıp gönder: kart her tarayıcıda açılır ve hemen çalar, uygulama gerekmez."
+  ]
+ },
+ "ru": {
+  "h1": "Освободи стрелки,\nразбуди игрушки",
+  "lead": "Каждая стрелка хочет на свободу. Коснись стрелки — и она улетит с поля, если ей ничто не мешает. Каждая стрелка играет следующие ноты знакомой песни. А когда поле опустеет, просыпается игрушка в настоящем 3D: она танцует и поёт.",
+  "short": "Музыкальная головоломка: освободи стрелки, разбуди 3D-игрушки. Офлайн.",
+  "make": "Сделать открытку",
+  "names": [
+   "Луг",
+   "Лагуна",
+   "Пустыня",
+   "Лес",
+   "Ледник",
+   "Вулкан",
+   "Океан",
+   "Город неона",
+   "Сад камней",
+   "Космос",
+   "Осень",
+   "Сияние",
+   "Риф",
+   "Вершины",
+   "Джунгли",
+   "Сакура",
+   "Гроза",
+   "Сладкий край",
+   "Кристалл",
+   "Радуга"
+  ],
+  "music": [
+   "Каждая стрелка\nиграет ноту",
+   "34 знаменитые мелодии, от «К Элизе» до Jingle Bells: касание за касанием песню играешь ты."
+  ],
+  "toys": [
+   "60 игрушек\nпоют и танцуют",
+   "Закончи скрытую картинку — и её игрушка проснётся, станцует и споёт. Крути её пальцем, щекочи, собери все."
+  ],
+  "worlds": [
+   "Путешествуй\nпо 3D-мирам",
+   "Каждый открывается коротким мультфильмом, а день сменяется ночью по твоим часам."
+  ],
+  "card": [
+   "Отправь\nмузыкальную открытку",
+   "Отправь другу его имя из стрелок: открытка открывается в любом браузере и сразу играет, без установки."
+  ]
+ },
+ "uk": {
+  "h1": "Звільни стрілки,\nрозбуди іграшки",
+  "lead": "Кожна стрілка хоче на волю. Торкнися стрілки — і вона вилетить із поля, якщо їй ніщо не заважає. Кожна стрілка грає наступні ноти знайомої пісні. А коли поле спорожніє, прокидається іграшка у справжньому 3D: вона танцює і співає.",
+  "short": "Музична головоломка: звільни стрілки, розбуди 3D-іграшки. Офлайн.",
+  "make": "Зробити листівку",
+  "names": [
+   "Галявина",
+   "Лагуна",
+   "Пустеля",
+   "Ліс",
+   "Льодовик",
+   "Вулкан",
+   "Океан",
+   "Місто неону",
+   "Сад каменів",
+   "Космос",
+   "Осінь",
+   "Сяйво",
+   "Риф",
+   "Вершини",
+   "Джунглі",
+   "Сакура",
+   "Гроза",
+   "Солодкий край",
+   "Кристал",
+   "Веселка"
+  ],
+  "music": [
+   "Кожна стрілка\nграє ноту",
+   "34 відомі мелодії, від «До Елізи» до Jingle Bells: дотик за дотиком пісню граєш ти."
+  ],
+  "toys": [
+   "60 іграшок\nспівають і танцюють",
+   "Заверши приховану картинку — і її іграшка прокинеться, затанцює й заспіває. Крути її пальцем, лоскочи, збери всі."
+  ],
+  "worlds": [
+   "Мандруй\n3D-світами",
+   "Кожен відкривається коротким мультфільмом, а день змінюється ніччю за твоїм годинником."
+  ],
+  "card": [
+   "Надішли\nмузичну листівку",
+   "Надішли другові його ім'я зі стрілок: листівка відкривається в будь-якому браузері й одразу грає, без встановлення."
+  ]
+ },
+ "ar": {
+  "h1": "حرّر الأسهم\nوأيقظ الألعاب",
+  "lead": "كل سهم يريد الخروج. المس سهمًا فيطير خارج اللوحة، ما دام لا شيء يعترض طريقه. كل سهم يعزف النغمات التالية من أغنية تعرفها. وعندما تخلو اللوحة، تستيقظ لعبة ثلاثية الأبعاد حقيقية وترقص وتغني.",
+  "short": "لغز أسهم مع الموسيقى: حرّر الأسهم وأيقظ ألعابًا ثلاثية الأبعاد. بلا إنترنت.",
+  "make": "صنع بطاقة",
+  "names": [
+   "المرج",
+   "البحيرة",
+   "الصحراء",
+   "الغابة",
+   "الجليد",
+   "البركان",
+   "المحيط",
+   "مدينة النيون",
+   "حديقة الهدوء",
+   "الفضاء",
+   "الخريف",
+   "الشفق القطبي",
+   "المرجان",
+   "القمم",
+   "الأدغال",
+   "أزهار الكرز",
+   "العاصفة",
+   "أرض الحلوى",
+   "الكريستال",
+   "قوس قزح"
+  ],
+  "music": [
+   "كل سهم\nيعزف نغمة",
+   "34 لحنًا مشهورًا، من «من أجل إليزا» إلى «جينغل بيلز»: لمسة بعد لمسة، أنت من يعزف الأغنية."
+  ],
+  "toys": [
+   "60 لعبة\nترقص وتغني",
+   "أكمل صورة مخفية فتستيقظ لعبتها وترقص وتغني. أدرها بإصبعك، دغدغها، واجمعها كلها."
+  ],
+  "worlds": [
+   "سافر عبر\nعوالم ثلاثية الأبعاد",
+   "يبدأ كل عالم بفيلم رسوم قصير، ويتحول النهار إلى ليل مع ساعتك."
+  ],
+  "card": [
+   "أرسل بطاقة\nموسيقية",
+   "أرسل إلى صديقك اسمه مكتوبًا بالأسهم: تُفتح البطاقة في أي متصفح وتعزف فورًا، دون تثبيت أي تطبيق."
+  ]
+ },
+ "hi": {
+  "h1": "तीरों को आज़ाद करो,\nखिलौनों को जगाओ",
+  "lead": "हर तीर बाहर निकलना चाहता है। किसी तीर पर टैप करें, और अगर उसके रास्ते में कुछ नहीं है तो वह उड़कर बोर्ड से बाहर निकल जाएगा। हर तीर किसी जाने-पहचाने गाने के अगले सुर बजाता है। और जब बोर्ड खाली हो जाता है, तो असली 3D खिलौना जागता है, नाचता है और गाता है।",
+  "short": "संगीत वाली तीर पहेली: तीर आज़ाद करें, 3D खिलौने जगाएँ। ऑफ़लाइन खेलें।",
+  "make": "कार्ड बनाएँ",
+  "names": [
+   "हरा मैदान",
+   "लैगून",
+   "रेगिस्तान",
+   "जंगल",
+   "ग्लेशियर",
+   "ज्वालामुखी",
+   "सागर",
+   "नियॉन सिटी",
+   "ज़ेन गार्डन",
+   "अंतरिक्ष",
+   "पतझड़",
+   "ध्रुवीय ज्योति",
+   "कोरल रीफ़",
+   "चोटियाँ",
+   "घना जंगल",
+   "फूलों की बहार",
+   "तूफ़ान",
+   "कैंडी लैंड",
+   "क्रिस्टल",
+   "इंद्रधनुष"
+  ],
+  "music": [
+   "हर तीर\nएक सुर बजाता है",
+   "Für Elise से Jingle Bells तक 34 मशहूर धुनें: हर टैप के साथ गाना आप बजाते हैं।"
+  ],
+  "toys": [
+   "60 खिलौने जो\nनाचते-गाते हैं",
+   "छिपी तस्वीर पूरी करें और उसका खिलौना जागकर नाचता-गाता है। उसे उँगली से घुमाएँ, गुदगुदी करें, सबको इकट्ठा करें।"
+  ],
+  "worlds": [
+   "3D दुनियाओं\nकी सैर",
+   "हर दुनिया एक छोटी एनिमेशन फ़िल्म से खुलती है, और आपकी घड़ी के साथ दिन रात में बदल जाता है।"
+  ],
+  "card": [
+   "म्यूज़िकल कार्ड\nभेजो",
+   "दोस्त को तीरों से लिखा उसका नाम भेजें: कार्ड किसी भी ब्राउज़र में खुलता है और तुरंत बजता है, ऐप की ज़रूरत नहीं।"
+  ]
+ },
+ "th": {
+  "h1": "ปล่อยลูกศร\nปลุกของเล่น",
+  "lead": "ลูกศรทุกอันอยากออกไป แตะลูกศรแล้วมันจะบินออกจากกระดาน ตราบใดที่ไม่มีอะไรขวางทาง ลูกศรแต่ละอันเล่นโน้ตถัดไปของเพลงที่คุณรู้จัก และเมื่อกระดานว่าง ของเล่น 3D จริงจะตื่นขึ้นมาเต้นและร้องเพลง",
+  "short": "เกมไขปริศนาลูกศรพร้อมดนตรี ปล่อยลูกศร ปลุกของเล่น 3D เล่นออฟไลน์ได้",
+  "make": "ทำ​การ์ด",
+  "names": [
+   "ทุ่งหญ้า",
+   "ลากูน",
+   "ทะเลทราย",
+   "ป่าสน",
+   "ธารน้ำแข็ง",
+   "ภูเขาไฟ",
+   "มหาสมุทร",
+   "เมืองนีออน",
+   "สวนเซน",
+   "อวกาศ",
+   "ใบไม้ร่วง",
+   "แสงเหนือ",
+   "แนวปะการัง",
+   "ยอดเขา",
+   "ป่าดงดิบ",
+   "ซากุระบาน",
+   "พายุ",
+   "แดนลูกกวาด",
+   "คริสตัล",
+   "สายรุ้ง"
+  ],
+  "music": [
+   "ลูกศรทุกดอก\nเล่นหนึ่งโน้ต",
+   "34 ทำนองดัง ตั้งแต่ Für Elise ถึง Jingle Bells แตะทีละครั้ง คุณคือคนบรรเลงเพลง"
+  ],
+  "toys": [
+   "60 ของเล่น\nเต้นและร้องเพลง",
+   "ทำภาพซ่อนให้สำเร็จ แล้วของเล่นจะตื่น เต้น และร้องเพลง หมุนด้วยนิ้ว จั๊กจี้มัน สะสมให้ครบ"
+  ],
+  "worlds": [
+   "ท่องไปใน\nโลก 3D",
+   "แต่ละโลกเปิดด้วยหนังแอนิเมชันสั้น ๆ และกลางวันเปลี่ยนเป็นกลางคืนตามนาฬิกาของคุณ"
+  ],
+  "card": [
+   "ส่งการ์ดดนตรี\nให้เพื่อน",
+   "ส่งชื่อเพื่อนที่เขียนด้วยลูกศร การ์ดเปิดได้ในทุกเบราว์เซอร์และเล่นเพลงทันที ไม่ต้องติดตั้งแอป"
+  ]
+ },
+ "ko": {
+  "h1": "화살표를 풀고\n장난감을 깨워요",
+  "lead": "모든 화살표는 밖으로 나가고 싶어 해요. 화살표를 탭하면 앞을 막는 것이 없는 한 보드 밖으로 날아가요. 화살표마다 누구나 아는 노래의 다음 음을 연주해요. 보드가 비면 진짜 3D 장난감이 깨어나 춤추고 노래해요.",
+  "short": "음악이 흐르는 화살표 퍼즐. 화살표를 풀고 3D 장난감을 깨워요. 오프라인 가능.",
+  "make": "카드 만들기",
+  "names": [
+   "초원",
+   "라군",
+   "사막",
+   "숲",
+   "빙하",
+   "화산",
+   "바다",
+   "네온 시티",
+   "젠 가든",
+   "우주",
+   "가을",
+   "오로라",
+   "산호초",
+   "산봉우리",
+   "정글",
+   "벚꽃",
+   "폭풍우",
+   "사탕 나라",
+   "크리스털",
+   "무지개"
+  ],
+  "music": [
+   "화살표마다\n음악이 돼요",
+   "'엘리제를 위하여'부터 '징글벨'까지 유명한 멜로디 34곡. 탭할 때마다 직접 노래를 연주해요."
+  ],
+  "toys": [
+   "춤추고 노래하는\n장난감 60개",
+   "숨은 그림을 완성하면 장난감이 깨어나 춤추고 노래해요. 손가락으로 돌리고, 간지럽히고, 모두 모아 보세요."
+  ],
+  "worlds": [
+   "3D 월드로\n떠나는 여행",
+   "월드마다 짧은 애니메이션으로 시작하고, 시계에 맞춰 낮이 밤으로 바뀌어요."
+  ],
+  "card": [
+   "음악 카드를\n보내 보세요",
+   "친구 이름을 화살표로 써서 보내세요. 어떤 브라우저에서든 열려 바로 연주되고, 앱은 필요 없어요."
+  ]
+ },
+ "ja": {
+  "h1": "矢印を外して\nおもちゃを起こそう",
+  "lead": "すべての矢印は外に出たがっています。矢印をタップすると、行く手をふさぐものがなければ、盤面の外へ飛んでいきます。矢印は1本ごとに、おなじみの曲のつづきを奏でます。そして盤面が空になると、本物の3Dのおもちゃが目を覚まし、踊って歌います。",
+  "short": "音楽が流れる矢印パズル。矢印を外して3Dのおもちゃを起こそう。オフライン対応。",
+  "make": "カードを作る",
+  "names": [
+   "草原",
+   "ラグーン",
+   "砂漠",
+   "森",
+   "氷河",
+   "火山",
+   "大海原",
+   "ネオンシティ",
+   "禅の庭",
+   "宇宙",
+   "紅葉",
+   "オーロラ",
+   "サンゴ礁",
+   "雪山",
+   "ジャングル",
+   "桜",
+   "嵐",
+   "お菓子の国",
+   "クリスタル",
+   "虹"
+  ],
+  "music": [
+   "矢印ごとに\n音が鳴る",
+   "「エリーゼのために」から「ジングルベル」まで名曲34曲。タップするたびに、あなたが曲を奏でます。"
+  ],
+  "toys": [
+   "歌って踊る\nおもちゃ60種類",
+   "かくし絵を完成させると、おもちゃが目を覚まして踊り、歌います。指で回したり、くすぐったり、全部集めよう。"
+  ],
+  "worlds": [
+   "3Dの世界を\n旅しよう",
+   "それぞれ短いアニメーションで幕を開け、時計に合わせて昼から夜へ変わります。"
+  ],
+  "card": [
+   "音楽カードを\n送ろう",
+   "友だちの名前を矢印で書いて送れます。どのブラウザでも開いてすぐに演奏、アプリは不要です。"
+  ]
+ },
+ "zh-cn": {
+  "h1": "解开箭头\n唤醒玩具",
+  "lead": "每支箭头都想逃出去。点一下箭头，只要前方没有阻挡，它就会飞出棋盘。每支箭头都会奏出你熟悉的歌曲的下几个音符。棋盘清空后，一个真 3D 玩具就会醒来，又唱又跳。",
+  "short": "会奏乐的箭头解谜：放飞箭头，唤醒 3D 玩具。可离线玩。",
+  "make": "做张贺卡",
+  "names": [
+   "草原",
+   "碧蓝海湾",
+   "沙漠",
+   "森林",
+   "冰川",
+   "火山",
+   "海洋",
+   "霓虹都市",
+   "禅意花园",
+   "太空",
+   "金秋",
+   "极光",
+   "珊瑚礁",
+   "雪峰",
+   "丛林",
+   "樱花",
+   "雷暴",
+   "糖果王国",
+   "水晶",
+   "彩虹"
+  ],
+  "music": [
+   "每支箭头\n都是音符",
+   "从《致爱丽丝》到《铃儿响叮当》，34 首名曲：一下一下点，歌就由你奏出来。"
+  ],
+  "toys": [
+   "60 个玩具\n能歌善舞",
+   "完成一幅隐藏图案，它的玩具就会醒来，又唱又跳。用手指转一转、挠一挠，把它们全部收集。"
+  ],
+  "worlds": [
+   "漫游\n3D 世界",
+   "每个世界都以一段小动画开场，并随着你的时钟由白天变成夜晚。"
+  ],
+  "card": [
+   "寄一张\n音乐贺卡",
+   "把朋友的名字用箭头写出来寄给他：任何浏览器都能打开，立刻演奏，无需安装应用。"
+  ]
+ },
+ "zh-tw": {
+  "h1": "解開箭頭\n喚醒玩具",
+  "lead": "每支箭頭都想逃出去。點一下箭頭，只要前方沒有阻擋，它就會飛出棋盤。每支箭頭都會奏出你熟悉的歌曲的下幾個音符。棋盤清空後，一個真 3D 玩具就會醒來，又唱又跳。",
+  "short": "會奏樂的箭頭解謎：放飛箭頭，喚醒 3D 玩具。可離線遊玩。",
+  "make": "做張賀卡",
+  "names": [
+   "草原",
+   "碧藍海灣",
+   "沙漠",
+   "森林",
+   "冰河",
+   "火山",
+   "海洋",
+   "霓虹都市",
+   "禪意花園",
+   "太空",
+   "楓紅",
+   "極光",
+   "珊瑚礁",
+   "雪峰",
+   "叢林",
+   "櫻花",
+   "暴風雨",
+   "糖果王國",
+   "水晶",
+   "彩虹"
+  ],
+  "music": [
+   "每支箭頭\n都是音符",
+   "從《給愛麗絲》到《聖誕鈴聲》，34 首名曲：一下一下點，歌就由你奏出來。"
+  ],
+  "toys": [
+   "60 個玩具\n能歌善舞",
+   "完成一幅隱藏圖案，它的玩具就會醒來，又唱又跳。用手指轉一轉、搔搔癢，把它們全部收集。"
+  ],
+  "worlds": [
+   "漫遊\n3D 世界",
+   "每個世界都以一段小動畫開場，並隨著你的時鐘由白天變成夜晚。"
+  ],
+  "card": [
+   "寄一張\n音樂賀卡",
+   "把朋友的名字用箭頭寫出來寄給他：任何瀏覽器都能開啟，立刻演奏，不必安裝應用程式。"
+  ]
+ }
+}

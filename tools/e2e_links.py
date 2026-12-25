@@ -29,9 +29,9 @@ PLAY = ONLINE + '/play/'
 LANGS = {c: l['path'] for c, l in CFG['languages'].items()}
 #: Pages in English only, without a list of languages in the sitemap.
 SINGLE = [PLAY, ONLINE + '/press/', ONLINE + '/made/']
-FONT = 'fonts/poppins-700.woff2'
-FONT_CHARS = set(open(os.path.join(ROOT, 'site', 'font-chars.txt'), encoding='utf-8').read()) | {' '}
-HEADINGS = ('h1', 'play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_title', 'video_title', 'faq_title', 'q1', 'q2', 'q3', 'q4', 'end_title')
+#: 3.0: words of the store on the home page, and one small font per language with the letters of its headings.
+WORDS30 = json.load(open(os.path.join(ROOT, 'site', 'words30.json'), encoding='utf-8'))
+HEADINGS = ('play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_title', 'video_title', 'faq_title', 'q1', 'q2', 'q3', 'q4', 'end_title')
 
 ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
@@ -49,7 +49,7 @@ AT_WIDTHS = """async (widths) => {
   await new Promise((r) => { f.onload = r; f.src = location.href + '?frame'; });
   const d = f.contentDocument, bad = [];
   for (const w of widths) { f.style.width = w + 'px';
-    const over = [...d.querySelectorAll('h1,h2,h3,p,a,summary,b,small,span')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.shots') && (r.right > w + 1 || r.left < -1); });
+    const over = [...d.querySelectorAll('h1,h2,h3,p,a,summary,b,small,span')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.strip') && (r.right > w + 1 || r.left < -1); });
     if (over.length || d.documentElement.scrollWidth > w) bad.push(w + ' ' + over.map((e) => e.textContent.trim().slice(0, 20))[0]); }
   return bad; }"""
 RATED = re.compile(r'aggregateRating|ratingValue|ratingCount|reviewCount|"review"', re.I)
@@ -72,9 +72,8 @@ def width(text):
     return sum(0 if unicodedata.category(c) in ('Mn', 'Me', 'Cf') else 2 if unicodedata.east_asian_width(c) in 'WF' else 1 for c in text)
 
 
-def own_font(code):
-    """Does the font of the site have every letter of the headings in this language?"""
-    return all(set(TEXTS[code][k]) <= FONT_CHARS for k in HEADINGS)
+def font_of(code):
+    return f'fonts/h-{code}.woff2'
 
 
 def share_words(code):
@@ -231,10 +230,13 @@ def part_site(_browser):
     weights = []
     for path in LANGS.values():
         page = read(path.strip('/') + '/index.html' if path != '/' else 'index.html')
-        weights.append(len(page.encode()) + sum(os.path.getsize(os.path.join(DIST, n)) for n in (FONT, 'favicon.ico', 'img/icon.svg', CFG['video']['poster'].lstrip('/'))))
-    shots = [os.path.getsize(os.path.join(DIST, 'img/shots', f'{c}-{n}.webp')) for c in LANGS for n in (1, 2, 3, 6)]
-    check(max(shots) < 60_000, f'{len(shots)} pictures of the game, four per language, none above 60 kB ({max(shots) // 1000} kB)')
-    check(max(weights) < 150_000, f'every landing page is under 150 kB with all it loads ({max(weights) // 1000} kB)')
+        code = [c for c, p in LANGS.items() if p == path][0]
+        weights.append(len(page.encode()) + sum(os.path.getsize(os.path.join(DIST, n)) for n in (font_of(code), 'favicon.ico', 'img/hero/tall-1080.webp', 'play/assets/ui/logo.webp')))
+    lands = [os.path.getsize(os.path.join(DIST, 'media/lands', n)) for n in os.listdir(os.path.join(DIST, 'media/lands'))]
+    check(max(lands) < 60_000 and len(lands) >= 20, f'{len(lands)} pictures of the worlds, none above 60 kB ({max(lands) // 1000} kB)')
+    loops = [os.path.getsize(os.path.join(DIST, 'media', n)) for n in ('music.mp4', 'toys-v.mp4', 'toys-h.mp4')]
+    check(max(loops) < 1_600_000, f'three short films, none above 1.6 MB ({max(loops) // 1000} kB)')
+    check(max(weights) < 420_000, f'every landing page is under 420 kB before anybody scrolls ({max(weights) // 1000} kB)')
     head = read('play/index.html').split('<style>')[0]
     for mark in ('<link rel="canonical" href="' + PLAY + '">', 'property="og:title"', 'property="og:image" content="' + ONLINE + '/img/og.jpg"', 'name="description"', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-capable"'):
         check(mark in head, 'head of the game page: ' + re.sub(r'[<>]', '', mark)[:60])
@@ -262,15 +264,15 @@ def part_landing(browser):
           dir: getComputedStyle(document.body).direction,
           families: [...new Set([...document.querySelectorAll('h1,h2,h3,.play')].map((e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g, '')))],
           glued: [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).letterSpacing.startsWith('-')).length,
-          shots: [...document.querySelectorAll('.shots img')].map((i) => i.getAttribute('src').split('/').pop() + ' ' + (i.alt.length > 5)),
+          lands: [...document.querySelectorAll('.strip li')].map((l) => l.textContent), sub: [...document.querySelectorAll('h1,h2')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim()),
           alternates: [...document.querySelectorAll('link[rel=alternate]')].map((l) => l.hreflang + ' ' + l.href),
           wide: document.documentElement.scrollWidth,
-          out: [...document.querySelectorAll('h1,h2,h3,p,a,summary')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.textContent.trim().slice(0, 30)),
+          out: [...document.querySelectorAll('h1,h2,h3,p,a,summary')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.strip') && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.textContent.trim().slice(0, 30)),
           play: [...document.querySelectorAll('a.play')].map((a) => a.pathname),
           store: document.querySelector('a.app').href, privacy: document.querySelector('footer p a').href,
           menu: [...document.querySelectorAll('.langs li a')].map((a) => a.pathname),
           ld: JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent),
-          font: [...document.fonts].some((f) => f.family.includes('Poppins') && f.status === 'loaded'), offer: !document.getElementById('suggest').hidden })""")
+          font: [...document.fonts].some((f) => f.family.includes('Head') && f.status === 'loaded'), offer: !document.getElementById('suggest').hidden })""")
         titles.add(facts['title'])
         wide = width(facts['title']), width(facts['description'])
         check(facts['lang'] == code and facts['title'] == t['title'] and 25 <= wide[0] <= 62 and 90 <= wide[1] <= 165 and facts['h1'] == 1,
@@ -282,10 +284,10 @@ def part_landing(browser):
               f'{code}: buttons, privacy and language menu')
         types = json.dumps([g['@type'] for g in facts['ld']['@graph']])
         check('VideoGame' in types and 'MobileApplication' in types and not RATED.search(json.dumps(facts['ld'])), f'{code}: structured data, no rating')
-        own = own_font(code)
-        check(facts['families'] == ['Poppins'] if own else 'Poppins' not in facts['families'] and len(facts['families']) == 1, f'{code}: all headings in one font, {facts["families"][0]}')
-        check(facts['font'] == own and (('/' + FONT) in v.asked) == own and not facts['offer'] and not v.outside, f'{code}: the font only where it is used, no offer of another language, nothing from other sites {v.outside or ""}')
-        check(facts['shots'] == [f'{code}-{n}.webp true' for n in (1, 2, 3, 6)], f'{code}: pictures of the game in this language')
+        w = WORDS30[code]
+        check(facts['families'] == ['Head'], f'{code}: all headings in one font {facts["families"]}')
+        check(facts['font'] and '/' + font_of(code) in v.asked and not facts['offer'] and not v.outside, f'{code}: its own small font, no offer of another language, nothing from other sites {v.outside or ""}')
+        check(facts['lands'] == w['names'] and [re.sub(r'\s', '', x) for x in facts['sub'][:5]] == [re.sub(r'\s', '', x) for x in (w['h1'], *(w[k][0] for k in ('music', 'toys', 'worlds', 'card')))], f'{code}: headings and the names of the 20 worlds')
         rtl = CFG['languages'][code].get('dir') == 'rtl'
         check(facts['dir'] == ('rtl' if rtl else 'ltr') and (not facts['glued'] or not rtl), f'{code}: written from {"right to left" if rtl else "left to right"}')
         v.page.click('#langs summary')
@@ -329,57 +331,28 @@ def part_landing(browser):
         check(not mixed, f'{code}: no heading mixes two fonts {mixed or ""}')
         v.close()
 
-    print('the living board')
+    print('the loops')
     v = Visitor(browser)
     page, ev = v.page, v.ev
-    page.goto(BASE + '/?debug')
-    page.wait_for_timeout(2600)
-    a = ev('__demo.state()')
-    check(a['auto'] and a['painted'] > 0, 'the board plays by itself and paints')
-    button = page.locator('.under button')
-    button.click()
+    state = "() => [...document.querySelectorAll('video')].map((v) => ({ src: v.src.split('/').pop(), paused: v.paused }))"
+    page.goto(BASE + '/')
+    page.wait_for_timeout(500)
+    check(ev(state) == [{'src': '', 'paused': True}] * 2 and not any(x.endswith('.mp4') for x in v.asked), 'no film is loaded before it comes into view')
+    page.evaluate("document.querySelector('.frame video').scrollIntoView({ block: 'center' })")
     page.wait_for_timeout(900)
-    b = ev('__demo.state()')
-    page.wait_for_timeout(1300)
-    check(not b['auto'] and ev('__demo.state()')['left'] == b['left'] and not ev('__demo.state()')['moving'], 'the pause button stops it')
-    check(button.get_attribute('aria-label') == TEXTS['en']['demo_resume'], 'and now offers to go on')
-    x, y = ev('__demo.blocked()')
-    page.touchscreen.tap(x, y)
-    page.wait_for_timeout(200)
-    check(page.inner_text('[data-say]') == TEXTS['en']['demo_blocked'] and ev('__demo.state()')['left'] == b['left'], 'a blocked arrow stays and the page says why')
-    x, y = ev('__demo.free()')
-    page.touchscreen.tap(x, y)
-    page.wait_for_timeout(1200)
-    c = ev('__demo.state()')
-    check(c['left'] == b['left'] - 1 and c['painted'] > b['painted'], 'a free arrow leaves and paints its cells')
-    guard = 60
-    while ev('__demo.state()')['left'] and guard:
-        guard -= 1
-        page.touchscreen.tap(*ev('__demo.free()'))
-        page.wait_for_timeout(60)
-    page.wait_for_timeout(1500)
-    check(ev('__demo.state()')['done'] and page.inner_text('[data-say]') == TEXTS['en']['demo_fox'] and ev("document.documentElement.classList.contains('painted')"),
-          'the visitor finishes the picture; the page takes its colours')
-    page.wait_for_timeout(4200)
-    check(ev('__demo.state()')['id'] != a['id'], 'the next picture follows')
-    ev('window.scrollTo(0, document.body.scrollHeight)')
-    page.wait_for_timeout(700)
-    button.evaluate('b => b.click()')
-    page.wait_for_timeout(300)
-    left = ev('__demo.state()')['left']
-    page.wait_for_timeout(1500)
-    check(ev('__demo.state()')['left'] == left, 'nothing plays while the board is out of sight')
+    a = ev(state)
+    check(a[0]['src'] == 'music.mp4' and any(x.endswith('/music.mp4') for x in v.asked), 'the board with the heart comes into view: its film is loaded')
+    page.evaluate("document.querySelector('.toys video').scrollIntoView({ block: 'center' })")
+    page.wait_for_timeout(900)
+    b = ev(state)
+    check(b[1]['src'] == 'toys-v.mp4' and b[0]['paused'], 'the choir comes into view, and the first film rests')
+    check(page.evaluate("[...document.querySelectorAll('.rise')].length > 6 && document.querySelector('.toys .text').classList.contains('in')"), 'what comes into view rises')
     v.close()
     v = Visitor(browser, reduced_motion='reduce')
-    v.page.goto(BASE + '/?debug')
-    v.page.wait_for_timeout(400)
-    a = v.ev('__demo.state()')
-    v.page.wait_for_timeout(1800)
-    b = v.ev('__demo.state()')
-    check(a == b and not b['moving'] and not v.page.is_visible('.under button'), 'with less motion asked for, nothing moves by itself')
-    v.page.touchscreen.tap(*v.ev('__demo.free()'))
-    v.page.wait_for_timeout(200)
-    check(v.ev('__demo.state()')['left'] == a['left'] - 1, 'and a tap still frees an arrow')
+    v.page.goto(BASE + '/')
+    v.page.evaluate("document.querySelector('.frame video').scrollIntoView({ block: 'center' })")
+    v.page.wait_for_timeout(700)
+    check(v.ev(state)[0]['src'] == '' and v.page.evaluate("document.querySelector('video').controls && getComputedStyle(document.querySelector('.worlds .text')).opacity === '1'"), 'with less motion asked for, nothing moves by itself')
     v.close()
 
     print('language offer')
@@ -395,7 +368,7 @@ def part_landing(browser):
     v.page.goto(BASE + '/fr/')
     v.page.click('#suggest a')
     v.page.wait_for_url(BASE + '/pt/')
-    check(v.page.inner_text('h1') == TEXTS['pt']['h1'] and not v.page.is_visible('#suggest'), 'a Brazilian visitor goes from French to Portuguese with one tap')
+    check(v.page.inner_text('h1') == WORDS30['pt']['h1'] and not v.page.is_visible('#suggest'), 'a Brazilian visitor goes from French to Portuguese with one tap')
     v.close()
     for tag, code in [(c, c) for c in LANGS if c != 'en'] + [('zh-TW', 'zh-tw'), ('zh-HK', 'zh-tw'), ('zh-Hant-MO', 'zh-tw'), ('zh-CN', 'zh-cn'), ('zh-SG', 'zh-cn'), ('zh-Hans-HK', 'zh-cn'), ('zh', 'zh-cn'), ('in-ID', 'id'), ('ar-EG', 'ar'), ('uk-UA', 'uk')]:
         if code not in LANGS:
@@ -456,7 +429,7 @@ def part_landing(browser):
     v = Visitor(browser, java_script_enabled=False)
     v.page.goto(BASE + '/es/')
     v.page.wait_for_timeout(300)
-    check(v.page.is_visible('h1') and v.page.is_visible('.hero a.play') and v.page.is_visible('.stage img') and not v.page.is_visible('.under') and not v.page.is_visible('#suggest'), 'without JavaScript: headline, button and a picture of the board')
+    check(v.page.is_visible('h1') and v.page.is_visible('.hero a.play') and v.page.is_visible('.art') and v.page.evaluate("getComputedStyle(document.querySelector('.worlds .text')).opacity === '1'") and not v.page.is_visible('#suggest'), 'without JavaScript: headline, button and a picture of the board')
     v.page.click('#langs summary')
     check(v.page.is_visible('.langs li a'), 'without JavaScript: the language menu opens')
     v.close()
@@ -475,7 +448,7 @@ def part_landing(browser):
           plain: document.documentElement.classList.contains('plain'), wide: document.documentElement.scrollWidth <= innerWidth })""")
         t = TEXTS[code]
         check(lost == {'lang': code, 'dir': CFG['languages'][code].get('dir', 'ltr'), 'title': t['lost_title'] + ' · Fletch', 'h1': t['lost_title'], 'text': t['lost_text'], 'play': t['play'],
-                       'home': t['lost_home'] + ' ' + path, 'plain': not own_font(code) or not set(t['lost_title']) <= FONT_CHARS, 'wide': True}, f'404 in {t["name"]}')
+                       'home': t['lost_home'] + ' ' + path, 'plain': False, 'wide': True}, f'404 in {t["name"]}')
     v.page.goto(BASE + '/play/L7-3-30')
     v.page.wait_for_url(BASE + '/play/')
     v.page.wait_for_timeout(500)
