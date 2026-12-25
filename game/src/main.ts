@@ -737,7 +737,7 @@ class Game {
   private tuneOf(kind: BoardKind, n: number, day: number, level: Level): Score | null {
     if (this.store.data.settings.melodies === false) return null;
     const arrows = level.arrows.length;
-    if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows);
+    if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, language());
     return arrange(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape), arrows);
   }
 
