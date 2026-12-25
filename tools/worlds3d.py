@@ -9,7 +9,8 @@ os.makedirs(f'{W}/d', exist_ok=True)
 if src:
     for f in sorted(glob.glob(f'{src}/*-still.webp')):
         world, light = re.match(r'(.+)-(day|night)-still', os.path.basename(f)).groups(); name = world + ('-day' if light == 'day' else ''); im = Image.open(f).convert('RGB')
-        im.resize((1080, 2160), Image.LANCZOS).save(f'{W}/{name}.webp', quality=86, method=6)
+        im.resize((1080, 2160), Image.LANCZOS).save(f'{W}/{name}.webp', quality=88, method=6)
+        if im.width >= 2160: os.makedirs(f'{W}/4k', exist_ok=True); im.save(f'{W}/4k/{name}.webp', quality=84, method=6)  # for screens with more than 1200 pixels across
         old = Image.open(f'{W}/t/{name}.webp').size; k = im.width / old[0]; h = int(old[1] * k); top = int((im.height - h) * .62)
         im.crop((0, top, im.width, top + h)).resize(old, Image.LANCZOS).save(f'{W}/t/{name}.webp', quality=84, method=6)
         d = f.replace('-still.webp', '-still-depth.webp')
@@ -17,11 +18,13 @@ if src:
     for f in sorted(glob.glob(f'{src}/*.mp4')):
         world, light = re.match(r'(.+)-(day|night)\.mp4', os.path.basename(f)).groups(); name = world + ('-day' if light == 'day' else '')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-an', '-vf', 'scale=720:1440:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '23', '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p', '-g', '30', '-movflags', '+faststart', f'{W}/{name}.mp4'], check=True)
-films = sorted(os.path.basename(f)[:-4] for f in glob.glob(f'{W}/*.mp4')); deep = sorted(os.path.basename(f)[:-5] for f in glob.glob(f'{W}/d/*.webp'))
+films = sorted(os.path.basename(f)[:-4] for f in glob.glob(f'{W}/*.mp4')); fine = sorted(os.path.basename(f)[:-5] for f in glob.glob(f'{W}/4k/*.webp')); deep = sorted(os.path.basename(f)[:-5] for f in glob.glob(f'{W}/d/*.webp'))
 q = lambda a: '[' + ', '.join(f"'{x}'" for x in a) + ']'
 open(f'{ROOT}/game/src/films-list.ts', 'w').write(f'''// Written by tools/worlds3d.py: the films of the worlds that are in assets/worlds.
 export const FILMS: readonly string[] = {q(films)};
 /** Worlds whose picture has a distance picture next to it (assets/worlds/d/<name>.webp): they have depth on the home screen. */
 export const DEEP: readonly string[] = {q(deep)};
+/** Worlds with a picture in 4K (assets/worlds/4k/<name>.webp, 2160 x 4320) for screens that can show it. */
+export const FINE: readonly string[] = {q(fine)};
 ''')
 print(len(films), 'films', len(deep), 'with depth', round(sum(os.path.getsize(f) for f in glob.glob(f'{W}/**/*', recursive=True) if os.path.isfile(f)) / 1e6, 1), 'MB in assets/worlds')
