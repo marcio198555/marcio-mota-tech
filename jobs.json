@@ -1,30 +1,30 @@
 [
  {
-  "job": "w_candy",
-  "name": "candy-day",
+  "job": "w_blossom",
+  "name": "blossom-day",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=day Q=.66667 SPP=24"
  },
  {
-  "job": "w_candy",
-  "name": "candy-day-still",
+  "job": "w_blossom",
+  "name": "blossom-day-still",
   "frames": "=125",
   "env": "LIGHT=day Q=2 SPP=48",
   "q": 92
  },
  {
-  "job": "w_candy",
-  "name": "candy-night",
+  "job": "w_blossom",
+  "name": "blossom-night",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=night Q=.66667 SPP=24"
  },
  {
-  "job": "w_candy",
-  "name": "candy-night-still",
+  "job": "w_blossom",
+  "name": "blossom-night-still",
   "frames": "=125",
   "env": "LIGHT=night Q=2 SPP=48",
   "q": 92
