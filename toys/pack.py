@@ -6,7 +6,7 @@ for j in jobs:
     n = j.get('name', j['job']); one = str(j['frames']).startswith('='); fs = sorted((f for f in glob.glob(f'{got}/*/{n}/[0-9]*.png')), key=lambda f: f[-8:]); rep.append(f'{n}: {len(fs)} of {1 if one else j["frames"]}')
     if not fs: continue
     if one:
-        im = Image.open(fs[0]); im.save(f'{res}/{n}.png') if im.mode == 'RGBA' or j.get('q') == 100 else im.convert('RGB').save(f'{res}/{n}.webp', quality=j.get('q', 92), method=6)
+        im = Image.open(fs[0]); im.save(f'{res}/{n}.png') if (im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] < 255) or j.get('q') == 100 else im.convert('RGB').save(f'{res}/{n}.webp', quality=j.get('q', 92), method=6)
         for d in glob.glob(f'{got}/*/{n}/depth.png'): Image.open(d).convert('L').save(f'{res}/{n}-depth.webp', quality=90, method=6)
         continue
     d = f'/tmp/{n}'; os.makedirs(d, exist_ok=True); [os.replace(f, f'{d}/{i:04d}.png') for i, f in enumerate(fs)]
