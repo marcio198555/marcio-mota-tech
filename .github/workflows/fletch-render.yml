@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       m: ${{ steps.p.outputs.m }}
+      side: ${{ steps.p.outputs.side }}
     steps:
       - uses: actions/checkout@v7
       - id: p
@@ -20,6 +21,7 @@ jobs:
           import json
           m = [dict(job=j['job'], name=j.get('name', j['job']), shard=s, of=j.get('shards', 1), frames=str(j['frames']), env=j.get('env', 'Q=1')) for j in json.load(open('jobs.json')) for s in range(j.get('shards', 1))]
           print('m=' + json.dumps({'include': m}))
+          print('side=' + str(max([j.get('side', 0) for j in json.load(open('jobs.json'))] or [0]) or 20))
           P
   render:
     needs: plan
@@ -27,7 +29,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: ${{ fromJSON(needs.plan.outputs.side) }}
       matrix: ${{ fromJSON(needs.plan.outputs.m) }}
     steps:
       - uses: actions/checkout@v7

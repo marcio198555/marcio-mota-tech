@@ -3,7 +3,7 @@ import glob, json, os, subprocess, sys
 from PIL import Image
 got, res = sys.argv[1], sys.argv[2]; jobs = json.load(open('jobs.json')); rep = []
 for j in jobs:
-    n = j.get('name', j['job']); one = str(j['frames']).startswith('='); fs = sorted((f for f in glob.glob(f'{got}/*/{n}/[0-9]*.png')), key=lambda f: f[-8:]); rep.append(f'{n}: {len(fs)} of {1 if one else j["frames"]}')
+    n = j.get('name', j['job']); one = str(j['frames']).startswith('='); fs = sorted((f for f in glob.glob(f'{got}/*/{n}/[0-9]*.png')), key=lambda f: f[-8:]); rep.append(f'{n}: {len(fs)} of {1 if one else j["frames"] if ":" not in str(j["frames"]) else int(str(j["frames"]).split(":")[1]) - int(str(j["frames"]).split(":")[0])}')
     if not fs: continue
     if one:
         im = Image.open(fs[0]); im.save(f'{res}/{n}.png') if (im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] < 255) or j.get('q') == 100 else im.convert('RGB').save(f'{res}/{n}.webp', quality=j.get('q', 92), method=6)

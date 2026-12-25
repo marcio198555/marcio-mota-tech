@@ -1,62 +1,155 @@
 [
  {
-  "job": "w_autumn",
-  "name": "autumn-day",
-  "frames": 126,
-  "shards": 10,
-  "crf": 17,
-  "env": "LIGHT=day Q=.66667 SPP=24"
+  "job": "w_candy",
+  "name": "candy-day-big",
+  "frames": "48:94",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
  },
  {
-  "job": "w_autumn",
-  "name": "autumn-day-still",
-  "frames": "=125",
-  "env": "LIGHT=day Q=2 SPP=48",
-  "q": 92
+  "job": "w_ocean",
+  "name": "ocean-day-big",
+  "frames": "33:79",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
  },
  {
-  "job": "w_autumn",
-  "name": "autumn-night",
-  "frames": 126,
-  "shards": 10,
-  "crf": 17,
-  "env": "LIGHT=night Q=.66667 SPP=24"
+  "job": "w_volcano",
+  "name": "volcano-night-big",
+  "frames": "45:91",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=night Q=1 SPP=26",
+  "side": 12
  },
  {
-  "job": "w_autumn",
-  "name": "autumn-night-still",
-  "frames": "=125",
-  "env": "LIGHT=night Q=2 SPP=48",
-  "q": 92
+  "job": "w_glacier",
+  "name": "glacier-day-big",
+  "frames": "40:86",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
  },
  {
-  "job": "w_aurora",
-  "name": "aurora-day",
-  "frames": 126,
-  "shards": 10,
-  "crf": 17,
-  "env": "LIGHT=day Q=.66667 SPP=24"
+  "job": "w_desert",
+  "name": "desert-day-big",
+  "frames": "50:96",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
  },
  {
-  "job": "w_aurora",
-  "name": "aurora-day-still",
-  "frames": "=125",
-  "env": "LIGHT=day Q=2 SPP=48",
-  "q": 92
+  "job": "w_space",
+  "name": "space-night-big",
+  "frames": "36:82",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=night Q=1 SPP=26",
+  "side": 12
  },
  {
-  "job": "w_aurora",
-  "name": "aurora-night",
-  "frames": 126,
-  "shards": 10,
-  "crf": 17,
-  "env": "LIGHT=night Q=.66667 SPP=24"
+  "job": "w_zen",
+  "name": "zen-day-big",
+  "frames": "48:94",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
  },
  {
-  "job": "w_aurora",
-  "name": "aurora-night-still",
-  "frames": "=125",
-  "env": "LIGHT=night Q=2 SPP=48",
-  "q": 92
+  "job": "w_rush",
+  "name": "rush-night-big",
+  "frames": "45:91",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=night Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "lagoon",
+  "name": "lagoon-day-big",
+  "frames": "27:73",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_newyear",
+  "name": "newyear-night-big",
+  "frames": "54:100",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=night Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_blossom",
+  "name": "blossom-day-big",
+  "frames": "56:102",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_forest",
+  "name": "forest-night-big",
+  "frames": "18:64",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=night Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_rainbow",
+  "name": "rainbow-day-big",
+  "frames": "58:104",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_daily",
+  "name": "daily-day-big",
+  "frames": "62:108",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_picture",
+  "name": "picture-day-big",
+  "frames": "36:82",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_neon",
+  "name": "neon-night-big",
+  "frames": "44:90",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=night Q=1 SPP=26",
+  "side": 12
+ },
+ {
+  "job": "w_meadow",
+  "name": "meadow-day-big",
+  "frames": "58:104",
+  "shards": 7,
+  "crf": 12,
+  "env": "LIGHT=day Q=1 SPP=26",
+  "side": 12
  }
 ]
