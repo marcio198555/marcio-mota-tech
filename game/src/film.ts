@@ -88,7 +88,7 @@ export function playFilm(box: HTMLElement, id: string, mode: Mode, on: { begun()
     dropFilm();
     on.failed();
   };
-  const late = window.setTimeout(fail, 1200);
+  const late = window.setTimeout(fail, always ? 20000 : 1200);
   const tick = () => {
     if (state !== 'run') return;
     if (v.currentTime >= FILM_S) still();
