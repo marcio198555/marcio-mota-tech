@@ -241,3 +241,12 @@ def tint(o):
     def f(lo, hi, z, v=1.0):
         for hs, mr, mx in H: mr.inputs[1].default_value, mr.inputs[2].default_value = z - .16, z + .16; mx.inputs[3].default_value, mx.inputs[4].default_value = .5 + lo, .5 + hi; hs.inputs['Value'].default_value = v
     return f
+def crystals(*names):
+    """The 'glass' parts of these props become crystal: they glow with their own colour, o.color[0] times (so every copy has its own brightness)."""
+    m = bpy.data.materials.get('crystal')
+    if not m:
+        m = bpy.data.materials.new('crystal'); m.use_nodes = True; t = m.node_tree; N, K = t.nodes.new, t.links.new; b = t.nodes['Principled BSDF'].inputs; vc, oi, sp, lw, mu, ma = [N('ShaderNode' + q) for q in ('VertexColor', 'ObjectInfo', 'SeparateColor', 'LayerWeight', 'Math', 'Math')]; vc.layer_name = 'Col'; K(vc.outputs[0], b['Base Color']); K(vc.outputs[0], b['Emission Color']); K(oi.outputs['Color'], sp.inputs[0]); lw.inputs[0].default_value = .4; ma.operation = 'MULTIPLY_ADD'; K(lw.outputs['Facing'], ma.inputs[0]); ma.inputs[1].default_value, ma.inputs[2].default_value = -.75, 1.1; mu.operation = 'MULTIPLY'; K(sp.outputs[0], mu.inputs[0]); K(ma.outputs[0], mu.inputs[1]); K(mu.outputs[0], b['Emission Strength']); b['Roughness'].default_value = .16; b['Coat Weight'].default_value = .7; b['Coat Roughness'].default_value = .04; m.cycles.emission_sampling = 'NONE'
+    for n in names: ME[n].materials[:] if False else [ME[n].materials.__setitem__(i, m) for i, q in enumerate(ME[n].materials) if q.name.startswith('glass')]
+def cave(name, ys, cx, fz, W, H, rgb, n=72):
+    """The inside of a cave along y: cx, fz (floor), W (half width), H (height) are arrays over ys; rgb(phi, y, z) gives the colours. It takes no light away (no shadow), so sky and sun light the inside."""
+    ph = np.radians(np.linspace(-28, 208, n)); P_, Y = np.meshgrid(ph, ys); q = 1 + .085 * np.sin(3 * P_ + .9 * Y) + .055 * np.sin(7 * P_ - 1.6 * Y + 1) + .035 * np.sin(13 * P_ + 2.7 * Y); X = cx[:, None] + W[:, None] * np.cos(P_) * q; Zz = fz[:, None] + H[:, None] * np.sin(P_) * q; o = S.grid(name, ph, ys, Zz, rgb(P_, Y, Zz), 'clay'); o.data.vertices.foreach_set('co', np.stack([X, Y, Zz], -1).astype('f4').ravel()); o.data.update(); matt(o, .75); o.visible_shadow = o.visible_diffuse = False; return o
