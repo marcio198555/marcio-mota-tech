@@ -9,7 +9,7 @@ import { Board } from './board';
 import { INFO, TOYS, cardBoard, cardPicture, cardYear, cleanName, decodeCard, encodeCard, occasionsOn, rude } from './cards';
 import type { Card, CardPicture, Occasion } from './cards';
 import { Sky, clayImage, claySide } from './card-fx';
-import { showPicture } from './card-toy';
+import { prepareToy, showReal } from './card-toy';
 import type { ShowToy, ToyOnShow } from './card-toy';
 import { throatOf } from './clayvoice';
 import { lendHd } from './hd';
@@ -84,7 +84,7 @@ const toyUrl = (key: string, small = false): string => `assets/pics/${small ? 't
 
 export class CardMode {
   /** How the toy at the end is shown. */
-  showToy: ShowToy = showPicture;
+  showToy: ShowToy = showReal;
   step: Step = '';
   private card: Card | null = null;
   private run: Run | null = null;
@@ -96,6 +96,10 @@ export class CardMode {
   private idle = 0;
   /** Address of the letters in clay (they live in the memory of the page). */
   private url = '';
+  /** When the toy has finished its song. */
+  private quiet = 0;
+  /** The tallest page so far: without a keyboard. */
+  private tall = 0;
   /** The toy that came along from a finished picture: it stays the first one, whatever the occasion. */
   private gave = '';
   /** What the sender has chosen so far. */
@@ -104,6 +108,26 @@ export class CardMode {
   constructor(private readonly h: CardHost) {
     // The browser hides an animation when the page is left: the sky does not go on without it.
     document.addEventListener('visibilitychange', () => document.hidden && this.sky?.stop());
+    window.visualViewport?.addEventListener('resize', () => this.keyboard());
+  }
+
+  /**
+   * The keyboard of the phone comes or goes while a card is made. While it is there, only the names stand on it: the
+   * board above them shows every letter as it is typed. Some phones make the page smaller, others only cover it.
+   */
+  private keyboard(): void {
+    const vv = window.visualViewport;
+    if (!vv || !this.active || this.step !== 'make') return;
+    const el = this.el;
+    this.tall = Math.max(this.tall, window.innerHeight);
+    const typing = this.tall - vv.height > 140 && vv.scale < 1.05 && !!el.querySelector('input:focus');
+    const under = typing ? Math.max(0, Math.round(window.innerHeight - vv.height)) : 0;
+    if (typing === el.classList.contains('typing') && el.style.bottom === (under ? under + 'px' : '')) return;
+    el.classList.toggle('typing', typing);
+    el.style.bottom = under ? under + 'px' : '';
+    if (typing) window.scrollTo(0, 0);
+    this.h.layout();
+    this.h.view.setDim(this.h.ui.insets().roomy ? 1 : 0);
   }
 
   /** The page of the cards is on the screen: taps on the board are for it. */
@@ -142,6 +166,9 @@ export class CardMode {
     this.step = step;
     const el = this.el;
     el.dataset.step = step;
+    el.className = 'screen card' + (this.active ? '' : ' hidden');
+    el.style.bottom = '';
+    this.tall = window.innerHeight;
     el.innerHTML = html;
     if (!this.active) this.h.show();
     return el;
@@ -300,6 +327,7 @@ export class CardMode {
     view.load(run.level, run.board);
     sfx.box.start(run.score);
     this.point(true);
+    prepareToy(c.toy, INFO[c.occasion].world, this.night);
   }
 
   /** The hand shows an arrow that can leave; it comes back when nothing happens for a while. */
@@ -369,10 +397,7 @@ export class CardMode {
     const { view, sfx, native } = this.h;
     const times = view.finishPicture();
     this.later(times.close, () => sfx.sweep());
-    if (this.step === 'make') {
-      this.later(calm() ? 200 : LETTERS_MS, () => this.el.classList.add('heard'));
-      return;
-    }
+    if (this.step === 'make') return;
     window.clearTimeout(this.idle);
     this.later(Math.max(0, times.crisp - 60), () => native.haptic('win'));
     const c = this.card as Card;
@@ -389,7 +414,7 @@ export class CardMode {
 
   /** The end: the letters fly up, the toy hops in, says the wish and sings the closing phrase. */
   private end(c: Card, run: Run): void {
-    const { view, sfx, native } = this.h;
+    const { view, native } = this.h;
     const from = this.lettersAt(run.pic);
     const android = SITE && !PORTAL && deviceOf(navigator.userAgent) === 'android';
     const el = this.enter(
@@ -453,8 +478,9 @@ export class CardMode {
       });
       native.haptic('tap');
       box.addEventListener('click', () => {
-        // A tap on the toy: once more.
-        if (ended && !sfx.box.performing) this.sing(c, run, finish);
+        // A tap on the toy: straight to the end; later on it sings once more.
+        if (!ended) finish();
+        else if (performance.now() > this.quiet) this.sing(c, run, finish);
       });
     });
     // Never without a way on, and a tap is enough to go on.
@@ -470,6 +496,7 @@ export class CardMode {
     const song = sfx.box.close(0.12, throatOf(c.toy));
     const start = song ? song.start : 0.12;
     const notes = end.sounds.filter((s) => s.role === 'lead');
+    this.quiet = performance.now() + (start + end.final) * 1000 + 300;
     if (!this.sky) this.sky = new Sky($<HTMLCanvasElement>(this.el, '.c-sky'), c.occasion, this.night);
     const sky = this.sky;
     if (calm()) sky.still();
@@ -616,7 +643,6 @@ export class CardMode {
     const { view, sfx } = this.h;
     const d = this.draft;
     const turn = ++this.turn;
-    this.el.classList.remove('heard');
     const to = d.to && !rude(d.to) ? d.to : t('card.you');
     const run = this.build({ occasion: d.occasion, to, year: d.occasion === 'newyear' ? cardYear() : 0 });
     this.run = run;
