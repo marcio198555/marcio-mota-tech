@@ -1,0 +1,4 @@
+jungle-day: 126 of 126
+jungle-day-still: 1 of 1
+jungle-night: 126 of 126
+jungle-night-still: 1 of 1
