@@ -7,7 +7,7 @@ from toykit import *
 FPS, Q = 30, float(os.environ.get('Q', 1)); FINE = 1 if Q > .6 else 1.5; CAST, RAW, ME = {}, {}, {}
 for m in ('t_one', 't_ani', 't_food', 't_rest', 't_things', 't_fox', 't_sea'): CAST.update(__import__(m).TOYS)
 def mix(a, b, t): t = np.clip(t, 0, 1); t = t[..., None] if np.ndim(t) else t; return np.asarray(a) * (1 - t) + np.asarray(b) * t
-def step(a, b, x): x = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
+def step(a, b, x): x = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); x = x * x * (3 - 2 * x); return x if np.ndim(x) else float(x)
 def sky(stops, power=.9, glow=(), stars=0, light=None):
     """stops = [(sine of the height, colour)]; glow = [(direction, colour, tightness, strength)]; stars = cells per radian (0: none);
     light = (top, low, power): what the sky gives as light, when that shall differ from the picture."""
