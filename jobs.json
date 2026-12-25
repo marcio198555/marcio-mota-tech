@@ -1,122 +1,16 @@
 [
  {
-  "job": "w_meadow",
-  "name": "meadow-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
+  "job": "keyart",
+  "name": "keyart-wide",
+  "frames": "=0",
+  "env": "SHAPE=wide Q=2 SPP=96",
+  "q": 100
  },
  {
-  "job": "lagoon",
-  "name": "lagoon-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_desert",
-  "name": "desert-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_forest",
-  "name": "forest-night-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=night Q=1 SPP=32"
- },
- {
-  "job": "w_glacier",
-  "name": "glacier-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_volcano",
-  "name": "volcano-night-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=night Q=1 SPP=32"
- },
- {
-  "job": "w_ocean",
-  "name": "ocean-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_neon",
-  "name": "neon-night-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=night Q=1 SPP=32"
- },
- {
-  "job": "w_zen",
-  "name": "zen-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_space",
-  "name": "space-night-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=night Q=1 SPP=32"
- },
- {
-  "job": "w_newyear",
-  "name": "newyear-night-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=night Q=1 SPP=32"
- },
- {
-  "job": "w_rush",
-  "name": "rush-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_candy",
-  "name": "candy-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_rainbow",
-  "name": "rainbow-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
- },
- {
-  "job": "w_blossom",
-  "name": "blossom-day-big",
-  "frames": 126,
-  "shards": 14,
-  "crf": 14,
-  "env": "LIGHT=day Q=1 SPP=32"
+  "job": "keyart",
+  "name": "keyart-tall",
+  "frames": "=0",
+  "env": "SHAPE=tall Q=1 SPP=72",
+  "q": 100
  }
 ]
