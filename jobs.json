@@ -1,30 +1,30 @@
 [
  {
-  "job": "w_crystal",
-  "name": "crystal-day",
+  "job": "w_winter",
+  "name": "winter-day",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=day Q=.66667 SPP=24"
  },
  {
-  "job": "w_crystal",
-  "name": "crystal-day-still",
+  "job": "w_winter",
+  "name": "winter-day-still",
   "frames": "=125",
   "env": "LIGHT=day Q=2 SPP=48",
   "q": 92
  },
  {
-  "job": "w_crystal",
-  "name": "crystal-night",
+  "job": "w_winter",
+  "name": "winter-night",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=night Q=.66667 SPP=24"
  },
  {
-  "job": "w_crystal",
-  "name": "crystal-night-still",
+  "job": "w_winter",
+  "name": "winter-night-still",
   "frames": "=125",
   "env": "LIGHT=night Q=2 SPP=48",
   "q": 92
