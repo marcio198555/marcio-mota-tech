@@ -1,0 +1,123 @@
+// 3.0: the clay toys as files (assets/toys/<key>.bin, made by tools/toys/export.py): loading and unpacking.
+// A file holds the mesh, its colours, the light baked into it and the shadow it throws on the ground.
+
+import table from '../assets/toys/toys.json';
+
+export interface ToyInfo {
+  /** Vertices and triangles. */
+  v: number;
+  t: number;
+  /** Lowest corner and longest side of its box, highest corner. */
+  lo: number[];
+  size: number;
+  hi: number[];
+  /** Largest number in each group of the baked light: three of the room, three from clay to clay. */
+  band: number[];
+  /** Shadow on the ground: turns, points per side, half its side. */
+  ground: number[];
+  /** Its colour as the floor under it sees it (linear). */
+  glow: number[];
+  /** Colours of every kind of lump: its clay, then up to four paints on it with the width of their soft border. */
+  paint: (string | [string, number])[][];
+  bones: string[];
+  /** Number of the bone each bone hangs on, or -1. */
+  up: number[];
+  pivots: number[][];
+}
+
+export interface ToyData {
+  key: string;
+  info: ToyInfo;
+  /** One record of STRIDE bytes per vertex, see toy3d.ts. */
+  vertices: ArrayBuffer;
+  indices: Uint16Array;
+  ground: Uint8Array;
+}
+
+/**
+ * Bytes of a vertex: 0 place (3 x 16 bit), 6 bone + 32 x material, 8 normal (2 x 16 bit), 12 distance to the border of each paint,
+ * 16 colour of the clay around it, 19 row of its colours + 32 x thinness, 20 light of the room (9) and from clay to clay (6), 36 light of
+ * the first and of the last lamp for 12 turns of the toy each.
+ */
+export const STRIDE = 60;
+const TOYS = table as unknown as Record<string, ToyInfo>;
+
+export function toyInfo(key: string): ToyInfo | null {
+  return TOYS[key] ?? null;
+}
+
+export function toyKeys(): string[] {
+  return Object.keys(TOYS);
+}
+
+/** Can this web view unpack the files at all? */
+export function canUnpack(): boolean {
+  return typeof DecompressionStream === 'function' && typeof fetch === 'function';
+}
+
+const cache = new Map<string, Promise<ToyData>>();
+const KEEP = 8;
+
+/** Loads a toy (again after a failure); the last few stay in memory. */
+export function loadToy(key: string): Promise<ToyData> {
+  let p = cache.get(key);
+  if (!p) {
+    p = fetchToy(key);
+    p.catch(() => cache.delete(key));
+    cache.set(key, p);
+    if (cache.size > KEEP) cache.delete(cache.keys().next().value as string);
+  }
+  return p;
+}
+
+async function fetchToy(key: string): Promise<ToyData> {
+  const info = toyInfo(key);
+  if (!info) throw new Error('no toy ' + key);
+  const r = await fetch(`assets/toys/${key}.bin`);
+  if (!r.ok) throw new Error('toy ' + key + ' ' + r.status);
+  const packed = new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return unpack(key, info, new Uint8Array(await new Response(packed).arrayBuffer()));
+}
+
+/** The reverse of export.py: every column holds differences to the vertex before. */
+export function unpack(key: string, info: ToyInfo, raw: Uint8Array): ToyData {
+  const n = info.v;
+  const m = info.t * 3;
+  let at = 0;
+  const indices = new Uint16Array(m);
+  let top = 0;
+  for (let i = 0; i < m; i++) {
+    const c = raw[i] | (raw[m + i] << 8);
+    indices[i] = top - c;
+    if (!c) top++;
+  }
+  at += m * 2;
+  const vertices = new ArrayBuffer(n * STRIDE);
+  const u8 = new Uint8Array(vertices);
+  const u16 = new Uint16Array(vertices);
+  const i16 = new Int16Array(vertices);
+  const i8 = new Int8Array(vertices);
+  const column = (count: number, wide: boolean, put: (i: number, v: number) => void) => {
+    let v = 0;
+    const mask = wide ? 0xffff : 0xff;
+    for (let i = 0; i < count; i++) {
+      const z = wide ? raw[at + i] | (raw[at + count + i] << 8) : raw[at + i];
+      v = (v + (z & 1 ? -((z + 1) >> 1) : z >> 1)) & mask;
+      put(i, v);
+    }
+    at += wide ? count * 2 : count;
+  };
+  for (let k = 0; k < 3; k++) column(n, true, (i, v) => (u16[(i * STRIDE) / 2 + k] = v * 4));
+  for (let k = 0; k < 2; k++) column(n, true, (i, v) => (i16[(i * STRIDE) / 2 + 4 + k] = (v - 2048) * 16));
+  for (let k = 0; k < 4; k++) column(n, false, (i, v) => (u8[i * STRIDE + 12 + k] = v));
+  for (let k = 0; k < 3; k++) column(n, false, (i, v) => (u8[i * STRIDE + 16 + k] = v));
+  for (const k of [6, 19]) column(n, false, (i, v) => (u8[i * STRIDE + k] = v));
+  for (let k = 0; k < 15; k++) column(n, false, (i, v) => (i8[i * STRIDE + 20 + k] = v - 128));
+  for (let k = 0; k < 24; k++) column(n, false, (i, v) => (u8[i * STRIDE + 36 + k] = v));
+  const [turns, side] = info.ground;
+  const points = turns * side * side;
+  const ground = new Uint8Array(points * 4);
+  for (let k = 0; k < 4; k++) column(points, false, (i, v) => (ground[i * 4 + k] = v));
+  if (at !== raw.length) throw new Error('toy ' + key + ': wrong length');
+  return { key, info, vertices, indices, ground };
+}
