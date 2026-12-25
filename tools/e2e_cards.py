@@ -272,8 +272,10 @@ def sender(browser):
     p.fill('#c-to', 'Maximilianus www.x.y')
     p.locator('#c-to').blur()
     check(p.input_value('#c-to') == 'Maximilian', 'at most ten letters', p.input_value('#c-to'))
+    before = p.evaluate("JSON.stringify(__g.cards.run.level.arrows)")
     p.fill('#c-to', ' Zoé ')
     p.fill('#c-from', 'Marco')
+    p.wait_for_function("(b) => JSON.stringify(__g.cards.run.level.arrows) !== b", arg=before, timeout=15000)  # slow machines need a moment for the new name
     p.wait_for_timeout(500)
     same = p.evaluate("JSON.stringify(__g.cards.run.level.arrows)")
     p.tap('#c-toys button:nth-child(2)')

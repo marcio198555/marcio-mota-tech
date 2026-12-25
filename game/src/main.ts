@@ -56,6 +56,7 @@ import type { StripAction } from './flow-ui'; // 3.0
 import { painted } from './album'; // 3.0
 import { ICON_PICTURE } from './picture-mode'; // 3.0
 import { setWinterOpen } from './palettes';
+import { mendGaps } from './old-web'; // 3.0
 import { Music, moodOf } from './music'; // 2.0.1 DYNAMIC:
 import { newRush, rushCleared, rushExit, rushLevel, rushMistake, rushMult, rushTick, RUSH_CHAIN_MS, RUSH_LOW_MS, RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
 import type { RushState } from './rush'; // 2.0.1 DYNAMIC:
@@ -2123,6 +2124,7 @@ function clock(secs: number): string {
 const root = document.getElementById('app');
 if (root) {
   const game = new Game(root);
+  mendGaps(DEBUG && location.search.includes('nogap')); // 3.0: very old web views
   window.setTimeout(landed, 1500); // 3.0: at the latest
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
   if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');

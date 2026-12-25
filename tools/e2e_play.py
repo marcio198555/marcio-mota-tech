@@ -72,9 +72,10 @@ def main():
         free_locked = ev("(() => { const b = __g.play.board; for (const a of b.arrows) if (a && b.locked(a.id) && b.isFree(a.id)) return a.id; return -1; })()")
         check(free_locked >= 0, 'a padlocked arrow with a clear way exists at the start')
         hearts = ev("__g.play.hearts")
+        ev("() => { window.__shook = 0; const v = __g.view; let list = v.jolts; Object.defineProperty(v, 'jolts', { configurable: true, get: () => list, set: (x) => { list = x; const push = x.push.bind(x); x.push = (...a) => { __shook += 1; return push(...a); }; } }); v.jolts = list.slice(); }")
         tap(free_locked)
         check(ev("__g.play.hearts") == hearts - 1 and ev("__g.play.board.get(%d) !== null" % free_locked), 'tapping the padlocked arrow early costs a heart and it stays')
-        check(ev("__g.view.jolts.length") > 0, 'it shakes (padlock wiggle, key glow)')
+        check(ev("__shook") > 0, 'it shakes (padlock wiggle, key glow)')
         # Free the key: the padlock opens.
         guard = 0
         while ev("__g.play.board.locked(%d)" % L) and guard < 80:

@@ -38,7 +38,9 @@ const FACE: Record<string, readonly [number, number, number]> = {
   neon: [0.222, 0.585, 0.26],
   newyear: [0.812, 0.66, 0.28],
   ocean: [0.645, 0.42, 0.28],
+  space: [0.259, 0.39, 0.215],
   volcano: [0.235, 0.53, 0.25],
+  zen: [0.272, 0.51, 0.25],
 };
 
 /** 3.0: the figure of a world as a round portrait; null when the world has none yet (then its emoji). */

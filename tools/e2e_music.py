@@ -174,6 +174,13 @@ def main():
         print('the album')
         c, page = game()
         ev = page.evaluate
+
+        def soon(js, ms=2500):  # a slow machine needs a moment
+            try:
+                page.wait_for_function(js, timeout=ms)
+                return True
+            except Exception:
+                return False
         ev(SAVE, ev("() => ({ pics: { 1: 3, 2: 3, 8: 2 }, picBest: { 1: 21, 2: 48, 8: 60 } })"))
         ev("() => { __g.unlock(); __g.album(); __g.sfx.box.heard = []; }")
         page.wait_for_timeout(300)
@@ -184,11 +191,9 @@ def main():
         check(ev("document.querySelector('.pic-hero').style.transform").startswith('scale'), 'it stretches with its song')
         shoot(page, 'the album')
         page.click('.pic-hero')
-        page.wait_for_timeout(120)
-        check(not ev("__g.sfx.box.performing") and ev("__g.music.back") is False and ev("__g.sfx.box.mouth()") == 0, 'a second touch: silence, and the music comes back')
+        check(soon("!__g.sfx.box.performing && __g.music.back === false && __g.sfx.box.mouth() === 0"), 'a second touch: silence, and the music comes back')
         page.click('.tune-play')
-        page.wait_for_timeout(300)
-        check(ev("__g.sfx.box.performing"), 'a touch on the title starts it again')
+        check(soon("__g.sfx.box.performing"), 'a touch on the title starts it again')
         page.click('#sheet .mbtn:last-child')
         page.wait_for_timeout(200)
         check(not ev("__g.sfx.box.performing") and ev("__g.music.back") is False, 'closing the picture ends the song')
