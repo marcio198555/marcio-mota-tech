@@ -129,7 +129,22 @@ def cheap(m, rough=.62):
     I = m.node_tree.nodes['Principled BSDF'].inputs; I['Subsurface Weight'].default_value = 0; I['Coat Weight'].default_value = 0; I['Roughness'].default_value = rough; return m
 def matt(o, rough=.62):
     for i, m in enumerate(o.data.materials):
+        if '-matt' in m.name: continue
         key = f'{m.name}-matt{rough}'; q = bpy.data.materials.get(key)
         if not q: q = m.copy(); q.name = key; cheap(q, rough)
         o.data.materials[i] = q
     return o
+def beam(a, b, wa, wb, color='#FFF3B0', k=.14):
+    """A soft ray of light from a to b (widths wa, wb) that only adds light; it faces the camera at -y."""
+    m = bpy.data.materials.new('halo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, K = t.nodes.new, t.links.new; uv, sp, em, tr, ad, ou = [N('ShaderNode' + x) for x in ('UVMap', 'SeparateXYZ', 'Emission', 'BsdfTransparent', 'AddShader', 'OutputMaterial')]; K(uv.outputs[0], sp.inputs[0])
+    def mt(op, x, y): n = N('ShaderNodeMath'); n.operation = op; [K(q, n.inputs[i]) if hasattr(q, 'node') else setattr(n.inputs[i], 'default_value', q) for i, q in enumerate((x, y))]; return n.outputs[0]
+    u, v = sp.outputs[0], sp.outputs[1]; side = mt('POWER', mt('MULTIPLY', mt('MULTIPLY', u, mt('SUBTRACT', 1, u)), 4), 1.5); along = mt('MULTIPLY', mt('MINIMUM', mt('MULTIPLY', v, 4), 1), mt('POWER', mt('SUBTRACT', 1, v), .8)); K(mt('MULTIPLY', mt('MULTIPLY', side, along), k), em.inputs[1]); em.inputs[0].default_value = (*S.lin(color), 1); K(em.outputs[0], ad.inputs[0]); K(tr.outputs[0], ad.inputs[1]); K(ad.outputs[0], ou.inputs[0])
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); s = np.cross(d, (0, 1, 0)); s /= np.linalg.norm(s); me = bpy.data.meshes.new('halo'); me.from_pydata([tuple(a - s * wa / 2), tuple(a + s * wa / 2), tuple(b + s * wb / 2), tuple(b - s * wb / 2)], [], [(0, 1, 2, 3)]); L = me.uv_layers.new(name='UVMap'); [setattr(L.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(m)
+    o = bpy.data.objects.new('halo', me); bpy.context.collection.objects.link(o); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
+def blend(a, b, t):
+    """Colour between two colours, as '#rrggbb' (for props that fade into the haze)."""
+    a, b = PAL.get(a, a), PAL.get(b, b); return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}' for i in (1, 3, 5))
+def dotmesh(c, mat='clay', flat=1): t = Toy('dot'); t.lump(c, ell((0, 0, 0), (1, flat, 1)), rough=0, mat=mat); return t
+def plain(*names, rough=.6):
+    """All copies of these props get the cheap material (for things that stand in the background or in great number)."""
+    for n in names: n in ME and matt(type('o', (), dict(data=ME[n]))(), rough)
