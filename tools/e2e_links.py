@@ -499,7 +499,7 @@ def part_links(browser):
     check(ev("Object.keys(localStorage).join()") in ('', 'fletch.save.v1'), 'nothing else is stored')
     page.reload()
     page.wait_for_timeout(500)
-    check(v.board() is None, 'a refresh opens the game, not the challenge again')
+    check((v.board() or {}).get('kind') == 'picture' and v.board()['n'] == 1, 'a refresh opens the game (for somebody new: the heart), not the challenge again')
     today = ev('__g.today()')
     for query, want, label in (
         (f'c=D{today}-3-60', {'kind': 'daily', 'day': today - 1, 'stars': 3, 'secs': 60, 'trial': False}, "yesterday's daily challenge"),
@@ -658,10 +658,10 @@ def part_web(browser):
     check(box['y'] >= last['y'] + last['height'] - 1, 'under the buttons, never in their place')
     ev("__g.ui.closeModal(false); __g.store.data.level = 14; __g.begin('level', 14, 0)")
     v.solve()
-    check(page.locator('.w-card').count() == 0, 'an ordinary win does not')
+    check(not page.is_visible('.w-card'), 'an ordinary win does not')
     ev("__g.ui.closeModal(false); localStorage.removeItem('fletch.web.v1'); __g.begin('level', 15, 0)")
     v.solve()
-    check(page.locator('.w-card').count() == 0 and not page.is_visible('#modal'), 'level 15 ends without a dialog: the card waits')
+    check(not page.is_visible('.w-card') and not page.is_visible('#modal'), 'level 15 ends without a dialog: the card waits')
     ev("__g.begin('daily', 0, __g.today())")
     v.solve()
     href = page.locator('.w-card').get_attribute('href') or ''
@@ -670,7 +670,7 @@ def part_web(browser):
     v.solve()
     ev("__g.begin('daily', 0, __g.today())")
     v.solve()
-    check(page.locator('.w-card').count() == 0, 'at most one card in three minutes')
+    check(not page.is_visible('.w-card'), 'at most one card in three minutes')
     v.close()
 
     print('iPhone and computers')
@@ -735,8 +735,8 @@ def part_share(browser):
         ev = v.ev
         ev("__g.store.data.level = 9; __g.begin('level', 8, 0)")
         v.solve()
-        # every button of the win dialog that sends something
-        press = "w => [...document.querySelectorAll('#sheet button')].forEach((b) => { if (new RegExp(w, 'i').test(b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + b.className)) b.click(); })"
+        # every button that sends something: in the top bar after a level (3.0), in the dialog after a daily
+        press = "w => [...document.querySelectorAll('.modal:not(.hidden) #sheet button, .stripped #strip button')].forEach((b) => { if (new RegExp(w, 'i').test(b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + b.className)) b.click(); })"
         ev(press, share_words(code))
         v.page.wait_for_timeout(200)
         sent = ev('window.__sent || []')

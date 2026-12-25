@@ -62,7 +62,7 @@ def main():
                     for b in ev(OVERFLOW):
                         problems.append(f'{lang} {w}x{h} [{name}] {b}')
 
-                check('first launch')  # 2.1: a new player starts on level 1
+                check('first launch')  # 3.0: a new player starts on the heart
                 ev("__g.showHome()"); check('home of a new player')
                 for lv in (4, 6, 30):
                     ev("n => __g.setSave({ level: n, pics: n > 6 ? { 1: 3, 2: 2 } : {} })", lv); check('home at level %d' % lv)
@@ -85,7 +85,8 @@ def main():
                 left = ev("__g.play.board.remaining")
                 for _ in range(left):
                     ev("__g.tap(__g.play.board.bestHint())"); page.wait_for_timeout(90)
-                page.wait_for_timeout(1500); check('win')
+                page.wait_for_timeout(1500); check('win')  # 3.0: the next board, the result in the top bar
+                ev("__g.last = { n: 188, stars: 3, secs: 725, gain: '💡+1', picture: 3, palette: '' }; __g.pause()"); check('pause')
                 ev("__g.ui.closeModal(false)")
                 ev("__g.openDaily()"); check('daily')
                 ev("__g.openSettings()"); check('settings')
