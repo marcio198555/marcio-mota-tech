@@ -1,20 +1,34 @@
 name: fletch-film
 # Films the trailer of the game from the real game, picture by picture, several machines side by side (tools/film).
-# The finished trailer goes to the branch "fletch-film-<run number>" as one commit.
+# tools/film/plan.json says which ones: [language, shape] with h = 3840 x 2160 and v = 1440 x 2560.
+# The finished trailers go to the branch "fletch-film-<run number>" as one commit.
 on:
   push:
     branches: [fletch-film]
 permissions:
   contents: write
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      scenes: ${{ steps.p.outputs.scenes }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json
+          plan = json.load(open('tools/film/plan.json'))
+          print('scenes=' + json.dumps([dict(lang=l, shape=s, scene=x) for l, s in plan for x in ('heart', 'fox', 'card', 'choir 1/4', 'choir 2/4', 'choir 3/4', 'choir 4/4')]))
+          P
   scene:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shape: [h, v]
-        scene: [heart, fox, card, choir 1/4, choir 2/4, choir 3/4, choir 4/4]
+        include: ${{ fromJSON(needs.plan.outputs.scenes) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -27,7 +41,7 @@ jobs:
           pip install -q playwright pillow numpy
           (cd game && npm ci --silent) && bash game/build.sh
       - name: Film
-        env: { OUT: out, CHANNEL: chrome }
+        env: { OUT: out, CHANNEL: chrome, FILM_LANG: "${{ matrix.lang }}" }
         run: |
           set -- ${{ matrix.scene }}
           source tools/film/size.env
@@ -35,14 +49,14 @@ jobs:
           if [ -n "${2:-}" ]; then export PART=$2; fi
           python3 tools/film/film30.py $1 ${{ matrix.shape }}
           mkdir send && cp out/*.mp4 out/taps*.json send/
-          echo "name=$(echo '${{ matrix.scene }}-${{ matrix.shape }}' | tr ' /' '--')" >> "$GITHUB_ENV"
+          echo "name=$(echo '${{ matrix.scene }}-${{ matrix.shape }}-${{ matrix.lang }}' | tr ' /' '--')" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v7
         with: { name: "${{ env.name }}", path: send, retention-days: 2, compression-level: 0 }
   join:
     needs: scene
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -65,11 +79,15 @@ jobs:
         env: { OUT: out, LANDS: lands, ART: art, CHANNEL: chrome }
         run: |
           source tools/film/size.env
-          python3 tools/film/stems.py && python3 tools/film/mix.py
           mkdir -p res
-          for s in h v; do
+          first=$(python3 -c "import json; print(json.load(open('tools/film/plan.json'))[0][0])")
+          cp out/taps-*-$first-*.json out/ 2>/dev/null || true
+          python3 tools/film/stems.py && python3 tools/film/mix.py
+          python3 -c "import json; [print(*x) for x in json.load(open('tools/film/plan.json'))]" | while read -r l s; do
+            export FILM_LANG=$l
             [ $s = h ] && export SCALE=$SCALE_H || export SCALE=$SCALE_V
-            python3 tools/film/compose.py worlds $s && python3 tools/film/compose.py end $s && python3 tools/film/join.py $s res/fletch-3-$s.mp4 || echo "$s failed" >> res/REPORT.txt
+            (python3 tools/film/compose.py worlds $s && python3 tools/film/compose.py end $s && python3 tools/film/join.py $s res/fletch-3-$l-$s.mp4) < /dev/null || echo "$l $s failed" >> res/REPORT.txt
+            rm -f out/worlds-$l-$s.mp4 out/end-$l-$s.mp4
           done
           cp out/music.wav res/; ls -la out res | tee -a res/REPORT.txt
       - name: Push
