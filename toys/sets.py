@@ -148,3 +148,8 @@ def dotmesh(c, mat='clay', flat=1): t = Toy('dot'); t.lump(c, ell((0, 0, 0), (1,
 def plain(*names, rough=.6):
     """All copies of these props get the cheap material (for things that stand in the background or in great number)."""
     for n in names: n in ME and matt(type('o', (), dict(data=ME[n]))(), rough)
+def cable(pts, r, color, sides=7):
+    """A thin round line through points (Blender axes): strings of lights, ropes, wires."""
+    P = np.array(pts, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.cross(T, (0, 0, 1.0)); u[np.linalg.norm(u, axis=1) < 1e-6] = (1, 0, 0); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(T, u); a = np.arange(sides) * 2 * math.pi / sides; V = (P[:, None] + r * (np.cos(a)[None, :, None] * u[:, None] + np.sin(a)[None, :, None] * w[:, None])).reshape(-1, 3); n = len(P)
+    F = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(n - 1) for j in range(sides)]; me = bpy.data.meshes.new('cable'); me.from_pydata([tuple(v) for v in V], [], F); me.materials.append(S.clay('clay')); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.tile([*lin(color), 1], (len(V), 1)).astype('f4').ravel()); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); o = bpy.data.objects.new('cable', me); bpy.context.collection.objects.link(o); return o
+def swag(a, b, sag, n=40): return [tuple(np.array(a) + (np.array(b) - np.array(a)) * u - np.array([0, 0, 4 * sag * u * (1 - u)])) for u in np.linspace(0, 1, n)]
