@@ -20,7 +20,7 @@ YEAR = sys.argv[1] if len(sys.argv) > 1 else '2027'
 
 #: occasion: landscape, how far down it is cut, colours of the wrapping paper and of its ribbon (as in cards.css), toys: key, middle x, foot y, size
 SCENES = {
-    'newyear': ('winter', 0.874, ('hue-rotate(52deg) saturate(1.05)', 'hue-rotate(78deg) saturate(1.5) brightness(1.22)'),
+    'newyear': ('newyear', 0.93, ('hue-rotate(52deg) saturate(1.05)', 'hue-rotate(78deg) saturate(1.5) brightness(1.22)'),
                 [('unicorn', 118, 590, 290), ('rocket', 1086, 578, 300), ('snowman', 822, 606, 384), ('penguin', 384, 608, 396), ('gift', 604, 616, 296)]),
     'birthday': ('candy', 0.93, ('hue-rotate(0deg)', 'hue-rotate(0deg)'),
                  [('icecream', 118, 580, 300), ('unicorn', 1086, 584, 310), ('cupcake', 850, 604, 316), ('teddy', 352, 608, 400), ('cake', 606, 614, 540)]),

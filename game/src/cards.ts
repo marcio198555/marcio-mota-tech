@@ -51,7 +51,7 @@ export const OCCASIONS: readonly Occasion[] = ['birthday', 'newyear', 'thinking'
 
 export const INFO: Readonly<Record<Occasion, OccasionInfo>> = {
   birthday: { emoji: '🎂', song: 'birthday', scene: 'candy', world: 'candy', colors: 'pyIhaX', sign: 'cake', small: 'cake2', toys: ['cake', 'teddy', 'cupcake', 'gift', 'unicorn', 'icecream'] },
-  newyear: { emoji: '🎆', song: 'auld', scene: 'winter', night: true, world: 'winter', colors: 'yeIpha', sign: 'star', small: '', toys: ['penguin', 'snowman', 'rocket', 'clover', 'crown', 'unicorn'] },
+  newyear: { emoji: '🎆', song: 'auld', scene: 'newyear', night: true, world: 'winter', colors: 'yeIpha', sign: 'star', small: '', toys: ['penguin', 'snowman', 'rocket', 'clover', 'crown', 'unicorn'] },
   thinking: { emoji: '❤️', song: 'lullaby', scene: 'blossom', world: 'blossom', colors: 'epaLXI', sign: 'heart', small: 'heart2', toys: ['heart', 'teddy', 'owl', 'koala', 'rose', 'catface'] },
   thanks: { emoji: '🙏', song: 'joy', scene: 'meadow', world: 'meadow', colors: 'yaehpI', sign: 'star', small: 'star2', toys: ['sunflower', 'tulip', 'bee', 'dogface', 'strawberry', 'heart'] },
   luck: { emoji: '🍀', song: 'saints', scene: 'rainbow', world: 'rainbow', colors: 'hyqgaI', sign: 'clover', small: 'clover2', toys: ['clover', 'ladybug', 'trophy', 'rocket', 'lion', 'frog'] },
