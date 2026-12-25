@@ -7,6 +7,8 @@ import { painted, upcoming, waiting } from './album';
 import { thumb } from './album-ui';
 import { BRAND, language, t } from './i18n';
 import { ICON } from './icons';
+import { cardsFirst, occasionsOn } from './cards'; // 3.0
+import { CARDS } from './links'; // 3.0
 import { heroHtml, missionsCardHtml } from './journey-ui';
 import { PICTURE_COUNT } from './pictures';
 import { STATS_ICON } from './progress';
@@ -64,6 +66,15 @@ function picturesCard(s: Save): string {
   return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '');
 }
 
+/** 3.0: the way to the musical cards. At the turn of the year it stands above everything else. */
+function cardsCard(): string {
+  if (!CARDS) return '';
+  const now = new Date();
+  const first = cardsFirst(now);
+  const sub = occasionsOn(now)[0] === 'newyear' ? t('card.home.newyear') : t('card.home.sub');
+  return `<button id="a-card" class="ccard${first ? ' first' : ''}"><img src="assets/pics/t/gift.webp" alt="" width="40" height="40"><span><b>${esc(t('card.home'))}</b><small>${esc(sub)}</small></span></button>`;
+}
+
 export function homeHtml(info: HomeInfo): string {
   const s = info.save;
   const all = !s.born || s.level >= FROM_ALL;
@@ -80,8 +91,9 @@ export function homeHtml(info: HomeInfo): string {
     ${info.winter && more ? `<span class="ribbon">❄️ ${esc(t('social.winter'))}</span>` : ''}
   </div>
   <div class="home-actions">
-    ${heroHtml(s)}
+    ${cardsFirst() ? cardsCard() + heroHtml(s) : heroHtml(s)}
     <div class="duo">${dailyCard(info)}${picturesCard(s)}</div>
+    ${cardsFirst() ? '' : cardsCard()}
     ${blitz || missions ? `<div class="row2${blitz && missions ? '' : ' one'}">${blitz}${missions}</div>` : ''}
     ${
       more

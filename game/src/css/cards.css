@@ -1,0 +1,681 @@
+/* 3.0: musical cards (cards-ui.ts): the gift, the board, the end, the page where a card is made; its place on the home screen. */
+.screen.card {
+  --top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px);
+  --low: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 16px);
+  pointer-events: none;
+}
+.card button,
+.card a,
+.card input,
+.c-panel,
+.c-box,
+.c-end {
+  pointer-events: auto;
+}
+.c-gift,
+.c-end,
+.c-lost {
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--top) 20px var(--low);
+}
+.c-gift h1,
+.c-gift header p,
+.c-top h2,
+.c-tip,
+.c-bar h2 {
+  margin: 0;
+  text-shadow: 0 1px 2px rgba(4, 6, 20, 0.55), 0 0 16px rgba(4, 6, 20, 0.5);
+  color: #fff;
+}
+html[data-theme='light'] .c-gift h1,
+html[data-theme='light'] .c-gift header p,
+html[data-theme='light'] .c-top h2,
+html[data-theme='light'] .c-tip,
+html[data-theme='light'] .c-bar h2 {
+  color: #1a2038;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 22px rgba(255, 255, 255, 0.8);
+}
+
+/* the gift and the toy stand on the ground: the landscape comes up behind the buttons */
+.backdrop.at-card .bd-pic {
+  top: -11%;
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, #000 88%, transparent);
+}
+.backdrop.at-card .bd-veil {
+  background: linear-gradient(180deg, rgba(4, 6, 20, 0.4), rgba(4, 6, 20, 0.04) 26%, rgba(4, 6, 20, 0) 72%, rgba(4, 6, 20, 0.5) 92%);
+}
+html[data-theme='light'] .backdrop.at-card .bd-veil {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.04) 26%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.45) 92%);
+}
+
+/* ---- the gift ---- */
+.c-gift header {
+  margin-top: 7vh;
+}
+.c-gift header p {
+  font-size: 17px;
+  font-weight: 650;
+  opacity: 0.92;
+}
+.c-gift h1 {
+  margin-top: 6px;
+  font-size: clamp(34px, 11vw, 52px);
+  line-height: 1.12;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.c-box {
+  position: relative;
+  width: min(66vw, 41vh, 310px);
+  aspect-ratio: 1;
+  margin: auto 0 3vh;
+  cursor: pointer;
+}
+.c-box span,
+.c-box img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.c-box span {
+  transform-origin: 50% 96%;
+  animation: c-wait 3.4s ease-in-out 1.2s infinite;
+}
+.c-box .gl {
+  clip-path: polygon(0 36%, 39.5% 38%, 39.5% 100%, 0 100%);
+}
+.c-box .gr {
+  clip-path: polygon(60.5% 38%, 100% 36%, 100% 100%, 60.5% 100%);
+}
+.c-box .gb {
+  clip-path: polygon(0 0, 100% 0, 100% 36.4%, 60% 38.6%, 60% 100%, 39.2% 100%, 39.2% 38.6%, 0 36.4%);
+}
+/* every occasion has its own paper */
+.o-newyear .c-box img {
+  filter: hue-rotate(52deg) saturate(1.05);
+}
+.o-thinking .c-box img {
+  filter: hue-rotate(118deg) saturate(0.9) brightness(1.08);
+}
+.o-thanks .c-box img {
+  filter: hue-rotate(190deg) saturate(1.1) brightness(1.12);
+}
+.o-luck .c-box img {
+  filter: hue-rotate(-82deg) brightness(1.06);
+}
+.c-shade {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -3%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(6, 8, 30, 0.55), transparent);
+}
+.c-light {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 236, 170, 0.85) 32%, rgba(255, 214, 110, 0.28) 60%, transparent);
+  transform: scale(0.1);
+  opacity: 0;
+}
+.c-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  max-width: 86%;
+  padding: 7px 14px 8px;
+  border-radius: 9px 14px 11px 13px;
+  background: #fff6e2;
+  color: #5b3a1c;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.2;
+  box-shadow: 0 5px 12px rgba(6, 8, 30, 0.35), inset 0 -2px 3px rgba(150, 100, 30, 0.22);
+  transform: translateX(-50%) rotate(-4deg);
+}
+.c-gift .cta,
+.c-end .cta {
+  width: 100%;
+  max-width: 330px;
+  height: 64px;
+  border-radius: 22px;
+}
+.c-gift .cta {
+  margin-bottom: 2vh;
+}
+.c-gift.open .c-box span {
+  animation: none;
+}
+.c-gift.open .c-box img {
+  transition: transform 0.66s cubic-bezier(0.15, 0.7, 0.4, 1), opacity 0.62s ease-in 0.04s;
+  opacity: 0;
+}
+.c-gift.open .gl {
+  transform: translate(-85%, -34%) rotate(-74deg) scale(0.8);
+}
+.c-gift.open .gr {
+  transform: translate(85%, -40%) rotate(68deg) scale(0.8);
+}
+.c-gift.open .gb {
+  transform: translate(6%, -120%) rotate(24deg) scale(0.86);
+}
+.c-gift.open .c-light {
+  transition: transform 0.6s cubic-bezier(0.1, 0.7, 0.3, 1), opacity 0.6s;
+  transform: scale(1.25);
+  animation: c-flash 0.68s ease-out both;
+}
+.c-gift.open .c-tag,
+.c-gift.open .c-shade,
+.c-gift.open header,
+.c-gift.open .cta {
+  transition: opacity 0.3s, transform 0.4s;
+  opacity: 0;
+}
+@keyframes c-flash {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes c-wait {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+  68% {
+    transform: scale(1.04, 0.94);
+  }
+  75% {
+    transform: translateY(-5%) scale(0.98, 1.04) rotate(-2.5deg);
+  }
+  82% {
+    transform: translateY(-1%) rotate(2.5deg);
+  }
+  89% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+/* ---- the board ---- */
+.c-top {
+  padding: var(--top) 16px 4px;
+  text-align: center;
+}
+.c-top h2 {
+  min-height: 34px;
+  font-size: 21px;
+  line-height: 34px;
+  font-weight: 800;
+}
+.c-top h2.big {
+  font-size: 42px;
+  line-height: 54px;
+}
+.c-top canvas {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: 34px;
+  margin: 2px auto 0;
+}
+.c-tip {
+  margin-top: auto !important;
+  min-height: 64px;
+  padding: 8px 30px calc(var(--low) + 8px);
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  transition: opacity 0.5s;
+  text-wrap: balance;
+}
+.c-tip.off {
+  opacity: 0;
+}
+
+/* ---- the end ---- */
+.c-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.c-end {
+  position: relative;
+}
+.c-name {
+  position: relative;
+  flex: none;
+  width: min(74vw, 330px, calc(25vh * var(--w) / var(--h)));
+  aspect-ratio: var(--w) / var(--h);
+  margin-top: 2.2vh;
+}
+.c-name img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+.c-say {
+  position: relative;
+  flex: none;
+  z-index: 1;
+  max-width: 100%;
+  margin: 2.4vh 0 0;
+  padding: 11px 20px 12px;
+  border-radius: 24px;
+  background: #fff;
+  color: #1a2038;
+  box-shadow: 0 8px 22px rgba(6, 8, 30, 0.32), inset 0 -3px 5px rgba(90, 110, 170, 0.18);
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 50% 120%;
+}
+.c-say::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 24px;
+  height: 14px;
+  margin-left: -12px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.c-say b {
+  display: block;
+  font-size: clamp(19px, 6vw, 25px);
+  line-height: 1.2;
+  font-weight: 850;
+  text-wrap: balance;
+}
+.c-say small {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 650;
+  color: #59637f;
+}
+.c-say small:empty {
+  display: none;
+}
+.says .c-say {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.5), opacity 0.15s;
+}
+.c-toy {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 90px;
+  margin-top: 14px;
+  cursor: pointer;
+}
+.ct {
+  position: absolute;
+  inset: 0;
+}
+.ct img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 97%;
+}
+.ct i {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: min(210px, 56vw);
+  height: 24px;
+  margin-left: calc(min(210px, 56vw) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(6, 8, 30, 0.55), transparent);
+}
+.ct.hop {
+  animation: c-hop 0.62s cubic-bezier(0.3, 0, 0.4, 1) both;
+  transform-origin: 50% 100%;
+}
+@keyframes c-hop {
+  0% {
+    transform: translateY(38%) scale(0.25);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  48% {
+    transform: translateY(-15%) scale(0.95, 1.07);
+  }
+  76% {
+    transform: scale(1.08, 0.88);
+  }
+  90% {
+    transform: scale(0.98, 1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+.c-end footer {
+  flex: none;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+.c-done .c-end footer {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s, transform 0.35s;
+  pointer-events: auto;
+}
+.c-end footer button,
+.c-end footer a {
+  pointer-events: inherit;
+}
+.c-end .cta {
+  height: 58px;
+}
+.c-end .cta b {
+  font-size: 20px;
+}
+.c-two {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 9px;
+  width: 100%;
+  max-width: 330px;
+}
+.c-two .mbtn {
+  min-height: 48px;
+  background: var(--panel);
+  font-size: 16px;
+}
+.c-two svg {
+  width: 20px;
+  height: 20px;
+}
+.c-app {
+  padding: 2px 12px 4px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(4, 6, 20, 0.9);
+}
+html[data-theme='light'] .c-app {
+  color: #1a2038;
+  text-shadow: 0 0 8px #fff;
+}
+
+/* ---- a link that is broken ---- */
+.c-lost {
+  justify-content: center;
+  gap: 12px;
+  pointer-events: auto;
+  background: rgba(5, 8, 20, 0.45);
+}
+html[data-theme='light'] .c-lost {
+  background: rgba(255, 255, 255, 0.6);
+}
+.c-lost h2 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 850;
+  text-wrap: balance;
+}
+.c-lost p {
+  max-width: 320px;
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.c-lost .mbtn {
+  width: 100%;
+  max-width: 330px;
+}
+.c-lost .mbtn:not(.primary) {
+  background: var(--panel);
+}
+
+/* ---- the page where a card is made ---- */
+.c-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--top) 12px 4px;
+}
+.c-bar h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+.c-panel {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px var(--low);
+  border-radius: 26px 26px 0 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: var(--panel);
+  box-shadow: 0 -10px 30px rgba(4, 6, 20, 0.3);
+}
+.c-occ {
+  display: flex;
+  gap: 6px;
+}
+.c-occ button {
+  flex: 1 1 auto;
+  min-width: 52px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 3px;
+  padding: 7px 3px 6px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--card);
+}
+.c-occ i {
+  font-style: normal;
+  font-size: 23px;
+  line-height: 1.15;
+}
+.c-occ span {
+  min-height: 26px;
+  display: grid;
+  place-items: center;
+  max-width: 76px;
+  font-size: 11.5px;
+  line-height: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.c-occ .on,
+.c-toys .on {
+  border-color: var(--accent2);
+  background: rgba(255, 178, 62, 0.16);
+}
+.c-occ .on span {
+  color: var(--text);
+}
+.c-names {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 8px;
+}
+.c-names input {
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 750;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.c-names input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+  font-size: 16px;
+  font-weight: 600;
+}
+.c-names input:focus {
+  border-color: var(--accent2);
+}
+.c-names input.bad {
+  border-color: var(--danger);
+  animation: c-no 0.32s;
+}
+@keyframes c-no {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+.c-toys {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.c-toys button {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 15px;
+  background: var(--card);
+}
+.c-toys img {
+  display: block;
+  width: 100%;
+  max-width: 54px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.c-panel .cta {
+  height: 58px;
+  border-radius: 20px;
+}
+.c-panel .cta b {
+  font-size: 20px;
+}
+.c-panel .cta svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---- the home screen ---- */
+.ccard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  text-align: start;
+}
+.ccard img {
+  flex: none;
+}
+.ccard span {
+  min-width: 0;
+  display: grid;
+  line-height: 1.2;
+}
+.ccard b {
+  font-size: 16px;
+  font-weight: 800;
+}
+.ccard small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ccard.first {
+  border-color: rgba(255, 209, 102, 0.55);
+}
+
+/* ---- calm, small and wide screens ---- */
+html[data-calm='1'] .card *,
+html[data-calm='1'] .card *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card *,
+  .card *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-height: 600px) {
+  .c-occ span {
+    min-height: 0;
+    font-size: 10.5px;
+    line-height: 12px;
+  }
+  .c-occ i {
+    font-size: 19px;
+  }
+  .c-panel {
+    gap: 7px;
+  }
+  .c-names input,
+  .c-panel .cta {
+    height: 46px;
+  }
+}
+/* a phone on its side: the choices stand beside the board */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .c-gift,
+  .c-end {
+    max-width: none;
+  }
+  .c-gift header {
+    margin-top: 0;
+  }
+  .c-gift h1 {
+    font-size: 30px;
+  }
+  .c-name {
+    width: min(50vw, calc(22vh * var(--w) / var(--h)));
+  }
+}

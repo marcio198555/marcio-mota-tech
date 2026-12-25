@@ -38,6 +38,8 @@ import { MAX_PICTURE_ID, parseCode } from './challenge'; // 2.1
 import { rushShareText } from './share'; // 2.1
 import { Web, addressCode, cleanAddress, keepLanguage } from './web'; // 2.1
 import { PictureMode } from './picture-mode'; // 2.1
+import { CardMode } from './cards-ui'; // 3.0
+import { cardInUrl } from './cards'; // 3.0
 import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { winterDay, winterWins } from './season';
@@ -151,6 +153,8 @@ class Game {
   private friend: FriendCode | null = null;
   /** 2.1: hidden pictures: win, album, home demo. */
   private readonly pics: PictureMode;
+  /** 3.0: musical cards: the friend's side and the sender's. */
+  private readonly cards: CardMode;
   /** 3.0: the notes of the tune under the progress bar. */
   private readonly row: NoteRow;
   /** 3.0: the result of the last level in the top bar, and its stars before that. */
@@ -172,6 +176,7 @@ class Game {
       openStats: () => this.click(() => this.openStats()), // 2.0.1 PROGRESS
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
+      openCards: () => this.click(() => this.cards.make()), // 3.0
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
       pause: () => this.click(() => this.pause()), // 3.0
       skip: () => this.click(() => this.begin('level', this.store.data.level, 0, true)), // 3.0
@@ -253,8 +258,30 @@ class Game {
       change: (patch) => this.change(patch),
       trace: (msg) => this.trace(msg),
       quiet: (on) => this.music.stepBack(on), // 3.0
+      sendToy: (key) => this.cards.make(undefined, key), // 3.0
     });
-    this.view.onTap = (id, alt) => (alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
+    // 3.0: musical cards
+    this.cards = new CardMode({
+      store: this.store,
+      ui: this.ui,
+      native: this.native,
+      sfx: this.sfx,
+      view: this.view,
+      show: () => {
+        this.rushStop();
+        this.play = null;
+        this.stopAttract();
+        this.ui.closeModal(false);
+        this.ui.show('card');
+      },
+      layout: () => {
+        this.screenFx();
+        this.layout();
+      },
+      play: () => (startsOnHeart(this.store.data, true) ? this.goOn() : this.showHome()),
+      home: () => this.showHome(),
+    });
+    this.view.onTap = (id, alt) => (this.cards.active ? this.cards.tap(id, alt) : alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
       this.native.haptic('tap');
       const seen = this.store.data.seen;
@@ -264,7 +291,7 @@ class Game {
       }
     };
     this.view.onZoomChange = (z) => this.ui.setFit(z);
-    this.view.onSettled = () => this.settled();
+    this.view.onSettled = () => (this.cards.active ? this.cards.settled() : this.settled()); // 3.0: a card
 
     this.native.demoNotice = (kind) =>
       this.ui.veil(t(kind === 'reward' ? 'ad.demo.reward' : 'ad.demo.break'), kind === 'reward' ? 2200 : 1500);
@@ -340,7 +367,9 @@ class Game {
     // 2.1: a play link (the address on the web, an App Link on Android) opens its board at once, before any screen;
     // 3.0: a brand-new player who came for nothing in particular starts right on the heart.
     const code = this.native.bridge ? this.native.takeLink() : addressCode();
-    if (code === null || !this.openLink(code)) {
+    const card = this.native.bridge ? null : cardInUrl(location.search); // 3.0: a musical card
+    if (card !== null) this.cards.open(card);
+    else if (code === null || !this.openLink(code)) {
       if (!asked && code === null && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
       else this.showHome();
     }
@@ -384,10 +413,21 @@ class Game {
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'home');
       this.backdropFx.want(false);
+    } else if (scr === 'card') {
+      // 3.0: a musical card stands in the landscape of its occasion.
+      const th = this.cards.world;
+      key = `card:${th.id}:${mode}`;
+      bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
+      bd.classList.remove('hidden');
+      bd.classList.toggle('at-card', this.cards.onGround);
+      showScenery(bd, th.id, mode, 'game');
+      if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint[mode], 18);
+      this.backdropFx.want(true);
     } else {
       bd.classList.add('hidden');
       this.backdropFx.want(false);
     }
+    if (scr !== 'card') bd.classList.remove('at-card'); // 3.0
     if (scr !== 'game') { // 3.0: the way from board to board ends here
       this.strip.hide();
       this.winStars.clear();
@@ -404,7 +444,7 @@ class Game {
     this.snowFx.want(flakes);
     this.fxKey = key;
     // 3.0: a board that plays its tune needs silence around it; away from the board, the tune fades out.
-    const tuned = scr === 'game' && !!p && !!p.tune;
+    const tuned = scr === 'card' || (scr === 'game' && !!p && !!p.tune); // a card too
     if (!tuned) this.sfx.box.hush();
     this.music.stepBack(tuned);
     const mood = scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
@@ -527,6 +567,11 @@ class Game {
    * and whatever is on screen stays. A day that has begun further east (tomorrow here) can be played.
    */
   private openLink(code: string): boolean {
+    const card = cardInUrl('?' + code); // 3.0: Android hands over "card=..." like the address of the browser
+    if (card !== null) {
+      this.cards.open(card);
+      return true;
+    }
     const f = parseCode(code);
     const known = f && !(f.kind === 'picture' && f.n > MAX_PICTURE_ID);
     if (!f || !known || (f.kind === 'daily' && f.n > this.today() + 1)) {
@@ -915,6 +960,10 @@ class Game {
       return true;
     }
     if (this.ui.levelsBack(this.store.data)) return true; // 2.0: journey: world levels -> map
+    if (this.cards.active) {
+      this.cards.back(); // 3.0
+      return true;
+    }
     if (this.ui.current !== 'home') {
       this.showHome();
       return true;

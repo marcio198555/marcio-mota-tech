@@ -18,6 +18,12 @@ export function hdImage(key: string): HTMLImageElement {
   return img;
 }
 
+/** 3.0: the drawing of a card is made on the phone itself (card-fx.ts): this image is it, now or in a moment. */
+export function lendHd(key: string, img: HTMLImageElement): void {
+  cache.delete(key);
+  cache.set(key, img);
+}
+
 export function hdReady(img: HTMLImageElement): boolean {
   return img.complete && img.naturalWidth > 0;
 }

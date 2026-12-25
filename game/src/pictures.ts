@@ -100,6 +100,11 @@ export function picture(id: number): Picture | null {
   return p;
 }
 
+/** 3.0: a board may show a picture that is not in the album (the name on a musical card): from now on `p.id` is this one. */
+export function lendPicture(p: Picture): void {
+  cache.set(p.id, p);
+}
+
 /** All album pictures, in unlock order. */
 export function pictures(): Picture[] {
   return PICTURE_ROWS.map((_, i) => picture(i + 1) as Picture);

@@ -22,6 +22,7 @@ export const ICON = {
   colors: svg('<circle cx="8.2" cy="9" r="4.2" fill="currentColor" stroke="none"/><circle cx="16.4" cy="10.4" r="3.4" fill="currentColor" stroke="none" opacity=".7"/><circle cx="11.6" cy="17" r="3.8" fill="currentColor" stroke="none" opacity=".85"/>'),
   check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   video: svg('<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/>'),
+  gift: svg('<path d="M4.5 11.5h15V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19z"/><path d="M3.5 7.5h17v4h-17zM12 7.5v13"/><path d="M12 7.5C9 7.5 7 6.3 7 4.9 7 3 10.5 2.7 12 7.5 13.5 2.7 17 3 17 4.9 17 6.3 15 7.5 12 7.5Z"/>'),
   share: svg('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>'),
   trophy: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 13v4M8.5 20.5h7M10 17h4"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
