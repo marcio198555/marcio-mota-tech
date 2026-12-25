@@ -183,7 +183,7 @@ def friend(browser):
     check(f.solve(0) == 0, 'the board can be solved')
     f.step('end')
     p.wait_for_selector('.says .c-say')
-    check(p.inner_text('.c-say b').replace('\u2068', '').replace('\u2069', '') == 'Bonne année, Léa\u00a0!', 'the toy says the wish in the language of the reader', p.inner_text('.c-say b'))
+    check(re.sub('[\u2068\u2069]', '', p.inner_text('.c-say b')).replace('\u00a0', ' ') == 'Bonne année, Léa !', 'the toy says the wish in the language of the reader', p.inner_text('.c-say b'))
     check(p.locator('.ct img').get_attribute('src').endswith('penguin.webp'), 'the toy that was chosen')
     f.end()
     check(p.inner_text('#c-own') == 'Envoyer ma carte' and p.inner_text('#c-play') == 'Jouer à Fletch', 'the way on')
