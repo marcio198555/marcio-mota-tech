@@ -1,0 +1,4 @@
+storm-day: 126 of 126
+storm-day-still: 1 of 1
+storm-night: 126 of 126
+storm-night-still: 1 of 1
