@@ -28,7 +28,7 @@ import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
-import { showScenery } from './scenery'; // 2.1 // 2.0: journey
+import { sceneryUrl, showScenery } from './scenery'; // 2.1 // 2.0: journey
 import { DAILY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
@@ -1070,6 +1070,7 @@ class Game {
     if (kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     this.pics.begun(kind === 'picture' ? n : 0); // 3.0: clay toys
+    if (kind === 'picture') this.comingWorld();
     this.trace(`begin ${kind} ${kind === 'daily' ? day : n}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
@@ -1128,6 +1129,16 @@ class Game {
     }
     emit({ type: 'start', kind, n, day });
     if (!this.play.coach) this.specialCard(this.play); // 2.0 PLAY; 2.1: a newcomer first learns the one rule of the game
+  }
+
+  /** 3.0: a picture stands before the first level of a world: its landscape and its film are fetched now, so that nothing is empty for a moment. */
+  private comingWorld(): void {
+    const n = this.store.data.level;
+    const w = worldOf(n);
+    if (n !== firstLevel(w)) return;
+    const mode = this.store.data.settings.theme;
+    new Image().src = sceneryUrl(themeOf(w).id, mode);
+    if (hasFilm(themeOf(w).id, mode)) window.setTimeout(() => void readyFilm(themeOf(w).id, mode), 1500);
   }
 
   /** 3.0: the film of a new world, behind its name. The board comes in when the camera stands still, or at once when it cannot be shown. */

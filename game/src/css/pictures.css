@@ -113,15 +113,35 @@ canvas[data-teaser] {
   grid-column: 1 / -1;
 }
 
-/* the win: one button after the other, the album as a quiet link */
-.pic-win .actions {
-  grid-template-columns: 1fr;
+/* the win: the way on as one big button, under it small ones side by side (3.0) */
+.actions.has-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.pic-win .actions > .ghost:last-child {
-  min-height: 44px;
+.actions.has-tiles > * {
+  flex: 1 1 100%;
+}
+.actions.has-tiles > .tile {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 62px;
+  padding: 8px 4px 7px;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.15;
   border-color: transparent;
-  background: none;
-  color: var(--muted);
+}
+.actions.has-tiles > .tile svg {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.actions.has-tiles > .tile span {
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 /* a new picture after a level: its shape, waiting */

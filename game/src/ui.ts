@@ -18,6 +18,8 @@ export interface ModalAction {
   icon?: string;
   /** Leaves the dialog open (e.g. sharing from the win screen). */
   keepOpen?: boolean;
+  /** 3.0: one of a few small buttons side by side, the icon above its word. */
+  tile?: boolean;
   run: () => void;
 }
 
@@ -538,10 +540,10 @@ export class UI {
     sheet.innerHTML = `${stars}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
       o.html ?? ''}${
       o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨|🖼|🎁)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
-    }<div class="actions">${o.actions
+    }<div class="actions${o.actions.some((a) => a.tile) ? ' has-tiles' : ''}">${o.actions
       .map(
         (a, i) =>
-          `<button data-i="${i}" class="mbtn ${a.kind ?? 'ghost'}">${a.icon ?? ''}<span>${esc(a.label)}</span></button>`,
+          `<button data-i="${i}" class="mbtn ${a.kind ?? 'ghost'}${a.tile ? ' tile' : ''}">${a.icon ?? ''}<span>${esc(a.label)}</span></button>`,
       )
       .join('')}</div>`;
     sheet.querySelectorAll('[data-i]').forEach((b) =>

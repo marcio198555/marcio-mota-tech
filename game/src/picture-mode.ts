@@ -279,9 +279,10 @@ export class PictureMode {
       : { label: t('home.level', { n: s.level }), kind: 'primary', run: () => this.h.nextLevel() };
     const actions: ModalAction[] = [go];
     if (palette) actions.push({ label: t('win.try'), keepOpen: true, run: () => this.h.change({ palette }) });
-    actions.push(share);
-    if (CARDS) actions.push({ label: t('card.toy.send'), icon: ICON.gift, run: () => this.h.sendToy(picture(id)?.key ?? '') }); // 3.0
-    actions.push({ label: t('pic.album'), run: () => this.album() });
+    // 3.0: what else one can do stands side by side, small: the way on is the big button.
+    actions.push({ ...share, tile: true });
+    if (CARDS) actions.push({ label: t('card.toy.short'), icon: ICON.gift, tile: true, run: () => this.h.sendToy(picture(id)?.key ?? '') });
+    actions.push({ label: t('pic.album'), icon: ICON.grid, tile: true, run: () => this.album() });
     this.show({
       title: t('pic.win.title', { name: t('pic.name.' + (picture(id)?.key ?? '')) }),
       art: bigPicture(id),
