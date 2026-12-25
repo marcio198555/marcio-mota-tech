@@ -24,6 +24,7 @@ import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
 import { Fx } from './fx';
+import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
 import { showScenery } from './scenery'; // 2.1 // 2.0: journey
 import { DAILY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
@@ -137,6 +138,10 @@ class Game {
   private readonly ui: UI;
   private readonly view: BoardView;
   private play: Play | null = null;
+  /** 3.0: headphones are plugged in or connected (the app tells). */
+  private phones = false;
+  /** 3.0: the film of a new world that is running. */
+  private film: Showing | null = null;
   // 2.0: journey
   private backdropFx!: Fx;
   private snowFx!: Fx;
@@ -182,6 +187,7 @@ class Game {
       playDaily: () => this.click(() => this.begin('daily', 0, this.today())),
       playPastDay: (d) => this.click(() => this.progress.dayTapped(d)), // 2.0.1 PROGRESS: share or replay a finished day
       change: (patch) => this.change(patch),
+      space: () => this.space(),
       howTo: () => this.howTo(),
       privacy: (e) => {
         // In the app the shell opens the page; on the web the link works by itself.
@@ -198,7 +204,11 @@ class Game {
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
-    this.view.onHurry = () => this.ui.arrived();
+    this.view.onHurry = () => {
+      this.ui.arrived();
+      this.film?.stop(); // 3.0
+      this.sfx.worldOff();
+    };
     this.row = new NoteRow(document.getElementById('h-tune') as HTMLCanvasElement); // 3.0
     this.strip = new Strip(document.querySelector('.hud-row') as HTMLElement);
     this.winStars = new WinStars(document.getElementById('wstars') as HTMLElement);
@@ -587,8 +597,25 @@ class Game {
     });
   }
 
+  /** 3.0: "8D sound" is wanted: by itself in the app (it waits for headphones there), by choice in a browser. */
+  private space(): boolean {
+    const wish = this.store.data.settings.space;
+    return this.native.bridge ? wish !== false : wish === true;
+  }
+
   private nativeEvent(kind: string, value: string): void {
     this.trace('native: ' + kind + ' ' + value);
+    if (kind === 'phones') {
+      this.phones = value === '1';
+      this.sfx.box.setPhones(this.space() && this.phones);
+      const { settings, seen } = this.store.data;
+      if (this.phones && this.space() && settings.sound && !seen.space && this.ui.current !== 'game') {
+        seen.space = true;
+        this.store.save();
+        this.ui.toast(t('space.on'));
+      }
+      return;
+    }
     if (kind === 'reminder') {
       if (value === 'on') this.ui.toast(t('native.reminder.on', { time: this.reminderTime() }));
       else if (value === 'denied') this.ui.toast(t('native.reminder.denied'));
@@ -710,6 +737,7 @@ class Game {
     this.sfx.enabled = s.sound;
     this.sfx.box.enabled = s.sound; // 3.0
     this.sfx.box.strings = s.music !== false;
+    this.sfx.box.setPhones(this.space() && (this.phones || !this.native.bridge));
     this.music.setWanted(s.sound && s.music !== false); // 2.0.1 DYNAMIC:
     setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
@@ -1006,15 +1034,22 @@ class Game {
     this.layout();
     // 2.1: the first board of a new world: its name over its landscape for a moment, then the board comes in.
     const w = worldOf(n);
-    const arrival = kind === 'level' && n > 1 && n === firstLevel(w) && !same && n === this.store.data.level && !this.play.friend && !this.play.trial;
+    // 3.0: level 1 too, when its world has a film: it comes right after the heart, the first board of all.
+    const arrival = kind === 'level' && (n > 1 || hasFilm(themeOf(w).id, this.store.data.settings.theme)) && n === firstLevel(w) && !same && n === this.store.data.level && !this.play.friend && !this.play.trial;
     this.ui.arrived();
+    this.film?.stop();
+    // 3.0: a world in 3D opens with a film that ends on the picture behind the board.
+    const mode = this.store.data.settings.theme;
+    const flight = arrival && hasFilm(themeOf(w).id, mode);
+    const wait = !arrival ? (flow && kind === 'picture' ? SHAPE_MS : 0) : flight ? FILM_S * 1000 : ARRIVE_MS - 250;
     this.view.brisk = kind !== 'picture'; // 3.0
-    this.view.load(level, board, { keep: same, wait: arrival ? ARRIVE_MS - 250 : flow && kind === 'picture' ? SHAPE_MS : 0, slide: flow && !arrival && kind === 'level', flow }); // 2.0.1 DYNAMIC:
+    this.view.load(level, board, { keep: same, wait, slide: flow && !arrival && kind === 'level', flow }); // 2.0.1 DYNAMIC:
     if (arrival) {
-      this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), themeOf(w).emoji);
-      this.play.start = Date.now() + (calm() ? 0 : ARRIVE_MS - 250);
+      this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), themeOf(w).emoji, flight ? FILM_S * 1000 - 250 : 0);
+      this.play.start = Date.now() + (calm() ? 0 : wait);
+      if (flight) this.openWorld(themeOf(w).id, mode);
       window.setTimeout(() => this.sfx.unlock(), 120);
-    }
+    } else if (kind === 'level' && worldOf(n + 1) !== w && hasFilm(themeOf(worldOf(n + 1)).id, mode)) void readyFilm(themeOf(worldOf(n + 1)).id, mode);
     this.resumePicture(this.play); // 2.1
     // 3.0: the music of the board; a picture left halfway goes on with the next note.
     const gone = this.play.total - board.remaining;
@@ -1026,6 +1061,22 @@ class Game {
     }
     emit({ type: 'start', kind, n, day });
     if (!this.play.coach) this.specialCard(this.play); // 2.0 PLAY; 2.1: a newcomer first learns the one rule of the game
+  }
+
+  /** 3.0: the film of a new world, behind its name. The board comes in when the camera stands still, or at once when it cannot be shown. */
+  private openWorld(id: string, mode: 'dark' | 'light'): void {
+    this.film = playFilm(this.ui.backdropEl, id, mode, {
+      begun: () => this.sfx.world(id),
+      still: () => {
+        this.film = null;
+        this.ui.arrived();
+        this.view.hurry();
+      },
+      failed: () => {
+        this.film = null;
+        window.setTimeout(() => this.view.hurry(), 500);
+      },
+    });
   }
 
   /** 2.0 PLAY: the first time a kind of special arrow shows up, a short card explains it. */
@@ -1164,6 +1215,7 @@ class Game {
       const res = p.board.remove(id);
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
+      this.sfx.box.spot([0, 1, 0, -1][a.dir], [1, 0, -1, 0][a.dir]); // 3.0: heard from where it flies out
       const plan = p.tune ? this.sfx.box.tap(nth) : null;
       if (p.tune && plan) {
         const own = p.tune.from[nth];
@@ -1179,7 +1231,8 @@ class Game {
         if (paint) this.sfx.brush(); // 3.0: the note is already on its way
       } else if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
       else this.sfx.note(p.combo);
-      this.native.haptic('tap');
+      if (plan) this.native.beat(plan.wait.map((x) => x * 1000)); // 3.0: the phone taps along with the song
+      else this.native.haptic('tap');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
       const tier = Math.min(4, Math.floor(chain / 5) + 1);

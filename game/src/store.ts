@@ -15,6 +15,8 @@ export interface Settings {
   music: boolean;
   /** 3.0: every arrow plays the next note of a tune. Off: the sounds of 2.1. */
   melodies: boolean;
+  /** 3.0: "8D sound", the music around the head. Not set: on in the app as soon as headphones are there, off in a browser. */
+  space?: boolean;
   /** Special arrows (padlocks, mystery arrows, bombs). Off: every level is classic. */
   special: boolean;
   /** Moving effects: particles, animated backgrounds, snow. Off = calm display. */
@@ -105,6 +107,8 @@ export interface Save {
     pic?: boolean;
     /** 2.1: the player already heard that a hidden picture is waiting. */
     picAsk?: boolean;
+    /** 3.0: told once that the sound goes around the head with headphones. */
+    space?: boolean;
   };
   ads: { lastAt: number; since: number };
   stats: Stats;

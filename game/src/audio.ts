@@ -20,6 +20,7 @@ export class Sfx {
   readonly box = new MusicBox();
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private flight: GainNode | null = null; // 3.0
   private noiseBuf: AudioBuffer | null = null; // 2.0.1 DYNAMIC:
 
   /** Browsers only allow sound after a touch: call this from a touch handler. */
@@ -41,6 +42,39 @@ export class Sfx {
     } catch {
       this.ctx = null;
     }
+  }
+
+  /** 3.0: the sound of the film that opens a world (assets/sound/worlds/<id>.mp3); it stops softly when the film does. */
+  world(id: string): void {
+    const ctx = this.ctx;
+    if (!this.enabled || !ctx || !this.master) return;
+    this.worldOff();
+    const out = ctx.createGain();
+    out.gain.value = 1.6;
+    out.connect(this.master);
+    this.flight = out;
+    const asked = ctx.currentTime;
+    fetch(`assets/sound/worlds/${id}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('none'))))
+      .then((b) => ctx.decodeAudioData(b))
+      .then((buf) => {
+        if (this.flight !== out) return;
+        const s = ctx.createBufferSource();
+        s.buffer = buf;
+        s.connect(out);
+        const late = Math.max(0, ctx.currentTime - asked);
+        if (late < buf.duration - 0.3) s.start(0, late);
+      })
+      .catch(() => undefined);
+  }
+
+  /** 3.0 */
+  worldOff(): void {
+    const out = this.flight;
+    this.flight = null;
+    if (!out || !this.ctx) return;
+    out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
+    window.setTimeout(() => out.disconnect(), 900);
   }
 
   suspend(): void {

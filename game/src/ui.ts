@@ -60,6 +60,8 @@ export interface Handlers {
   /** Plays a past daily challenge from the calendar (day index). */
   playPastDay(day: number): void;
   change(patch: Partial<Settings>): void;
+  /** 3.0: the switch for the sound around the head is on. */
+  space(): boolean;
   howTo(): void;
   privacy(e: Event): void;
   reset(): void;
@@ -317,6 +319,7 @@ export class UI {
     ${toggle('s-sound', t('settings.sound'), s.sound)}
     ${toggle('s-music', t('settings.music'), s.music !== false)}
     <label class="rowi"><span>${esc(t('settings.melodies'))}<small class="hint">${esc(t('settings.melodies.hint'))}</small></span><input type="checkbox" id="s-melodies" ${s.melodies !== false ? 'checked' : ''}><i class="sw"></i></label>
+    <label class="rowi"><span>${esc(t('settings.space'))}<small class="hint">${esc(t('settings.space.hint'))}</small></span><input type="checkbox" id="s-space" ${this.h.space() ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
@@ -351,7 +354,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
-    for (const k of ['music', 'melodies', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music; 3.0: melodies
+    for (const k of ['music', 'melodies', 'space', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music; 3.0: melodies
       $<HTMLInputElement>(el, '#s-' + k).addEventListener('change', (e) =>
         this.h.change({ [k]: (e.target as HTMLInputElement).checked } as Partial<Settings>),
       );
@@ -452,15 +455,15 @@ export class UI {
   }
 
   /** 2.1: a new world: its name over its landscape, before the board comes in. Goes away by itself; a touch goes through. */
-  arrive(line: string, name: string, emoji: string): void {
+  arrive(line: string, name: string, emoji: string, film = 0): void {
     const box = $(this.root, '#arrive');
     window.clearTimeout(this.arriveTimer);
     box.innerHTML = '<span class="ar-emoji"></span><small></small><b></b>';
     (box.children[0] as HTMLElement).textContent = emoji;
     (box.children[1] as HTMLElement).textContent = line;
     (box.children[2] as HTMLElement).textContent = name;
-    box.className = 'arrive on';
-    this.arriveTimer = window.setTimeout(() => this.arrived(), ARRIVE_MS);
+    box.className = film ? 'arrive on over-film' : 'arrive on';
+    this.arriveTimer = window.setTimeout(() => this.arrived(), film || ARRIVE_MS);
   }
 
   /** Takes the name of the world away. */
