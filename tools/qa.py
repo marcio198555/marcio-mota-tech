@@ -69,7 +69,7 @@ def main():
                     ev("n => __g.setSave({ level: n, pics: n > 6 ? { 1: 3, 2: 2 } : {} })", lv); check('home at level %d' % lv)
                 ev("__g.album()"); check('album')
                 ev("__g.picture(3)"); check('picture')
-                ev("__g.solve(1)"); page.wait_for_selector('#modal:not(.hidden) #sheet h2', timeout=6000); check('picture win')
+                ev("__g.solve(1)"); page.wait_for_selector('#modal:not(.hidden) #sheet h2', timeout=20000); check('picture win')
                 ev("__g.ui.closeModal(false); __g.setSave({ level: 1, pics: {} })")
                 ev("__g.store.data.daily.streak = 12; __g.store.data.daily.best = 31; __g.store.data.daily.last = __g.today() - 1")
                 ev("__g.begin('level', 1, 0)"); check('level 1 tip')

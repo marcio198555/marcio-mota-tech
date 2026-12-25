@@ -29,6 +29,8 @@ export function sceneryThumb(id: string, mode: 'dark' | 'light'): string {
 
 /** 3.0: where the figure of a world has its face on the small picture (0 to 1), and how much of its width the face takes. */
 const FACE: Record<string, readonly [number, number, number]> = {
+  aurora: [0.722, 0.24, 0.25],
+  autumn: [0.225, 0.37, 0.31],
   blossom: [0.806, 0.35, 0.345],
   candy: [0.181, 0.27, 0.27],
   daily: [0.5, 0.66, 0.42],
@@ -40,7 +42,9 @@ const FACE: Record<string, readonly [number, number, number]> = {
   neon: [0.222, 0.585, 0.26],
   newyear: [0.812, 0.66, 0.28],
   ocean: [0.645, 0.42, 0.28],
+  peaks: [0.755, 0.32, 0.27],
   rainbow: [0.181, 0.275, 0.26],
+  reef: [0.22, 0.2, 0.22],
   rush: [0.231, 0.41, 0.26],
   space: [0.259, 0.39, 0.215],
   volcano: [0.235, 0.53, 0.25],

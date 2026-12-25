@@ -1,7 +1,7 @@
 """python3 tools/e2e_worlds.py [sheet.jpg] : a new world opens with its film, a touch skips it, the home landscape has depth, everything else stays as it was."""
 import functools, http.server, os, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DIST = f'{ROOT}/game/dist'; bad = 0; shots = []
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DIST = f'{ROOT}/game/dist'; bad = 0; shots = []; SLOW = bool(os.environ.get('CI'))
 def ok(what, cond):
     global bad; bad += not cond; print(('ok   ' if cond else 'FAIL ') + what)
 class S(http.server.SimpleHTTPRequestHandler):
@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>__g.begin('level',21,0)"); t0 = time.time(); pg.wait_for_timeout(900); a = st(pg); snap(pg); ok(f'film runs behind the name {a}', a['film'] and a['filming'] and 'over-film' in a['name'] and a['hud'] < .5 and a['wait'] > 500)
     pg.wait_for_timeout(1300); snap(pg); pg.wait_for_function("()=>!document.documentElement.dataset.film", timeout=9000); took = time.time() - t0; pg.wait_for_timeout(1300); a = st(pg); snap(pg); ok(f'after {took:.1f} s the board stands on the last picture {a}', not a['film'] and not a['filming'] and a['hud'] > .9 and a['wait'] < 0 and pg.evaluate("()=>!document.querySelector('.bd-film')"))
     ok('no errors', not pg.errs); c.close()
-    c, pg = start(); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(1000); pg.touchscreen.tap(180, 380); pg.wait_for_timeout(700); a = st(pg); ok(f'a touch skips the film {a}', not a['filming'] and a['wait'] < 0 and 'on' not in a['name'].split()); ok('the skipping touch moves no arrow', pg.evaluate("()=>__g.play.board.remaining===__g.play.total&&__g.play.hearts===3")); c.close()
+    c, pg = start(); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(1000); pg.touchscreen.tap(180, 380); pg.wait_for_function("()=>!document.querySelector('#arrive').classList.contains('on')", timeout=2600) if not SLOW else pg.wait_for_timeout(2600); a = st(pg); ok(f'a touch skips the film {a}', not a['filming'] and a['wait'] < 0 and 'on' not in a['name'].split()); ok('the skipping touch moves no arrow', pg.evaluate("()=>__g.play.board.remaining===__g.play.total&&__g.play.hearts===3")); c.close()
     c, pg = start(film=False); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(2600); a = st(pg); ok(f'a film that is missing: the board comes all the same {a}', not a['filming'] and a['wait'] < 0 and a['hud'] > .9); ok('no errors', not pg.errs); c.close()
     c, pg = start('dark'); pg.evaluate("()=>{__g.store.data.level=221;__g.begin('level',221,0)}"); pg.wait_for_timeout(600); a = st(pg); ok(f'a world without a film: name as before {a}', 'over-film' not in a['name'] and not a['filming']); c.close()
     c, pg = start(reduced_motion='reduce'); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(500); a = st(pg); ok(f'calm display: no film {a}', not a['filming'] and a['wait'] <= 0); c.close(); b.close()

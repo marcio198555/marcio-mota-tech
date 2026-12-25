@@ -215,8 +215,8 @@ class Game {
       feedback: () => this.feedback(),
       rate: () => this.native.openUrl(STORE_URL),
     });
-    this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.35); // 2.0: journey
-    this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
+    this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.8); // 2.0: journey
+    this.snowFx = new Fx(this.ui.snowEl, 40, 0.95);
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => {
       this.ui.arrived();
@@ -428,7 +428,7 @@ class Game {
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'game'); // 2.1
-      if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint[mode], 18);
+      if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint.dark, 18); // 3.0: bright by day too: the lands are painted with light
       this.backdropFx.want(true);
     } else if (scr === 'home') {
       // 2.1: the home screen stands in the world the player is in.
@@ -447,7 +447,7 @@ class Game {
       bd.classList.remove('hidden');
       bd.classList.toggle('at-card', this.cards.onGround);
       showScenery(bd, this.cards.scene, mode, 'game');
-      if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint[mode], 18);
+      if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint.dark, 18); // 3.0: bright by day too: the lands are painted with light
       this.backdropFx.want(true);
     } else {
       // 3.0: map, album, daily challenge, settings, statistics: over the landscape, out of focus.
