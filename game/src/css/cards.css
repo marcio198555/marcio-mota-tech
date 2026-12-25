@@ -332,6 +332,14 @@ html[data-theme='light'] .backdrop.at-card .bd-veil {
   margin-top: 14px;
   cursor: pointer;
 }
+/* the toy in real 3D has the whole page behind the words: the finger turns it there */
+#app.card-toy .toy-canvas {
+  z-index: 9;
+}
+#app.card-toy .c-end,
+#app.card-toy .c-toy {
+  pointer-events: none;
+}
 .ct {
   position: absolute;
   inset: 0;

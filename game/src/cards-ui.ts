@@ -9,7 +9,7 @@ import { Board } from './board';
 import { INFO, TOYS, cardBoard, cardPicture, cardYear, cleanName, decodeCard, encodeCard, occasionsOn, rude } from './cards';
 import type { Card, CardPicture, Occasion } from './cards';
 import { Sky, clayImage, claySide } from './card-fx';
-import { showPicture } from './card-toy';
+import { prepareToy, showReal } from './card-toy';
 import type { ShowToy, ToyOnShow } from './card-toy';
 import { throatOf } from './clayvoice';
 import { lendHd } from './hd';
@@ -84,7 +84,7 @@ const toyUrl = (key: string, small = false): string => `assets/pics/${small ? 't
 
 export class CardMode {
   /** How the toy at the end is shown. */
-  showToy: ShowToy = showPicture;
+  showToy: ShowToy = showReal;
   step: Step = '';
   private card: Card | null = null;
   private run: Run | null = null;
@@ -96,6 +96,8 @@ export class CardMode {
   private idle = 0;
   /** Address of the letters in clay (they live in the memory of the page). */
   private url = '';
+  /** When the toy has finished its song. */
+  private quiet = 0;
   /** The tallest page so far: without a keyboard. */
   private tall = 0;
   /** The toy that came along from a finished picture: it stays the first one, whatever the occasion. */
@@ -325,6 +327,7 @@ export class CardMode {
     view.load(run.level, run.board);
     sfx.box.start(run.score);
     this.point(true);
+    prepareToy(c.toy, INFO[c.occasion].world, this.night);
   }
 
   /** The hand shows an arrow that can leave; it comes back when nothing happens for a while. */
@@ -411,7 +414,7 @@ export class CardMode {
 
   /** The end: the letters fly up, the toy hops in, says the wish and sings the closing phrase. */
   private end(c: Card, run: Run): void {
-    const { view, sfx, native } = this.h;
+    const { view, native } = this.h;
     const from = this.lettersAt(run.pic);
     const android = SITE && !PORTAL && deviceOf(navigator.userAgent) === 'android';
     const el = this.enter(
@@ -475,8 +478,9 @@ export class CardMode {
       });
       native.haptic('tap');
       box.addEventListener('click', () => {
-        // A tap on the toy: once more.
-        if (ended && !sfx.box.performing) this.sing(c, run, finish);
+        // A tap on the toy: straight to the end; later on it sings once more.
+        if (!ended) finish();
+        else if (performance.now() > this.quiet) this.sing(c, run, finish);
       });
     });
     // Never without a way on, and a tap is enough to go on.
@@ -492,6 +496,7 @@ export class CardMode {
     const song = sfx.box.close(0.12, throatOf(c.toy));
     const start = song ? song.start : 0.12;
     const notes = end.sounds.filter((s) => s.role === 'lead');
+    this.quiet = performance.now() + (start + end.final) * 1000 + 300;
     if (!this.sky) this.sky = new Sky($<HTMLCanvasElement>(this.el, '.c-sky'), c.occasion, this.night);
     const sky = this.sky;
     if (calm()) sky.still();

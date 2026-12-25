@@ -3,7 +3,7 @@ the page where one is made, small and wide screens, right-to-left, Japanese, cal
 board can be played. Exit code 1 on any failure.
 
 Usage: python3 tools/e2e_cards.py                 all parts
-       python3 tools/e2e_cards.py site friend     only these (site friend sender look speed)
+       python3 tools/e2e_cards.py site friend     only these (site friend toys sender look speed)
        python3 tools/e2e_cards.py sheet out.jpg   contact sheet of every screen
 Build first: python3 tools/site.py
 """
@@ -113,8 +113,9 @@ class Phone:
         self.p.wait_for_function('window.__g || !location.search.includes("debug")')
         return self.p
 
-    def card(self, code, more=''):
-        self.open(f'/play/?debug&live&card={code}{more}')
+    def card(self, code, real=False):
+        # `real`: the toys in 3D, drawn without a graphics chip (slow); else their pictures, as on a phone without one.
+        self.open(f'/play/?debug{"" if real else "&live"}&card={code}')
         return self.p
 
     def step(self, name, ms=15000):
@@ -218,6 +219,34 @@ def friend(browser):
     f.close('broken codes')
 
 
+def toys(browser):
+    """The real toy in 3D: it comes after the board, sings, can be poked and goes away again."""
+    code = codes([{'occasion': 'newyear', 'to': 'Léa', 'toy': 'penguin'}])[0]
+    f = Phone(browser)
+    seen = []
+    f.p.on('request', lambda r: seen.append(r.url.split('/')[-1]))
+    p = f.card(code, real=True)
+    p.wait_for_timeout(1500)
+    check(not any(u.endswith('.bin') for u in seen), 'the toy is not loaded before the board', seen)
+    p.tap('#c-open')
+    f.step('board')
+    p.wait_for_timeout(3500)
+    check('penguin.bin' in seen, 'the toy is loaded while the board is played')
+    f.solve(0)
+    p.wait_for_selector('.toy-canvas', timeout=30000)
+    p.wait_for_selector('.says', timeout=40000)
+    check(p.locator('.ct').count() == 0, 'the real toy, not its picture')
+    f.end()
+    p.tap('#c-again')
+    p.wait_for_selector('.says', timeout=40000)
+    check(p.locator('.toy-canvas').count() == 1, 'again: one toy')
+    f.end()
+    p.tap('#c-play')
+    p.wait_for_selector('#hud-top:not(.hidden)')
+    check(p.locator('.toy-canvas').count() == 0 and not p.evaluate("document.getElementById('app').classList.contains('card-toy')"), 'it leaves with the card')
+    f.close('toys')
+
+
 def sender(browser):
     f = Phone(browser, when='2026-12-30T10:00:00')
     p = f.open('/play/?debug&live')
@@ -259,7 +288,8 @@ def sender(browser):
     p.wait_for_timeout(700)
     p.evaluate('__g.solve(1)')
     p.wait_for_selector('.pic-win .mbtn', timeout=30000)
-    p.locator('.pic-win .mbtn', has_text='Envoyer ce jouet').tap()
+    p.wait_for_timeout(600)
+    p.locator('.pic-win .mbtn', has_text='Offrir ce jouet').tap()
     f.step('make')
     check(p.locator('#c-toys .on').get_attribute('data-k') == 'fox' and p.input_value('#c-from') == 'Marco', 'send the toy of a finished picture')
     p.tap('#c-occ [data-o=luck]')
@@ -351,7 +381,7 @@ def sheet(browser, out):
     strips = []
     for size, lang, theme, code in rows:
         f = Phone(browser, size=size, lang=lang, dpr=1.25)
-        p = f.card(code)
+        p = f.card(code, real=True)
         p.evaluate("t => { __g.store.data.settings.theme = t; __g.applySettings(); __g.cards.h.layout(); }", theme)
         shots = []
 
@@ -368,9 +398,10 @@ def sheet(browser, out):
         f.solve(p.evaluate('Math.round(__g.cards.run.total * .45)'))
         p.wait_for_timeout(900)
         snap()
+        p.wait_for_timeout(2500)  # the toy is on its way
         f.solve(0)
-        p.wait_for_selector('.says', timeout=20000)
-        p.wait_for_timeout(1300)
+        p.wait_for_selector('.says', timeout=40000)
+        p.wait_for_timeout(500)
         snap()
         f.end()
         p.tap('#c-own')
@@ -401,7 +432,7 @@ if __name__ == '__main__':
         if parts and parts[0] == 'sheet':
             sheet(browser, parts[1])
         else:
-            for part in (site, friend, sender, look, speed):
+            for part in (site, friend, toys, sender, look, speed):
                 if parts and part.__name__ not in parts:
                     continue
                 t = time.time()
