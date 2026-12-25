@@ -15,6 +15,7 @@ performance.now = () => now; window.requestAnimationFrame = (f) => (raf.push([ri
 window.setTimeout = (f, ms = 0, ...a) => (timers.push({ id: tid, t: now + (ms || 0), f: () => f(...a) }), tid++); window.setInterval = (f, ms = 0) => (timers.push({ id: tid, t: now + ms, f, every: Math.max(ms, 1) }), tid++);
 window.clearTimeout = window.clearInterval = (i) => { timers = timers.filter((x) => x.id !== i); };
 window.__step = (dt) => { const to = now + dt; for (;;) { timers.sort((a, b) => a.t - b.t || a.id - b.id); const x = timers[0]; if (!x || x.t > to) break; now = Math.max(now, x.t); if (x.every) x.t += x.every; else timers.shift(); x.f(); } now = to; const q = raf; raf = []; for (const [, f] of q) f(now); return raf.length; };
+window.__calm = () => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* endless */ } });
 window.__run = (ms) => { let n = 0; for (let t = 0; t < ms; t += 33) n = window.__step(33); return n; }; })();"""
 fails, errors, passed = [], [], 0
 
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
     p, ev = game(); board(p, ev, 2); check(ev('__g.pics.toy.ready("fox")'), 'the toy of the picture is loaded while the board is played'); ev('__g.solve(1)'); ev('__run(1100)')
     check(ev(on) and ev(canvas) == 1, 'the finished picture turns into a toy'); check(not ev(modal), 'no dialog during the film'); ev('__run(1000)')
     toy = '__g.pics.toy.toy'; check(ev(toy + '.life.awake') == 0 or ev(modal), 'it sleeps until it has landed'); ev('__run(1100)'); check(ev(modal), 'the dialog with "Next" is there 3.2 s after the last arrow'); check(ev(toy + '.life.awake') == 1, 'its eyes are open')
-    ev('__run(900)'); r = ev("()=>{const s=document.querySelector('.sheet').getBoundingClientRect();return [s.top,s.bottom,innerHeight]}"); check(r[0] > r[2] * .45 and r[1] <= r[2], 'the dialog leaves the upper half to the toy')
+    ev('__run(900)'); ev('__calm()'); r = ev("()=>{const s=document.querySelector('.sheet').getBoundingClientRect();return [s.top,s.bottom,innerHeight]}"); check(r[0] > r[2] * .45 and r[1] <= r[2], 'the dialog leaves the upper half to the toy')
     ev('__run(2500)'); yaw = ev(toy + '.pose.yaw'); p.touchscreen.tap(180, 170); ev('__run(66)'); check(ev(toy + '.life.busy') or ev(toy + '.life.giggleT') < 1, 'a tap on the toy: it hops and giggles'); ev('__run(2400)')
     p.mouse.move(120, 170); p.mouse.down()
     for i in range(8): p.mouse.move(120 + 18 * i, 172); ev('__step(16)')
@@ -86,7 +87,7 @@ with sync_playwright() as pw:
     for w, h in ((320, 568), (360, 640), (412, 915), (844, 390)):
         p, ev = game(pics='{1:3,2:2}', size=(w, h)); bad = []; board(p, ev, 2); ev('__g.solve(1)'); ev('__run(3600)')
         for lang in ('en', 'fr', 'de', 'pt', 'es', 'it', 'ru', 'ar', 'ja', 'hi'):
-            ev("(l)=>{const g=__g;g.store.data.settings.lang=l;g.pics.h.change({lang:l});const q=g.play;g.pics.toy.above(null);g.pics.dialog(q,3,83,['🏆 '+document.title],'mint')}", lang); ev('__run(700)')
+            ev("(l)=>{const g=__g;g.store.data.settings.lang=l;g.pics.h.change({lang:l});const q=g.play;g.pics.toy.above(null);g.pics.dialog(q,3,83,['🏆 '+document.title],'mint')}", lang); ev('__run(700)'); ev('__calm()')
             bad += [f'{lang}: {x}' for x in ev(OVERFLOW)]; r = ev("()=>{const s=document.querySelector('.sheet'),q=s.getBoundingClientRect(),n=s.querySelector('.mbtn.primary').getBoundingClientRect();return [q.top,q.left,q.right,q.bottom,n.top,n.bottom,s.scrollHeight-s.clientHeight]}")
             if r[5] > h + 1 or r[3] > h + 1 or r[1] < -1 or r[2] > w + 1: bad.append(f'{lang}: dialog outside {r}')
             if (r[0] < h * .36) if h > w else (r[1] < w * .4 and r[2] > w * .6): bad.append(f'{lang}: no room for the toy {[round(x) for x in r]}')
