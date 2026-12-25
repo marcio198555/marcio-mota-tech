@@ -1043,7 +1043,7 @@ export const STRINGS_30: Record<string, Record<string, string>> = {
     'card.for': "Gửi {name}",
     'card.by': "từ {name}",
     'card.open': "Mở",
-    'card.tip': "Chạm vào mũi tên có lối ra thông thoáng. Nó sẽ chơi bài hát của bạn.",
+    'card.tip': "Chạm vào mũi tên có lối ra thông thoáng, bài hát của bạn sẽ vang lên.",
     'card.say.birthday': "Chúc mừng sinh nhật, {name}!",
     'card.say.newyear': "Chúc mừng năm mới, {name}!",
     'card.say.thinking': "{name} ơi, nhớ bạn lắm!",

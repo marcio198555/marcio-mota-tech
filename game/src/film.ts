@@ -10,6 +10,8 @@ type Mode = 'dark' | 'light';
 /** Seconds: from here on the camera stands still, and the board may come in. */
 export const FILM_S = 3.6;
 
+/** The first picture of a film, 54 x 108: out of focus on the screen until the film runs. */
+const first = (key: string) => `assets/worlds/f/${key}.webp`;
 const name = (id: string, mode: Mode) => `${id}${mode === 'light' ? '-day' : ''}`;
 let kept: { key: string; blob: Promise<string | null> } | null = null;
 
@@ -30,6 +32,7 @@ export function readyFilm(id: string, mode: Mode): Promise<string | null> {
     .then((b) => (b ? URL.createObjectURL(new Blob([b], { type: 'video/mp4' })) : null))
     .catch(() => null);
   kept = { key, blob };
+  new Image().src = first(key);
   return blob;
 }
 
@@ -57,6 +60,18 @@ export function playFilm(box: HTMLElement, id: string, mode: Mode, on: { begun()
   v.setAttribute('aria-hidden', 'true');
   v.preload = 'auto';
   v.disablePictureInPicture = true;
+  const start = document.createElement('img');
+  start.className = 'bd-first';
+  start.alt = '';
+  start.onload = () => start.classList.add('on');
+  start.onerror = () => start.remove();
+  start.src = first(name(id, mode));
+  box.classList.add('opening');
+  /** The film (or the picture of the land) covers it now. */
+  const covered = () => {
+    box.classList.remove('opening');
+    window.setTimeout(() => start.remove(), 450);
+  };
   let state: 'load' | 'run' | 'gone' = 'load';
   let quiet = false;
   const still = () => {
@@ -85,6 +100,8 @@ export function playFilm(box: HTMLElement, id: string, mode: Mode, on: { begun()
     quiet = true;
     window.clearTimeout(late);
     v.remove();
+    start.classList.remove('on');
+    covered();
     dropFilm();
     on.failed();
   };
@@ -102,6 +119,7 @@ export function playFilm(box: HTMLElement, id: string, mode: Mode, on: { begun()
     box.classList.add('filming');
     document.documentElement.dataset.film = '1';
     v.classList.add('on');
+    covered();
     on.begun();
     tick();
   });
@@ -110,7 +128,7 @@ export function playFilm(box: HTMLElement, id: string, mode: Mode, on: { begun()
     if (state === 'gone') document.removeEventListener('visibilitychange', hidden);
     else if (document.hidden) end();
   });
-  (box.querySelector('.bd-pic') ?? box).after(v);
+  (box.querySelector('.bd-pic') ?? box).after(start, v);
   void readyFilm(id, mode).then((url) => {
     if (state !== 'load') return;
     if (!url) return fail();
