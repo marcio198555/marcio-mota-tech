@@ -543,7 +543,7 @@ export class PicturePaint {
     const p = this.pic;
     const X = this.x0 + (p.w * this.cs) / 2;
     const Y = this.y0 + (p.h * this.cs) / 2;
-    const side = Math.max(p.w, p.h) * this.cs * HD_SIZE;
+    const side = Math.max(p.w, p.h) * this.cs * (p.hd ?? HD_SIZE); // 3.0
     const u = clamp01(age / HD_MS);
     if (u >= 0.4) this.glow(ctx, look.halo * 1.25, 1.12);
     const s = side * (u < 1 ? 0.55 + 0.45 * backOut(u) : 1);

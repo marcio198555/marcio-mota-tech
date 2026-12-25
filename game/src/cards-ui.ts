@@ -8,7 +8,7 @@ import type { Sfx } from './audio';
 import { Board } from './board';
 import { INFO, TOYS, cardBoard, cardPicture, cardYear, cleanName, decodeCard, encodeCard, occasionsOn, rude } from './cards';
 import type { Card, CardPicture, Occasion } from './cards';
-import { CLAY_SIDE, Sky, clayImage } from './card-fx';
+import { Sky, clayImage, claySide } from './card-fx';
 import { showPicture } from './card-toy';
 import type { ShowToy, ToyOnShow } from './card-toy';
 import { throatOf } from './clayvoice';
@@ -74,8 +74,11 @@ const MEMORY = 'fletch.card.from';
 const apart = (name: string): string => '\u2068' + name + '\u2069';
 
 const $ = <T extends HTMLElement>(root: ParentNode, sel: string): T => root.querySelector(sel) as T;
+/** Names and sentences are always plain text. `dir`: a sentence that is still in English reads from left to right in an Arabic page too. */
 const text = (root: ParentNode, sel: string, s: string): void => {
-  $(root, sel).textContent = s;
+  const el = $(root, sel);
+  el.textContent = s;
+  el.dir = 'auto';
 };
 const toyUrl = (key: string, small = false): string => `assets/pics/${small ? 't/' : ''}${key}.webp`;
 
@@ -381,7 +384,7 @@ export class CardMode {
     const i = this.h.ui.insets();
     const r = this.h.ui.canvas.getBoundingClientRect();
     const cell = Math.max(4, Math.min((r.width - 28) / p.w, (r.height - i.top - i.bottom - 28) / p.h, 58));
-    return { x: r.left + r.width / 2, y: r.top + i.top + (r.height - i.top - i.bottom) / 2, side: Math.max(p.w, p.h) * CLAY_SIDE * cell };
+    return { x: r.left + r.width / 2, y: r.top + i.top + (r.height - i.top - i.bottom) / 2, side: claySide(p) * cell };
   }
 
   /** The end: the letters fly up, the toy hops in, says the wish and sings the closing phrase. */
@@ -413,7 +416,7 @@ export class CardMode {
     const name = $(el, '.c-name');
     name.setAttribute('aria-label', c.to);
     const p = run.pic;
-    const most = Math.max(p.w, p.h) * CLAY_SIDE;
+    const most = claySide(p);
     name.style.setProperty('--w', String(p.w));
     name.style.setProperty('--h', String(p.h));
     const img = $<HTMLImageElement>(name, 'img');

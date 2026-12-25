@@ -27,6 +27,8 @@ export interface Picture {
   count: number;
   /** Its most typical bright colour (halo behind the finished picture). */
   main: string;
+  /** 3.0: side of its 3D drawing, compared with the longer side of the picture (picture-paint.ts, HD_SIZE when it is missing). */
+  hd?: number;
 }
 
 export const PICTURE_COUNT = PICTURE_ROWS.length;

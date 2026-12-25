@@ -27,8 +27,8 @@ function soften(a: Float32Array, n: number, r: number, times: number): void {
   }
 }
 
-/** Side of the drawing in cells of the board: the finale of a picture shows it in this square (picture-paint.ts, HD_SIZE). */
-export const CLAY_SIDE = 1.02;
+/** Side of the drawing in cells of the board: the letters with a little air for their edge and shadow (Picture.hd). */
+export const claySide = (p: Pick<CardPicture, 'w' | 'h' | 'hd'>): number => Math.max(p.w, p.h) * (p.hd ?? 1.02);
 
 /**
  * The letters of a card as thick, soft clay on a clear square of `n` pixels. Their height grows from the edge to the
@@ -39,30 +39,26 @@ export function clayLetters(p: CardPicture, n: number): HTMLCanvasElement {
   out.width = out.height = n;
   const g = out.getContext('2d', { willReadFrequently: true });
   if (!g) return out;
-  const side = Math.max(p.w, p.h) * CLAY_SIDE;
+  const side = claySide(p);
   const k = n / side;
   const ox = ((side - p.w) / 2) * k;
   const oy = ((side - p.h) / 2) * k;
   // Colour of every place, a little wider than the letters and with soft borders: drawn small, then enlarged.
   const s = 6;
   const small = document.createElement('canvas');
-  small.width = Math.ceil(side * s);
-  small.height = small.width;
+  small.width = (p.w + 2) * s;
+  small.height = (p.h + 2) * s;
   const q = small.getContext('2d');
   if (!q) return out;
   const each = (run: (x: number, y: number, c: string) => void) => p.cells.forEach((v, i) => v && run(i % p.w, Math.floor(i / p.w), p.colors[v - 1]));
-  const sx = ((side - p.w) / 2) * s;
-  const sy = ((side - p.h) / 2) * s;
-  for (const grow of [0.5, 0]) {
+  for (const grow of [s / 2, 0]) {
     each((x, y, c) => {
       q.fillStyle = c;
-      q.fillRect(sx + (x - grow) * s, sy + (y - grow) * s, (1 + 2 * grow) * s, (1 + 2 * grow) * s);
+      q.fillRect((x + 1) * s - grow, (y + 1) * s - grow, s + 2 * grow, s + 2 * grow);
     });
   }
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, n, n);
   g.imageSmoothingEnabled = true;
-  g.drawImage(small, 0, 0, small.width, small.height, 0, 0, (small.width / (side * s)) * n, (small.height / (side * s)) * n);
+  g.drawImage(small, ox - k, oy - k, (p.w + 2) * k, (p.h + 2) * k);
   const paint = g.getImageData(0, 0, n, n);
   // The outline: cells grown a little, then every corner rounded.
   const GROW = 0.2;
@@ -338,6 +334,27 @@ export class Sky {
         const a = (j / n) * Math.PI * 2 + i;
         const r = u * (kind === 'spark' ? (j % 2 ? 0.1 : 0.065) : 0.05);
         this.add(x * w + Math.cos(a) * r, y * h + Math.sin(a) * r, Math.cos(a) * u * 0.4, Math.sin(a) * u * 0.4, t, 1e9, u * (kind === 'spark' ? 0.011 : kind === 'paper' ? 0.02 : 0.045), colors[(i + j) % colors.length]);
+      }
+    });
+    this.draw(g, t);
+    this.bits = [];
+  }
+
+  /** For the picture that messengers show (tools/card_art.py): the sky in full bloom, standing still. */
+  art(): void {
+    const g = this.g;
+    if (!g) return;
+    const { kind, colors } = this.look;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const t = performance.now();
+    const spots = [[0.12, 0.24, 1], [0.88, 0.2, 1.05], [0.29, 0.1, 0.62], [0.735, 0.42, 0.55], [0.225, 0.52, 0.5]];
+    spots.forEach(([x, y, big], i) => {
+      const n = kind === 'spark' ? 30 : 6;
+      for (let j = 0; j < n; j++) {
+        const a = (j / n) * Math.PI * 2 + i;
+        const r = h * big * (kind === 'spark' ? (j % 3 ? 0.21 : 0.13) : 0.1 + 0.05 * (j % 3));
+        this.add(x * w + Math.cos(a) * r, y * h + Math.sin(a) * r, Math.cos(a) * h * big * 0.55, Math.sin(a) * h * big * 0.55, t, 1e9, h * (kind === 'spark' ? 0.0085 : kind === 'paper' ? 0.026 : 0.06), colors[(i + (j % 3 ? 0 : 2)) % colors.length]);
       }
     });
     this.draw(g, t);

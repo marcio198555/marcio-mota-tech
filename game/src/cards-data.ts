@@ -88,7 +88,7 @@ export const SIGNS: Readonly<Record<string, string>> = {
   heart: '..rrr...rrr../.rLerr.rrrrr./rLerrrrrrrrrr/rerrrrrrrrrrr/rrrrrrrrrrrrR/rrrrrrrrrrrrR/.rrrrrrrrrrR./..rrrrrrrrR../...rrrrrrR.../....rrrrR..../.....rrR...../......R......',
   heart2: '.rrr.rrr./rLerrrrrr/rerrrrrrr/rrrrrrrrR/.rrrrrrR./..rrrrR../...rrR.../....R....',
   star: '.......l......./.......l......./......lly....../......lyy....../.....llyyy...../yylllyyyyyyyyyy/.yyllyyyyyyyyY./..ylyyyyyyyyY../...yyyyyyyyY.../...yyyyyyyyY.../..yyyyyyyyyYY../..yyyyY.YyyYY../.yyyY.....YYYY./.yY.........YY.',
-  star2: '....l..../....l..../...lly.../yylyyyyyy/.yyyyyyY./..yyyyY../..yyyyY../.yyY.YYY./.y.....Y.',
+  star2: '.....l...../.....l...../....lyy..../....lyy..../yylyyyyyyyy/.ylyyyyyyY./..yyyyyyY../..yyyyyYY../.yyyY.YYYY./.yy.....YY.',
   clover2: '.ggg.ggg./gghgggggg/.gggGggg./...GGG.../.gggGggg./gghgGgggg/.ggGGGgg./....G..../....GG...',
   cake: '...o...o...o.../...w...I...w.../...z...w...z.../.wwwwwwwwwwwww./wwwwwwwwwwwwwww/wwpwwwpwpwwwpww/ppppppppppppppp/ccccccccccccccc/ppppppppppppppp/pPpppPpppPpppPp/PPPPPPPPPPPPPPP/.sssssssssssss.',
   cake2: '..o..o..o../..w..I..w../.wwwwwwwww./.wpwwpwwpw./.ppppppppp./.ccccccccc./.pPppPppPp./sssssssssss',

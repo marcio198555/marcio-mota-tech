@@ -47,7 +47,7 @@ export const OCCASIONS: readonly Occasion[] = ['birthday', 'newyear', 'thinking'
 
 export const INFO: Readonly<Record<Occasion, OccasionInfo>> = {
   birthday: { emoji: '🎂', song: 'birthday', world: 'candy', colors: 'pyIhaX', sign: 'cake', small: 'cake2', toys: ['cake', 'teddy', 'cupcake', 'gift', 'unicorn', 'icecream'] },
-  newyear: { emoji: '🎆', song: 'auld', world: 'winter', colors: 'yeIpha', sign: 'star2', small: '', toys: ['penguin', 'snowman', 'rocket', 'clover', 'crown', 'unicorn'] },
+  newyear: { emoji: '🎆', song: 'auld', world: 'winter', colors: 'yeIpha', sign: 'star', small: '', toys: ['penguin', 'snowman', 'rocket', 'clover', 'crown', 'unicorn'] },
   thinking: { emoji: '❤️', song: 'lullaby', world: 'blossom', colors: 'epaLXI', sign: 'heart', small: 'heart2', toys: ['heart', 'teddy', 'owl', 'koala', 'rose', 'catface'] },
   thanks: { emoji: '🙏', song: 'joy', world: 'meadow', colors: 'yaehpI', sign: 'star', small: 'star2', toys: ['sunflower', 'tulip', 'bee', 'dogface', 'strawberry', 'heart'] },
   luck: { emoji: '🍀', song: 'saints', world: 'rainbow', colors: 'hyqgaI', sign: 'clover', small: 'clover2', toys: ['clover', 'ladybug', 'trophy', 'rocket', 'lion', 'frog'] },
@@ -420,7 +420,7 @@ export function cardPicture(c: Pick<Card, 'occasion' | 'to' | 'year'>): CardPict
       count++;
     }
   });
-  return { id: CARD_ID, key: 'card', page: -1, w, h, cells, colors: letters.map((l) => PICTURE_COLORS[l]), count, main: PICTURE_COLORS[info.colors[0]], spelled: !!glyphs };
+  return { id: CARD_ID, key: 'card', page: -1, w, h, cells, colors: letters.map((l) => PICTURE_COLORS[l]), count, main: PICTURE_COLORS[info.colors[0]], hd: 1 + 1.2 / Math.max(w, h), spelled: !!glyphs };
 }
 
 /** Arrows of a card. */
