@@ -9,6 +9,8 @@ import fits from '../assets/toys/fit.json';
 import { calm } from './motion';
 import type { Picture } from './pictures';
 import type { ToyData } from './toy-data';
+import { FEET, STRIP, loadScene } from './toy-scene';
+import type { Scene } from './toy-scene';
 import { STAND_H, STAND_R, standData } from './toy-stand';
 import { ToyShow, dress, fetchToyData, stageColor, toyStage } from './toy-show';
 import type { Box, ShownToy, Shot } from './toy-show';
@@ -59,6 +61,10 @@ export interface WakeOptions {
 export class WakeUp {
   private data: ToyData | null = null;
   private want = '';
+  /** The landscape it will stand in, ready before it is needed. */
+  private scene: Scene | null = null;
+  /** Pixels per unit when it has landed. */
+  private px0 = 1;
   private show: ToyShow | null = null;
   private toy: ShownToy | null = null;
   private o: WakeOptions | null = null;
@@ -75,17 +81,22 @@ export class WakeUp {
   /** `host`: the element that holds the page of the game. */
   constructor(private readonly host: HTMLElement) {}
 
-  /** A picture board opens: its toy is loaded while the player plays. */
-  prepare(key: string): void {
-    if (this.want === key) return;
+  /** A picture board opens: its toy, and the landscape at `url` behind it, are loaded while the player plays. */
+  prepare(key: string, url = '', night = false): void {
+    if (this.want === key && (this.scene?.url ?? '') === url) return;
     this.want = key;
-    this.data = null;
+    this.data = this.data?.key === key ? this.data : null;
+    if (this.scene?.url !== url) this.scene = null;
     if (!FIT[key]) return;
     // not in the first second: the board has its own film then
     window.setTimeout(() => {
       if (this.want !== key) return;
       void fetchToyData(key).then((d) => {
         if (this.want === key) this.data = d;
+        if (d && url && !this.scene)
+          void loadScene(url, night).then((s) => {
+            if (this.want === key) this.scene = s;
+          });
       });
     }, 1200);
   }
@@ -114,7 +125,12 @@ export class WakeUp {
     this.free = null;
     this.moved = 1;
     this.host.classList.add('toy-on');
-    dress(show.stage, stageColor(data.key));
+    const land = this.scene;
+    if (land) {
+      show.stage.setLook(land.look);
+      show.stage.scenery(land.soft, land.strip, STRIP);
+      show.tiltMost = 0.3; // the landscape is a picture: it cannot be seen from above
+    } else dress(show.stage, stageColor(data.key));
     const toy = show.add(data);
     this.toy = toy;
     toy.life.sleep(true);
@@ -127,7 +143,8 @@ export class WakeUp {
     const fit = FIT[data.key];
     toy.picture = { tex: show.stage.picture(px, p.w, p.h), w: p.w, h: p.h, fit, wake: [1, 1, 1, 0] };
     const scale = o.rect.w / fit[2];
-    this.to = show.frameToy(this.space(), toy);
+    this.to = this.shotIn(this.space());
+    this.px0 = this.to.px;
     // the camera stands where the picture on the toy covers the picture on the board
     this.from = { at: [fit[0] + fit[2] / 2, fit[1] + fit[3] / 2, 0.24], far: Math.max(2.2, ((this.to.px * this.to.far) / scale) || 5), pitch: 0, x: o.rect.x + o.rect.w / 2, y: o.rect.y + o.rect.h / 2, px: scale };
     toy.life.onLand = () => {
@@ -219,7 +236,16 @@ export class WakeUp {
       if (s.left - h.left > show.width * 0.36) return { x: 8, y: top, w: s.left - h.left - 16, h: show.height - top - 26 }; // held sideways
       return { x: 0, y: top, w: show.width, h: Math.max(120, s.top - h.top - top - 6) };
     }
-    return { x: 0, y: top, w: show.width, h: show.height * 0.62 };
+    return { x: 0, y: show.height * 0.1, w: show.width, h: show.height * 0.8 };
+  }
+
+  /** The toy in this part of the page: on the ground of its landscape, or in the middle of the studio. */
+  private shotIn(free: Box): Shot {
+    const show = this.show as ToyShow;
+    const toy = this.toy as ShownToy;
+    if (toy.disc) return show.frameToy(free, toy, -1);
+    const sheet = !!this.sheet?.isConnected;
+    return show.frameToy(free, toy, -1, sheet ? free.y + free.h - Math.min(22, free.h * 0.07) : show.height * (this.scene ? 0.885 : 0.8));
   }
 
   private frame(dt: number): void {
@@ -253,7 +279,7 @@ export class WakeUp {
       this.free = f;
       const first = !this.from;
       this.from = this.t > BACK[1] ? { ...show.shot } : this.from;
-      this.to = show.frameToy(f, toy, -1);
+      this.to = this.shotIn(f);
       if (first) this.from = this.to;
       this.moved = this.t > BACK[1] ? 0 : this.moved;
     }
@@ -290,9 +316,24 @@ export class WakeUp {
     s.y = mix(from.y, to.y, k);
     s.px = from.px * (to.px / from.px) ** k;
     s.far = far;
+    if (this.scene && this.o?.picture) this.placeLand();
     // it floats until it falls
     if (t < DROP) toy.life.hover = HIGH * ease(part(t, [GROW[0], DROP]));
     toy.life.blind = t < 0.36;
+  }
+
+  /** The landscape is far away: in the close-up it moves only a little; from the landing on its ground stays under the feet. */
+  private placeLand(): void {
+    const show = this.show as ToyShow;
+    const W = show.width;
+    const H = show.height;
+    const feet = show.spotOf(0, -1, 0)[1];
+    const end = show.spotOf(0, -1, 0, this.to as Shot)[1];
+    const lock = ease(part(this.t, [0.6, 1.06]));
+    const y = mix(end + (feet - end) * 0.2, feet, lock);
+    const near = this.t > BACK[1] ? (show.shot.px / this.px0) ** 0.4 : 1;
+    const size = Math.max(W * 2.08, H * 1.2) * mix(1.12, 1, lock) * near;
+    show.stage.landBox = [(W / 2 - size / 4) / W, (y - FEET * size) / H, size / 2 / W, size / H, FEET];
   }
 
   /** The toy goes (`now`: at once), and its memory with it. */

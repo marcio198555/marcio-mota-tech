@@ -6,6 +6,7 @@ Usage: python3 tools/e2e_toys.py   (build first: cd game && npm run build)
 """
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
+from qa import OVERFLOW
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLOCK = """(() => { let now = 0, rid = 1, tid = 1, raf = [], timers = []; const D = Date, base = new D(2026, 11, 24, 18, 30).getTime();
@@ -75,6 +76,21 @@ with sync_playwright() as pw:
     p, ev = game(before="const f=window.fetch;window.fetch=(u,o)=>String(u).includes('toys')?Promise.reject(new Error('offline')):f(u,o);"); board(p, ev, 1, False); p.wait_for_timeout(200); ev('__g.solve(1)'); ev('__run(4600)'); check(ev(modal) and not ev(on), 'no toy file: the finale of 2.1'); p.context.close()
     p, ev = game(); board(p, ev, 2); ev('__g.solve(1)'); ev('__run(3600)'); ev("()=>{const g=document.querySelector('.toy-canvas').getContext('webgl2');window.__x=g.getExtension('WEBGL_lose_context');__x.loseContext()}"); p.wait_for_timeout(150); ev('__run(300)'); check(ev(modal), 'the graphics chip is taken away: the dialog stays usable')
     ev('__x.restoreContext()'); p.wait_for_timeout(400); ev('__run(400)'); p.wait_for_timeout(200); ev('__run(200)'); px = ev("()=>{const c=document.querySelector('.toy-canvas'),g=c.getContext('webgl2'),a=new Uint8Array(4);g.readPixels(c.width/2,c.height*.72,1,1,g.RGBA,g.UNSIGNED_BYTE,a);return [...a]}"); check(px[3] == 255 and sum(px[:3]) > 60, f'it comes back: the toy is drawn again {px}'); p.context.close()
+
+    print('the album')
+    p, ev = game(pics='{1:3,2:2}'); ev('__g.pics.album()'); ev('__run(300)'); ev('__g.pics.big(2)'); p.wait_for_timeout(700); ev('__run(200)'); p.wait_for_timeout(500); ev('__run(1200)')
+    check(ev(on) and ev(canvas) == 1 and ev('__g.pics.toy.show.props.length') == 1, 'a painted picture of the album: its toy on a stand'); p.touchscreen.tap(180, 180); ev('__run(66)'); check(ev(toy + '.life.giggleT') < 1, 'it can be poked')
+    ev("()=>[...document.querySelectorAll('.sheet .mbtn')].pop().click()"); ev('__run(900)'); check(not ev(on) and ev(canvas) == 0 and ev("!document.getElementById('scr-album').classList.contains('hidden')"), 'closing leads back to the album'); p.context.close()
+
+    print('layout')
+    for w, h in ((320, 568), (360, 640), (412, 915), (844, 390)):
+        p, ev = game(pics='{1:3,2:2}', size=(w, h)); bad = []; board(p, ev, 2); ev('__g.solve(1)'); ev('__run(3600)')
+        for lang in ('en', 'fr', 'de', 'pt', 'es', 'it', 'ru', 'ar', 'ja', 'hi'):
+            ev("(l)=>{const g=__g;g.store.data.settings.lang=l;g.pics.h.change({lang:l});const q=g.play;g.pics.toy.above(null);g.pics.dialog(q,3,83,['🏆 '+document.title],'mint')}", lang); ev('__run(700)')
+            bad += [f'{lang}: {x}' for x in ev(OVERFLOW)]; r = ev("()=>{const s=document.querySelector('.sheet'),q=s.getBoundingClientRect(),n=s.querySelector('.mbtn.primary').getBoundingClientRect();return [q.top,q.left,q.right,q.bottom,n.top,n.bottom,s.scrollHeight-s.clientHeight]}")
+            if r[5] > h + 1 or r[3] > h + 1 or r[1] < -1 or r[2] > w + 1: bad.append(f'{lang}: dialog outside {r}')
+            if (r[0] < h * .36) if h > w else (r[1] < w * .4 and r[2] > w * .6): bad.append(f'{lang}: no room for the toy {[round(x) for x in r]}')
+        check(ev(on) and not bad, f'{w}x{h}: dialog and toy fit in ten languages {bad[:4]}'); p.context.close()
     b.close()
 
 print(f'{passed} ok, {len(fails)} failed'); [print('  error', e) for e in errors[:5]]

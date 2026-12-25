@@ -17,7 +17,7 @@ type Uniforms = Record<string, WebGLUniformLocation | null>;
 
 export const MAX_BONES = 20;
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 
 export interface Lamp {
   /** Middle of the square lamp around a toy that stands in the middle (its feet at y = -1). */
@@ -437,6 +437,38 @@ void main() {
   o = vec4((vC + g / 255.0) * uFaint, uFaint);
 }`;
 
+/** A landscape instead of the room: far away soft, the ground at the feet sharp. */
+const LAND_VERT = `#version 300 es
+precision highp float;
+uniform vec4 uBox;        // place of the picture on the screen (0 to 1 from the top left): left, top, width, height
+out vec2 vAt;
+void main() {
+  vec2 at = vec2(gl_VertexID == 1 ? 2.0 : 0.0, gl_VertexID == 2 ? 2.0 : 0.0);
+  vAt = (at - uBox.xy) / uBox.zw;
+  gl_Position = vec4(at.x * 2.0 - 1.0, 1.0 - at.y * 2.0, 1.0, 1.0);
+}`;
+const LAND_FRAG = `#version 300 es
+precision highp float;
+in vec2 vAt;
+uniform sampler2D uSoft;
+uniform sampler2D uStrip;
+uniform vec4 uCut;        // where the strip begins, strength of it, the line of the feet, strength of the whole
+out vec4 o;
+void main() {
+  vec2 at = clamp(vAt, 0.0, 1.0);
+  vec2 d = vec2(0.0017, 0.0010);
+  vec3 c = 0.5 * (texture(uSoft, at + d).rgb + texture(uSoft, at - d).rgb);
+  float k = uCut.y * smoothstep(uCut.z - 0.1, uCut.z - 0.03, vAt.y) * (1.0 - smoothstep(uCut.z + 0.03, 1.0, vAt.y));
+  if (k > 0.0) c = mix(c, texture(uStrip, vec2(at.x, (at.y - uCut.x) / (1.0 - uCut.x))).rgb, k);
+  if (vAt.y > 0.95) { // below its edge the ground runs out in one soft colour
+    vec3 e = vec3(0.0);
+    for (int i = 0; i < 4; i++) e += texture(uSoft, vec2(fract(at.x * 0.5 + 0.13 + 0.25 * float(i)), 0.965)).rgb * 0.25;
+    c = mix(c, e * (1.0 - 0.25 * smoothstep(1.0, 1.5, vAt.y)), smoothstep(0.95, 1.02, vAt.y));
+  }
+  float g = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+  o = vec4((c + g / 255.0) * uCut.w, uCut.w);
+}`;
+
 /** The shadow of a toy on the floor: darkens what is there already. */
 const SHADE_VERT = `#version 300 es
 precision highp float;
@@ -678,10 +710,16 @@ export class ToyStage {
   private room!: WebGLProgram;
   private shade!: WebGLProgram;
   private bits!: WebGLProgram;
+  private land!: WebGLProgram;
   private uT: Uniforms = {};
   private uR: Uniforms = {};
   private uS: Uniforms = {};
   private uB: Uniforms = {};
+  private uL: Uniforms = {};
+  private soft: WebGLTexture | null = null;
+  private strip: WebGLTexture | null = null;
+  /** Place of the landscape on the screen: left, top, width, height (0 to 1 from the top left), and the line of the feet on it. */
+  landBox = [0, 0, 1, 1, 0.88];
   private noise!: WebGLTexture;
   private empty!: WebGLVertexArrayObject;
   private bitVao!: WebGLVertexArrayObject;
@@ -727,6 +765,8 @@ export class ToyStage {
     this.room = program(gl, ROOM_VERT, ROOM_FRAG);
     this.shade = program(gl, SHADE_VERT, SHADE_FRAG);
     this.bits = program(gl, BIT_VERT, BIT_FRAG);
+    this.land = program(gl, LAND_VERT, LAND_FRAG);
+    this.soft = this.strip = null;
     this.state = 'building';
   }
 
@@ -734,7 +774,7 @@ export class ToyStage {
   ready(wait = false): boolean {
     if (this.state !== 'building') return this.state === 'ready';
     const gl = this.gl;
-    const all = [this.toy, this.room, this.shade, this.bits];
+    const all = [this.toy, this.room, this.shade, this.bits, this.land];
     if (this.parallel && !wait && !all.every((p) => gl.getProgramParameter(p, 0x91b1))) return false;
     for (const p of all) {
       if (gl.getProgramParameter(p, gl.LINK_STATUS)) continue;
@@ -747,6 +787,7 @@ export class ToyStage {
     this.uR = places(gl, this.room);
     this.uS = places(gl, this.shade);
     this.uB = places(gl, this.bits);
+    this.uL = places(gl, this.land);
     this.noise = gl.createTexture() as WebGLTexture;
     gl.bindTexture(gl.TEXTURE_3D, this.noise);
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, DENTS, DENTS, DENTS, 0, gl.RGBA, gl.UNSIGNED_BYTE, dents());
@@ -775,6 +816,26 @@ export class ToyStage {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.bitBuf);
     gl.bufferData(gl.ARRAY_BUFFER, list, gl.DYNAMIC_DRAW);
   }
+
+  /** A landscape behind the toys, or the room again (null). `from`: height at which the sharp strip begins. */
+  scenery(soft: HTMLCanvasElement | null, strip: HTMLCanvasElement | null = null, from = 0): void {
+    const gl = this.gl;
+    if (this.soft) gl.deleteTexture(this.soft);
+    if (this.strip) gl.deleteTexture(this.strip);
+    const up = (c: HTMLCanvasElement): WebGLTexture => {
+      const t = gl.createTexture() as WebGLTexture;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    this.soft = soft && up(soft);
+    this.strip = soft && strip && up(strip);
+    this.stripFrom = from;
+  }
+  private stripFrom = 0;
 
   /** The painted picture, one pixel per tile. */
   picture(pixels: Uint8Array, w: number, h: number): WebGLTexture {
@@ -1061,14 +1122,17 @@ export class ToyStage {
     gl.disable(gl.CULL_FACE);
     if (this.alpha > 0) {
       gl.depthMask(false);
-      gl.useProgram(this.room);
       gl.bindVertexArray(this.empty);
-      gl.uniform3fv(this.uR.uEye, e);
-      gl.uniform3fv(this.uR.uRight, times(r, asp * 0.5));
-      gl.uniform3fv(this.uR.uTall, times(u, 0.5));
-      gl.uniform3fv(this.uR.uAhead, [0, 1, 2].map((k) => f[k] * cam.focal - r[k] * asp * 0.5 * this.shift[0] - u[k] * 0.5 * this.shift[1]));
-      gl.uniform1f(this.uR.uFaint, this.alpha);
-      gl.drawArrays(gl.TRIANGLES, 0, ROOM_GRID[0] * ROOM_GRID[1] * 6);
+      if (this.soft) this.drawLand();
+      else {
+        gl.useProgram(this.room);
+        gl.uniform3fv(this.uR.uEye, e);
+        gl.uniform3fv(this.uR.uRight, times(r, asp * 0.5));
+        gl.uniform3fv(this.uR.uTall, times(u, 0.5));
+        gl.uniform3fv(this.uR.uAhead, [0, 1, 2].map((k) => f[k] * cam.focal - r[k] * asp * 0.5 * this.shift[0] - u[k] * 0.5 * this.shift[1]));
+        gl.uniform1f(this.uR.uFaint, this.alpha);
+        gl.drawArrays(gl.TRIANGLES, 0, ROOM_GRID[0] * ROOM_GRID[1] * 6);
+      }
       // shadows darken what is there: floor or stand
       const S = this.uS;
       gl.useProgram(this.shade);
@@ -1104,9 +1168,25 @@ export class ToyStage {
     gl.bindVertexArray(null);
   }
 
+  private drawLand(): void {
+    const gl = this.gl;
+    const L = this.uL;
+    gl.useProgram(this.land);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, this.soft);
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.strip ?? this.soft);
+    gl.uniform1i(L.uSoft, 4);
+    gl.uniform1i(L.uStrip, 5);
+    gl.uniform4fv(L.uBox, this.landBox.slice(0, 4));
+    gl.uniform4f(L.uCut, this.stripFrom, this.strip ? 1 : 0, this.landBox[4], this.alpha);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
   /** Gives the memory of the picture back (the programs stay). */
   rest(): void {
     this.bitN = 0;
+    this.scenery(null);
     this.canvas.width = this.canvas.height = 1;
   }
 }

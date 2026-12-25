@@ -17,8 +17,9 @@ const GUARD = 'fletch.toy';
 const NO_CHIP = /swiftshader|llvmpipe|softpipe|software|emulator|basic render/i;
 /** Distance of the camera: near enough for real depth. */
 const FAR = 7.4;
-/** Pixels of the screen for one of the page, at most. */
-const SHARP = 2.5;
+/** Pixels of the screen for one of the page: all of them on a strong phone; a slow one finds its own number (measure). */
+let sharpest = 3;
+const modest = (): boolean => (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
 const TAP_PX = 9;
 const TAP_MS = 380;
 
@@ -29,6 +30,11 @@ let shared: ToyStage | null = null;
 let refused = false;
 /** Tests and films (?debug): any graphics chip will do, and the canvas can be read. */
 let keep = false;
+
+/** This phone shows no toys. */
+export function noToys(): void {
+  refused = true;
+}
 
 export function allowAnyChip(): void {
   keep = true;
@@ -139,6 +145,8 @@ export class ToyShow {
   private seen = 0;
   private gone = false;
   private finger: { id: number; x: number; y: number; t0: number; moved: boolean; toy: ShownToy | null; at: number } | null = null;
+  /** How far the finger may tilt the view. */
+  tiltMost = 0.62;
   private tilt = 0;
   private tiltTo = 0;
   private readonly undo: (() => void)[] = [];
@@ -150,7 +158,7 @@ export class ToyShow {
     this.stage = stage;
     const c = stage.canvas;
     host.append(c);
-    this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : SHARP);
+    this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : modest() ? Math.min(2, sharpest) : sharpest);
     const on = (el: EventTarget, name: string, f: (e: never) => void) => {
       el.addEventListener(name, f as EventListener);
       this.undo.push(() => el.removeEventListener(name, f as EventListener));
@@ -202,6 +210,15 @@ export class ToyShow {
     return toy;
   }
 
+  /** Where a point of the toys' world is on the page. */
+  spotOf(x: number, y: number, z: number, s: Shot = this.shot): [number, number] {
+    const p = s.pitch + (s === this.shot ? this.tilt : 0);
+    const [dx, dy, dz] = [x - s.at[0], y - s.at[1], z - s.at[2]];
+    const far = s.far - dy * Math.sin(p) - dz * Math.cos(p);
+    const k = (s.px * s.far) / Math.max(0.3, far);
+    return [s.x + dx * k, s.y - (dy * Math.cos(p) - dz * Math.sin(p)) * k];
+  }
+
   /** A thing without a life of its own. */
   prop(data: ToyData, o: Partial<Actor> = {}): Actor {
     const pose = new Life(data).pose;
@@ -216,11 +233,13 @@ export class ToyShow {
     return { at: [(left + right) / 2, (top + low) / 2, 0], far: FAR, pitch: 0.12, x: free.x + free.w / 2, y: free.y + free.h * 0.52, px };
   }
 
-  /** The same for one toy, with room to turn and to hop. */
-  frameToy(free: Box, toy: ShownToy, low = -1): Shot {
+  /** The same for one toy, with room to turn and to hop. `feet`: where it stands on the page. */
+  frameToy(free: Box, toy: ShownToy, low = -1, feet = 0): Shot {
     const { lo, hi } = toy.mesh.data.info;
     const wide = Math.max(Math.abs(lo[0]), Math.abs(hi[0]), Math.abs(lo[2]) * 0.92, Math.abs(hi[2]) * 0.92, 0.7) + 0.06;
-    return this.frame(free, -wide, wide, Math.max(hi[1], 0.5) + 0.12, low);
+    const shot = this.frame(free, -wide, wide, Math.max(hi[1], 0.5) + 0.12, low);
+    if (feet) shot.y += feet - this.spotOf(0, -1, 0, shot)[1];
+    return shot;
   }
 
   camera(): Camera {
@@ -298,10 +317,10 @@ export class ToyShow {
     if (keep || this.seen < 8) return;
     this.slow += dt > 25 ? 1 : -0.6;
     if (this.slow < 0) this.slow = 0;
-    if (this.slow < 22) return;
+    if (this.slow < 14) return;
     this.slow = 0;
     if (this.sharp > 1) {
-      this.sharp = Math.max(1, this.sharp * 0.78);
+      this.sharp = sharpest = Math.max(1, this.sharp * 0.78);
       this.resize();
     } else if (!lite()) goLite();
   }
@@ -372,7 +391,7 @@ export class ToyShow {
     }
     const now = performance.now();
     if (f.toy) f.toy.life.drag(dx / (this.shot.px * f.toy.scale * 0.74), (now - f.at) / 1000);
-    if (this.toys.length === 1) this.tiltTo = Math.max(-0.1, Math.min(0.62, this.tiltTo + dy * 0.0042));
+    if (this.toys.length === 1) this.tiltTo = Math.max(-0.1, Math.min(this.tiltMost, this.tiltTo + dy * 0.0042));
     f.x = e.clientX;
     f.y = e.clientY;
     f.at = now;

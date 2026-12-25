@@ -25,7 +25,10 @@ import { PICTURE_COUNT, RESERVE_COUNT, makePicture, needLevel, niceMove, pageIds
 import type { Picture } from './pictures';
 import type { Progress } from './progress';
 import type { Settings, Store } from './store';
+import { sceneryUrl } from './scenery'; // 3.0
 import { WakeUp } from './toy-wake'; // 3.0
+import { closing } from './tunes'; // 3.0
+import { themeOf, worldOf } from './worlds'; // 3.0
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
 import type { Arrow, Level } from './types';
@@ -119,7 +122,8 @@ export class PictureMode {
   /** 3.0: a board begins (0: not a picture): the toy of the last one goes, the next one is loaded. */
   begun(id: number): void {
     this.toy.leave();
-    this.toy.prepare(picture(id)?.key ?? '');
+    const mode = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    this.toy.prepare(picture(id)?.key ?? '', sceneryUrl(themeOf(worldOf(this.h.store.data.level)).id, mode), mode === 'dark');
   }
 
   /** The next picture, after the ad break that any next board has. */
@@ -208,6 +212,26 @@ export class PictureMode {
     }, times.crisp + 350);
   }
 
+  /**
+   * 3.0: the phone taps along while the toy sings: `at` in ms from now. native.beat() (branch f4-worlds) takes at most
+   * eight notes within 1.5 s, so the song goes there in handfuls.
+   */
+  private tapAlong(at: number[], later: (run: () => void, after: number) => void): void {
+    const native = this.h.native as unknown as { beat?: (at: readonly number[]) => void };
+    if (!native.beat) return;
+    let hand: number[] = [];
+    const send = () => {
+      const notes = hand;
+      if (notes.length) later(() => native.beat?.(notes.map((x) => x - notes[0])), notes[0]);
+      hand = [];
+    };
+    for (const x of at) {
+      if (hand.length && (hand.length >= 8 || x - hand[0] > 1400)) send();
+      hand.push(x);
+    }
+    send();
+  }
+
   /** 3.0: the tiles have closed up: the toy swells out of them, lands, sings the closing phrase; the dialog comes under it. */
   private wake(p: PicPlay, stars: number, secs: number, lines: string[], palette: string, page: number, review: boolean, times: { close: number; crisp: number }): void {
     const { sfx, view, native, store } = this.h;
@@ -246,8 +270,10 @@ export class PictureMode {
         onLeave: () => view.mark('toy-away', false),
       });
       view.mark('toy-away', true);
-      if (p.tune) sfx.box.close(film.sing / 1000, throatOf(picture(p.n)?.key ?? ''));
-      else sfx.picture();
+      if (p.tune) {
+        const song = sfx.box.close(film.sing / 1000, throatOf(picture(p.n)?.key ?? ''));
+        this.tapAlong(closing(p.tune.tune).sounds.filter((x) => x.role === 'lead').map((x) => ((song ? song.start : film.sing / 1000) + x.at) * 1000), later);
+      } else sfx.picture();
       later(dialog, film.sheet);
       this.hurry = skip;
     }, times.crisp);
