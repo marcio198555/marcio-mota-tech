@@ -28,6 +28,8 @@ import type { Arrow, Level } from './types';
 import type { UI } from './ui';
 import type { BoardView } from './view';
 import { SITE, cleanAddress, deviceOf } from './web';
+import { hasFilm, playFilm, readyFilm } from './film';
+import type { Showing } from './film';
 import { WINTER_THEME, WORLDS } from './worlds';
 import type { World } from './worlds';
 
@@ -147,6 +149,8 @@ export class CardMode {
     return this.active && this.step !== '' && this.step !== 'lost' && !!INFO[this.occasion].night;
   }
 
+  private film: Showing | null = null;
+
   private get occasion(): Occasion {
     return this.step === 'make' ? this.draft.occasion : (this.card?.occasion ?? occasionsOn()[0]);
   }
@@ -190,6 +194,8 @@ export class CardMode {
   /** Everything that moves or sounds on this page stops. */
   private clear(): void {
     this.turn++;
+    this.film?.stop();
+    this.film = null;
     window.clearTimeout(this.idle);
     this.toy?.remove();
     this.toy = null;
@@ -341,6 +347,8 @@ export class CardMode {
     sfx.box.start(run.score);
     this.point(true);
     prepareToy(c.toy, INFO[c.occasion].scene, this.night);
+    const mode = this.night ? 'dark' : 'light';
+    if (hasFilm(INFO[c.occasion].scene, mode)) this.later(6000, () => void readyFilm(INFO[c.occasion].scene, mode)); // after the instruments and the toy
   }
 
   /** The hand shows an arrow that can leave; it comes back when nothing happens for a while. */
@@ -414,7 +422,20 @@ export class CardMode {
     window.clearTimeout(this.idle);
     this.later(Math.max(0, times.crisp - 60), () => native.haptic('win'));
     const c = this.card as Card;
-    this.later(calm() ? 700 : LETTERS_MS, () => this.end(c, run));
+    this.later(calm() ? 700 : LETTERS_MS, () => this.climax(c, run));
+  }
+
+  /** The land of the card comes to life behind the finished name, when it has a film (New Year: midnight strikes); then the toy arrives. */
+  private climax(c: Card, run: Run): void {
+    const land = INFO[c.occasion].scene;
+    const mode = this.night ? 'dark' : 'light';
+    if (!hasFilm(land, mode)) return this.end(c, run);
+    const turn = this.turn;
+    const go = () => {
+      this.film = null;
+      if (turn === this.turn && this.active) this.end(c, run);
+    };
+    this.film = playFilm(this.h.ui.backdropEl, land, mode, { begun: () => this.h.sfx.world(land), still: go, failed: go });
   }
 
   /** Where the finished letters stand on the page: the square of their drawing (see PicturePaint.drawing). */

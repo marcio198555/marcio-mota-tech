@@ -29,7 +29,7 @@ import type { RemoveResult } from './board'; // 2.0 PLAY
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
 import { sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
-import { DAILY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
+import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
 import { dailyShareText } from './share'; // 2.0: journey
@@ -46,7 +46,7 @@ import { CardMode } from './cards-ui'; // 3.0
 import { cardInUrl } from './cards'; // 3.0
 import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
-import { winterDay, winterWins } from './season';
+import { partyDay, winterDay, winterWins } from './season';
 import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
 import { NoteRow, tuneLine } from './tune-ui'; // 3.0
@@ -422,7 +422,7 @@ class Game {
     let key = '';
     let soft = false;
     if (scr === 'game' && p) {
-      const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : winterDay(p.day) ? WINTER_THEME : DAILY_THEME; // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
+      const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
@@ -450,7 +450,7 @@ class Game {
       this.backdropFx.want(true);
     } else {
       // 3.0: map, album, daily challenge, settings, statistics: over the landscape, out of focus.
-      const th = scr === 'daily' ? (winterDay(this.today()) ? WINTER_THEME : DAILY_THEME) : scr === 'album' ? PICTURE_THEME : themeOf(worldOf(this.store.data.level));
+      const th = scr === 'daily' ? dailyTheme(this.today()) : scr === 'album' ? PICTURE_THEME : themeOf(worldOf(this.store.data.level));
       soft = softScenery(bd, th.id, mode);
       bd.style.background = soft ? `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})` : '';
       bd.classList.toggle('hidden', !soft);
@@ -470,7 +470,7 @@ class Game {
     snow.classList.toggle('behind', scr === 'home'); // 2.1: on home it falls behind the picture and the cards
     if (flakes) {
       key += `|snow:${mode}`;
-      if (key !== this.fxKey) this.snowFx.setMotif('snow', [mode === 'dark' ? '#ffffff' : '#7FA9D6'], 32);
+      if (key !== this.fxKey) this.snowFx.setMotif('snow', ['#ffffff'], 32);
     }
     this.snowFx.want(flakes);
     this.fxKey = key;
@@ -2106,6 +2106,9 @@ class Game {
     });
   }
 }
+
+/** 3.0: the land behind the board of a day. */
+const dailyTheme = (day: number) => (partyDay(day) ? PARTY_THEME : winterDay(day) ? WINTER_THEME : DAILY_THEME);
 
 /** Seconds as 1:05. */
 function clock(secs: number): string {

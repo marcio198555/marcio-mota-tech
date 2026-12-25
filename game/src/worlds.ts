@@ -74,6 +74,9 @@ export const WINTER_THEME: World = {
   tint: { dark: ['#FFFFFF', '#CFE8FF'], light: ['#5E9CC6', '#7FA9D6'] },
 };
 
+/** 3.0: the same around New Year: the village with the clock and the fireworks. */
+export const PARTY_THEME: World = { ...WINTER_THEME, id: 'newyear', emoji: '🎆', dark: ['#1B1F5E', '#0A0C2A'], light: ['#8FA6E8', '#DCE4FB'] };
+
 /** Theme of the daily challenge board (not one of the 20 worlds). */
 export const DAILY_THEME: World = {
   id: 'daily',
