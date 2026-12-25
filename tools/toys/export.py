@@ -106,7 +106,7 @@ def export(name, toy, h=.012):
     lo, hi = v.min(0), v.max(0); size = float((hi - lo).max()); band = [float(np.abs(T[:, a:b]).max()) for a, b in ((0, 1), (1, 4), (4, 9))]; hb = [float(np.abs(Hb[:, 0]).max()), float(np.abs(Hb[:, 1:5]).max()), float(Hb[:, 5].max())]
     body = [codes(t), planes(np.round((v - lo) / size * 16383).astype('i4'), 16), planes(np.round(octa(n) * 2047).astype('i4') + 2048, 16), planes(pack8(127.5 + dist / REACH * 127.5)), planes(pack8(np.sqrt(np.clip(C, 0, 1)) * 255)), planes(np.stack([b + 32 * mt, row + 32 * thin], 1)),
         planes(signed(np.hstack([T[:, :1] / band[0], T[:, 1:4] / band[1], T[:, 4:] / band[2], Hb[:, :1] / hb[0], Hb[:, 1:5] / hb[1], Hb[:, 5:] / hb[2]]))), planes(pack8(np.hstack([V[0], V[2]]) * 255)), planes(pack8(vol.reshape(-1, 4) * 255))]
-    data = gzip.compress(b''.join(body), 9, mtime=0); open(f'{OUT}/{name}.bin', 'wb').write(data); r = lambda a, k=4: [round(float(x), k) for x in a]
+    data = gzip.compress(b''.join(body), 9, mtime=0); open(f'{OUT}/{name}.new', 'wb').write(data); os.replace(f'{OUT}/{name}.new', f'{OUT}/{name}.bin'); r = lambda a, k=4: [round(float(x), k) for x in a]
     print(f'{name:10} {len(full["v"]) // 1000}k -> {len(v)} vertices, {len(t)} triangles, error {err:.4f}, {len(data) // 1024} KB ({" ".join(str(len(gzip.compress(x)) // 1024) for x in body)}), {t1 - t0:.0f} + {time.time() - t1:.0f} s', flush=True)
     return dict(v=len(v), t=len(t), lo=r(lo, 5), size=round(size, 5), hi=r(hi), band=r(band + hb, 5), ground=[YAWS, GN, GS], glow=r(glow), paint=rows, boxes=[r(np.hstack([v[b == i].min(0), v[b == i].max(0)]), 3) if (b == i).any() else [] for i in range(len(m['bones']))], bones=m['bones'], up=m['up'], pivots=[r(q) for q in m['pivots']])
 if __name__ == '__main__':
@@ -115,4 +115,4 @@ if __name__ == '__main__':
     J = OUT + '/toys.json'; info = json.load(open(J)) if os.path.exists(J) else {}
     for n in A or list(T):
         if '--new' in sys.argv and n in info and os.path.exists(f'{OUT}/{n}.bin'): continue
-        info[n] = export(n, T[n]()); json.dump({k: info[k] for k in sorted(info)}, open(J, 'w'), separators=(',', ':'))
+        info[n] = export(n, T[n]()); json.dump({k: info[k] for k in sorted(info)}, open(J + '.new', 'w'), separators=(',', ':')); os.replace(J + '.new', J)
