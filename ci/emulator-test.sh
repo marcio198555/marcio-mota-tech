@@ -164,7 +164,7 @@ nfail() {
 pagelog() { adb logcat -d -v threadtime 2>/dev/null | tr -d '\r' > "$OUT/.native-log.txt"; grep -c "$1" "$OUT/.native-log.txt"; }
 adb shell am force-stop "$PKG"
 sleep 1
-adb shell "am start -n $PKG/$ACT --es q debug" >/dev/null 2>&1
+adb shell "am start -n $PKG/$ACT --es q 'debug&live'" >/dev/null 2>&1
 sleep 0.4
 shot native-1-splash
 sleep 2.5
@@ -188,7 +188,7 @@ shot native-4-shortcut-daily
 adb shell am force-stop "$PKG"
 sleep 1
 before="$(pagelog 'open from outside: continue')"
-adb shell "am start -n $PKG/$ACT -a android.intent.action.VIEW --es q debug --es open continue" >/dev/null 2>&1
+adb shell "am start -n $PKG/$ACT -a android.intent.action.VIEW --es q 'debug&live' --es open continue" >/dev/null 2>&1
 sleep 9
 shot native-5-shortcut-continue-cold
 [ "$(pagelog 'open from outside: continue')" -gt "$before" ] && log "continue shortcut (cold start): level opened" \
@@ -250,7 +250,7 @@ from_icon() { adb shell "am start -a android.intent.action.MAIN -c android.inten
 adb shell pm get-app-links "$PKG" 2>/dev/null | tr -d '\r' | tee -a "$OUT/steps.txt"
 seven="$(pagelog 'begin level 7:')"
 twelve="$(pagelog 'begin level 12:')"
-play_link L7-3-20 --es q debug
+play_link L7-3-20 --es q "'debug&live'"
 sleep 9
 shot links-1-closed
 expect 'link: level 7' 1 "link with the app closed: level 7 asked once"
@@ -281,7 +281,7 @@ adb shell input keyevent 3
 sleep 2
 adb shell am kill "$PKG"
 sleep 2
-from_icon --es q debug
+from_icon --es q "'debug&live'"
 sleep 8
 shot links-5-back-later
 expect '\] link: ' 5 "a link is never opened a second time (icon, app closed by Android)"
@@ -290,7 +290,7 @@ alive || lfail "the app did not come back"
 log "2.1 a picture to share"
 adb shell am force-stop "$PKG"
 sleep 1
-from_icon --es q "'debug&share=3'"
+from_icon --es q "'debug&live&share=3'"
 chooser=no
 for i in $(seq 1 12); do
   sleep 2
@@ -313,13 +313,13 @@ alive || lfail "the app stopped after sharing a picture"
 log "2.1 a player who comes from the web version"
 adb shell pm clear "$PKG" >/dev/null 2>&1
 sleep 1
-from_icon --es q debug --es referrer "'utm_source=web&utm_medium=game&lv=7'"
+from_icon --es q "'debug&live'" --es referrer "'utm_source=web&utm_medium=game&lv=7'"
 sleep 9
 shot links-7-from-browser
 expect 'from the browser: level 7' 1 "first launch: the game starts at level 7"
 adb shell am force-stop "$PKG"
 sleep 1
-from_icon --es q debug --es referrer "'utm_source=web&utm_medium=game&lv=9'"
+from_icon --es q "'debug&live'" --es referrer "'utm_source=web&utm_medium=game&lv=9'"
 sleep 7
 expect 'from the browser' 1 "later launches: the browser is not asked again"
 rm -f "$OUT"/.native-*.txt
