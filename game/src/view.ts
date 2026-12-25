@@ -836,6 +836,11 @@ export class BoardView {
     return times;
   }
 
+  /** 3.0: upper edge of the board (with its plate) on the page when it is not enlarged. */
+  top(): number {
+    return this.level ? this.cy - (this.cell * (this.level.h + 0.9)) / 2 : this.vh;
+  }
+
   /** 3.0: where the whole picture lies on the page once the board is not enlarged. */
   pictureRect(): { x: number; y: number; w: number; h: number } {
     const l = this.level as Level;

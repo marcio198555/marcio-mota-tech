@@ -51,6 +51,7 @@ const FACE: Record<string, readonly [number, number, number]> = {
   space: [0.259, 0.39, 0.215],
   storm: [0.72, 0.25, 0.25],
   volcano: [0.235, 0.53, 0.25],
+  winter: [0.722, 0.16, 0.17],
   zen: [0.272, 0.51, 0.25],
 };
 

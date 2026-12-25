@@ -825,15 +825,31 @@ class Game {
   }
 
   private layout(): void {
-    const i = this.ui.insets();
-    const banner = document.getElementById('banner');
-    const extra = banner && !banner.classList.contains('hidden') ? banner.offsetHeight + 10 : 0;
-    this.view.setInsets(i.top + extra, i.bottom, i.side ?? 0); // 2.0.1 DYNAMIC: side inset in landscape
     this.view.resize();
+    this.makeRoom();
     this.row?.resize(); // 3.0
     this.backdropFx.resize(); // 2.0: journey
     this.snowFx.resize();
   }
+
+  /**
+   * 3.0: a board does not jump under the finger. It makes room for the bubble above it only when the two would touch, at
+   * once for a text of two lines, and it keeps this place when the bubble has gone.
+   */
+  private makeRoom(): void {
+    const i = this.ui.insets();
+    const side = i.side ?? 0; // 2.0.1 DYNAMIC: side inset in landscape
+    this.view.setInsets(i.top, i.bottom, side);
+    const banner = document.getElementById('banner');
+    if (banner && !banner.classList.contains('hidden')) {
+      const tall = Math.max(banner.offsetHeight, 66);
+      if (this.view.top() < banner.offsetTop + tall + 6) this.bubble = Math.max(this.bubble, tall + 10);
+    }
+    if (this.bubble) this.view.setInsets(i.top + this.bubble, i.bottom, side);
+  }
+
+  /** 3.0: height that the bubble has taken from this board. */
+  private bubble = 0;
 
   private banner(text: string | null): void {
     this.ui.banner(text);
@@ -1107,6 +1123,7 @@ class Game {
     }
     if (this.play.friend) tip = this.progress.friendBanner(this.play.friend, !!this.play.trial, this.play.newcomer); // 2.0.1 PROGRESS
     this.ui.banner(tip);
+    this.bubble = 0;
     this.layout();
     // 2.1: the first board of a new world: its name over its landscape for a moment, then the board comes in.
     const w = worldOf(n);
@@ -1120,6 +1137,7 @@ class Game {
     const wait = !arrival ? (flow && kind === 'picture' ? SHAPE_MS : 0) : flight ? FILM_S * 1000 : ARRIVE_MS - 250;
     this.view.brisk = kind !== 'picture'; // 3.0
     this.view.load(level, board, { keep: same, wait, slide: flow && !arrival && kind === 'level', flow }); // 2.0.1 DYNAMIC:
+    this.makeRoom(); // 3.0: for this board, no longer for the last one
     if (arrival) {
       this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), themeOf(w).emoji, flight ? FILM_S * 1000 - 250 : 0);
       this.play.start = Date.now() + (calm() ? 0 : wait);
