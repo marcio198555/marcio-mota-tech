@@ -38,10 +38,12 @@ import { MAX_PICTURE_ID, parseCode } from './challenge'; // 2.1
 import { rushShareText } from './share'; // 2.1
 import { Web, addressCode, cleanAddress, keepLanguage } from './web'; // 2.1
 import { PictureMode } from './picture-mode'; // 2.1
-import { PICTURE_THEME, makePicture } from './pictures'; // 2.1
+import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { winterDay, winterWins } from './season';
-import { carolNote } from './carols'; // 2.1: winter boards play a carol
+import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
+import type { Score } from './tunes'; // 3.0
+import { NoteRow, tuneLine } from './tune-ui'; // 3.0
 import { setWinterOpen } from './palettes';
 import { Music } from './music'; // 2.0.1 DYNAMIC:
 import { newRush, rushCleared, rushExit, rushLevel, rushMistake, rushMult, rushTick, RUSH_CHAIN_MS, RUSH_LOW_MS, RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
@@ -99,6 +101,8 @@ interface Play {
   coach?: number;
   /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
   rush?: RushState;
+  /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
+  tune?: Score | null;
 }
 
 class Game {
@@ -132,6 +136,8 @@ class Game {
   private friend: FriendCode | null = null;
   /** 2.1: hidden pictures: win, album, home demo. */
   private readonly pics: PictureMode;
+  /** 3.0: the notes of the tune under the progress bar. */
+  private readonly row: NoteRow;
 
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
@@ -170,6 +176,7 @@ class Game {
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.85);
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => this.ui.arrived();
+    this.row = new NoteRow(document.getElementById('h-tune') as HTMLCanvasElement); // 3.0
     onLite(() => {
       this.layout();
       this.backdropFx.sync();
@@ -221,6 +228,7 @@ class Game {
       trophyName: (tr) => this.trophyName(tr),
       change: (patch) => this.change(patch),
       trace: (msg) => this.trace(msg),
+      quiet: (on) => this.music.stepBack(on), // 3.0
     });
     this.view.onTap = (id, alt) => (alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
@@ -366,6 +374,10 @@ class Game {
     }
     this.snowFx.want(flakes);
     this.fxKey = key;
+    // 3.0: a board that plays its tune needs silence around it; away from the board, the tune fades out.
+    const tuned = scr === 'game' && !!p && !!p.tune;
+    if (!tuned) this.sfx.box.hush();
+    this.music.stepBack(tuned);
     this.music.setMood(scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home'); // 2.0.1 DYNAMIC:
   }
 
@@ -626,6 +638,7 @@ class Game {
   /** 2.0.1: an ad (or a rewarded video) is on screen: the music waits. */
   private async ad<T>(run: () => Promise<T>): Promise<T> {
     this.music.hold(true);
+    this.sfx.box.rest(); // 3.0
     try {
       return await run();
     } finally {
@@ -663,6 +676,8 @@ class Game {
     const pal = usablePalette(s.palette, this.stars())[s.theme];
     this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
+    this.sfx.box.enabled = s.sound; // 3.0
+    this.sfx.box.strings = s.music !== false;
     this.music.setWanted(s.sound && s.music !== false); // 2.0.1 DYNAMIC:
     setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
@@ -680,6 +695,7 @@ class Game {
     const extra = banner && !banner.classList.contains('hidden') ? banner.offsetHeight + 10 : 0;
     this.view.setInsets(i.top + extra, i.bottom, i.side ?? 0); // 2.0.1 DYNAMIC: side inset in landscape
     this.view.resize();
+    this.row?.resize(); // 3.0
     this.backdropFx.resize(); // 2.0: journey
     this.snowFx.resize();
   }
@@ -687,6 +703,14 @@ class Game {
   private banner(text: string | null): void {
     this.ui.banner(text);
     this.layout();
+  }
+
+  /** 3.0: the tune of a board, shared out among its arrows. Null when Melodies are off. */
+  private tuneOf(kind: BoardKind, n: number, day: number, level: Level): Score | null {
+    if (this.store.data.settings.melodies === false) return null;
+    const arrows = level.arrows.length;
+    if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows);
+    return arrange(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape), arrows);
   }
 
   // ---- screens ------------------------------------------------------------
@@ -906,11 +930,13 @@ class Game {
       won: false,
       over: false,
       guide: kind === 'level' && n === 1,
+      tune: this.tuneOf(kind, n, day, level), // 3.0
     };
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     this.trace(`begin ${kind} ${kind === 'daily' ? day : n}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
+    this.row.show(this.play.tune ?? null); // 3.0: before the board is laid out: the row takes its place
     this.screenFx();
     this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
     this.ui.setHearts(HEARTS);
@@ -943,6 +969,10 @@ class Game {
       window.setTimeout(() => this.sfx.unlock(), 120);
     }
     this.resumePicture(this.play); // 2.1
+    // 3.0: the music of the board; a picture left halfway goes on with the next note.
+    const gone = this.play.total - board.remaining;
+    this.sfx.box.start(this.play.tune ?? null, gone);
+    if (gone) this.store.data.picRun?.gone.slice(0, gone).forEach((id, i) => this.row.fill(i + 1, this.view.noteColor(level.arrows.find((a) => a.id === id) ?? level.arrows[0])));
     if (this.play.guide || this.play.coach) {
       this.view.pointer = !!this.play.coach || !(this.store.data.stars['1'] > 0); // 2.1: a new player sees where to tap
       this.view.setHint(board.bestHint());
@@ -1084,21 +1114,28 @@ class Game {
     const pr = p.board.probe(id);
     if (pr.free && !p.board.locked(id)) {
       const res = p.board.remove(id);
-      this.view.exit(a, pr.steps);
+      // 3.0: the tune first: nothing may come between the touch and the sound.
+      const nth = p.total - p.board.remaining - 1;
+      const plan = p.tune ? this.sfx.box.tap(nth) : null;
+      if (p.tune && plan) {
+        const own = p.tune.from[nth];
+        const color = this.view.noteColor(a);
+        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 });
+        this.row.light(plan, own, color);
+      } else this.view.exit(a, pr.steps);
       const now = performance.now();
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
       const paint = this.view.paint; // 2.1: on a picture the melody climbs with the painted share
-      // 2.1: on a winter board each arrow plays the next note of a carol, whatever the speed.
-      const carol = p.kind === 'daily' && !p.rush ? carolNote(p.level.shape, p.total - p.board.remaining - 1) : null;
-      if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
-      else if (carol !== null) this.sfx.bell(carol);
+      if (plan) {
+        if (paint) this.sfx.brush(); // 3.0: the note is already on its way
+      } else if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
       else this.sfx.note(p.combo);
       this.native.haptic('tap');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
       const tier = Math.min(4, Math.floor(chain / 5) + 1);
-      if (chain >= 5 && chain % 5 === 0 && !paint && carol === null) this.sfx.combo(tier - 1); // 2.1: not over a melody
+      if (chain >= 5 && chain % 5 === 0 && !paint && !plan) this.sfx.combo(tier - 1); // 2.1: not over a melody
       if (p.combo >= 2 && this.store.data.settings.praise !== false) {
         const step = chain % 5 === 0 && chain >= 5;
         this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey
@@ -1132,7 +1169,8 @@ class Game {
       this.sfx.lock();
     } else {
       this.view.bump(a, pr.steps, pr.blocker);
-      this.sfx.bump();
+      if (p.tune) this.sfx.box.dull(); // 3.0: a dull pluck; the tune waits
+      else this.sfx.bump();
     }
     this.native.haptic('bump');
     emit({ type: 'mistake', kind: p.kind });
@@ -1241,7 +1279,8 @@ class Game {
       friend: !!p.friend, // 2.1
     });
     this.view.celebrate();
-    this.sfx.win();
+    if (p.tune) this.sfx.box.cheer(0.04); // 3.0: in the key of the tune
+    else this.sfx.win();
     this.native.haptic('win');
     const streakNow = this.streak(); // 2.0: journey
     const mm = Math.floor(secs / 60);
@@ -1263,21 +1302,26 @@ class Game {
     const quick = p.kind === 'level' && !p.trial && !p.friend ? this.pics.quickWin(p.n, firstWin, stars) : null; // 2.1: first minute
     const offer = p.kind === 'level' && !p.trial && !quick ? this.pics.offer(levelBefore, s.level) : null; // 2.1: a hidden picture opened
     if (offer) lines.push(offer.line);
+    const title = tuneLine(p.tune); // 3.0: what they have just played
     window.setTimeout(() => {
       if (this.play !== p) return;
       if (quick) {
+        quick.html = title;
         this.pics.show(quick);
         return;
       }
       // 2.0.1 PROGRESS: friend challenge result; the chest moment comes after the win dialog
       if (p.friend) {
-        this.ui.modal(this.progress.withChest(this.progress.friendModal(p, stars, secs, lines.slice(2)), chest));
+        const o = this.progress.withChest(this.progress.friendModal(p, stars, secs, lines.slice(2)), chest);
+        o.html = title; // 3.0
+        this.ui.modal(o);
         return;
       }
       if (p.kind === 'level') {
         this.pics.show(this.progress.withChest({
           title: t('win.title'),
           stars,
+          html: title, // 3.0
           art: offer ? offer.art : undefined, // 2.1: a new picture is the best thing to play next
           cls: offer ? 'has-pic' : undefined,
           lines,
@@ -1299,6 +1343,7 @@ class Game {
         this.ui.modal({
           title: t('win.daily'),
           stars,
+          html: title, // 3.0
           lines,
           actions: [
             { label: t('win.home'), kind: 'primary', run: () => this.showHome() },
@@ -1345,6 +1390,7 @@ class Game {
   private failed(p: Play, reason: 'hearts' | 'bomb' = 'hearts'): void {
     if (this.play !== p) return;
     emit({ type: 'fail', kind: p.kind, reason });
+    this.sfx.box.rest(); // 3.0: the tune waits
     if (reason === 'hearts') this.sfx.fail();
     const actions = [];
     const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
@@ -1458,6 +1504,7 @@ class Game {
     this.play = p;
     this.friend = null; // 2.0.1 PROGRESS: a Blitz run ends any friend challenge
     this.trace(`begin rush: seed ${seed}`);
+    this.row.show(null); // 3.0: Blitz has its own sounds
     this.ui.show('game');
     this.ui.note(null);
     this.ui.banner(null);

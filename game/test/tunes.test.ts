@@ -1,0 +1,266 @@
+declare const process: { exit(code: number): never };
+// 3.0: tests of the melodies: the notation, sharing notes out among arrows, the timing of the notes, the closing
+// phrase, the singing toys and the recorded instruments. Run: tsx test/tunes.test.ts
+
+import { BANK } from '../src/bank';
+import type { Instrument } from '../src/bank';
+import { letters, mouthAt, phrase, register, throatOf } from '../src/clayvoice';
+import { makeLevel } from '../src/levels';
+import { draw } from '../src/musicbox';
+import { GAP, Pacer } from '../src/pacer';
+import { PICTURE_COUNT, makePicture, picture } from '../src/pictures';
+import { pick, shiftOf } from '../src/samples';
+import { STRINGS_MUSIC } from '../src/strings-music';
+import {
+  BITE, MOUTHFUL, TUNES, above, arrange, bassOf, chordOf, closing, flourish, homeOf, middleOf, passage, read, richness,
+  scaleOf, scoreOfLevel, tonicOf, tune, tuneOfDay, tuneOfPicture, tuneOfWorld, under, whole,
+} from '../src/tunes';
+import type { Score } from '../src/tunes';
+import { WORLDS } from '../src/worlds';
+
+let failures = 0;
+let checks = 0;
+const check = (ok: boolean, msg: string) => {
+  checks++;
+  if (!ok) {
+    failures++;
+    console.log('FAIL ' + msg);
+  }
+};
+const near = (a: number, b: number, d = 1e-6) => Math.abs(a - b) <= d;
+
+// ---- the tunes: written correctly, and free for everybody --------------------------------------------------------------
+check(new Set(TUNES.map((t) => t.id)).size === TUNES.length, 'every tune has its own id');
+for (const t of TUNES) {
+  check(t.year < 1929, `${t.id}: printed before 1929`);
+  check(/^Traditional/.test(t.composer) || t.composer.length > 5, `${t.id}: its composer is named`);
+  check(t.forms.includes(t.full) && t.close[0].length > 0, `${t.id}: its whole form is one of its forms`);
+  const sizes = t.forms.map((f) => read(t, f).notes.length);
+  check(sizes.every((n, i) => !i || n > sizes[i - 1]), `${t.id}: forms from the shortest to the longest`);
+  const first = read(t, t.forms[0]).notes[0].midi;
+  const scale = scaleOf(t.key).map((s) => (s + t.up) % 12);
+  const extra: Record<string, string> = t.id === 'elise' ? { p: 'call', q: 'answer' } : {};
+  for (const f of [...t.forms, ...Object.keys(extra)]) {
+    const { notes, bars, beats, lines } = read(t, f);
+    const name = `${t.id} ${f}`;
+    // Bars: whole ones, but for a pick-up and the last one, which make up a whole one together or leave a rest.
+    const full = (i: number) => t.meter[i % t.meter.length];
+    const pickup = bars[0] < full(0) - 1e-6 ? 1 : 0;
+    if (!extra[f]) {
+      check(bars.slice(pickup, -1).every((b, i) => near(b, full(i))), `${name}: the bars add up (${bars.join(' ')})`);
+      check(bars[bars.length - 1] <= Math.max(...t.meter) + 1e-6, `${name}: the last bar is not too long`);
+      check(notes[0].midi === first, `${name}: starts with the first note of the tune`);
+    }
+    if (f !== 'p') check(notes[notes.length - 1].midi % 12 === homeOf(t), `${name}: ends on the tonic`);
+    check(near(beats, bars.reduce((s, b) => s + b, 0)), `${name}: the beats of the bars are the beats of the tune`);
+    check(notes.every((n) => n.odd || scale.includes(n.midi % 12)), `${name}: notes without a sign are in the key`);
+    check(notes.every((n, i) => !i || n.at >= notes[i - 1].at + notes[i - 1].len - 1e-6), `${name}: one note after another`);
+    check(notes.every((n) => n.midi >= 55 && n.midi <= 96), `${name}: where a music box sounds well`);
+    check(lines[0] === 0 && lines.every((a, i) => (lines[i + 1] ?? notes.length) - a >= 3 || lines.length === 1), `${name}: no line of one or two notes`);
+    check(lines.every((a, i) => (lines[i + 1] ?? notes.length) - a <= 13), `${name}: lines to be sung in one breath`);
+    // The harmony carries the tune: on the first beat of a bar nearly every note belongs to its chord.
+    // (An open fifth is a drone: anything may walk over it.)
+    const strong = notes.filter((n) => n.pos < 0.01 && n.chord && n.chord.tones.length > 2);
+    const fits = strong.filter((n) => n.chord?.tones.includes(n.midi % 12)).length;
+    check(!strong.length || fits / strong.length >= 0.7, `${name}: ${fits} of ${strong.length} first beats are in their chord`);
+  }
+}
+check(tonicOf('Bb') === 10 && tonicOf('Am') === 9 && chordOf('G7').tones.join() === '7,11,2,5' && chordOf('F#7').root === 6, 'keys and chords are read');
+{
+  const n = read(tune('twinkle'), 'a').notes;
+  check(n.map((x) => x.midi - 72).join() === '0,0,7,7,9,9,7,5,5,4,4,2,2,0', 'Twinkle, note by note');
+  check(read(tune('elise'), 'p').notes.map((x) => x.midi).join() === '83,82,83,82,83', 'Für Elise: E and D sharp take turns');
+  check(read(tune('joy'), 'b').notes.slice(0, 8).map((x) => x.midi).join() === '78,78,79,81,81,79,78,76', 'Ode to Joy in D');
+}
+
+// ---- bites: every arrow plays, and together they play the whole tune once ----------------------------------------------
+/** The rules that hold for any board. */
+function bites(s: Score, arrows: number, name: string): void {
+  check(s.from.length === arrows + 1 && s.from[0] === 0 && s.from[arrows] === s.notes.length, `${name}: from the first note to the last`);
+  check(s.from.every((a, i) => !i || a > s.from[i - 1]), `${name}: every arrow has a note, in the order of the tune`);
+  check(s.lines[0] === 0 && s.lines[s.lines.length - 1] === s.notes.length, `${name}: its lines are the whole tune`);
+}
+/** The longest wait inside a bite (seconds), and the most notes. */
+function longest(s: Score): [number, number] {
+  let wait = 0;
+  let most = 0;
+  for (let k = 0; k + 1 < s.from.length; k++) {
+    wait = Math.max(wait, (s.notes[s.from[k + 1] - 1].at - s.notes[s.from[k]].at) * s.beat);
+    most = Math.max(most, s.from[k + 1] - s.from[k]);
+  }
+  return [wait, most];
+}
+for (const t of TUNES) {
+  for (let n = 1; n <= 260; n += n < 70 ? 1 : 19) {
+    const s = arrange(t, n);
+    bites(s, n, `${t.id}, ${n} arrows`);
+    if (s.fits) {
+      const [wait, most] = longest(s);
+      check(wait <= BITE + 0.002 && most <= MOUTHFUL, `${t.id}, ${n} arrows: bites of ${most} notes, ${wait.toFixed(2)} s`);
+      check(s.lines.every((a) => s.from.includes(a)), `${t.id}, ${n} arrows: no bite runs over the end of a line`);
+    }
+  }
+  check(JSON.stringify(arrange(t, 33)) === JSON.stringify(arrange(t, 33)), `${t.id}: always the same bites`);
+}
+let again = 0;
+for (let id = 1; id <= PICTURE_COUNT; id++) {
+  const key = (picture(id) as { key: string }).key;
+  const arrows = makePicture(id).arrows.length;
+  const t = tuneOfPicture(key);
+  const s = arrange(t, arrows);
+  const [wait, most] = longest(s);
+  bites(s, arrows, `picture ${key}`);
+  check(s.fits && wait <= BITE + 0.002 && most <= MOUTHFUL, `picture ${key}: short bites (${most} notes, ${wait.toFixed(2)} s)`);
+  if (t.forms.indexOf(s.form) > t.forms.indexOf(t.full)) again++;
+}
+check(again === 1, `pictures whose tune has to be played more than once: ${again} (the camera)`);
+{
+  const heart = arrange(tuneOfPicture('heart'), 14);
+  check(heart.tune.id === 'twinkle' && heart.notes.length === 14 && heart.from.every((a, i) => a === i), 'heart: 14 arrows are the 14 notes of Twinkle');
+  const fox = arrange(tuneOfPicture('fox'), 24);
+  check(fox.form === fox.tune.full && fox.notes.length === 42, 'fox: the whole of Twinkle');
+}
+
+// ---- levels and days --------------------------------------------------------------------------------------------------
+{
+  const [one, two] = [1, 2].map((n) => makeLevel(n).arrows.length);
+  const a = scoreOfLevel(1, 'meadow', one);
+  const b = scoreOfLevel(2, 'meadow', two);
+  check(a.tune.id === 'elise' && a.notes.length === one && b.notes.length === two && b.notes[two - 1].midi % 12 === homeOf(b.tune), 'levels 1 and 2: the call of Für Elise and its answer');
+  for (let n = 3; n <= 120; n += 3) {
+    const world = WORLDS[Math.floor(n / 23) % WORLDS.length].id;
+    const k = makeLevel(n).arrows.length;
+    bites(scoreOfLevel(n, world, k), k, `level ${n}`);
+  }
+  for (const w of WORLDS) check(TUNES.includes(tuneOfWorld(w.id)), `world ${w.id} has a tune`);
+  check(new Set(WORLDS.map((w) => tuneOfWorld(w.id).id)).size >= 9, 'the worlds do not all play the same');
+  check(tuneOfDay(1, 'tree').id === 'tannenbaum' && tuneOfDay(1, 'heart') !== tuneOfDay(2, 'heart') && tuneOfDay(5, 'x') === tuneOfDay(13, 'x'), 'the tunes of the daily challenge');
+}
+
+// ---- the player leads: when the notes sound ----------------------------------------------------------------------------
+{
+  let seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [id, n] of [['joy', 34], ['cancan', 22], ['spring', 28], ['bells', 48], ['elise', 29]] as const) {
+    for (const style of ['slow', 'fluent', 'fast', 'mad', 'mixed']) {
+      const s = arrange(tune(id), n);
+      const p = new Pacer(s);
+      let now = 10;
+      let late = 0;
+      let order = true;
+      let exact = true;
+      let rhythm = true;
+      for (let k = 0; k < n; k++) {
+        const free = p.waiting(now) === 0;
+        const before = k ? p.at[s.from[k] - 1] : -Infinity;
+        const [a, b] = p.tap(k, now);
+        if (free && now - before > GAP) exact = exact && near(p.at[s.from[k]], now, 1e-9);
+        late = Math.max(late, p.at[s.from[k]] - now);
+        order = order && b === s.from[k + 1] && a <= s.from[k];
+        if (style === 'slow') for (let i = s.from[k] + 1; i < b; i++) rhythm = rhythm && near(p.at[i] - now, (s.notes[i].at - s.notes[s.from[k]].at) * s.beat, 1e-6);
+        now += style === 'slow' ? 1.2 + rnd() * 3 : style === 'fluent' ? 0.5 + rnd() * 0.4 : style === 'fast' ? 0.16 + rnd() * 0.2 : style === 'mad' ? 0.05 : 0.05 + rnd() * rnd() * 3;
+      }
+      const at = [...p.at];
+      check(order && at.every((x, i) => !i || x - at[i - 1] > 0.0449), `${id}, ${style} hand: every note once, in order, never on top of each other`);
+      check(exact, `${id}, ${style} hand: an arrow sounds at once`);
+      check(rhythm, `${id}, slow hand: the notes of a bite in their true rhythm`);
+      check(late < (style === 'mad' ? s.notes.length * 0.05 : 0.35), `${id}, ${style} hand: the tune keeps up (${late.toFixed(2)} s behind)`);
+    }
+  }
+  const s = arrange(tune('joy'), 34);
+  const p = new Pacer(s);
+  p.skip(12);
+  check(p.tap(12, 5)[0] === s.from[12] && p.at[s.from[12]] === 5, 'a picture that goes on where it was left');
+}
+
+// ---- harmony ----------------------------------------------------------------------------------------------------------
+check([0, 1, 2, 3, 4].map((l) => richness(l, 5)).join() === '0,1,2,2,3' && richness(0, 1) === 3 && [0, 1].map((l) => richness(l, 2)).join() === '0,3', 'the harmony grows line by line');
+for (const t of TUNES) {
+  const { notes, lines } = read(t, t.full);
+  const alone = passage(notes, 0, lines[1] ?? notes.length, 0, 0.5);
+  check(alone.every((x) => x.role === 'lead'), `${t.id}: the first line stands alone`);
+  for (const n of notes) {
+    if (!n.chord) continue;
+    const u = under(n);
+    check(n.midi - u >= 3 && n.midi - u <= 12, `${t.id}: the second voice lies under the tune`);
+    check(bassOf(n.chord) >= 45 && bassOf(n.chord) < 57 && middleOf(n.chord).every((m) => m >= 55 && m < 67), `${t.id}: bass and chords stay in their register`);
+  }
+  const c = closing(t);
+  const lead = c.sounds.filter((x) => x.role === 'lead');
+  check(c.end >= 3 && c.end <= 5, `${t.id}: the closing phrase lasts ${c.end.toFixed(2)} s`);
+  check(lead.length >= 3 && lead[0].at === 0 && near(lead[lead.length - 1].at, c.final) && lead[lead.length - 1].midi % 12 === homeOf(t), `${t.id}: it ends on the tonic`);
+  check((['bass', 'chord', 'second', 'fan'] as const).every((r) => c.sounds.some((x) => x.role === r)), `${t.id}: with all the harmony`);
+  const w = whole(t);
+  check(w.end > 6 && w.end < 24 && near(w.sounds[0].at, 0) && w.sounds.filter((x) => x.role === 'lead').length >= 9, `${t.id}: a toy sings it in ${w.end.toFixed(0)} s`);
+  check(flourish(t).length >= 6 && flourish(t).every((x) => x.at < 0.6), `${t.id}: a chord at the end of a level`);
+}
+check(above(60, 11) === 71 && above(60, 0) === 60, 'a tone in the octave above a note');
+
+// ---- the singing toys ---------------------------------------------------------------------------------------------------
+for (let id = 1; id <= PICTURE_COUNT; id++) {
+  const key = (picture(id) as { key: string }).key;
+  const T = throatOf(key);
+  check(/^[mnlwaeiou]+$/.test(T.word) && /[aeiou]$/.test(T.word) && T.size >= 0.7 && T.size <= 1.5, `${key} sings ${T.word}`);
+  const lead = closing(tuneOfPicture(key)).sounds.filter((x) => x.role === 'lead');
+  const up = register(lead.map((x) => x.midi), T.size);
+  const sung = phrase(T, lead.map((x) => ({ at: x.at, len: x.len, midi: x.midi + up, vel: x.vel })));
+  check(up % 12 === 0 && sung.every((n) => n.midi >= 43 && n.midi <= 86), `${key}: in a register that its throat can sing`);
+  check(sung.every((n, i) => n.len >= 0.05 && (!i || n.at >= sung[i - 1].at + sung[i - 1].len)), `${key}: a breath between two notes`);
+  let widest = 0;
+  let steady = true;
+  let old = 0;
+  for (let t = -0.2; t < 6; t += 1 / 60) {
+    const m = mouthAt(T, sung, t);
+    steady = steady && m >= 0 && m <= 1 && Math.abs(m - old) < 0.6;
+    old = m;
+    widest = Math.max(widest, m);
+  }
+  check(steady && widest > 0.3 && mouthAt(T, sung, 60) === 0 && mouthAt(T, sung, -1) === 0, `${key}: the mouth opens (${widest.toFixed(2)}) and closes`);
+}
+check(letters('miau', 1).every((x, i, a) => !i || x > a[i - 1]) && letters('miau', 0.2)[3] <= 0.1401, 'a long word still fits into a short note');
+check(mouthAt(throatOf('heart'), [], 0) === 0, 'no song: the mouth is closed');
+
+// ---- instruments --------------------------------------------------------------------------------------------------------
+for (const t of TUNES) {
+  const lead = read(t, t.forms[t.forms.length - 1]).notes;
+  const uses: [Instrument, number[]][] = [
+    [t.band[0], lead.map((n) => n.midi)],
+    [t.band[1], lead.flatMap((n) => (n.chord ? [bassOf(n.chord)] : []))],
+    [t.band[2], lead.map(under)],
+    ['strings', lead.flatMap((n) => (n.chord ? middleOf(n.chord) : []))],
+    ['box', lead.map((n) => n.midi)],
+  ];
+  for (const [name, midis] of uses) {
+    const far = midis.map((m) => Math.log2(pick(name, m).speed) * 12);
+    // The plates of the box are played an octave lower on purpose; the others keep their own colour.
+    check(far.every((x) => (name === 'box' ? x < -5 && x > -20 : x > -8 && x < 7)), `${t.id}: ${name} is not stretched too far (${Math.min(...far).toFixed(1)} to ${Math.max(...far).toFixed(1)} half tones)`);
+  }
+}
+for (const [name, rows] of Object.entries(BANK)) {
+  check(rows[0][1] === 0.05 && rows.every((r, i) => r[2] > 0.5 && r[3] > 0.5 && r[3] < 2 && (!i || r[1] >= rows[i - 1][1] + rows[i - 1][2])), `${name}: its notes lie one after another`);
+}
+{
+  const d = new Float32Array(48000);
+  d.fill(0.5, 2400 + 53, 9000);
+  check(near(shiftOf(d, 48000), 53 / 48000, 0.002), 'the silence that a decoder adds is found');
+  check(shiftOf(new Float32Array(48000), 48000) === 0, 'an empty file does no harm');
+  for (const v of ['tine', 'bass', 'pad', 'mute'] as const) {
+    const s = draw(v, 72, 8000);
+    check(s.every((x) => Math.abs(x) <= 1 && x === x) && Math.abs(s[s.length - 1]) < 0.01, `the worked-out ${v} is clean`);
+  }
+}
+
+// ---- texts ----------------------------------------------------------------------------------------------------------------
+for (const lang of ['en', 'fr'] as const) {
+  const texts = STRINGS_MUSIC[lang] as Record<string, string>;
+  for (const t of TUNES) check(!!texts['tune.' + t.id], `${lang}: a title for ${t.id}`);
+  check(Object.keys(texts).join() === Object.keys(STRINGS_MUSIC.en as object).join(), `${lang}: the same texts as in English`);
+  check(Object.values(texts).every((s) => s.trim() === s && s.length > 1 && s.length < 60), `${lang}: short texts`);
+}
+
+console.log(`${checks} checks`);
+if (failures) {
+  console.log(`${failures} FAILED (tunes)`);
+  process.exit(1);
+}
+console.log('ALL OK (tunes)');

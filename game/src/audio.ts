@@ -2,11 +2,15 @@
 // Each arrow that leaves plays the next note of a five-note scale, so a quick
 // run of good moves turns into a little rising melody.
 
+import { MusicBox } from './musicbox'; // 3.0
+
 const SCALE = [0, 2, 4, 7, 9];
 const BASE = 392; // G4
 
 export class Sfx {
   enabled = true;
+  /** 3.0: the arrows of a board play a tune on it. */
+  readonly box = new MusicBox();
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null; // 2.0.1 DYNAMIC:
@@ -23,6 +27,7 @@ export class Sfx {
         this.master = this.ctx.createGain();
         this.master.gain.value = 0.5;
         this.master.connect(this.ctx.destination);
+        this.box.attach(this.ctx); // 3.0
       }
       // 2.1: 'suspended', or 'interrupted' on an iPhone after a call or a change of app
       if (this.ctx.state !== 'running') this.ctx.resume().catch(() => undefined);
@@ -60,6 +65,14 @@ export class Sfx {
     osc.stop(t + dur + 0.03);
   }
 
+  /** 3.0: on a board with a tune the little sounds keep to its key: by how much `f` moves to become its tonic. */
+  private key(f: number): number {
+    const home = this.box.home;
+    if (home === null) return 1;
+    const up = (((home - 69 - 12 * Math.log2(f / 440)) % 12) + 18) % 12;
+    return Math.pow(2, (up - 6) / 12);
+  }
+
   /** Note number `i` of the rising scale (0 = lowest). */
   note(i: number): void {
     const k = Math.min(i, 14);
@@ -67,15 +80,6 @@ export class Sfx {
     const f = BASE * Math.pow(2, semi / 12);
     this.tone(f, 0.34, 'sine', 0.5);
     this.tone(f * 2, 0.16, 'triangle', 0.16);
-  }
-
-  /** 2.1: one note of a carol, with a small bell sound (winter boards). */
-  bell(semi: number): void {
-    const f = BASE * Math.pow(2, semi / 12);
-    this.tone(f, 0.75, 'sine', 0.46);
-    this.tone(f * 2, 0.5, 'sine', 0.2);
-    this.tone(f * 3, 0.3, 'sine', 0.09);
-    this.tone(f * 5.4, 0.12, 'sine', 0.05);
   }
 
   bump(): void {
@@ -93,8 +97,9 @@ export class Sfx {
   }
 
   fail(): void {
-    this.tone(330, 0.3, 'triangle', 0.45, 0, 220);
-    this.tone(220, 0.45, 'triangle', 0.4, 0.2, 147);
+    const k = this.key(147);
+    this.tone(330 * k, 0.3, 'triangle', 0.45, 0, 220 * k);
+    this.tone(220 * k, 0.45, 'triangle', 0.4, 0.2, 147 * k);
   }
 
   click(): void {
@@ -102,8 +107,9 @@ export class Sfx {
   }
 
   hint(): void {
-    this.tone(784, 0.14, 'sine', 0.3);
-    this.tone(1175, 0.2, 'sine', 0.3, 0.09);
+    const k = this.key(784);
+    this.tone(784 * k, 0.14, 'sine', 0.3);
+    this.tone(1175 * k, 0.2, 'sine', 0.3, 0.09);
   }
 
   // ---- 2.0 PLAY: special arrows (short, synthesized) ----
@@ -119,15 +125,17 @@ export class Sfx {
     // 2.0.1 DYNAMIC: a crisper click, then a little shimmer.
     this.noise(0.03, 0.3, 7000, 3000);
     this.tone(1800, 0.03, 'square', 0.1);
-    this.tone(660, 0.12, 'sine', 0.3, 0.05);
-    this.tone(990, 0.2, 'sine', 0.3, 0.12);
-    this.tone(1320, 0.3, 'sine', 0.16, 0.2);
-    this.tone(1980, 0.25, 'triangle', 0.05, 0.2);
+    const k = this.key(660);
+    this.tone(660 * k, 0.12, 'sine', 0.3, 0.05);
+    this.tone(990 * k, 0.2, 'sine', 0.3, 0.12);
+    this.tone(1320 * k, 0.3, 'sine', 0.16, 0.2);
+    this.tone(1980 * k, 0.25, 'triangle', 0.05, 0.2);
   }
 
   /** A mystery arrow shows its direction. */
   reveal(): void {
-    this.tone(520, 0.1, 'triangle', 0.22, 0, 780);
+    const k = this.key(520);
+    this.tone(520 * k, 0.1, 'triangle', 0.22, 0, 780 * k);
   }
 
   /** One bomb tick, higher and more urgent the closer to zero. */
@@ -137,9 +145,10 @@ export class Sfx {
 
   /** The bomb left in time. */
   defuse(): void {
-    this.tone(500, 0.08, 'sine', 0.3);
-    this.tone(750, 0.1, 'sine', 0.3, 0.07);
-    this.tone(1000, 0.26, 'sine', 0.32, 0.14);
+    const k = this.key(500);
+    this.tone(500 * k, 0.08, 'sine', 0.3);
+    this.tone(750 * k, 0.1, 'sine', 0.3, 0.07);
+    this.tone(1000 * k, 0.26, 'sine', 0.32, 0.14);
   }
 
   /** The bomb goes off. */
@@ -237,6 +246,16 @@ export class Sfx {
     this.tone(f * 2, 0.26, 'sine', 0.13);
     this.tone(f * 4.01, 0.08, 'triangle', 0.07);
     this.noise(0.17, 0.045, 1100, 4200);
+  }
+
+  /** 3.0: only the stroke of the brush: the note belongs to the tune of the board. */
+  brush(): void {
+    this.noise(0.17, 0.03, 1100, 4200);
+  }
+
+  /** 3.0: the tiles close up into one image, without notes: the closing phrase is on. */
+  sweep(): void {
+    this.noise(0.36, 0.05, 500, 5200);
   }
 
   /** The tiles close up into one image. */

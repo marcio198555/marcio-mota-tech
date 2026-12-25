@@ -440,6 +440,7 @@ def main():
         load(old)
         check(ev("__g.ui.current") == 'home' and shown(page) == HOME, 'the game opens on the home screen with everything they had, and the pictures')
         d = ev("__g.store.data")
+        old['settings']['melodies'] = True  # 3.0: the one new setting, on for everybody
         check(all(d[k] == old[k] for k in ('level', 'stars', 'hints', 'wins', 'settings', 'daily', 'chests', 'rush')) and d['pics'] == {} and d['born'] == 0, 'nothing of the save is lost')
         check(ev(VISIBLE, '#a-pictures .dot') and ev("document.querySelectorAll('.pcard').length") == 0, 'pictures are waiting for them')
         ev("__g.begin('level', 39, 0)")

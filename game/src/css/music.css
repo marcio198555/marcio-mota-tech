@@ -1,0 +1,79 @@
+/* 3.0: the melodies: the progress bar is a line of notes; the title of the tune in the dialogs */
+#h-tune {
+  display: block;
+  width: calc(100% - 4px);
+  height: 20px;
+  margin: 4px 2px 0;
+  color: rgba(226, 233, 255, 0.34);
+}
+.hud-top.tuned .prog {
+  display: none;
+}
+html[data-theme='light'] #h-tune {
+  color: rgba(22, 28, 60, 0.26);
+}
+/* the row takes its place from the empty space around the combo note: the board stays where it was */
+.hud-top.tuned {
+  padding-bottom: 0;
+}
+.hud-top.tuned .hud-note {
+  margin-top: 1px;
+}
+.hud-top.tuned .hud-note.on {
+  margin-top: 1px;
+}
+.tune-line {
+  margin: 2px 0 0 !important;
+  font-size: 14px !important;
+  line-height: 1.3;
+  font-weight: 650;
+  color: var(--muted);
+  animation: tune-in 0.5s ease 0.45s both;
+}
+.tune-line i {
+  font-style: normal;
+  color: var(--accent2);
+}
+html[data-calm='1'] .tune-line {
+  animation: none;
+}
+/* in the album: a touch starts the tune and stops it */
+.tune-play {
+  display: inline-block;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tune-play.on {
+  color: var(--text);
+  background: rgba(127, 140, 190, 0.16);
+}
+.pic-hero {
+  transform-origin: 50% 88%;
+}
+@keyframes tune-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tune-line {
+    animation: none;
+  }
+}
+/* low landscape screens: every pixel of height counts */
+@media (orientation: landscape) and (max-height: 540px) {
+  #h-tune {
+    height: 14px;
+    margin-top: 1px;
+  }
+}

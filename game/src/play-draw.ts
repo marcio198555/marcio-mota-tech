@@ -43,6 +43,47 @@ export function drawPadlock(
   ctx.restore();
 }
 
+/** 3.0: a note, `s` pixels high, its middle at x, y; `pair`: two notes under one beam. `edge`: a thin line around it. */
+export function drawNote(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string, edge: string, pair: boolean): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.beginPath();
+  const head = (hx: number, hy: number) => {
+    ctx.moveTo(hx + 0.2, hy);
+    ctx.ellipse(hx, hy, 0.2, 0.145, -0.35, 0, Math.PI * 2);
+  };
+  if (pair) {
+    head(-0.33, 0.36);
+    head(0.27, 0.26);
+    ctx.moveTo(-0.24, 0.33);
+    ctx.lineTo(-0.24, -0.36);
+    ctx.lineTo(0.46, -0.48);
+    ctx.lineTo(0.46, 0.23);
+    ctx.lineTo(0.36, 0.23);
+    ctx.lineTo(0.36, -0.25);
+    ctx.lineTo(-0.14, -0.165);
+    ctx.lineTo(-0.14, 0.33);
+    ctx.closePath();
+  } else {
+    head(-0.1, 0.35);
+    ctx.moveTo(-0.01, 0.32);
+    ctx.lineTo(-0.01, -0.5);
+    ctx.lineTo(0.08, -0.5);
+    ctx.bezierCurveTo(0.11, -0.28, 0.42, -0.2, 0.31, 0.12);
+    ctx.bezierCurveTo(0.31, -0.06, 0.2, -0.14, 0.09, -0.17);
+    ctx.lineTo(0.09, 0.32);
+    ctx.closePath();
+  }
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 0.14;
+  ctx.strokeStyle = edge;
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
 export function drawKey(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, tint: string): void {
   ctx.save();
   ctx.translate(x, y);

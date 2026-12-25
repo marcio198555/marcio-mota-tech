@@ -151,6 +151,9 @@ check(openedBetween(2, 3) === 1 && openedBetween(3, 4) === 0 && openedBetween(11
     missions: { day: 300, list: [{ kind: 'arrows', goal: 60, have: 12, claimed: false }], bonus: false }, chests: { '1': true }, rush: { best: 71, runs: 5 },
   };
   const s = mergeSave(JSON.parse(JSON.stringify(old)) as Partial<Save>) as unknown as Record<string, unknown>;
+  // 3.0: one new setting, the melodies: on for everybody.
+  check((s.settings as Record<string, unknown>).melodies === true, '2.0.1 save: the melodies are on');
+  delete (s.settings as Record<string, unknown>).melodies;
   for (const k of Object.keys(old) as (keyof typeof old)[]) check(JSON.stringify(s[k]) === JSON.stringify(old[k]), `2.0.1 save: ${k} is kept as it was`);
   check(JSON.stringify([s.pics, s.picBest, s.picPages, s.picSeen, s.born]) === '[{},{},{},0,0]', '2.0.1 save: an empty album, and the whole home screen');
 }

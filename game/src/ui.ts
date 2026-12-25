@@ -100,6 +100,7 @@ export class UI {
     <div id="h-hearts" class="hearts"></div>
   </div>
   <div class="prog"><i id="h-prog"></i></div>
+  <canvas id="h-tune" class="hidden" aria-hidden="true"></canvas>
   <div id="h-note" class="hud-note" role="status"></div>
 </header>
 <div id="banner" class="banner hidden" role="status"></div>
@@ -307,6 +308,7 @@ export class UI {
   <div class="group">
     ${toggle('s-sound', t('settings.sound'), s.sound)}
     ${toggle('s-music', t('settings.music'), s.music !== false)}
+    <label class="rowi"><span>${esc(t('settings.melodies'))}<small class="hint">${esc(t('settings.melodies.hint'))}</small></span><input type="checkbox" id="s-melodies" ${s.melodies !== false ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
@@ -341,7 +343,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
-    for (const k of ['music', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music
+    for (const k of ['music', 'melodies', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music; 3.0: melodies
       $<HTMLInputElement>(el, '#s-' + k).addEventListener('change', (e) =>
         this.h.change({ [k]: (e.target as HTMLInputElement).checked } as Partial<Settings>),
       );

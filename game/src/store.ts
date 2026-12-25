@@ -13,6 +13,8 @@ export interface Settings {
   zen: boolean;
   /** Background music (separate from the sound effects). */
   music: boolean;
+  /** 3.0: every arrow plays the next note of a tune. Off: the sounds of 2.1. */
+  melodies: boolean;
   /** Special arrows (padlocks, mystery arrows, bombs). Off: every level is classic. */
   special: boolean;
   /** Moving effects: particles, animated backgrounds, snow. Off = calm display. */
@@ -139,7 +141,7 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
-    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, special: true, effects: true, praise: true },
+    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, melodies: true, special: true, effects: true, praise: true },
     daily: { done: {}, streak: 0, best: 0, last: -1, shield: -1, kept: [], fixed: [], lost: [], score: {} }, // 2.0.1 PROGRESS: new daily fields
     seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
     ads: { lastAt: 0, since: 0 },

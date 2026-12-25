@@ -7,11 +7,11 @@ import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
 import { dprUpTo, goLite } from './lite'; // 2.1
 import { calm } from './motion';
-import { TINTS, drawBomb, drawHand, drawKey, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY; 2.1: drawHand
+import { TINTS, drawBomb, drawHand, drawKey, drawNote, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY; 2.1: drawHand; 3.0: drawNote
 import { chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
 import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
 import { PicturePaint } from './picture-paint'; // 2.1
-import { picture } from './pictures'; // 2.1
+import { picture, vivid } from './pictures'; // 2.1; 3.0: vivid
 import { tones } from './relief'; // 2.1
 
 export interface Theme {
@@ -77,6 +77,18 @@ interface ExitAnim {
   total: number;
   color: string;
   rippled: boolean;
+  /** 3.0: the arrow played a note (`pair`: several): it rises where the arrow leaves the board. */
+  note?: { color: string; pair: boolean };
+}
+
+/** 3.0: a small note beside the board: it starts at `x`, `y` (cells) on the side the arrow left by. */
+interface FreeNote {
+  x: number;
+  y: number;
+  dir: number;
+  t0: number;
+  color: string;
+  pair: boolean;
 }
 
 interface BumpAnim {
@@ -127,6 +139,9 @@ const DOUBT_MS = 950;
 const GLOW_MS = 650;
 /** 2.0.1 DYNAMIC: warm glow of the two arrows of a doubtful touch (readable on dark and light boards). */
 const DOUBT_GLOW = '#FFC23D';
+/** 3.0: life of a rising note, and its height in pixels. */
+const NOTE_MS = 1050;
+const NOTE_H = 21;
 /** 2.1: a zoomed picture comes back to its full size in this time before it closes up. */
 const UNZOOM_MS = 300;
 
@@ -192,6 +207,7 @@ export class BoardView {
   private bumps: BumpAnim[] = [];
   private ripples: Ripple[] = [];
   private sparks: Spark[] = [];
+  private notes: FreeNote[] = []; // 3.0
   private hintId = -1;
   // 2.0 PLAY: special-arrow animations and look.
   private jolts: Jolt[] = [];
@@ -321,6 +337,7 @@ export class BoardView {
     this.bumps = [];
     this.ripples = opt.slide ? this.ripples.filter((r) => r.px) : [];
     if (!opt.slide) this.sparks = [];
+    this.notes = [];
     this.doubts = null;
     this.glows = [];
     this.shakeT0 = 0;
@@ -690,8 +707,8 @@ export class BoardView {
     return this.mono ? this.theme.mono : this.theme.dirs[a.dir];
   }
 
-  /** The arrow is already gone from the board: play its flight out. */
-  exit(a: Arrow, steps: number): void {
+  /** The arrow is already gone from the board: play its flight out. 3.0: `note`: what it played rises beside the board. */
+  exit(a: Arrow, steps: number, note?: { color: string; pair: boolean }): void {
     const total = steps + a.cells.length + 2.5;
     const dur = Math.min(620, 230 + total * 17);
     const t0 = performance.now();
@@ -704,9 +721,34 @@ export class BoardView {
       total,
       color: this.colorOf(a),
       rippled: false,
+      note,
     });
     if (this.hintId === a.id) this.hintId = -1;
     this.invalidate();
+  }
+
+  /**
+   * 3.0: colour of what an arrow plays: its own, or on a picture, where every arrow is ivory, the brightest colour it
+   * uncovers.
+   */
+  noteColor(a: Arrow): string {
+    const p = this.paint?.pic;
+    if (!p) return this.colorOf(a);
+    const dark = this.theme.ink === THEMES.dark.ink;
+    let best = this.theme.ink;
+    let most = 0.3;
+    for (const c of a.cells) {
+      const hex = p.colors[p.cells[c] - 1];
+      const n = parseInt(hex.slice(1), 16);
+      const light = (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
+      const seen = dark ? light : 1 - light; // it must stand out from the background
+      const v = seen < 0.22 ? 0 : vivid(hex) * 0.7 + seen * 0.3;
+      if (v > most + 0.001) {
+        most = v;
+        best = hex;
+      }
+    }
+    return best;
   }
 
   /**
@@ -1610,6 +1652,7 @@ export class BoardView {
         const hx = (e.a.cells[n - 1] % w) + 0.5 + DX[e.a.dir] * (e.steps + 0.5);
         const hy = Math.floor(e.a.cells[n - 1] / w) + 0.5 + DY[e.a.dir] * (e.steps + 0.5);
         this.ripples.push({ x: hx, y: hy, t0: now, color: e.color });
+        if (e.note && !calm()) this.notes.push({ x: hx, y: hy, dir: e.a.dir, t0: now, color: e.note.color, pair: e.note.pair }); // 3.0
         if (!this.paint) this.puff(hx, hy, e.a.dir, e.color, now); // 2.0.1 DYNAMIC: (2.1: on a picture the paint splashes instead)
       }
     }
@@ -1689,6 +1732,7 @@ export class BoardView {
     }
     ctx.globalAlpha = 1;
     if (this.paint && this.paint.over(ctx, now)) painting = true; // 2.1
+    if (this.notes.length) this.freeNotes(ctx, now); // 3.0
 
     if (wasFlying && !this.exits.length) this.onSettled();
     return (
@@ -1697,6 +1741,7 @@ export class BoardView {
       this.bumps.length > 0 ||
       this.ripples.length > 0 ||
       this.sparks.length > 0 ||
+      this.notes.length > 0 || // 3.0
       this.hintId >= 0 ||
       this.peekId >= 0 ||
       introOn ||
@@ -1710,6 +1755,39 @@ export class BoardView {
       (this.doubts !== null && now - this.doubts.t0 < DOUBT_MS) ||
       this.glows.some((g) => now - g.t0 < GLOW_MS)
     );
+  }
+
+  /** 3.0: the notes rise beside the board, never over it: along its sides, above it, or a little below it. */
+  private freeNotes(ctx: CanvasRenderingContext2D, now: number): void {
+    this.notes = this.notes.filter((n) => now - n.t0 < NOTE_MS);
+    const lvl = this.level as Level;
+    for (const n of this.notes) {
+      const u = Math.max(0, (now - n.t0) / NOTE_MS);
+      const rise = 1 - (1 - u) * (1 - u);
+      const sway = Math.sin(u * 6 + n.t0) * 2.5;
+      let x = this.sx(n.x);
+      let y = this.sy(n.y);
+      let size = NOTE_H;
+      if (DX[n.dir]) {
+        const edge = this.sx(DX[n.dir] < 0 ? 0 : lvl.w);
+        const free = DX[n.dir] < 0 ? edge : this.vw - edge; // from the board to the side of the screen
+        if (free < 9) continue; // zoomed in: that side is out of sight
+        size = Math.min(NOTE_H, free * (n.pair ? 1.1 : 1.5));
+        x = edge + DX[n.dir] * Math.min(free / 2, 15);
+        y -= rise * 36;
+      } else if (DY[n.dir] < 0) {
+        y = this.sy(0) - 14 - rise * 30;
+        x += sway;
+      } else {
+        y = this.sy(lvl.h) + 32 - rise * 17;
+        x += sway;
+      }
+      if (y < 0 || y > this.vh) continue;
+      const pop = u < 0.16 ? 0.5 + 0.5 * Math.sin((u / 0.16) * Math.PI * 0.62) / Math.sin(Math.PI * 0.62) : 1;
+      ctx.globalAlpha = Math.min(1, u / 0.06) * (u < 0.55 ? 1 : (1 - u) / 0.45);
+      drawNote(ctx, Math.max(size * 0.45, Math.min(this.vw - size * 0.45, x)), y, size * pop, n.color, this.theme.shadow, n.pair);
+    }
+    ctx.globalAlpha = 1;
   }
 
   /** 2.1: the hand comes to the arrow of the hint, taps it, and again, until the player does. */

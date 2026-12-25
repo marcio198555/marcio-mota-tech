@@ -16,3 +16,30 @@ tools/pictures.txt (and in game/src/pictures-data.ts, made from it) are based on
 emoji of the Noto Color Emoji font. They were redrawn by hand as pixel pictures
 of at most 16 x 20 cells, in a palette of our own. The font itself is not
 part of this repository nor of the app.
+
+Recorded instruments (game/assets/sound/*.mp3)
+Public domain: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+No permission or credit is asked for; they are named here with thanks.
+
+  VCSL, the Versilian Community Sample Library, Versilian Studios and contributors
+  https://github.com/sgossner/VCSL, commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+    box.mp3      Glockenspiel          glock_medium_{G4,C5,G5,C6,G6,C7}_01.wav
+    harp.mp3     Concert Harp          KSHarp_{A2,E3,G3,B3,D4,F4,A4,C5,E5,G5,B5,D6,F6}_mf1.wav
+    piano.mp3    Grand Piano, Kawai    GrandPno_Main_Sus_{C2,F2,A2,C3,E3,G3,B3,D4,F4,A4,C5,G5}_v2_rr1.wav
+
+  VS Chamber Orchestra: Community Edition (VSCO-2-CE), Versilian Studios
+  https://github.com/sgossner/VSCO-2-CE, commit 440300901dfe9275fd84e0b7763af1f8443ae62e
+    pizz.mp3     Cello Section, pizz.  pizzT_{G1,B1,D2,F2,A2,C3}_v2_RR1.wav
+    strings.mp3  Viola Section         ViolaEns_susvib_{G2,B2,D3,F3,A3,C4}_v1_1.wav
+    flute.mp3    Flute                 LDFlute_susvib_{E3,A3,C4,E4,A4,C5,E5}_v1_1.wav
+    bed.mp3      Cello, Viola Section  susvib_{A2,C3,E3}_v1_1.wav, ViolaEns_susvib_{C2,E2}_v1_1.wav
+
+What changed: one microphone of each, trimmed, filtered, evened out in loudness,
+put one after another and saved as MP3 (tools/samples.py; the full paths are in
+game/assets/sound/SOURCES.txt). The licence files of both libraries were read:
+each is the text of CC0 1.0.
+
+The melodies (game/src/tunes.ts) are traditional or by composers who died more
+than 70 years ago, all printed before 1929. They were written down for this game;
+no edition or arrangement was copied. The voices of the toys and all other sounds
+are made by the game's own code.

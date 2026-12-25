@@ -8,6 +8,7 @@ import { STRINGS_NEXT } from './strings-next'; // 2.0.1 DYNAMIC:
 import { STRINGS_NATIVE } from './strings-native'; // 2.0.1 NATIVE
 import { STRINGS_PICTURES } from './strings-pictures'; // 2.1
 import { STRINGS_LINKS } from './strings-links'; // 2.1
+import { STRINGS_MUSIC } from './strings-music'; // 3.0
 
 export const BRAND = 'Fletch';
 
@@ -679,6 +680,7 @@ for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de
   Object.assign(dict, STRINGS_NATIVE[code] ?? {}); // 2.0.1 NATIVE
   Object.assign(dict, STRINGS_PICTURES[code] ?? {}); // 2.1
   Object.assign(dict, STRINGS_LINKS[code] ?? {}); // 2.1
+  Object.assign(dict, STRINGS_MUSIC[code] ?? {}); // 3.0
 }
 
 export const LANGS: Record<string, { name: string; dict: Dict }> = {
