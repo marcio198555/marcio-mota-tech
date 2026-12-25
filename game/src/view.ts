@@ -8,7 +8,7 @@ import type { Arrow, Level } from './types';
 import { dprUpTo, goLite } from './lite'; // 2.1
 import { calm } from './motion';
 import { TINTS, drawBomb, drawHand, drawKey, drawNote, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY; 2.1: drawHand; 3.0: drawNote
-import { chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
+import { NEAR_PX, UNSURE_PX, chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
 import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
 import { PicturePaint } from './picture-paint'; // 2.1
 import { picture, vivid } from './pictures'; // 2.1; 3.0: vivid
@@ -137,6 +137,8 @@ const SLIDE_MS = 300;
 const SHAKE_MS = 340;
 const DOUBT_MS = 950;
 const GLOW_MS = 650;
+/** 3.0: a second touch on the arrow of an unclear touch counts within this time. */
+const ASK_MS = 4000;
 /** 2.0.1 DYNAMIC: warm glow of the two arrows of a doubtful touch (readable on dark and light boards). */
 const DOUBT_GLOW = '#FFC23D';
 /** 3.0: life of a rising note, and its height in pixels. */
@@ -218,6 +220,8 @@ export class BoardView {
   private shakeT0 = 0;
   private doubts: { ids: number[]; t0: number } | null = null;
   private glows: { id: number; t0: number }[] = [];
+  /** 3.0: the arrow of the last unclear touch. */
+  private asked: { id: number; t: number } | null = null;
   private boom: { id: number; t0: number } | null = null;
   private tints = new Map<number, number>();
   private alphas: number[] = [];
@@ -339,6 +343,7 @@ export class BoardView {
     if (!opt.slide) this.sparks = [];
     this.notes = [];
     this.doubts = null;
+    this.asked = null; // 3.0
     this.glows = [];
     this.shakeT0 = 0;
     this.slideT0 = opt.slide && !calm() ? performance.now() : 0;
@@ -563,7 +568,10 @@ export class BoardView {
     ) {
       const p = this.pos(e);
       const ch = this.pickTap(p.x, p.y); // 2.0.1 DYNAMIC: fair taps
-      if (ch.id >= 0) this.onTap(ch.id, ch.alt);
+      // 3.0: asked once: the same arrow touched again is the one that is meant.
+      const sure = !!ch.ask && !!this.asked && this.asked.id === ch.id && performance.now() - this.asked.t < ASK_MS;
+      this.asked = ch.ask && !sure ? { id: ch.id, t: performance.now() } : null;
+      if (ch.id >= 0) this.onTap(ch.id, sure ? -1 : ch.alt);
     }
     if (this.pointers.size < 2) this.pinch = null;
     if (this.pointers.size === 0) this.tapStart = null;
@@ -655,12 +663,8 @@ export class BoardView {
     return Math.hypot(px - (x1 + u * vx), py - (y1 + u * vy));
   }
 
-  /**
-   * 2.0.1 DYNAMIC: which arrow a touch means (see taps.ts): a touch on an arrow or near its head is
-   * that arrow; between a free and a blocked arrow, the free one; between two blocked arrows that are
-   * about as close, `alt` names the second one and nothing should fire.
-   */
-  pickTap(px: number, py: number): TapChoice {
+  /** Which arrow a touch means (see taps.ts); `alt` names a second one when it is unclear: nothing should fire. */
+  pickTap(px: number, py: number, look = false): TapChoice {
     const lvl = this.level;
     const board = this.board;
     if (!lvl || !board) return { id: -1, alt: -1 };
@@ -669,8 +673,7 @@ export class BoardView {
     const cx = Math.floor(fx);
     const cy = Math.floor(fy);
     const cs = this.cell * this.zoom;
-    const radius = Math.max(0.6, 18 / cs);
-    const reach = Math.ceil(radius) + 1;
+    const reach = Math.ceil(Math.max(0.6, UNSURE_PX / cs)) + 1;
     const seen: number[] = [];
     for (let y = cy - reach; y <= cy + reach; y++) {
       for (let x = cx - reach; x <= cx + reach; x++) {
@@ -684,14 +687,16 @@ export class BoardView {
       const a = board.get(id);
       if (!a) continue;
       // 2.0 PLAY: a padlocked arrow is not 'the one that can leave'; a mystery arrow's tap is harmless.
-      cands.push({ id, body: this.distTo(a, fx, fy), head: this.headDist(a, fx, fy), free: board.canLeave(id) || board.isHidden(id) });
+      const harmless = board.isHidden(id);
+      // 3.0: while the player only looks at paths, the nearest arrow counts, whatever it can do.
+      cands.push({ id, body: this.distTo(a, fx, fy), head: this.headDist(a, fx, fy), free: look || (!harmless && board.canLeave(id)), harmless });
     }
-    return chooseTap(cands, radius, this.cell * this.zoom);
+    return chooseTap(cands, Math.max(0.6, NEAR_PX / cs), cs);
   }
 
-  /** The arrow a touch means (the first choice when it is doubtful). */
+  /** The arrow under a finger that only looks: the nearest one. */
   pick(px: number, py: number): number {
-    return this.pickTap(px, py).id;
+    return this.pickTap(px, py, true).id;
   }
 
   /** 2.0.1 DYNAMIC: a doubtful touch: the two arrows it could mean glow for a moment. */
