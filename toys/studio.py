@@ -7,6 +7,11 @@ def reset(w=540, h=960, spp=32, threads=0, clear=False):
     c.max_bounces = 4; c.diffuse_bounces = 3; c.glossy_bounces = 2; c.transmission_bounces = 3; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; s.render.use_persistent_data = True
     if threads: s.render.threads_mode = 'FIXED'; s.render.threads = threads
     s.render.resolution_x, s.render.resolution_y, s.render.film_transparent = w, h, clear; s.view_settings.view_transform = 'Khronos PBR Neutral'; s.view_settings.look = 'None'; s.render.image_settings.file_format = 'PNG'; return s
+TALL = False; NIGHT = os.environ.get('LIGHT', 'day') == 'night'
+def pick(day, night): return night if NIGHT else day
+def tall(spp=24):
+    """Picture for phones: 1080 x 2160 at Q=1 (1:2). Lenses keep the width they have in a 9:16 picture; there is more to see above and below."""
+    global TALL; TALL = True; q = float(os.environ.get('Q', 1)); return reset(int(round(1080 * q)), int(round(2160 * q)), int(os.environ.get('SPP', spp)))
 def world(top='#BFD0FF', low='#6E78B8', power=.9):
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; n = t.nodes; bg = n['Background']; tc = n.new('ShaderNodeTexCoord'); sp = n.new('ShaderNodeSeparateXYZ'); r = n.new('ShaderNodeValToRGB'); mp = n.new('ShaderNodeMapRange'); mp.inputs[1].default_value = -1
     t.links.new(tc.outputs['Generated'], sp.inputs[0]); t.links.new(sp.outputs['Z'], mp.inputs[0]); t.links.new(mp.outputs[0], r.inputs[0]); r.color_ramp.elements[0].color = (*lin(low), 1); r.color_ramp.elements[1].color = (*lin(top), 1); t.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = power
@@ -46,6 +51,7 @@ def aim(o, look):
     from mathutils import Vector; o.rotation_euler = (Vector(look) - Vector(o.location)).to_track_quat('-Z', 'Y').to_euler()
 def camera(p, look, lens=70, fstop=0, focus=None):
     c = bpy.data.cameras.new('c'); c.lens = lens; o = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(o); o.location = p; aim(o, look); bpy.context.scene.camera = o
+    if TALL: c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 20.25
     if fstop: c.dof.use_dof = True; c.dof.aperture_fstop = fstop; c.dof.focus_distance = focus or (np.linalg.norm(np.array(p) - np.array(look)))
     return o
 def floor(color='#7C6BF0', y=0, size=30, wall=6, rough=.7):
@@ -56,3 +62,10 @@ def studio_light(scale=1, warm='#FFF1DE', cool='#A9BCFF'):
     area((-3.2, -4.2, 5.0), (0, 0, .9), 3.2, 430 * scale, warm); area((4.6, -2.6, 2.6), (0, 0, .8), 3.5, 95 * scale, cool); area((2.6, 3.6, 4.2), (0, 0, 1), 2.2, 330 * scale, '#FFFFFF')
 def shoot(path, scene=None):
     s = scene or bpy.context.scene; s.render.filepath = path; bpy.ops.render.render(write_still=True)
+def depth(path, near, far, w=360, h=720):
+    """Grey picture of the distance (white = near, black = far) of the present frame, for the depth effect in the game."""
+    s = bpy.context.scene; m = bpy.data.materials.new('depth'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N = t.nodes.new; cd, iv, mr, em, ou = N('ShaderNodeCameraData'), N('ShaderNodeMath'), N('ShaderNodeMapRange'), N('ShaderNodeEmission'), N('ShaderNodeOutputMaterial')
+    iv.operation = 'DIVIDE'; iv.inputs[0].default_value = 1; t.links.new(cd.outputs['View Z Depth'], iv.inputs[1]); mr.inputs['From Min'].default_value = 1 / far; mr.inputs['From Max'].default_value = 1 / near; t.links.new(iv.outputs[0], mr.inputs['Value']); t.links.new(mr.outputs[0], em.inputs['Color']); t.links.new(em.outputs[0], ou.inputs['Surface'])
+    r, v, c, L = s.render, s.view_settings, s.cycles, s.view_layers[0]; cam = s.camera.data; old = (r.resolution_x, r.resolution_y, r.filepath, v.view_transform, c.samples, c.use_denoising, s.world, cam.dof.use_dof)
+    L.material_override = m; r.resolution_x, r.resolution_y, r.filepath, v.view_transform, c.samples, c.use_denoising, s.world, cam.dof.use_dof = w, h, path, 'Raw', 8, False, None, False; bpy.ops.render.render(write_still=True)
+    L.material_override = None; r.resolution_x, r.resolution_y, r.filepath, v.view_transform, c.samples, c.use_denoising, s.world, cam.dof.use_dof = old

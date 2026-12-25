@@ -4,7 +4,7 @@ import studio as S, anim as A
 from toykit import *
 from t_one import TOYS as T1
 from t_sea import TOYS as T2, PROPS as P2
-T = {**T1, **T2}; Q = float(os.environ.get('Q', 1)); FPS = 30; O, R = {}, {}; rnd = random.Random(7)
+DEPTH = (3.2, 60); T = {**T1, **T2}; Q = float(os.environ.get('Q', 1)); FPS = 30; O, R = {}, {}; rnd = random.Random(7)
 XS = np.concatenate([np.linspace(-26, -7, 40), np.linspace(-6.8, 6.8, 200), np.linspace(7, 26, 40)]); YS = np.concatenate([np.linspace(3.2, 16, 300), np.linspace(16.1, 60, 150)])
 def mix(a, b, t): t = np.clip(t, 0, 1)[..., None]; return np.asarray(a) * (1 - t) + np.asarray(b) * t
 def sea(t):
@@ -17,7 +17,7 @@ def prop(name, src, p, s=1, rot=(0, 0, 0), h=.02):
     if src not in R: R[src] = (T.get(src) or P2[src])().mesh(h=h)
     o = S.add(R[src], name, .3); o.location = p; o.scale = (s, s, s) if np.isscalar(s) else s; o.rotation_euler = [math.radians(a) for a in rot]; return o
 def setup():
-    s = S.reset(int(1080 * Q), int(1920 * Q), int(os.environ.get('SPP', 24))); S.world('#2F8FD6', '#FFD9B0', .95); s.world.node_tree.nodes['Color Ramp'].color_ramp.elements[0].position = .47; e = s.world.node_tree.nodes['Color Ramp'].color_ramp.elements.new(.62); e.color = (*S.lin('#7CCBEA'), 1)
+    s = S.tall(); S.world('#2F8FD6', '#FFD9B0', .95); s.world.node_tree.nodes['Color Ramp'].color_ramp.elements[0].position = .47; e = s.world.node_tree.nodes['Color Ramp'].color_ramp.elements.new(.62); e.color = (*S.lin('#7CCBEA'), 1)
     O['sea'] = S.grid('sea', XS, YS, *sea(0))
     xs, ys = np.linspace(-9, 9, 220), np.linspace(-6, 6.4, 160); X, Y = np.meshgrid(xs, ys); z = .62 - .62 * np.clip((Y - 1.0) / 4.0, 0, 1.4) ** 1.6 + .05 * np.sin(X * 1.3 + .4 * Y) + .035 * np.sin(2.3 * Y + X) ; wet = np.clip((Y - 4.0) / .7, 0, 1); S.grid('sand', xs, ys, z, mix(lin('#F8DDA8'), lin('#D9AE72'), wet), 'clay')
     foam = Toy('foam'); O['foam'] = None
