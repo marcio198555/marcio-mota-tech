@@ -13,8 +13,11 @@ export const FILM_S = 3.6;
 const name = (id: string, mode: Mode) => `${id}${mode === 'light' ? '-day' : ''}`;
 let kept: { key: string; blob: Promise<string | null> } | null = null;
 
+/** Test mode (?debug&film): films also on an emulator without a graphics chip. */
+const always = /[?&]debug\b/.test(location.search) && /[?&]film\b/.test(location.search);
+
 export function hasFilm(id: string, mode: Mode): boolean {
-  return !lite() && !calm() && FILMS.indexOf(name(id, mode)) >= 0;
+  return (always || !lite()) && !calm() && FILMS.indexOf(name(id, mode)) >= 0;
 }
 
 /** Loads the film of the next world ahead, so that it can start at once. The whole file goes into memory: the app has no server that could send parts of it. */

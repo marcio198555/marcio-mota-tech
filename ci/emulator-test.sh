@@ -89,7 +89,7 @@ LOGPID=$!
 
 # ---- 1. the game plays by itself ------------------------------------------
 log "start: the game plays by itself"
-adb shell "am start -W -n $PKG/$ACT --es q 'debug&autoplay=12'" 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12'" 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
 sleep 7
 shot 01-home
 breaks=0
@@ -116,7 +116,7 @@ log "ad breaks seen: $breaks"
 log "restart: ask for a rewarded video"
 adb shell am force-stop "$PKG"
 sleep 1
-adb shell "am start -W -n $PKG/$ACT --es q 'debug&video=5'" >/dev/null 2>&1
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&video=5'" >/dev/null 2>&1
 video=no
 for i in $(seq 1 30); do
   sleep 3
