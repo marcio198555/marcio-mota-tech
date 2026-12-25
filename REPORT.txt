@@ -1,0 +1,4 @@
+space-day: 126 of 126
+space-day-still: 1 of 1
+space-night: 126 of 126
+space-night-still: 1 of 1
