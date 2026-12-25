@@ -1,5 +1,5 @@
 """python3 tools/e2e_worlds.py [sheet.jpg] : a new world opens with its film, a touch skips it, the home landscape has depth, everything else stays as it was."""
-import functools, http.server, os, subprocess, sys, threading, time
+import functools, http.server, os, pathlib, re, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DIST = f'{ROOT}/game/dist'; bad = 0; shots = []; SLOW = bool(os.environ.get('CI'))
 def ok(what, cond):
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ok('no errors', not pg.errs); c.close()
     c, pg = start(); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(1000); pg.touchscreen.tap(180, 380); pg.wait_for_function("()=>!document.querySelector('#arrive').classList.contains('on')", timeout=2600) if not SLOW else pg.wait_for_timeout(2600); a = st(pg); ok(f'a touch skips the film {a}', not a['filming'] and a['wait'] < 0 and 'on' not in a['name'].split()); ok('the skipping touch moves no arrow', pg.evaluate("()=>__g.play.board.remaining===__g.play.total&&__g.play.hearts===3")); c.close()
     c, pg = start(film=False); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(2600); a = st(pg); ok(f'a film that is missing: the board comes all the same {a}', not a['filming'] and a['wait'] < 0 and a['hud'] > .9); ok('no errors', not pg.errs); c.close()
-    c, pg = start('dark'); pg.evaluate("()=>{__g.store.data.level=221;__g.begin('level',221,0)}"); pg.wait_for_timeout(600); a = st(pg); ok(f'a world without a film: name as before {a}', 'over-film' not in a['name'] and not a['filming']); c.close()
+    ids = re.findall(r"\{ id: '(\w+)', emoji", (pathlib.Path(ROOT) / 'game/src/worlds.ts').read_text()); films = (pathlib.Path(ROOT) / 'game/src/films-list.ts').read_text(); D = pathlib.Path(ROOT) / 'game/dist/assets/worlds'; miss = [f'{w}{x}' for w in ids for x in ('', '-day') if f"'{w}{x}'" not in films or not (D / f'{w}{x}.mp4').exists() or not (D / f'f/{w}{x}.webp').exists() or not (D / f'4k/{w}{x}.webp').exists() or not (D / f'd/{w}{x}.webp').exists()]; ok(f'all {len(ids)} worlds have their film, its first picture, a picture in 4K and its depth, by day and by night {miss}', len(ids) >= 20 and not miss)
     c, pg = start(reduced_motion='reduce'); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(500); a = st(pg); ok(f'calm display: no film {a}', not a['filming'] and a['wait'] <= 0); c.close(); b.close()
 if len(sys.argv) > 1:
     import io; from PIL import Image

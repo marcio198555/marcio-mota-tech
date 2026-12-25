@@ -37,6 +37,7 @@ const FACE: Record<string, readonly [number, number, number]> = {
   desert: [0.175, 0.44, 0.22],
   forest: [0.215, 0.46, 0.25],
   glacier: [0.535, 0.82, 0.19],
+  jungle: [0.305, 0.25, 0.26],
   lagoon: [0.22, 0.52, 0.34],
   meadow: [0.31, 0.49, 0.26],
   neon: [0.222, 0.585, 0.26],
@@ -47,6 +48,7 @@ const FACE: Record<string, readonly [number, number, number]> = {
   reef: [0.22, 0.2, 0.22],
   rush: [0.231, 0.41, 0.26],
   space: [0.259, 0.39, 0.215],
+  storm: [0.72, 0.25, 0.25],
   volcano: [0.235, 0.53, 0.25],
   zen: [0.272, 0.51, 0.25],
 };
