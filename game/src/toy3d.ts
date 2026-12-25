@@ -180,7 +180,7 @@ void main() {
   if (uWake.y + uWake.z > 0.0) {
     // parts outside the picture hide behind it and pop out; the whole starts flat
     vec2 mid = uFit.xy + 0.5 * uFit.zw, half2 = 0.5 * uFit.zw;
-    float away = smoothstep(0.0, 0.17, length(max(abs(p.xy - mid) - half2 * 1.05, 0.0))) * uWake.z;
+    float away = smoothstep(0.0, 0.17, length(max(abs(p.xy - mid) - half2 - 0.19, 0.0))) * uWake.z;
     p.xy = mix(p.xy, mid + clamp(p.xy - mid, -0.62 * half2, 0.62 * half2), away);
     p.z -= 0.34 * max(away, 0.0);
     float thin = 1.0 - 0.86 * uWake.y;
@@ -341,7 +341,7 @@ void main() {
     tile *= smoothstep(0.55, 1.0, uWake.x); // at first it is still lit like the board
   }
   // where two lumps touch: a thin soft shadow
-  float seam = mat == 0 ? 1.0 - uSeam * 0.62 * exp(-max(gap, 0.0) * 42.0) : 1.0;
+  float seam = mat == 0 ? 1.0 - uSeam * 0.66 * exp(-max(gap, 0.0) * 36.0) : 1.0;
   // the lamps: light on the clay, broad shine of the clay itself (or a mirror), and a thin varnish
   float a1 = m.x * m.x, a2 = m.z * m.z;
   vec2 k1 = mirror(m.x, nv), k2 = mirror(m.z, nv);

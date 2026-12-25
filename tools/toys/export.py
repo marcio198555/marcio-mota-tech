@@ -93,9 +93,8 @@ def codes(t):
     return np.concatenate([(out & 255).astype('u1'), (out >> 8).astype('u1')]).tobytes()
 def signed(a): return np.round(np.clip(a, -1, 1) * 127).astype('i4') + 128
 def export(name, toy, h=.012):
-    t0 = time.time(); full, balls = parts(toy, h); m = visible(toy, full, balls); solid = lambda l: l['solid'] and l['bone'] not in MOVING; eye = lambda l: l['bone'].startswith('eye') and l['mat'] == 'gloss'
-    open_, closed = fields(toy, balls, solid), fields(toy, balls, lambda l: solid(l) or eye(l)); look = lambda f: B.prepare(p(f[0]), p(f[1]), len(f[1]), p(f[2]), p(f[3]))
-    look(closed); v, n = f4(m['v']), f4(m['n']); ao = transfer(v, n, 24)[0][:, 0] / .282095; fine = np.array([np.clip(.55 / b[3], 1, 3) for b in balls])[m['lump']][:, None]; rows, row, dist = paints(toy, m); shiny = np.isin(m['m'], (1, 3))[:, None]
+    t0 = time.time(); full, balls = parts(toy, h); m = visible(toy, full, balls); # eyes throw no baked shadow: they close now and then (the game draws the thin shadow around them)
+    f = fields(toy, balls, lambda l: l['solid'] and l['bone'] not in MOVING); B.prepare(p(f[0]), p(f[1]), len(f[1]), p(f[2]), p(f[3])); v, n = f4(m['v']), f4(m['n']); ao = transfer(v, n, 24)[0][:, 0] / .282095; fine = np.array([np.clip(.55 / b[3], 1, 3) for b in balls])[m['lump']][:, None]; rows, row, dist = paints(toy, m); shiny = np.isin(m['m'], (1, 3))[:, None]
     att = np.hstack([n * np.where(shiny, .03, .018), dist * .5, ao[:, None] * .045, turns(v, n, 0, 1, 4) * .02]); order, t, err = simplify(v * fine, m['t'], att, VERTS)   # small parts count more, and normals on shiny ones: they mirror the room
     if err > .0034: order, t, err = simplify(v * fine, m['t'], att, int(VERTS * min(1.5, err / .0034)))   # toys with many parts get more
     v, n, b, mt, lump, row, dist = f4(v[order]), f4(n[order]), m['b'][order], m['m'][order], m['lump'][order], row[order], dist[order]; t1 = time.time()
@@ -103,11 +102,6 @@ def export(name, toy, h=.012):
     g = np.linspace(-GS, GS, GN); X, Z = np.meshgrid(g, g); fv = f4(np.stack([X.ravel(), np.full(X.size, -1.0), Z.ravel()], 1)); fn = f4(np.tile([[0, 1, 0]], (len(fv), 1))); vol = np.empty((YAWS, GN, GN, 4), 'f4'); ft, fc, _, _ = transfer(fv, fn, 128, -9); vol[..., 3] = (ft[:, 0] / .282095).reshape(GN, GN); glow = fc.sum(0) / np.maximum(1 - ft[:, 0] / .282095, 0).sum()
     for i in range(3): vol[..., i] = turns(fv, fn, i, YAWS, 4).T.reshape(YAWS, GN, GN)
     floor = f4(.35 + .65 * (vol[0, ..., 3] * .5 + vol[..., :3].mean((0, 3)) * .5)); D = 192; T, C, H, W = transfer(v, n, D, -1, floor, True); V = {i: turns(v, n, i, TURNS) for i in (0, 2)}
-    # what lies under an eye sees the light as if the eye were not there: the eye closes now and then
-    low = np.zeros(len(v), bool)
-    for i, l in enumerate(toy.lumps):
-        if eye(l): low |= (lump != i) & (K.ev(l['ops'], l['P'], v) < -.014) & (mt == 0)
-    if low.any(): look(open_); a, q = f4(v[low]), f4(n[low]); T[low], C[low] = transfer(a, q, D, -1, floor)[:2]; [V[i].__setitem__(low, turns(a, q, i, TURNS)) for i in V]
     Hb = bounce(v, n, T, C, V, H, W, D); thin = np.empty(len(v), 'f4'); B.thick(p(v), p(n), len(v), p(thin)); thin = np.clip(np.round((1 - thin / .3) * 7), 0, 7).astype('i4')
     lo, hi = v.min(0), v.max(0); size = float((hi - lo).max()); band = [float(np.abs(T[:, a:b]).max()) for a, b in ((0, 1), (1, 4), (4, 9))]; hb = [float(np.abs(Hb[:, 0]).max()), float(np.abs(Hb[:, 1:5]).max()), float(Hb[:, 5].max())]
     body = [codes(t), planes(np.round((v - lo) / size * 16383).astype('i4'), 16), planes(np.round(octa(n) * 2047).astype('i4') + 2048, 16), planes(pack8(127.5 + dist / REACH * 127.5)), planes(pack8(np.sqrt(np.clip(C, 0, 1)) * 255)), planes(np.stack([b + 32 * mt, row + 32 * thin], 1)),
