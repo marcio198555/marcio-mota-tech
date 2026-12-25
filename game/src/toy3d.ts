@@ -13,6 +13,8 @@
 import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
 
+type Uniforms = Record<string, WebGLUniformLocation | null>;
+
 export const MAX_BONES = 20;
 
 type V3 = [number, number, number];
@@ -122,12 +124,15 @@ layout(location=14) in vec4 aRim2;
 uniform vec4 uBone[${MAX_BONES * 3}];
 uniform vec2 uOff[${MAX_BONES}];   // how much a bone is turned away from the first and the last lamp
 uniform mat4 uView;
+uniform vec2 uShift;      // moves the picture on the screen
 uniform vec3 uLo;
 uniform float uSize;
 uniform float uBand[6];   // sizes of the baked numbers, by group
 uniform vec4 uBody;       // squash, lean, twist per height, turn
 uniform vec4 uPlace;      // where the toy stands, its size
 uniform float uLift;
+uniform vec4 uFit;        // the painted picture on the toy: left, bottom, width, height
+uniform vec4 uWake;       // 1 = as the picture: colours, flatness, parts outside it hidden; glow
 uniform vec3 uEye;        // seen from the middle of this toy
 uniform vec2 uFill;       // how much of the harmonics is left for a lamp of the size of the second one
 uniform vec3 uUp[3];      // sky and floor, around the axis that points up
@@ -144,6 +149,7 @@ centroid out vec4 vOpen;           // share of the three lamps that gets through
 centroid out vec4 vAmb;            // light of the room; thinness
 centroid out float vFree;          // how much of the room the mirror sees
 flat out ivec2 vMat;      // material, row of the colours
+out vec2 vCell;           // place on the painted picture, 0 to 1
 vec3 unoct(vec2 e) {
   vec3 v = vec3(e, 1.0 - abs(e.x) - abs(e.y));
   if (v.z < 0.0) v.xy = (1.0 - abs(v.yx)) * vec2(v.x >= 0.0 ? 1.0 : -1.0, v.y >= 0.0 ? 1.0 : -1.0);
@@ -170,6 +176,17 @@ void main() {
   vec4 r0 = uBone[b], r1 = uBone[b + 1], r2 = uBone[b + 2], q = vec4(rest, 1.0);
   vec3 p = vec3(dot(r0, q), dot(r1, q), dot(r2, q));
   vec3 n = vec3(dot(cross(r1.xyz, r2.xyz), n0), dot(cross(r2.xyz, r0.xyz), n0), dot(cross(r0.xyz, r1.xyz), n0));
+  vCell = (p.xy - uFit.xy) / uFit.zw;
+  if (uWake.y + uWake.z > 0.0) {
+    // parts outside the picture hide behind it and pop out; the whole starts flat
+    vec2 mid = uFit.xy + 0.5 * uFit.zw, half2 = 0.5 * uFit.zw;
+    float away = smoothstep(0.0, 0.17, length(max(abs(p.xy - mid) - half2 * 1.05, 0.0))) * uWake.z;
+    p.xy = mix(p.xy, mid + clamp(p.xy - mid, -0.62 * half2, 0.62 * half2), away);
+    p.z -= 0.34 * max(away, 0.0);
+    float thin = 1.0 - 0.86 * uWake.y;
+    p.z = 0.2 * uWake.y + p.z * thin;
+    n.z /= max(thin, 0.05);
+  }
   // the whole body: turn (with a twist), lean, squash
   float h = p.y + 1.0, a = uBody.w + uBody.z * h, c = cos(a), s = sin(a);
   p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s);
@@ -213,6 +230,7 @@ void main() {
   vAmb.rgb += (uGlow * max(glow, 0.0) + uRoom * aT3.z * uBand[5]) * tint * (1.0 - uDebug.y);
   vAmb.a = float(rowThin >> 5) / 7.0;
   gl_Position = uView * vec4(vP * uPlace.w + uPlace.xyz, 1.0);
+  gl_Position.xy += uShift * gl_Position.w;
 }`;
 
 const FRAG = `#version 300 es
@@ -228,6 +246,10 @@ centroid in vec4 vAmb;
 centroid in float vFree;
 flat in ivec2 vMat;
 uniform vec3 uEye;        // seen from the middle of this toy
+in vec2 vCell;
+uniform vec4 uWake;
+uniform sampler2D uPicture;  // the painted picture, one pixel per tile
+uniform vec2 uTiles;
 uniform sampler3D uDents;
 uniform highp sampler2D uClay;  // colours: a row per kind of lump, clay first, then its paints (a: 1 / width of the border)
 uniform float uBump;
@@ -299,6 +321,25 @@ void main() {
     float k = clamp(0.5 + vPaint[i] * q.a, 0.0, 1.0);
     alb = mix(alb, q.rgb, k * k * (3.0 - 2.0 * k));
   }
+  float tile = 0.0;
+  vec3 paint = alb;
+  if (uWake.x > 0.0) { // the painted tiles melt from the middle: their borders blur, their cushions sink in, their colours run
+    float wob = texture(uDents, vec3(vCell * 0.9, 0.3)).x - 0.5;
+    float m = smoothstep(0.0, 0.55, uWake.x * 1.65 - 0.35 + 0.5 * (length(vCell - 0.5) - 0.4) + 0.5 * wob);
+    vec2 at = vec2(vCell.x + 0.12 * wob * (1.0 - uWake.x), 1.0 - vCell.y - 0.08 * (1.0 - uWake.x)) * uTiles;
+    vec2 e = fract(at) - 0.5;
+    float soft = smoothstep(0.6, 1.0, uWake.x);
+    vec2 k = smoothstep(vec2(0.44 * soft), vec2(0.5), abs(e)) * 0.5 * sign(e);
+    vec4 q = texture(uPicture, (floor(at) + 0.5 + k) / uTiles);
+    tile = m * q.a;
+    q.rgb /= max(q.a, 0.01);
+    paint = mix(q.rgb / 12.92, pow((q.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, q.rgb));
+    alb = mix(alb, paint, tile);
+    e *= 2.0;
+    n = normalize(n + vec3(e.x, -e.y, 0.0) * pow(max(abs(e.x), abs(e.y)), 7.0) * tile * soft * 1.2);
+    nv = clamp(dot(n, v), 0.02, 1.0);
+    tile *= smoothstep(0.55, 1.0, uWake.x); // at first it is still lit like the board
+  }
   // where two lumps touch: a thin soft shadow
   float seam = mat == 0 ? 1.0 - uSeam * 0.62 * exp(-max(gap, 0.0) * 42.0) : 1.0;
   // the lamps: light on the clay, broad shine of the clay itself (or a mirror), and a thin varnish
@@ -331,11 +372,13 @@ void main() {
   s1 += full * alb * E * (0.6 * (1.0 - occ)); // where the room is hidden, clay mirrors clay
   vec3 c = alb * E * (1.0 - m2.z) * (1.0 - full.g) + s1;
   c = c * (1.0 - coat) + coat * s2 + alb * m2.y;
+  c = mix(c, paint * (0.93 + 0.55 * dot(n, vec3(-0.56, 0.83, 0.0))), tile);
+  c += uWake.w * (0.35 + 0.65 * vec3(1.0, 0.93, 0.8) * pow(1.0 - nv, 2.0)); // the flash of the change
   if (uDebug.x > 0.5) c = uDebug.x < 1.5 ? vec3(vOpen.w) : uDebug.x < 2.5 ? vOpen.xyz : uDebug.x < 3.5 ? E : uDebug.x < 4.5 ? s1 + coat * s2 : uDebug.x < 5.5 ? n * 0.5 + 0.5 : uDebug.x < 6.5 ? vAmb.rgb : vAmb.aaa;
   o = vec4(uDebug.z > 0.5 ? c * 0.25 : show(c), 1.0);
 }`;
 
-/** Floor and wall of the studio, with the shadow of the toy. */
+/** Floor and wall of the studio. */
 const ROOM_VERT = `#version 300 es
 precision highp float;
 out vec2 at;
@@ -345,18 +388,13 @@ void main() {
 }`;
 const ROOM_FRAG = `#version 300 es
 precision highp float;
-precision mediump sampler3D;
 in vec2 at;
 uniform vec3 uEye;
 uniform vec3 uRight;      // to the edge of the picture
 uniform vec3 uTall;
 uniform vec3 uAhead;
-uniform sampler3D uShade;
-uniform vec4 uToy;        // place of the toy on the floor, its size, height above the floor
-uniform float uTurn;
+uniform float uAlpha;
 uniform vec3 uBounce;      // light of the floor on the wall
-uniform vec3 uGlowT;       // light of the toy itself
-uniform vec3 uGrid;        // turns, points per side, half its side
 ${GLSL_ROOM}
 out vec4 o;
 void main() {
@@ -374,17 +412,7 @@ void main() {
       n = vec3(0.0, (c - p.yz) / r);
     }
   }
-  vec4 open = vec4(1.0);
-  if (n.y > 0.99) {
-    float a = uTurn, c = cos(a), s = sin(a);
-    vec2 q = (p.xz - uToy.xy) / uToy.z;
-    vec2 h = vec2(q.x * c - q.y * s, q.y * c + q.x * s) / (2.0 * uGrid.z) + 0.5;
-    vec2 edge = smoothstep(vec2(0.0), vec2(0.12), h) * smoothstep(vec2(0.0), vec2(0.12), 1.0 - h);
-    // the points of the volume sit in the middle of its texels
-    open = mix(vec4(1.0), texture(uShade, vec3((h * (uGrid.y - 1.0) + 0.5) / uGrid.y, a / 6.2831853 + 0.5 / uGrid.x)), edge.x * edge.y);
-  }
-  // the toy hides a part of the room and throws its own light there instead
-  vec3 E = skyOn(n) * open.w + uGlowT * (1.0 - open.w) * (0.2 + open.w) + lampOn(0, p, n) * open.x + lampOn(1, p, n) * open.y + lampOn(2, p, n) * open.z;
+  vec3 E = skyOn(n) + lampOn(0, p, n) + lampOn(1, p, n) + lampOn(2, p, n);
   E += uBounce * smoothstep(1.0, 0.0, n.y); // the wall gets the light of the floor in front of it
   vec3 c = uFloor * E / PI;
   if (n.y > 0.99) { // a soft sheen towards the lamp behind
@@ -394,10 +422,98 @@ void main() {
     vec3 h = normalize(l + v);
     float a2 = al * al, s2 = 1.0 / (h.y * h.y) - 1.0, q = a2 + s2, vh = max(dot(v, h), 0.05);
     float R = uLampS[2] * max(dot(l, uLampZ[2]), 0.0) / r2 / (12.56637 * vh * h.y * h.y * h.y) * a2;
-    c += uLampL[2] * open.z * (0.016 + 0.984 * pow(1.0 - vh, 5.0)) * R / (q * q + R) * vh / h.y * 2.0 * l.y / ((1.0 - al) * 2.0 * l.y * nv + al * (l.y + nv));
+    c += uLampL[2] * (0.016 + 0.984 * pow(1.0 - vh, 5.0)) * R / (q * q + R) * vh / h.y * 2.0 * l.y / ((1.0 - al) * 2.0 * l.y * nv + al * (l.y + nv));
   }
-  o = vec4(show(c), 1.0);
+  o = vec4(show(c) * uAlpha, uAlpha);
 }`;
+
+/** The shadow of a toy on the floor: darkens what is there already. */
+const SHADE_VERT = `#version 300 es
+precision highp float;
+uniform mat4 uView;
+uniform vec2 uShift;
+uniform vec4 uToy;        // place on the floor, height of the floor, size of the toy
+uniform float uHalf;
+out vec3 at;
+void main() {
+  vec2 q = vec2(gl_VertexID % 2 == 0 ? -1.0 : 1.0, gl_VertexID < 2 ? -1.0 : 1.0) * uHalf * 1.35;
+  at = vec3(uToy.x + q.x * uToy.w, uToy.z, uToy.y + q.y * uToy.w);
+  gl_Position = uView * vec4(at + vec3(0.0, 0.002, 0.0), 1.0);
+  gl_Position.xy += uShift * gl_Position.w;
+}`;
+const SHADE_FRAG = `#version 300 es
+precision highp float;
+precision mediump sampler3D;
+in vec3 at;
+uniform vec4 uToy;
+uniform vec3 uGrid;       // turns, points per side, half its side
+uniform vec3 uPose;       // turn, height above the floor, strength
+uniform vec3 uGlowT;      // light of the toy itself
+uniform float uDisc;      // radius of the stand it is on, or 0
+uniform sampler3D uShade;
+${GLSL_ROOM}
+out vec4 o;
+float look(vec2 q, int k, float lod) {
+  float c = cos(uPose.x), s = sin(uPose.x);
+  vec2 h = vec2(q.x * c - q.y * s, q.y * c + q.x * s) / (2.0 * uGrid.z) + 0.5;
+  vec2 e = smoothstep(vec2(0.0), vec2(0.1), h) * smoothstep(vec2(0.0), vec2(0.1), 1.0 - h);
+  float v = textureLod(uShade, vec3((h * (uGrid.y - 1.0) + 0.5) / uGrid.y, uPose.x / 6.2831853 + 0.5 / uGrid.x), lod)[k];
+  return mix(1.0, v, e.x * e.y);
+}
+void main() {
+  vec3 n = vec3(0.0, 1.0, 0.0);
+  vec2 q = (at.xz - uToy.xy) / uToy.w;
+  float up = uPose.y, lod = clamp(up * 2.6, 0.0, 2.4);
+  vec3 full = skyOn(n), lit;
+  // in the air the shadow slides away from the lamps, gets wider and fainter
+  float sky = mix(look(q / (1.0 + 0.35 * up), 3, lod), 1.0, smoothstep(0.0, 1.5, up));
+  lit = full * sky + uGlowT * (1.0 - sky) * (0.2 + sky);
+  for (int i = 0; i < 3; i++) {
+    vec3 l = lampOn(i, at, n), d = uLampAt[i] - at;
+    lit += l * mix(look(q + up * d.xz / d.y, i, lod), 1.0, smoothstep(0.2, 2.6, up));
+    full += l;
+  }
+  vec3 k = show(uFloor * lit / PI) / max(show(uFloor * full / PI), 0.004);
+  if (uDisc > 0.0) k = mix(k, vec3(1.0), smoothstep(uDisc - 0.02, uDisc, length(q)));
+  o = vec4(mix(vec3(1.0), min(k, 1.0), uPose.z), 1.0);
+}`;
+
+/** Confetti: a small round disc of paper per piece, falling and turning by itself. */
+const BIT_VERT = `#version 300 es
+precision highp float;
+layout(location=0) in vec4 aFrom;   // place, start
+layout(location=1) in vec4 aFly;    // speed, size
+layout(location=2) in vec4 aLook;   // colour (linear), seed
+uniform mat4 uView;
+uniform vec2 uShift;
+uniform float uNow;
+${GLSL_ROOM}
+out vec3 vC;
+void main() {
+  float t = uNow - aFrom.w, k = aLook.w, life = 2.2 + fract(k * 7.3) * 1.4;
+  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  if (t < 0.0 || t > life) return;
+  // thrown, slowed down by the air, then sailing down from side to side
+  float drag = 2.6, g = (1.0 - exp(-drag * t)) / drag;
+  vec3 p = aFrom.xyz + aFly.xyz * g;
+  p.y -= 0.62 * (t - g) + 0.35 * t * t * 0.3;
+  p.xz += vec2(sin(t * 3.1 + k * 40.0), cos(t * 2.3 + k * 90.0)) * 0.09 * min(t, 1.0);
+  float a = t * (5.0 + 5.0 * fract(k * 3.7)) + k * 60.0, b = t * 2.2 + k * 20.0;
+  vec3 X = vec3(cos(b), 0.0, -sin(b)), Y = vec3(sin(b) * sin(a), cos(a), cos(b) * sin(a)), n = cross(X, Y);
+  if (p.y < -0.985) { p.y = -0.985; X = vec3(cos(k * 60.0), 0.0, sin(k * 60.0)); Y = vec3(-X.z, 0.0, X.x); n = vec3(0.0, 1.0, 0.0); }
+  float q = float(gl_VertexID) * 0.6283185, s = aFly.w * smoothstep(0.0, 0.12, t) * smoothstep(0.0, 0.35, life - t);
+  p += (X * cos(q) + Y * sin(q) * 0.72) * s;
+  gl_Position = uView * vec4(p, 1.0);
+  gl_Position.xy += uShift * gl_Position.w;
+  vec3 v = normalize(vec3(0.0, 0.1, 1.0));
+  n = dot(n, v) < 0.0 ? -n : n;
+  vC = show(aLook.rgb * (skyOn(n) + lampOn(0, p, n) + lampOn(1, p, n) + lampOn(2, p, n)) / PI);
+}`;
+const BIT_FRAG = `#version 300 es
+precision mediump float;
+in vec3 vC;
+out vec4 o;
+void main() { o = vec4(vC, 1.0); }`;
 
 function program(gl: WebGL2RenderingContext, vert: string, frag: string): WebGLProgram {
   const p = gl.createProgram() as WebGLProgram;
@@ -416,8 +532,8 @@ function program(gl: WebGL2RenderingContext, vert: string, frag: string): WebGLP
 }
 
 /** Names of the uniforms of a program, looked up once. */
-function places(gl: WebGL2RenderingContext, p: WebGLProgram): Record<string, WebGLUniformLocation | null> {
-  const out: Record<string, WebGLUniformLocation | null> = {};
+function places(gl: WebGL2RenderingContext, p: WebGLProgram): Uniforms {
+  const out: Uniforms = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
   for (let i = 0; i < n; i++) {
     const u = gl.getActiveUniform(p, i);
@@ -510,42 +626,138 @@ function legendre(c: number): number[] {
   return [1, 3 * c, 5 * (1.5 * c * c - 0.5)].map((v) => v / (4 * Math.PI));
 }
 
+/** One toy (or stand) of a picture. */
+export interface Actor {
+  mesh: ToyMesh;
+  pose: Pose;
+  x: number;
+  z: number;
+  scale: number;
+  /** Height of the floor under it (-1 when left out). */
+  y?: number;
+  /** Radius of the round stand it is on: its shadow ends there. */
+  disc?: number;
+  /** The painted picture it swells out of: one pixel per tile, its place on the toy, how much of it is left (colours, flatness, parts hidden, glow). */
+  picture?: { tex: WebGLTexture; w: number; h: number; fit: number[]; wake: number[] };
+  /** Throws no shadow. */
+  bare?: boolean;
+}
+
 export class ToyStage {
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGL2RenderingContext;
-  private toy: WebGLProgram;
-  private room: WebGLProgram;
-  private uT: Record<string, WebGLUniformLocation | null>;
-  private uR: Record<string, WebGLUniformLocation | null>;
-  private readonly noise: WebGLTexture;
-  private readonly empty: WebGLVertexArrayObject;
+  private toy!: WebGLProgram;
+  private room!: WebGLProgram;
+  private shade!: WebGLProgram;
+  private bits!: WebGLProgram;
+  private uT: Uniforms = {};
+  private uR: Uniforms = {};
+  private uS: Uniforms = {};
+  private uB: Uniforms = {};
+  private noise!: WebGLTexture;
+  private empty!: WebGLVertexArrayObject;
+  private bitVao!: WebGLVertexArrayObject;
+  private bitBuf!: WebGLBuffer;
+  private bitN = 0;
   private look: Look = STUDIO;
   private readonly off = new Float32Array(MAX_BONES * 2);
+  private readonly view = new Float32Array(16);
+  private state: 'new' | 'building' | 'ready' | 'lost' = 'new';
+  private parallel = false;
   debug: [number, number, number, number] = [0, 0, 0, 0];
   bump = 0.04;
+  /** Strength of the room: 0 = only the toys over whatever is behind the canvas. */
+  alpha = 1;
+  /** Moves the picture on the screen: right and up, in halves of it. */
+  shift: [number, number] = [0, 0];
+  /** The graphics chip was taken away: everything must be loaded again (`back`), or is gone for now. */
+  onLost: (back: boolean) => void = () => {};
 
   constructor(canvas: HTMLCanvasElement, keep = false) {
     this.canvas = canvas;
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep });
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: keep });
     if (!gl) throw new Error('no WebGL 2');
     this.gl = gl;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.state = 'lost';
+      this.onLost(false);
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.state = 'new';
+      this.build();
+      this.onLost(true);
+    });
+    this.build();
+  }
+
+  /** Starts to compile; phones do it beside the game. */
+  private build(): void {
+    const gl = this.gl;
+    this.parallel = !!gl.getExtension('KHR_parallel_shader_compile');
     this.toy = program(gl, VERT, FRAG);
     this.room = program(gl, ROOM_VERT, ROOM_FRAG);
-    for (const p of [this.toy, this.room]) {
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-        const logs = (gl.getAttachedShaders(p) ?? []).map((s) => gl.getShaderInfoLog(s)).join('\n');
-        throw new Error('toy shader: ' + gl.getProgramInfoLog(p) + '\n' + logs);
-      }
+    this.shade = program(gl, SHADE_VERT, SHADE_FRAG);
+    this.bits = program(gl, BIT_VERT, BIT_FRAG);
+    this.state = 'building';
+  }
+
+  /** Everything is compiled: it can draw. `wait`: do not come back before. */
+  ready(wait = false): boolean {
+    if (this.state !== 'building') return this.state === 'ready';
+    const gl = this.gl;
+    const all = [this.toy, this.room, this.shade, this.bits];
+    if (this.parallel && !wait && !all.every((p) => gl.getProgramParameter(p, 0x91b1))) return false;
+    for (const p of all) {
+      if (gl.getProgramParameter(p, gl.LINK_STATUS)) continue;
+      if (gl.isContextLost()) return false;
+      const logs = (gl.getAttachedShaders(p) ?? []).map((q) => gl.getShaderInfoLog(q)).join('\n');
+      this.state = 'lost';
+      throw new Error('toy shader: ' + gl.getProgramInfoLog(p) + '\n' + logs);
     }
     this.uT = places(gl, this.toy);
     this.uR = places(gl, this.room);
+    this.uS = places(gl, this.shade);
+    this.uB = places(gl, this.bits);
     this.noise = gl.createTexture() as WebGLTexture;
     gl.bindTexture(gl.TEXTURE_3D, this.noise);
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, DENTS, DENTS, DENTS, 0, gl.RGBA, gl.UNSIGNED_BYTE, dents());
     gl.generateMipmap(gl.TEXTURE_3D);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     this.empty = gl.createVertexArray() as WebGLVertexArrayObject;
-    this.setLook(STUDIO);
+    this.bitVao = gl.createVertexArray() as WebGLVertexArrayObject;
+    this.bitBuf = gl.createBuffer() as WebGLBuffer;
+    gl.bindVertexArray(this.bitVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bitBuf);
+    for (let k = 0; k < 3; k++) {
+      gl.enableVertexAttribArray(k);
+      gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 48, k * 16);
+      gl.vertexAttribDivisor(k, 1);
+    }
+    gl.bindVertexArray(null);
+    this.state = 'ready';
+    this.setLook(this.look);
+    return true;
+  }
+
+  /** Confetti and crumbs: `list` holds 12 numbers per piece (see BIT_VERT). */
+  throwBits(list: Float32Array): void {
+    const gl = this.gl;
+    this.bitN = list.length / 12;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bitBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, list, gl.DYNAMIC_DRAW);
+  }
+
+  /** The painted picture, one pixel per tile. */
+  picture(pixels: Uint8Array, w: number, h: number): WebGLTexture {
+    const gl = this.gl;
+    const t = gl.createTexture() as WebGLTexture;
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
   }
 
   add(data: ToyData): ToyMesh {
@@ -574,7 +786,8 @@ export class ToyStage {
     const [turns, side] = data.info.ground;
     gl.bindTexture(gl.TEXTURE_3D, ground);
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, side, side, turns, 0, gl.RGBA, gl.UNSIGNED_BYTE, data.ground);
-    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_3D); // blurred: for a toy in the air
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.REPEAT);
@@ -606,6 +819,7 @@ export class ToyStage {
   /** Lamps, sky and floor as numbers for the shaders. */
   setLook(look: Look): void {
     this.look = look;
+    if (this.state !== 'ready') return;
     const gl = this.gl;
     const at: number[] = [];
     const X: number[] = [];
@@ -635,6 +849,8 @@ export class ToyStage {
     for (const [p, u] of [
       [this.toy, this.uT],
       [this.room, this.uR],
+      [this.shade, this.uS],
+      [this.bits, this.uB],
     ] as const) {
       gl.useProgram(p);
       if (u.uLampAt) gl.uniform3fv(u.uLampAt, at);
@@ -745,8 +961,9 @@ export class ToyStage {
     return out;
   }
 
-  /** Draws floor and toys. */
-  draw(cam: Camera, actors: { mesh: ToyMesh; pose: Pose; x: number; z: number; scale: number }[]): void {
+  /** Draws toys, room, shadows and confetti; `now`: clock of the confetti in seconds. */
+  draw(cam: Camera, actors: readonly Actor[], now = 0): void {
+    if (!this.ready()) return;
     const gl = this.gl;
     const w = this.canvas.width;
     const h = this.canvas.height;
@@ -755,75 +972,119 @@ export class ToyStage {
     const r = unit(cross(f, [0, 1, 0]));
     const u = cross(r, f);
     const asp = w / h;
-    // room
-    const first = actors[0];
-    gl.disable(gl.DEPTH_TEST);
-    gl.useProgram(this.room);
-    gl.bindVertexArray(this.empty);
-    gl.uniform3fv(this.uR.uEye, cam.eye);
-    gl.uniform3fv(this.uR.uRight, times(r, asp * 0.5));
-    gl.uniform3fv(this.uR.uTall, times(u, 0.5));
-    gl.uniform3fv(this.uR.uAhead, times(f, cam.focal));
-    if (first) {
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_3D, first.mesh.ground);
-      gl.uniform1i(this.uR.uShade, 0);
-      gl.uniform4f(this.uR.uToy, first.x, first.z, first.scale, first.pose.lift);
-      gl.uniform1f(this.uR.uTurn, first.pose.yaw);
-      gl.uniform3fv(this.uR.uGrid, first.mesh.data.info.ground);
-      gl.uniform3fv(this.uR.uGlowT, times(first.mesh.data.info.glow as V3, 1.6));
-    }
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // toys
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.CULL_FACE);
-    gl.useProgram(this.toy);
-    const U = this.uT;
+    const e = cam.eye;
     const near = 0.5;
     const far = 40;
     const sx = (2 * cam.focal) / asp;
     const sy = 2 * cam.focal;
     const zz = (far + near) / (near - far);
     const zw = (2 * far * near) / (near - far);
-    const e = cam.eye;
-    const tx = -dot(r, e);
-    const ty = -dot(u, e);
     const tz = dot(f, e);
     // projection x view, column by column
-    gl.uniformMatrix4fv(U.uView, false, [
+    this.view.set([
       sx * r[0], sy * u[0], -f[0] * zz, f[0],
       sx * r[1], sy * u[1], -f[1] * zz, f[1],
       sx * r[2], sy * u[2], -f[2] * zz, f[2],
-      sx * tx, sy * ty, tz * zz + zw, -tz,
+      sx * -dot(r, e), sy * -dot(u, e), tz * zz + zw, -tz,
     ]);
+    gl.clearColor(0, 0, 0, 0);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    // toys first: the room behind them costs nothing
+    gl.enable(gl.CULL_FACE);
+    const U = this.uT;
+    gl.useProgram(this.toy);
+    gl.uniformMatrix4fv(U.uView, false, this.view);
+    gl.uniform2fv(U.uShift, this.shift);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_3D, this.noise);
     gl.uniform1i(U.uDents, 1);
+    gl.uniform1i(U.uClay, 2);
+    gl.uniform1i(U.uPicture, 3);
     gl.uniform1f(U.uBump, this.bump);
     gl.uniform4fv(U.uDebug, this.debug);
     for (const a of actors) {
       const I = a.mesh.data.info;
+      const y = a.y ?? -1;
       gl.uniform4fv(U.uBone, a.pose.bones);
       gl.uniform3fv(U.uLo, I.lo);
       gl.uniform1f(U.uSize, (I.size * 65535) / 65532);
       gl.uniform1fv(U.uBand, I.band);
       gl.uniform2fv(U.uOff, this.offsets(a.pose));
       gl.uniform4f(U.uBody, a.pose.squash, a.pose.lean, a.pose.twist, a.pose.yaw);
-      gl.uniform4f(U.uPlace, a.x, a.scale - 1, a.z, a.scale);
+      gl.uniform4f(U.uPlace, a.x, a.scale + y, a.z, a.scale);
       gl.uniform1f(U.uLift, a.pose.lift);
       gl.uniform1f(U.uSeam, a.pose.seam ?? 1);
-      gl.uniform3f(U.uEye, (e[0] - a.x) / a.scale, (e[1] + 1) / a.scale - 1, (e[2] - a.z) / a.scale);
+      gl.uniform3f(U.uEye, (e[0] - a.x) / a.scale, (e[1] - y) / a.scale - 1, (e[2] - a.z) / a.scale);
+      const P = a.picture;
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, P ? P.tex : a.mesh.clay);
+      gl.uniform4fv(U.uWake, P ? P.wake : NOTHING);
+      gl.uniform4fv(U.uFit, P ? P.fit : WHOLE);
+      gl.uniform2f(U.uTiles, P ? P.w : 1, P ? P.h : 1);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, a.mesh.clay);
-      gl.uniform1i(U.uClay, 2);
       gl.bindVertexArray(a.mesh.vao);
       gl.drawElements(gl.TRIANGLES, a.mesh.data.indices.length, gl.UNSIGNED_SHORT, 0);
     }
+    gl.disable(gl.CULL_FACE);
+    if (this.alpha > 0) {
+      gl.depthMask(false);
+      gl.useProgram(this.room);
+      gl.bindVertexArray(this.empty);
+      gl.uniform3fv(this.uR.uEye, e);
+      gl.uniform3fv(this.uR.uRight, times(r, asp * 0.5));
+      gl.uniform3fv(this.uR.uTall, times(u, 0.5));
+      gl.uniform3fv(this.uR.uAhead, [0, 1, 2].map((k) => f[k] * cam.focal - r[k] * asp * 0.5 * this.shift[0] - u[k] * 0.5 * this.shift[1]));
+      gl.uniform1f(this.uR.uAlpha, this.alpha);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // shadows darken what is there: floor or stand
+      const S = this.uS;
+      gl.useProgram(this.shade);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.ZERO, gl.SRC_COLOR, gl.ZERO, gl.ONE);
+      gl.uniformMatrix4fv(S.uView, false, this.view);
+      gl.uniform2fv(S.uShift, this.shift);
+      gl.uniform1i(S.uShade, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      for (const a of actors) {
+        if (a.bare) continue;
+        const I = a.mesh.data.info;
+        gl.bindTexture(gl.TEXTURE_3D, a.mesh.ground);
+        gl.uniform4f(S.uToy, a.x, a.z, a.y ?? -1, a.scale);
+        gl.uniform1f(S.uHalf, I.ground[2]);
+        gl.uniform3fv(S.uGrid, I.ground);
+        gl.uniform3f(S.uPose, a.pose.yaw, a.pose.lift, this.alpha);
+        gl.uniform3fv(S.uGlowT, times(I.glow as V3, 1.6));
+        gl.uniform1f(S.uDisc, (a.disc ?? 0) / a.scale);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+    }
+    if (this.bitN) {
+      gl.useProgram(this.bits);
+      gl.bindVertexArray(this.bitVao);
+      gl.uniformMatrix4fv(this.uB.uView, false, this.view);
+      gl.uniform2fv(this.uB.uShift, this.shift);
+      gl.uniform1f(this.uB.uNow, now);
+      gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 10, this.bitN);
+    }
     gl.bindVertexArray(null);
   }
+
+  /** Gives the memory of the picture back (the programs stay). */
+  rest(): void {
+    this.bitN = 0;
+    this.canvas.width = this.canvas.height = 1;
+  }
 }
+
+const NOTHING = [0, 0, 0, 0];
+const WHOLE = [-1, -1, 2, 2];
 
 /** Bones by name: turn in degrees (x, y, z), size (x, y, z), shift (x, y, z); what is left out keeps still. */
 export type Moves = Record<string, number[] | undefined>;

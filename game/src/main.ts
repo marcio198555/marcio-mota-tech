@@ -5,6 +5,7 @@ import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
+import { allowAnyChip } from './toy-show'; // 3.0
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
 import { Store, mergeSave } from './store';
@@ -69,6 +70,7 @@ const COACHED = 3;
 const TOAST_START_MS = 3600;
 /** Test hooks are active only with ?debug in the address. */
 const DEBUG = new URLSearchParams(location.search).has('debug');
+if (DEBUG && !location.search.includes('live')) allowAnyChip(); // 3.0: films and tests draw the toys without a graphics chip
 
 interface Play {
   /** 2.1: the free refill of the hearts of this picture was used. */
@@ -933,6 +935,7 @@ class Game {
       tune: this.tuneOf(kind, n, day, level), // 3.0
     };
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
+    this.pics.begun(kind === 'picture' ? n : 0); // 3.0: clay toys
     this.trace(`begin ${kind} ${kind === 'daily' ? day : n}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey

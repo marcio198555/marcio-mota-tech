@@ -22,8 +22,10 @@ import type { Native } from './native';
 import { newlyUnlocked } from './palettes';
 import { pictureCard } from './picture-card';
 import { PICTURE_COUNT, RESERVE_COUNT, makePicture, needLevel, niceMove, pageIds, picture } from './pictures';
+import type { Picture } from './pictures';
 import type { Progress } from './progress';
 import type { Settings, Store } from './store';
+import { WakeUp } from './toy-wake'; // 3.0
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
 import type { Arrow, Level } from './types';
@@ -78,10 +80,13 @@ export class PictureMode {
   /** The picture whose finale is on screen: a tap goes straight to the dialog. */
   private hurry: (() => void) | null = null;
   readonly demo: PictureDemo;
+  /** 3.0: the clay toy that wakes up out of a finished picture. */
+  readonly toy: WakeUp;
 
   constructor(host: PicHost) {
     this.h = host;
     this.demo = new PictureDemo(host.view);
+    this.toy = new WakeUp(host.ui.canvas.parentElement as HTMLElement);
     host.ui.canvas.addEventListener('pointerup', () => this.hurry && this.hurry());
   }
 
@@ -109,6 +114,12 @@ export class PictureMode {
       drawThumbs(this.h.ui.sheetEl);
     }
     return true;
+  }
+
+  /** 3.0: a board begins (0: not a picture): the toy of the last one goes, the next one is loaded. */
+  begun(id: number): void {
+    this.toy.leave();
+    this.toy.prepare(picture(id)?.key ?? '');
   }
 
   /** The next picture, after the ad break that any next board has. */
@@ -155,7 +166,9 @@ export class PictureMode {
     const got = earned(s);
     for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.h.trophyName(tr) }));
 
-    const times = view.finishPicture();
+    const toy = this.toy.ready(picture(id)?.key ?? ''); // 3.0: else the finale of 2.1
+    const times = view.finishPicture(toy);
+    if (toy) return this.wake(p, stars, secs, lines, unlocked.length ? unlocked[unlocked.length - 1].id : '', pageFull ? page : -1, review, times);
     // 3.0: while the picture appears, the toy sings the closing phrase; its last note opens the dialog.
     const song = p.tune ? sfx.box.close(times.close / 1000, throatOf(picture(id)?.key ?? '')) : null;
     const later = (run: () => void, after: number) => window.setTimeout(() => this.h.current() === p && run(), after);
@@ -193,6 +206,51 @@ export class PictureMode {
         dialog();
       };
     }, times.crisp + 350);
+  }
+
+  /** 3.0: the tiles have closed up: the toy swells out of them, lands, sings the closing phrase; the dialog comes under it. */
+  private wake(p: PicPlay, stars: number, secs: number, lines: string[], palette: string, page: number, review: boolean, times: { close: number; crisp: number }): void {
+    const { sfx, view, native, store } = this.h;
+    const here = () => this.h.current() === p;
+    const later = (run: () => void, after: number) => window.setTimeout(() => here() && run(), after);
+    let shown = false;
+    const dialog = () => {
+      if (shown || !here()) return;
+      shown = true;
+      this.hurry = null;
+      const next = () => this.dialog(p, stars, secs, lines, palette);
+      if (page >= 0) this.pageMoment(page, next);
+      else next();
+      if (review)
+        later(() => {
+          if (!this.h.ui.modalOpen) return;
+          store.data.seen.review++;
+          store.save();
+          native.review();
+        }, 2600);
+    };
+    const skip = () => {
+      this.hurry = null;
+      this.toy.finish();
+      dialog();
+    };
+    later(() => sfx.sweep(), times.close);
+    later(() => {
+      const film = this.toy.start({
+        picture: picture(p.n) as Picture,
+        rect: view.pictureRect(),
+        mouth: () => sfx.box.mouth(),
+        alive: here,
+        onLand: () => native.haptic('win'),
+        onTap: skip,
+        onLeave: () => view.mark('toy-away', false),
+      });
+      view.mark('toy-away', true);
+      if (p.tune) sfx.box.close(film.sing / 1000, throatOf(picture(p.n)?.key ?? ''));
+      else sfx.picture();
+      later(dialog, film.sheet);
+      this.hurry = skip;
+    }, times.crisp);
   }
 
   private dialog(p: PicPlay, stars: number, secs: number, lines: string[], palette: string): void {
@@ -263,6 +321,7 @@ export class PictureMode {
   show(o: ModalOptions): void {
     this.h.ui.modal(o);
     drawThumbs(this.h.ui.sheetEl);
+    this.toy.above(this.h.ui.sheetEl); // 3.0
   }
 
   share(id: number, stars: number, secs: number): void {
