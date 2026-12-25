@@ -10,6 +10,7 @@
 // The limiter is a curve, not a compressor: a compressor would hold every sound back by 6 ms, and a note must start
 // with the tap. Nothing here waits for a timer: everything is written ahead on the audio clock.
 
+import { Space } from './space';
 import type { Instrument } from './bank';
 import { mouthAt, phrase, register, sing } from './clayvoice';
 import type { Sung, Throat } from './clayvoice';
@@ -223,6 +224,8 @@ export class MusicBox {
   private room: AudioNode | null = null;
   /** Volume of this board: it fades out when the player leaves. */
   private bus: GainNode | null = null;
+  private space: Space | null = null;
+  private phones = false;
   /** Volume of the echo of a line, and of the strings: they make way for the arrows. */
   private echo: GainNode | null = null;
   private bed: { gain: GainNode; src: AudioBufferSourceNode[] } | null = null;
@@ -267,6 +270,7 @@ export class MusicBox {
     half.connect(limiter);
     limiter.connect(ctx.destination);
     this.sum = half;
+    this.space = null;
     this.room = null;
     if (!lite()) {
       const echo = ctx.createConvolver();
@@ -284,10 +288,26 @@ export class MusicBox {
     if (!lite()) this.samples.attach(ctx);
   }
 
+  /** Headphones are on (and the player wants the sound around his head). */
+  setPhones(on: boolean): void {
+    this.phones = on;
+    if (this.space) this.space.phones = on;
+  }
+
+  /** The next arrow flies out there: x -1 (left) to 1 (right), y -1 (down) to 1 (up). */
+  spot(x: number, y: number): void {
+    this.space?.from(x, y);
+  }
+
   private newBus(): GainNode | null {
     if (!this.ctx || !this.sum) return null;
     const g = this.ctx.createGain();
-    g.connect(this.sum);
+    // 3.0: through the space around the player (space.ts); the echo of the room stays where it is.
+    if (!this.space) {
+      this.space = new Space(this.ctx, this.sum);
+      this.space.phones = this.phones;
+    }
+    g.connect(this.space.input);
     if (this.room) g.connect(this.room);
     return g;
   }
@@ -413,6 +433,7 @@ export class MusicBox {
       return null;
     }
     const wait = this.all(c.sounds, delay, throat);
+    this.space?.circle((this.ctx as BaseAudioContext).currentTime + wait, c.final + 0.5); // 3.0: once around the head
     this.stepBack((this.ctx as BaseAudioContext).currentTime, wait + c.end + 60);
     return { start: wait, final: wait + c.final, end: wait + c.end };
   }

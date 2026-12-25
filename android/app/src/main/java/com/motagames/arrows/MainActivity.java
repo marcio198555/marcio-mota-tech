@@ -1,5 +1,8 @@
 package com.motagames.arrows;
 
+import android.media.AudioManager;
+import android.media.AudioDeviceInfo;
+import android.media.AudioDeviceCallback;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
@@ -350,6 +353,35 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         else queuedJs.add(code);
     }
 
+    // ---- 3.0: headphones, for the sound around the head ----
+
+    private final AudioDeviceCallback phones = new AudioDeviceCallback() {
+        @Override
+        public void onAudioDevicesAdded(AudioDeviceInfo[] added) {
+            tellPhones();
+        }
+
+        @Override
+        public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) {
+            tellPhones();
+        }
+    };
+    private String phonesNow = "";
+
+    private void tellPhones() {
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am == null) return;
+        String now = "0";
+        for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            int t = d.getType();
+            if (t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_WIRED_HEADSET
+                    || t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == 22 /* USB headset */ || t == 26 /* BLE headset */) now = "1";
+        }
+        if (now.equals(phonesNow)) return;
+        phonesNow = now;
+        event("phones", now);
+    }
+
     // ---- 2.0.1 native: daily reminder ----
 
     private String reminderInfo() {
@@ -528,6 +560,22 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     private void doHaptic(String kind) {
         int c;
+        if (kind != null && kind.startsWith("beat:")) {
+            // 3.0: taps along with the notes of an arrow; the page has cut the list and the times already.
+            String[] at = kind.substring(5).split(",");
+            for (int i = 0; i < at.length && i < 8; i++) {
+                final int tick = i == 0 ? HapticFeedbackConstants.KEYBOARD_TAP : HapticFeedbackConstants.CLOCK_TICK;
+                int ms;
+                try {
+                    ms = Integer.parseInt(at[i]);
+                } catch (NumberFormatException e) {
+                    return;
+                }
+                if (ms <= 0) web.performHapticFeedback(tick);
+                else if (ms <= 1500) main.postDelayed(() -> web.performHapticFeedback(tick), ms);
+            }
+            return;
+        }
         if ("bump".equals(kind)) {
             c = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS;
         } else if ("win".equals(kind)) {
@@ -617,6 +665,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         if (pageReady) js("window.__fletch&&window.__fletch.pause()");
         if (ads != null) ads.pause();
         web.onPause();
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null) am.unregisterAudioDeviceCallback(phones);
         super.onPause();
     }
 
@@ -626,6 +676,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         web.onResume();
         if (ads != null) ads.resume();
         if (pageReady) js("window.__fletch&&window.__fletch.resume()");
+        // 3.0: called at once with the devices that are there, and then whenever one comes or goes
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am != null) am.registerAudioDeviceCallback(phones, main);
         // 2.0.1 native
         Reminder.gameVisible = true;
         if (reminderWanted && Reminder.allowed(this)) {

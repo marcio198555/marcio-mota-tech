@@ -2,6 +2,7 @@
 // files next to the page (assets/worlds/<id>.webp, <id>-day.webp for the light theme), loaded when a world
 // is shown; without them its colours stay.
 
+import { deepen, flatten } from './deep'; // 3.0
 import { lite } from './lite';
 
 export function sceneryUrl(id: string, mode: 'dark' | 'light'): string {
@@ -23,6 +24,8 @@ export function showScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
     small(box, img, url);
     return;
   }
+  if (place === 'home') deepen(box, img, `${id}${mode === 'light' ? '-day' : ''}`, url); // 3.0
+  else flatten();
   if (img.dataset.url === url) return;
   img.dataset.url = url;
   img.classList.remove('on');
