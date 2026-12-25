@@ -172,7 +172,8 @@ export class UI {
       // 3.0: the board of a musical card, between what stands above it and what stands below.
       const H = this.root.clientHeight;
       const top = this.root.querySelector('#scr-card [data-top]')?.getBoundingClientRect().bottom ?? 0;
-      const bottom = H - (this.root.querySelector('#scr-card [data-low]')?.getBoundingClientRect().top ?? H);
+      const low = this.root.querySelector('#scr-card [data-low]')?.getBoundingClientRect();
+      const bottom = low ? H - low.top : 0;
       return { top, bottom, roomy: H - top - bottom > 112 };
     }
     if (this.screen === 'home') {
