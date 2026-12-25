@@ -1,0 +1,4 @@
+winter-day: 126 of 126
+winter-day-still: 1 of 1
+winter-night: 126 of 126
+winter-night-still: 1 of 1
