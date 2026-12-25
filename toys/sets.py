@@ -68,6 +68,9 @@ class Act:
     def set(s, p, yaw=0, bones={}, sing=0, blink=0, squash=1, lean=0, twist=0, pitch=0, roll=0):
         v, _ = pose(s.r, face(sing, blink, bones), squash, lean, twist); S.move(s.o, v); s.o.location = (p[0], p[1], p[2] + s.q); s.o.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw)); s.o.hide_render = False
     def hide(s): s.o.hide_render = True
+    def at(s, x, y, z):
+        """Where the point x, y, z of the toy (its own axes) is in the world now."""
+        from mathutils import Vector; return np.array(s.o.rotation_euler.to_matrix() @ Vector((x * s.q, -z * s.q, y * s.q))) + np.array(s.o.location)
 def lamp(p, power, color='#FFC46B', r=.08):
     d = bpy.data.lights.new('lamp', 'POINT'); d.energy, d.color, d.shadow_soft_size = power, S.lin(color), r; o = bpy.data.objects.new('lamp', d); bpy.context.collection.objects.link(o); o.location = p; return o
 def halo(p, size, color='#FFC46B', k=.8, cam=None):
