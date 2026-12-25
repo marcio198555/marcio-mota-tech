@@ -22,7 +22,8 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'site-dist')
 GAME = os.path.join(ROOT, 'game')
-BASE = json.load(open(os.path.join(ROOT, 'site', 'config.json'), encoding='utf-8'))['base']
+CFG = json.load(open(os.path.join(ROOT, 'site', 'config.json'), encoding='utf-8'))
+BASE = CFG['base']
 TEXTS = json.load(open(os.path.join(ROOT, 'site', 'cards.json'), encoding='utf-8'))
 OCCASIONS = ('birthday', 'newyear', 'thinking', 'thanks', 'luck')
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
@@ -140,7 +141,7 @@ def site(browser):
             page = open(f'{DIST}/card/{o}/{lang}/index.html', encoding='utf-8').read()
             get = lambda k: (re.search(rf'<meta property="{k}" content="([^"]*)"', page) or ['', ''])[1]
             check(texts[o]['title'].replace("'", '&#x27;') == get('og:title') and get('og:image') == f'{BASE}/img/cards/{o}.jpg', f'card/{o}/{lang}: title and picture', get('og:title'))
-            check(f'<html lang="{lang}"' in page and len(page) < 4000 and page.index('location.replace') < 500, f'card/{o}/{lang}: small, hands over first')
+            check(f'<html lang="{CFG["languages"][lang]["hreflang"]}"' in page and ('dir="rtl"' in page) == (lang == 'ar') and len(page) < 4000 and page.index('location.replace') < 500, f'card/{o}/{lang}: small, hands over first')
         size = os.path.getsize(f'{DIST}/img/cards/{o}.jpg')
         check(size < 290_000, f'{o}: the picture is light enough for WhatsApp', size)
     code = codes([{'occasion': 'newyear', 'to': 'Léa'}])[0]
@@ -156,6 +157,8 @@ def site(browser):
     for path, step in (('/card/', '#c-send'), ('/card/newyear/fr/', '.c-lost'), ('/card/newyear/', '.c-lost')):
         f.p.goto(HOME + path)
         check(bool(f.p.wait_for_selector(step, timeout=15000)), f'{path} without a code')
+    f.p.goto(f'{HOME}/card/play/?card={code}')
+    check(f.p.evaluate("!!document.querySelector('link[rel=preload][href$=\"gift.webp\"]')"), 'the picture of the gift comes along with the page')
     f.close('site')
 
 
@@ -416,12 +419,15 @@ def sheet(browser, out):
         strips.append(shots)
         f.close(f'sheet {lang}')
     W = max(sum(i.width + 6 for i in s) for s in strips)
-    big = Image.new('RGB', (W, len(strips) * (H + 6)), (20, 20, 24))
+    big = Image.new('RGB', (W, len(strips) * (H + 6) + 160), (20, 20, 24))
     for y, s in enumerate(strips):
         x = 0
         for i in s:
             big.paste(i, (x, y * (H + 6)))
             x += i.width + 6
+    # Last row: what a messenger shows of each card.
+    for k, o in enumerate(OCCASIONS):
+        big.paste(Image.open(f'{DIST}/img/cards/{o}.jpg').resize((290, 152), Image.LANCZOS), (k * 298, len(strips) * (H + 6)))
     big.save(out, quality=88)
     print(out, big.size)
 

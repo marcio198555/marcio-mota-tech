@@ -21,7 +21,6 @@ import { calm } from './motion';
 import type { Native } from './native';
 import { lendPicture, niceMove } from './pictures';
 import type { Store } from './store';
-import { STRINGS_CARDS } from './strings-cards';
 import { arrange, closing, tune } from './tunes';
 import type { Score } from './tunes';
 import { NoteRow } from './tune-ui';
@@ -140,12 +139,26 @@ export class CardMode {
   }
 
   private get night(): boolean {
-    return this.h.store.data.settings.theme === 'dark';
+    return this.atNight || this.h.store.data.settings.theme === 'dark';
+  }
+
+  /** The card on show has its own night (main.ts then uses the dark theme). */
+  get atNight(): boolean {
+    return this.active && this.step !== '' && this.step !== 'lost' && !!INFO[this.occasion].night;
+  }
+
+  private get occasion(): Occasion {
+    return this.step === 'make' ? this.draft.occasion : (this.card?.occasion ?? occasionsOn()[0]);
   }
 
   /** The landscape of the card on show. */
+  get scene(): string {
+    return INFO[this.occasion].scene;
+  }
+
+  /** Its colours and what floats in its air. */
   get world(): World {
-    const id = INFO[this.step === 'make' ? this.draft.occasion : (this.card?.occasion ?? occasionsOn()[0])].world;
+    const id = INFO[this.occasion].world;
     return id === 'winter' ? WINTER_THEME : (WORLDS.find((w) => w.id === id) ?? WORLDS[0]);
   }
 
@@ -327,7 +340,7 @@ export class CardMode {
     view.load(run.level, run.board);
     sfx.box.start(run.score);
     this.point(true);
-    prepareToy(c.toy, INFO[c.occasion].world, this.night);
+    prepareToy(c.toy, INFO[c.occasion].scene, this.night);
   }
 
   /** The hand shows an arrow that can leave; it comes back when nothing happens for a while. */
@@ -705,9 +718,8 @@ export class CardMode {
     native.share(this.message({ occasion: d.occasion, to: d.to, from: d.from, toy: d.toy, year: d.occasion === 'newyear' ? cardYear() : 0 }));
   }
 
-  /** What is sent: one short line and the link, in the language of the sender. */
+  /** What is sent: one short line and the link, in the language of the sender (tools/site.py makes a page for every language of the game). */
   message(c: Card): string {
-    const lang = STRINGS_CARDS[language()] ? language() : 'en';
-    return t('card.share.' + c.occasion, { name: c.to, url: cardLink(c.occasion, lang, encodeCard(c)) });
+    return t('card.share.' + c.occasion, { name: c.to, url: cardLink(c.occasion, language(), encodeCard(c)) });
   }
 }

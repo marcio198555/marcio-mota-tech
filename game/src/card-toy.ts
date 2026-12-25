@@ -73,8 +73,8 @@ export const showPicture: ShowToy = (box, key, onSing) => {
 let ready: { key: string; world: string; data: ToyData | null; scene: Scene | null } = { key: '', world: '', data: null, scene: null };
 
 /** The board can be played: now its toy (about 400 kB) and the landscape of the card are made ready. */
-export function prepareToy(key: string, world: string, night: boolean): void {
-  const url = sceneryUrl(world, night ? 'dark' : 'light');
+export function prepareToy(key: string, land: string, night: boolean): void {
+  const url = sceneryUrl(land, night ? 'dark' : 'light');
   if (ready.key === key && ready.world === url && ready.data) return;
   const mine = (ready = { key, world: url, data: null, scene: null } as typeof ready);
   const here = () => ready === mine;

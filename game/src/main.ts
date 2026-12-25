@@ -414,7 +414,8 @@ class Game {
   /** World backdrop behind the board, snow on home and map: the right layers for the screen shown. */
   private screenFx(): void {
     const scr = this.ui.current;
-    const mode = this.store.data.settings.theme;
+    const mode = this.cards.atNight ? 'dark' : this.store.data.settings.theme; // 3.0: a New Year card
+    if (document.documentElement.dataset.theme !== mode) this.applySettings();
     const bd = this.ui.backdropEl;
     const snow = this.ui.snowEl;
     const p = this.play;
@@ -440,11 +441,11 @@ class Game {
     } else if (scr === 'card') {
       // 3.0: a musical card stands in the landscape of its occasion.
       const th = this.cards.world;
-      key = `card:${th.id}:${mode}`;
+      key = `card:${this.cards.scene}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       bd.classList.toggle('at-card', this.cards.onGround);
-      showScenery(bd, th.id, mode, 'game');
+      showScenery(bd, this.cards.scene, mode, 'game');
       if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint[mode], 18);
       this.backdropFx.want(true);
     } else {
@@ -796,8 +797,9 @@ class Game {
   }
 
   private applySettings(): void {
-    const s = this.store.data.settings;
-    if (s.clock && (!DEBUG || CLOCK)) s.theme = this.byClock();
+    const own = this.store.data.settings;
+    if (own.clock && (!DEBUG || CLOCK)) own.theme = this.byClock();
+    const s = this.cards.atNight ? { ...own, theme: 'dark' as const } : own; // 3.0: fireworks need the night
     setLanguage(s.lang === 'auto' ? detectLanguage() : s.lang);
     document.documentElement.dataset.theme = s.theme;
     const meta = document.querySelector('meta[name="theme-color"]');

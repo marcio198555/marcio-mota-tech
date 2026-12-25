@@ -280,9 +280,8 @@ def card_pages(cfg):
     There is no og:url on purpose: some networks would open that address, without the code, instead of the card."""
     template = (SITE / 'card.html').read_text(encoding='utf-8')
     texts = json.loads((SITE / 'cards.json').read_text(encoding='utf-8'))
-    known = re.findall(r"^  '?([a-z-]+)'?: \{$", (GAME / 'src/strings-cards.ts').read_text(encoding='utf-8'), re.M)
-    if sorted(known) != sorted(texts):
-        fail(f'site/cards.json has {sorted(texts)}, game/src/strings-cards.ts has {sorted(known)}: a card would lead nowhere')
+    if sorted(texts) != sorted(cfg['languages']):
+        fail(f'site/cards.json has {sorted(texts)}, the game speaks {sorted(cfg["languages"])}: a card would lead nowhere')
     for occasion in CARD_OCCASIONS:
         if not (SITE / f'static/img/cards/{occasion}.jpg').exists():
             fail(f'img/cards/{occasion}.jpg is missing: python3 tools/card_art.py')
@@ -307,6 +306,7 @@ def card_pages(cfg):
         if n != 1:
             fail(f'play.template.html has no {prop}')
     head = re.sub(r'<meta property="og:url"[^>]*>\n', '', head).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"')
+    head = head.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<link rel="preload" as="image" href="/play/assets/pics/gift.webp">\n', 1)
     if files < 8:
         fail('the page of the game names its files in another way now: see card_pages')
     write('card/play/index.html', head + '<style>' + body)
@@ -356,7 +356,7 @@ def report(cfg):
             fail(f'{lang["path"]} is heavier than {PAGE_LIMIT / 1000:.0f} kB')
     play = OUT / 'play/index.html'
     print(f'/play/   {play.stat().st_size / 1000:6.1f} kB, {packed(play) / 1000:5.1f} kB to download')
-    cards = sorted(OUT.glob('card/*/??/index.html'))
+    cards = sorted(OUT.glob('card/*/*/index.html'))
     print(f'/card/   {len(cards)} pages of {max(packed(p) for p in cards) / 1000:.1f} kB, pictures up to {max(p.stat().st_size for p in (OUT / "img/cards").glob("*.jpg")) / 1000:.0f} kB')
     print(f'{sum(1 for p in OUT.rglob("*") if p.is_file())} files in {OUT}')
 
