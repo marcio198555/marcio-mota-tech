@@ -104,5 +104,5 @@ void depth(const Op *o, const Lump *l, const int *bone, int nl, const float *p, 
 #pragma omp parallel for schedule(dynamic, 256)
   for (int i = 0; i < nv; i++) { float *I = in + 3 * i; I[0] = I[1] = I[2] = 9;
     for (int q = 0; q < nl; q++) { if (q == lump[i] || bone[q] < 0) continue; const Op *a = o + l[q].st; int m = l[q].en - l[q].st; float d = field(a, m, p, v[i].x, v[i].y, v[i].z); int k = bone[q] != bone[lump[i]]; if (d < I[k]) I[k] = d;
-      if (d < .12f && d < I[2]) { float g[3]; grad(a, m, p, 0, 1, v[i].x, v[i].y, v[i].z, g); float c = (g[0] * n[i].x + g[1] * n[i].y + g[2] * n[i].z) / (len3(g[0], g[1], g[2]) + 1e-6f), e = d + .12f * cl((c - .3f) / .45f, 0, 1); if (e < I[2]) I[2] = e; } } }
+      if (d < .12f && d < I[2]) { float g[3]; grad(a, m, p, 0, 1, v[i].x, v[i].y, v[i].z, g); float c = (g[0] * n[i].x + g[1] * n[i].y + g[2] * n[i].z) / (len3(g[0], g[1], g[2]) + 1e-6f), e = d + .12f * cl((c - .62f) / .3f, 0, 1); if (e < I[2]) I[2] = e; } } }
 }

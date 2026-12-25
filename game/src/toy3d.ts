@@ -299,18 +299,8 @@ void main() {
     float k = clamp(0.5 + vPaint[i] * q.a, 0.0, 1.0);
     alb = mix(alb, q.rgb, k * k * (3.0 - 2.0 * k));
   }
-  // where two lumps touch: a thin dark line, and the shadow of the one that stands out
-  float seam = 1.0, crest = 1.0;
-  if (mat == 0 && gap < 0.09) {
-    vec3 r1 = cross(dFdy(vP), n), r2 = cross(n, dFdx(vP));
-    float det = dot(dFdx(vP), r1);
-    vec3 away = (r1 * dFdx(gap) + r2 * dFdy(gap)) / (abs(det) > 1e-12 ? det : 1e-12);
-    float steep = length(away), g = max(gap, 0.0), sure = uSeam * clamp(2.2 - steep, 0.0, 1.0) * smoothstep(0.085, 0.045, g);
-    vec3 l = normalize(uLampAt[0] - vP);
-    float len = 0.05 * min(max(-dot(l, away) / (steep + 1e-5), 0.0) / max(dot(l, n), 0.25), 1.3);
-    crest = 1.0 - sure * smoothstep(0.0, 0.02, len) * (1.0 - smoothstep(0.2, 1.0, g / (len + 0.004)));
-    seam = 1.0 - uSeam * 0.6 * exp(-g * 55.0);
-  }
+  // where two lumps touch: a thin soft shadow
+  float seam = mat == 0 ? 1.0 - uSeam * 0.62 * exp(-max(gap, 0.0) * 42.0) : 1.0;
   // the lamps: light on the clay, broad shine of the clay itself (or a mirror), and a thin varnish
   float a1 = m.x * m.x, a2 = m.z * m.z;
   vec2 k1 = mirror(m.x, nv), k2 = mirror(m.z, nv);
@@ -329,7 +319,7 @@ void main() {
     float c = dot(n, l), s = i == 0 ? 0.24 : i == 1 ? 0.29 : 0.21;
     vec3 k = vec3(sink(c, s));
     if (m2.x > 0.0) k = mix(k, vec3(sink(c, s + 0.32), sink(c, s + 0.17), sink(c, s + 0.12)), m2.x);
-    float open = i == 0 ? vOpen.x * crest : vOpen[i];
+    float open = vOpen[i];
     E += uLampE[i] * k * (open * face / PI);
     if (mat == 0) s1 += uLampL[i] * (shine(l, face * uLampS[i], n, v, gv, a1 * a1, m.y) * open);
     else s1 += uLampL[i] * full * (window(i, r, across, nv, 2.0 * a1) * open);

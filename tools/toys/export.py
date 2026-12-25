@@ -96,7 +96,7 @@ def export(name, toy, h=.012):
     t0 = time.time(); full, balls = parts(toy, h); m = visible(toy, full, balls); solid = lambda l: l['solid'] and l['bone'] not in MOVING; eye = lambda l: l['bone'].startswith('eye') and l['mat'] == 'gloss'
     open_, closed = fields(toy, balls, solid), fields(toy, balls, lambda l: solid(l) or eye(l)); look = lambda f: B.prepare(p(f[0]), p(f[1]), len(f[1]), p(f[2]), p(f[3]))
     look(closed); v, n = f4(m['v']), f4(m['n']); ao = transfer(v, n, 24)[0][:, 0] / .282095; fine = np.array([np.clip(.55 / b[3], 1, 3) for b in balls])[m['lump']][:, None]; rows, row, dist = paints(toy, m); shiny = np.isin(m['m'], (1, 3))[:, None]
-    att = np.hstack([n * np.where(shiny, .03, .018), dist * .5, ao[:, None] * .03]); order, t, err = simplify(v * fine, m['t'], att, VERTS)   # small parts count more, and normals on shiny ones: they mirror the room
+    att = np.hstack([n * np.where(shiny, .03, .018), dist * .5, ao[:, None] * .045, turns(v, n, 0, 1, 4) * .02]); order, t, err = simplify(v * fine, m['t'], att, VERTS)   # small parts count more, and normals on shiny ones: they mirror the room
     if err > .0034: order, t, err = simplify(v * fine, m['t'], att, int(VERTS * min(1.5, err / .0034)))   # toys with many parts get more
     v, n, b, mt, lump, row, dist = f4(v[order]), f4(n[order]), m['b'][order], m['m'][order], m['lump'][order], row[order], dist[order]; t1 = time.time()
     # the floor: what the toy hides of the lamps and of the room
