@@ -19,7 +19,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(channel=os.environ.get('CHANNEL') or None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--force-color-profile=srgb', '--hide-scrollbars'])
     c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale=T['locale'], has_touch=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
     cdp = c.new_cdp_session(pg); shot = lambda q=95: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True})['data'])
-    ff = None if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '11', '-pix_fmt', 'yuv420p', f'{OUT}/{TAG}.mp4'], stdin=subprocess.PIPE)
+    ff = None if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '11', '-pix_fmt', 'yuv420p', f'{OUT}/{TAG}{"-" + os.environ["PART"].split("/")[0] if "PART" in os.environ else ""}.mp4'], stdin=subprocess.PIPE)
     st = dict(n=first, dot=None); t0 = time.time(); taps = []
     now = lambda: st['n'] / FPS; beat = lambda: (now() - T0) / B; music = lambda: now() - T0
     def frame(speed=1., **f):
@@ -81,7 +81,9 @@ with sync_playwright() as p:
     if SCENE == 'card':
         pg.tap('#c-open'); quiet(2600, 900); left = 8
         while ev('()=>__g.cards.run.board.remaining') > left: ev('()=>__g.cards.tap(__g.cards.run.board.bestHint(),-1)'); quiet(200, 0)
-        quiet(900, 300); ev("()=>{__g.view.pointer=false}"); words(T['d'])
+        quiet(900, 300); ev("()=>{__g.view.pointer=false}")
+        if not WIDE: ev("()=>{const s=document.createElement('style');s.textContent='#ov .cap{top:auto !important;bottom:26px}';document.head.appendChild(s)}")
+        words(T['d'])
         play([56, 56.5, 57, 57.5, 58, 58.25, 58.5, 58.75][-left:], CARD, '(id)=>__g.cards.tap(id,-1)'); st['dot'] = None; until(60 - .001)
         for _ in range(400):
             ev('()=>__step(40)')
@@ -89,12 +91,18 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600); quiet(500, 300); ev("()=>{__g.sfx.box.mouth=()=>__mouth('unicorn',48,window.__music||0)}")
         while st['n'] < last: ev('(t)=>{window.__music=t}', music()); frame(flash=max(0, .7 - (beat() - 60) * 2.4))
     if SCENE == 'choir':
+        k, many = [int(x) for x in os.environ.get('PART', '1/1').split('/')]; a, z = first + (last - first) * (k - 1) // many, first + (last - first) * k // many
         pg.goto(BASE + '/empty'); pg.set_content('<body style="margin:0;background:#3a2fc4;overflow:hidden"><style>.toy-canvas{position:absolute;inset:0;width:100%;height:100%}</style><div id="h" style="position:absolute;inset:0"></div></body>')
         pg.add_script_tag(path=f'{OUT}/choir.js'); pg.add_script_tag(path=f'{HERE}/overlay30.js'); ev('([w,f])=>__overlay(w,f)', [WIDE, T.get('font', 'Baloo')]); ev("(t)=>__beginChoir(document.getElementById('h'),t)", not WIDE); pg.wait_for_timeout(500)
         if WIDE: ev("()=>{const s=document.createElement('style');s.textContent='#ov .cap{top:17% !important;width:auto !important;left:36px !important}#ov .cap span{white-space:nowrap}';document.head.appendChild(s)}")
+        else: ev("()=>{const s=document.createElement('style');s.textContent='#ov .cap{top:30px !important}';document.head.appendChild(s)}")
         words(T['c2'])
         ev('()=>{window.__step=()=>{}}'); ev('([a,s])=>{for(let x=a;x<s;x+=1/60)__choir.to(x,0)}', [(FROM - 3) * B, FROM * B])
-        while st['n'] < last:
-            u = (st['n'] - first) / (last - first); ev('([s,u])=>__choir.to(s,u)', [music(), u]); frame(flash=max(0, .8 - (beat() - FROM) * 2.4))
+        ev('()=>__choir.blind(true)')
+        while st['n'] < z:
+            if st['n'] == a: ev('()=>__choir.blind(false)')
+            ev('([s,u])=>__choir.to(s,u)', [music(), (st['n'] - first) / (last - first)])
+            if st['n'] < a: st['n'] += 1
+            else: frame(flash=max(0, .8 - (beat() - FROM) * 2.4))
     if ff: ff.stdin.close(); ff.wait()
     json.dump(taps, open(f'{OUT}/taps-{TAG}.json', 'w')); print(TAG, 'pictures', st['n'] - first, 'in', round(time.time() - t0), 's', er[:3]); b.close()

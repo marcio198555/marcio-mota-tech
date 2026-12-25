@@ -11,9 +11,9 @@ const WIDE: readonly Spot[] = [
   ['frog', -3.35, 0.45, 0.98], ['heart', -1.72, 0.75, 1], ['fox', 0, 1.0, 1.12], ['penguin', 1.75, 0.75, 1], ['catface', 3.4, 0.45, 0.98], ['bee', -2.5, -3.2, 0.62, 1.72], ['rocket', 2.75, -3.4, 0.6, 1.66],
 ];
 const TALL: readonly Spot[] = [
-  ['whale', -1.95, -3.6, 0.95], ['lion', 0.05, -3.8, 1], ['unicorn', 2.0, -3.6, 0.95],
-  ['panda', -1.95, -1.3, 0.95], ['fox', 0, -1.1, 1.08], ['penguin', 1.95, -1.3, 0.95],
-  ['frog', -1.9, 1.05, 0.9], ['heart', 0, 1.3, 0.95], ['catface', 1.9, 1.05, 0.9], ['bee', -1.05, -3.2, 0.52, 2.25], ['rocket', 1.1, -3.9, 0.5, 2.2],
+  ['whale', -1.95, -4.5, 1.02], ['lion', 0.05, -4.7, 1.08], ['unicorn', 2.0, -4.5, 1.02],
+  ['panda', -1.85, -1.75, 1], ['fox', 0, -1.55, 1.1], ['penguin', 1.85, -1.75, 1],
+  ['frog', -1.72, 1.05, 0.92], ['heart', 0, 1.3, 0.97], ['catface', 1.72, 1.05, 0.92], ['bee', -1.25, -4.4, 0.52, 2.3], ['rocket', 1.25, -4.9, 0.5, 2.25],
 ];
 
 async function begin(host: HTMLElement, tall: boolean): Promise<void> {
@@ -45,6 +45,11 @@ async function begin(host: HTMLElement, tall: boolean): Promise<void> {
   });
   (window as unknown as { __choir: unknown }).__choir = {
     show,
+    /** Goes on without drawing (another machine films that part). */
+    blind(on: boolean): void {
+      const real = Object.getPrototypeOf(stage).ready as () => boolean;
+      stage.ready = on ? () => false : () => real.call(stage);
+    },
     /** Goes on to this second of the film and draws. `u`: how far the scene is, 0 to 1. */
     to(sec: number, u: number): void {
       const dt = Math.max(0.0001, sec - t);
@@ -62,7 +67,7 @@ async function begin(host: HTMLElement, tall: boolean): Promise<void> {
       const e = u * u * (3 - 2 * u);
       const h = show.height;
       show.shot = tall
-        ? { at: [0, 0.35, -1.3], far: 13 - 1.1 * e, pitch: 0.56 - 0.06 * e, x: show.width / 2 + show.width * 0.012 * Math.sin(sec * 0.9), y: h * 0.605, px: (show.width / 6.35) * (1 + 0.05 * e) }
+        ? { at: [0, 0.3, -1.6], far: 13 - 1.1 * e, pitch: 0.62 - 0.06 * e, x: show.width / 2 + show.width * 0.012 * Math.sin(sec * 0.9), y: h * 0.615, px: (show.width / 5.85) * (1 + 0.05 * e) }
         : { at: [0, 0.1, -0.8], far: 11.5 - 1.2 * e, pitch: 0.4 - 0.05 * e, x: show.width / 2 + show.width * 0.01 * Math.sin(sec * 0.9), y: h * 0.62, px: (h / 5.75) * (1 + 0.06 * e) };
       show.step(dt);
     },

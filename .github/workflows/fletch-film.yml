@@ -1,0 +1,78 @@
+name: fletch-film
+# Films the trailer of the game from the real game, picture by picture, several machines side by side (tools/film).
+# The finished trailer goes to the branch "fletch-film-<run number>" as one commit.
+on:
+  push:
+    branches: [fletch-film]
+permissions:
+  contents: write
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shape: [h, v]
+        scene: [heart, fox, card, choir 1/4, choir 2/4, choir 3/4, choir 4/4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools and game
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q playwright pillow numpy
+          (cd game && npm ci --silent) && bash game/build.sh
+      - name: Film
+        env: { OUT: out, CHANNEL: chrome }
+        run: |
+          set -- ${{ matrix.scene }}
+          source tools/film/size.env
+          [ "${{ matrix.shape }}" = h ] && export SHARP=$SHARP_H || export SHARP=$SHARP_V
+          if [ -n "${2:-}" ]; then export PART=$2; fi
+          python3 tools/film/film30.py $1 ${{ matrix.shape }}
+          mkdir send && cp out/*.mp4 out/taps*.json send/
+          echo "name=$(echo '${{ matrix.scene }}-${{ matrix.shape }}' | tr ' /' '--')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ env.name }}", path: send, retention-days: 2, compression-level: 0 }
+  join:
+    needs: scene
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - name: Tools, game, lands, key art
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q playwright pillow numpy opencv-python-headless
+          (cd game && npm ci --silent) && bash game/build.sh
+          mkdir -p out lands art && cp got/*/*.mp4 out/
+          source tools/film/size.env
+          git fetch -q --depth 1 origin fletch-renders-$RUN_LANDS && git archive FETCH_HEAD | tar -x -C lands
+          git fetch -q --depth 1 origin fletch-renders-$RUN_KEYART && git archive FETCH_HEAD | tar -x -C art
+          cp tools/film/logo.png art/
+      - name: Music, worlds, ending, everything together
+        env: { OUT: out, LANDS: lands, ART: art, CHANNEL: chrome }
+        run: |
+          source tools/film/size.env
+          python3 tools/film/stems.py && python3 tools/film/mix.py
+          mkdir -p res
+          for s in h v; do
+            [ $s = h ] && export SCALE=$SCALE_H || export SCALE=$SCALE_V
+            python3 tools/film/compose.py worlds $s && python3 tools/film/compose.py end $s && python3 tools/film/join.py $s res/fletch-3-$s.mp4 || echo "$s failed" >> res/REPORT.txt
+          done
+          cp out/music.wav res/; ls -la out res | tee -a res/REPORT.txt
+      - name: Push
+        if: always()
+        run: |
+          cd res && git init -q -b fletch-film-${GITHUB_RUN_NUMBER} . && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -q -m "Film ${GITHUB_RUN_ID} of ${GITHUB_SHA}" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fletch-film-${GITHUB_RUN_NUMBER}
