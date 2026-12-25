@@ -289,7 +289,7 @@ export class PictureMode {
       html,
       lines,
       actions,
-      cls: 'pic-sheet pic-win',
+      cls: 'pic-sheet pic-win' + (pageFull ? ' full-page' : ''),
       onDismiss: () => this.h.home(),
     });
   }

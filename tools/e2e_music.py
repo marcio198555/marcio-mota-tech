@@ -75,6 +75,9 @@ def main():
         page.wait_for_function("performance.getEntriesByType('resource').some((e) => e.name.includes('/sound/'))", timeout=9000)
         t = ev("[performance.getEntriesByName('first-contentful-paint')[0].startTime, performance.getEntriesByType('resource').find((e) => e.name.includes('/sound/')).startTime]")
         check(t[1] - t[0] > 500, 'the recordings come %.1f s after the first board' % ((t[1] - t[0]) / 1000))
+        check(ev("__g.play.kind === 'picture' && __g.play.n === 1 && __g.play.tune.tune.id") == 'twinkle', 'the first board of all, the heart, plays Twinkle')
+        ev("__g.begin('level', 1, 0)")
+        page.wait_for_timeout(500)
         check(ev("__g.play.n") == 1 and page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'level 1 has a line of notes for a progress bar')
         check(ev("__g.play.tune.tune.id") == 'row' and ev("__g.play.tune.from.length") == 6, 'an English phone opens the game with Row, Row, Row Your Boat')
         ev("() => { __g.unlock(); __g.sfx.box.heard = []; }")
@@ -86,6 +89,7 @@ def main():
         for lang, song in (('fr-FR', 'clair'), ('ja-JP', 'sakura'), ('es-ES', 'jacques')):
             c, page = game(lang=lang)
             page.wait_for_function("__g.play && __g.play.tune")
+            page.evaluate("__g.begin('level', 1, 0)")
             check(page.evaluate("__g.play.tune.tune.id") == song, 'a phone in %s: %s' % (lang, song))
             c.close()
 

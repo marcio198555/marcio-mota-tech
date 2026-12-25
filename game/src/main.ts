@@ -1596,7 +1596,8 @@ class Game {
     this.strip.show({
       stars: r ? r.stars : -1,
       gain: r ? r.gain : '',
-      text: `${name} · ${clock(r ? r.secs : Math.max(0, Math.round((Date.now() - p.start) / 1000)))}`,
+      name: name ?? '',
+      time: clock(r ? r.secs : Math.max(0, Math.round((Date.now() - p.start) / 1000))),
       actions,
       resume: ms ? undefined : { id: 'resume', icon: ICON.play, label: t('rush.quit.stay'), run: () => this.click(() => this.goAhead(p, true)) },
     }, ms);

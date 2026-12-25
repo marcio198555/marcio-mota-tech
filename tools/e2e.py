@@ -44,6 +44,8 @@ def main():
         ev = page.evaluate
         # 2.0 PLAY: this suite checks the classic game; padlocks, mystery arrows and bombs are tested in tools/e2e_play.py.
         ev("__g.store.data.settings.special = false")
+        # 3.0: and its player leaves the heart for later (else it comes by itself after level 1: see tools/e2e_flow.py, tools/e2e_pictures.py).
+        ev("__g.store.data.seen.picAsk = true")
 
         def tap_arrow(aid, tail=False):
             x, y = ev(BODY_XY if tail else HEAD_XY, aid)
