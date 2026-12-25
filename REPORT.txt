@@ -1,0 +1,4 @@
+lagoon-day-still: 1 of 1
+lagoon-night-still: 1 of 1
+meadow-day-still: 1 of 1
+meadow-night-still: 1 of 1
