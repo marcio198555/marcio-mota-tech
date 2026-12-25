@@ -5,10 +5,10 @@ import { NEAR_PX, UNSURE_PX, chooseTap } from '../src/taps';
 import type { TapCandidate } from '../src/taps';
 import { Sfx } from '../src/audio';
 import { Engine, moodOf } from '../src/music';
-import { arrange, homeOf, read, scoreOfLevel, tuneOfDay } from '../src/tunes';
+import { TUNES, arrange, homeOf, read, tuneOfDay } from '../src/tunes';
 import type { Score } from '../src/tunes';
-import { WORLDS, firstLevel, themeOf } from '../src/worlds';
-import { makeDaily, makeLevel, dayIndex } from '../src/levels';
+import { WORLDS } from '../src/worlds';
+import { makeDaily, dayIndex } from '../src/levels';
 import { winterDay } from '../src/season';
 import { ADS_AFTER_WINS, ADS_GAP_MS, BORN_3, CONSENT_AFTER_WINS, HEART, adDue, adsMayWake, comesNext, mayAsk, pointsAt, startsOnHeart } from '../src/flow';
 import { needLevel } from '../src/pictures';
@@ -175,7 +175,7 @@ const check = (ok: boolean, msg: string) => {
     check(n === 0, `${name}: the small sounds keep to the key of ${score.tune.id} (${names(own)})`);
     tuned.push(`| ${name} | ${score.tune.id} | ${NAMES[home]}${score.tune.key.endsWith('m') ? ' minor' : ''} | ${names(bed)} | ${names(own)} | ${n} |`);
   };
-  for (let w = 1; w <= WORLDS.length; w++) withTune('world ' + w, scoreOfLevel(firstLevel(w), themeOf(w).id, makeLevel(firstLevel(w)).arrows.length));
+  for (const t of TUNES) withTune('levels, pictures, dailies', arrange(t, 20));
   // Winter boards end on the last note of their carol, with melodies.
   let winter = 0;
   const seen = new Set<string>();
@@ -194,7 +194,7 @@ const check = (ok: boolean, msg: string) => {
     if (!seen.has(tune.id)) withTune('winter ' + l.shape, s);
     seen.add(tune.id);
   }
-  check(winter >= 14 && seen.size === 3, `winter boards (${winter}) play three carols (${[...seen].join(', ')})`);
+  check(winter >= 14 && seen.size === 4, `winter boards (${winter}) play three carols and the song of the new year (${[...seen].join(', ')})`);
   if (process.env.TABLE) console.log(['Melodies off', '', ...table, '', 'Melodies on', '', ...tuned].join('\n'));
 }
 

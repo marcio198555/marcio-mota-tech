@@ -120,9 +120,10 @@ for (let i = 0; i < PAGE_COUNT; i++) {
 }
 
 // ---- unlocking and album -----------------------------------------------------------------------------
-check([1, 2, 3, 4, 5, 6, 60].map(needLevel).join() === '3,5,7,9,12,15,177', 'pictures open at levels 3, 5, 7, 9, 12, 15... 177');
-check(unlockedCount(2) === 0 && unlockedCount(3) === 1 && unlockedCount(6) === 2 && unlockedCount(177) === 60 && unlockedCount(999) === 60, 'number of open pictures by level');
-check(openedBetween(2, 3) === 1 && openedBetween(3, 4) === 0 && openedBetween(11, 12) === 5 && openedBetween(30, 30) === 0, 'which win opens a picture');
+// 3.0: the heart is the first board of all: it is open from the start.
+check([1, 2, 3, 4, 5, 6, 60].map(needLevel).join() === '1,5,7,9,12,15,177', 'the heart is open from the start, the others at levels 5, 7, 9, 12, 15... 177');
+check(unlockedCount(1) === 1 && unlockedCount(4) === 1 && unlockedCount(6) === 2 && unlockedCount(177) === 60 && unlockedCount(999) === 60, 'number of open pictures by level');
+check(openedBetween(2, 3) === 0 && openedBetween(3, 4) === 0 && openedBetween(11, 12) === 5 && openedBetween(30, 30) === 0, 'which win opens a picture');
 {
   const s = mergeSave({ level: 9, stars: { '1': 3 }, pics: { '1': 2, '7': 3 } } as Partial<Save>);
   check(painted(s) === 2, 'a picture got from a friend counts');
