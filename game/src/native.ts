@@ -217,6 +217,18 @@ export class Native {
     }
   }
 
+  /** 3.0: the phone taps along with the notes of an arrow: `at` in milliseconds from now, the first one stronger. */
+  beat(at: readonly number[]): void {
+    if (!this.hapticsOn || !at.length) return;
+    const list = at.slice(0, 8).map((x) => Math.max(0, Math.min(1500, Math.round(x))));
+    try {
+      if (this.bridge) this.bridge.haptic(`beat:${list.join(',')}`);
+      else if (navigator.vibrate) navigator.vibrate(list.flatMap((x, i) => (i ? [Math.max(0, x - list[i - 1] - 6), 6] : [9])));
+    } catch {
+      /* no vibration: fine */
+    }
+  }
+
   openUrl(url: string): void {
     try {
       if (this.bridge) this.bridge.openUrl(url);

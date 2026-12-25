@@ -48,6 +48,30 @@ html[data-theme='light'] .bd-veil,
 html[data-theme='light'] .backdrop.at-home .bd-veil {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.08) 24%, rgba(255, 255, 255, 0.08) 74%, rgba(255, 255, 255, 0.4));
 }
+/* 3.0: the film that opens a new world, in the same place as the picture it ends on; the bars wait until it is over */
+.bd-film {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.bd-film.on {
+  opacity: 1;
+}
+.bd-veil {
+  transition: opacity 0.5s;
+}
+.backdrop.filming .bd-veil {
+  opacity: 0;
+}
+.bd-deep {
+  transition: opacity 0.6s;
+}
 /* a new world: its name over its landscape */
 .arrive {
   position: absolute;
@@ -105,6 +129,27 @@ html[data-theme='light'] .arrive small {
 html[data-theme='light'] .arrive b {
   color: #1d2850;
   text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+/* 3.0: over the film of a world: only the words, near the top, with a soft edge */
+.arrive.over-film {
+  top: calc(13% + env(safe-area-inset-top, 0px));
+}
+.arrive.over-film .ar-emoji {
+  display: none;
+}
+.arrive.over-film small,
+.arrive.over-film b,
+html[data-theme='light'] .arrive.over-film small,
+html[data-theme='light'] .arrive.over-film b {
+  color: #fffaf0;
+  text-shadow: 0 2px 0 rgba(20, 24, 66, 0.5), 0 3px 18px rgba(3, 5, 18, 0.55);
+}
+.arrive.over-film.on > * {
+  animation-delay: 0.45s;
+}
+html[data-film] .hud {
+  opacity: 0;
+  pointer-events: none;
 }
 @keyframes arrive {
   from {

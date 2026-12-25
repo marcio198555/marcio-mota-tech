@@ -484,14 +484,21 @@ export class BoardView {
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
+  /** 3.0: a board that waits for the name (or the film) of its world comes in now. */
+  hurry(): void {
+    const now = performance.now();
+    if (this.introT0 <= now + 60) return;
+    this.introT0 = now;
+    this.deaf = now + 330;
+    this.invalidate();
+  }
+
   private down(e: PointerEvent): void {
     const now = performance.now();
     if (this.introT0 > now + 60) {
       // 2.1: the name of a new world is up: a touch brings the board in at once.
-      this.introT0 = now;
-      this.deaf = now + 330;
+      this.hurry();
       this.onHurry();
-      this.invalidate();
       return;
     }
     if (now < this.deaf) return;
