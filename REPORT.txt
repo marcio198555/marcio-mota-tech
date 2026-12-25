@@ -1,0 +1,39 @@
+out:
+total 365112
+drwxr-xr-x  2 runner runner     4096 Dec 25 23:06 .
+drwxr-xr-x 16 runner runner     4096 Dec 25 23:00 ..
+-rw-r--r--  1 runner runner 12635400 Dec 25 23:00 band.npy
+-rw-r--r--  1 runner runner  7385272 Dec 25 22:59 card-en-h.mp4
+-rw-r--r--  1 runner runner  3879842 Dec 25 22:59 card-en-v.mp4
+-rw-r--r--  1 runner runner  8346701 Dec 25 22:59 choir-en-h-1.mp4
+-rw-r--r--  1 runner runner  7516752 Dec 25 22:59 choir-en-h-2.mp4
+-rw-r--r--  1 runner runner  8976859 Dec 25 22:59 choir-en-h-3.mp4
+-rw-r--r--  1 runner runner  7871175 Dec 25 22:59 choir-en-h-4.mp4
+-rw-r--r--  1 runner runner  3879340 Dec 25 22:59 choir-en-v-1.mp4
+-rw-r--r--  1 runner runner  3454270 Dec 25 22:59 choir-en-v-2.mp4
+-rw-r--r--  1 runner runner  4266381 Dec 25 22:59 choir-en-v-3.mp4
+-rw-r--r--  1 runner runner  3705606 Dec 25 22:59 choir-en-v-4.mp4
+-rw-r--r--  1 runner runner 12635400 Dec 25 23:00 choir.npy
+-rw-r--r--  1 runner runner 21392285 Dec 25 23:02 end-en-h.mp4
+-rw-r--r--  1 runner runner 10290374 Dec 25 23:06 end-en-v.mp4
+-rw-r--r--  1 runner runner 36011012 Dec 25 22:59 fox-en-h.mp4
+-rw-r--r--  1 runner runner 19292480 Dec 25 22:59 fox-en-v.mp4
+-rw-r--r--  1 runner runner 42405564 Dec 25 22:59 heart-en-h.mp4
+-rw-r--r--  1 runner runner 20977477 Dec 25 22:59 heart-en-v.mp4
+-rw-r--r--  1 runner runner 12635400 Dec 25 23:00 lead.npy
+-rw-r--r--  1 runner runner      706 Dec 25 23:02 list-h.txt
+-rw-r--r--  1 runner runner      706 Dec 25 23:06 list-v.txt
+-rw-r--r--  1 runner runner    46387 Dec 25 23:00 music.js
+-rw-r--r--  1 runner runner  6317714 Dec 25 23:00 music.wav
+-rw-r--r--  1 runner runner  6317680 Dec 25 23:00 raw.wav
+-rw-r--r--  1 runner runner 76824519 Dec 25 23:01 worlds-en-h.mp4
+-rw-r--r--  1 runner runner 36747297 Dec 25 23:06 worlds-en-v.mp4
+
+res:
+total 114180
+drwxr-xr-x  2 runner runner     4096 Dec 25 23:08 .
+drwxr-xr-x 16 runner runner     4096 Dec 25 23:00 ..
+-rw-r--r--  1 runner runner        0 Dec 25 23:08 REPORT.txt
+-rw-r--r--  1 runner runner 70121655 Dec 25 23:06 fletch-3-h.mp4
+-rw-r--r--  1 runner runner 40467845 Dec 25 23:08 fletch-3-v.mp4
+-rw-r--r--  1 runner runner  6317714 Dec 25 23:08 music.wav
