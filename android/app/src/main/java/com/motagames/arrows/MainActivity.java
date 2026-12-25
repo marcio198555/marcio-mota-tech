@@ -274,7 +274,11 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             return null;
         }
         String path = uri.getPath();
-        String code = path != null && path.startsWith("/play") ? uri.getQueryParameter("c") : null;
+        if (path == null || !path.startsWith("/play")) return null;
+        // 3.0: a musical card (game/src/cards.ts): the page reads "card=<code>" like the address of the browser.
+        String card = uri.getQueryParameter("card");
+        if (card != null && card.matches("[A-Za-z0-9_-]{8,80}")) return "card=" + card;
+        String code = uri.getQueryParameter("c");
         if (code == null) return null;
         Matcher m = LINK_CODE.matcher(code);
         return m.lookingAt() ? m.group() : "none";

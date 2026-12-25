@@ -640,6 +640,9 @@ html[data-theme='light'] .home .hero::before {
   .home .ribbon {
     display: none;
   }
+  .home .brand h1.logo img {
+    width: min(40vw, 150px);
+  }
 }
 /* the face of a world, round */
 .w-face {

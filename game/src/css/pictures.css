@@ -610,6 +610,10 @@ html[data-theme='light'] .hc-day {
   top: 16px;
   right: 16px;
 }
+html[dir='rtl'] .hcard .dot {
+  right: auto;
+  left: 16px;
+}
 .home .card-btn {
   border-color: transparent;
 }
