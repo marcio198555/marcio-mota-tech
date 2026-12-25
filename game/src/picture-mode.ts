@@ -213,16 +213,15 @@ export class PictureMode {
   }
 
   /**
-   * 3.0: the phone taps along while the toy sings: `at` in ms from now. native.beat() (branch f4-worlds) takes at most
+   * 3.0: the phone taps along while the toy sings: `at` in ms from now. native.beat() takes at most
    * eight notes within 1.5 s, so the song goes there in handfuls.
    */
   private tapAlong(at: number[], later: (run: () => void, after: number) => void): void {
-    const native = this.h.native as unknown as { beat?: (at: readonly number[]) => void };
-    if (!native.beat) return;
+    const { native } = this.h;
     let hand: number[] = [];
     const send = () => {
       const notes = hand;
-      if (notes.length) later(() => native.beat?.(notes.map((x) => x - notes[0])), notes[0]);
+      if (notes.length) later(() => native.beat(notes.map((x) => x - notes[0])), notes[0]);
       hand = [];
     };
     for (const x of at) {
