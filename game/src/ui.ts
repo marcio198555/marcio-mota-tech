@@ -18,6 +18,8 @@ export interface ModalAction {
   icon?: string;
   /** Leaves the dialog open (e.g. sharing from the win screen). */
   keepOpen?: boolean;
+  /** 3.0: one of a few small buttons side by side, the icon above its word. */
+  tile?: boolean;
   run: () => void;
 }
 
@@ -61,6 +63,8 @@ export interface Handlers {
   /** Plays a past daily challenge from the calendar (day index). */
   playPastDay(day: number): void;
   change(patch: Partial<Settings>): void;
+  /** 3.0: the switch for the sound around the head is on. */
+  space(): boolean;
   howTo(): void;
   privacy(e: Event): void;
   reset(): void;
@@ -328,6 +332,7 @@ export class UI {
     ${toggle('s-sound', t('settings.sound'), s.sound)}
     ${toggle('s-music', t('settings.music'), s.music !== false)}
     <label class="rowi"><span>${esc(t('settings.melodies'))}<small class="hint">${esc(t('settings.melodies.hint'))}</small></span><input type="checkbox" id="s-melodies" ${s.melodies !== false ? 'checked' : ''}><i class="sw"></i></label>
+    <label class="rowi"><span>${esc(t('settings.space'))}<small class="hint">${esc(t('settings.space.hint'))}</small></span><input type="checkbox" id="s-space" ${this.h.space() ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
@@ -335,7 +340,7 @@ export class UI {
     ${toggle('s-praise', t('journey.settings.praise'), s.praise !== false)}
   </div>
   <div class="group">
-    ${seg('s-theme', t('settings.theme'), [['dark', t('settings.theme.dark')], ['light', t('settings.theme.light')]], s.theme)}
+    ${seg('s-theme', t('settings.theme'), [['clock', t('settings.theme.clock')], ['light', t('settings.theme.light')], ['dark', t('settings.theme.dark')]], s.clock ? 'clock' : s.theme)}
     ${seg('s-colors', t('settings.colors'), [['dir', t('settings.colors.dir')], ['mono', t('settings.colors.mono')]], s.colors)}
     <div class="rowi col"><span>${esc(t('settings.palette'))} <b class="star-total">★ ${stars}</b></span><div class="pals" id="s-pal">${pals}</div></div>
     <label class="rowi"><span>${esc(t('settings.language'))}</span><select id="s-lang">${langs
@@ -362,7 +367,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
-    for (const k of ['music', 'melodies', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music; 3.0: melodies
+    for (const k of ['music', 'melodies', 'space', 'special', 'effects', 'praise'] as const) { // 2.0.1 DYNAMIC: music; 3.0: melodies
       $<HTMLInputElement>(el, '#s-' + k).addEventListener('change', (e) =>
         this.h.change({ [k]: (e.target as HTMLInputElement).checked } as Partial<Settings>),
       );
@@ -370,12 +375,16 @@ export class UI {
     $<HTMLInputElement>(el, '#s-haptics').addEventListener('change', (e) =>
       this.h.change({ haptics: (e.target as HTMLInputElement).checked }),
     );
-    const segBind = (id: string, key: 'theme' | 'colors') =>
+    const segBind = (id: string, key: 'colors') =>
       $(el, id).addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest('[data-v]') as HTMLElement | null;
         if (b) this.h.change({ [key]: b.dataset.v } as Partial<Settings>);
       });
-    segBind('#s-theme', 'theme');
+    $(el, '#s-theme').addEventListener('click', (e) => {
+      const v = ((e.target as HTMLElement).closest('[data-v]') as HTMLElement | null)?.dataset.v;
+      if (v === 'clock') this.h.change({ clock: true });
+      else if (v === 'dark' || v === 'light') this.h.change({ clock: false, theme: v });
+    });
     segBind('#s-colors', 'colors');
     $(el, '#s-pal').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-p]') as HTMLButtonElement | null;
@@ -463,15 +472,15 @@ export class UI {
   }
 
   /** 2.1: a new world: its name over its landscape, before the board comes in. Goes away by itself; a touch goes through. */
-  arrive(line: string, name: string, emoji: string): void {
+  arrive(line: string, name: string, emoji: string, film = 0): void {
     const box = $(this.root, '#arrive');
     window.clearTimeout(this.arriveTimer);
     box.innerHTML = '<span class="ar-emoji"></span><small></small><b></b>';
     (box.children[0] as HTMLElement).textContent = emoji;
     (box.children[1] as HTMLElement).textContent = line;
     (box.children[2] as HTMLElement).textContent = name;
-    box.className = 'arrive on';
-    this.arriveTimer = window.setTimeout(() => this.arrived(), ARRIVE_MS);
+    box.className = film ? 'arrive on over-film' : 'arrive on';
+    this.arriveTimer = window.setTimeout(() => this.arrived(), film || ARRIVE_MS);
   }
 
   /** Takes the name of the world away. */
@@ -532,10 +541,10 @@ export class UI {
     sheet.innerHTML = `${stars}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
       o.html ?? ''}${
       o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨|🖼|🎁)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
-    }<div class="actions">${o.actions
+    }<div class="actions${o.actions.some((a) => a.tile) ? ' has-tiles' : ''}">${o.actions
       .map(
         (a, i) =>
-          `<button data-i="${i}" class="mbtn ${a.kind ?? 'ghost'}">${a.icon ?? ''}<span>${esc(a.label)}</span></button>`,
+          `<button data-i="${i}" class="mbtn ${a.kind ?? 'ghost'}${a.tile ? ' tile' : ''}">${a.icon ?? ''}<span>${esc(a.label)}</span></button>`,
       )
       .join('')}</div>`;
     sheet.querySelectorAll('[data-i]').forEach((b) =>

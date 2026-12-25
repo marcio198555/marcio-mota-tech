@@ -1,0 +1,7 @@
+{
+  "name": "fletch-toy-tools",
+  "private": true,
+  "type": "module",
+  "description": "Simplifies the meshes of the clay toys (export.py calls simplify.mjs)",
+  "dependencies": { "meshoptimizer": "1.3.0" }
+}

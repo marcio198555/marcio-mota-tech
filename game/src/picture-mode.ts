@@ -21,8 +21,13 @@ import type { Native } from './native';
 import { newlyUnlocked } from './palettes';
 import { pictureCard } from './picture-card';
 import { PICTURE_COUNT, RESERVE_COUNT, makePicture, needLevel, niceMove, pageIds, picture } from './pictures';
+import type { Picture } from './pictures';
 import type { Progress } from './progress';
 import type { Settings, Store } from './store';
+import { sceneryUrl } from './scenery'; // 3.0
+import { WakeUp } from './toy-wake'; // 3.0
+import { closing } from './tunes'; // 3.0
+import { themeOf, worldOf } from './worlds'; // 3.0
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
 import type { Arrow, Level } from './types';
@@ -73,10 +78,13 @@ export class PictureMode {
   /** The picture whose finale is on screen: a tap goes straight to the dialog. */
   private hurry: (() => void) | null = null;
   readonly demo: PictureDemo;
+  /** 3.0: the clay toy that wakes up out of a finished picture. */
+  readonly toy: WakeUp;
 
   constructor(host: PicHost) {
     this.h = host;
     this.demo = new PictureDemo(host.view);
+    this.toy = new WakeUp(host.ui.canvas.parentElement as HTMLElement);
     host.ui.canvas.addEventListener('pointerup', () => this.hurry && this.hurry());
   }
 
@@ -87,6 +95,13 @@ export class PictureMode {
     if (id < 1 || !picture(id)) return false;
     this.h.begin(id);
     return true;
+  }
+
+  /** 3.0: a board begins (0: not a picture): the toy of the last one goes, the next one is loaded. */
+  begun(id: number): void {
+    this.toy.leave();
+    const mode = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    this.toy.prepare(picture(id)?.key ?? '', sceneryUrl(themeOf(worldOf(this.h.store.data.level)).id, mode), mode === 'dark');
   }
 
   /** The last arrow is out: everything is counted at once, then the finale plays, then the dialog. */
@@ -125,7 +140,9 @@ export class PictureMode {
     const got = earned(s);
     for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.h.trophyName(tr) }));
 
-    const times = view.finishPicture();
+    const toy = this.toy.ready(picture(id)?.key ?? ''); // 3.0: else the finale of 2.1
+    const times = view.finishPicture(toy);
+    if (toy) return this.wake(p, stars, secs, lines, unlocked.length ? unlocked[unlocked.length - 1].id : '', pageFull, review, times);
     // 3.0: while the picture appears, the toy sings the closing phrase; its last note opens the dialog.
     const song = p.tune ? sfx.box.close(times.close / 1000, throatOf(picture(id)?.key ?? '')) : null;
     const later = (run: () => void, after: number) => window.setTimeout(() => this.h.current() === p && run(), after);
@@ -167,6 +184,71 @@ export class PictureMode {
     }, times.crisp + 350);
   }
 
+  /**
+   * 3.0: the phone taps along while the toy sings: `at` in ms from now. native.beat() takes at most
+   * eight notes within 1.5 s, so the song goes there in handfuls.
+   */
+  private tapAlong(at: number[], later: (run: () => void, after: number) => void): void {
+    const { native } = this.h;
+    let hand: number[] = [];
+    const send = () => {
+      const notes = hand;
+      if (notes.length) later(() => native.beat(notes.map((x) => x - notes[0])), notes[0]);
+      hand = [];
+    };
+    for (const x of at) {
+      if (hand.length && (hand.length >= 8 || x - hand[0] > 1400)) send();
+      hand.push(x);
+    }
+    send();
+  }
+
+  /** 3.0: the tiles have closed up: the toy swells out of them, lands, sings the closing phrase; the dialog comes under it. */
+  private wake(p: PicPlay, stars: number, secs: number, lines: string[], palette: string, pageFull: boolean, review: boolean, times: { close: number; crisp: number }): void {
+    const { sfx, view, native, store } = this.h;
+    const here = () => this.h.current() === p;
+    const later = (run: () => void, after: number) => window.setTimeout(() => here() && run(), after);
+    let shown = false;
+    const dialog = () => {
+      if (shown || !here()) return;
+      shown = true;
+      this.hurry = null;
+      this.dialog(p, stars, secs, lines, palette, pageFull);
+      if (pageFull && p.tune) sfx.box.cheer(0.9);
+      if (review)
+        later(() => {
+          if (!this.h.ui.modalOpen) return;
+          store.data.seen.review++;
+          store.save();
+          native.review();
+        }, 2600);
+    };
+    const skip = () => {
+      this.hurry = null;
+      this.toy.finish();
+      dialog();
+    };
+    later(() => sfx.sweep(), times.close);
+    later(() => {
+      const film = this.toy.start({
+        picture: picture(p.n) as Picture,
+        rect: view.pictureRect(),
+        mouth: () => sfx.box.mouth(),
+        alive: here,
+        onLand: () => native.haptic('win'),
+        onTap: skip,
+        onLeave: () => view.mark('toy-away', false),
+      });
+      view.mark('toy-away', true);
+      if (p.tune) {
+        const song = sfx.box.close(film.sing / 1000, throatOf(picture(p.n)?.key ?? ''));
+        this.tapAlong(closing(p.tune.tune).sounds.filter((x) => x.role === 'lead').map((x) => ((song ? song.start : film.sing / 1000) + x.at) * 1000), later);
+      } else sfx.picture();
+      later(dialog, film.sheet);
+      this.hurry = skip;
+    }, times.crisp);
+  }
+
   private dialog(p: PicPlay, stars: number, secs: number, lines: string[], palette: string, pageFull = false): void {
     const s = this.h.store.data;
     const id = p.n;
@@ -197,9 +279,10 @@ export class PictureMode {
       : { label: t('home.level', { n: s.level }), kind: 'primary', run: () => this.h.nextLevel() };
     const actions: ModalAction[] = [go];
     if (palette) actions.push({ label: t('win.try'), keepOpen: true, run: () => this.h.change({ palette }) });
-    actions.push(share);
-    if (CARDS) actions.push({ label: t('card.toy.send'), icon: ICON.gift, run: () => this.h.sendToy(picture(id)?.key ?? '') }); // 3.0
-    actions.push({ label: t('pic.album'), run: () => this.album() });
+    // 3.0: what else one can do stands side by side, small: the way on is the big button.
+    actions.push({ ...share, tile: true });
+    if (CARDS) actions.push({ label: t('card.toy.short'), icon: ICON.gift, tile: true, run: () => this.h.sendToy(picture(id)?.key ?? '') });
+    actions.push({ label: t('pic.album'), icon: ICON.grid, tile: true, run: () => this.album() });
     this.show({
       title: t('pic.win.title', { name: t('pic.name.' + (picture(id)?.key ?? '')) }),
       art: bigPicture(id),
@@ -222,6 +305,7 @@ export class PictureMode {
   show(o: ModalOptions): void {
     this.h.ui.modal(o);
     drawThumbs(this.h.ui.sheetEl);
+    this.toy.above(this.h.ui.sheetEl); // 3.0
   }
 
   share(id: number, stars: number, secs: number): void {
@@ -304,6 +388,13 @@ export class PictureMode {
       cls: 'pic-sheet',
       onDismiss: () => stop(),
     });
+    // 3.0: the toy itself, on a small stand; a tap makes it giggle and sing
+    this.toy.visit(key, {
+      mouth: () => this.h.sfx.box.mouth(),
+      alive: () => this.h.ui.modalOpen,
+      poked: () => !this.h.sfx.box.performing && (this.h.ui.sheetEl.querySelector('.tune-play') as HTMLElement | null)?.click(),
+    });
+    this.toy.above(this.h.ui.sheetEl);
     if (sings) stop = toySings(this.h.ui.sheetEl, key, this.h.sfx.box, (on) => this.h.quiet(on));
   }
 

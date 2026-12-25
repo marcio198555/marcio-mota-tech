@@ -698,7 +698,7 @@ export const LANGS: Record<string, { name: string; dict: Dict }> = {
 
 /** More languages can be added at run time (see locales.ts). */
 export function addLanguage(code: string, name: string, dict: Dict): void {
-  LANGS[code] = { name, dict: { ...STRINGS_MUSIC[code], ...dict } }; // 3.0: titles of the tunes
+  LANGS[code] = { name, dict: { ...STRINGS_MUSIC[code], ...STRINGS_FLOW[code], ...dict } }; // 3.0: titles of the tunes
 }
 
 let current = 'en';

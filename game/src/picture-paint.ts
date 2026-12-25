@@ -120,6 +120,8 @@ export class PicturePaint {
   private readonly hd: HTMLImageElement;
   /** The drawing was here in time for the finale. */
   private hdOn = false;
+  /** 3.0: a clay toy takes over: the picture stops at its closed tiles. */
+  private plain = false;
   private shine: HTMLCanvasElement | null = null;
   // sparks and confetti, in cells from the top left of the picture
   private readonly bx = new Float32Array(MAX_BITS);
@@ -207,7 +209,8 @@ export class PicturePaint {
    * The last arrow is out: cells no arrow covered fill in, then the picture closes up.
    * Returns when things happen, in ms from now, so that sounds and dialogs can follow.
    */
-  finish(now: number): { close: number; crisp: number; end: number } {
+  finish(now: number, plain = false): { close: number; crisp: number; end: number } {
+    this.plain = plain;
     this.calmEnd = calm();
     if (this.calmEnd) {
       for (let i = 0; i < this.all.length; i++) this.reveal(this.all[i], 0);
@@ -471,7 +474,7 @@ export class PicturePaint {
       this.burst = true;
       if (!this.calmEnd && since < 200) this.confetti();
     }
-    if (!this.hdOn && hdReady(this.hd) && (this.calmEnd || since < HD_AT)) this.hdOn = true;
+    if (!this.hdOn && !this.plain && hdReady(this.hd) && (this.calmEnd || since < HD_AT)) this.hdOn = true;
     const age = this.calmEnd ? NEVER : since - HD_AT;
     if (this.hdOn && age >= HD_MS * 0.4) {
       this.drawing(ctx, look, since, age);
@@ -491,7 +494,7 @@ export class PicturePaint {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.image, x0, y0, snap(cs * p.w), snap(cs * p.h));
     ctx.imageSmoothingEnabled = true;
-    if (this.calmEnd) return;
+    if (this.calmEnd || this.plain) return;
     if (this.hdOn) {
       if (age > 0) this.drawing(ctx, look, since, age);
       return;

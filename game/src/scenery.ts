@@ -2,10 +2,19 @@
 // files next to the page (assets/worlds/<id>.webp, <id>-day.webp for the light theme), loaded when a world
 // is shown; without them its colours stay.
 
+import { deepen, flatten } from './deep'; // 3.0
+import { FINE } from './films-list';
 import { lite } from './lite';
 
 export function sceneryUrl(id: string, mode: 'dark' | 'light'): string {
-  return `assets/worlds/${id}${mode === 'light' ? '-day' : ''}.webp`;
+  const name = `${id}${mode === 'light' ? '-day' : ''}`;
+  return `assets/worlds/${wide() && FINE.indexOf(name) >= 0 ? '4k/' : ''}${name}.webp`;
+}
+
+/** 3.0: this screen shows more than the 1080 pixels of the usual pictures, and the phone has memory for the 4K ones. */
+function wide(): boolean {
+  if (lite() || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 4) return false;
+  return Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1) > 1200;
 }
 
 /** Small picture of the ground of a world, for its card. */
@@ -23,6 +32,8 @@ export function showScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
     small(box, img, url);
     return;
   }
+  if (place === 'home') deepen(box, img, `${id}${mode === 'light' ? '-day' : ''}`, url); // 3.0
+  else flatten();
   if (img.dataset.url === url) return;
   img.dataset.url = url;
   img.classList.remove('on');

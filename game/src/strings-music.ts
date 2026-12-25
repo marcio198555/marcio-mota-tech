@@ -7,6 +7,9 @@ export const STRINGS_MUSIC: Record<string, Record<string, string>> = {
   en: {
     'settings.melodies': "Melodies",
     'settings.melodies.hint': "Every arrow plays the next note of a tune",
+    'settings.space': "8D sound",
+    'settings.space.hint': "With headphones, the music moves around you",
+    'space.on': "8D sound is on: the music moves around you",
     'tune.twinkle': "Twinkle, twinkle",
     'tune.joy': "Ode to Joy",
     'tune.elise': "Für Elise",
@@ -45,6 +48,9 @@ export const STRINGS_MUSIC: Record<string, Record<string, string>> = {
   fr: {
     'settings.melodies': "Mélodies",
     'settings.melodies.hint': "Chaque flèche joue la note suivante d'un air",
+    'settings.space': "Son 8D",
+    'settings.space.hint': "Avec des écouteurs, la musique tourne autour de toi",
+    'space.on': "Son 8D activé : la musique tourne autour de toi",
     'tune.twinkle': "Ah\u00a0! vous dirai-je, maman",
     'tune.joy': "L'Hymne à la joie",
     'tune.elise': "La Lettre à Élise",
