@@ -75,11 +75,17 @@ void gather(int nv, int dirs, const int *hitp, const float *hitw, const float *E
 #pragma omp parallel for schedule(static, 256)
   for (int i = 0; i < nv; i++) { float *H = out + k * i, sum = 1e-6f; memset(H, 0, k * 4); for (int d = 0; d < dirs; d++) { int e = hitp[i * dirs + d]; if (e < 0) continue; float w = hitw[i * dirs + d]; sum += w; for (int j = 0; j < k; j++) H[j] += w * E[e * k + j]; } for (int j = 0; j < k; j++) H[j] /= sum; }
 }
+// One look with the whole width of a lamp (w = half its size / distance): 1 = all of it is free, 0 = all of it hidden, else -1.
+static float wide(V a, V d, float w) {
+  float t = .012f; int q; for (int s = 0; s < 60 && t < 3.2f; s++) { float x = a.x + d.x * t, y = a.y + d.y * t, z = a.z + d.z * t, m = roughly(x, y, z), e = m > .16f ? m : scene(x, y, z, &q); if (e < -w * t) return 0; if (m > .16f ? m < w * t : e < w * t) { if (m > .16f) e = scene(x, y, z, &q); if (e < w * t) { for (; s < 60 && t < 3.2f; s++) { x = a.x + d.x * t; y = a.y + d.y * t; z = a.z + d.z * t; e = scene(x, y, z, &q); if (e < -w * t) return 0; t += mx(fabsf(e) * .8f, .02f); } return -1; } } t += mx((e - w * t) * .7f, .012f); }
+  return 1;
+}
 // Share of a square lamp that reaches every point, for n places of the lamp (the toy turns, the lamp stays). q = middles, e1, e2 = half sides; out[nv x n].
 void turns(const V *v, const V *g, int nv, const float *q, const float *e1, const float *e2, int n, int side, float *out) {
 #pragma omp parallel for schedule(dynamic, 64)
   for (int i = 0; i < nv; i++) { V m = g[i], a = outside(v[i], m), hit; int who; float *S = out + n * i;
-    for (int k = 0; k < n; k++) { const float *c = q + 3 * k, *x = e1 + 3 * k, *y = e2 + 3 * k; V d = {c[0] - a.x, c[1] - a.y, c[2] - a.z}; float r = 1 / len3(d.x, d.y, d.z); if ((d.x * m.x + d.y * m.y + d.z * m.z) * r < -.55f) { S[k] = -1; continue; } float A = 0, B = 0;
+    for (int k = 0; k < n; k++) { const float *c = q + 3 * k, *x = e1 + 3 * k, *y = e2 + 3 * k; V d = {c[0] - a.x, c[1] - a.y, c[2] - a.z}; float r = 1 / len3(d.x, d.y, d.z); if ((d.x * m.x + d.y * m.y + d.z * m.z) * r < -.55f) { S[k] = -1; continue; } float A = 0, B = 0, u0 = (d.x * m.x + d.y * m.y + d.z * m.z) * r, hw = sqrtf(x[0] * x[0] + x[1] * x[1] + x[2] * x[2] + y[0] * y[0] + y[1] * y[1] + y[2] * y[2]) * r;
+      if (u0 > hw + .06f) { V c0 = {d.x * r, d.y * r, d.z * r}; float all = wide(a, c0, hw); if (all >= 0) { S[k] = all; continue; } }
       for (int j = 0; j < side * side; j++) { float s = (j % side + .5f) / side * 2 - 1, t = (j / side + .5f) / side * 2 - 1; V w = {c[0] + x[0] * s + y[0] * t - a.x, c[1] + x[1] * s + y[1] * t - a.y, c[2] + x[2] * s + y[2] * t - a.z}; r = 1 / len3(w.x, w.y, w.z); w.x *= r; w.y *= r; w.z *= r; float u = m.x * w.x + m.y * w.y + m.z * w.z, b = mx(u, 0) + .02f;
         if (u < .06f) { w.x += m.x * (.06f - u); w.y += m.y * (.06f - u); w.z += m.z * (.06f - u); r = 1 / len3(w.x, w.y, w.z); w.x *= r; w.y *= r; w.z *= r; }   // a lamp behind the point: look along the horizon instead
         B += b; A += b * walk(a, w, 3.2f, .02f, &hit, &who); }

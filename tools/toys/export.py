@@ -1,9 +1,9 @@
-"""Toys for the game: python3 tools/toys/export.py [name ...] [--kit folder] [--verts 15000]
+"""Toys for the game: python3 tools/toys/export.py [name ...] [--kit folder] [--verts 15000] [--new = only what is missing]
 Writes game/assets/toys/<name>.bin (gzip: mesh, paints, baked light, shadow on the ground) and game/assets/toys/toys.json (bones, bounds, colours).
 Needs gcc, numpy and `npm ci` in this folder. --kit takes the toys (t_*.py, toykit.py) from another folder, e.g. where they are being sculpted.
 The game (game/src/toy-data.ts) unpacks what write() packs; the lamps below are those of studio.py and of game/src/toy3d.ts."""
 import ctypes, glob, gzip, importlib, json, os, subprocess, sys, tempfile, time, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); A = sys.argv[1:]
+HERE = os.path.dirname(os.path.abspath(__file__)); A = [a for a in sys.argv[1:] if a != '--new']
 def opt(n, d):
     if n in A: i = A.index(n); v = A[i + 1]; del A[i:i + 2]; return type(d)(v)
     return d
@@ -54,11 +54,11 @@ def paints(toy, m):
         if len(l['paint']) > 4: print(f'  {toy.name}: only 4 of the {len(l["paint"])} paints of a lump are kept')
     if len(rows) > 32: raise ValueError(f'{toy.name}: more than 32 different colours of lumps')
     return rows, np.array(where)[m['lump']], np.clip(d, -REACH, REACH)
-def simplify(v, t, att):
+def simplify(v, t, att, verts):
     with tempfile.TemporaryDirectory() as d:
         a, b = d + '/a', d + '/b'
         with open(a, 'wb') as f: f.write(np.array([len(v), len(t), att.shape[1]], 'i4').tobytes() + f4(v).tobytes() + f4(att).tobytes() + t.astype('u4').tobytes())
-        subprocess.check_call(['node', HERE + '/simplify.mjs', a, b, str(VERTS)]); r = open(b, 'rb').read()
+        subprocess.check_call(['node', HERE + '/simplify.mjs', a, b, str(verts)]); r = open(b, 'rb').read()
     nv, nt = np.frombuffer(r, 'i4', 2); return np.frombuffer(r, 'u4', nv, 12), np.frombuffer(r, 'u4', nt * 3, 12 + 4 * nv).reshape(-1, 3), np.frombuffer(r, 'f4', 1, 8)[0]
 def lamp(i, n):
     """Lamp i seen from the toy at n turns: middles, half sides."""
@@ -96,7 +96,8 @@ def export(name, toy, h=.012):
     t0 = time.time(); full, balls = parts(toy, h); m = visible(toy, full, balls); solid = lambda l: l['solid'] and l['bone'] not in MOVING; eye = lambda l: l['bone'].startswith('eye') and l['mat'] == 'gloss'
     open_, closed = fields(toy, balls, solid), fields(toy, balls, lambda l: solid(l) or eye(l)); look = lambda f: B.prepare(p(f[0]), p(f[1]), len(f[1]), p(f[2]), p(f[3]))
     look(closed); v, n = f4(m['v']), f4(m['n']); ao = transfer(v, n, 24)[0][:, 0] / .282095; fine = np.array([np.clip(.55 / b[3], 1, 3) for b in balls])[m['lump']][:, None]; rows, row, dist = paints(toy, m); shiny = np.isin(m['m'], (1, 3))[:, None]
-    order, t, err = simplify(v * fine, m['t'], np.hstack([n * np.where(shiny, .03, .018), dist * .5, ao[:, None] * .03]))   # small parts count more, and normals on shiny ones: they mirror the room
+    att = np.hstack([n * np.where(shiny, .03, .018), dist * .5, ao[:, None] * .03]); order, t, err = simplify(v * fine, m['t'], att, VERTS)   # small parts count more, and normals on shiny ones: they mirror the room
+    if err > .0034: order, t, err = simplify(v * fine, m['t'], att, int(VERTS * min(1.5, err / .0034)))   # toys with many parts get more
     v, n, b, mt, lump, row, dist = f4(v[order]), f4(n[order]), m['b'][order], m['m'][order], m['lump'][order], row[order], dist[order]; t1 = time.time()
     # the floor: what the toy hides of the lamps and of the room
     g = np.linspace(-GS, GS, GN); X, Z = np.meshgrid(g, g); fv = f4(np.stack([X.ravel(), np.full(X.size, -1.0), Z.ravel()], 1)); fn = f4(np.tile([[0, 1, 0]], (len(fv), 1))); vol = np.empty((YAWS, GN, GN, 4), 'f4'); ft, fc, _, _ = transfer(fv, fn, 128, -9); vol[..., 3] = (ft[:, 0] / .282095).reshape(GN, GN); glow = fc.sum(0) / np.maximum(1 - ft[:, 0] / .282095, 0).sum()
@@ -113,10 +114,11 @@ def export(name, toy, h=.012):
         planes(signed(np.hstack([T[:, :1] / band[0], T[:, 1:4] / band[1], T[:, 4:] / band[2], Hb[:, :1] / hb[0], Hb[:, 1:5] / hb[1], Hb[:, 5:] / hb[2]]))), planes(pack8(np.hstack([V[0], V[2]]) * 255)), planes(pack8(vol.reshape(-1, 4) * 255))]
     data = gzip.compress(b''.join(body), 9, mtime=0); open(f'{OUT}/{name}.bin', 'wb').write(data); r = lambda a, k=4: [round(float(x), k) for x in a]
     print(f'{name:10} {len(full["v"]) // 1000}k -> {len(v)} vertices, {len(t)} triangles, error {err:.4f}, {len(data) // 1024} KB ({" ".join(str(len(gzip.compress(x)) // 1024) for x in body)}), {t1 - t0:.0f} + {time.time() - t1:.0f} s', flush=True)
-    return dict(v=len(v), t=len(t), lo=r(lo, 5), size=round(size, 5), hi=r(hi), band=r(band + hb, 5), ground=[YAWS, GN, GS], glow=r(glow), paint=rows, bones=m['bones'], up=m['up'], pivots=[r(q) for q in m['pivots']])
+    return dict(v=len(v), t=len(t), lo=r(lo, 5), size=round(size, 5), hi=r(hi), band=r(band + hb, 5), ground=[YAWS, GN, GS], glow=r(glow), paint=rows, boxes=[r(np.hstack([v[b == i].min(0), v[b == i].max(0)]), 3) if (b == i).any() else [] for i in range(len(m['bones']))], bones=m['bones'], up=m['up'], pivots=[r(q) for q in m['pivots']])
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); T = {}
     for f in sorted(glob.glob(KIT + '/t_*.py')): T.update(importlib.import_module(os.path.basename(f)[:-3]).TOYS)
     J = OUT + '/toys.json'; info = json.load(open(J)) if os.path.exists(J) else {}
     for n in A or list(T):
+        if '--new' in sys.argv and n in info and os.path.exists(f'{OUT}/{n}.bin'): continue
         info[n] = export(n, T[n]()); json.dump({k: info[k] for k in sorted(info)}, open(J, 'w'), separators=(',', ':'))

@@ -137,12 +137,12 @@ uniform vec3 uRoom;
 uniform vec4 uDebug;
 ${GLSL_ROOM}
 out vec3 vP;
-out vec3 vN;
-out vec3 vRest;
+centroid out vec3 vN;
+centroid out vec3 vRest;
 out vec4 vPaint;
-out vec4 vOpen;           // share of the three lamps that gets through; ambient occlusion
-out vec4 vAmb;            // light of the room; thinness
-out float vFree;          // how much of the room the mirror sees
+centroid out vec4 vOpen;           // share of the three lamps that gets through; ambient occlusion
+centroid out vec4 vAmb;            // light of the room; thinness
+centroid out float vFree;          // how much of the room the mirror sees
 flat out ivec2 vMat;      // material, row of the colours
 vec3 unoct(vec2 e) {
   vec3 v = vec3(e, 1.0 - abs(e.x) - abs(e.y));
@@ -220,12 +220,12 @@ precision highp float;
 precision highp int;
 precision mediump sampler3D;
 in vec3 vP;
-in vec3 vN;
-in vec3 vRest;
+centroid in vec3 vN;
+centroid in vec3 vRest;
 in vec4 vPaint;
-in vec4 vOpen;
-in vec4 vAmb;
-in float vFree;
+centroid in vec4 vOpen;
+centroid in vec4 vAmb;
+centroid in float vFree;
 flat in ivec2 vMat;
 uniform vec3 uEye;        // seen from the middle of this toy
 uniform sampler3D uDents;
@@ -302,12 +302,13 @@ void main() {
   // where two lumps touch: a thin dark line, and the shadow of the one that stands out
   float seam = 1.0, crest = 1.0;
   if (mat == 0 && gap < 0.09) {
-    vec3 px = dFdx(vP), py = dFdy(vP);
-    vec3 away = px * dFdx(gap) * dot(py, py) + py * dFdy(gap) * dot(px, px);
-    away /= length(away) + 1e-9;
-    float g = max(gap, 0.0);
+    vec3 r1 = cross(dFdy(vP), n), r2 = cross(n, dFdx(vP));
+    float det = dot(dFdx(vP), r1);
+    vec3 away = (r1 * dFdx(gap) + r2 * dFdy(gap)) / (abs(det) > 1e-12 ? det : 1e-12);
+    float steep = length(away), g = max(gap, 0.0), sure = uSeam * clamp(2.2 - steep, 0.0, 1.0) * smoothstep(0.085, 0.045, g);
     vec3 l = normalize(uLampAt[0] - vP);
-    crest = 1.0 - uSeam * (1.0 - smoothstep(0.4, 1.0, g / (0.05 * max(-dot(l, away), 0.0) / max(dot(l, n), 0.15) + 1e-4)));
+    float len = 0.05 * min(max(-dot(l, away) / (steep + 1e-5), 0.0) / max(dot(l, n), 0.25), 1.3);
+    crest = 1.0 - sure * smoothstep(0.0, 0.02, len) * (1.0 - smoothstep(0.2, 1.0, g / (len + 0.004)));
     seam = 1.0 - uSeam * 0.6 * exp(-g * 55.0);
   }
   // the lamps: light on the clay, broad shine of the clay itself (or a mirror), and a thin varnish
@@ -363,6 +364,7 @@ uniform vec3 uAhead;
 uniform sampler3D uShade;
 uniform vec4 uToy;        // place of the toy on the floor, its size, height above the floor
 uniform float uTurn;
+uniform vec3 uBounce;      // light of the floor on the wall
 uniform vec3 uGlowT;       // light of the toy itself
 uniform vec3 uGrid;        // turns, points per side, half its side
 ${GLSL_ROOM}
@@ -393,6 +395,7 @@ void main() {
   }
   // the toy hides a part of the room and throws its own light there instead
   vec3 E = skyOn(n) * open.w + uGlowT * (1.0 - open.w) * (0.2 + open.w) + lampOn(0, p, n) * open.x + lampOn(1, p, n) * open.y + lampOn(2, p, n) * open.z;
+  E += uBounce * smoothstep(1.0, 0.0, n.y); // the wall gets the light of the floor in front of it
   vec3 c = uFloor * E / PI;
   if (n.y > 0.99) { // a soft sheen towards the lamp behind
     vec3 v = -d, l = uLampAt[2] - p, z = uLampAt[2] - p;
@@ -529,7 +532,7 @@ export class ToyStage {
   private look: Look = STUDIO;
   private readonly off = new Float32Array(MAX_BONES * 2);
   debug: [number, number, number, number] = [0, 0, 0, 0];
-  bump = 0.03;
+  bump = 0.04;
 
   constructor(canvas: HTMLCanvasElement, keep = false) {
     this.canvas = canvas;
@@ -660,6 +663,10 @@ export class ToyStage {
       if (u.uBack) gl.uniform3fv(u.uBack, back);
       // The bounced light was baked for the lamps of the studio: white and about half as strong as the first lamp.
       if (u.uGlow) gl.uniform3fv(u.uGlow, times([1.06, 0.99, 0.91], look.lamps[0].watts / STUDIO.lamps[0].watts));
+      if (u.uBounce) {
+        const f = [3, 6, 9].map((z) => this.onFloor([0, -1, z - look.wall], [0, 1, 0]));
+        gl.uniform3fv(u.uBounce, [0, 1, 2].map((k) => ((f[0][k] + f[1][k] + f[2][k]) / 3) * Math.PI * 0.13));
+      }
       if (u.uRoom) gl.uniform3fv(u.uRoom, times(up.slice(0, 3) as V3, 1.1 / (4 * Math.PI)));
       if (u.uMat) gl.uniform4fv(u.uMat, MAT);
       if (u.uMat2) gl.uniform4fv(u.uMat2, MAT2);

@@ -19,6 +19,8 @@ export interface ToyInfo {
   glow: number[];
   /** Colours of every kind of lump: its clay, then up to four paints on it with the width of their soft border. */
   paint: (string | [string, number])[][];
+  /** Box of each bone's clay at rest: lowest corner, highest corner; empty for a bone without any. */
+  boxes: number[][];
   bones: string[];
   /** Number of the bone each bone hangs on, or -1. */
   up: number[];
