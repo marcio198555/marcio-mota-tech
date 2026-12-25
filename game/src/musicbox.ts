@@ -584,7 +584,7 @@ export class MusicBox {
     if (!t || part === 'mute') return null;
     if (part === 'chord') return 'strings';
     if (part === 'fan') return 'harp';
-    if (part === 'echo') return 'box';
+    if (part === 'echo') return t.dry ? t.band[0] : 'box';
     if (part === 'bed') return 'bed';
     return t.band[part === 'lead' ? 0 : part === 'bass' ? 1 : 2];
   }
@@ -599,7 +599,8 @@ export class MusicBox {
     this.playing = this.playing.filter((v) => v.stop > c.currentTime);
     // The same string cannot sound twice; and there is a limit to how many sound at all.
     const busy = this.playing.filter((v) => v.start <= when && v.stop > when);
-    for (const v of busy) if (v.midi === midi && v.part === part) this.damp(v, when, 0.02);
+    const dry = this.score?.tune.dry && (part === 'lead' || part === 'echo');
+    for (const v of busy) if (v.part === part && (dry || v.midi === midi)) this.damp(v, when, 0.02);
     if (busy.length >= MOST) this.damp(busy[0], when, 0.04);
     const src = c.createBufferSource();
     const vol = c.createGain();

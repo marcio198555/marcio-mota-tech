@@ -6,6 +6,7 @@
 //   C D E F G A B c d e   the notes from middle C up; , one octave lower, ' one octave higher
 //   ^ _ =                 sharp, flat, natural, for this note alone (the key signature always holds)
 //   2  /2  3/2            length in units (`unit` = beats in one unit); no number: one unit
+//   -                     tie: the next note is this one held on (over a bar line)
 //   z                     rest
 //   |                     bar line: the test checks that the bars add up
 //   $                     end of a line, where a singer breathes (5 to 9 notes)
@@ -49,6 +50,10 @@ export interface Tune {
   close: readonly [string, number, number];
   /** Who plays: the arrows, the bass, the second voice (see bank.ts; soft strings play the chords). */
   band: readonly [Instrument, Instrument, Instrument];
+  /** A song that opens the game (see FOR_LANG): the parts for level 1 (five arrows) and level 2 (four), which answers. */
+  open?: readonly [string, string];
+  /** Every note stops when the next one starts: a run of half tones would be a blur. */
+  dry?: boolean;
 }
 
 export const TUNES: readonly Tune[] = [
@@ -82,8 +87,6 @@ export const TUNES: readonly Tune[] = [
       b: '"Am"A2$zBcd|"C"e3Gfe|$"G"d3Fed|"Am"c3Edc|"E"B2$zE',
       r: '"Am"A2z2$',
       z: '"Am"A4',
-      p: 'e^d|e^de', // levels 1 and 2
-      q: '"E"B=dc"Am"A3',
     },
     forms: ['az', 'abaz', 'arabaz'], full: 'abaz', close: ['az', 9, 214],
     band: ['piano', 'piano', 'piano'],
@@ -110,7 +113,7 @@ export const TUNES: readonly Tune[] = [
       d: '"F"F"C7"C"F"F2|F"C7"C"F"F2|$',
     },
     forms: ['st', 'abcd', 'abcdst', 'abcdabcd'], full: 'abcd', close: ['st', 6, 152],
-    band: ['box', 'pizz', 'flute'],
+    band: ['box', 'pizz', 'flute'], open: ['s', 't'],
   },
   // James Lord Pierpont (1822-1893), "One Horse Open Sleigh", Boston 1857: the refrain in the simpler form sung today.
   {
@@ -187,6 +190,230 @@ export const TUNES: readonly Tune[] = [
     },
     forms: ['az', 'aaz', 'aaaz', 'aaaaz'], full: 'aaz', close: ['az', 6, 148],
     band: ['piano', 'piano', 'piano'],
+  },
+
+  // ---- for the musical cards ------------------------------------------------------------------------------------------
+  // "Auld Lang Syne", Scottish tune, printed with the words of Robert Burns (1759-1796) in 1799.
+  {
+    id: 'auld', composer: 'Traditional (Scotland)', year: 1799, key: 'F', up: 7, unit: 1, meter: [4], tempo: 108,
+    parts: {
+      a: 'C|"F"F3/2F/2FA|"C7"G3/2F/2G$A|"F"F3/2F/2Ac|"Bb"d3$d|"F"c3/2A/2AF|"C7"G3/2F/2G$A|"Dm"F3/2D/2D"C7"C|"F"F3$',
+      b: 'd|"F"c3/2A/2AF|"C7"G3/2F/2G$d|"F"c3/2A/2Ac|"Bb"d3$d|"F"c3/2A/2AF|"C7"G3/2F/2G$A|"Dm"F3/2D/2D"C7"C|"F"F3$',
+    },
+    forms: ['a', 'ab', 'abb'], full: 'ab', close: ['a', 5, 104],
+    band: ['harp', 'pizz', 'strings'],
+  },
+  // Mildred J. Hill (1859-1916) and Patty Smith Hill (1868-1946), "Good Morning to All", Chicago 1893.
+  {
+    id: 'birthday', composer: 'Mildred and Patty Hill', year: 1893, key: 'F', up: 7, unit: 1, meter: [3], tempo: 112,
+    parts: {
+      a: 'C3/4C/4|"F"DCF|"C7"E2$C3/4C/4|DCG|"F"F2$C3/4C/4|cAF|"Bb"ED$B3/4B/4|"F"AF"C7"G|"F"F2$',
+    },
+    forms: ['a', 'aa', 'aaa'], full: 'a', close: ['a', 4, 100],
+    band: ['box', 'pizz', 'harp'],
+  },
+  // Spiritual of the black churches of the United States, sung since about 1900, first recorded in 1923.
+  {
+    id: 'saints', composer: 'Traditional (United States)', year: 1923, key: 'C', up: 10, unit: 1, meter: [4], tempo: 176,
+    parts: {
+      a: 'CEF|"C"G4|zCEF|G4|$',
+      b: 'zCEF|G2E2|C2E2|"G7"D4|$',
+      c: 'zEED|"C"C3C|"C7"E2GG|"F"GF3|$',
+      d: 'z2EF|"C"G2E2|C2"G7"D2|"C"C4|z$',
+    },
+    forms: ['ad', 'abcd', 'abcdabcd'], full: 'abcd', close: ['abcd', 10, 190],
+    band: ['piano', 'pizz', 'piano'],
+  },
+
+  // ---- the great classics -----------------------------------------------------------------------------------------------
+  // Pyotr Ilyich Tchaikovsky (1840-1893), Swan Lake op. 20, 1877: the scene by the lake, the call of the oboe. (Written
+  // in A minor, played in B minor as in the ballet.)
+  {
+    id: 'swan', composer: 'Pyotr Ilyich Tchaikovsky', year: 1877, key: 'Am', up: 2, unit: 0.5, meter: [4], tempo: 92,
+    parts: { a: '"Am"e4ABcd|e3ce3c|$e3A"F"cAFc|"Am"A8|$' },
+    forms: ['a', 'aa', 'aaa'], full: 'aa', close: ['a', 4, 88],
+    band: ['flute', 'harp', 'strings'],
+  },
+  // Tchaikovsky, The Nutcracker op. 71, 1892: the first phrase of the celesta. It ends on the dominant: the last note is ours.
+  {
+    id: 'sugarplum', composer: 'Pyotr Ilyich Tchaikovsky', year: 1892, key: 'Em', up: 0, unit: 0.5, meter: [2], tempo: 74,
+    parts: {
+      a: 'g/2e/2|"Em"gf^de|$"G"d/2d/2d"A7"^c/2^c/2^c|"Am"c/2c/2c$"Em"B/2e/2c/2e/2|"B7"B',
+      r: 'z2$',
+      z: 'z"Em"e2$',
+    },
+    forms: ['az', 'araz', 'araraz'], full: 'araz', close: ['az', 5, 98],
+    band: ['box', 'pizz', 'harp'],
+  },
+  // Gioachino Rossini (1792-1868), Guillaume Tell, Paris 1829: the gallop at the end of the overture. (Played in E.)
+  {
+    id: 'tell', composer: 'Gioachino Rossini', year: 1829, key: 'C', up: 4, unit: 0.5, meter: [2], tempo: 148,
+    parts: {
+      a: 'G/2G/2|"C"GG/2G/2GG/2G/2|cde$G/2G/2|GG/2G/2ce/2e/2|"G7"dBG$G/2G/2|"C"GG/2G/2GG/2G/2|cde$c/2e/2|g5/2f/2e/2d/2|cec$',
+    },
+    forms: ['a', 'aa', 'aaa'], full: 'aa', close: ['a', 7.5, 150],
+    band: ['piano', 'pizz', 'piano'],
+  },
+  // Wolfgang Amadeus Mozart (1756-1791), Sonata K. 331, Rondo "Alla Turca", Vienna 1784: how it begins, and how the theme ends.
+  {
+    id: 'turca', composer: 'Wolfgang Amadeus Mozart', year: 1784, key: 'Am', up: 0, unit: 0.5, meter: [2], tempo: 126,
+    parts: {
+      a: 'B/2A/2^G/2A/2|"Am"cz$d/2c/2B/2c/2|ez$f/2e/2^d/2e/2|b/2a/2^g/2a/2b/2a/2^g/2a/2|c\'2$ac\'|"Em"baga|$baga|bag^f|e2$',
+      b: 'B/2A/2^G/2A/2|"Am"cz$d/2c/2B/2c/2|ez$f/2e/2^d/2e/2|b/2a/2^g/2a/2b/2a/2^g/2a/2|c\'2$ab|c\'b"E7"a^g|"Am"ae"Dm"fd|"Am"c2"E7"B2|"Am"A2$',
+    },
+    forms: ['b', 'ab', 'abb'], full: 'ab', close: ['b', 7, 132],
+    band: ['piano', 'piano', 'piano'],
+  },
+  // Christian Petzold (1677-1733), Minuet in G, in the Notebook for Anna Magdalena Bach, 1725.
+  {
+    id: 'minuet', composer: 'Christian Petzold', year: 1725, key: 'G', up: 5, unit: 1, meter: [3], tempo: 126,
+    parts: {
+      a: '"G"dG/2A/2B/2c/2|dGG|$"C"ec/2d/2e/2f/2|"G"gGG|$"Am"cd/2c/2B/2A/2|"G"Bc/2B/2A/2G/2|$"D7"FG/2A/2B/2G/2|"D"A3|$',
+      b: '"G"dG/2A/2B/2c/2|dGG|$"C"ec/2d/2e/2f/2|"G"gGG|$"Am"cd/2c/2B/2A/2|"G"Bc/2B/2A/2G/2|$"D7"AB/2A/2G/2F/2|"G"G3|$',
+    },
+    forms: ['b', 'ab', 'abb'], full: 'ab', close: ['b', 9, 170],
+    band: ['harp', 'harp', 'flute'],
+  },
+  // Johann Pachelbel (1653-1706), Canon and Gigue, printed in 1919: the first four variations of the violin.
+  {
+    id: 'canon', composer: 'Johann Pachelbel', year: 1919, key: 'D', up: 5, unit: 1, meter: [4], tempo: 72,
+    parts: {
+      a: '"D"f"A"e"Bm"d"F#m"c|"G"B"D"A"G"B"A"c|$',
+      b: '"D"d"A"c"Bm"B"F#m"A|"G"G"D"F"G"G"A"E|$',
+      c: '"D"D/2F/2"A"A/2G/2"Bm"F/2D/2"F#m"F/2E/2|$"G"D/2B,/2"D"D/2A/2"G"G/2B/2"A"A/2G/2|$',
+      d: '"D"F/2D/2"A"E/2c/2"Bm"d/2f/2"F#m"a/2A/2|$"G"B/2G/2"D"A/2F/2"G"D/2d/2"A"d3/4c/4|$',
+      z: '"D"d4|$',
+    },
+    forms: ['abz', 'abcdz', 'abcdabcdz'], full: 'abcdz', close: ['abcdz', 4, 84],
+    band: ['harp', 'harp', 'harp'],
+  },
+  // Nikolai Rimsky-Korsakov (1844-1908), The Tale of Tsar Saltan, 1900: the way down and the first round of the bee. The
+  // last note is ours.
+  {
+    id: 'bumblebee', composer: 'Nikolai Rimsky-Korsakov', year: 1900, key: 'Am', up: 0, unit: 0.25, meter: [2], tempo: 160,
+    parts: {
+      a: '"E7"e\'^d\'d\'^c\'d\'^c\'c\'b|$"Am"c\'b_ba^gg^ff|$"E7"e^dd^cd^ccB|$"Am"cB_BA^GG^FF|$',
+      b: '"Am"E^DD^CD^CCB,|$E^DD^CD^CCB,|$E^DD^CCFE^D|$E^DD^CC^CD^D|$',
+      z: '"Am"E2A6|$',
+    },
+    forms: ['az', 'abz', 'abbz'], full: 'abz', close: ['abz', 8.5, 164],
+    band: ['flute', 'pizz', 'harp'], dry: true,
+  },
+  // Scott Joplin (1868-1917), "The Entertainer", St. Louis 1902: its first strain.
+  {
+    id: 'entertainer', composer: 'Scott Joplin', year: 1902, key: 'C', up: 5, unit: 0.25, meter: [2], tempo: 84,
+    parts: {
+      a: 'D^D|"C"Ec2Ec2Ec-|c3$cd^dec|"G7"de2Bd2"C"c2-|c4z2$',
+      b: 'D^D|"C"Ec2Ec2Ec-|c6$AG|"D7"^FAce2dcA|"G7"d6$',
+      d: 'cd|"C"ecde2cdc|$"Am"ecde2cdc|$"C"ecde2"G7"Bd2|"C"c4z2$',
+    },
+    forms: ['a', 'ad', 'abad'], full: 'abad', close: ['abad', 4, 84],
+    band: ['piano', 'piano', 'piano'],
+  },
+
+  // ---- songs that everybody knows -----------------------------------------------------------------------------------------
+  // "Greensleeves", English tune, registered in London in 1580 (with the raised sixth, as in "What Child Is This").
+  {
+    id: 'greensleeves', composer: 'Traditional (England)', year: 1580, key: 'Am', up: 0, unit: 1 / 3, meter: [2], tempo: 62,
+    parts: {
+      a: 'A|"Am"c2de3/2^f/2e|"G"d2BG3/2A/2B|$"Am"c2AA3/2^G/2A|"E"B2^GE2$',
+      b: 'A|"Am"c2de3/2^f/2e|"G"d2BG3/2A/2B|$"Am"c3/2B/2A"E7"^G3/2^F/2^G|"Am"A5$',
+      c: 'z|"C"g3g3/2^f/2e|"G"d2BG3/2A/2B|$"Am"c2AA3/2^G/2A|"E"B2^GE3|$',
+      d: '"C"g3g3/2^f/2e|"G"d2BG3/2A/2B|$"Am"c3/2B/2A"E7"^G3/2^F/2^G|"Am"A5$',
+    },
+    forms: ['b', 'ab', 'abcd'], full: 'abcd', close: ['b', 4, 76],
+    band: ['harp', 'harp', 'flute'],
+  },
+  // "New Britain", American hymn tune, printed in 1829; with the words "Amazing Grace" since 1835.
+  {
+    id: 'grace', composer: 'Traditional (United States)', year: 1829, key: 'G', up: 5, unit: 1, meter: [3], tempo: 92,
+    parts: {
+      a: 'D|"G"G2B/2G/2|B2A|"C"G2E|"G"D2$D|G2B/2G/2|B2"D7"A|"D"d3-|d2$',
+      b: 'B|"G"d3/2B/2d/2B/2|G2D|"C"E3/2G/2G/2E/2|"G"D2$D|G2B/2G/2|B2"D7"A|"G"G3-|G2$',
+    },
+    forms: ['ab', 'abab'], full: 'ab', close: ['ab', 7, 132],
+    band: ['flute', 'harp', 'strings'],
+  },
+  // Stephen Foster (1826-1864), "Oh! Susanna", 1848.
+  {
+    id: 'susanna', composer: 'Stephen Foster', year: 1848, key: 'C', up: 10, unit: 1, meter: [4], tempo: 144,
+    parts: {
+      a: 'C/2D/2|"C"EGG3/2A/2|GEC3/2D/2|$EEDC|"G7"D3$',
+      b: 'C/2D/2|"C"EGG3/2A/2|GEC3/2D/2|$EE"G7"DD|"C"C3$',
+      c: 'z|"F"F2F2|AA2A|$"C"GGEC|"G7"D3$',
+    },
+    forms: ['b', 'ab', 'abcb'], full: 'abcb', close: ['b', 6, 120],
+    band: ['harp', 'pizz', 'harp'],
+  },
+
+  // ---- a song of the country: it opens the game (see FOR_LANG) ---------------------------------------------------------------
+  // "Sakura Sakura", Japanese tune of the 19th century, printed in the "Collection of Koto Music", Tokyo 1888.
+  {
+    id: 'sakura', composer: 'Traditional (Japan)', year: 1888, key: 'Em', up: 5, unit: 1, meter: [4], tempo: 92,
+    parts: {
+      a: '"Am"AAB2|AAB2|$',
+      b: '"Am"ABcB|"F"AB/2A/2=F2|$"Am"ECE=F|"E5"EE/2C/2B,2|$',
+      c: '"Am"E=FB/2A/2=F|"E5"E4|$',
+      h: '"Am"ABcB|"F"AB/2A/2=F2|$',
+    },
+    forms: ['ac', 'ahc', 'abc', 'abac', 'abbac'], full: 'abbac', close: ['ac', 4, 84],
+    band: ['harp', 'harp', 'flute'], open: ['a', 'c'],
+  },
+  // "Row, Row, Row Your Boat", American round; this tune by Eliphalet Oram Lyte (1842-1913), printed in 1881.
+  {
+    id: 'row', composer: 'Eliphalet Oram Lyte', year: 1881, key: 'C', up: 7, unit: 1 / 3, meter: [2], tempo: 100,
+    parts: {
+      a: '"C"C3C3|C2DE3|$E2DE2F|G6|$',
+      b: '"C"cccGGG|EEECCC|$"G7"G2FE2D|"C"C6|$',
+      z: '"G7"G2FE2D|"C"C6|$',
+      q: '"C"EEECCC|"G7"G2FE2D|"C"C6|$',
+    },
+    forms: ['az', 'ab', 'abab'], full: 'abab', close: ['ab', 6, 116],
+    band: ['box', 'pizz', 'flute'], open: ['a', 'q'],
+  },
+  // "Au clair de la lune", French tune of the 18th century, printed in Paris about 1820.
+  {
+    id: 'clair', composer: 'Traditional (France)', year: 1820, key: 'C', up: 12, unit: 1, meter: [4], tempo: 144,
+    parts: {
+      a: '"C"CCCD|E2"G7"D2|$"C"CE"G7"DD|"C"C4|$',
+      b: '"G7"DDDD|"Dm"A,2A,2|$"G7"DCB,A,|"G"G,4|$',
+      p: '"C"CCCD|E2"G7"D2|$',
+      q: '"C"CE"G7"DD|"C"C4|$',
+    },
+    forms: ['a', 'aba', 'aaba'], full: 'aaba', close: ['a', 4, 84],
+    band: ['box', 'harp', 'flute'], open: ['p', 'q'],
+  },
+  // "Hänschen klein", words by Franz Wiedemann (1821-1882) to a German tune printed in 1807.
+  {
+    id: 'hanschen', composer: 'Traditional (Germany)', year: 1807, key: 'C', up: 9, unit: 1, meter: [4], tempo: 144,
+    parts: {
+      a: '"C"GEE2|"G7"FDD2|$"C"CDEF|GGG2|$',
+      b: '"C"GEE2|"G7"FDD2|$"C"CEGG|C4|$',
+      c: '"G7"DDDD|DEF2|$"C"EEEE|EFG2|$',
+    },
+    forms: ['b', 'ab', 'abcb'], full: 'abcb', close: ['b', 4, 84],
+    band: ['box', 'pizz', 'harp'], open: ['a', 'b'],
+  },
+  // "Wlazł kotek na płotek", Polish nursery song, in Oskar Kolberg's collections of the 19th century.
+  {
+    id: 'kotek', composer: 'Traditional (Poland)', year: 1857, key: 'C', up: 12, unit: 1, meter: [3], tempo: 138,
+    parts: {
+      a: '"C"GEE|"G7"FDD|"C"C/2E/2G2|$',
+      b: '"C"GEE|"G7"FDD|"C"C/2E/2C2|$',
+    },
+    forms: ['ab', 'abab'], full: 'abab', close: ['ab', 7, 132],
+    band: ['box', 'harp', 'flute'], open: ['a', 'b'],
+  },
+  // Mykola Leontovych (1877-1921), "Shchedryk", first sung in Kyiv in 1916: the four notes that go round from the first
+  // bar to the last ("Carol of the Bells"), over basses that change.
+  {
+    id: 'shchedryk', composer: 'Mykola Leontovych', year: 1916, key: 'Gm', up: 5, unit: 1, meter: [3], tempo: 176,
+    parts: {
+      a: '"Gm"BA/2B/2G|BA/2B/2G|$BA/2B/2G|BA/2B/2G|$',
+      b: '"Gm"BA/2B/2G|"Bb"BA/2B/2G|$"Eb"BA/2B/2G|"Gm"BA/2B/2G|$',
+    },
+    forms: ['a', 'ab', 'abb', 'abbb'], full: 'abbb', close: ['ab', 8, 160],
+    band: ['box', 'harp', 'box'], open: ['a', 'b'],
   },
 
   // ---- the carols of the winter boards (daily challenge from 18 December to 6 January) -------------------------------
@@ -293,11 +520,12 @@ export function read(t: Tune, form: string): Lead {
   let name = '';
   let chord: Note['chord'] = null;
   let turn: 0 | 1 | 2 = 0;
+  let tied = false;
   let lines = [0];
   for (const part of form) {
     const again = heard[part] ?? 0;
     heard[part] = again + 1;
-    const re = /"([^"]+)"|([|$])|([\^_=]?)([A-Ga-gz])([,']*)(\d*)(\/?)(\d*)/g;
+    const re = /"([^"]+)"|([|$])|([\^_=]?)([A-Ga-gz])([,']*)(\d*)(\/?)(\d*)(-?)/g;
     for (let m = re.exec(t.parts[part]); m; m = re.exec(t.parts[part])) {
       if (m[1]) {
         if (m[1] === name) continue;
@@ -318,7 +546,8 @@ export function read(t: Tune, form: string): Lead {
         continue;
       }
       const len = ((Number(m[6]) || 1) / (m[7] ? Number(m[8]) || 2 : 1)) * t.unit;
-      if (m[4] !== 'z') {
+      if (tied) notes[notes.length - 1].len += len;
+      else if (m[4] !== 'z') {
         const up = m[4].toUpperCase();
         const shift = m[3] ? { '^': 1, _: -1, '=': 0 }[m[3] as '^'] : sign(up);
         let midi = 60 + LETTERS[up] + shift + (m[4] === up ? 0 : 12) + t.up;
@@ -326,6 +555,7 @@ export function read(t: Tune, form: string): Lead {
         notes.push({ midi, at, len, pos: at - bar, chord, turn: chord ? turn : 0, again, odd: !!m[3], line: 0 });
         turn = 0;
       }
+      tied = !!m[9];
       at += len;
     }
   }
@@ -562,28 +792,48 @@ export function flourish(t: Tune): Sound[] {
 
 /** A tune for each picture, by its key: one that suits it, and whose notes its arrows can share. */
 const FOR_PICTURE: Readonly<Record<string, string>> = {
-  heart: 'twinkle', fox: 'twinkle', watermelon: 'cancan', bee: 'spring', whale: 'danube', rocket: 'king',
-  crown: 'nacht', catface: 'elise', strawberry: 'joy', tulip: 'spring', fish: 'danube', car: 'cancan',
+  heart: 'twinkle', fox: 'twinkle', watermelon: 'cancan', bee: 'bumblebee', whale: 'danube', rocket: 'tell',
+  crown: 'nacht', catface: 'elise', strawberry: 'minuet', tulip: 'spring', fish: 'swan', car: 'cancan',
   trophy: 'joy', panda: 'lullaby', donut: 'cancan', mushroom: 'king', turtle: 'cancan', ufo: 'twinkle',
-  snowman: 'bells', frog: 'danube', cherries: 'jacques', ladybug: 'spring', crab: 'danube', house: 'lullaby',
-  gift: 'bells', koala: 'lullaby', burger: 'joy', cactus: 'nacht', octopus: 'king', train: 'cancan',
-  teddy: 'lullaby', rabbit: 'spring', icecream: 'jacques', sunflower: 'joy', penguin: 'bells', plane: 'promenade',
-  bell: 'bells', dogface: 'elise', cupcake: 'twinkle', rose: 'elise', sailboat: 'danube', bus: 'cancan',
-  santa: 'bells', unicorn: 'elise', avocado: 'nacht', palm: 'joy', dolphin: 'danube', camera: 'promenade',
-  tree: 'tannenbaum', lion: 'king', leaf: 'nacht', shell: 'danube', tractor: 'spring', cake: 'joy',
-  owl: 'lullaby', pineapple: 'cancan', clover: 'spring', ship: 'danube', castle: 'king', gem: 'twinkle',
+  snowman: 'bells', frog: 'susanna', cherries: 'sakura', ladybug: 'minuet', crab: 'danube', house: 'clair',
+  gift: 'halls', koala: 'lullaby', burger: 'entertainer', cactus: 'turca', octopus: 'king', train: 'entertainer',
+  teddy: 'lullaby', rabbit: 'hanschen', icecream: 'jacques', sunflower: 'joy', penguin: 'entertainer', plane: 'promenade',
+  bell: 'bells', dogface: 'susanna', cupcake: 'sugarplum', rose: 'elise', sailboat: 'row', bus: 'cancan',
+  santa: 'bells', unicorn: 'canon', avocado: 'nacht', palm: 'joy', dolphin: 'danube', camera: 'entertainer',
+  tree: 'tannenbaum', lion: 'king', leaf: 'greensleeves', shell: 'canon', tractor: 'susanna', cake: 'birthday',
+  owl: 'lullaby', pineapple: 'saints', clover: 'auld', ship: 'danube', castle: 'greensleeves', gem: 'sugarplum',
 };
 
-/** A tune for each world of the map, by its id. */
+/** The own tune of each world of the map, by its id. */
 const FOR_WORLD: Readonly<Record<string, string>> = {
   meadow: 'jacques', lagoon: 'elise', desert: 'cancan', forest: 'spring', glacier: 'bells', volcano: 'king', ocean: 'danube',
   neon: 'cancan', zen: 'lullaby', space: 'twinkle', autumn: 'elise', aurora: 'lullaby', reef: 'danube', peaks: 'joy',
   jungle: 'king', blossom: 'spring', storm: 'elise', candy: 'cancan', crystal: 'twinkle', rainbow: 'joy',
 };
 
+/** What else is heard in a world, in turns, between the levels that play its own tune. */
+const ALSO_IN: Readonly<Record<string, string>> = {
+  meadow: 'susanna minuet row clair', lagoon: 'row canon danube clair minuet', desert: 'turca susanna king saints tell',
+  forest: 'greensleeves minuet hanschen nacht', glacier: 'sugarplum shchedryk swan tannenbaum', volcano: 'tell turca bumblebee elise',
+  ocean: 'canon greensleeves swan row minuet', neon: 'entertainer tell joy turca bumblebee', zen: 'sakura canon greensleeves minuet grace',
+  space: 'sugarplum canon joy king minuet', autumn: 'auld greensleeves minuet shchedryk', aurora: 'swan canon greensleeves sugarplum minuet',
+  reef: 'entertainer row susanna turca spring', peaks: 'tell auld minuet grace greensleeves', jungle: 'bumblebee entertainer susanna saints turca',
+  blossom: 'sakura minuet greensleeves clair canon', storm: 'tell shchedryk king turca', candy: 'sugarplum entertainer hanschen turca bells',
+  crystal: 'shchedryk sugarplum minuet canon danube', rainbow: 'entertainer auld saints row turca',
+};
+/** Levels of a world, and those that play its own tune (counted from 0): the first, the seventh, the thirteenth, the last. */
+export const LEVELS = 20;
+const OWN = [0, 6, 12, 19];
+
+/**
+ * The song that opens the game, by the language of the phone. Only songs whose every note is certain; the other
+ * languages open with the tune of the first world, Frère Jacques, which has words of its own in nearly all of them.
+ */
+const FOR_LANG: Readonly<Record<string, string>> = { en: 'row', fr: 'clair', de: 'hanschen', ja: 'sakura', pl: 'kotek', uk: 'shchedryk' };
+
 /** Winter boards of the daily challenge play a carol; the other days take turns (tunes long enough for big boards). */
 const FOR_SHAPE: Readonly<Record<string, string>> = { tree: 'tannenbaum', snowflake: 'bells', gift: 'halls' };
-const FOR_DAYS = ['joy', 'elise', 'lullaby', 'cancan', 'king', 'danube', 'spring', 'twinkle'];
+const FOR_DAYS = ['joy', 'turca', 'danube', 'entertainer', 'king', 'greensleeves', 'tell', 'minuet', 'susanna', 'elise', 'bumblebee'];
 
 export function tuneOfPicture(key: string): Tune {
   return tune(FOR_PICTURE[key] ?? 'twinkle');
@@ -593,19 +843,46 @@ export function tuneOfWorld(id: string): Tune {
   return tune(FOR_WORLD[id] ?? 'twinkle');
 }
 
-/** The daily challenge: a carol on a winter board, else another tune every day. */
+export function songOf(lang: string): Tune {
+  return tune(FOR_LANG[lang] ?? FOR_WORLD.meadow);
+}
+
+/** The daily challenge: Auld Lang Syne on the last and the first day of the year, a carol on a winter board, else a new tune every day. */
 export function tuneOfDay(day: number, shape: string): Tune {
+  const date = new Date(Date.UTC(2026, 0, 1 + day)); // see dayIndex in levels.ts
+  if ((date.getUTCMonth() === 11 && date.getUTCDate() === 31) || (date.getUTCMonth() === 0 && date.getUTCDate() === 1)) return tune('auld');
   return tune(FOR_SHAPE[shape] ?? FOR_DAYS[((day % FOR_DAYS.length) + FOR_DAYS.length) % FOR_DAYS.length]);
 }
 
 /**
- * The music of a level. The first two share the call of Für Elise: five arrows ask, four arrows answer; then the
- * world has its tune.
+ * The tune of a level: always the same one for the same board. The song of the country opens the game (levels 1 and 2)
+ * and comes back in the first world. A tune that is too short for the board, or too slow for its few arrows, leaves its
+ * turn to another one (not to the one of the next level: that would be the same tune twice).
  */
-export function scoreOfLevel(n: number, world: string, arrows: number): Score {
-  const call = n === 1 && arrows === 5 ? 'p' : n === 2 && arrows === 4 ? 'q' : '';
-  if (!call) return arrange(tuneOfWorld(world), arrows);
-  const t = tune('elise');
-  const lead = read(t, call);
-  return { tune: t, form: call, notes: lead.notes, lines: [0, lead.notes.length], from: lead.notes.map((_, i) => i).concat(arrows), beat: 60 / t.tempo, beats: lead.beats };
+export function tuneOfLevel(n: number, world: string, arrows: number, lang: string): Tune {
+  const own = tuneOfWorld(world);
+  const song = songOf(lang);
+  if (n < 3) return song;
+  const at = (n - 1) % LEVELS;
+  if (n === 3 || OWN.indexOf(at) >= 0) return own;
+  const list = (ALSO_IN[world] ?? 'joy').split(' ').map(tune);
+  const others = (n <= LEVELS ? [song, ...list.filter((t) => t !== song)] : list).filter((t) => t !== own);
+  const turn = at - OWN.filter((x) => x < at).length;
+  const count = others.length;
+  for (let i = 0; i < count; i++) {
+    const t = others[(turn + (i === 0 ? 0 : i === count - 1 ? 1 : i + 1)) % count];
+    if (read(t, t.full).notes.length >= arrows && arrange(t, arrows).fits) return t;
+  }
+  return own;
+}
+
+/** The music of a level. The first two share one song: five arrows ask, four arrows answer. */
+export function scoreOfLevel(n: number, world: string, arrows: number, lang = 'en'): Score {
+  const t = tuneOfLevel(n, world, arrows, lang);
+  const form = t.open && ((n === 1 && arrows === 5) || (n === 2 && arrows === 4)) ? t.open[n - 1] : '';
+  if (!form) return arrange(t, arrows);
+  const lead = read(t, form);
+  const beat = 60 / t.tempo;
+  const { from } = shareOut(lead, arrows, t.meter, beat);
+  return { tune: t, form, notes: lead.notes, lines: [...lead.lines, lead.notes.length], from, beat, beats: lead.beats };
 }
