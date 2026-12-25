@@ -1605,7 +1605,7 @@ class Game {
       if (r.picture) actions.push({ id: 'picture', icon: ICON_PICTURE, label: t('pic.reveal'), run: () => this.click(() => this.pics.open(r.picture)) });
       else if (r.palette) actions.push({ id: 'colors', icon: ICON.colors, label: t('win.try'), run: () => this.change({ palette: r.palette }) });
       actions.push({ id: 'replay', icon: ICON.restart, label: t('win.replay'), run: () => this.click(() => this.begin('level', r.n, 0)) });
-      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs))) });
+      if (ms) actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs))) });
     } else if (p.kind === 'picture' && !p.friend) {
       actions.push({ id: 'next', icon: ICON.skip, label: t('home.level', { n: this.store.data.level }), run: () => this.click(() => this.begin('level', this.store.data.level, 0)) });
     }
