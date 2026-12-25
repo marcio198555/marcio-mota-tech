@@ -19,6 +19,7 @@ export const STRINGS_FLOW: Record<string, Record<string, string>> = {
   hi: { 'settings.theme.clock': 'ऑटो' },
   ja: { 'settings.theme.clock': '自動' },
   ko: { 'settings.theme.clock': '자동' },
-  zh: { 'settings.theme.clock': '自动' },
+  'zh-cn': { 'settings.theme.clock': '自动' },
+  'zh-tw': { 'settings.theme.clock': '自動' },
   th: { 'settings.theme.clock': 'อัตโนมัติ' },
 };
