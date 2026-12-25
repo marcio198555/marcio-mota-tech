@@ -822,7 +822,7 @@ export class BoardView {
    * 2.1: the last arrow of a picture board is out: the tiles close up into one image.
    * Returns when things happen (ms from now), so that sounds and the dialog can follow.
    */
-  finishPicture(): { close: number; crisp: number; end: number } {
+  finishPicture(plain = false): { close: number; crisp: number; end: number } {
     const now = performance.now();
     if (!this.paint) return { close: 0, crisp: 0, end: 0 };
     if (this.zoomed) {
@@ -831,9 +831,17 @@ export class BoardView {
       this.onZoomChange(false);
     }
     this.hintId = -1;
-    const times = this.paint.finish(now);
+    const times = this.paint.finish(now, plain); // 3.0: `plain`: a clay toy takes over from the closed tiles
     this.invalidate();
     return times;
+  }
+
+  /** 3.0: where the whole picture lies on the page once the board is not enlarged. */
+  pictureRect(): { x: number; y: number; w: number; h: number } {
+    const l = this.level as Level;
+    const w = this.cell * l.w;
+    const h = this.cell * l.h;
+    return { x: this.cx - w / 2, y: this.cy - h / 2, w, h };
   }
 
   /** 2.1: straight to the finished picture (the player taps to go on). */

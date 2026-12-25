@@ -26,3 +26,6 @@ replica/
 
 # local signing material (never committed)
 signing/
+
+# C code of the toy tools, built on demand
+*.so

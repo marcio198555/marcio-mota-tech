@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 from qa import OVERFLOW
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html') + '?debug&ads=off'
+URL = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html') + '?debug&ads=off&toys=off'  # 3.0: the finale without clay toys; tools/e2e_toys.py tests the one with them
 LANGS = ['en', 'fr', 'pt', 'es', 'de', 'it']
 SIZES = [(320, 568), (360, 640), (412, 915), (844, 390)]
 fails = []

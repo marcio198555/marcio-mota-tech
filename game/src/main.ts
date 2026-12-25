@@ -5,6 +5,9 @@ import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
+import { toyDemo } from './toy-demo'; // 3.0
+import { SITE } from './web';
+import { allowAnyChip, noToys } from './toy-show'; // 3.0
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
 import { Store, mergeSave } from './store';
@@ -72,6 +75,9 @@ const SHAPE_MS = 260;
 const TOAST_START_MS = 3600;
 /** Test hooks are active only with ?debug in the address. */
 const DEBUG = new URLSearchParams(location.search).has('debug');
+// 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
+if (DEBUG && location.search.includes('toys=off')) noToys();
+else if (DEBUG && !location.search.includes('live')) allowAnyChip();
 
 interface Play {
   /** 2.1: the free refill of the hearts of this picture was used. */
@@ -1003,6 +1009,7 @@ class Game {
     };
     if (kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
+    this.pics.begun(kind === 'picture' ? n : 0); // 3.0: clay toys
     this.trace(`begin ${kind} ${kind === 'daily' ? day : n}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
@@ -2016,6 +2023,8 @@ if (root) {
   const game = new Game(root);
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
   if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');
+  // 3.0: a page to check the clay toys (never in the app, nor on the web site)
+  if (!SITE && !DEBUG && new URLSearchParams(location.search).has('toys')) void toyDemo(document.getElementById('app') as HTMLElement);
   // Test hooks, only with ?debug in the address: automated tests drive the game,
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.
   if (DEBUG) {
