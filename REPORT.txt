@@ -1,0 +1,4 @@
+daily-day: 126 of 126
+daily-day-still: 1 of 1
+daily-night: 126 of 126
+daily-night-still: 1 of 1
