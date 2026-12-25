@@ -717,11 +717,29 @@ html[data-theme='dark'].soft-land .screen.solid {
 }
 .whead {
   max-width: 520px;
-  margin: 0 auto 14px;
-  padding: 12px 14px;
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: linear-gradient(160deg, var(--c1), var(--c2));
+  margin: 0 auto 16px;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 0 16px 12px;
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: 0 10px 24px rgba(6, 10, 34, 0.24);
+}
+.whead::before,
+html[data-theme='light'] .whead::before {
+  display: none;
+}
+.whead .w-land {
+  height: min(44vw, 210px);
+}
+.whead .w-txt {
+  flex: 1;
+}
+.whead .w-txt b {
+  font-size: 22px;
+}
+html[data-theme='dark'] .whead .w-txt b {
+  text-shadow: none;
 }
 .tile.lock {
   opacity: 0.4;

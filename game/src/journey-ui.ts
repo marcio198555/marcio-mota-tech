@@ -60,9 +60,9 @@ export function worldHtml(s: Save, w: number): string {
       .map((q) => `<i class="${q <= k ? 'on' : ''}">${ICON.star}</i>`)
       .join('')}</span></button>`;
   }
-  return `<div class="whead" style="${colorsStyle(p, s)}">${sceneryThumb(p.theme.id, s.settings.theme)}<span class="w-emoji">${p.theme.emoji}</span><span class="w-txt"><small>${esc(
+  return `<div class="whead" style="${colorsStyle(p, s)}"><span class="w-land">${sceneryThumb(p.theme.id, s.settings.theme)}</span><span class="w-txt"><small>${esc(
     t('journey.world.num', { n: w }),
-  )}</small><b>${esc(worldName(w))}</b><span class="w-meta">${esc(t('journey.done', { n: p.done, t: WORLD_SIZE }))} · <i class="w-star">${ICON.star}</i>${p.stars}/${WORLD_SIZE * 3}</span></span></div><div class="tiles">${tiles}</div>`;
+  )}</small><b>${esc(worldName(w))}</b><span class="w-meta">${esc(t('journey.done', { n: p.done, t: WORLD_SIZE }))} · <i class="w-star">${ICON.star}</i>${p.stars}/${WORLD_SIZE * 3}</span>${bar(p.done, WORLD_SIZE)}</span></div><div class="tiles">${tiles}</div>`;
 }
 
 /** Card of the home screen under the land of the world: progress, the world that waits behind it (3.0), and the Play button. */
