@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ok('no errors', not pg.errs); c.close()
     c, pg = start(); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(1000); pg.touchscreen.tap(180, 380); pg.wait_for_timeout(700); a = st(pg); ok(f'a touch skips the film {a}', not a['filming'] and a['wait'] < 0 and 'on' not in a['name'].split()); ok('the skipping touch moves no arrow', pg.evaluate("()=>__g.play.board.remaining===__g.play.total&&__g.play.hearts===3")); c.close()
     c, pg = start(film=False); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(2600); a = st(pg); ok(f'a film that is missing: the board comes all the same {a}', not a['filming'] and a['wait'] < 0 and a['hud'] > .9); ok('no errors', not pg.errs); c.close()
-    c, pg = start('dark'); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(600); a = st(pg); ok(f'no film for this light yet: name as before {a}', 'over-film' not in a['name'] and not a['filming']); c.close()
+    c, pg = start('dark'); pg.evaluate("()=>{__g.store.data.level=221;__g.begin('level',221,0)}"); pg.wait_for_timeout(600); a = st(pg); ok(f'a world without a film: name as before {a}', 'over-film' not in a['name'] and not a['filming']); c.close()
     c, pg = start(reduced_motion='reduce'); pg.evaluate("()=>__g.begin('level',21,0)"); pg.wait_for_timeout(500); a = st(pg); ok(f'calm display: no film {a}', not a['filming'] and a['wait'] <= 0); c.close(); b.close()
 if len(sys.argv) > 1:
     import io; from PIL import Image

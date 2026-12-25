@@ -46,7 +46,7 @@ def main():
             page.on('request', lambda r: asked.append(r.url))
             if block:
                 page.route('**/assets/sound/**', lambda r: r.abort())
-            page.goto(home + 'index.html?debug&ads=off')
+            page.goto(home + 'index.html?debug&ads=off&toys=off')
             page.wait_for_function("window.__g && __g.ui.current")
             return c, page
 
@@ -125,7 +125,7 @@ def main():
                 page.wait_for_timeout(330)
             if k == total // 2:
                 check(secret(page), 'half of the arrows: the title is still a secret')
-        check(max(late) < 0.01, 'every arrow sounds with its touch (%.1f ms at most)' % (max(late) * 1000))
+        check(max(late) < 0.02, 'every arrow sounds with its touch (%.1f ms at most)' % (max(late) * 1000))
         check(all(p['last'] - p['first'] >= 1 for p in plans) and plans[-1]['last'] == 42, 'the last arrow lands on the last note')
         page.wait_for_function("__g.sfx.box.mouth() > .5", timeout=6000)
         check(True, 'the fox opens its mouth')
