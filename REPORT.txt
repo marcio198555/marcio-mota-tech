@@ -1,0 +1,4 @@
+candy-day: 126 of 126
+candy-day-still: 1 of 1
+candy-night: 126 of 126
+candy-night-still: 1 of 1
