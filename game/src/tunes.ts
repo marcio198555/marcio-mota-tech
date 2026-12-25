@@ -371,9 +371,9 @@ export const TUNES: readonly Tune[] = [
     forms: ['az', 'ab', 'abab'], full: 'abab', close: ['ab', 6, 116],
     band: ['box', 'pizz', 'flute'], open: ['a', 'q'],
   },
-  // "Au clair de la lune", French tune of the 18th century, printed in Paris about 1820.
+  // "Au clair de la lune", French tune of the 18th century (the year is about right); on the oldest recording of a voice, 1860.
   {
-    id: 'clair', composer: 'Traditional (France)', year: 1820, key: 'C', up: 12, unit: 1, meter: [4], tempo: 144,
+    id: 'clair', composer: 'Traditional (France)', year: 1780, key: 'C', up: 12, unit: 1, meter: [4], tempo: 144,
     parts: {
       a: '"C"CCCD|E2"G7"D2|$"C"CE"G7"DD|"C"C4|$',
       b: '"G7"DDDD|"Dm"A,2A,2|$"G7"DCB,A,|"G"G,4|$',
@@ -383,9 +383,9 @@ export const TUNES: readonly Tune[] = [
     forms: ['a', 'aba', 'aaba'], full: 'aaba', close: ['a', 4, 84],
     band: ['box', 'harp', 'flute'], open: ['p', 'q'],
   },
-  // "Hänschen klein", words by Franz Wiedemann (1821-1882) to a German tune printed in 1807.
+  // "Hänschen klein", words by Franz Wiedemann (1821-1882), about 1860, to an older German tune.
   {
-    id: 'hanschen', composer: 'Traditional (Germany)', year: 1807, key: 'C', up: 9, unit: 1, meter: [4], tempo: 144,
+    id: 'hanschen', composer: 'Traditional (Germany)', year: 1860, key: 'C', up: 9, unit: 1, meter: [4], tempo: 144,
     parts: {
       a: '"C"GEE2|"G7"FDD2|$"C"CDEF|GGG2|$',
       b: '"C"GEE2|"G7"FDD2|$"C"CEGG|C4|$',
@@ -394,9 +394,9 @@ export const TUNES: readonly Tune[] = [
     forms: ['b', 'ab', 'abcb'], full: 'abcb', close: ['b', 4, 84],
     band: ['box', 'pizz', 'harp'], open: ['a', 'b'],
   },
-  // "Wlazł kotek na płotek", Polish nursery song, in Oskar Kolberg's collections of the 19th century.
+  // "Wlazł kotek na płotek", Polish nursery song of the 19th century (the year is only a guess).
   {
-    id: 'kotek', composer: 'Traditional (Poland)', year: 1857, key: 'C', up: 12, unit: 1, meter: [3], tempo: 138,
+    id: 'kotek', composer: 'Traditional (Poland)', year: 1860, key: 'C', up: 12, unit: 1, meter: [3], tempo: 138,
     parts: {
       a: '"C"GEE|"G7"FDD|"C"C/2E/2G2|$',
       b: '"C"GEE|"G7"FDD|"C"C/2E/2C2|$',
