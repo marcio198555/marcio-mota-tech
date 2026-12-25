@@ -90,3 +90,9 @@ def spot(key, u, v, d, lens=50):
 def ground(key, u, v, z=0, lens=50):
     """The place on level z that appears at u, v of the picture taken at this key (v must lie below the horizon)."""
     p = np.array(key[1], float); q = np.array(spot(key, u, v, 1, lens)) - p; return tuple(p + q * (z - p[2]) / q[2])
+def project(key, q, lens=50):
+    """Where the point q appears in the picture taken at this key: u, v and its distance."""
+    p, l = np.array(key[1], float), np.array(key[2], float); f = (l - p) / np.linalg.norm(l - p); r = np.cross(f, (0, 0, 1)); r /= np.linalg.norm(r); w = 20.25 / 2 / lens; q = np.array(q, float) - p; d = float(q @ f); return .5 + float(q @ r) / d / w / 2, .5 - float(q @ np.cross(r, f)) / d / w / 4, d
+def ahead(keys, t, u, v, d, lens=50):
+    """The place that appears at u, v, d in front of the camera at the moment t of the flight."""
+    p = flight(keys, t); return spot((0, p[:3], p[3:6]), u, v, d, lens)
