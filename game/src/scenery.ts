@@ -35,6 +35,8 @@ const FACE: Record<string, readonly [number, number, number]> = {
   glacier: [0.535, 0.82, 0.19],
   lagoon: [0.22, 0.52, 0.34],
   meadow: [0.31, 0.49, 0.26],
+  neon: [0.222, 0.585, 0.26],
+  newyear: [0.812, 0.66, 0.28],
   ocean: [0.645, 0.42, 0.28],
   volcano: [0.235, 0.53, 0.25],
 };
