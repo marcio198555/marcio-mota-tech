@@ -1,0 +1,4 @@
+volcano-day: 126 of 126
+volcano-day-still: 1 of 1
+volcano-night: 126 of 126
+volcano-night-still: 1 of 1
