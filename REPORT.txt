@@ -1,0 +1,4 @@
+glacier-day: 126 of 126
+glacier-day-still: 1 of 1
+glacier-night: 126 of 126
+glacier-night-still: 1 of 1
