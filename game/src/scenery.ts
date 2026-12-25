@@ -33,6 +33,7 @@ const FACE: Record<string, readonly [number, number, number]> = {
   autumn: [0.225, 0.37, 0.31],
   blossom: [0.806, 0.35, 0.345],
   candy: [0.181, 0.27, 0.27],
+  crystal: [0.322, 0.26, 0.24],
   daily: [0.5, 0.66, 0.42],
   desert: [0.175, 0.44, 0.22],
   forest: [0.215, 0.46, 0.25],
