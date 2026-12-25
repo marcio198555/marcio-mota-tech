@@ -1,0 +1,4 @@
+blossom-day: 0 of 126
+blossom-day-still: 0 of 1
+blossom-night: 0 of 126
+blossom-night-still: 0 of 1
