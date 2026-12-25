@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.1: the clay knot (tools/clay/icons.py); the flat drawing stays for themed icons. -->
+<!-- 3.0: the fox with the arrow (tools/icon3.py). -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_bg" />
     <foreground android:drawable="@mipmap/ic_launcher_fg" />
-    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+    <monochrome android:drawable="@mipmap/ic_launcher_mono" />
 </adaptive-icon>

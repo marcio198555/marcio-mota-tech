@@ -1,0 +1,72 @@
+name: fletch-e2e
+# Plays the game in a browser, all tests side by side. Started by a push to the branch "fletch-e2e".
+# The logs of all tests come back as one commit on the branch "fletch-e2e-results".
+on:
+  push:
+    branches: [fletch-e2e]
+permissions:
+  contents: write
+concurrency:
+  group: fletch-e2e
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        t:
+          - e2e.py
+          - e2e_cards.py
+          - e2e_flow.py
+          - e2e_gpu.py
+          - e2e_journey.py
+          - e2e_links.py
+          - e2e_music.py
+          - e2e_native.py
+          - e2e_next.py
+          - e2e_pictures.py
+          - e2e_play.py
+          - e2e_progress.py
+          - e2e_toys.py
+          - e2e_worlds.py
+          - qa.py en fr de es pt
+          - qa.py it nl pl ru uk
+          - qa.py tr id vi th hi
+          - qa.py ar ko ja zh-CN zh-TW
+          - unit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji brotli >/dev/null
+          pip install -q playwright pillow numpy fonttools brotli scipy opencv-python-headless cairosvg qrcode
+          python -m playwright install --with-deps chromium >/dev/null
+          cd game && npm ci --no-audit --no-fund 2>&1 | tail -1 && npm run build 2>&1 | tail -1
+      - name: Test
+        run: |
+          set +e
+          mkdir -p out
+          T="${{ matrix.t }}"; N="$(echo "$T" | tr -c 'a-zA-Z0-9\n' '-')"
+          case "$T" in e2e_links*|e2e_cards*) python3 tools/site.py > /tmp/site.log 2>&1 || tail -20 /tmp/site.log;; esac
+          if [ "$T" = unit ]; then (cd game && npm test) > "out/$N.log" 2>&1; else timeout 2400 python3 tools/$T > "out/$N.log" 2>&1; fi
+          C=$?
+          echo "exit $C  $T  $(date -u +%T)" >> "out/$N.log"
+          tail -40 "out/$N.log"
+      - uses: actions/upload-artifact@v7
+        with: { name: "log-${{ strategy.job-index }}", path: out, retention-days: 3 }
+  collect:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got, merge-multiple: true }
+      - run: |
+          cd got && (echo "commit ${GITHUB_SHA::7}  run ${GITHUB_RUN_ID}"; for f in *.log; do tail -1 "$f"; done) | tee SUMMARY.txt
+          git init -q -b fletch-e2e-results . && git config user.name tests && git config user.email tests@users.noreply.github.com && git add -A && git commit -q -m "Tests of ${GITHUB_SHA::7}" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fletch-e2e-results

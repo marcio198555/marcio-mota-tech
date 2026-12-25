@@ -84,6 +84,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private Ads ads;
     private SharedPreferences prefs;
     private boolean pageReady;
+    /** 3.0: the page has taken the place of the start picture (res/drawable/start.xml). */
+    private boolean shown;
+    private int pageColor = NIGHT;
     private String insetsJs = "";
     // 2.0.1 native: screens asked from outside (shortcut, notification), updates, reminder.
     /** Screen to open once the page is ready ("daily", "continue"...). */
@@ -114,8 +117,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
                 new ActivityResultContracts.RequestPermission(), this::onNotificationPermission);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(NIGHT);
+        root.setBackgroundResource(R.drawable.start);
         web = new WebView(this);
+        web.setAlpha(0f);
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -176,7 +180,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     // ---- 2.0.1 native: splash, back, screens from outside ----
 
-    /** Keeps the splash screen (Android 12+) or the plain dark window until the page is drawn. */
+    /** 3.0: the game appears softly over the start picture, once its first picture is really there. */
+    private void showPage() {
+        if (shown) return;
+        shown = true;
+        web.animate().alpha(1f).setDuration(260).withEndAction(() -> root.setBackgroundColor(pageColor));
+    }
+
+    /** Keeps the splash screen (Android 12+) or the start picture until the page is drawn. */
     private void holdSplash() {
         final View content = findViewById(android.R.id.content);
         final long until = SystemClock.uptimeMillis() + 1800;
@@ -504,6 +515,15 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageReady = true;
+                if (!shown) {
+                    main.postDelayed(MainActivity.this::showPage, 700); // at the latest
+                    view.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                        @Override
+                        public void onComplete(long id) {
+                            showPage();
+                        }
+                    });
+                }
                 if (!insetsJs.isEmpty()) js(insetsJs);
                 // 2.0.1 native: what arrived while the page was loading.
                 for (String code : queuedJs) js(code);
@@ -588,7 +608,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     private void applyTheme(boolean dark) {
         int color = dark ? NIGHT : DAY;
-        root.setBackgroundColor(color);
+        pageColor = color;
+        if (shown && web.getAlpha() == 1f) root.setBackgroundColor(color);
         web.setBackgroundColor(color);
         applyBars(dark);
     }

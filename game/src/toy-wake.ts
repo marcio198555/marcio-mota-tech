@@ -340,7 +340,8 @@ export class WakeUp {
     const lock = ease(part(this.t, [0.6, 1.06]));
     const y = mix(end + (feet - end) * 0.2, feet, lock);
     const near = this.t > BACK[1] ? (show.shot.px / this.px0) ** 0.4 : 1;
-    const size = Math.max(W * 2.08, H * 1.2) * mix(1.12, 1, lock) * near;
+    // never narrower than the screen: on a short phone the toy becomes small under the dialog
+    const size = Math.max(W * 2.02, Math.max(W * 2.08, H * 1.2) * mix(1.12, 1, lock) * near);
     show.stage.landBox = [(W / 2 - size / 4) / W, (y - FEET * size) / H, size / 2 / W, size / H, FEET];
   }
 

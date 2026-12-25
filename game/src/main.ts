@@ -1145,14 +1145,20 @@ class Game {
 
   /** 3.0: the film of a new world, behind its name. The board comes in when the camera stands still, or at once when it cannot be shown. */
   private openWorld(id: string, mode: 'dark' | 'light'): void {
+    const asked = Date.now();
     this.film = playFilm(this.ui.backdropEl, id, mode, {
-      begun: () => this.sfx.world(id),
+      begun: () => {
+        this.trace(`film ${id}: runs after ${Date.now() - asked} ms`);
+        this.sfx.world(id);
+      },
       still: () => {
+        this.trace(`film ${id}: still after ${Date.now() - asked} ms`);
         this.film = null;
         this.ui.arrived();
         this.view.hurry();
       },
       failed: () => {
+        this.trace(`film ${id}: not shown`);
         this.film = null;
         window.setTimeout(() => this.view.hurry(), 500);
       },
@@ -2012,7 +2018,7 @@ class Game {
   autoplay(delaySeconds: number): void {
     window.setTimeout(() => {
       this.trace('autoplay: start at level ' + this.store.data.level);
-      this.begin('level', this.store.data.level, 0);
+      if (!this.play || this.play.done) this.begin('level', this.store.data.level, 0); // 3.0: a new player's heart is there already
       window.setInterval(() => {
         if (this.ui.modalOpen) {
           const b = document.querySelector('#sheet .mbtn.primary') as HTMLElement | null;
@@ -2023,6 +2029,15 @@ class Game {
         if (p && !p.done && !p.over) this.tap(p.board.bestHint());
       }, 420);
     }, delaySeconds * 1000);
+  }
+
+  /** 3.0 test mode: the first board of world `w`, with its film. */
+  testWorld(w: number): void {
+    window.setTimeout(() => {
+      this.store.data.level = firstLevel(w);
+      this.comingWorld();
+      window.setTimeout(() => this.begin('level', this.store.data.level, 0), 2500);
+    }, 1500);
   }
 
   /** 2.1: hooks of the tests, the screenshots and the trailer (window.__g, only with ?debug). */
@@ -2111,5 +2126,7 @@ if (root) {
     if (video !== null) game.testVideo(Number(video) || 0);
     const share = q.get('share'); // 2.1
     if (share !== null) game.testShare(Number(share) || 0);
+    const world = q.get('world'); // 3.0
+    if (world !== null) game.testWorld(Number(world) || 1);
   }
 }
