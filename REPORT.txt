@@ -1,0 +1,4 @@
+jungle-day-still: 1 of 1
+jungle-night-still: 1 of 1
+storm-day-still: 1 of 1
+storm-night-still: 1 of 1
