@@ -16,6 +16,8 @@ export interface Scene {
   soft: HTMLCanvasElement;
   strip: HTMLCanvasElement | null;
   look: Look;
+  /** Average colour of the ground at the lower edge, as on the screen (0 to 1). */
+  ground: V3;
 }
 
 const sheet = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
@@ -77,7 +79,8 @@ export async function loadScene(url: string, night: boolean): Promise<Scene | nu
       floor: ground.map((v) => Math.min(0.85, Math.max(0.02, v / 1.3))) as V3,
       wall: 60,
     };
-    return { url, soft, strip, look };
+    const edge = average(img, 0.9, 1).map((v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)) as V3;
+    return { url, soft, strip, look, ground: edge };
   } catch {
     return null;
   }

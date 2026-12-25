@@ -129,11 +129,11 @@ export class WakeUp {
     const land = this.scene;
     if (land) {
       show.stage.setLook(land.look);
-      show.stage.scenery(land.soft, land.strip, STRIP);
+      show.stage.scenery(land.soft, land.strip, STRIP, land.ground);
       show.tiltMost = 0.3; // the landscape is a picture: it cannot be seen from above
     } else dress(show.stage, stageColor(data.key));
     show.onBack = () => {
-      if (this.scene) show.stage.scenery(this.scene.soft, this.scene.strip, STRIP);
+      if (this.scene) show.stage.scenery(this.scene.soft, this.scene.strip, STRIP, this.scene.ground);
       if (this.toy) this.toy.picture = undefined; // that film is over
     };
     const toy = show.add(data);
