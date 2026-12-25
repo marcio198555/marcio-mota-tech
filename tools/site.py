@@ -270,6 +270,39 @@ def play_page(cfg, texts, build):
     }, ensure_ascii=False, indent=1) + '\n')
 
 
+#: Occasions of the musical cards, as in game/src/cards.ts.
+CARD_OCCASIONS = ('birthday', 'newyear', 'thinking', 'thanks', 'luck')
+
+
+def card_pages(cfg):
+    """3.0: /card/<occasion>/<language>/: what a messenger shows of a musical card (its own title, text and picture). The
+    page hands over to the game at once; the code of the card stands behind the #, so it is never sent to the server.
+    There is no og:url on purpose: some networks would open that address, without the code, instead of the card."""
+    template = (SITE / 'card.html').read_text(encoding='utf-8')
+    texts = json.loads((SITE / 'cards.json').read_text(encoding='utf-8'))
+    known = re.findall(r"^  '?([a-z-]+)'?: \{$", (GAME / 'src/strings-cards.ts').read_text(encoding='utf-8'), re.M)
+    if sorted(known) != sorted(texts):
+        fail(f'site/cards.json has {sorted(texts)}, game/src/strings-cards.ts has {sorted(known)}: a card would lead nowhere')
+    for occasion in CARD_OCCASIONS:
+        if not (SITE / f'static/img/cards/{occasion}.jpg').exists():
+            fail(f'img/cards/{occasion}.jpg is missing: python3 tools/card_art.py')
+        for code, text in texts.items():
+            lang = cfg['languages'][code]
+            page = fill(template, {
+                'lang': lang['hreflang'], 'dir': f' dir="{lang["dir"]}"' if 'dir' in lang else '', 'og': lang['og'], 'base': cfg['base'], 'occasion': occasion, 'empty': '',
+                **{k: html.escape(v) for k, v in {**text[occasion], 'alt': text['alt'], 'open': text['open']}.items()},
+            })
+            write(f'card/{occasion}/{code}/index.html', page)
+            if code == 'en':
+                write(f'card/{occasion}/index.html', page)
+    # /card/ alone: somebody wants to make one.
+    first = texts['en']
+    write('card/index.html', fill(template, {
+        'lang': 'en', 'dir': '', 'og': 'en_US', 'base': cfg['base'], 'occasion': 'birthday', 'empty': 'new', 'title': 'Fletch: send a musical card',
+        'description': 'A name in arrows, a song, a clay toy: make a card for a friend, free and without an account.', 'alt': html.escape(first['alt']), 'open': 'Make a card',
+    }))
+
+
 def small_files(cfg):
     base = cfg['base']
     prints = cfg['fingerprints']
@@ -309,6 +342,8 @@ def report(cfg):
             fail(f'{lang["path"]} is heavier than {PAGE_LIMIT / 1000:.0f} kB')
     play = OUT / 'play/index.html'
     print(f'/play/   {play.stat().st_size / 1000:6.1f} kB, {packed(play) / 1000:5.1f} kB to download')
+    cards = sorted(OUT.glob('card/*/*/index.html'))
+    print(f'/card/   {len(cards)} pages of {max(packed(p) for p in cards) / 1000:.1f} kB, pictures up to {max(p.stat().st_size for p in (OUT / "img/cards").glob("*.jpg")) / 1000:.0f} kB')
     print(f'{sum(1 for p in OUT.rglob("*") if p.is_file())} files in {OUT}')
 
 
@@ -335,6 +370,7 @@ def main():
         fail('the page script would close early')
     landing(cfg, texts, css, js)
     play_page(cfg, texts, not opts.keep_game)
+    card_pages(cfg)
     small_files(cfg)
     report(cfg)
 

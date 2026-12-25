@@ -12,6 +12,9 @@ declare const __PORTAL__: boolean;
  */
 export const PORTAL: boolean = typeof __PORTAL__ !== 'undefined' && __PORTAL__;
 
+/** 3.0: musical cards can be sent from here: they need a link, which a portal does not allow. */
+export const CARDS = !PORTAL;
+
 /** The web version of the game. */
 export const PLAY_URL: string = typeof __PORTAL__ !== 'undefined' && __PORTAL__ ? '' : 'https://marcio198555.github.io/play/';
 /** Google Play page of the game. */
@@ -25,6 +28,14 @@ export const LAST_TRANSFER = 60;
 export function playLink(code = ''): string {
   if (PORTAL) return code ? `Fletch ${code}` : 'Fletch';
   return code ? `${PLAY_URL}?c=${encodeURIComponent(code)}` : PLAY_URL;
+}
+
+/**
+ * 3.0: link to a musical card. It goes to the page of its occasion (tools/site.py), which has the picture that messengers
+ * show and opens the game at once. The code stands behind the #: it is never sent to a server.
+ */
+export function cardLink(occasion: string, lang: string, code: string): string {
+  return PORTAL ? '' : `${PLAY_URL.replace(/play\/$/, 'card/')}${occasion}/${lang}/#${code}`;
 }
 
 /** Google Play link that tells Play Console where the install came from (UTM words in the referrer). */

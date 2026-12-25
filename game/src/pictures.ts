@@ -27,6 +27,8 @@ export interface Picture {
   count: number;
   /** Its most typical bright colour (halo behind the finished picture). */
   main: string;
+  /** 3.0: side of its 3D drawing, compared with the longer side of the picture (picture-paint.ts, HD_SIZE when it is missing). */
+  hd?: number;
 }
 
 export const PICTURE_COUNT = PICTURE_ROWS.length;
@@ -98,6 +100,11 @@ export function picture(id: number): Picture | null {
   const p = parse(id, src[0], src[1]);
   cache.set(id, p);
   return p;
+}
+
+/** 3.0: a board may show a picture that is not in the album (the name on a musical card): from now on `p.id` is this one. */
+export function lendPicture(p: Picture): void {
+  cache.set(p.id, p);
 }
 
 /** All album pictures, in unlock order. */

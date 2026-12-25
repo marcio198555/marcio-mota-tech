@@ -14,7 +14,7 @@ import type { FriendCode } from './challenge';
 import { emit } from './events';
 import { ltr, t } from './i18n';
 import { ICON } from './icons';
-import { playLink } from './links';
+import { CARDS, playLink } from './links';
 import { HINT_CAP } from './missions';
 import { calm } from './motion';
 import type { Native } from './native';
@@ -69,6 +69,8 @@ export interface PicHost {
   trace(msg: string): void;
   /** 3.0: a toy of the album sings: the music of the game steps back. */
   quiet(on: boolean): void;
+  /** 3.0: this toy goes into a musical card for a friend. */
+  sendToy(key: string): void;
 }
 
 export class PictureMode {
@@ -277,7 +279,9 @@ export class PictureMode {
       : { label: t('home.level', { n: s.level }), kind: 'primary', run: () => this.h.nextLevel() };
     const actions: ModalAction[] = [go];
     if (palette) actions.push({ label: t('win.try'), keepOpen: true, run: () => this.h.change({ palette }) });
-    actions.push(share, { label: t('pic.album'), run: () => this.album() });
+    actions.push(share);
+    if (CARDS) actions.push({ label: t('card.toy.send'), icon: ICON.gift, run: () => this.h.sendToy(picture(id)?.key ?? '') }); // 3.0
+    actions.push({ label: t('pic.album'), run: () => this.album() });
     this.show({
       title: t('pic.win.title', { name: t('pic.name.' + (picture(id)?.key ?? '')) }),
       art: bigPicture(id),

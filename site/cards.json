@@ -1,0 +1,20 @@
+{
+  "en": {
+    "newyear": { "title": "🎆 A musical card for your new year", "description": "Open it: every arrow plays a piece of your song." },
+    "birthday": { "title": "🎂 A little birthday surprise for you", "description": "Open it: every arrow plays a piece of your song." },
+    "thinking": { "title": "❤️ Somebody is thinking of you", "description": "Open it: every arrow plays a piece of your song." },
+    "thanks": { "title": "🙏 A musical thank-you for you", "description": "Open it: every arrow plays a piece of your song." },
+    "luck": { "title": "🍀 A little luck for you, in music", "description": "Open it: every arrow plays a piece of your song." },
+    "alt": "Clay toys around a gift, in a clay landscape",
+    "open": "Open the card"
+  },
+  "fr": {
+    "newyear": { "title": "🎆 Une carte musicale pour ta nouvelle année", "description": "Ouvre-la : chaque flèche joue un bout de ta chanson." },
+    "birthday": { "title": "🎂 Une petite surprise pour ton anniversaire", "description": "Ouvre-la : chaque flèche joue un bout de ta chanson." },
+    "thinking": { "title": "❤️ Quelqu'un pense à toi", "description": "Ouvre-la : chaque flèche joue un bout de ta chanson." },
+    "thanks": { "title": "🙏 Un merci en musique pour toi", "description": "Ouvre-la : chaque flèche joue un bout de ta chanson." },
+    "luck": { "title": "🍀 Un peu de chance pour toi, en musique", "description": "Ouvre-la : chaque flèche joue un bout de ta chanson." },
+    "alt": "Des jouets en pâte à modeler autour d'un cadeau",
+    "open": "Ouvrir la carte"
+  }
+}

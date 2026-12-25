@@ -10,7 +10,7 @@ import { drawThumbs } from './album-ui'; // 2.1
 import { homeHtml } from './home-ui'; // 2.1
 import type { HomeInfo } from './home-ui'; // 2.1
 
-export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats' | 'album'; // 2.0.1 PROGRESS: stats; 2.1: album
+export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats' | 'album' | 'card'; // 3.0: card; // 2.0.1 PROGRESS: stats; 2.1: album
 
 export interface ModalAction {
   label: string;
@@ -47,6 +47,7 @@ export interface Handlers {
   openStats(): void; // 2.0.1 PROGRESS
   openRush(): void; // 2.0.1 DYNAMIC:
   openAlbum(): void; // 2.1
+  openCards(): void; // 3.0
   home(): void;
   /** 3.0: the button at the top of a board. */
   pause(): void;
@@ -123,6 +124,7 @@ export class UI {
 <main id="scr-settings" class="screen solid hidden"></main>
 <main id="scr-stats" class="screen solid hidden"></main>
 <main id="scr-album" class="screen solid hidden"></main>
+<main id="scr-card" class="screen card hidden"></main>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <canvas id="snow" class="snow hidden"></canvas>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -146,7 +148,7 @@ export class UI {
 
   show(screen: Screen): void {
     this.screen = screen;
-    for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album']) { // 2.0.1 PROGRESS: stats; 2.1: album
+    for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album', 'card']) { // 2.0.1 PROGRESS: stats; 2.1: album
       $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);
     }
     const game = screen === 'game';
@@ -167,6 +169,13 @@ export class UI {
         side: side ? hb.offsetWidth : 0,
         roomy: true,
       };
+    }
+    if (this.screen === 'card') {
+      // 3.0: the board of a musical card, between what stands above it and what stands below.
+      const H = this.root.clientHeight;
+      const top = this.root.querySelector('#scr-card [data-top]')?.getBoundingClientRect().bottom ?? 0;
+      const bottom = H - (this.root.querySelector('#scr-card [data-low]')?.getBoundingClientRect().top ?? H);
+      return { top, bottom, roomy: H - top - bottom > 112 };
     }
     if (this.screen === 'home') {
       // The demo board sits in the gap between the title and the buttons.
@@ -199,6 +208,7 @@ export class UI {
     bind('#a-play', () => this.h.play());
     bind('#a-daily', () => this.h.openDaily());
     bind('#a-pictures', () => this.h.openAlbum());
+    bind('#a-card', () => this.h.openCards()); // 3.0
     bind('#a-levels', () => this.h.openLevels());
     bind('#a-trophies', () => this.h.openTrophies());
     bind('#a-settings', () => this.h.openSettings());
