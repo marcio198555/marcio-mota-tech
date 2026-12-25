@@ -1,30 +1,30 @@
 [
  {
-  "job": "lagoon",
-  "name": "lagoon-day",
+  "job": "w_meadow",
+  "name": "meadow-day",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=day Q=.66667 SPP=24"
  },
  {
-  "job": "lagoon",
-  "name": "lagoon-day-still",
+  "job": "w_meadow",
+  "name": "meadow-day-still",
   "frames": "=125",
   "env": "LIGHT=day Q=1 SPP=72",
   "q": 94
  },
  {
-  "job": "lagoon",
-  "name": "lagoon-night",
+  "job": "w_meadow",
+  "name": "meadow-night",
   "frames": 126,
   "shards": 10,
   "crf": 17,
   "env": "LIGHT=night Q=.66667 SPP=24"
  },
  {
-  "job": "lagoon",
-  "name": "lagoon-night-still",
+  "job": "w_meadow",
+  "name": "meadow-night-still",
   "frames": "=125",
   "env": "LIGHT=night Q=1 SPP=72",
   "q": 94
