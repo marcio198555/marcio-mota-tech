@@ -80,6 +80,9 @@ def main():
         check(ev("__g.view.hint >= 0"), 'level 1 highlights a free arrow')
 
         print('level 1 by touch')
+        page.wait_for_timeout(1500)  # 3.0: the film of the first world comes before the board
+        page.wait_for_function("() => !document.documentElement.dataset.film", timeout=9000)
+        page.wait_for_timeout(900)
         check(solve_by_touch(), 'every touch on a free arrow removes it (head and tail)')
         # 3.0: no dialog after an ordinary level: its stars, then the next board by itself, the result in the top bar.
         page.wait_for_function("__g.play.n === 2", timeout=6000)

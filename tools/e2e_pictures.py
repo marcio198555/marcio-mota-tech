@@ -303,7 +303,7 @@ def main():
         check(ev("__g.ui.current") == 'home' and ev("__g.store.data.pics['2']") == 3, 'leaving during the finale keeps the win')
         page.touchscreen.tap(206, 200)
         page.wait_for_timeout(2300)
-        check(ev("__g.ui.current") == 'home' and not page.is_visible('#modal') and ev("__g.pics.demo.running"), 'and no late dialog comes over the home screen')
+        check(ev("__g.ui.current") == 'home' and not page.is_visible('#modal'), 'and no late dialog comes over the home screen')
 
         # ---- mistakes, hearts, zen --------------------------------------------------------------------------------
         print('mistakes')
@@ -438,7 +438,8 @@ def main():
         load(old)
         check(ev("__g.ui.current") == 'home' and shown(page) == HOME, 'the game opens on the home screen with everything they had, and the pictures')
         d = ev("__g.store.data")
-        old['settings']['melodies'] = True  # 3.0: the one new setting, on for everybody
+        old['settings'].update(melodies=True, clock=d['settings']['clock'])  # 3.0: the new settings
+        check(d['settings']['clock'] is True, 'day and night follow the clock from now on (only who had chosen the day keeps it)')
         check(all(d[k] == old[k] for k in ('level', 'stars', 'hints', 'wins', 'settings', 'daily', 'chests', 'rush')) and d['pics'] == {} and d['born'] == 0, 'nothing of the save is lost')
         check(ev(VISIBLE, '#a-pictures .dot') and ev("document.querySelectorAll('.pcard').length") == 0, 'pictures are waiting for them')
         ev("__g.begin('level', 39, 0)")
@@ -464,15 +465,9 @@ def main():
             check(ev("__g.ui.current") == 'home' and shown(page) == ids, 'level %d: %s' % (lv, ' '.join(i[2:] for i in shown(page))))
         check(ev("(() => { const g = (i) => document.getElementById(i).getBoundingClientRect(); return Math.abs(g('a-daily').top - g('a-pictures').top) < 1 && g('a-play').top < g('a-daily').top && g('a-daily').bottom < g('a-rush').top && Math.abs(g('a-rush').top - g('a-missions').top) < 1 && g('a-rush').bottom < g('a-levels').top; })()"),
               'play, then daily and pictures, then Blitz and missions, then the map')
-        s0 = ev("__g.view.paint.share")
-        page.wait_for_timeout(2600)
-        check(ev("__g.pics.demo.running && __g.view.level.pic < 0") and ev("__g.view.paint.share") > s0, 'a picture of the reserve paints itself behind the title')
-        ev("Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
-        page.wait_for_timeout(1500)
-        s0 = ev("__g.view.paint.share")
-        page.wait_for_timeout(1500)
-        check(ev("__g.view.paint.share") == s0, 'and waits while the game is in the background')
-        ev("Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
+        page.wait_for_timeout(700)
+        a = ev("(() => { const b = __g.ui.backdropEl, y = document.querySelector('#scr-home .home-actions').getBoundingClientRect().top, p = b.querySelector('img.bd-pic').getBoundingClientRect(); return [parseFloat(b.style.getPropertyValue('--cut')), y, p.bottom]; })()")
+        check(abs(a[0] - a[1]) < 2 and a[1] <= a[2] <= a[1] + 30, 'the land of the world stands on the upper edge of the cards %s' % a)
 
         # ---- settings, statistics, trophies --------------------------------------------------------------------------------------------
         print('settings, statistics, trophies')
