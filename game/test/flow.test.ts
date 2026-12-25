@@ -137,7 +137,7 @@ const check = (ok: boolean, msg: string) => {
       for (const k of ['win', 'gather', 'picture', 'bump', 'cleared', 'timeUp'] as const) s[k]();
       s.count(0); s.count(1); s.clockTick(0); s.clockTick(1);
     }
-    for (const k of ['click', 'hint', 'fail', 'lock', 'opened', 'reveal', 'defuse'] as const) s[k]();
+    for (const k of ['click', 'knock', 'hint', 'fail', 'lock', 'opened', 'reveal', 'defuse'] as const) s[k]();
     for (const k of [1, 2, 3]) s.tick(k);
     return l.notes();
   };

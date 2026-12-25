@@ -1218,8 +1218,10 @@ class Game {
       this.sfx.lock();
     } else {
       this.view.bump(a, pr.steps, pr.blocker);
-      if (p.tune) this.sfx.box.dull(); // 3.0: a dull pluck; the tune waits
-      else this.sfx.bump();
+      if (p.tune) {
+        this.sfx.box.dull(); // 3.0: a dull pluck; the tune waits
+        this.sfx.knock();
+      } else this.sfx.bump();
     }
     this.native.haptic('bump');
     emit({ type: 'mistake', kind: p.kind });

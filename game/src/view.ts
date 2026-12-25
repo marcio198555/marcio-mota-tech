@@ -154,6 +154,25 @@ const PAD = 14;
 const INTRO_SPREAD = 420;
 const INTRO_MS = 320;
 
+// 3.0: lift-off. A free arrow rises from the board towards the player (it looks RISE bigger, with a little too much at
+// first), then flies out along its way, a little longer than it is, and still higher at the end. It takes no time of its
+// own: the flight begins slowly anyway. The arrows around it give way for a moment.
+const RISE = 0.1;
+const RISE_MS = 95;
+const FLY = 0.09;
+const STRETCH = 0.45;
+const DIP_MS = 90;
+/** 3.0: a new board: the arrows fall onto it from this high. */
+const DROP = 0.42;
+/** 3.0: share of the time of a refused arrow until it knocks on what blocks it. */
+const KNOCK_AT = 0.34;
+
+/** Height of an arrow `age` ms after the touch; `u`: 0 to 1 on its way out. */
+function heightOf(age: number, u: number): number {
+  const v = Math.min(1, age / RISE_MS) - 1;
+  return RISE * (1 + 2.7 * v * v * v + 1.7 * v * v) + FLY * u * u;
+}
+
 function reducedMotion(): boolean {
   return calm();
 }
@@ -226,6 +245,11 @@ export class BoardView {
   private shakeT0 = 0;
   private doubts: { ids: number[]; t0: number } | null = null;
   private glows: { id: number; t0: number }[] = [];
+  /** 3.0: the arrows that lay beside one that has just risen. */
+  private dips: { ids: number[]; t0: number }[] = [];
+  /** 3.0: height, and extra length (cells), of the arrow being drawn. */
+  private height = 0;
+  private longer = 0;
   /** 3.0: the arrow of the last unclear touch. */
   private asked: { id: number; t: number } | null = null;
   private boom: { id: number; t0: number } | null = null;
@@ -273,7 +297,7 @@ export class BoardView {
   private paceSum = 0;
   private paceN = 0;
   /** Shift and squeeze of the arrow being drawn (a jolt, a mystery arrow that turns over), around `x`. */
-  private bend: { x: number; dx: number; k: number } | null = null;
+  private bend: { x: number; dx: number; k: number; dy: number } | null = null;
 
   constructor(canvas: HTMLCanvasElement, under?: HTMLCanvasElement, clay: ClayArrows | null = null) {
     this.canvas = canvas;
@@ -360,6 +384,7 @@ export class BoardView {
     this.notes = [];
     this.doubts = null;
     this.asked = null; // 3.0
+    this.dips = [];
     this.glows = [];
     this.shakeT0 = 0;
     this.slideT0 = opt.slide && !calm() ? performance.now() : 0;
@@ -746,6 +771,19 @@ export class BoardView {
       note,
     });
     if (this.hintId === a.id) this.hintId = -1;
+    // 3.0: the arrows beside it give way (only in 3D: flat arrows at rest are painted once and for all).
+    if (this.clay?.ready && !calm()) {
+      const w = (this.level as Level).w;
+      const owner = (this.board as Board).owner;
+      const ids: number[] = [];
+      for (const c of a.cells) {
+        for (const n of [c - w, c + w, c % w ? c - 1 : -1, (c + 1) % w ? c + 1 : -1]) {
+          const id = n >= 0 && n < owner.length ? owner[n] : -1;
+          if (id >= 0 && id !== a.id && ids.indexOf(id) < 0) ids.push(id);
+        }
+      }
+      this.dips.push({ ids, t0 });
+    }
     this.invalidate();
   }
 
@@ -800,7 +838,15 @@ export class BoardView {
   /** The arrow hits what blocks it and springs back. */
   bump(a: Arrow, steps: number, blocker: number): void {
     this.bumps = this.bumps.filter((b) => b.a.id !== a.id);
-    this.bumps.push({ a, t0: performance.now(), dur: 430, reach: steps + 0.22, blocker });
+    const t0 = performance.now();
+    this.bumps.push({ a, t0, dur: 430, reach: steps + 0.22, blocker });
+    if (!calm()) {
+      // 3.0: a small ring where it knocks.
+      const n = a.cells.length;
+      const w = (this.level as Level).w;
+      const at = steps + 0.62;
+      this.ripples.push({ x: (a.cells[n - 1] % w) + 0.5 + DX[a.dir] * at, y: Math.floor(a.cells[n - 1] / w) + 0.5 + DY[a.dir] * at, t0: t0 + 430 * KNOCK_AT, color: this.theme.danger, k: 0.85, life: 300 });
+    }
     this.invalidate();
   }
 
@@ -966,8 +1012,20 @@ export class BoardView {
       c = this.theme.mono;
       g = 0;
     }
-    const dx = this.joltDx(a.id, now);
-    if (dx === 0 && scaleX === 1) {
+    let dx = this.joltDx(a.id, now);
+    let dy = 0;
+    // 3.0: beside an arrow that rises: a little lower for a moment. Knocked on: a short push.
+    for (const d of this.dips) if (now - d.t0 < DIP_MS && d.ids.indexOf(a.id) >= 0) dy += Math.sin(((now - d.t0) / DIP_MS) * Math.PI) * Math.max(1, this.cell * this.zoom * 0.035);
+    if (!calm()) {
+      for (const b of this.bumps) {
+        const age = now - b.t0 - b.dur * KNOCK_AT;
+        if (b.blocker !== a.id || age < 0 || age > 150) continue;
+        const push = Math.sin((age / 150) * Math.PI) * this.cell * this.zoom * 0.09;
+        dx += DX[b.a.dir] * push;
+        dy += DY[b.a.dir] * push;
+      }
+    }
+    if (dx === 0 && dy === 0 && scaleX === 1) {
       this.snake(a, 0, c, bare ? alpha * 0.75 : alpha, g, gc, bare);
       return;
     }
@@ -975,13 +1033,13 @@ export class BoardView {
     const X = this.sx(this.midX(a));
     const Y = this.sy(this.midY(a));
     if (this.clay?.ready) {
-      this.bend = { x: X, dx, k: scaleX };
+      this.bend = { x: X, dx, k: scaleX, dy };
       this.snake(a, 0, c, bare ? alpha * 0.75 : alpha, g, gc, bare);
       this.bend = null;
       return;
     }
     ctx.save();
-    ctx.translate(X + dx, Y);
+    ctx.translate(X + dx, Y + dy);
     ctx.scale(scaleX, 1);
     ctx.translate(-X, -Y);
     this.snake(a, 0, c, bare ? alpha * 0.75 : alpha, g, gc, bare);
@@ -1229,7 +1287,7 @@ export class BoardView {
     const nodeY = (i: number) => (i < n ? Math.floor(a.cells[i] / w) + 0.5 : hy + (i - (n - 1)) * dy);
 
     const s0 = offset;
-    const s1 = offset + n - 1;
+    const s1 = offset + n - 1 + this.longer; // 3.0
     const i0 = Math.floor(s0);
     const f0 = s0 - i0;
     const i1 = Math.floor(s1);
@@ -1243,8 +1301,8 @@ export class BoardView {
       const k = this.clayDpr();
       const bend = this.bend;
       const px = (x: number) => (bend ? bend.x + bend.dx + (this.sx(x) - bend.x) * bend.k : this.sx(x)) * k;
-      const py = (y: number) => this.sy(y) * k;
-      const r = this.tube();
+      const py = (y: number) => (this.sy(y) + (bend ? bend.dy : 0)) * k;
+      const r = this.tube() * (1 - 0.16 * this.longer); // 3.0: longer, so a little thinner
       const gc = glowColor ?? this.theme.hint;
       const g = glow > 0 ? 0.35 + 0.6 * glow : 0;
       const add = (ax: number, ay: number, bx: number, by: number, rr: number, head: boolean) => (this.clay as ClayArrows).piece(px(ax), py(ay), px(bx), py(by), rr, head, color, alpha, g, gc);
@@ -1318,7 +1376,7 @@ export class BoardView {
       ctx.translate(-ox, -oy);
     };
 
-    if (!bare) coat(this.paint ? this.theme.shadow : this.theme.drop, 0, Math.max(1, cs * 0.085), 1);
+    if (!bare) coat(this.paint ? this.theme.shadow : this.theme.drop, cs * 1.8 * this.height, Math.max(1, cs * (0.085 + 3.2 * this.height)), 1); // 3.0: higher: its shadow is farther away
 
     if (glow > 0) {
       ctx.globalAlpha = alpha * (0.28 + 0.3 * glow);
@@ -1615,11 +1673,17 @@ export class BoardView {
         continue;
       }
       let alpha = 1;
+      let drop = 0;
       if (introOn) {
         const hc = a.cells[a.cells.length - 1];
         const d = Math.hypot((hc % w) + 0.5 - cx, Math.floor(hc / w) + 0.5 - cy) / maxD;
         const k = Math.min(1, Math.max(0, (introAge - d * INTRO_SPREAD) / INTRO_MS));
         alpha = k * k * (3 - 2 * k);
+        if (clay) {
+          // 3.0: it falls onto the board: quickly visible, and faster and faster.
+          drop = DROP * (1 - k * k);
+          alpha = Math.min(1, k * 2.4);
+        }
         if (alpha <= 0) {
           this.alphas[a.id] = 0;
           continue;
@@ -1647,7 +1711,9 @@ export class BoardView {
         glowColor = this.theme.danger;
       }
       this.alphas[a.id] = alpha;
+      if (introOn && clay) clay.lift = drop; // 3.0
       this.playArrow(a, color, alpha, glow, glowColor, now, looked); // 2.0 PLAY
+      if (clay) clay.lift = 0;
     }
     for (const a of board.arrows) if (a && !bumping.has(a.id)) this.marks(a, now); // 2.0 PLAY
     if (looked && probe) this.path(looked, probe.free, probe.steps, now);
@@ -1656,17 +1722,38 @@ export class BoardView {
     for (const b of this.bumps) {
       const u = (now - b.t0) / b.dur;
       let s: number;
-      if (u < 0.34) {
-        const k = u / 0.34;
+      let shake = 0;
+      if (u < KNOCK_AT) {
+        const k = u / KNOCK_AT;
         s = b.reach * (1 - (1 - k) * (1 - k));
       } else {
-        const k = (u - 0.34) / 0.66;
+        const k = (u - KNOCK_AT) / (1 - KNOCK_AT);
         s = b.reach * (1 - k) * (1 - k) * (1 + 0.5 * Math.sin(k * Math.PI * 3) * (1 - k));
+        // 3.0: it shakes its head: no.
+        if (!calm()) shake = Math.sin(k * Math.PI * 5) * (1 - k) * (1 - k) * cs * 0.11;
       }
-      this.snake(b.a, Math.max(0, s), this.theme.danger, 1, 0);
+      const sx = DY[b.a.dir] ? shake : 0;
+      const sy = DX[b.a.dir] ? shake : 0;
+      if (clay) {
+        this.bend = shake ? { x: 0, dx: sx, k: 1, dy: sy } : null;
+        this.snake(b.a, Math.max(0, s), this.theme.danger, 1, 0);
+        this.bend = null;
+      } else {
+        ctx.translate(sx, sy);
+        this.snake(b.a, Math.max(0, s), this.theme.danger, 1, 0);
+        ctx.translate(-sx, -sy);
+      }
     }
 
+    if (this.paint) {
+      // 2.1: the painted tiles are cushions of clay.
+      const k = this.clayDpr();
+      this.paint.cushion = clay ? (x, y, half, round, color, white, alpha) => clay.cushion(x * k, y * k, half * k, round * k, color, white, alpha) : null;
+      this.paint.cushions(now);
+    }
     const exits: ExitAnim[] = [];
+    clay?.raise(); // 3.0
+    const still = calm();
     for (const e of this.exits) {
       const u = (now - e.t0) / e.dur;
       if (u >= 1) continue;
@@ -1675,8 +1762,24 @@ export class BoardView {
       const out = e.steps + 0.6;
       const alpha = s <= out ? 1 : Math.max(0, 1 - (s - out) / (e.total - out));
       // 2.0.1 DYNAMIC: a faint trail behind a flying arrow.
-      if (!calm() && s > 0.5 && !this.paint) this.snake(e.a, Math.max(0, s - 1.1), e.color, alpha * 0.22, 0, undefined, true);
+      const up = still ? 0 : heightOf(now - e.t0, u); // 3.0: lift-off
+      if (clay) clay.lift = up;
+      else if (up) {
+        ctx.save();
+        ctx.translate(-this.cx * up, -this.cy * up);
+        ctx.scale(1 + up, 1 + up);
+      }
+      if (!still && s > 0.5 && !this.paint) {
+        if (clay) clay.lift = up * 0.7; // its trail stays a little lower: never over the arrow itself
+        this.snake(e.a, Math.max(0, s - 1.1), e.color, alpha * 0.22, 0, undefined, true);
+        if (clay) clay.lift = up;
+      }
+      this.height = up;
+      this.longer = still ? 0 : STRETCH * Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.5);
       this.snake(e.a, s, e.color, alpha, 0);
+      this.height = this.longer = 0;
+      if (clay) clay.lift = 0;
+      else if (up) ctx.restore();
       if (!e.rippled && s >= out) {
         e.rippled = true;
         const n = e.a.cells.length;
@@ -1689,16 +1792,11 @@ export class BoardView {
     }
     const wasFlying = this.exits.length > 0;
     this.exits = exits;
-    if (this.paint) {
-      // 2.1: the painted tiles are cushions of clay.
-      const k = this.clayDpr();
-      this.paint.cushion = clay ? (x, y, half, round, color, white, alpha) => clay.cushion(x * k, y * k, half * k, round * k, color, white, alpha) : null;
-      this.paint.cushions(now);
-    }
-    clay?.flush(cs * this.clayDpr(), this.tube(), this.theme.drop, (shX + slOff) * this.clayDpr(), shY * this.clayDpr()); // 2.1
+    clay?.flush(cs * this.clayDpr(), this.tube(), this.theme.drop, (shX + slOff) * this.clayDpr(), shY * this.clayDpr(), this.cx * this.clayDpr(), this.cy * this.clayDpr()); // 2.1
     ctx.setTransform(this.dpr, 0, 0, this.dpr, this.dpr * shX, this.dpr * shY); // 2.0.1 DYNAMIC: effects do not slide
     // 2.0 PLAY: drop finished special animations, flash of a blast.
     this.jolts = this.jolts.filter((j) => now - j.t0 < JOLT_MS);
+    this.dips = this.dips.filter((d) => now - d.t0 < DIP_MS); // 3.0
     this.reveals = this.reveals.filter((r) => now - r.t0 < REVEAL_MS);
     this.opens = this.opens.filter((o) => now - o.t0 < OPEN_MS);
     if (this.boom && !calm() && now - this.boom.t0 < BLAST_MS) {
@@ -1777,6 +1875,7 @@ export class BoardView {
       this.peekId >= 0 ||
       introOn ||
       this.jolts.length > 0 ||
+      this.dips.length > 0 || // 3.0
       this.reveals.length > 0 ||
       this.opens.length > 0 ||
       hotBomb ||

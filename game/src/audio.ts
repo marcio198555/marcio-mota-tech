@@ -141,6 +141,13 @@ export class Sfx {
 
   // ---- 2.0 PLAY: special arrows (short, synthesized) ----
 
+  /** 3.0: a blocked arrow on a board with a tune: a dull knock on wood under the muted string. */
+  knock(): void {
+    const k = this.key(98);
+    this.noise(0.05, 0.3, 900, 180);
+    this.tone(98 * k, 0.12, 'triangle', 0.55, 0, 49 * k);
+  }
+
   /** Tap on a padlocked arrow: a dull metallic clunk. */
   lock(): void {
     const k = this.key(140);

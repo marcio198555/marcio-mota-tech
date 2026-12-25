@@ -6,6 +6,10 @@
 // One instance = one straight piece (or a head). Passes: soft shadows and glows (the strongest wins, so pieces
 // of one arrow do not add up), then the depth of every pixel (its distance to the outline: the innermost piece
 // wins, which joins the pieces without a seam), then the lit colour.
+//
+// 3.0: every piece has a height. A piece above the board is drawn in true perspective, seen from above its middle: bigger
+// and farther out; its shadow stays below, slides away from the lamp, grows softer and paler. Arrows in flight come
+// last, so that their shadow also falls on the arrows they pass (raise()).
 
 // The 3D view must never make a slow phone freeze:
 // - a phone (or an emulator) without a graphics chip keeps the flat arrows;
@@ -32,20 +36,36 @@ layout(location=3) in vec4 col;
 layout(location=4) in vec4 glo;
 uniform vec4 V;
 uniform vec4 P;
+uniform vec4 E;
 out vec2 at;
 flat out vec4 seg;
 flat out vec4 mat;
 flat out vec4 tint;
 flat out vec4 halo;
+flat out vec3 far; // how wide shadow or glow is, how strong; how high the piece is
 void main() {
-  vec2 d = ab.zw - ab.xy;
+  float h = col.a;
+  bool shade = P.x < 0.5 || P.x > 3.5;
+  vec4 p = ab;
+  vec2 off = P.zw;
+  float r0 = m.x;
+  far = vec3(P.y, 1.0, h);
+  if (shade) {
+    off += E.zw * h;
+    // in the last number: no two pieces are ever equally strong, so that only one of them colours a pixel
+    far = vec3(P.y * (1.0 + 11.0 * h), 1.0 / (1.0 + 7.0 * h), float(gl_InstanceID & 63) * 0.0002);
+  } else {
+    p = E.xyxy + (ab - E.xyxy) * (1.0 + h);
+    r0 *= 1.0 + h;
+  }
+  vec2 d = p.zw - p.xy;
   float l = length(d);
   vec2 u = l > 0.001 ? d / l : vec2(1.0, 0.0);
-  float r = m.x + P.y + 2.0;
-  vec2 c = (ab.xy + ab.zw) * 0.5;
+  float r = r0 + far.x + 2.0;
+  vec2 c = (p.xy + p.zw) * 0.5;
   at = c + u * q.x * (l * 0.5 + r) + vec2(-u.y, u.x) * q.y * r;
-  seg = ab; mat = m; tint = col; halo = glo;
-  vec2 s = at + V.zw + P.zw;
+  seg = p; mat = vec4(r0, m.yzw); tint = col; halo = glo;
+  vec2 s = at + V.zw + off;
   gl_Position = vec4(s.x * V.x - 1.0, 1.0 - s.y * V.y, 0.0, 1.0);
   // nothing to draw: no glow on this piece; cushions have one shadow, not two
   if ((P.x > 0.5 && P.x < 1.5 && glo.a <= 0.0) || (P.x < 0.5 && m.y > 1.5 && P.z < 0.05 * P.y * 4.0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -58,6 +78,7 @@ flat in vec4 seg;
 flat in vec4 mat;
 flat in vec4 tint;
 flat in vec4 halo;
+flat in vec3 far;
 uniform vec4 P;
 uniform vec4 D;
 uniform float R;
@@ -90,14 +111,16 @@ float dist(vec2 p) {
 }
 void main() {
   float sd = dist(at);
-  if (P.x < 0.5) { // shadow
-    float f = clamp(1.0 - (sd + R * 0.55) / (P.y + R * 0.55), 0.0, 1.0);
-    float a = D.a * mat.z * f * f * (3.0 - 2.0 * f) * (mat.y > 1.5 ? 0.6 : 1.0);
+  if (P.x < 0.5 || P.x > 3.5) { // shadow (4, 5: of an arrow in flight: first where it is strongest, then its colour)
+    float f = clamp(1.0 - (sd + R * 0.55) / (far.x + R * 0.55), 0.0, 1.0);
+    float a = D.a * mat.z * f * f * (3.0 - 2.0 * f) * (mat.y > 1.5 ? 0.6 : 1.0) * far.y;
+    gl_FragDepth = a + far.z + (P.x > 4.5 ? 0.00003 : 0.0);
     o = vec4(D.rgb * a, a);
     return;
   }
   if (P.x < 1.5) { // glow
-    float f = clamp(1.0 - sd / P.y, 0.0, 1.0);
+    float f = clamp(1.0 - sd / far.x, 0.0, 1.0);
+    gl_FragDepth = 0.0;
     float a = halo.a * mat.z * f * f;
     o = vec4(halo.rgb * a, a);
     return;
@@ -105,7 +128,7 @@ void main() {
   float e = -sd;
   if (e < -0.6) discard;
   bool tile = mat.y > 1.5; // cushions lie lower than arrows
-  gl_FragDepth = clamp((tile ? 0.1 : 0.5) + e * 0.003 + (P.x > 2.5 ? 0.00003 : 0.0), 0.0, 1.0);
+  gl_FragDepth = clamp((tile ? 0.1 : 0.5) + e * 0.003 + min(far.z * 1.5, 0.3) + (P.x > 2.5 ? 0.00003 : 0.0), 0.0, 1.0);
   if (P.x < 2.5) { o = vec4(0.0); return; }
   float t = clamp(1.0 - e / R, 0.0, 1.0);
   vec2 g = vec2(dist(at + vec2(0.75, 0.0)) - dist(at - vec2(0.75, 0.0)), dist(at + vec2(0.0, 0.75)) - dist(at - vec2(0.0, 0.75)));
@@ -164,6 +187,11 @@ export class ClayArrows {
   private uP: WebGLUniformLocation | null = null;
   private uD: WebGLUniformLocation | null = null;
   private uR: WebGLUniformLocation | null = null;
+  private uE: WebGLUniformLocation | null = null;
+  /** 3.0: height of the pieces that are added next: 0 = on the board, 0.1 = so high that they look a tenth bigger. */
+  lift = 0;
+  /** 3.0: pieces from this one on are in flight. */
+  private raised = MAX;
   /** Tests and screenshots: pixels can be read back, and the size never adapts. */
   readonly keep: boolean;
   /** Pixels of this canvas for one pixel of the board: less than 1 on a phone that cannot follow. */
@@ -294,9 +322,10 @@ export class ClayArrows {
     gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
     for (let i = 0; i < 4; i++) {
       gl.enableVertexAttribArray(i + 1);
-      gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, FLOATS * 4, i * 16);
       gl.vertexAttribDivisor(i + 1, 1);
     }
+    this.from(0);
+    this.uE = gl.getUniformLocation(prog, 'E');
     this.uV = gl.getUniformLocation(prog, 'V');
     this.uP = gl.getUniformLocation(prog, 'P');
     this.uD = gl.getUniformLocation(prog, 'D');
@@ -367,6 +396,19 @@ export class ClayArrows {
 
   begin(): void {
     this.n = 0;
+    this.lift = 0;
+    this.raised = MAX;
+  }
+
+  /** 3.0: the pieces that follow are in flight above all the others. */
+  raise(): void {
+    this.raised = this.n;
+  }
+
+  /** The next drawing starts at piece `k`. */
+  private from(k: number): void {
+    const gl = this.gl ?? (this.canvas.getContext('webgl2') as WebGL2RenderingContext);
+    for (let i = 0; i < 4; i++) gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, FLOATS * 4, k * FLOATS * 4 + i * 16);
   }
 
   /** Adds a piece, in device pixels. `head`: from the middle of its base to its tip, `r` is half its width. */
@@ -387,7 +429,7 @@ export class ClayArrows {
     d[i + 8] = c[0];
     d[i + 9] = c[1];
     d[i + 10] = c[2];
-    d[i + 11] = 1;
+    d[i + 11] = this.lift;
     d[i + 12] = g[0];
     d[i + 13] = g[1];
     d[i + 14] = g[2];
@@ -410,18 +452,21 @@ export class ClayArrows {
       d[i + 8 + k] = c[k] + (1 - c[k]) * white;
       d[i + 12 + k] = 0;
     }
-    d[i + 11] = 1;
+    d[i + 11] = 0;
     d[i + 15] = 0;
   }
 
-  /** Draws every piece added since begin(). `cs`: size of a cell, `r`: radius of a tube, (ox, oy): shift of the whole board. */
-  flush(cs: number, r: number, drop: string, ox: number, oy: number): void {
+  /**
+   * Draws every piece added since begin(). `cs`: size of a cell, `r`: radius of a tube, (ox, oy): shift of the whole board,
+   * (ex, ey): where the eye is above the board.
+   */
+  flush(cs: number, r: number, drop: string, ox: number, oy: number, ex = 0, ey = 0): void {
     const gl = this.gl;
     if (!gl || !this.prog || gl.isContextLost()) return;
     const w = this.canvas.width;
     const h = this.canvas.height;
     const len = this.n * FLOATS;
-    const key = `${w},${h},${cs},${r},${drop},${ox},${oy},${this.n}`;
+    const key = `${w},${h},${cs},${r},${drop},${ox},${oy},${this.n},${this.raised},${ex},${ey}`;
     if (key === this.lastKey) {
       let same = true;
       for (let i = 0; i < len; i++) {
@@ -443,11 +488,34 @@ export class ClayArrows {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.last);
     gl.uniform4f(this.uV, 2 / w, 2 / h, ox, oy);
     gl.uniform1f(this.uR, r);
+    gl.uniform4f(this.uE, ex, ey, cs * 2.6, cs * 4.6);
     const c = rgba(drop);
+    const low = Math.min(this.n, this.raised);
+    let count = low;
     const pass = (kind: number, spread: number, sx: number, sy: number) => {
       gl.uniform4f(this.uP, kind, spread, sx, sy);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
+      if (count) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     };
+    /** The arrows themselves: first the depth of every pixel, then its colour. */
+    const solid = () => {
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.colorMask(false, false, false, false);
+      gl.depthMask(true);
+      gl.depthFunc(gl.GREATER);
+      pass(2, 0, 0, 0);
+      paint();
+      pass(3, 0, 0, 0);
+    };
+    const paint = () => {
+      gl.colorMask(true, true, true, true);
+      gl.depthMask(false);
+      gl.depthFunc(gl.GEQUAL);
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    };
+    this.from(0);
     // Shadows: a wide one away from the lamp, a tight one all round. Then the glows.
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -457,19 +525,24 @@ export class ClayArrows {
     gl.uniform4f(this.uD, c[0], c[1], c[2], c[3] * 0.8);
     pass(0, cs * 0.1, cs * 0.01, cs * 0.03);
     pass(1, cs * 0.42, 0, 0);
-    // The arrows.
-    gl.enable(gl.DEPTH_TEST);
-    gl.disable(gl.BLEND);
-    gl.colorMask(false, false, false, false);
-    gl.depthFunc(gl.GREATER);
-    pass(2, 0, 0, 0);
-    gl.colorMask(true, true, true, true);
-    gl.depthMask(false);
-    gl.depthFunc(gl.GEQUAL);
-    gl.enable(gl.BLEND);
-    gl.blendEquation(gl.FUNC_ADD);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    pass(3, 0, 0, 0);
+    solid();
+    if (this.n > low) {
+      // 3.0: the arrows in flight: their shadow on everything below (the strongest piece wins here too), then themselves.
+      this.from(low);
+      count = this.n - low;
+      gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.BLEND);
+      gl.colorMask(false, false, false, false);
+      gl.depthFunc(gl.GREATER);
+      gl.uniform4f(this.uD, c[0], c[1], c[2], Math.min(1, c[3] * 1.25));
+      pass(4, cs * 0.16, cs * 0.05, cs * 0.12);
+      paint();
+      pass(5, cs * 0.16, cs * 0.05, cs * 0.12);
+      gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      solid();
+    }
     gl.blendFunc(gl.ONE, gl.ONE);
     if (!this.keep && !this.timer && this.timed < 12) {
       const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
