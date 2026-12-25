@@ -93,6 +93,11 @@
 .strip.many .st-res {
   padding: 0 10px;
 }
+@media (max-width: 400px) {
+  .strip.many .st-stars + small span {
+    display: none;
+  }
+}
 @media (max-width: 359px) {
   .strip {
     gap: 4px;
@@ -172,6 +177,18 @@ html[data-calm='1'] .wstars.on i {
   }
   .wstars.on i {
     animation: none;
+  }
+}
+/* the last picture of a page, on a small phone: the picture makes room, the button stays in sight */
+@media (max-height: 700px) and (orientation: portrait) {
+  .pic-win.full-page .pic-hero canvas {
+    width: 104px !important;
+    height: 104px !important;
+  }
+  .pic-win.full-page .pic-hero {
+    min-height: 0;
+    padding-block: 4px;
+    margin-bottom: 6px;
   }
 }
 /* a chest and a new picture in one dialog: side by side */

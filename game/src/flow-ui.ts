@@ -15,8 +15,9 @@ export interface StripAction {
 export interface StripOptions {
   /** 0 to 3; -1: a board that is still being played. */
   stars: number;
-  /** Second line: which level, and its time. */
-  text: string;
+  /** Second line: which level (left out when there is little room), and its time. */
+  name: string;
+  time: string;
   /** A small prize next to the stars. */
   gain?: string;
   actions: StripAction[];
@@ -49,7 +50,7 @@ export class Strip {
     const button = (a: StripAction) => `<button class="ibtn" data-do="${a.id}" aria-label="${esc(a.label)}">${a.icon}</button>`;
     this.el.innerHTML = `${o.resume ? button(o.resume) : ''}<div class="st-res" role="status">${
       o.stars >= 0 ? `<span class="st-stars" role="img" aria-label="${o.stars}/3">${stars(o.stars)}${o.gain ? `<b dir="ltr">${esc(o.gain)}</b>` : ''}</span>` : ''
-    }<small>${esc(o.text)}</small></div>${o.actions.map(button).join('')}`;
+    }<small><span>${esc(o.name)} · </span>${esc(o.time)}</small></div>${o.actions.map(button).join('')}`;
     const all = o.resume ? [o.resume, ...o.actions] : o.actions;
     this.el.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => all.find((a) => a.id === (b as HTMLElement).dataset.do)?.run()));
     this.el.classList.toggle('many', all.length > 3);

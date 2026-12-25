@@ -143,7 +143,7 @@ def main():
             check(2700 <= before - after <= 3400, f'a mistake costs 3 s ({(before - after) / 1000:.1f} s)')
             check('hit' in ev("document.getElementById('h-hearts').className") and 'clock' in ev("document.getElementById('h-hearts').className"), 'the clock flashes red, no heart is shown')
         # Leaving asks first, and the clock waits.
-        page.click('#b-home')
+        page.click('#b-pause')
         page.wait_for_timeout(200)
         check(page.is_visible('#modal') and 'Leave' in page.inner_text('#sheet'), 'leaving a run asks first')
         a = ev("__g.play.rush.left")
