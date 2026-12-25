@@ -9,6 +9,11 @@ echo "published=$(date -u +%FT%TZ)" >> "$SRC/STATUS.txt"
 TMP="$(mktemp -d)"
 cp -r "$SRC"/. "$TMP"/
 cd "$TMP"
+# 3.0: the game became big: only the release bundle is needed here, in pieces when GitHub would refuse it (100 MB a file)
+rm -f fletch-test.apk fletch-release-unsigned.apk fletch-release-signed-by-ci.apk
+for f in *.aab; do
+  [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt 95000000 ] && split -b 90m -d "$f" "$f.part" && rm -f "$f"
+done
 git init -q -b fletch-builds
 git config user.name "github-actions[bot]"
 git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
