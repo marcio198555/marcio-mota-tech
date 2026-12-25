@@ -5,9 +5,10 @@ Usage: python3 tools/e2e_play.py   (build first: cd game && npm run build)
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+from serve import game_url
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html') + '?debug'
+URL = game_url() + '?debug'
 fails = []
 errors = []
 passed = 0

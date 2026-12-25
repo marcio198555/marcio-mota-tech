@@ -644,6 +644,12 @@ html[data-theme='light'] .home .hero::before {
     width: min(40vw, 150px);
   }
 }
+/* a very short phone, or one lying on its side: the way to the cards waits for the end of a picture */
+@media (max-height: 600px) {
+  .home .ccard:not(.first) {
+    display: none;
+  }
+}
 /* the face of a world, round */
 .w-face {
   flex: none;

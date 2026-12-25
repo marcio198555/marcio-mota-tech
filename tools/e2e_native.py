@@ -7,9 +7,10 @@ Usage: python3 tools/e2e_native.py   (build first: cd game && npm run build)
 """
 import os, re, sys
 from playwright.sync_api import sync_playwright
+from serve import game_url
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGE = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html')
+PAGE = game_url()
 fails = []
 errors = []
 passed = 0

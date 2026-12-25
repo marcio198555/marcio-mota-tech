@@ -6,9 +6,10 @@ Usage: python3 tools/qa.py
 """
 import os, sys
 from playwright.sync_api import sync_playwright
+from serve import game_url
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html') + '?ads=off&debug'
+URL = game_url() + '?ads=off&debug'
 LANGS = sys.argv[1:] or ['en', 'fr', 'pt', 'es', 'de', 'it']  # python3 tools/qa.py fr de: only these languages
 SIZES = [(320, 568), (360, 740), (412, 915)]
 

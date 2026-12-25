@@ -5,9 +5,10 @@ import os
 import sys
 
 from playwright.sync_api import sync_playwright
+from serve import game_url
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-URL = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html')
+URL = game_url()
 passed, fails, errors = 0, [], []
 
 

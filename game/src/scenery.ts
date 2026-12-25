@@ -79,11 +79,15 @@ export function softScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
     g.drawImage(mid, -2, -2, 64, 124);
     canvas.classList.add('on');
     // the colour of its ground, for what lies below the picture on the home screen
-    m.drawImage(big, 0, big.naturalHeight * 0.95, big.naturalWidth, big.naturalHeight * 0.05, 0, 0, 8, 8);
-    const d = m.getImageData(0, 0, 8, 8).data;
-    const sum = [0, 0, 0];
-    for (let i = 0; i < 256; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k] / 64;
-    box.style.setProperty('--soil', `rgb(${sum.map(Math.round).join(',')})`);
+    try {
+      m.drawImage(big, 0, big.naturalHeight * 0.95, big.naturalWidth, big.naturalHeight * 0.05, 0, 0, 8, 8);
+      const d = m.getImageData(0, 0, 8, 8).data;
+      const sum = [0, 0, 0];
+      for (let i = 0; i < 256; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k] / 64;
+      box.style.setProperty('--soil', `rgb(${sum.map(Math.round).join(',')})`);
+    } catch {
+      // a page opened as a file may not read its own pictures: the colour of the theme stays
+    }
   };
   big.src = url;
   return true;
