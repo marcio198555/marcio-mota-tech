@@ -152,8 +152,8 @@ def plain(*names, rough=.6):
     """All copies of these props get the cheap material (for things that stand in the background or in great number)."""
     for n in names: n in ME and matt(type('o', (), dict(data=ME[n]))(), rough)
 def cable(pts, r, color, sides=7):
-    """A thin round line through points (Blender axes): strings of lights, ropes, wires."""
-    P = np.array(pts, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.cross(T, (0, 0, 1.0)); u[np.linalg.norm(u, axis=1) < 1e-6] = (1, 0, 0); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(T, u); a = np.arange(sides) * 2 * math.pi / sides; V = (P[:, None] + r * (np.cos(a)[None, :, None] * u[:, None] + np.sin(a)[None, :, None] * w[:, None])).reshape(-1, 3); n = len(P)
+    """A thin round line through points (Blender axes): strings of lights, ropes, wires. r may be a list (one radius per point): branches."""
+    P = np.array(pts, float); r = np.asarray(r, float); r = r[:, None, None] if r.ndim else r; T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.cross(T, (0, 0, 1.0)); u[np.linalg.norm(u, axis=1) < 1e-6] = (1, 0, 0); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(T, u); a = np.arange(sides) * 2 * math.pi / sides; V = (P[:, None] + r * (np.cos(a)[None, :, None] * u[:, None] + np.sin(a)[None, :, None] * w[:, None])).reshape(-1, 3); n = len(P)
     F = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(n - 1) for j in range(sides)]; me = bpy.data.meshes.new('cable'); me.from_pydata([tuple(v) for v in V], [], F); me.materials.append(S.clay('clay')); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.tile([*lin(color), 1], (len(V), 1)).astype('f4').ravel()); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); o = bpy.data.objects.new('cable', me); bpy.context.collection.objects.link(o); return o
 def swag(a, b, sag, n=40): return [tuple(np.array(a) + (np.array(b) - np.array(a)) * u - np.array([0, 0, 4 * sag * u * (1 - u)])) for u in np.linspace(0, 1, n)]
 def glow_mat(name, color, k=2.4, off='#6A5C94'):
@@ -186,3 +186,15 @@ def neon(kind, p, size, color, yaw=0, k=2.4, r=.032, tag='', halo_=.34):
     M = [m]
     if halo_: h = halo((p[0], p[1] + .03, p[2]), size * 2.0, color, halo_); M.append(h.data.materials[0])
     return M
+def limb(pts, r0, r1, color='#7A4B3E', n=9, sides=10):
+    """A branch: a smooth way through points that gets thinner. Returns its points."""
+    P = np.array(curve([(*q, 0) for q in pts], n))[:, :3]; cable(P, np.linspace(r0, r1, len(P)), color, sides); return P
+def span(cx, cy, half_, h, depth=.9, color='#E8453C', rail='#F2604F', planks=17):
+    """An arched bridge from left to right."""
+    f = lambda x: h * (1 - (x / half_) ** 2); X = np.linspace(-half_, half_, planks)
+    for x in X: bar((cx + x, cy, .06 + f(x)), (2 * half_ / planks * 1.12, depth, .075), color if int((x + half_) * 9) % 2 else blend(color, '#A82A30', .22), (0, math.degrees(math.atan(2 * h * x / half_ ** 2)), 0), .018)
+    XX = np.linspace(-half_ * 1.02, half_ * 1.02, 40)
+    for s in (1, -1):
+        for z, q in ((.44, .040), (.25, .022)): cable([(cx + x, cy + s * depth * .46, .10 + f(x) + z) for x in XX], q, rail)
+        for x in np.linspace(-half_, half_, 6): bar((cx + x, cy + s * depth * .46, .30 + f(x)), (.075, .075, .56), rail, bevel=.02); put('knob', (cx + x, cy + s * depth * .46, .62 + f(x)), .062, h=.12)
+CAST['knob'] = lambda: dotmesh('#FFD45A', 'gloss')
