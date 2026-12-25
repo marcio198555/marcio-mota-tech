@@ -68,6 +68,10 @@ jobs:
         if: always()
         run: bash ci/collect.sh
 
+      - name: Test app for the film check
+        uses: actions/upload-artifact@v7
+        with: { name: test-apk, path: android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 2, compression-level: 0 }
+
       - name: Publish the outputs
         if: always()
         env:
@@ -96,3 +100,41 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash ci/publish.sh "$OUT" "build ${GITHUB_SHA::7} + emulator"
+
+  # 3.0: the films of the worlds on several versions of Android (its own emulators, because some of them die here).
+  films:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 31, 33, 34, 36]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: test-apk, path: apk }
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Films
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: bash ci/film-test.sh "$RUNNER_TEMP/films" apk/app-debug.apk
+      - name: Publish
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/films" && cd "$RUNNER_TEMP/films" && echo "api ${{ matrix.api }} commit ${GITHUB_SHA::7}" >> steps.txt
+          git init -q -b fletch-films-${{ matrix.api }} && git config user.name tests && git config user.email tests@users.noreply.github.com
+          git add -A && git commit -q -m "Films on API ${{ matrix.api }}" && git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fletch-films-${{ matrix.api }}

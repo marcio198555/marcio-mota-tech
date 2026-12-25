@@ -28,7 +28,7 @@ import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
-import { sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
+import { landed, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
@@ -2123,6 +2123,7 @@ function clock(secs: number): string {
 const root = document.getElementById('app');
 if (root) {
   const game = new Game(root);
+  window.setTimeout(landed, 1500); // 3.0: at the latest
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
   if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');
   // 3.0: a page to check the clay toys (never in the app, nor on the web site)

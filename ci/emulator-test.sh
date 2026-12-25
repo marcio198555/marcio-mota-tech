@@ -23,6 +23,15 @@ shot() {
 }
 top() { adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -m1 -E 'topResumedActivity|mResumedActivity'; }
 on_ad() { top | grep -q 'AdActivity'; }
+# 3.0: the emulator itself can die (its video decoder): then every adb command would wait forever
+adb() { timeout 60 adb "$@"; }
+gone() { [ "$(adb get-state 2>/dev/null | tr -d '\r')" != device ]; }
+stop_if_gone() {
+  gone || return 0
+  log "THE EMULATOR IS GONE ($1): nothing more can be tested here"
+  { echo "emulator=died"; echo "emulator_at=$1"; } >> "$OUT_ROOT/STATUS.txt"
+  exit 0
+}
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
 close_ad() {
   # The close cross sits in the top right corner. Its height depends on the
@@ -52,7 +61,7 @@ fail() {
   log "PROBLEM: $*"
 }
 
-adb wait-for-device
+command adb wait-for-device
 adb shell input keyevent 82 >/dev/null 2>&1
 # A brand new device explains full-screen mode with a panel that would cover
 # the first ad; real phones have dismissed it long ago.
@@ -69,17 +78,17 @@ if ! adb install -r "$APK" 2>&1 | tee -a "$OUT/steps.txt" | grep -q Success; the
   echo "emulator=failed" >> "$OUT_ROOT/STATUS.txt"
   exit 0
 fi
+# The emulator dies when a page plays a film (its video decoder needs a real graphics chip): here the films are switched
+# off, which also tries the way without them. ci/film-test.sh looks at the films, on several versions of Android.
+adb shell 'echo "webview --disable-accelerated-video-decode" > /data/local/tmp/webview-command-line' >/dev/null 2>&1
 adb logcat -c
 adb logcat -G 16M >/dev/null 2>&1
 # 2.1: read along from the start: a dump at the end sometimes breaks off
-adb logcat -v threadtime > "$OUT/logcat-stream.txt" 2>/dev/null &
+command adb logcat -v threadtime > "$OUT/logcat-stream.txt" 2>/dev/null &
 LOGPID=$!
 
 # ---- 1. the game plays by itself ------------------------------------------
 log "start: the game plays by itself"
-# 3.0: the heart, its wake-up, the film of the first world, filmed from the screen
-adb shell "screenrecord --time-limit 60 --size 540x1200 --bit-rate 6000000 /sdcard/first.mp4" >/dev/null 2>&1 &
-RECPID=$!
 adb shell "am start -W -n $PKG/$ACT --es q 'debug&autoplay=12'" 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
 sleep 7
 shot 01-home
@@ -96,30 +105,12 @@ for i in $(seq 1 30); do
     shot "$(printf 'play-%02d' "$i")"
   fi
   if ! alive; then
+    stop_if_gone "while the game plays by itself"
     fail "the app stopped while playing"
     break
   fi
 done
 log "ad breaks seen: $breaks"
-wait $RECPID 2>/dev/null
-adb pull /sdcard/first.mp4 "$OUT/first-minute.mp4" >/dev/null 2>&1
-
-# ---- 1b. 3.0: worlds that open with a film, sound around the head, one tap in the rhythm --------
-log "3.0 worlds open with a film"
-worlds=ok
-for w in 2 4; do
-  adb shell am force-stop "$PKG"
-  sleep 1
-  adb shell "am start -W -n $PKG/$ACT --es q 'debug&world=$w'" >/dev/null 2>&1
-  adb shell "screenrecord --time-limit 13 --size 540x1200 --bit-rate 6000000 /sdcard/world.mp4" >/dev/null 2>&1
-  adb pull /sdcard/world.mp4 "$OUT/world-$w.mp4" >/dev/null 2>&1
-done
-adb logcat -d -v threadtime 2>/dev/null | tr -d '\r' > "$OUT/.films.txt"
-grep -oE "film [a-z]+: .*" "$OUT/.films.txt" | tee -a "$OUT/steps.txt"
-grep -q "film [a-z]*: runs after" "$OUT/.films.txt" || { worlds=failed; log "WORLDS PROBLEM: no film was shown"; }
-grep -q "film [a-z]*: not shown" "$OUT/.films.txt" && log "note: at least one film could not start in time"
-rm -f "$OUT/.films.txt"
-echo "emulator_worlds=$worlds" >> "$OUT_ROOT/STATUS.txt"
 
 # ---- 2. rewarded video ------------------------------------------------------
 log "restart: ask for a rewarded video"

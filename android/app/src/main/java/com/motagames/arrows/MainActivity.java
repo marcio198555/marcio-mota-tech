@@ -187,6 +187,28 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         web.animate().alpha(1f).setDuration(260).withEndAction(() -> root.setBackgroundColor(pageColor));
     }
 
+    /** Asks the page a few times a second whether its first landscape is there (game/src/scenery.ts, landed). */
+    private void awaitPage(long until) {
+        if (shown || isDestroyed()) return;
+        if (SystemClock.uptimeMillis() > until) {
+            showPage();
+            return;
+        }
+        web.evaluateJavascript("document.documentElement.dataset.ready==='1'", value -> {
+            if (!"true".equals(value)) {
+                main.postDelayed(() -> awaitPage(until), 50);
+                return;
+            }
+            web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long id) {
+                    showPage();
+                }
+            });
+            main.postDelayed(this::showPage, 400); // at the latest
+        });
+    }
+
     /** Keeps the splash screen (Android 12+) or the start picture until the page is drawn. */
     private void holdSplash() {
         final View content = findViewById(android.R.id.content);
@@ -519,16 +541,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageReady = true;
-                if (!shown) {
-                    main.postDelayed(MainActivity.this::showPage, 700); // at the latest
-                    view.postVisualStateCallback(1, new WebView.VisualStateCallback() {
-                        @Override
-                        public void onComplete(long id) {
-                            showPage();
-                        }
-                    });
-                }
                 if (!insetsJs.isEmpty()) js(insetsJs);
+                if (!shown) awaitPage(SystemClock.uptimeMillis() + 2200);
                 // 2.0.1 native: what arrived while the page was loading.
                 for (String code : queuedJs) js(code);
                 queuedJs.clear();

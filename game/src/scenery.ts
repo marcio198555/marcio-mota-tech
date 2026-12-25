@@ -17,6 +17,11 @@ function wide(): boolean {
   return Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1) > 1200;
 }
 
+/** 3.0: the first landscape is there: the app takes its start picture away (MainActivity.java waits for this mark, but not for long). */
+export function landed(): void {
+  document.documentElement.dataset.ready = '1';
+}
+
 /** Small picture of the ground of a world, for its card. */
 export function sceneryThumb(id: string, mode: 'dark' | 'light'): string {
   return `<img class="w-scene" src="assets/worlds/t/${id}${mode === 'light' ? '-day' : ''}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
@@ -108,7 +113,10 @@ export function showScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
   if (img.dataset.url === url) return;
   img.dataset.url = url;
   img.classList.remove('on');
-  img.onload = () => img.classList.add('on');
+  img.onload = () => {
+    img.classList.add('on');
+    landed();
+  };
   img.onerror = () => img.classList.remove('on');
   img.src = url;
 }
@@ -136,6 +144,7 @@ function small(box: HTMLElement, img: HTMLImageElement, url: string): void {
     if (canvas.dataset.url !== url) return;
     canvas.getContext('2d')?.drawImage(big, 0, 0, canvas.width, canvas.height);
     canvas.classList.add('on');
+    landed();
   };
   big.src = url;
 }
