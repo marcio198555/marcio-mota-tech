@@ -153,3 +153,33 @@ def cable(pts, r, color, sides=7):
     P = np.array(pts, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.cross(T, (0, 0, 1.0)); u[np.linalg.norm(u, axis=1) < 1e-6] = (1, 0, 0); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(T, u); a = np.arange(sides) * 2 * math.pi / sides; V = (P[:, None] + r * (np.cos(a)[None, :, None] * u[:, None] + np.sin(a)[None, :, None] * w[:, None])).reshape(-1, 3); n = len(P)
     F = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(n - 1) for j in range(sides)]; me = bpy.data.meshes.new('cable'); me.from_pydata([tuple(v) for v in V], [], F); me.materials.append(S.clay('clay')); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.tile([*lin(color), 1], (len(V), 1)).astype('f4').ravel()); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); o = bpy.data.objects.new('cable', me); bpy.context.collection.objects.link(o); return o
 def swag(a, b, sag, n=40): return [tuple(np.array(a) + (np.array(b) - np.array(a)) * u - np.array([0, 0, 4 * sag * u * (1 - u)])) for u in np.linspace(0, 1, n)]
+def glow_mat(name, color, k=2.4, off='#6A5C94'):
+    """Tube of a neon sign: glows with strength k * power (see power())."""
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF'].inputs; b['Base Color'].default_value = (*S.lin(blend(color, off, .5)), 1); b['Roughness'].default_value = .3; b['Emission Color'].default_value = (*S.lin(color), 1); b['Emission Strength'].default_value = k; m['k'] = k; return m
+def tower_mat(name, wall, cols, nx=2.2, nz=1.7, k=1.6, lit=.55):
+    """House wall with rows of windows, some of them lit; colours cols (three)."""
+    m = S.clay('clay').copy(); m.name = name; cheap(m, .5); t = m.node_tree; N, K = t.nodes.new, t.links.new; b = t.nodes['Principled BSDF']; tc, sp, ge, sn, oi = [N('ShaderNode' + x) for x in ('TexCoord', 'SeparateXYZ', 'NewGeometry', 'SeparateXYZ', 'ObjectInfo')]; K(tc.outputs['Object'], sp.inputs[0]); K(ge.outputs['True Normal'], sn.inputs[0])
+    def f(op, *a, clamp=False):
+        n = N('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp; [K(x, n.inputs[i]) if hasattr(x, 'node') else setattr(n.inputs[i], 'default_value', x) for i, x in enumerate(a)]; return n.outputs[0]
+    u, v = f('MULTIPLY', f('ADD', f('ADD', sp.outputs[0], sp.outputs[1]), 50), nx), f('MULTIPLY', f('ADD', sp.outputs[2], 50), nz); inn = lambda x, a, c: f('MULTIPLY', f('GREATER_THAN', f('FRACT', x), a), f('LESS_THAN', f('FRACT', x), c)); mask = f('MULTIPLY', f('MULTIPLY', inn(u, .24, .76), inn(v, .22, .78)), f('LESS_THAN', f('ABSOLUTE', sn.outputs[2]), .5))
+    wn, cx, cm = N('ShaderNodeTexWhiteNoise'), N('ShaderNodeCombineXYZ'), N('ShaderNodeValToRGB'); K(f('FLOOR', u), cx.inputs[0]); K(f('FLOOR', v), cx.inputs[1]); K(f('MULTIPLY', oi.outputs['Random'], 97), cx.inputs[2]); K(cx.outputs[0], wn.inputs[0]); e = cm.color_ramp; e.interpolation = 'CONSTANT'; e.elements[0].color, e.elements[1].color = (*S.lin(cols[0]), 1), (*S.lin(cols[1]), 1); e.elements[0].position, e.elements[1].position = 0, .5 * lit + 0; q = e.elements.new(.85 * lit); q.color = (*S.lin(cols[2]), 1); K(wn.outputs['Value'], cm.inputs[0])
+    on_ = f('MULTIPLY', mask, f('LESS_THAN', wn.outputs['Value'], lit)); mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; K(mask, mx.inputs[0]); mx.inputs[6].default_value = (*S.lin(wall), 1); mx.inputs[7].default_value = (*S.lin(blend(wall, '#1A1040', .55)), 1); K(mx.outputs[2], b.inputs['Base Color']); K(cm.outputs[0], b.inputs['Emission Color']); p = N('ShaderNodeValue'); p.name = 'power'; p.outputs[0].default_value = k; m['k'] = k; K(f('MULTIPLY', on_, p.outputs[0]), b.inputs['Emission Strength']); return m
+def power(m, x):
+    """Turns the light of a glow_mat, a tower_mat or a halo up and down (x = 1 is normal)."""
+    n = m.node_tree.nodes
+    if 'power' in n: n['power'].outputs[0].default_value = m['k'] * x
+    elif 'Principled BSDF' in n: n['Principled BSDF'].inputs['Emission Strength'].default_value = m['k'] * x
+    else: q = next(a for a in n if a.type == 'MATH' and a.operation == 'MULTIPLY'); m['k'] = m.get('k', q.inputs[1].default_value); q.inputs[1].default_value = m['k'] * x
+SHAPES = dict(heart=[[(.98 * math.sin(a) ** 3, .80 * math.cos(a) - .32 * math.cos(2 * a) - .13 * math.cos(3 * a) - .06 * math.cos(4 * a) + .08) for a in np.linspace(0, 2 * math.pi, 44)]], star=[[((1 if i % 2 == 0 else .46) * math.sin(i * math.pi / 5), (1 if i % 2 == 0 else .46) * math.cos(i * math.pi / 5)) for i in range(11)]],
+  donut=[[(.95 * math.sin(a), .95 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 40)], [(.34 * math.sin(a), .34 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 24)]] + [[(.62 * math.sin(a), .62 * math.cos(a)), (.62 * math.sin(a) + .14 * math.cos(3 * a), .62 * math.cos(a) + .14 * math.sin(3 * a))] for a in np.arange(7) * .9], bolt=[[(.15, 1), (-.45, .05), (-.02, .05), (-.22, -1), (.50, .22), (.06, .22), (.15, 1)]], arrow=[[(-.95, .28), (.12, .28), (.12, .72), (.98, 0), (.12, -.72), (.12, -.28), (-.95, -.28), (-.95, .28)]],
+  cup=[[(-.72, .42), (-.62, -.72), (.36, -.72), (.46, .42), (-.72, .42)], [(.44, .22), (.86, .18), (.80, -.36), (.39, -.36)], [(-.36, .62), (-.24, .80), (-.42, .98)], [(.02, .62), (.14, .80), (-.04, .98)]], cat=[[(-.80, -.10), (-.74, .92), (-.32, .50), (.32, .50), (.74, .92), (.80, -.10), (.52, -.66), (0, -.82), (-.52, -.66), (-.80, -.10)], [(-.40, .05), (-.24, .13), (-.10, .05)], [(.10, .05), (.24, .13), (.40, .05)], [(-.14, -.34), (0, -.46), (.14, -.34)]],
+  moon=[[(.75 * math.cos(a) - .05, .95 * math.sin(a)) for a in np.linspace(.95, 5.33, 30)] + [(.42 * math.cos(a) + .34, .78 * math.sin(a)) for a in np.linspace(4.75, 1.55, 20)]], note=[[(-.16 + .28 * math.cos(a), -.66 + .22 * math.sin(a)) for a in np.linspace(0, 6.283, 20)] + [(.12, -.60), (.12, .92), (.70, .62), (.70, .28)]])
+def neon(kind, p, size, color, yaw=0, k=2.4, r=.032, tag='', halo_=.34):
+    """A neon sign: one of SHAPES drawn with glowing tubes. Returns its materials (for power())."""
+    m = glow_mat(f'neon{color}{tag}', color, k); a = math.radians(yaw); c, s = math.cos(a), math.sin(a)
+    for st in SHAPES[kind]: o = cable([(p[0] + size * x * c, p[1] + size * x * s, p[2] + size * y) for x, y in st], r * size / .4 * .5 + .008, color); o.data.materials[0] = m; o.name = 'neon'
+    M = [m]
+    if halo_: h = halo((p[0], p[1] + .03, p[2]), size * 2.0, color, halo_); M.append(h.data.materials[0])
+    return M
