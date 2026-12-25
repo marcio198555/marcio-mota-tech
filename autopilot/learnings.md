@@ -1027,3 +1027,8 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 - Pas de note du 22.12 dans ce fichier (rien trouvé).
 - File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Si l'accès revient demain 24.12, seuls 2 partent à temps pour Noël ; à partir du 25.12, refaire plutôt que publier ce qui reste (sujets « pour Noël », prix du 14 au 16.12).
 - Relance du soir (23.12, 17 h 26, demandée par Marcio) : `vidiq_social_account_list` dit toujours `connectionActive: false`, `canPublish: false`. Aucun Reel publié aujourd'hui, rien tenté ; file inchangée (6 en attente), donc pas de nouvelle vidéo.
+
+## 25.12.2026 (tâche de 10 h 19, vendredi) — accès Instagram toujours expiré : rien publié ; réserve inchangée
+- `vidiq_social_account_list` : `connectionActive: false`, `canPublish: false` (proposition de reconnexion). Aucune entrée tentée, aucune passée en « erreur ». Message et notification envoyés à Marcio : reconnecter Instagram dans vidIQ. Aucun chiffre disponible.
+- File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Noël est passé : au retour de l'accès, ces 6 vidéos (sujets « pour Noël », prix du 14 au 16.12) sont à refaire avant d'être publiées.
+- Dépôt : le `git fetch` complet a dépassé 10 min ; `git fetch --depth=1 --filter=blob:none` puis `git sparse-checkout set autopilot` prend moins de 2 min.
