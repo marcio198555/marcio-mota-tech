@@ -37,8 +37,8 @@ URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&ads=off'
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
 
-    def game(before='', pics='{}', calm=False, size=(360, 640)):
-        c = b.new_context(viewport=dict(width=size[0], height=size[1]), device_scale_factor=1, has_touch=True, reduced_motion='reduce' if calm else 'no-preference')
+    def game(before='', pics='{}', calm=False, size=(360, 640), dpr=1):
+        c = b.new_context(viewport=dict(width=size[0], height=size[1]), device_scale_factor=dpr, has_touch=True, reduced_motion='reduce' if calm else 'no-preference')
         p = c.new_page(); p.on('pageerror', lambda e: errors.append(str(e)[:300])); p.add_init_script(CLOCK + before); p.goto(URL); ev = p.evaluate; ev('__run(900)')
         ev("()=>{__g.setSave({level:120,born:21,wins:120,pics:%s,picSeen:39,settings:{sound:false,music:false,haptics:false,lang:'en',theme:'dark'},seen:{pic:true,picAsk:true,review:9}})}" % pics)
         return p, ev
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     p.mouse.up(); ev('__run(100)'); check(abs(ev(toy + '.pose.yaw') - yaw) > .8, 'the finger turns it'); check(ev(modal), 'the dialog is still there'); ev('__run(4200)'); check(abs(ev('((a)=>a-Math.PI*2*Math.round(a/Math.PI/2))(%s.pose.yaw)' % toy)) < .2, 'then it turns back to the player')
     ev(toy + '.life.lonely = 30.4'); ev('__run(1200)'); check(ev(toy + '.life.still') and ev('__run(400)') is not None, 'left alone it falls asleep and is not drawn any more')
     gl = ev("()=>{const c=document.querySelector('.toy-canvas').getContext('webgl2');window.__gl=c;return c.getError()}"); check(gl == 0, 'no WebGL error')
-    ev("()=>[...document.querySelectorAll('.sheet .mbtn')].find((x)=>/Next/.test(x.textContent)).click()"); ev('__run(1500)'); check(ev("__g.play.kind==='picture'&&__g.play.n") not in (False, 2) and not ev(on) and ev(canvas) == 0, '"Next" starts the next board, the toy leaves')
+    ev("()=>[...document.querySelectorAll('.sheet .mbtn')].find((x)=>/Next/.test(x.textContent)).click()"); ev('__run(1500)'); check(ev("__g.play.kind==='picture'&&__g.play.n") not in (False, 2) and not ev(on) and ev(canvas) == 0, '"Next" starts the next board, the toy leaves'); ev('__calm()')
     check(ev("getComputedStyle(document.getElementById('board')).opacity") == '1' and not ev("document.getElementById('board').classList.contains('toy-away')"), 'the board is visible again')
     board(p, ev, 1); ev('__g.solve(1)'); ev('__run(1000)'); p.touchscreen.tap(200, 300); ev('__run(400)'); check(ev(modal), 'a tap during the film goes straight to the dialog')
     ev("__g.openScreen ? __g.openScreen('home') : 0") if ev("typeof __g.openScreen") == 'function' else ev("()=>[...document.querySelectorAll('.sheet .mbtn')].find((x)=>/Album/.test(x.textContent)).click()"); ev('__run(900)'); check(not ev(on) and ev(canvas) == 0, 'leaving takes the toy away'); p.context.close()
@@ -76,7 +76,10 @@ with sync_playwright() as pw:
     p, ev = game(before="const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){return k==='webgl2'?null:g.call(this,k,o)};"); board(p, ev, 1, False); ev('__g.solve(1)'); ev('__run(4600)'); check(ev(modal) and not ev(on), 'no WebGL 2: the finale of 2.1'); p.context.close()
     p, ev = game(before="const f=window.fetch;window.fetch=(u,o)=>String(u).includes('toys')?Promise.reject(new Error('offline')):f(u,o);"); board(p, ev, 1, False); p.wait_for_timeout(200); ev('__g.solve(1)'); ev('__run(4600)'); check(ev(modal) and not ev(on), 'no toy file: the finale of 2.1'); p.context.close()
     p, ev = game(); board(p, ev, 2); ev('__g.solve(1)'); ev('__run(3600)'); ev("()=>{const g=document.querySelector('.toy-canvas').getContext('webgl2');window.__x=g.getExtension('WEBGL_lose_context');__x.loseContext()}"); p.wait_for_timeout(150); ev('__run(300)'); check(ev(modal), 'the graphics chip is taken away: the dialog stays usable')
-    ev('__x.restoreContext()'); p.wait_for_timeout(400); ev('__run(400)'); p.wait_for_timeout(200); ev('__run(200)'); px = ev("()=>{const c=document.querySelector('.toy-canvas'),g=c.getContext('webgl2'),a=new Uint8Array(4);g.readPixels(c.width/2,c.height*.72,1,1,g.RGBA,g.UNSIGNED_BYTE,a);return [...a]}"); check(px[3] == 255 and sum(px[:3]) > 60, f'it comes back: the toy is drawn again {px}'); p.context.close()
+    ev('__x.restoreContext()'); p.wait_for_timeout(400); ev('__run(400)'); p.wait_for_timeout(200); ev('__run(200)'); px = ev("()=>{const c=document.querySelector('.toy-canvas'),g=c.getContext('webgl2'),a=new Uint8Array(c.width*c.height*4),seen=new Set();g.readPixels(0,0,c.width,c.height,g.RGBA,g.UNSIGNED_BYTE,a);let full=0;for(let i=0;i<a.length;i+=388){full+=a[i+3]===255?1:0;seen.add((a[i]>>4)+','+(a[i+1]>>4)+','+(a[i+2]>>4))}return [full/(a.length/388),seen.size]}"); check(px[0] > .99 and px[1] > 40, f'it comes back: toy and landscape are drawn again {px}'); p.context.close()
+
+    p, ev = game(size=(400, 800), dpr=2); board(p, ev, 1); ev('__g.solve(1)'); ev('__run(2600)'); w = "document.querySelector('.toy-canvas').width"; s = '__g.pics.toy.show'; full = ev(w); ev('(()=>{for(let i=0;i<15;i++)%s.measure(40)})()' % s); less = ev(w); ev('(()=>{for(let i=0;i<200;i++)%s.measure(40)})()' % s); least = ev(w); ev('(()=>{for(let i=0;i<200;i++)%s.measure(16)})()' % s)
+    check(full >= 400 and (less < full or full == 400) and least >= 399 and ev(w) == least and ev("document.documentElement.dataset.lite") == '1', f'pictures that take too long: fewer pixels, at last the light way ({full}, {less}, {least} wide)'); p.context.close()
 
     print('the album')
     p, ev = game(pics='{1:3,2:2}'); ev('__g.pics.album()'); ev('__run(300)'); ev('__g.pics.big(2)'); p.wait_for_timeout(700); ev('__run(200)'); p.wait_for_timeout(500); ev('__run(1200)')

@@ -63,7 +63,7 @@ def simplify(v, t, att, verts):
 def lamp(i, n):
     """Lamp i seen from the toy at n turns: middles, half sides."""
     q, s, aim, _ = LAMPS[i]; z = np.array(q) - np.array(aim); z /= np.linalg.norm(z); x = np.cross((0, 1, 0), z); x /= np.linalg.norm(x); y = np.cross(z, x); R = [K.rotm((0, 360 * k / n, 0)) for k in range(n)]; return [f4([a @ r for r in R]) for a in (np.array(q), x * s / 2, y * s / 2)]
-def turns(v, n, i, k, side=5): q, x, y = lamp(i, k); o = np.empty((len(v), k), 'f4'); B.turns(p(v), p(n), len(v), p(q), p(x), p(y), k, side, p(o)); return o
+def turns(v, n, i, k, side=4): q, x, y = lamp(i, k); o = np.empty((len(v), k), 'f4'); B.turns(p(v), p(n), len(v), p(q), p(x), p(y), k, side, p(o)); return o
 def transfer(v, n, dirs, ground=-1, floor=None, hits=False):
     T, C = np.empty((len(v), 9), 'f4'), np.empty((len(v), 3), 'f4'); H, W = (np.empty((len(v), dirs), 'i4'), np.empty((len(v), dirs), 'f4')) if hits else (None, None); B.transfer(p(v), p(n), len(v), dirs, F(2.6), F(ground), p(floor), GN, F(GS), p(T), p(C), p(H), p(W)); return T, C, H, W
 def sink(c, s): return np.where(c > s, c, np.where(c < -s, 0, (c + s) ** 2 / (4 * s)))
@@ -101,7 +101,7 @@ def export(name, toy, h=.012):
     # the floor: what the toy hides of the lamps and of the room
     g = np.linspace(-GS, GS, GN); X, Z = np.meshgrid(g, g); fv = f4(np.stack([X.ravel(), np.full(X.size, -1.0), Z.ravel()], 1)); fn = f4(np.tile([[0, 1, 0]], (len(fv), 1))); vol = np.empty((YAWS, GN, GN, 4), 'f4'); ft, fc, _, _ = transfer(fv, fn, 128, -9); vol[..., 3] = (ft[:, 0] / .282095).reshape(GN, GN); glow = fc.sum(0) / np.maximum(1 - ft[:, 0] / .282095, 0).sum()
     for i in range(3): vol[..., i] = turns(fv, fn, i, YAWS, 4).T.reshape(YAWS, GN, GN)
-    floor = f4(.35 + .65 * (vol[0, ..., 3] * .5 + vol[..., :3].mean((0, 3)) * .5)); D = 192; T, C, H, W = transfer(v, n, D, -1, floor, True); V = {i: turns(v, n, i, TURNS) for i in (0, 2)}
+    floor = f4(.35 + .65 * (vol[0, ..., 3] * .5 + vol[..., :3].mean((0, 3)) * .5)); D = 144; T, C, H, W = transfer(v, n, D, -1, floor, True); V = {i: turns(v, n, i, TURNS) for i in (0, 2)}
     Hb = bounce(v, n, T, C, V, H, W, D); thin = np.empty(len(v), 'f4'); B.thick(p(v), p(n), len(v), p(thin)); thin = np.clip(np.round((1 - thin / .3) * 7), 0, 7).astype('i4')
     lo, hi = v.min(0), v.max(0); size = float((hi - lo).max()); band = [float(np.abs(T[:, a:b]).max()) for a, b in ((0, 1), (1, 4), (4, 9))]; hb = [float(np.abs(Hb[:, 0]).max()), float(np.abs(Hb[:, 1:5]).max()), float(Hb[:, 5].max())]
     body = [codes(t), planes(np.round((v - lo) / size * 16383).astype('i4'), 16), planes(np.round(octa(n) * 2047).astype('i4') + 2048, 16), planes(pack8(127.5 + dist / REACH * 127.5)), planes(pack8(np.sqrt(np.clip(C, 0, 1)) * 255)), planes(np.stack([b + 32 * mt, row + 32 * thin], 1)),

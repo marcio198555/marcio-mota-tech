@@ -70,6 +70,37 @@ export function toyStage(): ToyStage | null {
   return shared;
 }
 
+/**
+ * Draws a toy once where nobody sees it: phones build their drawing programs at the first use, which takes a moment, and
+ * that moment must not be the first picture of the film. Calls itself again until the programs are compiled.
+ */
+export function warmUp(data: ToyData, still: () => boolean, tries = 40): void {
+  const stage = toyStage();
+  if (!stage || !still() || stage.canvas.isConnected) return;
+  try {
+    if (!stage.ready()) {
+      if (tries > 0) window.setTimeout(() => warmUp(data, still, tries - 1), 150);
+      return;
+    }
+    stage.canvas.width = stage.canvas.height = 8;
+    const mesh = stage.add(data);
+    const pose = new Life(data).pose;
+    const one = document.createElement('canvas');
+    one.width = one.height = 2;
+    one.getContext('2d')?.fillRect(0, 0, 2, 2);
+    const cam: Camera = { eye: [0, 0, 7], look: [0, 0, 0], focal: 2 };
+    stage.alpha = 1;
+    stage.draw(cam, [{ mesh, pose, x: 0, z: 0, scale: 1 }]);
+    stage.scenery(one, one);
+    stage.draw(cam, []);
+    stage.free(mesh);
+    stage.rest();
+  } catch {
+    refused = true; // the graphics chip cannot do it: the pictures stay as they were
+    shared = null;
+  }
+}
+
 export function toysWork(): boolean {
   return !!toyStage();
 }
@@ -129,6 +160,8 @@ export class ToyShow {
   onFrame: (dt: number) => void = () => {};
   /** Called when a toy is touched (true: tapped, false: taken by the finger). */
   onTouch: (toy: ShownToy, tap: boolean) => void = () => {};
+  /** The graphics chip was gone and has come back: textures that others gave to the stage must go there again. */
+  onBack: () => void = () => {};
   /** Called now and then while all toys sleep and nothing is drawn. */
   onNap: () => void = () => {};
   /** A touch while the finger may not play yet. */
@@ -173,6 +206,7 @@ export class ToyShow {
       if (!back) return this.stop();
       // the chip has come back: everything goes there again
       for (const t of [...this.props, ...this.toys]) t.mesh = stage.add(t.mesh.data);
+      this.onBack();
       this.play();
     };
     this.resize();
@@ -280,7 +314,7 @@ export class ToyShow {
     }
     this.skip = false;
     this.last = now;
-    if (!lazy) this.measure(dt);
+    if (!lazy && !keep) this.measure(dt);
     this.step(Math.min(dt, 80) / 1000);
     if (this.gone) return;
     if (this.toys.length && this.toys.every((t) => t.life.still) && !this.finger) {
@@ -314,7 +348,7 @@ export class ToyShow {
 
   /** A phone that cannot follow gets fewer pixels. */
   private measure(dt: number): void {
-    if (keep || this.seen < 8) return;
+    if (this.seen < 8) return;
     this.slow += dt > 25 ? 1 : -0.6;
     if (this.slow < 0) this.slow = 0;
     if (this.slow < 14) return;
