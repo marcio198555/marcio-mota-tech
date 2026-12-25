@@ -18,7 +18,7 @@ first = 0 if SCENE == 'heart' else round((T0 + FROM * B) * FPS); last = round((T
 with sync_playwright() as p:
     b = p.chromium.launch(channel=os.environ.get('CHANNEL') or None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--force-color-profile=srgb', '--hide-scrollbars'])
     c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale=T['locale'], has_touch=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
-    cdp = c.new_cdp_session(pg); shot = lambda q=95: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True})['data'])
+    cdp = c.new_cdp_session(pg); shot = lambda q=95: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True, 'clip': dict(x=0, y=0, width=W, height=H, scale=D)})['data'])  # without the clip it would be as small as the page
     ff = None if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '11', '-pix_fmt', 'yuv420p', f'{OUT}/{TAG}{"-" + os.environ["PART"].split("/")[0] if "PART" in os.environ else ""}.mp4'], stdin=subprocess.PIPE)
     st = dict(n=first, dot=None); t0 = time.time(); taps = []
     now = lambda: st['n'] / FPS; beat = lambda: (now() - T0) / B; music = lambda: now() - T0
