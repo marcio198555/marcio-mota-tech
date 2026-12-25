@@ -147,8 +147,12 @@ def site(browser):
     f = Phone(browser)
     f.p.goto(f'{HOME}/card/newyear/fr/#{code}')
     f.p.wait_for_selector('.c-gift h1')
-    check(f.p.url == f'{HOME}/play/?card={code}', 'the page of a card hands over to the game', f.p.url)
+    check(f.p.url == f'{HOME}/card/play/?card={code}', 'the page of a card hands over to the game', f.p.url)
     check('Léa' in f.p.inner_text('.c-gift h1'), 'the gift says for whom it is')
+    f.p.wait_for_function("document.querySelector('.bd-pic.on')")
+    f.p.tap('#c-open')
+    f.p.wait_for_selector('#c-row')
+    f.p.wait_for_timeout(2500)
     for path, step in (('/card/', '#c-send'), ('/card/newyear/fr/', '.c-lost'), ('/card/newyear/', '.c-lost')):
         f.p.goto(HOME + path)
         check(bool(f.p.wait_for_selector(step, timeout=15000)), f'{path} without a code')

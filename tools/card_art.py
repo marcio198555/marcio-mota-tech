@@ -17,17 +17,17 @@ GAME = ROOT / 'game'
 OUT = ROOT / 'site/static/img/cards'
 YEAR = sys.argv[1] if len(sys.argv) > 1 else '2027'
 
-#: occasion: landscape, how far down it is cut, filter of the wrapping paper (as in cards.css), toys: key, middle x, foot y, size
+#: occasion: landscape, how far down it is cut, colours of the wrapping paper and of its ribbon (as in cards.css), toys: key, middle x, foot y, size
 SCENES = {
-    'newyear': ('winter', 0.874, 'hue-rotate(52deg) saturate(1.05)',
+    'newyear': ('winter', 0.874, ('hue-rotate(52deg) saturate(1.05)', 'hue-rotate(78deg) saturate(1.5) brightness(1.22)'),
                 [('unicorn', 128, 580, 232), ('rocket', 1080, 560, 236), ('snowman', 800, 598, 292), ('penguin', 402, 600, 306), ('gift', 600, 612, 300)]),
-    'birthday': ('candy', 0.93, 'none',
+    'birthday': ('candy', 0.93, ('hue-rotate(0deg)', 'hue-rotate(0deg)'),
                  [('icecream', 130, 575, 250), ('unicorn', 1078, 575, 262), ('cupcake', 846, 596, 246), ('teddy', 356, 600, 330), ('cake', 606, 606, 420)]),
-    'thinking': ('blossom', 0.93, 'hue-rotate(118deg) saturate(.9) brightness(1.08)',
+    'thinking': ('blossom', 0.93, ('hue-rotate(128deg) brightness(1.04)', 'hue-rotate(78deg) saturate(1.4) brightness(1.26)'),
                  [('rose', 128, 580, 250), ('owl', 1080, 575, 256), ('koala', 838, 600, 270), ('teddy', 372, 602, 330), ('heart', 610, 592, 420)]),
-    'thanks': ('meadow', 0.955, 'hue-rotate(190deg) saturate(1.1) brightness(1.12)',
+    'thanks': ('meadow', 0.955, ('hue-rotate(190deg) saturate(1.1) brightness(1.12)', 'hue-rotate(190deg) saturate(.95) brightness(1.1)'),
                [('strawberry', 122, 580, 226), ('tulip', 1082, 580, 262), ('bee', 846, 470, 250), ('dogface', 372, 602, 296), ('gift', 838, 616, 214), ('sunflower', 606, 608, 440)]),
-    'luck': ('rainbow', 0.93, 'hue-rotate(-82deg) brightness(1.06)',
+    'luck': ('rainbow', 0.93, ('hue-rotate(-82deg) brightness(1.06)', 'hue-rotate(80deg) saturate(1.5) brightness(1.24)'),
              [('frog', 124, 585, 240), ('lion', 1082, 585, 262), ('trophy', 838, 604, 286), ('ladybug', 366, 602, 262), ('clover', 606, 604, 440)]),
 }
 
@@ -53,8 +53,10 @@ DRAW = """async ([occasion, world, cut, paper, toys, year]) => {
   }
   for (const [key, x, y, size] of toys) {
     put('div', { left: x - size * .4 + 'px', top: y - 17 + 'px', width: size * .8 + 'px' }, 'foot');
-    const i = await img(`/game/assets/pics/${key}.webp`, { left: x - size / 2 + 'px', top: y - size * .965 + 'px', width: size + 'px' }, 'toy');
-    if (key === 'gift') i.style.filter = `${paper === 'none' ? '' : paper} drop-shadow(0 10px 9px rgba(6,8,30,.38))`;
+    const at = { left: x - size / 2 + 'px', top: y - size * .965 + 'px', width: size + 'px' };
+    if (key !== 'gift') { await img(`/game/assets/pics/${key}.webp`, at, 'toy'); continue; }
+    await img(`/game/assets/pics/gift.webp`, { ...at, filter: `${paper[0]} drop-shadow(0 10px 9px rgba(6,8,30,.38))` });
+    await img(`/game/assets/pics/gift.webp`, { ...at, filter: paper[1], clipPath: 'polygon(0 0, 100% 0, 100% 35%, 72% 35.2%, 67% 36.5%, 62% 38.6%, 60.2% 40%, 60.2% 100%, 39.4% 100%, 39.4% 40%, 38% 38.7%, 33% 36.6%, 28% 35.2%, 0 35%)' });
   }
   fx.picture();
 }"""

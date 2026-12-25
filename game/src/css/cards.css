@@ -92,26 +92,38 @@ html[data-theme='light'] .backdrop.at-card .bd-veil {
   animation: c-wait 3.4s ease-in-out 1.2s infinite;
 }
 .c-box .gl {
-  clip-path: polygon(0 36%, 39.5% 38%, 39.5% 100%, 0 100%);
+  clip-path: polygon(0 35%, 28% 35.2%, 33% 36.6%, 38% 38.7%, 39.4% 40%, 42% 40%, 42% 100%, 0 100%);
 }
 .c-box .gr {
-  clip-path: polygon(60.5% 38%, 100% 36%, 100% 100%, 60.5% 100%);
+  clip-path: polygon(100% 35%, 72% 35.2%, 67% 36.5%, 62% 38.6%, 60.2% 40%, 58% 40%, 58% 100%, 100% 100%);
 }
 .c-box .gb {
-  clip-path: polygon(0 0, 100% 0, 100% 36.4%, 60% 38.6%, 60% 100%, 39.2% 100%, 39.2% 38.6%, 0 36.4%);
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 72% 35.2%, 67% 36.5%, 62% 38.6%, 60.2% 40%, 60.2% 100%, 39.4% 100%, 39.4% 40%, 38% 38.7%, 33% 36.6%, 28% 35.2%, 0 35%);
 }
-/* every occasion has its own paper */
+/* every occasion has its own paper and its own ribbon (tools/card_art.py paints the gift in the same colours) */
 .o-newyear .c-box img {
   filter: hue-rotate(52deg) saturate(1.05);
 }
+.o-newyear .c-box .gb {
+  filter: hue-rotate(78deg) saturate(1.5) brightness(1.22);
+}
 .o-thinking .c-box img {
-  filter: hue-rotate(118deg) saturate(0.9) brightness(1.08);
+  filter: hue-rotate(128deg) brightness(1.04);
+}
+.o-thinking .c-box .gb {
+  filter: hue-rotate(78deg) saturate(1.4) brightness(1.26);
 }
 .o-thanks .c-box img {
   filter: hue-rotate(190deg) saturate(1.1) brightness(1.12);
 }
+.o-thanks .c-box .gb {
+  filter: hue-rotate(190deg) saturate(0.95) brightness(1.1);
+}
 .o-luck .c-box img {
   filter: hue-rotate(-82deg) brightness(1.06);
+}
+.o-luck .c-box .gb {
+  filter: hue-rotate(80deg) saturate(1.5) brightness(1.24);
 }
 .c-shade {
   position: absolute;

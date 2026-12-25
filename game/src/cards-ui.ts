@@ -66,7 +66,7 @@ const IDLE_MS = 6000;
 /** Pieces of the wrapping fly for this long. */
 const UNWRAP_MS = 680;
 /** From the last arrow to the letters in clay, on show for a moment (picture-paint.ts: its finale). */
-const LETTERS_MS = 1650;
+const LETTERS_MS = 1500;
 const FLY_MS = 760;
 const MEMORY = 'fletch.card.from';
 
