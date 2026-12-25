@@ -1,0 +1,4 @@
+desert-day: 126 of 126
+desert-day-still: 1 of 1
+desert-night: 126 of 126
+desert-night-still: 1 of 1
