@@ -1122,7 +1122,10 @@ class Game {
     if (arrival) {
       this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), themeOf(w).emoji, flight ? FILM_S * 1000 - 250 : 0);
       this.play.start = Date.now() + (calm() ? 0 : wait);
-      if (flight) this.openWorld(themeOf(w).id, mode);
+      const here = this.play;
+      const card = () => void (this.play === here && !here.coach && !here.done && this.specialCard(here)); // 3.0: the explanation waits until the land has been seen
+      if (flight) this.openWorld(themeOf(w).id, mode, card);
+      else window.setTimeout(card, calm() ? 0 : wait);
       window.setTimeout(() => this.sfx.unlock(), 120);
     } else if (kind === 'level' && worldOf(n + 1) !== w && hasFilm(themeOf(worldOf(n + 1)).id, mode)) void readyFilm(themeOf(worldOf(n + 1)).id, mode);
     this.resumePicture(this.play); // 2.1
@@ -1135,7 +1138,7 @@ class Game {
       this.view.setHint(board.bestHint());
     }
     emit({ type: 'start', kind, n, day });
-    if (!this.play.coach) this.specialCard(this.play); // 2.0 PLAY; 2.1: a newcomer first learns the one rule of the game
+    if (!this.play.coach && !arrival) this.specialCard(this.play); // 2.0 PLAY; 2.1: a newcomer first learns the one rule of the game
   }
 
   /** 3.0: a picture stands before the first level of a world: its landscape and its film are fetched now, so that nothing is empty for a moment. */
@@ -1149,7 +1152,7 @@ class Game {
   }
 
   /** 3.0: the film of a new world, behind its name. The board comes in when the camera stands still, or at once when it cannot be shown. */
-  private openWorld(id: string, mode: 'dark' | 'light'): void {
+  private openWorld(id: string, mode: 'dark' | 'light', then: () => void): void {
     const asked = Date.now();
     this.film = playFilm(this.ui.backdropEl, id, mode, {
       begun: () => {
@@ -1161,11 +1164,13 @@ class Game {
         this.film = null;
         this.ui.arrived();
         this.view.hurry();
+        window.setTimeout(then, 450);
       },
       failed: () => {
         this.trace(`film ${id}: not shown`);
         this.film = null;
         window.setTimeout(() => this.view.hurry(), 500);
+        window.setTimeout(then, 1300);
       },
     });
   }
