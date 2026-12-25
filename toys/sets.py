@@ -1,0 +1,92 @@
+"""Set kit for the worlds: sky with glow and stars, camera flight, instances, actors, lamps with a halo.
+Blender axes: x right, y away from the camera, z up. A toy looks towards -y (to the camera) and p is the point where it stands."""
+import bpy, math, os, random, numpy as np
+from mathutils import Quaternion
+import studio as S, anim as A
+from toykit import *
+FPS, Q = 30, float(os.environ.get('Q', 1)); FINE = 1 if Q > .6 else 1.5; CAST, RAW, ME = {}, {}, {}
+for m in ('t_one', 't_ani', 't_food', 't_rest', 't_things', 't_fox', 't_sea'): CAST.update(__import__(m).TOYS)
+def mix(a, b, t): t = np.clip(t, 0, 1); t = t[..., None] if np.ndim(t) else t; return np.asarray(a) * (1 - t) + np.asarray(b) * t
+def step(a, b, x): x = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
+def sky(stops, power=.9, glow=(), stars=0, light=None):
+    """stops = [(sine of the height, colour)]; glow = [(direction, colour, tightness, strength)]; stars = cells per radian (0: none);
+    light = (top, low, power): what the sky gives as light, when that shall differ from the picture."""
+    w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; N, K = t.nodes.new, t.links.new; tc, sp = N('ShaderNodeTexCoord'), N('ShaderNodeSeparateXYZ'); K(tc.outputs['Generated'], sp.inputs[0])
+    def ramp(st, ip='LINEAR'):
+        m, r = N('ShaderNodeMapRange'), N('ShaderNodeValToRGB'); m.inputs[1].default_value = -.25; K(sp.outputs['Z'], m.inputs[0]); K(m.outputs[0], r.inputs[0]); e = r.color_ramp; e.interpolation = ip; pos = [(z + .25) / 1.25 for z, _ in st]; e.elements[0].position, e.elements[1].position = pos[0], pos[-1]; e.elements[0].color, e.elements[1].color = (*S.lin(st[0][1]), 1), (*S.lin(st[-1][1]), 1)
+        for p, (_, c) in zip(pos[1:-1], st[1:-1]): e.elements.new(p).color = (*S.lin(c), 1)
+        return r.outputs[0]
+    def math_(op, a, b=None, clamp=False):
+        n = N('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+        for i, x in enumerate((a, b)):
+            if x is None: continue
+            if isinstance(x, (int, float)): n.inputs[i].default_value = x
+            else: K(x, n.inputs[i])
+        return n.outputs[0]
+    def plus(c, col, f):
+        n = N('ShaderNodeMix'); n.data_type = 'RGBA'; n.blend_type = 'ADD'; n.clamp_factor = False; K(f, n.inputs[0]); K(c, n.inputs[6])
+        if isinstance(col, str): n.inputs[7].default_value = (*S.lin(col), 1)
+        else: K(col, n.inputs[7])
+        return n.outputs[2]
+    c = ramp(stops)
+    for d, col, tight, k in glow:
+        n = N('ShaderNodeVectorMath'); n.operation = 'DOT_PRODUCT'; d = np.array(d, float); n.inputs[1].default_value = d / np.linalg.norm(d); K(tc.outputs['Generated'], n.inputs[0]); c = plus(c, col, math_('MULTIPLY', math_('POWER', math_('MAXIMUM', n.outputs['Value'], 0), tight), k))
+    if stars:
+        v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = stars; K(tc.outputs['Generated'], v.inputs['Vector']); s3 = N('ShaderNodeSeparateColor'); K(v.outputs['Color'], s3.inputs[0]); big = math_('POWER', s3.outputs[0], 3)
+        f = math_('SUBTRACT', 1, math_('DIVIDE', v.outputs['Distance'], math_('ADD', .035, math_('MULTIPLY', big, .075))), True); f = math_('MULTIPLY', math_('MULTIPLY', f, 2.2), math_('GREATER_THAN', s3.outputs[1], .45)); c = plus(c, '#FFF6DA', math_('MULTIPLY', f, math_('MULTIPLY', math_('SUBTRACT', sp.outputs['Z'], .02), 2.4, True)))
+    b = t.nodes['Background']; K(c, b.inputs[0]); b.inputs[1].default_value = power
+    if light:
+        b2, mx, lp = N('ShaderNodeBackground'), N('ShaderNodeMixShader'), N('ShaderNodeLightPath'); K(ramp([(-.25, light[1]), (0, light[1]), (.8, light[0]), (1, light[0])]), b2.inputs[0]); b2.inputs[1].default_value = light[2]
+        K(math_('MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']), mx.inputs[0]); K(b2.outputs[0], mx.inputs[1]); K(b.outputs[0], mx.inputs[2]); K(mx.outputs[0], t.nodes['World Output'].inputs[0])
+    w.cycles.sampling_method = 'MANUAL'; w.cycles.sample_map_resolution = 256; return w
+def sun(yaw, height, power, color, soft=.1):
+    """Sunlight from yaw (degrees, 0 = from behind the camera, 90 = from the right, 180 = towards the camera) and height."""
+    d = bpy.data.lights.new('sun', 'SUN'); d.energy, d.angle, d.color = power, soft, S.lin(color); o = bpy.data.objects.new('sun', d); bpy.context.collection.objects.link(o); o.rotation_euler = (math.radians(90 - height), 0, math.radians(yaw)); return o
+def flight(keys, t):
+    """keys = [(time, place, look at, focus distance)]: a smooth way through all of them that stops at the last but one."""
+    k = [q[0] for q in keys]; n = len(k); P = [np.array([*q[1], *q[2], q[3]], float) for q in keys]; i = max(1, min(n - 1, next((j for j, a in enumerate(k) if a > t), n - 1))); h = k[i] - k[i - 1]; u = min(max((t - k[i - 1]) / h, 0), 1)
+    tan = lambda j: np.zeros(7) if j >= n - 2 else (P[1] - P[0]) / (k[1] - k[0]) if j == 0 else (P[j + 1] - P[j - 1]) / (k[j + 1] - k[j - 1])
+    return (2 * u ** 3 - 3 * u * u + 1) * P[i - 1] + (u ** 3 - 2 * u * u + u) * h * tan(i - 1) + (3 * u * u - 2 * u ** 3) * P[i] + (u ** 3 - u * u) * h * tan(i)
+def fly(cam, keys, t, bank=.5):
+    """Puts the camera on its way; it leans into the curves like a bird (bank: degrees per unit of sideways pull)."""
+    p = flight(keys, t); cam.location = p[:3]; S.aim(cam, p[3:6]); cam.data.dof.focus_distance = max(.2, p[6]); d = .07; a = (flight(keys, t + d) - 2 * p + flight(keys, max(0, t - d)))[:3] / d / d if t > d else np.zeros(3)
+    f = p[3:6] - p[:3]; r = np.array([f[1], -f[0], 0]) / (math.hypot(f[0], f[1]) + 1e-9); roll = max(-11, min(11, bank * float(a @ r))) * A.ease((keys[-2][0] - .1 - t) / .6); q = cam.rotation_euler.to_quaternion() @ Quaternion((0, 0, 1), math.radians(-roll)); cam.rotation_euler = q.to_euler(); return p
+def raw(src, h=None):
+    if src not in RAW: RAW[src] = CAST[src]().mesh(h=(h or .016) * FINE)
+    return RAW[src]
+def put(src, p, s=1, rot=(0, 0, 0), h=None, own=False, bump=.3):
+    """One more copy of a prop (they share one mesh). rot in degrees; p is the middle of the prop."""
+    if own or src not in ME: o = S.add(raw(src, h), src, bump); ME.setdefault(src, o.data)
+    else: o = bpy.data.objects.new(src, ME[src]); bpy.context.collection.objects.link(o)
+    o.location = p; o.scale = (s, s, s) if np.isscalar(s) else s; o.rotation_euler = [math.radians(a) for a in rot]; return o
+class Act:
+    """A toy that plays: a = Act('fox', .5); a.set((x, y, z), yaw=20, sing=1, bones=dict(tail=(0, 20, 0)))"""
+    def __init__(s, src, size, h=None): s.r, s.q = raw(src, h), size; s.o = S.add(s.r, src); s.o.scale = (size,) * 3
+    def set(s, p, yaw=0, bones={}, sing=0, blink=0, squash=1, lean=0, twist=0, pitch=0, roll=0):
+        v, _ = pose(s.r, face(sing, blink, bones), squash, lean, twist); S.move(s.o, v); s.o.location = (p[0], p[1], p[2] + s.q); s.o.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw)); s.o.hide_render = False
+    def hide(s): s.o.hide_render = True
+def lamp(p, power, color='#FFC46B', r=.08):
+    d = bpy.data.lights.new('lamp', 'POINT'); d.energy, d.color, d.shadow_soft_size = power, S.lin(color), r; o = bpy.data.objects.new('lamp', d); bpy.context.collection.objects.link(o); o.location = p; return o
+def halo(p, size, color='#FFC46B', k=.8, cam=None):
+    """A soft glow around a lamp: a disc that always looks at the camera and only adds light."""
+    m = bpy.data.materials.new('halo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, K = t.nodes.new, t.links.new; tc, ln, mp, pw, em, tr, ad, ou = [N('ShaderNode' + x) for x in ('TexCoord', 'VectorMath', 'MapRange', 'Math', 'Emission', 'BsdfTransparent', 'AddShader', 'OutputMaterial')]
+    ln.operation = 'LENGTH'; K(tc.outputs['Object'], ln.inputs[0]); mp.inputs[1].default_value, mp.inputs[2].default_value, mp.inputs[3].default_value, mp.inputs[4].default_value = 0, 1, 1, 0; K(ln.outputs['Value'], mp.inputs[0]); pw.operation = 'POWER'; pw.inputs[1].default_value = 3; K(mp.outputs[0], pw.inputs[0]); ml = N('ShaderNodeMath'); ml.operation = 'MULTIPLY'; ml.inputs[1].default_value = k; K(pw.outputs[0], ml.inputs[0]); em.inputs[0].default_value = (*S.lin(color), 1); K(ml.outputs[0], em.inputs[1]); K(em.outputs[0], ad.inputs[0]); K(tr.outputs[0], ad.inputs[1]); K(ad.outputs[0], ou.inputs[0])
+    me = bpy.data.meshes.new('halo'); me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)]); me.materials.append(m); o = bpy.data.objects.new('halo', me); bpy.context.collection.objects.link(o); o.location = p; o.scale = (size,) * 3; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+    c = o.constraints.new('COPY_ROTATION'); c.target = cam or bpy.context.scene.camera; return o
+def shine(o, k):
+    """Gives an object some light of its own (its colours times k): clouds, lamps, windows."""
+    for i, m in enumerate(o.data.materials):
+        key = f'{m.name}+{k}'; q = bpy.data.materials.get(key)
+        if not q: q = m.copy(); q.name = key; n = q.node_tree.nodes; b = n['Principled BSDF']; a = next(x for x in n if x.type == 'VERTEX_COLOR'); q.node_tree.links.new(a.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = k
+        o.data.materials[i] = q
+    return o
+_depth = S.depth
+def depth(*a, **k):                                    # halos are light, not things: they stay out of the depth picture
+    h = [o for o in bpy.context.scene.objects if o.name.startswith('halo') and not o.hide_render]; [setattr(o, 'hide_render', True) for o in h]; _depth(*a, **k); [setattr(o, 'hide_render', False) for o in h]
+S.depth = depth
+def spot(key, u, v, d, lens=50):
+    """The place that appears at u (0 left, 1 right), v (0 top, 1 bottom) of the picture taken at this key, d in front of the camera. Returns a point."""
+    p, l = np.array(key[1], float), np.array(key[2], float); f = (l - p) / np.linalg.norm(l - p); r = np.cross(f, (0, 0, 1)); r /= np.linalg.norm(r); w = 20.25 / 2 / lens; return tuple(p + d * (f + r * (2 * u - 1) * w + np.cross(r, f) * (1 - 2 * v) * 2 * w))
+def ground(key, u, v, z=0, lens=50):
+    """The place on level z that appears at u, v of the picture taken at this key (v must lie below the horizon)."""
+    p = np.array(key[1], float); q = np.array(spot(key, u, v, 1, lens)) - p; return tuple(p + q * (z - p[2]) / q[2])
