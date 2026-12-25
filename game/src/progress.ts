@@ -356,7 +356,7 @@ export class Progress {
   withChest(o: ModalOptions, chest: { w: number; hints: number } | null): ModalOptions {
     if (!chest) return o;
     this.chestSounds();
-    return { ...o, art: this.chestArt(chest) + (o.art ?? ''), body: this.chestText(chest) };
+    return { ...o, art: o.art ? `<div class="arts">${this.chestArt(chest)}${o.art}</div>` : this.chestArt(chest), body: this.chestText(chest) };
   }
 
   private chestArt(c: { hints: number }): string {

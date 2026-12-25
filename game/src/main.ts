@@ -1351,7 +1351,8 @@ class Game {
       this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '' }, coming);
       return;
     }
-    const lines = [
+    // 3.0: next to a chest only what is new: the dialog must fit a small phone.
+    const lines = chest && !p.friend ? [] : [
       p.mistakes ? t('win.mistakes', { n: p.mistakes }) : t('win.perfect'),
       t('win.time', { t: clock(secs) }),
     ];

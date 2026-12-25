@@ -170,7 +170,8 @@ export class PictureMode {
     const id = p.n;
     // The picture is the reward: under it only the stars, the time and the page of the album, whose end is always near.
     const page = Math.floor((id - 1) / pageIds(0).length);
-    const html = tuneLine(p.tune) + winHtml({ id, stars, secs, page: page + 1, done: pageDone(s, page), of: pageIds(page).length }) + (pageFull ? this.pageStrip(page) : '');
+    // 3.0: a full page shows its six pictures instead of the bar.
+    const html = tuneLine(p.tune) + winHtml({ id, stars, secs, page: pageFull ? 0 : page + 1, done: pageDone(s, page), of: pageIds(page).length }) + (pageFull ? this.pageStrip(page) : '');
     const share: ModalAction = {
       label: t('pic.share.btn'),
       icon: ICON.share,

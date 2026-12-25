@@ -15,12 +15,14 @@
   margin-inline: auto;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none; /* on its way out it does not catch a touch meant for the pause button */
   transform: translateY(-10px);
   transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
 }
 .hud-row.stripped > .strip {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: none;
   transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
@@ -81,12 +83,22 @@
   background: linear-gradient(180deg, var(--accent), var(--accent2));
   color: var(--on-accent);
 }
+/* four buttons: a little closer, so that the time still fits beside them */
+.strip.many {
+  gap: 4px;
+}
+.strip.many .ibtn {
+  width: 42px;
+}
+.strip.many .st-res {
+  padding: 0 10px;
+}
 @media (max-width: 359px) {
   .strip {
     gap: 4px;
   }
   .strip .ibtn {
-    width: 42px;
+    width: 40px;
   }
 }
 
@@ -162,9 +174,25 @@ html[data-calm='1'] .wstars.on i {
     animation: none;
   }
 }
+/* a chest and a new picture in one dialog: side by side */
+.arts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.arts > * {
+  flex: none;
+  margin-inline: 0;
+}
 /* the prize of a finished page, inside the dialog of its last picture */
 .pic-page {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
+}
+.pic-page .pic-strip {
+  grid-template-columns: repeat(6, auto);
+  gap: 6px;
+  padding: 7px 8px;
 }
 .pic-page p {
   margin: 8px 0 0;

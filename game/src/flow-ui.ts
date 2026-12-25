@@ -52,6 +52,7 @@ export class Strip {
     }<small>${esc(o.text)}</small></div>${o.actions.map(button).join('')}`;
     const all = o.resume ? [o.resume, ...o.actions] : o.actions;
     this.el.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => all.find((a) => a.id === (b as HTMLElement).dataset.do)?.run()));
+    this.el.classList.toggle('many', all.length > 3);
     this.row.classList.add('stripped');
     if (ms) this.timer = window.setTimeout(() => this.hide(), ms);
   }

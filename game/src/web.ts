@@ -157,7 +157,7 @@ export function keepLanguage(store: Store): void {
 
 /** At most one app card in this time. */
 export const CARD_GAP_MS = 3 * 60000;
-/** The app card comes after these levels: 5, 10, 15... */
+/** The app card gets ready after these levels: 5, 10, 15... */
 export const CARD_EVERY = 5;
 
 /** Does this win call for the app card (Android visitors)? */
@@ -202,8 +202,8 @@ export class Web {
     this.watch('scr-home', (el) => this.home(el));
     this.watch('sheet', (el) => this.sheet(el));
     on((e) => {
-      if (e.type === 'start') this.due = false;
-      else if (e.type === 'win') this.due = this.device === 'android' && cardDue(e, Date.now(), recall().card ?? 0);
+      // 3.0: most levels end without a dialog: the card waits for the next one with stars (a picture, a daily, a trophy).
+      if (e.type === 'win' && this.device === 'android' && cardDue(e, Date.now(), recall().card ?? 0)) this.due = true;
     });
     this.fromHomeScreen();
   }

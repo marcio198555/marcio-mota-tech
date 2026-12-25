@@ -62,9 +62,11 @@ def main():
             return True
 
         print('home')
-        # 2.1: a brand-new player starts right on level 1; the back button leads to the home screen.
-        check(ev("!!__g.play && __g.play.kind === 'level' && __g.play.n === 1"), 'the very first launch opens level 1')
-        page.tap('#b-home')
+        # 3.0: a brand-new player starts right on the heart; the pause button opens the strip, and its last button leads home.
+        check(ev("!!__g.play && __g.play.kind === 'picture' && __g.play.n === 1"), 'the very first launch opens the heart')
+        page.tap('#b-pause')
+        page.wait_for_timeout(300)
+        page.tap('#strip [data-do="home"]')
         page.wait_for_timeout(300)
         check(page.is_visible('#a-play'), 'home screen shows the play button')
         check('Jouer' in page.inner_text('#a-play'), 'French is picked from the phone language')
@@ -76,13 +78,12 @@ def main():
 
         print('level 1 by touch')
         check(solve_by_touch(), 'every touch on a free arrow removes it (head and tail)')
-        page.wait_for_timeout(2000)
-        check(page.is_visible('#modal'), 'win dialog appears')
-        check(len(page.query_selector_all('#sheet .stars i.on')) == 3, 'three stars without mistakes')
-        check(ev("__g.store.data.level") == 2, 'level 2 is unlocked')
-        page.tap('#sheet .mbtn.primary')
+        # 3.0: no dialog after an ordinary level: its stars, then the next board by itself, the result in the top bar.
+        page.wait_for_function("__g.play.n === 2", timeout=6000)
         page.wait_for_timeout(400)
-        check(ev("__g.play.n") == 2, 'next level button starts level 2')
+        check(not page.is_visible('#modal'), 'no dialog: level 2 comes by itself')
+        check(page.is_visible('#strip') and len(page.query_selector_all('#strip .st-stars i.on')) == 3, 'three stars without mistakes, in the top bar')
+        check(ev("__g.store.data.level") == 2, 'level 2 is unlocked')
 
         print('blocked arrow')
         blocked = ev("(() => { const p = __g.play; for (const a of p.board.arrows) if (a && !p.board.isFree(a.id)) return a.id; return -1; })()")
@@ -142,7 +143,7 @@ def main():
                 const o = p.board.owner[ny * w + nx];
                 if (o >= 0 && o !== a.id && !p.board.isFree(o)) {
                   const px = v.sx(x + 0.5 + dx * 0.5), py = v.sy(y + 0.5 + dy * 0.5);
-                  return { free: a.id, picked: v.pick(px, py) }; } } } }
+                  return { free: a.id, picked: v.pickTap(px, py).id }; } } } }
           return null; })()""")
         check(res is None or res['picked'] == res['free'], 'a touch between a free and a blocked arrow picks the free one')
 
@@ -183,29 +184,24 @@ def main():
         ev("__g.begin('level', 4, 0)")
         page.wait_for_timeout(500)
         check(solve_by_touch(), 'level 4 can be finished')
-        page.wait_for_timeout(2000)
-        page.tap('#sheet .mbtn.primary')
-        page.wait_for_timeout(250)
-        check(page.is_visible('#veil'), 'ad break notice shows between two levels')
-        page.wait_for_timeout(1800)
-        check(ev("__g.play.n") == 5 and not page.is_visible('#veil'), 'level 5 starts after the break')
+        page.wait_for_selector('#veil:not(.hidden)', timeout=6000)
+        check(ev("__g.play.n") == 4, 'ad break notice shows between two levels')
+        page.wait_for_function("__g.play.n === 5", timeout=6000)
+        check(not page.is_visible('#veil'), 'level 5 starts after the break')
         check(ev("__g.store.data.ads.since") == 0, 'ad counter is reset')
         ev("__g.begin('level', 3, 0)")
         page.wait_for_timeout(500)
         check(solve_by_touch(), 'level 3 can be finished')
-        page.wait_for_timeout(2000)
-        page.tap('#sheet .mbtn.primary')
-        page.wait_for_timeout(300)
-        check(not page.is_visible('#veil'), 'no second ad break right after the first')
+        ev("window.__veils = 0; new MutationObserver(() => { if (!document.getElementById('veil').classList.contains('hidden')) window.__veils++; }).observe(document.getElementById('veil'), { attributes: true })")
+        page.wait_for_function("__g.play.n === 4", timeout=6000)
+        check(ev("__veils") == 0, 'no second ad break right after the first')
         # the first eight wins of a player come without any ad
         ev("(() => { const d = __g.store.data; d.wins = 6; d.ads = { lastAt: 0, since: 7 }; })()")
         ev("__g.begin('level', 3, 0)")
         page.wait_for_timeout(500)
         check(solve_by_touch(), 'level 3 once more')
-        page.wait_for_timeout(2000)
-        page.tap('#sheet .mbtn.primary')
-        page.wait_for_timeout(300)
-        check(not page.is_visible('#veil'), 'no ad in the first eight wins')
+        page.wait_for_function("__g.play.n === 4", timeout=6000)
+        check(ev("__veils") == 0, 'no ad in the first eight wins')
 
         print('zoom')
         ev("__g.begin('level', 60, 0)")
