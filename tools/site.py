@@ -295,8 +295,22 @@ def card_pages(cfg):
             write(f'card/{occasion}/{code}/index.html', page)
             if code == 'en':
                 write(f'card/{occasion}/index.html', page)
-    # /card/ alone: somebody wants to make one.
+    # The game that opens a card, at an address of its own: Android hands every address under /play/ to the app, and a version
+    # that does not know the cards yet (2.1) would only show its home screen. It takes its files from /play/.
     first = texts['en']
+    game = (OUT / 'play/index.html').read_text(encoding='utf-8')
+    head, body = game.split('<style>', 1)
+    body, files = re.subn(r'(?<![\w/])assets/', '/play/assets/', body)
+    for prop, value in (('og:title', first['title']), ('og:description', first['description']), ('og:image', f'{cfg["base"]}/img/cards/thinking.jpg'), ('og:image:alt', first['alt']),
+                        ('twitter:title', first['title']), ('twitter:description', first['description']), ('twitter:image', f'{cfg["base"]}/img/cards/thinking.jpg')):
+        head, n = re.subn(rf'(<meta (?:property|name)="{prop}" content=")[^"]*', lambda m: m[1] + html.escape(value), head)
+        if n != 1:
+            fail(f'play.template.html has no {prop}')
+    head = re.sub(r'<meta property="og:url"[^>]*>\n', '', head).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"')
+    if files < 8:
+        fail('the page of the game names its files in another way now: see card_pages')
+    write('card/play/index.html', head + '<style>' + body)
+    # /card/ alone: somebody wants to make one.
     write('card/index.html', fill(template, {
         'lang': 'en', 'dir': '', 'og': 'en_US', 'base': cfg['base'], 'occasion': 'birthday', 'empty': 'new', 'title': 'Fletch: send a musical card',
         'description': 'A name in arrows, a song, a clay toy: make a card for a friend, free and without an account.', 'alt': html.escape(first['alt']), 'open': 'Make a card',
@@ -342,7 +356,7 @@ def report(cfg):
             fail(f'{lang["path"]} is heavier than {PAGE_LIMIT / 1000:.0f} kB')
     play = OUT / 'play/index.html'
     print(f'/play/   {play.stat().st_size / 1000:6.1f} kB, {packed(play) / 1000:5.1f} kB to download')
-    cards = sorted(OUT.glob('card/*/*/index.html'))
+    cards = sorted(OUT.glob('card/*/??/index.html'))
     print(f'/card/   {len(cards)} pages of {max(packed(p) for p in cards) / 1000:.1f} kB, pictures up to {max(p.stat().st_size for p in (OUT / "img/cards").glob("*.jpg")) / 1000:.0f} kB')
     print(f'{sum(1 for p in OUT.rglob("*") if p.is_file())} files in {OUT}')
 

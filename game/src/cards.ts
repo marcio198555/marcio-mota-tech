@@ -305,7 +305,7 @@ export function spells(name: string): boolean {
 
 const SPACE = 2;
 /** Widest single line, widest line of two (cells), and the most cells of a board. */
-const ONE = 23;
+const ONE = 25;
 const TWO = 26;
 const MOST = 152;
 
