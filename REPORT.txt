@@ -1,0 +1,4 @@
+ocean-day: 126 of 126
+ocean-day-still: 1 of 1
+ocean-night: 126 of 126
+ocean-night-still: 1 of 1
