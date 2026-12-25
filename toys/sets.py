@@ -198,3 +198,30 @@ def span(cx, cy, half_, h, depth=.9, color='#E8453C', rail='#F2604F', planks=17)
         for z, q in ((.44, .040), (.25, .022)): cable([(cx + x, cy + s * depth * .46, .10 + f(x) + z) for x in XX], q, rail)
         for x in np.linspace(-half_, half_, 6): bar((cx + x, cy + s * depth * .46, .30 + f(x)), (.075, .075, .56), rail, bevel=.02); put('knob', (cx + x, cy + s * depth * .46, .62 + f(x)), .062, h=.12)
 CAST['knob'] = lambda: dotmesh('#FFD45A', 'gloss')
+def mist(y, color, k=.3, low=-6, top=12, p=1.5, x=90):
+    """Fog at one distance: a sheet across the picture, thick below (k), clear above. Everything behind it fades into the colour."""
+    m = bpy.data.materials.new('halo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, K = t.nodes.new, t.links.new; uv, sp, a, b, em, tr, mx, ou = [N('ShaderNode' + q) for q in ('UVMap', 'SeparateXYZ', 'Math', 'Math', 'Emission', 'BsdfTransparent', 'MixShader', 'OutputMaterial')]; a.operation, b.operation = 'POWER', 'MULTIPLY'; a.inputs[1].default_value, b.inputs[1].default_value = p, k; K(uv.outputs[0], sp.inputs[0]); K(sp.outputs[1], a.inputs[0]); K(a.outputs[0], b.inputs[0]); K(b.outputs[0], mx.inputs[0]); em.inputs[0].default_value = (*S.lin(color), 1); K(tr.outputs[0], mx.inputs[1]); K(em.outputs[0], mx.inputs[2]); K(mx.outputs[0], ou.inputs[0])
+    me = bpy.data.meshes.new('halo'); me.from_pydata([(-x, y, low), (x, y, low), (x, y, top), (-x, y, top)], [], [(0, 1, 2, 3)]); L = me.uv_layers.new(name='UVMap'); [setattr(L.data[i], 'uv', q) for i, q in enumerate(((0, 1), (1, 1), (1, 0), (0, 0)))]; me.materials.append(m); o = bpy.data.objects.new('halo', me); bpy.context.collection.objects.link(o); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
+def ripples(n=256, cells=30, seed=2, w=.050):
+    """A picture of water light (a net of bright lines) that repeats without a seam."""
+    im = bpy.data.images.get('ripples')
+    if im: return im
+    r = np.random.RandomState(seed); P = r.rand(cells, 2); g = (np.arange(n) + .5) / n; X, Y = np.meshgrid(g, g); T = 2 * np.pi; U, V = X + .018 * np.sin(T * (2 * Y + X)) + .010 * np.sin(T * 5 * Y), Y + .018 * np.sin(T * (2 * X - Y)) + .010 * np.sin(T * 4 * X); a = np.full((n, n), 9.); b = a.copy()
+    for px, py in P: dx, dy = np.abs((U - px) % 1), np.abs((V - py) % 1); d = np.hypot(np.minimum(dx, 1 - dx), np.minimum(dy, 1 - dy)); b = np.where(d < a, a, np.minimum(b, d)); a = np.minimum(a, d)
+    h = np.exp(-(b - a) / w); im = bpy.data.images.new('ripples', n, n); im.colorspace_settings.name = 'Non-Color'; im.pixels = np.stack([h, h, h, h * 0 + 1], -1).ravel().astype('f4').tolist(); return im
+def _water(t, rep, op='MULTIPLY', p=.55):
+    """Two ripple pictures that drift over each other: gives (value socket, function that sets the time)."""
+    N, K = t.nodes.new, t.links.new; tc = N('ShaderNodeTexCoord'); M = []
+    for a in (0, .9):
+        mp, tx = N('ShaderNodeMapping'), N('ShaderNodeTexImage'); tx.image = ripples(); mp.inputs['Scale'].default_value = (rep, rep, 1); mp.inputs['Rotation'].default_value = (0, 0, a); K(tc.outputs['Object'], mp.inputs[0]); K(mp.outputs[0], tx.inputs[0]); M.append((mp, tx))
+    mn = N('ShaderNodeMath'); mn.operation = op; ad = N('ShaderNodeMath'); ad.operation = 'POWER'; ad.inputs[1].default_value = p; K(M[0][1].outputs[0], mn.inputs[0]); K(M[1][1].outputs[0], mn.inputs[1]); K(mn.outputs[0], ad.inputs[0])
+    def at_(s): M[0][0].inputs['Location'].default_value = (.045 * s, .031 * s, 0); M[1][0].inputs['Location'].default_value = (-.038 * s + .3, .042 * s, 0)
+    return ad.outputs[0], at_
+def caustics(z=6, size=60, rep=.34, lo=.34):
+    """Moving water light on everything below height z (only shadow rays see the sheet). Returns a function that sets the time."""
+    m = bpy.data.materials.new('halo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, K = t.nodes.new, t.links.new; v, f = _water(t, rep, 'ADD', 2.6); r, tr, ou = N('ShaderNodeMapRange'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeOutputMaterial'); r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = .10, 1.7, lo, 1; K(v, r.inputs[0]); K(r.outputs[0], tr.inputs[0]); K(tr.outputs[0], ou.inputs[0])
+    me = bpy.data.meshes.new('halo'); me.from_pydata([(-size, -size, 0), (size, -size, 0), (size, size, 0), (-size, size, 0)], [], [(0, 1, 2, 3)]); me.materials.append(m); o = bpy.data.objects.new('halo', me); bpy.context.collection.objects.link(o); o.location = (0, 0, z); o.visible_camera = o.visible_diffuse = o.visible_glossy = False; return f
+def bubblemesh(name='bubble', color='#E9FFFF', k=1.0):
+    """Air bubble: clear in the middle, bright at the rim, a light on top."""
+    CAST[name] = lambda: dotmesh('#FFFFFF'); o = put(name, (0, 0, -99), .01, h=.09); m = bpy.data.materials.new('airbubble'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, K = t.nodes.new, t.links.new; lw, pw, ge, dt, st, mxx, em, tr, mx, ou = [N('ShaderNode' + q) for q in ('LayerWeight', 'Math', 'NewGeometry', 'VectorMath', 'MapRange', 'Math', 'Emission', 'BsdfTransparent', 'MixShader', 'OutputMaterial')]
+    lw.inputs[0].default_value = .5; pw.operation = 'POWER'; pw.inputs[1].default_value = 2.6; K(lw.outputs['Facing'], pw.inputs[0]); dt.operation = 'DOT_PRODUCT'; dt.inputs[1].default_value = (-.45, -.62, .64); K(ge.outputs['Normal'], dt.inputs[0]); st.inputs[1].default_value, st.inputs[2].default_value = .93, .955; K(dt.outputs['Value'], st.inputs[0]); mxx.operation = 'MAXIMUM'; K(pw.outputs[0], mxx.inputs[0]); K(st.outputs[0], mxx.inputs[1]); em.inputs[0].default_value = (*S.lin(color), 1); em.inputs[1].default_value = k; K(mxx.outputs[0], mx.inputs[0]); K(tr.outputs[0], mx.inputs[1]); K(em.outputs[0], mx.inputs[2]); K(mx.outputs[0], ou.inputs[0]); ME[name].materials.clear(); ME[name].materials.append(m); return name
