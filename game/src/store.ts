@@ -15,6 +15,8 @@ export interface Settings {
   music: boolean;
   /** 3.0: every arrow plays the next note of a tune. Off: the sounds of 2.1. */
   melodies: boolean;
+  /** 3.0: day and night follow the clock of the phone (`theme` is then only what it is right now). Not set: a save from before 3.0. */
+  clock?: boolean;
   /** 3.0: "8D sound", the music around the head. Not set: on in the app as soon as headphones are there, off in a browser. */
   space?: boolean;
   /** Special arrows (padlocks, mystery arrows, bombs). Off: every level is classic. */
@@ -145,7 +147,7 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
-    settings: { sound: true, haptics: true, theme: 'dark', colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, melodies: true, special: true, effects: true, praise: true },
+    settings: { sound: true, haptics: true, theme: 'dark', clock: true, colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, melodies: true, special: true, effects: true, praise: true },
     daily: { done: {}, streak: 0, best: 0, last: -1, shield: -1, kept: [], fixed: [], lost: [], score: {} }, // 2.0.1 PROGRESS: new daily fields
     seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
     ads: { lastAt: 0, since: 0 },
@@ -193,6 +195,8 @@ export function mergeSave(parsed: Partial<Save>): Save {
   if (typeof dl.shield !== 'number') dl.shield = -1;
   if (!out.stars || typeof out.stars !== 'object') out.stars = {};
   if (!dl.done || typeof dl.done !== 'object') dl.done = {};
+  // 3.0: a save from before 3.0: whoever had chosen the day keeps it, everybody else sees day and night by the clock.
+  if (parsed.settings && parsed.settings.clock === undefined) out.settings.clock = parsed.settings.theme !== 'light';
   return out;
 }
 

@@ -75,6 +75,8 @@ const SHAPE_MS = 260;
 const TOAST_START_MS = 3600;
 /** Test hooks are active only with ?debug in the address. */
 const DEBUG = new URLSearchParams(location.search).has('debug');
+/** The tests see the same light at any time of the day, unless they ask for the clock. */
+const CLOCK = new URLSearchParams(location.search).has('clock');
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
 if (DEBUG && location.search.includes('toys=off')) noToys();
 else if (DEBUG && !location.search.includes('live')) allowAnyChip();
@@ -331,6 +333,8 @@ class Game {
         this.store.flush();
       } else {
         this.rushResume(); // 2.0.1 DYNAMIC:
+        const { clock, theme } = this.store.data.settings; // 3.0: it got dark (or light) meanwhile
+        if (clock && (!DEBUG || CLOCK) && theme !== this.byClock()) this.change({ clock: true });
         if (this.newMissionDay()) this.refreshHome(); // 2.0: journey
       }
     });
@@ -730,8 +734,15 @@ class Game {
     return totalStars(this.store.data.stars, this.store.data.daily.done, this.store.data.pics); // 2.1: pictures too
   }
 
+  /** 3.0: is it day outside? The worlds of the game follow the clock of the phone, unless the player has chosen. */
+  private byClock(): 'dark' | 'light' {
+    const h = new Date().getHours();
+    return h >= 7 && h < 19 ? 'light' : 'dark';
+  }
+
   private applySettings(): void {
     const s = this.store.data.settings;
+    if (s.clock && (!DEBUG || CLOCK)) s.theme = this.byClock();
     setLanguage(s.lang === 'auto' ? detectLanguage() : s.lang);
     document.documentElement.dataset.theme = s.theme;
     const meta = document.querySelector('meta[name="theme-color"]');
