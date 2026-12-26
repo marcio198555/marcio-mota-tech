@@ -217,7 +217,11 @@ export function makeBox(shape: BoxShape, seed: number, longest = 7): BoxBoard {
     const front = free.filter((i) => map.cells[pieces[i].cells[pieces[i].cells.length - 1]].f === 0).length;
     const bent = pieces.filter((p) => new Set(p.cells.map((c) => map.cells[c].f)).size > 1).length;
     const long = pieces.reduce((s, p) => s + p.cells.length, 0) / pieces.length;
-    const score = bent * 0.7 + long - Math.abs(free.length - Math.max(3, pieces.length * 0.18)) * 0.5 - (front ? 0 : 6);
+    // all four colours, about equally often
+    const each = [0, 0, 0, 0];
+    for (const p of pieces) each[p.dir] += p.cells.length;
+    const even = (Math.min(...each) / map.cells.length) * 14;
+    const score = even + bent * 0.7 + long - Math.abs(free.length - Math.max(3, pieces.length * 0.18)) * 0.5 - (front ? 0 : 6);
     if (!best || score > best.score) best = { pieces, score };
     if (k > 90 && best) break;
   }

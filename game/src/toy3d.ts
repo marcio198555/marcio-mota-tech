@@ -512,12 +512,13 @@ uniform sampler2D uSoft;
 uniform sampler2D uStrip;
 uniform vec3 uGround;     // average colour of the ground, as on the screen
 uniform vec4 uCut;        // where the strip begins, strength of it, the line of the feet, strength of the whole
+uniform float uTo;        // 4.0: how far down it is sharp
 out vec4 o;
 void main() {
   vec2 at = clamp(vAt, 0.0, 1.0);
   vec2 d = vec2(0.0017, 0.0010);
   vec3 c = 0.5 * (texture(uSoft, at + d).rgb + texture(uSoft, at - d).rgb);
-  float k = uCut.y * smoothstep(uCut.z - 0.1, uCut.z - 0.03, vAt.y) * (1.0 - smoothstep(uCut.z + 0.03, 1.0, vAt.y));
+  float k = uCut.y * smoothstep(uCut.z - 0.1, uCut.z - 0.03, vAt.y) * (1.0 - smoothstep(uTo, max(1.0, uTo + 0.02), vAt.y));
   if (k > 0.0) c = mix(c, texture(uStrip, vec2(at.x, (at.y - uCut.x) / (1.0 - uCut.x))).rgb, k);
   if (vAt.y > 0.95) { // below its edge the ground runs out in one soft colour
     vec3 e = mix(texture(uSoft, vec2(at.x, 0.97)).rgb, uGround, smoothstep(0.95, 1.03, vAt.y));
@@ -1287,6 +1288,7 @@ export class ToyStage {
     gl.uniform1i(L.uStrip, 5);
     gl.uniform4fv(L.uBox, this.landBox.slice(0, 4));
     gl.uniform3fv(L.uGround, this.ground);
+    gl.uniform1f(L.uTo, this.landBox[5] ?? this.landBox[4] + 0.03);
     gl.uniform4f(L.uCut, this.stripFrom, this.strip ? 1 : 0, this.landBox[4], this.alpha);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

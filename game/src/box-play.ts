@@ -14,7 +14,7 @@ import { goLite, lite } from './lite';
 import { calm } from './motion';
 import type { ToyData } from './toy-data';
 import { Life } from './toy-moves';
-import { FEET, STRIP } from './toy-scene';
+import { STRIP } from './toy-scene';
 import type { Scene } from './toy-scene';
 import { STUDIO, lin } from './toy3d';
 import type { Actor, Camera, Pose, ToyStage } from './toy3d';
@@ -25,6 +25,8 @@ const TAP_MS = 420;
 /** A side that is seen flatter than this only turns towards the player when it is touched. */
 const FLAT = 0.42;
 const TAU = Math.PI * 2;
+/** Height of the landscape picture (0 top, 1 bottom) at which the box stands: there is still ground in front of it. */
+const FEET = 0.85;
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const ease = (x: number): number => x * x * (3 - 2 * x);
@@ -214,7 +216,7 @@ export class BoxPlay {
     const size = Math.max(this.w * 2.08, this.h * 1.2) * (1 + 0.1 * ease(clamp(this.zoom, 0, 1)));
     // turning the box moves the land a little: depth without a second picture
     const sway = 0.02 * Math.sin(this.yaw);
-    this.stage.landBox = [(this.w / 2 - size / 4) / this.w + sway, (feet - FEET * size) / this.h, size / 2 / this.w, size / this.h, FEET];
+    this.stage.landBox = [(this.w / 2 - size / 4) / this.w + sway, (feet - FEET * size) / this.h, size / 2 / this.w, size / this.h, FEET, 0.985];
   }
 
   // ---- the clock ----------------------------------------------------------------------

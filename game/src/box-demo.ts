@@ -1,8 +1,10 @@
-// 4.0: the try: three boxes one after the other (index.html?box). Not in the app yet.
+// 4.0: the try: three boxes one after the other, as a page of its own (`bash build.sh box`).
 
 import { Sfx } from './audio';
+import { BoxHome } from './box-home';
 import { BoxScreen } from './box-ui';
 import type { Riddle } from './box-ui';
+import { detectLanguage, setLanguage } from './i18n';
 import { allowAnyChip } from './toy-show';
 
 const LAND = 'assets/worlds/meadow-day.webp';
@@ -12,19 +14,30 @@ export const TRY: readonly Riddle[] = [
   { key: 'penguin', others: ['panda', 'koala'], shape: { w: 5, d: 5, h: 6, lid: false }, seed: 5, land: LAND, night: false },
 ];
 
-export function boxDemo(host: HTMLElement): void {
+function boxDemo(host: HTMLElement): void {
+  setLanguage(detectLanguage());
   const q = new URLSearchParams(location.search);
   if (q.has('debug')) allowAnyChip();
   const sfx = new Sfx();
   let at = Math.max(0, Number(q.get('box')) - 1 || 0);
-  let page: BoxScreen | null = null;
+  let page: { close(): void } | null = null;
   window.addEventListener('pointerdown', () => sfx.unlock(), true);
   const show = async () => {
     page?.close();
-    page = new BoxScreen(
+    if (at >= TRY.length) {
+      const home = new BoxHome(host, sfx, TRY.map((r) => r.key), 'meadow', LAND, false, () => {
+        at = 0;
+        void show();
+      });
+      page = home;
+      (window as unknown as { __box: unknown }).__box = home;
+      await home.open();
+      return;
+    }
+    const box = new BoxScreen(
       host,
       sfx,
-      TRY[at % TRY.length],
+      TRY[at],
       {
         haptic: (k) => navigator.vibrate?.(k === 'tap' ? 8 : k === 'bump' ? [18, 40, 28] : [14, 50, 14, 50, 30]),
         beat: (w) => navigator.vibrate?.(w.flatMap((x, i) => (i ? [Math.max(0, x - w[i - 1] - 6), 6] : [9]))),
@@ -35,8 +48,11 @@ export function boxDemo(host: HTMLElement): void {
       },
       at === 0,
     );
-    (window as unknown as { __box: unknown }).__box = page;
-    if (!(await page.open())) page.root.append('no WebGL 2 here');
+    page = box;
+    (window as unknown as { __box: unknown }).__box = box;
+    if (!(await box.open())) box.root.append('no WebGL 2 here');
   };
   void show();
 }
+
+boxDemo(document.getElementById('app') as HTMLElement);
