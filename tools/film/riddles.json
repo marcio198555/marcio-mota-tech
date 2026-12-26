@@ -260,5 +260,59 @@
     "It's a clownfish!"
    ]
   }
+ ],
+ "quizzes": [
+  {
+   "id": "quiz-1",
+   "parts": [
+    "pets",
+    "winter",
+    "food",
+    "party"
+   ]
+  },
+  {
+   "id": "quiz-2",
+   "parts": [
+    "animals",
+    "fruit",
+    "wheels",
+    "magic"
+   ]
+  },
+  {
+   "id": "quiz-3",
+   "parts": [
+    "sea",
+    "sweet",
+    "town",
+    "royal"
+   ]
+  },
+  {
+   "id": "quiz-4",
+   "parts": [
+    "cute",
+    "garden",
+    "beach",
+    "woods"
+   ]
+  },
+  {
+   "id": "quiz-5",
+   "parts": [
+    "wild",
+    "lucky",
+    "love",
+    "travel"
+   ]
+  }
+ ],
+ "film": [
+  "quiz-1",
+  "quiz-2",
+  "quiz-3",
+  "quiz-4",
+  "quiz-5"
  ]
 }

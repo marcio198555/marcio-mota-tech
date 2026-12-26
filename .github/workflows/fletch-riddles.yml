@@ -1,6 +1,7 @@
 name: fletch-riddles
-# Films the riddles for YouTube (tools/film/riddle.py) from the real game, one machine for each video.
-# tools/film/riddles.json: "film" says which ones. The finished videos go to the branch "fletch-riddles-<run number>".
+# Films the riddles for YouTube (tools/film/riddle.py) from the real game, one machine for each three pictures.
+# tools/film/riddles.json: "film" says which ones, riddles (standing, 1080 x 1920) or quizzes (lying, 2560 x 1440, joined by quiz.py).
+# The finished videos go to the branch "fletch-riddles-<run number>".
 on:
   push:
     branches: [fletch-riddles]
@@ -10,19 +11,27 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      ids: ${{ steps.p.outputs.ids }}
+      jobs: ${{ steps.p.outputs.jobs }}
     steps:
       - uses: actions/checkout@v7
       - id: p
-        run: python3 -c "import json; d=json.load(open('tools/film/riddles.json')); print('ids='+json.dumps(d.get('film') or [v['id'] for v in d['videos']]))" >> "$GITHUB_OUTPUT"
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json
+          d = json.load(open('tools/film/riddles.json')); quiz = {q['id']: q['parts'] for q in d['quizzes']}; out = []
+          for i in d.get('film') or [v['id'] for v in d['videos']]:
+              if i in quiz: out += [dict(name=f'{i}-{k}', id=x, shape='h', sharp='8/3', crf='19', start=k * 3, total=len(quiz[i]) * 3) for k, x in enumerate(quiz[i])]
+              else: out.append(dict(name=i, id=i, shape='v', sharp='3', crf='17', start=0, total=3))
+          print('jobs=' + json.dumps(out))
+          P
   riddle:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,24 +44,33 @@ jobs:
           pip install -q playwright numpy
           (cd game && npm ci --silent) && bash game/build.sh
       - name: Film
-        env: { OUT: out, CHANNEL: chrome, SHARP: '3' }
+        env: { OUT: out, CHANNEL: chrome, SHARP: "${{ matrix.sharp }}", CRF: "${{ matrix.crf }}", SHAPE: "${{ matrix.shape }}", START: "${{ matrix.start }}", TOTAL: "${{ matrix.total }}" }
         run: |
           python3 tools/film/riddle.py ${{ matrix.id }} | tee log.txt
-          mkdir send && cp out/riddle-*.mp4 send/ && cp log.txt send/${{ matrix.id }}.txt
-          ffmpeg -v error -y -i out/riddle-${{ matrix.id }}.mp4 -vf "fps=1/2.6,scale=180:-2,tile=16x1" -frames:v 1 -q:v 4 send/${{ matrix.id }}.jpg
+          mkdir send && cp log.txt send/${{ matrix.name }}.txt
+          if [ "$SHAPE" = h ]; then mkdir send/${{ matrix.name }} && cp out/v-*.mp4 send/${{ matrix.name }}/v.mp4 && cp out/a-*.wav send/${{ matrix.name }}/a.wav
+          else cp out/riddle-*.mp4 send/ && ffmpeg -v error -y -i out/riddle-${{ matrix.id }}.mp4 -vf "fps=1/2.6,scale=180:-2,tile=16x1" -frames:v 1 -q:v 4 send/${{ matrix.id }}.jpg; fi
       - uses: actions/upload-artifact@v7
-        with: { name: "${{ matrix.id }}", path: send, retention-days: 2, compression-level: 0 }
+        with: { name: "${{ matrix.name }}", path: send, retention-days: 2, compression-level: 0 }
   collect:
     needs: riddle
     if: always()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
       - uses: actions/download-artifact@v8
         with: { path: got }
-      - name: Send
+      - name: Join and send
         env: { TOKEN: "${{ github.token }}" }
         run: |
-          mkdir send && cp got/*/* send/ && cd send && ls -la
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q numpy
+          mkdir -p send parts; [ -d got ] && [ -z "$(find got -maxdepth 1 -type f)" ] || { mkdir -p got/one && find got -maxdepth 1 -mindepth 1 ! -name one -exec mv {} got/one/ \; ; }
+          find got -mindepth 2 -maxdepth 2 -type f -exec cp {} send/ \;
+          find got -mindepth 2 -maxdepth 2 -type d -exec cp -r {} parts/ \;
+          python3 tools/film/quiz.py parts send | tee send/quiz.txt
+          cd send && ls -la
           git init -q -b "fletch-riddles-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
           git add -A && git commit -qm "Riddles, run ${{ github.run_number }}"
           git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD
