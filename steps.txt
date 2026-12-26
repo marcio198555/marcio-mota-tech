@@ -1,0 +1,44 @@
+[19:03:59] api 29, webview versionName=74.0.3729.185
+Success
+[19:04:09] plain: debug&live&ads=off&autoplay=1
+[19:06:15] film: debug&ads=off&film&world=3
+[19:06:36] toy: debug&ads=off&autoplay=1
+begin picture 1
+won picture 1 stars=3
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin level 3
+won level 3 stars=3
+begin level 4
+won level 4 stars=3
+begin picture 2
+won picture 2 stars=3
+begin level 5
+won level 5 stars=3
+begin level 6
+won level 6 stars=3
+begin picture 3
+won picture 3 stars=3
+begin level 7
+won level 7 stars=3
+begin level 8
+won level 8 stars=3
+begin picture 4
+won picture 4 stars=3
+begin level 9
+won level 9 stars=3
+begin level 41
+begin picture 1
+won picture 1 stars=3
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin level 3
+won level 3 stars=3
+begin level 4
+won level 4 stars=3
+begin picture 2
+api 29 commit d50bfa8

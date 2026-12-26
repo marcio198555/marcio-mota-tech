@@ -1,0 +1,57 @@
+12-26 19:04:12.341  3853  3853 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.motagames.arrows.dev/cache/WebView/Crashpad: No such file or directory (2)
+12-26 19:04:12.341  3853  3853 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.motagames.arrows.dev/cache/WebView/Crashpad: No such file or directory (2)
+12-26 19:04:16.130  3853  3853 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:04:19.647  3853  3853 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:04:20.475  3853  3853 D Fletch  : page: [fletch] native: phones 0
+12-26 19:04:33.982  3853  3853 D Fletch  : page: [fletch] won picture 1 stars=3
+12-26 19:04:35.699  3853  3853 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-26 19:04:39.980  3853  3853 D Fletch  : page: [fletch] won level 1 stars=3
+12-26 19:04:42.875  3853  3853 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-26 19:04:44.903  3853  3853 D Fletch  : page: [fletch] won level 2 stars=3
+12-26 19:04:45.871  3853  3853 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-26 19:04:49.298  3853  3853 D Fletch  : page: [fletch] won level 3 stars=3
+12-26 19:04:50.103  3853  3853 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-26 19:04:54.783  3853  3853 D Fletch  : page: [fletch] won level 4 stars=3
+12-26 19:04:55.661  3853  3853 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+12-26 19:05:07.728  3853  3853 D Fletch  : page: [fletch] won picture 2 stars=3
+12-26 19:05:09.492  3853  3853 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+12-26 19:05:12.359  3853  3853 D Fletch  : page: [fletch] won level 5 stars=3
+12-26 19:05:13.092  3853  3853 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+12-26 19:05:15.020  3853  3853 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:05:16.607  3853  3853 D Fletch  : page: [fletch] won level 6 stars=3
+12-26 19:05:17.444  3853  3853 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+12-26 19:05:27.602  3853  3853 I Fletch  : ads: ready
+12-26 19:05:28.582  3853  3853 D Fletch  : page: [fletch] won picture 3 stars=3
+12-26 19:05:29.894  3853  3853 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+12-26 19:05:37.526  3853  3853 D Fletch  : page: [fletch] won level 7 stars=3
+12-26 19:05:39.064  3853  3853 D Fletch  : page: [fletch] begin level 8: 6x8, 10 arrows
+12-26 19:05:43.796  3853  3853 D Fletch  : page: [fletch] won level 8 stars=3
+12-26 19:05:45.195  3853  3853 D Fletch  : page: [fletch] begin picture 4: 15x14, 29 arrows
+12-26 19:05:46.004  3853  3853 I Fletch  : ads: video loaded
+12-26 19:05:46.190  3853  3853 I Fletch  : ads: break ad loaded
+12-26 19:05:57.901  3853  3853 D Fletch  : page: [fletch] won picture 4 stars=3
+12-26 19:05:58.846  3853  3853 D Fletch  : page: [fletch] begin level 9: 6x8, 11 arrows
+12-26 19:06:03.996  3853  3853 D Fletch  : page: [fletch] won level 9 stars=3
+12-26 19:06:04.949  3853  3853 D Fletch  : page: [fletch] ad break: start
+12-26 19:06:05.923  3853  5804 I Fletch  : ads: break ad on screen
+12-26 19:06:19.505  6718  6718 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:06:19.806  6718  6718 D Fletch  : page: [fletch] native: phones 0
+12-26 19:06:28.065  6718  6718 D Fletch  : page: [fletch] begin level 41: 10x13, 19 arrows
+12-26 19:06:28.548  6718  6718 I Fletch  : ads: ready
+12-26 19:06:32.823  6718  6718 I Fletch  : ads: video loaded
+12-26 19:06:33.005  6718  6718 I Fletch  : ads: break ad loaded
+12-26 19:06:37.434  7145  7145 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.motagames.arrows.dev/cache/WebView/Crashpad: No such file or directory (2)
+12-26 19:06:37.434  7145  7145 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.motagames.arrows.dev/cache/WebView/Crashpad: No such file or directory (2)
+12-26 19:06:38.536  7145  7145 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:06:39.177  7145  7145 D Fletch  : page: [fletch] native: phones 0
+12-26 19:06:43.052  7145  7145 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:07:04.885  7145  7145 D Fletch  : page: [fletch] won picture 1 stars=3
+12-26 19:07:06.394  7145  7145 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-26 19:07:10.201  7145  7145 D Fletch  : page: [fletch] won level 1 stars=3
+12-26 19:07:12.243  7145  7145 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-26 19:07:14.841  7145  7145 D Fletch  : page: [fletch] won level 2 stars=3
+12-26 19:07:15.361  7145  7145 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-26 19:07:21.011  7145  7145 D Fletch  : page: [fletch] won level 3 stars=3
+12-26 19:07:21.696  7145  7145 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-26 19:07:29.177  7145  7145 D Fletch  : page: [fletch] won level 4 stars=3
+12-26 19:07:29.875  7145  7145 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
