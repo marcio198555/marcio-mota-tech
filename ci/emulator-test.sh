@@ -195,7 +195,7 @@ for round in trim gone stuck; do
   alive || afail "the app is not running any more ($round)"
   if on_ad; then afail "the ad is still there ($round)"; fi
   if [ "$round" = trim ]; then
-    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | grep "back from an ad: painted" | tail -1 | tee -a "$OUT/steps.txt" | grep -q painted || afail "the game did not say that it is painted again"
+    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | grep "back in the game: painted" | tail -1 | tee -a "$OUT/steps.txt" | grep -q painted || afail "the game did not say that it is painted again"
   fi
   if [ "$round" = stuck ]; then
     sleep 12

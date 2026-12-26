@@ -762,7 +762,10 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     // stands in front of it from the moment the ad covers the screen until the page says that everything is painted
     // again AND its picture has really arrived. Should that not happen, the game starts again by itself, on its board.
 
+    // The same check, without the picture, runs each time the game comes back from anywhere else.
+
     private static final long AWAKE_MS = 7000;
+    private static final long RETURN_MS = 12000;
 
     @Override
     public void adOnScreen() {
@@ -784,13 +787,13 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private void awaitAwake(final int run, final long from) {
         if (run != coverRun || !front || pageGone || isFinishing() || isDestroyed()) return;
         final long ms = SystemClock.uptimeMillis() - from;
-        if (ms > AWAKE_MS) {
-            Log.e(TAG, "back from an ad: the game is not painted after " + ms + " ms");
+        if (ms > (covering() ? AWAKE_MS : RETURN_MS)) {
+            Log.e(TAG, "back in the game: it is not painted after " + ms + " ms");
             newProcess();
             return;
         }
-        if (ms > 1100) coverWait.setVisibility(View.VISIBLE);
-        main.postDelayed(() -> awaitAwake(run, from), 60); // whether or not the page answers
+        if (ms > 1100 && covering()) coverWait.setVisibility(View.VISIBLE);
+        main.postDelayed(() -> awaitAwake(run, from), covering() ? 60 : 400); // whether or not the page answers
         if (coverAsked) return;
         web.evaluateJavascript("!!(window.__fletch&&(!window.__fletch.awake||window.__fletch.awake()))", value -> {
             if (!"true".equals(value) || coverAsked || run != coverRun) return;
@@ -799,7 +802,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
                 @Override
                 public void onComplete(long id) {
                     if (run != coverRun) return;
-                    Log.i(TAG, "back from an ad: painted after " + (SystemClock.uptimeMillis() - from) + " ms");
+                    Log.i(TAG, "back in the game: painted after " + (SystemClock.uptimeMillis() - from) + " ms");
                     uncover();
                 }
             });
@@ -808,6 +811,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     private void uncover() {
         coverRun++;
+        if (!covering()) return;
         coverWait.setVisibility(View.GONE);
         cover.animate().alpha(0f).setDuration(180).withEndAction(() -> cover.setVisibility(View.GONE));
     }
@@ -821,7 +825,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         long last = prefs.getLong("newProcess", 0);
         if (leaving || isFinishing() || isDestroyed()) return;
         if (now >= last && now - last < 180000) {
-            if (covering()) uncover();
+            uncover();
             return;
         }
         leaving = true;
@@ -891,7 +895,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             return;
         }
         web.onResume();
-        if (covering()) {
+        if (pageReady) {
             coverAsked = false;
             awaitAwake(++coverRun, SystemClock.uptimeMillis());
         }
