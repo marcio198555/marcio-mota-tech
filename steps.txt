@@ -1,0 +1,27 @@
+[19:04:35] api 34, webview versionName=113.0.5672.136
+Success
+[19:04:44] plain: debug&live&ads=off&autoplay=1
+[19:05:54] film: debug&ads=off&film&world=3
+[19:06:24] toy: debug&ads=off&autoplay=1
+[19:07:52] toy: THE EMULATOR DIED
+begin picture 1
+won picture 1 stars=3
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin level 3
+won level 3 stars=3
+begin level 4
+won level 4 stars=3
+begin picture 2
+won picture 2 stars=3
+begin level 5
+won level 5 stars=3
+begin level 6
+won level 6 stars=3
+begin picture 3
+begin level 41
+begin picture 1
+won picture 1 stars=3
+api 34 commit d50bfa8

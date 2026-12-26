@@ -1,0 +1,34 @@
+12-26 19:04:44.377  1748  2185 E chromium: [ERROR:icu_util.cc(240)] Invalid file descriptor to ICU data received.
+12-26 19:04:51.089  2912  2912 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:04:58.363  2912  2912 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:04:58.739  2912  2912 D Fletch  : page: [fletch] native: phones 0
+12-26 19:05:06.317  2912  2912 D Fletch  : page: [fletch] won picture 1 stars=3
+12-26 19:05:08.869  2912  2912 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-26 19:05:13.064  2912  2912 D Fletch  : page: [fletch] won level 1 stars=3
+12-26 19:05:14.216  2912  2912 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-26 19:05:15.650  2912  2912 D Fletch  : page: [fletch] won level 2 stars=3
+12-26 19:05:16.334  2912  2912 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-26 19:05:19.868  2912  2912 D Fletch  : page: [fletch] won level 3 stars=3
+12-26 19:05:21.306  2912  2912 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-26 19:05:25.129  2912  2912 D Fletch  : page: [fletch] won level 4 stars=3
+12-26 19:05:25.550  2912  2912 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+12-26 19:05:36.986  2912  2912 D Fletch  : page: [fletch] won picture 2 stars=3
+12-26 19:05:38.550  2912  2912 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+12-26 19:05:41.437  2912  2912 D Fletch  : page: [fletch] won level 5 stars=3
+12-26 19:05:41.909  2912  2912 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+12-26 19:05:42.546  2912  2912 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:05:45.527  2912  2912 D Fletch  : page: [fletch] won level 6 stars=3
+12-26 19:05:46.092  2912  2912 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+12-26 19:05:49.847  2912  2912 I Fletch  : ads: ready
+12-26 19:05:57.503  5640  5698 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:57.504  5640  5698 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:57.636  5640  5698 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:57.636  5640  5698 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:57.946  5587  5587 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:05:59.932  5587  5587 D Fletch  : page: [fletch] native: phones 0
+12-26 19:06:04.669  5587  5587 D Fletch  : page: [fletch] begin level 41: 10x13, 19 arrows
+12-26 19:06:04.900  5587  5587 I Fletch  : ads: ready
+12-26 19:06:26.815  6141  6141 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:06:28.544  6141  6141 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:06:33.087  6141  6141 D Fletch  : page: [fletch] native: phones 0
+12-26 19:06:57.066  6141  6141 D Fletch  : page: [fletch] won picture 1 stars=3
