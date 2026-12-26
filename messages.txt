@@ -1,0 +1,32 @@
+12-26 19:05:16.440  3070  3070 E chromium: [1226/190516.435670:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-26 19:05:18.597  2836  2836 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:05:18.598  2836  2836 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:05:28.406  2836  2836 D Fletch  : page: [fletch] native: phones 0
+12-26 19:05:33.942  2836  2836 D Fletch  : page: [fletch] won picture 1 stars=3
+12-26 19:05:35.523  2836  2836 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-26 19:05:37.963  2836  2836 D Fletch  : page: [fletch] won level 1 stars=3
+12-26 19:05:38.847  2836  2836 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-26 19:05:40.564  2836  2836 D Fletch  : page: [fletch] won level 2 stars=3
+12-26 19:05:41.362  2836  2836 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-26 19:05:44.734  2836  2836 D Fletch  : page: [fletch] won level 3 stars=3
+12-26 19:05:45.406  2836  2836 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-26 19:05:49.165  2836  2836 D Fletch  : page: [fletch] won level 4 stars=3
+12-26 19:05:49.669  2836  2836 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+12-26 19:06:00.963  2836  2836 D Fletch  : page: [fletch] won picture 2 stars=3
+12-26 19:06:01.906  2836  2836 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+12-26 19:06:05.279  2836  2836 D Fletch  : page: [fletch] won level 5 stars=3
+12-26 19:06:05.733  2836  2836 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+12-26 19:06:08.257  2836  2836 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:06:12.097  4374  4418 E chromium: [1226/190612.085770:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 19:06:15.839  4374  4374 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:06:16.661  4374  4374 D Fletch  : page: [fletch] native: phones 0
+12-26 19:06:24.498  4374  4374 D Fletch  : page: [fletch] begin level 41: 10x13, 19 arrows
+12-26 19:06:24.721  4374  4374 I Fletch  : ads: ready
+12-26 19:06:38.459  4748  4931 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Profile 1/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 19:06:38.459  4748  4931 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-26 19:06:39.746  4374  4374 I Fletch  : ads: break ad loaded
+12-26 19:06:41.486  4374  4374 I Fletch  : ads: video loaded
+12-26 19:06:49.445  5159  5159 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:06:50.027  5159  5159 D Fletch  : page: [fletch] native: phones 0
+12-26 19:07:04.024  5159  5159 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:07:23.873  5159  5159 D Fletch  : page: [fletch] won picture 1 stars=3
