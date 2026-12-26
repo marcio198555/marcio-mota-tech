@@ -1,0 +1,264 @@
+{
+ "videos": [
+  {
+   "id": "animals",
+   "pictures": [
+    4,
+    14,
+    2
+   ],
+   "names": [
+    "It's a bee!",
+    "It's a panda!",
+    "It's a fox!"
+   ]
+  },
+  {
+   "id": "party",
+   "pictures": [
+    25,
+    39,
+    6
+   ],
+   "names": [
+    "It's a gift!",
+    "It's a cupcake!",
+    "It's a rocket!"
+   ]
+  },
+  {
+   "id": "lucky",
+   "pictures": [
+    57,
+    22,
+    13
+   ],
+   "names": [
+    "It's a four-leaf clover!",
+    "It's a ladybug!",
+    "It's a trophy!"
+   ]
+  },
+  {
+   "id": "sea",
+   "pictures": [
+    5,
+    29,
+    47
+   ],
+   "names": [
+    "It's a whale!",
+    "It's an octopus!",
+    "It's a dolphin!"
+   ]
+  },
+  {
+   "id": "food",
+   "pictures": [
+    27,
+    15,
+    3
+   ],
+   "names": [
+    "It's a burger!",
+    "It's a donut!",
+    "It's a slice of watermelon!"
+   ]
+  },
+  {
+   "id": "wheels",
+   "pictures": [
+    30,
+    53,
+    12
+   ],
+   "names": [
+    "It's a steam train!",
+    "It's a tractor!",
+    "It's a car!"
+   ]
+  },
+  {
+   "id": "royal",
+   "pictures": [
+    7,
+    60,
+    59
+   ],
+   "names": [
+    "It's a crown!",
+    "It's a diamond!",
+    "It's a castle!"
+   ]
+  },
+  {
+   "id": "winter",
+   "pictures": [
+    19,
+    43,
+    49
+   ],
+   "names": [
+    "It's a snowman!",
+    "Santa Claus!",
+    "It's a Christmas tree!"
+   ]
+  },
+  {
+   "id": "pets",
+   "pictures": [
+    8,
+    38,
+    32
+   ],
+   "names": [
+    "It's a cat!",
+    "It's a dog!",
+    "It's a rabbit!"
+   ]
+  },
+  {
+   "id": "garden",
+   "pictures": [
+    10,
+    16,
+    34
+   ],
+   "names": [
+    "It's a tulip!",
+    "It's a mushroom!",
+    "It's a sunflower!"
+   ]
+  },
+  {
+   "id": "fruit",
+   "pictures": [
+    9,
+    21,
+    56
+   ],
+   "names": [
+    "It's a strawberry!",
+    "Cherries!",
+    "It's a pineapple!"
+   ]
+  },
+  {
+   "id": "cute",
+   "pictures": [
+    26,
+    31,
+    20
+   ],
+   "names": [
+    "It's a koala!",
+    "It's a teddy bear!",
+    "It's a frog!"
+   ]
+  },
+  {
+   "id": "travel",
+   "pictures": [
+    36,
+    58,
+    48
+   ],
+   "names": [
+    "It's a plane!",
+    "It's a cruise ship!",
+    "It's a camera!"
+   ]
+  },
+  {
+   "id": "magic",
+   "pictures": [
+    44,
+    18,
+    37
+   ],
+   "names": [
+    "It's a unicorn!",
+    "It's a flying saucer!",
+    "It's a bell!"
+   ]
+  },
+  {
+   "id": "beach",
+   "pictures": [
+    23,
+    52,
+    46
+   ],
+   "names": [
+    "It's a crab!",
+    "It's a seashell!",
+    "It's a palm tree!"
+   ]
+  },
+  {
+   "id": "woods",
+   "pictures": [
+    55,
+    51,
+    17
+   ],
+   "names": [
+    "It's an owl!",
+    "It's a maple leaf!",
+    "It's a turtle!"
+   ]
+  },
+  {
+   "id": "sweet",
+   "pictures": [
+    33,
+    54,
+    45
+   ],
+   "names": [
+    "It's an ice cream!",
+    "It's a birthday cake!",
+    "It's an avocado!"
+   ]
+  },
+  {
+   "id": "town",
+   "pictures": [
+    24,
+    42,
+    41
+   ],
+   "names": [
+    "It's a house!",
+    "It's a red bus!",
+    "It's a sailboat!"
+   ]
+  },
+  {
+   "id": "wild",
+   "pictures": [
+    50,
+    28,
+    35
+   ],
+   "names": [
+    "It's a lion!",
+    "It's a cactus!",
+    "It's a penguin!"
+   ]
+  },
+  {
+   "id": "love",
+   "pictures": [
+    1,
+    40,
+    11
+   ],
+   "names": [
+    "It's a heart!",
+    "It's a rose!",
+    "It's a clownfish!"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+name: fletch-riddles
+# Films the riddles for YouTube (tools/film/riddle.py) from the real game, one machine for each video.
+# tools/film/riddles.json: "film" says which ones. The finished videos go to the branch "fletch-riddles-<run number>".
+on:
+  push:
+    branches: [fletch-riddles]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.p.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: python3 -c "import json; d=json.load(open('tools/film/riddles.json')); print('ids='+json.dumps(d.get('film') or [v['id'] for v in d['videos']]))" >> "$GITHUB_OUTPUT"
+  riddle:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools and game
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q playwright numpy
+          (cd game && npm ci --silent) && bash game/build.sh
+      - name: Film
+        env: { OUT: out, CHANNEL: chrome, SHARP: '3' }
+        run: |
+          python3 tools/film/riddle.py ${{ matrix.id }} | tee log.txt
+          mkdir send && cp out/riddle-*.mp4 send/ && cp log.txt send/${{ matrix.id }}.txt
+          ffmpeg -v error -y -i out/riddle-${{ matrix.id }}.mp4 -vf "fps=1/2.6,scale=180:-2,tile=16x1" -frames:v 1 -q:v 4 send/${{ matrix.id }}.jpg
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.id }}", path: send, retention-days: 2, compression-level: 0 }
+  collect:
+    needs: riddle
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - name: Send
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir send && cp got/*/* send/ && cd send && ls -la
+          git init -q -b "fletch-riddles-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "Riddles, run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD
