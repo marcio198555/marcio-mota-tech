@@ -1,0 +1,25 @@
+parts/quiz-1-0 36.56666666666667 s pictures 36.56666666666667 s sound
+parts/quiz-1-1 36.2 s pictures 36.2 s sound
+parts/quiz-1-2 36.46666666666667 s pictures 36.46666666666667 s sound
+parts/quiz-1-3 37.96666666666667 s pictures 37.96666666666667 s sound
+quiz-1 66369627
+parts/quiz-2-0 36.96666666666667 s pictures 36.96666666666667 s sound
+parts/quiz-2-1 37.03333333333333 s pictures 37.03333333333333 s sound
+parts/quiz-2-2 36.8 s pictures 36.8 s sound
+parts/quiz-2-3 39.4 s pictures 39.4 s sound
+quiz-2 67238103
+parts/quiz-3-0 36.7 s pictures 36.7 s sound
+parts/quiz-3-1 36.833333333333336 s pictures 36.833333333333336 s sound
+parts/quiz-3-2 36.7 s pictures 36.7 s sound
+parts/quiz-3-3 38.766666666666666 s pictures 38.766666666666666 s sound
+quiz-3 66187977
+parts/quiz-4-0 37.03333333333333 s pictures 37.03333333333333 s sound
+parts/quiz-4-1 36.4 s pictures 36.4 s sound
+parts/quiz-4-2 36.7 s pictures 36.7 s sound
+parts/quiz-4-3 39.6 s pictures 39.6 s sound
+quiz-4 66631981
+parts/quiz-5-0 36.4 s pictures 36.4 s sound
+parts/quiz-5-1 36.6 s pictures 36.6 s sound
+parts/quiz-5-2 37.03333333333333 s pictures 37.03333333333333 s sound
+parts/quiz-5-3 39.4 s pictures 39.4 s sound
+quiz-5 67146212
