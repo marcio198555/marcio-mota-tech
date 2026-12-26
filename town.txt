@@ -1,0 +1,4 @@
+24 It's a house! arrows 13 of 40 song 6.3 s, clock 250
+42 It's a red bus! arrows 24 of 44 song 6.2 s, clock 465
+41 It's a sailboat! arrows 15 of 33 song 6.0 s, clock 661
+town pictures 1185 39.5 s film, 728 s work []
