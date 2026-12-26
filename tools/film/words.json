@@ -30,8 +30,8 @@
   "code": "fr",
   "locale": "fr-FR",
   "a": [
-   "Touche une flèche :",
-   "elle joue une note !"
+   "Une flèche :",
+   "une note !"
   ],
   "b": [
    "Finis la chanson :",
@@ -57,8 +57,8 @@
   "code": "es",
   "locale": "es-ES",
   "a": [
-   "Toca una flecha:",
-   "¡suena una nota!"
+   "Una flecha:",
+   "¡una nota!"
   ],
   "b": [
    "Acaba la canción:",
@@ -84,8 +84,8 @@
   "code": "pt",
   "locale": "pt-PT",
   "a": [
-   "Toca numa seta:",
-   "ela toca uma nota!"
+   "Uma seta:",
+   "uma nota!"
   ],
   "b": [
    "Acaba a canção:",
@@ -111,8 +111,8 @@
   "code": "de",
   "locale": "de-DE",
   "a": [
-   "Tippe auf einen Pfeil:",
-   "er spielt einen Ton!"
+   "Ein Pfeil:",
+   "ein Ton!"
   ],
   "b": [
    "Spiel das Lied fertig:",
@@ -138,8 +138,8 @@
   "code": "it",
   "locale": "it-IT",
   "a": [
-   "Tocca una freccia:",
-   "suona una nota!"
+   "Una freccia:",
+   "una nota!"
   ],
   "b": [
    "Finisci la canzone:",
