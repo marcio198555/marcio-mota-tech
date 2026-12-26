@@ -1,0 +1,49 @@
+12-26 19:04:41.700  2927  3004 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:04:41.701  2927  3004 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:04:42.047  2855  2855 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:04:42.141  2927  3004 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:04:42.145  2927  3004 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:04:42.864  2855  2855 D Fletch  : page: [fletch] native: phones 0
+12-26 19:04:43.277  2855  2855 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:04:54.100  2855  2855 D Fletch  : page: [fletch] won picture 1 stars=3
+12-26 19:04:55.300  2855  2855 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-26 19:04:57.766  2855  2855 D Fletch  : page: [fletch] won level 1 stars=3
+12-26 19:04:58.390  2855  2855 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-26 19:05:00.298  2855  2855 D Fletch  : page: [fletch] won level 2 stars=3
+12-26 19:05:01.040  2855  2855 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-26 19:05:04.456  2855  2855 D Fletch  : page: [fletch] won level 3 stars=3
+12-26 19:05:05.066  2855  2855 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-26 19:05:09.039  2855  2855 D Fletch  : page: [fletch] won level 4 stars=3
+12-26 19:05:09.589  2855  2855 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+12-26 19:05:20.445  2855  2855 D Fletch  : page: [fletch] won picture 2 stars=3
+12-26 19:05:21.109  2855  2855 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+12-26 19:05:24.410  2855  2855 D Fletch  : page: [fletch] won level 5 stars=3
+12-26 19:05:25.159  2855  2855 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+12-26 19:05:25.964  2855  2855 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:05:28.743  2855  2855 I Fletch  : ads: ready
+12-26 19:05:29.192  2855  2855 D Fletch  : page: [fletch] won level 6 stars=3
+12-26 19:05:29.844  2855  2855 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+12-26 19:05:42.766  5326  5374 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:42.773  5326  5374 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:43.247  5231  5231 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:05:43.565  5326  5374 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:43.565  5326  5374 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:43.618  5326  5374 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:43.622  5326  5374 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:05:43.998  5231  5231 I Fletch  : ads: ready
+12-26 19:05:44.915  5231  5231 D Fletch  : page: [fletch] native: phones 0
+12-26 19:05:52.778  5231  5231 D Fletch  : page: [fletch] begin level 41: 10x13, 19 arrows
+12-26 19:06:01.004  5231  5231 I Fletch  : ads: video loaded
+12-26 19:06:01.197  5231  5231 I Fletch  : ads: break ad loaded
+12-26 19:06:04.933  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:04.934  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:05.207  6445  6445 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:06:05.387  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:05.387  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:05.559  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:05.559  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:05.574  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:05.574  6540  6583 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 19:06:06.058  6445  6445 D Fletch  : page: [fletch] native: phones 0
+12-26 19:06:16.038  6445  6445 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:06:30.362  6445  6445 D Fletch  : page: [fletch] won picture 1 stars=3
