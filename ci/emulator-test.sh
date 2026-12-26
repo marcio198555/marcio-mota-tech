@@ -21,8 +21,9 @@ shot() {
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   [ -s "$OUT/$1.png" ] || rm -f "$OUT/$1.png"
 }
-top() { adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -m1 -E 'topResumedActivity|mResumedActivity'; }
-on_ad() { top | grep -q 'AdActivity'; }
+# 3.0.1: into a variable first: a grep that stops early breaks the pipe, and with pipefail the answer would be "no"
+top() { local all; all="$(adb shell dumpsys activity activities 2>/dev/null | tr -d '\r')"; grep -m1 -E 'topResumedActivity|mResumedActivity' <<< "$all"; }
+on_ad() { local t; t="$(top)"; [[ "$t" == *AdActivity* ]]; }
 # 3.0: the emulator itself can die (its video decoder): then every adb command would wait forever
 adb() { timeout 60 adb "$@"; }
 gone() { [ "$(adb get-state 2>/dev/null | tr -d '\r')" != device ]; }
@@ -181,14 +182,18 @@ for round in trim gone stuck; do
     log "page processes: ${pids:-none}"
     [ -n "$pids" ] && adb shell kill -9 $pids
   fi
-  sleep 25
-  close_ad || afail "the ad could not be closed ($round)"
+  if [ "$round" = gone ]; then
+    sleep 1 # the ad has lost its process too: the game must come back by itself
+  else
+    sleep 25
+    close_ad || afail "the ad could not be closed ($round)"
+  fi
   for i in 1 2 3 4 5 6; do shot "after-$round-$i"; done
   sleep 6
   shot "after-$round-7-later"
   stop_if_gone "back from an ad"
   alive || afail "the app is not running any more ($round)"
-  [ "$round" = gone ] || ! on_ad || afail "the ad is still there ($round)"
+  if on_ad; then afail "the ad is still there ($round)"; fi
   if [ "$round" = trim ]; then
     adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | grep "back from an ad: painted" | tail -1 | tee -a "$OUT/steps.txt" | grep -q painted || afail "the game did not say that it is painted again"
   fi
@@ -199,7 +204,7 @@ for round in trim gone stuck; do
     log "process before: $old, now: ${now:-none}"
     [ -n "$now" ] && [ "$now" != "$old" ] && log "the game started again in a new process" || afail "no new process"
     on_ad && afail "an ad is on the screen of the new game"
-    top | grep -q "$ACT" || afail "the new game is not in front: $(top)"
+    [[ "$(top)" == *MainActivity* ]] || afail "the new game is not in front: $(top)"
   fi
   if [ "$round" = gone ]; then
     adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.after.txt"

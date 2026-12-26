@@ -123,6 +123,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private int coverRun;
     private boolean coverAsked;
     private boolean leaving;
+    /** This activity was made again (recreate). */
+    private boolean again;
     private Updates updates;
     private ActivityResultLauncher<String> notificationPermission;
     /** The player said yes but notifications are off in the phone settings. */
@@ -214,6 +216,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         }
         // 2.1: very first launch, no saved game (not even from a phone backup): the player may come from the web version.
         if (savedInstanceState == null && !prefs.contains("save")) readReferrer();
+        again = savedInstanceState != null;
         web.loadUrl(startUrl());
         // 2.1: ads start when the page says so (Bridge.startAds). 3.0: after the first levels, and nothing appears before a calm moment.
         Reminder.schedule(this); // the alarm may have been lost (app stopped by force)
@@ -603,8 +606,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
                 goneInAd = ads.showing();
                 root.setBackgroundResource(R.drawable.start);
                 root.removeView(web);
-                // 3.0.1: not under an ad: there is no memory for it, and the ad would be disturbed. onResume() does it then.
                 if (front) startAgain();
+                else if (goneInAd) main.postDelayed(MainActivity.this::endDeadAd, 400);
                 return true;
             }
         });
@@ -627,6 +630,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private String startUrl() {
         if (BuildConfig.DEBUG) {
             String q = getIntent() != null ? getIntent().getStringExtra("q") : null;
+            if (q != null && again) q = q.replaceAll("&video=[0-9]+", ""); // the test video comes only once
             if (q != null && q.matches("[a-z0-9=&]{1,60}")) return HOME + "?" + q;
         }
         return HOME;
@@ -843,6 +847,17 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     }
 
     // ---- lifecycle ----
+
+    /**
+     * 3.0.1: the ad was drawn by the same process as the page: it is gone too, a black screen without a button to close
+     * it (seen on Android 15). The game comes to the front, which ends the ad; onResume() starts the page again.
+     */
+    private void endDeadAd() {
+        if (!pageGone || front || isFinishing() || isDestroyed() || !ads.showing()) return;
+        Log.w(TAG, "the ad on screen is dead too: back to the game");
+        startActivity(new Intent(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    }
 
     /** 3.0.1: the page's process is gone: a new page. */
     private void startAgain() {
