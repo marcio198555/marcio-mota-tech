@@ -271,7 +271,7 @@ def sender(browser):
     check(p.evaluate('__sent.length') == 0, 'no insults')
     p.fill('#c-to', 'Maximilianus www.x.y')
     p.locator('#c-to').blur()
-    check(p.input_value('#c-to') == 'Maximilian', 'at most ten letters', p.input_value('#c-to'))
+    check(p.input_value('#c-to') == 'Maximilianus', 'at most twelve letters', p.input_value('#c-to'))
     before = p.evaluate("JSON.stringify(__g.cards.run.level.arrows)")
     p.fill('#c-to', ' Zoé ')
     p.fill('#c-from', 'Marco')

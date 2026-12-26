@@ -572,6 +572,7 @@ export class CardMode {
 <button class="cta" id="c-send">${ICON.share}<b></b></button></div>`,
     );
     text(el, 'h2', t('card.title'));
+    $(el, 'h2').classList.toggle('small', t('card.title').length > 15);
     text(el, '#c-send b', t('card.send'));
     $(el, '#c-back').setAttribute('aria-label', t('common.back'));
     $(el, '#c-listen').setAttribute('aria-label', t('card.listen'));

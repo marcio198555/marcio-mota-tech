@@ -65,6 +65,20 @@ export interface PicRun {
   helped: boolean;
 }
 
+/**
+ * 3.0: a level or a daily challenge that is not finished, kept like a picture: the arrows that are gone, in order.
+ * `key`: which board it is, `total`: its arrows, `bombs`: the moves left on its bombs.
+ */
+export interface BoardRun {
+  key: string;
+  total: number;
+  gone: number[];
+  hearts: number;
+  mistakes: number;
+  secs: number;
+  bombs: [number, number][];
+}
+
 export interface Save {
   v: 1;
   /** Next level to play: the highest one unlocked. */
@@ -131,6 +145,8 @@ export interface Save {
   picPages: Record<string, boolean>;
   /** A picture left before its end: it goes on from there. */
   picRun: PicRun | null;
+  /** 3.0: the last boards that were left before their end, the newest first. */
+  runs: BoardRun[];
   /** Version that created this save (21 = 2.1, 30 = 3.0), 0 before 2.1: those players keep the whole home screen. */
   born: number;
 }
@@ -160,6 +176,7 @@ function defaults(): Save {
     picSeen: 0,
     picPages: {},
     picRun: null,
+    runs: [],
     born: BORN,
   };
 }
@@ -184,6 +201,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     picPages: { ...(parsed.picPages ?? {}) },
     picSeen: Number(parsed.picSeen) || 0,
     picRun: parsed.picRun && parsed.picRun.id > 0 && Array.isArray(parsed.picRun.gone) ? parsed.picRun : null,
+    runs: (Array.isArray(parsed.runs) ? parsed.runs : []).filter((r) => r && typeof r.key === 'string' && Array.isArray(r.gone) && Array.isArray(r.bombs)),
     born: Number(parsed.born) || 0, // a save made before 2.1 does not have it
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;

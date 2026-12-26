@@ -92,13 +92,13 @@ export function cardsFirst(d: Date = new Date()): boolean {
 // ---- names -----------------------------------------------------------------------------------------------------------
 
 /** Letters of a name, without the spaces, hyphens and apostrophes between them. */
-export const MAX_LETTERS = 10;
+export const MAX_LETTERS = 12;
 /** The same limit in units of the link (accents and vowel signs of some scripts are characters of their own). */
-const MAX_UNITS = 24;
+const MAX_UNITS = 30;
 
 /**
  * What may stand on a card: letters of any script with their marks, single spaces, hyphens and apostrophes between
- * them, two digits at most (no telephone number), no full stop (no address). Too long: cut after ten letters.
+ * them, two digits at most (no telephone number), no full stop (no address). Too long: cut after twelve letters.
  */
 export function cleanName(raw: string): string {
   const text = String(raw).normalize('NFC').replace(/[\u2018\u2019\u02BC`´]/g, "'").replace(/[\u2010-\u2015\u2212]/g, '-');
@@ -173,7 +173,7 @@ function veil(bytes: readonly number[], key: number): number[] {
   return bytes.map((b) => b ^ rng.int(256));
 }
 
-/** The code of a card: letters, digits, - and _ (about 20 of them for short names, never more than 72). */
+/** The code of a card: letters, digits, - and _ (about 20 of them for short names). */
 export function encodeCard(c: Card): string {
   const from = cleanName(c.from);
   const occ = OCCASIONS.indexOf(c.occasion);
@@ -193,7 +193,7 @@ export function encodeCard(c: Card): string {
 }
 
 function unpack(code: string): Card | null {
-  if (code.length < 8 || code.length > 80 || code.length % 4 === 1) return null;
+  if (code.length < 8 || code.length > 180 || code.length % 4 === 1) return null;
   const bytes: number[] = [];
   let bits = 0;
   let n = 0;
@@ -429,7 +429,7 @@ export function cardPicture(c: Pick<Card, 'occasion' | 'to' | 'year'>): CardPict
 
 /** Arrows of a card. */
 export const FEWEST = 12;
-export const MOST_ARROWS = 40;
+export const MOST_ARROWS = 44;
 const TRIES = 24;
 
 /**

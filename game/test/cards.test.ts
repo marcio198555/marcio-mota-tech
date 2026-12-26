@@ -52,7 +52,7 @@ same(cleanName('Jean--Luc!'), 'Jean-Luc');
 same(cleanName('<b>Lea</b>\n'), 'bLeab');
 same(cleanName('www.spam.com'), 'wwwspamcom');
 same(cleanName('0791234567'), '07');
-same(cleanName('Maximilianus'), 'Maximilian');
+same(cleanName('Maximilianus Rex'), 'Maximilianus');
 same(cleanName('🎂😀'), '');
 same(cleanName('O’Brien'), "O'Brien");
 same(cleanName("Lea'- "), 'Lea');
@@ -138,7 +138,7 @@ for (const n of NAMES) {
 const key = (c: Card): string => JSON.stringify(cardBoard(c).arrows);
 same(key(card('Léa', { from: 'Tom', toy: 'bee' })), key(card('LÉA')));
 differs(key(card('Léa')), key(card('Lea')));
-same(MAX_LETTERS, 10);
+same(MAX_LETTERS, 12);
 
 console.log(`cards: ${NAMES.length} names, codes ${(total / NAMES.length).toFixed(0)} signs on average, ${longest} at most; ${boards} boards, ${few} to ${many} arrows, at most ${bare} bare cells, up to ${Math.max(...wide)} cells wide, slowest ${slow.toFixed(0)} ms, all ${Date.now() - t0} ms`);
 if (failures) {

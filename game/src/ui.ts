@@ -438,15 +438,23 @@ export class UI {
     }
   }
 
+  /** 3.0: Zen: no hearts are lost. */
+  endless = false;
+
   setHearts(n: number, lost = false): void {
     const el = $(this.root, '#h-hearts');
-    el.innerHTML = [0, 1, 2].map((i) => `<i class="${i < n ? 'on' : 'off'}">${ICON.heart}</i>`).join('');
+    el.innerHTML = this.endless ? `<i class="on">${ICON.heart}</i><b class="endless">∞</b>` : [0, 1, 2].map((i) => `<i class="${i < n ? 'on' : 'off'}">${ICON.heart}</i>`).join('');
     el.setAttribute('aria-label', String(n));
     if (lost) {
       el.classList.remove('shake');
       void el.offsetWidth;
       el.classList.add('shake');
     }
+  }
+
+  /** 3.0: nothing has happened on this board yet: there is nothing to start again. */
+  setFresh(on: boolean): void {
+    $(this.root, '#b-restart').classList.toggle('fresh', on);
   }
 
   setProgress(frac: number): void {

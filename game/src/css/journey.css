@@ -843,3 +843,24 @@ html[data-theme='dark'] .whead .w-txt b {
     padding: 0 2px;
   }
 }
+/* 3.0: a phone lying on its side: the cards stand beside the land, which fills the screen */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .backdrop.at-home .bd-pic {
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    min-height: 0;
+    object-position: 50% 96%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .backdrop.at-home .bd-veil,
+  html[data-theme='light'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(4, 6, 20, 0.3), rgba(4, 6, 20, 0.1) 30%, rgba(4, 6, 20, 0.2));
+  }
+  /* the name of the game above the figure, not on its face */
+  .home .brand {
+    align-self: start !important;
+    margin-top: 6px !important;
+  }
+}

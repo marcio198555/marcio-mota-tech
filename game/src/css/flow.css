@@ -236,3 +236,23 @@ html[data-calm='1'] .wstars.on i {
     position: static;
   }
 }
+
+/* ---- 3.0: a board on which nothing has happened yet: there is nothing to start again ---- */
+#b-restart.fresh {
+  opacity: 0.5;
+}
+/* Zen: one heart that is never lost */
+.endless {
+  margin-inline-start: 5px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+/* a long dialog: its button stays in view */
+.sheet.long .actions {
+  position: sticky;
+  bottom: -20px;
+  margin: 0 -22px -20px;
+  padding: 16px 22px 20px;
+  background: linear-gradient(180deg, transparent, var(--sheet) 16px);
+}

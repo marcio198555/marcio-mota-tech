@@ -494,8 +494,17 @@ html[data-theme='light'] .c-lost {
   padding: var(--top) 12px 4px;
 }
 .c-bar h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 20px;
   font-weight: 800;
+}
+.c-bar h2.small {
+  font-size: min(18px, 4.9vw);
 }
 .c-panel {
   width: 100%;
@@ -542,6 +551,12 @@ html[data-theme='light'] .c-lost {
   font-weight: 700;
   color: var(--muted);
 }
+/* Japanese has no spaces: a label breaks only where its text says so */
+:lang(ja) .c-occ span {
+  font-size: 10.5px;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
 .c-occ .on,
 .c-toys .on {
   border-color: var(--accent2);
@@ -552,19 +567,19 @@ html[data-theme='light'] .c-lost {
 }
 .c-names {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: 1.3fr 1fr;
   gap: 8px;
 }
 .c-names input {
   min-width: 0;
   height: 50px;
-  padding: 0 14px;
+  padding: 0 11px;
   border: 2px solid var(--line);
   border-radius: 16px;
   background: var(--card);
   color: var(--text);
   font: inherit;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 750;
   outline: none;
   -webkit-user-select: text;
@@ -573,7 +588,7 @@ html[data-theme='light'] .c-lost {
 .c-names input::placeholder {
   color: var(--muted);
   opacity: 1;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 .c-names input:focus {

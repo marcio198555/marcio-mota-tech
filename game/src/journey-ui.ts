@@ -13,7 +13,8 @@ const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
 export function worldName(w: number): string {
-  return w <= 20 ? t('journey.world.' + themeOf(w).id) : t('journey.world.num', { n: w });
+  const name = t('journey.world.' + themeOf(w).id);
+  return w <= 20 ? name : `${name} ${Math.ceil(w / 20)}`; // 3.0: the second time round: Meadow 2
 }
 
 function colorsStyle(p: WorldProgress, s: Save): string {
