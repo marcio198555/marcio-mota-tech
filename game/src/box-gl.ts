@@ -1,0 +1,550 @@
+// 4.0: draws the box on the stage of the toys, with the same lamps: slabs of clay, white arrows on them, the shadow on
+// the floor, and the light that falls through its holes (GLSL_BOX in toy3d.ts).
+
+import type { BoxBoard } from './box';
+import { THICK, boxClay, sideOf } from './box-shape';
+import type { Heap, P3 } from './box-shape';
+import { GLSL_BOX, GLSL_ROOM, GLSL_SHINE, lin } from './toy3d';
+import type { Guest, ToyStage, Uniforms, V3 } from './toy3d';
+
+/** Points per cell on the picture of the holes, and how many times it is halved. */
+const FINE = 4;
+const LEVELS = 6;
+
+const VERT = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;      // in cells, from the middle of the box
+layout(location=1) in vec3 aNrm;
+layout(location=2) in vec3 aGap;      // how deep in the gap to a neighbour, and where that one is on uHoles
+uniform mat4 uView;
+uniform vec2 uShift;
+uniform vec4 uPart[3];    // where this arrow is now (in cells)
+uniform vec4 uBoxAt;
+uniform vec4 uBoxTurn;
+out vec3 vP;
+out vec3 vN;
+out vec3 vRest;
+out float vDeep;
+flat out vec2 vNext;      // the cell on the other side of the gap
+void main() {
+  vec4 q = vec4(aPos, 1.0);
+  vec3 p = vec3(dot(uPart[0], q), dot(uPart[1], q), dot(uPart[2], q)) * uBoxAt.w;
+  vec3 n = vec3(dot(uPart[0].xyz, aNrm), dot(uPart[1].xyz, aNrm), dot(uPart[2].xyz, aNrm));
+  float c = uBoxTurn.x, s = uBoxTurn.y;
+  vP = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s) + uBoxAt.xyz;
+  vN = vec3(n.x * c + n.z * s, n.y, n.z * c - n.x * s);
+  vRest = aPos;
+  vDeep = aGap.x;
+  vNext = aGap.yz;
+  gl_Position = uView * vec4(vP, 1.0);
+  gl_Position.xy += uShift * gl_Position.w;
+}`;
+
+const FRAG = `#version 300 es
+precision highp float;
+precision highp int;
+precision mediump sampler3D;
+in vec3 vP;
+in vec3 vN;
+in vec3 vRest;
+in float vDeep;
+flat in vec2 vNext;
+uniform vec3 uEye;
+uniform vec3 uColor;
+uniform vec4 uClayM;      // roughness, mirror at right angles, roughness and strength of the varnish
+uniform vec4 uNow;        // flash (white), flash (red), 1 = off the box, strength of the dents
+uniform sampler3D uDents;
+${GLSL_ROOM}
+${GLSL_SHINE}
+${GLSL_BOX}
+out vec4 o;
+// The cool light in the shade makes yellow clay olive: here it is nearly white.
+vec3 plain(vec3 c) { return mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.4); }
+void main() {
+  vec3 n = normalize(vN), v = normalize(uEye - vP);
+  vec3 q = boxed(vP);
+  float in1 = inBox(q) * (1.0 - uNow.z), room1 = roomIn(q, n, in1);
+  vec3 g = (texture(uDents, vRest * 0.86).xyz - 0.5) * 0.8 + (texture(uDents, vRest * 0.21 + 0.37).xyz - 0.5);
+  n = normalize(n - (g - n * dot(g, n)) * uNow.w);
+  float nv = clamp(dot(n, v), 0.02, 1.0);
+  // dark in the gap to a neighbour that is still there
+  float shut = 1.0 - textureLod(uHoles, vNext, 0.0).r;
+  float gap = 1.0 - vDeep * shut * (1.0 - uNow.z) * 0.86;
+  vec3 alb = uColor;
+  float a1 = uClayM.x * uClayM.x, a2 = uClayM.z * uClayM.z;
+  vec2 k1 = mirror(uClayM.x, nv), k2 = mirror(uClayM.z, nv);
+  vec3 r = 2.0 * nv * n - v, across = normalize(cross(v, n) + 1e-5);
+  float gv = 2.0 / (nv + sqrt(a1 * a1 + (1.0 - a1 * a1) * nv * nv));
+  float full = uClayM.y * k1.x + k1.y;
+  seeRoom(r);
+  float occ = room1 * gap;
+  vec3 s1 = room(r.y, uClayM.x) * occ * full, s2 = room(r.y, uClayM.z) * occ;
+  // the room: sky above, the bright floor below
+  vec3 low = uFloor * (skyOn(vec3(0.0, 1.0, 0.0)) + lampOn(0, vec3(vP.x, -1.0, vP.z), vec3(0.0, 1.0, 0.0))) / PI;
+  float up = 0.5 + 0.5 * n.y, far = 1.0 / (1.0 + 0.55 * (vP.y + 1.0) * (vP.y + 1.0));
+  vec3 E = (plain(skyOn(n)) * (0.55 + 0.6 * up) + PI * mix(plain(low), low, 0.35) * (1.0 - up) * (0.3 + 0.6 * far)) * occ;
+  for (int i = 0; i < 3; i++) {
+    vec3 d = uLampAt[i] - vP;
+    float r2 = dot(d, d);
+    vec3 l = d * inversesqrt(r2);
+    float face = max(dot(l, uLampZ[i]), 0.0) / r2;
+    float c = dot(n, l), s = i == 0 ? 0.24 : i == 1 ? 0.29 : 0.21;
+    vec3 k = mix(vec3(sink(c, s)), vec3(sink(c, s + 0.32), sink(c, s + 0.17), sink(c, s + 0.12)), 0.16);
+    float open = lampIn(i, vP, q, in1) * gap;
+    E += (i == 1 ? plain(uLampE[i]) * 1.5 : uLampE[i]) * k * (face * open);
+    s1 += uLampL[i] * (shine(l, face * uLampS[i], n, v, gv, a1 * a1, uClayM.y) * open);
+    s2 += uLampL[i] * (window(i, r, across, nv, 2.0 * a2) * open);
+  }
+  E /= PI;
+  float coat = (0.04 * k2.x + k2.y) * uClayM.w;
+  s1 += full * alb * E * (0.6 * (1.0 - occ));
+  vec3 c = alb * E * (1.0 - full) + s1;
+  c = c * (1.0 - coat) + coat * s2;
+  float rim = pow(1.0 - nv, 2.0);
+  c += uNow.x * (0.22 + 0.7 * rim) * vec3(1.0, 0.96, 0.86) + uNow.y * (0.16 + 0.8 * rim) * vec3(1.0, 0.10, 0.12);
+  o = vec4(show(c), 1.0);
+}`;
+
+/** The soft shadow of an arrow on its slab. */
+const TINT_FRAG = `#version 300 es
+precision highp float;
+in vec3 vP;
+in vec3 vN;
+in vec3 vRest;
+in float vDeep;
+flat in vec2 vNext;
+uniform vec3 uColor;
+out vec4 o;
+void main() {
+  float a = clamp(vDeep, 0.0, 1.0);
+  a = a * a * (3.0 - 2.0 * a);
+  o = vec4(mix(vec3(1.0), uColor, a), 1.0);
+}`;
+
+/** The shadow of the whole box on the floor. */
+const FLOOR_VERT = `#version 300 es
+precision highp float;
+uniform mat4 uView;
+uniform vec2 uShift;
+uniform vec4 uBoxAt;
+uniform float uFloorY;
+${GLSL_ROOM}
+out vec3 at;
+out vec3 vSky;
+out vec3 vL0;
+out vec3 vL1;
+out vec3 vL2;
+out vec3 vShown;
+void main() {
+  int cell = gl_VertexID / 6, k = gl_VertexID % 6;
+  vec2 q = vec2(cell % 12, cell / 12) + vec2(k == 1 || k == 2 || k == 4 ? 1.0 : 0.0, k == 2 || k == 4 || k == 5 ? 1.0 : 0.0);
+  q = (q / 6.0 - 1.0) * 5.2;
+  at = vec3(uBoxAt.x + q.x, uFloorY, uBoxAt.z + q.y);
+  vec3 n = vec3(0.0, 1.0, 0.0);
+  vSky = skyOn(n);
+  vL0 = lampOn(0, at, n);
+  vL1 = lampOn(1, at, n);
+  vL2 = lampOn(2, at, n);
+  vShown = show(uFloor * (vSky + vL0 + vL1 + vL2) / PI);
+  gl_Position = uView * vec4(at + vec3(0.0, 0.003, 0.0), 1.0);
+  gl_Position.xy += uShift * gl_Position.w;
+}`;
+const FLOOR_FRAG = `#version 300 es
+precision highp float;
+in vec3 at;
+in vec3 vSky;
+in vec3 vL0;
+in vec3 vL1;
+in vec3 vL2;
+in vec3 vShown;
+uniform vec4 uBoxAt;
+uniform vec4 uBoxTurn;
+uniform vec4 uFoot;       // half width, half depth, height of the box, how high it is in the air
+uniform float uThere;     // 1 = the box is there, 0 = it is gone
+${GLSL_ROOM}
+out vec4 o;
+float side(vec2 p) {
+  p -= uBoxAt.xz;
+  p = vec2(p.x * uBoxTurn.x - p.y * uBoxTurn.y, p.y * uBoxTurn.x + p.x * uBoxTurn.y);
+  vec2 d = abs(p) - uFoot.xy + 0.05;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.05;
+}
+float shut(int i, float wide) {
+  vec3 d = uLampAt[i] - at;
+  vec2 dir = d.xz / d.y;
+  float s = 0.0;
+  for (int k = 0; k < 9; k++) {
+    float y = uFoot.w + uFoot.z * float(k) / 8.0, soft = 0.03 + y * wide;
+    s = max(s, smoothstep(soft, -soft, side(at.xz + dir * y)) * (1.0 - 0.3 * y / (1.0 + y)));
+  }
+  return s;
+}
+void main() {
+  float solid = uThere * (1.0 - 0.85 * uBoxTurn.w);
+  float d = side(at.xz), air = uFoot.w;
+  float sky = mix(0.10, 1.0, smoothstep(-0.28 - air * 0.4, 0.75 + air, d)) ;
+  sky = mix(1.0, sky, solid / (1.0 + 1.6 * air));
+  // a dark line where the box touches the floor
+  float touch = exp(-max(d, 0.0) * 16.0) * smoothstep(0.12, 0.0, air) * solid;
+  vec3 lit = vSky * sky + vL0 * (1.0 - shut(0, 0.24) * solid) + vL1 * (1.0 - shut(1, 0.27) * solid) + vL2 * (1.0 - shut(2, 0.2) * solid);
+  lit *= mix(1.0, 0.35, solid * solid * smoothstep(0.03, -0.3, d));
+  vec3 k = min(show(uFloor * lit * (1.0 - 0.45 * touch) / PI) / max(vShown, 0.004), 1.0);
+  // fades out before the patch ends
+  vec2 e = abs(at.xz - uBoxAt.xz) / 5.2;
+  o = vec4(mix(k, vec3(1.0), smoothstep(0.7, 0.98, max(e.x, e.y))), 1.0);
+}`;
+
+/** One arrow of the box at this moment. */
+export interface Loose {
+  /** Its place: three rows of four numbers, in cells. */
+  m: Float32Array;
+  /** Flashes white (a hint, a touch) or red (its way is blocked). */
+  white: number;
+  red: number;
+  /** 0 on the box, 1 in the air. */
+  air: number;
+  hidden: boolean;
+}
+
+interface Mesh {
+  vao: WebGLVertexArrayObject;
+  bufs: WebGLBuffer[];
+  parts: [number, number][];
+}
+
+const cream = lin('#FFF7E8');
+
+export class BoxGL implements Guest {
+  readonly parts: Loose[] = [];
+  readonly mid: P3[];
+  readonly out: P3[];
+  /** The middle of the box in the world, and how far it is turned. */
+  at: V3 = [0, 0, 0];
+  yaw = 0;
+  /** Height above the floor. */
+  lift = 0;
+  /** 1 = the box is there; fades with its last arrows. */
+  there = 1;
+  floorY = -1;
+  private readonly colors: V3[];
+  private readonly holes: Float32Array;
+  private readonly open: Float32Array;
+  private readonly tw: number;
+  private readonly th: number;
+  private dirty = true;
+  private tex: WebGLTexture | null = null;
+  private slabs!: Mesh;
+  private rods!: Mesh;
+  private shades!: Mesh;
+  private clay!: { p: WebGLProgram; u: Uniforms };
+  private tint!: { p: WebGLProgram; u: Uniforms };
+  private ground!: { p: WebGLProgram; u: Uniforms };
+  private empty!: WebGLVertexArrayObject;
+  private readonly heaps: [Heap, Heap, Heap];
+  private readonly half: P3;
+
+  /** `cell`: size of a cell in the world; `colors`: up, right, down, left. */
+  constructor(
+    private readonly stage: ToyStage,
+    private readonly board: BoxBoard,
+    readonly cell: number,
+    colors: readonly string[],
+  ) {
+    const { w, h, d } = board.shape;
+    const c = boxClay(board);
+    this.mid = c.mid;
+    this.out = c.out;
+    this.colors = board.pieces.map((p) => lin(colors[p.dir]));
+    this.tw = (2 * w + 2 * d) * FINE;
+    this.th = (h + d + 2) * FINE;
+    this.holes = new Float32Array(this.tw * this.th);
+    this.open = new Float32Array(board.map.cells.length);
+    this.half = [(w / 2 - THICK / 2) * cell, (h / 2 - (board.shape.lid ? THICK / 2 : 0)) * cell, (d / 2 - THICK / 2) * cell];
+    this.gaps(c.slabs);
+    this.heaps = [c.slabs, c.rods, c.shade];
+    for (let i = 0; i < board.pieces.length; i++) this.parts.push({ m: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), white: 0, red: 0, air: 0, hidden: false });
+    this.build();
+  }
+
+  /** Everything the chip needs (again, after it was taken away). */
+  build(): void {
+    const gl = this.stage.gl;
+    this.stage.boxed();
+    this.clay = this.stage.add3d(VERT, FRAG);
+    this.tint = this.stage.add3d(VERT, TINT_FRAG);
+    this.ground = this.stage.add3d(FLOOR_VERT, FLOOR_FRAG);
+    [this.slabs, this.rods, this.shades] = this.heaps.map((h) => this.mesh(h));
+    this.empty = gl.createVertexArray() as WebGLVertexArrayObject;
+    this.tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.dirty = true;
+  }
+
+  private mesh(h: Heap): Mesh {
+    const gl = this.stage.gl;
+    const vao = gl.createVertexArray() as WebGLVertexArrayObject;
+    gl.bindVertexArray(vao);
+    const vb = gl.createBuffer() as WebGLBuffer;
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    const wide = h.v.length / h.points; // 7 numbers, 9 for the slabs
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(h.v), gl.STATIC_DRAW);
+    for (const [i, n, at] of [
+      [0, 3, 0],
+      [1, 3, 12],
+      [2, wide - 6, 24],
+    ]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, wide * 4, at);
+    }
+    const ib = gl.createBuffer() as WebGLBuffer;
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(h.i), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, bufs: [vb, ib], parts: h.parts };
+  }
+
+  /** For every point of the slabs: how deep it lies in a gap, and which cell is on the other side. */
+  private gaps(h: Heap): void {
+    const map = this.board.map;
+    const { w, h: high, d } = map.shape;
+    const n = h.points;
+    const v: number[] = new Array(n * 9);
+    const sides = [0, 1, 2, 3, 4].map((f) => sideOf(map, f));
+    const at = [0, w, w + d, 2 * w + d, 0];
+    for (let i = 0; i < n; i++) {
+      const s = i * 7;
+      const p = h.v.slice(s, s + 3);
+      const q = h.v.slice(s + 3, s + 6);
+      // the side it belongs to: the one whose surface is nearest
+      let f = 0;
+      let deep = 9;
+      for (let k = 0; k < (map.shape.lid ? 5 : 4); k++) {
+        const N = sides[k].n;
+        const e = [w / 2, high / 2, d / 2];
+        const z = Math.abs(N[0] * e[0] + N[1] * e[1] + N[2] * e[2]) - (p[0] * N[0] + p[1] * N[1] + p[2] * N[2]);
+        const facing = q[0] * N[0] + q[1] * N[1] + q[2] * N[2];
+        if (z - 0.02 * facing < deep) {
+          deep = z - 0.02 * facing;
+          f = k;
+        }
+      }
+      const S = sides[f];
+      const out = q[0] * S.n[0] + q[1] * S.n[1] + q[2] * S.n[2];
+      const along = Math.sqrt(Math.max(0, 1 - out * out));
+      const rel = [p[0] - S.o[0], p[1] - S.o[1], p[2] - S.o[2]];
+      const dotp = (a: P3, b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      let u = dotp(S.u, rel) + dotp(S.u, q) * 0.5;
+      let t = dotp(S.v, rel) + dotp(S.v, q) * 0.5;
+      // over the edge of the box: the cell round the corner
+      if (f < 4) {
+        u = u < 0 ? u - 0.1 : u > map.wide(f) ? u + 0.1 : u;
+        if (t < 0) t = map.shape.lid ? 0.3 : -9;
+        if (t > high) t = high + 0.5; // the floor: dark, like a neighbour
+      } else {
+        u = Math.max(0.3, Math.min(w - 0.3, u));
+        t = Math.max(0.3, Math.min(d - 0.3, t));
+      }
+      const x = at[f] + u;
+      const y = f === 4 ? high + 1 + t : t;
+      const wall = Math.max(0, Math.min(1, (deep - 0.005) / 0.12));
+      const none = t === -9;
+      for (let k = 0; k < 6; k++) v[i * 9 + k] = h.v[s + k];
+      v[i * 9 + 6] = none ? 0 : along * wall * (out < -0.5 ? 0 : 1);
+      v[i * 9 + 7] = (x * FINE) / this.tw;
+      v[i * 9 + 8] = (Math.max(0.1, y) * FINE) / this.th;
+    }
+    h.v.length = 0;
+    for (let i = 0; i < v.length; i++) h.v.push(v[i]);
+    Object.defineProperty(h, 'points', { value: n });
+  }
+
+  /** How far the cells of an arrow are open (0 to 1). */
+  setOpen(piece: number, v: number): void {
+    for (const c of this.board.pieces[piece].cells) this.open[c] = v;
+    this.dirty = true;
+  }
+
+  /** Share of the box that is open. */
+  get openness(): number {
+    let s = 0;
+    for (const v of this.open) s += v;
+    return s / this.open.length;
+  }
+
+  /**
+   * The picture of the holes, and softer and softer ones for light from further away. They are worked out here: side by side, so that the
+   * holes of one side do not shine through another one, and with real numbers (steps of one 255th would show as squares on the clay).
+   */
+  private upload(): void {
+    if (!this.dirty) return;
+    this.dirty = false;
+    const { map } = this.board;
+    const { w, d, h, lid } = map.shape;
+    const at = [0, w, w + d, 2 * w + d, 0];
+    const { tw, th, holes } = this;
+    holes.fill(0);
+    map.cells.forEach((c, i) => {
+      const v = this.open[i];
+      if (!v) return;
+      const x0 = (at[c.f] + c.x) * FINE;
+      const y0 = (c.f === 4 ? h + 1 + c.y : c.y) * FINE;
+      for (let y = 0; y < FINE; y++) holes.fill(v, (y0 + y) * tw + x0, (y0 + y) * tw + x0 + FINE);
+    });
+    const gl = this.stage.gl;
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    const patch = [0, 1, 2, 3].map((f) => [at[f] * FINE, 0, map.wide(f) * FINE, h * FINE]);
+    if (lid) patch.push([0, (h + 1) * FINE, w * FINE, d * FINE]);
+    for (let level = 0; level <= LEVELS; level++) {
+      const W = Math.max(1, tw >> level);
+      const H = Math.max(1, th >> level);
+      if (level && W === 1 && H === 1 && this.last < level) break;
+      let from = holes;
+      if (level) from = this.soften(patch, 2 ** (level - 1) * 1.15);
+      const out = level ? new Float32Array(W * H) : holes;
+      if (level)
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            const sx = Math.min(tw - 1, Math.floor(((x + 0.5) * tw) / W));
+            const sy = Math.min(th - 1, Math.floor(((y + 0.5) * th) / H));
+            out[y * W + x] = from[sy * tw + sx];
+          }
+      gl.texImage2D(gl.TEXTURE_2D, level, gl.R16F, W, H, 0, gl.RED, gl.FLOAT, out);
+      this.last = level;
+      if (W === 1 && H === 1) break;
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, this.last);
+  }
+  private last = 0;
+
+  /** Every side blurred for itself: twice a running average over `r` points to each side, across and down. */
+  private soften(patch: readonly number[][], r: number): Float32Array {
+    const { tw, th } = this;
+    const out = this.holes.slice();
+    const R = Math.max(1, Math.round(r));
+    const line = new Float32Array(Math.max(tw, th));
+    const run = (from: number, step: number, n: number) => {
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < n; i++) line[i] = out[from + i * step];
+        let sum = 0;
+        const get = (i: number) => line[i < 0 ? 0 : i >= n ? n - 1 : i];
+        for (let i = -R; i <= R; i++) sum += get(i);
+        for (let i = 0; i < n; i++) {
+          out[from + i * step] = sum / (2 * R + 1);
+          sum += get(i + R + 1) - get(i - R);
+        }
+      }
+    };
+    for (const [x0, y0, w, h] of patch) {
+      for (let y = 0; y < h; y++) run((y0 + y) * tw + x0, 1, w);
+      for (let x = 0; x < w; x++) run(y0 * tw + x0 + x, tw, h);
+    }
+    return out;
+  }
+
+  light(u: Uniforms): void {
+    const gl = this.stage.gl;
+    const { w, h, d, lid } = this.board.shape;
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    gl.uniform1i(u.uHoles, 6);
+    gl.uniform4f(u.uBoxAt, this.at[0], this.at[1] + this.lift, this.at[2], this.cell);
+    gl.uniform4f(u.uBoxTurn, Math.cos(this.yaw), Math.sin(this.yaw), lid ? 1 : 0, Math.max(this.openness, 1 - this.there));
+    gl.uniform4f(u.uBoxGrid, w, h, d, FINE);
+    gl.uniform3fv(u.uBoxHalf, this.half);
+  }
+
+  solid(view: Float32Array, shift: readonly number[], eye: V3): void {
+    const gl = this.stage.gl;
+    this.upload();
+    gl.disable(gl.CULL_FACE);
+    const { p, u } = this.clay;
+    gl.useProgram(p);
+    this.light(u);
+    gl.uniformMatrix4fv(u.uView, false, view);
+    gl.uniform2f(u.uShift, shift[0], shift[1]);
+    gl.uniform3fv(u.uEye, eye);
+    gl.activeTexture(gl.TEXTURE1);
+    this.stage.bindDents();
+    gl.uniform1i(u.uDents, 1);
+    const each = (m: Mesh, f: (i: number, q: Loose) => void) => {
+      gl.bindVertexArray(m.vao);
+      this.parts.forEach((q, i) => {
+        if (q.hidden) return;
+        f(i, q);
+        gl.drawElements(gl.TRIANGLES, m.parts[i][1], gl.UNSIGNED_INT, m.parts[i][0] * 4);
+      });
+    };
+    gl.enable(gl.CULL_FACE);
+    gl.uniform4f(u.uClayM, 0.5, 0.0336, 0.3, 0.1);
+    each(this.slabs, (i, q) => {
+      gl.uniform4fv(u.uPart, q.m);
+      gl.uniform3fv(u.uColor, this.colors[i]);
+      gl.uniform4f(u.uNow, q.white, q.red, q.air, 0.05);
+    });
+    gl.uniform4f(u.uClayM, 0.4, 0.04, 0.22, 0.2);
+    gl.uniform3fv(u.uColor, cream);
+    gl.vertexAttrib3f(2, 0, 0, 0);
+    each(this.rods, (_, q) => {
+      gl.uniform4fv(u.uPart, q.m);
+      gl.uniform4f(u.uNow, q.white * 0.5, q.red, q.air, 0.03);
+    });
+    // the shadows of the arrows on the slabs
+    const t = this.tint;
+    gl.useProgram(t.p);
+    this.light(t.u);
+    gl.uniformMatrix4fv(t.u.uView, false, view);
+    gl.uniform2f(t.u.uShift, shift[0], shift[1]);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.ZERO, gl.SRC_COLOR, gl.ZERO, gl.ONE);
+    gl.depthMask(false);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(-1.5, -2);
+    each(this.shades, (i, q) => {
+      gl.uniform4fv(t.u.uPart, q.m);
+      const c = this.colors[i];
+      const deep = 0.42;
+      gl.uniform3f(t.u.uColor, deep + 0.3 * c[0], deep + 0.3 * c[1], deep + 0.3 * c[2]);
+    });
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.bindVertexArray(null);
+  }
+
+  shade(view: Float32Array, shift: readonly number[]): void {
+    if (this.there <= 0.01) return;
+    const gl = this.stage.gl;
+    const { p, u } = this.ground;
+    const { w, h, d } = this.board.shape;
+    gl.useProgram(p);
+    this.light(u);
+    gl.uniformMatrix4fv(u.uView, false, view);
+    gl.uniform2f(u.uShift, shift[0], shift[1]);
+    gl.uniform4f(u.uFoot, (w / 2) * this.cell, (d / 2) * this.cell, h * this.cell, this.lift);
+    gl.uniform1f(u.uThere, this.there);
+    gl.uniform1f(u.uFloorY, this.floorY);
+    gl.bindVertexArray(this.empty);
+    gl.drawArrays(gl.TRIANGLES, 0, 864);
+  }
+
+  free(): void {
+    const gl = this.stage.gl;
+    for (const m of [this.slabs, this.rods, this.shades]) {
+      gl.deleteVertexArray(m.vao);
+      m.bufs.forEach((b) => gl.deleteBuffer(b));
+    }
+    gl.deleteVertexArray(this.empty);
+    gl.deleteTexture(this.tex);
+    const lit = this.stage.lit;
+    for (const x of [this.clay, this.tint, this.ground]) {
+      gl.deleteProgram(x.p);
+      const i = lit.indexOf(x);
+      if (i >= 0) lit.splice(i, 1);
+    }
+    if (this.stage.guest === this) this.stage.guest = null;
+  }
+}

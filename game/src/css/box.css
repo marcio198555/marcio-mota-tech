@@ -1,0 +1,192 @@
+/* 4.0: the box and its toy (box-ui.ts) */
+.box-page {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background: #0c1022;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.box-page .toy-canvas {
+  z-index: 1;
+}
+.box-top {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  right: 16px;
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  text-align: center;
+}
+.box-ask {
+  max-width: 100%;
+  padding: 10px 22px;
+  border-radius: 24px;
+  background: rgba(16, 20, 52, 0.82);
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.box-ask.off {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.92);
+}
+.box-ask.box-done {
+  font-size: 1.7rem;
+}
+.box-tip {
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: rgba(16, 20, 52, 0.66);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  opacity: 0;
+}
+.box-tip.on {
+  animation: box-tip 3.6s ease both;
+}
+.box-tip.on.stay {
+  animation: none;
+  opacity: 1;
+}
+@keyframes box-tip {
+  0% { opacity: 0; transform: translateY(-6px); }
+  8%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.box-stars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.box-stars i {
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.24);
+  clip-path: polygon(50% 3%, 63% 35%, 97% 38%, 71% 60%, 79% 94%, 50% 76%, 21% 94%, 29% 60%, 3% 38%, 37% 35%);
+}
+.box-stars i.got {
+  background: #ffd166;
+}
+.box-stars i.got:nth-child(1) { animation: box-pop 0.4s 0.1s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.box-stars i.got:nth-child(2) { animation: box-pop 0.4s 0.28s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.box-stars i.got:nth-child(3) { animation: box-pop 0.4s 0.46s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+@keyframes box-pop {
+  from { transform: scale(0) rotate(-40deg); }
+}
+.box-count {
+  position: absolute;
+  z-index: 3;
+  left: 14px;
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 126px);
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(16, 20, 52, 0.72);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.box-count.on {
+  opacity: 1;
+}
+.box-bulb {
+  position: absolute;
+  z-index: 3;
+  right: 14px;
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 118px);
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(16, 20, 52, 0.72);
+  color: #ffd166;
+  transition: opacity 0.25s ease, transform 0.12s ease;
+}
+.box-bulb:active {
+  transform: scale(0.92);
+}
+.box-bulb.off {
+  opacity: 0;
+  pointer-events: none;
+}
+.box-names {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 20px);
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  transform: translateY(150%);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.25, 1.35, 0.5, 1), opacity 0.2s ease;
+}
+.box-names.on {
+  transform: none;
+  opacity: 1;
+}
+.box-name {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 190px;
+  min-height: 60px;
+  padding: 8px 8px;
+  border: 0;
+  border-radius: 20px;
+  background: #ffd166;
+  box-shadow: 0 4px 0 #c98f1d;
+  color: #2a1d00;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.25s ease, background 0.2s ease;
+}
+.box-name:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #c98f1d;
+}
+.box-name.no {
+  opacity: 0.45;
+  background: #b9bdd0;
+  box-shadow: 0 4px 0 #7f849c;
+  animation: box-no 0.4s ease;
+}
+.box-name.yes {
+  background: #b5f0a0;
+  box-shadow: 0 4px 0 #5fae48;
+}
+.box-name.next {
+  flex: 0 1 auto;
+  max-width: none;
+  padding: 8px 34px;
+  font-size: 1.2rem;
+}
+@keyframes box-no {
+  20% { transform: translateX(-8px); }
+  45% { transform: translateX(7px); }
+  70% { transform: translateX(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box-ask, .box-names, .box-tip.on, .box-stars i.got, .box-name.no { animation: none; transition: none; }
+  .box-tip.on { opacity: 1; }
+}

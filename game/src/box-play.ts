@@ -1,0 +1,669 @@
+// 4.0: « Who is in the box? »: one box on the screen. The finger turns it; a touch sends an arrow off when its way is
+// free; light falls through the hole on the toy inside. When the player knows who it is, all other arrows fly off to
+// the rest of the tune, and the toy jumps out.
+//
+// This file is the box and its toy; what the player reads and the buttons are in box-ui.ts.
+
+import { settling } from './back';
+import { BoxBoard, makeBox } from './box';
+import type { BoxShape } from './box';
+import { BoxGL } from './box-gl';
+import { sideOf } from './box-shape';
+import type { P3 } from './box-shape';
+import { goLite, lite } from './lite';
+import { calm } from './motion';
+import type { ToyData } from './toy-data';
+import { Life } from './toy-moves';
+import { FEET, STRIP } from './toy-scene';
+import type { Scene } from './toy-scene';
+import { STUDIO, lin } from './toy3d';
+import type { Actor, Camera, Pose, ToyStage } from './toy3d';
+
+const FAR = 7.4;
+const TAP_PX = 10;
+const TAP_MS = 420;
+/** A side that is seen flatter than this only turns towards the player when it is touched. */
+const FLAT = 0.42;
+const TAU = Math.PI * 2;
+
+const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
+const ease = (x: number): number => x * x * (3 - 2 * x);
+const wrap = (a: number): number => a - TAU * Math.round(a / TAU);
+
+type Fly = { kind: 'off'; t: number; spin: number; axis: P3; way: P3 } | { kind: 'no'; t: number; way: P3; by: number } | { kind: 'push'; t: number; way: P3 };
+
+export interface BoxOptions {
+  shape: BoxShape;
+  seed: number;
+  data: ToyData;
+  colors: readonly string[];
+  scene: Scene | null;
+  /** An arrow leaves (its number in the order of leaving). `rush`: at the end, when all fly off. */
+  onOff: (nth: number, piece: number, rush: boolean) => void;
+  onBlocked: (piece: number, by: number) => void;
+  /** The box is open and the toy has landed outside. */
+  onFree: () => void;
+  onLand: (hard: number) => void;
+  onTurn: () => void;
+  /** The toy was touched. */
+  onPoke: () => void;
+  /** How far the mouth is open. */
+  mouth: () => number;
+}
+
+export class BoxPlay {
+  readonly board: BoxBoard;
+  readonly life: Life;
+  clock = 0;
+  /** Arrows the player has sent off. */
+  used = 0;
+  open = false;
+  /** The box is open, the toy is free. */
+  freed = false;
+  private box: BoxGL;
+  private readonly toy: Actor;
+  private readonly pose: Pose;
+  private readonly cell: number;
+  private readonly flying = new Map<number, Fly>();
+  private yaw = 0.62;
+  private spin = 0;
+  private pitch = 0.2;
+  private pitchTo = 0.2;
+  private turnTo: number | null = null;
+  /** The toy looks away from the first side the player sees; it turns round when enough is open. */
+  private away: number;
+  private awayTo: number;
+  private raf = 0;
+  private last = 0;
+  private gone = false;
+  private w = 1;
+  private h = 1;
+  private sharp: number;
+  private slow = 0;
+  private seen = 0;
+  private free = { y: 0, h: 1 };
+  private finger: { id: number; x: number; y: number; x0: number; y0: number; t0: number; at: number; moved: boolean; piece: number } | null = null;
+  private drop = 1.5;
+  private fall = 0;
+  private squash = 0;
+  private squashV = 0;
+  private landed = false;
+  private rush: { order: number[]; wait: number; gap: number } | null = null;
+  private zoom = 0;
+  private hinted = -1;
+  private readonly undo: (() => void)[] = [];
+  private nth = 0;
+  private idle = 0;
+
+  constructor(
+    readonly host: HTMLElement,
+    readonly stage: ToyStage,
+    private readonly o: BoxOptions,
+  ) {
+    const { shape } = o;
+    this.board = makeBox(shape, o.seed);
+    this.cell = Math.min(2.75 / Math.max(shape.w, shape.d), 3.15 / shape.h);
+    this.box = new BoxGL(stage, this.board, this.cell, o.colors);
+    stage.guest = this.box;
+    this.life = new Life(o.data, o.seed + 5);
+    const L = this.life.pose;
+    this.pose = { bones: L.bones, squash: 1, lean: 0, twist: 0, yaw: 0, lift: 0, seam: 1 };
+    const { lo, hi } = o.data.info;
+    // it must be able to turn inside
+    const round = Math.max(Math.hypot(Math.max(-lo[0], hi[0]), Math.max(-lo[2], hi[2]) * 0.8), 0.8);
+    const room = (Math.min(shape.w, shape.d) / 2 - 0.42) * this.cell;
+    const scale = Math.min(room / round, ((shape.h - 0.75) * this.cell) / (hi[1] + 1));
+    this.toy = { mesh: stage.add(o.data), pose: this.pose, x: 0, z: 0, scale };
+    this.away = this.awayTo = Math.PI * (0.75 + 0.5 * ((o.seed * 0.618) % 1));
+    this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : 3);
+    const c = stage.canvas;
+    host.append(c);
+    const on = (el: EventTarget, name: string, f: (e: never) => void) => {
+      el.addEventListener(name, f as EventListener);
+      this.undo.push(() => el.removeEventListener(name, f as EventListener));
+    };
+    on(c, 'pointerdown', (e: PointerEvent) => this.down(e));
+    on(c, 'pointermove', (e: PointerEvent) => this.move(e));
+    on(c, 'pointerup', (e: PointerEvent) => this.up(e, true));
+    on(c, 'pointercancel', (e: PointerEvent) => this.up(e, false));
+    on(window, 'resize', () => this.resize());
+    on(document, 'visibilitychange', () => (document.hidden ? this.stop() : this.play()));
+    stage.onLost = (back) => {
+      if (!back) return this.stop();
+      this.toy.mesh = stage.add(o.data);
+      this.box.build();
+      this.look();
+      this.play();
+    };
+    this.look();
+    this.resize();
+  }
+
+  private look(): void {
+    const { stage, o } = this;
+    if (o.scene) {
+      stage.setLook(o.scene.look);
+      stage.scenery(o.scene.soft, o.scene.strip, STRIP, o.scene.ground);
+    } else stage.setLook({ ...STUDIO, floor: lin('#6A57E6') });
+    stage.alpha = 1;
+  }
+
+  /** The part of the page between the title and the buttons, in pixels of the page. */
+  space(y: number, h: number): void {
+    this.free = { y, h };
+    this.play();
+  }
+
+  resize(): void {
+    if (this.gone) return;
+    const r = this.host.getBoundingClientRect();
+    this.w = Math.max(1, r.width);
+    this.h = Math.max(1, r.height);
+    if (this.free.h <= 1) this.free = { y: this.h * 0.14, h: this.h * 0.68 };
+    const c = this.stage.canvas;
+    const W = Math.round(this.w * this.sharp);
+    const H = Math.round(this.h * this.sharp);
+    if (c.width !== W || c.height !== H) {
+      c.width = W;
+      c.height = H;
+    }
+    this.play();
+  }
+
+  // ---- the camera ---------------------------------------------------------------------
+
+  /** Pixels per unit, the point the camera looks at, and where that point is on the page. */
+  private shot(): { px: number; at: P3; x: number; y: number } {
+    const { w, h, d } = this.board.shape;
+    const wide = 1.62 * Math.max(w, d) * this.cell; // its corners come nearer when it turns
+    const tall = h * this.cell + 0.5;
+    const px0 = Math.min((this.w * 0.95) / wide, (this.free.h * 0.96) / tall);
+    // the toy alone may come nearer
+    const { lo, hi } = this.o.data.info;
+    const s = this.toy.scale;
+    const tw = Math.max(0.8, hi[0], -lo[0]) * 2.35 * s;
+    const px1 = Math.min((this.w * 0.88) / tw, (this.free.h * 0.8) / ((hi[1] + 1.15) * s));
+    const k = ease(clamp(this.zoom, 0, 1));
+    const px = px0 * (px1 / px0) ** k;
+    const mid0 = -1 + (h * this.cell) / 2;
+    const mid1 = -1 + ((hi[1] + 1) * s) / 2;
+    return { px, at: [0, mid0 + (mid1 - mid0) * k, 0], x: this.w / 2, y: this.free.y + this.free.h * (0.56 + 0.04 * k) };
+  }
+
+  camera(): Camera {
+    const s = this.shot();
+    const p = this.pitch;
+    this.stage.shift = [(2 * s.x) / this.w - 1, 1 - (2 * s.y) / this.h];
+    if (this.o.scene) this.placeLand(s);
+    return { eye: [s.at[0], s.at[1] + FAR * Math.sin(p), s.at[2] + FAR * Math.cos(p)], look: s.at, focal: (s.px * FAR) / this.h };
+  }
+
+  /** Where a point of the world is on the page. */
+  spotOf(x: number, y: number, z: number): [number, number] {
+    const s = this.shot();
+    const p = this.pitch;
+    const [dx, dy, dz] = [x - s.at[0], y - s.at[1], z - s.at[2]];
+    const far = FAR - dy * Math.sin(p) - dz * Math.cos(p);
+    const k = (s.px * FAR) / Math.max(0.3, far);
+    return [s.x + dx * k, s.y - (dy * Math.cos(p) - dz * Math.sin(p)) * k];
+  }
+
+  /** The landscape is a picture: its ground stays under the box. */
+  private placeLand(_s: unknown): void {
+    const feet = this.spotOf(0, -1, 0)[1];
+    const size = Math.max(this.w * 2.08, this.h * 1.2) * (1 + 0.1 * ease(clamp(this.zoom, 0, 1)));
+    // turning the box moves the land a little: depth without a second picture
+    const sway = 0.02 * Math.sin(this.yaw);
+    this.stage.landBox = [(this.w / 2 - size / 4) / this.w + sway, (feet - FEET * size) / this.h, size / 2 / this.w, size / this.h, FEET];
+  }
+
+  // ---- the clock ----------------------------------------------------------------------
+
+  play(): void {
+    if (this.raf || this.gone || document.hidden) return;
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.tick);
+  }
+
+  stop(): void {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+
+  private readonly tick = (): void => {
+    this.raf = 0;
+    if (this.gone) return;
+    const now = performance.now();
+    const dt = now - this.last;
+    this.last = now;
+    if (this.seen > 8 && !settling()) this.measure(dt);
+    this.step(Math.min(dt, 60) / 1000);
+    if (!this.raf && !this.gone) this.raf = requestAnimationFrame(this.tick);
+  };
+
+  private measure(dt: number): void {
+    this.slow = Math.max(0, this.slow + (dt > 25 ? 1 : -0.6));
+    if (this.slow < 16) return;
+    this.slow = 0;
+    if (this.sharp > 1) {
+      this.sharp = Math.max(1, this.sharp * 0.8);
+      this.resize();
+    } else if (!lite()) goLite();
+  }
+
+  /** Lets `dt` seconds pass and draws. */
+  step(dt: number): void {
+    this.clock += dt;
+    this.idle += dt;
+    this.arrive(dt);
+    this.turn(dt);
+    this.fly(dt);
+    this.toyStep(dt);
+    if (this.freed) this.zoom = Math.min(1, this.zoom + dt / 0.7);
+    if (!this.stage.ready()) return;
+    this.stage.draw(this.camera(), [this.toy], this.clock);
+    this.seen++;
+  }
+
+  /** The box falls onto the ground, softly squashed. */
+  private arrive(dt: number): void {
+    if (!this.landed) {
+      if (calm()) this.drop = 0;
+      this.fall += 13 * dt;
+      this.drop -= this.fall * dt;
+      if (this.drop <= 0) {
+        this.drop = 0;
+        this.squashV = calm() ? 0 : -1.5;
+        this.landed = true;
+        this.open = true;
+        this.o.onLand(1);
+        this.life.sleep(false);
+      }
+    }
+    this.squashV += (-260 * this.squash - 15 * this.squashV) * dt;
+    this.squash += this.squashV * dt;
+    this.box.lift = this.drop;
+  }
+
+  private turn(dt: number): void {
+    if (this.turnTo !== null) {
+      const d = wrap(this.turnTo - this.yaw);
+      this.yaw += d * Math.min(1, dt * 9);
+      if (Math.abs(d) < 0.01) this.turnTo = null;
+    } else if (!this.finger) {
+      this.yaw += this.spin * dt;
+      this.spin *= Math.exp(-dt * 3.2);
+      if (Math.abs(this.spin) < 0.02) this.spin = 0;
+    }
+    this.pitch += (this.pitchTo - this.pitch) * Math.min(1, dt * 10);
+    if (this.freed) this.pitchTo = 0.14;
+    this.box.yaw = this.yaw;
+    const h = this.board.shape.h * this.cell;
+    this.box.at = [0, -1 + h / 2, 0];
+  }
+
+  /** Matrices of the arrows: at rest, pushed, shaken or in the air. */
+  private fly(dt: number): void {
+    const { box } = this;
+    const s = this.squash;
+    for (let i = 0; i < box.parts.length; i++) {
+      const q = box.parts[i];
+      const f = this.flying.get(i);
+      if (!f && !s && q.m[0] === 1 && !q.white && !q.red && this.hinted !== i) continue;
+      const c = box.mid[i];
+      let move: P3 = [0, 0, 0];
+      let ang = 0;
+      let axis: P3 = [0, 1, 0];
+      let big = 1;
+      if (f) {
+        f.t += dt;
+        if (f.kind === 'off') {
+          const t = f.t;
+          const out = box.out[i];
+          const lift = 0.62 * (1 - Math.exp(-t * 14));
+          const run = Math.max(0, t - 0.05);
+          const go = 5 * run + 26 * run * run;
+          const sink = 7 * run * run * run * 4;
+          move = [0, 1, 2].map((k) => out[k] * (lift + 1.4 * run) + f.way[k] * go) as P3;
+          move[1] -= sink;
+          ang = f.spin * run * run * 7;
+          axis = f.axis;
+          big = 1 - 0.35 * clamp((t - 0.5) / 0.4, 0, 1);
+          q.air = clamp(t * 9, 0, 1);
+          q.white = Math.max(0, 0.5 - t * 4);
+          box.setOpen(i, clamp(t / 0.22, 0, 1));
+          if (t > 0.95) {
+            q.hidden = true;
+            this.flying.delete(i);
+          }
+        } else if (f.kind === 'no') {
+          const k = f.t / 0.5;
+          const d = 0.2 * Math.sin(Math.min(1, k * 2.4) * Math.PI) * (1 - k) + 0.035 * Math.sin(k * 40) * (1 - k);
+          move = f.way.map((v) => v * d) as P3;
+          q.red = Math.max(0, 1 - k * 1.1);
+          if (k >= 1) this.flying.delete(i);
+        } else {
+          const k = f.t / 0.36;
+          const d = 0.07 * Math.sin(Math.min(1, k) * Math.PI);
+          move = f.way.map((v) => v * d) as P3;
+          q.white = 0.4 * Math.max(0, 1 - k);
+          if (k >= 1) this.flying.delete(i);
+        }
+      } else {
+        q.white = Math.max(0, q.white - dt * 3);
+        q.red = Math.max(0, q.red - dt * 3);
+      }
+      if (this.hinted === i) q.white = 0.35 + 0.3 * Math.sin(this.clock * 6);
+      // turn around the middle, then the squash of the whole box (its feet stay on the floor)
+      const [x, y, z] = axis;
+      const co = Math.cos(ang);
+      const si = Math.sin(ang);
+      const v = 1 - co;
+      const R = [co + x * x * v, x * y * v - z * si, x * z * v + y * si, y * x * v + z * si, co + y * y * v, y * z * v - x * si, z * x * v - y * si, z * y * v + x * si, co + z * z * v];
+      const foot = -this.board.shape.h / 2;
+      const sy = 1 + s;
+      const sx = 1 / Math.sqrt(sy);
+      for (let r = 0; r < 3; r++) {
+        const g = r === 1 ? sy : sx;
+        const t = c[r] + move[r] - big * (R[r * 3] * c[0] + R[r * 3 + 1] * c[1] + R[r * 3 + 2] * c[2]);
+        q.m[r * 4] = R[r * 3] * big * g;
+        q.m[r * 4 + 1] = R[r * 3 + 1] * big * g;
+        q.m[r * 4 + 2] = R[r * 3 + 2] * big * g;
+        q.m[r * 4 + 3] = r === 1 ? foot + (t - foot) * g : t * g;
+      }
+    }
+    if (this.rush) {
+      const r = this.rush;
+      r.wait -= dt;
+      while (r.wait <= 0 && r.order.length) {
+        this.off(r.order.shift() as number, true);
+        r.gap = Math.max(0.045, r.gap * 0.93);
+        r.wait += r.gap;
+      }
+      if (!r.order.length && !this.freed && r.wait < -0.28) {
+        this.rush = null;
+        this.freed = true;
+        this.leap();
+      }
+    }
+    if (this.board.left === 0) box.there = Math.max(0, box.there - dt * 4);
+    if (!box.there && this.stage.guest && !this.flying.size) this.stage.guest = null;
+  }
+
+  /** The toy inside: it stands in the box and turns with it, breathes, listens, and turns round when it is found. */
+  private toyStep(dt: number): void {
+    const { life, pose, box } = this;
+    const open = box.openness;
+    if (!this.freed && open > 0.3) this.awayTo = 0;
+    this.away += wrap(this.awayTo - this.away) * Math.min(1, dt * 2.2);
+    life.sing(this.freed || open > 0.02 ? this.o.mouth() : 0);
+    life.step(dt);
+    const L = life.pose;
+    pose.squash = L.squash * (1 + 0.5 * this.squash);
+    pose.lean = L.lean;
+    pose.twist = L.twist;
+    pose.seam = L.seam;
+    pose.lift = L.lift + this.drop / this.toy.scale;
+    if (this.freed) this.stand += wrap(0 - this.stand) * Math.min(1, dt * 6);
+    else this.stand = this.yaw + this.away;
+    pose.yaw = this.stand + L.yaw;
+  }
+  private stand = 0;
+
+  /** It jumps for joy, turning to the player. */
+  private leap(): void {
+    this.stand = wrap(this.stand);
+    this.life.onLand = (hard) => {
+      this.life.onLand = () => {};
+      this.o.onLand(hard);
+      this.o.onFree();
+    };
+    this.life.hop(calm() ? 0.1 : 0.75, 1);
+    this.life.look(0, 0.12, 2);
+  }
+
+  // ---- the arrows ---------------------------------------------------------------------
+
+  /** The way an arrow points, in the space of the box. */
+  private way(i: number): P3 {
+    const p = this.board.pieces[i];
+    const s = sideOf(this.board.map, this.board.map.cells[p.cells[p.cells.length - 1]].f);
+    return p.dir === 0 ? (s.v.map((v) => -v) as P3) : p.dir === 1 ? s.u : p.dir === 2 ? s.v : (s.u.map((v) => -v) as P3);
+  }
+
+  private off(i: number, rush = false): void {
+    this.board.take(i);
+    if (this.hinted === i) this.hinted = -1;
+    const way = this.way(i);
+    const o = this.box.out[i];
+    const axis: P3 = [way[1] * o[2] - way[2] * o[1], way[2] * o[0] - way[0] * o[2], way[0] * o[1] - way[1] * o[0]];
+    const l = Math.hypot(axis[0], axis[1], axis[2]);
+    this.flying.set(i, { kind: 'off', t: 0, spin: (i % 2 ? 1 : -1) * (0.7 + 0.5 * ((i * 0.37) % 1)), axis: l > 0.1 ? (axis.map((v) => v / l) as P3) : [0, 1, 0], way });
+    if (!rush) this.used++;
+    this.o.onOff(this.nth++, i, rush);
+  }
+
+  /** The player touches this arrow. */
+  tap(i: number): void {
+    if (!this.open || this.rush || this.freed || this.board.gone[i]) return;
+    this.idle = 0;
+    this.hinted = -1;
+    const by = this.board.blocker(i);
+    if (by < 0) {
+      this.off(i);
+      // it peeps out of a new hole
+      const h = this.box.openness;
+      if (h > 0.02) this.life.look(0, 0.1, 1.2);
+      return;
+    }
+    const way = this.way(i);
+    this.flying.set(i, { kind: 'no', t: 0, way, by });
+    if (!this.flying.has(by)) this.flying.set(by, { kind: 'push', t: 0, way });
+    this.o.onBlocked(i, by);
+  }
+
+  /** An arrow that can leave, best on a side the player sees: it glows. */
+  hint(): number {
+    const f = this.board.frees();
+    if (!f.length) return -1;
+    let best = f[0];
+    let most = -9;
+    for (const i of f) {
+      const p = this.board.pieces[i];
+      const v = this.facing(this.board.map.cells[p.cells[p.cells.length - 1]].f) + p.cells.length * 0.02;
+      if (v > most) {
+        most = v;
+        best = i;
+      }
+    }
+    this.hinted = best;
+    const p = this.board.pieces[best];
+    if (most < FLAT) this.face(this.board.map.cells[p.cells[p.cells.length - 1]].f);
+    return best;
+  }
+
+  /** Everything flies off, the toy comes out. */
+  release(): void {
+    if (this.rush || this.freed) return;
+    this.hinted = -1;
+    this.spin = 0;
+    this.awayTo = 0;
+    this.rush = { order: this.board.rest(), wait: 0.12, gap: calm() ? 0.05 : 0.15 };
+  }
+
+  /** How much a side looks at the player: 1 straight, 0 from the edge. */
+  private facing(f: number): number {
+    if (f === 4) return Math.sin(this.pitch);
+    const n = sideOf(this.board.map, f).n;
+    const c = Math.cos(this.yaw);
+    const s = Math.sin(this.yaw);
+    return (n[2] * c - n[0] * s) * Math.cos(this.pitch);
+  }
+
+  /** Turns this side to the player (not quite straight: a corner stays in sight). */
+  private face(f: number): void {
+    if (f === 4) {
+      this.pitchTo = 0.85;
+      return;
+    }
+    const at = [0, -Math.PI / 2, Math.PI, Math.PI / 2][f];
+    const d = wrap(this.yaw - at);
+    this.turnTo = at + (d < 0 ? -0.3 : 0.3);
+    this.spin = 0;
+  }
+
+  // ---- the finger ---------------------------------------------------------------------
+
+  /** Which arrow is under a point of the page: [arrow, side], arrow -1: none. */
+  pick(px: number, py: number): [number, number] {
+    const s = this.shot();
+    const p = this.pitch;
+    const x = (px - s.x) / (s.px * FAR);
+    const y = (s.y - py) / (s.px * FAR);
+    // the ray through this point, in the world ...
+    const eye: P3 = [s.at[0], s.at[1] + FAR * Math.sin(p), s.at[2] + FAR * Math.cos(p)];
+    const d: P3 = [x, y * Math.cos(p) - Math.sin(p) / 1, -y * Math.sin(p) - Math.cos(p)];
+    // ... and in the box
+    const c = Math.cos(this.yaw);
+    const q = Math.sin(this.yaw);
+    const turn = (v: P3): P3 => [v[0] * c - v[2] * q, v[1], v[2] * c + v[0] * q];
+    const e = turn([eye[0], eye[1] - this.box.at[1], eye[2]]).map((v) => v / this.cell) as P3;
+    const r = turn(d);
+    const { map } = this.board;
+    let near = Infinity;
+    let hit: [number, number] = [-1, -1];
+    for (let f = 0; f < (map.shape.lid ? 5 : 4); f++) {
+      const S = sideOf(map, f);
+      const rn = r[0] * S.n[0] + r[1] * S.n[1] + r[2] * S.n[2];
+      if (rn >= -1e-6) continue; // seen from behind
+      const h = S.o[0] * S.n[0] + S.o[1] * S.n[1] + S.o[2] * S.n[2];
+      const k = (h - (e[0] * S.n[0] + e[1] * S.n[1] + e[2] * S.n[2])) / rn;
+      const at = [e[0] + r[0] * k - S.o[0], e[1] + r[1] * k - S.o[1], e[2] + r[2] * k - S.o[2]];
+      const u = at[0] * S.u[0] + at[1] * S.u[1] + at[2] * S.u[2];
+      const v = at[0] * S.v[0] + at[1] * S.v[1] + at[2] * S.v[2];
+      const W = map.wide(f);
+      const H = map.high(f);
+      const m = 0.35; // a finger is thick
+      if (u < -m || v < -m || u > W + m || v > H + m || k > near) continue;
+      const inside = u >= 0 && v >= 0 && u <= W && v <= H;
+      if (!inside && hit[1] >= 0) continue;
+      // the arrow of this cell, or the nearest one if the finger is on a hole beside it
+      let who = -1;
+      let best = 0.5;
+      for (let j = Math.floor(v) - 1; j <= Math.floor(v) + 1; j++)
+        for (let i = Math.floor(u) - 1; i <= Math.floor(u) + 1; i++) {
+          const cell = map.id(f, i, j);
+          if (cell < 0 || this.board.owner[cell] < 0) continue;
+          const dd = Math.hypot(Math.max(i - u, 0, u - i - 1), Math.max(j - v, 0, v - j - 1));
+          if (dd < best) {
+            best = dd;
+            who = this.board.owner[cell];
+          }
+        }
+      if (inside) near = k;
+      hit = [who, f];
+    }
+    return hit;
+  }
+
+  private down(e: PointerEvent): void {
+    e.preventDefault();
+    if (this.finger) return;
+    const r = this.stage.canvas.getBoundingClientRect();
+    const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    this.finger = { id: e.pointerId, x, y, x0: x, y0: y, t0: performance.now(), at: performance.now(), moved: false, piece: this.pick(x, y)[0] };
+    this.spin = 0;
+    this.turnTo = null;
+    this.idle = 0;
+    try {
+      this.stage.canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* the finger is gone already */
+    }
+    this.play();
+  }
+
+  private move(e: PointerEvent): void {
+    const f = this.finger;
+    if (!f || f.id !== e.pointerId) return;
+    const r = this.stage.canvas.getBoundingClientRect();
+    const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    if (!f.moved) {
+      if (Math.hypot(x - f.x0, y - f.y0) < TAP_PX) return;
+      f.moved = true;
+      this.o.onTurn();
+    }
+    const now = performance.now();
+    const dx = x - f.x;
+    const dy = y - f.y;
+    const dt = Math.max(0.004, (now - f.at) / 1000);
+    if (this.freed) this.life.drag(dx / (this.w * 0.28), dt);
+    else {
+      const a = dx / (this.w * 0.3);
+      this.yaw += a;
+      this.spin = this.spin * 0.6 + (a / dt) * 0.4;
+      this.pitchTo = clamp(this.pitchTo + dy * 0.004, -0.04, this.board.shape.lid ? 1.05 : 0.34);
+    }
+    f.x = x;
+    f.y = y;
+    f.at = now;
+  }
+
+  private up(e: PointerEvent, ok: boolean): void {
+    const f = this.finger;
+    if (!f || f.id !== e.pointerId) return;
+    this.finger = null;
+    const now = performance.now();
+    if (f.moved) {
+      if (now - f.at > 90) this.spin = 0;
+      this.spin = clamp(this.spin, -9, 9);
+      if (this.freed) this.life.release();
+      return;
+    }
+    if (!ok || now - f.t0 > TAP_MS) return;
+    if (this.freed) {
+      this.life.poke((f.x0 - this.w / 2) / (this.w * 0.3), 0.1);
+      this.o.onPoke();
+      return;
+    }
+    const [i, side] = this.pick(f.x0, f.y0);
+    if (side >= 0 && this.facing(side) < FLAT) return this.face(side); // too flat to be sure which arrow is meant
+    if (i >= 0) this.tap(i);
+    else if (side >= 0 && this.box.openness > 0.05) {
+      this.life.poke(0, 0.1);
+      this.o.onPoke();
+    }
+  }
+
+  confetti(colors: readonly string[], n = 90): void {
+    if (calm() || lite()) return;
+    const d = new Float32Array(n * 12);
+    let s = 11 + n;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * (0.08 + 0.84 * r());
+      const v = 2.6 + 4.6 * r();
+      const c = lin(colors[i % colors.length]);
+      d.set([(r() - 0.5) * 0.5, -0.2 + (r() - 0.5) * 0.3, (r() - 0.5) * 0.5, this.clock + r() * 0.06, Math.cos(a) * v * 0.8, Math.sin(a) * v, (r() - 0.35) * v * 0.7, 0.034 + 0.03 * r(), c[0], c[1], c[2], r()], i * 12);
+    }
+    this.stage.throwBits(d);
+  }
+
+  /** Seconds since the player last did something. */
+  get waiting(): number {
+    return this.idle;
+  }
+
+  dispose(): void {
+    if (this.gone) return;
+    this.stop();
+    this.gone = true;
+    for (const f of this.undo) f();
+    this.stage.free(this.toy.mesh);
+    this.box.free();
+    this.stage.guest = null;
+    this.stage.onLost = () => {};
+    this.stage.canvas.remove();
+    this.stage.rest();
+  }
+}

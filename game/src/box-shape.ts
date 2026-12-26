@@ -92,9 +92,9 @@ function lumps(map: BoxMap, p: Piece): Lump[] {
     if (mine[1] && !edge[1]) add(f, u1, x + 1 + IN, v0, v1, cuts.filter((d) => d === 0 || d === 2));
     if (mine[2] && !edge[2]) {
       const under = map.step(c, 2);
-      // at a corner of the box the bridge is as wide as the narrower of the two
-      const same = (d: number) => !edge[d] || own.has(map.step(under, d)) === mine[d];
-      add(f, same(3) ? u0 : x + IN, same(1) ? u1 : x + 1 - IN, v1, y + 1 + IN, cuts.filter((d) => (d === 1 || d === 3) && same(d)));
+      // at a corner of the box the bridge is mitred as soon as one of the two cells is
+      const cut = [1, 3].filter((d) => edge[d] && !(mine[d] && own.has(map.step(under, d))));
+      add(f, u0, u1, v1, y + 1 + IN, cut);
       if (mine[1] && !edge[1] && own.has(map.step(under, 1))) add(f, u1, x + 1 + IN, v1, y + 1 + IN, []);
     }
   }
@@ -232,13 +232,13 @@ function slab(heap: Heap, ls: readonly Lump[], X: number[], Y: number[], Z: numb
     if (flip) heap.i.push(a, c, b, a, d, c);
     else heap.i.push(a, b, c, a, c, d);
   };
-  for (let k = 1; k < nz - 1; k++)
-    for (let j = 1; j < ny - 1; j++)
-      for (let i = 1; i < nx - 1; i++) {
+  for (let k = 0; k < nz - 1; k++)
+    for (let j = 0; j < ny - 1; j++)
+      for (let i = 0; i < nx - 1; i++) {
         const s = val[at(i, j, k)] < 0;
-        if (s !== val[at(i + 1, j, k)] < 0) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], !s);
-        if (s !== val[at(i, j + 1, k)] < 0) quad(id[at(i - 1, j, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i - 1, j, k)], s);
-        if (s !== val[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], !s);
+        if (j && k && s !== val[at(i + 1, j, k)] < 0) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], !s);
+        if (i && k && s !== val[at(i, j + 1, k)] < 0) quad(id[at(i - 1, j, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i - 1, j, k)], s);
+        if (i && j && s !== val[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], !s);
       }
 }
 
@@ -330,7 +330,7 @@ function lathe(heap: Heap, knots: readonly { p: P3; n: P3; t: P3; w: number; h: 
     for (let s = 0; s < seg; s++) {
       const a = first + r * seg + s;
       const b = first + r * seg + ((s + 1) % seg);
-      heap.i.push(a, b, b + seg, a, b + seg, a + seg);
+      heap.i.push(a, b + seg, b, a, a + seg, b + seg);
     }
   const v = heap.v;
   for (let t = from; t < heap.i.length; t += 3) {

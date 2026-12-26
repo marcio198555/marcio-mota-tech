@@ -1,0 +1,38 @@
+// 4.0: texts of the box. English is the master copy, French uses « tu »; the other languages follow when 4.0 is finished.
+
+export const STRINGS_BOX: Record<string, Record<string, string>> = {
+  en: {
+    'box.who': 'Who is in the box?',
+    'box.turn': 'Turn the box with your finger',
+    'box.tap': 'Tap an arrow whose way is free',
+    'box.guess': 'Do you know who it is?',
+    'box.used': '{n} arrows',
+    'box.used.1': '1 arrow',
+    'box.no': 'No! Open the box a little more.',
+    'box.yes': '{name}!',
+    'box.found': 'Found with {n} arrows',
+    'box.found.1': 'Found with 1 arrow',
+    'box.next': 'Next box',
+    'box.again': 'Again',
+    'box.home': 'They live with you now',
+    'box.live': 'Now it lives in your land.',
+    'box.blocked': 'This arrow is blocked by another one.',
+  },
+  fr: {
+    'box.who': 'Qui est dans la boîte ?',
+    'box.turn': 'Tourne la boîte avec ton doigt',
+    'box.tap': 'Touche une flèche dont le chemin est libre',
+    'box.guess': 'Tu sais qui c’est ?',
+    'box.used': '{n} flèches',
+    'box.used.1': '1 flèche',
+    'box.no': 'Raté ! Ouvre encore un peu la boîte.',
+    'box.yes': '{name} !',
+    'box.found': 'Trouvé avec {n} flèches',
+    'box.found.1': 'Trouvé avec 1 flèche',
+    'box.next': 'Boîte suivante',
+    'box.again': 'Encore',
+    'box.home': 'Ils vivent chez toi maintenant',
+    'box.live': 'Maintenant, il vit dans ton monde.',
+    'box.blocked': 'Une autre flèche bloque celle-ci.',
+  },
+};

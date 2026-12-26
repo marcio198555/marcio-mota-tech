@@ -1,0 +1,261 @@
+// 4.0: what the player reads and presses around a box (box-play.ts): the question, how many arrows he used, the names
+// to choose from, and the end.
+
+import type { Sfx } from './audio';
+import type { BoxShape } from './box';
+import { BoxPlay } from './box-play';
+import { throatOf } from './clayvoice';
+import { t } from './i18n';
+import { lite } from './lite';
+import { mouth } from './musicbox';
+import { PALETTES } from './palettes';
+import { loadScene } from './toy-scene';
+import { fetchToyData, toyStage } from './toy-show';
+import { arrange, tuneOfPicture } from './tunes';
+
+export interface Riddle {
+  /** Who is inside. */
+  key: string;
+  /** The wrong names. */
+  others: readonly string[];
+  shape: BoxShape;
+  seed: number;
+  /** Address of the landscape. */
+  land: string;
+  night: boolean;
+}
+
+const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFFF'];
+const el = (tag: string, cls: string, text = ''): HTMLElement => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+};
+
+export interface BoxHooks {
+  haptic(kind: 'tap' | 'bump' | 'win'): void;
+  beat(at: number[]): void;
+  /** The player wants to go on. `stars`: 1 to 3. */
+  next(stars: number): void;
+}
+
+/** One riddle on the screen, from the box that falls onto the ground to the button « next ». */
+export class BoxScreen {
+  play: BoxPlay | null = null;
+  readonly root: HTMLElement;
+  private readonly ask: HTMLElement;
+  private readonly tip: HTMLElement;
+  private readonly count: HTMLElement;
+  private readonly names: HTMLElement;
+  private readonly bulb: HTMLButtonElement;
+  private wrong = 0;
+  private won = false;
+  private total = 0;
+  private timer = 0;
+  private gone = false;
+
+  constructor(
+    host: HTMLElement,
+    private readonly sfx: Sfx,
+    private readonly riddle: Riddle,
+    private readonly hooks: BoxHooks,
+    private readonly first: boolean,
+  ) {
+    this.root = el('div', 'box-page');
+    const top = el('div', 'box-top');
+    this.ask = el('div', 'box-ask', t('box.who'));
+    this.ask.setAttribute('role', 'status');
+    this.tip = el('div', 'box-tip');
+    top.append(this.ask, this.tip);
+    this.count = el('div', 'box-count');
+    this.bulb = el('button', 'box-bulb') as HTMLButtonElement;
+    this.bulb.type = 'button';
+    this.bulb.setAttribute('aria-label', t('game.hint'));
+    this.bulb.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0 0 12 3Z"/></svg>';
+    this.bulb.onclick = () => this.hint();
+    this.names = el('div', 'box-names');
+    this.root.append(top, this.count, this.bulb, this.names);
+    host.append(this.root);
+  }
+
+  /** Loads the toy and its land, then lets the box fall. False: this phone cannot show it. */
+  async open(): Promise<boolean> {
+    const stage = toyStage();
+    if (!stage) return false;
+    const [data, scene] = await Promise.all([fetchToyData(this.riddle.key), loadScene(this.riddle.land, this.riddle.night)]);
+    if (!data || this.gone || !stage.ready(true)) return false;
+    const play = new BoxPlay(this.root, stage, {
+      shape: this.riddle.shape,
+      seed: this.riddle.seed,
+      data,
+      scene,
+      colors: PALETTES[0].dark,
+      onOff: (nth, _piece, rush) => this.off(nth, rush),
+      onBlocked: () => {
+        this.sfx.box.dull();
+        this.sfx.knock();
+        this.hooks.haptic('bump');
+        this.say(t('box.blocked'));
+      },
+      onLand: () => {
+        this.sfx.knock();
+        this.hooks.haptic('tap');
+      },
+      onTurn: () => this.first && this.play?.used === 0 && this.say(t('box.tap')),
+      onFree: () => this.freed(),
+      onPoke: () => this.sfx.click(),
+      mouth,
+    });
+    this.play = play;
+    this.total = play.board.pieces.length;
+    this.sfx.box.start(arrange(tuneOfPicture(this.riddle.key), this.total));
+    this.layout();
+    window.addEventListener('resize', this.layout);
+    const c = stage.canvas;
+    c.style.opacity = '0';
+    void c.offsetWidth;
+    c.style.opacity = '1';
+    play.play();
+    if (this.first) this.say(t('box.turn'));
+    this.timer = window.setInterval(() => this.nudge(), 1000);
+    return true;
+  }
+
+  private readonly layout = (): void => {
+    const p = this.play;
+    if (!p) return;
+    const r = this.root.getBoundingClientRect();
+    const a = this.root.querySelector('.box-top')?.getBoundingClientRect();
+    const y = (a ? a.bottom - r.top : 90) + 56;
+    const low = r.height - 112;
+    p.space(y, Math.max(160, low - y));
+  };
+
+  /** A player who does not move gets a hint of what he can do. */
+  private nudge(): void {
+    const p = this.play;
+    if (!p || this.won || !p.open) return;
+    if (this.first && p.used === 0 && p.waiting > 4) {
+      p.hint();
+      this.say(t('box.tap'));
+    }
+  }
+
+  private say(text: string): void {
+    this.tip.textContent = text;
+    this.tip.classList.remove('on');
+    void this.tip.offsetWidth;
+    this.tip.classList.add('on');
+  }
+
+  private hint(): void {
+    this.sfx.unlock();
+    if (this.won) return;
+    this.sfx.hint();
+    this.play?.hint();
+  }
+
+  private off(nth: number, rush: boolean): void {
+    const plan = this.sfx.box.tap(nth);
+    if (plan) this.hooks.beat(plan.wait.map((x) => x * 1000));
+    else this.hooks.haptic('tap');
+    if (rush) return;
+    const n = this.play?.used ?? nth + 1;
+    this.count.textContent = n === 1 ? t('box.used.1') : t('box.used', { n });
+    this.count.classList.add('on');
+    if (n === 1) this.showNames();
+    if (this.play && this.play.board.left === 0) this.win(false);
+  }
+
+  private showNames(): void {
+    if (this.names.childElementCount) return;
+    const all = [this.riddle.key, ...this.riddle.others].map((k) => ({ k, name: t('pic.name.' + k) }));
+    all.sort((a, b) => a.name.localeCompare(b.name));
+    for (const { k, name } of all) {
+      const b = el('button', 'box-name', name) as HTMLButtonElement;
+      b.type = 'button';
+      b.onclick = () => this.guess(k, b);
+      this.names.append(b);
+    }
+    void this.names.offsetWidth;
+    this.names.classList.add('on');
+    this.say(t('box.guess'));
+  }
+
+  private guess(key: string, b: HTMLButtonElement): void {
+    this.sfx.unlock();
+    if (this.won || b.disabled) return;
+    if (key === this.riddle.key) {
+      b.classList.add('yes');
+      return this.win(true);
+    }
+    this.wrong++;
+    b.disabled = true;
+    b.classList.add('no');
+    this.sfx.bump();
+    this.hooks.haptic('bump');
+    this.play?.life.poke(0, 0);
+    this.say(t('box.no'));
+  }
+
+  /** Three stars for a look through a small hole, one when the box was nearly empty. */
+  get stars(): number {
+    const p = this.play;
+    if (!p) return 1;
+    const share = p.used / this.total;
+    return Math.max(1, (share <= 0.24 ? 3 : share <= 0.5 ? 2 : 1) - this.wrong);
+  }
+
+  private win(guessed: boolean): void {
+    if (this.won) return;
+    this.won = true;
+    const p = this.play;
+    if (!p) return;
+    this.names.classList.remove('on');
+    this.bulb.classList.add('off');
+    this.count.classList.remove('on');
+    this.tip.classList.remove('on');
+    this.ask.classList.add('off');
+    this.sfx.reveal();
+    if (!guessed) this.wrong = 9;
+    p.release();
+  }
+
+  private freed(): void {
+    const p = this.play;
+    if (!p) return;
+    p.confetti(CONFETTI, lite() ? 0 : 100);
+    this.hooks.haptic('win');
+    this.sfx.box.close(0.25, throatOf(this.riddle.key));
+    const n = p.used;
+    const name = t('pic.name.' + this.riddle.key);
+    this.ask.textContent = t('box.yes', { name });
+    const stars = el('div', 'box-stars');
+    for (let i = 0; i < 3; i++) stars.append(el('i', i < this.stars ? 'got' : ''));
+    this.ask.prepend(stars);
+    this.ask.classList.remove('off');
+    this.ask.classList.add('box-done');
+    this.tip.textContent = n === 1 ? t('box.found.1') : t('box.found', { n });
+    this.tip.classList.add('on', 'stay');
+    const next = el('button', 'box-name next', t('box.next')) as HTMLButtonElement;
+    next.type = 'button';
+    next.onclick = () => {
+      this.sfx.click();
+      this.hooks.next(this.stars);
+    };
+    this.names.replaceChildren(next);
+    window.setTimeout(() => !this.gone && this.names.classList.add('on'), 1300);
+  }
+
+  close(): void {
+    if (this.gone) return;
+    this.gone = true;
+    window.clearInterval(this.timer);
+    window.removeEventListener('resize', this.layout);
+    this.play?.dispose();
+    this.play = null;
+    this.sfx.box.hush(0.4);
+    this.root.remove();
+  }
+}

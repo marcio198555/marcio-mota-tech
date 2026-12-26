@@ -13,7 +13,7 @@
 import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
 
-type Uniforms = Record<string, WebGLUniformLocation | null>;
+export type Uniforms = Record<string, WebGLUniformLocation | null>;
 
 export const MAX_BONES = 20;
 
@@ -66,7 +66,7 @@ const AIMS: V3[] = [
   [0, 0, 0],
 ];
 
-const GLSL_ROOM = `
+export const GLSL_ROOM = `
 uniform vec3 uLampAt[3];
 uniform vec3 uLampX[3];   // half sides of the squares, divided by their length twice: gives -1..1 across
 uniform vec3 uLampY[3];
@@ -102,6 +102,54 @@ vec3 show(vec3 c) {
   c = tone(max(c, 0.0));
   return mix(c * 12.92, 1.055 * pow(max(c, 0.0031308), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }`;
+
+/** Mirrors and shines of clay, glass and varnish; needs vP, the point in the light (its floor at y = -1). */
+export const GLSL_SHINE = `
+// The room as a mirror sees it: sky above, floor below; the border between them as soft as the surface is rough.
+vec3 gRoomLow, gRoomTop;
+void seeRoom(vec3 r) {
+  float t = (vP.y + 1.0) / max(-r.y, 0.02);
+  vec3 q = vP + r * t;
+  q.y = -1.0;
+  gRoomLow = uFloor * (skyOn(vec3(0.0, 1.0, 0.0)) + lampOn(0, q, vec3(0.0, 1.0, 0.0)) + lampOn(2, q, vec3(0.0, 1.0, 0.0))) / PI * (smoothstep(0.0, 1.4, dot(q.xz, q.xz)) * 0.6 + 0.4);
+  gRoomTop = skyAt(r.y);
+}
+vec3 room(float up, float rough) {
+  float wide = 0.02 + rough * 0.7;
+  return mix(gRoomLow, gRoomTop, smoothstep(-wide, wide, up));
+}
+// Share of a square lamp in the mirror lobe of a smooth surface (GGX): a sharp window on glass, a soft one on varnish.
+float window(int i, vec3 r, vec3 across, float nv, float b0) {
+  vec3 d = uLampAt[i] - vP;
+  float z = dot(r, uLampZ[i]);
+  if (z < 0.03) return 0.0;
+  float t = dot(d, uLampZ[i]) / z;
+  vec3 q = r * t - d;
+  vec2 u = vec2(dot(q, uLampX[i]), dot(q, uLampY[i]));
+  // seen flat, a mirror image gets longer, not wider
+  vec2 k = vec2(dot(across, uLampX[i]), dot(across, uLampY[i]));
+  float s2 = dot(uLampX[i], uLampX[i]), b = 0.8 * b0 * t / z;
+  vec2 bb = b * b * max(s2 - (1.0 - nv * nv) * k * k, 0.0025 * s2) + 1e-5;
+  vec2 lo = 1.0 + u, hi = 1.0 - u;
+  vec2 g = 0.5 * (lo * inversesqrt(lo * lo + bb) + hi * inversesqrt(hi * hi + bb));
+  return g.x * g.y * smoothstep(0.03, 0.15, z);
+}
+// The same for rough clay: a broad shine with a long tail. Exact in its middle and far away. gv: how much of the light comes back out towards the player.
+float shine(vec3 l, float size, vec3 n, vec3 v, float gv, float a2, float f0) {
+  float nl = sink(dot(n, l), 0.2);
+  vec3 h = normalize(l + v);
+  float nh = max(dot(n, h), 0.02), vh = max(dot(v, h), 0.02), s2 = 1.0 / (nh * nh) - 1.0;
+  float r2 = size / (12.56637 * vh * nh * nh * nh) * a2, q = a2 + s2;
+  float f = f0 + (1.0 - f0) * pow(1.0 - vh, 5.0);
+  return f * r2 / (q * q + 0.6 * r2) * vh / nh * gv * 2.0 * nl / (nl + sqrt(a2 + (1.0 - a2) * nl * nl));
+}
+// How much a surface of this roughness mirrors in all (Karis).
+vec2 mirror(float rough, float nv) {
+  vec4 r = rough * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);
+  float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y;
+  return vec2(-1.04, 1.04) * a + r.zw;
+}
+`;
 
 const VERT = `#version 300 es
 precision highp float;
@@ -259,50 +307,7 @@ uniform vec4 uMat2[5];    // light through the clay, own light, metal, dents
 uniform vec4 uDebug;
 ${GLSL_ROOM}
 out vec4 o;
-// The room as a mirror sees it: sky above, floor below; the border between them as soft as the surface is rough.
-vec3 gRoomLow, gRoomTop;
-void seeRoom(vec3 r) {
-  float t = (vP.y + 1.0) / max(-r.y, 0.02);
-  vec3 q = vP + r * t;
-  q.y = -1.0;
-  gRoomLow = uFloor * (skyOn(vec3(0.0, 1.0, 0.0)) + lampOn(0, q, vec3(0.0, 1.0, 0.0)) + lampOn(2, q, vec3(0.0, 1.0, 0.0))) / PI * (smoothstep(0.0, 1.4, dot(q.xz, q.xz)) * 0.6 + 0.4);
-  gRoomTop = skyAt(r.y);
-}
-vec3 room(float up, float rough) {
-  float wide = 0.02 + rough * 0.7;
-  return mix(gRoomLow, gRoomTop, smoothstep(-wide, wide, up));
-}
-// Share of a square lamp in the mirror lobe of a smooth surface (GGX): a sharp window on glass, a soft one on varnish.
-float window(int i, vec3 r, vec3 across, float nv, float b0) {
-  vec3 d = uLampAt[i] - vP;
-  float z = dot(r, uLampZ[i]);
-  if (z < 0.03) return 0.0;
-  float t = dot(d, uLampZ[i]) / z;
-  vec3 q = r * t - d;
-  vec2 u = vec2(dot(q, uLampX[i]), dot(q, uLampY[i]));
-  // seen flat, a mirror image gets longer, not wider
-  vec2 k = vec2(dot(across, uLampX[i]), dot(across, uLampY[i]));
-  float s2 = dot(uLampX[i], uLampX[i]), b = 0.8 * b0 * t / z;
-  vec2 bb = b * b * max(s2 - (1.0 - nv * nv) * k * k, 0.0025 * s2) + 1e-5;
-  vec2 lo = 1.0 + u, hi = 1.0 - u;
-  vec2 g = 0.5 * (lo * inversesqrt(lo * lo + bb) + hi * inversesqrt(hi * hi + bb));
-  return g.x * g.y * smoothstep(0.03, 0.15, z);
-}
-// The same for rough clay: a broad shine with a long tail. Exact in its middle and far away. gv: how much of the light comes back out towards the player.
-float shine(vec3 l, float size, vec3 n, vec3 v, float gv, float a2, float f0) {
-  float nl = sink(dot(n, l), 0.2);
-  vec3 h = normalize(l + v);
-  float nh = max(dot(n, h), 0.02), vh = max(dot(v, h), 0.02), s2 = 1.0 / (nh * nh) - 1.0;
-  float r2 = size / (12.56637 * vh * nh * nh * nh) * a2, q = a2 + s2;
-  float f = f0 + (1.0 - f0) * pow(1.0 - vh, 5.0);
-  return f * r2 / (q * q + 0.6 * r2) * vh / nh * gv * 2.0 * nl / (nl + sqrt(a2 + (1.0 - a2) * nl * nl));
-}
-// How much a surface of this roughness mirrors in all (Karis).
-vec2 mirror(float rough, float nv) {
-  vec4 r = rough * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);
-  float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y;
-  return vec2(-1.04, 1.04) * a + r.zw;
-}
+${GLSL_SHINE}
 void main() {
   vec3 n = normalize(vN);
   int mat = vMat.x;
@@ -380,6 +385,59 @@ void main() {
   if (uDebug.x > 0.5) c = uDebug.x < 1.5 ? vec3(vOpen.w) : uDebug.x < 2.5 ? vOpen.xyz : uDebug.x < 3.5 ? E : uDebug.x < 4.5 ? s1 + coat * s2 : uDebug.x < 5.5 ? n * 0.5 + 0.5 : uDebug.x < 6.5 ? vAmb.rgb : vAmb.aaa;
   o = vec4(uDebug.z > 0.5 ? c * 0.25 : show(c), 1.0);
 }`;
+
+/**
+ * 4.0: a box around the toy (box-gl.ts): light comes in only where its sides have holes. `uHoles` is the box laid out flat, front, right, back,
+ * left beside each other and the lid below: 1 = open. A lamp is seen through the point where the way to it leaves the box; the further away the
+ * hole, the softer.
+ */
+export const GLSL_BOX = `
+uniform highp sampler2D uHoles;
+uniform vec4 uBoxAt;      // middle of the box; its cells in the world
+uniform vec4 uBoxTurn;    // cosine and sine of its turn; 1 = it has a lid; share of its cells that are open
+uniform vec4 uBoxGrid;    // cells: wide, high, deep; points per cell on uHoles
+uniform vec3 uBoxHalf;    // half its size, up to the middle of its sides
+vec3 boxed(vec3 p) { p -= uBoxAt.xyz; return vec3(p.x * uBoxTurn.x - p.z * uBoxTurn.y, p.y, p.z * uBoxTurn.x + p.x * uBoxTurn.y); }
+vec3 boxTurned(vec3 d) { return vec3(d.x * uBoxTurn.x - d.z * uBoxTurn.y, d.y, d.z * uBoxTurn.x + d.x * uBoxTurn.y); }
+float inBox(vec3 q) { vec3 d = abs(q) - uBoxHalf; return 1.0 - smoothstep(-0.03, 0.03, max(max(d.x, d.z), q.y - uBoxHalf.y)); }
+float side4(vec2 at, float far, float soft) {
+  float lod = log2(max(1.0, max(far, 0.0) * soft / uBoxAt.w * uBoxGrid.w));
+  return textureLod(uHoles, at * uBoxGrid.w / vec2(textureSize(uHoles, 0)), lod).r;
+}
+// Every border on the way (a corner, the rim) is as soft as the light is far away: no hard shadow lines.
+float through(vec3 q, vec3 l, float soft) {
+  vec3 s = vec3(l.x < 0.0 ? -1.0 : 1.0, l.y < 0.0 ? -1.0 : 1.0, l.z < 0.0 ? -1.0 : 1.0);
+  vec3 t = (s * uBoxHalf - q) / (s * max(abs(l), 1e-4)), g = uBoxGrid.xyz * 0.5;
+  float near = min(t.x, t.z), r = 0.05 + max(near, 0.0) * soft * 0.55;
+  vec3 a = q + l * t.x, b = q + l * t.z;
+  vec3 ex = clamp(a / uBoxAt.w, -g, g), ez = clamp(b / uBoxAt.w, -g, g);
+  float fx = side4(vec2(l.x > 0.0 ? 3.0 * g.x - g.x + g.z - ex.z : 4.0 * g.x + 3.0 * g.z + ex.z, g.y - ex.y), t.x, soft);
+  float fz = side4(vec2(l.z > 0.0 ? ez.x + g.x : 3.0 * g.x + 2.0 * g.z - ez.x, g.y - ez.y), t.z, soft);
+  float w = mix(fx, fz, smoothstep(-r, r, abs(a.z) - uBoxHalf.z));
+  if (l.y > -0.5) {
+    float top = 1.0;
+    if (uBoxTurn.z > 0.5) {
+      if (l.y <= 0.0) return w;
+      vec3 e = clamp((q + l * t.y) / uBoxAt.w, -g, g);
+      top = side4(vec2(e.x + g.x, 2.0 * g.y + 1.0 + e.z + g.z), t.y, soft);
+    }
+    w = mix(w, top, smoothstep(-r, r, q.y + l.y * near - uBoxHalf.y));
+  }
+  return w;
+}
+// Share of a lamp, and share of the room, that reach a point on clay that looks along n.
+float lampIn(int i, vec3 p, vec3 q, float in1) { return in1 > 0.0 ? mix(1.0, through(q, boxTurned(normalize(uLampAt[i] - p)), 0.55), in1) : 1.0; }
+float roomIn(vec3 q, vec3 n, float in1) { return in1 > 0.0 ? mix(1.0, 0.05 + 0.6 * through(q, boxTurned(n), 1.6) + 0.35 * uBoxTurn.w, in1) : 1.0; }
+`;
+
+/** The toy in a box: the same clay, lit through the holes. */
+const inABox = (frag: string): string =>
+  frag
+    .replace('void main() {', GLSL_BOX + 'uniform vec4 uPlace;\nvoid main() {')
+    .replace('int mat = vMat.x;', 'int mat = vMat.x;\n  vec3 w4 = vP * uPlace.w + uPlace.xyz, q4 = boxed(w4);\n  float in4 = inBox(q4), room4 = roomIn(q4, n, in4);')
+    .replace('float occ = vFree;', 'float occ = vFree * room4;')
+    .replace('E = vAmb.rgb;', 'E = vAmb.rgb * room4;')
+    .replace('float open = vOpen[i];', 'float open = vOpen[i] * lampIn(i, w4, q4, in4);');
 
 /** Floor and wall of the studio. */
 const ROOM_GRID = [36, 56];
@@ -575,7 +633,7 @@ in vec3 vC;
 out vec4 o;
 void main() { o = vec4(vC, 1.0); }`;
 
-function program(gl: WebGL2RenderingContext, vert: string, frag: string): WebGLProgram {
+export function program(gl: WebGL2RenderingContext, vert: string, frag: string): WebGLProgram {
   const p = gl.createProgram() as WebGLProgram;
   for (const [kind, src] of [
     [gl.VERTEX_SHADER, vert],
@@ -592,7 +650,7 @@ function program(gl: WebGL2RenderingContext, vert: string, frag: string): WebGLP
 }
 
 /** Names of the uniforms of a program, looked up once. */
-function places(gl: WebGL2RenderingContext, p: WebGLProgram): Uniforms {
+export function places(gl: WebGL2RenderingContext, p: WebGLProgram): Uniforms {
   const out: Uniforms = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
   for (let i = 0; i < n; i++) {
@@ -703,7 +761,22 @@ export interface Actor {
   bare?: boolean;
 }
 
+/** 4.0: something else in the same picture as the toys (the box around one). */
+export interface Guest {
+  /** Solid things, drawn before the toys. */
+  solid(view: Float32Array, shift: readonly number[], eye: V3): void;
+  /** Shadows on the floor. */
+  shade(view: Float32Array, shift: readonly number[]): void;
+  /** The numbers of GLSL_BOX, for the program of the toys. */
+  light(u: Uniforms): void;
+}
+
 export class ToyStage {
+  /** 4.0 */
+  guest: Guest | null = null;
+  /** 4.0: more programs that need the lamps and the sky (setLook). */
+  readonly lit: { p: WebGLProgram; u: Uniforms }[] = [];
+  private inside: { p: WebGLProgram; u: Uniforms } | null = null;
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGL2RenderingContext;
   private toy!: WebGLProgram;
@@ -750,6 +823,8 @@ export class ToyStage {
       this.onLost(false);
     });
     canvas.addEventListener('webglcontextrestored', () => {
+      this.inside = null; // 4.0
+      this.lit.length = 0;
       this.state = 'new'; // 3.0.1: compiled when a toy is needed, not in the moment the player comes back
       this.soft = this.strip = null;
       this.onLost(true);
@@ -908,6 +983,29 @@ export class ToyStage {
     gl.deleteTexture(m.clay);
   }
 
+  /** 4.0: a program that is lit like the toys. */
+  add3d(vert: string, frag: string): { p: WebGLProgram; u: Uniforms } {
+    const gl = this.gl;
+    const p = program(gl, vert, frag);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost())
+      throw new Error('box shader: ' + gl.getProgramInfoLog(p) + '\n' + (gl.getAttachedShaders(p) ?? []).map((q) => gl.getShaderInfoLog(q)).join('\n'));
+    const it = { p, u: places(gl, p) };
+    this.lit.push(it);
+    return it;
+  }
+
+  /** 4.0: the dents of the clay, on the active unit. */
+  bindDents(): void {
+    this.gl.bindTexture(this.gl.TEXTURE_3D, this.noise);
+  }
+
+  /** 4.0: compiles the clay of a toy in a box, before it is needed. */
+  boxed(): void {
+    if (this.inside || !this.ready(true)) return;
+    this.inside = this.add3d(VERT, inABox(FRAG));
+    this.setLook(this.look);
+  }
+
   /** Lamps, sky and floor as numbers for the shaders. */
   setLook(look: Look): void {
     this.look = look;
@@ -943,6 +1041,7 @@ export class ToyStage {
       [this.room, this.uR],
       [this.shade, this.uS],
       [this.bits, this.uB],
+      ...this.lit.map((l) => [l.p, l.u] as const),
     ] as const) {
       gl.useProgram(p);
       if (u.uLampAt) gl.uniform3fv(u.uLampAt, at);
@@ -1087,8 +1186,12 @@ export class ToyStage {
     gl.depthFunc(gl.LEQUAL);
     // toys first: the room behind them costs nothing
     gl.enable(gl.CULL_FACE);
-    const U = this.uT;
-    gl.useProgram(this.toy);
+    const guest = this.guest; // 4.0
+    guest?.solid(this.view, this.shift, cam.eye);
+    const box = guest ? this.inside : null;
+    const U = box ? box.u : this.uT;
+    gl.useProgram(box ? box.p : this.toy);
+    if (box) guest?.light(U);
     gl.uniformMatrix4fv(U.uView, false, this.view);
     gl.uniform2fv(U.uShift, this.shift);
     gl.activeTexture(gl.TEXTURE1);
@@ -1157,6 +1260,7 @@ export class ToyStage {
         gl.uniform1f(S.uDisc, (a.disc ?? 0) / a.scale);
         gl.drawArrays(gl.TRIANGLES, 0, 864);
       }
+      guest?.shade(this.view, this.shift); // 4.0
       gl.disable(gl.BLEND);
       gl.depthMask(true);
     }
