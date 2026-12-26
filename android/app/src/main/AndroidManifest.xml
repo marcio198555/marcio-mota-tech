@@ -29,6 +29,13 @@
             android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
             android:value="true" />
 
+        <!-- 3.0.1: starts the game again in a fresh process when the phone has lost its graphics for good. -->
+        <activity
+            android:name=".AgainActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:process=":again" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|locale|layoutDirection"

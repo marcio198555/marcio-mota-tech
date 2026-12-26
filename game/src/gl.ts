@@ -213,6 +213,7 @@ export class ClayArrows {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.prog = null;
+      canvas.style.visibility = 'hidden'; // 3.0.1: a lost canvas is painted white
       this.onBack();
     });
     canvas.addEventListener('webglcontextrestored', () => {
@@ -336,6 +337,7 @@ export class ClayArrows {
     gl.blendFunc(gl.ONE, gl.ONE);
     this.gl = gl;
     this.prog = prog;
+    this.canvas.style.visibility = '';
     this.timer = null;
     this.timed = this.slow = 0;
     if (this.keep || this.born !== 0) return;

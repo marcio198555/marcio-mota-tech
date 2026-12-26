@@ -44,6 +44,9 @@ final class Ads {
 
         /** 3.0: answer to ask(): true when Google's consent question was on screen. */
         void consentDone(boolean shown);
+
+        /** 3.0.1: the ad has taken the screen. */
+        void adOnScreen();
     }
 
     private final ComponentActivity activity;
@@ -76,6 +79,7 @@ final class Ads {
     private boolean front = true;
     /** 3.0.1: the closed ad whose answer the game gets once it is in front again. */
     private Runnable waiting;
+    private volatile boolean breakReady;
 
     Ads(ComponentActivity activity, Listener listener, Handler main) {
         this.activity = activity;
@@ -107,6 +111,13 @@ final class Ads {
         if (closeShowing != null) covered = true;
     }
 
+    /** 3.0.1: from here on nobody sees the game: Android's own curtain is put in front of it (MainActivity). */
+    private void onScreen() {
+        if (closeShowing == null) return; // closed already
+        covered = true;
+        listener.adOnScreen();
+    }
+
     /**
      * 3.0.1: the ad says that it is closed. The game goes on when it is really in front again: a board that begins under
      * the ad loses its entrance, and the phone has enough to do in that moment.
@@ -117,6 +128,11 @@ final class Ads {
             waiting = close;
             main.postDelayed(close, 1500); // at the latest
         }
+    }
+
+    /** 3.0.1: a break between two boards would really show an ad now. Read by the page, on another thread. */
+    boolean breakReady() {
+        return breakReady;
     }
 
     /** 3.0.1: an ad has the screen, or is about to. */
@@ -319,6 +335,7 @@ final class Ads {
                             failedInterstitial = 0;
                             if (stopped) return;
                             interstitial = ad;
+                            breakReady = true;
                             Log.i(MainActivity.TAG, "ads: break ad loaded");
                         });
                     }
@@ -343,6 +360,7 @@ final class Ads {
         }
         final InterstitialAd ad = interstitial;
         interstitial = null;
+        breakReady = false;
         final Runnable close = new Runnable() {
             @Override
             public void run() {
@@ -357,7 +375,7 @@ final class Ads {
             @Override
             public void onAdShowedFullScreenContent() {
                 Log.i(MainActivity.TAG, "ads: break ad on screen");
-                ui(() -> covered = true);
+                ui(Ads.this::onScreen);
             }
 
             @Override
@@ -434,7 +452,7 @@ final class Ads {
             @Override
             public void onAdShowedFullScreenContent() {
                 Log.i(MainActivity.TAG, "ads: video on screen");
-                ui(() -> covered = true);
+                ui(Ads.this::onScreen);
             }
 
             @Override

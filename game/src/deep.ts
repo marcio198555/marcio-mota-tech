@@ -32,6 +32,7 @@ class Deep {
   private built = false;
   private ok = false;
   private raf = 0;
+  private tex: (WebGLTexture | null)[] = [];
   private x = 0;
   private y = 0;
   private aim = { x: 0, y: 0 };
@@ -56,16 +57,22 @@ class Deep {
     // had a black landscape until the next start.
     c.addEventListener('webglcontextrestored', () => {
       if (!this.gl) return;
+      this.tex = [];
       this.setup(this.gl);
-      const home = () => !!c.parentElement?.classList.contains('at-home');
-      if (!this.url || !home()) return;
-      void this.show(this.url, this.dist).then((ok) => c.classList.toggle('on', ok && home()));
+      this.back();
     });
     whenBack(() => {
       if (this.ok && c.classList.contains('on')) this.draw(); // its last picture may be gone
     });
     if (this.gl) this.setup(this.gl);
     window.addEventListener('deviceorientation', (e) => this.felt(e), { passive: true });
+  }
+
+  /** The same landscape again, if the home screen is there. */
+  back(): void {
+    const c = this.canvas;
+    const home = () => !!c.parentElement?.classList.contains('at-home');
+    if (this.url && home()) void this.show(this.url, this.dist).then((ok) => c.classList.toggle('on', ok && home()));
   }
 
   private setup(gl: WebGLRenderingContext): void {
@@ -113,13 +120,16 @@ class Deep {
       if (this.url !== url || !this.built || gl.isContextLost()) return false;
       [a, d].forEach((im, i) => {
         gl.activeTexture(i ? gl.TEXTURE1 : gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        if (this.tex[i]) gl.deleteTexture(this.tex[i]);
+        gl.bindTexture(gl.TEXTURE_2D, (this.tex[i] = gl.createTexture()));
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
       });
       this.ok = true;
+      this.canvas.width = 720;
+      this.canvas.height = 1440;
       this.canvas.hidden = false;
       this.x = this.y = 0;
       this.draw();
@@ -128,6 +138,16 @@ class Deep {
     } catch {
       return false;
     }
+  }
+
+  /** 3.0.1: during an ad: neither picture nor textures in memory. */
+  release(): void {
+    this.sleep();
+    this.canvas.classList.remove('on');
+    this.ok = false;
+    this.canvas.width = this.canvas.height = 1;
+    for (const t of this.tex) this.gl?.deleteTexture(t);
+    this.tex = [];
   }
 
   /** It sways again for a while (the screen just opened, or somebody touched it). */
@@ -195,6 +215,13 @@ export function deepen(box: HTMLElement, img: HTMLImageElement, name: string, ur
   const d = one;
   if (d.canvas.previousElementSibling !== img) img.after(d.canvas);
   void d.show(url, `assets/worlds/d/${name}.webp`).then((ok) => d.canvas.classList.toggle('on', ok && box.classList.contains('at-home')));
+}
+
+/** 3.0.1: during an ad (`on`), and after it: the landscape of the home screen gets its depth back when it is there. */
+export function restDeep(on: boolean): void {
+  if (!one) return;
+  if (on) one.release();
+  else one.back();
 }
 
 export function flatten(): void {

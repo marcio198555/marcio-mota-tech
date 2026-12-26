@@ -431,7 +431,24 @@ export class BoardView {
     this.layout();
   }
 
+  /** 3.0.1: during an ad the board keeps no pictures in memory. `false`: all of them again. */
+  rest(on: boolean): void {
+    this.asleep = on;
+    if (!on) {
+      this.resize();
+      this.clay?.again();
+      return;
+    }
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.plateImg = null;
+    this.stillSign = '';
+    for (const c of [this.canvas, this.under?.canvas, this.clay?.canvas]) if (c) c.width = c.height = 1;
+  }
+  private asleep = false;
+
   resize(): void {
+    if (this.asleep) return; // 3.0.1
     const r = this.canvas.getBoundingClientRect();
     this.vw = Math.max(1, r.width);
     this.vh = Math.max(1, r.height);
@@ -1086,7 +1103,7 @@ export class BoardView {
   }
 
   private fitClay(): void {
-    if (!this.clay) return;
+    if (!this.clay || this.asleep) return;
     const c = this.clay.canvas;
     const on = this.clay.ready;
     const w = on ? Math.round(this.canvas.width * this.clay.scale) : 1; // no 3D view: no memory for it
@@ -1287,6 +1304,7 @@ export class BoardView {
 
   invalidate(): void {
     this.dirty = true;
+    if (this.asleep) return; // 3.0.1
     if (!this.raf) this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 

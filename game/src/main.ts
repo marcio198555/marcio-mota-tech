@@ -1,6 +1,7 @@
 // Game controller: connects the board rules, the canvas, the screens, the
 // sounds and the ad bridge.
 
+import { Curtain, allWell, broken } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
@@ -26,9 +27,10 @@ import './locales';
 import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
 import type { RemoveResult } from './board'; // 2.0 PLAY
+import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
-import { landed, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
+import { landed, sceneryFace, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
@@ -151,6 +153,7 @@ class Game {
   );
   private readonly ui: UI;
   private readonly view: BoardView;
+  private readonly curtain: Curtain; // 3.0.1
   private play: Play | null = null;
   /** 3.0: headphones are plugged in or connected (the app tells). */
   private phones = false;
@@ -220,6 +223,12 @@ class Game {
     });
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.8); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.95);
+    this.curtain = new Curtain(document.getElementById('app') as HTMLElement, (on) => { // 3.0.1
+      this.view.rest(on);
+      this.backdropFx.rest(on);
+      this.snowFx.rest(on);
+      restDeep(on);
+    });
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => {
       this.ui.arrived();
@@ -317,7 +326,9 @@ class Game {
 
     this.native.demoNotice = (kind) =>
       this.ui.veil(t(kind === 'reward' ? 'ad.demo.reward' : 'ad.demo.break'), kind === 'reward' ? 2200 : 1500);
-    this.native.onBack = () => this.back();
+    this.native.onBack = () => (this.curtain.shut ? true : this.back());
+    this.native.onAwake = () => !this.curtain.shut && allWell() && !(DEBUG && location.search.includes('stuck')); // 3.0.1
+    broken.run = () => this.native.broken();
     this.native.onCopied = () => this.ui.toast(t('links.copied')); // 2.1
     this.native.onPause = () => {
       this.sfx.suspend();
@@ -765,14 +776,29 @@ class Game {
   }
 
   /** 2.0.1: an ad (or a rewarded video) is on screen: the music waits. */
-  private async ad<T>(run: () => Promise<T>): Promise<T> {
+  private async ad<T>(run: () => Promise<T>, real = this.native.mode === 'app'): Promise<T> {
     this.music.hold(true);
     this.sfx.box.rest(); // 3.0
+    // 3.0.1: behind a curtain the game gives its graphics memory back; it opens when everything is painted again.
+    if (real) {
+      const { id, mode } = this.land();
+      const name = `${id}${mode === 'light' ? '-day' : ''}`;
+      this.native.curtain(name);
+      await this.curtain.close(`assets/worlds/c/${name}.webp`, sceneryFace(id, mode) ?? '');
+    }
     try {
       return await run();
     } finally {
+      if (real) await this.curtain.open();
       this.music.hold(false);
     }
+  }
+
+  /** 3.0.1: the world whose landscape is on the screen now. */
+  private land(): { id: string; mode: 'dark' | 'light' } {
+    const p = this.ui.current === 'game' ? this.play : null;
+    const th = !p || p.kind === 'level' ? themeOf(worldOf(p && !p.rush ? p.n : this.store.data.level)) : p.kind === 'picture' ? PICTURE_THEME : dailyTheme(p.day);
+    return { id: (p?.rush ? RUSH_THEME : th).id, mode: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark' };
   }
 
   private click(run: () => void): void {
@@ -1765,7 +1791,7 @@ class Game {
       s.ads.lastAt = Date.now();
       this.store.save();
       this.trace('ad break: start');
-      await this.ad(() => this.native.interstitial()); // 2.0.1 DYNAMIC:
+      await this.ad(() => this.native.interstitial(), this.native.breakReady()); // 2.0.1 DYNAMIC:
       this.trace('ad break: done');
     }
   }

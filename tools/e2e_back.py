@@ -36,6 +36,12 @@ STATE = """() => { const c = __g.view.clay, d = document.querySelector('.bd-deep
 HIDE = """(on) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => on ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }"""
 
 
+# The bridge of the Android app, as far as an ad needs it.
+BRIDGE = """window.FletchNative = { showInterstitial() { window.__asked2 = (window.__asked2 || 0) + 1; }, showRewarded() {}, rewardedReady: () => true, breakReady: () => true, curtain(n) { window.__land = n; },
+  haptic() {}, openUrl() {}, exitApp() {}, appVersion: () => '3.0.1', saveState() {}, loadState: () => '', review() {}, adChoicesRequired: () => false, showAdChoices() {}, setTheme() {}, setSound() {}, startAds() {},
+  askConsent() { setTimeout(() => window.__fletch.consentDone(false), 5); } };"""
+
+
 def differ(a, b):
     """Share of the points that look different in two pictures."""
     x, y = (Image.open(io.BytesIO(p)).convert('L').resize((103, 229)) for p in (a, b))
@@ -91,6 +97,47 @@ def main():
             print('   difference over time: ' + ' '.join('%.2f' % differ(one, x) for x in f))
             n = pg.evaluate("__g.play.board.remaining"); pg.evaluate("__g.tap(__g.play.board.bestHint())"); pg.wait_for_timeout(900)
             check(pg.evaluate("__g.play.board.remaining") < n, 'and the game goes on: an arrow flies')
+        ctx.close()
+
+        # 3.0.1, the whole way with the bridge of the Android app: a level is won, the curtain closes, the game gives its memory
+        # back, the ad takes the screen and the phone takes the graphics memory (`crash`), the ad is closed, the next board comes.
+        for crash in ('', 'during', 'after'):
+            print('the ad between two boards, graphics memory lost: %s' % (crash or 'never'))
+            ctx = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=1.5, has_touch=True)
+            pg = ctx.new_page()
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            for s in (SAVE, CHIP, BRIDGE): pg.add_init_script(s)
+            pg.goto(URL.replace('ads=off&', ''))
+            pg.wait_for_function("__g.view.clay.ready", timeout=20000)
+            pg.evaluate("__g.native.startAds()")
+            pg.evaluate("__g.begin('level', 24, 0)"); pg.wait_for_timeout(2500)
+            check(pg.evaluate("__fletch.awake()"), 'the page is well')
+            pg.evaluate("(() => { const s = __g.store.data; s.wins = 40; s.ads.since = 99; s.ads.lastAt = 0; void __g.comeNext(__g.play, { n: 24, stars: 3, secs: 20, gain: '', picture: 0, palette: '' }, 0); })()")
+            pg.wait_for_timeout(200); shot('c%s-0-closing' % crash)
+            pg.wait_for_function("window.__asked2 === 1", timeout=5000)
+            shot('c%s-1-shut' % crash)
+            size = pg.evaluate("['board','under','clay'].map(i => document.getElementById(i).width * document.getElementById(i).height).concat([...document.querySelectorAll('.backdrop canvas:not(.bd-soft)')].map(c => c.width * c.height))")
+            check(max(size) == 1, 'during the ad the game keeps no picture in the graphics memory: %s' % size)
+            check(pg.evaluate("window.__land") in ('lagoon', 'lagoon-day', 'meadow', 'meadow-day') or pg.evaluate("window.__land"), 'Android knows the landscape: %s' % pg.evaluate("window.__land"))
+            check(not pg.evaluate("__fletch.awake()"), 'it does not say that it is ready')
+            pg.evaluate("__fletch.pause()"); pg.evaluate(HIDE, True); pg.wait_for_timeout(500)
+            if crash == 'during': cdp.send('Browser.crashGpuProcess'); pg.wait_for_timeout(700)
+            pg.evaluate(HIDE, False); pg.evaluate("__fletch.resume()")
+            if crash == 'after': cdp.send('Browser.crashGpuProcess')
+            pg.evaluate("__fletch.interstitialDone()")
+            t0 = pg.evaluate("performance.now()"); pics = []
+            pg.evaluate("(() => { const f = () => __fletch.awake() ? (window.__ready = performance.now()) : setTimeout(f, 20); f(); })()")
+            for i in range(7): pg.wait_for_timeout(300); pics.append(shot('c%s-2-%d' % (crash, i)))
+            pg.wait_for_function("window.__ready", timeout=9000)
+            print('   everything is painted after %d ms' % (pg.evaluate("window.__ready") - t0))
+            pg.wait_for_timeout(1200); s = pg.evaluate(STATE); a = pg.evaluate(INK); shot('c%s-3-board' % crash)
+            check(pg.evaluate("__g.play.n") == 25 and a['under'] > 1000 and s['ready'], 'the next board is there, with its plate, in 3D: %s %s' % (s, a))
+            white = [i for i, x in enumerate(pics) if sum(Image.open(io.BytesIO(x)).convert('L').histogram()[245:]) > 0.5 * 618 * 1372]
+            check(not white, 'no white picture on the way: %s' % white)
+            check(not pg.evaluate("document.querySelector('.curtain').classList.contains('on') || !!document.documentElement.dataset.shut"), 'the curtain is open')
+            n = pg.evaluate("__g.play.board.remaining"); pg.evaluate("__g.tap(__g.play.board.bestHint())"); pg.wait_for_timeout(900)
+            check(pg.evaluate("__g.play.board.remaining") < n, 'and the game goes on')
+            ctx.close()
         check(not errs, 'no error: %s' % errs[:3])
         b.close()
     print('FAILED: %d' % len(bad) if bad else 'ALL OK')

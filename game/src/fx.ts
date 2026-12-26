@@ -275,6 +275,7 @@ export class Fx {
   }
 
   resize(): void {
+    if (this.asleep) return;
     const w = this.canvas.clientWidth || 360;
     const h = this.canvas.clientHeight || 640;
     const k = dprUpTo(2); // 2.1: small things stay crisp on dense screens
@@ -287,6 +288,20 @@ export class Fx {
     }
   }
 
+  /** 3.0.1: during an ad: no picture in memory. */
+  rest(on: boolean): void {
+    this.asleep = on;
+    if (on) {
+      this.sync();
+      this.canvas.width = this.canvas.height = 1;
+      painted.clear();
+    } else {
+      this.resize();
+      this.sync();
+    }
+  }
+  private asleep = false;
+
   /** Switches the layer on or off; it only really runs when allowed (not calm, not hidden). */
   want(on: boolean): void {
     this.wanted = on;
@@ -295,7 +310,7 @@ export class Fx {
 
   /** Call after anything that may change whether it is allowed to run. */
   sync(): void {
-    const go = this.wanted && !calm() && !lite() && !document.hidden && this.n > 0;
+    const go = this.wanted && !this.asleep && !calm() && !lite() && !document.hidden && this.n > 0;
     if (go && !this.running) {
       this.running = true;
       this.last = 0;

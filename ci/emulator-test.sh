@@ -161,11 +161,11 @@ page_pid() { adb shell ps -A -o PID,NAME 2>/dev/null | tr -d '\r' | grep -i 'web
 adb root >/dev/null 2>&1
 sleep 3
 command adb wait-for-device
-for round in trim gone; do
+for round in trim gone stuck; do
   log "back from an ad: $round"
   adb shell am force-stop "$PKG"
   sleep 1
-  adb shell "am start -W -n $PKG/$ACT --es q 'debug&video=5'" >/dev/null 2>&1
+  adb shell "am start -W -n $PKG/$ACT --es q 'debug&video=5$([ "$round" = stuck ] && echo "&stuck")'" >/dev/null 2>&1
   if ! wait_ad; then
     log "no video appeared for this round ($round)"
     [ "$after" = ok ] && after=noad
@@ -173,9 +173,10 @@ for round in trim gone; do
   fi
   sleep 3
   shot "after-$round-0-ad"
+  old="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
   if [ "$round" = trim ]; then
     adb shell am send-trim-memory "$PKG" RUNNING_CRITICAL 2>&1 | tee -a "$OUT/steps.txt"
-  else
+  elif [ "$round" = gone ]; then
     pids="$(page_pid | xargs)"
     log "page processes: ${pids:-none}"
     [ -n "$pids" ] && adb shell kill -9 $pids
@@ -187,7 +188,19 @@ for round in trim gone; do
   shot "after-$round-7-later"
   stop_if_gone "back from an ad"
   alive || afail "the app is not running any more ($round)"
-  on_ad && afail "the ad is still there ($round)"
+  [ "$round" = gone ] || ! on_ad || afail "the ad is still there ($round)"
+  if [ "$round" = trim ]; then
+    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | grep "back from an ad: painted" | tail -1 | tee -a "$OUT/steps.txt" | grep -q painted || afail "the game did not say that it is painted again"
+  fi
+  if [ "$round" = stuck ]; then
+    sleep 12
+    shot "after-stuck-8-new"
+    now="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
+    log "process before: $old, now: ${now:-none}"
+    [ -n "$now" ] && [ "$now" != "$old" ] && log "the game started again in a new process" || afail "no new process"
+    on_ad && afail "an ad is on the screen of the new game"
+    top | grep -q "$ACT" || afail "the new game is not in front: $(top)"
+  fi
   if [ "$round" = gone ]; then
     adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.after.txt"
     if grep -q "page: its process is gone" "$OUT/.after.txt"; then

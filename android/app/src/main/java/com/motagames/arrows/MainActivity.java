@@ -9,14 +9,18 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.util.Log;
@@ -32,6 +36,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
@@ -53,6 +59,8 @@ import androidx.webkit.WebViewAssetLoader;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -106,6 +114,15 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     /** 3.0.1: the new activity after such an end opens the board of the player. */
     private static boolean goOn;
     private static long lastGone = -60001;
+    /** 3.0.1: in front of the game while an ad is on screen, until the game is painted again: see adOnScreen(). */
+    private ImageView cover;
+    private ProgressBar coverWait;
+    /** The landscape of the board, very small: what the page shows behind the ad too. */
+    private Bitmap land;
+    /** Counts the covers: a check that belongs to an older one ends. */
+    private int coverRun;
+    private boolean coverAsked;
+    private boolean leaving;
     private Updates updates;
     private ActivityResultLauncher<String> notificationPermission;
     /** The player said yes but notifications are off in the phone settings. */
@@ -131,6 +148,16 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         web.setAlpha(0f);
         root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        cover = new ImageView(this);
+        cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        cover.setVisibility(View.GONE);
+        cover.setClickable(true); // a touch does not reach a game that nobody sees
+        root.addView(cover, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        coverWait = new ProgressBar(this);
+        coverWait.setVisibility(View.GONE);
+        root.addView(coverWait, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         setContentView(root);
 
         // The page draws under the status and navigation bars. Their sizes are
@@ -724,6 +751,97 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         js("window.__fletch&&window.__fletch.consentDone(" + (shown ? "true" : "false") + ")");
     }
 
+    // ---- 3.0.1: back from an ad ----
+    //
+    // During an ad a phone may take the graphics memory of the game away. Then the page has nothing to show for a while,
+    // and Android shows its two last pictures in turn: the game seems to hang and to flicker. So a picture of our own
+    // stands in front of it from the moment the ad covers the screen until the page says that everything is painted
+    // again AND its picture has really arrived. Should that not happen, the game starts again by itself, on its board.
+
+    private static final long AWAKE_MS = 7000;
+
+    @Override
+    public void adOnScreen() {
+        if (pageGone) return;
+        coverRun++;
+        coverAsked = false;
+        cover.animate().cancel();
+        if (land != null) cover.setImageBitmap(land);
+        cover.setBackgroundColor(pageColor);
+        cover.setAlpha(1f);
+        cover.setVisibility(View.VISIBLE);
+        coverWait.setVisibility(View.GONE);
+    }
+
+    private boolean covering() {
+        return cover.getVisibility() == View.VISIBLE;
+    }
+
+    private void awaitAwake(final int run, final long from) {
+        if (run != coverRun || !front || pageGone || isFinishing() || isDestroyed()) return;
+        final long ms = SystemClock.uptimeMillis() - from;
+        if (ms > AWAKE_MS) {
+            Log.e(TAG, "back from an ad: the game is not painted after " + ms + " ms");
+            newProcess();
+            return;
+        }
+        if (ms > 1100) coverWait.setVisibility(View.VISIBLE);
+        main.postDelayed(() -> awaitAwake(run, from), 60); // whether or not the page answers
+        if (coverAsked) return;
+        web.evaluateJavascript("!!(window.__fletch&&(!window.__fletch.awake||window.__fletch.awake()))", value -> {
+            if (!"true".equals(value) || coverAsked || run != coverRun) return;
+            coverAsked = true;
+            web.postVisualStateCallback(2, new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long id) {
+                    if (run != coverRun) return;
+                    Log.i(TAG, "back from an ad: painted after " + (SystemClock.uptimeMillis() - from) + " ms");
+                    uncover();
+                }
+            });
+        });
+    }
+
+    private void uncover() {
+        coverRun++;
+        coverWait.setVisibility(View.GONE);
+        cover.animate().alpha(0f).setDuration(180).withEndAction(() -> cover.setVisibility(View.GONE));
+    }
+
+    /**
+     * The graphics of this process are beyond help: a new one, which opens the board of the player. If that has just been
+     * tried, the game is left as it is.
+     */
+    private void newProcess() {
+        long now = System.currentTimeMillis();
+        long last = prefs.getLong("newProcess", 0);
+        if (leaving || isFinishing() || isDestroyed()) return;
+        if (now >= last && now - last < 180000) {
+            if (covering()) uncover();
+            return;
+        }
+        leaving = true;
+        coverRun++;
+        js("window.__fletch&&window.__fletch.pause()"); // saves the game
+        main.postDelayed(() -> {
+            prefs.edit().putLong("newProcess", now).commit(); // and writes that game down too
+            startActivity(new Intent(this, AgainActivity.class)
+                    .putExtra(AgainActivity.OLD, Process.myPid())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            overridePendingTransition(0, 0);
+        }, 200);
+    }
+
+    /** The small picture assets/worlds/c/NAME.webp of the game, out of focus (tools/clay/curtains.py). */
+    @Nullable
+    private Bitmap landscape(String name) {
+        try (InputStream in = getAssets().open("assets/worlds/c/" + name + ".webp")) {
+            return BitmapFactory.decodeStream(in);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     // ---- lifecycle ----
 
     /** 3.0.1: the page's process is gone: a new page. */
@@ -758,6 +876,10 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             return;
         }
         web.onResume();
+        if (covering()) {
+            coverAsked = false;
+            awaitAwake(++coverRun, SystemClock.uptimeMillis());
+        }
         if (ads != null) ads.resume();
         if (pageReady) js("window.__fletch&&window.__fletch.resume()");
         // 3.0: called at once with the devices that are there, and then whenever one comes or goes
@@ -810,6 +932,30 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         @JavascriptInterface
         public void showRewarded(String tag) {
             main.post(() -> ads.showRewarded());
+        }
+
+        /** 3.0.1: a break between two boards would really show an ad now. */
+        @JavascriptInterface
+        public boolean breakReady() {
+            return ads.breakReady();
+        }
+
+        /** 3.0.1: an ad comes: this landscape covers the game. */
+        @JavascriptInterface
+        public void curtain(String name) {
+            if (name == null || !name.matches("[a-z]{1,16}(-day)?")) return;
+            final Bitmap picture = landscape(name);
+            main.post(() -> land = picture);
+        }
+
+        /** 3.0.1: the page cannot paint any more, and it does not get better. */
+        @JavascriptInterface
+        public void broken() {
+            main.post(() -> {
+                if (!front || pageGone) return;
+                Log.e(TAG, "the page has lost its canvases for good");
+                newProcess();
+            });
         }
 
         @JavascriptInterface

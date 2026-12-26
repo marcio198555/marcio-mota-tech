@@ -31,6 +31,12 @@ interface AndroidBridge {
   share?(text: string): void;
   /** 2.1: wakes the ads up. 3.0: in silence: Google's consent question is loaded where the law asks for it, but not shown. */
   startAds?(): void;
+  /** 3.0.1: an ad for the break between two boards is loaded. */
+  breakReady?(): boolean;
+  /** 3.0.1: the small picture that covers the game, e.g. 'winter-day': Android keeps the same one in front until the game is painted again. */
+  curtain?(name: string): void;
+  /** 3.0.1: the page has lost its canvases for good. */
+  broken?(): void;
   /** 3.0: a calm moment: shows that question if it waits. Always answers with consentDone(shown). */
   askConsent?(): void;
   /** 2.1: share sheet with a PNG picture (base64, no data: prefix) and a text. */
@@ -78,6 +84,8 @@ interface FletchCallbacks {
   back(): boolean;
   pause(): void;
   resume(): void;
+  /** 3.0.1: after an ad: everything is painted again. */
+  awake?(): boolean;
   /**
    * 2.0.1 NATIVE: news from Android: ('reminder', 'on'|'off'|'denied'|'blocked'), ('update', 'available'|'ready').
    * 2.1: ('level', '12'): first launch after an install from the web version, where the player reached level 12.
@@ -106,6 +114,8 @@ export class Native {
   /** Shows the demo notice; set by the UI. Resolves when the notice closes. */
   demoNotice: (kind: 'reward' | 'break') => Promise<void> = () => Promise.resolve();
   onBack: () => boolean = () => false;
+  /** 3.0.1: see FletchCallbacks.awake. */
+  onAwake: () => boolean = () => true;
   onPause: () => void = () => {};
   onResume: () => void = () => {};
   /** 2.0.1 NATIVE: see FletchCallbacks.event. */
@@ -144,6 +154,7 @@ export class Native {
       back: () => this.onBack(),
       pause: () => this.onPause(),
       resume: () => this.onResume(),
+      awake: () => this.onAwake(), // 3.0.1
       event: (kind: string, value: string) => this.onEvent(String(kind), String(value)), // 2.0.1 NATIVE
     };
   }
@@ -154,6 +165,26 @@ export class Native {
     } catch {
       return __VERSION__;
     }
+  }
+
+  /** 3.0.1: a break would really show an ad now (true too when this shell cannot say). */
+  breakReady(): boolean {
+    if (this.mode !== 'app' || !this.adsOn) return false;
+    try {
+      return typeof this.bridge?.breakReady === 'function' ? !!this.bridge.breakReady() : true;
+    } catch {
+      return true;
+    }
+  }
+
+  /** 3.0.1 */
+  curtain(name: string): void {
+    this.call(() => this.bridge?.curtain?.(name));
+  }
+
+  /** 3.0.1: the page cannot paint any more: Android starts the game again. */
+  broken(): void {
+    this.call(() => this.bridge?.broken?.());
   }
 
   /** Full-screen ad between two levels. Always resolves, ad or no ad. */
