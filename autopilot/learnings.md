@@ -1032,3 +1032,8 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 - `vidiq_social_account_list` : `connectionActive: false`, `canPublish: false` (proposition de reconnexion). Aucune entrée tentée, aucune passée en « erreur ». Message et notification envoyés à Marcio : reconnecter Instagram dans vidIQ. Aucun chiffre disponible.
 - File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Noël est passé : au retour de l'accès, ces 6 vidéos (sujets « pour Noël », prix du 14 au 16.12) sont à refaire avant d'être publiées.
 - Dépôt : le `git fetch` complet a dépassé 10 min ; `git fetch --depth=1 --filter=blob:none` puis `git sparse-checkout set autopilot` prend moins de 2 min.
+
+## 26.12.2026 (tâche de 10 h 19, samedi) — accès Instagram toujours expiré : rien publié ; réserve inchangée
+- `vidiq_social_account_list` : `connectionActive: false`, `canPublish: false` (proposition de reconnexion). Aucune entrée tentée, aucune passée en « erreur ». Message et notification envoyés à Marcio : reconnecter Instagram dans vidIQ. Aucun chiffre disponible.
+- File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Rappel : sujets « pour Noël » et prix du 14 au 16.12 ; au retour de l'accès, les refaire avant de les publier.
+- Dépôt : `git fetch --depth=1` de la branche seule a pris moins d'une minute.
