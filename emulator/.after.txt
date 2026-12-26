@@ -1,0 +1,106 @@
+--------- beginning of main
+12-26 18:49:01.873  2794  2794 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 18:49:02.268  2794  2794 D Fletch  : page: [fletch] native: phones 0
+12-26 18:49:13.953  2794  2794 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 18:49:20.550  2794  2794 D Fletch  : page: [fletch] won picture 1 stars=3
+12-26 18:49:22.388  2794  2794 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-26 18:49:24.012  2794  2794 D Fletch  : page: [fletch] won level 1 stars=3
+12-26 18:49:25.062  2794  2794 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-26 18:49:26.962  2794  2794 D Fletch  : page: [fletch] won level 2 stars=3
+12-26 18:49:27.421  2794  2794 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-26 18:49:30.807  2794  2794 D Fletch  : page: [fletch] won level 3 stars=3
+12-26 18:49:31.442  2794  2794 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-26 18:49:35.502  2794  2794 D Fletch  : page: [fletch] won level 4 stars=3
+12-26 18:49:35.933  2794  2794 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+12-26 18:49:46.468  2794  2794 D Fletch  : page: [fletch] won picture 2 stars=3
+12-26 18:49:47.173  2794  2794 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+12-26 18:49:50.554  2794  2794 D Fletch  : page: [fletch] won level 5 stars=3
+12-26 18:49:51.358  2794  2794 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+12-26 18:49:52.912  2794  2794 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 18:49:54.683  2794  2794 D Fletch  : page: [fletch] won level 6 stars=3
+12-26 18:49:55.376  2794  2794 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+12-26 18:49:57.901  2794  2794 I Fletch  : ads: ready
+12-26 18:50:05.250  2794  2794 D Fletch  : page: [fletch] won picture 3 stars=3
+12-26 18:50:06.678  2794  2794 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+12-26 18:50:15.518  2794  2794 D Fletch  : page: [fletch] won level 7 stars=3
+12-26 18:50:16.413  2794  2794 D Fletch  : page: [fletch] begin level 8: 6x8, 10 arrows
+12-26 18:50:17.177  2794  2794 I Fletch  : ads: break ad loaded
+12-26 18:50:19.385  2794  2794 I Fletch  : ads: video loaded
+12-26 18:50:21.111  2794  2794 D Fletch  : page: [fletch] won level 8 stars=3
+12-26 18:50:21.783  2794  2794 D Fletch  : page: [fletch] begin picture 4: 15x14, 29 arrows
+12-26 18:50:33.902  2794  2794 D Fletch  : page: [fletch] won picture 4 stars=3
+12-26 18:50:34.833  2794  2794 D Fletch  : page: [fletch] begin level 9: 6x8, 11 arrows
+12-26 18:50:39.736  2794  2794 D Fletch  : page: [fletch] won level 9 stars=3
+12-26 18:50:40.211  2794  2794 D Fletch  : page: [fletch] ad break: start
+12-26 18:50:41.620  2794  4242 I Fletch  : ads: break ad on screen
+12-26 18:51:00.681  2794  2794 D Fletch  : page: [fletch] ad break: done
+12-26 18:51:00.707  2794  2794 D Fletch  : page: [fletch] begin level 10: 9x13, 24 arrows
+12-26 18:51:01.572  2794  2794 I Fletch  : back in the game: painted after 1550 ms
+12-26 18:51:10.994  2794  2794 D Fletch  : page: [fletch] won level 10 stars=3
+12-26 18:51:12.180  2794  2794 D Fletch  : page: [fletch] begin level 11: 7x9, 13 arrows
+12-26 18:51:18.016  2794  2794 D Fletch  : page: [fletch] won level 11 stars=3
+12-26 18:51:18.498  2794  2794 D Fletch  : page: [fletch] begin picture 5: 16x14, 24 arrows
+12-26 18:51:25.658  2794  2794 I Fletch  : ads: break ad loaded
+12-26 18:51:29.023  2794  2794 D Fletch  : page: [fletch] won picture 5 stars=3
+12-26 18:51:29.710  2794  2794 D Fletch  : page: [fletch] begin level 12: 7x9, 16 arrows
+12-26 18:51:36.738  2794  2794 D Fletch  : page: [fletch] won level 12 stars=3
+12-26 18:51:37.516  2794  2794 D Fletch  : page: [fletch] begin level 13: 7x10, 18 arrows
+12-26 18:51:45.051  2794  2794 D Fletch  : page: [fletch] won level 13 stars=3
+12-26 18:51:45.851  2794  2794 D Fletch  : page: [fletch] begin level 14: 7x10, 17 arrows
+12-26 18:51:53.225  2794  2794 D Fletch  : page: [fletch] won level 14 stars=3
+12-26 18:51:53.702  2794  2794 D Fletch  : page: [fletch] begin picture 6: 13x20, 31 arrows
+12-26 18:52:07.075  2794  2794 D Fletch  : page: [fletch] won picture 6 stars=3
+12-26 18:52:07.889  2794  2794 D Fletch  : page: [fletch] begin level 15: 8x11, 20 arrows
+12-26 18:52:16.789  2794  2794 D Fletch  : page: [fletch] won level 15 stars=3
+12-26 18:52:17.517  2794  2794 D Fletch  : page: [fletch] begin level 16: 8x11, 18 arrows
+12-26 18:52:25.749  2794  2794 D Fletch  : page: [fletch] won level 16 stars=3
+12-26 18:52:26.219  2794  2794 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+12-26 18:52:33.546  2794  2794 D Fletch  : page: [fletch] won level 17 stars=3
+12-26 18:52:34.037  2794  2794 D Fletch  : page: [fletch] begin picture 7: 15x15, 32 arrows
+12-26 18:52:47.862  2794  2794 D Fletch  : page: [fletch] won picture 7 stars=3
+12-26 18:52:48.754  2794  2794 D Fletch  : page: [fletch] begin level 18: 8x12, 14 arrows
+12-26 18:52:55.035  2794  2794 D Fletch  : page: [fletch] won level 18 stars=3
+12-26 18:52:55.543  2794  2794 D Fletch  : page: [fletch] ad break: start
+12-26 18:52:56.125  2794  4243 I Fletch  : ads: break ad on screen
+12-26 18:53:07.968  2794  2794 D Fletch  : page: [fletch] ad break: done
+12-26 18:53:07.997  2794  2794 D Fletch  : page: [fletch] begin level 19: 8x10, 14 arrows
+12-26 18:53:08.601  2794  2794 I Fletch  : back in the game: painted after 1224 ms
+12-26 18:53:12.216  5750  5750 D Fletch  : page: [fletch] native: phones 0
+12-26 18:53:16.962  5750  5750 D Fletch  : page: [fletch] test video: ready=false try=1
+12-26 18:53:17.110  5750  5750 I Fletch  : ads: ready
+12-26 18:53:17.138  5750  5750 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 18:53:19.935  5750  5750 D Fletch  : page: [fletch] test video: ready=false try=2
+12-26 18:53:22.671  5750  5750 I Fletch  : ads: video loaded
+12-26 18:53:23.083  5750  5750 D Fletch  : page: [fletch] test video: ready=true try=3
+12-26 18:53:24.095  5750  5834 I Fletch  : ads: video on screen
+12-26 18:53:24.609  5750  5750 I Fletch  : ads: break ad loaded
+12-26 18:54:24.858  5750  5750 D Fletch  : page: [fletch] test video: earned
+12-26 18:54:25.353  5750  5750 I Fletch  : back in the game: painted after 1270 ms
+12-26 18:54:33.149  5750  5750 I Fletch  : ads: video loaded
+12-26 18:54:38.077  6031  6031 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 18:54:38.354  6031  6031 D Fletch  : page: [fletch] native: phones 0
+12-26 18:54:43.406  6031  6031 D Fletch  : page: [fletch] test video: ready=false try=1
+12-26 18:54:43.474  6031  6031 I Fletch  : ads: ready
+12-26 18:54:46.006  6031  6031 D Fletch  : page: [fletch] test video: ready=false try=2
+12-26 18:54:47.927  6031  6031 I Fletch  : ads: video loaded
+12-26 18:54:48.602  6031  6031 I Fletch  : ads: break ad loaded
+12-26 18:54:48.981  6031  6031 D Fletch  : page: [fletch] test video: ready=true try=3
+12-26 18:54:49.709  6031  6118 I Fletch  : ads: video on screen
+12-26 18:55:25.135  6031  6031 D Fletch  : page: [fletch] test video: earned
+12-26 18:55:25.813  6031  6031 I Fletch  : back in the game: painted after 1940 ms
+12-26 18:55:32.938  6031  6031 I Fletch  : ads: video loaded
+12-26 18:55:49.260  6326  6326 I Fletch  : ads: ready
+12-26 18:55:49.365  6326  6326 D Fletch  : page: [fletch] native: phones 0
+12-26 18:55:49.620  6326  6326 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 18:55:54.378  6326  6326 D Fletch  : page: [fletch] test video: ready=false try=1
+12-26 18:55:56.766  6326  6326 D Fletch  : page: [fletch] test video: ready=false try=2
+12-26 18:55:57.273  6326  6326 I Fletch  : ads: break ad loaded
+12-26 18:55:57.643  6326  6326 I Fletch  : ads: video loaded
+12-26 18:55:59.776  6326  6326 D Fletch  : page: [fletch] test video: ready=true try=3
+12-26 18:56:00.588  6326  6410 I Fletch  : ads: video on screen
+12-26 18:56:09.945  6326  6326 W Fletch  : page: its process is gone, starts again when the player is back
+12-26 18:56:10.365  6326  6326 W Fletch  : the ad on screen is dead too: back to the game
+12-26 18:56:10.710  6326  6326 I Fletch  : ads: ready
+12-26 18:56:10.760  6326  6326 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 18:56:14.955  6326  6326 I Fletch  : ads: video loaded
+12-26 18:56:14.970  6326  6326 I Fletch  : ads: break ad loaded

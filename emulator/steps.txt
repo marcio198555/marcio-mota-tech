@@ -1,0 +1,81 @@
+[18:48:48] android 15 (api 35)
+[18:48:49] webview versionName=124.0.6367.219
+[18:48:49] screen Physical size: 1080x2400 Physical density: 420
+Performing Streamed Install
+Success
+[18:48:56] start: the game plays by itself
+Starting: Intent { cmp=com.motagames.arrows.dev/com.motagames.arrows.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.motagames.arrows.dev/com.motagames.arrows.MainActivity
+TotalTime: 5447
+WaitTime: 5488
+Complete
+[18:50:42] ad break on screen (#1)
+[18:52:59] ad break on screen (#2)
+[18:53:09] ad breaks seen: 2
+[18:53:09] restart: ask for a rewarded video
+[18:53:24] rewarded video on screen
+[18:54:35] back from an ad: trim
+12-26 18:55:25.813  6031  6031 I Fletch  : back in the game: painted after 1940 ms
+[18:55:46] back from an ad: gone
+[18:56:10] page processes: 5711 6355
+12-26 18:56:09.945  6326  6326 W Fletch  : page: its process is gone, starts again when the player is back
+[18:56:21] BACK FROM AN AD, PROBLEM: the game did not go on with its board
+[18:56:21] back from an ad: stuck
+[18:57:40] process before: 6599, now: 6877
+[18:57:40] the game started again in a new process
+[18:57:40] back from an ad: failed
+[18:57:40] leave the app and come back
+[18:57:53] 2.0.1 native features
+[18:58:05] app shortcuts published (daily, continue)
+[18:58:10] daily shortcut (app running): daily screen opened
+[18:58:21] continue shortcut (cold start): level opened
+[18:58:28] the daily reminder notification is shown
+[18:58:28] the next reminder alarm is set
+[18:58:35] back on the home screen: the game was closed
+[18:58:35] 2.1 play links
+  com.motagames.arrows.dev:
+    ID: 5a8da0db-9fa3-4f76-b4bd-f000bd3a0971
+    Signatures: [8C:A4:D0:EF:DE:44:5D:F9:50:C8:97:4F:B5:AF:0A:F1:F2:A8:66:0C:A9:55:FA:6C:57:7F:89:7D:E8:CE:05:27]
+    Domain verification state:
+      marcio198555.github.io: legacy_failure
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev (has extras) }
+[18:58:46] link with the app closed: level 7 asked once
+[18:58:46] link with the app closed: level 7 on screen
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[18:58:50] link with the app running: level 12 asked once
+[18:58:50] link with the app running: level 12 on screen
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[18:58:53] LINKS PROBLEM: link to a daily challenge: 'link: daily 9' seen 0 time(s) instead of 1
+adb: device offline
+[18:58:57] LINKS PROBLEM: link to a hidden picture: 'link: picture 12' seen 0 time(s) instead of 1
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[18:59:00] unknown code: refused, the game goes on
+[18:59:20] LINKS PROBLEM: a link is never opened a second time (icon, app closed by Android): '\] link: ' seen 4 time(s) instead of 5
+[18:59:20] 2.1 a picture to share
+[18:59:32] the share sheet opened with the picture
+total 56
+-rw------- 1 u0_a209 u0_a209_cache 51309 2026-12-26 18:59 fletch.png
+[18:59:33] the picture was written
+[18:59:35] 2.1 a player who comes from the web version
+[18:59:46] first launch: the game starts at level 7
+[18:59:55] later launches: the browser is not asked again
+[18:59:55] release build: install and start
+[19:00:28] cold start 1: first picture after 1238 ms, running
+[19:00:38] cold start 2: first picture after 1290 ms, running
+[19:00:47] cold start 3: first picture after 1065 ms, running
+[19:00:56] cold start 4: first picture after 1207 ms, running
+[19:01:06] cold start 5: first picture after 1110 ms, running
+[19:01:16] cold start 6: first picture after 1267 ms, running
+[19:01:25] cold start 7: first picture after 1080 ms, running
+[19:01:34] cold start 8: first picture after 1340 ms, running
+[19:01:44] cold start 9: first picture after 1299 ms, running
+[19:01:54] cold start 10: first picture after 1266 ms, running
+[19:02:03] cold start 11: first picture after 1060 ms, running
+[19:02:13] cold start 12: first picture after 1129 ms, running
+[19:02:14] frozen 2 time(s), 2 of them waiting for the emulator to draw
+[19:02:14] levels finished: 18, ad breaks shown: 2, rewarded video shown: yes

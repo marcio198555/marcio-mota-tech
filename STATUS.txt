@@ -1,0 +1,17 @@
+sha=d50bfa867649dd4790f73ef442f84ef5d6ea4c84
+run=51991690107
+started=2026-12-26T18:44:03Z
+game=ok
+android=ok
+published=2026-12-26T18:47:06Z
+emulator_after_ad=failed
+emulator_native=ok
+emulator_links=failed
+emulator=ok
+emulator_levels=18
+emulator_frozen=0
+emulator_waited_for_drawing=2
+emulator_ad_breaks=2
+emulator_video=yes
+emulator_release_build=ok
+published=2026-12-26T19:02:16Z
