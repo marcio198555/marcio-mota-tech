@@ -1,0 +1,180 @@
+<en-US>
+Fletch 3.0, our biggest update ever!
+🎵 Every arrow plays the next notes of a famous song
+🧸 Finish a picture and a 3D toy wakes up, dances and sings: 60 to collect
+🌍 20 worlds in real 3D, each one opens with a little film
+💌 Send a friend a musical card with their name in arrows. Happy New Year!
+✨ New home screen, new map, new icon
+Thank you for playing!
+</en-US>
+<fr-FR>
+Fletch 3.0, notre plus grande mise à jour !
+🎵 Chaque flèche joue la suite d'un air connu
+🧸 Finis une image : un jouet en 3D se réveille, danse et chante. 60 à collectionner
+🌍 20 mondes en vraie 3D, chacun s'ouvre avec un petit film
+💌 Envoie à un ami une carte musicale avec son prénom en flèches. Bonne année !
+✨ Nouvel accueil, nouvelle carte, nouvelle icône
+Merci de jouer avec nous !
+</fr-FR>
+<de-DE>
+Fletch 3.0, unser größtes Update!
+🎵 Jeder Pfeil spielt die nächsten Töne eines bekannten Liedes
+🧸 Bild geschafft? Dann wacht ein 3D-Spielzeug auf, tanzt und singt: 60 zum Sammeln
+🌍 20 Welten in echtem 3D, jede beginnt mit einem kleinen Film
+💌 Schick Freunden eine Musikkarte mit ihrem Namen aus Pfeilen. Frohes neues Jahr!
+✨ Neuer Startbildschirm, neue Karte, neues Symbol
+Danke fürs Spielen!
+</de-DE>
+<es-ES>
+Fletch 3.0, ¡nuestra mayor actualización!
+🎵 Cada flecha toca las siguientes notas de una canción famosa
+🧸 Termina una imagen y un juguete en 3D se despierta, baila y canta: 60 para coleccionar
+🌍 20 mundos en 3D real, cada uno se abre con una pequeña película
+💌 Envía a un amigo una tarjeta musical con su nombre hecho de flechas. ¡Feliz año nuevo!
+✨ Nueva pantalla de inicio, nuevo mapa, nuevo icono
+¡Gracias por jugar!
+</es-ES>
+<pt-PT>
+Fletch 3.0, a nossa maior atualização!
+🎵 Cada seta toca as notas seguintes de uma canção famosa
+🧸 Acaba uma imagem e um brinquedo em 3D acorda, dança e canta: 60 para colecionar
+🌍 20 mundos em 3D verdadeiro, cada um abre com um pequeno filme
+💌 Envia a um amigo um postal musical com o nome dele em setas. Feliz ano novo!
+✨ Novo ecrã inicial, novo mapa, novo ícone
+Obrigado por jogares!
+</pt-PT>
+<it-IT>
+Fletch 3.0, il nostro aggiornamento più grande!
+🎵 Ogni freccia suona le note successive di una canzone famosa
+🧸 Completa un'immagine: un giocattolo in 3D si sveglia, balla e canta. 60 da collezionare
+🌍 20 mondi in vero 3D, ognuno si apre con un piccolo film
+💌 Manda a un amico una cartolina musicale con il suo nome fatto di frecce. Buon anno!
+✨ Nuova schermata iniziale, nuova mappa, nuova icona
+Grazie per giocare con noi!
+</it-IT>
+<nl-NL>
+Fletch 3.0, onze grootste update!
+🎵 Elke pijl speelt de volgende noten van een bekend liedje
+🧸 Maak een plaatje af en een 3D-speeltje wordt wakker, danst en zingt: 60 om te verzamelen
+🌍 20 werelden in echt 3D, elk begint met een filmpje
+💌 Stuur een vriend een muzikale kaart met zijn naam in pijlen. Gelukkig nieuwjaar!
+✨ Nieuw beginscherm, nieuwe kaart, nieuw pictogram
+Bedankt voor het spelen!
+</nl-NL>
+<pl-PL>
+Fletch 3.0, nasza największa aktualizacja!
+🎵 Każda strzałka gra kolejne nuty znanej piosenki
+🧸 Ukończ obrazek, a zabawka 3D obudzi się, zatańczy i zaśpiewa: 60 do zebrania
+🌍 20 światów w prawdziwym 3D, każdy zaczyna się krótkim filmem
+💌 Wyślij znajomemu muzyczną kartkę z imieniem ułożonym ze strzałek. Szczęśliwego Nowego Roku!
+✨ Nowy ekran główny, nowa mapa, nowa ikona
+Dziękujemy, że grasz!
+</pl-PL>
+<ru-RU>
+Fletch 3.0 — наше самое большое обновление!
+🎵 Каждая стрелка играет следующие ноты известной песни
+🧸 Соберите картинку, и 3D-игрушка проснётся, станцует и споёт: всего 60
+🌍 20 миров в настоящем 3D, каждый открывается коротким фильмом
+💌 Отправьте другу музыкальную открытку с его именем из стрелок. С Новым годом!
+✨ Новый главный экран, новая карта, новая иконка
+Спасибо, что играете!
+</ru-RU>
+<uk>
+Fletch 3.0 — наше найбільше оновлення!
+🎵 Кожна стрілка грає наступні ноти відомої пісні
+🧸 Складіть картинку, і 3D-іграшка прокинеться, затанцює й заспіває: усього 60
+🌍 20 світів у справжньому 3D, кожен відкривається коротким фільмом
+💌 Надішліть другові музичну листівку з його іменем зі стрілок. З Новим роком!
+✨ Новий головний екран, нова карта, нова іконка
+Дякуємо, що граєте!
+</uk>
+<tr-TR>
+Fletch 3.0, en büyük güncellememiz!
+🎵 Her ok, ünlü bir şarkının sonraki notalarını çalar
+🧸 Bir resmi bitir: 3D oyuncak uyanır, dans eder ve şarkı söyler. Toplanacak 60 oyuncak
+🌍 Gerçek 3D'de 20 dünya, her biri kısa bir filmle açılır
+💌 Arkadaşına adının oklarla yazıldığı müzikli bir kart gönder. Mutlu yıllar!
+✨ Yeni ana ekran, yeni harita, yeni simge
+Oynadığın için teşekkürler!
+</tr-TR>
+<id>
+Fletch 3.0, pembaruan terbesar kami!
+🎵 Setiap panah memainkan nada berikutnya dari lagu terkenal
+🧸 Selesaikan gambar, lalu mainan 3D bangun, menari, dan bernyanyi: 60 untuk dikoleksi
+🌍 20 dunia dalam 3D sungguhan, masing-masing dibuka dengan film kecil
+💌 Kirim kartu musik kepada teman dengan namanya dari panah. Selamat tahun baru!
+✨ Layar utama baru, peta baru, ikon baru
+Terima kasih sudah bermain!
+</id>
+<vi>
+Fletch 3.0, bản cập nhật lớn nhất!
+🎵 Mỗi mũi tên chơi những nốt tiếp theo của một bài hát nổi tiếng
+🧸 Hoàn thành bức tranh, món đồ chơi 3D sẽ thức dậy, nhảy múa và hát: 60 món để sưu tập
+🌍 20 thế giới 3D thật sự, mỗi thế giới mở ra bằng một đoạn phim nhỏ
+💌 Gửi cho bạn bè tấm thiệp nhạc có tên họ bằng mũi tên. Chúc mừng năm mới!
+✨ Màn hình chính mới, bản đồ mới, biểu tượng mới
+Cảm ơn bạn đã chơi!
+</vi>
+<th>
+Fletch 3.0 อัปเดตครั้งใหญ่ที่สุดของเรา!
+🎵 ลูกศรทุกดอกเล่นโน้ตถัดไปของเพลงดัง
+🧸 ทำภาพให้สำเร็จ ของเล่น 3D จะตื่น เต้น และร้องเพลง สะสมได้ 60 ตัว
+🌍 20 โลกแบบ 3D จริง แต่ละโลกเปิดด้วยหนังสั้น
+💌 ส่งการ์ดดนตรีให้เพื่อน พร้อมชื่อของเขาที่ทำจากลูกศร สวัสดีปีใหม่!
+✨ หน้าหลักใหม่ แผนที่ใหม่ ไอคอนใหม่
+ขอบคุณที่เล่น!
+</th>
+<hi-IN>
+Fletch 3.0, हमारा सबसे बड़ा अपडेट!
+🎵 हर तीर एक मशहूर गाने के अगले सुर बजाता है
+🧸 तस्वीर पूरी करें और एक 3D खिलौना जागकर नाचता-गाता है: इकट्ठा करने के लिए 60
+🌍 असली 3D में 20 दुनिया, हर एक छोटी फ़िल्म से खुलती है
+💌 दोस्त को तीरों से बने उसके नाम वाला म्यूज़िकल कार्ड भेजें। नया साल मुबारक!
+✨ नई होम स्क्रीन, नया मैप, नया आइकन
+खेलने के लिए धन्यवाद!
+</hi-IN>
+<ar>
+Fletch 3.0، أكبر تحديث لنا!
+🎵 كل سهم يعزف النغمات التالية من أغنية مشهورة
+🧸 أكمل الصورة فتستيقظ لعبة ثلاثية الأبعاد وترقص وتغني: 60 لعبة للجمع
+🌍 20 عالمًا ثلاثي الأبعاد، يبدأ كل منها بفيلم قصير
+💌 أرسل إلى صديقك بطاقة موسيقية عليها اسمه بالأسهم. سنة جديدة سعيدة!
+✨ شاشة رئيسية جديدة وخريطة جديدة وأيقونة جديدة
+شكرًا لأنك تلعب!
+</ar>
+<ko-KR>
+Fletch 3.0, 역대 최대 업데이트!
+🎵 화살표마다 유명한 노래의 다음 음을 연주해요
+🧸 그림을 완성하면 3D 장난감이 깨어나 춤추고 노래해요. 모두 60개
+🌍 진짜 3D로 만든 20개의 월드, 짧은 영상과 함께 열려요
+💌 친구 이름을 화살표로 쓴 음악 카드를 보내 보세요. 새해 복 많이 받으세요!
+✨ 새 홈 화면, 새 지도, 새 아이콘
+플레이해 주셔서 감사합니다!
+</ko-KR>
+<ja-JP>
+Fletch 3.0、過去最大のアップデート！
+🎵 矢印を外すたびに、名曲の続きが流れます
+🧸 絵が完成すると3Dのおもちゃが目を覚まし、踊って歌います。全60種類
+🌍 本物の3Dになった20のワールド。それぞれ短いムービーで始まります
+💌 名前を矢印で描いた音楽カードを友だちに送ろう。よいお年を！
+✨ 新しいホーム画面、マップ、アイコン
+遊んでくれてありがとう！
+</ja-JP>
+<zh-CN>
+Fletch 3.0，史上最大更新！
+🎵 每支箭头都会奏出名曲的下一段音符
+🧸 完成一幅图，3D 玩具就会醒来，唱歌跳舞：共 60 个可收集
+🌍 20 个真 3D 世界，每个都以一段小动画开场
+💌 给朋友寄一张音乐贺卡，用箭头拼出 TA 的名字。新年快乐！
+✨ 全新主页、全新地图、全新图标
+感谢你的游玩！
+</zh-CN>
+<zh-TW>
+Fletch 3.0，史上最大更新！
+🎵 每支箭頭都會奏出名曲的下一段音符
+🧸 完成一幅圖，3D 玩具就會醒來，唱歌跳舞：共 60 個可收集
+🌍 20 個真 3D 世界，每個都以一段小動畫開場
+💌 寄一張音樂賀卡給朋友，用箭頭拼出對方的名字。新年快樂！
+✨ 全新主畫面、全新地圖、全新圖示
+感謝你的遊玩！
+</zh-TW>
