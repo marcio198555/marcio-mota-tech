@@ -2,6 +2,7 @@
 // the dialogs, the small moving teaser. Pictures are canvases marked with data-pic; drawThumbs()
 // draws them at a whole number of device pixels per cell, so they stay sharp at any size.
 
+import { still2d } from './back'; // 3.0.1
 import { pageDone, painted, picState, picStars, upcoming, waiting } from './album';
 import { Board } from './board';
 import { clock } from './challenge';
@@ -120,7 +121,7 @@ export function drawThumbs(root: ParentNode): void {
     c.height = p.h * px;
     c.style.width = `${c.width / dpr}px`;
     c.style.height = `${c.height / dpr}px`;
-    const ctx = c.getContext('2d');
+    const ctx = still2d(c); // 3.0.1
     if (!ctx) return;
     const flat = c.dataset.look === 'flat' ? getComputedStyle(c).color : '';
     for (let i = 0; i < p.cells.length; i++) {
@@ -134,7 +135,7 @@ export function drawThumbs(root: ParentNode): void {
         const n = Math.round(box * dpr);
         c.width = c.height = n;
         c.style.width = c.style.height = `${box}px`;
-        const g = c.getContext('2d');
+        const g = still2d(c);
         if (!g) return;
         g.imageSmoothingQuality = 'high';
         g.drawImage(img, 0, 0, n, n);

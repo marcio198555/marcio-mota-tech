@@ -5,6 +5,7 @@
 // The picture is known to sit exactly on the face of the toy (assets/toys/fit.json, tools/toys/fit.py), so the first
 // picture of the film is the board itself. A tap goes straight to the end; calm(): no journey, the toy is simply there.
 
+import { settling } from './back'; // 3.0.1
 import fits from '../assets/toys/fit.json';
 import { calm } from './motion';
 import type { Picture } from './pictures';
@@ -88,7 +89,7 @@ export class WakeUp {
     this.data = this.data?.key === key ? this.data : null;
     if (this.scene?.url !== url) this.scene = null;
     if (!FIT[key]) return;
-    // not in the first second: the board has its own film then
+    // not in the first second: the board has its own film then; 3.0.1: nor while the phone is still putting an ad away
     window.setTimeout(() => {
       if (this.want !== key) return;
       void fetchToyData(key).then((d) => {
@@ -99,7 +100,7 @@ export class WakeUp {
             if (this.want === key) this.scene = s;
           });
       });
-    }, 1200);
+    }, 1200 + settling());
   }
 
   /** The toy of this picture can wake up right now. */

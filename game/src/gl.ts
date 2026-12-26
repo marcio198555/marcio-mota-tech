@@ -17,6 +17,7 @@
 // - the first pictures are timed: a slow chip gets fewer pixels, then flat arrows;
 // - if the app dies twice in a row while the 3D view starts, the next starts do without it.
 
+import { settling } from './back'; // 3.0.1
 import { goLite } from './lite';
 
 const FLOATS = 16;
@@ -372,6 +373,11 @@ export class ClayArrows {
     const t = this.timer;
     if (!t || !gl || !this.prog || gl.isContextLost()) return;
     const ms = performance.now() - t.at;
+    if (settling()) { // 3.0.1: right after an ad the chip has other things to do
+      gl.deleteSync(t.mark);
+      this.timer = null;
+      return;
+    }
     const done = gl.getSyncParameter(t.mark, gl.SYNC_STATUS) === gl.SIGNALED;
     if (!done && ms < 1500) {
       t.looks++;

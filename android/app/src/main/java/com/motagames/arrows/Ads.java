@@ -72,6 +72,10 @@ final class Ads {
     private Runnable closeShowing;
     /** True once the ad asked for has really taken the screen. */
     private boolean covered;
+    /** 3.0.1: the game itself is in front. */
+    private boolean front = true;
+    /** 3.0.1: the closed ad whose answer the game gets once it is in front again. */
+    private Runnable waiting;
 
     Ads(ComponentActivity activity, Listener listener, Handler main) {
         this.activity = activity;
@@ -99,7 +103,32 @@ final class Ads {
 
     /** Called when something else takes the screen: an ad, or another app. */
     void pause() {
+        front = false;
         if (closeShowing != null) covered = true;
+    }
+
+    /**
+     * 3.0.1: the ad says that it is closed. The game goes on when it is really in front again: a board that begins under
+     * the ad loses its entrance, and the phone has enough to do in that moment.
+     */
+    private void ended(Runnable close) {
+        if (front) close.run();
+        else {
+            waiting = close;
+            main.postDelayed(close, 1500); // at the latest
+        }
+    }
+
+    /** 3.0.1: an ad has the screen, or is about to. */
+    boolean showing() {
+        return closeShowing != null;
+    }
+
+    /** 3.0.1: the next ad is fetched later: loading it takes the breath of a small phone just when the player is back. */
+    private void loadLater(Runnable load, long ms) {
+        main.postDelayed(() -> {
+            if (!stopped) load.run();
+        }, ms);
     }
 
     /**
@@ -119,6 +148,10 @@ final class Ads {
 
     /** Called each time the game comes back to the front. */
     void resume() {
+        front = true; // 3.0.1
+        final Runnable next = waiting;
+        waiting = null;
+        if (next != null) main.postDelayed(next, 60);
         if (consent != null && !started.get() && !stopped && !asking) {
             consentFailures = 0;
             requestConsent();
@@ -316,7 +349,7 @@ final class Ads {
                 if (closeShowing != this) return; // already ended
                 closeShowing = null;
                 listener.interstitialDone();
-                loadInterstitial();
+                loadLater(Ads.this::loadInterstitial, 20000);
             }
         };
         closeShowing = close;
@@ -329,7 +362,7 @@ final class Ads {
 
             @Override
             public void onAdDismissedFullScreenContent() {
-                ui(close);
+                ui(() -> ended(close));
             }
 
             @Override
@@ -393,7 +426,7 @@ final class Ads {
                 if (closeShowing != this) return; // already ended
                 closeShowing = null;
                 listener.rewardedDone(earned.get());
-                loadRewarded();
+                loadLater(Ads.this::loadRewarded, 7000);
             }
         };
         closeShowing = close;
@@ -406,7 +439,7 @@ final class Ads {
 
             @Override
             public void onAdDismissedFullScreenContent() {
-                ui(close);
+                ui(() -> ended(close));
             }
 
             @Override

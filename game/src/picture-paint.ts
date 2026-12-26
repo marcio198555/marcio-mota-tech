@@ -5,6 +5,7 @@
 // BoardView owns one of these for a picture board and calls draw() before the arrows and
 // over() after them. No object is created per frame: all state sits in typed arrays.
 
+import { still2d } from './back'; // 3.0.1
 import { hdImage, hdReady } from './hd';
 import { calm } from './motion';
 import type { Picture } from './pictures';
@@ -74,7 +75,7 @@ export function pixelImage(p: Picture, flat?: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = p.w;
   c.height = p.h;
-  const ctx = c.getContext('2d');
+  const ctx = still2d(c); // 3.0.1
   if (ctx) {
     for (let i = 0; i < p.cells.length; i++) {
       const k = p.cells[i];
@@ -619,7 +620,7 @@ export class PicturePaint {
     if (!this.halo) {
       const c = document.createElement('canvas');
       c.width = c.height = 128;
-      const g = c.getContext('2d');
+      const g = still2d(c); // 3.0.1
       if (g) {
         const grad = g.createRadialGradient(64, 64, 8, 64, 64, 64);
         const m = parseInt(this.pic.main.slice(1), 16);

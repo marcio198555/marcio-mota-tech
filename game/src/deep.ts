@@ -3,6 +3,7 @@
 // little stage. Without a sensor (or on a computer) it sways softly for a while after the screen opens, and then
 // rests: nothing is drawn as long as nothing moves.
 
+import { whenBack } from './back'; // 3.0.1
 import { DEEP } from './films-list';
 import { lite } from './lite';
 import { calm } from './motion';
@@ -26,6 +27,9 @@ class Deep {
   private gl: WebGLRenderingContext | null;
   private u: WebGLUniformLocation | null = null;
   private url = '';
+  private dist = '';
+  /** The program is there. */
+  private built = false;
   private ok = false;
   private raf = 0;
   private x = 0;
@@ -44,8 +48,21 @@ class Deep {
     this.gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     c.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      this.ok = false;
+      this.ok = this.built = false;
       c.classList.remove('on');
+      c.hidden = true; // 3.0.1: the plain picture under it, at once
+    });
+    // 3.0.1: the memory is back (after an ad, for example): program and pictures again. Without this the home screen
+    // had a black landscape until the next start.
+    c.addEventListener('webglcontextrestored', () => {
+      if (!this.gl) return;
+      this.setup(this.gl);
+      const home = () => !!c.parentElement?.classList.contains('at-home');
+      if (!this.url || !home()) return;
+      void this.show(this.url, this.dist).then((ok) => c.classList.toggle('on', ok && home()));
+    });
+    whenBack(() => {
+      if (this.ok && c.classList.contains('on')) this.draw(); // its last picture may be gone
     });
     if (this.gl) this.setup(this.gl);
     window.addEventListener('deviceorientation', (e) => this.felt(e), { passive: true });
@@ -72,6 +89,7 @@ class Deep {
     gl.uniform1i(gl.getUniformLocation(p, 'a'), 0);
     gl.uniform1i(gl.getUniformLocation(p, 'd'), 1);
     this.u = gl.getUniformLocation(p, 's');
+    this.built = true;
   }
 
   /** Shows picture and distances of one landscape; false when this phone cannot. */
@@ -79,7 +97,9 @@ class Deep {
     if (!this.gl) return false;
     if (this.url === url && this.ok) return this.wake(), true;
     this.url = url;
+    this.dist = dist;
     this.ok = false;
+    if (!this.built) return false; // 3.0.1: it comes back by itself
     const load = async (u: string) => {
       const i = new Image();
       i.decoding = 'async';
@@ -90,7 +110,7 @@ class Deep {
     try {
       const [a, d] = await Promise.all([load(url), load(dist)]);
       const gl = this.gl;
-      if (this.url !== url || gl.isContextLost()) return false;
+      if (this.url !== url || !this.built || gl.isContextLost()) return false;
       [a, d].forEach((im, i) => {
         gl.activeTexture(i ? gl.TEXTURE1 : gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -100,6 +120,7 @@ class Deep {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
       });
       this.ok = true;
+      this.canvas.hidden = false;
       this.x = this.y = 0;
       this.draw();
       this.wake();

@@ -97,6 +97,15 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private final AtomicBoolean sharing = new AtomicBoolean(false);
     /** Calls into the page made before it finished loading. */
     private final List<String> queuedJs = new ArrayList<>();
+    /** 3.0.1: the game is in front (no ad, no other app over it). */
+    private boolean front;
+    /** 3.0.1: the system has ended the page's process. */
+    private boolean pageGone;
+    /** 3.0.1: it happened during an ad, so the player was between two boards. */
+    private boolean goneInAd;
+    /** 3.0.1: the new activity after such an end opens the board of the player. */
+    private static boolean goOn;
+    private static long lastGone = -60001;
     private Updates updates;
     private ActivityResultLauncher<String> notificationPermission;
     /** The player said yes but notifications are off in the phone settings. */
@@ -127,15 +136,19 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         // The page draws under the status and navigation bars. Their sizes are
         // handed to it so that buttons never sit under a bar or a camera cut-out.
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets bars = insets.getInsets(
+            // 3.0.1: an ad in full screen hides the bars for a moment: the game under it keeps its places, so that nothing
+            // jumps when the player comes back.
+            Insets bars = insets.getInsetsIgnoringVisibility(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             float d = getResources().getDisplayMetrics().density;
-            insetsJs = String.format(Locale.US,
+            String now = String.format(Locale.US,
                     "(function(){var s=document.documentElement.style;"
                             + "s.setProperty('--sat','%.1fpx');s.setProperty('--sab','%.1fpx');"
                             + "s.setProperty('--sal','%.1fpx');s.setProperty('--sar','%.1fpx');"
                             + "window.dispatchEvent(new Event('resize'));})()",
                     bars.top / d, bars.bottom / d, bars.left / d, bars.right / d);
+            if (now.equals(insetsJs)) return WindowInsetsCompat.CONSUMED; // 3.0.1
+            insetsJs = now;
             if (pageReady) js(insetsJs);
             return WindowInsetsCompat.CONSUMED;
         });
@@ -164,6 +177,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         getOnBackPressedDispatcher().addCallback(this, backCallback);
 
         if (savedInstanceState == null) takeOpen(getIntent());
+        else if (goOn) pendingOpen.set("continue"); // 3.0.1: see startAgain()
+        goOn = false;
         if (BuildConfig.DEBUG && savedInstanceState == null && getIntent() != null
                 && getIntent().getBooleanExtra("reminder_test", false)) {
             // Test builds only (emulator test): reminder on, and shown once right away.
@@ -555,7 +570,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 // The system killed the page's process (low memory): start again cleanly.
-                recreate();
+                Log.w(TAG, "page: its process is gone, " + (front ? "starting again" : "starts again when the player is back"));
+                pageReady = false;
+                pageGone = true;
+                goneInAd = ads.showing();
+                root.setBackgroundResource(R.drawable.start);
+                root.removeView(web);
+                // 3.0.1: not under an ad: there is no memory for it, and the ad would be disturbed. onResume() does it then.
+                if (front) startAgain();
                 return true;
             }
         });
@@ -584,7 +606,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     }
 
     private void js(String code) {
-        if (web != null) web.evaluateJavascript(code, null);
+        if (web != null && !pageGone) web.evaluateJavascript(code, null);
     }
 
     private void openExternal(String url) {
@@ -704,8 +726,20 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     // ---- lifecycle ----
 
+    /** 3.0.1: the page's process is gone: a new page. */
+    private void startAgain() {
+        if (!pageGone || isFinishing() || isDestroyed()) return;
+        pageGone = false;
+        long now = SystemClock.elapsedRealtime();
+        // After an ad the next board opens; the second time within a minute it is the home screen, as at any other time.
+        goOn = goneInAd && now - lastGone > 60000;
+        lastGone = now;
+        main.post(this::recreate);
+    }
+
     @Override
     protected void onPause() {
+        front = false; // 3.0.1
         Reminder.gameVisible = false;
         if (pageReady) js("window.__fletch&&window.__fletch.pause()");
         if (ads != null) ads.pause();
@@ -718,6 +752,11 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     @Override
     protected void onResume() {
         super.onResume();
+        front = true; // 3.0.1
+        if (pageGone) {
+            startAgain();
+            return;
+        }
         web.onResume();
         if (ads != null) ads.resume();
         if (pageReady) js("window.__fletch&&window.__fletch.resume()");

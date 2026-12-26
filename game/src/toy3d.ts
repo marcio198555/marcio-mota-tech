@@ -750,8 +750,8 @@ export class ToyStage {
       this.onLost(false);
     });
     canvas.addEventListener('webglcontextrestored', () => {
-      this.state = 'new';
-      this.build();
+      this.state = 'new'; // 3.0.1: compiled when a toy is needed, not in the moment the player comes back
+      this.soft = this.strip = null;
       this.onLost(true);
     });
     this.build();
@@ -772,6 +772,7 @@ export class ToyStage {
 
   /** Everything is compiled: it can draw. `wait`: do not come back before. */
   ready(wait = false): boolean {
+    if (this.state === 'new') this.build();
     if (this.state !== 'building') return this.state === 'ready';
     const gl = this.gl;
     const all = [this.toy, this.room, this.shade, this.bits, this.land];

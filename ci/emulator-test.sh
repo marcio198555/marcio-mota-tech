@@ -141,6 +141,66 @@ else
   shot video-none
 fi
 
+# ---- 2b. 3.0.1: back from an ad while the phone is short of memory -------------
+# First the phone asks every part of the app to give memory back during the ad; then, a second time, it ends the page's
+# process, as phones with little memory do. Both times the player must find the game again, not an empty screen.
+after=ok
+afail() {
+  after=failed
+  log "BACK FROM AN AD, PROBLEM: $*"
+}
+wait_ad() {
+  local n
+  for n in $(seq 1 25); do
+    sleep 3
+    on_ad && return 0
+  done
+  return 1
+}
+page_pid() { adb shell ps -A -o PID,NAME 2>/dev/null | tr -d '\r' | grep -i 'webview:sandboxed_process\|webview.*sandboxed' | awk '{print $1}'; }
+adb root >/dev/null 2>&1
+sleep 3
+command adb wait-for-device
+for round in trim gone; do
+  log "back from an ad: $round"
+  adb shell am force-stop "$PKG"
+  sleep 1
+  adb shell "am start -W -n $PKG/$ACT --es q 'debug&video=5'" >/dev/null 2>&1
+  if ! wait_ad; then
+    log "no video appeared for this round ($round)"
+    [ "$after" = ok ] && after=noad
+    continue
+  fi
+  sleep 3
+  shot "after-$round-0-ad"
+  if [ "$round" = trim ]; then
+    adb shell am send-trim-memory "$PKG" RUNNING_CRITICAL 2>&1 | tee -a "$OUT/steps.txt"
+  else
+    pids="$(page_pid | xargs)"
+    log "page processes: ${pids:-none}"
+    [ -n "$pids" ] && adb shell kill -9 $pids
+  fi
+  sleep 25
+  close_ad || afail "the ad could not be closed ($round)"
+  for i in 1 2 3 4 5 6; do shot "after-$round-$i"; done
+  sleep 6
+  shot "after-$round-7-later"
+  stop_if_gone "back from an ad"
+  alive || afail "the app is not running any more ($round)"
+  on_ad && afail "the ad is still there ($round)"
+  if [ "$round" = gone ]; then
+    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.after.txt"
+    if grep -q "page: its process is gone" "$OUT/.after.txt"; then
+      grep "its process is gone" "$OUT/.after.txt" | tail -2 | tee -a "$OUT/steps.txt"
+      grep -q "open from outside: continue" "$OUT/.after.txt" && log "the game started again with the board of the player" || afail "the game did not go on with its board"
+    else
+      log "the page's process was not ended here: nothing to see"
+    fi
+  fi
+done
+log "back from an ad: $after"
+echo "emulator_after_ad=$after" >> "$OUT_ROOT/STATUS.txt"
+
 # ---- 3. leave, come back, back button ---------------------------------------
 log "leave the app and come back"
 adb shell input keyevent 3

@@ -18,6 +18,7 @@ jobs:
       matrix:
         t:
           - e2e.py
+          - e2e_back.py
           - e2e_cards.py
           - e2e_flow.py
           - e2e_gpu.py

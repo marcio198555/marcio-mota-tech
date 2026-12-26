@@ -5,6 +5,7 @@
 // leaves, its memory goes too. Without WebGL 2 (or if the app died twice while a toy was starting) toysWork() is false
 // and the game shows its pictures as before.
 
+import { settling } from './back'; // 3.0.1
 import { goLite, lite } from './lite';
 import { calm } from './motion';
 import { canUnpack, loadToy, toyInfo } from './toy-data';
@@ -348,7 +349,7 @@ export class ToyShow {
 
   /** A phone that cannot follow gets fewer pixels. */
   private measure(dt: number): void {
-    if (this.seen < 8) return;
+    if (this.seen < 8 || settling()) return; // 3.0.1
     this.slow += dt > 25 ? 1 : -0.6;
     if (this.slow < 0) this.slow = 0;
     if (this.slow < 14) return;

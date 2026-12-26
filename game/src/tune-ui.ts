@@ -4,6 +4,7 @@
 // until the end (it would give the picture away): then it stands small in the dialog. In the album a touch on a painted
 // picture makes it sing.
 
+import { onLost2d } from './back'; // 3.0.1
 import { throatOf } from './clayvoice';
 import { t } from './i18n';
 import { dprUpTo } from './lite';
@@ -29,6 +30,7 @@ export class NoteRow {
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d');
+    onLost2d(canvas, () => this.draw()); // 3.0.1
   }
 
   /** A board begins (null: without a tune). `done`: arrows that are gone already, their notes in `color`. */

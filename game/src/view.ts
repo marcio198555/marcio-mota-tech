@@ -1,6 +1,7 @@
 // Draws the board on a canvas and turns touches into taps on arrows.
 // The canvas is only redrawn while something moves, to spare the battery.
 
+import { onLost2d, settling, whenBack } from './back'; // 3.0.1
 import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
 import { DX, DY } from './types';
@@ -311,13 +312,21 @@ export class BoardView {
         this.invalidate();
       };
       clay.onSlow = () => this.lighter(true);
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) return;
+      whenBack(() => {
         clay.again();
         this.stillSign = '';
         this.invalidate();
       });
     }
+    // 3.0.1: the phone had taken the memory of a canvas away: all of it again, the kept plate too
+    const empty = () => {
+      this.plateImg = null;
+      this.stillSign = '';
+      this.clay?.again();
+      this.invalidate();
+    };
+    onLost2d(canvas, empty);
+    if (under) onLost2d(under, empty);
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     canvas.addEventListener('pointermove', (e) => this.move(e));
     canvas.addEventListener('pointerup', (e) => this.up(e));
@@ -1094,7 +1103,7 @@ export class BoardView {
     if (!clay || clay.keep) return;
     const dt = now - this.paceT;
     this.paceT = moving ? now : 0;
-    if (!moving || dt <= 0 || dt > 1500) return;
+    if (!moving || dt <= 0 || dt > 1500 || settling()) return; // 3.0.1: a phone that puts an ad away is not a slow one
     this.paceSum += Math.min(dt, 400);
     if (++this.paceN < (this.paceSum > 1600 ? 10 : 50)) return;
     const mean = this.paceSum / this.paceN;
@@ -1533,6 +1542,12 @@ export class BoardView {
       img.height = Math.ceil((lvl.h * this.cell + 2 * pad) * k);
       const g = img.getContext('2d');
       if (!g) return;
+      if (img !== this.plateImg) onLost2d(img, () => { // 3.0.1
+        if (this.plateImg !== img) return;
+        this.plateImg = null;
+        this.stillSign = '';
+        this.invalidate();
+      });
       const p = new Path2D();
       for (const c of this.dots) p.rect(pad + (c % lvl.w) * this.cell, pad + Math.floor(c / lvl.w) * this.cell, this.cell, this.cell);
       const shape = (grow: number, tone: string) => {

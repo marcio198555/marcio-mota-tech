@@ -2,6 +2,7 @@
 // for the light winter snow. At most `max` shapes, ~30 images a second, nothing
 // runs when calm() is on, when the screen is hidden or when the layer is off.
 
+import { onLost2d } from './back'; // 3.0.1
 import { dprUpTo, lite } from './lite'; // 2.1
 import { calm } from './motion';
 import type { Motif } from './worlds';
@@ -240,6 +241,7 @@ export class Fx {
     private readonly alpha = 0.5,
   ) {
     this.ctx = canvas.getContext('2d');
+    onLost2d(canvas, () => painted.clear()); // 3.0.1: the kept pictures may be empty too
     this.x = new Float32Array(max);
     this.y = new Float32Array(max);
     this.vx = new Float32Array(max);
@@ -371,10 +373,11 @@ export class Fx {
   private draw(): void {
     const c = this.ctx;
     if (!c) return;
+    const k = c.canvas.width / this.w;
+    c.setTransform(k, 0, 0, k, 0, 0); // 3.0.1: a canvas that comes back empty has forgotten its scale
     c.clearRect(0, 0, this.w, this.h);
     const m = this.motif;
     const kind = KIND[m];
-    const k = c.canvas.width / this.w;
     for (let i = 0; i < this.n; i++) {
       const d = this.far[i];
       let a = this.alpha * PALE[d];

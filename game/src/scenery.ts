@@ -2,6 +2,7 @@
 // files next to the page (assets/worlds/<id>.webp, <id>-day.webp for the light theme), loaded when a world
 // is shown; without them its colours stay.
 
+import { still2d } from './back'; // 3.0.1
 import { deepen, flatten } from './deep'; // 3.0
 import { FINE } from './films-list';
 import { lite } from './lite';
@@ -92,7 +93,7 @@ export function softScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
     mid.width = 240;
     mid.height = 480;
     const m = mid.getContext('2d');
-    const g = canvas.getContext('2d');
+    const g = still2d(canvas); // 3.0.1
     if (!m || !g) return;
     m.imageSmoothingQuality = g.imageSmoothingQuality = 'high';
     m.drawImage(big, 0, 0, 240, 480);
@@ -158,7 +159,7 @@ function small(box: HTMLElement, img: HTMLImageElement, url: string): void {
   big.decoding = 'async';
   big.onload = () => {
     if (canvas.dataset.url !== url) return;
-    canvas.getContext('2d')?.drawImage(big, 0, 0, canvas.width, canvas.height);
+    still2d(canvas)?.drawImage(big, 0, 0, canvas.width, canvas.height);
     canvas.classList.add('on');
     landed();
   };
