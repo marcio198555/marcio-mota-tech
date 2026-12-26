@@ -22,6 +22,21 @@ function boxDemo(host: HTMLElement): void {
   let at = Math.max(0, Number(q.get('box')) - 1 || 0);
   let page: { close(): void } | null = null;
   window.addEventListener('pointerdown', () => sfx.unlock(), true);
+  // How smooth it runs on the phone at hand: told at the end, for a picture of the screen.
+  const steps: number[] = [];
+  let last = 0;
+  const tick = (now: number) => {
+    if (last && now - last < 500 && !document.hidden) steps.push(now - last);
+    last = now;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  const smooth = (): string => {
+    const s = steps.slice(60).sort((a, b) => a - b);
+    if (s.length < 120) return '';
+    const mean = s.reduce((a, b) => a + b, 0) / s.length;
+    return `${Math.round(1000 / mean)} · ${Math.round(1000 / s[Math.floor(s.length * 0.95)])} images/s`;
+  };
   const show = async () => {
     page?.close();
     if (at >= TRY.length) {
@@ -32,6 +47,10 @@ function boxDemo(host: HTMLElement): void {
       page = home;
       (window as unknown as { __box: unknown }).__box = home;
       await home.open();
+      const note = document.createElement('div');
+      note.className = 'box-note';
+      note.textContent = smooth();
+      home.root.append(note);
       return;
     }
     const box = new BoxScreen(
@@ -50,7 +69,7 @@ function boxDemo(host: HTMLElement): void {
     );
     page = box;
     (window as unknown as { __box: unknown }).__box = box;
-    if (!(await box.open())) box.root.append('no WebGL 2 here');
+    if (!(await box.open())) box.root.append('Ce téléphone ne montre pas la 3D ici (WebGL 2).');
   };
   void show();
 }

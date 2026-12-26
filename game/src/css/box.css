@@ -190,3 +190,11 @@
   .box-ask, .box-names, .box-tip.on, .box-stars i.got, .box-name.no { animation: none; transition: none; }
   .box-tip.on { opacity: 1; }
 }
+.box-note {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 6px;
+  font-size: 0.8rem;
+  color: rgba(20, 40, 20, 0.7);
+}
