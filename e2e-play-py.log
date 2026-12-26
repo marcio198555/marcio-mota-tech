@@ -1,0 +1,42 @@
+padlocks and keys
+  ok   level 21 opens the padlock tutorial card
+  ok   the card has a drawing
+  ok   the card closes and is remembered
+  ok   level 21 has exactly one padlock pair
+  ok   the padlock is shut and its key is not locked
+  ok   a padlocked arrow with a clear way exists at the start
+  ok   tapping the padlocked arrow early costs a heart and it stays
+  ok   it shakes (padlock wiggle, key glow)
+  ok   when the key arrow leaves, the padlock opens
+  ok   the key flies to the padlock (animation running)
+  ok   the level is cleared by following the hints
+mystery arrows
+  ok   level 41 opens the mystery tutorial card
+  ok   mystery arrows are hidden at the start
+  ok   tapping a hidden arrow costs nothing and does nothing
+  ok   every arrow that can leave is revealed
+  ok   mystery arrows flip over when a neighbour cell empties
+  ok   no mistake along the whole level
+bombs
+  ok   level 61 opens the bomb tutorial card
+  ok   every exit of another arrow lowers the bomb count
+  ok   at zero with the bomb on the board, the bomb goes off
+  ok   the "bomb went off" dialog opens
+  ok   the dialog offers Retry
+  ok   the dialog offers a video for +5 moves when one is ready
+  ok   Retry restarts the board with the full count
+  ok   following the hints defuses the bomb and clears the board
+zen mode
+  ok   zen: the bomb never explodes
+  ok   zen: the count goes back to its start at zero
+calm mode
+  ok   calm: the padlock opens at once, with no flying key
+special arrows off
+  ok   special off: level 21 is classic, with no card
+  ok   special off: level 41 is classic, with no card
+  ok   special off: level 61 is classic, with no card
+  ok   special off: level 70 is classic, with no card
+  ok   no console errors
+
+33 passed, 0 failed
+exit 0  e2e_play.py  18:43:21

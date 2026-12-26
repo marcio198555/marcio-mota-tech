@@ -1,0 +1,73 @@
+world map
+  ok   the map shows 20 worlds
+  ok   three worlds are open at level 45
+  ok   the current world is highlighted
+  ok   a world card shows levels and stars
+  ok   a world shows its 20 level tiles
+  ok   world 2 starts at level 21
+  ok   a world tile starts the right level
+  ok   levels not reached yet look locked
+  ok   back from a world returns to the map
+  ok   back from the map returns home
+backdrop
+  ok   the landscape of the world stands behind the home screen
+  ok   the backdrop shows behind the board
+  ok   the backdrop moves
+  ok   at most 24 particles
+  ok   another world, another backdrop
+  ok   effects off: still gradient, nothing moves
+  ok   effects on again: moves
+  ok   stopped when the app is hidden
+  ok   resumes when shown again
+  ok   phone reduced motion: backdrop is still
+  ok   moving backdrop off back on the home screen
+home
+  ok   hero card: world, progress and level
+  ok   home fits 320x568
+  ok   home fits 360x640
+  ok   home fits 390x844
+  ok   home fits 412x915
+  ok   home fits 800x1280
+  ok   Play starts the current level
+  ok   the Map button opens the map
+settings switches
+  ok   special arrows has a one-line explanation
+  ok   special switch turns off
+  ok   effects switch turns off
+  ok   praise switch turns off
+  ok   switches are saved
+  ok   switches turn on again
+combo
+  ok   a combo of 3+ shows "Combo ×N" (Combo ×4)
+  ok   the combo note sits above the board
+  ok   praise off: no combo text
+daily share
+  ok   the daily win dialog shows
+       Fletch 🏹 Daily challenge #360 | ⭐⭐⭐ ❤️❤️❤️ ⏱ 0:06 | 🔥 5 days in a row | Can you beat me? Play right now, nothing to install 👉 https://marcio198555.github.io/play/?c=D360-3-6
+  ok   share text has title, stars, hearts, time
+  ok   share text has the streak and ends with the play link
+  ok   texts follow the language (French)
+winter snow
+  ok   no event: no ribbon, no snow
+  ok   the winter ribbon shows on home
+  ok   light snow falls (40 flakes at most)
+  ok   snow on the map too
+  ok   no snow while playing
+  ok   calm: no snow
+  ok   snow stops when the app is hidden
+missions
+  ok   home shows the missions card 0/3
+  ok   missions follow the game (arrows 3, combo 3)
+  ok   a finished mission shows a note above the board
+  ok   home shows 3/3 with a dot
+  ok   the panel lists the three missions with Claim buttons
+  ok   claiming gives 3 hints + 2 bonus (hints: 5)
+  ok   a mission cannot be claimed twice
+  ok   the dot goes away after claiming
+  ok   a new day brings new missions
+old save
+  ok   an old save keeps its progress
+  ok   no console errors
+
+60 passed, 0 failed
+exit 0  e2e_journey.py  18:42:53

@@ -1,0 +1,80 @@
+home
+  ok   the very first launch opens the heart
+  ok   home screen shows the play button
+  ok   French is picked from the phone language
+  ok   play starts level 1
+  ok   level 1 shows the how-to tip
+  ok   level 1 highlights a free arrow
+level 1 by touch
+  ok   every touch on a free arrow removes it (head and tail)
+  ok   no dialog: level 2 comes by itself
+  ok   three stars without mistakes, in the top bar
+  ok   level 2 is unlocked
+blocked arrow
+  ok   level 2 has a blocked arrow
+  ok   touching a blocked arrow costs one heart
+  ok   the blocked arrow stays on the board
+  ok   the blocked tip is shown once
+path preview (press and hold)
+  ok   a short press shows no path yet
+  ok   holding a blocked arrow shows its path
+  ok   the game remembers the player knows the hold gesture
+  ok   sliding the held finger moves the preview to another arrow
+  ok   lifting the finger hides the path
+  ok   looking never fires an arrow and never costs a heart
+  ok   a finger that moves right away is not a hold
+  ok   a moving finger fires nothing
+forgiving touch
+  ok   a touch between a free and a blocked arrow picks the free one
+running out of hearts
+  ok   no hearts left opens the dialog
+  ok   dialog offers a video and a retry
+  ok   demo notice shows where the video ad plays
+  ok   video gives all the hearts back
+hints
+  ok   badge counts the free hint of the level
+  ok   hint points at an arrow that can leave
+  ok   free hint is used up
+  ok   no hints left opens the offer
+  ok   video gives two hints and uses one at once
+ad break between levels
+  ok   level 4 can be finished
+  ok   ad break notice shows between two levels
+  ok   level 5 starts after the break
+  ok   ad counter is reset
+  ok   level 3 can be finished
+  ok   no second ad break right after the first
+  ok   level 3 once more
+  ok   no ad in the first eight wins
+zoom
+  ok   wheel or pinch zooms the board
+  ok   touches still land on the right arrow when zoomed
+  ok   fit button resets the zoom
+back and persistence
+  ok   back returns to the home screen
+  ok   progress survives closing the game
+daily challenge
+  ok   daily screen opens
+  ok   daily board starts
+  ok   daily win is recorded with a streak of 1
+  ok   home shows the daily challenge as done
+settings
+  ok   language switches at once
+  ok   theme switches to day
+  ok   how to play lists six rules
+  ok   back closes a dialog
+  ok   erase resets progress but keeps settings
+levels list
+  ok   world map shows the two unlocked worlds at level 40
+  ok   world shows its 20 level tiles
+  ok   a finished level can be replayed
+small and wide screens
+  ok   big board fits between the bars at 320x568
+  ok   big board fits between the bars at 360x640
+  ok   big board fits between the bars at 412x915
+  ok   big board fits between the bars at 800x1280
+  ok   big board fits between the bars at 915x412
+  ok   no console error
+
+63 passed, 0 failed
+exit 0  e2e.py  18:43:02

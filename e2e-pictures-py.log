@@ -1,0 +1,139 @@
+first minute of a new player
+  ok   first launch: the heart is on screen at once (224 ms)
+  ok   the guide is a line of text, no dialog
+  ok   a hand shows where to tap
+  ok   two touches free two arrows, then the hand goes away
+  ok   and they have painted already
+  ok   home of a beginner: play, daily challenge, pictures with a gold dot
+  ok   no ribbon and no snow yet
+  ok   the heart goes on where it was, without any explanation
+  ok   the title says "Picture 1", nothing about what it is
+  ok   the finished picture has its dialog, and level 1 comes next
+  ok   level 1
+  ok   level 2
+  ok   level 3
+  ok   after level 4 the second picture comes by itself, with a button to leave it for later
+  ok   and that button goes on with level 5
+a beginner of 2.1
+  ok   a save goes home, never back to the start
+  ok   the heart comes after the next level, without a word
+  ok   "Later" goes on with level 3
+  ok   nothing insists after the next level
+  ok   the pictures card opens the album
+  ok   the first picture starts at once: its first arrow explains it
+painting
+  ok   at the start every tile is grey: ['#323959', '#333A5A', '#333A5B', '#3B4265', '#3D4468']
+  ok   nothing is painted yet
+  ok   arrows are ivory
+  ok   a blocked arrow costs a heart and paints nothing
+  ok   the arrow leaves its 11 tiles painted in the right colours
+  ok   and no other tile
+  ok   the board rests between two moves (30 frames)
+  ok   half painted (0.50)
+  ok   a hint shows an arrow that can leave
+  ok   left halfway, it goes on where it was, with its hearts
+  ok   starting over asks first
+  ok   and "keep playing" changes nothing
+  ok   restart: grey again
+the win
+  ok   the picture is saved before the finale is over
+  ok   the whole picture is there (10 of 10 points)
+  ok   the dialog names the picture: A heart! |  | ♪ Twinkle, twinkle |  | Time: 0:01 |  | Page 1 | 1/6 | 🏆 Trophy won: First h
+  ok   and shows it
+  ok   no picture waits: next is the level (['Level 4', 'Challenge a friend', 'Send the toy', 'Album'])
+  ok   it counts for the ad breaks like a level, and for nothing else
+  ok   time kept, first trophy won
+  ok   sharing keeps the dialog open
+  ok   the card is a 1080x1350 picture of 178 kB
+  ok   with a link to the same picture: A picture is hiding under the arrows. Can you guess it? 👉 https://marcio198555.github.io/play/?c=P1-3-1
+  ok   then the levels go on
+new pictures come with the levels
+  ok   who left a picture out is only pointed at the new one, in the top bar
+  ok   its button starts the first picture that waits, and never an ad before a picture
+  ok   picture 5 still waits: "Next picture"
+  ok   never an ad right after a picture
+during the finale
+  ok   a tap on the finished picture goes straight to the dialog
+  ok   leaving during the finale keeps the win
+  ok   and no late dialog comes over the home screen
+mistakes
+  ok   three mistakes: out of hearts, as on a level
+  ok   one mistake: two stars, the best result stays
+rating request
+  ok   not after the second picture
+  ok   not after a picture with a mistake
+  ok   once, after a picture without a mistake
+  ok   not again with the next one
+  ok   a second time after the tenth
+  ok   never a third time
+a finished page
+  ok   the sixth picture: its dialog also celebrates the page, with all six
+  ok   three hints
+  ok   the celebration comes only once: A rocket! /  / ♪ William Tell Overture
+album
+  ok   painted, open and locked cards: {'done': 3, 'open': 6, 'locked': 51}
+  ok   the three latest are marked as new
+  ok   ten pages with their count: ['Page 1 3/6', 'Page 2 0/6', 'Page 3 0/6']
+  ok   an open picture keeps its secret
+  ok   a locked one says when it opens
+  ok   a painted one opens big: A heart | ♪ Twinkle, twinkle |  | Best time: 0:41 |  | Play again | Challenge a 
+  ok   and can be shared with its best time
+  ok   or played again
+  ok   seen once, a card is no longer new
+  ok   an open one starts
+  ok   the album does not keep the phone busy (0 frames)
+  ok   a full album
+  ok   the home card shows 60/60, no dot
+a friend's picture
+  ok   a picture from a friend can be played at any level
+  ok   the line at the top tells the score to beat
+  ok   the result against the friend, with the picture on top: Challenge won! |  | ♪ Can-can |  | You beat your friend 🏆 | You: ★★★ · 1:06 | Friend: ★★★ · 1:12 | 🎁 Added to 
+  ok   it stays in the album
+  ok   the answer to the friend is the picture card
+  ok   a number without a picture only says so
+  ok   the gift is in the album, the heart is open from the start, the others wait for their level
+a player of 2.0.1
+  ok   the game opens on the home screen with everything they had, and the pictures
+  ok   day and night follow the clock from now on (only who had chosen the day keeps it)
+  ok   nothing of the save is lost
+  ok   pictures are waiting for them
+  ok   their next win points at the pictures, in the top bar
+  ok   told only once
+  ok   even a beginner from 2.0.1 keeps the whole home screen
+home grows
+  ok   level 1: play daily pictures
+  ok   level 2: play daily pictures
+  ok   level 3: play daily pictures rush levels trophies stats
+  ok   level 6: play daily pictures rush missions levels trophies stats
+  ok   level 20: play daily pictures rush missions levels trophies stats
+  ok   level 60: play daily pictures rush missions levels trophies stats
+  ok   play, then daily and pictures, then Blitz and missions, then the map
+  ok   the land of the world stands on the upper edge of the cards [428, 428.109375, 442]
+settings, statistics, trophies
+  ok   credits in the settings
+  ok   pictures in the statistics
+  ok   picture trophies with their progress
+calm mode
+  ok   home: nothing moves
+  ok   tiles take their colour at once
+  ok   the board is still
+  ok   the finished picture and its dialog come without a show
+light theme
+  ok   dark arrows on light tiles
+  ok   the same win
+share texts
+  ok   en: A picture is hiding under the arrows. Can you guess it? 👉 https://marcio198555.github.io/play/?c=P8-2-95
+  ok   fr: Une image se cache sous les flèches. Tu devines ? 👉 https://marcio198555.github.io/play/?c=P8-2-95
+  ok   pt: Há uma imagem escondida debaixo das setas. Adivinhas qual é? 👉 https://marcio198555.github.io/play/?c=P8-2-95
+  ok   es: Una imagen se esconde bajo las flechas. ¿La adivinas? 👉 https://marcio198555.github.io/play/?c=P8-2-95
+  ok   de: Unter den Pfeilen versteckt sich ein Bild. Errätst du es? 👉 https://marcio198555.github.io/play/?c=P8-2-95
+  ok   it: Sotto le frecce si nasconde un'immagine. Indovini quale? 👉 https://marcio198555.github.io/play/?c=P8-2-95
+  ok   six different texts
+layout
+  ok   320x568: home, album, cards and dialogs fit in six languages
+  ok   360x640: home, album, cards and dialogs fit in six languages
+  ok   412x915: home, album, cards and dialogs fit in six languages
+  ok   844x390: home, album, cards and dialogs fit in six languages
+  ok   no console error and no network request: 
+119 passed, 0 failed
+exit 0  e2e_pictures.py  18:44:56

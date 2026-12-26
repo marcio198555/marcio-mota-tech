@@ -1,0 +1,510 @@
+files of the site
+  ok   assetlinks.json names the app and the key Google Play signs with
+  ok   .nojekyll is there (GitHub Pages would leave out .well-known)
+  ok   app-ads.txt is unchanged
+  ok   robots.txt hides nothing and names the sitemap
+  ok   the sitemap lists every page (23), and every page exists
+  ok   the sitemap links the languages with each other
+  ok   the manifest and its icons
+  ok   the manifest has no start_url (an iPhone icon opens the address that carries the level)
+  ok   every address inside the site leads somewhere 
+  ok   the link preview is light enough for every messenger (96 kB)
+  ok   25 pictures of the worlds, none above 60 kB (33 kB)
+  ok   three short films, none above 1.6 MB (1363 kB)
+  ok   every landing page is under 420 kB before anybody scrolls (211 kB)
+  ok   head of the game page: link rel="canonical" href="https://marcio198555.github.io/pl
+  ok   head of the game page: property="og:title"
+  ok   head of the game page: property="og:image" content="https://marcio198555.github.io/
+  ok   head of the game page: name="description"
+  ok   head of the game page: rel="manifest"
+  ok   head of the game page: rel="apple-touch-icon"
+  ok   head of the game page: name="apple-mobile-web-app-capable"
+  ok   structured data without any rating
+  ok   and with every language of the game
+  ok   game page without JavaScript: the way to every language
+landing pages
+  ok   id: language, title (60 wide), description (114), one headline
+  ok   id: canonical and hreflang links
+  ok   id: nothing wider than a 320 px screen 
+  ok   id: buttons, privacy and language menu
+  ok   id: structured data, no rating
+  ok   id: all headings in one font ['Head']
+  ok   id: its own small font, no offer of another language, nothing from other sites 
+  ok   id: headings and the names of the 20 worlds
+  ok   id: written from left to right
+  ok   id: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   de: language, title (50 wide), description (121), one headline
+  ok   de: canonical and hreflang links
+  ok   de: nothing wider than a 320 px screen 
+  ok   de: buttons, privacy and language menu
+  ok   de: structured data, no rating
+  ok   de: all headings in one font ['Head']
+  ok   de: its own small font, no offer of another language, nothing from other sites 
+  ok   de: headings and the names of the 20 worlds
+  ok   de: written from left to right
+  ok   de: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   en: language, title (44 wide), description (119), one headline
+  ok   en: canonical and hreflang links
+  ok   en: nothing wider than a 320 px screen 
+  ok   en: buttons, privacy and language menu
+  ok   en: structured data, no rating
+  ok   en: all headings in one font ['Head']
+  ok   en: its own small font, no offer of another language, nothing from other sites 
+  ok   en: headings and the names of the 20 worlds
+  ok   en: written from left to right
+  ok   en: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   es: language, title (52 wide), description (119), one headline
+  ok   es: canonical and hreflang links
+  ok   es: nothing wider than a 320 px screen 
+  ok   es: buttons, privacy and language menu
+  ok   es: structured data, no rating
+  ok   es: all headings in one font ['Head']
+  ok   es: its own small font, no offer of another language, nothing from other sites 
+  ok   es: headings and the names of the 20 worlds
+  ok   es: written from left to right
+  ok   es: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   fr: language, title (46 wide), description (128), one headline
+  ok   fr: canonical and hreflang links
+  ok   fr: nothing wider than a 320 px screen 
+  ok   fr: buttons, privacy and language menu
+  ok   fr: structured data, no rating
+  ok   fr: all headings in one font ['Head']
+  ok   fr: its own small font, no offer of another language, nothing from other sites 
+  ok   fr: headings and the names of the 20 worlds
+  ok   fr: written from left to right
+  ok   fr: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   it: language, title (52 wide), description (122), one headline
+  ok   it: canonical and hreflang links
+  ok   it: nothing wider than a 320 px screen 
+  ok   it: buttons, privacy and language menu
+  ok   it: structured data, no rating
+  ok   it: all headings in one font ['Head']
+  ok   it: its own small font, no offer of another language, nothing from other sites 
+  ok   it: headings and the names of the 20 worlds
+  ok   it: written from left to right
+  ok   it: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   nl: language, title (58 wide), description (118), one headline
+  ok   nl: canonical and hreflang links
+  ok   nl: nothing wider than a 320 px screen 
+  ok   nl: buttons, privacy and language menu
+  ok   nl: structured data, no rating
+  ok   nl: all headings in one font ['Head']
+  ok   nl: its own small font, no offer of another language, nothing from other sites 
+  ok   nl: headings and the names of the 20 worlds
+  ok   nl: written from left to right
+  ok   nl: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   pl: language, title (52 wide), description (113), one headline
+  ok   pl: canonical and hreflang links
+  ok   pl: nothing wider than a 320 px screen 
+  ok   pl: buttons, privacy and language menu
+  ok   pl: structured data, no rating
+  ok   pl: all headings in one font ['Head']
+  ok   pl: its own small font, no offer of another language, nothing from other sites 
+  ok   pl: headings and the names of the 20 worlds
+  ok   pl: written from left to right
+  ok   pl: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   pt: language, title (50 wide), description (119), one headline
+  ok   pt: canonical and hreflang links
+  ok   pt: nothing wider than a 320 px screen 
+  ok   pt: buttons, privacy and language menu
+  ok   pt: structured data, no rating
+  ok   pt: all headings in one font ['Head']
+  ok   pt: its own small font, no offer of another language, nothing from other sites 
+  ok   pt: headings and the names of the 20 worlds
+  ok   pt: written from left to right
+  ok   pt: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   vi: language, title (50 wide), description (121), one headline
+  ok   vi: canonical and hreflang links
+  ok   vi: nothing wider than a 320 px screen 
+  ok   vi: buttons, privacy and language menu
+  ok   vi: structured data, no rating
+  ok   vi: all headings in one font ['Head']
+  ok   vi: its own small font, no offer of another language, nothing from other sites 
+  ok   vi: headings and the names of the 20 worlds
+  ok   vi: written from left to right
+  ok   vi: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   tr: language, title (53 wide), description (107), one headline
+  ok   tr: canonical and hreflang links
+  ok   tr: nothing wider than a 320 px screen 
+  ok   tr: buttons, privacy and language menu
+  ok   tr: structured data, no rating
+  ok   tr: all headings in one font ['Head']
+  ok   tr: its own small font, no offer of another language, nothing from other sites 
+  ok   tr: headings and the names of the 20 worlds
+  ok   tr: written from left to right
+  ok   tr: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   ru: language, title (57 wide), description (107), one headline
+  ok   ru: canonical and hreflang links
+  ok   ru: nothing wider than a 320 px screen 
+  ok   ru: buttons, privacy and language menu
+  ok   ru: structured data, no rating
+  ok   ru: all headings in one font ['Head']
+  ok   ru: its own small font, no offer of another language, nothing from other sites 
+  ok   ru: headings and the names of the 20 worlds
+  ok   ru: written from left to right
+  ok   ru: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   uk: language, title (58 wide), description (107), one headline
+  ok   uk: canonical and hreflang links
+  ok   uk: nothing wider than a 320 px screen 
+  ok   uk: buttons, privacy and language menu
+  ok   uk: structured data, no rating
+  ok   uk: all headings in one font ['Head']
+  ok   uk: its own small font, no offer of another language, nothing from other sites 
+  ok   uk: headings and the names of the 20 worlds
+  ok   uk: written from left to right
+  ok   uk: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   ar: language, title (55 wide), description (109), one headline
+  ok   ar: canonical and hreflang links
+  ok   ar: nothing wider than a 320 px screen 
+  ok   ar: buttons, privacy and language menu
+  ok   ar: structured data, no rating
+  ok   ar: all headings in one font ['Head']
+  ok   ar: its own small font, no offer of another language, nothing from other sites 
+  ok   ar: headings and the names of the 20 worlds
+  ok   ar: written from right to left
+  ok   ar: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   hi: language, title (47 wide), description (91), one headline
+  ok   hi: canonical and hreflang links
+  ok   hi: nothing wider than a 320 px screen 
+  ok   hi: buttons, privacy and language menu
+  ok   hi: structured data, no rating
+  ok   hi: all headings in one font ['Head']
+  ok   hi: its own small font, no offer of another language, nothing from other sites 
+  ok   hi: headings and the names of the 20 worlds
+  ok   hi: written from left to right
+  ok   hi: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   th: language, title (42 wide), description (104), one headline
+  ok   th: canonical and hreflang links
+  ok   th: nothing wider than a 320 px screen 
+  ok   th: buttons, privacy and language menu
+  ok   th: structured data, no rating
+  ok   th: all headings in one font ['Head']
+  ok   th: its own small font, no offer of another language, nothing from other sites 
+  ok   th: headings and the names of the 20 worlds
+  ok   th: written from left to right
+  ok   th: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   ko: language, title (50 wide), description (107), one headline
+  ok   ko: canonical and hreflang links
+  ok   ko: nothing wider than a 320 px screen 
+  ok   ko: buttons, privacy and language menu
+  ok   ko: structured data, no rating
+  ok   ko: all headings in one font ['Head']
+  ok   ko: its own small font, no offer of another language, nothing from other sites 
+  ok   ko: headings and the names of the 20 worlds
+  ok   ko: written from left to right
+  ok   ko: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   ja: language, title (55 wide), description (110), one headline
+  ok   ja: canonical and hreflang links
+  ok   ja: nothing wider than a 320 px screen 
+  ok   ja: buttons, privacy and language menu
+  ok   ja: structured data, no rating
+  ok   ja: all headings in one font ['Head']
+  ok   ja: its own small font, no offer of another language, nothing from other sites 
+  ok   ja: headings and the names of the 20 worlds
+  ok   ja: written from left to right
+  ok   ja: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   zh-cn: language, title (39 wide), description (95), one headline
+  ok   zh-cn: canonical and hreflang links
+  ok   zh-cn: nothing wider than a 320 px screen 
+  ok   zh-cn: buttons, privacy and language menu
+  ok   zh-cn: structured data, no rating
+  ok   zh-cn: all headings in one font ['Head']
+  ok   zh-cn: its own small font, no offer of another language, nothing from other sites 
+  ok   zh-cn: headings and the names of the 20 worlds
+  ok   zh-cn: written from left to right
+  ok   zh-cn: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   zh-tw: language, title (39 wide), description (95), one headline
+  ok   zh-tw: canonical and hreflang links
+  ok   zh-tw: nothing wider than a 320 px screen 
+  ok   zh-tw: buttons, privacy and language menu
+  ok   zh-tw: structured data, no rating
+  ok   zh-tw: all headings in one font ['Head']
+  ok   zh-tw: its own small font, no offer of another language, nothing from other sites 
+  ok   zh-tw: headings and the names of the 20 worlds
+  ok   zh-tw: written from left to right
+  ok   zh-tw: the open menu fits a small phone, every name whole and big enough to tap 
+  ok   every language has a title of its own
+every page at 107 widths from 280 to 1470 px
+  ok   id: nothing wider than the screen 
+  ok   de: nothing wider than the screen 
+  ok   en: nothing wider than the screen 
+  ok   es: nothing wider than the screen 
+  ok   fr: nothing wider than the screen 
+  ok   it: nothing wider than the screen 
+  ok   nl: nothing wider than the screen 
+  ok   pl: nothing wider than the screen 
+  ok   pt: nothing wider than the screen 
+  ok   vi: nothing wider than the screen 
+  ok   tr: nothing wider than the screen 
+  ok   ru: nothing wider than the screen 
+  ok   uk: nothing wider than the screen 
+  ok   ar: nothing wider than the screen 
+  ok   hi: nothing wider than the screen 
+  ok   th: nothing wider than the screen 
+  ok   ko: nothing wider than the screen 
+  ok   ja: nothing wider than the screen 
+  ok   zh-cn: nothing wider than the screen 
+  ok   zh-tw: nothing wider than the screen 
+one font inside a word
+  ok   id: no heading mixes two fonts 
+  ok   de: no heading mixes two fonts 
+  ok   en: no heading mixes two fonts 
+  ok   es: no heading mixes two fonts 
+  ok   fr: no heading mixes two fonts 
+  ok   it: no heading mixes two fonts 
+  ok   nl: no heading mixes two fonts 
+  ok   pl: no heading mixes two fonts 
+  ok   pt: no heading mixes two fonts 
+  ok   vi: no heading mixes two fonts 
+  ok   tr: no heading mixes two fonts 
+  ok   ru: no heading mixes two fonts 
+  ok   uk: no heading mixes two fonts 
+the loops
+  ok   no film is loaded before it comes into view
+  ok   the board with the heart comes into view: its film is loaded
+  ok   the choir comes into view, and the first film rests
+  ok   what comes into view rises
+  ok   with less motion asked for, nothing moves by itself
+language offer
+  ok   a French visitor stays on the page and gets an offer in French
+  ok   the offer can be closed
+  ok   and does not come back
+  ok   a Brazilian visitor goes from French to Portuguese with one tap
+  ok   a browser in id: "Baca dalam bahasa Indonesia"
+  ok   a browser in de: "Auf Deutsch lesen"
+  ok   a browser in es: "Leer en español"
+  ok   a browser in fr: "Lire en français"
+  ok   a browser in it: "Leggi in italiano"
+  ok   a browser in nl: "Lees in het Nederlands"
+  ok   a browser in pl: "Czytaj po polsku"
+  ok   a browser in pt: "Ler em português"
+  ok   a browser in vi: "Đọc bằng tiếng Việt"
+  ok   a browser in tr: "Türkçe oku"
+  ok   a browser in ru: "Читать на русском"
+  ok   a browser in uk: "Читати українською"
+  ok   a browser in ar: "اقرأها بالعربية"
+  ok   a browser in hi: "हिन्दी में पढ़ें"
+  ok   a browser in th: "อ่านเป็นภาษาไทย"
+  ok   a browser in ko: "한국어로 보기"
+  ok   a browser in ja: "日本語で読む"
+  ok   a browser in zh-cn: "查看简体中文版"
+  ok   a browser in zh-tw: "查看繁體中文版"
+  ok   a browser in zh-TW: "查看繁體中文版"
+  ok   a browser in zh-HK: "查看繁體中文版"
+  ok   a browser in zh-Hant-MO: "查看繁體中文版"
+  ok   a browser in zh-CN: "查看简体中文版"
+  ok   a browser in zh-SG: "查看简体中文版"
+  ok   a browser in zh-Hans-HK: "查看简体中文版"
+  ok   a browser in zh: "查看简体中文版"
+  ok   a browser in in-ID: "Baca dalam bahasa Indonesia"
+  ok   a browser in ar-EG: "اقرأها بالعربية"
+  ok   a browser in uk-UA: "Читати українською"
+  ok   a language the site does not have: no offer
+  ok   the addresses of the old page (/?lang=de) still work
+  ok   the language menu
+  ok   the game opens in the language of the page
+  ok   and keeps it
+  ok   every page opens the game in its own language (20) 
+  ok   from the English page the game follows the browser
+video, no JavaScript, lost pages
+  ok   the video asks YouTube for nothing before the tap
+  ok   one tap loads the player without cookies
+  ok   without JavaScript: headline, button and a picture of the board
+  ok   without JavaScript: the language menu opens
+  ok   404: in the language of the visitor, with the way back
+  ok   404: in the language of the address
+  ok   404 in Bahasa Indonesia
+  ok   404 in Deutsch
+  ok   404 in Español
+  ok   404 in Français
+  ok   404 in Italiano
+  ok   404 in Nederlands
+  ok   404 in Polski
+  ok   404 in Português
+  ok   404 in Tiếng Việt
+  ok   404 in Türkçe
+  ok   404 in Русский
+  ok   404 in Українська
+  ok   404 in العربية
+  ok   404 in हिन्दी
+  ok   404 in ไทย
+  ok   404 in 한국어
+  ok   404 in 日本語
+  ok   404 in 简体中文
+  ok   404 in 繁體中文
+  ok   404: a friend's code in the address opens the board
+play links in the browser
+  ok   a level link opens its board at once, with the score to beat
+  ok   the address is clean again: /play/?debug=
+  ok   the friend's time is above the board
+  ok   no menu and no dialog in the way
+  ok   nothing else is stored
+  ok   a refresh opens the game (for somebody new: the heart), not the challenge again
+  ok   yesterday's daily challenge
+  ok   today's daily challenge
+  ok   tomorrow's (the friend lives further east): a practice run
+  ok   a code in small letters
+  ok   a code without a score
+  ok   a full stop glued behind the link
+  ok   what messengers add around the code
+  ok   an empty code: the game opens and says so ("Unknown link: here is the game")
+  ok   a word: the game opens and says so ("Unknown link: here is the game")
+  ok   level 0: the game opens and says so ("Unknown link: here is the game")
+  ok   a level too high: the game opens and says so ("Unknown link: here is the game")
+  ok   a picture too high: the game opens and says so ("Unknown link: here is the game")
+  ok   markup: the game opens and says so ("Unknown link: here is the game")
+  ok   a day still far away: the game opens and says so ("That day hasn't come yet")
+  ok   a picture link opens its picture
+  ok   the game page asks other sites for nothing 
+a friend who has never played
+  ok   the first three moves are shown
+  ok   then the player goes on alone
+  ok   the win can be sent back
+  ok   and the player is invited to go on
+  ok   the game goes on with the heart, the first board of all
+  ok   a friend's level further on is not counted as reached
+the web version
+  ok   id: not a word about ads or videos on any screen 
+  ok   de: not a word about ads or videos on any screen 
+  ok   en: not a word about ads or videos on any screen 
+  ok   es: not a word about ads or videos on any screen 
+  ok   fr: not a word about ads or videos on any screen 
+  ok   it: not a word about ads or videos on any screen 
+  ok   nl: not a word about ads or videos on any screen 
+  ok   pl: not a word about ads or videos on any screen 
+  ok   pt: not a word about ads or videos on any screen 
+  ok   vi: not a word about ads or videos on any screen 
+  ok   tr: not a word about ads or videos on any screen 
+  ok   ru: not a word about ads or videos on any screen 
+  ok   uk: not a word about ads or videos on any screen 
+  ok   ar: not a word about ads or videos on any screen 
+  ok   hi: not a word about ads or videos on any screen 
+  ok   th: not a word about ads or videos on any screen 
+  ok   ko: not a word about ads or videos on any screen 
+  ok   ja: not a word about ads or videos on any screen 
+  ok   zh-cn: not a word about ads or videos on any screen 
+  ok   zh-tw: not a word about ads or videos on any screen 
+  ok   mode 'web'
+  ok   no hearts left: a free refill
+  ok   it gives all hearts back at once
+  ok   only once per board
+  ok   starting the same board again does not bring it back
+  ok   the next board has its own refill
+  ok   no hints left: free hints
+  ok   they are there at once
+  ok   also once per board
+  ok   no break between two levels
+  ok   no "rate the app" without the app
+  ok   no request to another site 
+the way to the app (Android)
+  ok   a first visit without a link starts on the heart
+  ok   home: a discreet button to Google Play
+  ok   at level 1 there is no level to take along
+  ok   nothing about the app while playing
+  ok   the win on a friend's board shows the app card
+  ok   under the buttons, never in their place
+  ok   an ordinary win does not
+  ok   level 15 ends without a dialog: the card waits
+  ok   it comes with the next dialog, and the link carries the level reached (16) once the app can use it
+  ok   at most one card in three minutes
+iPhone and computers
+  ok   iPhone: no app card
+  ok   iPhone: no button to Google Play
+  ok   Mac: no app card
+  ok   Mac: no button to Google Play
+  ok   iPhone: no tip before the first win
+  ok   then one tip about the Home Screen
+  ok   the address carries the level for the icon: /play/?debug=#lv=12
+  ok   closed for good
+  ok   also after a refresh; in Safari the address changes nothing
+  ok   no tip in the browser of another app, which has no Home Screen button
+  ok   the icon on the Home Screen starts at the level of the browser
+  ok   and never goes back
+  ok   a level in the address means nothing in a browser tab
+shared texts
+  ok   id: a level: ["Level 8 Fletch selesai dalam 0:01 ⭐⭐⭐\nBisa kalahkan aku? Main sekarang, tanpa instal apa pun 👉 https://marcio198555.g
+  ok   id: a daily challenge
+  ok   id: one link, nothing to type
+  ok   de: a level: ["Fletch-Level 8 in 0:01 geschafft ⭐⭐⭐\nSchaffst du es besser? Spiel gleich los, ganz ohne Installation 👉 https://marcio
+  ok   de: a daily challenge
+  ok   de: one link, nothing to type
+  ok   en: a level: ["Fletch level 8 cleared in 0:01 ⭐⭐⭐\nCan you beat me? Play right now, nothing to install 👉 https://marcio198555.github.
+  ok   en: a daily challenge
+  ok   en: one link, nothing to type
+  ok   es: a level: ["Nivel 8 de Fletch superado en 0:01 ⭐⭐⭐\n¿Puedes superarme? Juega ya, sin instalar nada 👉 https://marcio198555.github.i
+  ok   es: a daily challenge
+  ok   es: one link, nothing to type
+  ok   fr: a level: ["Niveau 8 de Fletch vidé en 0:01 ⭐⭐⭐\nTu fais mieux ? Joue tout de suite, sans rien installer 👉 https://marcio198555.gi
+  ok   fr: a daily challenge
+  ok   fr: one link, nothing to type
+  ok   it: a level: ["Livello 8 di Fletch completato in 0:01 ⭐⭐⭐\nRiesci a fare meglio? Gioca subito, senza installare nulla 👉 https://marci
+  ok   it: a daily challenge
+  ok   it: one link, nothing to type
+  ok   nl: a level: ["Fletch: level 8 gehaald in 0:01 ⭐⭐⭐\nKun jij het beter? Speel meteen, zonder iets te installeren 👉 https://marcio19855
+  ok   nl: a daily challenge
+  ok   nl: one link, nothing to type
+  ok   pl: a level: ["Fletch: poziom 8 ukończony w 0:01 ⭐⭐⭐\nZrobisz to lepiej? Zagraj od razu, bez instalacji 👉 https://marcio198555.github
+  ok   pl: a daily challenge
+  ok   pl: one link, nothing to type
+  ok   pt: a level: ["Nível 8 do Fletch resolvido em 0:01 ⭐⭐⭐\nConsegues fazer melhor? Joga já, sem instalar nada 👉 https://marcio198555.git
+  ok   pt: a daily challenge
+  ok   pt: one link, nothing to type
+  ok   vi: a level: ["Qua màn 8 của Fletch trong 0:01 ⭐⭐⭐\nBạn vượt được mình không? Chơi ngay, khỏi cài đặt gì 👉 https://marcio198555.githu
+  ok   vi: a daily challenge
+  ok   vi: one link, nothing to type
+  ok   tr: a level: ["Fletch: 8. bölüm 0:01 sürede bitti ⭐⭐⭐\nBeni geçebilir misin? Hemen oyna, kurulum gerekmez 👉 https://marcio198555.gith
+  ok   tr: a daily challenge
+  ok   tr: one link, nothing to type
+  ok   ru: a level: ["Fletch: уровень 8 пройден за 0:01 ⭐⭐⭐\nСможешь лучше? Играй прямо сейчас, без установки 👉 https://marcio198555.github.
+  ok   ru: a daily challenge
+  ok   ru: one link, nothing to type
+  ok   uk: a level: ["Fletch: рівень 8 пройдено за 0:01 ⭐⭐⭐\nЗможеш краще? Грай просто зараз, без встановлення 👉 https://marcio198555.github
+  ok   uk: a daily challenge
+  ok   uk: one link, nothing to type
+  ok   ar: a level: ["أنهيت المستوى 8 في Fletch خلال 0:01 ⭐⭐⭐\nهل يمكنك تحقيق نتيجة أفضل؟ اللعب فوري وبلا تثبيت https://marcio198555.github.
+  ok   ar: a daily challenge
+  ok   ar: one link, nothing to type
+  ok   hi: a level: ["Fletch का लेवल 8 सिर्फ़ 0:01 में पूरा ⭐⭐⭐\nहै कोई जो मुझे हरा सके? अभी खेलें, कुछ इंस्टॉल नहीं करना 👉 https://marcio19
+  ok   hi: a daily challenge
+  ok   hi: one link, nothing to type
+  ok   th: a level: ["ผ่าน Fletch ด่าน 8 ใน 0:01 ⭐⭐⭐\nชนะ​ฉัน​ได้​ไหม? เล่น​ได้​ทันที ไม่​ต้อง​ติดตั้ง 👉 https://marcio198555.github.io/play
+  ok   th: a daily challenge
+  ok   th: one link, nothing to type
+  ok   ko: a level: ["Fletch 레벨 8 클리어 · 0:01 ⭐⭐⭐\n내 기록을 깰 수 있을까요? 설치 없이 바로 플레이하세요 👉 https://marcio198555.github.io/play/?c=L8-3-1"]
+  ok   ko: a daily challenge
+  ok   ko: one link, nothing to type
+  ok   ja: a level: ["Fletch ステージ8を0:01でクリア ⭐⭐⭐\nこの記録、超えられる？インストール不要ですぐ遊べます 👉 https://marcio198555.github.io/play/?c=L8-3-1"]
+  ok   ja: a daily challenge
+  ok   ja: one link, nothing to type
+  ok   zh-cn: a level: ["Fletch 第8关，用时 0:01 过关 ⭐⭐⭐\n你能超过我吗？免安装，点开即玩 👉 https://marcio198555.github.io/play/?c=L8-3-1"]
+  ok   zh-cn: a daily challenge
+  ok   zh-cn: one link, nothing to type
+  ok   zh-tw: a level: ["Fletch 第 8 關，花 0:01 過關 ⭐⭐⭐\n你能贏過我嗎？免安裝，點開就能玩 👉 https://marcio198555.github.io/play/?c=L8-3-1"]
+  ok   zh-tw: a daily challenge
+  ok   zh-tw: one link, nothing to type
+  ok   without a share sheet the text is copied, and the game says so
+  ok   Android browser: a picture goes with its text
+  ok   iPhone: the text with its link goes alone (apps there keep only the picture)
+play links in the Android app (test bridge)
+  ok   the app was closed: the link opens its board
+  ok   the game asks for the link once
+  ok   the app is running: the next link opens its board
+  ok   from any screen
+  ok   and over an open dialog
+  ok   a link without a board leaves the game as it is
+  ok   none of the web parts in the app
+  ok   without a link the app starts as always
+  ok   installed from the browser: the app goes on at level 12
+  ok   only once
+  ok   a player with progress keeps it
+  ok   levels outside 2 to 60 are ignored
+  ok   a picture goes to Android as plain base64, with its text
+  ok   no request to the network 
+from the tap to the board
+       0.72 s, 0.62 s, 0.62 s, 0.64 s
+  ok   the board is there in under two seconds (4G, slow phone)
+console
+  ok   no console error 
+
+490 passed, 0 failed
+exit 0  e2e_links.py  18:48:53

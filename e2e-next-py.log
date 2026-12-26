@@ -1,0 +1,86 @@
+music
+  ok   music 'home' renders without clipping or clicks (peak 0.19, rms 0.048, max step 0.033)
+  ok   music 'w1' renders without clipping or clicks (peak 0.21, rms 0.049, max step 0.041)
+  ok   music 'w7' renders without clipping or clicks (peak 0.22, rms 0.049, max step 0.033)
+  ok   music 'daily' renders without clipping or clicks (peak 0.21, rms 0.044, max step 0.037)
+  ok   music 'rush' renders without clipping or clicks (peak 0.23, rms 0.040, max step 0.034)
+  ok   Settings has a Music switch
+  ok   music plays after the first touch (sound and music on)
+  ok   music stops when the app is hidden
+  ok   and comes back
+  ok   music waits while an ad is on screen
+  ok   the Music switch turns it off and is saved
+  ok   and on again
+  ok   no music when the sound is off
+  ok   home has the calm mood
+Blitz
+  ok   home shows Blitz, locked before level 6
+  ok   a locked Blitz says when it opens
+  ok   Blitz is open from level 6
+  ok   3-2-1 countdown first
+  ok   no board in play during the countdown
+  ok   the clock shows 1:00 in the place of the hearts
+  ok   then the board arrives and the clock runs
+  ok   Blitz has its own livelier music
+  ok   no hint and no restart in Blitz
+  ok   the clock counts down (58.7 s)
+  ok   clearing a board scores points (10) and counts it
+  ok   the score shows in the top bar
+  ok   the next board slid in
+  ok   it slides (not in calm mode)
+  ok   a mistake costs 3 s (3.0 s)
+  ok   the clock flashes red, no heart is shown
+  ok   leaving a run asks first
+  ok   the clock waits while the dialog is open
+  ok   Keep playing: the clock runs again
+  ok   the clock loop can stop (hidden app)
+  ok   the last 10 s pulse
+  ok   results: score and the new record
+  ok   the record and the run are saved
+  ok   the Blitz trophy is announced at 50 points
+  ok   the board stops at the end
+  ok   Play again, Share, Home
+  ok   Play again starts a new run
+  ok   a run below the record shows the record
+  ok   home shows the record on the Blitz card
+  ok   leaving Blitz stops the clock and clears its bar
+  ok   a normal level has its hearts and hint again
+fair taps
+  ok   a board has spots between two blocked arrows
+  ok   a doubtful touch costs nothing and fires nothing
+  ok   both arrows glow
+  ok   a banner asks to tap again (first time)
+  ok   the tip is remembered
+  ok   the second time: glow only, no banner, still no heart lost
+  ok   a touch on the point of an arrow counts for that arrow (20 heads)
+  ok   no mistake from any of these touches
+zoom
+  ok   zoomed in: the fit button shows
+  ok   restarting the same board keeps the zoom
+  ok   the fit button resets the view in one tap
+  ok   another board starts unzoomed
+combo
+  ok   combo note escalates at ×5 (colour and size)
+  ok   the note sits on a light pill in the day theme (rgba(255, 255, 255, 0.94))
+padlock banner
+  ok   tapping a shut padlock shows the key tip
+  ok   the tip goes away when the padlock opens
+  ok   the opened arrow glows (click-and-glow)
+blast
+  ok   a blast shakes, its debris hangs in slow motion (≤ 40 particles)
+  ok   calm: no shake, no debris
+  ok   a busy board draws fast enough (avg 0.55 ms, worst 1.30 ms, without throttling)
+winter daily
+  ok   a winter day has a winter board (snowflake)
+  ok   an autumn day keeps the usual shapes
+landscape
+  ok   915×412: the board uses the height (298 of 326 px)
+  ok   the side buttons do not cover the board
+old saves
+  ok   a 1.2.0 save loads: progress kept, Blitz at 0, music on
+  ok   a 2.0.0 save loads: progress kept
+  ok   home shows Blitz and missions side by side
+  ok   no console errors
+
+73 passed, 0 failed
+exit 0  e2e_next.py  18:45:00

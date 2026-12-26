@@ -1,0 +1,24 @@
+no graphics chip
+  ok   the light way of drawing: {'lite': '1', 'dpr': 1.25, 'ready': False, 'w': 1, 'scale': 1, 'stopped': True, 'guard': None, 'asked': 0}
+  ok   a small landscape instead of the big one: [True, 360, True, None]
+  ok   flat arrows, and no memory for the 3D view: {'lite': '1', 'dpr': 1.25, 'ready': False, 'w': 1, 'scale': 1, 'stopped': True, 'guard': None, 'asked': 0}
+  ok   this is no accident: nothing is counted
+  ok   the flat arrows are on the board (34510 pixels)
+  ok   no error: []
+a phone with a graphics chip
+  ok   the start is counted at first
+  ok   3D arrows at full size: {'lite': '', 'dpr': 1, 'ready': True, 'w': 240, 'scale': 1, 'stopped': False, 'guard': '1', 'asked': 1}
+  ok   after some seconds of pictures the start is no longer counted
+  ok   the phone takes the chip away: flat arrows
+  ok   no error: []
+a slow graphics chip
+  ok   first half of the pixels: [0.5, 0.72, 1]
+  ok   then flat arrows: {'lite': '', 'dpr': 1, 'ready': False, 'w': 1, 'scale': 0.5, 'stopped': True, 'guard': '1', 'asked': 1}
+  ok   the phone draws fast enough otherwise: nothing else changes
+  ok   pictures still come too slowly: the light way
+  ok   no error: []
+an app that died twice while the 3D view was starting
+  ok   six starts without it, then it may try again: [(0, '3'), (0, '4'), (0, '5'), (0, '6'), (0, '7'), (0, '8'), (1, '0'), (1, '1')]
+  ok   no error: []
+18 passed, 0 failed
+exit 0  e2e_gpu.py  18:42:09

@@ -1,0 +1,120 @@
+old saves
+  ok   1.2.0 save loads with the new daily fields
+  ok   a streak that missed yesterday is not lost by the update (shield)
+  ok   daily screen says the shield covers yesterday
+streak shield
+  ok   winning today after one missed day: the shield keeps the streak (7)
+  ok   the win dialog says the shield kept the streak
+  ok   hearts and time of the daily win are kept
+  ok   daily screen shows the shield used this week
+  ok   the saved day is marked on the calendar
+  ok   shield already used: the streak still shows (it can be repaired)
+  ok   daily screen offers to repair yesterday
+  ok   yesterday is highlighted on the calendar
+  ok   Repair plays yesterday's board
+  ok   winning yesterday's board repairs the streak (5)
+  ok   the win dialog says the streak was repaired
+  ok   then today continues it (6)
+  ok   no shield and no repair: today starts again at 1
+  ok   the daily screen still offers to get it back today
+  ok   repairing after today gives the streak back (9 + 2 = 11)
+  ok   three missed days: the streak is over
+  ok   nothing to repair then
+  ok   an older archive day leaves the streak alone
+share a past day
+  ok   a finished day opens a card with Share and Play again
+  ok   past-day share text: number, hearts, time and friend code
+  ok   the share text ends with the link to that board
+  ok   a day won before 2.0.1 shares its stars without inventing a time
+  ok   an unfinished past day starts its board
+friend codes
+  ok   an invalid code is rejected kindly
+  ok   a future day is rejected
+  ok   code "L12" plays level 12
+  ok   code "l-12" plays level 12
+  ok   code "Fletch L12" plays level 12
+  ok   code "fletch 🏹 level 12 🎯 Code: L12-3-83" plays level 12
+  ok   code " https://marcio198555.github.io/play/?c=L12-3-83" plays level 12
+  ok   the banner shows the score to beat
+  ok   a day code plays that day (not live)
+  ok   a level not reached yet is a practice run
+  ok   restarting keeps the challenge
+  ok   beating the friend's score: Challenge won!
+  ok   the practice run saved nothing
+  ok   challenge back shares the player's own code
+  ok   a worse score: the friend is still ahead
+  ok   a reached level replayed from a code keeps its best stars
+  ok   another board ends the challenge
+level share
+  ok   level share text has the time and the link with the score
+statistics
+  ok   statistics open from home
+  ok   statistics show the expected lines
+  ok   levels cleared counts the saved progress (29)
+  ok   playing adds arrows and time played
+  ok   back returns home
+world chests
+  ok   finishing world 1: the chest opens, +3 hints, saved
+  ok   Next goes straight on to level 21
+  ok   the chest opens only once
+  ok   the map shows open and closed chests
+  ok   a world finished earlier shows a chest ready to open
+  ok   tapping it opens the chest (and not the world)
+  ok   hints never go past 99
+  ok   back on the map the chest is open
+  ok   level tiles show padlock / mystery / bomb marks (15)
+  ok   special arrows off: no marks
+backup
+  ok   settings have export and import
+  ok   export gives a FLETCH1: code
+  ok   Share sends the code to the share sheet
+  ok   an invalid code is rejected, nothing changes
+  ok   a valid code asks before replacing, with both levels
+  ok   import restores the progress and goes home
+  ok   settings applied and the save written at once
+  ok   a backup made by 1.2.0 imports with defaults for the new fields
+winter palette and trophy
+  ok   outside the event Frost is locked
+  ok   a locked Frost cannot be used
+  ok   during the event Frost can be chosen
+  ok   Frost colours the arrows
+  ok   after the event, without a winter win, Frost is put away
+  ok   the first winter daily win keeps Frost for good (line in the win dialog)
+  ok   Frost stays after the event once a winter daily is won
+  ok   the winter trophy is earned with 12 winter daily challenges
+  ok   there are now 20 trophies (Blitz, winter and, since 2.1, four for the pictures)
+calm
+  ok   calm: the chest is shown open without motion
+  ok   calm: no animation on the chest
+layouts
+  ok   missions fr 360x640: Claim never covers the text
+  ok   settings fr 360x640: every switch stays on the right of its label
+  ok   missions fr 320x568: Claim never covers the text
+  ok   settings fr 320x568: every switch stays on the right of its label
+  ok   missions pt 360x640: Claim never covers the text
+  ok   settings pt 360x640: every switch stays on the right of its label
+  ok   missions pt 320x568: Claim never covers the text
+  ok   settings pt 320x568: every switch stays on the right of its label
+  ok   missions es 360x640: Claim never covers the text
+  ok   settings es 360x640: every switch stays on the right of its label
+  ok   missions es 320x568: Claim never covers the text
+  ok   settings es 320x568: every switch stays on the right of its label
+  ok   missions de 360x640: Claim never covers the text
+  ok   settings de 360x640: every switch stays on the right of its label
+  ok   missions de 320x568: Claim never covers the text
+  ok   settings de 320x568: every switch stays on the right of its label
+  ok   missions it 360x640: Claim never covers the text
+  ok   settings it 360x640: every switch stays on the right of its label
+  ok   missions it 320x568: Claim never covers the text
+  ok   settings it 320x568: every switch stays on the right of its label
+  ok   missions en 360x640: Claim never covers the text
+  ok   settings en 360x640: every switch stays on the right of its label
+  ok   missions en 320x568: Claim never covers the text
+  ok   settings en 320x568: every switch stays on the right of its label
+  ok   home 360x640: the logo has room above it (26 px)
+  ok   landscape home: logo beside the actions, everything on screen
+  ok   missions card: the red dot pulses when a reward waits
+  ok   no console errors ()
+
+106 passed, 0 failed
+exit 0  e2e_progress.py  18:44:21

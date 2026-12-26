@@ -1,0 +1,37 @@
+the wake-up
+  ok   the toy of the picture is loaded while the board is played
+  ok   the finished picture turns into a toy
+  ok   no dialog during the film
+  ok   it sleeps until it has landed
+  ok   the dialog with "Next" is there 3.2 s after the last arrow
+  ok   its eyes are open
+  ok   the dialog leaves the upper half to the toy
+  ok   a tap on the toy: it hops and giggles
+  ok   the finger turns it
+  ok   the dialog is still there
+  ok   then it turns back to the player
+  ok   left alone it falls asleep and is not drawn any more
+  ok   no WebGL error
+  ok   "Next" starts the next board, the toy leaves
+  ok   the board is visible again
+  ok   a tap during the film goes straight to the dialog
+  ok   leaving takes the toy away
+calm
+  ok   calm mode: the toy is simply there, with the dialog
+without the 3D view
+  ok   no WebGL 2: the finale of 2.1
+  ok   no toy file: the finale of 2.1
+  ok   the graphics chip is taken away: the dialog stays usable
+  ok   it comes back: toy and landscape are drawn again [1.0003125, 121]
+  ok   pictures that take too long: fewer pixels, at last the light way (800, 624, 400 wide)
+the album
+  ok   a painted picture of the album: its toy on a stand
+  ok   it can be poked
+  ok   closing leads back to the album
+layout
+  ok   320x568: dialog and toy fit in ten languages []
+  ok   360x640: dialog and toy fit in ten languages []
+  ok   412x915: dialog and toy fit in ten languages []
+  ok   844x390: dialog and toy fit in ten languages []
+30 ok, 0 failed
+exit 0  e2e_toys.py  18:47:54

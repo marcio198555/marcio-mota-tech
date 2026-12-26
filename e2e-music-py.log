@@ -1,0 +1,52 @@
+a new player
+  ok   the recordings come 0.6 s after the first board
+  ok   the first board of all, the heart, plays Twinkle
+  ok   level 1 has a line of notes for a progress bar
+  ok   an English phone opens the game with Row, Row, Row Your Boat
+  ok   the first arrow sounds at once: 0.0 ms
+  ok   the title of the tune is not on the page
+  ok   a phone in fr-FR: clair
+  ok   a phone in ja-JP: sakura
+  ok   a phone in es-ES: jacques
+the fox
+  ok   the music box repeats the line
+  ok   a blocked arrow: a dull pluck in the key, the tune waits
+  ok   half of the arrows: the title is still a secret
+  ok   every arrow sounds with its touch (8.7 ms at most)
+  ok   the last arrow lands on the last note
+  ok   the fox opens its mouth
+  ok   all 42 notes of Twinkle were played, once and in order
+  ok   the toy sings the closing phrase
+  ok   by recorded instruments: box, harp, strings, la
+  ok   the title comes with the picture: ♪ Twinkle, twinkle
+  ok   and closes it
+fast hands
+  ok   ten arrows in half a second: every note, in order, one after another
+  ok   a picture goes on with its line of notes
+  ok   and with the next note of its tune
+the album
+  ok   a touched toy sings, the music of the game makes room
+  ok   the cat: miau
+  ok   it stretches with its song
+  ok   a second touch: silence, and the music comes back
+  ok   a touch on the title starts it again
+  ok   closing the picture ends the song
+switches
+  ok   with the sound off the line of notes fills all the same
+  ok   and the heart sings in silence
+  ok   melodies off: the progress bar of before
+  ok   and its sounds of before
+  ok   the switch in Settings shows it
+  ok   and turns the melodies on again
+no recordings
+  ok   the sounds of the code play the tune, and the toy sings
+other phones
+  ok   light, 360x640: the line of notes is on the screen
+  ok   landscape, 844x390: the line of notes is on the screen
+  ok   right to left, 412x915: the line of notes is on the screen
+  ok   calm, 320x568: the line of notes is on the screen
+  ok   calm: no note flies
+  ok   nothing is asked from anywhere else
+  ok   no errors 
+43 passed, 0 failed
+exit 0  e2e_music.py  18:45:46

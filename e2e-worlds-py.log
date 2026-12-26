@@ -1,0 +1,12 @@
+ok   home: landscape with depth (bd-pic bd-deep on 720)
+ok   film runs behind the name {'film': True, 'filming': True, 'name': 'arrive on over-film', 'hud': 0, 'wait': 2654.2999999999884, 't': 0.8442}
+ok   after 4.3 s the board stands on the last picture {'film': False, 'filming': False, 'name': 'arrive', 'hud': 1, 'wait': -2041.2999999999884, 't': 0}
+ok   no errors
+ok   a touch skips the film {'film': False, 'filming': False, 'name': 'arrive', 'hud': 1, 'wait': -2610.9000000000233, 't': 0}
+ok   the skipping touch moves no arrow
+ok   a film that is missing: the board comes all the same {'film': False, 'filming': False, 'name': 'arrive on over-film', 'hud': 1, 'wait': -1930.7999999999884, 't': 0}
+ok   no errors
+ok   all 20 worlds have their film, its first picture, a picture in 4K and its depth, by day and by night []
+ok   calm display: no film {'film': False, 'filming': False, 'name': 'arrive on', 'hud': 1, 'wait': -1696.4000000000233, 't': 0}
+ALL OK (worlds)
+exit 0  e2e_worlds.py  18:42:26

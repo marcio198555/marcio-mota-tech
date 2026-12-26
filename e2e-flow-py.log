@@ -1,0 +1,73 @@
+the first start
+  ok   a new player stands before the heart at once, without a dialog
+  ok   one line of text, and a hand on a free arrow
+  ok   nothing gives the surprise away
+  ok   the board listens after 330 ms
+  ok   the first touch paints already
+  ok   the finished picture has its dialog (2700 ms)
+  ok   then level 1, without the hand: the heart has taught the rule
+from board to board
+  ok   level 1 is done: no dialog, the next one can be played after 900 ms
+  ok   its stars and time are in the top bar
+  ok   level 2 is done: no dialog, the next one can be played after 900 ms
+  ok   its stars and time are in the top bar
+  ok   level 3 is done: no dialog, the next one can be played after 1010 ms
+  ok   its stars and time are in the top bar
+  ok   after level 4 the second picture comes by itself, without a dialog
+  ok   it can be played after 1190 ms
+  ok   a button leaves it for later
+  ok   until its first arrow is out
+the strip
+  ok   it stands in the place of the top bar, above the board
+  ok   the board can be played at once
+  ok   it is still there after some seconds
+  ok   then the title and the hearts come back
+  ok   the pause button opens it with the name and the time of this level
+  ok   it stays as long as the pause
+  ok   a touch on the paused board only goes on, no arrow leaves; the clock stood still (0 ms)
+  ok   the next one plays again
+  ok   its first button goes on too
+  ok   a pause has the settings and the way home
+  ok   the settings open
+  ok   and lead back to the board as it was
+  ok   a board that was left halfway goes on
+  ok   the button under the board starts it again
+  ok   play again
+  ok   who plays on sees the hearts again after two arrows
+  ok   challenge a friend: the link of that level
+  ok   a lost heart takes it away at once
+  ok   home
+players with a save
+  ok   a save of 2.0 at level 37 goes home
+  ok   and keeps everything
+  ok   the pictures are pointed at in the strip, once; the levels go on
+  ok   a save of 2.1 without a finished level goes home too
+  ok   who leaves in the middle of the first board finds it as it was
+consent and ads
+       picture 1, level 1, level 2, level 3, level 4, picture 2, level 5, level 6, picture 3, level 7, level 8, picture 4, level 9, level 10, level 11, picture 5, level 12, level 13, level 14, picture 6, level 15, level 16, level 17, picture 7, level 18, level 19
+       wake after level 5, question after level 7, ad after level 9, ad after level 12, ad after level 15, ad after level 18
+  ok   the ads wake up after level 5, in silence
+  ok   Google's question comes after level 6 at the earliest: ['question', 'level 7', 7, 21890]
+  ok   the first ad after level 8 at the earliest: ['ad', 'level 9', 9, 29010]
+  ok   no ad is asked for before the question is answered
+  ok   never before or after a picture
+  ok   at least three levels between two ads ([9, 12, 15, 18])
+  ok   the question comes once
+  ok   the question and an ad never come in the same break
+one dialog says everything
+  ok   the end of a world: chest and new picture in one
+  ok   its main button is in sight on a small phone
+  ok   "Reveal it" goes straight to the picture
+  ok   a trophy is a real event: Level complete! |  | ♪ Au clair de la lune |  | No mistakes | Time: 0:01 | 🏆 Trophy won: 1
+calm
+  ok   the next board is simply there (820 ms)
+  ok   with the same information
+  ok   arrows leave without rising
+right to left
+  ok   the strip reads from right to left
+lift-off
+  ok   six quick touches free six arrows; the flight takes no longer than before
+  ok   and they are gone
+  ok   no console error: 
+60 passed, 0 failed
+exit 0  e2e_flow.py  18:45:55
