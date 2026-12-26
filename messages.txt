@@ -1,0 +1,40 @@
+12-26 19:06:42.867  3416  3478 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/com.motagames.arrows.dev/cache/WebView/Default/HTTP Cache/Code Cache/js
+12-26 19:06:42.867  3416  3484 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.motagames.arrows.dev/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 19:06:42.867  3416  3484 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 19:06:42.876  3416  3493 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache
+12-26 19:06:46.423  3416  3416 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:06:51.974  3416  3416 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:06:52.057  3416  3416 D Fletch  : page: [fletch] native: phones 0
+12-26 19:07:01.107  3416  3416 D Fletch  : page: [fletch] won picture 1 stars=3
+12-26 19:07:02.773  3416  3416 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+12-26 19:07:05.201  3416  3416 D Fletch  : page: [fletch] won level 1 stars=3
+12-26 19:07:06.443  3416  3416 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+12-26 19:07:07.608  3416  3416 D Fletch  : page: [fletch] won level 2 stars=3
+12-26 19:07:08.339  3416  3416 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+12-26 19:07:12.109  3416  3416 D Fletch  : page: [fletch] won level 3 stars=3
+12-26 19:07:13.081  3416  3416 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+12-26 19:07:17.208  3416  3416 D Fletch  : page: [fletch] won level 4 stars=3
+12-26 19:07:17.959  3416  3416 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+12-26 19:07:29.096  3416  3416 D Fletch  : page: [fletch] won picture 2 stars=3
+12-26 19:07:30.620  3416  3416 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+12-26 19:07:34.427  3416  3416 D Fletch  : page: [fletch] won level 5 stars=3
+12-26 19:07:35.354  3416  3416 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+12-26 19:07:37.818  3416  3416 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:07:38.702  3416  3416 D Fletch  : page: [fletch] won level 6 stars=3
+12-26 19:07:39.233  3416  3416 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+12-26 19:07:44.106  3416  3416 I Fletch  : ads: ready
+12-26 19:07:51.275  3416  3416 D Fletch  : page: [fletch] won picture 3 stars=3
+12-26 19:07:54.253  3416  3416 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+12-26 19:08:06.695  5236  5236 W Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+12-26 19:08:07.681  5236  5236 D Fletch  : page: [fletch] native: phones 0
+12-26 19:08:16.354  5236  5236 D Fletch  : page: [fletch] begin level 41: 10x13, 19 arrows
+12-26 19:08:16.994  5236  5236 I Fletch  : ads: ready
+12-26 19:08:34.210  5236  5236 I Fletch  : ads: video loaded
+12-26 19:08:40.328  6205  6265 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.motagames.arrows.dev/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 19:08:40.328  6205  6265 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 19:08:40.328  6205  6264 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.motagames.arrows.dev/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 19:08:40.328  6205  6264 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 19:08:43.400  6205  6205 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+12-26 19:08:52.184  6205  6205 D Fletch  : page: [fletch] native: phones 0
+12-26 19:08:52.185  6205  6205 D Fletch  : page: [fletch] autoplay: start at level 1
+12-26 19:09:19.722  6205  6205 D Fletch  : page: [fletch] won picture 1 stars=3
