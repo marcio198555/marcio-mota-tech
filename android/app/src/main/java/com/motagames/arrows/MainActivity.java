@@ -206,7 +206,10 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         getOnBackPressedDispatcher().addCallback(this, backCallback);
 
         if (savedInstanceState == null) takeOpen(getIntent());
-        else if (goOn) pendingOpen.set("continue"); // 3.0.1: see startAgain()
+        else if (goOn) { // 3.0.1: see startAgain()
+            Log.i(TAG, "the game goes on with the board of the player");
+            pendingOpen.set("continue");
+        }
         goOn = false;
         if (BuildConfig.DEBUG && savedInstanceState == null && getIntent() != null
                 && getIntent().getBooleanExtra("reminder_test", false)) {

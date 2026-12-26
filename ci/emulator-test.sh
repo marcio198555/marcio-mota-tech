@@ -210,7 +210,7 @@ for round in trim gone stuck; do
     adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.after.txt"
     if grep -q "page: its process is gone" "$OUT/.after.txt"; then
       grep "its process is gone" "$OUT/.after.txt" | tail -2 | tee -a "$OUT/steps.txt"
-      grep -q "open from outside: continue" "$OUT/.after.txt" && log "the game started again with the board of the player" || afail "the game did not go on with its board"
+      grep -q "goes on with the board" "$OUT/.after.txt" && log "the game started again with the board of the player" || afail "the game did not go on with its board"
     else
       log "the page's process was not ended here: nothing to see"
     fi
