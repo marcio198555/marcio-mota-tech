@@ -71,9 +71,10 @@
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
-.st-res small:only-child {
-  font-size: 15px;
-  line-height: 20px;
+.st-res .st-name {
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 800;
   color: var(--text);
 }
 /* what is new: a picture, a set of colours */

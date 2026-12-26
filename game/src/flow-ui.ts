@@ -48,9 +48,12 @@ export class Strip {
   show(o: StripOptions, ms: number): void {
     window.clearTimeout(this.timer);
     const button = (a: StripAction) => `<button class="ibtn" data-do="${a.id}" aria-label="${esc(a.label)}">${a.icon}</button>`;
+    // Above the time: the stars of a level that was won, or in a pause the name of this one.
     this.el.innerHTML = `${o.resume ? button(o.resume) : ''}<div class="st-res" role="status">${
-      o.stars >= 0 ? `<span class="st-stars" role="img" aria-label="${o.stars}/3">${stars(o.stars)}${o.gain ? `<b dir="ltr">${esc(o.gain)}</b>` : ''}</span>` : ''
-    }<small><span>${esc(o.name)} · </span>${esc(o.time)}</small></div>${o.actions.map(button).join('')}`;
+      o.stars >= 0
+        ? `<span class="st-stars" role="img" aria-label="${o.stars}/3">${stars(o.stars)}${o.gain ? `<b dir="ltr">${esc(o.gain)}</b>` : ''}</span><small><span>${esc(o.name)} · </span>${esc(o.time)}</small>`
+        : `<small class="st-name">${esc(o.name)}</small><small>${esc(o.time)}</small>`
+    }</div>${o.actions.map(button).join('')}`;
     const all = o.resume ? [o.resume, ...o.actions] : o.actions;
     this.el.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => all.find((a) => a.id === (b as HTMLElement).dataset.do)?.run()));
     this.el.classList.toggle('many', all.length > 3);
