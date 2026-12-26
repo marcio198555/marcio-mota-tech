@@ -1,0 +1,66 @@
+out:
+total 401476
+drwxr-xr-x  2 runner runner     4096 Dec 26 00:23 .
+drwxr-xr-x 16 runner runner     4096 Dec 26 00:13 ..
+-rw-r--r--  1 runner runner 12635400 Dec 26 00:14 band.npy
+-rw-r--r--  1 runner runner  3821615 Dec 26 00:13 card-de-v.mp4
+-rw-r--r--  1 runner runner  3746282 Dec 26 00:13 card-es-v.mp4
+-rw-r--r--  1 runner runner  3823435 Dec 26 00:13 card-fr-v.mp4
+-rw-r--r--  1 runner runner  3691993 Dec 26 00:13 card-it-v.mp4
+-rw-r--r--  1 runner runner  3926820 Dec 26 00:13 card-ja-v.mp4
+-rw-r--r--  1 runner runner  3979507 Dec 26 00:13 card-pt-v.mp4
+-rw-r--r--  1 runner runner  3961271 Dec 26 00:13 choir-de-v-1.mp4
+-rw-r--r--  1 runner runner  3465754 Dec 26 00:13 choir-de-v-2.mp4
+-rw-r--r--  1 runner runner  4260729 Dec 26 00:13 choir-de-v-3.mp4
+-rw-r--r--  1 runner runner  3716863 Dec 26 00:13 choir-de-v-4.mp4
+-rw-r--r--  1 runner runner  3943144 Dec 26 00:13 choir-es-v-1.mp4
+-rw-r--r--  1 runner runner  3448134 Dec 26 00:13 choir-es-v-2.mp4
+-rw-r--r--  1 runner runner  4264310 Dec 26 00:13 choir-es-v-3.mp4
+-rw-r--r--  1 runner runner  3710650 Dec 26 00:13 choir-es-v-4.mp4
+-rw-r--r--  1 runner runner  3923357 Dec 26 00:13 choir-fr-v-1.mp4
+-rw-r--r--  1 runner runner  3445908 Dec 26 00:13 choir-fr-v-2.mp4
+-rw-r--r--  1 runner runner  4260528 Dec 26 00:13 choir-fr-v-3.mp4
+-rw-r--r--  1 runner runner  3708889 Dec 26 00:13 choir-fr-v-4.mp4
+-rw-r--r--  1 runner runner  4020442 Dec 26 00:13 choir-it-v-1.mp4
+-rw-r--r--  1 runner runner  3436228 Dec 26 00:13 choir-it-v-2.mp4
+-rw-r--r--  1 runner runner  4260176 Dec 26 00:13 choir-it-v-3.mp4
+-rw-r--r--  1 runner runner  3709613 Dec 26 00:13 choir-it-v-4.mp4
+-rw-r--r--  1 runner runner  3977411 Dec 26 00:13 choir-ja-v-1.mp4
+-rw-r--r--  1 runner runner  3450767 Dec 26 00:13 choir-ja-v-2.mp4
+-rw-r--r--  1 runner runner  4262455 Dec 26 00:13 choir-ja-v-3.mp4
+-rw-r--r--  1 runner runner  3711310 Dec 26 00:13 choir-ja-v-4.mp4
+-rw-r--r--  1 runner runner  3968851 Dec 26 00:13 choir-pt-v-1.mp4
+-rw-r--r--  1 runner runner  3441770 Dec 26 00:13 choir-pt-v-2.mp4
+-rw-r--r--  1 runner runner  4257111 Dec 26 00:13 choir-pt-v-3.mp4
+-rw-r--r--  1 runner runner  3725331 Dec 26 00:13 choir-pt-v-4.mp4
+-rw-r--r--  1 runner runner 12635400 Dec 26 00:14 choir.npy
+-rw-r--r--  1 runner runner 19891987 Dec 26 00:13 fox-de-v.mp4
+-rw-r--r--  1 runner runner 19975995 Dec 26 00:13 fox-es-v.mp4
+-rw-r--r--  1 runner runner 19719304 Dec 26 00:13 fox-fr-v.mp4
+-rw-r--r--  1 runner runner 19979772 Dec 26 00:13 fox-it-v.mp4
+-rw-r--r--  1 runner runner 19634856 Dec 26 00:13 fox-ja-v.mp4
+-rw-r--r--  1 runner runner 19747933 Dec 26 00:13 fox-pt-v.mp4
+-rw-r--r--  1 runner runner 20878863 Dec 26 00:13 heart-de-v.mp4
+-rw-r--r--  1 runner runner 21138542 Dec 26 00:13 heart-es-v.mp4
+-rw-r--r--  1 runner runner 21053495 Dec 26 00:13 heart-fr-v.mp4
+-rw-r--r--  1 runner runner 21096483 Dec 26 00:13 heart-it-v.mp4
+-rw-r--r--  1 runner runner 20970884 Dec 26 00:13 heart-ja-v.mp4
+-rw-r--r--  1 runner runner 21003881 Dec 26 00:13 heart-pt-v.mp4
+-rw-r--r--  1 runner runner 12635400 Dec 26 00:13 lead.npy
+-rw-r--r--  1 runner runner      706 Dec 26 00:22 list-v.txt
+-rw-r--r--  1 runner runner    46387 Dec 26 00:13 music.js
+-rw-r--r--  1 runner runner  6317714 Dec 26 00:14 music.wav
+-rw-r--r--  1 runner runner  6317680 Dec 26 00:14 raw.wav
+
+res:
+total 245800
+drwxr-xr-x  2 runner runner     4096 Dec 26 00:23 .
+drwxr-xr-x 16 runner runner     4096 Dec 26 00:13 ..
+-rw-r--r--  1 runner runner        0 Dec 26 00:23 REPORT.txt
+-rw-r--r--  1 runner runner 40916124 Dec 26 00:20 fletch-3-de-v.mp4
+-rw-r--r--  1 runner runner 40811656 Dec 26 00:17 fletch-3-es-v.mp4
+-rw-r--r--  1 runner runner 40914414 Dec 26 00:15 fletch-3-fr-v.mp4
+-rw-r--r--  1 runner runner 40685716 Dec 26 00:21 fletch-3-it-v.mp4
+-rw-r--r--  1 runner runner 40863530 Dec 26 00:23 fletch-3-ja-v.mp4
+-rw-r--r--  1 runner runner 41166346 Dec 26 00:18 fletch-3-pt-v.mp4
+-rw-r--r--  1 runner runner  6317714 Dec 26 00:23 music.wav
