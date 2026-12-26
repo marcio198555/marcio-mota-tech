@@ -1,0 +1,34 @@
+<en-US>
+Fixed: after an ad, the screen could flicker or stay empty on some phones. The game now comes back softly and complete, every time.
+🎵 Every arrow still plays the next notes of a famous song
+Thank you for telling us!
+</en-US>
+<fr-FR>
+Corrigé : après une pub, l'écran pouvait clignoter ou rester vide sur certains téléphones. Le jeu revient maintenant en douceur et au complet.
+🎵 Chaque flèche joue toujours la suite d'un air connu
+Merci de nous l'avoir signalé !
+</fr-FR>
+<de-DE>
+Behoben: Nach einer Werbung konnte der Bildschirm auf manchen Handys flackern oder leer bleiben. Das Spiel kommt jetzt sanft und vollständig zurück.
+Danke für eure Hinweise!
+</de-DE>
+<es-ES>
+Corregido: después de un anuncio, la pantalla podía parpadear o quedarse vacía en algunos móviles. Ahora el juego vuelve con suavidad y completo.
+¡Gracias por avisarnos!
+</es-ES>
+<es-419>
+Corregido: después de un anuncio, la pantalla podía parpadear o quedarse vacía en algunos celulares. Ahora el juego regresa con suavidad y completo.
+¡Gracias por avisarnos!
+</es-419>
+<pt-PT>
+Corrigido: depois de um anúncio, o ecrã podia piscar ou ficar vazio em alguns telemóveis. Agora o jogo volta suavemente e completo.
+Obrigado por nos avisarem!
+</pt-PT>
+<pt-BR>
+Corrigido: depois de um anúncio, a tela podia piscar ou ficar vazia em alguns celulares. Agora o jogo volta suavemente e completo.
+Obrigado por avisar!
+</pt-BR>
+<it-IT>
+Risolto: dopo una pubblicità, su alcuni telefoni lo schermo poteva lampeggiare o restare vuoto. Ora il gioco torna in modo fluido e completo.
+Grazie per averci avvisato!
+</it-IT>
