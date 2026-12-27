@@ -18,6 +18,12 @@ function boxDemo(host: HTMLElement): void {
   setLanguage(detectLanguage());
   const q = new URLSearchParams(location.search);
   if (q.has('debug')) allowAnyChip();
+  // The try has no guard against a page that was closed twice while it started: it would say « no 3D » for nothing.
+  try {
+    localStorage.removeItem('fletch.toy');
+  } catch {
+    /* a frame without storage */
+  }
   const sfx = new Sfx();
   let at = Math.max(0, Number(q.get('box')) - 1 || 0);
   let page: { close(): void } | null = null;
