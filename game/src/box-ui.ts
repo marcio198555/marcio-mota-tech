@@ -132,6 +132,7 @@ export class BoxScreen {
       onTurn: () => this.first && this.play?.used === 0 && this.say(t('box.tap')),
       onFree: () => this.freed(),
       onPoke: () => this.sfx.click(),
+      onPeek: () => this.hooks.haptic('tap'),
       mouth,
     });
     this.play = play;
@@ -200,6 +201,7 @@ export class BoxScreen {
     this.count.textContent = n === 1 ? t('box.used.1') : t('box.used', { n });
     this.count.classList.add('on');
     if (!this.began) this.began = performance.now();
+    if (this.first && n === 2) this.say(t('box.hold'));
     if (this.riddle.pure) {
       if (this.play && this.play.board.left === 0) this.win(true); // nothing to guess: the last arrow frees the crystal
       return;

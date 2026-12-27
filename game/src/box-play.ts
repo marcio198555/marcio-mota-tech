@@ -73,6 +73,8 @@ export interface BoxOptions {
   onTurn: () => void;
   /** The toy was touched. */
   onPoke: () => void;
+  /** 4.0: a finger rests on an arrow to see its way (`free`: nothing is in its way). */
+  onPeek?: (free: boolean) => void;
   /** How far the mouth is open. */
   mouth: () => number;
 }
@@ -118,6 +120,8 @@ export class BoxPlay {
   private pickedYaw = 0;
   /** 4.0: until the next small shake of the egg: someone lives in there. */
   private stir = 4;
+  /** 4.0: a finger rests on an arrow: it leans the way it would go, and the arrow in its way glows red. Nothing is counted. */
+  private peeked: { piece: number; by: number } | null = null;
   /** 4.0, plain look: how far the crystal has risen (0 to 1). */
   private risen = 0;
   private fall = 0;
@@ -330,6 +334,12 @@ export class BoxPlay {
     this.clock += dt;
     this.idle += dt;
     if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 2);
+    const g = this.finger;
+    if (g && !g.moved && !this.peeked && g.piece >= 0 && this.open && !this.freed && !this.rush && !this.board.gone[g.piece] && performance.now() - g.t0 > 300) {
+      this.peeked = { piece: g.piece, by: this.board.blocker(g.piece) };
+      this.o.onPeek?.(this.peeked.by < 0);
+    }
+    if (this.peeked && (!g || g.moved)) this.peeked = null;
     this.arrive(dt);
     this.alive(dt);
     this.turn(dt);
@@ -411,7 +421,8 @@ export class BoxPlay {
     for (let i = 0; i < box.parts.length; i++) {
       const q = box.parts[i];
       const f = this.flying.get(i);
-      if (!f && !s && q.m[0] === 1 && !q.white && !q.red && this.hinted !== i) continue;
+      const peek = this.peeked && (this.peeked.piece === i ? 1 : this.peeked.by === i ? 2 : 0);
+      if (!f && !s && q.m[0] === 1 && !q.white && !q.red && this.hinted !== i && !peek) continue;
       const c = box.mid[i];
       let move: P3 = [0, 0, 0];
       let ang = 0;
@@ -456,6 +467,10 @@ export class BoxPlay {
         q.red = Math.max(0, q.red - dt * 3);
       }
       if (this.hinted === i) q.white = 0.35 + 0.3 * Math.sin(this.clock * 6);
+      if (peek === 1 && !f) {
+        q.white = 0.3;
+        move = this.way(i).map((v) => v * (0.1 + 0.03 * Math.sin(this.clock * 7))) as P3;
+      } else if (peek === 2 && !f) q.red = 0.7;
       // turn around the middle, then the squash of the whole box (its feet stay on the floor)
       const [x, y, z] = axis;
       const co = Math.cos(ang);
