@@ -1,0 +1,142 @@
+"""End-to-end test of Fletch 4.0: the choice of style and view at the first start, the switches on the home screen,
+a level in 3D to its end in both styles, its stars in the save, the way home, the rows in the settings, and that a
+player who chooses nothing new keeps the flat game. Plays the built game in a phone-sized browser with real touches.
+Exit code 1 on any failure.
+
+Usage: python3 tools/e2e_modes.py   (build first: cd game && npm run build)
+"""
+import json, os, sys
+from playwright.sync_api import sync_playwright
+from serve import game_url
+
+URL = game_url() + '?debug&ads=off'
+CHIP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'e2e_back.py')).read().split('CHIP = """')[1].split('"""')[0]
+GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+fails, errors, passed = [], [], 0
+
+
+def check(cond, label):
+    global passed
+    if cond:
+        passed += 1
+        print('  ok   ' + label)
+    else:
+        fails.append(label)
+        print('  FAIL ' + label)
+
+
+def fresh(p):
+    b = p.chromium.launch(args=GL)
+    c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=1, locale='fr-CH', has_touch=True, is_mobile=True)
+    c.add_init_script(CHIP)
+    pg = c.new_page()
+    pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+    return b, pg
+
+
+PAGE = '__g.mode3.page'
+
+
+def play3(pg, style, n):
+    """Plays the 3D level that is open to its end; returns what the end says."""
+    pg.wait_for_function('(() => { const a = [...document.querySelectorAll(".box-level")].pop(); return a && /%d/.test(a.textContent); })()' % n, timeout=90000)
+    pg.wait_for_function(f'{PAGE} && {PAGE}.play && {PAGE}.play.open', timeout=90000)
+    if style == 'pure':
+        for _ in range(200):
+            left = pg.evaluate(f"() => {{ const p = {PAGE}.play; const f = p.board.frees(); if (f.length) p.tap(f[0]); return p.board.left; }}")
+            pg.wait_for_timeout(220)
+            if left == 0:
+                break
+    else:
+        for _ in range(40):
+            if pg.evaluate(f"() => {{ const p = {PAGE}.play; if (p.used < 1) p.tap(p.board.frees()[0]); return p.used; }}") >= 1:
+                break
+            pg.wait_for_timeout(300)
+        pg.wait_for_selector('.box-name', timeout=20000)
+        pg.wait_for_timeout(700)
+        names = pg.eval_on_selector_all('.box-name', 'e => e.map(x => x.textContent)')
+        check(len(names) == 3 and not any('pic.name' in x for x in names), f'{style} {n}: three names to choose from: {names}')
+        for i in range(3):
+            if pg.evaluate(f'() => {PAGE}.won'):
+                break
+            pg.eval_on_selector_all('.box-name', f'(e) => e[{i}] && !e[{i}].disabled && e[{i}].click()')
+            pg.wait_for_timeout(350)
+    pg.wait_for_selector('.box-name.next', timeout=40000)
+    pg.wait_for_timeout(1500)
+    return pg.inner_text('.box-ask').replace('\n', ' ')
+
+
+with sync_playwright() as p:
+    # 1. a test without « choose » starts as before 4.0: no page of the choice, the flat game
+    b, pg = fresh(p)
+    pg.goto(URL)
+    pg.wait_for_function('window.__g && __g.ui', timeout=40000)
+    pg.wait_for_timeout(1500)
+    check(pg.query_selector('.mode-page') is None, 'without « choose » no page of the choice')
+    check(pg.evaluate('() => __g.store.data.settings.view') is None, 'the view is not set: the flat game')
+    b.close()
+
+    for style in ('pure', 'family'):
+        print(f'-- first start, {style}, 3D')
+        b, pg = fresh(p)
+        pg.goto(URL + '&choose')
+        pg.wait_for_selector('.mode-page.two', timeout=40000)
+        pg.wait_for_timeout(500)
+        on = pg.evaluate("() => [...document.querySelectorAll('.mode-card.on')].map(b => b.dataset.v)")
+        check(on == ['family', 'v2d'], f'the choice starts on family and 2D: {on}')
+        pg.tap(f'.mode-card.{style}')
+        pg.tap('.mode-card.v3d')
+        pg.tap('.mode-go')
+        end = play3(pg, style, 1)
+        check(bool(end), f'{style}: level 1 ends: {end}')
+        way = pg.evaluate(f"() => __g.store.data.d3['{style}']")
+        check(way['level'] == 2 and way['stars'].get('1', 0) >= 1, f'{style}: the stars are kept at once: {json.dumps(way)}')
+        pg.tap('.box-name.next')
+        end = play3(pg, style, 2)
+        check(pg.evaluate(f"() => __g.store.data.d3['{style}'].level") == 3, f'{style}: level 2 won, level 3 is next')
+        pg.tap('.box-back')
+        pg.wait_for_timeout(1200)
+        check(pg.evaluate("() => [__g.ui.current, !!document.querySelector('.box-page'), __g.mode3.active]") == ['home', False, False], f'{style}: the button at the top left goes home')
+        bar = pg.evaluate("() => [...document.querySelectorAll('#a-mode .on')].map(b => b.dataset.v)")
+        check(bar == ['3d', style], f'{style}: the home screen shows the view and the style: {bar}')
+        label = pg.inner_text('#a-play small')
+        check('3' in label, f'{style}: « Jouer » names level 3 of the 3D journey: {label}')
+        # the switch on the home screen: 2D plays a flat level, 3D the egg again
+        pg.tap('#a-mode [data-v="2d"]')
+        pg.wait_for_timeout(800)
+        check(pg.evaluate('() => __g.store.data.settings.view') == '2d', f'{style}: 2D chosen on the home screen')
+        pg.tap('#a-play')
+        pg.wait_for_timeout(2500)
+        check(pg.evaluate("() => [__g.ui.current, !!document.querySelector('.box-page'), !!__g.play]") == ['game', False, True], f'{style}: « Jouer » in 2D opens a flat board')
+        pg.evaluate('() => __g.showHome()')
+        pg.wait_for_timeout(900)
+        pg.tap('#a-mode [data-v="3d"]')
+        pg.wait_for_timeout(800)
+        pg.tap('#a-play')
+        pg.wait_for_selector('.box-page', timeout=30000)
+        check(True, f'{style}: « Jouer » in 3D opens the egg again')
+        pg.evaluate('() => __g.back()')
+        pg.wait_for_timeout(900)
+        check(pg.evaluate('() => __g.ui.current') == 'home' and not pg.evaluate('() => __g.mode3.active'), f'{style}: the back button of the phone goes home')
+        pg.tap('#a-settings')
+        pg.wait_for_timeout(700)
+        rows = pg.evaluate("() => ['#s-style', '#s-view'].map(i => document.querySelector(i + ' .on')?.dataset.v)")
+        check(rows == [style, '3d'], f'{style}: the settings show the style and the view: {rows}')
+        b.close()
+
+    # 3. a save from before 4.0 stays valid
+    b, pg = fresh(p)
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 12, stars: { '1': 3 }, hints: 2, wins: 11, born: 30, settings: { sound: false } }))")
+    pg.goto(URL)
+    pg.wait_for_function('window.__g && __g.ui', timeout=40000)
+    pg.wait_for_timeout(1200)
+    d = pg.evaluate('() => [__g.store.data.level, __g.store.data.d3.pure.level, __g.store.data.d3.family.level, __g.store.data.settings.style === undefined]')
+    check(d == [12, 1, 1, True], f'an old save keeps its level and gets the 3D journeys: {d}')
+    b.close()
+
+check(not errors, f'no error on the pages: {errors[:3]}')
+print(f'\n{passed} passed, {len(fails)} failed')
+if fails:
+    print('FAILED:', *fails, sep='\n  ')
+    sys.exit(1)
+print('ALL OK')

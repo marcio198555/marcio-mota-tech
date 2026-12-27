@@ -75,6 +75,17 @@ function cardsCard(): string {
   return `<button id="a-card" class="ccard${first ? ' first' : ''}"><img src="assets/pics/t/gift.webp" alt="" width="40" height="40"><span><b>${esc(t('card.home'))}</b><small>${esc(sub)}</small></span></button>`;
 }
 
+/**
+ * 4.0: the view and the style, right on the home screen: nobody has to look for them. Two pairs of buttons; the one
+ * that is on is the way the big button plays.
+ */
+function modeBar(s: Save): string {
+  const view = s.settings.view ?? '2d';
+  const style = s.settings.style ?? 'family';
+  const b = (g: string, v: string, label: string, on: boolean) => `<button data-g="${g}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(label)}</button>`;
+  return `<div class="modebar" id="a-mode"><div class="seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d')}</div><div class="seg" role="group" aria-label="${esc(t('mode.style'))}">${b('style', 'pure', t('mode.pure'), style === 'pure')}${b('style', 'family', t('mode.family'), style === 'family')}</div></div>`;
+}
+
 export function homeHtml(info: HomeInfo): string {
   const s = info.save;
   const all = !s.born || s.level >= FROM_ALL;
@@ -91,6 +102,7 @@ export function homeHtml(info: HomeInfo): string {
     ${info.winter && more ? `<span class="ribbon">❄️ ${esc(t('social.winter'))}</span>` : ''}
   </div>
   <div class="home-actions">
+    ${modeBar(s)}
     ${cardsFirst() ? cardsCard() + heroHtml(s) : heroHtml(s)}
     <div class="duo">${dailyCard(info)}${picturesCard(s)}</div>
     ${cardsFirst() ? '' : cardsCard()}

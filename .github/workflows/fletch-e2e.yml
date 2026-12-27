@@ -24,6 +24,7 @@ jobs:
           - e2e_gpu.py
           - e2e_journey.py
           - e2e_links.py
+          - e2e_modes.py
           - e2e_music.py
           - e2e_native.py
           - e2e_next.py

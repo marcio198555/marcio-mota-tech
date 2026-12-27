@@ -63,6 +63,8 @@ export interface Handlers {
   /** Plays a past daily challenge from the calendar (day index). */
   playPastDay(day: number): void;
   change(patch: Partial<Settings>): void;
+  /** 4.0: the view or the style is changed on the home screen. */
+  mode(patch: Partial<Settings>): void;
   /** 3.0: the switch for the sound around the head is on. */
   space(): boolean;
   howTo(): void;
@@ -221,6 +223,10 @@ export class UI {
     bind('#a-stats', () => this.h.openStats());
     bind('#a-rush', () => this.h.openRush());
     bind('#a-missions', () => this.h.openMissions());
+    el.querySelector('#a-mode')?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-g]') as HTMLElement | null;
+      if (b && !b.classList.contains('on')) this.h.mode({ [b.dataset.g as string]: b.dataset.v } as Partial<Settings>);
+    });
     this.placeLand();
   }
 

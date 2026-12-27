@@ -88,6 +88,8 @@ const TOAST_START_MS = 3600;
 const DEBUG = new URLSearchParams(location.search).has('debug');
 /** The tests see the same light at any time of the day, unless they ask for the clock. */
 const CLOCK = new URLSearchParams(location.search).has('clock');
+/** 4.0: the tests start without the page of the choice (style and view), unless they ask for it. */
+const CHOOSE = new URLSearchParams(location.search).has('choose');
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
 if (DEBUG && location.search.includes('toys=off')) noToys();
 else if (DEBUG && !location.search.includes('live')) allowAnyChip();
@@ -201,6 +203,14 @@ class Game {
       openLevels: () => this.click(() => this.openLevels()),
       openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
+      mode: (patch) =>
+        this.click(() => {
+          // 4.0: the view or the style, changed on the home screen
+          Object.assign(this.store.data.settings, patch);
+          this.store.save();
+          this.applySettings();
+          this.showHome();
+        }),
       openMissions: () => this.click(() => this.openMissions()), // 2.0: journey
       openStats: () => this.click(() => this.openStats()), // 2.0.1 PROGRESS
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
@@ -450,7 +460,7 @@ class Game {
     if (card !== null) this.cards.open(card);
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
-      if (!asked && code === null && !this.store.data.settings.style) {
+      if (!asked && code === null && !this.store.data.settings.style && (!DEBUG || CHOOSE)) {
         this.showHome(); // 4.0: under the page of the choice
         this.askStyle(true);
       } else if (!asked && code === null && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);

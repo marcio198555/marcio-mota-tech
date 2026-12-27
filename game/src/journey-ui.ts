@@ -1,6 +1,7 @@
 // 2.0: Markup of the journey screens (world map, world levels, home hero card,
 // missions panel). Pure functions: they return HTML text, ui.ts puts it on screen.
 
+import { level3 } from './journey3';
 import { ltr, t } from './i18n';
 import { ICON } from './icons';
 import { claimable, done, finished, MISSION_EMOJI } from './missions';
@@ -68,6 +69,17 @@ export function worldHtml(s: Save, w: number): string {
 
 /** Card of the home screen under the land of the world: progress, the world that waits behind it (3.0), and the Play button. */
 export function heroHtml(s: Save): string {
+  if (s.settings.view === '3d') {
+    // 4.0: the journey in 3D of the chosen style: its level, how hard it is, the stars won there
+    const style = s.settings.style === 'pure' ? 'pure' : 'family';
+    const way = s.d3[style];
+    const l = level3(style, way.level);
+    const stars = Object.values(way.stars).reduce((a, b) => a + b, 0);
+    return `<div class="hero hero3 ${style}">
+  <div class="hero-top"><span class="w-txt"><small>${esc(t('mode.3d'))}</small><b>${esc(t('mode.' + style))}</b></span><span class="hero-count">★ ${stars}</span></div>
+  <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: l.n }))} · ${esc(t('hard.' + l.hard))}</small></span></button>
+</div>`;
+  }
   const w = worldOf(s.level);
   const p = progressOf(w, s);
   const after = progressOf(w + 1, s).theme;
