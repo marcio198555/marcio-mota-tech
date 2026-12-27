@@ -124,6 +124,9 @@ export class Soundtrack {
           /* it never started */
         }
         v.gain.disconnect();
+        // 4.0: a loop is some thirty megabytes once it is unpacked: it leaves the memory with its music (it is read
+        // again from its small file when the music comes back)
+        if (!(name in this.wanted) && !this.voices.has(name)) this.files.delete(name);
       }, fade * 1000 + 600);
       this.voices.delete(name);
     }
