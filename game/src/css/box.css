@@ -621,3 +621,13 @@
 html[data-calm='1'] .pure-mark * {
   animation: none;
 }
+
+/* 4.0: the sheet of the special effects lies over the 3D picture and under the words and buttons */
+.box-page .box-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}

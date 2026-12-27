@@ -8,6 +8,7 @@ import { settling } from './back';
 import { BoxBoard, makeBox } from './box';
 import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
+import { BoxFx } from './box-fx';
 import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
@@ -134,6 +135,16 @@ export class BoxPlay {
   private squashV = 0;
   private landed = false;
   private rush: { order: number[]; wait: number; gap: number } | null = null;
+  /** 4.0: the special effects (none when the player turned the effects off). */
+  private fx: BoxFx | null = null;
+  /** 4.0: good arrows one after the other, and the seconds since the last of them. */
+  private run = 0;
+  private runAge = 9;
+  private dustIn = 0.5;
+  /** Where each flying arrow was a picture ago, and the arrows whose trail is seen (they left a side the player looks at). */
+  private readonly trailAt = new Map<number, [number, number]>();
+  private readonly trailOn = new Set<number>();
+  private shone = 0;
   private zoom = 0;
   private hinted = -1;
   private readonly undo: (() => void)[] = [];
@@ -175,6 +186,7 @@ export class BoxPlay {
     this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : 3);
     const c = stage.canvas;
     host.append(c);
+    if (!calm()) this.fx = new BoxFx(host);
     const on = (el: EventTarget, name: string, f: (e: never) => void) => {
       el.addEventListener(name, f as EventListener);
       this.undo.push(() => el.removeEventListener(name, f as EventListener));
@@ -232,6 +244,7 @@ export class BoxPlay {
       c.width = W;
       c.height = H;
     }
+    this.fx?.resize(this.w, this.h);
     this.play();
   }
 
@@ -361,7 +374,129 @@ export class BoxPlay {
     if (!this.stage.ready()) return;
     this.heart(dt);
     this.stage.draw(this.camera(), this.o.pure ? [] : [this.toy], this.clock);
+    this.effects(dt);
     this.seen++;
+  }
+
+  // ---- 4.0: special effects (box-fx.ts) -------------------------------------------------
+
+  /** Where arrow `i` is on the page right now (its middle, as it is drawn), and whether its side looks at the player. */
+  private spotOfPiece(i: number): { x: number; y: number; seen: boolean } {
+    const { w, h, d } = this.board.map.shape;
+    const e = eggOf(this.box.mid[i], [w / 2, h / 2, d / 2], this.box.round, this.box.form);
+    const m = this.box.parts[i].m;
+    const l = [0, 1, 2].map((r) => m[r * 4] * e[0] + m[r * 4 + 1] * e[1] + m[r * 4 + 2] * e[2] + m[r * 4 + 3]);
+    const c = Math.cos(this.yaw);
+    const q = Math.sin(this.yaw);
+    const at: P3 = [(l[0] * c + l[2] * q) * this.cell + this.box.at[0], l[1] * this.cell + this.box.at[1] + this.box.lift, (l[2] * c - l[0] * q) * this.cell + this.box.at[2]];
+    const o = this.box.out[i];
+    const out: P3 = [o[0] * c + o[2] * q, o[1], o[2] * c - o[0] * q];
+    const eye = this.camera().eye;
+    const seen = out[0] * (eye[0] - at[0]) + out[1] * (eye[1] - at[1]) + out[2] * (eye[2] - at[2]) > 0;
+    const [x, y] = this.spotOf(at[0], at[1], at[2]);
+    return { x, y, seen };
+  }
+
+  /** Lights behind the arrows that fly, dust in the quiet room, the rays of the end; then the sheet is painted. */
+  private effects(dt: number): void {
+    const fx = this.fx;
+    if (!fx) return;
+    this.runAge += dt;
+    if (this.runAge > 2.4) this.run = 0;
+    if (!lite()) {
+      for (const [i, f] of this.flying) {
+        if (f.kind !== 'off' || f.t < 0.03 || f.t > 0.85) continue;
+        const s = this.spotOfPiece(i);
+        const was = this.trailAt.get(i);
+        this.trailAt.set(i, [s.x, s.y]);
+        if (!was || !this.trailOn.has(i)) continue;
+        // a light every dozen pixels of its way, however few pictures the phone draws
+        const far = Math.hypot(s.x - was[0], s.y - was[1]);
+        const n = Math.min(14, Math.max(1, Math.round(far / 12)));
+        const color = this.o.colors[this.board.pieces[i].dir];
+        for (let k = 1; k <= n; k++) {
+          const x = was[0] + ((s.x - was[0]) * k) / n;
+          const y = was[1] + ((s.y - was[1]) * k) / n;
+          if (x < -30 || x > this.w + 30 || y < -30 || y > this.h + 30) continue;
+          fx.trail(x, y, color, 1 - 0.55 * (f.t / 0.85));
+        }
+      }
+      for (const i of this.trailAt.keys()) if (!this.flying.has(i)) (this.trailAt.delete(i), this.trailOn.delete(i));
+    }
+    if (this.o.pure && this.open && !this.freed) {
+      // a little dust floats in the light around the ball
+      this.dustIn -= dt;
+      if (this.dustIn <= 0) {
+        this.dustIn = 0.7;
+        const s = this.shot();
+        const half = Math.min(this.w * 0.46, s.px * 2.1);
+        fx.dust(s.x - half, s.y - half, s.x + half, s.y + half * 0.8, '#e8c46e', 2);
+      }
+    }
+    if (this.freed) {
+      // the rays shine behind the prize for a while, then fade
+      this.shone += dt;
+      const on = Math.min(1, this.shone / 0.5) * Math.max(0, 1 - Math.max(0, this.shone - 3.2) / 1.6);
+      const s = this.shot();
+      const [x, y] = this.o.pure ? this.spotOf(0, s.at[1] + this.box.core.lift, 0) : this.spotOf(this.toy.x, s.at[1], this.toy.z);
+      fx.shine(x, y, on, this.o.pure ? '#ffe2a0' : '#fff3c4', Math.max(this.w, this.h) * 0.62);
+    }
+    fx.step(dt);
+  }
+
+  /** An arrow takes off: sparks and a ring in its colour; a run of good arrows gets its word. */
+  private fxOff(i: number, rush: boolean): void {
+    const fx = this.fx;
+    if (!fx) return;
+    const s = this.spotOfPiece(i);
+    if (!s.seen) return; // behind the egg: nothing to see
+    const color = this.o.colors[this.board.pieces[i].dir];
+    this.trailOn.add(i);
+    const px = this.shot().px * this.cell;
+    if (rush) {
+      fx.burst(s.x, s.y, color, 6, 0.7);
+      fx.flash(s.x, s.y, color, px * 0.8, 0.18);
+      return;
+    }
+    this.run = this.runAge <= 2.4 ? this.run + 1 : 1;
+    this.runAge = 0;
+    fx.flash(s.x, s.y, color, px * 1.5, 0.24);
+    fx.burst(s.x, s.y, color, 14 + Math.min(14, this.run * 2), 0.85 + Math.min(0.5, this.run * 0.06));
+    fx.ring(s.x, s.y, color, px * (1.1 + Math.min(0.9, this.run * 0.1)), 0.5, 4.5);
+    if (this.run >= 3) fx.word(s.x, s.y - px * 0.7, `×${this.run}`, this.run >= 8 ? '#ffd166' : '#ffffff', 26 + Math.min(14, this.run));
+  }
+
+  /** The arrow cannot leave: a red ring on the one in its way. */
+  private fxNo(by: number): void {
+    const fx = this.fx;
+    if (!fx) return;
+    this.run = 0;
+    const s = this.spotOfPiece(by);
+    if (!s.seen) return;
+    const px = this.shot().px * this.cell;
+    fx.flash(s.x, s.y, '#ff5a5a', px * 1.3, 0.28);
+    fx.ring(s.x, s.y, '#ff5a5a', px * 1.15, 0.45, 5);
+    fx.burst(s.x, s.y, '#ff7a6a', 8, 0.5);
+  }
+
+  /** It has landed: a ring of dust on the ground. */
+  private fxLand(): void {
+    const fx = this.fx;
+    if (!fx) return;
+    const [x, y] = this.spotOf(0, -1, 0);
+    const wide = this.shot().px * Math.max(this.board.shape.w, this.board.shape.d) * this.cell;
+    fx.ring(x, y, this.o.pure ? '#e8c46e' : '#ffffff', wide * 1.05, 0.7, 4, 0.3);
+    fx.ring(x, y, this.o.pure ? '#fff3cf' : '#fff3c4', wide * 0.7, 0.5, 2, 0.3);
+  }
+
+  /** Everything is open: sparks to all sides, and the rays come on. */
+  private fxFree(): void {
+    const fx = this.fx;
+    if (!fx) return;
+    const s = this.shot();
+    const [x, y] = this.spotOf(0, s.at[1], 0);
+    fx.feast(x, y, this.o.pure ? ['#ffe2a0', '#fff3cf', '#e8c46e', '#ffffff'] : ['#ffd166', '#ff7f72', '#79ccff', '#b5e352', '#ffffff'], Math.min(this.w, this.h) * 0.75);
+    this.shone = 0;
   }
 
   /** 4.0, plain look: the crystal turns slowly; when it is free it rises and shines. */
@@ -400,6 +535,7 @@ export class BoxPlay {
         this.squashV = calm() ? 0 : -1.5;
         this.landed = true;
         this.open = true;
+        this.fxLand();
         this.o.onLand(1);
         this.life.sleep(false);
       }
@@ -512,6 +648,7 @@ export class BoxPlay {
       if (!r.order.length && !this.freed && r.wait < -0.28) {
         this.rush = null;
         this.freed = true;
+        this.fxFree();
         this.leap();
       }
     }
@@ -569,6 +706,7 @@ export class BoxPlay {
     const l = Math.hypot(axis[0], axis[1], axis[2]);
     this.flying.set(i, { kind: 'off', t: 0, spin: (i % 2 ? 1 : -1) * (0.7 + 0.5 * ((i * 0.37) % 1)), axis: l > 0.1 ? (axis.map((v) => v / l) as P3) : [0, 1, 0], way });
     if (!rush) this.used++;
+    this.fxOff(i, rush);
     this.o.onOff(this.nth++, i, rush);
   }
 
@@ -588,6 +726,7 @@ export class BoxPlay {
     const way = this.way(i);
     this.flying.set(i, { kind: 'no', t: 0, way, by });
     if (!this.flying.has(by)) this.flying.set(by, { kind: 'push', t: 0, way });
+    this.fxNo(by);
     this.o.onBlocked(i, by);
   }
 
@@ -884,6 +1023,8 @@ export class BoxPlay {
     this.stage.land3 = null;
     this.stage.onLost = () => {};
     this.stage.canvas.remove();
+    this.fx?.dispose();
+    this.fx = null;
     this.stage.rest();
   }
 }

@@ -13,8 +13,11 @@ export function onLite(f: () => void): void {
   wake.push(f);
 }
 
+/** Tests that look at the full effects on a machine without a graphics chip: ?debug&nolite. */
+const never = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search) && /[?&]nolite\b/.test(location.search);
+
 export function goLite(): void {
-  if (on) return;
+  if (on || never) return;
   on = true;
   document.documentElement.dataset.lite = '1';
   for (const f of wake) f();
