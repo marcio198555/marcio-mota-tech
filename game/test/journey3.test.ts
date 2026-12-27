@@ -47,16 +47,18 @@ for (const style of ['family', 'pure'] as const) {
     check(b.pieces.reduce((s, p) => s + p.cells.length, 0) === cellsOf(l.shape), `${style} ${n}: no hole`);
     check(b.rest().length === b.pieces.length, `${style} ${n}: can be solved`);
     check(b.frees().length >= 1, `${style} ${n}: an arrow is free at the start`);
-    if (n === 1) check(l.hard === 0, `${style}: the first level is easy`);
-    lastHard = Math.max(lastHard, l.hard);
+    check(l.hard === 1 && JSON.stringify(level3(style, n, 1)) === JSON.stringify(l), `${style} ${n}: nothing chosen is medium`);
+    if (n === 1) check(cellsOf(l.shape) < 60, `${style}: the first level is small`);
+    lastHard = Math.max(lastHard, cellsOf(l.shape));
   }
 }
-check(lastHard === 3, 'the journey reaches expert');
+check(lastHard >= 200, `the journey grows to large eggs (${lastHard} cells)`);
 // 4.0: the player's own choice of how hard: every egg can be solved, and a harder choice never gives a smaller egg
 for (const style of ['family', 'pure'] as const) {
-  for (let n = 1; n <= 26; n++) {
+  for (let n = 1; n <= 60; n++) {
     let before = 0;
     for (let pick = 0; pick <= 3; pick++) {
+      if (pick === 1 && n > 26) continue; // (medium is the journey itself: checked above)
       const l = level3(style, n, pick);
       check(l.hard === pick, `${style} ${n} pick ${pick}: says how hard it is`);
       const b = makeBox(l.shape, l.seed);
