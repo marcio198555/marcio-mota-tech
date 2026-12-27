@@ -79,6 +79,27 @@ function cardsCard(): string {
  * 4.0: the view and the style, right on the home screen: nobody has to look for them. Two pairs of buttons; the one
  * that is on is the way the big button plays.
  */
+/** 4.0: the sign of the plain style on its home screen: a crystal, and the four ways an arrow can leave. Drawn here, no picture file. */
+const PURE_MARK = `<div class="pure-mark" aria-hidden="true"><svg viewBox="0 0 200 200">
+<defs>
+<radialGradient id="pm-glow"><stop offset="0" stop-color="#e8c46e" stop-opacity=".34"/><stop offset=".55" stop-color="#e8c46e" stop-opacity=".08"/><stop offset="1" stop-color="#e8c46e" stop-opacity="0"/></radialGradient>
+<linearGradient id="pm-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#c99a3c"/></linearGradient>
+<linearGradient id="pm-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c46e"/><stop offset="1" stop-color="#7d5f20"/></linearGradient>
+</defs>
+<circle class="pm-glow" cx="100" cy="100" r="92" fill="url(#pm-glow)"/>
+<circle cx="100" cy="100" r="74" fill="none" stroke="#e8c46e" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 7"/>
+<g class="pm-gem">
+<polygon points="100,58 132,96 100,102" fill="url(#pm-a)"/><polygon points="100,58 68,96 100,102" fill="url(#pm-b)"/>
+<polygon points="68,96 100,102 100,146" fill="#a8822f"/><polygon points="132,96 100,102 100,146" fill="#d9ae52"/>
+<polyline points="100,58 132,96 100,146 68,96 100,58" fill="none" stroke="#fff3cf" stroke-opacity=".7" stroke-width="1.2" stroke-linejoin="round"/>
+</g>
+<g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<g class="pm-n" stroke="#F0E6C8"><path d="M100 38V16M92 24l8-9 8 9"/></g>
+<g class="pm-e" stroke="#E8C46E"><path d="M162 100h22M176 92l9 8-9 8"/></g>
+<g class="pm-s" stroke="#8FA3C8"><path d="M100 162v22M92 176l8 9 8-9"/></g>
+<g class="pm-w" stroke="#C9B8A0"><path d="M38 100H16M24 92l-9 8 9 8"/></g>
+</g></svg></div>`;
+
 function modeBar(s: Save): string {
   const view = s.settings.view ?? '2d';
   const style = s.settings.style ?? 'family';
@@ -104,6 +125,7 @@ export function homeHtml(info: HomeInfo): string {
     ${more ? '' : `<p>${esc(t('home.tagline'))}</p>`}
     ${info.winter && more ? `<span class="ribbon">❄️ ${esc(t('social.winter'))}</span>` : ''}
   </div>
+  ${pure ? PURE_MARK : ''}
   <div class="home-actions">
     ${modeBar(s)}
     ${cardsFirst() && !pure ? cardsCard() + heroHtml(s) : heroHtml(s)}
