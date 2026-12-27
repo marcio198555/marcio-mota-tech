@@ -306,6 +306,39 @@ with sync_playwright() as p:
     check(opened == [True] * 4, f'four starts of the app in a row, 3D only: the egg opens every time: {opened}')
     b.close()
 
+# ---- a phone lying on its side: with the three rows of switches the home screen is higher than before ------------------------------
+# It must fit where most phones are (360 high and more), and on a lower screen nothing may be out of reach: the top
+# in sight, the last row within a push of the finger (centred by the screen, the top would be cut off for good).
+print('the home screen on a phone lying on its side')
+with sync_playwright() as p:
+    b = p.chromium.launch(args=GL)
+    LOOK = """() => { const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.top), Math.round(x.bottom)]; };
+      const home = document.querySelector('.home'), acts = document.querySelector('.home-actions');
+      const words = [...document.querySelectorAll('.navbtn span')].map((e) => Math.round(e.getBoundingClientRect().bottom));
+      return { more: home.scrollHeight - home.clientHeight, first: r(acts.firstElementChild), last: r(acts.lastElementChild), brand: r(document.querySelector('.brand')), words }; }"""
+    for (w, h, must_fit) in ((800, 360, True), (844, 390, True), (740, 336, False), (640, 312, False)):
+        for lang in ('de', 'ja', 'ru'):
+            c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale=lang, has_touch=True, is_mobile=True)
+            c.add_init_script(CHIP)
+            pg = c.new_page()
+            pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+            pg.goto(URL)
+            pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+            pg.wait_for_timeout(700)
+            pg.evaluate("([lang]) => { __g.winterForce = true; __g.setSave({ level: 60, born: 0, pics: { 1: 3, 2: 2 }, settings: { lang } }); }", [lang])
+            pg.wait_for_timeout(500)
+            a = pg.evaluate(LOOK)
+            pg.evaluate("() => { const e = document.querySelector('.home'); e.scrollTop = e.scrollHeight; }")
+            pg.wait_for_timeout(150)
+            z = pg.evaluate(LOOK)
+            if must_fit:
+                check(a['more'] <= 1 and a['first'][0] >= 0 and a['last'][1] <= h and max(a['words']) <= h, f'{w}x{h} {lang}: the whole home screen is in sight: {a}')
+            else:
+                check(a['first'][0] >= 0 and a['brand'][0] >= 0, f'{w}x{h} {lang}: too low for all of it, but its top is in sight: {a}')
+                check(z['last'][1] <= h and max(z['words']) <= h, f'{w}x{h} {lang}: and the finger reaches the last row: {z}')
+            c.close()
+    b.close()
+
 check(not errors, f'no error on the pages: {errors[:3]}')
 print(f'\n{passed} passed, {len(fails)} failed')
 if fails:

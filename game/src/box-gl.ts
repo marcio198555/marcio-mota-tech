@@ -222,6 +222,14 @@ export interface Loose {
   hidden: boolean;
 }
 
+/** The points and triangles of one kind of clay, packed for the chip. `wide`: numbers per point. */
+interface Packed {
+  v: Float32Array;
+  i: Uint32Array;
+  wide: number;
+  parts: [number, number][];
+}
+
 interface Mesh {
   vao: WebGLVertexArrayObject;
   bufs: WebGLBuffer[];
@@ -369,7 +377,8 @@ export class BoxGL implements Guest {
   private gemN = 0;
   private eye: V3 = [0, 0, 8];
   private empty!: WebGLVertexArrayObject;
-  private readonly heaps: [Heap, Heap, Heap];
+  /** The clay as the chip takes it (kept to give it again after the chip was taken away): small, no lists of numbers. */
+  private readonly heaps: Packed[];
   private readonly half: P3;
 
   /** `cell`: size of a cell in the world; `colors`: up, right, down, left. */
@@ -390,7 +399,8 @@ export class BoxGL implements Guest {
     this.open = new Float32Array(board.map.cells.length);
     this.half = [(w / 2 - THICK / 2) * cell, (h / 2 - (board.shape.lid ? THICK / 2 : 0)) * cell, (d / 2 - THICK / 2) * cell];
     this.gaps(c.slabs);
-    this.heaps = [c.slabs, c.rods, c.shade];
+    // packed once; the long lists of numbers they were made from are let go (several megabytes for a big box)
+    this.heaps = [c.slabs, c.rods, c.shade].map((h) => ({ v: new Float32Array(h.v), i: new Uint32Array(h.i), wide: h.v.length / h.points, parts: h.parts }));
     for (let i = 0; i < board.pieces.length; i++) this.parts.push({ m: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), white: 0, red: 0, air: 0, hidden: false });
     this.build();
   }
@@ -425,14 +435,14 @@ export class BoxGL implements Guest {
     this.dirty = true;
   }
 
-  private mesh(h: Heap): Mesh {
+  private mesh(h: Packed): Mesh {
     const gl = this.stage.gl;
     const vao = gl.createVertexArray() as WebGLVertexArrayObject;
     gl.bindVertexArray(vao);
     const vb = gl.createBuffer() as WebGLBuffer;
     gl.bindBuffer(gl.ARRAY_BUFFER, vb);
-    const wide = h.v.length / h.points; // 7 numbers, 9 for the slabs
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(h.v), gl.STATIC_DRAW);
+    const wide = h.wide; // 7 numbers, 9 for the slabs
+    gl.bufferData(gl.ARRAY_BUFFER, h.v, gl.STATIC_DRAW);
     for (const [i, n, at] of [
       [0, 3, 0],
       [1, 3, 12],
@@ -443,7 +453,7 @@ export class BoxGL implements Guest {
     }
     const ib = gl.createBuffer() as WebGLBuffer;
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(h.i), gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, h.i, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     return { vao, bufs: [vb, ib], parts: h.parts };
   }
@@ -456,30 +466,32 @@ export class BoxGL implements Guest {
     const v: number[] = new Array(n * 9);
     const sides = [0, 1, 2, 3, 4].map((f) => sideOf(map, f));
     const at = [0, w, w + d, 2 * w + d, 0];
+    // (plain numbers all the way: this runs for every point of the clay, about eighty thousand times for a big box)
+    const count = map.shape.lid ? 5 : 4;
+    const [ex, ey, ez] = [w / 2, high / 2, d / 2];
+    const edge = sides.map((S) => Math.abs(S.n[0] * ex + S.n[1] * ey + S.n[2] * ez));
+    const src = h.v;
     for (let i = 0; i < n; i++) {
       const s = i * 7;
-      const p = h.v.slice(s, s + 3);
-      const q = h.v.slice(s + 3, s + 6);
+      const [p0, p1, p2, q0, q1, q2] = [src[s], src[s + 1], src[s + 2], src[s + 3], src[s + 4], src[s + 5]];
       // the side it belongs to: the one whose surface is nearest
       let f = 0;
       let deep = 9;
-      for (let k = 0; k < (map.shape.lid ? 5 : 4); k++) {
+      for (let k = 0; k < count; k++) {
         const N = sides[k].n;
-        const e = [w / 2, high / 2, d / 2];
-        const z = Math.abs(N[0] * e[0] + N[1] * e[1] + N[2] * e[2]) - (p[0] * N[0] + p[1] * N[1] + p[2] * N[2]);
-        const facing = q[0] * N[0] + q[1] * N[1] + q[2] * N[2];
+        const z = edge[k] - (p0 * N[0] + p1 * N[1] + p2 * N[2]);
+        const facing = q0 * N[0] + q1 * N[1] + q2 * N[2];
         if (z - 0.02 * facing < deep) {
           deep = z - 0.02 * facing;
           f = k;
         }
       }
       const S = sides[f];
-      const out = q[0] * S.n[0] + q[1] * S.n[1] + q[2] * S.n[2];
+      const out = q0 * S.n[0] + q1 * S.n[1] + q2 * S.n[2];
       const along = Math.sqrt(Math.max(0, 1 - out * out));
-      const rel = [p[0] - S.o[0], p[1] - S.o[1], p[2] - S.o[2]];
-      const dotp = (a: P3, b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-      let u = dotp(S.u, rel) + dotp(S.u, q) * 0.5;
-      let t = dotp(S.v, rel) + dotp(S.v, q) * 0.5;
+      const [r0, r1, r2] = [p0 - S.o[0], p1 - S.o[1], p2 - S.o[2]];
+      let u = S.u[0] * r0 + S.u[1] * r1 + S.u[2] * r2 + (S.u[0] * q0 + S.u[1] * q1 + S.u[2] * q2) * 0.5;
+      let t = S.v[0] * r0 + S.v[1] * r1 + S.v[2] * r2 + (S.v[0] * q0 + S.v[1] * q1 + S.v[2] * q2) * 0.5;
       // over the edge of the box: the cell round the corner
       if (f < 4) {
         u = u < 0 ? u - 0.1 : u > map.wide(f) ? u + 0.1 : u;
@@ -493,13 +505,13 @@ export class BoxGL implements Guest {
       const y = f === 4 ? high + 1 + t : t;
       const wall = Math.max(0, Math.min(1, (deep - 0.005) / 0.12));
       const none = t === -9;
-      for (let k = 0; k < 6; k++) v[i * 9 + k] = h.v[s + k];
+      for (let k = 0; k < 6; k++) v[i * 9 + k] = src[s + k];
       v[i * 9 + 6] = none ? 0 : along * wall * (out < -0.5 ? 0 : 1);
       v[i * 9 + 7] = (x * FINE) / this.tw;
       v[i * 9 + 8] = (Math.max(0.1, y) * FINE) / this.th;
     }
-    h.v.length = 0;
-    for (let i = 0; i < v.length; i++) h.v.push(v[i]);
+    // the heap takes the new list as it is (nine numbers per point now), without copying it number by number
+    (h as { v: number[] }).v = v;
     Object.defineProperty(h, 'points', { value: n });
   }
 

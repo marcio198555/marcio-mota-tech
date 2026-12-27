@@ -1,6 +1,7 @@
 // 4.0: the 3D journey: every level is the same for everyone, its egg can be solved, and it does not take long to make.
 
 import { makeBox } from '../src/box';
+import { boxClay } from '../src/box-shape';
 import { LANGS, setLanguage, t } from '../src/i18n';
 import { STONES, cellsOf, journeyToys, level3 } from '../src/journey3';
 import { makeLevel } from '../src/levels';
@@ -83,7 +84,10 @@ for (const n of [1, 4, 9, 20, 45]) {
 // the texts of 4.0 are complete in every language of the game, with the same blanks to fill
 const en = Object.keys(STRINGS_BOX.en);
 const blanks = (x: string | undefined): string => ((x ?? '').match(/\{\w+\}/g) ?? []).join();
-for (const lang of Object.keys(LANGS)) {
+// (the six languages of i18n.ts and the fourteen that locales.ts adds when the game starts)
+const TWENTY = ['en', 'fr', 'pt', 'es', 'de', 'it', 'ja', 'ko', 'zh-cn', 'zh-tw', 'ru', 'uk', 'pl', 'tr', 'nl', 'hi', 'id', 'vi', 'th', 'ar'];
+check(Object.keys(LANGS).every((l) => TWENTY.includes(l)), 'every language of the game is on the list of this test');
+for (const lang of TWENTY) {
   const own = STRINGS_BOX[lang] ?? {};
   for (const k of en) {
     check(k in own, `${lang}: text ${k} is missing`);
@@ -91,5 +95,55 @@ for (const lang of Object.keys(LANGS)) {
   }
 }
 check(level3('family', 1).seed !== level3('pure', 1).seed, 'the two styles have their own eggs');
+
+// 4.0: the eggs and their clay are made much faster than at first (tables instead of searching, plain numbers instead of
+// lists). A faster way must never change what comes out: the same eggs for everyone, the same clay to the last number.
+{
+  const fnv = (h: number, x: number): number => Math.imul(h ^ (x >>> 0), 16777619) >>> 0;
+  const f32 = new Float32Array(1);
+  const u32 = new Uint32Array(f32.buffer);
+  const known: Record<string, number> = {
+    'board family 1 1': 2694520905,
+    'clay family 1 1': 3263919688,
+    'board pure 7 1': 3256918977,
+    'clay pure 7 1': 2643494357,
+    'board family 20 2': 1774412566,
+    'board pure 33 3': 680914027,
+  };
+  for (const [style, n, pick] of [['family', 1, 1], ['pure', 7, 1], ['family', 20, 2], ['pure', 33, 3]] as const) {
+    const l = level3(style, n, pick);
+    const b = makeBox(l.shape, l.seed);
+    let h = 2166136261;
+    for (const p of b.pieces) {
+      h = fnv(h, p.dir);
+      for (const c of p.cells) h = fnv(h, c + 7);
+      h = fnv(h, 9999);
+    }
+    check(h === known[`board ${style} ${n} ${pick}`], `${style} ${n} (${pick}): the egg is the one it always was (${h})`);
+    if (n > 7) continue;
+    const t0 = Date.now();
+    const c = boxClay(b);
+    const ms = Date.now() - t0;
+    let g = 2166136261;
+    for (const heap of [c.slabs, c.rods, c.shade]) {
+      for (const v of heap.v) {
+        f32[0] = v;
+        g = fnv(g, u32[0]);
+      }
+      for (const i of heap.i) g = fnv(g, i);
+    }
+    check(g === known[`clay ${style} ${n} ${pick}`], `${style} ${n} (${pick}): its clay is the one it always was (${g})`);
+    check(ms < 1500, `${style} ${n}: the clay is made quickly (${ms} ms)`);
+  }
+  // the biggest egg of the journey: made in a time a phone can wait for (this machine is several times faster than a phone)
+  const big = level3('pure', 32);
+  const t0 = Date.now();
+  const board = makeBox(big.shape, big.seed);
+  const t1 = Date.now();
+  const clay = boxClay(board);
+  const t2 = Date.now();
+  check(t1 - t0 < 400 && t2 - t1 < 1200, `the biggest egg is made quickly (board ${t1 - t0} ms, clay ${t2 - t1} ms, ${clay.slabs.points} points)`);
+  console.log(`   biggest egg: board ${t1 - t0} ms, clay ${t2 - t1} ms`);
+}
 console.log(bad ? `${bad} FAILED` : `journey3: 96 levels ok, slowest ${slowest} ms, all ${all} ms`);
 if (bad) process.exit(1);

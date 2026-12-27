@@ -58,8 +58,23 @@ export class BoxMap {
     return this.at.get(f * 4096 + y * 64 + x) ?? -1;
   }
 
+  // Making a box asks for the neighbour of a cell and for what lies straight ahead of it millions of times. Both
+  // never change for a box, so they are worked out once and then only read: a box is made several times faster.
+  private steps: Int16Array | null = null;
+  private rays: (readonly number[])[] | null = null;
+
   /** The next cell in this direction, also round a corner; -1 at the open edge. */
   step(c: number, d: number): number {
+    if (c < 0) return -1;
+    if (!this.steps) {
+      const t = new Int16Array(this.cells.length * 4);
+      for (let k = 0; k < this.cells.length; k++) for (let e = 0; e < 4; e++) t[k * 4 + e] = this.stepOf(k, e);
+      this.steps = t;
+    }
+    return this.steps[c * 4 + d];
+  }
+
+  private stepOf(c: number, d: number): number {
     const { f, x, y } = this.cells[c];
     const { w, d: deep, lid } = this.shape;
     const here = this.id(f, x + DX[d], y + DY[d]);
@@ -73,8 +88,17 @@ export class BoxMap {
     return d === 2 ? this.id(0, x, 0) : d === 1 ? this.id(1, deep - 1 - y, 0) : d === 0 ? this.id(2, w - 1 - x, 0) : this.id(3, y, 0);
   }
 
-  /** Everything straight ahead on the same side, up to its edge. */
-  ray(c: number, d: number): number[] {
+  /** Everything straight ahead on the same side, up to its edge. The list is shared: read it, never change it. */
+  ray(c: number, d: number): readonly number[] {
+    if (!this.rays) {
+      const all: (readonly number[])[] = [];
+      for (let k = 0; k < this.cells.length; k++) for (let e = 0; e < 4; e++) all.push(this.rayOf(k, e));
+      this.rays = all;
+    }
+    return this.rays[c * 4 + d];
+  }
+
+  private rayOf(c: number, d: number): number[] {
     const { f, x, y } = this.cells[c];
     const out: number[] = [];
     for (let k = 1; ; k++) {
@@ -167,8 +191,25 @@ function lay(map: BoxMap, rng: RNG, longest: number): { pieces: Piece[]; holes: 
       for (let d = 0; d < 4; d++) {
         if (!empty(map.step(c, (d + 2) % 4))) continue;
         const ray = map.ray(c, d);
-        if (ray.some(empty)) continue;
-        cand.push({ c, d, deps: new Set(ray.map((k) => owner[k])).size });
+        // nothing empty straight ahead; `deps`: how many different arrows stand there (counted without making lists)
+        let deps = 0;
+        let clear = true;
+        for (let i = 0; i < ray.length; i++) {
+          const o = owner[ray[i]];
+          if (o < 0) {
+            clear = false;
+            break;
+          }
+          let seen = false;
+          for (let j = 0; j < i; j++)
+            if (owner[ray[j]] === o) {
+              seen = true;
+              break;
+            }
+          if (!seen) deps++;
+        }
+        if (!clear) continue;
+        cand.push({ c, d, deps });
       }
     }
     if (!cand.length) break;

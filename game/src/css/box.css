@@ -631,3 +631,125 @@ html[data-calm='1'] .pure-mark * {
   z-index: 2;
   pointer-events: none;
 }
+
+/* 4.0: the two rows of choices cost height on the home screen: on phones that are not tall they are a little lower
+   and everything stands a little closer, so that the whole home screen still fits without scrolling */
+@media (max-height: 780px) {
+  .home .home-actions {
+    gap: 8px;
+  }
+  .modebar {
+    gap: 6px;
+  }
+  .modebar .seg button {
+    min-height: 40px;
+  }
+  .modebar .seg.wide button {
+    min-height: 36px;
+  }
+}
+@media (max-height: 600px) {
+  .modebar .seg button {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .modebar .seg.wide button {
+    min-height: 32px;
+    font-size: 13px;
+  }
+}
+/* landscape phones: the home screen is a low strip there */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .home .home-actions {
+    gap: 4px;
+  }
+  .modebar {
+    gap: 4px;
+  }
+  .modebar .seg {
+    padding: 2px;
+  }
+  .modebar .seg button {
+    min-height: 32px;
+    padding: 2px 4px;
+    font-size: 14px;
+  }
+  .modebar .seg.wide button {
+    min-height: 28px;
+    font-size: 13px;
+  }
+  .home .home-actions .hero {
+    gap: 4px;
+    padding: 6px 12px;
+  }
+  .home .home-actions .hero .cta {
+    height: 44px;
+  }
+  /* Too high for the phone all the same? Then it starts at the top and the finger can push it up. (Centred by the
+     screen itself, its top would be cut off and out of reach; with these margins it is centred only when it fits.) */
+  #scr-home .home {
+    align-items: flex-start;
+  }
+  .home .home-actions {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+}
+/* the lowest of them (most phones on their side are 360 to 390 high): everything a little lower, so that all of it fits */
+@media (orientation: landscape) and (max-height: 400px) and (min-width: 600px) {
+  #scr-home .home {
+    padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 6px);
+    padding-bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 6px);
+  }
+  .home .home-actions {
+    gap: 3px;
+  }
+  .home .home-actions .hero {
+    gap: 2px;
+    padding: 4px 12px 5px;
+  }
+  .home .home-actions .hero .cta {
+    height: 40px;
+  }
+  .home .hc-top {
+    height: 26px;
+    margin-bottom: 0;
+  }
+  .home .hcard {
+    padding: 6px 12px;
+  }
+  .home .card-btn {
+    height: 40px;
+  }
+  /* the three ways at the bottom: the sign beside its word, not above it, so that the row is low and nothing of it is cut off */
+  .home .navrow {
+    margin: 0;
+  }
+  .home .navbtn {
+    height: 32px;
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  .home .navbtn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* 4.0: the four choices of how hard in the settings fit a narrow phone: closer together, under their name */
+#s-hard {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+#s-hard button {
+  padding: 8px 9px;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  #s-hard button {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+}

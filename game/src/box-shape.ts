@@ -106,16 +106,92 @@ const smax = (a: number, b: number, k: number): number => {
   return Math.max(a, b) + h * h * k * 0.25;
 };
 
-function field(ls: readonly Lump[], x: number, y: number, z: number): number {
+// The field is read about two million times for a big box, so it works on plain numbers (no lists, no objects) and
+// takes the root itself: `Math.hypot` is several times slower. What comes out is the same.
+
+/** The lumps of one arrow as plain numbers: middle and half size (six numbers per lump), then its cuts (four each). */
+interface Flat {
+  n: number;
+  box: Float64Array;
+  /** Where the cuts of a lump start in `cut` (counted in cuts); one more entry at the end. */
+  from: Int32Array;
+  cut: Float64Array;
+  /** Room to work: how far every lump is at the last point that was asked with `fieldAll`, and a short list of lumps. */
+  far: Float64Array;
+  near: Int32Array;
+}
+
+function flat(ls: readonly Lump[]): Flat {
+  const n = ls.length;
+  const box = new Float64Array(n * 6);
+  const from = new Int32Array(n + 1);
+  const cuts: number[] = [];
+  ls.forEach((l, i) => {
+    box.set(l.c, i * 6);
+    box.set(l.h, i * 6 + 3);
+    from[i] = cuts.length / 4;
+    for (const q of l.cuts) cuts.push(q[0], q[1], q[2], q[3]);
+  });
+  from[n] = cuts.length / 4;
+  return { n, box, from, cut: Float64Array.from(cuts), far: new Float64Array(n), near: new Int32Array(n) };
+}
+
+/** How far the lump `l` is from a point; the caller has checked that it is nearer than `m - ROUND`. */
+function lump(f: Flat, l: number, a: number, b: number, e: number, m: number, x: number, y: number, z: number): number {
+  let d = m - ROUND;
+  if (m > 0) {
+    const a0 = a > 0 ? a : 0;
+    const b0 = b > 0 ? b : 0;
+    const e0 = e > 0 ? e : 0;
+    d = Math.sqrt(a0 * a0 + b0 * b0 + e0 * e0) - ROUND;
+  }
+  const cut = f.cut;
+  for (let q = f.from[l] * 4, end = f.from[l + 1] * 4; q < end; q += 4) d = smax(d, cut[q] * x + cut[q + 1] * y + cut[q + 2] * z + cut[q + 3], 0.13);
+  return d;
+}
+
+/** The field at a point: how far the nearest lump is (below 0: inside the clay). It also notes how far every lump is, for `nearby`. */
+function fieldAll(f: Flat, x: number, y: number, z: number): number {
   let best = 9;
-  for (const { c, h, cuts } of ls) {
-    const a = Math.abs(x - c[0]) - h[0];
-    const b = Math.abs(y - c[1]) - h[1];
-    const e = Math.abs(z - c[2]) - h[2];
-    const m = Math.max(a, b, e);
+  const { box, far } = f;
+  for (let l = 0, o = 0; l < f.n; l++, o += 6) {
+    const a = Math.abs(x - box[o]) - box[o + 3];
+    const b = Math.abs(y - box[o + 1]) - box[o + 4];
+    const e = Math.abs(z - box[o + 2]) - box[o + 5];
+    const m = a > b ? (a > e ? a : e) : b > e ? b : e;
+    far[l] = m - ROUND;
     if (m - ROUND >= best) continue;
-    let d = (m > 0 ? Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(e, 0)) : m) - ROUND;
-    for (const q of cuts) d = smax(d, q[0] * x + q[1] * y + q[2] * z + q[3], 0.13);
+    const d = lump(f, l, a, b, e, m, x, y, z);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+/**
+ * After `fieldAll` at a point with the value `d0`: keeps the lumps that can be the nearest one anywhere within `reach`
+ * of that point, and says how many. The field changes by at most the way gone, and a lump is never nearer than `far`
+ * says, so a lump that is further than `d0 + 2 * reach` now cannot be the nearest one there. Nothing is lost.
+ */
+function nearby(f: Flat, d0: number, reach: number): number {
+  let n = 0;
+  const limit = d0 + 2 * reach + 1e-9;
+  for (let l = 0; l < f.n; l++) if (f.far[l] <= limit) f.near[n++] = l;
+  return n;
+}
+
+/** The field at a point, asked only of the first `n` lumps of the short list. */
+function fieldNear(f: Flat, n: number, x: number, y: number, z: number): number {
+  let best = 9;
+  const { box, near } = f;
+  for (let i = 0; i < n; i++) {
+    const l = near[i];
+    const o = l * 6;
+    const a = Math.abs(x - box[o]) - box[o + 3];
+    const b = Math.abs(y - box[o + 1]) - box[o + 4];
+    const e = Math.abs(z - box[o + 2]) - box[o + 5];
+    const m = a > b ? (a > e ? a : e) : b > e ? b : e;
+    if (m - ROUND >= best) continue;
+    const d = lump(f, l, a, b, e, m, x, y, z);
     if (d < best) best = d;
   }
   return best;
@@ -155,6 +231,7 @@ export class Heap {
 
 /** One slab: a net over its distance field (surface nets), pulled onto the surface. */
 function slab(heap: Heap, ls: readonly Lump[], X: number[], Y: number[], Z: number[]): void {
+  const fl = flat(ls);
   const lo: P3 = [9, 9, 9];
   const hi: P3 = [-9, -9, -9];
   for (const l of ls)
@@ -178,12 +255,33 @@ function slab(heap: Heap, ls: readonly Lump[], X: number[], Y: number[], Z: numb
   const [nx, ny, nz] = [xs.length, ys.length, zs.length];
   const val = new Float32Array(nx * ny * nz);
   const at = (i: number, j: number, k: number) => i + nx * (j + ny * k);
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) val[at(i, j, k)] = field(ls, xs[i], ys[j], zs[k]);
+  // Along one line of the net only the lumps near that line are asked. The others are further away than the widest
+  // mesh of the net, and so far from the surface the exact distance is never used: only that it is outside.
+  const widest = (a: number[]) => a.reduce((m, v, q) => (q ? Math.max(m, v - a[q - 1]) : m), 0);
+  const limit = Math.max(widest(xs), widest(ys), widest(zs)) + 1e-6;
+  for (let k = 0; k < nz; k++)
+    for (let j = 0; j < ny; j++) {
+      let few = 0;
+      for (let l = 0, o = 0; l < fl.n; l++, o += 6) {
+        const b = Math.abs(ys[j] - fl.box[o + 1]) - fl.box[o + 4];
+        const e = Math.abs(zs[k] - fl.box[o + 2]) - fl.box[o + 5];
+        if ((b > e ? b : e) - ROUND < limit) fl.near[few++] = l;
+      }
+      for (let i = 0; i < nx; i++) val[at(i, j, k)] = few ? fieldNear(fl, few, xs[i], ys[j], zs[k]) : 9;
+    }
   const id = new Int32Array(nx * ny * nz).fill(-1);
   const E = 0.004;
+  // inside the clay or not, for every point of the net: most cells of the net lie wholly inside or wholly outside,
+  // and those are left at once (the surface crosses a cell only if its eight corners are not all on the same side)
+  const inside = new Uint8Array(nx * ny * nz);
+  for (let q = 0; q < inside.length; q++) inside[q] = val[q] < 0 ? 1 : 0;
+  const [sy, sz] = [nx, nx * ny];
   for (let k = 0; k < nz - 1; k++)
     for (let j = 0; j < ny - 1; j++)
       for (let i = 0; i < nx - 1; i++) {
+        const o = at(i, j, k);
+        const corners = inside[o] + inside[o + 1] + inside[o + sy] + inside[o + sy + 1] + inside[o + sz] + inside[o + sz + 1] + inside[o + sz + sy] + inside[o + sz + sy + 1];
+        if (corners === 0 || corners === 8) continue;
         let n = 0;
         let px = 0;
         let py = 0;
@@ -210,16 +308,20 @@ function slab(heap: Heap, ls: readonly Lump[], X: number[], Y: number[], Z: numb
         let gx = 0;
         let gy = 0;
         let gz = 1;
+        // The point is pulled onto the surface in two steps. It goes at most three times as far as it is from the
+        // surface now (the field never changes faster than the way gone), so only the lumps within that reach are asked.
+        const d0 = fieldAll(fl, px, py, pz);
+        const few = nearby(fl, d0, 3 * Math.abs(d0) + E);
         for (let r = 0; r < 3; r++) {
-          gx = field(ls, px + E, py, pz) - field(ls, px - E, py, pz);
-          gy = field(ls, px, py + E, pz) - field(ls, px, py - E, pz);
-          gz = field(ls, px, py, pz + E) - field(ls, px, py, pz - E);
-          const l = Math.hypot(gx, gy, gz) || 1;
+          gx = fieldNear(fl, few, px + E, py, pz) - fieldNear(fl, few, px - E, py, pz);
+          gy = fieldNear(fl, few, px, py + E, pz) - fieldNear(fl, few, px, py - E, pz);
+          gz = fieldNear(fl, few, px, py, pz + E) - fieldNear(fl, few, px, py, pz - E);
+          const l = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
           gx /= l;
           gy /= l;
           gz /= l;
           if (r === 2) break;
-          const d = field(ls, px, py, pz);
+          const d = r ? fieldNear(fl, few, px, py, pz) : d0;
           px -= gx * d;
           py -= gy * d;
           pz -= gz * d;
@@ -235,10 +337,11 @@ function slab(heap: Heap, ls: readonly Lump[], X: number[], Y: number[], Z: numb
   for (let k = 0; k < nz - 1; k++)
     for (let j = 0; j < ny - 1; j++)
       for (let i = 0; i < nx - 1; i++) {
-        const s = val[at(i, j, k)] < 0;
-        if (j && k && s !== val[at(i + 1, j, k)] < 0) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], !s);
-        if (i && k && s !== val[at(i, j + 1, k)] < 0) quad(id[at(i - 1, j, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i - 1, j, k)], s);
-        if (i && j && s !== val[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], !s);
+        const o = at(i, j, k);
+        const s = inside[o] === 1;
+        if (j && k && inside[o] !== inside[o + 1]) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[o], id[at(i, j - 1, k)], !s);
+        if (i && k && inside[o] !== inside[o + sy]) quad(id[at(i - 1, j, k - 1)], id[at(i, j, k - 1)], id[o], id[at(i - 1, j, k)], s);
+        if (i && j && inside[o] !== inside[o + sz]) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[o], id[at(i - 1, j, k)], !s);
       }
 }
 

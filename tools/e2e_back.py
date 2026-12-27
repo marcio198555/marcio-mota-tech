@@ -61,7 +61,14 @@ def main():
         cdp = b.new_browser_cdp_session()
 
         def shot(name):
-            p = pg.screenshot(path='%s/%s.png' % (OUT, name)); return p
+            # While the graphics process of this test browser starts again (we have just stopped it on purpose), the browser
+            # cannot take a picture of the page at all: that is the tool, not the game. So it tries again for a moment.
+            for left in range(5, -1, -1):
+                try:
+                    return pg.screenshot(path='%s/%s.png' % (OUT, name))
+                except Exception as e:
+                    if not left or 'Unable to capture screenshot' not in str(e): raise
+                    pg.wait_for_timeout(400)
 
         def ad(late):
             """An ad, during which the phone takes the graphics memory. `late`: the memory only comes back after the player."""
