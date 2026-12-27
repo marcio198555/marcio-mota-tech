@@ -90,7 +90,9 @@ def main():
         check('shield' in txt.lower(), 'the win dialog says the shield kept the streak')
         check(ev("__g.store.data.daily.score[__g.today()].length") == 2, 'hearts and time of the daily win are kept')
         ev("__g.openDaily()")
-        check('Shield used this week' in page.inner_text('#scr-daily'), 'daily screen shows the shield used this week')
+        # (the shield belongs to the week of the missed day: on a Monday that was last week, and this week's is still whole)
+        same_week = (today + 3) // 7 == (today - 1 + 3) // 7
+        check(('Shield used this week' in page.inner_text('#scr-daily')) == same_week, 'daily screen shows the shield used this week (not on a Monday: the missed day was last week)')
         check(page.query_selector('#d-cal .kept') is not None or ev("new Date().getDate()") == 1, 'the saved day is marked on the calendar')
         # a second missed day in the same week: no shield, repair
         week = ev("Math.floor((__g.today() + 3 - 1) / 7)")

@@ -62,7 +62,9 @@ for style in ('family', 'pure'):
         check(f'{tag}: two arrows off', st['used'] == 2, st)
         check(f'{tag}: board kept after each step', bool(at) and len(at['off']) == 2 and at['blocked'] == 1, at)
         b = boxes(g, ['.box-count', '.box-names', '.box-worth', '.box-name'])
-        check(f'{tag}: count in sight', b['.box-count'] and b['.box-count'][4] == '1' and b['.box-count'][3] <= h, b['.box-count'])
+        # (its class, not how far its fade-in has come: a machine that draws 3D with its processor takes its time)
+        shown = g.js("() => document.querySelector('.box-count').classList.contains('on')")
+        check(f'{tag}: count in sight', shown and b['.box-count'] and 0 <= b['.box-count'][1] and b['.box-count'][3] <= h, b['.box-count'])
         if style == 'family':
             n = g.js("() => document.querySelectorAll('.box-worth i.got').length")
             check(f'{tag}: three stars shown above the names', n == 3 and b['.box-worth'] and b['.box-worth'][1] >= 0, (n, b['.box-worth']))

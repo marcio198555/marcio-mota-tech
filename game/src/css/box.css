@@ -1092,11 +1092,6 @@ html[data-calm='1'] .pure-mark * {
     font-size: 14px;
   }
 }
-@media (orientation: portrait), (min-height: 561px), (max-width: 599px) {
-  #scr-home .home.fit2 .modechip {
-    font-size: 14px;
-  }
-}
 /* the same page from the home screen: it also asks how hard, and « back » closes it */
 .mode-hard {
   display: flex;
@@ -1218,3 +1213,35 @@ html[data-calm='1'] .pure-mark * {
 }
 html[data-calm='1'] .box-shine::before { animation: none; }
 html[data-calm='1'] .box-shine i { animation: none; opacity: 0.85; }
+/* 4.0.1: the row must never make the home screen wider than the phone (a long name of a style and a difficulty, as in
+   Russian or Ukrainian, on a narrow phone): it may always be made narrower, and its words get smaller there */
+.home .home-actions > .modebar {
+  min-width: 0;
+}
+.modechip {
+  overflow: hidden;
+}
+@media (max-width: 380px) {
+  .modechip {
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 340px) {
+  .modebar {
+    gap: 6px;
+  }
+  .modebar .seg:first-child button {
+    min-width: 48px;
+  }
+  .modechip {
+    gap: 5px;
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+  .modechip svg {
+    width: 14px;
+    height: 14px;
+  }
+}
