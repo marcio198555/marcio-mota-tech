@@ -225,7 +225,9 @@ export class UI {
     bind('#a-missions', () => this.h.openMissions());
     el.querySelector('#a-mode')?.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-g]') as HTMLElement | null;
-      if (b && !b.classList.contains('on')) this.h.mode({ [b.dataset.g as string]: b.dataset.v } as Partial<Settings>);
+      if (!b || b.classList.contains('on')) return;
+      if (b.dataset.g === 'hard') this.h.mode({ hard: Number(b.dataset.v) });
+      else this.h.mode({ [b.dataset.g as string]: b.dataset.v } as Partial<Settings>);
     });
     this.placeLand();
   }
@@ -363,6 +365,7 @@ export class UI {
   <div class="group">
     ${seg('s-style', t('mode.style'), [['pure', t('mode.pure')], ['family', t('mode.family')]], s.style ?? 'family')}
     ${seg('s-view', t('mode.view'), [['2d', t('mode.2d')], ['3d', t('mode.3d')]], s.view ?? '2d')}
+    ${seg('s-hard', t('hard.pick'), [['0', t('hard.0')], ['1', t('hard.1')], ['2', t('hard.2')], ['3', t('hard.3')]], String(s.hard === 0 || s.hard === 2 || s.hard === 3 ? s.hard : 1))}
     ${seg('s-theme', t('settings.theme'), [['clock', t('settings.theme.clock')], ['light', t('settings.theme.light')], ['dark', t('settings.theme.dark')]], s.clock ? 'clock' : s.theme)}
     ${seg('s-colors', t('settings.colors'), [['dir', t('settings.colors.dir')], ['mono', t('settings.colors.mono')]], s.colors)}
     <div class="rowi col"><span>${esc(t('settings.palette'))} <b class="star-total">★ ${stars}</b></span><div class="pals" id="s-pal">${pals}</div></div>
@@ -422,6 +425,10 @@ export class UI {
     segBind('#s-colors', 'colors');
     segBind('#s-style', 'style'); // 4.0
     segBind('#s-view', 'view');
+    $(el, '#s-hard').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('[data-v]') as HTMLElement | null;
+      if (b) this.h.change({ hard: Number(b.dataset.v) });
+    });
     $(el, '#s-pal').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-p]') as HTMLButtonElement | null;
       if (b && !b.disabled) this.h.change({ palette: b.dataset.p as string });

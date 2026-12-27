@@ -29,6 +29,8 @@ export interface Settings {
   style?: 'pure' | 'family';
   /** 4.0: flat boards, or eggs and balls to turn. Not set: flat, as before 4.0. */
   view?: '2d' | '3d';
+  /** 4.0: how hard the player wants his levels: 0 easy, 1 medium, 2 hard, 3 expert. Not set: medium, the game as it always was. */
+  hard?: number;
   /** Moving effects: particles, animated backgrounds, snow. Off = calm display. */
   effects: boolean;
   /** Short encouragements such as "Combo x5" (never drawn over the board). */

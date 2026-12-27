@@ -25,7 +25,18 @@ export function difficultyOf(n: number): Difficulty {
   return 'normal';
 }
 
-export function levelParams(n: number): GenParams {
+/**
+ * 4.0: the player may choose how hard the flat levels are: 0 easy, 1 medium (the game as it always was, the default),
+ * 2 hard, 3 expert. Easy takes the size of a level about half as far, hard and expert of one much further on; the
+ * board is the level's own (its own seed), so no board of the journey comes twice.
+ */
+export function levelParams(n: number, hard = 1): GenParams {
+  if (hard === 1) return paramsAt(n);
+  const m = hard <= 0 ? Math.max(1, Math.round(n * 0.55)) : n + (hard === 2 ? 30 : 70);
+  return { ...paramsAt(m), n, seed: hash32(n, 0xa77011 + 7919 * (hard + 2)) };
+}
+
+function paramsAt(n: number): GenParams {
   const seed = hash32(n, 0xa77011);
   const rng = new RNG(seed);
   const difficulty = difficultyOf(n);
@@ -80,8 +91,8 @@ export function levelParams(n: number): GenParams {
 }
 
 /** `special` false gives the classic board (the Settings switch for special arrows). */
-export function makeLevel(n: number, special = true): Level {
-  const lvl = generate(levelParams(n));
+export function makeLevel(n: number, special = true, hard = 1): Level {
+  const lvl = generate(levelParams(n, hard));
   return special ? applySpecial(lvl, planLevel(n)) : lvl; // 2.0 PLAY
 }
 

@@ -73,7 +73,7 @@ export function heroHtml(s: Save): string {
     // 4.0: the journey in 3D of the chosen style: its level, how hard it is, the stars won there
     const style = s.settings.style === 'pure' ? 'pure' : 'family';
     const way = s.d3[style];
-    const l = level3(style, way.level);
+    const l = level3(style, way.level, s.settings.hard);
     const stars = Object.values(way.stars).reduce((a, b) => a + b, 0);
     return `<div class="hero hero3 ${style}">
   <div class="hero-top"><span class="w-txt"><small>${esc(t('mode.3d'))}</small><b>${esc(t('mode.' + style))}</b></span><span class="hero-count">★ ${stars}</span></div>
@@ -85,7 +85,7 @@ export function heroHtml(s: Save): string {
     const stars = Object.values(s.stars).reduce((a, b) => a + b, 0);
     return `<div class="hero hero3 pure">
   <div class="hero-top"><span class="w-txt"><small>${esc(t('mode.2d'))}</small><b>${esc(t('mode.pure'))}</b></span><span class="hero-count">★ ${stars}</span></div>
-  <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: s.level }))}</small></span></button>
+  <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: s.level }))}${s.settings.hard === 0 || s.settings.hard === 2 || s.settings.hard === 3 ? ' · ' + esc(t('hard.' + s.settings.hard)) : ''}</small></span></button>
 </div>`;
   }
   const w = worldOf(s.level);
@@ -95,7 +95,7 @@ export function heroHtml(s: Save): string {
   <div class="hero-top"><span class="w-txt"><small>${esc(t('journey.world.num', { n: w }))}</small><b>${esc(worldName(w))}</b></span><span class="hero-count">${p.done}/${WORLD_SIZE}</span>
   <span class="hero-next">${sceneryFace(after.id, s.settings.theme) ?? `<span class="w-emoji">${after.emoji}</span>`}<i>${ICON.lock}</i></span></div>
   ${bar(p.done, WORLD_SIZE)}
-  <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: s.level }))}</small></span></button>
+  <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: s.level }))}${s.settings.hard === 0 || s.settings.hard === 2 || s.settings.hard === 3 ? ' · ' + esc(t('hard.' + s.settings.hard)) : ''}</small></span></button>
 </div>`;
 }
 

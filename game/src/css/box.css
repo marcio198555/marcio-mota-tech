@@ -532,3 +532,15 @@
 :root[data-style='pure'] .duo.one {
   grid-template-columns: 1fr;
 }
+
+/* 4.0: how hard, as a third row of buttons on the home screen */
+.modebar {
+  flex-wrap: wrap;
+}
+.modebar .seg.wide {
+  flex: 1 1 100%;
+}
+.modebar .seg.wide button {
+  min-height: 40px;
+  font-size: 14px;
+}

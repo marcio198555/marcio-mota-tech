@@ -80,20 +80,26 @@ export function cellsOf(s: BoxShape): number {
   return 2 * (s.w + s.d) * s.h + (s.lid ? s.w * s.d : 0);
 }
 
-export function level3(style: Style3, n: number): Level3 {
+/**
+ * `pick`: how hard the player wants it (0 easy to 3 expert), or nothing: then the eggs grow with the levels by
+ * themselves. With a choice the eggs start at that size and grow slowly; the very first three stay small, to learn.
+ */
+export function level3(style: Style3, n: number, pick?: number): Level3 {
   const k = Math.max(1, Math.floor(n));
-  const step = STEPS[Math.min(STEPS.length - 1, Math.floor((k - 1) / 8))];
+  const chosen = pick === 0 || pick === 1 || pick === 2 || pick === 3;
+  const tier = !chosen ? Math.floor((k - 1) / 8) : k <= 3 && (pick as number) < 3 ? 0 : (pick as number) + Math.floor((k - 1) / 24);
+  const step = STEPS[Math.min(STEPS.length - 1, tier)];
   const [w, d, h] = step[(k - 1) % 8];
   const shape: BoxShape = { w, d, h, lid: true };
   const cells = cellsOf(shape);
-  const hard: Hard = cells < 75 ? 0 : cells < 115 ? 1 : cells < 170 ? 2 : 3;
+  const hard: Hard = chosen ? (pick as Hard) : cells < 75 ? 0 : cells < 115 ? 1 : cells < 170 ? 2 : 3;
   const all = toys();
   const key = all[(k - 1) % all.length];
   // two wrong names: other toys, never the right one, never twice the same
   const a = all[(mix(k, 1) % (all.length - 1) + 1 + (k - 1)) % all.length];
   let b = all[(mix(k, 2) % (all.length - 1) + 1 + (k - 1)) % all.length];
   if (b === a) b = all[(all.indexOf(a) + 1) % all.length === (k - 1) % all.length ? (all.indexOf(a) + 2) % all.length : (all.indexOf(a) + 1) % all.length];
-  return { n: k, shape, seed: (mix(k, style === 'pure' ? 77 : 5) % 100000) + 1, hard, key, others: [a, b], stones: Math.floor((k - 1) / 10) % STONES.length };
+  return { n: k, shape, seed: (mix(k, (style === 'pure' ? 77 : 5) + (chosen ? 1000 * ((pick as number) + 1) : 0)) % 100000) + 1, hard, key, others: [a, b], stones: Math.floor((k - 1) / 10) % STONES.length };
 }
 
 /** Stars of a finished 3D level (1 to 3), kept in the save. */

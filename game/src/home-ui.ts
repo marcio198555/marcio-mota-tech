@@ -83,7 +83,9 @@ function modeBar(s: Save): string {
   const view = s.settings.view ?? '2d';
   const style = s.settings.style ?? 'family';
   const b = (g: string, v: string, label: string, on: boolean) => `<button data-g="${g}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(label)}</button>`;
-  return `<div class="modebar" id="a-mode"><div class="seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d')}</div><div class="seg" role="group" aria-label="${esc(t('mode.style'))}">${b('style', 'pure', t('mode.pure'), style === 'pure')}${b('style', 'family', t('mode.family'), style === 'family')}</div></div>`;
+  const hard = s.settings.hard === 0 || s.settings.hard === 2 || s.settings.hard === 3 ? s.settings.hard : 1;
+  const levels = [0, 1, 2, 3].map((h) => b('hard', String(h), t('hard.' + h), h === hard)).join('');
+  return `<div class="modebar" id="a-mode"><div class="seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d')}</div><div class="seg" role="group" aria-label="${esc(t('mode.style'))}">${b('style', 'pure', t('mode.pure'), style === 'pure')}${b('style', 'family', t('mode.family'), style === 'family')}</div><div class="seg wide" role="group" aria-label="${esc(t('hard.pick'))}">${levels}</div></div>`;
 }
 
 export function homeHtml(info: HomeInfo): string {

@@ -1207,6 +1207,12 @@ class Game {
   }
 
   /** 3.0: somebody new goes on: to the heart when nothing is finished yet, else to the next level. */
+  /** 4.0: how hard the player wants his levels (0 to 3; 1 when he has not chosen). */
+  private hard(): number {
+    const h = this.store.data.settings.hard;
+    return h === 0 || h === 2 || h === 3 ? h : 1;
+  }
+
   /** 4.0: the player has chosen the plain style. */
   private pure(): boolean {
     return this.store.data.settings.style === 'pure';
@@ -1260,7 +1266,9 @@ class Game {
     this.stopAttract();
     this.ui.closeModal(false);
     const special = this.store.data.settings.special !== false; // 2.0 PLAY
-    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? makeLevel(n, special) : makeDaily(day, special);
+    // 4.0: the player's own choice of how hard; a friend's board is the friend's, always the usual one
+    const hard = kind === 'level' && !this.friend ? this.hard() : 1;
+    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? makeLevel(n, special, hard) : makeDaily(day, special);
     const board = new Board(level);
     board.zen = this.store.data.settings.zen; // 2.0 PLAY
     const seen = this.store.data.seen;
@@ -1279,7 +1287,7 @@ class Game {
       freeHint: true,
       total: level.arrows.length,
       gone: [],
-      key: kind === 'picture' ? '' : `${kind} ${kind === 'level' ? n : day} ${special ? 1 : 0}`, // 3.0
+      key: kind === 'picture' ? '' : `${kind} ${kind === 'level' ? n : day} ${special ? 1 : 0}${hard === 1 ? '' : ' h' + hard}`, // 3.0; 4.0: a board of another hardness is another board
       done: false,
       won: false,
       over: false,

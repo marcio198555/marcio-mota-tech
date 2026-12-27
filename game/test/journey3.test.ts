@@ -3,6 +3,7 @@
 import { makeBox } from '../src/box';
 import { LANGS, setLanguage, t } from '../src/i18n';
 import { STONES, cellsOf, journeyToys, level3 } from '../src/journey3';
+import { makeLevel } from '../src/levels';
 import { STRINGS_BOX } from '../src/strings-box';
 import { toyKeys } from '../src/toy-data';
 
@@ -51,6 +52,32 @@ for (const style of ['family', 'pure'] as const) {
   }
 }
 check(lastHard === 3, 'the journey reaches expert');
+// 4.0: the player's own choice of how hard: every egg can be solved, and a harder choice never gives a smaller egg
+for (const style of ['family', 'pure'] as const) {
+  for (let n = 1; n <= 26; n++) {
+    let before = 0;
+    for (let pick = 0; pick <= 3; pick++) {
+      const l = level3(style, n, pick);
+      check(l.hard === pick, `${style} ${n} pick ${pick}: says how hard it is`);
+      const b = makeBox(l.shape, l.seed);
+      check(b.rest().length === b.pieces.length && b.frees().length >= 1, `${style} ${n} pick ${pick}: can be solved`);
+      check(cellsOf(l.shape) >= before, `${style} ${n} pick ${pick}: not smaller than the easier one`);
+      before = cellsOf(l.shape);
+    }
+  }
+}
+check(cellsOf(level3('pure', 1, 3).shape) > cellsOf(level3('pure', 1, 0).shape), 'an expert starts with a big ball');
+// ... and in the flat game: medium is the game as it always was, the others are other boards of other sizes
+for (const n of [1, 4, 9, 20, 45]) {
+  const usual = makeLevel(n, false);
+  check(JSON.stringify(makeLevel(n, false, 1)) === JSON.stringify(usual), `flat ${n}: medium is the usual board`);
+  const sizes = [0, 1, 2, 3].map((h) => {
+    const l = makeLevel(n, false, h);
+    check(l.arrows.length >= 2, `flat ${n} hard ${h}: has arrows`);
+    return l.w * l.h;
+  });
+  check(sizes[0] <= sizes[1] && sizes[1] <= sizes[2] && sizes[2] <= sizes[3], `flat ${n}: the boards grow with the choice: ${sizes}`);
+}
 // the texts of 4.0 are complete in every language of the game, with the same blanks to fill
 const en = Object.keys(STRINGS_BOX.en);
 const blanks = (x: string | undefined): string => ((x ?? '').match(/\{\w+\}/g) ?? []).join();

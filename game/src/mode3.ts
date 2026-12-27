@@ -44,7 +44,7 @@ export class Mode3 {
   start(): void {
     const style = this.style();
     const way = this.d.store.data.d3[style];
-    const l = level3(style, way.level);
+    const l = level3(style, way.level, this.d.store.data.settings.hard);
     const land = this.d.land();
     const riddle: Riddle = {
       key: l.key,
