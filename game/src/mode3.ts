@@ -9,6 +9,7 @@ import { STONES, level3 } from './journey3';
 import type { Style3 } from './journey3';
 import type { Native } from './native';
 import type { Store } from './store';
+import { trail } from './trail';
 
 export interface Mode3Host {
   host: HTMLElement;
@@ -77,13 +78,16 @@ export class Mode3 {
     this.page = page;
     void page.open().then(
       (ok) => {
-        if (ok || this.page !== page) return;
+        if (this.page !== page) return;
+        trail(ok ? `egg: ${style} level ${l.n} is open` : 'egg: no 3D on this phone, the game goes on flat');
+        if (ok) return;
         // no 3D on this phone: back to the flat game, and it stays there
         this.close(true);
         this.d.flat();
       },
       () => {
         if (this.page !== page) return;
+        trail('egg: the 3D page failed, the game goes on flat');
         this.close(true);
         this.d.flat();
       },
@@ -96,6 +100,7 @@ export class Mode3 {
     way.stars[String(n)] = Math.max(way.stars[String(n)] ?? 0, stars);
     if (way.level <= n) way.level = n + 1;
     this.d.store.save();
+    trail(`egg: ${style} level ${n} won, ${stars} stars`);
   }
 
   /** On to the next level, after an ad when one is due. */
@@ -108,6 +113,20 @@ export class Mode3 {
       this.busy = false;
     }
     if (this.page) this.start();
+  }
+
+  /** Test mode: one step of the journey playing by itself: a free arrow, a name, or the way on. */
+  auto(): void {
+    const next = document.querySelector('.box-name.next') as HTMLElement | null;
+    if (next) return next.click();
+    const page = this.page as unknown as { play?: { open: boolean; used: number; board: { left: number; frees(): number[] }; tap(i: number): void } } | null;
+    const p = page?.play;
+    if (!p || !p.open) return;
+    const names = [...document.querySelectorAll('.box-name')] as HTMLButtonElement[];
+    const name = names.find((b) => !b.disabled);
+    if (this.style() !== 'pure' && p.used >= 1 && name) return name.click();
+    const free = p.board.frees();
+    if (free.length) p.tap(free[0]);
   }
 
   /** The player goes home. */

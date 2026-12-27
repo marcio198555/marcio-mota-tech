@@ -46,8 +46,9 @@ export interface BoardShare {
   secs: number;
 }
 
-export function levelShareText(o: BoardShare): string {
-  return [t('links.share.level', { n: o.n, time: clock(o.secs), stars: starLine(o.stars) }), cta(makeCode('level', o.n, o.stars, o.secs))].join('\n');
+/** `usual` false: the player chose another hardness, his board is not the one a friend would get: the link opens the game itself. */
+export function levelShareText(o: BoardShare, usual = true): string {
+  return [t('links.share.level', { n: o.n, time: clock(o.secs), stars: starLine(o.stars) }), cta(usual ? makeCode('level', o.n, o.stars, o.secs) : '')].join('\n');
 }
 
 /** A hidden picture, without its name: that is the friend's surprise. (The pictures feature sends its own card and text.) */

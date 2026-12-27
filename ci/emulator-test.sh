@@ -266,6 +266,79 @@ done
 log "back from an ad: $after"
 echo "emulator_after_ad=$after" >> "$OUT_ROOT/STATUS.txt"
 
+# ---- 2d. 4.0: the 3D journey ---------------------------------------------------
+# Both styles play by themselves (egg=...); then an ad break in the middle of the plain journey: the page made new must
+# go on with the ball. An emulator without WebGL 2 falls back to the flat game: said, not a failure (three_d=no3d).
+three_d=ok
+tfail() {
+  three_d=failed
+  log "3D PROBLEM: $*"
+}
+for style in pure family; do
+  log "3D journey: $style"
+  adb shell am force-stop "$PKG"
+  sleep 1
+  adb logcat -c 2>/dev/null
+  adb shell "am start -W -n $PKG/$ACT --es q 'debug&egg=$style'" >/dev/null 2>&1
+  sleep 22
+  shot "egg-$style-1"
+  # it plays by itself: until the second level is open (the emulator draws with the processor, so it gets time)
+  for n in $(seq 1 16); do
+    sleep 10
+    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
+    grep -q "egg: $style level 2 is open\|egg: no 3D\|egg: the 3D page failed" "$OUT/.egg.txt" && break
+  done
+  sleep 6
+  shot "egg-$style-2"
+  adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
+  alive || tfail "the app is not running any more ($style)"
+  grep "egg: " "$OUT/.egg.txt" | sed 's/^.*egg: /egg: /' | head -12 | tee -a "$OUT/steps.txt"
+  if grep -q "egg: no 3D\|egg: the 3D page failed" "$OUT/.egg.txt"; then
+    [ "$three_d" = ok ] && three_d=no3d
+    log "this emulator cannot show 3D: the game went on flat ($style)"
+    continue
+  fi
+  grep -q "egg: $style level 1 is open" "$OUT/.egg.txt" || tfail "level 1 did not open ($style)"
+  grep -q "egg: $style level 1 won" "$OUT/.egg.txt" || tfail "level 1 was not won ($style)"
+  grep -q "egg: $style level 2 is open" "$OUT/.egg.txt" || tfail "level 2 did not open after level 1 ($style)"
+done
+if [ "$three_d" = ok ]; then
+  log "3D journey: an ad break in the middle"
+  adb shell am force-stop "$PKG"
+  sleep 1
+  adb logcat -c 2>/dev/null
+  adb shell "am start -W -n $PKG/$ACT --ei care 1 --es q 'debug&egg=pure&break=9'" >/dev/null 2>&1
+  if wait_ad; then
+    sleep 8
+    shot egg-break-0-ad
+    close_ad || tfail "the ad of the break could not be closed (3D)"
+    for i in 1 2 3; do shot "egg-break-$i"; done
+    sleep 14
+    shot egg-break-4-later
+    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
+    alive || tfail "the app is not running any more after the break (3D)"
+    if on_ad; then tfail "the ad is still there (3D)"; fi
+    grep -q "made new, rung 1" "$OUT/.egg.txt" || tfail "no fresh page after the break (3D)"
+    grep -q "goes on: egg" "$OUT/.egg.txt" || tfail "the fresh page did not go on with the ball"
+    grep "the new page is well" "$OUT/.egg.txt" | tail -1 | tee -a "$OUT/steps.txt" | grep -q well || tfail "the fresh page did not say that it is well (3D)"
+    grep -q "the picture on the screen is right" "$OUT/.egg.txt" || tfail "Android did not see a right picture (3D)"
+    sed -n '/goes on: egg/,$p' "$OUT/.egg.txt" | grep -q "egg: pure level [0-9]* is open" || tfail "no ball opened on the fresh page"
+    grep "egg: \|goes on" "$OUT/.egg.txt" | sed 's/^.*\(egg: \|goes on\)/\1/' | tail -6 | tee -a "$OUT/steps.txt"
+  else
+    log "no ad break appeared (3D)"
+    three_d=noad
+  fi
+fi
+log "3D journey: $three_d"
+echo "emulator_3d=$three_d" >> "$OUT_ROOT/STATUS.txt"
+[ "$three_d" != failed ] || fail "the 3D journey has a problem"
+# the next parts play the flat game, as they always did
+adb shell am force-stop "$PKG"
+sleep 1
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&egg=off'" >/dev/null 2>&1
+sleep 8
+shot egg-off
+
 # ---- 3. leave, come back, back button ---------------------------------------
 log "leave the app and come back"
 adb shell input keyevent 3
@@ -463,11 +536,21 @@ if [ -n "$REL" ] && [ -f "$REL" ]; then
     for try in 1 2 3; do
       adb shell "am start -W -n com.motagames.arrows/$ACT" >/dev/null 2>&1
       sleep 9
-      shot release-1-home
+      shot release-1-first-page
+      # 4.0: the very first start asks for the style and the view; its button « Let's go » sits at about 72 % of the height.
+      # (When the first tap has closed the page, the second one lands on the first board: harmless.)
+      adb shell input tap $((w / 2)) $((h * 720 / 1000))
+      sleep 2
+      adb shell input tap $((w / 2)) $((h * 695 / 1000))
+      sleep 6
+      shot release-2-after-the-choice
+      adb shell input keyevent 4
+      sleep 3
+      shot release-3-home
       # The Play button sits at about three quarters of the screen height.
       adb shell input tap $((w / 2)) $((h * 738 / 1000))
       sleep 5
-      shot release-2-level
+      shot release-4-level
       if [ -n "$(adb shell pidof com.motagames.arrows 2>/dev/null | tr -d '\r')" ]; then release=ok; break; fi
       release=failed
       log "release build: not running any more after start $try"

@@ -123,6 +123,8 @@ interface Play {
   live: boolean;
   /** 2.0 PLAY: the "padlock" tip was shown on this board. */
   lockTip?: boolean;
+  /** 4.0: how hard this board is (0 to 3; 1 is the usual board, the same for everyone). */
+  hard?: number;
   /** 2.0.1 PROGRESS: friend challenge on this board; `trial`: a level not reached yet, nothing is saved. */
   friend?: FriendCode | null;
   trial?: boolean;
@@ -139,6 +141,8 @@ interface Play {
 
 /** 3.0: the level that was just finished: its result waits in the top bar of the next board. */
 interface Result {
+  /** 4.0: the board was the usual one (medium), the same for everyone: only then a friend can be challenged on it. */
+  usual?: boolean;
   n: number;
   stars: number;
   secs: number;
@@ -1267,7 +1271,9 @@ class Game {
     this.ui.closeModal(false);
     const special = this.store.data.settings.special !== false; // 2.0 PLAY
     // 4.0: the player's own choice of how hard; a friend's board is the friend's, always the usual one
-    const hard = kind === 'level' && !this.friend ? this.hard() : 1;
+    const fr = this.friend;
+    const friendly = !!fr && fr.kind === kind && fr.n === n;
+    const hard = kind === 'level' && !friendly ? this.hard() : 1;
     const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? makeLevel(n, special, hard) : makeDaily(day, special);
     const board = new Board(level);
     board.zen = this.store.data.settings.zen; // 2.0 PLAY
@@ -1288,6 +1294,7 @@ class Game {
       total: level.arrows.length,
       gone: [],
       key: kind === 'picture' ? '' : `${kind} ${kind === 'level' ? n : day} ${special ? 1 : 0}${hard === 1 ? '' : ' h' + hard}`, // 3.0; 4.0: a board of another hardness is another board
+      hard,
       done: false,
       won: false,
       over: false,
@@ -1771,7 +1778,7 @@ class Game {
     this.store.save();
     // 3.0: an ordinary level: no dialog. (The trophy of the very first level only goes on its shelf.)
     if (p.kind === 'level' && !p.friend && !chest && !trophies.some((tr) => tr.id !== 'first')) {
-      this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '' }, coming);
+      this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '', usual: (p.hard ?? 1) === 1 }, coming);
       return;
     }
     // 3.0: next to a chest only what is new: the dialog must fit a small phone.
@@ -1814,7 +1821,7 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(this.progress.levelShare(p.n, stars, secs)), // 2.0.1 PROGRESS: with a friend code
+              run: () => this.native.share(this.progress.levelShare(p.n, stars, secs, (p.hard ?? 1) === 1)), // 2.0.1 PROGRESS: with a friend code
             },
             { label: t('win.home'), run: () => this.showHome() },
           ],
@@ -1879,7 +1886,7 @@ class Game {
       if (r.picture) actions.push({ id: 'picture', icon: ICON_PICTURE, label: t('pic.reveal'), run: () => this.click(() => this.pics.open(r.picture)) });
       else if (r.palette) actions.push({ id: 'colors', icon: ICON.colors, label: t('win.try'), run: () => this.change({ palette: r.palette }) });
       actions.push({ id: 'replay', icon: ICON.restart, label: t('win.replay'), run: () => this.click(() => this.begin('level', r.n, 0)) });
-      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs))) });
+      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs, r.usual !== false))) });
     } else if (p.kind === 'picture' && !p.friend) {
       actions.push({ id: 'next', icon: ICON.skip, label: t('home.level', { n: this.store.data.level }), run: () => this.click(() => this.begin('level', this.store.data.level, 0)) });
     }
@@ -2325,7 +2332,8 @@ class Game {
         window.setTimeout(attempt, 3000);
         return;
       }
-      keepAfter({ kind: 'level', n: this.store.data.level, day: 0 });
+      // 4.0: in the middle of the 3D journey the fresh page goes on with the egg
+      keepAfter(this.mode3.active ? { kind: 'egg', n: this.store.data.d3[this.pure() ? 'pure' : 'family'].level, day: 0 } : { kind: 'level', n: this.store.data.level, day: 0 });
       this.store.flush();
       void this.ad(() => this.native.interstitial(), true).then(() => {
         dropAfter();
@@ -2366,6 +2374,35 @@ class Game {
         if (p && !p.done && !p.over) this.tap(p.board.bestHint());
       }, 420);
     }, delaySeconds * 1000);
+  }
+
+  /** 4.0 test mode: the 3D journey of `style` (pure or family), playing by itself. */
+  testEgg(style: string): void {
+    window.setTimeout(() => {
+      const s = this.store.data.settings;
+      if (style === 'off') {
+        // back to the flat game of the family style, as a player who took what the first page offers
+        s.style = 'family';
+        s.view = '2d';
+        this.store.flush();
+        this.applySettings();
+        this.showHome();
+        this.trace('test egg: off, the flat game');
+        return;
+      }
+      s.style = style === 'family' ? 'family' : 'pure';
+      s.view = '3d';
+      this.store.save();
+      this.applySettings();
+      this.trace(`test egg: ${s.style}, level ${this.store.data.d3[s.style].level}, ${this.mode3.active ? 'already open' : 'opens'}`);
+      if (!this.mode3.active) {
+        this.showHome();
+        this.mode3.start();
+      }
+      window.setInterval(() => {
+        if (this.mode3.active) this.mode3.auto();
+      }, 450);
+    }, 1500);
   }
 
   /** 3.0 test mode: the first board of world `w`, with its film. */
@@ -2467,6 +2504,8 @@ if (root) {
     if (auto !== null) game.autoplay(Number(auto) || 0);
     const video = q.get('video');
     if (video !== null) game.testVideo(Number(video) || 0);
+    const egg = q.get('egg'); // 4.0
+    if (egg !== null) game.testEgg(egg);
     const brk = q.get('break'); // 3.0.2
     if (brk !== null) game.testBreak(Number(brk) || 0);
     const share = q.get('share'); // 2.1

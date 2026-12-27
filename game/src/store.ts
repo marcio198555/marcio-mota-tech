@@ -164,7 +164,7 @@ export interface Save {
 }
 
 /** 2.1: written in new saves (3.0: 30). */
-const BORN = 30;
+const BORN = 40; // 4.0
 
 const KEY = 'fletch.save.v1';
 

@@ -601,8 +601,8 @@ ${section(
   }
 
   /** Text shared from the win dialog of a level. */
-  levelShare(n: number, stars: number, secs: number): string {
-    return levelShareText({ n, stars, secs });
+  levelShare(n: number, stars: number, secs: number, usual = true): string {
+    return levelShareText({ n, stars, secs }, usual);
   }
 
   /** The friend code of a board with a score (shown in tests and share texts). */
