@@ -3,6 +3,7 @@
 import { makeBox } from '../src/box';
 import { LANGS, setLanguage, t } from '../src/i18n';
 import { STONES, cellsOf, journeyToys, level3 } from '../src/journey3';
+import { STRINGS_BOX } from '../src/strings-box';
 import { toyKeys } from '../src/toy-data';
 
 declare const process: { exit(code: number): never };
@@ -50,6 +51,16 @@ for (const style of ['family', 'pure'] as const) {
   }
 }
 check(lastHard === 3, 'the journey reaches expert');
+// the texts of 4.0 are complete in every language of the game, with the same blanks to fill
+const en = Object.keys(STRINGS_BOX.en);
+const blanks = (x: string | undefined): string => ((x ?? '').match(/\{\w+\}/g) ?? []).join();
+for (const lang of Object.keys(LANGS)) {
+  const own = STRINGS_BOX[lang] ?? {};
+  for (const k of en) {
+    check(k in own, `${lang}: text ${k} is missing`);
+    check(blanks(own[k]) === blanks(STRINGS_BOX.en[k]), `${lang}: text ${k} has other blanks`);
+  }
+}
 check(level3('family', 1).seed !== level3('pure', 1).seed, 'the two styles have their own eggs');
 console.log(bad ? `${bad} FAILED` : `journey3: 96 levels ok, slowest ${slowest} ms, all ${all} ms`);
 if (bad) process.exit(1);
