@@ -93,6 +93,14 @@ export class BoxPlay {
   private free = { y: 0, h: 1 };
   private finger: { id: number; x: number; y: number; x0: number; y0: number; t0: number; at: number; moved: boolean; piece: number } | null = null;
   private drop = 1.5;
+  /** 4.0: the camera flies in over the land: 1 = far, high and to the side; 0 = it has come. */
+  private intro = 0;
+  /** 4.0: the cell of the egg that was touched last is seen too much from the side to be sure. */
+  private pickedFlat = false;
+  /** 4.0: ... and how the egg must stand to show that cell from the front. */
+  private pickedYaw = 0;
+  /** 4.0: until the next small shake of the egg: someone lives in there. */
+  private stir = 4;
   private fall = 0;
   private squash = 0;
   private squashV = 0;
@@ -114,6 +122,10 @@ export class BoxPlay {
     this.cell = Math.min(2.75 / Math.max(shape.w, shape.d), 3.15 / shape.h);
     this.box = new BoxGL(stage, this.board, this.cell, o.colors);
     this.box.round = o.round ?? 0;
+    if (o.land3 && !calm()) {
+      this.intro = 1;
+      this.drop = 7; // it falls out of the sky while the camera comes
+    }
     stage.guest = this.box;
     this.life = new Life(o.data, o.seed + 5);
     const L = this.life.pose;
@@ -213,6 +225,18 @@ export class BoxPlay {
     const p = this.pitch;
     this.stage.shift = [(2 * s.x) / this.w - 1, 1 - (2 * s.y) / this.h];
     if (this.o.scene && !this.o.land3) this.placeLand(s);
+    if (this.intro > 0) {
+      // from far, high and from the side, in one bow, down to where the player sits
+      const k = ease(this.intro);
+      const far = FAR * (1 + 1.35 * k);
+      const up = p + 0.5 * k;
+      const side = -0.6 * k;
+      return {
+        eye: [s.at[0] + far * Math.cos(up) * Math.sin(side), s.at[1] + far * Math.sin(up), s.at[2] + far * Math.cos(up) * Math.cos(side)],
+        look: [s.at[0], s.at[1] + 0.9 * k, s.at[2]],
+        focal: (s.px * FAR) / this.h,
+      };
+    }
     return { eye: [s.at[0], s.at[1] + FAR * Math.sin(p), s.at[2] + FAR * Math.cos(p)], look: s.at, focal: (s.px * FAR) / this.h };
   }
 
@@ -273,7 +297,9 @@ export class BoxPlay {
   step(dt: number): void {
     this.clock += dt;
     this.idle += dt;
+    if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 2);
     this.arrive(dt);
+    this.alive(dt);
     this.turn(dt);
     this.fly(dt);
     this.toyStep(dt);
@@ -283,8 +309,22 @@ export class BoxPlay {
     this.seen++;
   }
 
+  /** 4.0: now and then the closed egg shakes a little: someone lives in there. */
+  private alive(dt: number): void {
+    if (!this.open || this.freed || this.rush || this.finger || this.flying.size || this.box.round < 0.5 || calm()) return;
+    this.stir -= dt;
+    if (this.stir > 0) return;
+    this.stir = 3.5 + 3 * Math.random();
+    this.squashV -= 0.85;
+    this.spin += (Math.random() < 0.5 ? -1 : 1) * 0.5;
+  }
+
   /** The box falls onto the ground, softly squashed. */
   private arrive(dt: number): void {
+    if (!this.landed && this.intro > 0.52) {
+      this.box.lift = 60; // still above the clouds
+      return;
+    }
     if (!this.landed) {
       if (calm()) this.drop = 0;
       this.fall += 13 * dt;
@@ -421,7 +461,7 @@ export class BoxPlay {
     pose.lean = L.lean;
     pose.twist = L.twist;
     pose.seam = L.seam;
-    pose.lift = L.lift + this.drop / this.toy.scale;
+    pose.lift = L.lift + this.box.lift / this.toy.scale; // (with its egg, also while that is still above the clouds)
     if (this.freed) this.stand += wrap(0 - this.stand) * Math.min(1, dt * 6);
     else this.stand = this.yaw + this.away;
     pose.yaw = this.stand + L.yaw;
@@ -534,6 +574,7 @@ export class BoxPlay {
 
   /** Which arrow is under a point of the page: [arrow, side], arrow -1: none. */
   pick(px: number, py: number): [number, number] {
+    if (this.intro > 0) return [-1, -1]; // the camera is still on its way
     if (this.box.round > 0.01) return this.pickRound(px, py);
     const s = this.shot();
     const p = this.pitch;
@@ -595,28 +636,32 @@ export class BoxPlay {
     const s = this.shot();
     const p = this.pitch;
     const eye: P3 = [s.at[0], s.at[1] + FAR * Math.sin(p), s.at[2] + FAR * Math.cos(p)];
-    const world = (v: P3): P3 => {
-      const e = eggOf(v, half, this.box.round);
-      return [(e[0] * c + e[2] * q) * this.cell + this.box.at[0], e[1] * this.cell + this.box.at[1], (e[2] * c - e[0] * q) * this.cell + this.box.at[2]];
-    };
+    const world = (e: P3): P3 => [(e[0] * c + e[2] * q) * this.cell + this.box.at[0], e[1] * this.cell + this.box.at[1], (e[2] * c - e[0] * q) * this.cell + this.box.at[2]];
     let best = 0.8 * this.cell * s.px; // a finger is thick
     let hit: [number, number] = [-1, -1];
+    let flat = false;
     map.cells.forEach((cell, id) => {
       const who = this.board.owner[id];
       if (who < 0 || this.board.gone[who]) return;
       const S = sideOf(map, cell.f);
-      const a = world(spot(S, cell.x + 0.5, cell.y + 0.5, 0));
-      const b = world(spot(S, cell.x + 0.5, cell.y + 0.5, 0.3));
+      const e = eggOf(spot(S, cell.x + 0.5, cell.y + 0.5, 0), half, this.box.round);
+      const a = world(e);
+      const b = world(eggOf(spot(S, cell.x + 0.5, cell.y + 0.5, 0.3), half, this.box.round));
       // seen from behind: the outside of this cell looks away from the eye
       const out: P3 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-      if (out[0] * (eye[0] - a[0]) + out[1] * (eye[1] - a[1]) + out[2] * (eye[2] - a[2]) <= 0) return;
+      const to: P3 = [eye[0] - a[0], eye[1] - a[1], eye[2] - a[2]];
+      const seen = (out[0] * to[0] + out[1] * to[1] + out[2] * to[2]) / (Math.hypot(out[0], out[1], out[2]) * Math.hypot(to[0], to[1], to[2]) || 1);
+      if (seen <= 0) return;
       const at = this.spotOf(a[0], a[1], a[2]);
       const far = Math.hypot(at[0] - px, at[1] - py);
       if (far < best) {
         best = far;
         hit = [who, cell.f];
+        flat = seen < 0.22;
+        this.pickedYaw = -Math.atan2(e[0], e[2]);
       }
     });
+    this.pickedFlat = flat;
     return hit;
   }
 
@@ -681,7 +726,17 @@ export class BoxPlay {
       return;
     }
     const [i, side] = this.pick(f.x0, f.y0);
-    if (side >= 0 && this.facing(side) < FLAT) return this.face(side); // too flat to be sure which arrow is meant
+    // too flat to be sure which arrow is meant: it turns that side to the player (on an egg each cell looks its own way)
+    if (side >= 0 && this.box.round > 0.01) {
+      if (this.pickedFlat) {
+        if (side === 4) this.pitchTo = 0.85;
+        else {
+          this.turnTo = this.pickedYaw; // exactly this cell comes to the front
+          this.spin = 0;
+        }
+        return;
+      }
+    } else if (side >= 0 && this.facing(side) < FLAT) return this.face(side);
     if (i >= 0) this.tap(i);
     else if (side >= 0 && this.box.openness > 0.05) {
       this.life.poke(0, 0.1);

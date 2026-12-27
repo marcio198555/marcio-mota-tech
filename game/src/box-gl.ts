@@ -195,7 +195,7 @@ void main() {
   // a dark line where the box touches the floor
   float touch = exp(-max(d, 0.0) * 16.0) * smoothstep(0.12, 0.0, air) * solid;
   vec3 lit = vSky * sky + vL0 * (1.0 - shut(0, 0.24) * solid) + vL1 * (1.0 - shut(1, 0.27) * solid) + vL2 * (1.0 - shut(2, 0.2) * solid);
-  lit *= mix(1.0, 0.35, solid * solid * smoothstep(0.03, -0.3, d));
+  lit *= mix(1.0, 0.35, solid * solid * smoothstep(0.03, -0.3, d) / (1.0 + 2.5 * air)); // (not while it is high in the air)
   vec3 k = min(show(uFloor * lit * (1.0 - 0.45 * touch) / PI) / max(vShown, 0.004), 1.0);
   // fades out before the patch ends
   vec2 e = abs(at.xz - uBoxAt.xz) / 5.2;
