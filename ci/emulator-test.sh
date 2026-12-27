@@ -35,8 +35,8 @@ stop_if_gone() {
 }
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
 close_ad() {
-  # The close cross sits in the top right corner. Its height depends on the
-  # ad layout, so two spots are tried, then the back button.
+  # The close cross sits in the top right corner (in the left one on some end cards). Its height depends on the
+  # ad layout, so three spots are tried, then the back button.
   local size w k
   size="$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)"
   w="${size%x*}"
@@ -47,6 +47,10 @@ close_ad() {
     sleep 2
     on_ad || return 0
     adb shell input tap $((w - k)) "$k"
+    sleep 2
+    on_ad || return 0
+    # some end cards have their cross in the top left corner
+    adb shell input tap $((k * 3 / 2)) $((w * 185 / 1000))
     sleep 2
     on_ad || return 0
     adb shell input keyevent 4

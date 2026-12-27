@@ -77,7 +77,8 @@ export function watch(): void {
   window.setInterval(() => (tick = performance.now()), 500);
   const step = (now: number) => {
     if (!document.hidden) {
-      if (now - frame > 1500) trail(`no picture for ${Math.round(now - frame)} ms`);
+      // (a page that is still starting has not drawn its first landscape: that wait is no hang)
+      if (now - frame > 1500 && document.documentElement.dataset.ready === '1') trail(`no picture for ${Math.round(now - frame)} ms`);
       // pictures come, the timers do not: nothing that waits for a timer will ever go on
       if (now - tick > 4000 && now - told > 4000) {
         told = now;
