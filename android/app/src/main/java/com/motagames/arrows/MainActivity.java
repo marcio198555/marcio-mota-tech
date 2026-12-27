@@ -216,8 +216,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             shown = true;
             web.setAlpha(1f);
             putCover();
+        } else {
+            holdSplash();
         }
-        holdSplash();
 
         // Back (button or gesture, predictive back included): the game closes its
         // dialog or goes back one screen; on the home screen Android does what it
@@ -840,14 +841,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private long lastHealthLog;
 
     private void readCare() {
-        String web = "";
+        String browser = "";
         try {
             android.content.pm.PackageInfo p = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
-            if (p != null) web = p.versionName;
+            if (p != null) browser = p.versionName;
         } catch (RuntimeException ignored) {
             // some phones answer with an error instead of nothing
         }
-        String key = BuildConfig.VERSION_CODE + "/" + web;
+        String key = BuildConfig.VERSION_CODE + "/" + browser;
         if (!key.equals(prefs.getString(CARE_FOR, ""))) prefs.edit().putString(CARE_FOR, key).putInt(CARE, 1).apply();
         care = Math.max(1, Math.min(4, prefs.getInt(CARE, 1)));
         if (care > 1) Trail.add("this phone is on rung " + care + " after an ad");
