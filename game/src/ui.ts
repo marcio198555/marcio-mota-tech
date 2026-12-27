@@ -232,11 +232,37 @@ export class UI {
     this.placeLand();
   }
 
+  /**
+   * 4.0: the home screen has three more rows than before (view, style, how hard). Where it is higher than the screen (a
+   * small phone, a phone on its side, larger letters, a language with longer words) it is made lower step by step, and
+   * only as far as this phone needs it: see `.fit1` to `.fit5` in css/box.css. Measured on the phone itself, so no
+   * list of screen sizes has to be right.
+   */
+  private fitHome(): void {
+    const home = this.root.querySelector('#scr-home .home') as HTMLElement | null;
+    const cards = home?.querySelector('.home-actions') as HTMLElement | null;
+    if (!home || !cards || !home.clientHeight) return;
+    // Where the cards end, as they are laid out. (Not `scrollHeight`: while the cards pop in, they are drawn a little
+    // lower than they lie, and that would count as "too high" although everything fits.)
+    const tooHigh = (): boolean => {
+      const top = cards.offsetParent === home ? 0 : home.offsetTop;
+      const under = parseFloat(getComputedStyle(home).paddingBottom) || 0;
+      return cards.offsetTop - top + cards.offsetHeight + under > home.clientHeight + 1;
+    };
+    const steps = ['fit1', 'fit2', 'fit3', 'fit4', 'fit5'];
+    home.classList.remove(...steps);
+    for (const step of steps) {
+      if (!tooHigh()) break;
+      home.classList.add(step);
+    }
+  }
+
   /** 3.0: the land of the world is a stage above the cards: its figure stands right on top of them (css/journey.css). */
   placeLand(): void {
     const cards = this.root.querySelector('#scr-home .home-actions') as HTMLElement | null;
     const H = this.root.clientHeight;
     if (!cards || !H || this.screen !== 'home') return;
+    this.fitHome(); // 4.0: first as low as the phone needs it, then the land on top of it
     const y = cards.getBoundingClientRect().top - this.root.getBoundingClientRect().top;
     const s = this.backdropEl.style;
     s.setProperty('--cut', `${Math.round(y)}px`);

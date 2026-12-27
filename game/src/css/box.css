@@ -540,6 +540,17 @@
 .modebar .seg.wide {
   flex: 1 1 100%;
 }
+/* "2D" and "3D" are short words, the names of the two styles are long ones in some languages (ファミリー, Семейный):
+   the style gets the wider half, and no word is broken over two lines */
+.modebar .seg:first-child {
+  flex: 3 1 0;
+}
+.modebar .seg:nth-child(2) {
+  flex: 5 1 0;
+}
+.modebar .seg button {
+  white-space: nowrap;
+}
 .modebar .seg.wide button {
   min-height: 40px;
   font-size: 14px;
@@ -751,5 +762,194 @@ html[data-calm='1'] .pure-mark * {
   #s-hard button {
     padding: 8px 6px;
     font-size: 13px;
+  }
+}
+
+/* 4.0: the first page (style and view) on every screen. When it is higher than the phone it starts at its top and the
+   finger can push it: centred by the page itself, its title would be cut off above and out of reach. (With these two
+   margins it stands in the middle only when it fits.) */
+.mode-page.two {
+  justify-content: flex-start;
+}
+.mode-page.two > h1 {
+  margin-top: auto;
+}
+.mode-page.two > p {
+  margin-bottom: auto;
+}
+/* a short phone: everything a little smaller, so that the button is in sight at once */
+@media (max-height: 640px) {
+  .mode-page.two {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .mode-page.two > h1 {
+    margin-bottom: 2px;
+    font-size: 1.4rem;
+  }
+  .mode-page.two h2 {
+    margin-top: 2px;
+    font-size: 1.05rem;
+  }
+  .mode-page.two .mode-card {
+    min-height: 118px;
+    gap: 5px;
+    padding: 10px 8px;
+  }
+  .mode-page.two .mode-card i {
+    width: 44px;
+    height: 44px;
+  }
+  .mode-page.two .mode-card b {
+    font-size: 1.1rem;
+  }
+  .mode-page.two .mode-card small {
+    font-size: 0.8rem;
+  }
+  .mode-page.two .mode-go {
+    margin-top: 4px;
+    min-height: 52px;
+  }
+}
+/* a phone lying on its side: the two questions side by side, each under its own title, the button under both */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .mode-page.two {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 340px);
+    justify-content: center;
+    align-content: start;
+    align-content: safe center;
+    justify-items: center;
+    column-gap: 22px;
+    row-gap: 8px;
+    padding: 10px 20px;
+  }
+  .mode-page.two > h1,
+  .mode-page.two > h2 {
+    grid-row: 1;
+    align-self: end;
+    margin: 0;
+    font-size: 1.2rem;
+    color: #fff;
+  }
+  .mode-page.two > h1 {
+    grid-column: 1;
+  }
+  .mode-page.two > h2 {
+    grid-column: 2;
+  }
+  .mode-page.two > .mode-row {
+    grid-row: 2;
+    width: 100%;
+    align-self: stretch;
+  }
+  .mode-page.two > .mode-row:nth-child(2) {
+    grid-column: 1;
+  }
+  .mode-page.two > .mode-row:nth-child(4) {
+    grid-column: 2;
+  }
+  .mode-page.two > .mode-go {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 2px;
+    min-height: 46px;
+  }
+  .mode-page.two > p {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .mode-page.two .mode-card {
+    min-height: 0;
+    gap: 5px;
+    padding: 9px 8px;
+  }
+  .mode-page.two .mode-card i {
+    width: 40px;
+    height: 40px;
+  }
+  .mode-page.two .mode-card b {
+    font-size: 1.05rem;
+  }
+  .mode-page.two .mode-card small {
+    font-size: 0.8rem;
+  }
+}
+
+/* 4.0: the home screen made lower step by step, only where it is higher than the screen (ui.ts: fitHome). Each step
+   takes a little; the next one comes only if the one before was not enough. The last one gives up the name of the game.
+   Not for a phone lying on its side: its low strip has its own sizes above, and these steps would make it higher. */
+@media (orientation: portrait), (min-height: 561px), (max-width: 599px) {
+  /* (the room under the last row stays as it is: the words of that row hang a little below their buttons) */
+  #scr-home .home.fit1 {
+    gap: 6px;
+    padding-top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px);
+  }
+  #scr-home .home.fit1 .brand p,
+  #scr-home .home.fit1 .ribbon,
+  #scr-home .home.fit1 .pure-mark {
+    display: none;
+  }
+  #scr-home .home.fit1 .home-actions {
+    gap: 6px;
+  }
+  #scr-home .home.fit1 .modebar {
+    gap: 5px;
+  }
+  #scr-home .home.fit2 .brand h1.logo img {
+    width: min(38vw, 140px);
+  }
+  #scr-home .home.fit2 .modebar .seg button {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  #scr-home .home.fit2 .modebar .seg.wide button {
+    min-height: 32px;
+    font-size: 13px;
+  }
+  #scr-home .home.fit3 .hero {
+    gap: 6px;
+    padding: 9px 12px 10px;
+  }
+  #scr-home .home.fit3 .hero .cta {
+    height: 50px;
+  }
+  #scr-home .home.fit3 .hc-top {
+    height: 32px;
+    margin-bottom: 2px;
+  }
+  #scr-home .home.fit3 .hcard {
+    padding: 8px 12px;
+  }
+  #scr-home .home.fit4 .brand h1.logo img {
+    width: min(30vw, 112px);
+  }
+  #scr-home .home.fit4 .home-actions {
+    gap: 5px;
+  }
+  #scr-home .home.fit4 .card-btn {
+    height: 44px;
+  }
+  #scr-home .home.fit4 .navrow {
+    margin: 0;
+  }
+  #scr-home .home.fit4 .navbtn {
+    height: 32px;
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  #scr-home .home.fit4 .navbtn svg {
+    width: 20px;
+    height: 20px;
+  }
+  #scr-home .home.fit5 .brand {
+    display: none;
+  }
+  #scr-home .home.fit5 .home-actions {
+    margin-top: auto;
   }
 }

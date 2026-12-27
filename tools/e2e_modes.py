@@ -339,6 +339,87 @@ with sync_playwright() as p:
             c.close()
     b.close()
 
+# ---- the home screen makes itself as low as the phone needs it (ui.ts: fitHome, css: .fit1 to .fit5) ----------------------------------
+# With its three rows of switches it was higher than many phones between the sizes the styles were written for (604, 616,
+# 640 and 720 high). Now it measures itself: everything is in sight on every height, and it is not made lower than needed
+# (the cards pop in a little lower than they lie: that must not count as "too high").
+print('the home screen fits by itself on upright phones of every height')
+with sync_playwright() as p:
+    b = p.chromium.launch(args=GL)
+    SEE = """() => { const home = document.querySelector('.home'), cards = home.querySelector('.home-actions');
+      const top = cards.offsetParent === home ? 0 : home.offsetTop;
+      const under = parseFloat(getComputedStyle(home).paddingBottom) || 0;
+      const words = [...document.querySelectorAll('.navbtn span')].map((e) => Math.round(e.getBoundingClientRect().bottom));
+      const first = cards.firstElementChild.getBoundingClientRect(), brand = home.querySelector('.brand').getBoundingClientRect();
+      return { steps: [...home.classList].filter((c) => /^fit[0-9]$/.test(c)).length, more: Math.round(cards.offsetTop - top + cards.offsetHeight + under - home.clientHeight),
+        words: Math.max(...words), top: Math.round(first.top), brand: [Math.round(brand.top), Math.round(brand.bottom)] }; }"""
+    for (w, h) in ((360, 604), (360, 616), (360, 640), (360, 720), (320, 604), (320, 640), (412, 732), (360, 760), (412, 915)):
+        for lang in ('de', 'ru', 'ja'):
+            c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale=lang, has_touch=True, is_mobile=True)
+            c.add_init_script(CHIP)
+            pg = c.new_page()
+            pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+            pg.goto(URL)
+            pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+            pg.wait_for_timeout(600)
+            worst = None
+            for (lv, born) in ((3, 21), (6, 21), (60, 0)):
+                pg.evaluate("([l, b, lang]) => { __g.winterForce = true; __g.setSave({ level: l, born: b, pics: l < 4 ? {} : { 1: 3, 2: 2 }, settings: { lang } }); }", [lv, born, lang])
+                pg.wait_for_timeout(900)  # the cards have popped in
+                a = pg.evaluate(SEE)
+                a['level'] = lv
+                bad = a['more'] > 1 or a['words'] > h or a['top'] < 0 or (a['steps'] < 5 and (a['brand'][0] < 0 or a['brand'][1] > a['top'] + 1))
+                if worst is None or bad or a['steps'] > worst['steps']:
+                    worst = a
+                if bad:
+                    break
+            ok = worst['more'] <= 1 and worst['words'] <= h and worst['top'] >= 0 and (worst['steps'] == 5 or (worst['brand'][0] >= 0 and worst['brand'][1] <= worst['top'] + 1))
+            check(ok, f'{w}x{h} {lang}: all of the home screen is in sight, the name of the game above the cards: {worst}')
+            if (w, h) in ((360, 760), (412, 915)):
+                check(worst['steps'] == 0, f'{w}x{h} {lang}: where it fits anyway, nothing is made smaller: {worst}')
+            else:
+                check(worst['steps'] <= 3, f'{w}x{h} {lang}: made lower only as far as needed (the name of the game stays): {worst}')
+            c.close()
+    b.close()
+
+# ---- the first page (style and view) on a short phone and on a phone lying on its side ---------------------------------------------
+# Its title must be in sight and its button too: a new player who cannot reach « Let's go » never gets into the game.
+print('the first page on a short phone and on a phone lying on its side')
+with sync_playwright() as p:
+    b = p.chromium.launch(args=GL)
+    FIRST = """() => { const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.top), Math.round(x.right), Math.round(x.bottom)]; };
+      const q = document.querySelector('.mode-page.two');
+      return { more: q.scrollHeight - q.clientHeight, wide: q.scrollWidth - q.clientWidth, h1: r(q.querySelector('h1')), go: r(q.querySelector('.mode-go')), cards: [...q.querySelectorAll('.mode-card')].map(r) }; }"""
+    for (w, h) in ((320, 568), (360, 640), (800, 360), (640, 312)):
+        for lang in ('fr', 'de', 'ja', 'ar'):
+            c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale=lang, has_touch=True, is_mobile=True)
+            c.add_init_script(CHIP)
+            pg = c.new_page()
+            pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+            pg.goto(URL + '&choose')
+            pg.wait_for_selector('.mode-page.two', timeout=40000)
+            pg.wait_for_timeout(400)
+            a = pg.evaluate(FIRST)
+            sight = a['h1'][1] >= 0 and a['go'][3] <= h and all(k[0] >= 0 and k[1] >= 0 and k[2] <= w for k in a['cards']) and a['wide'] <= 1
+            check(sight, f'{w}x{h} {lang}: the title, the four cards and the button are in sight: {a}')
+            c.close()
+    # and the button does its work there: a tap on it, lying on the side, opens the game
+    c = b.new_context(viewport={'width': 800, 'height': 360}, device_scale_factor=1, locale='fr-CH', has_touch=True, is_mobile=True)
+    c.add_init_script(CHIP)
+    pg = c.new_page()
+    pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+    pg.goto(URL + '&choose')
+    pg.wait_for_selector('.mode-page.two', timeout=40000)
+    pg.wait_for_timeout(400)
+    pg.tap('.mode-page.two .mode-card.pure')
+    pg.wait_for_timeout(250)
+    pg.tap('.mode-page.two .mode-go')
+    pg.wait_for_timeout(1800)
+    st = pg.evaluate("() => ({ page: !!document.querySelector('.mode-page.two'), style: __g.store.data.settings.style, view: __g.store.data.settings.view })")
+    check(not st['page'] and st['style'] == 'pure' and st['view'] == '2d', f'lying on its side, a tap on the plain style and on the button opens the game with that style: {st}')
+    c.close()
+    b.close()
+
 check(not errors, f'no error on the pages: {errors[:3]}')
 print(f'\n{passed} passed, {len(fails)} failed')
 if fails:

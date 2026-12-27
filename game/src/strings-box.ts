@@ -321,7 +321,7 @@ export const STRINGS_BOX: Record<string, Record<string, string>> = {
     "mode.view": "表示",
     "mode.style": "スタイル",
     "mode.2d": "2D",
-    "mode.2d.sub": "いつもの平らなボード",
+    "mode.2d.sub": "いつもの平面ボード",
     "mode.3d": "3D",
     "mode.3d.sub": "指で回す立体",
     "mode.no3d": "この端末では3Dが動きません。2Dで遊べます。",
