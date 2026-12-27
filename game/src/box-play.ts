@@ -278,7 +278,9 @@ export class BoxPlay {
   /** Pixels per unit, the point the camera looks at, and where that point is on the page. */
   private shot(): { px: number; at: P3; x: number; y: number } {
     const { w, h, d } = this.board.shape;
-    const wide = 1.62 * Math.max(w, d) * this.cell; // its corners come nearer when it turns
+    // its corners come nearer when it turns. 4.0.1: an egg or a ball has no corners: it may fill more of the width
+    // (it was three quarters of the screen: its arrows were smaller than they had to be, above all on the hard ones)
+    const wide = ((this.o.round ?? 0) > 0.5 || this.o.pure ? 1.42 : 1.62) * Math.max(w, d) * this.cell;
     const tall = h * this.cell + 0.5;
     const px0 = Math.min((this.w * 0.95) / wide, (this.free.h * 0.96) / tall);
     // the toy alone may come nearer
