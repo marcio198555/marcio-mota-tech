@@ -4,6 +4,8 @@ const svg = (body: string, fill = false): string =>
   `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="${fill ? 'currentColor' : 'none'}" stroke="${fill ? 'none' : 'currentColor'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 export const ICON = {
+  /** 4.0.1: the style and the difficulty, on the home screen */
+  tune: svg('<path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/>'),
   /** 4.0.1: a level that is harder than its neighbours (one flame, two for the hardest) */
   flame: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.2 2c.9 3.6 5.6 5.9 5.6 11.1A5.8 5.8 0 0 1 12 19a5.8 5.8 0 0 1-5.8-5.9c0-2 .9-3.5 2.1-4.8.3 1.7 1.1 2.6 2 2.9C9.900 8.2 10.600 4.600 12.2 2Z"/></svg>',
   /** 3.0 */

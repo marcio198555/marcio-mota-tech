@@ -57,6 +57,8 @@ export interface Handlers {
   skip(): void;
   restart(): void;
   hint(): void;
+  /** 4.0.1: the page of the style and the difficulty, from the home screen. */
+  tune(): void;
   fit(): void;
   pickLevel(n: number): void;
   playDaily(): void;
@@ -224,6 +226,7 @@ export class UI {
     bind('#a-rush', () => this.h.openRush());
     bind('#a-missions', () => this.h.openMissions());
     el.querySelector('#a-mode')?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('#a-tune')) return this.h.tune(); // 4.0.1
       const b = (e.target as HTMLElement).closest('[data-g]') as HTMLElement | null;
       if (!b || b.classList.contains('on')) return;
       if (b.dataset.g === 'hard') this.h.mode({ hard: Number(b.dataset.v) });

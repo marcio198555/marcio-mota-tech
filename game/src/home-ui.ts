@@ -105,8 +105,10 @@ function modeBar(s: Save): string {
   const style = s.settings.style ?? 'family';
   const b = (g: string, v: string, label: string, on: boolean) => `<button data-g="${g}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(label)}</button>`;
   const hard = s.settings.hard === 0 || s.settings.hard === 2 || s.settings.hard === 3 ? s.settings.hard : 1;
-  const levels = [0, 1, 2, 3].map((h) => b('hard', String(h), t('hard.' + h), h === hard)).join('');
-  return `<div class="modebar" id="a-mode"><div class="seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d')}</div><div class="seg" role="group" aria-label="${esc(t('mode.style'))}">${b('style', 'pure', t('mode.pure'), style === 'pure')}${b('style', 'family', t('mode.family'), style === 'family')}</div><div class="seg wide" role="group" aria-label="${esc(t('hard.pick'))}">${levels}</div></div>`;
+  // 4.0.1: one slim row under the big button. The two views stay side by side (nobody has to look for the 3D); the
+  // style and the difficulty are one button that says what is chosen and opens their page (main.ts: askStyle).
+  const chip = `<button id="a-tune" class="modechip" aria-label="${esc(t('mode.style'))}, ${esc(t('hard.pick'))}"><span>${esc(t('mode.' + style))} · ${esc(t('hard.' + hard))}</span>${ICON.tune}</button>`;
+  return `<div class="modebar" id="a-mode"><div class="seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d')}</div>${chip}</div>`;
 }
 
 export function homeHtml(info: HomeInfo): string {
@@ -127,8 +129,8 @@ export function homeHtml(info: HomeInfo): string {
   </div>
   ${pure ? PURE_MARK : ''}
   <div class="home-actions">
-    ${modeBar(s)}
     ${cardsFirst() && !pure ? cardsCard() + heroHtml(s) : heroHtml(s)}
+    ${modeBar(s)}
     <div class="duo${pure ? ' one' : ''}">${dailyCard(info)}${pure ? '' : picturesCard(s)}</div>
     ${cardsFirst() || pure ? '' : cardsCard()}
     ${blitz || missions ? `<div class="row2${blitz && missions ? '' : ' one'}">${blitz}${missions}</div>` : ''}

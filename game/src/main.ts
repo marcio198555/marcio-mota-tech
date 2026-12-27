@@ -158,6 +158,10 @@ class Game {
   /** 4.0: the game in 3D, and the page where the player chooses his style and view. */
   private mode3!: Mode3;
   private chooser: { close(): void } | null = null;
+  /** 4.0.1: the start is over. */
+  private started = false;
+  /** 4.0.1: the page of the choice was opened from the home screen (with the difficulty, and « back » closes it). */
+  private panel = false;
   // 2.0.1 DYNAMIC: Blitz clock
   private rushTimer = 0;
   private rushCountTimer = 0;
@@ -210,6 +214,7 @@ class Game {
       openLevels: () => this.click(() => this.openLevels()),
       openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
+      tune: () => this.click(() => this.askStyle(undefined, true)), // 4.0.1
       mode: (patch) =>
         this.click(() => {
           // 4.0: the view or the style, changed on the home screen
@@ -300,7 +305,8 @@ class Game {
       view: this.view,
       progress: this.progress,
       begin: (id) => this.begin('picture', id, 0),
-      nextLevel: () => void this.next(this.store.data.level),
+      nextLevel: () => (this.choiceDue() ? this.askStyle(() => void this.next(this.store.data.level)) : void this.next(this.store.data.level)), // 4.0.1
+      lean: () => this.choiceDue() && this.store.data.level === 1, // 4.0.1
       home: () => this.showHome(),
       showAlbum: () => {
         this.rushStop();
@@ -476,14 +482,18 @@ class Game {
     if (card !== null) this.cards.open(card);
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
-      if (!asked && code === null && !this.store.data.settings.style && (!DEBUG || CHOOSE)) {
-        this.showHome(); // 4.0: under the page of the choice
-        this.askStyle(true);
-      } else if (!asked && code === null && !this.in3d() && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0); // 4.0: (someone who plays in 3D starts on the home screen, not on the first flat board)
+      // 4.0.1: a brand-new player plays first (the heart, with the hand that shows the way) and chooses his style and
+      // view right after that first win: a choice between things he has never seen was a wall in front of the game.
+      // Someone who comes from 3.x knows the game: he gets the page at once, over his home screen (showHome).
+      if (!asked && code === null && !this.in3d() && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0); // 4.0: (someone who plays in 3D starts on the home screen, not on the first flat board)
       else this.showHome();
     }
     if (code !== null && !this.native.bridge) cleanAddress();
     if (asked && !(after && asked === 'continue')) this.openFromOutside(asked);
+    // 4.0.1: from now on the home screen brings the page of the choice by itself, as long as nothing is chosen. At the
+    // start: only when the home screen is what the player sees (not over a board or a screen he asked for).
+    this.started = true;
+    if (!asked && code === null && card === null && !after && this.ui.current === 'home' && this.choiceDue()) this.askStyle();
   }
 
   // ---- 2.0: journey -------------------------------------------------------
@@ -1048,6 +1058,7 @@ class Game {
     this.layout();
     this.homeDemo();
     window.setTimeout(() => this.nativeCalm(), 700); // 2.0.1 NATIVE
+    if (this.started && this.choiceDue()) this.askStyle(); // 4.0.1
   }
 
   /** 3.0: the land of the world with its figure stands above the cards (ui.ts placeLand), so no board plays there any more. */
@@ -1199,7 +1210,14 @@ class Game {
       this.leave(); // 2.0.1 DYNAMIC: Blitz asks before leaving
       return true;
     }
-    if (this.chooser) return true; // 4.0: the choice is made with its button
+    if (this.chooser) {
+      // 4.0: the choice is made with its button. 4.0.1: opened from the home screen, « back » closes it and changes nothing.
+      if (this.panel) {
+        this.chooser.close();
+        this.chooser = null;
+      }
+      return true;
+    }
     if (this.mode3.active) {
       this.mode3.leave(); // 4.0
       return true;
@@ -1245,29 +1263,37 @@ class Game {
   }
 
   /**
-   * 4.0: the page where the player chooses his style and his view. `first`: at the first start of 4.0; then the game
-   * begins right after the choice.
+   * 4.0: the page where the player chooses his style and his view. 4.0.1: `then`: where the flat game goes on after
+   * the choice (the next level, after the first win); without it the home screen. In 3D the first egg or ball comes.
    */
-  private askStyle(first: boolean): void {
+  private askStyle(then?: () => void, panel = false): void {
     const s = this.store.data.settings;
     this.chooser?.close();
+    this.panel = panel;
     this.chooser = chooseStyle(
       this.appRoot,
-      { style: s.style ?? 'family', view: s.view ?? '2d' },
+      { style: s.style ?? 'family', view: s.view ?? '2d', hard: panel ? this.hard() : undefined },
       () => {
         this.unlock();
         this.sfx.click();
       },
-      (style, view) => {
+      (style, view, hard) => {
         this.chooser = null;
         Object.assign(s, { style, view });
+        if (hard !== undefined) s.hard = hard;
         this.store.save();
         this.applySettings();
+        if (panel) return this.showHome(); // 4.0.1: from the home screen: back to it, nothing starts by itself
         if (view === '3d') this.mode3.start();
-        else if (first && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
+        else if (then) then();
         else this.showHome();
       },
     );
+  }
+
+  /** 4.0.1: the player has not chosen his style and view yet (and this is not a test that runs without that page). */
+  private choiceDue(): boolean {
+    return !this.store.data.settings.style && (!DEBUG || CHOOSE) && !this.chooser;
   }
 
   private goOn(): void {

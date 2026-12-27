@@ -58,6 +58,8 @@ export interface PicHost {
   begin(id: number): void;
   /** The next level, after the usual ad break. */
   nextLevel(): void;
+  /** 4.0.1: the very first win of a new player (he has not chosen his style yet): the card keeps to the picture, its stars and one way on. */
+  lean?(): boolean;
   home(): void;
   /** Stops the home demo and shows the album screen behind the usual layers. */
   showAlbum(): void;
@@ -255,7 +257,11 @@ export class PictureMode {
     // The picture is the reward: under it only the stars, the time and the page of the album, whose end is always near.
     const page = Math.floor((id - 1) / pageIds(0).length);
     // 3.0: a full page shows its six pictures instead of the bar.
-    const html = tuneLine(p.tune) + winHtml({ id, stars, secs, page: pageFull ? 0 : page + 1, done: pageDone(s, page), of: pageIds(page).length }) + (pageFull ? this.pageStrip(page) : '');
+    const lean = !p.friend && !!this.h.lean?.(); // 4.0.1
+    if (lean) lines = [];
+    const html = lean
+      ? winHtml({ id, stars, secs: 0, page: 0, done: 0, of: 0 })
+      : tuneLine(p.tune) + winHtml({ id, stars, secs, page: pageFull ? 0 : page + 1, done: pageDone(s, page), of: pageIds(page).length }) + (pageFull ? this.pageStrip(page) : '');
     const share: ModalAction = {
       label: t('pic.share.btn'),
       icon: ICON.share,
@@ -273,16 +279,18 @@ export class PictureMode {
     }
     const wait = waiting(s);
     const coming = upcoming(s);
-    if (!wait && coming) lines = [...lines, t('pic.album.at', { n: needLevel(coming) })];
-    const go: ModalAction = wait
+    if (!wait && coming && !lean) lines = [...lines, t('pic.album.at', { n: needLevel(coming) })];
+    const go: ModalAction = wait && !lean
       ? { label: t('pic.win.next'), kind: 'primary', run: () => void this.open(wait) }
-      : { label: t('home.level', { n: s.level }), kind: 'primary', run: () => this.h.nextLevel() };
+      : { label: lean ? t('rush.quit.stay') : t('home.level', { n: s.level }), kind: 'primary', run: () => this.h.nextLevel() };
     const actions: ModalAction[] = [go];
-    if (palette) actions.push({ label: t('win.try'), keepOpen: true, run: () => this.h.change({ palette }) });
-    // 3.0: what else one can do stands side by side, small: the way on is the big button.
-    actions.push({ ...share, tile: true });
-    if (CARDS) actions.push({ label: t('card.toy.short'), icon: ICON.gift, tile: true, run: () => this.h.sendToy(picture(id)?.key ?? '') });
-    actions.push({ label: t('pic.album'), icon: ICON.grid, tile: true, run: () => this.album() });
+    if (!lean) {
+      if (palette) actions.push({ label: t('win.try'), keepOpen: true, run: () => this.h.change({ palette }) });
+      // 3.0: what else one can do stands side by side, small: the way on is the big button.
+      actions.push({ ...share, tile: true });
+      if (CARDS) actions.push({ label: t('card.toy.short'), icon: ICON.gift, tile: true, run: () => this.h.sendToy(picture(id)?.key ?? '') });
+      actions.push({ label: t('pic.album'), icon: ICON.grid, tile: true, run: () => this.album() });
+    }
     this.show({
       title: t('pic.win.title', { name: t('pic.name.' + (picture(id)?.key ?? '')) }),
       art: bigPicture(id),
