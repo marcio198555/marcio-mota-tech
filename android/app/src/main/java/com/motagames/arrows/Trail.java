@@ -101,7 +101,7 @@ final class Trail {
         s.append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(", Android ").append(Build.VERSION.RELEASE)
                 .append(" (").append(Build.VERSION.SDK_INT).append("), ").append(chip()).append('\n');
         try {
-            PackageInfo web = WebView.getCurrentWebViewPackage();
+            PackageInfo web = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
             if (web != null) s.append("WebView ").append(web.packageName).append(' ').append(web.versionName).append('\n');
         } catch (RuntimeException ignored) {
             // some phones answer with an error instead of nothing

@@ -20,8 +20,13 @@ public class AgainActivity extends Activity {
         super.onCreate(savedInstanceState);
         int old = getIntent() == null ? 0 : getIntent().getIntExtra(OLD, 0);
         if (old > 0 && old != Process.myPid()) Process.killProcess(old);
+        // 3.0.2: the new game knows that it is a rung of the ladder after an ad, and which picture covers it
+        final int rung = getIntent() == null ? 0 : getIntent().getIntExtra(MainActivity.RUNG, 0);
+        final String land = getIntent() == null ? null : getIntent().getStringExtra(MainActivity.LAND);
         startActivity(new Intent(this, MainActivity.class)
                 .putExtra(Reminder.EXTRA_OPEN, "continue")
+                .putExtra(MainActivity.RUNG, rung)
+                .putExtra(MainActivity.LAND, land)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         finish();
         overridePendingTransition(0, 0);

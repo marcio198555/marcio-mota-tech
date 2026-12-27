@@ -93,6 +93,11 @@ interface FletchCallbacks {
   resume(): void;
   /** 3.0.1: after an ad: everything is painted again. */
   awake?(): boolean;
+  /** 3.0.2: JSON {ok, ready, shut, lost, timers, hidden}: asked by the shell before it shows the game after an ad. */
+  health?(): string;
+  /** 3.0.2 */
+  keep?(): void;
+  settled?(): void;
   /**
    * 2.0.1 NATIVE: news from Android: ('reminder', 'on'|'off'|'denied'|'blocked'), ('update', 'available'|'ready').
    * 2.1: ('level', '12'): first launch after an install from the web version, where the player reached level 12.
@@ -123,6 +128,12 @@ export class Native {
   onBack: () => boolean = () => false;
   /** 3.0.1: see FletchCallbacks.awake. */
   onAwake: () => boolean = () => true;
+  /** 3.0.2: see FletchCallbacks.health. */
+  onHealth: () => string = () => '{"ok":true}';
+  /** 3.0.2: the shell is about to make the page new: write down where the game goes on. */
+  onKeep: () => void = () => {};
+  /** 3.0.2: the shell has seen that the page made new is well. */
+  onSettled: () => void = () => {};
   onPause: () => void = () => {};
   onResume: () => void = () => {};
   /** 2.0.1 NATIVE: see FletchCallbacks.event. */
@@ -169,6 +180,9 @@ export class Native {
       pause: () => this.onPause(),
       resume: () => this.onResume(),
       awake: () => this.onAwake(), // 3.0.1
+      health: () => this.onHealth(), // 3.0.2
+      keep: () => this.onKeep(),
+      settled: () => this.onSettled(),
       event: (kind: string, value: string) => this.onEvent(String(kind), String(value)), // 2.0.1 NATIVE
     };
   }

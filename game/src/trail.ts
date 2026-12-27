@@ -57,9 +57,15 @@ export function about(): string {
  * Watches what the eye would call a hang: the page shown but no picture for a long moment, or pictures coming while the
  * timers stand still (a web view can be told to stop all timers of an app, and an ad's own web view may do that to ours).
  */
+let tick = 0;
+/** A timer of the page has fired within the last second and a half (true before watch() runs). */
+export function timersRun(): boolean {
+  return !tick || performance.now() - tick < 1500;
+}
+
 export function watch(): void {
   let frame = performance.now();
-  let tick = performance.now();
+  tick = performance.now();
   let told = 0;
   document.addEventListener('visibilitychange', () => {
     trail(document.hidden ? 'hidden' : 'shown');

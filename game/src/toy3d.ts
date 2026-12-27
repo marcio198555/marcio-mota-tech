@@ -748,11 +748,13 @@ export class ToyStage {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       glLost(canvas, true); // 3.0.2
+      canvas.style.visibility = 'hidden'; // a lost canvas is painted white, with a sad face
       this.state = 'lost';
       this.onLost(false);
     });
     canvas.addEventListener('webglcontextrestored', () => {
       glLost(canvas, false); // 3.0.2
+      canvas.style.visibility = '';
       this.state = 'new'; // 3.0.1: compiled when a toy is needed, not in the moment the player comes back
       this.soft = this.strip = null;
       this.onLost(true);

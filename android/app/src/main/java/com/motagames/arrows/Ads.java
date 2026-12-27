@@ -80,6 +80,8 @@ final class Ads {
     /** 3.0.1: the closed ad whose answer the game gets once it is in front again. */
     private Runnable waiting;
     private volatile boolean breakReady;
+    /** 3.0.2: false on a phone where no way back from an ad break works (MainActivity, rung 4). */
+    private volatile boolean breaks = true;
 
     Ads(ComponentActivity activity, Listener listener, Handler main) {
         this.activity = activity;
@@ -133,7 +135,12 @@ final class Ads {
 
     /** 3.0.1: a break between two boards would really show an ad now. Read by the page, on another thread. */
     boolean breakReady() {
-        return breakReady;
+        return breakReady && breaks;
+    }
+
+    /** 3.0.2 */
+    void setBreaks(boolean on) {
+        breaks = on;
     }
 
     /** 3.0.1: an ad has the screen, or is about to. */
@@ -354,7 +361,7 @@ final class Ads {
 
     /** Shows the ad if one is ready. The game always gets an answer. */
     void showInterstitial() {
-        if (stopped || closeShowing != null || interstitial == null) {
+        if (stopped || !breaks || closeShowing != null || interstitial == null) {
             listener.interstitialDone();
             loadInterstitial();
             return;
