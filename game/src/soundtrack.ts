@@ -6,7 +6,7 @@
 // same moment stay bar on bar: one can fade into the other at any time.
 
 /** Seconds of one turn of each loop. */
-const LOOPS: Readonly<Record<string, number>> = { 'prairie-theme': 74.666667, 'prairie-bed': 53.333333, 'pur-theme': 96 };
+const LOOPS: Readonly<Record<string, number>> = { 'prairie-theme': 71.111111, 'prairie-bed': 53.333333, 'pur-theme': 91.428571 }; // second version: bright, with a beat (108 and 84 beats a minute)
 const TURN = 0.2;
 
 interface Voice {
