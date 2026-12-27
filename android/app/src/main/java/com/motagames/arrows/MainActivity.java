@@ -22,6 +22,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.PixelCopy;
 import android.view.View;
 import android.util.Log;
 import android.view.ViewGroup;
@@ -139,7 +140,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         applyBars(true);
         super.onCreate(savedInstanceState);
+        Trail.open(this); // 3.0.2
+        Trail.add("start" + (savedInstanceState != null ? " (made again)" : "") + ", process " + Process.myPid());
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (BuildConfig.DEBUG && savedInstanceState == null && getIntent() != null && getIntent().hasExtra("care")) {
+            // Test builds only (emulator test): the rung of the ladder this phone is on.
+            prefs.edit().putInt(CARE, getIntent().getIntExtra("care", 1)).apply();
+        }
+        readCare(); // 3.0.2
         updates = new Updates(this, this);
         notificationPermission = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), this::onNotificationPermission);
@@ -184,7 +192,33 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
         setUpWeb();
         ads = new Ads(this, this, main);
-        holdSplash();
+        ads.setBreaks(care < 4); // 3.0.2
+        // 3.0.2: this start is a rung of the ladder after an ad (a new web view, or a new process): the same picture
+        // stays in front until the new page is well.
+        int rung = nextRung;
+        Bitmap kept = nextLand;
+        nextRung = 0;
+        nextLand = null;
+        if (rung == 0 && savedInstanceState == null && getIntent() != null) {
+            rung = getIntent().getIntExtra(RUNG, 0);
+            String name = getIntent().getStringExtra(LAND);
+            getIntent().removeExtra(RUNG);
+            if (rung > 0 && name != null && name.matches("[a-z]{1,16}(-day)?")) {
+                landName = name;
+                kept = landscape(name);
+            }
+        }
+        final boolean rungStart = rung == 2 || rung == 3;
+        if (rungStart) {
+            Trail.add("this start is rung " + rung);
+            freshRung = rung;
+            land = kept;
+            shown = true;
+            web.setAlpha(1f);
+            putCover();
+        } else {
+            holdSplash();
+        }
 
         // Back (button or gesture, predictive back included): the game closes its
         // dialog or goes back one screen; on the home screen Android does what it
@@ -207,7 +241,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
         if (savedInstanceState == null) takeOpen(getIntent());
         else if (goOn) { // 3.0.1: see startAgain()
-            Log.i(TAG, "the game goes on with the board of the player");
+            Trail.add("the game goes on with the board of the player");
             pendingOpen.set("continue");
         }
         goOn = false;
@@ -221,6 +255,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         if (savedInstanceState == null && !prefs.contains("save")) readReferrer();
         again = savedInstanceState != null;
         web.loadUrl(startUrl());
+        if (rungStart) awaitFresh(coverRun, SystemClock.uptimeMillis()); // 3.0.2
         // 2.1: ads start when the page says so (Bridge.startAds). 3.0: after the first levels, and nothing appears before a calm moment.
         Reminder.schedule(this); // the alarm may have been lost (app stopped by force)
         // App shortcuts are published when the page tells which ones it wants (shortcuts()).
@@ -603,7 +638,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 // The system killed the page's process (low memory): start again cleanly.
-                Log.w(TAG, "page: its process is gone, " + (front ? "starting again" : "starts again when the player is back"));
+                Trail.add("page: its process is gone, " + (front ? "starting again" : "starts again when the player is back"));
                 pageReady = false;
                 pageGone = true;
                 goneInAd = ads.showing();
@@ -619,7 +654,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             public boolean onConsoleMessage(ConsoleMessage m) {
                 // Page errors show up in the device log, which is how bugs get found.
                 if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
-                    Log.e(TAG, "page: " + m.message() + " (line " + m.lineNumber() + ")");
+                    Trail.add("page: " + m.message() + " (line " + m.lineNumber() + ")");
                 } else if (BuildConfig.DEBUG) {
                     Log.d(TAG, "page: " + m.message());
                 }
@@ -633,7 +668,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private String startUrl() {
         if (BuildConfig.DEBUG) {
             String q = getIntent() != null ? getIntent().getStringExtra("q") : null;
-            if (q != null && again) q = q.replaceAll("&video=[0-9]+", ""); // the test video comes only once
+            if (q != null && (again || madeNew)) q = q.replaceAll("&(video|break)=[0-9]+", ""); // the test ad comes only once
             if (q != null && q.matches("[a-z0-9=&]{1,60}")) return HOME + "?" + q;
         }
         return HOME;
@@ -744,11 +779,19 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     @Override
     public void interstitialDone() {
+        // 3.0.2: an ad really had the screen (our cover is in front): the game goes on in a page made new
+        if (covering() && !pageGone && !resigned && care < 4) {
+            if (front) afterBreak();
+            else breakOver = true; // as soon as the game is in front
+            return;
+        }
+        web.resumeTimers();
         js("window.__fletch&&window.__fletch.interstitialDone()");
     }
 
     @Override
     public void rewardedDone(boolean earned) {
+        web.resumeTimers(); // 3.0.2
         js("window.__fletch&&window.__fletch.rewardedDone(" + (earned ? "true" : "false") + ")");
     }
 
@@ -758,21 +801,67 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         js("window.__fletch&&window.__fletch.consentDone(" + (shown ? "true" : "false") + ")");
     }
 
-    // ---- 3.0.1: back from an ad ----
+    // ---- 3.0.1 / 3.0.2: back from an ad ----
     //
-    // During an ad a phone may take the graphics memory of the game away. Then the page has nothing to show for a while,
-    // and Android shows its two last pictures in turn: the game seems to hang and to flicker. So a picture of our own
-    // stands in front of it from the moment the ad covers the screen until the page says that everything is painted
-    // again AND its picture has really arrived. Should that not happen, the game starts again by itself, on its board.
+    // During an ad a phone may take the graphics memory of the game away, and on some phones it does not come back: the
+    // page lives, but its big canvases stay white, and Android shows old pictures in turn. 3.0.1 waited for the browser
+    // to repair that. 3.0.2 does not wait and does not trust: after every ad break the page is LOADED AFRESH behind a
+    // picture of our own (every canvas new, as at a start of the app, the one state known to work), the page is ASKED
+    // whether each canvas is there, and Android LOOKS at the real picture on the screen once the cover is gone. If
+    // that is not enough on a phone, the next rung of a ladder is taken, at once and from then on:
+    //   1 a fresh page (web.reload)   2 a new web view (recreate)   3 a new process   4 no more ad breaks on this phone
+    // The rung is kept per app version and web view version. Every step is written to the trail (Trail.java).
 
-    // The same check, without the picture, runs each time the game comes back from anywhere else.
-
-    private static final long AWAKE_MS = 7000;
+    private static final String CARE = "care";
+    private static final String CARE_FOR = "careFor";
+    static final String RUNG = "rung";
+    static final String LAND = "land";
+    /** The page must be well this long after it began to load (rungs 1 to 3), or after the return (in place). */
+    private static final long FRESH_MS = 6500;
+    private static final long AWAKE_MS = 3500;
     private static final long RETURN_MS = 12000;
+    /** After the cover is gone Android looks at the screen at these moments (ms). */
+    private static final long[] LOOKS = {350, 1000, 2500};
+
+    /** The rung this phone starts on after an ad break (1 to 4). */
+    private int care = 1;
+    /** The rung that made the page now on its way (0: none is on its way). */
+    private int freshRung;
+    /** Over a recreate(): the rung, and the picture of the cover. */
+    private static int nextRung;
+    private static Bitmap nextLand;
+    /** Name of the landscape of the cover ("winter-day"), for a new process. */
+    private String landName = "";
+    /** The break was over while the ad still had the screen: the fresh page starts when the game is in front. */
+    private boolean breakOver;
+    /** This start of the game has given up making itself new: the player gets the game as it is. */
+    private boolean resigned;
+    /** The page of this activity was loaded again (rung 1). */
+    private boolean madeNew;
+    private long lastHealthLog;
+
+    private void readCare() {
+        String browser = "";
+        try {
+            android.content.pm.PackageInfo p = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
+            if (p != null) browser = p.versionName;
+        } catch (RuntimeException ignored) {
+            // some phones answer with an error instead of nothing
+        }
+        String key = BuildConfig.VERSION_CODE + "/" + browser;
+        if (!key.equals(prefs.getString(CARE_FOR, ""))) prefs.edit().putString(CARE_FOR, key).putInt(CARE, 1).apply();
+        care = Math.max(1, Math.min(4, prefs.getInt(CARE, 1)));
+        if (care > 1) Trail.add("this phone is on rung " + care + " after an ad");
+    }
 
     @Override
     public void adOnScreen() {
         if (pageGone) return;
+        putCover();
+    }
+
+    /** Our own picture in front of the game: the landscape of the board, or the colour of the page. */
+    private void putCover() {
         coverRun++;
         coverAsked = false;
         cover.animate().cancel();
@@ -787,28 +876,159 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         return cover.getVisibility() == View.VISIBLE;
     }
 
+    private static boolean well(@Nullable String health) {
+        return health != null && health.replace("\\\"", "\"").contains("\"ok\":true");
+    }
+
+    private void logHealth(String what, @Nullable String health) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastHealthLog < 1000) return;
+        lastHealthLog = now;
+        Trail.add(what + ": " + (health == null ? "no answer" : health.replace("\\\"", "\"")));
+    }
+
+    private static final String ASK_HEALTH = "(function(){try{var f=window.__fletch;"
+            + "return f&&f.health?f.health():(f&&(!f.awake||f.awake())?'{\"ok\":true}':'{\"ok\":false}')}catch(e){return ''}})()";
+
+    /** An ad break is over (the ad was really on the screen): the game goes on in a page made new. */
+    private void afterBreak() {
+        breakOver = false;
+        if (pageGone || isFinishing() || isDestroyed()) return;
+        if (resigned || care >= 4) { // nothing new can be made here: the old way
+            web.resumeTimers();
+            js("window.__fletch&&window.__fletch.interstitialDone()");
+            return;
+        }
+        fresh(care, "ad break over");
+    }
+
+    /** Makes the game new on the rung given. The page has written down where it goes on (game/src/after.ts). */
+    private void fresh(int rung, String why) {
+        if (leaving || isFinishing() || isDestroyed()) return;
+        if (resigned) {
+            uncover();
+            return;
+        }
+        if (!covering()) putCover();
+        else coverRun++;
+        coverAsked = false;
+        Trail.add("made new, rung " + rung + ": " + why);
+        if (rung <= 1) {
+            freshRung = 1;
+            pageReady = false;
+            queuedJs.clear();
+            madeNew = true;
+            web.resumeTimers();
+            web.loadUrl(startUrl()); // the same address: a page made new
+            awaitFresh(coverRun, SystemClock.uptimeMillis());
+        } else if (rung == 2) {
+            nextRung = 2;
+            nextLand = land;
+            goOn = false;
+            leaving = true;
+            main.post(this::recreate);
+        } else if (rung == 3) {
+            newProcess();
+        } else {
+            giveUp();
+        }
+    }
+
+    /** The rung just taken was not enough: the next one, now and from now on. */
+    private void climb(String why) {
+        int next = Math.min(Math.max(care, freshRung) + 1, 4);
+        care = next;
+        prefs.edit().putInt(CARE, care).apply();
+        Trail.add("rung " + next + " from now on: " + why);
+        if (ads != null) ads.setBreaks(care < 4);
+        fresh(next, why);
+    }
+
+    private void giveUp() {
+        resigned = true;
+        freshRung = 0;
+        Trail.add("nothing more to try: the game as it is, and no more ad breaks on this phone");
+        uncover();
+    }
+
+    /** A page made new is loading under the cover: shown when it says that it is well and its picture has arrived. */
+    private void awaitFresh(final int run, final long from) {
+        if (run != coverRun || pageGone || isFinishing() || isDestroyed()) return;
+        if (!front) { // the clock runs while the game is in front
+            main.postDelayed(() -> awaitFresh(run, SystemClock.uptimeMillis()), 200);
+            return;
+        }
+        final long ms = SystemClock.uptimeMillis() - from;
+        if (ms > FRESH_MS) {
+            Trail.add("made new, but not well after " + ms + " ms");
+            climb("not well");
+            return;
+        }
+        if (ms > 1600) coverWait.setVisibility(View.VISIBLE);
+        main.postDelayed(() -> awaitFresh(run, from), 80); // whether or not the page answers
+        if (!pageReady || coverAsked) return;
+        web.evaluateJavascript(ASK_HEALTH, value -> {
+            if (run != coverRun || coverAsked) return;
+            if (!well(value)) {
+                logHealth("the new page", value);
+                return;
+            }
+            coverAsked = true;
+            final Runnable show = () -> {
+                if (run != coverRun) return;
+                Trail.add("the new page is well after " + (SystemClock.uptimeMillis() - from) + " ms (rung " + freshRung + ")");
+                uncover();
+                look(0);
+            };
+            web.postVisualStateCallback(3, new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long id) {
+                    show.run();
+                }
+            });
+            main.postDelayed(show, 700); // a phone that never says that the picture has arrived
+        });
+    }
+
+    /** The game is in front again and its page was kept (after a video, or back from another app): is it well? */
     private void awaitAwake(final int run, final long from) {
         if (run != coverRun || !front || pageGone || isFinishing() || isDestroyed()) return;
         final long ms = SystemClock.uptimeMillis() - from;
         if (ms > (covering() ? AWAKE_MS : RETURN_MS)) {
-            Log.e(TAG, "back in the game: it is not painted after " + ms + " ms");
-            newProcess();
+            Trail.add("back in the game: it is not well after " + ms + " ms");
+            js("window.__fletch&&window.__fletch.keep&&window.__fletch.keep()"); // where the fresh page goes on
+            final int rung = Math.min(care, 3);
+            main.postDelayed(() -> {
+                if (run != coverRun) return;
+                if (freshRung > 0) climb("not well after the return"); // this page was made new already
+                else fresh(rung, "not well after the return");
+            }, 120);
             return;
         }
         if (ms > 1100 && covering()) coverWait.setVisibility(View.VISIBLE);
         main.postDelayed(() -> awaitAwake(run, from), covering() ? 60 : 400); // whether or not the page answers
         if (coverAsked) return;
-        web.evaluateJavascript("!!(window.__fletch&&(!window.__fletch.awake||window.__fletch.awake()))", value -> {
-            if (!"true".equals(value) || coverAsked || run != coverRun) return;
+        web.evaluateJavascript(ASK_HEALTH, value -> {
+            if (coverAsked || run != coverRun) return;
+            if (!well(value)) {
+                if (covering() || ms > 1500) logHealth("back in the game", value);
+                return;
+            }
             coverAsked = true;
+            final boolean covered = covering();
+            final Runnable show = () -> {
+                if (run != coverRun) return;
+                Trail.add("back in the game: well after " + (SystemClock.uptimeMillis() - from) + " ms");
+                uncover();
+                if (covered) look(0);
+            };
             web.postVisualStateCallback(2, new WebView.VisualStateCallback() {
                 @Override
                 public void onComplete(long id) {
-                    if (run != coverRun) return;
-                    Log.i(TAG, "back in the game: painted after " + (SystemClock.uptimeMillis() - from) + " ms");
-                    uncover();
+                    show.run();
                 }
             });
+            main.postDelayed(show, 700);
         });
     }
 
@@ -820,24 +1040,71 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     }
 
     /**
-     * The graphics of this process are beyond help: a new one, which opens the board of the player. If that has just been
-     * tried, the game is left as it is.
+     * 3.0.2: Android looks at what is really on the screen. A canvas whose graphics are lost is painted white by the
+     * browser, whatever the page believes; a screen that is mostly pure white is never the game.
      */
-    private void newProcess() {
-        long now = System.currentTimeMillis();
-        long last = prefs.getLong("newProcess", 0);
-        if (leaving || isFinishing() || isDestroyed()) return;
-        if (now >= last && now - last < 180000) {
-            uncover();
+    private void look(final int n) {
+        if (Build.VERSION.SDK_INT >= 26 && n < LOOKS.length) {
+            lookNow(n);
             return;
         }
+        if (freshRung > 0 && n >= LOOKS.length) Trail.add("the picture on the screen is right (rung " + freshRung + ")");
+        freshRung = 0;
+        js("window.__fletch&&window.__fletch.settled&&window.__fletch.settled()"); // the page forgets where it had to go on
+    }
+
+    @androidx.annotation.RequiresApi(26)
+    private void lookNow(final int n) {
+        final int run = coverRun;
+        main.postDelayed(() -> {
+            if (run != coverRun || !front || covering() || isFinishing() || isDestroyed()) return;
+            final int w = 27, h = 60;
+            final Bitmap shot = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            try {
+                PixelCopy.request(getWindow(), shot, result -> {
+                    if (run != coverRun || !front || covering()) return;
+                    if (result != PixelCopy.SUCCESS) {
+                        Trail.add("look " + n + ": no picture (" + result + ")");
+                        look(n + 1);
+                        return;
+                    }
+                    int[] px = new int[w * h];
+                    shot.getPixels(px, 0, w, 0, 0, w, h);
+                    int white = 0;
+                    long light = 0;
+                    for (int p : px) {
+                        int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+                        light += r + g + b;
+                        if (r >= 252 && g >= 252 && b >= 252) white++;
+                    }
+                    int share = white * 100 / px.length;
+                    Trail.add("look " + n + ": white " + share + " %, light " + light / (3L * px.length));
+                    if (share >= (pageColor == NIGHT ? 45 : 85)) {
+                        js("window.__fletch&&window.__fletch.keep&&window.__fletch.keep()");
+                        putCover();
+                        main.postDelayed(() -> climb("a white picture on the screen"), 120);
+                    } else {
+                        look(n + 1);
+                    }
+                }, main);
+            } catch (IllegalArgumentException e) {
+                look(n + 1); // a window without a surface, for a moment
+            }
+        }, n == 0 ? LOOKS[0] : LOOKS[n] - LOOKS[n - 1]);
+    }
+
+    /** Rung 3: a new process, which opens where the page said it goes on. */
+    private void newProcess() {
+        if (leaving || isFinishing() || isDestroyed()) return;
         leaving = true;
         coverRun++;
         js("window.__fletch&&window.__fletch.pause()"); // saves the game
         main.postDelayed(() -> {
-            prefs.edit().putLong("newProcess", now).commit(); // and writes that game down too
+            prefs.edit().putLong("newProcess", System.currentTimeMillis()).commit(); // and writes that game down too
             startActivity(new Intent(this, AgainActivity.class)
                     .putExtra(AgainActivity.OLD, Process.myPid())
+                    .putExtra(RUNG, 3)
+                    .putExtra(LAND, landName)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             overridePendingTransition(0, 0);
         }, 200);
@@ -861,7 +1128,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
      */
     private void endDeadAd() {
         if (!pageGone || front || isFinishing() || isDestroyed() || !ads.showing()) return;
-        Log.w(TAG, "the ad on screen is dead too: back to the game");
+        Trail.add("the ad on screen is dead too: back to the game");
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
@@ -879,11 +1146,16 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     @Override
     protected void onPause() {
+        Trail.add("pause" + (ads != null && ads.showing() ? " (ad)" : "") + (isFinishing() ? " (finishing)" : "")); // 3.0.2
         front = false; // 3.0.1
         Reminder.gameVisible = false;
         if (pageReady) js("window.__fletch&&window.__fletch.pause()");
         if (ads != null) ads.pause();
-        web.onPause();
+        // 3.0.2: on a phone that has lost its graphics under an ad before, the page is not put to sleep under our own
+        // ad: a page that never sleeps has nothing to wake up. (The ad's window is see-through for Android: only this
+        // call hides the page.)
+        if (care >= 2 && ads != null && ads.showing()) Trail.add("the page stays awake under the ad");
+        else web.onPause();
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (am != null) am.unregisterAudioDeviceCallback(phones);
         super.onPause();
@@ -892,17 +1164,20 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     @Override
     protected void onResume() {
         super.onResume();
+        Trail.add("resume" + (pageGone ? " (page gone)" : "") + (pageReady ? "" : " (page not ready)")); // 3.0.2
         front = true; // 3.0.1
         if (pageGone) {
             startAgain();
             return;
         }
         web.onResume();
+        web.resumeTimers(); // 3.0.2: timers are stopped for ALL web views of an app at once, an ad's own may have done it
         if (pageReady) {
             coverAsked = false;
             awaitAwake(++coverRun, SystemClock.uptimeMillis());
         }
         if (ads != null) ads.resume();
+        if (breakOver) afterBreak(); // 3.0.2
         if (pageReady) js("window.__fletch&&window.__fletch.resume()");
         // 3.0: called at once with the devices that are there, and then whenever one comes or goes
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
@@ -918,8 +1193,34 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         updates.check();
     }
 
+    // 3.0.2: what the phone does to the game while something else has the screen
+    @Override
+    protected void onStop() {
+        Trail.add("stop");
+        super.onStop();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Trail.add("start again in front");
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        Trail.add("trim memory " + level);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        Trail.add(hasFocus ? "focus" : "no focus");
+    }
+
     @Override
     protected void onDestroy() {
+        Trail.add("destroy");
         ads.stop();
         updates.stop();
         main.removeCallbacksAndMessages(null);
@@ -967,7 +1268,42 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         public void curtain(String name) {
             if (name == null || !name.matches("[a-z]{1,16}(-day)?")) return;
             final Bitmap picture = landscape(name);
-            main.post(() -> land = picture);
+            main.post(() -> {
+                land = picture;
+                landName = name; // 3.0.2
+            });
+        }
+
+        /** 3.0.2: pictures come but no timer fires: something stopped the timers of every web view of this app. */
+        @JavascriptInterface
+        public void wake() {
+            main.post(() -> {
+                Trail.add("timers of the page started again");
+                web.resumeTimers();
+            });
+        }
+
+        /** 3.0.2: a line of the page for the trail (Trail.java). */
+        @JavascriptInterface
+        public void trail(String line) {
+            if (line != null && !line.isEmpty()) Trail.add("page: " + line);
+        }
+
+        /** 3.0.2: the report the player sends: the phone, what the page says about itself, the newest lines of the trail. */
+        @JavascriptInterface
+        public void sendReport(String page) {
+            final String text = Trail.report(MainActivity.this, page == null ? "" : page.substring(0, Math.min(page.length(), 1500)));
+            main.post(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_SUBJECT, "Fletch " + BuildConfig.VERSION_NAME);
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                try {
+                    startActivity(Intent.createChooser(send, null));
+                } catch (ActivityNotFoundException ignored) {
+                    // Nothing can share text on this device.
+                }
+            });
         }
 
         /** 3.0.1: the page cannot paint any more, and it does not get better. */
@@ -975,8 +1311,10 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         public void broken() {
             main.post(() -> {
                 if (!front || pageGone) return;
-                Log.e(TAG, "the page has lost its canvases for good");
-                newProcess();
+                Trail.add("the page says that its canvases are lost");
+                // 3.0.2: the ladder, not a new process at once
+                if (freshRung > 0) climb("lost canvases");
+                else fresh(Math.min(care, 3), "lost canvases");
             });
         }
 

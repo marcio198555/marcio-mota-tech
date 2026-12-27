@@ -1,7 +1,10 @@
 // Game controller: connects the board rules, the canvas, the screens, the
 // sounds and the ad bridge.
 
-import { Curtain, allWell, broken } from './back'; // 3.0.1
+import { dropAfter, keepAfter, readAfter } from './after'; // 3.0.2
+import type { After } from './after';
+import { trail } from './trail'; // 3.0.2
+import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
@@ -221,6 +224,7 @@ class Game {
       adChoices: () => this.native.showAdChoices(),
       feedback: () => this.feedback(),
       rate: () => this.native.openUrl(STORE_URL),
+      report: () => this.report(), // 3.0.2
     });
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.8); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.95);
@@ -329,7 +333,13 @@ class Game {
       this.ui.veil(t(kind === 'reward' ? 'ad.demo.reward' : 'ad.demo.break'), kind === 'reward' ? 2200 : 1500);
     this.native.onBack = () => (this.curtain.shut ? true : this.back());
     this.native.onAwake = () => !this.curtain.shut && allWell() && !(DEBUG && location.search.includes('stuck')); // 3.0.1
-    broken.run = () => this.native.broken();
+    this.native.onHealth = () => // 3.0.2
+      DEBUG && location.search.includes('stuck') ? '{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}' : health(this.curtain.shut);
+    this.native.onKeep = () => this.keepPlace();
+    broken.run = () => {
+      this.keepPlace(); // 3.0.2: the shell answers with a fresh page, which goes on here
+      this.native.broken();
+    };
     this.native.onCopied = () => this.ui.toast(t('links.copied')); // 2.1
     this.native.onPause = () => {
       this.sfx.suspend();
@@ -401,17 +411,24 @@ class Game {
     // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
     window.fletchOpen = (screen: string) => this.openFromOutside(screen);
     const asked = this.native.takeOpen();
+    const after = this.native.bridge ? readAfter() : null; // 3.0.2: a fresh page after an ad
+    if (after) {
+      // thrown away when the shell has seen that this page is well, or after a quiet while
+      this.native.onSettled = () => dropAfter();
+      window.setTimeout(dropAfter, 20000);
+    }
     // 2.1: a play link (the address on the web, an App Link on Android) opens its board at once, before any screen;
     // 3.0: a brand-new player who came for nothing in particular starts right on the heart.
     const code = this.native.bridge ? this.native.takeLink() : addressCode();
     const card = this.native.bridge ? null : cardInUrl(location.search); // 3.0: a musical card
     if (card !== null) this.cards.open(card);
+    else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
       if (!asked && code === null && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
       else this.showHome();
     }
     if (code !== null && !this.native.bridge) cleanAddress();
-    if (asked) this.openFromOutside(asked);
+    if (asked && !(after && asked === 'continue')) this.openFromOutside(asked);
   }
 
   // ---- 2.0: journey -------------------------------------------------------
@@ -764,6 +781,39 @@ class Game {
   }
 
   // ---- helpers ------------------------------------------------------------
+
+  /** 3.0.2: the page was loaded afresh after an ad (or after lost graphics): on with what was to come. */
+  private goAfter(a: After): void {
+    trail(`goes on: ${a.kind} ${a.n}`);
+    this.unlock(); // the player was in the middle of the game: sound and music at once, without waiting for a touch
+    try {
+      const s = this.store.data;
+      if (a.kind === 'rush' && s.level >= RUSH_UNLOCK) this.beginRush();
+      else if (a.kind === 'level') this.begin('level', Math.max(1, Math.min(a.n, s.level)), 0, true);
+      else if (a.kind === 'picture' && a.n > 0) this.begin('picture', a.n, 0, true);
+      else if (a.kind === 'daily' && a.day === this.today()) this.begin('daily', a.n, a.day);
+      else this.showHome();
+    } catch {
+      this.showHome();
+    }
+  }
+
+  /** 3.0.2: writes down where the player is, for a page that has to start afresh in the middle of something. */
+  private keepPlace(): void {
+    const p = this.ui.current === 'game' ? this.play : null;
+    if (!p) keepAfter({ kind: 'home', n: 0, day: 0 });
+    else if (p.rush) keepAfter({ kind: 'rush', n: 0, day: 0 });
+    else keepAfter({ kind: p.kind, n: p.n, day: p.day });
+    this.store.flush();
+  }
+
+  /** 3.0.2: what the player sends when asked for it: the phone, the page, and what the app did lately. Nothing personal. */
+  private report(): void {
+    if (!this.native.canReport) return;
+    this.native.haptic('win');
+    const d = this.store.data;
+    this.native.report(`level ${d.level}, sparing ${document.documentElement.dataset.lite ?? 'no'}, theme ${document.documentElement.dataset.theme ?? ''}`);
+  }
 
   /** Test builds write what happens to the console (read from the device log). */
   private trace(msg: string): void {
@@ -1687,7 +1737,7 @@ class Game {
 
   private async comeNext(p: Play, r: Result, coming: number): Promise<void> {
     this.winStars.off();
-    if (!coming) await this.adBreak(); // never before a picture
+    if (!coming) await this.adBreak({ kind: 'level', n: r.n + 1, day: 0 }); // never before a picture
     if (this.play !== p) return; // the player left, or a play link opened its board during the ad
     if (coming) this.begin('picture', coming, 0, true);
     else this.begin('level', r.n + 1, 0, true);
@@ -1767,7 +1817,7 @@ class Game {
 
   private async next(n: number): Promise<void> {
     const p = this.play;
-    await this.adBreak();
+    await this.adBreak({ kind: 'level', n, day: 0 });
     if (this.play !== p) return; // 2.1: a play link opened its board during the ad
     this.begin('level', n, 0);
   }
@@ -1776,7 +1826,7 @@ class Game {
    * The break between two levels (or two Blitz runs). 3.0: first Google's question about ads, once, where the law asks for
    * it, and no ad right after it; else the ad when one is due.
    */
-  private async adBreak(): Promise<void> {
+  private async adBreak(to: Omit<After, 'at'>): Promise<void> {
     const s = this.store.data;
     // 2.1: never right after a hidden picture: that moment belongs to the picture and to sharing it.
     if (this.afterPicture) {
@@ -1792,7 +1842,12 @@ class Game {
       s.ads.lastAt = Date.now();
       this.store.save();
       this.trace('ad break: start');
+      // 3.0.2: after a real ad the shell loads the page afresh, and that page goes on with `to`. Where no ad came, or
+      // an older shell keeps the page, the game goes on right here and the note is thrown away.
+      keepAfter(to);
+      this.store.flush();
       await this.ad(() => this.native.interstitial(), this.native.breakReady()); // 2.0.1 DYNAMIC:
+      dropAfter();
       this.trace('ad break: done');
     }
   }
@@ -2094,7 +2149,7 @@ class Game {
 
   private async rushAgain(): Promise<void> {
     const p = this.play;
-    await this.adBreak();
+    await this.adBreak({ kind: 'rush', n: 0, day: 0 });
     if (this.play !== p) return; // 2.1
     this.beginRush();
   }
@@ -2136,6 +2191,28 @@ class Game {
         return;
       }
       void this.ad(() => this.native.rewarded('test')).then((ok) => this.trace('test video: ' + (ok ? 'earned' : 'not earned')));
+    };
+    window.setTimeout(attempt, delaySeconds * 1000);
+  }
+
+  /** 3.0.2: test mode: an ad break after a delay, as between two levels; the game goes on with the level of the player. */
+  testBreak(delaySeconds: number): void {
+    let tries = 0;
+    this.native.startAds();
+    const attempt = () => {
+      tries++;
+      const ready = this.native.breakReady();
+      this.trace(`test break: ready=${ready} try=${tries}`);
+      if (!ready && tries < 20) {
+        window.setTimeout(attempt, 3000);
+        return;
+      }
+      keepAfter({ kind: 'level', n: this.store.data.level, day: 0 });
+      this.store.flush();
+      void this.ad(() => this.native.interstitial(), true).then(() => {
+        dropAfter();
+        this.trace('test break: the page was kept');
+      });
     };
     window.setTimeout(attempt, delaySeconds * 1000);
   }
@@ -2272,6 +2349,8 @@ if (root) {
     if (auto !== null) game.autoplay(Number(auto) || 0);
     const video = q.get('video');
     if (video !== null) game.testVideo(Number(video) || 0);
+    const brk = q.get('break'); // 3.0.2
+    if (brk !== null) game.testBreak(Number(brk) || 0);
     const share = q.get('share'); // 2.1
     if (share !== null) game.testShare(Number(share) || 0);
     const world = q.get('world'); // 3.0

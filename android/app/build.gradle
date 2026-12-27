@@ -24,8 +24,8 @@ android {
         applicationId 'com.motagames.arrows'
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName '3.0.1'
+        versionCode 9
+        versionName '3.0.2'
         manifestPlaceholders = [admobAppId: admobAppId]
         buildConfigField 'String', 'INTERSTITIAL_ID', "\"${interstitialId}\""
         buildConfigField 'String', 'REWARDED_ID', "\"${rewardedId}\""

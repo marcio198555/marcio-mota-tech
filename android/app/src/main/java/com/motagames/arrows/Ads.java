@@ -80,6 +80,8 @@ final class Ads {
     /** 3.0.1: the closed ad whose answer the game gets once it is in front again. */
     private Runnable waiting;
     private volatile boolean breakReady;
+    /** 3.0.2: false on a phone where no way back from an ad break works (MainActivity, rung 4). */
+    private volatile boolean breaks = true;
 
     Ads(ComponentActivity activity, Listener listener, Handler main) {
         this.activity = activity;
@@ -123,6 +125,7 @@ final class Ads {
      * the ad loses its entrance, and the phone has enough to do in that moment.
      */
     private void ended(Runnable close) {
+        Trail.add("ads: ended, game " + (front ? "in front" : "not in front yet")); // 3.0.2
         if (front) close.run();
         else {
             waiting = close;
@@ -132,7 +135,12 @@ final class Ads {
 
     /** 3.0.1: a break between two boards would really show an ad now. Read by the page, on another thread. */
     boolean breakReady() {
-        return breakReady;
+        return breakReady && breaks;
+    }
+
+    /** 3.0.2 */
+    void setBreaks(boolean on) {
+        breaks = on;
     }
 
     /** 3.0.1: an ad has the screen, or is about to. */
@@ -156,7 +164,7 @@ final class Ads {
         covered = false;
         main.postDelayed(() -> {
             if (closeShowing == close && !covered) {
-                Log.w(MainActivity.TAG, "ads: nothing appeared, moving on");
+                Trail.add("ads: nothing appeared, moving on");
                 close.run();
             }
         }, 8000);
@@ -194,7 +202,7 @@ final class Ads {
                     initIfAllowed();
                     if (!consentBusy) return; // the same failure can be reported twice
                     consentBusy = false;
-                    Log.w(MainActivity.TAG, "consent request: " + requestError.getMessage());
+                    Trail.add("consent request: " + requestError.getMessage());
                     // Usually a slow network at launch: ask again a little later.
                     if (!stopped && !started.get() && ++consentFailures <= 6) {
                         main.postDelayed(this::requestConsent, 4000L << Math.min(consentFailures - 1, 5));
@@ -215,10 +223,10 @@ final class Ads {
             formBusy = false;
             if (stopped || !questionWaits()) return;
             form = loaded;
-            Log.i(MainActivity.TAG, "consent form: ready");
+            Trail.add("consent form: ready");
         }), error -> ui(() -> {
             formBusy = false;
-            Log.w(MainActivity.TAG, "consent form: " + error.getMessage());
+            Trail.add("consent form: " + error.getMessage());
         }));
     }
 
@@ -236,8 +244,8 @@ final class Ads {
         ready.show(activity, formError -> ui(() -> {
             if (!asking) return;
             asking = false;
-            if (formError != null) Log.w(MainActivity.TAG, "consent form: " + formError.getMessage());
-            else Log.i(MainActivity.TAG, "consent form: answered");
+            if (formError != null) Trail.add("consent form: " + formError.getMessage());
+            else Trail.add("consent form: answered");
             initIfAllowed();
             if (!stopped) listener.consentDone(true);
         }));
@@ -291,7 +299,7 @@ final class Ads {
                 if (stopped) return;
                 ready = true;
                 MobileAds.setUserMutedApp(muted);
-                Log.i(MainActivity.TAG, "ads: ready");
+                Trail.add("ads: ready");
                 loadInterstitial();
                 loadRewarded();
             });
@@ -336,14 +344,14 @@ final class Ads {
                             if (stopped) return;
                             interstitial = ad;
                             breakReady = true;
-                            Log.i(MainActivity.TAG, "ads: break ad loaded");
+                            Trail.add("ads: break ad loaded");
                         });
                     }
 
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError error) {
                         ui(() -> {
-                            Log.w(MainActivity.TAG, "ads: break ad not loaded: " + error.getMessage());
+                            Trail.add("ads: break ad not loaded: " + error.getMessage());
                             loadingInterstitial = false;
                             later(Ads.this::loadInterstitial, ++failedInterstitial);
                         });
@@ -353,11 +361,12 @@ final class Ads {
 
     /** Shows the ad if one is ready. The game always gets an answer. */
     void showInterstitial() {
-        if (stopped || closeShowing != null || interstitial == null) {
+        if (stopped || !breaks || closeShowing != null || interstitial == null) {
             listener.interstitialDone();
             loadInterstitial();
             return;
         }
+        Trail.add("ads: break ad asked"); // 3.0.2
         final InterstitialAd ad = interstitial;
         interstitial = null;
         breakReady = false;
@@ -374,18 +383,19 @@ final class Ads {
         ad.setAdEventCallback(new InterstitialAdEventCallback() {
             @Override
             public void onAdShowedFullScreenContent() {
-                Log.i(MainActivity.TAG, "ads: break ad on screen");
+                Trail.add("ads: break ad on screen");
                 ui(Ads.this::onScreen);
             }
 
             @Override
             public void onAdDismissedFullScreenContent() {
+                Trail.add("ads: closed"); // 3.0.2
                 ui(() -> ended(close));
             }
 
             @Override
             public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
-                Log.w(MainActivity.TAG, "ads: break ad not shown: " + error.getMessage());
+                Trail.add("ads: break ad not shown: " + error.getMessage());
                 ui(close);
             }
         });
@@ -408,14 +418,14 @@ final class Ads {
                             if (stopped) return;
                             rewarded = ad;
                             rewardedReady = true;
-                            Log.i(MainActivity.TAG, "ads: video loaded");
+                            Trail.add("ads: video loaded");
                         });
                     }
 
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError error) {
                         ui(() -> {
-                            Log.w(MainActivity.TAG, "ads: video not loaded: " + error.getMessage());
+                            Trail.add("ads: video not loaded: " + error.getMessage());
                             loadingRewarded = false;
                             rewardedReady = false;
                             later(Ads.this::loadRewarded, ++failedRewarded);
@@ -434,6 +444,7 @@ final class Ads {
             loadRewarded();
             return;
         }
+        Trail.add("ads: video asked"); // 3.0.2
         final RewardedAd ad = rewarded;
         rewarded = null;
         rewardedReady = false;
@@ -451,18 +462,19 @@ final class Ads {
         ad.setAdEventCallback(new RewardedAdEventCallback() {
             @Override
             public void onAdShowedFullScreenContent() {
-                Log.i(MainActivity.TAG, "ads: video on screen");
+                Trail.add("ads: video on screen");
                 ui(Ads.this::onScreen);
             }
 
             @Override
             public void onAdDismissedFullScreenContent() {
+                Trail.add("ads: closed"); // 3.0.2
                 ui(() -> ended(close));
             }
 
             @Override
             public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
-                Log.w(MainActivity.TAG, "ads: video not shown: " + error.getMessage());
+                Trail.add("ads: video not shown: " + error.getMessage());
                 ui(close);
             }
         });

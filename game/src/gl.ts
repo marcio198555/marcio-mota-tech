@@ -17,6 +17,7 @@
 // - the first pictures are timed: a slow chip gets fewer pixels, then flat arrows;
 // - if the app dies twice in a row while the 3D view starts, the next starts do without it.
 
+import { glLost } from './trail'; // 3.0.2
 import { settling } from './back'; // 3.0.1
 import { goLite } from './lite';
 
@@ -212,11 +213,13 @@ export class ClayArrows {
     this.keep = keep;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      glLost(canvas, true); // 3.0.2
       this.prog = null;
       canvas.style.visibility = 'hidden'; // 3.0.1: a lost canvas is painted white
       this.onBack();
     });
     canvas.addEventListener('webglcontextrestored', () => {
+      glLost(canvas, false); // 3.0.2
       this.start();
       this.onBack();
     });

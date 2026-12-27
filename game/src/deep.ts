@@ -3,6 +3,7 @@
 // little stage. Without a sensor (or on a computer) it sways softly for a while after the screen opens, and then
 // rests: nothing is drawn as long as nothing moves.
 
+import { glLost } from './trail'; // 3.0.2
 import { whenBack } from './back'; // 3.0.1
 import { DEEP } from './films-list';
 import { lite } from './lite';
@@ -49,6 +50,7 @@ class Deep {
     this.gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     c.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      glLost(c, true); // 3.0.2
       this.ok = this.built = false;
       c.classList.remove('on');
       c.hidden = true; // 3.0.1: the plain picture under it, at once
@@ -56,6 +58,7 @@ class Deep {
     // 3.0.1: the memory is back (after an ad, for example): program and pictures again. Without this the home screen
     // had a black landscape until the next start.
     c.addEventListener('webglcontextrestored', () => {
+      glLost(c, false); // 3.0.2
       if (!this.gl) return;
       this.tex = [];
       this.setup(this.gl);

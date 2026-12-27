@@ -35,8 +35,8 @@ stop_if_gone() {
 }
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
 close_ad() {
-  # The close cross sits in the top right corner. Its height depends on the
-  # ad layout, so two spots are tried, then the back button.
+  # The close cross sits in the top right corner (in the left one on some end cards). Its height depends on the
+  # ad layout, so three spots are tried, then the back button.
   local size w k
   size="$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)"
   w="${size%x*}"
@@ -47,6 +47,10 @@ close_ad() {
     sleep 2
     on_ad || return 0
     adb shell input tap $((w - k)) "$k"
+    sleep 2
+    on_ad || return 0
+    # some end cards have their cross in the top left corner
+    adb shell input tap $((k * 3 / 2)) $((w * 185 / 1000))
     sleep 2
     on_ad || return 0
     adb shell input keyevent 4
@@ -195,10 +199,10 @@ for round in trim gone stuck; do
   alive || afail "the app is not running any more ($round)"
   if on_ad; then afail "the ad is still there ($round)"; fi
   if [ "$round" = trim ]; then
-    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | grep "back in the game: painted" | tail -1 | tee -a "$OUT/steps.txt" | grep -q painted || afail "the game did not say that it is painted again"
+    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | grep "back in the game: well" | tail -1 | tee -a "$OUT/steps.txt" | grep -q well || afail "the game did not say that it is well again"
   fi
   if [ "$round" = stuck ]; then
-    sleep 12
+    sleep 34 # 3.0.2: the ladder: a fresh page, a new web view, then the new process
     shot "after-stuck-8-new"
     now="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
     log "process before: $old, now: ${now:-none}"
@@ -215,6 +219,49 @@ for round in trim gone stuck; do
       log "the page's process was not ended here: nothing to see"
     fi
   fi
+done
+# ---- 2c. 3.0.2: an ad break between two boards ---------------------------------
+# After the ad the page is made new behind the game's own picture and goes on with the level of the player. A second
+# time the page says that it is never well: then the ladder is climbed (a new web view, a new process).
+for round in break ladder; do
+  log "ad break: $round"
+  adb shell am force-stop "$PKG"
+  sleep 1
+  adb logcat -c 2>/dev/null
+  adb shell "am start -W -n $PKG/$ACT --ei care 1 --es q 'debug&break=5$([ "$round" = ladder ] && echo "&stuck")'" >/dev/null 2>&1
+  if ! wait_ad; then
+    log "no ad break appeared ($round)"
+    [ "$after" = ok ] && after=noad
+    continue
+  fi
+  sleep 8
+  shot "break-$round-0-ad"
+  old="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
+  close_ad || afail "the ad of the break could not be closed ($round)"
+  for i in 1 2 3 4; do shot "break-$round-$i"; done
+  if [ "$round" = ladder ]; then sleep 30; else sleep 8; fi
+  shot "break-$round-5-later"
+  stop_if_gone "after an ad break"
+  adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.break.txt"
+  alive || afail "the app is not running any more ($round)"
+  if on_ad; then afail "the ad is still there ($round)"; fi
+  [[ "$(top)" == *MainActivity* ]] || afail "the game is not in front after the break ($round): $(top)"
+  if [ "$round" = break ]; then
+    grep -q "made new, rung 1" "$OUT/.break.txt" || afail "no fresh page after the break"
+    grep "the new page is well" "$OUT/.break.txt" | tail -1 | tee -a "$OUT/steps.txt" | grep -q well || afail "the fresh page did not say that it is well"
+    grep -q "goes on: level" "$OUT/.break.txt" || afail "the fresh page did not go on with the level"
+    grep "look [0-9]" "$OUT/.break.txt" | tail -3 | tee -a "$OUT/steps.txt"
+    grep -q "the picture on the screen is right" "$OUT/.break.txt" || afail "Android did not see a right picture"
+    if grep -q "from now on" "$OUT/.break.txt"; then afail "a healthy phone climbed the ladder"; fi
+  else
+    for r in 2 3; do grep -q "rung $r from now on" "$OUT/.break.txt" || afail "the ladder did not reach rung $r"; done
+    grep -q "this start is rung 3" "$OUT/.break.txt" || afail "no new process at the end of the ladder"
+    now="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
+    log "process before: $old, now: ${now:-none}"
+    [ -n "$now" ] && [ "$now" != "$old" ] || afail "the ladder did not end in a new process"
+    grep "the picture on the screen is right" "$OUT/.break.txt" | tail -1 | tee -a "$OUT/steps.txt"
+  fi
+  grep -c "" "$OUT/.break.txt" | sed "s/^/trail lines: /" | tee -a "$OUT/steps.txt"
 done
 log "back from an ad: $after"
 echo "emulator_after_ad=$after" >> "$OUT_ROOT/STATUS.txt"
