@@ -486,11 +486,17 @@ export class UI {
     $(this.root, '#h-name').textContent = name;
     const tag = $(this.root, '#h-tag');
     if (difficulty && difficulty !== 'normal' && difficulty !== 'easy') {
-      tag.textContent = t('diff.' + difficulty);
-      tag.className = 'tag ' + difficulty;
+      // 4.0.1: flames, not the words « hard » and « expert »: those words now belong to the difficulty the player
+      // chooses, and a level marked EXPERT under the choice « medium » looked like a choice that was ignored.
+      tag.innerHTML = difficulty === 'expert' ? ICON.flame + ICON.flame : ICON.flame;
+      tag.className = 'tag flames ' + difficulty;
+      tag.setAttribute('aria-label', t('diff.' + difficulty));
+      tag.setAttribute('role', 'img');
     } else {
       tag.textContent = '';
       tag.className = 'tag none';
+      tag.removeAttribute('aria-label');
+      tag.removeAttribute('role');
     }
   }
 

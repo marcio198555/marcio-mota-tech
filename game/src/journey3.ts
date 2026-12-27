@@ -104,10 +104,37 @@ export function level3(style: Style3, n: number, pick?: number): Level3 {
 }
 
 /** Stars of a finished 3D level (1 to 3), kept in the save. */
+/** 4.0.1: a level the player left half done: it comes back as he left it. */
+export interface Kept3 {
+  /** Its level and difficulty: another board is another riddle. */
+  n: number;
+  hard: number;
+  /** The arrows he took off, in his order. */
+  off: number[];
+  blocked: number;
+  hints: number;
+  /** The names he tried in vain. */
+  no: string[];
+  /** Seconds played. */
+  secs: number;
+}
+
 export interface Save3 {
   /** Next level to play. */
   level: number;
   stars: Record<string, number>;
+  at?: Kept3 | null;
+}
+
+/** A kept level as it was stored, or nothing when it cannot be trusted. */
+export function kept3(k: unknown): Kept3 | null {
+  if (!k || typeof k !== 'object') return null;
+  const o = k as Partial<Kept3>;
+  const whole = (v: unknown, most: number): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(most, Math.floor(v)) : 0);
+  if (!Array.isArray(o.off) || o.off.length > 400 || !o.off.every((i) => Number.isInteger(i) && i >= 0 && i < 4000)) return null;
+  if (typeof o.n !== 'number' || !Number.isInteger(o.n) || o.n < 1) return null;
+  const no = Array.isArray(o.no) ? o.no.filter((x): x is string => typeof x === 'string' && x.length < 40).slice(0, 4) : [];
+  return { n: o.n, hard: whole(o.hard, 3), off: o.off.slice(), blocked: whole(o.blocked, 999), hints: whole(o.hints, 999), no, secs: whole(o.secs, 86400) };
 }
 
 export const fresh3 = (): Save3 => ({ level: 1, stars: {} });

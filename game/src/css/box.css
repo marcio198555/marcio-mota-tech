@@ -87,11 +87,30 @@
 @keyframes box-pop {
   from { transform: scale(0) rotate(-40deg); }
 }
+/* 4.0.1: the question starts under the row of the round buttons */
+.box-level + .box-ask {
+  margin-top: 14px;
+}
+/* 4.0.1: what a right name is worth now: three stars above the names, going out as the egg opens */
+.box-worth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin: 0 0 8px;
+  pointer-events: none;
+}
+.box-worth i {
+  width: 24px;
+  height: 24px;
+  transition: background 0.3s ease;
+}
 .box-count {
   position: absolute;
   z-index: 3;
   left: 14px;
-  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 126px);
+  /* 4.0.1: in a strip above the names (the top belongs to the question and its tips) */
+  bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 90px);
   padding: 8px 14px;
   border-radius: 18px;
   background: rgba(16, 20, 52, 0.72);
@@ -108,7 +127,8 @@
   position: absolute;
   z-index: 3;
   right: 14px;
-  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 118px);
+  /* 4.0.1: in the top row, beside the level: nothing of the question or its tips reaches it */
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px);
   width: 50px;
   height: 50px;
   display: grid;
@@ -338,7 +358,7 @@
   position: absolute;
   z-index: 4;
   left: 14px;
-  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 70px);
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px);
   display: grid;
   place-items: center;
   width: 48px;
@@ -441,6 +461,8 @@
 }
 /* the level and how hard it is, above the question of a 3D board */
 .box-level {
+  /* 4.0.1: between the two round buttons of the top row */
+  max-width: calc(100% - 112px);
   padding: 3px 12px;
   border-radius: 12px;
   background: rgba(16, 20, 52, 0.6);

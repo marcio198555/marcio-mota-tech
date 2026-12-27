@@ -1,6 +1,6 @@
 // Saved progress and settings. Everything stays on the device.
 
-import { fresh3 } from './journey3';
+import { fresh3, kept3 } from './journey3';
 import type { Save3 } from './journey3';
 
 export interface Settings {
@@ -201,6 +201,8 @@ function way3(w: Partial<Save3> | undefined): Save3 {
   if (!w || typeof w !== 'object') return out;
   if (Number(w.level) >= 1) out.level = Math.floor(Number(w.level));
   if (w.stars && typeof w.stars === 'object') out.stars = { ...w.stars };
+  const at = kept3(w.at); // 4.0.1
+  if (at) out.at = at;
   return out;
 }
 

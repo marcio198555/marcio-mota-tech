@@ -736,6 +736,24 @@ export class BoxPlay {
     this.o.onOff(this.nth++, i, rush);
   }
 
+  /**
+   * 4.0.1: the arrows the player had taken off before he left, gone at once and without a sound. An arrow that cannot
+   * leave on this board ends the list: then it was kept for another board. The last arrow is never taken here.
+   */
+  restore(list: readonly number[]): number {
+    let n = 0;
+    for (const i of list) {
+      if (!Number.isInteger(i) || i < 0 || i >= this.board.pieces.length || this.board.left <= 1 || !this.board.free(i)) break;
+      this.board.take(i);
+      this.box.parts[i].hidden = true;
+      this.box.setOpen(i, 1);
+      this.used++;
+      this.nth++;
+      n++;
+    }
+    return n;
+  }
+
   /** The player touches this arrow. */
   tap(i: number): void {
     if (!this.open || this.rush || this.freed || this.board.gone[i]) return;

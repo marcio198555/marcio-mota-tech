@@ -6,7 +6,7 @@ import { BoxScreen } from './box-ui';
 import { adsMayWake } from './flow';
 import type { Riddle } from './box-ui';
 import { t } from './i18n';
-import { STONES, level3 } from './journey3';
+import { STONES, kept3, level3 } from './journey3';
 import type { Style3 } from './journey3';
 import type { Native } from './native';
 import type { Store } from './store';
@@ -48,6 +48,9 @@ export class Mode3 {
     const way = this.d.store.data.d3[style];
     const l = level3(style, way.level, this.d.store.data.settings.hard);
     const land = this.d.land();
+    // 4.0.1: the same level at the same difficulty, left half done: it comes back as it was
+    const at = kept3(way.at);
+    const kept = at && at.n === l.n && at.hard === l.hard ? at : null;
     const riddle: Riddle = {
       key: l.key,
       others: l.others,
@@ -60,6 +63,8 @@ export class Mode3 {
       pure: style === 'pure',
       stones: STONES[l.stones],
       title: `${t('egg.level', { n: l.n })} · ${t('hard.' + l.hard)}`,
+      kept,
+      strict: style === 'family' && l.hard >= 2,
     };
     this.close(false);
     this.d.quiet(true);
@@ -71,6 +76,10 @@ export class Mode3 {
         haptic: (k) => this.d.native.haptic(k),
         beat: (w) => this.d.native.beat(w),
         done: (stars) => this.keep(style, l.n, stars),
+        mark: (k) => {
+          this.d.store.data.d3[style].at = { n: l.n, hard: l.hard, ...k };
+          this.d.store.save();
+        },
         next: () => void this.on(l.n),
         home: () => this.leave(),
       },
@@ -100,6 +109,7 @@ export class Mode3 {
     const way = this.d.store.data.d3[style];
     way.stars[String(n)] = Math.max(way.stars[String(n)] ?? 0, stars);
     if (way.level <= n) way.level = n + 1;
+    way.at = null; // 4.0.1: nothing is left half done
     this.d.store.data.ads.since++; // counts like a flat level for the ad breaks between boards
     this.d.store.save();
     if (adsMayWake(this.d.store.data)) this.d.native.startAds(); // in silence, as after a flat level

@@ -207,6 +207,17 @@ svg {
 .tag.none {
   display: none;
 }
+/* 4.0.1: a harder level shows flames */
+.tag.flames {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 8px;
+}
+.tag.flames svg {
+  width: 13px;
+  height: 13px;
+}
 .tag.hard {
   background: rgba(255, 107, 139, 0.18);
   color: var(--heart);

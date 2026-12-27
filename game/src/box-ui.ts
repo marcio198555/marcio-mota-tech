@@ -35,6 +35,19 @@ export interface Riddle {
   stones?: readonly string[];
   /** 4.0: a line above the question: the level and how hard it is. */
   title?: string;
+  /** 4.0.1: the player left this board half done: it opens as he left it. */
+  kept?: Kept | null;
+  /** 4.0.1: the hard boards of the family look: three blocked arrows cost a star. */
+  strict?: boolean;
+}
+
+/** 4.0.1: what there is to know of a board under way. */
+export interface Kept {
+  off: number[];
+  blocked: number;
+  hints: number;
+  no: string[];
+  secs: number;
 }
 
 const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFFF'];
@@ -56,6 +69,8 @@ export interface BoxHooks {
   home?(): void;
   /** 4.0: the board is won (before the player presses « next »): the moment to keep his stars. */
   done?(stars: number): void;
+  /** 4.0.1: the board as it is now, after each step of the player: kept, so that he can leave and come back. */
+  mark?(k: Kept): void;
 }
 
 /** Half tones that bring a song from its key to C major (or to A minor, which lives on the same notes). */
@@ -88,6 +103,13 @@ export class BoxScreen {
   private music = '';
   private wrong = 0;
   private won = false;
+  /** 4.0.1: the arrows the player took off, in his order, and the names he tried in vain. */
+  private offs: number[] = [];
+  private bad: string[] = [];
+  /** 4.0.1: the stars of the win, fixed at the moment of the win. */
+  private kept = 0;
+  /** 4.0.1: the stars a right name is worth now, above the names. */
+  private worth: HTMLElement | null = null;
   private total = 0;
   private timer = 0;
   private gone = false;
@@ -144,13 +166,15 @@ export class BoxScreen {
       colors: this.riddle.pure ? this.riddle.stones ?? STONES : PALETTES[0].dark,
       round: this.riddle.round ?? 0,
       pure: this.riddle.pure,
-      onOff: (nth, _piece, rush) => this.off(nth, rush),
+      onOff: (nth, piece, rush) => this.off(nth, piece, rush),
       onBlocked: () => {
         this.blocked++;
         this.sfx.box.dull();
         this.sfx.knock();
         this.hooks.haptic('bump');
         this.say(t('box.blocked'));
+        this.worthNow();
+        this.mark();
       },
       onLand: () => {
         if (this.riddle.pure && this.won) return; // no toy lands there
@@ -166,6 +190,20 @@ export class BoxScreen {
     });
     this.play = play;
     this.total = play.board.pieces.length;
+    // 4.0.1: a board the player had left comes back as he left it
+    const k = this.riddle.kept;
+    const back = k && k.off.length ? play.restore(k.off) : 0;
+    if (k && back > 0) {
+      this.offs = k.off.slice(0, back);
+      this.blocked = k.blocked;
+      this.hints = k.hints;
+      this.bad = k.no.filter((x) => this.riddle.others.includes(x));
+      this.wrong = this.bad.length;
+      this.began = performance.now() - k.secs * 1000;
+      this.count.textContent = back === 1 ? t('box.used.1') : t('box.used', { n: back });
+      this.count.classList.add('on');
+      if (!this.riddle.pure) this.showNames(true);
+    }
     // The arrows of the plain look play our own five notes; in the meadow they play their song in C, so that it
     // fits the music that plays under it (soundtrack.ts).
     const song = tuneOfPicture(this.riddle.key);
@@ -198,8 +236,8 @@ export class BoxScreen {
     if (!p) return;
     const r = this.root.getBoundingClientRect();
     const a = this.root.querySelector('.box-top')?.getBoundingClientRect();
-    const y = (a ? a.bottom - r.top : 90) + 56;
-    const low = r.height - 112;
+    const y = (a ? a.bottom - r.top : 90) + 30;
+    const low = r.height - 132;
     p.space(y, Math.max(160, low - y));
   };
 
@@ -226,9 +264,11 @@ export class BoxScreen {
     this.hints++;
     this.sfx.hint();
     this.play?.hint();
+    this.worthNow();
+    this.mark();
   }
 
-  private off(nth: number, rush: boolean): void {
+  private off(nth: number, piece: number, rush: boolean): void {
     const plan = this.sfx.box.tap(nth);
     if (this.music) this.sfx.music.duck();
     if (plan) this.hooks.beat(plan.wait.map((x) => x * 1000));
@@ -238,6 +278,9 @@ export class BoxScreen {
     this.count.textContent = n === 1 ? t('box.used.1') : t('box.used', { n });
     this.count.classList.add('on');
     if (!this.began) this.began = performance.now();
+    this.offs.push(piece);
+    this.worthNow();
+    this.mark(); // (before a win: the win wipes it)
     if (this.first && n === 2) this.say(t('box.hold'));
     if (this.riddle.pure) {
       if (this.play && this.play.board.left === 0) this.win(true); // nothing to guess: the last arrow frees the crystal
@@ -247,19 +290,49 @@ export class BoxScreen {
     if (this.play && this.play.board.left === 0) this.win(false);
   }
 
-  private showNames(): void {
+  private showNames(quiet = false): void {
     if (this.names.childElementCount) return;
+    // 4.0.1: what a right name is worth now: the stars go out one by one as the egg opens
+    const worth = el('div', 'box-stars box-worth');
+    for (let i = 0; i < 3; i++) worth.append(el('i', ''));
+    this.names.append(worth);
+    this.worth = worth;
     const all = [this.riddle.key, ...this.riddle.others].map((k) => ({ k, name: t('pic.name.' + k) }));
     all.sort((a, b) => a.name.localeCompare(b.name));
     for (const { k, name } of all) {
       const b = el('button', 'box-name', name) as HTMLButtonElement;
       b.type = 'button';
       b.onclick = () => this.guess(k, b);
+      if (this.bad.includes(k)) {
+        b.disabled = true;
+        b.classList.add('no');
+      }
       this.names.append(b);
     }
     void this.names.offsetWidth;
     this.names.classList.add('on');
-    this.say(t('box.guess'));
+    this.worthNow();
+    if (!quiet) this.say(t('box.guess'));
+  }
+
+  /** 4.0.1: the stars a right name is worth at this moment. */
+  private worthNow(): void {
+    const w = this.worth;
+    if (!w || this.won) return;
+    const n = this.stars;
+    [...w.children].forEach((c, i) => c.classList.toggle('got', i < n));
+  }
+
+  /** 4.0.1: the board as it is now is kept: the player can leave and find it again. */
+  private mark(): void {
+    if (this.won || !this.offs.length) return;
+    this.hooks.mark?.({
+      off: this.offs.slice(),
+      blocked: this.blocked,
+      hints: this.hints,
+      no: this.bad.slice(),
+      secs: this.began ? Math.round((performance.now() - this.began) / 1000) : 0,
+    });
   }
 
   private guess(key: string, b: HTMLButtonElement): void {
@@ -270,12 +343,15 @@ export class BoxScreen {
       return this.win(true);
     }
     this.wrong++;
+    this.bad.push(key);
     b.disabled = true;
     b.classList.add('no');
     this.sfx.bump();
     this.hooks.haptic('bump');
     this.play?.life.poke(0, 0);
     this.say(t(this.egg + '.no'));
+    this.worthNow();
+    this.mark();
   }
 
   /** Three stars for a look through a small hole, one when the box was nearly empty. */
@@ -284,7 +360,8 @@ export class BoxScreen {
     if (!p) return 1;
     if (this.riddle.pure) return Math.max(1, 3 - Math.min(2, this.blocked + this.hints)); // three for a way without a slip
     const share = p.used / this.total;
-    return Math.max(1, (share <= 0.24 ? 3 : share <= 0.5 ? 2 : 1) - this.wrong);
+    const slips = this.riddle.strict ? Math.floor(this.blocked / 3) : 0; // 4.0.1: on the hard boards three blocked arrows cost a star
+    return Math.max(1, (share <= 0.24 ? 3 : share <= 0.5 ? 2 : 1) - this.wrong - slips);
   }
 
   private win(guessed: boolean): void {
@@ -301,6 +378,10 @@ export class BoxScreen {
     if (this.music === 'pure') this.sfx.music.once('pur-win', 0.9);
     else if (this.music && guessed) this.sfx.music.once('prairie-win', 0.7);
     if (!guessed) this.wrong = 9;
+    // 4.0.1: the win is kept at this very moment: a player who leaves during the feast has still won
+    this.kept = this.stars;
+    this.worth = null;
+    this.hooks.done?.(this.kept);
     p.release();
   }
 
@@ -308,7 +389,6 @@ export class BoxScreen {
     const p = this.play;
     if (!p) return;
     const pure = !!this.riddle.pure;
-    this.hooks.done?.(this.stars);
     if (!pure) p.confetti(CONFETTI, lite() ? 0 : 100); // (in the plain look the crystal itself is the feast)
     this.hooks.haptic('win');
     if (!pure) this.sfx.box.close(0.25, throatOf(this.riddle.key)); // (the plain look has its own closing chord)
@@ -318,7 +398,7 @@ export class BoxScreen {
     const name = t('pic.name.' + this.riddle.key);
     this.ask.textContent = pure ? t('pure.done') : t('box.yes', { name });
     const stars = el('div', 'box-stars');
-    for (let i = 0; i < 3; i++) stars.append(el('i', i < this.stars ? 'got' : ''));
+    for (let i = 0; i < 3; i++) stars.append(el('i', i < this.kept ? 'got' : ''));
     this.ask.prepend(stars);
     this.ask.classList.remove('off');
     this.ask.classList.add('box-done');
@@ -333,7 +413,7 @@ export class BoxScreen {
     next.type = 'button';
     next.onclick = () => {
       this.sfx.click();
-      this.hooks.next(this.stars);
+      this.hooks.next(this.kept);
     };
     this.names.replaceChildren(next);
     window.setTimeout(() => !this.gone && this.names.classList.add('on'), 1300);

@@ -1030,6 +1030,12 @@ class Game {
 
   private showHome(): void {
     if (this.mode3.active) this.mode3.close(true); // 4.0
+    // 4.0.1: the last arrow is still in the air: the board is won all the same
+    const last = this.play;
+    if (last && last.done && !last.won && !last.over && !last.rush && last.kind !== 'picture' && !this.cards.active) {
+      last.won = true;
+      this.won(last, true);
+    }
     this.rushStop(); // 2.0.1 DYNAMIC:
     this.play = null;
     this.aside = null; // 3.0
@@ -1477,13 +1483,18 @@ class Game {
   private askRestart(): void {
     const p = this.play;
     const share = this.view.paint ? this.view.paint.share : 0;
-    if (!p || p.kind !== 'picture' || p.done || p.over || share < 0.2) {
+    // 4.0.1: any board that is under way asks first (the button sits right beside the hint: a slip of the finger
+    // must not cost a long board). A Blitz board, a lost one and a fresh one start again at once.
+    const picture = !!p && p.kind === 'picture';
+    const under = !!p && !p.done && !p.over && !p.rush && (picture ? share >= 0.2 : p.gone.length >= 3);
+    if (!p || !under) {
       this.restart();
       return;
     }
+    if (this.ui.modalOpen) return;
     this.ui.modal({
       title: t('pic.again.title'),
-      body: t('pic.again.body', { n: Math.round(share * 100) }),
+      body: picture ? t('pic.again.body', { n: Math.round(share * 100) }) : undefined,
       actions: [
         { label: t('rush.quit.stay'), kind: 'primary', run: () => undefined },
         { label: t('game.restart'), kind: 'ghost', run: () => this.restart() },
@@ -1719,7 +1730,8 @@ class Game {
     }
   }
 
-  private won(p: Play): void {
+  /** `quiet` (4.0.1): the player is leaving while the last arrow still flies: the win is counted, nothing is shown. */
+  private won(p: Play, quiet = false): void {
     this.afterPicture = p.kind === 'picture'; // 2.1: see adBreak
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
     this.strip.hide(); // 3.0
@@ -1772,10 +1784,12 @@ class Game {
       live: p.live,
       friend: !!p.friend, // 2.1
     });
-    this.view.celebrate();
-    if (p.tune) this.sfx.box.cheer(0.04); // 3.0: in the key of the tune
-    else this.sfx.win();
-    this.native.haptic('win');
+    if (!quiet) {
+      this.view.celebrate();
+      if (p.tune) this.sfx.box.cheer(0.04); // 3.0: in the key of the tune
+      else this.sfx.win();
+      this.native.haptic('win');
+    }
     const streakNow = this.streak(); // 2.0: journey
     const unlocked = newlyUnlocked(starsBefore, this.stars());
     const newest = unlocked.length ? unlocked[unlocked.length - 1] : null;
@@ -1787,6 +1801,7 @@ class Game {
     const open = own ? pointsAt(s, levelBefore, s.level) : 0;
     if (coming || open) s.seen.picAsk = true;
     this.store.save();
+    if (quiet) return; // 4.0.1
     // 3.0: an ordinary level: no dialog. (The trophy of the very first level only goes on its shelf.)
     if (p.kind === 'level' && !p.friend && !chest && !trophies.some((tr) => tr.id !== 'first')) {
       this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '', usual: (p.hard ?? 1) === 1 }, coming);
