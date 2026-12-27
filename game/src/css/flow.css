@@ -122,6 +122,39 @@
 .wstars.up {
   display: grid;
 }
+/* 4.0.1: the stars in a row, a word of praise under them */
+.wstars {
+  grid-auto-flow: row;
+  justify-items: center;
+}
+.ws-row {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.ws-word {
+  margin: 10px 16px 0;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(10, 14, 40, 0.6);
+  color: #fff;
+  font-size: clamp(19px, 5.6vw, 26px);
+  font-weight: 800;
+  text-align: center;
+  text-wrap: balance;
+}
+.wstars.on .ws-word {
+  animation: wsword 0.28s 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+}
+@keyframes wsword {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+}
+html[data-calm='1'] .wstars.on .ws-word {
+  animation: none;
+}
 .wstars i {
   color: var(--line);
   filter: drop-shadow(0 5px 9px rgba(4, 7, 24, 0.4));

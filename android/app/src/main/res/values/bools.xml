@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 4.0.1: a phone holds the game upright (its boards and eggs are made for that); see values-sw600dp for tablets. -->
+    <bool name="portrait_only">true</bool>
+</resources>

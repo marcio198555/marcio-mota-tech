@@ -71,8 +71,11 @@ export class Strip {
 export class WinStars {
   constructor(private readonly el: HTMLElement) {}
 
-  show(n: number): void {
-    this.el.innerHTML = stars(n);
+  /** 4.0.1: `word`: a word of praise under the stars: the win has a moment of its own. */
+  show(n: number, word = ''): void {
+    this.el.innerHTML = `<div class="ws-row">${stars(n)}</div>` + (word ? `<p class="ws-word"></p>` : '');
+    const w = this.el.querySelector('.ws-word');
+    if (w) w.textContent = word;
     this.el.className = 'wstars on';
   }
 

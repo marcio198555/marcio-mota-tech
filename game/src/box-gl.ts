@@ -648,7 +648,9 @@ export class BoxGL implements Guest {
     // the arrows: cream clay; or gold
     if (pure) gl.uniform4f(u.uClayM, 0.3, 0.04, 0.2, 0);
     else gl.uniform4f(u.uClayM, 0.4, 0.04, 0.22, 0.2);
-    gl.uniform2f(u.uStuff ?? null, pure ? 1 : 0, 0);
+    // 4.0.1: (was 1) not a pure mirror any more: a third of the gold is its own colour, so that an arrow stays bright
+    // where it mirrors the dark room, and reads at once on every stone
+    gl.uniform2f(u.uStuff ?? null, pure ? 0.66 : 0, 0);
     gl.uniform3fv(u.uColor, pure ? GOLD : cream);
     gl.vertexAttrib3f(2, 0, 0, 0);
     each(this.rods, (_, q) => {

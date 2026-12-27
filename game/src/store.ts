@@ -135,6 +135,8 @@ export interface Save {
     picAsk?: boolean;
     /** 3.0: told once that the sound goes around the head with headphones. */
     space?: boolean;
+    /** 4.0.1: how often the tip « hold an arrow to see its way » was shown (three times at most). */
+    peekTold?: number;
   };
   ads: { lastAt: number; since: number };
   stats: Stats;

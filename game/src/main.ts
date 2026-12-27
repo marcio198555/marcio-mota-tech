@@ -1374,9 +1374,13 @@ class Game {
       tip = t('tut.3');
       seen.zoom = true;
       this.store.save();
-    } else if (kind === 'level' && !seen.peek && (n === 3 || (n > 3 && n % 4 === 0))) {
-      // Shown now and then until the player has tried it once.
+    } else if (kind === 'level' && !seen.peek && (n === 3 || (n > 3 && n % 4 === 0)) && (seen.peekTold ?? 0) < 3) {
+      // Shown now and then until the player has tried it once. 4.0.1: three times at most: after that it only was in the way.
       tip = t('tut.4');
+      if (!same) {
+        seen.peekTold = (seen.peekTold ?? 0) + 1;
+        this.store.save();
+      }
     }
     if (this.play.friend) tip = this.progress.friendBanner(this.play.friend, !!this.play.trial, this.play.newcomer); // 2.0.1 PROGRESS
     this.ui.banner(tip);
@@ -1906,10 +1910,10 @@ class Game {
 
   /** An ordinary level is won: its stars for a moment, then the next board comes by itself, its result in the top bar. */
   private flowOn(p: Play, r: Result, coming: number): void {
-    this.winStars.show(r.stars);
+    this.winStars.show(r.stars, p.mistakes ? t('win.title') : t('win.perfect')); // 4.0.1: with a word
     window.setTimeout(() => {
       if (this.play === p) void this.comeNext(p, r, coming);
-    }, STARS_MS);
+    }, calm() ? 700 : STARS_MS);
   }
 
   private async comeNext(p: Play, r: Result, coming: number): Promise<void> {

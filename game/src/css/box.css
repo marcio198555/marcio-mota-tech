@@ -1164,3 +1164,57 @@ html[data-calm='1'] .pure-mark * {
     gap: 6px;
   }
 }
+
+/* 4.0.1: the feast of the plain look: a glow that breathes around the freed crystal, and eight little stars */
+.box-shine {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 52%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.box-shine::before {
+  content: '';
+  position: absolute;
+  left: -160px;
+  top: -160px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(159, 216, 255, 0.3) 0, rgba(232, 196, 110, 0.14) 38%, rgba(232, 196, 110, 0) 68%);
+  animation: shine-breath 2.6s ease-in-out infinite;
+}
+.box-shine i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  background: #fff3cf;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: shine-twinkle 2.4s ease-in-out infinite;
+}
+.box-shine i:nth-child(1) { left: -104px; top: -84px; animation-delay: 0.1s; }
+.box-shine i:nth-child(2) { left: 98px; top: -110px; animation-delay: 0.7s; width: 12px; height: 12px; }
+.box-shine i:nth-child(3) { left: 132px; top: -8px; animation-delay: 1.3s; }
+.box-shine i:nth-child(4) { left: 86px; top: 104px; animation-delay: 0.4s; width: 14px; height: 14px; background: #bfe6ff; }
+.box-shine i:nth-child(5) { left: -70px; top: 122px; animation-delay: 1.7s; }
+.box-shine i:nth-child(6) { left: -134px; top: 22px; animation-delay: 1s; width: 12px; height: 12px; background: #bfe6ff; }
+.box-shine i:nth-child(7) { left: -18px; top: -142px; animation-delay: 1.9s; width: 14px; height: 14px; }
+.box-shine i:nth-child(8) { left: 30px; top: 150px; animation-delay: 0.9s; width: 10px; height: 10px; }
+@keyframes shine-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1) rotate(40deg); }
+}
+@keyframes shine-breath {
+  0%, 100% { transform: scale(0.9); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box-shine::before { animation: none; }
+  .box-shine i { animation: none; opacity: 0.85; }
+}
+html[data-calm='1'] .box-shine::before { animation: none; }
+html[data-calm='1'] .box-shine i { animation: none; opacity: 0.85; }

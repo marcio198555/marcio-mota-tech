@@ -3,6 +3,16 @@
 const svg = (body: string, fill = false): string =>
   `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="${fill ? 'currentColor' : 'none'}" stroke="${fill ? 'none' : 'currentColor'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
+/** 4.0.1: the little signs of the home screen, drawn for this game: emoji look different on every phone. */
+export const SIGN = {
+  bolt: '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 1.8 4.6 13.4a.8.8 0 0 0 .63 1.3h4.9l-1.3 6.9a.6.6 0 0 0 1.07.47l9-11.6a.8.8 0 0 0-.63-1.3h-4.9l1.3-6.9a.6.6 0 0 0-1.07-.47Z" fill="#FFD166" stroke="#C98F1D" stroke-width="1"/></svg>',
+  target: '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF6B8B"/><circle cx="12" cy="12" r="6.7" fill="#FFF7E8"/><circle cx="12" cy="12" r="3.5" fill="#FF6B8B"/><circle cx="12" cy="12" r="1.2" fill="#FFF7E8"/></svg>',
+  padlock: '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 11V8.2a4.4 4.4 0 0 1 8.8 0V11" fill="none" stroke="#9AA3C7" stroke-width="2.4" stroke-linecap="round"/><rect x="4.8" y="10.6" width="14.4" height="10.4" rx="2.8" fill="#9AA3C7"/><circle cx="12" cy="15.4" r="1.7" fill="#2A2F52"/></svg>',
+  flame: '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 1.6c1 4 6.3 6.6 6.3 12.3a6.5 6.5 0 0 1-13 0c0-2.2 1-3.9 2.3-5.300.35 1.9 1.250 2.900 2.250 3.200-.9-3.900-.1-7.200 2.150-10.200Z" fill="#FF9F43"/><path d="M12.1 11.600c.6 1.700 2.900 2.700 2.900 5a3 3 0 0 1-6 0c0-1 .4-1.700 1-2.300.2.800.6 1.200 1 1.400-.3-1.500.1-2.900 1.100-4.100Z" fill="#FFE08A"/></svg>',
+  snow: '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#9FD8FF" stroke-width="2" stroke-linecap="round"><path d="M12 2.500v19M3.800 7.250l16.400 9.500M20.200 7.250 3.800 16.750"/><path d="M9.600 4.300 12 6.500l2.400-2.200M9.600 19.700 12 17.500l2.400 2.200M4.200 10.500l3.100-.9-.8-3.100M19.800 13.500l-3.100.9.800 3.100M19.800 10.500l-3.100-.9.800-3.100M4.200 13.500l3.100.9-.8 3.100"/></svg>',
+  cup: '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h10v5.600a5 5 0 0 1-10 0Z" fill="#FFD166"/><path d="M7 5.500H4.200a.7.700 0 0 0-.7.800c.3 2.400 1.700 3.900 3.900 4.100M17 5.500h2.800a.7.700 0 0 1 .7.800c-.3 2.400-1.700 3.900-3.900 4.100" fill="none" stroke="#FFD166" stroke-width="1.800" stroke-linecap="round"/><path d="M10.700 13.800h2.600l.5 3.400h-3.600Z" fill="#E0AC3B"/><rect x="7.800" y="17.200" width="8.400" height="3.300" rx="1.100" fill="#C98F1D"/></svg>',
+};
+
 export const ICON = {
   /** 4.0.1: the style and the difficulty, on the home screen */
   tune: svg('<path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/>'),

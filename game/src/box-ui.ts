@@ -51,6 +51,8 @@ export interface Kept {
 }
 
 const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFFF'];
+/** 4.0.1: the feast of the plain look. */
+const GOLD_DUST = ['#E8C46E', '#F3E6C4', '#FFFFFF', '#C99A3C', '#9FB4E8'];
 /** The stones of the plain look, by the way an arrow points: ivory, sand, slate, night. */
 const STONES = ['#EFEADF', '#CDBFA6', '#5F6E88', '#2C3042'];
 const el = (tag: string, cls: string, text = ''): HTMLElement => {
@@ -389,7 +391,15 @@ export class BoxScreen {
     const p = this.play;
     if (!p) return;
     const pure = !!this.riddle.pure;
-    if (!pure) p.confetti(CONFETTI, lite() ? 0 : 100); // (in the plain look the crystal itself is the feast)
+    if (!pure) p.confetti(CONFETTI, lite() ? 0 : 100);
+    else {
+      // 4.0.1: the crystal has its feast too: gold dust, a breathing glow and little stars that twinkle around it
+      p.confetti(GOLD_DUST, lite() ? 0 : 70);
+      const shine = el('div', 'box-shine');
+      shine.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 8; i++) shine.append(el('i', ''));
+      this.root.append(shine);
+    }
     this.hooks.haptic('win');
     if (!pure) this.sfx.box.close(0.25, throatOf(this.riddle.key)); // (the plain look has its own closing chord)
     else this.sfx.box.hush(0.6);

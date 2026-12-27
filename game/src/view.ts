@@ -48,7 +48,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#282E4B',
     shadow: 'rgba(12,15,36,0.5)',
     halo: 0.42,
-    plate: 'rgba(9,13,34,0.52)',
+    plate: 'rgba(9,13,34,0.64)', // 4.0.1: (was 0.52) the arrows read better over a busy land
     rim: 'rgba(214,226,255,0.20)',
     drop: 'rgba(2,4,18,0.50)',
   },
@@ -64,7 +64,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#A3AECB',
     shadow: 'rgba(255,255,255,0.55)',
     halo: 0.25,
-    plate: 'rgba(255,255,255,0.55)',
+    plate: 'rgba(255,255,255,0.66)', // 4.0.1: (was 0.55)
     rim: 'rgba(255,255,255,0.95)',
     drop: 'rgba(40,52,96,0.24)',
   },
@@ -1150,7 +1150,7 @@ export class BoardView {
     const board = this.board as Board;
     const ctx = this.ctx;
     const cs = this.cell * this.zoom;
-    const r = Math.max(6, cs * 0.3);
+    const r = Math.max(9.5, cs * 0.36); // 4.0.1: (was 6 and 0.3) a padlock or a key must be readable on a dense board without zooming
     const alpha = this.alphas[a.id] ?? 1;
     if (alpha <= 0) return;
     const X = this.sx(this.midX(a)) + this.joltDx(a.id, now);

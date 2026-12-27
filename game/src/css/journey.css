@@ -864,3 +864,28 @@ html[data-theme='dark'] .whead .w-txt b {
     margin-top: 6px !important;
   }
 }
+
+/* 4.0.1: the little signs of the home screen are drawn (icons.ts SIGN), not emoji */
+.sign {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.14em;
+}
+.m-ic .sign {
+  display: block;
+  margin: 0 auto;
+}
+.ribbon .sign,
+small .sign {
+  margin-right: 5px;
+}
+/* (the rules of the old emblem reach every drawing inside the brand: not this little sign) */
+#scr-home .home .brand .ribbon svg.sign {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin: 0 5px 0 0;
+  filter: none;
+  animation: none;
+}

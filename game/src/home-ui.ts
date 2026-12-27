@@ -6,7 +6,7 @@
 import { painted, upcoming, waiting } from './album';
 import { thumb } from './album-ui';
 import { BRAND, language, t } from './i18n';
-import { ICON } from './icons';
+import { ICON, SIGN } from './icons';
 import { cardsFirst, occasionsOn } from './cards'; // 3.0
 import { CARDS } from './links'; // 3.0
 import { heroHtml, missionsCardHtml } from './journey-ui';
@@ -34,8 +34,8 @@ const FROM_ALL = 6;
 const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
-function hcard(id: string, art: string, title: string, sub: string, extra = '', cls = ''): string {
-  return `<button id="${id}" class="hcard${cls}"><span class="hc-top">${art}${extra}</span><b>${esc(title)}</b><small>${esc(sub)}</small></button>`;
+function hcard(id: string, art: string, title: string, sub: string, extra = '', cls = '', sign = ''): string {
+  return `<button id="${id}" class="hcard${cls}"><span class="hc-top">${art}${extra}</span><b>${esc(title)}</b><small>${sign}${esc(sub)}</small></button>`;
 }
 
 function dailyCard(info: HomeInfo): string {
@@ -46,13 +46,16 @@ function dailyCard(info: HomeInfo): string {
   } catch {
     date = t('home.daily.todo');
   }
-  const sub = info.streak > 1 ? '🔥 ' + t('home.streak', { n: info.streak }) : info.dailyDone ? t('home.daily.done') : date;
+  const fire = info.streak > 1; // 4.0.1: a drawn flame in front of the streak
+  const sub = fire ? t('home.streak', { n: info.streak }) : info.dailyDone ? t('home.daily.done') : date;
   return hcard(
     'a-daily',
     `<span class="hc-day"><i></i>${now.getDate()}</span>`,
     t('home.daily'),
     sub,
     info.dailyDone ? `<i class="done">${ICON.check}</i>` : '',
+    '',
+    fire ? SIGN.flame : '',
   );
 }
 
@@ -125,7 +128,7 @@ export function homeHtml(info: HomeInfo): string {
   <div class="brand">
     <h1 class="logo"><img src="assets/ui/logo.webp" alt="${BRAND}" width="225" height="94" onerror="this.replaceWith(this.alt)"></h1>
     ${more ? '' : `<p>${esc(t('home.tagline'))}</p>`}
-    ${info.winter && more ? `<span class="ribbon">❄️ ${esc(t('social.winter'))}</span>` : ''}
+    ${info.winter && more ? `<span class="ribbon">${SIGN.snow}${esc(t('social.winter'))}</span>` : ''}
   </div>
   ${pure ? PURE_MARK : ''}
   <div class="home-actions">

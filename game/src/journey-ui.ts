@@ -3,7 +3,7 @@
 
 import { level3 } from './journey3';
 import { ltr, t } from './i18n';
-import { ICON } from './icons';
+import { ICON, SIGN } from './icons';
 import { claimable, done, finished, MISSION_EMOJI } from './missions';
 import type { Save } from './store';
 import { cardColors, progressOf, themeOf, WORLD_SIZE, worldCount, worldOf } from './worlds';
@@ -102,7 +102,7 @@ export function heroHtml(s: Save): string {
 /** Missions card of the home screen. */
 export function missionsCardHtml(s: Save): string {
   const dot = claimable(s) > 0 ? '<i class="dot"></i>' : '';
-  return `<button id="a-missions" class="card-btn slimcard"><span class="m-ic">🎯</span><span><b>${esc(t('journey.missions'))}</b><small>${esc(
+  return `<button id="a-missions" class="card-btn slimcard"><span class="m-ic">${SIGN.target}</span><span><b>${esc(t('journey.missions'))}</b><small>${esc(
     t('journey.missions.sub', { n: finished(s) }),
   )}</small></span>${dot}</button>`;
 }

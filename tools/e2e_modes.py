@@ -36,6 +36,26 @@ def fresh(p):
 
 
 PAGE = '__g.mode3.page'
+HARD_FR = ['Facile', 'Moyen', 'Difficile', 'Expert']
+
+
+def set_hard(pg, h):
+    """4.0.1: how hard is chosen on the page that the button of the home row opens (style and difficulty)."""
+    pg.tap('#a-tune')
+    pg.wait_for_selector('.mode-page.two.panel', timeout=10000)
+    pg.wait_for_timeout(250)
+    pg.tap(f'.mode-hard [data-v="{h}"]')
+    pg.wait_for_timeout(150)
+    pg.tap('.mode-page.two .mode-go')
+    pg.wait_for_timeout(700)
+
+
+def to_first_page(pg):
+    """4.0.1: a brand-new player starts on his first board; the page of the choice comes when he leaves it (or wins it)."""
+    pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+    pg.wait_for_timeout(900)
+    pg.evaluate('() => __g.back()')
+    pg.wait_for_selector('.mode-page.two', timeout=40000)
 
 
 def play3(pg, style, n):
@@ -81,7 +101,11 @@ with sync_playwright() as p:
         print(f'-- first start, {style}, 3D')
         b, pg = fresh(p)
         pg.goto(URL + '&choose')
-        pg.wait_for_selector('.mode-page.two', timeout=40000)
+        pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+        pg.wait_for_timeout(900)
+        st = pg.evaluate("() => [__g.ui.current, __g.play && __g.play.kind, !!document.querySelector('.mode-page')]")
+        check(st == ['game', 'picture', False], f'4.0.1: a new player starts on his first board, no page of the choice in front of it: {st}')
+        to_first_page(pg)
         pg.wait_for_timeout(500)
         on = pg.evaluate("() => [...document.querySelectorAll('.mode-card.on')].map(b => b.dataset.v)")
         check(on == ['family', 'v2d'], f'the choice starts on family and 2D: {on}')
@@ -99,7 +123,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1200)
         check(pg.evaluate("() => [__g.ui.current, !!document.querySelector('.box-page'), __g.mode3.active]") == ['home', False, False], f'{style}: the button at the top left goes home')
         bar = pg.evaluate("() => [...document.querySelectorAll('#a-mode .on')].map(b => b.dataset.v)")
-        check(bar == ['3d', style, '1'], f'{style}: the home screen shows the view, the style and « medium »: {bar}')
+        chip = pg.inner_text('#a-tune')
+        check(bar == ['3d'] and ('Pur' if style == 'pure' else 'Famille') in chip and 'Moyen' in chip, f'{style}: the home row shows the view, and its button the style and « medium »: {bar}, {chip}')
+        order = pg.evaluate("() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [Math.round(r('#a-play').bottom), Math.round(r('#a-mode').top), Math.round(r('#a-mode .seg').top - r('#a-tune').top)]; }")
+        check(order[0] <= order[1] + 1 and abs(order[2]) <= 4, f'{style}: 4.0.1: « Jouer » stands above the row, and the row is one line: {order}')
         label = pg.inner_text('#a-play small')
         check('3' in label, f'{style}: « Jouer » names level 3 of the 3D journey: {label}')
         # the switch on the home screen: 2D plays a flat level, 3D the egg again
@@ -135,7 +162,7 @@ with sync_playwright() as p:
     check(d == [12, 1, 1, True], f'an old save keeps its level and gets the 3D journeys: {d}')
     b.close()
 
-    # 4. how hard: a row of four buttons on the home screen (and in the settings); it changes the next board and the next egg
+    # 4. how hard: 4.0.1: on the page that the button of the home row opens (and in the settings); it changes the next board and the next egg
     b, pg = fresh(p)
     pg.goto(URL)
     pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
@@ -144,10 +171,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     area = {}
     for h in (0, 2, 3, 1):
-        pg.tap(f'#a-mode [data-g="hard"][data-v="{h}"]')
-        pg.wait_for_timeout(700)
-        on = pg.evaluate("() => document.querySelector('#a-mode [data-g=hard].on')?.dataset.v")
-        check(on == str(h), f'hard {h}: its button on the home screen is lit: {on}')
+        set_hard(pg, h)
+        on = [pg.evaluate('() => __g.store.data.settings.hard'), pg.inner_text('#a-tune'), pg.evaluate("() => [__g.ui.current, !!document.querySelector('.mode-page')]")]
+        check(on[0] == h and HARD_FR[h] in on[1] and on[2] == ['home', False], f'hard {h}: chosen on the page of the home row, the button names it: {on}')
         label = pg.inner_text('#a-play small')
         pg.tap('#a-play')
         pg.wait_for_timeout(2600)
@@ -161,8 +187,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(900)
     eggs = {}
     for h in (3, 0):
-        pg.tap(f'#a-mode [data-g="hard"][data-v="{h}"]')
-        pg.wait_for_timeout(800)
+        set_hard(pg, h)
         pg.tap('#a-play')
         pg.wait_for_selector('.box-page', timeout=30000)
         pg.wait_for_function(f'() => {PAGE} && {PAGE}.play && {PAGE}.play.board', timeout=20000)
@@ -398,7 +423,7 @@ with sync_playwright() as p:
             pg = c.new_page()
             pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
             pg.goto(URL + '&choose')
-            pg.wait_for_selector('.mode-page.two', timeout=40000)
+            to_first_page(pg)
             pg.wait_for_timeout(400)
             a = pg.evaluate(FIRST)
             sight = a['h1'][1] >= 0 and a['go'][3] <= h and all(k[0] >= 0 and k[1] >= 0 and k[2] <= w for k in a['cards']) and a['wide'] <= 1
@@ -410,14 +435,14 @@ with sync_playwright() as p:
     pg = c.new_page()
     pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
     pg.goto(URL + '&choose')
-    pg.wait_for_selector('.mode-page.two', timeout=40000)
+    to_first_page(pg)
     pg.wait_for_timeout(400)
     pg.tap('.mode-page.two .mode-card.pure')
     pg.wait_for_timeout(250)
     pg.tap('.mode-page.two .mode-go')
     pg.wait_for_timeout(1800)
     st = pg.evaluate("() => ({ page: !!document.querySelector('.mode-page.two'), style: __g.store.data.settings.style, view: __g.store.data.settings.view })")
-    check(not st['page'] and st['style'] == 'pure' and st['view'] == '2d', f'lying on its side, a tap on the plain style and on the button opens the game with that style: {st}')
+    check(not st['page'] and st['style'] == 'pure' and st['view'] == '2d', f'lying on its side, a tap on the plain style and on the button keeps that style: {st}')
     c.close()
     b.close()
 

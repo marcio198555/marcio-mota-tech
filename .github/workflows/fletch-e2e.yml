@@ -23,6 +23,7 @@ jobs:
           - e2e_flow.py
           - e2e_gpu.py
           - e2e_journey.py
+          - e2e_keep.py
           - e2e_links.py
           - e2e_modes.py
           - e2e_music.py

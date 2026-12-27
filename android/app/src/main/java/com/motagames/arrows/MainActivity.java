@@ -7,6 +7,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -140,6 +141,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         applyBars(true);
         super.onCreate(savedInstanceState);
+        // 4.0.1: a phone holds the game upright: lying on its side, the flat board was tiny and cut at the bottom, and the
+        // names covered the egg. Tablets and desktop windows turn freely (res/values-sw600dp).
+        if (getResources().getBoolean(R.bool.portrait_only)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         Trail.open(this); // 3.0.2
         Trail.add("start" + (savedInstanceState != null ? " (made again)" : "") + ", process " + Process.myPid());
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
