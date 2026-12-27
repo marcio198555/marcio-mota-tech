@@ -71,6 +71,8 @@ export interface Handlers {
   adChoices(): void;
   feedback(): void;
   rate(): void;
+  /** 3.0.2: the version line of the settings was held: the report of the app, if this shell has one. */
+  report?(): void;
 }
 
 const $ = <T extends HTMLElement>(root: ParentNode, sel: string): T => root.querySelector(sel) as T;
@@ -374,6 +376,17 @@ export class UI {
   <p class="ver">${BRAND} · ${esc(t('settings.version', { v: version }))}</p>
 </div></div>`;
     this.bindBack(el);
+    { // 3.0.2: a finger held on the version line sends the report (nobody finds it by chance)
+      const ver = $(el, '.ver');
+      let hold = 0;
+      const off = () => window.clearTimeout(hold);
+      ver.addEventListener('pointerdown', () => {
+        off();
+        hold = window.setTimeout(() => this.h.report?.(), 1200);
+      });
+      for (const e of ['pointerup', 'pointercancel', 'pointerleave']) ver.addEventListener(e, off);
+      ver.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
     $<HTMLInputElement>(el, '#s-sound').addEventListener('change', (e) =>
       this.h.change({ sound: (e.target as HTMLInputElement).checked }),
     );

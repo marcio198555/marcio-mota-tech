@@ -8,6 +8,8 @@
 //   say nothing about how fast it is, and heavy work waits.
 // - Curtain: before an ad the game gives its graphics memory back by itself (see main.ts, ad()).
 
+import { nameOf, trail } from './trail'; // 3.0.2
+
 /** A canvas that is painted once and then only shown. */
 export function still2d(c: HTMLCanvasElement): CanvasRenderingContext2D | null {
   return c.getContext('2d', { willReadFrequently: true });
@@ -23,6 +25,7 @@ export const broken = { run: (): void => {} };
  */
 export function onLost2d(c: HTMLCanvasElement, run: () => void): void {
   c.addEventListener('contextlost', () => {
+    trail(`lost 2d ${nameOf(c)}`); // 3.0.2
     lost.add(c);
     c.style.visibility = 'hidden';
     window.setTimeout(() => {
@@ -30,6 +33,7 @@ export function onLost2d(c: HTMLCanvasElement, run: () => void): void {
     }, 6000);
   });
   c.addEventListener('contextrestored', () => {
+    trail(`back 2d ${nameOf(c)}`); // 3.0.2
     lost.delete(c);
     c.style.visibility = '';
     run();
@@ -67,6 +71,7 @@ export class Curtain {
   /** `picture`: small picture of the landscape; `face`: the figure of the world, in the middle while the ad is on its way. */
   async close(picture: string, face: string): Promise<void> {
     this.shut = true;
+    trail('curtain closes'); // 3.0.2
     this.el.style.backgroundImage = picture ? `url(${picture})` : '';
     this.el.innerHTML = face;
     this.el.classList.add('on');
@@ -82,6 +87,7 @@ export class Curtain {
     const t0 = performance.now();
     await drawn();
     while (!allWell() && performance.now() - t0 < 8000) await pause(60);
+    trail(`curtain opens after ${Math.round(performance.now() - t0)} ms${allWell() ? '' : ', canvases still lost'}`); // 3.0.2
     delete document.documentElement.dataset.shut;
     await drawn();
     this.shut = false;

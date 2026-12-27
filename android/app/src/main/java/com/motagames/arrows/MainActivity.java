@@ -139,6 +139,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         applyBars(true);
         super.onCreate(savedInstanceState);
+        Trail.open(this); // 3.0.2
+        Trail.add("start" + (savedInstanceState != null ? " (made again)" : "") + ", process " + Process.myPid());
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         updates = new Updates(this, this);
         notificationPermission = registerForActivityResult(
@@ -207,7 +209,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
         if (savedInstanceState == null) takeOpen(getIntent());
         else if (goOn) { // 3.0.1: see startAgain()
-            Log.i(TAG, "the game goes on with the board of the player");
+            Trail.add("the game goes on with the board of the player");
             pendingOpen.set("continue");
         }
         goOn = false;
@@ -603,7 +605,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 // The system killed the page's process (low memory): start again cleanly.
-                Log.w(TAG, "page: its process is gone, " + (front ? "starting again" : "starts again when the player is back"));
+                Trail.add("page: its process is gone, " + (front ? "starting again" : "starts again when the player is back"));
                 pageReady = false;
                 pageGone = true;
                 goneInAd = ads.showing();
@@ -619,7 +621,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             public boolean onConsoleMessage(ConsoleMessage m) {
                 // Page errors show up in the device log, which is how bugs get found.
                 if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
-                    Log.e(TAG, "page: " + m.message() + " (line " + m.lineNumber() + ")");
+                    Trail.add("page: " + m.message() + " (line " + m.lineNumber() + ")");
                 } else if (BuildConfig.DEBUG) {
                     Log.d(TAG, "page: " + m.message());
                 }
@@ -791,7 +793,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         if (run != coverRun || !front || pageGone || isFinishing() || isDestroyed()) return;
         final long ms = SystemClock.uptimeMillis() - from;
         if (ms > (covering() ? AWAKE_MS : RETURN_MS)) {
-            Log.e(TAG, "back in the game: it is not painted after " + ms + " ms");
+            Trail.add("back in the game: it is not painted after " + ms + " ms");
             newProcess();
             return;
         }
@@ -805,7 +807,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
                 @Override
                 public void onComplete(long id) {
                     if (run != coverRun) return;
-                    Log.i(TAG, "back in the game: painted after " + (SystemClock.uptimeMillis() - from) + " ms");
+                    Trail.add("back in the game: painted after " + (SystemClock.uptimeMillis() - from) + " ms");
                     uncover();
                 }
             });
@@ -861,7 +863,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
      */
     private void endDeadAd() {
         if (!pageGone || front || isFinishing() || isDestroyed() || !ads.showing()) return;
-        Log.w(TAG, "the ad on screen is dead too: back to the game");
+        Trail.add("the ad on screen is dead too: back to the game");
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
@@ -879,6 +881,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
     @Override
     protected void onPause() {
+        Trail.add("pause" + (ads != null && ads.showing() ? " (ad)" : "") + (isFinishing() ? " (finishing)" : "")); // 3.0.2
         front = false; // 3.0.1
         Reminder.gameVisible = false;
         if (pageReady) js("window.__fletch&&window.__fletch.pause()");
@@ -892,12 +895,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     @Override
     protected void onResume() {
         super.onResume();
+        Trail.add("resume" + (pageGone ? " (page gone)" : "") + (pageReady ? "" : " (page not ready)")); // 3.0.2
         front = true; // 3.0.1
         if (pageGone) {
             startAgain();
             return;
         }
         web.onResume();
+        web.resumeTimers(); // 3.0.2: timers are stopped for ALL web views of an app at once, an ad's own may have done it
         if (pageReady) {
             coverAsked = false;
             awaitAwake(++coverRun, SystemClock.uptimeMillis());
@@ -918,8 +923,34 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         updates.check();
     }
 
+    // 3.0.2: what the phone does to the game while something else has the screen
+    @Override
+    protected void onStop() {
+        Trail.add("stop");
+        super.onStop();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Trail.add("start again in front");
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        Trail.add("trim memory " + level);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        Trail.add(hasFocus ? "focus" : "no focus");
+    }
+
     @Override
     protected void onDestroy() {
+        Trail.add("destroy");
         ads.stop();
         updates.stop();
         main.removeCallbacksAndMessages(null);
@@ -970,12 +1001,44 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             main.post(() -> land = picture);
         }
 
+        /** 3.0.2: pictures come but no timer fires: something stopped the timers of every web view of this app. */
+        @JavascriptInterface
+        public void wake() {
+            main.post(() -> {
+                Trail.add("timers of the page started again");
+                web.resumeTimers();
+            });
+        }
+
+        /** 3.0.2: a line of the page for the trail (Trail.java). */
+        @JavascriptInterface
+        public void trail(String line) {
+            if (line != null && !line.isEmpty()) Trail.add("page: " + line);
+        }
+
+        /** 3.0.2: the report the player sends: the phone, what the page says about itself, the newest lines of the trail. */
+        @JavascriptInterface
+        public void sendReport(String page) {
+            final String text = Trail.report(MainActivity.this, page == null ? "" : page.substring(0, Math.min(page.length(), 1500)));
+            main.post(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_SUBJECT, "Fletch " + BuildConfig.VERSION_NAME);
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                try {
+                    startActivity(Intent.createChooser(send, null));
+                } catch (ActivityNotFoundException ignored) {
+                    // Nothing can share text on this device.
+                }
+            });
+        }
+
         /** 3.0.1: the page cannot paint any more, and it does not get better. */
         @JavascriptInterface
         public void broken() {
             main.post(() -> {
                 if (!front || pageGone) return;
-                Log.e(TAG, "the page has lost its canvases for good");
+                Trail.add("the page has lost its canvases for good");
                 newProcess();
             });
         }

@@ -220,6 +220,7 @@ class Game {
       adChoices: () => this.native.showAdChoices(),
       feedback: () => this.feedback(),
       rate: () => this.native.openUrl(STORE_URL),
+      report: () => this.report(), // 3.0.2
     });
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.8); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.95);
@@ -763,6 +764,14 @@ class Game {
   }
 
   // ---- helpers ------------------------------------------------------------
+
+  /** 3.0.2: what the player sends when asked for it: the phone, the page, and what the app did lately. Nothing personal. */
+  private report(): void {
+    if (!this.native.canReport) return;
+    this.native.haptic('win');
+    const d = this.store.data;
+    this.native.report(`level ${d.level}, sparing ${document.documentElement.dataset.lite ?? 'no'}, theme ${document.documentElement.dataset.theme ?? ''}`);
+  }
 
   /** Test builds write what happens to the console (read from the device log). */
   private trace(msg: string): void {

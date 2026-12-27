@@ -4,6 +4,7 @@
 // 2.1: the web version online (mode 'web') has neither ads nor notices: what a
 // video gives in the app is free there, once per board (see FreeHelp in web.ts).
 
+import { about, trail, trailTo, watch } from './trail'; // 3.0.2
 import { FreeHelp, SITE, sharePicture } from './web'; // 2.1
 
 declare const __VERSION__: string;
@@ -37,6 +38,12 @@ interface AndroidBridge {
   curtain?(name: string): void;
   /** 3.0.1: the page has lost its canvases for good. */
   broken?(): void;
+  /** 3.0.2: a line for the trail the phone keeps (trail.ts). */
+  trail?(line: string): void;
+  /** 3.0.2: share sheet with the report: the phone, `page`, the newest lines of the trail. */
+  sendReport?(page: string): void;
+  /** 3.0.2: the timers of the page stand still: the shell starts them again. */
+  wake?(): void;
   /** 3.0: a calm moment: shows that question if it waits. Always answers with consentDone(shown). */
   askConsent?(): void;
   /** 2.1: share sheet with a PNG picture (base64, no data: prefix) and a text. */
@@ -135,13 +142,20 @@ export class Native {
     if (this.bridge) this.mode = 'app';
     else if (SITE) this.mode = 'web'; // 2.1
     else this.mode = q.get('ads') === 'off' ? 'off' : 'demo';
+    if (this.bridge && typeof this.bridge.trail === 'function') { // 3.0.2
+      const b = this.bridge;
+      trailTo((line) => b.trail?.(line), () => b.wake?.());
+      watch();
+    }
     window.__fletch = {
       interstitialDone: () => {
+        trail('ad break done' + (this.interDone ? '' : ' (nobody waits)'));
         const f = this.interDone;
         this.interDone = null;
         if (f) f();
       },
       rewardedDone: (earned: boolean) => {
+        trail('video done, earned ' + !!earned);
         const f = this.rewardDone;
         this.rewardDone = null;
         if (f) f(!!earned);
@@ -182,8 +196,19 @@ export class Native {
     this.call(() => this.bridge?.curtain?.(name));
   }
 
+  /** 3.0.2: true where the player can send a report of what the app did (hold the version line in the settings). */
+  get canReport(): boolean {
+    return typeof this.bridge?.sendReport === 'function';
+  }
+
+  /** 3.0.2 */
+  report(more: string): void {
+    this.call(() => this.bridge?.sendReport?.(`${about()}\n${more}`));
+  }
+
   /** 3.0.1: the page cannot paint any more: Android starts the game again. */
   broken(): void {
+    trail('the page says: broken');
     this.call(() => this.bridge?.broken?.());
   }
 

@@ -10,6 +10,7 @@
 //             and glass (sharp), paints with sharp borders, tone curve.
 // The floor has the toy's soft shadow from a small volume (one layer per turn of the toy).
 
+import { glLost } from './trail'; // 3.0.2
 import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
 
@@ -746,10 +747,12 @@ export class ToyStage {
     this.gl = gl;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      glLost(canvas, true); // 3.0.2
       this.state = 'lost';
       this.onLost(false);
     });
     canvas.addEventListener('webglcontextrestored', () => {
+      glLost(canvas, false); // 3.0.2
       this.state = 'new'; // 3.0.1: compiled when a toy is needed, not in the moment the player comes back
       this.soft = this.strip = null;
       this.onLost(true);
