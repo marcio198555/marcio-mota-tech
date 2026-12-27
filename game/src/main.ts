@@ -358,6 +358,7 @@ class Game {
         this.store.save();
         this.applySettings();
         this.showHome();
+        this.ui.toast(t('mode.no3d'), 3600);
       },
     });
     this.view.onTap = (id, alt) => (this.cards.active ? this.cards.tap(id, alt) : alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps

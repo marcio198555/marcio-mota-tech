@@ -12,6 +12,7 @@ from serve import game_url
 URL = game_url() + '?debug&ads=off'
 CHIP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'e2e_back.py')).read().split('CHIP = """')[1].split('"""')[0]
 GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+BRIDGE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'e2e_back.py')).read().split('BRIDGE = """')[1].split('"""')[0]
 fails, errors, passed = [], [], 0
 
 
@@ -196,6 +197,40 @@ with sync_playwright() as p:
     pg.tap('#s-hard [data-v="1"]')
     pg.wait_for_timeout(500)
     check(pg.evaluate('() => __g.store.data.settings.hard') == 1, 'the settings change it too')
+    b.close()
+
+    # 5. after an ad in the middle of the 3D journey the Android shell loads the page afresh: it must go on with the egg.
+    #    (With the bridge of the Android app, as far as this needs it; and « live »: the real check of the graphics chip.)
+    for style in ('pure', 'family'):
+        b, pg = fresh(p)
+        pg.add_init_script(BRIDGE)
+        pg.add_init_script("localStorage.getItem('fletch.save.v1') || (localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 9, wins: 8, born: 40, settings: { style: '%s', view: '3d' }, d3: { pure: { level: 3, stars: { '1': 3, '2': 2 } }, family: { level: 3, stars: { '1': 3, '2': 3 } } } })), localStorage.setItem('fletch.after', JSON.stringify({ kind: 'egg', n: 3, day: 0, at: Date.now() })))" % style)
+        pg.goto(URL.replace('ads=off', 'ads=off&live'))
+        pg.wait_for_function('window.__g && __g.ui', timeout=40000)
+        try:
+            pg.wait_for_selector('.box-page', timeout=30000)
+            pg.wait_for_function(f'() => {PAGE} && {PAGE}.play && {PAGE}.play.open', timeout=90000)
+            opened = True
+        except Exception:
+            opened = False
+        st = pg.evaluate("() => [__g.mode3.active, __g.store.data.settings.view, ([...document.querySelectorAll('.box-level')].pop() || {}).textContent, __g.ui.current]")
+        check(opened and st[0] and st[1] == '3d' and '3' in (st[2] or ''), f'{style}: the fresh page after an ad goes on with level 3 of the 3D journey: {st}')
+        if opened:
+            left = pg.evaluate(f"() => {{ const p = {PAGE}.play; const n = p.board.left; p.tap(p.board.frees()[0]); return [n, p.board.left]; }}")
+            check(left[1] == left[0] - 1, f'{style}: ... and the game goes on: an arrow leaves: {left}')
+        b.close()
+
+    # 6. a phone without a graphics chip (« live » and no pretended chip): no 3D, the game goes on flat, and it says so in its trail
+    b = p.chromium.launch(args=GL)
+    c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=1, locale='fr-CH', has_touch=True, is_mobile=True)
+    pg = c.new_page()
+    pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+    pg.add_init_script("window.__trail = []; window.FletchNative = { trail(l) { window.__trail.push(String(l)); } };")
+    pg.goto(URL.replace('ads=off', 'ads=off&live&egg=pure'))
+    pg.wait_for_function('window.__g && __g.ui', timeout=40000)
+    pg.wait_for_timeout(9000)
+    st = pg.evaluate("() => [__g.mode3.active, __g.store.data.settings.view, __g.ui.current, !!document.querySelector('.box-page'), (window.__trail || []).filter(l => l.includes('egg'))]")
+    check(st[:4] == [False, '2d', 'home', False], f'no graphics chip: the 3D journey does not open, the view is flat again, the home screen is there: {st}')
     b.close()
 
 check(not errors, f'no error on the pages: {errors[:3]}')

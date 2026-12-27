@@ -266,68 +266,46 @@ done
 log "back from an ad: $after"
 echo "emulator_after_ad=$after" >> "$OUT_ROOT/STATUS.txt"
 
-# ---- 2d. 4.0: the 3D journey ---------------------------------------------------
-# Both styles play by themselves (egg=...); then an ad break in the middle of the plain journey: the page made new must
-# go on with the ball. An emulator without WebGL 2 falls back to the flat game: said, not a failure (three_d=no3d).
+# ---- 2d. 4.0: the 3D journey on a phone without a graphics chip ------------------
+# This emulator draws with the processor. The game must see that (« live »: the real check, as in the shop), not open
+# the 3D journey, say so, and go on flat: a 3D picture drawn by the processor freezes the whole phone. (The 3D journey
+# itself is played by the browser tests, tools/e2e_modes.py; an emulator with a graphics chip would play it here too.)
 three_d=ok
 tfail() {
   three_d=failed
   log "3D PROBLEM: $*"
 }
-for style in pure family; do
-  log "3D journey: $style"
-  adb shell am force-stop "$PKG"
-  sleep 1
-  adb logcat -c 2>/dev/null
-  adb shell "am start -W -n $PKG/$ACT --es q 'debug&egg=$style'" >/dev/null 2>&1
-  sleep 22
-  shot "egg-$style-1"
-  # it plays by itself: until the second level is open (the emulator draws with the processor, so it gets time)
-  for n in $(seq 1 16); do
+log "3D journey asked on this emulator"
+adb shell am force-stop "$PKG"
+sleep 1
+adb logcat -c 2>/dev/null
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&egg=pure'" >/dev/null 2>&1
+for n in $(seq 1 9); do
+  sleep 5
+  adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
+  grep -q "egg: " "$OUT/.egg.txt" && break
+done
+sleep 4
+shot egg-1
+stop_if_gone "after the 3D journey was asked"
+adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
+grep "egg: " "$OUT/.egg.txt" | sed 's/^.*egg: /egg: /' | head -6 | tee -a "$OUT/steps.txt"
+alive || tfail "the app is not running any more"
+if grep -q "egg: no 3D\|egg: the 3D page failed" "$OUT/.egg.txt"; then
+  three_d=no3d
+  log "no graphics chip: the game did not open 3D and went on flat, as it should"
+elif grep -q "egg: pure level 1 is open" "$OUT/.egg.txt"; then
+  # an emulator with a graphics chip: it plays by itself
+  for n in $(seq 1 12); do
     sleep 10
     adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
-    grep -q "egg: $style level 2 is open\|egg: no 3D\|egg: the 3D page failed" "$OUT/.egg.txt" && break
+    grep -q "egg: pure level 2 is open" "$OUT/.egg.txt" && break
   done
-  sleep 6
-  shot "egg-$style-2"
-  adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
-  alive || tfail "the app is not running any more ($style)"
-  grep "egg: " "$OUT/.egg.txt" | sed 's/^.*egg: /egg: /' | head -12 | tee -a "$OUT/steps.txt"
-  if grep -q "egg: no 3D\|egg: the 3D page failed" "$OUT/.egg.txt"; then
-    [ "$three_d" = ok ] && three_d=no3d
-    log "this emulator cannot show 3D: the game went on flat ($style)"
-    continue
-  fi
-  grep -q "egg: $style level 1 is open" "$OUT/.egg.txt" || tfail "level 1 did not open ($style)"
-  grep -q "egg: $style level 1 won" "$OUT/.egg.txt" || tfail "level 1 was not won ($style)"
-  grep -q "egg: $style level 2 is open" "$OUT/.egg.txt" || tfail "level 2 did not open after level 1 ($style)"
-done
-if [ "$three_d" = ok ]; then
-  log "3D journey: an ad break in the middle"
-  adb shell am force-stop "$PKG"
-  sleep 1
-  adb logcat -c 2>/dev/null
-  adb shell "am start -W -n $PKG/$ACT --ei care 1 --es q 'debug&egg=pure&break=9'" >/dev/null 2>&1
-  if wait_ad; then
-    sleep 8
-    shot egg-break-0-ad
-    close_ad || tfail "the ad of the break could not be closed (3D)"
-    for i in 1 2 3; do shot "egg-break-$i"; done
-    sleep 14
-    shot egg-break-4-later
-    adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.egg.txt"
-    alive || tfail "the app is not running any more after the break (3D)"
-    if on_ad; then tfail "the ad is still there (3D)"; fi
-    grep -q "made new, rung 1" "$OUT/.egg.txt" || tfail "no fresh page after the break (3D)"
-    grep -q "goes on: egg" "$OUT/.egg.txt" || tfail "the fresh page did not go on with the ball"
-    grep "the new page is well" "$OUT/.egg.txt" | tail -1 | tee -a "$OUT/steps.txt" | grep -q well || tfail "the fresh page did not say that it is well (3D)"
-    grep -q "the picture on the screen is right" "$OUT/.egg.txt" || tfail "Android did not see a right picture (3D)"
-    sed -n '/goes on: egg/,$p' "$OUT/.egg.txt" | grep -q "egg: pure level [0-9]* is open" || tfail "no ball opened on the fresh page"
-    grep "egg: \|goes on" "$OUT/.egg.txt" | sed 's/^.*\(egg: \|goes on\)/\1/' | tail -6 | tee -a "$OUT/steps.txt"
-  else
-    log "no ad break appeared (3D)"
-    three_d=noad
-  fi
+  shot egg-2
+  grep -q "egg: pure level 1 won" "$OUT/.egg.txt" || tfail "level 1 was not won"
+  grep -q "egg: pure level 2 is open" "$OUT/.egg.txt" || tfail "level 2 did not open after level 1"
+else
+  tfail "the game said nothing about its 3D journey"
 fi
 log "3D journey: $three_d"
 echo "emulator_3d=$three_d" >> "$OUT_ROOT/STATUS.txt"
