@@ -198,3 +198,17 @@
   font-size: 0.8rem;
   color: rgba(20, 40, 20, 0.7);
 }
+.box-none {
+  position: absolute;
+  z-index: 4;
+  left: 24px;
+  right: 24px;
+  top: 40%;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: rgba(16, 20, 52, 0.9);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}

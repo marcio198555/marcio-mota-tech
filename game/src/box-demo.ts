@@ -75,7 +75,12 @@ function boxDemo(host: HTMLElement): void {
     );
     page = box;
     (window as unknown as { __box: unknown }).__box = box;
-    if (!(await box.open())) box.root.append('Ce téléphone ne montre pas la 3D ici (WebGL 2).');
+    if (!(await box.open())) {
+      const none = document.createElement('div');
+      none.className = 'box-none';
+      none.textContent = 'La 3D ne démarre pas ici. Dis-le-moi, avec le nom de ton téléphone.';
+      box.root.append(none);
+    }
   };
   void show();
 }
