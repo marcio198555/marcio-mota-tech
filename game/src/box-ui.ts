@@ -11,6 +11,7 @@ import { mouth } from './musicbox';
 import { PALETTES } from './palettes';
 import { loadScene } from './toy-scene';
 import { fetchToyData, toyStage } from './toy-show';
+import { land3Of } from './land-of';
 import { arrange, tuneOfPicture } from './tunes';
 
 export interface Riddle {
@@ -23,6 +24,8 @@ export interface Riddle {
   /** Address of the landscape. */
   land: string;
   night: boolean;
+  /** 4.0: the same land in real 3D ('meadow'), where it exists. */
+  land3?: string;
 }
 
 const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFFF'];
@@ -83,13 +86,16 @@ export class BoxScreen {
   async open(): Promise<boolean> {
     const stage = toyStage();
     if (!stage) return false;
-    const [data, scene] = await Promise.all([fetchToyData(this.riddle.key), loadScene(this.riddle.land, this.riddle.night)]);
+    const [data, land3] = await Promise.all([fetchToyData(this.riddle.key), this.riddle.land3 ? land3Of(stage, this.riddle.land3) : null]);
+    const scene = land3 ? null : await loadScene(this.riddle.land, this.riddle.night);
     if (!data || this.gone || !stage.ready(true)) return false;
     const play = new BoxPlay(this.root, stage, {
       shape: this.riddle.shape,
       seed: this.riddle.seed,
       data,
       scene,
+      land3,
+      night: this.riddle.night ? 1 : 0,
       colors: PALETTES[0].dark,
       onOff: (nth, _piece, rush) => this.off(nth, rush),
       onBlocked: () => {

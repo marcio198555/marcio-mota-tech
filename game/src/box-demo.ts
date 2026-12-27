@@ -9,9 +9,9 @@ import { allowAnyChip } from './toy-show';
 
 const LAND = 'assets/worlds/meadow-day.webp';
 export const TRY: readonly Riddle[] = [
-  { key: 'rabbit', others: ['fox', 'owl'], shape: { w: 3, d: 3, h: 4, lid: false }, seed: 3, land: LAND, night: false },
-  { key: 'fox', others: ['catface', 'dogface'], shape: { w: 4, d: 4, h: 5, lid: false }, seed: 8, land: LAND, night: false },
-  { key: 'penguin', others: ['panda', 'koala'], shape: { w: 5, d: 5, h: 6, lid: false }, seed: 5, land: LAND, night: false },
+  { key: 'rabbit', others: ['fox', 'owl'], shape: { w: 3, d: 3, h: 4, lid: false }, seed: 3, land: LAND, night: false, land3: 'meadow' },
+  { key: 'fox', others: ['catface', 'dogface'], shape: { w: 4, d: 4, h: 5, lid: false }, seed: 8, land: LAND, night: false, land3: 'meadow' },
+  { key: 'penguin', others: ['panda', 'koala'], shape: { w: 5, d: 5, h: 6, lid: false }, seed: 5, land: LAND, night: false, land3: 'meadow' },
 ];
 
 function boxDemo(host: HTMLElement): void {
@@ -49,7 +49,7 @@ function boxDemo(host: HTMLElement): void {
       const home = new BoxHome(host, sfx, TRY.map((r) => r.key), 'meadow', LAND, false, () => {
         at = 0;
         void show();
-      });
+      }, 'meadow');
       page = home;
       (window as unknown as { __box: unknown }).__box = home;
       await home.open();

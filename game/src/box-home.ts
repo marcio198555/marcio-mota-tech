@@ -4,6 +4,8 @@
 import type { Sfx } from './audio';
 import { throatOf } from './clayvoice';
 import { t } from './i18n';
+import { land3Of } from './land-of';
+import type { Land3D } from './land3d';
 import { calm } from './motion';
 import { mouth } from './musicbox';
 import { STRIP, loadScene } from './toy-scene';
@@ -22,6 +24,7 @@ export class BoxHome {
   readonly root: HTMLElement;
   show: ToyShow | null = null;
   private gone = false;
+  private far: Land3D | null = null;
   private t = 0;
   private next = 4;
 
@@ -33,6 +36,7 @@ export class BoxHome {
     private readonly land: string,
     private readonly night: boolean,
     private readonly again: () => void,
+    private readonly land3 = '',
   ) {
     this.root = document.createElement('div');
     this.root.className = 'box-page';
@@ -47,12 +51,20 @@ export class BoxHome {
   async open(): Promise<boolean> {
     const stage = toyStage();
     if (!stage) return false;
-    const [scene, ...all] = await Promise.all([loadScene(this.land, this.night), ...this.keys.slice(0, 3).map((k) => fetchToyData(k))]);
+    const [far, ...all] = await Promise.all([this.land3 ? land3Of(stage, this.land3) : null, ...this.keys.slice(0, 3).map((k) => fetchToyData(k))]);
+    const scene = far ? null : await loadScene(this.land, this.night);
     if (this.gone || !stage.ready(true)) return false;
+    this.far = far;
     const show = new ToyShow(this.root, stage);
     this.show = show;
     stage.alpha = 1;
     const dress = () => {
+      stage.land3 = far;
+      if (far) {
+        stage.night = this.night ? 1 : 0;
+        far.room = [0, 0.2, 1.9, 0.8];
+        stage.setLook(far.look(stage.night));
+      }
       if (!scene) return;
       stage.setLook(scene.look);
       stage.scenery(scene.soft, scene.strip, STRIP, scene.ground);
@@ -90,7 +102,7 @@ export class BoxHome {
     show.shot = { at: [0, -0.35, 0], far: 7.4, pitch: 0.2, x: W / 2, y: H * 0.665, px: Math.min(W / 4.05, H / 6.6) };
     const feet = show.spotOf(0, -1, 0.2)[1];
     const size = Math.max(W * 2.08, H * 1.2);
-    stage.landBox = [(W / 2 - size / 4) / W, (feet - FEET * size) / H, size / 2 / W, size / H, FEET, 0.99];
+    if (!this.far) stage.landBox = [(W / 2 - size / 4) / W, (feet - FEET * size) / H, size / 2 / W, size / H, FEET, 0.99];
     const open = mouth();
     this.t += dt;
     // now and then one of them hops, or they look at each other
@@ -106,6 +118,7 @@ export class BoxHome {
   close(): void {
     if (this.gone) return;
     this.gone = true;
+    if (this.show) this.show.stage.land3 = null;
     this.show?.dispose();
     this.show = null;
     this.sfx.box.hush(0.4);

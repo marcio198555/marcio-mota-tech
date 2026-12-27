@@ -12,6 +12,7 @@
 
 import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
+import type { Land3D } from './land3d'; // 4.0
 
 export type Uniforms = Record<string, WebGLUniformLocation | null>;
 
@@ -808,6 +809,9 @@ export class ToyStage {
   bump = 0.04;
   /** Strength of the room: 0 = only the toys over whatever is behind the canvas. */
   alpha = 1;
+  /** 4.0: a land in real 3D instead of the room (while it is loaded), and how much it is night there. */
+  land3: Land3D | null = null;
+  night = 0;
   /** Moves the picture on the screen: right and up, in halves of it. */
   shift: [number, number] = [0, 0];
   /** The graphics chip was taken away: everything must be loaded again (`back`), or is gone for now. */
@@ -1229,8 +1233,14 @@ export class ToyStage {
     gl.disable(gl.CULL_FACE);
     if (this.alpha > 0) {
       gl.depthMask(false);
+      if (this.land3?.ready) { // 4.0
+        this.land3.alpha = this.alpha;
+        this.land3.draw(this.view, this.shift, e, now, this.night);
+        gl.depthMask(false);
+      }
       gl.bindVertexArray(this.empty);
-      if (this.soft) this.drawLand();
+      if (this.land3?.ready) void 0; // 4.0
+      else if (this.soft) this.drawLand();
       else {
         gl.useProgram(this.room);
         gl.uniform3fv(this.uR.uEye, e);

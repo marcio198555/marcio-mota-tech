@@ -15,6 +15,7 @@ import { calm } from './motion';
 import type { ToyData } from './toy-data';
 import { Life } from './toy-moves';
 import { STRIP } from './toy-scene';
+import type { Land3D } from './land3d';
 import type { Scene } from './toy-scene';
 import { STUDIO, lin } from './toy3d';
 import type { Actor, Camera, Pose, ToyStage } from './toy3d';
@@ -40,6 +41,9 @@ export interface BoxOptions {
   data: ToyData;
   colors: readonly string[];
   scene: Scene | null;
+  /** 4.0: the land in real 3D around the box (then no picture), and how much it is night there (0 to 1). */
+  land3?: Land3D | null;
+  night?: number;
   /** An arrow leaves (its number in the order of leaving). `rush`: at the end, when all fly off. */
   onOff: (nth: number, piece: number, rush: boolean) => void;
   onBlocked: (piece: number, by: number) => void;
@@ -143,7 +147,14 @@ export class BoxPlay {
 
   private look(): void {
     const { stage, o } = this;
-    if (o.scene) {
+    stage.land3 = o.land3 ?? null;
+    if (o.land3) {
+      stage.night = o.night ?? 0;
+      stage.setLook(o.land3.look(stage.night));
+      // flowers and grass make room where the box stands
+      const { w, d } = this.board.shape;
+      o.land3.room = [0, 0, 0.74 * Math.max(w, d) * this.cell + 0.25, 0.9];
+    } else if (o.scene) {
       stage.setLook(o.scene.look);
       stage.scenery(o.scene.soft, o.scene.strip, STRIP, o.scene.ground);
     } else stage.setLook({ ...STUDIO, floor: lin('#6A57E6') });
@@ -196,7 +207,7 @@ export class BoxPlay {
     const s = this.shot();
     const p = this.pitch;
     this.stage.shift = [(2 * s.x) / this.w - 1, 1 - (2 * s.y) / this.h];
-    if (this.o.scene) this.placeLand(s);
+    if (this.o.scene && !this.o.land3) this.placeLand(s);
     return { eye: [s.at[0], s.at[1] + FAR * Math.sin(p), s.at[2] + FAR * Math.cos(p)], look: s.at, focal: (s.px * FAR) / this.h };
   }
 
@@ -664,6 +675,7 @@ export class BoxPlay {
     this.stage.free(this.toy.mesh);
     this.box.free();
     this.stage.guest = null;
+    this.stage.land3 = null;
     this.stage.onLost = () => {};
     this.stage.canvas.remove();
     this.stage.rest();
