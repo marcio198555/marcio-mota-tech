@@ -1,0 +1,93 @@
+// 4.0: the way through the game in 3D: which egg or ball comes at which level. The same for every player, made from
+// the number of the level alone. Two styles: 'family' (an egg in a land, a toy to guess inside) and 'pure' (a ball
+// of stone with a crystal inside, for the players who love the puzzle itself).
+
+import type { BoxShape } from './box';
+import { toyKeys } from './toy-data';
+
+export type Style3 = 'pure' | 'family';
+
+/** How hard a level is said to be on its board: 0 easy, 1 medium, 2 hard, 3 expert. */
+export type Hard = 0 | 1 | 2 | 3;
+
+export interface Level3 {
+  n: number;
+  shape: BoxShape;
+  seed: number;
+  hard: Hard;
+  /** family: who is inside, and the two wrong names. */
+  key: string;
+  others: [string, string];
+  /** pure: which set of stones (see STONES). */
+  stones: number;
+}
+
+/** Stones of the plain look, by the way an arrow points; a new set every ten levels. */
+export const STONES: readonly (readonly [string, string, string, string])[] = [
+  ['#EFEADF', '#CDBFA6', '#5F6E88', '#2C3042'], // ivory, sand, slate, night
+  ['#E8EFE9', '#9DB8A4', '#3F6B5B', '#1F2F2B'], // jade
+  ['#F2E6E1', '#D9A9A0', '#8A4F58', '#2E2230'], // rose marble
+  ['#E9EDF3', '#A9B7CC', '#4A5F8C', '#1C2238'], // blue granite
+  ['#F4EBD3', '#D8B66A', '#6B5A3C', '#23201C'], // sandstone and ebony
+];
+
+// width, depth, height of the box behind the egg, in cells. Eight levels make a step; the fifth of each step is a
+// smaller one to breathe, the last one the biggest.
+const STEPS: readonly (readonly [number, number, number][])[] = [
+  [[3, 3, 3], [3, 3, 4], [4, 4, 4], [3, 4, 4], [3, 3, 4], [4, 4, 5], [4, 5, 4], [4, 4, 5]],
+  [[4, 4, 5], [5, 5, 5], [4, 5, 5], [5, 5, 5], [4, 4, 4], [5, 5, 6], [5, 5, 5], [5, 5, 6]],
+  [[5, 5, 5], [5, 5, 6], [5, 6, 6], [6, 6, 6], [4, 4, 5], [5, 6, 6], [6, 6, 6], [6, 6, 7]],
+  [[5, 5, 6], [6, 6, 6], [5, 6, 6], [6, 6, 7], [5, 5, 5], [6, 6, 6], [6, 6, 7], [7, 7, 7]],
+];
+
+/** A number that looks thrown, always the same for the same inputs. */
+function mix(a: number, b: number): number {
+  let x = (Math.imul(a, 0x9e3779b1) ^ Math.imul(b + 0x7f4a7c15, 0x85ebca6b)) >>> 0;
+  x ^= x >>> 15;
+  x = Math.imul(x, 0x2c1b3c6d) >>> 0;
+  x ^= x >>> 12;
+  return x >>> 0;
+}
+
+let order: string[] | null = null;
+/** The toys in the order of the journey: mixed once, the same for everyone. */
+function toys(): string[] {
+  if (!order) {
+    order = toyKeys().slice().sort();
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = mix(i, 4040) % (i + 1);
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  return order;
+}
+
+/** Cells on the outside of the egg: what makes it long to solve. */
+export function cellsOf(s: BoxShape): number {
+  return 2 * (s.w + s.d) * s.h + (s.lid ? s.w * s.d : 0);
+}
+
+export function level3(style: Style3, n: number): Level3 {
+  const k = Math.max(1, Math.floor(n));
+  const step = STEPS[Math.min(STEPS.length - 1, Math.floor((k - 1) / 8))];
+  const [w, d, h] = step[(k - 1) % 8];
+  const shape: BoxShape = { w, d, h, lid: true };
+  const cells = cellsOf(shape);
+  const hard: Hard = cells < 75 ? 0 : cells < 115 ? 1 : cells < 170 ? 2 : 3;
+  const all = toys();
+  const key = all[(k - 1) % all.length];
+  // two wrong names: other toys, never the right one, never twice the same
+  const a = all[(mix(k, 1) % (all.length - 1) + 1 + (k - 1)) % all.length];
+  let b = all[(mix(k, 2) % (all.length - 1) + 1 + (k - 1)) % all.length];
+  if (b === a) b = all[(all.indexOf(a) + 1) % all.length === (k - 1) % all.length ? (all.indexOf(a) + 2) % all.length : (all.indexOf(a) + 1) % all.length];
+  return { n: k, shape, seed: (mix(k, style === 'pure' ? 77 : 5) % 100000) + 1, hard, key, others: [a, b], stones: Math.floor((k - 1) / 10) % STONES.length };
+}
+
+/** Stars of a finished 3D level (1 to 3), kept in the save. */
+export interface Save3 {
+  /** Next level to play. */
+  level: number;
+  stars: Record<string, number>;
+}
+
+export const fresh3 = (): Save3 => ({ level: 1, stars: {} });

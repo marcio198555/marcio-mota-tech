@@ -1,5 +1,8 @@
 // Saved progress and settings. Everything stays on the device.
 
+import { fresh3 } from './journey3';
+import type { Save3 } from './journey3';
+
 export interface Settings {
   sound: boolean;
   haptics: boolean;
@@ -21,6 +24,11 @@ export interface Settings {
   space?: boolean;
   /** Special arrows (padlocks, mystery arrows, bombs). Off: every level is classic. */
   special: boolean;
+  /** 4.0: the style the player chose: plain, for those who love the puzzle itself, or the family's with its lands and toys.
+   *  Not set: he has not chosen yet (the choice is offered once; until then the game is as before 4.0). */
+  style?: 'pure' | 'family';
+  /** 4.0: flat boards, or eggs and balls to turn. Not set: flat, as before 4.0. */
+  view?: '2d' | '3d';
   /** Moving effects: particles, animated backgrounds, snow. Off = calm display. */
   effects: boolean;
   /** Short encouragements such as "Combo x5" (never drawn over the board). */
@@ -149,6 +157,8 @@ export interface Save {
   runs: BoardRun[];
   /** Version that created this save (21 = 2.1, 30 = 3.0), 0 before 2.1: those players keep the whole home screen. */
   born: number;
+  /** 4.0: the journey in 3D, one for each style (journey3.ts). */
+  d3: { pure: Save3; family: Save3 };
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -178,10 +188,20 @@ function defaults(): Save {
     picRun: null,
     runs: [],
     born: BORN,
+    d3: { pure: fresh3(), family: fresh3() },
   };
 }
 
 // 2.0.1 PROGRESS: one merge for a stored save and an imported backup: defaults for every missing field.
+/** 4.0: a 3D journey as it was saved, or a new one. */
+function way3(w: Partial<Save3> | undefined): Save3 {
+  const out = fresh3();
+  if (!w || typeof w !== 'object') return out;
+  if (Number(w.level) >= 1) out.level = Math.floor(Number(w.level));
+  if (w.stars && typeof w.stars === 'object') out.stars = { ...w.stars };
+  return out;
+}
+
 export function mergeSave(parsed: Partial<Save>): Save {
   const d = defaults();
   const out: Save = {
@@ -203,6 +223,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     picRun: parsed.picRun && parsed.picRun.id > 0 && Array.isArray(parsed.picRun.gone) ? parsed.picRun : null,
     runs: (Array.isArray(parsed.runs) ? parsed.runs : []).filter((r) => r && typeof r.key === 'string' && Array.isArray(r.gone) && Array.isArray(r.bombs)),
     born: Number(parsed.born) || 0, // a save made before 2.1 does not have it
+    d3: { pure: way3(parsed.d3?.pure), family: way3(parsed.d3?.family) }, // 4.0
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;
