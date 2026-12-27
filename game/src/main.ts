@@ -1,6 +1,9 @@
 // Game controller: connects the board rules, the canvas, the screens, the
 // sounds and the ad bridge.
 
+import { PURE_DIRS, PURE_WORLD } from './pure-look';
+import { PURE_TUNE } from './pure-tune';
+import { flatten } from './deep';
 import { Mode3 } from './mode3';
 import { chooseStyle } from './style-ui';
 import { dropAfter, keepAfter, readAfter } from './after'; // 3.0.2
@@ -486,14 +489,30 @@ class Game {
   /** World backdrop behind the board, snow on home and map: the right layers for the screen shown. */
   private screenFx(): void {
     const scr = this.ui.current;
-    const mode = this.cards.atNight ? 'dark' : this.store.data.settings.theme; // 3.0: a New Year card
+    const pure = this.pure();
+    const mode = this.cards.atNight || pure ? 'dark' : this.store.data.settings.theme; // 3.0: a New Year card
     if (document.documentElement.dataset.theme !== mode) this.applySettings();
     const bd = this.ui.backdropEl;
+    bd.classList.toggle('plain', pure && scr !== 'card');
+    // 4.0: the music of the plain style plays on under the flat game too; the family's 3D music belongs to its eggs
+    if (!this.mode3.active) {
+      if (pure && scr !== 'card') this.sfx.music.play({ 'pur-theme': 0.55 });
+      else this.sfx.music.stop();
+    }
+
     const snow = this.ui.snowEl;
     const p = this.play;
     let key = '';
     let soft = false;
-    if (scr === 'game' && p) {
+    if (pure && scr !== 'card') {
+      // 4.0: no land: a dark quiet room behind everything
+      key = 'pure';
+      bd.style.background = `linear-gradient(180deg, ${PURE_WORLD.dark[0]}, ${PURE_WORLD.dark[1]})`;
+      bd.classList.remove('hidden', 'at-home');
+      flatten();
+      this.backdropFx.want(false);
+      if (scr === 'home') this.ui.placeLand();
+    } else if (scr === 'game' && p) {
       const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
@@ -554,6 +573,7 @@ class Game {
     this.music.setMood(mood); // 2.0.1 DYNAMIC:
     const m = moodOf(mood);
     this.sfx.setKey(m.root, m.minor); // 3.0: one key for the music and for every other sound
+    if (pure) this.sfx.setKey(261.63, false); // 4.0: the music of the plain style is in C
   }
 
   private homeInfo() {
@@ -922,7 +942,8 @@ class Game {
   private applySettings(): void {
     const own = this.store.data.settings;
     if (own.clock && (!DEBUG || CLOCK)) own.theme = this.byClock();
-    const s = this.cards.atNight ? { ...own, theme: 'dark' as const } : own; // 3.0: fireworks need the night
+    const pure = own.style === 'pure';
+    const s = this.cards.atNight || pure ? { ...own, theme: 'dark' as const } : own; // 3.0: fireworks need the night; 4.0: the plain style is always dark
     setLanguage(s.lang === 'auto' ? detectLanguage() : s.lang);
     document.documentElement.dataset.theme = s.theme;
     document.documentElement.dataset.style = s.style ?? 'family'; // 4.0
@@ -932,13 +953,13 @@ class Game {
     if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#0C1022' : '#F4F1EA');
     const base = THEMES[s.theme];
     setWinterOpen(this.winterNow() || winterWins(this.store.data.daily.done) > 0); // 2.0.1 PROGRESS: Frost palette
-    const pal = usablePalette(s.palette, this.stars())[s.theme];
+    const pal = pure ? PURE_DIRS : usablePalette(s.palette, this.stars())[s.theme];
     this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
     this.sfx.enabled = s.sound;
     this.sfx.box.enabled = s.sound; // 3.0
     this.sfx.box.strings = s.music !== false;
     this.sfx.box.setPhones(this.space() && (this.phones || !this.native.bridge));
-    this.music.setWanted(s.sound && s.music !== false); // 2.0.1 DYNAMIC:
+    this.music.setWanted(s.sound && s.music !== false && !pure); // 2.0.1 DYNAMIC: (4.0: the plain style has its own music)
     setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
     this.native.setTheme(s.theme === 'dark');
@@ -985,6 +1006,7 @@ class Game {
   private tuneOf(kind: BoardKind, n: number, day: number, level: Level): Score | null {
     if (this.store.data.settings.melodies === false) return null;
     const arrows = level.arrows.length;
+    if (this.pure()) return arrange(PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them
     if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, language());
     return arrange(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape), arrows);
   }
@@ -1185,6 +1207,11 @@ class Game {
   }
 
   /** 3.0: somebody new goes on: to the heart when nothing is finished yet, else to the next level. */
+  /** 4.0: the player has chosen the plain style. */
+  private pure(): boolean {
+    return this.store.data.settings.style === 'pure';
+  }
+
   /** 4.0: the player has chosen the view in 3D. */
   private in3d(): boolean {
     return this.store.data.settings.view === '3d';

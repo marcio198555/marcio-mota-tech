@@ -122,7 +122,7 @@ export class Mode3 {
     if (!p) return;
     p.close();
     if (music) {
-      this.d.sfx.music.stop();
+      if (this.style() !== 'pure') this.d.sfx.music.stop(); // the plain style keeps its music on the home screen
       this.d.quiet(false);
     }
   }

@@ -91,7 +91,8 @@ export function homeHtml(info: HomeInfo): string {
   const all = !s.born || s.level >= FROM_ALL;
   const more = all || s.level >= FROM_MORE;
   const nav = (id: string, icon: string, label: string) => `<button id="${id}" class="navbtn">${icon}<span>${esc(label)}</span></button>`;
-  const blitz = info.rush && more ? rushCardHtml(info.rush) : '';
+  const pure = s.settings.style === 'pure'; // 4.0: nothing for children pushed forward
+  const blitz = info.rush && (more || pure) ? rushCardHtml(info.rush) : '';
   const missions = info.missions && all ? missionsCardHtml(s) : '';
   return `
 <div class="home">
@@ -103,9 +104,9 @@ export function homeHtml(info: HomeInfo): string {
   </div>
   <div class="home-actions">
     ${modeBar(s)}
-    ${cardsFirst() ? cardsCard() + heroHtml(s) : heroHtml(s)}
-    <div class="duo">${dailyCard(info)}${picturesCard(s)}</div>
-    ${cardsFirst() ? '' : cardsCard()}
+    ${cardsFirst() && !pure ? cardsCard() + heroHtml(s) : heroHtml(s)}
+    <div class="duo${pure ? ' one' : ''}">${dailyCard(info)}${pure ? '' : picturesCard(s)}</div>
+    ${cardsFirst() || pure ? '' : cardsCard()}
     ${blitz || missions ? `<div class="row2${blitz && missions ? '' : ' one'}">${blitz}${missions}</div>` : ''}
     ${
       more

@@ -496,3 +496,39 @@
 :root[data-theme='light'] .modebar .seg button.on {
   color: #2a1d00;
 }
+
+/* 4.0: the plain style in the flat game and on the home screen: no land, a dark quiet room, a little gold */
+.backdrop.plain .bd-pic,
+.backdrop.plain .bd-soft,
+.backdrop.plain .bd-veil,
+.backdrop.plain canvas {
+  display: none !important;
+}
+:root[data-style='pure'] {
+  --panel: rgba(16, 18, 32, 0.94);
+  --sheet: #23273f;
+  --line: rgba(232, 196, 110, 0.22);
+  --accent: #e8c46e;
+  --accent2: #d9ae52;
+  --muted: #a9a7b8;
+}
+:root[data-style='pure'] .hero {
+  border: 1px solid rgba(232, 196, 110, 0.45);
+  background: rgba(12, 13, 24, 0.86);
+}
+:root[data-style='pure'] .hero .w-txt b {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3e6c4;
+}
+:root[data-style='pure'] .cta {
+  background: linear-gradient(#f0d58c, #d9ae52);
+  box-shadow: 0 4px 0 #8f6d22;
+}
+:root[data-style='pure'] .modebar .seg button.on {
+  background: #e8c46e;
+  box-shadow: 0 2px 0 #8f6d22;
+}
+:root[data-style='pure'] .duo.one {
+  grid-template-columns: 1fr;
+}

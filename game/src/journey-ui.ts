@@ -80,6 +80,14 @@ export function heroHtml(s: Save): string {
   <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: l.n }))} · ${esc(t('hard.' + l.hard))}</small></span></button>
 </div>`;
   }
+  if (s.settings.style === 'pure') {
+    // 4.0: the flat game in the plain style: no land, no next world to look forward to; the level and the stars
+    const stars = Object.values(s.stars).reduce((a, b) => a + b, 0);
+    return `<div class="hero hero3 pure">
+  <div class="hero-top"><span class="w-txt"><small>${esc(t('mode.2d'))}</small><b>${esc(t('mode.pure'))}</b></span><span class="hero-count">★ ${stars}</span></div>
+  <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: s.level }))}</small></span></button>
+</div>`;
+  }
   const w = worldOf(s.level);
   const p = progressOf(w, s);
   const after = progressOf(w + 1, s).theme;
