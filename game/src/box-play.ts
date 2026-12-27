@@ -9,6 +9,7 @@ import { BoxBoard, makeBox } from './box';
 import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
 import { BoxFx } from './box-fx';
+import { stageDrew } from './toy-show';
 import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
@@ -78,6 +79,30 @@ export interface BoxOptions {
   onPeek?: (free: boolean) => void;
   /** How far the mouth is open. */
   mouth: () => number;
+}
+
+/**
+ * 4.0: how sharp this phone can draw the 3D game and stay fluid (pixels of the screen for one of the page, 1 to 3).
+ * A phone that cannot follow gets fewer pixels (measure); what it found is kept, for the next level and for the next
+ * two weeks, so that not every level begins with a jerk. After two weeks it may try the full sharpness again.
+ */
+const SHARP_KEY = 'fletch.sharp3';
+const SHARP_DAYS = 14;
+let held = 3;
+try {
+  const raw = JSON.parse(localStorage.getItem(SHARP_KEY) || 'null') as { v?: unknown; at?: unknown } | null;
+  const now = Date.now();
+  if (raw && typeof raw.v === 'number' && raw.v >= 1 && raw.v <= 3 && typeof raw.at === 'number' && raw.at <= now && now - raw.at < SHARP_DAYS * 86400000) held = raw.v;
+} catch {
+  /* no storage, or a note that cannot be read: full sharpness */
+}
+function hold(v: number): void {
+  held = v;
+  try {
+    localStorage.setItem(SHARP_KEY, JSON.stringify({ v: Math.round(v * 100) / 100, at: Date.now() }));
+  } catch {
+    /* kept for this visit only */
+  }
 }
 
 export class BoxPlay {
@@ -183,7 +208,7 @@ export class BoxPlay {
     const scale = Math.min(room / round, ((shape.h - 0.75) * this.cell) / (hi[1] + 1)) * (1 - 0.14 * (o.round ?? 0));
     this.toy = { mesh: stage.add(o.data), pose: this.pose, x: 0, z: 0, scale };
     this.away = this.awayTo = Math.PI * (0.75 + 0.5 * ((o.seed * 0.618) % 1));
-    this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : 3);
+    this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : held);
     const c = stage.canvas;
     host.append(c);
     if (!calm()) this.fx = new BoxFx(host);
@@ -343,6 +368,7 @@ export class BoxPlay {
     this.slow = 0;
     if (this.sharp > 1) {
       this.sharp = Math.max(1, this.sharp * 0.8);
+      hold(this.sharp);
       this.resize();
     } else if (!lite()) goLite();
   }
@@ -375,7 +401,7 @@ export class BoxPlay {
     this.heart(dt);
     this.stage.draw(this.camera(), this.o.pure ? [] : [this.toy], this.clock);
     this.effects(dt);
-    this.seen++;
+    if (!this.seen++) stageDrew(); // the first picture: the stage works on this phone
   }
 
   // ---- 4.0: special effects (box-fx.ts) -------------------------------------------------

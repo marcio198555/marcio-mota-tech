@@ -41,6 +41,15 @@ export function allowAnyChip(): void {
   keep = true;
 }
 
+/**
+ * 4.0: the stage has drawn a picture: this phone can do it. (The guard counts the starts of the stage and is cleared
+ * by the first picture; a stage that never drew twice in a row is not started again for a while. Whoever draws with
+ * the stage must say so, or the third start of the app would find the guard still counting.)
+ */
+export function stageDrew(): void {
+  if (!keep) count(-1);
+}
+
 function count(add: number): number {
   try {
     const n = Number(localStorage.getItem(GUARD)) || 0;

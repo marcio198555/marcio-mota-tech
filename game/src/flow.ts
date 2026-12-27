@@ -49,15 +49,21 @@ export function pointsAt(s: Save, before: number, after: number): number {
 
 /** The consent question can be prepared, without showing anything. */
 export function adsMayWake(s: Save): boolean {
-  return s.wins >= CONSENT_AFTER_WINS - 1;
+  return wonAll(s) >= CONSENT_AFTER_WINS - 1;
+}
+
+/** 4.0: the levels won in 3D count like the flat ones for the question and the ads between two boards. */
+export function wonAll(s: Save): number {
+  const d = s.d3;
+  return s.wins + (d ? Math.max(0, (d.pure?.level ?? 1) - 1) + Math.max(0, (d.family?.level ?? 1) - 1) : 0);
 }
 
 /** Between two levels: the consent question may be asked. */
 export function mayAsk(s: Save): boolean {
-  return s.wins >= CONSENT_AFTER_WINS;
+  return wonAll(s) >= CONSENT_AFTER_WINS;
 }
 
 /** Between two levels: an ad break is due. */
 export function adDue(s: Save, now: number): boolean {
-  return s.wins >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && now - s.ads.lastAt > ADS_GAP_MS;
+  return wonAll(s) >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && now - s.ads.lastAt > ADS_GAP_MS;
 }

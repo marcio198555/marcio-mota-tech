@@ -10,7 +10,7 @@ import type { Score } from '../src/tunes';
 import { WORLDS } from '../src/worlds';
 import { makeDaily, dayIndex } from '../src/levels';
 import { winterDay } from '../src/season';
-import { ADS_AFTER_WINS, ADS_GAP_MS, BORN_3, CONSENT_AFTER_WINS, HEART, adDue, adsMayWake, comesNext, mayAsk, pointsAt, startsOnHeart } from '../src/flow';
+import { ADS_AFTER_WINS, ADS_GAP_MS, BORN_3, CONSENT_AFTER_WINS, HEART, adDue, adsMayWake, comesNext, mayAsk, pointsAt, startsOnHeart, wonAll } from '../src/flow';
 import { needLevel } from '../src/pictures';
 import { mergeSave } from '../src/store';
 import type { Save } from '../src/store';
@@ -79,6 +79,13 @@ const check = (ok: boolean, msg: string) => {
   const ad = (wins: number, since: number, ago: number) => adDue(save({ wins, ads: { since, lastAt: 1e12 - ago } }), 1e12);
   check(!ad(7, 7, 1e9) && ad(8, 3, 1e9), 'no ad before eight levels are won');
   check(!ad(30, 2, 1e9) && !ad(30, 3, ADS_GAP_MS) && ad(30, 3, ADS_GAP_MS + 1), 'then one every three wins and two minutes at most');
+  // 4.0: a level won in 3D counts like a flat one (someone who only plays in 3D has no flat win at all)
+  const d3 = (pure: number, family: number) => ({ pure: { level: pure, stars: {} }, family: { level: family, stars: {} } });
+  const in3d = (wins: number, pure: number, family: number, since: number) => save({ wins, d3: d3(pure, family), ads: { since, lastAt: 0 } });
+  check(wonAll(in3d(0, 1, 1, 0)) === 0 && wonAll(in3d(2, 4, 3, 0)) === 7 && wonAll(save({ wins: 5 })) === 5, 'levels won: flat and 3D together');
+  check(!adDue(in3d(0, 5, 4, 3), 1e12) && adDue(in3d(0, 5, 5, 3), 1e12) && adDue(in3d(3, 6, 1, 3), 1e12), '3D only: the first ad after eight levels, like everybody');
+  check(!adDue(in3d(0, 20, 1, 2), 1e12), '... and then one every three wins');
+  check(!adsMayWake(in3d(0, 3, 3, 0)) && adsMayWake(in3d(0, 4, 3, 0)) && !mayAsk(in3d(0, 4, 3, 0)) && mayAsk(in3d(0, 4, 4, 0)), '3D only: the question comes at the same moment');
 }
 
 // ---- one key for everything one hears --------------------------------------------------------------

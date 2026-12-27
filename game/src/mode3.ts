@@ -3,6 +3,7 @@
 
 import type { Sfx } from './audio';
 import { BoxScreen } from './box-ui';
+import { adsMayWake } from './flow';
 import type { Riddle } from './box-ui';
 import { t } from './i18n';
 import { STONES, level3 } from './journey3';
@@ -99,7 +100,9 @@ export class Mode3 {
     const way = this.d.store.data.d3[style];
     way.stars[String(n)] = Math.max(way.stars[String(n)] ?? 0, stars);
     if (way.level <= n) way.level = n + 1;
+    this.d.store.data.ads.since++; // counts like a flat level for the ad breaks between boards
     this.d.store.save();
+    if (adsMayWake(this.d.store.data)) this.d.native.startAds(); // in silence, as after a flat level
     trail(`egg: ${style} level ${n} won, ${stars} stars`);
   }
 

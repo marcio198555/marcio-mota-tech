@@ -251,5 +251,45 @@ for (let d = 300; d < 314; d++) {
 }
 console.log('special arrows checked');
 
+// ---- 4.0: the player's own choice of how hard (0 easy, 1 medium = the game as it always was, 2 hard, 3 expert) ----
+// Every board of every choice must be valid, must be cleared by following the hints, and its bombs must leave time.
+{
+  const t1 = Date.now();
+  let boards = 0;
+  let slowest = 0;
+  const area: number[][] = [[], [], [], []];
+  for (let n = 1; n <= 320; n++) {
+    if (JSON.stringify(makeLevel(n, true, 1)) !== JSON.stringify(makeLevel(n))) fail(`level ${n}: medium is not the usual board`);
+    for (const h of [0, 2, 3]) {
+      const t = Date.now();
+      const lvl = makeLevel(n, true, h);
+      slowest = Math.max(slowest, Date.now() - t);
+      boards++;
+      const label = `level ${n} hard ${h}`;
+      const problems = validateLevel(lvl);
+      if (problems.length) fail(`${label}: ${problems.slice(0, 3).join('; ')}`);
+      if (lvl.n !== n) fail(`${label}: says it is level ${lvl.n}`);
+      if (lvl.w > 16 || lvl.h > 24) fail(`${label}: too large: ${lvl.w}x${lvl.h}`);
+      playChecked(label, lvl);
+      if (!solvesInTime(lvl)) fail(`${label}: a bomb cannot be defused in time`);
+      if (n < 21 && lvl.special) fail(`${label}: special arrows before level 21`);
+      if (JSON.stringify(makeLevel(n, true, h)) !== JSON.stringify(lvl)) fail(`${label}: not the same board twice`);
+      area[h].push(lvl.w * lvl.h);
+      if (n % 9 === 0) {
+        // without special arrows (the switch in the settings)
+        const c = makeLevel(n, false, h);
+        if (c.special || c.arrows.some((a) => a.lock !== undefined || a.key !== undefined || a.fog || a.bomb !== undefined)) fail(`${label}: special=false still has special arrows`);
+        playChecked(label + ' classic', c);
+        boards++;
+      }
+    }
+    area[1].push(makeLevel(n).w * makeLevel(n).h);
+  }
+  const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+  const m = area.map(mean);
+  if (!(m[0] < m[1] && m[1] < m[2] && m[2] < m[3])) fail(`the boards do not grow with the choice: ${m.map((x) => x.toFixed(0)).join(' ')}`);
+  console.log(`how hard: ${boards} boards of the three other choices played to the end, slowest to make ${slowest} ms, mean sizes ${m.map((x) => x.toFixed(0)).join(' < ')} cells, ${Date.now() - t1} ms`);
+}
+
 console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL OK');
 process.exit(failures ? 1 : 0);

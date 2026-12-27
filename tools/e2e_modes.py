@@ -233,6 +233,79 @@ with sync_playwright() as p:
     check(st[:4] == [False, '2d', 'home', False], f'no graphics chip: the 3D journey does not open, the view is flat again, the home screen is there: {st}')
     b.close()
 
+    # 8. the ads between two boards follow the same rule in 3D: a level won in 3D counts like a flat one. With the bridge
+    #    of the Android app: the third 3D level since the last ad asks for the ad, behind the dark cover of the plain
+    #    style, and the note for the fresh page names the next 3D level.
+    b, pg = fresh(p)
+    pg.add_init_script(BRIDGE)
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 3, wins: 2, born: 40, consent: 'no', settings: { style: 'pure', view: '3d' }, ads: { since: 2, lastAt: 0 }, d3: { pure: { level: 7, stars: {} }, family: { level: 1, stars: {} } } }))")
+    pg.goto(URL.replace('ads=off&', '').replace('?debug&ads=off', '?debug'))
+    pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+    pg.wait_for_timeout(1500)
+    pg.evaluate("() => { const s = __g.store.data; s.ads.since = 2; s.ads.lastAt = 0; __g.native.startAds(); if (__g.ui.current !== 'home') __g.showHome(); }")
+    pg.wait_for_timeout(900)
+    before = pg.evaluate("() => [__g.store.data.wins, __g.store.data.d3.pure.level, __g.store.data.ads.since, window.__asked2 || 0]")
+    pg.tap('#a-play')
+    pg.wait_for_selector('.box-page', timeout=30000)
+    play3(pg, 'pure', 7)
+    mid = pg.evaluate("() => [__g.store.data.d3.pure.level, __g.store.data.ads.since]")
+    check(mid == [8, 3], f'a level won in 3D counts for the ad rule: level and wins since the last ad {mid} (before: {before})')
+    pg.tap('.box-name.next')
+    try:
+        pg.wait_for_function('window.__asked2 === 1', timeout=8000)
+        asked = True
+    except Exception:
+        asked = False
+    note = pg.evaluate("() => [window.__land, JSON.parse(localStorage.getItem('fletch.after') || 'null'), __g.store.data.ads.since]")
+    check(asked and note[0] == 'pure' and note[1] and note[1].get('kind') == 'egg' and note[1].get('n') == 8 and note[2] == 0, f'the ad is asked between two 3D levels, behind the dark cover, and the note names the next one: asked {asked}, {note}')
+    pg.evaluate('() => window.__fletch.interstitialDone()')
+    try:
+        pg.wait_for_function('(() => { const a = [...document.querySelectorAll(".box-level")].pop(); return a && /8/.test(a.textContent); })()', timeout=30000)
+        pg.wait_for_function(f'() => {PAGE} && {PAGE}.play && {PAGE}.play.open', timeout=60000)
+        on = True
+    except Exception:
+        on = False
+    after = pg.evaluate("() => [__g.mode3.active, localStorage.getItem('fletch.after'), !!document.documentElement.dataset.shut]")
+    check(on and after == [True, None, False], f'where the page is kept after the ad, the next 3D level opens and the cover is gone: {on}, {after}')
+    b.close()
+
+    # 9. a new player who took 3D on the first page and comes back: the home screen, not the first flat board
+    b, pg = fresh(p)
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 1, wins: 0, born: 40, settings: { style: 'family', view: '3d' }, d3: { pure: { level: 1, stars: {} }, family: { level: 4, stars: { '1': 3, '2': 3, '3': 2 } } } }))")
+    pg.goto(URL + '&choose')
+    pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+    pg.wait_for_timeout(1800)
+    st = pg.evaluate("() => [__g.ui.current, !!__g.play, !!document.querySelector('.mode-page'), (document.querySelector('#a-play small') || {}).textContent]")
+    check(st[:3] == ['home', False, False] and '4' in (st[3] or ''), f'a 3D player without a flat win starts on the home screen, « Jouer » names his 3D level: {st}')
+    b.close()
+
+    # 7. someone who plays in 3D only starts the app four times in a row (« live »: with the guard of the 3D stage, as in
+    #    the shop). The egg must open every time: the stage's guard is cleared by the first picture of the 3D game.
+    b = p.chromium.launch(args=GL)
+    c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=1, locale='fr-CH', has_touch=True, is_mobile=True)
+    c.add_init_script(CHIP)
+    c.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 9, wins: 8, born: 40, settings: { style: 'pure', view: '3d' } }))")
+    opened = []
+    for start in range(4):
+        pg = c.new_page()
+        pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+        pg.goto(URL.replace('ads=off', 'ads=off&live'))
+        pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+        pg.wait_for_timeout(1500)
+        if pg.evaluate('() => __g.ui.current') != 'home':
+            pg.evaluate('() => __g.showHome()')
+            pg.wait_for_timeout(800)
+        pg.tap('#a-play')
+        try:
+            pg.wait_for_selector('.box-page', timeout=15000)
+            pg.wait_for_function(f'() => {PAGE} && {PAGE}.play && {PAGE}.play.seen > 2', timeout=60000)
+            opened.append(pg.evaluate("() => [__g.store.data.settings.view, localStorage.getItem('fletch.toy')]") == ['3d', None])
+        except Exception:
+            opened.append(False)
+        pg.close()
+    check(opened == [True] * 4, f'four starts of the app in a row, 3D only: the egg opens every time: {opened}')
+    b.close()
+
 check(not errors, f'no error on the pages: {errors[:3]}')
 print(f'\n{passed} passed, {len(fails)} failed')
 if fails:

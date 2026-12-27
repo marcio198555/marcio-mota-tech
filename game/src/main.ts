@@ -254,7 +254,7 @@ class Game {
       this.view.rest(on);
       this.backdropFx.rest(on);
       this.snowFx.rest(on);
-      restDeep(on);
+      restDeep(on || !!this.mode3?.active); // 4.0: under the 3D page it stays at rest
     });
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => {
@@ -350,14 +350,22 @@ class Game {
         return { picture: `assets/worlds/${l.id}${l.mode === 'light' ? '-day' : ''}.webp`, night: l.mode === 'dark' };
       },
       adBreak: (n) => this.adBreak({ kind: 'egg', n, day: 0 }),
-      quiet: (on) => this.music.stepBack(on),
-      home: () => this.showHome(),
+      quiet: (on) => {
+        this.music.stepBack(on);
+        // 4.0: under the 3D page the landscape of the home screen draws nothing (it would follow every move of the hand)
+        if (on) restDeep(true);
+      },
+      home: () => {
+        this.showHome();
+        restDeep(false);
+      },
       flat: () => {
         // this phone cannot show 3D: the player goes on with the flat boards
         this.store.data.settings.view = '2d';
         this.store.save();
         this.applySettings();
         this.showHome();
+        restDeep(false);
         this.ui.toast(t('mode.no3d'), 3600);
       },
     });
@@ -471,7 +479,7 @@ class Game {
       if (!asked && code === null && !this.store.data.settings.style && (!DEBUG || CHOOSE)) {
         this.showHome(); // 4.0: under the page of the choice
         this.askStyle(true);
-      } else if (!asked && code === null && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
+      } else if (!asked && code === null && !this.in3d() && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0); // 4.0: (someone who plays in 3D starts on the home screen, not on the first flat board)
       else this.showHome();
     }
     if (code !== null && !this.native.bridge) cleanAddress();
@@ -868,7 +876,8 @@ class Game {
   /** 3.0.2: writes down where the player is, for a page that has to start afresh in the middle of something. */
   private keepPlace(): void {
     const p = this.ui.current === 'game' ? this.play : null;
-    if (!p) keepAfter({ kind: 'home', n: 0, day: 0 });
+    if (this.mode3.active) keepAfter({ kind: 'egg', n: this.store.data.d3[this.pure() ? 'pure' : 'family'].level, day: 0 }); // 4.0: in the middle of the 3D journey
+    else if (!p) keepAfter({ kind: 'home', n: 0, day: 0 });
     else if (p.rush) keepAfter({ kind: 'rush', n: 0, day: 0 });
     else keepAfter({ kind: p.kind, n: p.n, day: p.day });
     this.store.flush();
@@ -900,9 +909,10 @@ class Game {
     // 3.0.1: behind a curtain the game gives its graphics memory back; it opens when everything is painted again.
     if (real) {
       const { id, mode } = this.land();
-      const name = `${id}${mode === 'light' ? '-day' : ''}`;
+      const plain = this.pure(); // 4.0: the plain style keeps its dark quiet room, also around an ad
+      const name = plain ? 'pure' : `${id}${mode === 'light' ? '-day' : ''}`;
       this.native.curtain(name);
-      await this.curtain.close(`assets/worlds/c/${name}.webp`, sceneryFace(id, mode) ?? '');
+      await this.curtain.close(`assets/worlds/c/${name}.webp`, plain ? '' : sceneryFace(id, mode) ?? '');
     }
     try {
       return await run();
