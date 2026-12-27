@@ -15,10 +15,11 @@ import { calm } from './motion';
 import type { ToyData } from './toy-data';
 import { Life } from './toy-moves';
 import { STRIP } from './toy-scene';
-import { eggOf } from './egg';
+import { BALL, eggOf } from './egg';
 import type { Land3D } from './land3d';
 import type { Scene } from './toy-scene';
 import { STUDIO, lin } from './toy3d';
+import type { Look } from './toy3d';
 import type { Actor, Camera, Pose, ToyStage } from './toy3d';
 
 const FAR = 7.4;
@@ -34,6 +35,20 @@ const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(
 const ease = (x: number): number => x * x * (3 - 2 * x);
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU);
 
+/** 4.0: the room of the plain look: dark, one warm lamp from the front, a cool one from behind. */
+const GALLERY: Look = {
+  lamps: [
+    { at: [-3.0, 4.4, 4.0], side: 3.0, watts: 520, color: lin('#FFE9CC') },
+    { at: [4.6, 1.8, 2.4], side: 3.5, watts: 70, color: lin('#9DB4FF') },
+    { at: [2.4, 3.4, -3.8], side: 2.2, watts: 380, color: lin('#DCE6FF') },
+  ],
+  skyTop: lin('#59607E'),
+  skyLow: lin('#14151F'),
+  sky: 0.55,
+  floor: lin('#1E2030'),
+  wall: 12,
+};
+
 type Fly = { kind: 'off'; t: number; spin: number; axis: P3; way: P3 } | { kind: 'no'; t: number; way: P3; by: number } | { kind: 'push'; t: number; way: P3 };
 
 export interface BoxOptions {
@@ -44,6 +59,8 @@ export interface BoxOptions {
   scene: Scene | null;
   /** 4.0: how round the box is: 0 = a box, 1 = an egg. */
   round?: number;
+  /** 4.0: plain and noble: a ball of polished stone with arrows of gold in a dark room, a crystal inside and no toy. */
+  pure?: boolean;
   /** 4.0: the land in real 3D around the box (then no picture), and how much it is night there (0 to 1). */
   land3?: Land3D | null;
   night?: number;
@@ -101,6 +118,8 @@ export class BoxPlay {
   private pickedYaw = 0;
   /** 4.0: until the next small shake of the egg: someone lives in there. */
   private stir = 4;
+  /** 4.0, plain look: how far the crystal has risen (0 to 1). */
+  private risen = 0;
   private fall = 0;
   private squash = 0;
   private squashV = 0;
@@ -122,7 +141,13 @@ export class BoxPlay {
     this.cell = Math.min(2.75 / Math.max(shape.w, shape.d), 3.15 / shape.h);
     this.box = new BoxGL(stage, this.board, this.cell, o.colors);
     this.box.round = o.round ?? 0;
-    if (o.land3 && !calm()) {
+    if (o.pure) {
+      this.box.pure = true;
+      this.box.form = BALL;
+      this.box.core.glow = 0.75;
+      this.box.core.size = 0.3 * Math.min(o.shape.w, o.shape.h, o.shape.d) * this.cell;
+    }
+    if ((o.land3 || o.pure) && !calm()) {
       this.intro = 1;
       this.drop = 7; // it falls out of the sky while the camera comes
     }
@@ -174,7 +199,8 @@ export class BoxPlay {
     } else if (o.scene) {
       stage.setLook(o.scene.look);
       stage.scenery(o.scene.soft, o.scene.strip, STRIP, o.scene.ground);
-    } else stage.setLook({ ...STUDIO, floor: lin('#6A57E6') });
+    } else if (o.pure) stage.setLook(GALLERY);
+    else stage.setLook({ ...STUDIO, floor: lin('#6A57E6') });
     stage.alpha = 1;
   }
 
@@ -212,11 +238,17 @@ export class BoxPlay {
     const { lo, hi } = this.o.data.info;
     const s = this.toy.scale;
     const tw = Math.max(0.8, hi[0], -lo[0]) * 2.35 * s;
-    const px1 = Math.min((this.w * 0.88) / tw, (this.free.h * 0.8) / ((hi[1] + 1.15) * s));
+    let px1 = Math.min((this.w * 0.88) / tw, (this.free.h * 0.8) / ((hi[1] + 1.15) * s));
     const k = ease(clamp(this.zoom, 0, 1));
-    const px = px0 * (px1 / px0) ** k;
     const mid0 = -1 + (h * this.cell) / 2;
-    const mid1 = -1 + ((hi[1] + 1) * s) / 2;
+    let mid1 = -1 + ((hi[1] + 1) * s) / 2;
+    if (this.o.pure) {
+      // the crystal alone: a third of the height of the page, where it floats
+      const g = this.box.core.size;
+      px1 = Math.min((this.w * 0.88) / (g * 3.2), (this.free.h * 0.8) / (g * 4.4));
+      mid1 = mid0 + 0.25;
+    }
+    const px = px0 * (px1 / px0) ** k;
     return { px, at: [0, mid0 + (mid1 - mid0) * k, 0], x: this.w / 2, y: this.free.y + this.free.h * (0.56 + 0.04 * k) };
   }
 
@@ -305,13 +337,25 @@ export class BoxPlay {
     this.toyStep(dt);
     if (this.freed) this.zoom = Math.min(1, this.zoom + dt / 0.7);
     if (!this.stage.ready()) return;
-    this.stage.draw(this.camera(), [this.toy], this.clock);
+    this.heart(dt);
+    this.stage.draw(this.camera(), this.o.pure ? [] : [this.toy], this.clock);
     this.seen++;
+  }
+
+  /** 4.0, plain look: the crystal turns slowly; when it is free it rises and shines. */
+  private heart(dt: number): void {
+    if (!this.o.pure) return;
+    const c = this.box.core;
+    c.turn += dt * (this.freed ? 0.9 : 0.35);
+    const to = this.freed ? 1 : 0;
+    this.risen += (to - this.risen) * Math.min(1, dt * 2.2);
+    c.glow = 0.75 + 0.12 * Math.sin(this.clock * 1.7) + 0.6 * this.risen;
+    c.lift = this.risen * (0.25 + 0.05 * Math.sin(this.clock * 1.3));
   }
 
   /** 4.0: now and then the closed egg shakes a little: someone lives in there. */
   private alive(dt: number): void {
-    if (!this.open || this.freed || this.rush || this.finger || this.flying.size || this.box.round < 0.5 || calm()) return;
+    if (!this.open || this.freed || this.rush || this.finger || this.flying.size || this.box.round < 0.5 || this.o.pure || calm()) return;
     this.stir -= dt;
     if (this.stir > 0) return;
     this.stir = 3.5 + 3 * Math.random();
@@ -445,7 +489,7 @@ export class BoxPlay {
       }
     }
     if (this.board.left === 0) box.there = Math.max(0, box.there - dt * 4);
-    if (!box.there && this.stage.guest && !this.flying.size) this.stage.guest = null;
+    if (!box.there && this.stage.guest && !this.flying.size && !this.o.pure) this.stage.guest = null; // (the crystal is drawn with the box)
   }
 
   /** The toy inside: it stands in the box and turns with it, breathes, listens, and turns round when it is found. */
@@ -644,9 +688,9 @@ export class BoxPlay {
       const who = this.board.owner[id];
       if (who < 0 || this.board.gone[who]) return;
       const S = sideOf(map, cell.f);
-      const e = eggOf(spot(S, cell.x + 0.5, cell.y + 0.5, 0), half, this.box.round);
+      const e = eggOf(spot(S, cell.x + 0.5, cell.y + 0.5, 0), half, this.box.round, this.box.form);
       const a = world(e);
-      const b = world(eggOf(spot(S, cell.x + 0.5, cell.y + 0.5, 0.3), half, this.box.round));
+      const b = world(eggOf(spot(S, cell.x + 0.5, cell.y + 0.5, 0.3), half, this.box.round, this.box.form));
       // seen from behind: the outside of this cell looks away from the eye
       const out: P3 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
       const to: P3 = [eye[0] - a[0], eye[1] - a[1], eye[2] - a[2]];

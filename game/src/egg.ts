@@ -14,8 +14,12 @@ export const EGG_FOOT = 0.8;
 export const EGG_A = 0.14;
 export const EGG_B = 0.08;
 
+/** The shape of an egg, and of a ball (for the players who want it plain). */
+export const EGG: readonly [number, number] = [EGG_A, EGG_B];
+export const BALL: readonly [number, number] = [0, 0];
+
 /** A point of the box (in cells, from its middle; `half`: half its sizes) on the egg. `round`: 0 = the box, 1 = the egg. */
-export function eggOf(p: P3, half: P3, round: number): P3 {
+export function eggOf(p: P3, half: P3, round: number, form: readonly [number, number] = EGG): P3 {
   if (round <= 0) return p;
   const q = [p[0] / half[0], p[1] / half[1], p[2] / half[2]];
   const m = Math.max(Math.abs(q[0]), Math.abs(q[1]), Math.abs(q[2]));
@@ -33,7 +37,7 @@ export function eggOf(p: P3, half: P3, round: number): P3 {
     const r = Math.sqrt(1 - y * y);
     s = [cx * Math.sqrt(1 - (cz * cz) / 2) * r, y, cz * Math.sqrt(1 - (cx * cx) / 2) * r];
   }
-  const wide = 1 - EGG_A * s[1] - EGG_B * s[1] * s[1];
+  const wide = 1 - form[0] * s[1] - form[1] * s[1] * s[1];
   const k = m * EGG_GROW;
   const e: P3 = [s[0] * wide * k * half[0], s[1] * k * half[1], s[2] * wide * k * half[2]];
   return [p[0] + (e[0] - p[0]) * round, p[1] + (e[1] - p[1]) * round, p[2] + (e[2] - p[2]) * round];
@@ -41,6 +45,7 @@ export function eggOf(p: P3, half: P3, round: number): P3 {
 
 export const GLSL_EGG = `
 uniform vec4 uEgg;        // half the sizes of the box in cells; how round it is (0 = a box, 1 = an egg)
+uniform vec2 uEggForm;    // how much narrower its top is than its foot (0, 0: a ball)
 vec3 egg(vec3 p) {
   if (uEgg.w <= 0.0) return p;
   vec3 q = p / uEgg.xyz;
@@ -52,7 +57,7 @@ vec3 egg(vec3 p) {
     float y = c.y * ${EGG_FOOT.toFixed(3)}, r = sqrt(1.0 - y * y);
     s = vec3(c.x * sqrt(1.0 - 0.5 * c2.z) * r, y, c.z * sqrt(1.0 - 0.5 * c2.x) * r);
   }
-  float wide = 1.0 - ${EGG_A.toFixed(3)} * s.y - ${EGG_B.toFixed(3)} * s.y * s.y;
+  float wide = 1.0 - uEggForm.x * s.y - uEggForm.y * s.y * s.y;
   vec3 e = vec3(s.x * wide, s.y, s.z * wide) * (m * ${EGG_GROW.toFixed(3)}) * uEgg.xyz;
   return mix(p, e, uEgg.w);
 }

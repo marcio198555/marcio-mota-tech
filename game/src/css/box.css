@@ -212,3 +212,146 @@
   line-height: 1.35;
   text-align: center;
 }
+
+/* 4.0: the plain look, for the players who love the puzzle itself: dark, calm, a little gold */
+.box-page.pure {
+  background: radial-gradient(120% 90% at 50% 38%, #2a2f4a 0%, #141627 55%, #090a12 100%);
+}
+.box-page.pure .box-ask {
+  padding: 9px 24px;
+  border: 1px solid rgba(232, 196, 110, 0.55);
+  background: rgba(10, 11, 20, 0.72);
+  color: #f3e6c4;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.box-page.pure .box-ask.box-done {
+  font-size: 1.35rem;
+}
+.box-page.pure .box-tip,
+.box-page.pure .box-count {
+  background: rgba(10, 11, 20, 0.6);
+  color: #e9e3d2;
+  font-weight: 600;
+}
+.box-page.pure .box-stars i.got {
+  background: #e8c46e;
+}
+.box-page.pure .box-name {
+  border: 1px solid rgba(232, 196, 110, 0.8);
+  border-radius: 16px;
+  background: linear-gradient(#f0d58c, #d9ae52);
+  box-shadow: 0 3px 0 #8f6d22;
+  color: #2a1d00;
+  letter-spacing: 0.03em;
+}
+/* choosing the style */
+.mode-page {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px 20px;
+  background: radial-gradient(120% 90% at 50% 30%, #2b3050 0%, #14162a 60%, #0a0b14 100%);
+  color: #fff;
+  text-align: center;
+}
+.mode-page h1 {
+  margin: 0 0 6px;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+.mode-page p {
+  margin: 4px 0 0;
+  color: #b9bdd6;
+  font-size: 0.95rem;
+}
+.mode-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 380px);
+  min-height: 112px;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 24px;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  transition: transform 0.1s ease;
+}
+.mode-card:active {
+  transform: scale(0.97);
+}
+.mode-card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.mode-card b {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+.mode-card small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.9;
+}
+.mode-card i {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+}
+.mode-card.pure {
+  border: 1px solid rgba(232, 196, 110, 0.7);
+  background: linear-gradient(160deg, #23263a, #0e0f1a);
+  box-shadow: 0 6px 0 #05060b;
+  color: #f3e6c4;
+}
+.mode-card.pure i {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 6%, transparent 22%),
+    conic-gradient(from 20deg, #efeadf 0 25%, #5f6e88 0 50%, #cdbfa6 0 75%, #2c3042 0);
+  box-shadow: inset 0 0 0 3px #e8c46e, 0 0 22px rgba(159, 232, 255, 0.45);
+}
+.mode-card.family {
+  background: linear-gradient(160deg, #6fd36a, #2f9d5b);
+  box-shadow: 0 6px 0 #1f6d3e;
+}
+.mode-card.family i {
+  border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%;
+  background: linear-gradient(#ff8f9c 0 33%, #7fe3b0 0 66%, #7ecbff 0);
+  box-shadow: inset 0 0 0 4px #fff7e8;
+}
+
+.box-back {
+  position: absolute;
+  z-index: 4;
+  left: 14px;
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 70px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(16, 20, 52, 0.72);
+  color: #ffd166;
+}
+.box-back:active {
+  transform: scale(0.94);
+}
+.box-back:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}

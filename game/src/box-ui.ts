@@ -12,6 +12,7 @@ import { PALETTES } from './palettes';
 import { loadScene } from './toy-scene';
 import { fetchToyData, toyStage } from './toy-show';
 import { land3Of } from './land-of';
+import { PURE_TUNE } from './pure-tune';
 import { arrange, tuneOfPicture } from './tunes';
 
 export interface Riddle {
@@ -28,9 +29,13 @@ export interface Riddle {
   land3?: string;
   /** 4.0: how round the box is (0 = a box, 1 = an egg). */
   round?: number;
+  /** 4.0: the plain look for the players who love the puzzle itself: a ball of stone, arrows of gold, a crystal, no toy to guess. */
+  pure?: boolean;
 }
 
 const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFFF'];
+/** The stones of the plain look, by the way an arrow points: ivory, sand, slate, night. */
+const STONES = ['#EFEADF', '#CDBFA6', '#5F6E88', '#2C3042'];
 const el = (tag: string, cls: string, text = ''): HTMLElement => {
   const e = document.createElement(tag);
   e.className = cls;
@@ -56,8 +61,12 @@ export class BoxScreen {
   private readonly bulb: HTMLButtonElement;
   /** 4.0: 'egg' when the box is round: then the texts say egg. */
   private get egg(): string {
-    return (this.riddle.round ?? 0) > 0.5 ? 'egg' : 'box';
+    return this.riddle.pure ? 'pure' : (this.riddle.round ?? 0) > 0.5 ? 'egg' : 'box';
   }
+  /** 4.0, plain look: arrows that were blocked, hints taken, and when the first arrow left. */
+  private blocked = 0;
+  private hints = 0;
+  private began = 0;
   private wrong = 0;
   private won = false;
   private total = 0;
@@ -71,7 +80,7 @@ export class BoxScreen {
     private readonly hooks: BoxHooks,
     private readonly first: boolean,
   ) {
-    this.root = el('div', 'box-page');
+    this.root = el('div', riddle.pure ? 'box-page pure' : 'box-page');
     const top = el('div', 'box-top');
     this.ask = el('div', 'box-ask', t(this.egg + '.who'));
     this.ask.setAttribute('role', 'status');
@@ -93,7 +102,7 @@ export class BoxScreen {
     const stage = toyStage();
     if (!stage) return this.no('no stage');
     const [data, land3] = await Promise.all([fetchToyData(this.riddle.key), this.riddle.land3 ? land3Of(stage, this.riddle.land3) : null]);
-    const scene = land3 ? null : await loadScene(this.riddle.land, this.riddle.night);
+    const scene = land3 || this.riddle.pure ? null : await loadScene(this.riddle.land, this.riddle.night);
     if (!data) return this.no('no toy');
     if (this.gone) return this.no('closed');
     if (!stage.ready(true)) return this.no(stage.gl.isContextLost() ? 'stage: context lost' : 'stage not ready');
@@ -104,16 +113,19 @@ export class BoxScreen {
       scene,
       land3,
       night: this.riddle.night ? 1 : 0,
-      colors: PALETTES[0].dark,
+      colors: this.riddle.pure ? STONES : PALETTES[0].dark,
       round: this.riddle.round ?? 0,
+      pure: this.riddle.pure,
       onOff: (nth, _piece, rush) => this.off(nth, rush),
       onBlocked: () => {
+        this.blocked++;
         this.sfx.box.dull();
         this.sfx.knock();
         this.hooks.haptic('bump');
         this.say(t('box.blocked'));
       },
       onLand: () => {
+        if (this.riddle.pure && this.won) return; // no toy lands there
         this.sfx.knock();
         this.hooks.haptic('tap');
       },
@@ -124,7 +136,7 @@ export class BoxScreen {
     });
     this.play = play;
     this.total = play.board.pieces.length;
-    this.sfx.box.start(arrange(tuneOfPicture(this.riddle.key), this.total));
+    this.sfx.box.start(arrange(this.riddle.pure ? PURE_TUNE : tuneOfPicture(this.riddle.key), this.total));
     this.layout();
     window.addEventListener('resize', this.layout);
     const c = stage.canvas;
@@ -174,6 +186,7 @@ export class BoxScreen {
   private hint(): void {
     this.sfx.unlock();
     if (this.won) return;
+    this.hints++;
     this.sfx.hint();
     this.play?.hint();
   }
@@ -186,6 +199,11 @@ export class BoxScreen {
     const n = this.play?.used ?? nth + 1;
     this.count.textContent = n === 1 ? t('box.used.1') : t('box.used', { n });
     this.count.classList.add('on');
+    if (!this.began) this.began = performance.now();
+    if (this.riddle.pure) {
+      if (this.play && this.play.board.left === 0) this.win(true); // nothing to guess: the last arrow frees the crystal
+      return;
+    }
     if (n === 1) this.showNames();
     if (this.play && this.play.board.left === 0) this.win(false);
   }
@@ -225,6 +243,7 @@ export class BoxScreen {
   get stars(): number {
     const p = this.play;
     if (!p) return 1;
+    if (this.riddle.pure) return Math.max(1, 3 - Math.min(2, this.blocked + this.hints)); // three for a way without a slip
     const share = p.used / this.total;
     return Math.max(1, (share <= 0.24 ? 3 : share <= 0.5 ? 2 : 1) - this.wrong);
   }
@@ -247,18 +266,24 @@ export class BoxScreen {
   private freed(): void {
     const p = this.play;
     if (!p) return;
-    p.confetti(CONFETTI, lite() ? 0 : 100);
+    const pure = !!this.riddle.pure;
+    if (!pure) p.confetti(CONFETTI, lite() ? 0 : 100); // (in the plain look the crystal itself is the feast)
     this.hooks.haptic('win');
-    this.sfx.box.close(0.25, throatOf(this.riddle.key));
+    this.sfx.box.close(0.25, pure ? null : throatOf(this.riddle.key));
     const n = p.used;
     const name = t('pic.name.' + this.riddle.key);
-    this.ask.textContent = t('box.yes', { name });
+    this.ask.textContent = pure ? t('pure.done') : t('box.yes', { name });
     const stars = el('div', 'box-stars');
     for (let i = 0; i < 3; i++) stars.append(el('i', i < this.stars ? 'got' : ''));
     this.ask.prepend(stars);
     this.ask.classList.remove('off');
     this.ask.classList.add('box-done');
-    this.tip.textContent = n === 1 ? t('box.found.1') : t('box.found', { n });
+    if (pure) {
+      const s = Math.max(1, Math.round((performance.now() - this.began) / 1000));
+      const time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      const slips = this.blocked === 0 ? t('pure.clean') : this.blocked === 1 ? t('pure.slips.1') : t('pure.slips', { n: this.blocked });
+      this.tip.textContent = `${t('box.used', { n })} · ${time} · ${slips}`;
+    } else this.tip.textContent = n === 1 ? t('box.found.1') : t('box.found', { n });
     this.tip.classList.add('on', 'stay');
     const next = el('button', 'box-name next', t(this.egg + '.next')) as HTMLButtonElement;
     next.type = 'button';
