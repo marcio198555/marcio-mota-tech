@@ -75,10 +75,18 @@ function boxDemo(host: HTMLElement): void {
     );
     page = box;
     (window as unknown as { __box: unknown }).__box = box;
-    if (!(await box.open())) {
+    const ok = await box.open().catch((e: unknown) => {
+      box.why = String(e).slice(0, 120);
+      return false;
+    });
+    if (!ok) {
       const none = document.createElement('div');
       none.className = 'box-none';
       none.textContent = 'La 3D ne démarre pas ici. Dis-le-moi, avec le nom de ton téléphone.';
+      const why = document.createElement('small');
+      why.style.cssText = 'display:block;margin-top:8px;font-weight:500;opacity:.7';
+      why.textContent = box.why || 'no reason';
+      none.append(why);
       box.root.append(none);
     }
   };

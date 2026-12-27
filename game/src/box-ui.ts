@@ -85,10 +85,12 @@ export class BoxScreen {
   /** Loads the toy and its land, then lets the box fall. False: this phone cannot show it. */
   async open(): Promise<boolean> {
     const stage = toyStage();
-    if (!stage) return false;
+    if (!stage) return this.no('no stage');
     const [data, land3] = await Promise.all([fetchToyData(this.riddle.key), this.riddle.land3 ? land3Of(stage, this.riddle.land3) : null]);
     const scene = land3 ? null : await loadScene(this.riddle.land, this.riddle.night);
-    if (!data || this.gone || !stage.ready(true)) return false;
+    if (!data) return this.no('no toy');
+    if (this.gone) return this.no('closed');
+    if (!stage.ready(true)) return this.no(stage.gl.isContextLost() ? 'stage: context lost' : 'stage not ready');
     const play = new BoxPlay(this.root, stage, {
       shape: this.riddle.shape,
       seed: this.riddle.seed,
@@ -126,6 +128,13 @@ export class BoxScreen {
     if (this.first) this.say(t('box.turn'));
     this.timer = window.setInterval(() => this.nudge(), 1000);
     return true;
+  }
+
+  /** Why the box could not open (told on the page of the try). */
+  why = '';
+  private no(why: string): false {
+    this.why = why;
+    return false;
   }
 
   private readonly layout = (): void => {
