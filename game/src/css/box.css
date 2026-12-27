@@ -355,3 +355,101 @@
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
+
+/* 4.0: the choice of style and view in the game (style-ui.ts): two pairs of cards side by side */
+.mode-page.two {
+  z-index: 70;
+  gap: 12px;
+  overflow-y: auto;
+}
+.mode-page.two h2 {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #d5d8ee;
+}
+.mode-row {
+  display: flex;
+  gap: 12px;
+  width: min(100%, 420px);
+}
+.mode-page.two .mode-card {
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 150px;
+  padding: 14px 10px;
+  text-align: center;
+  opacity: 0.62;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+.mode-page.two .mode-card.on {
+  opacity: 1;
+  outline-color: #ffd166;
+}
+.mode-page.two .mode-card b {
+  font-size: 1.2rem;
+}
+.mode-page.two .mode-card small {
+  font-size: 0.86rem;
+}
+.mode-page.two .mode-card i {
+  width: 56px;
+  height: 56px;
+}
+.mode-card.v2d,
+.mode-card.v3d {
+  background: linear-gradient(160deg, #3a4170, #23284a);
+  box-shadow: 0 6px 0 #14172c;
+}
+.mode-card.v2d i {
+  border-radius: 12px;
+  background:
+    linear-gradient(#ffd166 0 0) 50% 50% / 60% 8px no-repeat,
+    linear-gradient(#ffd166 0 0) 76% 50% / 8px 34% no-repeat,
+    #1b1f3a;
+  box-shadow: inset 0 0 0 3px #7f8ac0;
+}
+.mode-card.v3d i {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 8%, #9fb4ff 30%, #3b4a9a 72%, #1b2150 100%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
+}
+.mode-go {
+  margin-top: 10px;
+  min-height: 60px;
+  padding: 8px 44px;
+  border: 0;
+  border-radius: 20px;
+  background: #ffd166;
+  box-shadow: 0 4px 0 #c98f1d;
+  color: #2a1d00;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.mode-go:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #c98f1d;
+}
+.mode-go:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+/* the level and how hard it is, above the question of a 3D board */
+.box-level {
+  padding: 3px 12px;
+  border-radius: 12px;
+  background: rgba(16, 20, 52, 0.6);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.box-page.pure .box-level {
+  background: rgba(10, 11, 20, 0.6);
+  color: #e8c46e;
+  text-transform: uppercase;
+}

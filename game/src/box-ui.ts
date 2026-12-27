@@ -31,6 +31,10 @@ export interface Riddle {
   round?: number;
   /** 4.0: the plain look for the players who love the puzzle itself: a ball of stone, arrows of gold, a crystal, no toy to guess. */
   pure?: boolean;
+  /** 4.0: the stones of the plain look, by the way an arrow points (journey3.ts STONES). */
+  stones?: readonly string[];
+  /** 4.0: a line above the question: the level and how hard it is. */
+  title?: string;
 }
 
 const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFFF'];
@@ -48,6 +52,10 @@ export interface BoxHooks {
   beat(at: number[]): void;
   /** The player wants to go on. `stars`: 1 to 3. */
   next(stars: number): void;
+  /** 4.0: the player leaves the board (a button at the top left, if this is given). */
+  home?(): void;
+  /** 4.0: the board is won (before the player presses « next »): the moment to keep his stars. */
+  done?(stars: number): void;
 }
 
 /** Half tones that bring a song from its key to C major (or to A minor, which lives on the same notes). */
@@ -96,6 +104,7 @@ export class BoxScreen {
     this.ask = el('div', 'box-ask', t(this.egg + '.who'));
     this.ask.setAttribute('role', 'status');
     this.tip = el('div', 'box-tip');
+    if (riddle.title) top.append(el('div', 'box-level', riddle.title));
     top.append(this.ask, this.tip);
     this.count = el('div', 'box-count');
     this.bulb = el('button', 'box-bulb') as HTMLButtonElement;
@@ -105,6 +114,14 @@ export class BoxScreen {
     this.bulb.onclick = () => this.hint();
     this.names = el('div', 'box-names');
     this.root.append(top, this.count, this.bulb, this.names);
+    if (hooks.home) {
+      const back = el('button', 'box-back') as HTMLButtonElement;
+      back.type = 'button';
+      back.setAttribute('aria-label', t('common.back'));
+      back.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+      back.onclick = () => hooks.home?.();
+      this.root.append(back);
+    }
     host.append(this.root);
   }
 
@@ -124,7 +141,7 @@ export class BoxScreen {
       scene,
       land3,
       night: this.riddle.night ? 1 : 0,
-      colors: this.riddle.pure ? STONES : PALETTES[0].dark,
+      colors: this.riddle.pure ? this.riddle.stones ?? STONES : PALETTES[0].dark,
       round: this.riddle.round ?? 0,
       pure: this.riddle.pure,
       onOff: (nth, _piece, rush) => this.off(nth, rush),
@@ -291,6 +308,7 @@ export class BoxScreen {
     const p = this.play;
     if (!p) return;
     const pure = !!this.riddle.pure;
+    this.hooks.done?.(this.stars);
     if (!pure) p.confetti(CONFETTI, lite() ? 0 : 100); // (in the plain look the crystal itself is the feast)
     this.hooks.haptic('win');
     if (!pure) this.sfx.box.close(0.25, throatOf(this.riddle.key)); // (the plain look has its own closing chord)

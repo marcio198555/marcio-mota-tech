@@ -1,7 +1,8 @@
 // 4.0: the 3D journey: every level is the same for everyone, its egg can be solved, and it does not take long to make.
 
 import { makeBox } from '../src/box';
-import { STONES, cellsOf, level3 } from '../src/journey3';
+import { LANGS, setLanguage, t } from '../src/i18n';
+import { STONES, cellsOf, journeyToys, level3 } from '../src/journey3';
 import { toyKeys } from '../src/toy-data';
 
 declare const process: { exit(code: number): never };
@@ -13,6 +14,12 @@ const check = (ok: boolean, what: string): void => {
   }
 };
 const keys = new Set(toyKeys());
+// every toy of the journey can be named in every language
+for (const lang of Object.keys(LANGS)) {
+  setLanguage(lang);
+  for (const k of journeyToys()) check(t('pic.name.' + k) !== 'pic.name.' + k, `${lang}: no name for ${k}`);
+}
+setLanguage('en');
 let slowest = 0;
 let all = 0;
 let lastHard = 0;
@@ -26,7 +33,7 @@ for (const style of ['family', 'pure'] as const) {
     check(keys.has(l.key) && keys.has(l.others[0]) && keys.has(l.others[1]), `${style} ${n}: toys exist`);
     check(new Set([l.key, ...l.others]).size === 3, `${style} ${n}: three different names (${l.key}, ${l.others})`);
     check(l.stones >= 0 && l.stones < STONES.length, `${style} ${n}: stones`);
-    if (n <= keys.size) {
+    if (n <= journeyToys().length) {
       check(!seen.has(l.key), `${style} ${n}: ${l.key} comes twice before all toys were found`);
       seen.add(l.key);
     }

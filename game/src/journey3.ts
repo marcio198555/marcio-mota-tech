@@ -49,18 +49,31 @@ function mix(a: number, b: number): number {
   return x >>> 0;
 }
 
+/** Toys that have no name in the texts yet: they cannot be guessed. */
+const NAMELESS = new Set(['ghost', 'mug', 'pumpkin', 'robot', 'soccer', 'sock', 'teapot']);
+
+const ANIMALS = new Set(['bee', 'catface', 'crab', 'dogface', 'dolphin', 'fish', 'fox', 'frog', 'koala', 'ladybug', 'lion', 'octopus', 'owl', 'panda', 'penguin', 'rabbit', 'turtle', 'unicorn', 'whale', 'teddy']);
+
 let order: string[] | null = null;
 /** The toys in the order of the journey: mixed once, the same for everyone. */
 function toys(): string[] {
   if (!order) {
-    order = toyKeys().slice().sort();
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = mix(i, 4040) % (i + 1);
-      [order[i], order[j]] = [order[j], order[i]];
-    }
+    const shuffled = (list: string[], salt: number): string[] => {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = mix(i, salt) % (i + 1);
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    };
+    const named = toyKeys().filter((k) => !NAMELESS.has(k)).sort();
+    // who lives in an egg? the animals come first, the things after them
+    order = [...shuffled(named.filter((k) => ANIMALS.has(k)), 4040), ...shuffled(named.filter((k) => !ANIMALS.has(k)), 4041)];
   }
   return order;
 }
+
+/** The toys of the journey (for the tests). */
+export const journeyToys = (): readonly string[] => toys();
 
 /** Cells on the outside of the egg: what makes it long to solve. */
 export function cellsOf(s: BoxShape): number {

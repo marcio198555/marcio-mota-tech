@@ -1,0 +1,129 @@
+// 4.0: the game in 3D inside the real game: the next egg (family) or ball (plain) of the player's journey, its stars,
+// the way on to the next one, and the way back home. The board itself is box-ui.ts.
+
+import type { Sfx } from './audio';
+import { BoxScreen } from './box-ui';
+import type { Riddle } from './box-ui';
+import { t } from './i18n';
+import { STONES, level3 } from './journey3';
+import type { Style3 } from './journey3';
+import type { Native } from './native';
+import type { Store } from './store';
+
+export interface Mode3Host {
+  host: HTMLElement;
+  store: Store;
+  sfx: Sfx;
+  native: Native;
+  /** The land of the world the player is in, as a picture, and whether it is night there. */
+  land(): { picture: string; night: boolean };
+  /** A pause for an ad, when one is due; the game goes on with level `n` afterwards. */
+  adBreak(n: number): Promise<void>;
+  /** The music of the flat game steps back while a 3D board plays. */
+  quiet(on: boolean): void;
+  home(): void;
+  /** This phone cannot show 3D: the game goes on flat. */
+  flat(): void;
+}
+
+export class Mode3 {
+  private page: BoxScreen | null = null;
+  private busy = false;
+
+  constructor(private readonly d: Mode3Host) {}
+
+  get active(): boolean {
+    return !!this.page;
+  }
+
+  private style(): Style3 {
+    return this.d.store.data.settings.style === 'pure' ? 'pure' : 'family';
+  }
+
+  /** The next level of the player's journey in his style. */
+  start(): void {
+    const style = this.style();
+    const way = this.d.store.data.d3[style];
+    const l = level3(style, way.level);
+    const land = this.d.land();
+    const riddle: Riddle = {
+      key: l.key,
+      others: l.others,
+      shape: l.shape,
+      seed: l.seed,
+      land: land.picture,
+      night: style === 'pure' ? true : land.night,
+      land3: style === 'family' ? 'meadow' : undefined,
+      round: 1,
+      pure: style === 'pure',
+      stones: STONES[l.stones],
+      title: `${t('egg.level', { n: l.n })} · ${t('hard.' + l.hard)}`,
+    };
+    this.close(false);
+    this.d.quiet(true);
+    const page = new BoxScreen(
+      this.d.host,
+      this.d.sfx,
+      riddle,
+      {
+        haptic: (k) => this.d.native.haptic(k),
+        beat: (w) => this.d.native.beat(w),
+        done: (stars) => this.keep(style, l.n, stars),
+        next: () => void this.on(l.n),
+        home: () => this.leave(),
+      },
+      way.level === 1,
+    );
+    this.page = page;
+    void page.open().then(
+      (ok) => {
+        if (ok || this.page !== page) return;
+        // no 3D on this phone: back to the flat game, and it stays there
+        this.close(true);
+        this.d.flat();
+      },
+      () => {
+        if (this.page !== page) return;
+        this.close(true);
+        this.d.flat();
+      },
+    );
+  }
+
+  /** A level is won: its stars are kept at once, whatever the player does next. */
+  private keep(style: Style3, n: number, stars: number): void {
+    const way = this.d.store.data.d3[style];
+    way.stars[String(n)] = Math.max(way.stars[String(n)] ?? 0, stars);
+    if (way.level <= n) way.level = n + 1;
+    this.d.store.save();
+  }
+
+  /** On to the next level, after an ad when one is due. */
+  private async on(n: number): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      await this.d.adBreak(n + 1);
+    } finally {
+      this.busy = false;
+    }
+    if (this.page) this.start();
+  }
+
+  /** The player goes home. */
+  leave(): void {
+    this.close(true);
+    this.d.home();
+  }
+
+  close(music: boolean): void {
+    const p = this.page;
+    this.page = null;
+    if (!p) return;
+    p.close();
+    if (music) {
+      this.d.sfx.music.stop();
+      this.d.quiet(false);
+    }
+  }
+}

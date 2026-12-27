@@ -1,6 +1,8 @@
 // Game controller: connects the board rules, the canvas, the screens, the
 // sounds and the ad bridge.
 
+import { Mode3 } from './mode3';
+import { chooseStyle } from './style-ui';
 import { dropAfter, keepAfter, readAfter } from './after'; // 3.0.2
 import type { After } from './after';
 import { trail } from './trail'; // 3.0.2
@@ -144,6 +146,9 @@ interface Result {
 class Game {
   private readonly sfx = new Sfx();
   private readonly music = new Music(); // 2.0.1 DYNAMIC:
+  /** 4.0: the game in 3D, and the page where the player chooses his style and view. */
+  private mode3!: Mode3;
+  private chooser: { close(): void } | null = null;
   // 2.0.1 DYNAMIC: Blitz clock
   private rushTimer = 0;
   private rushCountTimer = 0;
@@ -191,7 +196,7 @@ class Game {
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
     this.ui = new UI(root, {
-      play: () => this.click(() => this.begin('level', this.store.data.level, 0)),
+      play: () => this.click(() => (this.in3d() ? this.mode3.start() : this.begin('level', this.store.data.level, 0))), // 4.0: or the next egg
       openDaily: () => this.click(() => this.openDaily()),
       openLevels: () => this.click(() => this.openLevels()),
       openTrophies: () => this.click(() => this.openTrophies()),
@@ -317,6 +322,27 @@ class Game {
       play: () => (startsOnHeart(this.store.data, true) ? this.goOn() : this.showHome()),
       home: () => this.showHome(),
     });
+    // 4.0: the journey in 3D
+    this.mode3 = new Mode3({
+      host: root,
+      store: this.store,
+      sfx: this.sfx,
+      native: this.native,
+      land: () => {
+        const l = this.land();
+        return { picture: `assets/worlds/${l.id}${l.mode === 'light' ? '-day' : ''}.webp`, night: l.mode === 'dark' };
+      },
+      adBreak: (n) => this.adBreak({ kind: 'egg', n, day: 0 }),
+      quiet: (on) => this.music.stepBack(on),
+      home: () => this.showHome(),
+      flat: () => {
+        // this phone cannot show 3D: the player goes on with the flat boards
+        this.store.data.settings.view = '2d';
+        this.store.save();
+        this.applySettings();
+        this.showHome();
+      },
+    });
     this.view.onTap = (id, alt) => (this.cards.active ? this.cards.tap(id, alt) : alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
       this.native.haptic('tap');
@@ -424,7 +450,10 @@ class Game {
     if (card !== null) this.cards.open(card);
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
-      if (!asked && code === null && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
+      if (!asked && code === null && !this.store.data.settings.style) {
+        this.showHome(); // 4.0: under the page of the choice
+        this.askStyle(true);
+      } else if (!asked && code === null && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
       else this.showHome();
     }
     if (code !== null && !this.native.bridge) cleanAddress();
@@ -788,7 +817,10 @@ class Game {
     this.unlock(); // the player was in the middle of the game: sound and music at once, without waiting for a touch
     try {
       const s = this.store.data;
-      if (a.kind === 'rush' && s.level >= RUSH_UNLOCK) this.beginRush();
+      if (a.kind === 'egg') {
+        this.showHome(); // 4.0: the home screen lies under the egg
+        this.mode3.start();
+      } else if (a.kind === 'rush' && s.level >= RUSH_UNLOCK) this.beginRush();
       else if (a.kind === 'level') this.begin('level', Math.max(1, Math.min(a.n, s.level)), 0, true);
       else if (a.kind === 'picture' && a.n > 0) this.begin('picture', a.n, 0, true);
       else if (a.kind === 'daily' && a.day === this.today()) this.begin('daily', a.n, a.day);
@@ -883,6 +915,9 @@ class Game {
     const s = this.cards.atNight ? { ...own, theme: 'dark' as const } : own; // 3.0: fireworks need the night
     setLanguage(s.lang === 'auto' ? detectLanguage() : s.lang);
     document.documentElement.dataset.theme = s.theme;
+    document.documentElement.dataset.style = s.style ?? 'family'; // 4.0
+    this.sfx.music.enabled = s.sound && s.music !== false;
+    if (!this.sfx.music.enabled) this.sfx.music.stop();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#0C1022' : '#F4F1EA');
     const base = THEMES[s.theme];
@@ -947,6 +982,7 @@ class Game {
   // ---- screens ------------------------------------------------------------
 
   private showHome(): void {
+    if (this.mode3.active) this.mode3.close(true); // 4.0
     this.rushStop(); // 2.0.1 DYNAMIC:
     this.play = null;
     this.aside = null; // 3.0
@@ -1110,6 +1146,11 @@ class Game {
       this.leave(); // 2.0.1 DYNAMIC: Blitz asks before leaving
       return true;
     }
+    if (this.chooser) return true; // 4.0: the choice is made with its button
+    if (this.mode3.active) {
+      this.mode3.leave(); // 4.0
+      return true;
+    }
     if (this.ui.levelsBack(this.store.data)) return true; // 2.0: journey: world levels -> map
     if (this.cards.active) {
       this.cards.back(); // 3.0
@@ -1134,7 +1175,39 @@ class Game {
   }
 
   /** 3.0: somebody new goes on: to the heart when nothing is finished yet, else to the next level. */
+  /** 4.0: the player has chosen the view in 3D. */
+  private in3d(): boolean {
+    return this.store.data.settings.view === '3d';
+  }
+
+  /**
+   * 4.0: the page where the player chooses his style and his view. `first`: at the first start of 4.0; then the game
+   * begins right after the choice.
+   */
+  private askStyle(first: boolean): void {
+    const s = this.store.data.settings;
+    this.chooser?.close();
+    this.chooser = chooseStyle(
+      this.appRoot,
+      { style: s.style ?? 'family', view: s.view ?? '2d' },
+      () => {
+        this.unlock();
+        this.sfx.click();
+      },
+      (style, view) => {
+        this.chooser = null;
+        Object.assign(s, { style, view });
+        this.store.save();
+        this.applySettings();
+        if (view === '3d') this.mode3.start();
+        else if (first && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0);
+        else this.showHome();
+      },
+    );
+  }
+
   private goOn(): void {
+    if (this.in3d()) return this.mode3.start(); // 4.0
     if (startsOnHeart(this.store.data, true)) this.begin('picture', HEART, 0);
     else this.begin('level', this.store.data.level, 0);
   }

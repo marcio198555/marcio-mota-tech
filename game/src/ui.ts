@@ -355,6 +355,8 @@ export class UI {
     ${toggle('s-praise', t('journey.settings.praise'), s.praise !== false)}
   </div>
   <div class="group">
+    ${seg('s-style', t('mode.style'), [['pure', t('mode.pure')], ['family', t('mode.family')]], s.style ?? 'family')}
+    ${seg('s-view', t('mode.view'), [['2d', t('mode.2d')], ['3d', t('mode.3d')]], s.view ?? '2d')}
     ${seg('s-theme', t('settings.theme'), [['clock', t('settings.theme.clock')], ['light', t('settings.theme.light')], ['dark', t('settings.theme.dark')]], s.clock ? 'clock' : s.theme)}
     ${seg('s-colors', t('settings.colors'), [['dir', t('settings.colors.dir')], ['mono', t('settings.colors.mono')]], s.colors)}
     <div class="rowi col"><span>${esc(t('settings.palette'))} <b class="star-total">★ ${stars}</b></span><div class="pals" id="s-pal">${pals}</div></div>
@@ -401,7 +403,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-haptics').addEventListener('change', (e) =>
       this.h.change({ haptics: (e.target as HTMLInputElement).checked }),
     );
-    const segBind = (id: string, key: 'colors') =>
+    const segBind = (id: string, key: 'colors' | 'style' | 'view') =>
       $(el, id).addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest('[data-v]') as HTMLElement | null;
         if (b) this.h.change({ [key]: b.dataset.v } as Partial<Settings>);
@@ -412,6 +414,8 @@ export class UI {
       else if (v === 'dark' || v === 'light') this.h.change({ clock: false, theme: v });
     });
     segBind('#s-colors', 'colors');
+    segBind('#s-style', 'style'); // 4.0
+    segBind('#s-view', 'view');
     $(el, '#s-pal').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-p]') as HTMLButtonElement | null;
       if (b && !b.disabled) this.h.change({ palette: b.dataset.p as string });
