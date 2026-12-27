@@ -132,8 +132,9 @@ export function homeHtml(info: HomeInfo): string {
   </div>
   ${pure ? PURE_MARK : ''}
   <div class="home-actions">
-    ${cardsFirst() && !pure ? cardsCard() + heroHtml(s) : heroHtml(s)}
+    ${heroHtml(s)}
     ${modeBar(s)}
+    ${cardsFirst() && !pure ? cardsCard() : ''}
     <div class="duo${pure ? ' one' : ''}">${dailyCard(info)}${pure ? '' : picturesCard(s)}</div>
     ${cardsFirst() || pure ? '' : cardsCard()}
     ${blitz || missions ? `<div class="row2${blitz && missions ? '' : ' one'}">${blitz}${missions}</div>` : ''}
