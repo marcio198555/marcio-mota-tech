@@ -8,13 +8,14 @@ import { settling } from './back';
 import { BoxBoard, makeBox } from './box';
 import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
-import { sideOf } from './box-shape';
+import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
 import { calm } from './motion';
 import type { ToyData } from './toy-data';
 import { Life } from './toy-moves';
 import { STRIP } from './toy-scene';
+import { eggOf } from './egg';
 import type { Land3D } from './land3d';
 import type { Scene } from './toy-scene';
 import { STUDIO, lin } from './toy3d';
@@ -41,6 +42,8 @@ export interface BoxOptions {
   data: ToyData;
   colors: readonly string[];
   scene: Scene | null;
+  /** 4.0: how round the box is: 0 = a box, 1 = an egg. */
+  round?: number;
   /** 4.0: the land in real 3D around the box (then no picture), and how much it is night there (0 to 1). */
   land3?: Land3D | null;
   night?: number;
@@ -110,6 +113,7 @@ export class BoxPlay {
     this.board = makeBox(shape, o.seed);
     this.cell = Math.min(2.75 / Math.max(shape.w, shape.d), 3.15 / shape.h);
     this.box = new BoxGL(stage, this.board, this.cell, o.colors);
+    this.box.round = o.round ?? 0;
     stage.guest = this.box;
     this.life = new Life(o.data, o.seed + 5);
     const L = this.life.pose;
@@ -118,7 +122,8 @@ export class BoxPlay {
     // it must be able to turn inside
     const round = Math.max(Math.hypot(Math.max(-lo[0], hi[0]), Math.max(-lo[2], hi[2]) * 0.8), 0.8);
     const room = (Math.min(shape.w, shape.d) / 2 - 0.42) * this.cell;
-    const scale = Math.min(room / round, ((shape.h - 0.75) * this.cell) / (hi[1] + 1));
+    // (an egg is narrow at the top: the toy is a little smaller in it)
+    const scale = Math.min(room / round, ((shape.h - 0.75) * this.cell) / (hi[1] + 1)) * (1 - 0.14 * (o.round ?? 0));
     this.toy = { mesh: stage.add(o.data), pose: this.pose, x: 0, z: 0, scale };
     this.away = this.awayTo = Math.PI * (0.75 + 0.5 * ((o.seed * 0.618) % 1));
     this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : 3);
@@ -529,6 +534,7 @@ export class BoxPlay {
 
   /** Which arrow is under a point of the page: [arrow, side], arrow -1: none. */
   pick(px: number, py: number): [number, number] {
+    if (this.box.round > 0.01) return this.pickRound(px, py);
     const s = this.shot();
     const p = this.pitch;
     const x = (px - s.x) / (s.px * FAR);
@@ -576,6 +582,41 @@ export class BoxPlay {
       if (inside) near = k;
       hit = [who, f];
     }
+    return hit;
+  }
+
+  /** 4.0: the same on an egg: the cell whose middle, as it is seen on the page, is nearest to the finger. */
+  private pickRound(px: number, py: number): [number, number] {
+    const { map } = this.board;
+    const { w, h, d } = map.shape;
+    const half: P3 = [w / 2, h / 2, d / 2];
+    const c = Math.cos(this.yaw);
+    const q = Math.sin(this.yaw);
+    const s = this.shot();
+    const p = this.pitch;
+    const eye: P3 = [s.at[0], s.at[1] + FAR * Math.sin(p), s.at[2] + FAR * Math.cos(p)];
+    const world = (v: P3): P3 => {
+      const e = eggOf(v, half, this.box.round);
+      return [(e[0] * c + e[2] * q) * this.cell + this.box.at[0], e[1] * this.cell + this.box.at[1], (e[2] * c - e[0] * q) * this.cell + this.box.at[2]];
+    };
+    let best = 0.8 * this.cell * s.px; // a finger is thick
+    let hit: [number, number] = [-1, -1];
+    map.cells.forEach((cell, id) => {
+      const who = this.board.owner[id];
+      if (who < 0 || this.board.gone[who]) return;
+      const S = sideOf(map, cell.f);
+      const a = world(spot(S, cell.x + 0.5, cell.y + 0.5, 0));
+      const b = world(spot(S, cell.x + 0.5, cell.y + 0.5, 0.3));
+      // seen from behind: the outside of this cell looks away from the eye
+      const out: P3 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      if (out[0] * (eye[0] - a[0]) + out[1] * (eye[1] - a[1]) + out[2] * (eye[2] - a[2]) <= 0) return;
+      const at = this.spotOf(a[0], a[1], a[2]);
+      const far = Math.hypot(at[0] - px, at[1] - py);
+      if (far < best) {
+        best = far;
+        hit = [who, cell.f];
+      }
+    });
     return hit;
   }
 

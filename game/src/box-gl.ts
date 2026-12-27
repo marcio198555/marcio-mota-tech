@@ -2,6 +2,7 @@
 // the floor, and the light that falls through its holes (GLSL_BOX in toy3d.ts).
 
 import type { BoxBoard } from './box';
+import { GLSL_EGG } from './egg';
 import { THICK, boxClay, sideOf } from './box-shape';
 import type { Heap, P3 } from './box-shape';
 import { GLSL_BOX, GLSL_ROOM, GLSL_SHINE, lin } from './toy3d';
@@ -21,15 +22,19 @@ uniform vec2 uShift;
 uniform vec4 uPart[3];    // where this arrow is now (in cells)
 uniform vec4 uBoxAt;
 uniform vec4 uBoxTurn;
+${GLSL_EGG}
 out vec3 vP;
 out vec3 vN;
 out vec3 vRest;
+out vec3 vQ;              // its place in the box as it was before it became an egg: for the light through the holes
 out float vDeep;
 flat out vec2 vNext;      // the cell on the other side of the gap
 void main() {
-  vec4 q = vec4(aPos, 1.0);
+  vec4 q0 = vec4(aPos, 1.0), q = vec4(egg(aPos), 1.0);
+  vec3 n0 = eggTurned(aPos, aNrm);
   vec3 p = vec3(dot(uPart[0], q), dot(uPart[1], q), dot(uPart[2], q)) * uBoxAt.w;
-  vec3 n = vec3(dot(uPart[0].xyz, aNrm), dot(uPart[1].xyz, aNrm), dot(uPart[2].xyz, aNrm));
+  vec3 n = vec3(dot(uPart[0].xyz, n0), dot(uPart[1].xyz, n0), dot(uPart[2].xyz, n0));
+  vQ = vec3(dot(uPart[0], q0), dot(uPart[1], q0), dot(uPart[2], q0)) * uBoxAt.w;
   float c = uBoxTurn.x, s = uBoxTurn.y;
   vP = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s) + uBoxAt.xyz;
   vN = vec3(n.x * c + n.z * s, n.y, n.z * c - n.x * s);
@@ -47,6 +52,7 @@ precision mediump sampler3D;
 in vec3 vP;
 in vec3 vN;
 in vec3 vRest;
+in vec3 vQ;
 in float vDeep;
 flat in vec2 vNext;
 uniform vec3 uEye;
@@ -62,7 +68,7 @@ out vec4 o;
 vec3 plain(vec3 c) { return mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.4); }
 void main() {
   vec3 n = normalize(vN), v = normalize(uEye - vP);
-  vec3 q = boxed(vP);
+  vec3 q = vQ;
   float in1 = inBox(q) * (1.0 - uNow.z), room1 = roomIn(q, n, in1);
   vec3 g = (texture(uDents, vRest * 0.86).xyz - 0.5) * 0.8 + (texture(uDents, vRest * 0.21 + 0.37).xyz - 0.5);
   n = normalize(n - (g - n * dot(g, n)) * uNow.w);
@@ -161,13 +167,15 @@ uniform vec4 uBoxAt;
 uniform vec4 uBoxTurn;
 uniform vec4 uFoot;       // half width, half depth, height of the box, how high it is in the air
 uniform float uThere;     // 1 = the box is there, 0 = it is gone
+uniform float uRound;     // 1 = it is an egg: its foot is round
 ${GLSL_ROOM}
 out vec4 o;
 float side(vec2 p) {
   p -= uBoxAt.xz;
   p = vec2(p.x * uBoxTurn.x - p.y * uBoxTurn.y, p.y * uBoxTurn.x + p.x * uBoxTurn.y);
   vec2 d = abs(p) - uFoot.xy + 0.05;
-  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.05;
+  float box = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.05;
+  return mix(box, (length(p / uFoot.xy) - 1.0) * min(uFoot.x, uFoot.y), uRound);
 }
 float shut(int i, float wide) {
   vec3 d = uLampAt[i] - at;
@@ -221,6 +229,8 @@ export class BoxGL implements Guest {
   /** The middle of the box in the world, and how far it is turned. */
   at: V3 = [0, 0, 0];
   yaw = 0;
+  /** 4.0: how round it is: 0 = a box, 1 = an egg (egg.ts). */
+  round = 0;
   /** Height above the floor. */
   lift = 0;
   /** 1 = the box is there; fades with its last arrows. */
@@ -455,6 +465,7 @@ export class BoxGL implements Guest {
     gl.uniform4f(u.uBoxTurn, Math.cos(this.yaw), Math.sin(this.yaw), lid ? 1 : 0, Math.max(this.openness, 1 - this.there));
     gl.uniform4f(u.uBoxGrid, w, h, d, FINE);
     gl.uniform3fv(u.uBoxHalf, this.half);
+    gl.uniform4f(u.uEgg ?? null, w / 2, h / 2, d / 2, this.round);
   }
 
   solid(view: Float32Array, shift: readonly number[], eye: V3): void {
@@ -524,7 +535,9 @@ export class BoxGL implements Guest {
     this.light(u);
     gl.uniformMatrix4fv(u.uView, false, view);
     gl.uniform2f(u.uShift, shift[0], shift[1]);
-    gl.uniform4f(u.uFoot, (w / 2) * this.cell, (d / 2) * this.cell, h * this.cell, this.lift);
+    const fat = 1 + 0.12 * this.round; // an egg is a little wider than its box
+    gl.uniform4f(u.uFoot, (w / 2) * this.cell * fat, (d / 2) * this.cell * fat, h * this.cell, this.lift);
+    gl.uniform1f(u.uRound ?? null, this.round);
     gl.uniform1f(u.uThere, this.there);
     gl.uniform1f(u.uFloorY, this.floorY);
     gl.bindVertexArray(this.empty);

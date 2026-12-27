@@ -3,6 +3,10 @@
 export const STRINGS_BOX: Record<string, Record<string, string>> = {
   en: {
     'box.who': 'Who is in the box?',
+    'egg.who': 'Who is in the egg?',
+    'egg.turn': 'Turn the egg with your finger',
+    'egg.no': 'No! Open the egg a little more.',
+    'egg.next': 'Next egg',
     'box.turn': 'Turn the box with your finger',
     'box.tap': 'Tap an arrow whose way is free',
     'box.guess': 'Do you know who it is?',
@@ -20,6 +24,10 @@ export const STRINGS_BOX: Record<string, Record<string, string>> = {
   },
   fr: {
     'box.who': 'Qui est dans la boîte ?',
+    'egg.who': 'Qui est dans l’œuf ?',
+    'egg.turn': 'Tourne l’œuf avec ton doigt',
+    'egg.no': 'Raté ! Ouvre encore un peu l’œuf.',
+    'egg.next': 'Œuf suivant',
     'box.turn': 'Tourne la boîte avec ton doigt',
     'box.tap': 'Touche une flèche dont le chemin est libre',
     'box.guess': 'Tu sais qui c’est ?',

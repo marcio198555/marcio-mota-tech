@@ -59,10 +59,11 @@ function boxDemo(host: HTMLElement): void {
       home.root.append(note);
       return;
     }
+    const round = q.has('round') ? Number(q.get('round')) : 1; // an egg; ?round=0: the box
     const box = new BoxScreen(
       host,
       sfx,
-      TRY[at],
+      { ...TRY[at], round, shape: { ...TRY[at].shape, lid: round > 0.5 } }, // an egg is closed on top
       {
         haptic: (k) => navigator.vibrate?.(k === 'tap' ? 8 : k === 'bump' ? [18, 40, 28] : [14, 50, 14, 50, 30]),
         beat: (w) => navigator.vibrate?.(w.flatMap((x, i) => (i ? [Math.max(0, x - w[i - 1] - 6), 6] : [9]))),

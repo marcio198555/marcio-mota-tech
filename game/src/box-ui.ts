@@ -26,6 +26,8 @@ export interface Riddle {
   night: boolean;
   /** 4.0: the same land in real 3D ('meadow'), where it exists. */
   land3?: string;
+  /** 4.0: how round the box is (0 = a box, 1 = an egg). */
+  round?: number;
 }
 
 const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFFF'];
@@ -52,6 +54,10 @@ export class BoxScreen {
   private readonly count: HTMLElement;
   private readonly names: HTMLElement;
   private readonly bulb: HTMLButtonElement;
+  /** 4.0: 'egg' when the box is round: then the texts say egg. */
+  private get egg(): string {
+    return (this.riddle.round ?? 0) > 0.5 ? 'egg' : 'box';
+  }
   private wrong = 0;
   private won = false;
   private total = 0;
@@ -67,7 +73,7 @@ export class BoxScreen {
   ) {
     this.root = el('div', 'box-page');
     const top = el('div', 'box-top');
-    this.ask = el('div', 'box-ask', t('box.who'));
+    this.ask = el('div', 'box-ask', t(this.egg + '.who'));
     this.ask.setAttribute('role', 'status');
     this.tip = el('div', 'box-tip');
     top.append(this.ask, this.tip);
@@ -99,6 +105,7 @@ export class BoxScreen {
       land3,
       night: this.riddle.night ? 1 : 0,
       colors: PALETTES[0].dark,
+      round: this.riddle.round ?? 0,
       onOff: (nth, _piece, rush) => this.off(nth, rush),
       onBlocked: () => {
         this.sfx.box.dull();
@@ -125,7 +132,7 @@ export class BoxScreen {
     void c.offsetWidth;
     c.style.opacity = '1';
     play.play();
-    if (this.first) this.say(t('box.turn'));
+    if (this.first) this.say(t(this.egg + '.turn'));
     this.timer = window.setInterval(() => this.nudge(), 1000);
     return true;
   }
@@ -211,7 +218,7 @@ export class BoxScreen {
     this.sfx.bump();
     this.hooks.haptic('bump');
     this.play?.life.poke(0, 0);
-    this.say(t('box.no'));
+    this.say(t(this.egg + '.no'));
   }
 
   /** Three stars for a look through a small hole, one when the box was nearly empty. */
@@ -253,7 +260,7 @@ export class BoxScreen {
     this.ask.classList.add('box-done');
     this.tip.textContent = n === 1 ? t('box.found.1') : t('box.found', { n });
     this.tip.classList.add('on', 'stay');
-    const next = el('button', 'box-name next', t('box.next')) as HTMLButtonElement;
+    const next = el('button', 'box-name next', t(this.egg + '.next')) as HTMLButtonElement;
     next.type = 'button';
     next.onclick = () => {
       this.sfx.click();
