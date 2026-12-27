@@ -4,6 +4,7 @@
 // 3.0: one key for everything one hears: every sound with a pitch is written for G and played in the key of the
 // board: that of its tune, or of the music of its world when Melodies are off.
 
+import { Soundtrack } from './soundtrack';
 import { MusicBox } from './musicbox'; // 3.0
 
 const SCALE = [0, 2, 4, 7, 9];
@@ -18,6 +19,8 @@ export class Sfx {
   enabled = true;
   /** 3.0: the arrows of a board play a tune on it. */
   readonly box = new MusicBox();
+  /** 4.0: music that plays on under the game. */
+  readonly music = new Soundtrack();
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private flight: GainNode | null = null; // 3.0
@@ -36,6 +39,7 @@ export class Sfx {
         this.master.gain.value = 0.5;
         this.master.connect(this.ctx.destination);
         this.box.attach(this.ctx); // 3.0
+        this.music.attach(this.ctx, this.master); // 4.0
       }
       // 2.1: 'suspended', or 'interrupted' on an iPhone after a call or a change of app
       if (this.ctx.state !== 'running') this.ctx.resume().catch(() => undefined);

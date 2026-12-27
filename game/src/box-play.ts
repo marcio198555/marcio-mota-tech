@@ -120,6 +120,11 @@ export class BoxPlay {
   private pickedYaw = 0;
   /** 4.0: until the next small shake of the egg: someone lives in there. */
   private stir = 4;
+  /** 4.0: two fingers bring it nearer (1 to 2.3) and move it up and down; `two`: the second finger and where the two began. */
+  private near = 1;
+  private nearTo = 1;
+  private pan = 0;
+  private two: { id: number; x: number; y: number; far0: number; near0: number; mid0: number; pan0: number } | null = null;
   /** 4.0: a finger rests on an arrow: it leans the way it would go, and the arrow in its way glows red. Nothing is counted. */
   private peeked: { piece: number; by: number } | null = null;
   /** 4.0, plain look: how far the crystal has risen (0 to 1). */
@@ -252,8 +257,8 @@ export class BoxPlay {
       px1 = Math.min((this.w * 0.88) / (g * 3.2), (this.free.h * 0.8) / (g * 4.4));
       mid1 = mid0 + 0.25;
     }
-    const px = px0 * (px1 / px0) ** k;
-    return { px, at: [0, mid0 + (mid1 - mid0) * k, 0], x: this.w / 2, y: this.free.y + this.free.h * (0.56 + 0.04 * k) };
+    const px = px0 * (px1 / px0) ** k * this.near;
+    return { px, at: [0, mid0 + (mid1 - mid0) * k + this.pan, 0], x: this.w / 2, y: this.free.y + this.free.h * (0.56 + 0.04 * k) };
   }
 
   camera(): Camera {
@@ -345,7 +350,14 @@ export class BoxPlay {
     this.turn(dt);
     this.fly(dt);
     this.toyStep(dt);
-    if (this.freed) this.zoom = Math.min(1, this.zoom + dt / 0.7);
+    if (this.freed) {
+      this.zoom = Math.min(1, this.zoom + dt / 0.7);
+      this.nearTo = 1; // the whole feast is seen
+    }
+    if (!this.two) {
+      this.near += (this.nearTo - this.near) * Math.min(1, dt * 8);
+      this.pan = this.panIn(this.pan);
+    }
     if (!this.stage.ready()) return;
     this.heart(dt);
     this.stage.draw(this.camera(), this.o.pure ? [] : [this.toy], this.clock);
@@ -726,9 +738,22 @@ export class BoxPlay {
 
   private down(e: PointerEvent): void {
     e.preventDefault();
-    if (this.finger) return;
     const r = this.stage.canvas.getBoundingClientRect();
     const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    if (this.finger) {
+      // a second finger: the two bring the egg nearer and move it up and down; nothing is tapped
+      const f = this.finger;
+      if (this.two || this.freed || this.intro > 0) return;
+      f.moved = true;
+      this.two = { id: e.pointerId, x, y, far0: Math.max(24, Math.hypot(x - f.x, y - f.y)), near0: this.nearTo, mid0: (y + f.y) / 2, pan0: this.pan };
+      this.spin = 0;
+      try {
+        this.stage.canvas.setPointerCapture(e.pointerId);
+      } catch {
+        /* the finger is gone already */
+      }
+      return;
+    }
     this.finger = { id: e.pointerId, x, y, x0: x, y0: y, t0: performance.now(), at: performance.now(), moved: false, piece: this.pick(x, y)[0] };
     this.spin = 0;
     this.turnTo = null;
@@ -743,9 +768,20 @@ export class BoxPlay {
 
   private move(e: PointerEvent): void {
     const f = this.finger;
-    if (!f || f.id !== e.pointerId) return;
     const r = this.stage.canvas.getBoundingClientRect();
     const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    const t = this.two;
+    if (f && t && (e.pointerId === f.id || e.pointerId === t.id)) {
+      if (e.pointerId === t.id) [t.x, t.y] = [x, y];
+      else [f.x, f.y] = [x, y];
+      this.nearTo = clamp((t.near0 * Math.hypot(t.x - f.x, t.y - f.y)) / t.far0, 1, 2.3);
+      this.near = this.nearTo;
+      const px = this.shot().px;
+      this.pan = this.panIn(t.pan0 + ((t.y + f.y) / 2 - t.mid0) / px);
+      f.at = performance.now();
+      return;
+    }
+    if (!f || f.id !== e.pointerId) return;
     if (!f.moved) {
       if (Math.hypot(x - f.x0, y - f.y0) < TAP_PX) return;
       f.moved = true;
@@ -767,8 +803,23 @@ export class BoxPlay {
     f.at = now;
   }
 
+  /** How far up or down it may be moved: only as far as being nearer has pushed it off the page. */
+  private panIn(v: number): number {
+    const room = 0.5 * this.board.shape.h * this.cell * (1 - 1 / this.near);
+    return clamp(v, -room, room);
+  }
+
   private up(e: PointerEvent, ok: boolean): void {
     const f = this.finger;
+    const t = this.two;
+    if (f && t && (e.pointerId === f.id || e.pointerId === t.id)) {
+      // one of the two is lifted: the other goes on turning, and taps nothing
+      if (e.pointerId === f.id) [f.id, f.x, f.y] = [t.id, t.x, t.y];
+      f.moved = true;
+      f.at = performance.now();
+      this.two = null;
+      return;
+    }
     if (!f || f.id !== e.pointerId) return;
     this.finger = null;
     const now = performance.now();

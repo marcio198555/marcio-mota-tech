@@ -38,6 +38,7 @@ function boxDemo(host: HTMLElement): void {
   let mode = q.get('mode') === 'pure' ? 'pure' : q.get('mode') === 'family' || q.has('box') ? 'family' : '';
   const choose = () => {
     page?.close();
+    sfx.music.stop();
     const root = document.createElement('div');
     root.className = 'mode-page';
     root.innerHTML = '<h1></h1><button type="button" class="mode-card pure"><i></i><span><b></b><small></small></span></button><button type="button" class="mode-card family"><i></i><span><b></b><small></small></span></button><p></p>';

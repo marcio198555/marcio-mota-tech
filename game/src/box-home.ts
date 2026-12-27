@@ -90,6 +90,7 @@ export class BoxHome {
 
   /** The trio: one gives the voice, all move their mouths. */
   private sing(lead: string): void {
+    this.sfx.music.stop(1.2); // 4.0: they sing their own song now
     this.sfx.box.perform(tuneOfWorld(this.world), throatOf(lead));
   }
 

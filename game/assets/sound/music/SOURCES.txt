@@ -1,0 +1,104 @@
+Recordings used by the music (render.py), all CC0 1.0 (public domain):
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_A2_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_A2_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_A6_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_B5_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_B5_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_f2.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_mf3.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_D6_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_D6_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_F2_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_F2_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_F6_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_f1.wav
+VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_mf1.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_A#2_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_A#3_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_A0_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_A1_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C2_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C3_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C3_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C4_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_D#1_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_D2_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_D3_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_D4_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E2_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E3_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E3_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E4_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#1_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#2_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#3_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#4_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_G#2_v3_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_G#3_v4_rr1_Player.wav
+VCSL: Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_G#4_v4_rr1_Player.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C6_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G5_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C5_02.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G5_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G6_01.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_B1_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_B1_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_B1_v2_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_B1_v2_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_C1_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_C1_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_C1_v2_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_D2_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_D2_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_D2_v2_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_E1_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_E1_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_E1_v2_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_E1_v2_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_F2_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_F2_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_F2_v2_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_F2_v2_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_G1_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_G1_v2_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_G1_v2_RR2.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_A2_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_B1_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_C1_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_D2_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_E1_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_F2_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_G1_v1_1.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_D3_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_2.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_2.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_E5_v1_1.wav

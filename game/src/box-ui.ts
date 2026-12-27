@@ -50,6 +50,15 @@ export interface BoxHooks {
   next(stars: number): void;
 }
 
+/** Half tones that bring a song from its key to C major (or to A minor, which lives on the same notes). */
+function toC(key: string): number {
+  const m = /^([A-G])([#b]?)(m?)$/.exec(key);
+  if (!m) return 0;
+  const at = ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 } as Record<string, number>)[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  const d = (((m[3] ? 9 : 0) - at) % 12 + 12) % 12;
+  return d > 6 ? d - 12 : d;
+}
+
 /** One riddle on the screen, from the box that falls onto the ground to the button « next ». */
 export class BoxScreen {
   play: BoxPlay | null = null;
@@ -67,6 +76,8 @@ export class BoxScreen {
   private blocked = 0;
   private hints = 0;
   private began = 0;
+  /** 4.0: which music plays under this riddle ('' = none). */
+  private music = '';
   private wrong = 0;
   private won = false;
   private total = 0;
@@ -128,6 +139,7 @@ export class BoxScreen {
         if (this.riddle.pure && this.won) return; // no toy lands there
         this.sfx.knock();
         this.hooks.haptic('tap');
+        if (this.music === 'meadow' && !this.won) this.sfx.music.play({ 'prairie-bed': 1 }, 2.4); // the quiet bed under the riddle
       },
       onTurn: () => this.first && this.play?.used === 0 && this.say(t('box.tap')),
       onFree: () => this.freed(),
@@ -137,7 +149,14 @@ export class BoxScreen {
     });
     this.play = play;
     this.total = play.board.pieces.length;
-    this.sfx.box.start(arrange(this.riddle.pure ? PURE_TUNE : tuneOfPicture(this.riddle.key), this.total));
+    // The arrows of the plain look play our own five notes; in the meadow they play their song in C, so that it
+    // fits the music that plays under it (soundtrack.ts).
+    const song = tuneOfPicture(this.riddle.key);
+    const tune = this.riddle.pure ? PURE_TUNE : land3 ? { ...song, up: song.up + toC(song.key) } : song;
+    this.sfx.box.start(arrange(tune, this.total));
+    this.music = this.riddle.pure ? 'pure' : land3 ? 'meadow' : '';
+    if (this.music === 'pure') this.sfx.music.play({ 'pur-theme': 0.8 });
+    else if (this.music) this.sfx.music.play(lite() ? { 'prairie-bed': 1 } : { 'prairie-theme': 0.9 }); // the theme while the camera flies in
     this.layout();
     window.addEventListener('resize', this.layout);
     const c = stage.canvas;
@@ -194,6 +213,7 @@ export class BoxScreen {
 
   private off(nth: number, rush: boolean): void {
     const plan = this.sfx.box.tap(nth);
+    if (this.music) this.sfx.music.duck();
     if (plan) this.hooks.beat(plan.wait.map((x) => x * 1000));
     else this.hooks.haptic('tap');
     if (rush) return;
@@ -261,6 +281,8 @@ export class BoxScreen {
     this.tip.classList.remove('on');
     this.ask.classList.add('off');
     this.sfx.reveal();
+    if (this.music === 'pure') this.sfx.music.once('pur-win', 0.9);
+    else if (this.music && guessed) this.sfx.music.once('prairie-win', 0.7);
     if (!guessed) this.wrong = 9;
     p.release();
   }
@@ -271,7 +293,9 @@ export class BoxScreen {
     const pure = !!this.riddle.pure;
     if (!pure) p.confetti(CONFETTI, lite() ? 0 : 100); // (in the plain look the crystal itself is the feast)
     this.hooks.haptic('win');
-    this.sfx.box.close(0.25, pure ? null : throatOf(this.riddle.key));
+    if (!pure) this.sfx.box.close(0.25, throatOf(this.riddle.key)); // (the plain look has its own closing chord)
+    else this.sfx.box.hush(0.6);
+    if (this.music === 'meadow' && !lite()) window.setTimeout(() => !this.gone && this.sfx.music.play({ 'prairie-theme': 0.9 }, 2.4), 2600); // after its song
     const n = p.used;
     const name = t('pic.name.' + this.riddle.key);
     this.ask.textContent = pure ? t('pure.done') : t('box.yes', { name });
