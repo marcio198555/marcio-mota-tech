@@ -97,6 +97,17 @@ log "start: the game plays by itself"
 adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12'" 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
 sleep 7
 shot 01-home
+# The emulator draws with the processor. When the very first picture needs more than five seconds of that, Android
+# closes the app (« it does not answer », main thread in nSyncAndDrawFrame: counted at the end of this file, no
+# failure of the game). Then the game is started once more.
+sleep 8
+if ! alive; then
+  stop_if_gone "at the first start"
+  log "the app was closed at its first start (the emulator was slow to draw): one more start"
+  adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12'" >/dev/null 2>&1
+  sleep 9
+  shot 01-home-again
+fi
 breaks=0
 for i in $(seq 1 30); do
   sleep 5
