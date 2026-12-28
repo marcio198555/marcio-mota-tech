@@ -1,0 +1,4 @@
+12 É uma tartaruga! arrows 2 of 14 film 10.1 work 521 s
+15 É um pinguim! arrows 5 of 19 film 21.9 work 1124 s
+10 É um cão! arrows 6 of 32 film 34.4 work 1908 s
+pt-penguin pictures 1116 37.2 s film, 2003 s work []

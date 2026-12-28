@@ -1,0 +1,4 @@
+1 C'est un chat ! arrows 2 of 9 film 9.7 work 400 s
+13 C'est un crabe ! arrows 4 of 14 film 20.9 work 843 s
+7 C'est une baleine ! arrows 6 of 20 film 32.9 work 1296 s
+fr-cat pictures 1072 35.7 s film, 1363 s work []

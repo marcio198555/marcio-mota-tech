@@ -1,0 +1,4 @@
+9 It's a lion! arrows 2 of 10 film 9.8 work 781 s
+2 It's a frog! arrows 6 of 14 film 22.3 work 1759 s
+16 It's a unicorn! arrows 13 of 31 film 37.9 work 3401 s
+egg-lion pictures 1220 40.7 s film, 3539 s work []

@@ -1,0 +1,4 @@
+6 It's a fox! arrows 12 of 24 film 17.0 work 1394 s
+8 It's a dolphin! arrows 4 of 21 film 28.4 work 2230 s
+11 It's an owl! arrows 5 of 25 film 40.2 work 3101 s
+egg-fox pictures 1289 43.0 s film, 3220 s work []

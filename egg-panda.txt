@@ -1,0 +1,4 @@
+4 It's a teddy bear! arrows 3 of 13 film 10.7 work 907 s
+18 It's a panda! arrows 7 of 30 film 24.1 work 2305 s
+19 It's an octopus! arrows 5 of 23 film 35.8 work 3391 s
+egg-panda pictures 1158 38.6 s film, 3548 s work []

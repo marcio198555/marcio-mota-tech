@@ -1,0 +1,4 @@
+9 É um leão! arrows 2 of 10 film 9.8 work 546 s
+2 É uma rã! arrows 6 of 14 film 22.3 work 1243 s
+16 É um unicórnio! arrows 13 of 31 film 37.9 work 2363 s
+pt-lion pictures 1220 40.7 s film, 2456 s work []
