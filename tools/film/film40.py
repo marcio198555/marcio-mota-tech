@@ -128,9 +128,9 @@ with sync_playwright() as p:
         ev("()=>{__g.setSave({level:60,born:30,wins:59,pics:{1:3,2:3},settings:{sound:true,melody:true,music:false,haptics:false,praise:false,lang:'en'},seen:{pic:true,picAsk:true,lock:true,bomb:true,fog:true,zoom:true,peek:true,double:true,turn:true,gate:true,special:true,blocked:true}});__g.change({theme:'light',clock:false,style:'family',view:'2d',hard:1})}")
         top, bot = (16, 40) if WIDE else (190, 70); n = int(os.environ.get('LEVEL', '11'))
         ev("([t,b])=>{__g.layout=()=>{__g.view.setInsets(t,b,0);__g.view.resize();__g.backdropFx.resize();__g.snowFx&&__g.snowFx.resize()}}", [top, bot]); ev('(n)=>__g.begin("level",n,0)', n); quiet(2600, 1500)
-        if WIDE: ev("(x)=>{const s=document.createElement('style');s.textContent=`#board,#under,#clay{transform:translateX(${x}px)}`;document.head.appendChild(s)}", (X - .5) * W)
+        ev("(m)=>{const s=document.createElement('style');s.textContent=`#board,#under,#clay{transform:${m}}`+(m.includes('scale')?'#board{-webkit-mask-image:linear-gradient(transparent 1%,#000 10%,#000 90%,transparent 99%);mask-image:linear-gradient(transparent 1%,#000 10%,#000 90%,transparent 99%)}':'');document.head.appendChild(s)}", f'translateX({(X - .5) * W}px)' if WIDE else 'translateY(64px) scale(.8)')
         ev("()=>{__g.view.pointer=false;__g.view.setHint&&__g.view.setHint(-1)}"); quiet(300, 300)
-        AT = """()=>{const g=__g,p=g.play,r=document.getElementById('board').getBoundingClientRect(),w=p.level.w,id=p.board.bestHint();if(id<0)return null;const a=p.board.get(id),c=a.cells[Math.floor(a.cells.length/2)];return[id,r.left+g.view.sx(c%w+.5),r.top+g.view.sy(Math.floor(c/w)+.5)]}"""
+        AT = """()=>{const g=__g,p=g.play,e=document.getElementById('board'),r=e.getBoundingClientRect(),k=r.width/e.offsetWidth,w=p.level.w,id=p.board.bestHint();if(id<0)return null;const a=p.board.get(id),c=a.cells[Math.floor(a.cells.length/2)];return[id,r.left+k*g.view.sx(c%w+.5),r.top+k*g.view.sy(Math.floor(c/w)+.5)]}"""
         many = ev('()=>__g.play.board.remaining'); left = 15
         while ev('()=>__g.play.board.remaining') > left: ev('()=>{const b=__g.play.board;b.remove(b.bestHint())}')
         quiet(700, 200); a = ev('()=>__now()'); print('arrows', many, flush=True)
