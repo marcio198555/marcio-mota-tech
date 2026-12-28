@@ -8,7 +8,7 @@
   ],
   "privacy": "https://marcio198555.github.io/marcio-mota-tech/fletch/privacy.html",
   "contact": "marcio.m1985@gmail.com",
-  "video": {"id": "2i4AU4uj80o", "vertical": false, "poster": "/img/trailer.webp"},
+  "video": { "id": "BERTnhi0Cnw", "vertical": false, "poster": "/img/trailer.webp", "date": "2026-12-28T16:48:00+01:00", "title": "Fletch 4.0: Arrow Puzzle 3D, the official trailer", "duration": "PT35S" },
   "languages": {
     "id": { "path": "/id/", "hreflang": "id", "og": "id_ID", "also": ["in"] },
     "de": { "path": "/de/", "hreflang": "de", "og": "de_DE" },
@@ -36,6 +36,6 @@
     "description": "Play the arrow puzzle game Fletch in your browser, in 2D or 3D: turn the egg, tap the arrows that can leave and see who is inside. Free, no timer, nothing to install.",
     "og_title": "Fletch 🦊 the arrow puzzle that sings",
     "og_description": "▶ Play · Jouer · Jugar · Jogar · Spielen · Gioca · Играть · Oyna · Main · Chơi · Spelen · Graj · Грати · खेलें · เล่น · プレイ · 플레이 · 开始 · 開始 · العب",
-    "og_alt": "A clay fox with a golden arrow sings together with a heart, a duck, a penguin and a unicorn."
+    "og_alt": "An egg made of colourful pieces with arrows opens in a meadow, and a little lion looks out."
   }
 }

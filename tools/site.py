@@ -118,7 +118,7 @@ def jsonld(cfg, text, url, code):
         'sameAs': cfg['store'],
         'url': base + '/play/',
         'description': text['description'],
-        'image': base + '/img/og.jpg',
+        'image': base + '/img/og4.jpg',
         'genre': 'Puzzle',
         'applicationCategory': 'GameApplication',
         'gamePlatform': ['Web browser', 'Android'],

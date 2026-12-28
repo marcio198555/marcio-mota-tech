@@ -225,7 +225,7 @@ def part_site(_browser):
                     if not local.startswith('/marcio-mota-tech/') and not exists(local):
                         missing.append(os.path.join(folder, name) + ' ' + address)
     check(not missing, 'every address inside the site leads somewhere ' + str(missing[:3] or ''))
-    size = os.path.getsize(os.path.join(DIST, 'img/og.jpg'))
+    size = os.path.getsize(os.path.join(DIST, 'img/og4.jpg'))
     check(size < 300_000, f'the link preview is light enough for every messenger ({size // 1000} kB)')
     weights = []
     for path in LANGS.values():
@@ -238,7 +238,7 @@ def part_site(_browser):
     check(max(loops) < 1_600_000, f'three short films, none above 1.6 MB ({max(loops) // 1000} kB)')
     check(max(weights) < 420_000, f'every landing page is under 420 kB before anybody scrolls ({max(weights) // 1000} kB)')
     head = read('play/index.html').split('<style>')[0]
-    for mark in ('<link rel="canonical" href="' + PLAY + '">', 'property="og:title"', 'property="og:image" content="' + ONLINE + '/img/og.jpg"', 'name="description"', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-capable"'):
+    for mark in ('<link rel="canonical" href="' + PLAY + '">', 'property="og:title"', 'property="og:image" content="' + ONLINE + '/img/og4.jpg"', 'name="description"', 'rel="manifest"', 'rel="apple-touch-icon"', 'name="apple-mobile-web-app-capable"'):
         check(mark in head, 'head of the game page: ' + re.sub(r'[<>]', '', mark)[:60])
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S)[1])
     check(ld['@graph'] and not RATED.search(json.dumps(ld)), 'structured data without any rating')
