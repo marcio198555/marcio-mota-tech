@@ -7,7 +7,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); V = next(x for x in json.load(open(f'{HERE}/eggs.json', encoding='utf-8'))['videos'] if x['id'] == sys.argv[1])
 STILLS = [float(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else None; GAME = os.path.normpath(HERE + '/../../game'); DIST = os.environ.get('DIST', GAME + '/dist'); OUT = os.environ.get('OUT', '/tmp/egg'); os.makedirs(OUT, exist_ok=True)
-FPS = 30; W, H = 360, 640; D = eval(os.environ.get('SHARP', '3'), {'__builtins__': {}}); FAST = os.environ.get('FAST') == '1'; GUESS = V['kind'] == 'guess'; END = 2.8
+FPS = 30; W, H = 360, 640; D = eval(os.environ.get('SHARP', '3'), {'__builtins__': {}}); FAST = os.environ.get('FAST') == '1'; GUESS = V['kind'] == 'guess'; END = 2.8; LANG = V.get('lang', 'en')
 CHIP = open(f'{HERE}/../e2e_back.py').read().split('CHIP = """')[1].split('"""')[0]  # the game shows 3D only where a graphics chip is: here it is told that there is one
 class S(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -31,7 +31,7 @@ PLAN = """(n) => { const p = """ + P + """, b = p.board, mid = p.box.mid, r = Ma
 ease = lambda u: u * u * (3 - 2 * u)
 with sync_playwright() as p:
     b = p.chromium.launch(channel=os.environ.get('CHANNEL') or None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb', '--hide-scrollbars'])
-    c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale='en-US', has_touch=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
+    c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale={'fr': 'fr-FR', 'pt': 'pt-PT'}.get(LANG, 'en-US'), has_touch=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
     cdp = c.new_cdp_session(pg); shot = lambda q=93: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True, 'clip': dict(x=0, y=0, width=W, height=H, scale=D)})['data'])
     ff = None if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', os.environ.get('CRF', '17'), '-pix_fmt', 'yuv420p', f'{OUT}/v-{V["id"]}.mp4'], stdin=subprocess.PIPE)
     st = dict(n=0, dot=None, pic=b''); cuts = []; t0 = time.time(); now = lambda: st['n'] / FPS; T = lambda: ev('()=>__now()')
@@ -49,7 +49,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(real); ev('()=>__step(1)')
     def board(e, film=True):
         """opens this level of the journey; the film begins while the egg falls"""
-        ev("([l,s,h,day])=>{__g.setSave({level:60,born:30,wins:59,pics:{1:3,2:3},settings:{sound:true,melody:true,music:true,haptics:false,lang:'en'}});__g.store.data.d3[s].level=l;__g.change({theme:day?'light':'dark',clock:false,style:s,view:'3d',hard:h});__g.showHome()}", [e['level'], V['style'], e.get('hard', 1), e.get('day', True)]); quiet(700, 400)
+        ev("([l,s,h,day])=>{__g.setSave({level:60,born:30,wins:59,pics:{1:3,2:3},settings:{sound:true,melody:true,music:true,haptics:false,lang:'" + LANG + "'}});__g.store.data.d3[s].level=l;__g.change({theme:day?'light':'dark',clock:false,style:s,view:'3d',hard:h});__g.showHome()}", [e['level'], V['style'], e.get('hard', 1), e.get('day', True)]); quiet(700, 400)
         ev("()=>{__g.unlock&&__g.unlock();document.querySelector('#a-play').click()}"); t = time.time()
         while not ev('()=>!!(__g.mode3.page&&' + P + ')'):
             ev('()=>__step(1)'); pg.wait_for_timeout(40)
@@ -91,7 +91,7 @@ with sync_playwright() as p:
             while now() < wait - .5 / FPS: frame(left=left(), flash=flash())
             to = ev(right, e['name']); assert to, 'no right name'
             glide(end, lambda: to[:2], left=left); ev("(n)=>{[...document.querySelectorAll('.box-name')].find((b)=>b.textContent===n).click()}", to[2]); st['dot'] = None; words(None)
-            done = now(); name = e.get('told') or "It's " + e['name'][0].lower() + e['name'][1:] + '!'; told = None
+            done = now(); name = e.get('told') or {'fr': "C'est %s !", 'pt': 'É %s!'}.get(LANG, "It's %s!") % (e['name'][0].lower() + e['name'][1:]); told = None
             while told is None or now() < told + e.get('sing', 4.3):
                 if told is None and ev('()=>' + P + '.freed'): told = now(); words([name], '#ffd23f')
                 assert now() < done + 9, 'it does not come out'
@@ -110,6 +110,7 @@ with sync_playwright() as p:
             print(e['level'], 'ball, arrows', total, 'film', round(now(), 1), 'work', round(time.time() - t0), 's', flush=True)
         cuts.append([a, T()]); k + 1 < many and shut()
     ev("(pic)=>{const l=document.createElement('div');l.className='last';l.style.backgroundImage=`url(/film/${pic}.jpg)`;document.getElementById('ov').insertBefore(l,document.getElementById('ov').firstChild);const s=document.createElement('style');s.textContent='#ov .cap{top:auto !important;bottom:44px}';document.head.appendChild(s);const i=new Image();i.src=`/film/${pic}.jpg`;return i.decode()}", 'riddle-end' if GUESS else 'pure-end')
+    if V.get('free'): ev("([t,y,w])=>{const l=document.querySelector('#ov .last'),b=document.createElement('b'),s=t.length>21?20:22;b.textContent=t;b.style.cssText=`position:absolute;left:50%;top:${y}%;transform:translate(-50%,-50%);width:${w}%;padding:.62em 0 .5em;border-radius:99px;text-align:center;white-space:nowrap;font:800 ${s}px/1 Baloo;color:#2a2140;background:linear-gradient(#f6cd63,#e9b548);box-shadow:0 .14em 0 #b9862a`;l.appendChild(b)}", [V['free'], 27.95 if GUESS else 35.7, 72 if GUESS else 64])
     words(None); z = now(); words(V['bye'], '#ffd23f' if GUESS else '#f6ce74')
     while now() < z + END: frame(flash=max(0, .85 - (now() - z) * 3.2))
     cuts[-1][1] = T()
