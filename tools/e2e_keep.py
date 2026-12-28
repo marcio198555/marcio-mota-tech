@@ -274,6 +274,54 @@ st = first(g)
 check('his style is chosen already: after the heart level 3 comes, no page', st['kind'] == 'level' and st['n'] == 3 and not st['page'], [st, btn])
 check('(a2) no errors', not g.errors, g.errors[:3]); g.close()
 
+# (a3) 4.0.2, found by a reviewer who played: he leaves at the moment the heart has come (the house in the strip):
+#      the heart is not lost: it comes again after his next level; « later » on it is his own word: then it waits in
+#      the album and the levels go on
+g = Game(width=390, height=844)
+fresh(g)
+next_level(g, 2)
+g.js(SOLVE)
+g.page.wait_for_function("() => window.__g.play && window.__g.play.kind === 'picture' && !window.__g.play.done", timeout=30000); g.wait(900)
+g.page.tap('#b-pause'); g.wait(600)
+g.page.tap('#strip [data-do="home"]'); g.wait(1200)
+st = first(g)
+check('heart left by the house: home, and the page of his style', st['cur'] == 'home' and st['lone'], st)
+g.js("() => document.querySelector('.mode-page:not(.gone) .mode-card').click()"); g.wait(1500)
+g.page.tap('#a-play'); g.wait(1200)
+st = first(g)
+check('« Play » gives level 3', st['kind'] == 'level' and st['n'] == 3, st)
+g.js(SOLVE)
+g.page.wait_for_function("() => window.__g.play && !window.__g.play.done && (window.__g.play.kind === 'picture' || window.__g.play.n === 4)", timeout=30000); g.wait(900)
+st = first(g)
+check('after level 3 the heart comes again by itself', st['kind'] == 'picture' and st['n'] == 1 and not st['modal'], st)
+g.page.click('#b-skip')
+g.page.wait_for_function("() => window.__g.play && window.__g.play.kind === 'level' && window.__g.play.n === 4 && !window.__g.play.done", timeout=30000); g.wait(500)
+check('« later » on the heart: level 4, and that word is kept', g.js("() => window.__g.store.data.seen.picLater") is True)
+g.js(SOLVE)
+g.page.wait_for_function("() => window.__g.play && !window.__g.play.done && (window.__g.play.kind === 'picture' || window.__g.play.n === 5)", timeout=30000); g.wait(900)
+st = first(g)
+check('after « later » the heart does not come again: level 5', st['kind'] == 'level' and st['n'] == 5, st)
+check('(a3) no errors', not g.errors, g.errors[:3]); g.close()
+
+# (a4) 4.0.2, found by the same reviewer: the plain style has a tune without a title: nothing like « ♪ tune.pure » is
+#      written under the bar after a win (and no text of the game is missing: the page would say so in its log)
+g = Game(width=390, height=844)
+g.open(); g.save(level=14, born=30)
+g.mode(style='pure', view='2d', hard=1); g.home()
+g.js("() => { const s = window.__g.store.data.seen; s.peekTold = 3; s.peek = true; s.blocked = true; s.zoom = true; s.lock = s.bomb = s.fog = true; s.flames = 9; }")
+g.begin2d(14); g.wait(700)
+seen = []
+g.js(SOLVE)
+for _ in range(40):
+    seen.append(g.js("() => document.getElementById('h-note').textContent"))
+    if g.js("() => window.__g.play && window.__g.play.n === 15 && !window.__g.play.done"):
+        break
+    g.wait(250)
+for _ in range(8):
+    g.wait(250); seen.append(g.js("() => document.getElementById('h-note').textContent"))
+check('plain style, a level won: no raw name of a text on the screen', not any('tune.' in x or '.pure' in x for x in seen), sorted(set(seen)))
+check('(a4) no errors (a missing text is one)', not g.errors, g.errors[:3]); g.close()
+
 # (b) the plain style, and « Play » in the question: the first ball opens; back leads home, nothing asks again
 g = Game(width=390, height=844)
 fresh(g); to_page(g)
