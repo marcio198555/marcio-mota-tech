@@ -1,0 +1,4 @@
+1 ball, arrows 10 film 7.2 work 265 s
+2 ball, arrows 14 film 14.9 work 560 s
+3 ball, arrows 20 film 24.9 work 891 s
+crystal-ice pictures 830 27.7 s film, 946 s work []

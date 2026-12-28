@@ -1,0 +1,4 @@
+5 It's a koala! arrows 3 of 11 film 10.5 work 558 s
+14 It's a bee! arrows 10 of 23 film 25.3 work 1460 s
+20 It's a rabbit! arrows 6 of 28 film 37.6 work 2200 s
+egg-bee pictures 1212 40.4 s film, 2290 s work []

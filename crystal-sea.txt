@@ -1,0 +1,4 @@
+5 ball, arrows 13 film 8.1 work 316 s
+7 ball, arrows 23 film 18.1 work 681 s
+8 ball, arrows 24 film 28.9 work 1089 s
+crystal-sea pictures 952 31.7 s film, 1142 s work []

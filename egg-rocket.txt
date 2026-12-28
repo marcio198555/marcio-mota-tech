@@ -1,0 +1,4 @@
+25 It's a car! arrows 9 of 22 film 14.6 work 1297 s
+49 It's a rocket! arrows 7 of 35 film 27.9 work 2576 s
+27 It's a flying saucer! arrows 5 of 24 film 39.7 work 3410 s
+egg-rocket pictures 1275 42.5 s film, 3526 s work []
