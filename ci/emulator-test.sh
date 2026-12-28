@@ -34,6 +34,11 @@ stop_if_gone() {
   exit 0
 }
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
+# 4.0.1: Android's own record of why the last processes of a package ended, and the last lines of its crash log
+why_gone() {
+  adb shell dumpsys activity exit-info "$1" 2>/dev/null | tr -d '\r' | grep -E "timestamp=|reason=|description=" | head -6 | sed 's/^ */    /' | cut -c1-230 | tee -a "$OUT/steps.txt"
+  adb logcat -d -b crash -t 30 2>/dev/null | tr -d '\r' | grep -v "^-----" | tail -14 | sed 's/^/    crash: /' | cut -c1-230 | tee -a "$OUT/steps.txt"
+}
 close_ad() {
   # The close cross sits in the top right corner (in the left one on some end cards). Its height depends on the
   # ad layout, so three spots are tried, then the back button.
@@ -177,6 +182,11 @@ page_pid() { adb shell ps -A -o PID,NAME 2>/dev/null | tr -d '\r' | grep -i 'web
 adb root >/dev/null 2>&1
 sleep 3
 command adb wait-for-device
+# 4.0.1: adbd has started again and the reading along with it had ended: what came after the ad rounds (links, share,
+# the release build) was never in the log, so a crash there could not be seen. It goes on in the same file.
+kill "$LOGPID" 2>/dev/null
+command adb logcat -v threadtime -T 1 >> "$OUT/logcat-stream.txt" 2>/dev/null &
+LOGPID=$!
 for round in trim gone stuck; do
   log "back from an ad: $round"
   adb shell am force-stop "$PKG"
@@ -490,7 +500,12 @@ for i in $(seq 1 12); do
 done
 sleep 2
 shot links-6-share-picture
-if [ "$chooser" = yes ]; then log "the share sheet opened with the picture"; else lfail "no share sheet for the picture"; fi
+if [ "$chooser" = yes ]; then log "the share sheet opened with the picture"; else
+  lfail "no share sheet for the picture"
+  log "on top: $(top); app $(alive && echo running || echo NOT RUNNING)"
+  adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | tail -25 | sed 's/^/    log: /' | cut -c1-230 | tee -a "$OUT/steps.txt"
+  why_gone "$PKG"
+fi
 adb shell run-as "$PKG" ls -l cache/share 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
 expect 'share: picture not written' 0 "the picture was written"
 adb shell input keyevent 4
@@ -516,6 +531,7 @@ echo "emulator_links=$links" >> "$OUT_ROOT/STATUS.txt"
 # ---- 4. the release build starts and opens a level ---------------------------
 REL="${3:-}"
 release=skipped
+stopped=0 # 4.0.1: cold starts of the release build after which the app was not running
 if [ -n "$REL" ] && [ -f "$REL" ]; then
   log "release build: install and start"
   if adb install -r "$REL" 2>&1 | grep -q Success; then
@@ -546,12 +562,20 @@ if [ -n "$REL" ] && [ -f "$REL" ]; then
     done
     [ "$release" = ok ] || fail "the release build stopped"
     # 3.0: the first second again and again: does it ever hang, and how long does it take?
+    stopped=0
     for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
       [ $((i % 4)) -eq 1 ] && adb shell pm clear com.motagames.arrows >/dev/null 2>&1
       adb shell am force-stop com.motagames.arrows; sleep 1
       total="$(timeout 60 adb shell "am start -W -n com.motagames.arrows/$ACT" 2>/dev/null | tr -d '\r' | sed -n 's/^TotalTime: //p')"
       sleep 7
-      log "cold start $i: first picture after ${total:-?} ms, $([ -n "$(adb shell pidof com.motagames.arrows 2>/dev/null | tr -d '\r')" ] && echo running || echo STOPPED)"
+      if [ -n "$(adb shell pidof com.motagames.arrows 2>/dev/null | tr -d '\r')" ]; then
+        log "cold start $i: first picture after ${total:-?} ms, running"
+      else
+        log "cold start $i: first picture after ${total:-?} ms, STOPPED"
+        stopped=$((stopped + 1))
+        shot "release-stopped-$i"
+        why_gone com.motagames.arrows
+      fi
     done
   else
     release=failed
@@ -560,6 +584,13 @@ if [ -n "$REL" ] && [ -f "$REL" ]; then
 fi
 
 # ---- device log and verdict -------------------------------------------------
+adb logcat -d -b crash -v threadtime 2>/dev/null | tr -d '\r' | tail -400 > "$OUT/crash.txt"
+{
+  for pk in "$PKG" com.motagames.arrows; do
+    echo "== $pk"
+    adb shell dumpsys activity exit-info "$pk" 2>/dev/null | tr -d '\r' | head -120
+  done
+} > "$OUT/exit-info.txt" 2>/dev/null
 adb logcat -d -v threadtime > "$OUT/logcat-full.txt" 2>/dev/null
 kill "$LOGPID" 2>/dev/null
 if [ "$(wc -l < "$OUT/logcat-stream.txt")" -gt "$(wc -l < "$OUT/logcat-full.txt")" ]; then mv -f "$OUT/logcat-stream.txt" "$OUT/logcat-full.txt"; else rm -f "$OUT/logcat-stream.txt"; fi
@@ -603,5 +634,6 @@ log "levels finished: $wins, ad breaks shown: $breaks, rewarded video shown: $vi
   echo "emulator_ad_breaks=$breaks"
   echo "emulator_video=$video"
   echo "emulator_release_build=$release"
+  echo "emulator_cold_stops=$stopped"
 } >> "$OUT_ROOT/STATUS.txt"
 exit 0

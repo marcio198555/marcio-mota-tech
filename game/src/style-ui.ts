@@ -37,7 +37,34 @@ export function chooseStyle(
     gone = window.setTimeout(() => root.remove(), 380);
   };
   root.className = lone ? 'mode-page two lone' : panel ? 'mode-page two panel' : 'mode-page two';
+  // (last round) the page measures itself, whatever the font of the phone: the four words of the difficulty row get
+  // smaller together until none loses a letter (Ukrainian « Середньо » at 320 px), and where long words make the page
+  // higher than the screen its pictures give way (Russian at 320 x 568: the button was 7 px too low)
+  const fit = (): void => {
+    if (!panel || !root.isConnected) return;
+    const words = [...root.querySelectorAll<HTMLElement>('.mode-hard button')];
+    for (const b of words) b.style.fontSize = '';
+    let size = words.length ? parseFloat(getComputedStyle(words[0]).fontSize) || 14 : 0;
+    while (size > 10 && words.some((b) => b.scrollWidth > b.clientWidth)) {
+      size -= 0.5;
+      for (const b of words) b.style.fontSize = size + 'px';
+    }
+    root.removeAttribute('data-trim');
+    const pic = root.querySelector<HTMLElement>('.mode-card i');
+    let high = pic ? parseFloat(getComputedStyle(pic).height) || 0 : 0;
+    for (let i = 0; i < 4 && high > 20; i++) {
+      const over = root.scrollHeight - root.clientHeight;
+      if (over <= 0) break;
+      high = Math.max(20, Math.floor(high - over / 2 - 1));
+      root.style.setProperty('--pic', high + 'px');
+      root.setAttribute('data-trim', '');
+    }
+  };
   const draw = (): void => {
+    paint();
+    fit();
+  };
+  const paint = (): void => {
     root.dataset.style = pick.style;
     root.dataset.view = pick.view; // 4.0.1: each card shows a real picture of what the player gets (box.css)
     if (lone) {
@@ -87,6 +114,7 @@ export function chooseStyle(
     draw();
   });
   host.append(root);
+  fit();
   return {
     close: () => {
       window.clearTimeout(timer);

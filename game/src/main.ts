@@ -79,6 +79,10 @@ declare const __PRIVACY_URL__: string;
 const FEEDBACK_EMAIL = 'marcio.m1985@gmail.com';
 
 const HEARTS = 3;
+/** 4.0.1 (last round): the result card of a board that is won comes within this time, or the buttons work as ever. */
+const CARD_MS = 12000;
+/** 4.0.1: kept so that the pictures of the style page stay in memory until the page shows them. */
+const STYLE_PICS: HTMLImageElement[] = [];
 const HINTS_PER_VIDEO = 2;
 const MAX_STOCK = 9;
 /** 2.1: moves shown to a newcomer on the very first board (3.0: the heart; a friend's board; it may be any). */
@@ -135,6 +139,8 @@ interface Play {
   coach?: number;
   /** 4.0.1 (second round): the very first board of a new player (the heart): it has the name of the game and stands in the meadow. */
   firstEver?: boolean;
+  /** 4.0.1 (last round): this board is won and its result card is on its way, since this moment (0: no; see winning()). */
+  card?: number;
   /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
   rush?: RushState;
   /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
@@ -508,6 +514,17 @@ class Game {
       // Someone who comes from 3.x knows the game: he gets the page at once, over his home screen (showHome).
       if (!asked && code === null && !this.in3d() && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0); // 4.0: (someone who plays in 3D starts on the home screen, not on the first flat board)
       else this.showHome();
+    }
+    // 4.0.1 (last round): the two pictures of the page « choose your style » are loaded ahead: on a slow phone the
+    // page came with two empty frames (seen in the release build on the emulator)
+    if (!this.store.data.settings.style) {
+      window.setTimeout(() => {
+        for (const name of ['family', 'pure']) {
+          const im = new Image();
+          im.src = `assets/ui/style-${name}.webp`;
+          STYLE_PICS.push(im);
+        }
+      }, 900);
     }
     if (code !== null && !this.native.bridge) cleanAddress();
     if (asked && !(after && asked === 'continue')) this.openFromOutside(asked);
@@ -1423,8 +1440,9 @@ class Game {
     // (second round) the very first board of a new player: the name of the game, the meadow of the first world (set
     // here, before the screen is shown: the land is chosen at that moment)
     // (also when he left it and comes back to it, or when it comes back by itself after his first level: it is still
-    // his first board, in the same place under the same name, until it is painted or he is past his third level)
-    const firstEver = kind === 'picture' && n === HEART && !(this.store.data.pics[String(HEART)] > 0) && this.store.data.level <= 3;
+    // his first board, in the same place under the same name, until it is painted or he is past his first levels:
+    // it comes back by itself after levels 1 to 3, see comesNext)
+    const firstEver = kind === 'picture' && n === HEART && !(this.store.data.pics[String(HEART)] > 0) && this.store.data.level <= 4;
     this.play.firstEver = firstEver;
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     if (this.play.friend || this.play.trial) this.play.key = ''; // 3.0: a friend's challenge starts from the beginning
@@ -1605,7 +1623,17 @@ class Game {
    * or left the stars standing over a board that had begun again).
    */
   private winning(p: Play | null): boolean {
-    return !!p && p.done && !p.over && !p.rush && (!p.won || this.winStars.up);
+    // (last round) ... or its result card is on its way: a tap on one of the two buttons right after the last arrow
+    // took the card away for good (the daily board, a picture, a level with a chest or a trophy)
+    // (never longer than CARD_MS: a card that did not come must not leave the two buttons dead)
+    return !!p && p.done && !p.over && !p.rush && (!p.won || this.winStars.up || (!!p.card && Date.now() - p.card < CARD_MS));
+  }
+
+  /** In the moment of a win a tap on « restart » or « pause » only brings the result card of a picture sooner. */
+  private inWin(p: Play | null): boolean {
+    if (!this.winning(p)) return false;
+    if (p && p.card && p.kind === 'picture') this.pics.hasten();
+    return true;
   }
 
   private askRestart(): void {
@@ -1616,7 +1644,7 @@ class Game {
     const picture = !!p && p.kind === 'picture';
     // (second round) in the second of a win the next board is on its way: the button does nothing (the level began
     // again under the stars, and they stayed there)
-    if (this.winning(p)) return;
+    if (this.inWin(p)) return;
     const under = !!p && !p.done && !p.over && !p.rush && (picture ? share >= 0.2 : p.gone.length >= 3);
     if (!p || !under) {
       this.restart();
@@ -1953,8 +1981,10 @@ class Game {
     const offer = coming || open ? this.pics.offer(coming || open) : null; // 2.1: a hidden picture opened
     if (offer) lines.push(offer.line);
     const title = tuneLine(p.tune); // 3.0: what they have just played
+    p.card = Date.now(); // 4.0.1 (last round)
     window.setTimeout(() => {
       if (this.play !== p) return;
+      p.card = 0;
       // 2.0.1 PROGRESS: friend challenge result
       if (p.friend) {
         const o = this.progress.withChest(this.progress.friendModal(p, stars, secs, lines.slice(2)), chest);
@@ -2064,7 +2094,7 @@ class Game {
   /** The button at the top left: the clock stands still and the strip comes back, until the player goes on. */
   private pause(): void {
     const p = this.play;
-    if (this.winning(p)) return; // (second round) in the second of a win: nothing (it threw the player to the home screen)
+    if (this.inWin(p)) return; // (second round) in the second of a win: nothing (it threw the player to the home screen)
     if (!p || p.rush || p.done || p.over) return this.leave();
     p.held = Date.now();
     this.showLast(0);

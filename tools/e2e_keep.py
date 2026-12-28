@@ -213,6 +213,28 @@ g.js(SOLVE); g.wait(4000)
 check('it is never shown again', not g.js("() => !!document.querySelector('.modal:not(.hidden) #sheet .offer3d-art')"))
 check('(a) no errors', not g.errors, g.errors[:3]); g.close()
 
+# (a2) he leaves his first board and plays level 1 from the home screen: the board that comes back by itself is still
+#      « Fletch » in the meadow, not « Image 1 » in the painter's room
+g = Game(width=390, height=844)
+fresh(g)
+g.js("() => window.__g.showHome()"); g.wait(900)
+g.js("() => window.__g.begin('level', 1, 0)"); g.wait(700)
+g.js(SOLVE)
+for _ in range(60):
+    st = first(g)
+    if st['kind'] == 'picture':
+        break
+    if st['page']:
+        g.js("() => { const c = document.querySelector('.mode-page:not(.gone) .mode-card'); if (c) c.click(); }")
+    g.wait(300)
+g.wait(700)
+st = first(g)
+name = g.js("() => document.getElementById('h-name').textContent.trim()")
+check('first board left, level 1 won: it comes back by itself', st['kind'] == 'picture' and st['n'] == 1, st)
+check('and it is still called « Fletch », in the meadow', name == 'Fletch' and g.js("() => window.__g.play.firstEver === true"), name)
+g.shot(OUT + 'first-back.png')
+check('(a2) no errors', not g.errors, g.errors[:3]); g.close()
+
 # (b) the plain style, and « Play » in the question: the first ball opens; back leads home, nothing asks again
 g = Game(width=390, height=844)
 fresh(g); win_heart(g); main_button(g); g.wait(700)
@@ -360,6 +382,27 @@ for what in ('#b-restart', '#b-pause'):
         g.wait(3200)
         st = g.js("() => ({ cur: window.__g.ui.current, n: window.__g.play && window.__g.play.n, gone: window.__g.play && window.__g.play.gone.length, level: window.__g.store.data.level, stars: window.__g.store.data.stars[String(window.__g.store.data.level - 1)] || 0 })")
         check(f'{what} {gap} ms after the last arrow (it still flies): the win counts and the next level comes', st['cur'] == 'game' and st['n'] == lvl + 1 and st['gone'] == 0 and st['level'] == lvl + 1 and st['stars'] >= 1, st)
+# (last round) a board that ends with a result card (the daily board, a hidden picture, a level with a chest): a tap on
+# « restart » or « pause » after the last arrow has gone, before the card, took the card away for good
+ALLBUT = """async () => { const p = window.__g.play; for (;;) { const left = p.board.arrows.filter(Boolean).length; if (left <= 1) break; window.__g.tap(p.board.bestHint()); await new Promise((r) => setTimeout(r, 50)); } }"""
+for kind, n in (('daily', 0), ('picture', 3), ('level', 10)):
+    for what in ('#b-restart', '#b-pause'):
+        g.save(level=40 if kind != 'level' else n, born=30, stars={}, pics={'1': 3}, daily={'done': {}})
+        g.js("(a) => window.__g.begin(a[0], a[1], a[0] === 'daily' ? window.__g.today() : 0)", [kind, n]); g.wait(900)
+        g.js(ALLBUT); g.wait(900)
+        g.js("() => window.__g.tap(window.__g.play.board.bestHint())")
+        g.page.wait_for_function("() => window.__g.play && window.__g.play.won", timeout=20000, polling=30)
+        g.wait(120)
+        g.js("(s) => document.querySelector(s).click()", what)
+        try:
+            g.page.wait_for_function("() => window.__g.ui.modalOpen", timeout=14000)
+        except Exception:
+            pass
+        g.wait(400)
+        st = g.js("() => ({ cur: window.__g.ui.current, card: window.__g.ui.modalOpen, left: window.__g.play ? window.__g.play.board.arrows.filter(Boolean).length : -1 })")
+        check(f'{kind} {n}: {what} right after the last arrow: the result card still comes, the board is not begun again', st == {'cur': 'game', 'card': True, 'left': 0}, st)
+        g.js("() => window.__g.ui.closeModal(false)"); g.wait(500)
+g.save(level=41, born=30); g.mode(style='family', view='2d', hard=1); g.home()
 # and whatever starts a board, the stars of the last win do not stay over it
 lvl = g.js("() => window.__g.store.data.level")
 g.begin2d(lvl); g.wait(300); g.js(QUICK)
@@ -415,6 +458,8 @@ check('back on the hard board: the slip is still counted, no arrow gone', back =
 b1 = g.js(BLOCK); g.wait(250); g.js(BLOCK); g.wait(200)
 lit = g.js("() => { const s = %s.play.shown; return s ? [s.piece, s.by >= 0] : null; }" % P3)
 check('twice on the same blocked arrow: it and its blocker stay lit for a moment', lit == [b1, True], lit)
+tip = g.js("() => document.querySelector('.box-tip').textContent")
+check('the third blocked arrow of a hard egg costs a star, and the line says so in signs', tip == '3 flèches bloquées : −1 ★', tip)
 g.tap3d(1); g.wait(400)
 g.js("() => window.__g.back()"); g.wait(700)
 g.mode(hard=1); g.play3d()

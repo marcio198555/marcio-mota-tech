@@ -45,6 +45,8 @@ export interface PicPlay {
   friend?: FriendCode | null;
   /** 3.0: the tune of the board. */
   tune?: Score | null;
+  /** 4.0.1 (last round): the picture is won and its result card is on its way, since this moment (0: no). */
+  card?: number;
 }
 
 export interface PicHost {
@@ -143,6 +145,7 @@ export class PictureMode {
     for (const tr of TROPHIES) if (got.has(tr.id) && !trophiesBefore.has(tr.id)) lines.push(t('win.trophy', { name: this.h.trophyName(tr) }));
 
     const toy = this.toy.ready(picture(id)?.key ?? ''); // 3.0: else the finale of 2.1
+    p.card = Date.now(); // 4.0.1 (last round): until dialog()
     const times = view.finishPicture(toy);
     if (toy) return this.wake(p, stars, secs, lines, unlocked.length ? unlocked[unlocked.length - 1].id : '', pageFull, review, times);
     // 3.0: while the picture appears, the toy sings the closing phrase; its last note opens the dialog.
@@ -251,7 +254,13 @@ export class PictureMode {
     }, times.crisp);
   }
 
+  /** 4.0.1 (last round): the result card of the picture that has just been won comes now (a tap on « pause » or « restart » during its finale). */
+  hasten(): void {
+    if (this.hurry) this.hurry();
+  }
+
   private dialog(p: PicPlay, stars: number, secs: number, lines: string[], palette: string, pageFull = false): void {
+    p.card = 0; // 4.0.1 (last round)
     const s = this.h.store.data;
     const id = p.n;
     // The picture is the reward: under it only the stars, the time and the page of the album, whose end is always near.

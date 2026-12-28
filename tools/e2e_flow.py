@@ -203,8 +203,8 @@ def main():
         page.touchscreen.tap(x, y)
         check(ev('() => __g.play.board.remaining') == left - 1, 'the board can be played at once')
         open_ = "() => __g.strip.open"
-        p.step(3500)
-        check(ev(open_), 'it is still there after some seconds')
+        p.step(2200)  # 4.0.1: the result stays 3.2 s (it was 5): the name of the level and the hearts are back sooner
+        check(ev(open_), 'it is still there after two seconds')
         p.step(2500)
         check(not ev(open_) and page.is_visible('#h-hearts'), 'then the title and the hearts come back')
         secs = ev('() => Date.now() - __g.play.start')

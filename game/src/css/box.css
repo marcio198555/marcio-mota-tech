@@ -1647,3 +1647,9 @@ html:not([data-theme='light']) .backdrop:not(.at-home):not(.at-card):not(.at-sof
     font-size: 12px;
   }
 }
+
+/* (last round) the page of style, view and difficulty measures itself (style-ui.ts fit): where long words make it
+   higher than the screen, its pictures give way */
+.mode-page.two.panel[data-trim] .mode-card i {
+  height: var(--pic, 42px);
+}
