@@ -89,8 +89,8 @@ def picture(n):
                 v = u - i * B + .1
                 if v <= 0: continue
                 e = out3(cl(v / .3)); col, row = (i, 0) if WIDE else (i % 2, i // 2); q = Q[i].at(max(0, round((u - i * B) * FPS))); x0, y0, w, h = round(col * QW * D), round(row * QH * D), round(QW * D), round(QH * D)
-                if WIDE: y = round(y0 + (-1 if i % 2 == 0 else 1) * (1 - e) * H); a0, a1 = max(0, y), min(H, y + h); im[a0:a1, x0:x0 + w] = q[a0 - y:a1 - y]
-                else: x = round(x0 + (-1 if col == 0 else 1) * (1 - e) * W); a0, a1 = max(0, x), min(W, x + w); im[y0:y0 + h, a0:a1] = q[:, a0 - x:a1 - x]
+                if WIDE: y = round(y0 + (-1 if i % 2 == 0 else 1) * (1 - e) * H); a0, a1 = max(0, y), min(H, y + h); im[a0:max(a0, a1), x0:x0 + w] = q[a0 - y:max(a0, a1) - y]
+                else: x = round(x0 + (-1 if col == 0 else 1) * (1 - e) * W); a0, a1 = max(0, x), min(W, x + w); im[y0:y0 + h, a0:max(a0, a1)] = q[:, a0 - x:max(a0, a1) - x]
             for i in range(4):  # lines of gold between them, and what they are called
                 v = u - i * B + .1; e = out3(cl(v / .3)) if v > 0 else 0; col, row = (i, 0) if WIDE else (i % 2, i // 2)
                 if e >= .98:
