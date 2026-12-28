@@ -82,7 +82,7 @@ def picture(n):
     elif k == 'ball':
         im = C['ball'].at(f); im = wipe(C['egg'].at(round((t - AT['egg']) * FPS)), im, u / .36, False) if u < .36 else im.copy(); words(im, 'ball', u - .25, cx, cy, ox, st, .28); pop(im, 'tog0', tx, ty, u - .2, ox)
     elif k in ('flat', 'hard'):
-        a = t - AT['flat']; im = C['flat'].at(round(min(a, 5.3) * FPS)); im = wipe(C['ball'].at(round((t - AT['ball']) * FPS)), im, a / .36, True) if a < .36 else im.copy(); away = cl((a - 8 * B + .12) / .2) if a > 8 * B - .12 else 0.
+        a = t - AT['flat']; im = C['flat'].at(round(min(a, 5.0) * FPS)); im = wipe(C['ball'].at(round((t - AT['ball']) * FPS)), im, a / .36, True) if a < .36 else im.copy(); away = cl((a - 8 * B + .12) / .2) if a > 8 * B - .12 else 0.
         words(im, 'flat', a - .25, cx, cy, ox, st, .28, away); g = cl((a - .5 * B) / .26); pop(im, f'tog{round(10 * (g * g * (3 - 2 * g)))}', tx, ty, a - .2, ox, away)
         if k == 'hard':
             for i in range(4):
@@ -116,7 +116,7 @@ def sound(path):
     theme, pure, win, clear = (load(f'{MUSIC}/{f}.mp3') for f in ('prairie-theme', 'pur-theme', 'prairie-win', 'pur-win'))
     add(theme, 0, 1, 4 * B, 20 * B + .12, .02, .16)                                    # three bars of groove, then the tune: the toy comes with it
     add(pure, AT['ball'], 1.05, 48 * P, 56 * P + .25, .01, .5); add(clear, AT['ball'] + 8 * P - .02, 1.0, 0, 4 * P + .1, .002, .3)
-    add(theme, AT['flat'], 1, 16 * B, 40 * B + .1, .01, .14); add(win, AT['end'], 1.12)
+    add(theme, AT['flat'], 1, 16 * B, 40 * B + .1, .01, .14); add(win, AT['end'], 1.12); add(theme, AT['end'] + 4 * B, .85, 0, 4 * B, .01, .02)  # the groove again under its last ring: bar 1, and the film starts with bar 2, so it goes round
     fx = {k: load(f'{OUT}/{k}-{S}.wav') for k in ('egg', 'ball', 'flat', 'end')}; db = lambda x: 10 ** (x / 20)
     add(fx['egg'], 0, db(-5), 0, 16 * B + .1); add(fx['ball'], AT['ball'], db(-4), 0, 8 * P - .1, .004, .2); add(fx['flat'], AT['flat'], db(-7), 0, 8 * B + .3, .004, .3)
     thud = fx['egg'][round((2 * B - .02) * R):round((2 * B + .5) * R)]
@@ -130,7 +130,7 @@ def sound(path):
     np.clip(mix, -4, 4, out=mix); raw = path + '.f32'; mix.astype(np.float32).tofile(raw); src = ['-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', raw]
     said = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', *src, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; loud = float(said.rsplit('I:', 1)[1].split('LUFS')[0])
     for _ in range(3):  # -14 LUFS, no peak over -1.3 dB
-        gain = -14 - loud if _ == 0 else gain + (-14 - got); subprocess.run(['ffmpeg', '-v', 'error', '-y', *src, '-af', f'volume={gain:.2f}dB,aresample=192000,alimiter=limit=.86:attack=3:release=60:level=disabled,aresample=48000,atrim=0:{END:.4f},afade=t=out:st={END - .5:.3f}:d=.5', '-c:a', 'pcm_s24le', path], check=True)
+        gain = -14 - loud if _ == 0 else gain + (-14 - got); subprocess.run(['ffmpeg', '-v', 'error', '-y', *src, '-af', f'volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.86:attack=3:release=60:level=disabled,aresample=48000,atrim=0:{END:.4f},afade=t=out:st={END - .3:.3f}:d=0.3', '-c:a', 'pcm_s24le', path], check=True)
         said = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; got = float(said.rsplit('I:', 1)[1].split('LUFS')[0])
         if abs(got + 14) < .25: break
     print('sound', got, 'LUFS, peak', said.rsplit('Peak:', 1)[1].split('dBFS')[0].strip(), 'dB'); os.remove(raw)
