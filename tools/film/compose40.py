@@ -3,7 +3,7 @@ language, the wipes, the music of the game. SHARP: pixels for one of the page (a
 import json, math, os, subprocess, sys, wave
 import cv2, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); S, LANG, DEST = sys.argv[1:4]; STILLS = [float(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else None
-WIDE = S == 'h'; OUT = os.environ.get('OUT', '/tmp/film40'); D = float(os.environ.get('SHARP', '4')); FPS = 30; PW, PH = (960, 540) if WIDE else (360, 640); W, H = round(PW * D), round(PH * D); T = json.load(open(f'{HERE}/words40.json', encoding='utf-8'))[LANG]
+WIDE = S == 'h'; OUT = os.path.abspath(os.environ.get('OUT', '/tmp/film40')); D = float(os.environ.get('SHARP', '4')); FPS = 30; PW, PH = (960, 540) if WIDE else (360, 640); W, H = round(PW * D), round(PH * D); T = json.load(open(f'{HERE}/words40.json', encoding='utf-8'))[LANG]
 MUSIC = os.environ.get('MUSIC', HERE + '/../../game/assets/sound/music'); B, P = 60 / 108, 60 / 84
 AT = {}; t = 0
 for k, n in (('egg', 16 * B), ('ball', 12 * P), ('flat', 8 * B), ('hard', 8 * B), ('choir', 8 * B), ('end', 8 * B)): AT[k] = t; t += n
