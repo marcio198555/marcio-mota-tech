@@ -37,7 +37,10 @@ const FROM_ALL = 6;
 const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
-/** A slim card: a little picture, a name, a line under it (the same card as Blitz and the missions). */
+/**
+ * A slim card: a name over the whole width of the card (in twenty languages some names are long), and under it a little
+ * picture and a few signs that need no translation (a date, a count). The same card as Blitz and the missions.
+ */
 function hcard(id: string, art: string, title: string, sub: string, extra = '', cls = '', sign = ''): string {
   return `<button id="${id}" class="card-btn slimcard${cls}"><span class="m-ic">${art}</span><span><b>${esc(title)}</b><small>${sign}${esc(sub)}</small></span>${extra}</button>`;
 }
@@ -46,19 +49,21 @@ function dailyCard(info: HomeInfo): string {
   const now = new Date();
   let date = '';
   try {
-    date = now.toLocaleDateString(language(), { day: 'numeric', month: 'long' });
+    date = now.toLocaleDateString(language(), { day: 'numeric', month: 'short' }); // (short: « 28 déc. »: the card is slim)
   } catch {
     date = t('home.daily.todo');
   }
   const fire = info.streak > 1; // 4.0.1: a drawn flame in front of the streak
-  const sub = fire ? t('home.streak', { n: info.streak }) : info.dailyDone ? t('home.daily.done') : date;
+  // (second round) a slim card: the days in a row are a flame and their number, a challenge that is done has a tick
+  // in the place of the little calendar
+  const sub = fire ? String(info.streak) : date;
   return hcard(
     'a-daily',
-    `<span class="hc-day mini"><i></i>${now.getDate()}</span>`,
+    info.dailyDone ? `<i class="done">${ICON.check}</i>` : `<span class="hc-day mini"><i></i>${now.getDate()}</span>`,
     t('home.daily'),
     sub,
-    info.dailyDone ? `<i class="done">${ICON.check}</i>` : '',
     '',
+    info.dailyDone ? ' is-done' : '',
     fire ? SIGN.flame : '',
   );
 }
@@ -68,8 +73,9 @@ function picturesCard(s: Save): string {
   const next = upcoming(s);
   const n = painted(s);
   // The count, and a gold dot while one is waiting. 3.0: the first one is open from the start.
-  const sub = n ? t('pic.home.sub', { n, t: PICTURE_COUNT }) : t('pic.home.wait');
-  const art = `<span class="hc-pic">${thumb(next || PICTURE_COUNT, 28, next ? 'flat' : '')}${next ? '<b>?</b>' : ''}</span>`;
+  // (second round) a slim card: the count alone (« 2/60 »): its words were cut off in half of the languages
+  const sub = `${n}/${PICTURE_COUNT}`;
+  const art = `<span class="hc-pic">${thumb(next || PICTURE_COUNT, 20, next ? 'flat' : '')}${next ? '<i>?</i>' : ''}</span>`;
   return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '');
 }
 

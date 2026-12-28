@@ -1373,62 +1373,100 @@ html[dir='rtl'] .offer3d-art i {
 }
 
 /* 4.0.1 (second round): the home screen has ONE big thing, « Play ». Under the row of the ways to play, slim cards of
-   one height, two in a row (an odd last one takes the whole row). */
+   one height, two in a row (an odd last one takes the whole row). In each: its name over the whole width (some names
+   are long: « Günlük bulmaca », « Испытание дня »), and under it a little picture and a few signs. */
 #scr-home .home .row2.slims {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 #scr-home .home .row2.slims > :last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
-#scr-home .home .slimcard .m-ic {
+#scr-home .home .slims .slimcard {
+  position: relative;
+  padding: 0 12px;
+}
+#scr-home .home .slims .slimcard > span:not(.m-ic) {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+#scr-home .home .slims .slimcard b {
+  font-size: min(16px, 4.1vw);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#scr-home .home .slims .slimcard small {
+  padding-inline-start: 24px;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#scr-home .home .slims .slimcard .m-ic {
+  position: absolute;
+  inset-inline-start: 12px;
+  bottom: 9px;
   display: grid;
   place-items: center;
-  width: 28px;
+  width: 18px;
+  height: 18px;
+  font-size: 15px;
 }
-#scr-home .home .slimcard .hc-day.mini {
-  width: 26px;
-  height: 27px;
-  padding-bottom: 3px;
-  border-radius: 8px;
-  font-size: 13px;
+#scr-home .home .slims .slimcard .m-ic svg {
+  width: 18px;
+  height: 18px;
 }
-#scr-home .home .slimcard .hc-day.mini i {
-  height: 7px;
+#scr-home .home .slims .slimcard .hc-day.mini {
+  width: 18px;
+  height: 18px;
+  padding-bottom: 1px;
+  border-radius: 5px;
+  font-size: 10px;
 }
-#scr-home .home .slimcard .hc-pic {
-  min-width: 28px;
-  width: 28px;
-  height: 28px;
+#scr-home .home .slims .slimcard .hc-day.mini i {
+  height: 5px;
 }
-#scr-home .home .slimcard .hc-pic b {
-  font-size: 14px;
+#scr-home .home .slims .slimcard .hc-pic {
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
 }
-#scr-home .home .slimcard .done {
-  flex: none;
-  width: 22px;
-  margin-inline-start: auto;
+#scr-home .home .slims .slimcard .hc-pic i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff4dc;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(12, 15, 36, 0.6);
+}
+#scr-home .home .slims .slimcard .m-ic .done {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
   color: var(--accent2, #ffbe50);
 }
-#scr-home .home .slimcard small .sign {
+#scr-home .home .slims .slimcard small .sign {
+  display: inline-block;
   width: 1em;
   height: 1em;
   margin-inline-end: 3px;
   vertical-align: -0.12em;
 }
-@media (max-width: 379px) {
-  #scr-home .home .slimcard .m-ic {
-    width: 24px;
-  }
-  #scr-home .home .slimcard .hc-day.mini {
-    width: 23px;
-    height: 24px;
-    font-size: 12px;
-  }
-  #scr-home .home .slimcard .hc-pic {
-    min-width: 24px;
-    width: 24px;
-    height: 24px;
-  }
+#scr-home .home .slims .slimcard .dot {
+  top: 9px;
+  right: 10px;
+}
+html[dir='rtl'] #scr-home .home .slims .slimcard .dot {
+  right: auto;
+  left: 10px;
 }
 /* the musical card: a gift at the top of the screen, opposite the gear */
 .home-gift {
