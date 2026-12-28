@@ -66,7 +66,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     halo: 0.25,
     plate: 'rgba(255,255,255,0.66)', // 4.0.1: (was 0.55)
     rim: 'rgba(255,255,255,0.95)',
-    drop: 'rgba(40,52,96,0.24)',
+    drop: 'rgba(40,52,96,0.16)', // 4.0.2: (was 0.24) by day the shadows greyed the white glass between two arrows (a reviewer, twice)
   },
 };
 

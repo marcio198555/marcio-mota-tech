@@ -373,24 +373,41 @@ export class BoxScreen {
   /** 4.0.1 (second round): a name never breaks inside a word: on a narrow phone a long one is written smaller. */
   private fitNames(): void {
     for (const b of this.names.querySelectorAll<HTMLElement>('.box-name:not(.next)')) {
-      const wide = (): boolean => b.scrollWidth > b.clientWidth + 1;
+      // the name as it is written, with the places where it may break (« gre·nouille »), and as one piece per word
+      const full = b.dataset.name ?? (b.dataset.name = b.textContent ?? '');
+      const plain = full.replace(/\u00ad/g, '');
+      const rects = (): DOMRect[] => {
+        const r = document.createRange();
+        r.selectNodeContents(b);
+        return [...r.getClientRects()];
+      };
+      // (4.0.2, third round) the room for the words is the button without its padding: `scrollWidth` alone only said
+      // « too wide » once the words had run through the padding to the very edge (« Une grenouille », « Eine Kamera »
+      // stood from edge to edge: a reviewer who played)
+      const room = (): number => {
+        const c = getComputedStyle(b);
+        return b.clientWidth - (parseFloat(c.paddingLeft) || 0) - (parseFloat(c.paddingRight) || 0);
+      };
+      const wide = (): boolean => b.scrollWidth > b.clientWidth + 1 || rects().some((x) => x.width > room() + 0.5);
+      const lines = (): number => new Set(rects().map((x) => Math.round(x.top))).size;
       // on one line if it fits there, a little smaller if need be
+      b.textContent = plain;
       b.style.fontSize = '';
       b.style.whiteSpace = 'nowrap';
       const base = parseFloat(getComputedStyle(b).fontSize) || 16;
       let px = base;
-      // (4.0.2: down to 15 px only, it was 13: « Une grenouille » stood on one line from edge to edge of its button;
-      // on two lines it has air)
+      // (4.0.2: down to 15 px only, it was 13: on two lines a long name has air)
       while (px > 15 && wide()) b.style.fontSize = (px -= 0.5) + 'px';
       if (!wide()) continue;
-      // else on two lines, broken between its words (or where the name itself allows it: « champi-gnon »); smaller
-      // while it needs a third line or one word alone is too wide
-      const lines = (): number => {
-        const r = document.createRange();
-        r.selectNodeContents(b);
-        return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
-      };
+      // else on two lines, broken BETWEEN its words (third round: with its soft hyphens in, the browser filled the
+      // first line and wrote « Une gre- / nouille »), a little smaller while one word alone is too wide
       b.style.whiteSpace = '';
+      b.style.fontSize = '';
+      px = base;
+      while (px > 13 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
+      if (!wide() && lines() <= 2) continue;
+      // else where the name itself allows it (« champi-gnon »), and smaller while it needs a third line
+      b.textContent = full;
       b.style.fontSize = '';
       px = base;
       while (px > 10 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';

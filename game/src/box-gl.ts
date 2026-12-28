@@ -719,7 +719,11 @@ export class BoxGL implements Guest {
     each(this.shades, (i, q) => {
       gl.uniform4fv(t.u.uPart, q.m);
       const c = this.colors[i];
-      const deep = this.pure ? 0.3 : 0.42; // (second round) plain look: a darker shadow: gold on a pale stone needs its outline
+      // (second round) plain look: a darker shadow: gold on a pale stone needs its outline
+      // (4.0.2, third round) family look by day: the light is bright and flat there and the cream arrows were soft on
+      // the pale pieces (a reviewer who played by day: « the arrows are the information »): their shadow on the piece
+      // is darker by day (0.42 → 0.28), by night as before
+      const deep = this.pure ? 0.3 : 0.42 - 0.14 * (1 - Math.min(1, Math.max(0, this.stage.night)));
       gl.uniform3f(t.u.uColor, deep + 0.3 * c[0], deep + 0.3 * c[1], deep + 0.3 * c[2]);
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);

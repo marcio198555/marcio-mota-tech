@@ -1938,3 +1938,35 @@ html[data-calm='1'] .gem-row .gem.new { animation: none; }
   border: 1px solid rgba(232, 196, 110, 0.35);
   background: rgba(12, 13, 24, 0.86);
 }
+
+/* 4.0.2: the three names to guess are quiet pills, not three yellow main buttons: the egg is what the eye goes to
+   (a reviewer, twice). The one button of the end (« next egg ») stays yellow, right and wrong keep their colours. */
+.box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no) {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(20, 25, 60, 0.88);
+  box-shadow: 0 4px 0 rgba(4, 6, 24, 0.55);
+  color: #f2f4ff;
+}
+.box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no):active {
+  box-shadow: 0 1px 0 rgba(4, 6, 24, 0.55);
+}
+:root[data-theme='light'] .box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no) {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 0 rgba(52, 64, 110, 0.3);
+  color: #2b3156;
+}
+:root[data-theme='light'] .box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no):active {
+  box-shadow: 0 1px 0 rgba(52, 64, 110, 0.3);
+}
+
+/* 4.0.2 (third round): by day the card of the family 3D is white: its empty eggs were white on white and its counts
+   pale yellow (a reviewer who played by day: « a few floating eggs and no collection ») */
+:root[data-theme='light']:not([data-style='pure']) .hero-gems .gem-row.eggs .gem:not(.got) path {
+  fill: rgba(40, 52, 96, 0.07);
+  stroke: rgba(40, 52, 96, 0.45);
+}
+:root[data-theme='light']:not([data-style='pure']) .hero-gems .gem-row.eggs b,
+:root[data-theme='light']:not([data-style='pure']) .hero3 .hero-count {
+  color: #a85f00;
+}

@@ -1475,7 +1475,9 @@ class Game {
     // (also when he left it and comes back to it, or when it comes back by itself after his first level: it is still
     // his first board, in the same place under the same name, until it is painted or he is past his first levels:
     // it comes back by itself after levels 1 to 3, see comesNext)
-    const firstEver = kind === 'picture' && n === HEART && !(this.store.data.pics[String(HEART)] > 0) && this.store.data.level <= 4;
+    // (4.0.2, third round: `level <= 6`, it was 4) the heart comes again after the levels 3 to 5 while it is not painted
+    // (flow.ts): it is the same mystery picture in the same meadow then, not « Picture 1 » in the room of the pictures
+    const firstEver = kind === 'picture' && n === HEART && !(this.store.data.pics[String(HEART)] > 0) && this.store.data.level <= 6;
     this.play.firstEver = firstEver;
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     if (this.play.friend || this.play.trial) this.play.key = ''; // 3.0: a friend's challenge starts from the beginning

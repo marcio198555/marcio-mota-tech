@@ -322,6 +322,33 @@ for _ in range(8):
 check('plain style, a level won: no raw name of a text on the screen', not any('tune.' in x or '.pure' in x for x in seen), sorted(set(seen)))
 check('(a4) no errors (a missing text is one)', not g.errors, g.errors[:3]); g.close()
 
+# (a5) 4.0.2, third round, found by the reviewer who played by day:
+#      - the heart that comes again after level 4 or 5 is still the « mystery picture » in the meadow, not « Image 1 »;
+#      - a long name on a guess button keeps its padding and is broken between its words (« Une / grenouille », never
+#        « Une gre- / nouille », never from edge to edge), in French and in German, at 390 and at 360 px;
+#      - by day the empty eggs of the row on the home card are drawn in a dark line (they were white on white).
+g = Game(width=390, height=844)
+g.open(); g.save(level=6, born=30, wins=5, pics={'2': 2})  # the second picture is painted, the heart is not
+g.js("() => window.__g.begin('picture', 1, 0)"); g.wait(900)
+h = g.js("() => ({ title: document.getElementById('h-name').textContent.trim(), first: window.__g.play.firstEver === true })")
+check('(a5) the heart, not painted yet, at level 6: still « Image mystère », in the meadow', h == {'title': 'Image mystère', 'first': True}, h)
+g.close()
+FIT = """() => [...document.querySelectorAll('.box-names .box-name')].map((b) => { const r = document.createRange(); r.selectNodeContents(b); const rc = [...r.getClientRects()]; const c = getComputedStyle(b);
+  return { t: b.textContent, lines: new Set(rc.map((x) => Math.round(x.top))).size, widest: Math.max(...rc.map((x) => x.width)), room: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), px: parseFloat(c.fontSize) }; })"""
+for (w, h, lang) in ((390, 844, 'fr'), (360, 740, 'fr'), (360, 740, 'de')):
+    g = Game(width=w, height=h, lang=lang)
+    g.open(); g.save(level=14, born=30, lang=lang)
+    g.js("() => { window.__g.change({ theme: 'light', clock: false }); window.__g.store.data.d3.family.level = 1; }")
+    g.mode(style='family', view='3d', hard=1); g.home()
+    if (w, lang) == (390, 'fr'):
+        eggs = g.js("() => { const e = [...document.querySelectorAll('.hero-gems .gem-row.eggs .gem:not(.got) path')]; return e.length ? getComputedStyle(e[0]).stroke : null; }")
+        check('(a5) by day the empty eggs of the home card are drawn dark', bool(eggs) and eggs.replace(' ', '').startswith('rgba(40,52,96'), eggs)
+    g.play3d(); g.wait(1200); g.tap3d(1); g.wait(1500)
+    fit = g.js(FIT)
+    check('(a5) %s, %d px: every name has its padding (three names)' % (lang, w), len(fit) == 3 and all(f['widest'] <= f['room'] + 0.6 and f['lines'] <= 2 and f['px'] >= 13 for f in fit), fit)
+    check('(a5) %s, %d px: no name of two words is broken inside a word' % (lang, w), not any('\u00ad' in f['t'] for f in fit if ' ' in f['t']), [f['t'] for f in fit])
+    check('(a5) %s, %d px: no errors' % (lang, w), not g.errors, g.errors[:3]); g.close()
+
 # (b) the plain style, and « Play » in the question: the first ball opens; back leads home, nothing asks again
 g = Game(width=390, height=844)
 fresh(g); to_page(g)
