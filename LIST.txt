@@ -1,0 +1,22 @@
+total 327764
+drwxr-xr-x 2 runner runner     4096 Dec 28 16:14 .
+drwxr-xr-x 4 runner runner     4096 Dec 28 16:14 ..
+-rw-r--r-- 1 runner runner        0 Dec 28 16:14 LIST.txt
+-rw-r--r-- 1 runner runner       85 Dec 28 16:14 de-v.txt
+-rw-r--r-- 1 runner runner       85 Dec 28 16:14 en-v.txt
+-rw-r--r-- 1 runner runner       85 Dec 28 16:14 es-v.txt
+-rw-r--r-- 1 runner runner  1078969 Dec 28 16:14 fletch-4-de-v.jpg
+-rw-r--r-- 1 runner runner 54803910 Dec 28 16:14 fletch-4-de-v.mp4
+-rw-r--r-- 1 runner runner  1084363 Dec 28 16:14 fletch-4-en-v.jpg
+-rw-r--r-- 1 runner runner 54709180 Dec 28 16:14 fletch-4-en-v.mp4
+-rw-r--r-- 1 runner runner  1070486 Dec 28 16:14 fletch-4-es-v.jpg
+-rw-r--r-- 1 runner runner 55011604 Dec 28 16:14 fletch-4-es-v.mp4
+-rw-r--r-- 1 runner runner  1066900 Dec 28 16:14 fletch-4-fr-v.jpg
+-rw-r--r-- 1 runner runner 54764632 Dec 28 16:14 fletch-4-fr-v.mp4
+-rw-r--r-- 1 runner runner  1082072 Dec 28 16:14 fletch-4-it-v.jpg
+-rw-r--r-- 1 runner runner 54788084 Dec 28 16:14 fletch-4-it-v.mp4
+-rw-r--r-- 1 runner runner  1065495 Dec 28 16:14 fletch-4-pt-v.jpg
+-rw-r--r-- 1 runner runner 55049799 Dec 28 16:14 fletch-4-pt-v.mp4
+-rw-r--r-- 1 runner runner       85 Dec 28 16:14 fr-v.txt
+-rw-r--r-- 1 runner runner       85 Dec 28 16:14 it-v.txt
+-rw-r--r-- 1 runner runner       85 Dec 28 16:14 pt-v.txt
