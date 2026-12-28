@@ -49,6 +49,39 @@ const STEPS: readonly (readonly [number, number, number][])[] = [
   [[5, 5, 6], [6, 6, 6], [5, 6, 6], [6, 6, 7], [5, 5, 5], [6, 6, 6], [6, 6, 7], [7, 7, 7]],
 ];
 
+/** 4.0.1: the cut of the crystal of a level (four cuts; with the eight colours, thirty-two levels before one comes back). */
+export const gemCutOf = (n: number): number => (n - 1 + Math.floor((n - 1) / GEMS.length)) % 4;
+
+// 4.0.2: the four cuts as small drawings (16 x 22): the whole stone, its bright side, its dark side
+const CUT_ICONS: readonly (readonly [string, string, string])[] = [
+  ['8,0 15,6 15,16 8,22 1,16 1,6', '8,0 1,6 1,16 8,11', '8,22 15,16 15,6 8,11'],
+  ['8,1 15.5,11 8,21 0.5,11', '8,1 0.5,11 8,11', '8,21 15.5,11 8,11'],
+  ['8,0 13.5,5 13.5,17 8,22 2.5,17 2.5,5', '8,0 2.5,5 2.5,17 8,11', '8,22 13.5,17 13.5,5 8,11'],
+  ['8,3 14.5,6.5 15.5,11 14.5,15.5 8,19 1.5,15.5 0.5,11 1.5,6.5', '8,3 1.5,6.5 0.5,11 8,11', '8,19 14.5,15.5 15.5,11 8,11'],
+];
+/** How many different crystals there are. */
+export const GEM_KINDS = GEMS.length * CUT_ICONS.length;
+
+/**
+ * 4.0.2: the crystals the player has freed, as a small row: the eight of the set he is in, the freed ones in their
+ * colour and cut, the others as outlines, and how many he has. `fresh`: the last one has just been freed (it pops).
+ * (A reviewer: « the reward of the plain style is sparse »: now every ball adds a stone to a collection one can see.)
+ */
+export function gemRowHtml(won: number, fresh = false): string {
+  const have = Math.max(0, Math.floor(won));
+  const base = Math.floor(Math.max(0, have - 1) / GEMS.length) * GEMS.length;
+  let row = '';
+  for (let n = base + 1; n <= base + GEMS.length; n++) {
+    const [all, light, dark] = CUT_ICONS[gemCutOf(n)];
+    const got = n <= have;
+    const c = GEMS[(n - 1) % GEMS.length];
+    row += got
+      ? `<svg class="gem got${fresh && n === have ? ' new' : ''}" style="--c:${c}" viewBox="0 0 16 22" aria-hidden="true"><polygon points="${all}" fill="${c}"/><polygon points="${light}" fill="rgba(255,255,255,0.42)"/><polygon points="${dark}" fill="rgba(6,10,40,0.3)"/></svg>`
+      : `<svg class="gem" viewBox="0 0 16 22" aria-hidden="true"><polygon points="${all}" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>`;
+  }
+  return `<span class="gem-row" role="img" aria-label="${have}">${row}<b dir="ltr">${have <= GEM_KINDS ? `${have}/${GEM_KINDS}` : have}</b></span>`;
+}
+
 /** A number that looks thrown, always the same for the same inputs. */
 function mix(a: number, b: number): number {
   let x = (Math.imul(a, 0x9e3779b1) ^ Math.imul(b + 0x7f4a7c15, 0x85ebca6b)) >>> 0;

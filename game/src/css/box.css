@@ -1807,3 +1807,73 @@ html[data-calm='1'] .backdrop .bd-dof {
 #strip.telling .st-stars + small span {
   display: none;
 }
+
+/* 4.0.2: the crystals of the plain look as a collection one can see: a row of eight small stones and their count */
+.gem-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.gem-row .gem {
+  width: 16px;
+  height: 22px;
+  flex: none;
+  overflow: visible;
+}
+.gem-row .gem.got {
+  filter: drop-shadow(0 0 4px var(--c));
+}
+.gem-row b {
+  margin-inline-start: 5px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #e8c46e;
+  font-variant-numeric: tabular-nums;
+}
+.gem-row .gem.new {
+  animation: gem-in 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) 0.25s both;
+}
+@keyframes gem-in {
+  0% { transform: scale(0) rotate(-30deg); filter: drop-shadow(0 0 0 var(--c)); }
+  60% { transform: scale(1.7) rotate(6deg); filter: drop-shadow(0 0 12px var(--c)); }
+  100% { transform: none; filter: drop-shadow(0 0 4px var(--c)); }
+}
+/* ... on the screen of a freed crystal, above the button */
+.box-gems {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 98px);
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+.box-gems.on {
+  opacity: 1;
+  transform: none;
+}
+.box-gems .gem-row {
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(10, 11, 20, 0.55);
+  border: 1px solid rgba(232, 196, 110, 0.28);
+}
+.box-gems:not(.on) .gem.new {
+  animation: none;
+}
+/* ... and on the home screen of the plain 3D, between the title and « Play » */
+.hero-gems {
+  display: flex;
+  justify-content: center;
+  margin: 2px 0 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem-row .gem.new { animation: none; }
+  .box-gems { transition: none; }
+}
+html[data-calm='1'] .gem-row .gem.new { animation: none; }

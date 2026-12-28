@@ -6,7 +6,7 @@ import { BoxScreen } from './box-ui';
 import { adsMayWake } from './flow';
 import type { Riddle } from './box-ui';
 import { t } from './i18n';
-import { GEMS, STONES, keepAt, keptOf, level3 } from './journey3';
+import { GEMS, STONES, keepAt, keptOf, level3, gemCutOf } from './journey3';
 import type { Style3 } from './journey3';
 import type { Native } from './native';
 import type { Store } from './store';
@@ -70,7 +70,8 @@ export class Mode3 {
       early: style === 'family' && l.n <= 3,
       // (eight colours, four cuts: thirty-two levels before one comes back)
       gem: style === 'pure' ? GEMS[(l.n - 1) % GEMS.length] : undefined,
-      gemCut: (l.n - 1 + Math.floor((l.n - 1) / GEMS.length)) % 4,
+      gemCut: gemCutOf(l.n),
+      n: l.n,
     };
     this.close(false);
     this.d.quiet(true);

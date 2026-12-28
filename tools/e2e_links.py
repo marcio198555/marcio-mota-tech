@@ -472,7 +472,7 @@ def part_links(browser):
     check(ev("Object.keys(localStorage).join()") in ('', 'fletch.save.v1'), 'nothing else is stored')
     page.reload()
     page.wait_for_timeout(500)
-    check((v.board() or {}).get('kind') == 'picture' and v.board()['n'] == 1, 'a refresh opens the game (for somebody new: the heart), not the challenge again')
+    check((v.board() or {}).get('kind') == 'level' and v.board()['n'] == 1, 'a refresh opens the game (for somebody new: level 1), not the challenge again')
     today = ev('__g.today()')
     for query, want, label in (
         (f'c=D{today}-3-60', {'kind': 'daily', 'day': today - 1, 'stars': 3, 'secs': 60, 'trial': False}, "yesterday's daily challenge"),
@@ -516,7 +516,7 @@ def part_links(browser):
     check('Keep playing' in v.sheet(), 'and the player is invited to go on')
     page.locator('#sheet .mbtn', has_text='Keep playing').click()
     page.wait_for_timeout(700)
-    check(v.board() and v.board()['kind'] == 'picture' and v.board()['n'] == 1, 'the game goes on with the heart, the first board of all')
+    check(v.board() and v.board()['kind'] == 'level' and v.board()['n'] == 1, 'the game goes on with level 1, the first board of all')
     check(ev('__g.store.data.level') == 1 and '37' not in ev('JSON.stringify(__g.store.data.stars)'), "a friend's level further on is not counted as reached")
     v.close()
 
@@ -614,7 +614,7 @@ def part_web(browser):
     v = Visitor(browser)
     page, ev = v.page, v.ev
     v.play()
-    check((v.board() or {}).get('kind') == 'picture' and v.board()['n'] == 1, 'a first visit without a link starts on the heart')
+    check((v.board() or {}).get('kind') == 'level' and v.board()['n'] == 1, 'a first visit without a link starts on level 1')
     ev('__g.showHome()')
     page.wait_for_timeout(200)
     link = page.locator('.w-app')

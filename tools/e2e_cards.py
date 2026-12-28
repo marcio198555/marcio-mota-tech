@@ -215,7 +215,7 @@ def friend(browser):
     check('さくら' in p.inner_text('.c-say b') and p.locator('.c-app').count() == 0, 'calm, inside Instagram on an iPhone: the end, no link to Google Play')
     p.tap('#c-play')
     p.wait_for_selector('#hud-top:not(.hidden)')
-    check(p.evaluate('__g.play && __g.play.kind') == 'picture', 'play Fletch: the first board')
+    check(p.evaluate('__g.play && __g.play.kind + __g.play.n') == 'level1', 'play Fletch: the first board (4.0.2: level 1)')
     f.close('Japanese')
     f = Phone(browser)
     for bad in ('', 'xxxx', lea[:-3], lea[:5] + 'A' + lea[6:], moved[::-1]):

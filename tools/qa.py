@@ -63,7 +63,8 @@ def main():
                     for b in ev(OVERFLOW):
                         problems.append(f'{lang} {w}x{h} [{name}] {b}')
 
-                check('first launch')  # 3.0: a new player starts on the heart
+                check('first launch')  # 4.0.2: a new player starts on level 1
+                ev("__g.begin('picture', 1, 0)"); check('the heart')  # (the first picture: it came first from 3.0 to 4.0.1)
                 ev("__g.showHome()"); check('home of a new player')
                 for lv in (4, 6, 30):
                     ev("n => __g.setSave({ level: n, pics: n > 6 ? { 1: 3, 2: 2 } : {} })", lv); check('home at level %d' % lv)

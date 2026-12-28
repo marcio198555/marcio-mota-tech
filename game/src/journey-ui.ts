@@ -1,7 +1,7 @@
 // 2.0: Markup of the journey screens (world map, world levels, home hero card,
 // missions panel). Pure functions: they return HTML text, ui.ts puts it on screen.
 
-import { level3 } from './journey3';
+import { level3, gemRowHtml } from './journey3';
 import { ltr, t } from './i18n';
 import { ICON, SIGN } from './icons';
 import { claimable, done, finished, MISSION_EMOJI } from './missions';
@@ -77,6 +77,7 @@ export function heroHtml(s: Save): string {
     const stars = Object.values(way.stars).reduce((a, b) => a + b, 0);
     return `<div class="hero hero3 ${style}">
   <div class="hero-top"><span class="w-txt"><small>${esc(t('mode.3d'))}</small><b>${esc(t('mode.' + style))}</b></span><span class="hero-count">★ ${stars}</span></div>
+  ${style === 'pure' ? `<div class="hero-gems">${gemRowHtml(way.level - 1)}</div>` : ''}
   <button id="a-play" class="cta">${ICON.play}<span><b>${esc(t('home.play'))}</b><small>${esc(t('home.level', { n: l.n }))} · ${esc(t('hard.' + l.hard))}</small></span></button>
 </div>`;
   }

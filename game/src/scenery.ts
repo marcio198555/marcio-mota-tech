@@ -2,7 +2,7 @@
 // files next to the page (assets/worlds/<id>.webp, <id>-day.webp for the light theme), loaded when a world
 // is shown; without them its colours stay.
 
-import { still2d } from './back'; // 3.0.1
+import { still2d, whenBack } from './back'; // 3.0.1
 import { deepen, flatten } from './deep'; // 3.0
 import { FINE } from './films-list';
 import { lite } from './lite';
@@ -132,12 +132,26 @@ export function calmScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
     c.width = 108;
     c.height = 216;
     veil.before(c);
+    // After an ad a phone may have emptied it (seen in the test of the way back: the land stood sharp behind the board
+    // again): it is painted once more when the game is shown again, and when the browser gives its memory back.
+    const canvas = c;
+    const again = (): void => {
+      const url = canvas.dataset.url;
+      if (url && canvas.isConnected) paintCalm(canvas, url, canvas.dataset.mode === 'light' ? 'light' : 'dark');
+    };
+    canvas.addEventListener('contextrestored', again);
+    whenBack(again);
   }
   const url = `assets/worlds/${id}${mode === 'light' ? '-day' : ''}.webp`;
   if (c.dataset.url === url) return;
   c.dataset.url = url;
+  c.dataset.mode = mode;
   c.classList.remove('on');
-  const canvas = c;
+  paintCalm(c, url, mode);
+}
+
+/** Paints the land out of focus on its small canvas (again: over what is there, which stays shown meanwhile). */
+function paintCalm(canvas: HTMLCanvasElement, url: string, mode: 'dark' | 'light'): void {
   const big = new Image();
   big.decoding = 'async';
   big.onload = () => {
@@ -151,6 +165,7 @@ export function calmScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
     if (!m || !g) return;
     m.imageSmoothingQuality = g.imageSmoothingQuality = 'high';
     m.drawImage(big, 0, 0, 324, 648);
+    if ('filter' in g) g.filter = 'none';
     g.clearRect(0, 0, canvas.width, canvas.height);
     if ('filter' in g) g.filter = mode === 'light' ? 'blur(1.5px) saturate(0.9)' : 'blur(1.5px) saturate(0.84) brightness(0.8)';
     g.drawImage(mid, -3, -3, canvas.width + 6, canvas.height + 6);

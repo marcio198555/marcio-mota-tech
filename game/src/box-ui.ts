@@ -2,6 +2,7 @@
 // to choose from, and the end.
 
 import type { Sfx } from './audio';
+import { gemRowHtml } from './journey3';
 import type { BoxShape } from './box';
 import { BoxPlay } from './box-play';
 import { throatOf } from './clayvoice';
@@ -42,6 +43,8 @@ export interface Riddle {
   /** 4.0.1, plain look: the colour of the crystal inside and its cut (every level frees another one). */
   gem?: string;
   gemCut?: number;
+  /** 4.0.2: the number of the level (plain look: the crystal it frees is the n-th of the collection). */
+  n?: number;
   /** 4.0.1: the hard boards of the family look: three blocked arrows cost a star. */
   strict?: boolean;
   /** 4.0.1 (second round): so many blocked arrows cost a star (0: none do). Instead of `strict`. */
@@ -482,6 +485,13 @@ export class BoxScreen {
       if (this.riddle.gem) shine.style.setProperty('--gem', this.riddle.gem);
       for (let i = 0; i < 8; i++) shine.append(el('i', ''));
       this.root.append(shine);
+      // 4.0.2: the stone joins the others: the row of his crystals, the new one popping in
+      if (this.riddle.n) {
+        const gems = el('div', 'box-gems');
+        gems.innerHTML = gemRowHtml(this.riddle.n, true);
+        this.root.append(gems);
+        window.setTimeout(() => !this.gone && gems.classList.add('on'), 1500);
+      }
     }
     this.hooks.haptic('win');
     if (!pure) this.sfx.box.close(0.25, throatOf(this.riddle.key)); // (the plain look has its own closing chord)
