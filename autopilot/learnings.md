@@ -1037,3 +1037,9 @@ Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer »
 - `vidiq_social_account_list` : `connectionActive: false`, `canPublish: false` (proposition de reconnexion). Aucune entrée tentée, aucune passée en « erreur ». Message et notification envoyés à Marcio : reconnecter Instagram dans vidIQ. Aucun chiffre disponible.
 - File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Rappel : sujets « pour Noël » et prix du 14 au 16.12 ; au retour de l'accès, les refaire avant de les publier.
 - Dépôt : `git fetch --depth=1` de la branche seule a pris moins d'une minute.
+
+## 28.12.2026 (tâche de 10 h 19, lundi) — accès Instagram toujours expiré : rien publié ; pas de bilan chiffré
+- `vidiq_social_account_list` : `connectionActive: false`, `canPublish: false` (proposition de reconnexion) ; `vidiq_instagram_my_post_analytics` (7 jours) : accès expiré ou retiré. Aucune entrée tentée, aucune passée en « erreur ». Message et notification envoyés à Marcio : reconnecter Instagram dans vidIQ.
+- **Chiffres de la semaine : non disponibles, aucun inventé.** Aucun Reel de la file publié depuis le 13.12, donc aucun Reel d'essai neuf sur les 7 derniers jours. Comparaison recette 2 contre recette 1 : toujours celle du 07.12 (137 contre 271 vues de médiane ; recette 2 arrêtée). Jugement de la recette 4 encore reporté (4 Reels publiés seulement). Rien changé.
+- **Outils (recherche hebdomadaire)** : SearchSkills : rien. SearchMcpRegistry : rien de neuf (VideoDB et Windsor.ai for Social Media déjà vus, pas installés ; gratuité non vérifiée). Rien d'installé.
+- File : 6 en attente (day136 à day141) → pas de nouvelle vidéo (seuil : moins de 6). Ces 6 vidéos parlent de Noël et ont des prix du 14 au 16.12 : au retour de l'accès, les refaire avant de publier.
