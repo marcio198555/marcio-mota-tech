@@ -17,7 +17,9 @@ export const PALETTES: readonly Palette[] = [
     id: 'classic',
     need: 0,
     dark: ['#58C4FF', '#FFD166', '#FF6B8B', '#5FE3A1'],
-    light: ['#1273C4', '#B87400', '#D42F5C', '#0B8F62'],
+    // 4.0.2: (was #B87400, the dark amber of the yellow) by day the second colour is a bright orange: on the white
+    // glass the amber read as brown (« muddy », a reviewer; the first screen of a new player has two such arrows)
+    light: ['#1273C4', '#E8640A', '#D42F5C', '#0B8F62'],
   },
   {
     id: 'ocean',

@@ -1932,3 +1932,9 @@ html[data-calm='1'] .gem-row .gem.new { animation: none; }
   background: rgba(16, 20, 52, 0.62);
   border-color: rgba(255, 255, 255, 0.22);
 }
+
+/* 4.0.2: the two halves of that row weigh the same in the plain style (one had a gold line, the other none: a reviewer) */
+:root[data-style='pure'] #scr-home .home .modebar .seg {
+  border: 1px solid rgba(232, 196, 110, 0.35);
+  background: rgba(12, 13, 24, 0.86);
+}

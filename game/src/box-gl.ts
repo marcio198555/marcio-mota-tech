@@ -60,6 +60,7 @@ uniform vec3 uColor;
 uniform vec4 uClayM;      // roughness, mirror at right angles, roughness and strength of the varnish
 uniform vec4 uNow;        // flash (white), flash (red), 1 = off the box, strength of the dents
 uniform vec2 uStuff;      // 4.0: 1 = metal (its colour is the colour of its mirror); 1 = stone with veins
+uniform float uGap;       // 4.0.2: how dark the gap to a neighbour is (0.86 before)
 uniform sampler3D uDents;
 ${GLSL_ROOM}
 ${GLSL_SHINE}
@@ -76,7 +77,7 @@ void main() {
   float nv = clamp(dot(n, v), 0.02, 1.0);
   // dark in the gap to a neighbour that is still there
   float shut = 1.0 - textureLod(uHoles, vNext, 0.0).r;
-  float gap = 1.0 - vDeep * shut * (1.0 - uNow.z) * 0.86;
+  float gap = 1.0 - vDeep * shut * (1.0 - uNow.z) * uGap;
   vec3 alb = uColor;
   if (uStuff.y > 0.0) {
     // veins of marble: thin darker lines that wander through the stone, and soft clouds
@@ -679,8 +680,12 @@ export class BoxGL implements Guest {
     gl.enable(gl.CULL_FACE);
     const pure = this.pure;
     // clay with a thin varnish; or polished stone
-    if (pure) gl.uniform4f(u.uClayM, 0.36, 0.045, 0.1, 0.5);
+    // 4.0.2: the stone is less of a mirror (varnish 0.5 → 0.25, and a softer one: 0.1 → 0.16) and the gaps between the
+    // stones are a little darker (0.86 → 0.93): the gold arrows are what shines on a sculpture, and each stone reads as
+    // one piece (a reviewer: « reflective pieces compete with the directions »)
+    if (pure) gl.uniform4f(u.uClayM, 0.36, 0.045, 0.16, 0.25);
     else gl.uniform4f(u.uClayM, 0.5, 0.0336, 0.3, 0.1);
+    gl.uniform1f(u.uGap ?? null, pure ? 0.93 : 0.86);
     gl.uniform2f(u.uStuff ?? null, 0, pure ? 1 : 0);
     each(this.slabs, (i, q) => {
       gl.uniform4fv(u.uPart, q.m);
