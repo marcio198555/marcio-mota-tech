@@ -187,7 +187,8 @@ export class BoxScreen {
         this.sfx.knock();
         this.hooks.haptic('bump');
         // (second round) the blocked arrow that costs a star says so: « 5 blocked arrows », and the star jumps
-        const cost = !this.riddle.pure && !!this.worth && this.stars < before;
+        // (last round: also while the row of stars is not on the screen yet, on a hard egg: the star is lost all the same)
+        const cost = !this.riddle.pure && this.stars < before;
         this.say(cost ? `${t('pure.slips', { n: this.blocked })} : −1 ★` : t('box.blocked'));
         this.worthNow();
         this.mark();

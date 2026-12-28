@@ -213,25 +213,29 @@ g.js(SOLVE); g.wait(4000)
 check('it is never shown again', not g.js("() => !!document.querySelector('.modal:not(.hidden) #sheet .offer3d-art')"))
 check('(a) no errors', not g.errors, g.errors[:3]); g.close()
 
-# (a2) he leaves his first board and plays level 1 from the home screen: the board that comes back by itself is still
-#      « Fletch » in the meadow, not « Image 1 » in the painter's room
+# (a2) he leaves his first board (pause, home), chooses his style on the page that comes, and plays level 1 from the home
+#      screen: the board that comes back by itself is still « Fletch » in the meadow, not « Image 1 » in the painter's room
 g = Game(width=390, height=844)
 fresh(g)
-g.js("() => window.__g.showHome()"); g.wait(900)
-g.js("() => window.__g.begin('level', 1, 0)"); g.wait(700)
+g.page.tap('#b-pause'); g.wait(900)
+g.js("() => window.__g.back()"); g.wait(1200)
+st = first(g)
+check('first board left: the home screen, and the page of his style over it', st['cur'] == 'home' and st['lone'], st)
+g.js("() => document.querySelector('.mode-page:not(.gone) .mode-card').click()"); g.wait(1500)
+g.page.tap('#a-play'); g.wait(1200)
+st = first(g)
+check('« Play » gives level 1', st['kind'] == 'level' and st['n'] == 1 and st['style'] == 'family', st)
 g.js(SOLVE)
 for _ in range(60):
     st = first(g)
-    if st['kind'] == 'picture':
+    if st['kind'] == 'picture' or st['cur'] != 'game':
         break
-    if st['page']:
-        g.js("() => { const c = document.querySelector('.mode-page:not(.gone) .mode-card'); if (c) c.click(); }")
     g.wait(300)
-g.wait(700)
+g.wait(900)
 st = first(g)
 name = g.js("() => document.getElementById('h-name').textContent.trim()")
-check('first board left, level 1 won: it comes back by itself', st['kind'] == 'picture' and st['n'] == 1, st)
-check('and it is still called « Fletch », in the meadow', name == 'Fletch' and g.js("() => window.__g.play.firstEver === true"), name)
+check('level 1 won: his first board comes back by itself', st['kind'] == 'picture' and st['n'] == 1, st)
+check('and it is still called « Fletch », in the meadow', name == 'Fletch' and g.js("() => window.__g.play && window.__g.play.firstEver === true"), name)
 g.shot(OUT + 'first-back.png')
 check('(a2) no errors', not g.errors, g.errors[:3]); g.close()
 
