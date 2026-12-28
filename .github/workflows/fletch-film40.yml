@@ -1,0 +1,111 @@
+name: fletch-film40
+# The 4.0 trailer: its scenes, filmed picture by picture from the real game (tools/film/film40.py), one machine for each, then put
+# together with words and music (tools/film/compose40.py). tools/film/plan40.json: "scenes" to film (false: take those of the
+# branch "scenes_from"), "make" [language, shape]. Shapes: h = 3840 x 2160, v = 1440 x 2560. Results: branches
+# "fletch-scenes40-<run>" (scenes without words) and "fletch-film40-<run>" (finished films).
+on:
+  push:
+    branches: [fletch-film40]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      scenes: ${{ steps.p.outputs.scenes }}
+      any: ${{ steps.p.outputs.any }}
+      make: ${{ steps.p.outputs.make }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json
+          p = json.load(open('tools/film/plan40.json'))
+          print('scenes=' + json.dumps([dict(scene=x.rstrip('0123'), pick=x[-1] if x[-1].isdigit() else '0', shape=s, name=f'{x}-{s}') for x, s in p['scenes']] or [dict(scene='none', pick='0', shape='h', name='none')]))
+          print('any=' + str(bool(p['scenes'])).lower())
+          print('make=' + json.dumps([dict(lang=l, shape=s) for l, s in p['make']]))
+          P
+  scene:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools and game
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q playwright numpy
+          (cd game && npm ci --silent) && bash game/build.sh
+      - name: Film
+        env: { OUT: out, CHANNEL: chrome, SHARP: '4', PICK: "${{ matrix.pick }}" }
+        run: |
+          set -o pipefail
+          python3 tools/film/film40.py ${{ matrix.scene }} ${{ matrix.shape }} | tee log.txt
+          mkdir send && cp log.txt send/${{ matrix.name }}.txt && cp out/*.mp4 send/ && (cp out/*.wav send/ || true)
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.name }}", path: send, retention-days: 3, compression-level: 0 }
+  keep:
+    needs: scene
+    if: always() && needs.scene.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - name: Send the scenes
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p send; find got -type f -exec cp {} send/ \;
+          cd send && ls -la | tee LIST.txt
+          git init -q -b "fletch-scenes40-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "Scenes of the 4.0 trailer, run ${{ github.run_number }}" && git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD
+  make:
+    needs: [plan, scene, keep]
+    if: always() && needs.plan.outputs.make != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.make) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools and scenes
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-core >/dev/null
+          pip install -q playwright numpy opencv-python-headless
+          from=$(python3 -c "import json; print(json.load(open('tools/film/plan40.json')).get('scenes_from') or 'fletch-scenes40-${{ github.run_number }}')")
+          mkdir -p out && git fetch -q --depth 1 origin "$from" && git archive FETCH_HEAD | tar -x -C out
+      - name: Put together
+        env: { OUT: out, CHANNEL: chrome, SHARP: '4' }
+        run: |
+          set -o pipefail
+          mkdir send && python3 tools/film/compose40.py ${{ matrix.shape }} ${{ matrix.lang }} send/fletch-4-${{ matrix.lang }}-${{ matrix.shape }}.mp4 | tee send/${{ matrix.lang }}-${{ matrix.shape }}.txt
+          ffmpeg -v error -y -i send/fletch-4-${{ matrix.lang }}-${{ matrix.shape }}.mp4 -vf "fps=1.2,scale=${{ matrix.shape == 'h' && '480' || '240' }}:-2,tile=${{ matrix.shape == 'h' && '6x8' || '12x4' }}" -frames:v 1 -q:v 3 send/fletch-4-${{ matrix.lang }}-${{ matrix.shape }}.jpg
+      - uses: actions/upload-artifact@v7
+        with: { name: "film-${{ matrix.lang }}-${{ matrix.shape }}", path: send, retention-days: 3, compression-level: 0 }
+  collect:
+    needs: make
+    if: always() && needs.make.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got, pattern: film-* }
+      - name: Send the films
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p send; find got -type f -exec cp {} send/ \;
+          cd send && find . -size +99M -print -exec split -b 95M {} {}.part \; -delete; ls -la | tee LIST.txt
+          git init -q -b "fletch-film40-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "The 4.0 trailer, run ${{ github.run_number }}" && git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD

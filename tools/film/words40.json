@@ -1,0 +1,632 @@
+{
+ "en": {
+  "egg": [
+   "Turn the egg:",
+   "who’s inside?"
+  ],
+  "ball": [
+   "Free the crystal",
+   "in 3D"
+  ],
+  "flat": [
+   "400+ levels",
+   "in 20 worlds"
+  ],
+  "hard": [
+   "Pick your",
+   "difficulty"
+  ],
+  "choir": [
+   "60 toys that",
+   "dance and sing"
+  ],
+  "pills": [
+   "Easy",
+   "Medium",
+   "Hard",
+   "Expert"
+  ],
+  "free": "Free on Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "fr": {
+  "egg": [
+   "Tourne l’œuf :",
+   "qui est dedans ?"
+  ],
+  "ball": [
+   "Libère le cristal",
+   "en 3D"
+  ],
+  "flat": [
+   "Plus de 400 niveaux,",
+   "20 mondes"
+  ],
+  "hard": [
+   "Choisis ta",
+   "difficulté"
+  ],
+  "choir": [
+   "60 jouets qui",
+   "dansent et chantent"
+  ],
+  "pills": [
+   "Facile",
+   "Moyen",
+   "Difficile",
+   "Expert"
+  ],
+  "free": "Gratuite sur Google Play",
+  "sub": "Puzzle de flèches"
+ },
+ "pt": {
+  "egg": [
+   "Roda o ovo:",
+   "quem está dentro?"
+  ],
+  "ball": [
+   "Liberta o cristal",
+   "em 3D"
+  ],
+  "flat": [
+   "Mais de 400 níveis,",
+   "20 mundos"
+  ],
+  "hard": [
+   "Escolhe a",
+   "dificuldade"
+  ],
+  "choir": [
+   "60 brinquedos que",
+   "dançam e cantam"
+  ],
+  "pills": [
+   "Fácil",
+   "Médio",
+   "Difícil",
+   "Perito"
+  ],
+  "free": "Grátis no Google Play",
+  "sub": "Puzzle de setas"
+ },
+ "es": {
+  "egg": [
+   "Gira el huevo:",
+   "¿quién está dentro?"
+  ],
+  "ball": [
+   "Libera el cristal",
+   "en 3D"
+  ],
+  "flat": [
+   "Más de 400 niveles,",
+   "20 mundos"
+  ],
+  "hard": [
+   "Elige la",
+   "dificultad"
+  ],
+  "choir": [
+   "60 juguetes que",
+   "bailan y cantan"
+  ],
+  "pills": [
+   "Fácil",
+   "Medio",
+   "Difícil",
+   "Experto"
+  ],
+  "free": "Gratis en Google Play",
+  "sub": "Puzle de flechas"
+ },
+ "de": {
+  "egg": [
+   "Dreh das Ei:",
+   "Wer ist drin?"
+  ],
+  "ball": [
+   "Befreie den Kristall",
+   "in 3D"
+  ],
+  "flat": [
+   "Über 400 Level",
+   "in 20 Welten"
+  ],
+  "hard": [
+   "Wähle die",
+   "Schwierigkeit"
+  ],
+  "choir": [
+   "60 Spielzeuge",
+   "tanzen und singen"
+  ],
+  "pills": [
+   "Leicht",
+   "Mittel",
+   "Schwer",
+   "Experte"
+  ],
+  "free": "Kostenlos bei Google Play",
+  "sub": "Pfeil-Puzzle"
+ },
+ "it": {
+  "egg": [
+   "Gira l’uovo:",
+   "chi c’è dentro?"
+  ],
+  "ball": [
+   "Libera il cristallo",
+   "in 3D"
+  ],
+  "flat": [
+   "Oltre 400 livelli",
+   "in 20 mondi"
+  ],
+  "hard": [
+   "Scegli la",
+   "difficoltà"
+  ],
+  "choir": [
+   "60 giocattoli che",
+   "ballano e cantano"
+  ],
+  "pills": [
+   "Facile",
+   "Medio",
+   "Difficile",
+   "Esperto"
+  ],
+  "free": "Gratis su Google Play",
+  "sub": "Puzzle di frecce"
+ },
+ "nl": {
+  "egg": [
+   "Draai het ei:",
+   "wie zit erin?"
+  ],
+  "ball": [
+   "Bevrijd het kristal",
+   "in 3D"
+  ],
+  "flat": [
+   "Meer dan 400 levels",
+   "in 20 werelden"
+  ],
+  "hard": [
+   "Kies je",
+   "niveau"
+  ],
+  "choir": [
+   "60 speeltjes die",
+   "dansen en zingen"
+  ],
+  "pills": [
+   "Makkelijk",
+   "Normaal",
+   "Moeilijk",
+   "Expert"
+  ],
+  "free": "Gratis in Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "pl": {
+  "egg": [
+   "Obróć jajko:",
+   "kto jest w środku?"
+  ],
+  "ball": [
+   "Uwolnij kryształ",
+   "w 3D"
+  ],
+  "flat": [
+   "Ponad 400 poziomów",
+   "w 20 światach"
+  ],
+  "hard": [
+   "Wybierz poziom",
+   "trudności"
+  ],
+  "choir": [
+   "60 zabawek, które",
+   "tańczą i śpiewają"
+  ],
+  "pills": [
+   "Łatwy",
+   "Średni",
+   "Trudny",
+   "Ekspert"
+  ],
+  "free": "Za darmo w Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "ru": {
+  "egg": [
+   "Поверни яйцо:",
+   "кто внутри?"
+  ],
+  "ball": [
+   "Освободи кристалл",
+   "в 3D"
+  ],
+  "flat": [
+   "20 миров,",
+   "больше 400 уровней"
+  ],
+  "hard": [
+   "Выбери",
+   "сложность"
+  ],
+  "choir": [
+   "60 игрушек",
+   "поют и танцуют"
+  ],
+  "pills": [
+   "Легко",
+   "Средне",
+   "Сложно",
+   "Эксперт"
+  ],
+  "free": "Бесплатно в Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "uk": {
+  "egg": [
+   "Поверни яйце:",
+   "хто всередині?"
+  ],
+  "ball": [
+   "Звільни кристал",
+   "у 3D"
+  ],
+  "flat": [
+   "20 світів,",
+   "понад 400 рівнів"
+  ],
+  "hard": [
+   "Обери",
+   "складність"
+  ],
+  "choir": [
+   "60 іграшок",
+   "співають і танцюють"
+  ],
+  "pills": [
+   "Легко",
+   "Середньо",
+   "Складно",
+   "Експерт"
+  ],
+  "free": "Безкоштовно в Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "tr": {
+  "egg": [
+   "Yumurtayı çevir:",
+   "içinde kim var?"
+  ],
+  "ball": [
+   "3D kristali",
+   "serbest bırak"
+  ],
+  "flat": [
+   "20 dünyada",
+   "400'den fazla bölüm"
+  ],
+  "hard": [
+   "Zorluğu",
+   "sen seç"
+  ],
+  "choir": [
+   "Dans edip şarkı",
+   "söyleyen 60 oyuncak"
+  ],
+  "pills": [
+   "Kolay",
+   "Orta",
+   "Zor",
+   "Uzman"
+  ],
+  "free": "Google Play'de ücretsiz",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "id": {
+  "egg": [
+   "Putar telurnya:",
+   "siapa di dalam?"
+  ],
+  "ball": [
+   "Bebaskan kristal",
+   "dalam 3D"
+  ],
+  "flat": [
+   "400+ level",
+   "di 20 dunia"
+  ],
+  "hard": [
+   "Pilih tingkat",
+   "kesulitan"
+  ],
+  "choir": [
+   "60 mainan yang",
+   "menari dan bernyanyi"
+  ],
+  "pills": [
+   "Mudah",
+   "Sedang",
+   "Sulit",
+   "Ahli"
+  ],
+  "free": "Gratis di Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "vi": {
+  "egg": [
+   "Xoay quả trứng:",
+   "ai ở bên trong?"
+  ],
+  "ball": [
+   "Giải thoát pha lê",
+   "trong 3D"
+  ],
+  "flat": [
+   "Hơn 400 màn",
+   "ở 20 vùng đất"
+  ],
+  "hard": [
+   "Chọn",
+   "độ khó"
+  ],
+  "choir": [
+   "60 món đồ chơi",
+   "biết nhảy và hát"
+  ],
+  "pills": [
+   "Dễ",
+   "Vừa",
+   "Khó",
+   "Cao thủ"
+  ],
+  "free": "Miễn phí trên Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "th": {
+  "egg": [
+   "หมุนไข่",
+   "ใครอยู่ข้างใน?"
+  ],
+  "ball": [
+   "ปลดปล่อยคริสตัล",
+   "แบบ 3D"
+  ],
+  "flat": [
+   "20 โลก",
+   "กว่า 400 ด่าน"
+  ],
+  "hard": [
+   "เลือก",
+   "ระดับความยาก"
+  ],
+  "choir": [
+   "60 ของเล่น",
+   "เต้นและร้องเพลง"
+  ],
+  "pills": [
+   "ง่าย",
+   "ปานกลาง",
+   "ยาก",
+   "เซียน"
+  ],
+  "free": "ฟรีบน Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "hi": {
+  "egg": [
+   "अंडा घुमाओ:",
+   "अंदर कौन है?"
+  ],
+  "ball": [
+   "3D में क्रिस्टल",
+   "आज़ाद करो"
+  ],
+  "flat": [
+   "20 दुनिया,",
+   "400+ लेवल"
+  ],
+  "hard": [
+   "कठिनाई",
+   "खुद चुनो"
+  ],
+  "choir": [
+   "60 खिलौने जो",
+   "नाचते-गाते हैं"
+  ],
+  "pills": [
+   "आसान",
+   "मध्यम",
+   "कठिन",
+   "एक्सपर्ट"
+  ],
+  "free": "Google Play पर मुफ़्त",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "ar": {
+  "egg": [
+   "أدِر البيضة:",
+   "من بداخلها؟"
+  ],
+  "ball": [
+   "حرِّر البلّورة",
+   "بتقنية 3D"
+  ],
+  "flat": [
+   "أكثر من 400 مستوى",
+   "في 20 عالمًا"
+  ],
+  "hard": [
+   "اختر",
+   "مستوى الصعوبة"
+  ],
+  "choir": [
+   "60 لعبة",
+   "ترقص وتغني"
+  ],
+  "pills": [
+   "سهل",
+   "متوسط",
+   "صعب",
+   "خبير"
+  ],
+  "free": "مجاني على Google Play",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "ko": {
+  "egg": [
+   "알을 돌려 봐요",
+   "안에 누가 있을까요?"
+  ],
+  "ball": [
+   "3D 크리스털을",
+   "꺼내 보세요"
+  ],
+  "flat": [
+   "20개 월드",
+   "400개 이상의 레벨"
+  ],
+  "hard": [
+   "난이도를",
+   "골라 보세요"
+  ],
+  "choir": [
+   "춤추고 노래하는",
+   "장난감 60개"
+  ],
+  "pills": [
+   "쉬움",
+   "보통",
+   "어려움",
+   "전문가"
+  ],
+  "free": "Google Play에서 무료",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "ja": {
+  "egg": [
+   "タマゴを回そう",
+   "中にいるのはだれ？"
+  ],
+  "ball": [
+   "3Dで",
+   "クリスタルを解放"
+  ],
+  "flat": [
+   "20のワールド",
+   "400以上のステージ"
+  ],
+  "hard": [
+   "難易度を",
+   "選べる"
+  ],
+  "choir": [
+   "歌って踊る",
+   "おもちゃ60種類"
+  ],
+  "pills": [
+   "初級",
+   "中級",
+   "上級",
+   "達人"
+  ],
+  "free": "Google Playで無料",
+  "sub": "矢印パズル"
+ },
+ "zh-cn": {
+  "egg": [
+   "转动彩蛋",
+   "里面是谁？"
+  ],
+  "ball": [
+   "3D 模式",
+   "解放水晶"
+  ],
+  "flat": [
+   "20个世界",
+   "400多个关卡"
+  ],
+  "hard": [
+   "四种难度",
+   "任你选"
+  ],
+  "choir": [
+   "60 个玩具",
+   "能歌善舞"
+  ],
+  "pills": [
+   "简单",
+   "普通",
+   "困难",
+   "专家"
+  ],
+  "free": "Google Play 免费下载",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "zh-tw": {
+  "egg": [
+   "轉動彩蛋",
+   "裡面是誰？"
+  ],
+  "ball": [
+   "3D 模式",
+   "解放水晶"
+  ],
+  "flat": [
+   "20 個世界",
+   "400 多個關卡"
+  ],
+  "hard": [
+   "四種難度",
+   "任你選"
+  ],
+  "choir": [
+   "60 個玩具",
+   "能歌善舞"
+  ],
+  "pills": [
+   "簡單",
+   "普通",
+   "困難",
+   "專家"
+  ],
+  "free": "Google Play 免費下載",
+  "sub": "Arrow Escape Puzzle"
+ },
+ "pt-br": {
+  "egg": [
+   "Gire o ovo:",
+   "quem está dentro?"
+  ],
+  "ball": [
+   "Liberte o cristal",
+   "em 3D"
+  ],
+  "flat": [
+   "Mais de 400 níveis,",
+   "20 mundos"
+  ],
+  "hard": [
+   "Escolha a",
+   "dificuldade"
+  ],
+  "choir": [
+   "60 brinquedos que",
+   "dançam e cantam"
+  ],
+  "pills": [
+   "Fácil",
+   "Médio",
+   "Difícil",
+   "Perito"
+  ],
+  "free": "Grátis no Google Play",
+  "sub": "Puzzle de setas"
+ }
+}
