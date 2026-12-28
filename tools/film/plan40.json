@@ -1,1 +1,30 @@
-{"scenes": [], "scenes_from": "fletch-scenes40-1", "make": [["en", "h"], ["fr", "h"], ["pt", "h"], ["es", "h"], ["de", "h"]]}
+{
+ "scenes": [],
+ "scenes_from": "fletch-scenes40-5",
+ "make": [
+  [
+   "fr",
+   "v"
+  ],
+  [
+   "pt",
+   "v"
+  ],
+  [
+   "en",
+   "v"
+  ],
+  [
+   "es",
+   "v"
+  ],
+  [
+   "de",
+   "v"
+  ],
+  [
+   "it",
+   "v"
+  ]
+ ]
+}

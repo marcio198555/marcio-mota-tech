@@ -1,16 +1,5 @@
 {
-"film": [
-"fr-lion",
-"fr-panda",
-"fr-fox",
-"fr-cat",
-"fr-penguin",
-"fr-bee",
-"pt-lion",
-"pt-panda",
-"pt-fox",
-"pt-penguin"
-],
+"film": ["egg-lion", "egg-panda", "egg-fox", "egg-penguin", "egg-bee", "egg-cat", "egg-sweet", "egg-rocket", "fr-lion", "fr-panda", "fr-fox", "fr-cat", "fr-penguin", "fr-bee", "pt-lion", "pt-panda", "pt-fox", "pt-penguin"],
 "videos": [
 {
 "id": "egg-lion",

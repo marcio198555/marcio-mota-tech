@@ -16,11 +16,11 @@ class S(http.server.SimpleHTTPRequestHandler):
         return f'{HERE}/fonts/{p[7:]}' if p.startswith('/fonts/') else f'{HERE}/{p[6:]}' if p.startswith('/film/') else super().translate_path(path)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=DIST)); BASE = f'http://127.0.0.1:{srv.server_address[1]}'; threading.Thread(target=srv.serve_forever, daemon=True).start()
 CSS = """.box-top,.box-count,.box-bulb,.box-back,.box-gems,.box-name.next,.box-name.back{display:none !important}
-.box-names{bottom:106px !important}.box-names .box-name{transition:none !important;min-height:66px !important}.box-names .box-name.big{font-size:20px !important;white-space:nowrap}
+.box-names{bottom:106px !important}.box-names .box-name{transition:none !important;min-height:66px !important;padding-left:6px !important;padding-right:6px !important;font-family:Baloo !important;font-weight:800 !important;line-height:1.02 !important}
 #ov .cap{top:26px !important}#ov .cap span{white-space:nowrap}#ov .cap .no{font-size:.82em}
 #ov .rbar{position:absolute;left:62px;right:62px;top:118px;height:9px;border-radius:9px;background:rgba(18,23,74,.45);overflow:hidden;z-index:1}#ov .rbar i{display:block;height:100%;border-radius:9px;background:#ffd23f;transform-origin:0 50%}
 #ov .last{position:absolute;inset:0;background:#8fd8ee center/cover}"""
-if not GUESS: CSS += """#ov .cap{top:44px !important;font-weight:700}#ov .cap span{-webkit-text-stroke:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8)) drop-shadow(0 0 18px rgba(120,190,255,.45));letter-spacing:0}#ov .cap span+span{color:#f6ce74}#ov .dot,#ov .ring{border-color:#f6ce74}#ov .dot{background:rgba(246,206,116,.28)}"""
+if not GUESS: CSS += """#ov .cap{top:44px !important;font-weight:700}#ov .cap span{-webkit-text-stroke:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8)) drop-shadow(0 0 18px rgba(120,190,255,.45));letter-spacing:0}#ov .cap span+span{color:#f6ce74}#ov .dot,#ov .ring{border-color:#f6ce74}#ov .dot{background:rgba(246,206,116,.28)}#ov .flash{background:#000}"""
 P = '__g.mode3.page.play'
 # what a player would take off to look inside: the arrows in front of the window he opens, and before them those in their way
 PLAN = """(n) => { const p = """ + P + """, b = p.board, mid = p.box.mid, r = Math.max(...mid.map((m) => Math.hypot(m[0], m[2]))), order = [];
@@ -29,6 +29,11 @@ PLAN = """(n) => { const p = """ + P + """, b = p.board, mid = p.box.mid, r = Ma
   for (const q of want) { if (order.length >= n) break; if (!b.gone[q.i]) clear(q.i, new Set()); }
   return order; }"""
 ease = lambda u: u * u * (3 - 2 * u)
+veil = lambda s: max(0, .85 - s * 3.2) if GUESS else 1 - ease(min(1, s / .45))  # a new scene: a flash in the meadow, up from the dark for the stones
+# the names on the cards: as large as the card allows, never over its edge
+FIT = """()=>{const fit=()=>{for(const b of document.querySelectorAll('.box-name:not(.next):not(.back)')){const t=b.textContent;if(b.dataset.fit===t||!b.offsetWidth)continue;b.dataset.fit=t;const one=t.replace(/\u00ad/g,'').length<13,r=document.createRange();r.selectNodeContents(b);b.style.whiteSpace=one?'nowrap':'normal';let s=one?23:20;
+  for(;;){b.style.setProperty('font-size',s+'px','important');const k=b.offsetWidth/b.getBoundingClientRect().width,q=r.getBoundingClientRect();if(s<=11||q.width*k<=b.offsetWidth-14&&q.height*k<=b.offsetHeight-6)break;s-=.5}}};
+  new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});window.__fit=fit}"""
 with sync_playwright() as p:
     b = p.chromium.launch(channel=os.environ.get('CHANNEL') or None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb', '--hide-scrollbars'])
     c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale={'fr': 'fr-FR', 'pt': 'pt-PT'}.get(LANG, 'en-US'), has_touch=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
@@ -63,7 +68,7 @@ with sync_playwright() as p:
         ev('()=>{delete ' + P + '.stage.ready}')
     def shut(): ev('()=>{const q=' + P.replace('.page.play', '.page?.play') + ';if(q)delete q.stage.ready;__g.mode3.leave()}'); quiet(300, 100)
     pg.add_init_script(CHIP); pg.add_init_script('window.__soundLength=240'); pg.add_init_script(path=f'{HERE}/clock30.js'); pg.add_init_script(path=f'{HERE}/fakeaudio.js'); pg.goto(BASE + '/index.html?ads=off&debug'); quiet(1200, 900)
-    pg.add_script_tag(path=f'{HERE}/overlay30.js'); ev('()=>__overlay(false,"Baloo")'); ev('(css)=>{const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);const o=document.getElementById("ov"),b=document.createElement("div");b.className="rbar";b.innerHTML="<i></i>";o.insertBefore(b,o.firstChild)}', CSS)
+    pg.add_script_tag(path=f'{HERE}/overlay30.js'); ev('()=>__overlay(false,"Baloo")'); ev('(css)=>{const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);const o=document.getElementById("ov"),b=document.createElement("div");b.className="rbar";b.innerHTML="<i></i>";o.insertBefore(b,o.firstChild)}', CSS); ev(FIT); ev('()=>document.fonts.load("800 20px Baloo")')
     TURN = '([i,free])=>{const p=' + P + ',m=p.box.mid[i];if(Math.hypot(m[0],m[2])<.12)return p.yaw;const w=(a)=>Math.atan2(Math.sin(a),Math.cos(a)),d=w(Math.atan2(-m[0],m[2])-p.yaw),k=Math.abs(d)<free?0:d-Math.sign(d)*free;p.spin=0;if(k)p.turnTo=p.yaw+k;return p.yaw+k}'
     SPOT = '(i)=>{const s=' + P + '.spotOfPiece(i);return[s.x,s.y]}'
     def glide(due, where, press=True, **f):
@@ -79,12 +84,12 @@ with sync_playwright() as p:
             board(e, False)
             while not ev('()=>' + P + '.open'): ev('()=>__step(40)')
             order = ev(PLAN, e['taps']); shut()
-        board(e); a = T(); z = now(); st['dot'] = None; flash = lambda: max(0, .85 - (now() - z) * 3.2) if k else 0
+        board(e); a = T(); z = now(); st['dot'] = None; flash = lambda: veil(now() - z) if k else 0
         if GUESS:
             words([V.get('ask', "Who's inside?"), e['label']], e['color']); gap = e.get('gap', .6); lead = 1.15; end = z + lead + gap * (len(order) - 1) + e.get('wait', 1.9)
             left = lambda: max(0, min(1, (end - now()) / (end - z - lead + .3)))
             for j, i in enumerate(order):
-                ev("()=>{for(const b of document.querySelectorAll('.box-name'))b.classList.toggle('big',b.textContent.length<10)}"); ev(TURN, [i, e.get('see', .62)]); glide(z + lead + j * gap, lambda: ev(SPOT, i), flash=flash, left=left); ev('(i)=>' + P + '.tap(i)', i)
+                ev(TURN, [i, e.get('see', .62)]); glide(z + lead + j * gap, lambda: ev(SPOT, i), flash=flash, left=left); ev('(i)=>' + P + '.tap(i)', i)
             ev('()=>{const p=' + P + ';p.turnTo=0}')
             right = "(n)=>{const b=[...document.querySelectorAll('.box-name')].find((b)=>b.textContent.replace(/\\u00ad/g,'')===n);if(!b)return null;const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,b.textContent]}"
             wait = end - .55
@@ -109,10 +114,9 @@ with sync_playwright() as p:
                 frame()
             print(e['level'], 'ball, arrows', total, 'film', round(now(), 1), 'work', round(time.time() - t0), 's', flush=True)
         cuts.append([a, T()]); k + 1 < many and shut()
-    ev("(pic)=>{const l=document.createElement('div');l.className='last';l.style.backgroundImage=`url(/film/${pic}.jpg)`;document.getElementById('ov').insertBefore(l,document.getElementById('ov').firstChild);const s=document.createElement('style');s.textContent='#ov .cap{top:auto !important;bottom:44px}';document.head.appendChild(s);const i=new Image();i.src=`/film/${pic}.jpg`;return i.decode()}", 'riddle-end' if GUESS else 'pure-end')
-    if V.get('free'): ev("([t,y,w])=>{const l=document.querySelector('#ov .last'),b=document.createElement('b'),s=t.length>21?20:22;b.textContent=t;b.style.cssText=`position:absolute;left:50%;top:${y}%;transform:translate(-50%,-50%);width:${w}%;padding:.62em 0 .5em;border-radius:99px;text-align:center;white-space:nowrap;font:800 ${s}px/1 Baloo;color:#2a2140;background:linear-gradient(#f6cd63,#e9b548);box-shadow:0 .14em 0 #b9862a`;l.appendChild(b)}", [V['free'], 27.95 if GUESS else 35.7, 72 if GUESS else 64])
+    ev("(pic)=>{const l=document.createElement('div');l.className='last';l.style.backgroundImage=`url(/film/${pic}.jpg)`;document.getElementById('ov').insertBefore(l,document.getElementById('ov').firstChild);const s=document.createElement('style');s.textContent='#ov .cap{top:auto !important;bottom:44px}';document.head.appendChild(s);const i=new Image();i.src=`/film/${pic}.jpg`;return i.decode()}", ('riddle-end' if GUESS else 'pure-end') + ('-' + LANG if LANG in ('fr', 'pt') else ''))
     words(None); z = now(); words(V['bye'], '#ffd23f' if GUESS else '#f6ce74')
-    while now() < z + END: frame(flash=max(0, .85 - (now() - z) * 3.2))
+    while now() < z + END: frame(flash=veil(now() - z))
     cuts[-1][1] = T()
     if ff: ff.stdin.close(); ff.wait()
     if (ff and not FAST) or os.environ.get('SOUND'):
