@@ -1,0 +1,2 @@
+arrows 31
+hard1-v pictures 148 4.93 s film, 585 s work []

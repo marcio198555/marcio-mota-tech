@@ -1,0 +1,2 @@
+arrows 45
+hard2-v pictures 148 4.93 s film, 390 s work []
