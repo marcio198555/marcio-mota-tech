@@ -148,24 +148,23 @@ def main():
         print('the first start')
         p = Player(browser)
         ev, page = p.ev, p.page
-        check(p.board == 'picture 1' and not p.dialog, 'a new player stands before the heart at once, without a dialog')
+        # 4.0.2: a new player starts on level 1 (five arrows); the heart comes by itself after level 2
+        check(p.board == 'level 1' and not p.dialog, 'a new player stands before level 1 at once, without a dialog')
         check(page.inner_text('#banner').strip() != '' and ev('() => __g.view.pointer && __g.view.hint >= 0'), 'one line of text, and a hand on a free arrow')
-        check('picture' not in page.inner_text('#banner').lower() and 'hidden' not in page.inner_text('#app').lower(), 'nothing gives the surprise away')
+        check(ev('() => __g.play.total') <= 6, 'a small board to learn on: %d arrows' % ev('() => __g.play.total'))
         t = p.until(LISTENS)
         check(t is not None and t < 700, 'the board listens after %s ms' % (50 + (t or 0)))
         x, y = ev(XY, ev('() => __g.view.hint'))
+        left = ev('() => __g.play.board.remaining')
         page.touchscreen.tap(x, y)
         p.step(400)
-        check(ev('() => __g.view.paint.tiles') > 0, 'the first touch paints already')
-        p.clear()
-        t = p.until('() => __g.ui.modalOpen')
-        check(t is not None and 'A heart!' in p.dialog and 'Level 1' in p.dialog, 'the finished picture has its dialog (%s ms)' % t)
-        p.press('#sheet .mbtn.primary')
-        check(p.board == 'level 1' and not p.page.is_visible('#banner'), 'then level 1, without the hand: the heart has taught the rule')
+        check(ev('() => __g.play.board.remaining') == left - 1, 'the first touch frees an arrow')
 
         print('from board to board')
         gaps = []
-        for n in range(1, 4):
+
+        def level_done(n):
+            """Level n is cleared: the next level comes by itself, its result stands in the top bar."""
             p.until(LISTENS)
             p.clear()
             seen = []
@@ -179,6 +178,24 @@ def main():
             # 4.0.1: 1700 (was 1500): the win has a moment of its own now (stars and a word, 950 ms instead of 600)
             check(not seen and t < 1700, 'level %d is done: no dialog, the next one can be played after %d ms' % (n, t))
             check(ev("() => document.querySelector('.hud-row').classList.contains('stripped')") and len(page.query_selector_all('#strip .st-stars i.on')) == 3 and ('Level %d' % n) in page.inner_text('#strip'), 'its stars and time are in the top bar')
+
+        level_done(1)
+        p.until(LISTENS)
+        p.clear()
+        t = p.until("() => __g.play.kind === 'picture'")
+        check(p.board == 'picture 1' and not p.dialog, 'after level 2 the heart comes by itself, without a dialog')
+        t2 = p.until(LISTENS)
+        check(t + t2 < 1700, 'it can be played after %d ms' % (t + t2))
+        check(not page.is_visible('#banner'), 'without the hand: the two levels have taught the rule')
+        ev('() => __g.tap(__g.play.board.bestHint())')
+        p.step(400)
+        check(ev('() => __g.view.paint.tiles') > 0, 'its first arrow paints already')
+        p.clear()
+        t = p.until('() => __g.ui.modalOpen')
+        check(t is not None and 'A heart!' in p.dialog and 'Level 3' in p.dialog, 'the finished picture has its dialog (%s ms)' % t)
+        p.press('#sheet .mbtn.primary')
+        check(p.board == 'level 3', 'then level 3')
+        level_done(3)
         p.until(LISTENS)
         p.clear()
         t = p.until("() => __g.play.kind === 'picture'")
@@ -283,7 +300,7 @@ def main():
         p.step(600)
         p.ev('() => __g.store.flush()')
         p.start()
-        check(p.board == 'picture 1' and p.ev('() => __g.play.total - __g.play.board.remaining') == 1, 'who leaves in the middle of the first board finds it as it was')
+        check(p.board == 'level 1' and p.ev('() => __g.play.total - __g.play.board.remaining') == 1, 'who leaves in the middle of the first board finds it as it was (%s, %s gone)' % (p.board, p.ev('() => __g.play ? __g.play.total - __g.play.board.remaining : -1')))
         p.close()
 
         print('consent and ads')

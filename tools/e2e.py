@@ -65,8 +65,9 @@ def main():
             return True
 
         print('home')
-        # 3.0: a brand-new player starts right on the heart; the pause button opens the strip, and its last button leads home.
-        check(ev("!!__g.play && __g.play.kind === 'picture' && __g.play.n === 1"), 'the very first launch opens the heart')
+        # 4.0.2: a brand-new player starts right on level 1 (five arrows; the heart comes after level 2); the pause
+        # button opens the strip, and its last button leads home.
+        check(ev("!!__g.play && __g.play.kind === 'level' && __g.play.n === 1"), 'the very first launch opens level 1')
         page.tap('#b-pause')
         page.wait_for_timeout(300)
         page.tap('#strip [data-do="home"]')

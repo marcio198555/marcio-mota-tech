@@ -3,7 +3,7 @@
 import { makeBox } from '../src/box';
 import { boxClay } from '../src/box-shape';
 import { LANGS, setLanguage, t } from '../src/i18n';
-import { STONES, cellsOf, journeyToys, level3 } from '../src/journey3';
+import { STONES, cellsOf, isThing, journeyToys, level3 } from '../src/journey3';
 import { makeLevel } from '../src/levels';
 import { STRINGS_BOX } from '../src/strings-box';
 import { toyKeys } from '../src/toy-data';
@@ -35,6 +35,8 @@ for (const style of ['family', 'pure'] as const) {
     check(l.shape.lid && l.shape.w >= 3 && l.shape.w <= 7 && l.shape.d >= 3 && l.shape.d <= 7 && l.shape.h >= 3 && l.shape.h <= 7, `${style} ${n}: size`);
     check(keys.has(l.key) && keys.has(l.others[0]) && keys.has(l.others[1]), `${style} ${n}: toys exist`);
     check(new Set([l.key, ...l.others]).size === 3, `${style} ${n}: three different names (${l.key}, ${l.others})`);
+    // 4.0.2: the wrong names are of the kind of the right one: somebody among somebodies, a thing among things
+    check(l.others.every((o) => isThing(o) === l.what) && isThing(l.key) === l.what, `${style} ${n}: names of one kind (${l.key}, ${l.others})`);
     check(l.stones >= 0 && l.stones < STONES.length, `${style} ${n}: stones`);
     if (n <= journeyToys().length) {
       check(!seen.has(l.key), `${style} ${n}: ${l.key} comes twice before all toys were found`);

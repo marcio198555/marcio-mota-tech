@@ -75,7 +75,11 @@ def main():
         page.wait_for_function("performance.getEntriesByType('resource').some((e) => e.name.includes('/sound/'))", timeout=9000)
         t = ev("[performance.getEntriesByName('first-contentful-paint')[0].startTime, performance.getEntriesByType('resource').find((e) => e.name.includes('/sound/')).startTime]")
         check(t[1] - t[0] > 500, 'the recordings come %.1f s after the first board' % ((t[1] - t[0]) / 1000))
-        check(ev("__g.play.kind === 'picture' && __g.play.n === 1 && __g.play.tune.tune.id") == 'twinkle', 'the first board of all, the heart, plays Twinkle')
+        # 4.0.2: the first board of all is level 1; the heart, the first picture, plays Twinkle
+        check(ev("__g.play.kind === 'level' && __g.play.n === 1"), 'the first board of all is level 1')
+        ev("__g.begin('picture', 1, 0)")
+        page.wait_for_timeout(500)
+        check(ev("__g.play.kind === 'picture' && __g.play.n === 1 && __g.play.tune.tune.id") == 'twinkle', 'the heart, the first picture, plays Twinkle')
         ev("__g.begin('level', 1, 0)")
         page.wait_for_timeout(500)
         check(ev("__g.play.n") == 1 and page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'level 1 has a line of notes for a progress bar')

@@ -20,6 +20,8 @@ export interface Riddle {
   key: string;
   /** The wrong names. */
   others: readonly string[];
+  /** 4.0.2: a thing is inside: the question is « what is in the egg? ». */
+  what?: boolean;
   shape: BoxShape;
   seed: number;
   /** Address of the landscape. */
@@ -121,6 +123,8 @@ export class BoxScreen {
   private kept = 0;
   /** 4.0.1: the stars a right name is worth now, above the names. */
   private worth: HTMLElement | null = null;
+  /** 4.0.2: the same stars beside the level, there from the start. */
+  private now: HTMLElement | null = null;
   private total = 0;
   private timer = 0;
   private gone = false;
@@ -134,10 +138,21 @@ export class BoxScreen {
   ) {
     this.root = el('div', riddle.pure ? 'box-page pure' : 'box-page');
     const top = el('div', 'box-top');
-    this.ask = el('div', 'box-ask', t(this.egg + '.who'));
+    this.ask = el('div', 'box-ask', t(riddle.what && this.egg === 'egg' ? 'egg.what' : this.egg + '.who'));
     this.ask.setAttribute('role', 'status');
     this.tip = el('div', 'box-tip');
-    if (riddle.title) top.append(el('div', 'box-level', riddle.title));
+    if (riddle.title) {
+      // 4.0.2: the stars the player holds at this moment stand beside the level from the first second, in both styles
+      // (a reviewer, twice: « no mistake counter is visible in 3D until a line of text appears »)
+      const chip = el('div', 'box-level');
+      chip.append(el('span', 'box-title', riddle.title));
+      const now = el('span', 'box-now');
+      now.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 3; i++) now.append(el('i', 'got'));
+      chip.append(now);
+      this.now = now;
+      top.append(chip);
+    }
     top.append(this.ask, this.tip);
     this.count = el('div', 'box-count');
     this.bulb = el('button', 'box-bulb') as HTMLButtonElement;
@@ -224,6 +239,7 @@ export class BoxScreen {
         if (!this.riddle.pure) this.showNames(true);
       }
     }
+    this.worthNow(); // 4.0.2: the stars beside the level (a board that comes back may have lost some already)
     // The arrows of the plain look play our own five notes; in the meadow they play their song in C, so that it
     // fits the music that plays under it (soundtrack.ts).
     const song = tuneOfPicture(this.riddle.key);
@@ -369,19 +385,21 @@ export class BoxScreen {
 
   /** 4.0.1: the stars a right name is worth at this moment. */
   private worthNow(): void {
-    const w = this.worth;
-    if (!w || this.won) return;
+    if (this.won) return;
     const n = this.stars;
-    [...w.children].forEach((c, i) => {
-      const had = c.classList.contains('got');
-      c.classList.toggle('got', i < n);
-      // (second round) a star that goes out says so: it jumps and falls (the eye is on the egg, not on this row)
-      if (had && i >= n) {
-        c.classList.remove('lost');
-        void (c as HTMLElement).offsetWidth;
-        c.classList.add('lost');
-      }
-    });
+    for (const w of [this.worth, this.now]) {
+      if (!w) continue;
+      [...w.children].forEach((c, i) => {
+        const had = c.classList.contains('got');
+        c.classList.toggle('got', i < n);
+        // (second round) a star that goes out says so: it jumps and falls (the eye is on the egg, not on this row)
+        if (had && i >= n) {
+          c.classList.remove('lost');
+          void (c as HTMLElement).offsetWidth;
+          c.classList.add('lost');
+        }
+      });
+    }
   }
 
   /** 4.0.1: the board as it is now is kept: the player can leave and find it again. */
@@ -445,6 +463,7 @@ export class BoxScreen {
     if (!guessed) this.cleared = true;
     // 4.0.1: the win is kept at this very moment: a player who leaves during the feast has still won
     this.kept = this.stars;
+    if (this.now) [...this.now.children].forEach((c, i) => c.classList.toggle('got', i < this.kept)); // 4.0.2
     this.worth = null;
     this.hooks.done?.(this.kept);
     p.release();

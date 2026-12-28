@@ -1153,7 +1153,9 @@ export class BoardView {
     const board = this.board as Board;
     const ctx = this.ctx;
     const cs = this.cell * this.zoom;
-    const r = Math.max(9.5, cs * 0.36); // 4.0.1: (was 6 and 0.3) a padlock or a key must be readable on a dense board without zooming
+    // 4.0.1: (was 6 and 0.3) a padlock or a key must be readable on a dense board without zooming; 4.0.2: a little
+    // bigger again, with a white rim (play-draw.ts badge)
+    const r = Math.max(10.5, cs * 0.38);
     const alpha = this.alphas[a.id] ?? 1;
     if (alpha <= 0) return;
     const X = this.sx(this.midX(a)) + this.joltDx(a.id, now);

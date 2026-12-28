@@ -286,10 +286,29 @@ void main() {
   // light that lives inside: strongest at its heart, seen best straight through a face
   float heart = exp(-dot(vL, vL) * 1.6);
   c += uGemColor * heart * nv * (0.25 + 0.75 * uGemGlow);
-  // its faces mirror the lamps and the room; its edges catch the light
+  // 4.0.2: what a cut stone does: its far faces are seen through its near ones, as bright and dark patches that
+  // wander when it turns (the reviewers: « flat », « plain » after a long level)
+  vec3 rr = refract(-v, n, 0.62);
+  vec3 q = rr * 2.6 + vL * 2.3;
+  vec2 uv = vec2(dot(q, vec3(1.0, 0.3, 0.6)), dot(q, vec3(-0.4, 1.0, 0.5)));
+  vec2 cell = floor(uv), f = fract(uv);
+  float half_ = step(f.x + f.y, 1.0); // every cell is two triangles: the far faces are small flat patches
+  float h = fract(sin(dot(cell + half_ * 0.37, vec2(127.1, 311.7))) * 43758.5453);
+  // (their borders are a little soft, so that they do not flicker when the stone turns)
+  float rim = min(min(f.x, f.y), min(abs(f.x + f.y - 1.0), min(1.0 - f.x, 1.0 - f.y)));
+  float soft = smoothstep(0.0, 0.05, rim);
+  float facet = smoothstep(0.6, 0.9, h) * soft, shade = smoothstep(0.4, 0.1, h) * soft;
+  c = c * (1.0 - 0.38 * shade) + mix(uGemColor, vec3(1.0), 0.5) * facet * (0.2 + 0.55 * uGemGlow) * (0.35 + 0.65 * nv);
+  // its faces mirror the lamps and the room: a wide sheen, and a sharp glint when a face looks at a lamp; its edges
+  // catch the light and split it a little, as a prism does
   vec3 r = reflect(-v, n);
-  for (int i = 0; i < 3; i++) c += uLampL[i] * (pow(max(dot(r, normalize(uLampAt[i] - vP)), 0.0), 40.0) * 0.012);
+  for (int i = 0; i < 3; i++) {
+    float s = max(dot(r, normalize(uLampAt[i] - vP)), 0.0);
+    c += uLampL[i] * (pow(s, 40.0) * 0.012 + pow(s, 260.0) * 0.05);
+  }
+  vec3 prism = 0.5 + 0.5 * cos(6.2832 * (edge * 0.9 + vec3(0.0, 0.33, 0.67)));
   c += mix(uGemColor, vec3(1.0), 0.7) * edge * (0.25 + 0.5 * uGemGlow) + skyAt(r.y) * (0.1 + 0.25 * edge);
+  c += prism * edge * edge * 0.16 * uGemGlow;
   o = vec4(show(c), 1.0);
 }`;
 /** ... and its shine in the air around it: a soft disc that always faces the player. */
@@ -315,6 +334,9 @@ uniform float uGemGlow;
 out vec4 o;
 void main() {
   float d = dot(vQ, vQ), a = exp(-d * 6.5) * 0.4 + exp(-d * 26.0) * 0.45;
+  // 4.0.2: four fine rays, as a bright stone has in a photograph
+  vec2 q = abs(vQ);
+  a += (exp(-q.y * 46.0) * exp(-q.x * 3.4) + exp(-q.x * 46.0) * exp(-q.y * 3.4)) * 0.34;
   a *= smoothstep(1.0, 0.6, d);
   o = vec4(uGemColor * a * uGemGlow, 1.0);
 }`;

@@ -2097,8 +2097,8 @@ class Game {
     if (!p) return;
     const actions: StripAction[] = [];
     if (r) {
-      if (r.picture) actions.push({ id: 'picture', icon: ICON_PICTURE, label: t('pic.reveal'), run: () => this.click(() => this.pics.open(r.picture)) });
-      else if (r.palette) actions.push({ id: 'colors', icon: ICON.colors, label: t('win.try'), run: () => this.change({ palette: r.palette }) });
+      if (r.picture) actions.push({ id: 'picture', icon: ICON_PICTURE, label: t('pic.reveal'), told: true, run: () => this.click(() => this.pics.open(r.picture)) });
+      else if (r.palette) actions.push({ id: 'colors', icon: ICON.colors, label: t('win.try'), told: true, run: () => this.change({ palette: r.palette }) });
       actions.push({ id: 'replay', icon: ICON.restart, label: t('win.replay'), run: () => this.click(() => this.begin('level', r.n, 0)) });
       actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs, r.usual !== false))) });
     } else if (p.kind === 'picture' && !p.friend) {

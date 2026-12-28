@@ -5,6 +5,25 @@
 export const TINTS = ['#F2B441', '#3FC7BD', '#C58CF2'] as const;
 const INK = '#1B1B24';
 
+/**
+ * 4.0.2: the round badge under a padlock or a key: a white rim and a little shade around the disc of its tint, so
+ * that it stands out on an arrow of the same colour (a gold padlock on a yellow arrow was hard to find on a dense board).
+ */
+function badge(ctx: CanvasRenderingContext2D, r: number, tint: string): void {
+  ctx.fillStyle = 'rgba(8, 10, 26, 0.5)';
+  ctx.beginPath();
+  ctx.arc(0, r * 0.14, r * 1.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 export function drawPadlock(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -17,13 +36,10 @@ export function drawPadlock(
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(wiggle);
-  ctx.fillStyle = tint;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fill();
+  badge(ctx, r, tint);
   ctx.strokeStyle = INK;
   ctx.fillStyle = INK;
-  ctx.lineWidth = Math.max(1.5, r * 0.17);
+  ctx.lineWidth = Math.max(1.7, r * 0.18);
   ctx.lineCap = 'round';
   // shackle
   const lift = open * r * 0.22;
@@ -88,12 +104,9 @@ export function drawKey(ctx: CanvasRenderingContext2D, x: number, y: number, r: 
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-0.6);
-  ctx.fillStyle = tint;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fill();
+  badge(ctx, r, tint);
   ctx.strokeStyle = INK;
-  ctx.lineWidth = Math.max(1.5, r * 0.17);
+  ctx.lineWidth = Math.max(1.7, r * 0.18);
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.arc(-r * 0.3, 0, r * 0.22, 0, Math.PI * 2);

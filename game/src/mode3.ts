@@ -55,6 +55,7 @@ export class Mode3 {
     const riddle: Riddle = {
       key: l.key,
       others: l.others,
+      what: l.what,
       shape: l.shape,
       seed: l.seed,
       land: land.picture,

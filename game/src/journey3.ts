@@ -18,6 +18,8 @@ export interface Level3 {
   /** family: who is inside, and the two wrong names. */
   key: string;
   others: [string, string];
+  /** 4.0.2: a thing is inside, not somebody: the question asks « what », and the wrong names are things too. */
+  what: boolean;
   /** pure: which set of stones (see STONES). */
   stones: number;
 }
@@ -61,6 +63,11 @@ const NAMELESS = new Set(['ghost', 'mug', 'pumpkin', 'robot', 'soccer', 'sock', 
 
 const ANIMALS = new Set(['bee', 'catface', 'crab', 'dogface', 'dolphin', 'fish', 'fox', 'frog', 'koala', 'ladybug', 'lion', 'octopus', 'owl', 'panda', 'penguin', 'rabbit', 'turtle', 'unicorn', 'whale', 'teddy']);
 
+/** 4.0.2: those the question « who is in the egg? » fits: the animals, and the two who have a face. */
+const SOMEBODY = new Set([...ANIMALS, 'santa', 'snowman']);
+/** 4.0.2: is it a thing? (Then the egg asks « what is in the egg? ».) */
+export const isThing = (key: string): boolean => !SOMEBODY.has(key);
+
 let order: string[] | null = null;
 /** The toys in the order of the journey: mixed once, the same for everyone. */
 function toys(): string[] {
@@ -103,11 +110,15 @@ export function level3(style: Style3, n: number, pick?: number): Level3 {
   const shape: BoxShape = { w, d, h, lid: true };
   const all = toys();
   const key = all[(k - 1) % all.length];
-  // two wrong names: other toys, never the right one, never twice the same
-  const a = all[(mix(k, 1) % (all.length - 1) + 1 + (k - 1)) % all.length];
-  let b = all[(mix(k, 2) % (all.length - 1) + 1 + (k - 1)) % all.length];
-  if (b === a) b = all[(all.indexOf(a) + 1) % all.length === (k - 1) % all.length ? (all.indexOf(a) + 2) % all.length : (all.indexOf(a) + 1) % all.length];
-  return { n: k, shape, seed: (mix(k, (style === 'pure' ? 77 : 5) + (hard === 1 ? 0 : 1000 * (hard + 1))) % 100000) + 1, hard, key, others: [a, b], stones: Math.floor((k - 1) / 10) % STONES.length };
+  // two wrong names: other toys, never the right one, never twice the same.
+  // 4.0.2: of the same kind as the right one: somebody among somebodies, a thing among things (a reviewer: « a cat, a
+  // bell, a turtle » under « who is in the egg? » reads odd, and the bell is no real choice)
+  const what = isThing(key);
+  const kind = all.filter((x) => x !== key && isThing(x) === what);
+  const ia = mix(k, 1) % kind.length;
+  const a = kind[ia];
+  const b = kind[(ia + 1 + (mix(k, 2) % (kind.length - 1))) % kind.length];
+  return { n: k, shape, seed: (mix(k, (style === 'pure' ? 77 : 5) + (hard === 1 ? 0 : 1000 * (hard + 1))) % 100000) + 1, hard, key, others: [a, b], what, stones: Math.floor((k - 1) / 10) % STONES.length };
 }
 
 /** Stars of a finished 3D level (1 to 3), kept in the save. */

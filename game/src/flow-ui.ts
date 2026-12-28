@@ -9,6 +9,8 @@ export interface StripAction {
   id: string;
   icon: string;
   label: string;
+  /** 4.0.2: its word stands beside its sign, where there is room (the one button a player does not know yet). */
+  told?: boolean;
   run: () => void;
 }
 
@@ -47,7 +49,8 @@ export class Strip {
   /** `ms` 0: until something closes it. */
   show(o: StripOptions, ms: number): void {
     window.clearTimeout(this.timer);
-    const button = (a: StripAction) => `<button class="ibtn" data-do="${a.id}" aria-label="${esc(a.label)}">${a.icon}</button>`;
+    const button = (a: StripAction) =>
+      `<button class="ibtn${a.told ? ' told' : ''}" data-do="${a.id}" aria-label="${esc(a.label)}">${a.icon}${a.told ? `<span>${esc(a.label)}</span>` : ''}</button>`;
     // Above the time: the stars of a level that was won, or in a pause the name of this one.
     this.el.innerHTML = `${o.resume ? button(o.resume) : ''}<div class="st-res" role="status">${
       o.stars >= 0
@@ -57,6 +60,14 @@ export class Strip {
     const all = o.resume ? [o.resume, ...o.actions] : o.actions;
     this.el.querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => all.find((a) => a.id === (b as HTMLElement).dataset.do)?.run()));
     this.el.classList.toggle('many', all.length > 3);
+    // 4.0.2: (a reviewer: « icons without words ») the new thing, a picture or a set of colours, says its name. Only
+    // where the whole row still fits: on a narrow phone or in a long language it stays a sign alone.
+    const told = this.el.querySelector('.ibtn.told');
+    this.el.classList.toggle('telling', !!told);
+    if (told && this.el.scrollWidth > this.el.clientWidth + 1) {
+      told.classList.remove('told');
+      this.el.classList.remove('telling');
+    }
     this.row.classList.add('stripped');
     if (ms) this.timer = window.setTimeout(() => this.hide(), ms);
   }

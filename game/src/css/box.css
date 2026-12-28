@@ -1729,3 +1729,81 @@ html:not([data-theme='light']) .backdrop:not(.at-home):not(.at-card):not(.at-sof
 html[data-calm='1'] .backdrop .bd-dof {
   transition: none;
 }
+
+/* 4.0.2: the stars the player holds now, beside the level of a 3D board, from the first second */
+.box-level {
+  display: flex;
+  flex-wrap: wrap; /* on a narrow phone the stars go under the level: its name is never cut for them */
+  justify-content: center;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 1px;
+  white-space: nowrap;
+}
+.box-level .box-title {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.box-now {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+}
+.box-now i {
+  width: 14px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.26);
+  clip-path: polygon(50% 3%, 63% 35%, 97% 38%, 71% 60%, 79% 94%, 50% 76%, 21% 94%, 29% 60%, 3% 38%, 37% 35%);
+  transition: background 0.3s ease;
+}
+.box-now i.got {
+  background: #ffd166;
+}
+.box-page.pure .box-now i.got {
+  background: #e8c46e;
+}
+.box-now i.lost {
+  animation: box-lost 0.55s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .box-now i.lost {
+    animation: none;
+  }
+}
+
+/* 4.0.2: in the strip after a win, the new thing (a picture, a set of colours) says its name beside its sign */
+#strip .ibtn > span {
+  display: none;
+}
+#strip .ibtn.told {
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#strip .ibtn.told > span {
+  display: inline;
+}
+#strip.telling .st-res {
+  min-width: max-content; /* its stars and its time keep their room; then the word of the button stays only if all fits */
+  padding: 0 9px;
+}
+@media (max-width: 379px) {
+  #strip.telling .ibtn:not(.told) {
+    width: 40px;
+  }
+  #strip .ibtn.told {
+    gap: 5px;
+    padding: 0 10px 0 8px;
+    font-size: 13px;
+  }
+}
+#strip.telling .st-stars + small span {
+  display: none;
+}
