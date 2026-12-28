@@ -48,8 +48,8 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#282E4B',
     shadow: 'rgba(12,15,36,0.5)',
     halo: 0.42,
-    plate: 'rgba(9,13,34,0.72)', // 4.0.1: (was 0.52, then 0.64) the arrows read better over a busy land
-    rim: 'rgba(214,226,255,0.20)',
+    plate: 'rgba(9,13,34,0.6)', // 4.0.2: (0.72 in 4.0.1, over a busy land) the land is out of focus behind a board now: the glass may show a little of it again
+    rim: 'rgba(214,226,255,0.34)',
     drop: 'rgba(2,4,18,0.50)',
   },
   light: {
@@ -178,6 +178,7 @@ function reducedMotion(): boolean {
   return calm();
 }
 const MAX_CELL = 58;
+const TINY_CELL = 72; // 4.0.2
 const MAX_ZOOM = 3.5;
 /** A finger held this long on an arrow shows its path instead of firing it. */
 const PEEK_MS = 320;
@@ -473,7 +474,9 @@ export class BoardView {
     if (!this.level) return;
     const availW = this.vw - 2 * PAD - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
     const availH = this.vh - this.insetTop - this.insetBottom - 2 * PAD;
-    this.cell = Math.max(4, Math.min(availW / this.level.w, availH / this.level.h, MAX_CELL));
+    // 4.0.2: a tiny board (the first two levels: 4 x 4) may be drawn bigger: it looked lost in the middle of the screen
+    const cap = Math.max(this.level.w, this.level.h) <= 4 ? TINY_CELL : MAX_CELL;
+    this.cell = Math.max(4, Math.min(availW / this.level.w, availH / this.level.h, cap));
     this.clampPan();
     this.invalidate();
   }

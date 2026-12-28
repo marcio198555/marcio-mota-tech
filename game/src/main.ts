@@ -31,7 +31,7 @@ import { ICON } from './icons';
 import { emit, on } from './events';
 import { onLite } from './lite'; // 2.1
 import { calm, setCalm } from './motion';
-import { BRAND, detectLanguage, language, setLanguage, stop, t } from './i18n';
+import { detectLanguage, language, setLanguage, stop, t } from './i18n';
 import './locales';
 import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
@@ -39,7 +39,7 @@ import type { RemoveResult } from './board'; // 2.0 PLAY
 import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
-import { landed, sceneryFace, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
+import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
@@ -61,7 +61,7 @@ import { partyDay, winterDay, winterWins } from './season';
 import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
 import { NoteRow, tuneLine } from './tune-ui'; // 3.0
-import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, comesNext, mayAsk, pointsAt, startsOnHeart } from './flow'; // 3.0: from one board to the next
+import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
 import { painted } from './album'; // 3.0
@@ -98,7 +98,7 @@ const CLOCK = new URLSearchParams(location.search).has('clock');
 /** 4.0: the tests start without the page of the choice (style and view), unless they ask for it. */
 const CHOOSE = new URLSearchParams(location.search).has('choose');
 /** 4.0.1: the 3D is shown to a new player once he has won this level (three levels: about a minute and a half of play). */
-const OFFER_3D_AFTER = 3;
+const OFFER_3D_AFTER = 5; // 4.0.2: (was 3) the style is chosen after the heart, between levels 2 and 3: three more levels in it first
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
 if (DEBUG && location.search.includes('toys=off')) noToys();
 else if (DEBUG && !location.search.includes('live')) allowAnyChip();
@@ -196,6 +196,7 @@ class Game {
   private film: Showing | null = null;
   // 2.0: journey
   private backdropFx!: Fx;
+  private focusT = 0; // 4.0.2
   private snowFx!: Fx;
   private fxKey = '';
   /** 2.1: a picture was just finished: the next change of board comes without an ad. */
@@ -320,7 +321,7 @@ class Game {
       progress: this.progress,
       begin: (id) => this.begin('picture', id, 0),
       nextLevel: () => (this.choiceDue() ? this.askStyle(() => void this.next(this.store.data.level)) : void this.next(this.store.data.level)), // 4.0.1
-      lean: () => this.choiceDue() && this.store.data.level === 1, // 4.0.1
+      lean: () => this.choiceDue(), // 4.0.1 (4.0.2: at whatever level: the heart comes after level 2 now)
       home: () => this.showHome(),
       showAlbum: () => {
         this.rushStop();
@@ -356,7 +357,7 @@ class Game {
         this.screenFx();
         this.layout();
       },
-      play: () => (startsOnHeart(this.store.data, true) ? this.goOn() : this.showHome()),
+      play: () => (brandNew(this.store.data, true) ? this.goOn() : this.showHome()),
       home: () => this.showHome(),
     });
     // 4.0: the journey in 3D
@@ -512,7 +513,8 @@ class Game {
       // 4.0.1: a brand-new player plays first (the heart, with the hand that shows the way) and chooses his style and
       // view right after that first win: a choice between things he has never seen was a wall in front of the game.
       // Someone who comes from 3.x knows the game: he gets the page at once, over his home screen (showHome).
-      if (!asked && code === null && !this.in3d() && startsOnHeart(this.store.data, this.store.fresh)) this.begin('picture', HEART, 0); // 4.0: (someone who plays in 3D starts on the home screen, not on the first flat board)
+      // 4.0.2: his first board is level 1 (five arrows, the hand shows the first one); the heart comes after level 2
+      if (!asked && code === null && !this.in3d() && brandNew(this.store.data, this.store.fresh)) this.begin('level', 1, 0); // 4.0: (someone who plays in 3D starts on the home screen, not on the first flat board)
       else this.showHome();
     }
     // 4.0.1 (last round): the two pictures of the page « choose your style » are loaded ahead: on a slow phone the
@@ -545,6 +547,23 @@ class Game {
 
   private winterNow(): boolean {
     return this.winterForce !== null ? this.winterForce : winterEvent();
+  }
+
+  /**
+   * 4.0.2: the land behind a board goes out of focus while the board is played (a moment after it has come in), and is
+   * sharp again when it is won: the win gives the world back. See scenery.ts calmScenery.
+   */
+  private focus(on: boolean): void {
+    window.clearTimeout(this.focusT);
+    const bd = this.ui.backdropEl;
+    if (!on) {
+      bd.classList.remove('dof');
+      return;
+    }
+    const p = this.play;
+    this.focusT = window.setTimeout(() => {
+      if (p && this.play === p && !p.done && this.ui.current === 'game') bd.classList.add('dof');
+    }, 520);
   }
 
   /** World backdrop behind the board, snow on home and map: the right layers for the screen shown. */
@@ -581,6 +600,7 @@ class Game {
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'game'); // 2.1
+      calmScenery(bd, th.id, mode); // 4.0.2
       if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint.dark, 18); // 3.0: bright by day too: the lands are painted with light
       this.backdropFx.want(true);
     } else if (scr === 'home') {
@@ -611,6 +631,7 @@ class Game {
       this.backdropFx.want(false);
     }
     bd.classList.toggle('at-soft', soft);
+    if (scr !== 'game') this.focus(false); // 4.0.2
     document.documentElement.classList.toggle('soft-land', soft);
     if (scr !== 'card') bd.classList.remove('at-card'); // 3.0
     if (scr !== 'game') { // 3.0: the way from board to board ends here
@@ -1389,8 +1410,7 @@ class Game {
 
   private goOn(): void {
     if (this.in3d()) return this.mode3.start(); // 4.0
-    if (startsOnHeart(this.store.data, true)) this.begin('picture', HEART, 0);
-    else this.begin('level', this.store.data.level, 0);
+    this.begin('level', this.store.data.level, 0); // (4.0.2: a brand-new player too: level 1)
   }
 
   /**
@@ -1436,7 +1456,7 @@ class Game {
       guide: kind === 'level' && n === 1 && !painted(this.store.data), // 3.0: the heart has taught the rule
       tune: this.tuneOf(kind, n, day, level), // 3.0
     };
-    if (kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0
+    if (kind === 'picture' && n === HEART && brandNew(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0 (4.0.2: only when he opens the heart himself before any level)
     // (second round) the very first board of a new player: the name of the game, the meadow of the first world (set
     // here, before the screen is shown: the land is chosen at that moment)
     // (also when he left it and comes back to it, or when it comes back by itself after his first level: it is still
@@ -1454,8 +1474,9 @@ class Game {
     this.ui.note(null); // 2.0: journey
     this.row.show(this.play.tune ?? null); // 3.0: before the board is laid out: the row takes its place
     this.screenFx();
+    this.focus(true); // 4.0.2
     // (second round) the very first board of a new player has the name of the game, not « Picture 1 » (« Level 1 » came after it: odd)
-    this.ui.setHud(firstEver ? BRAND : kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
+    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
     this.ui.endless = board.zen; // 3.0: no hearts are lost
     // (second round) the first two times a level has flames beside its name, a line says what they mean
     const told = this.store.data.seen;
@@ -1496,7 +1517,9 @@ class Game {
     // 2.1: the first board of a new world: its name over its landscape for a moment, then the board comes in.
     const w = worldOf(n);
     // 3.0: level 1 too, when its world has a film: it comes right after the heart, the first board of all.
-    const arrival = kind === 'level' && (n > 1 || hasFilm(themeOf(w).id, this.store.data.settings.theme)) && n === firstLevel(w) && !same && n === this.store.data.level && !this.play.friend && !this.play.trial && !kept;
+    // 4.0.2: not for the very first board of a brand-new player: he plays at once (the film of the meadow came after
+    // the heart before; now level 1 is the first thing he sees)
+    const arrival = kind === 'level' && (n > 1 || hasFilm(themeOf(w).id, this.store.data.settings.theme)) && n === firstLevel(w) && !same && n === this.store.data.level && !this.play.friend && !this.play.trial && !kept && !(n === 1 && brandNew(this.store.data, true));
     this.ui.arrived();
     this.film?.stop();
     // 3.0: a world in 3D opens with a film that ends on the picture behind the board.
@@ -1884,6 +1907,7 @@ class Game {
     const p = this.play;
     if (p && p.done && !p.won) {
       p.won = true;
+      if (!p.rush) this.focus(false); // 4.0.2: the land is sharp again for the win
       if (p.rush) this.rushCleared(p); // 2.0.1 DYNAMIC:
       else this.won(p);
     }
@@ -2050,6 +2074,8 @@ class Game {
   private async comeNext(p: Play, r: Result, coming: number): Promise<void> {
     this.winStars.off();
     if (!coming && this.offer3dDue(r.n) && (await this.offer3d())) return; // 4.0.1: he went to see the 3D
+    // 4.0.2: who has left the heart for later has not been asked his style yet (the question comes after it): now
+    if (!coming && r.n >= 3 && this.choiceDue()) await new Promise<void>((go) => this.askStyle(go));
     if (!coming) await this.adBreak({ kind: 'level', n: r.n + 1, day: 0 }); // never before a picture
     if (this.play !== p) return; // the player left, or a play link opened its board during the ad
     if (coming) this.begin('picture', coming, 0, true);

@@ -1701,3 +1701,31 @@ html:not([data-theme='light']) .backdrop:not(.at-home):not(.at-card):not(.at-sof
     display: flex;
   }
 }
+
+/* 4.0.2: behind a board that is being played the land is out of focus and a little darker (scenery.ts calmScenery,
+   main.ts focus): the board is the only sharp thing on the screen; at the win the land is sharp again */
+.backdrop .bd-dof {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.backdrop.dof .bd-dof.on {
+  opacity: 1;
+  transition-duration: 0.9s;
+}
+.backdrop.at-home .bd-dof,
+.backdrop.at-card .bd-dof,
+.backdrop.plain .bd-dof,
+.backdrop.opening .bd-dof,
+.backdrop.filming .bd-dof {
+  display: none;
+}
+html[data-calm='1'] .backdrop .bd-dof {
+  transition: none;
+}

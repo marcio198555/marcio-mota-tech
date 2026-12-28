@@ -10,7 +10,7 @@ import type { Score } from '../src/tunes';
 import { WORLDS } from '../src/worlds';
 import { makeDaily, dayIndex } from '../src/levels';
 import { winterDay } from '../src/season';
-import { ADS_AFTER_WINS, ADS_GAP_MS, BORN_3, CONSENT_AFTER_WINS, HEART, adDue, adsMayWake, comesNext, mayAsk, pointsAt, startsOnHeart, wonAll } from '../src/flow';
+import { ADS_AFTER_WINS, ADS_GAP_MS, BORN_3, CONSENT_AFTER_WINS, HEART, adDue, adsMayWake, comesNext, mayAsk, pointsAt, brandNew, wonAll } from '../src/flow';
 import { needLevel } from '../src/pictures';
 import { mergeSave } from '../src/store';
 import type { Save } from '../src/store';
@@ -53,12 +53,12 @@ const check = (ok: boolean, msg: string) => {
 // ---- the first board -----------------------------------------------------------------------------
 {
   const save = (o: object): Save => mergeSave(o as Partial<Save>);
-  check(startsOnHeart(save({ born: BORN_3 }), true), 'no save: the heart');
-  check(startsOnHeart(save({ born: BORN_3, level: 1 }), false), 'left before the end of the first board: the heart again');
-  check(!startsOnHeart(save({ born: 21, level: 1 }), false), 'a save of 2.1 goes home, never back to the start');
-  check(!startsOnHeart(save({ level: 1, stars: { '1': 2 }, wins: 1, born: BORN_3 }), false), 'one level won: home');
-  check(!startsOnHeart(save({ level: 1, pics: { '1': 3 }, born: BORN_3 }), false), 'the heart is painted: home');
-  check(!startsOnHeart(save({ level: 57, wins: 56 }), false), 'an old player: home');
+  check(brandNew(save({ born: BORN_3 }), true), 'no save: a brand-new player (4.0.2: he starts on level 1)');
+  check(brandNew(save({ born: BORN_3, level: 1 }), false), 'left before the end of the first board: brand new again');
+  check(!brandNew(save({ born: 21, level: 1 }), false), 'a save of 2.1 goes home, never back to the start');
+  check(!brandNew(save({ level: 1, stars: { '1': 2 }, wins: 1, born: BORN_3 }), false), 'one level won: home');
+  check(!brandNew(save({ level: 1, pics: { '1': 3 }, born: BORN_3 }), false), 'the heart is painted: home');
+  check(!brandNew(save({ level: 57, wins: 56 }), false), 'an old player: home');
   check(needLevel(HEART) === 1 && [2, 3, 4, 5, 6, 60].map(needLevel).join() === '5,7,9,12,15,177', 'the heart is open from the start, the others open as before');
 
   // What comes after a level.
@@ -70,6 +70,11 @@ const check = (ok: boolean, msg: string) => {
   check(comesNext(up(6, { '1': 3, '2': 1 }), 6, 7) === 3, 'who paints them all gets the next one');
   check(comesNext(up(4, heart), 5, 5) === 0 && pointsAt(up(4, heart, { seen: { picAsk: true } }), 5, 5) === 0, 'an old level played again leads nowhere');
   check(comesNext(save({ born: 21, level: 3, wins: 2 }), 2, 3) === HEART, 'a beginner of 2.1 meets the heart');
+  // 4.0.2: the first minute: level 1, level 2, then the heart by itself
+  check(comesNext(up(1, {}), 1, 2) === 0 && pointsAt(up(1, {}), 1, 2) === 0, '4.0.2: after level 1 comes level 2, not the heart, and nothing points at it yet');
+  check(comesNext(up(2, {}), 2, 3) === HEART, '4.0.2: after level 2 the heart comes by itself');
+  check(comesNext(up(3, {}), 3, 4) === HEART && comesNext(up(3, {}, { seen: { picAsk: true } }), 3, 4) === 0, '4.0.2: who has not met it yet meets it after level 3; who left it for later is not sent there again');
+  check(comesNext(up(4, {}), 4, 5) === 0, '4.0.2: and never later than that by this rule');
   check(comesNext(save({ level: 58, wins: 57 }), 57, 58) === 0 && pointsAt(save({ level: 58, wins: 57 }), 57, 58) === 1, 'a player from before the pictures is pointed at them once');
   check(pointsAt(save({ level: 59, wins: 58, seen: { picAsk: true } as Save['seen'] }), 58, 59) === 0, 'and only once');
 

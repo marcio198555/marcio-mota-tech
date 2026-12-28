@@ -26,8 +26,13 @@ export const ADS_AFTER_WINS = 8;
 export const ADS_EVERY = 3;
 export const ADS_GAP_MS = 120000;
 
-/** This player has finished nothing yet: the heart comes first. `fresh`: there was no save at all. */
-export function startsOnHeart(s: Save, fresh: boolean): boolean {
+/**
+ * This player has finished nothing yet. `fresh`: there was no save at all.
+ * 4.0.2: he starts on level 1, a tiny board that is won in a few seconds, then level 2; the heart, the first hidden
+ * picture, comes by itself after level 2 (comesNext). (From 3.0 to 4.0.1 the heart came first: fourteen arrows, and
+ * the two tiny levels after it: big, then small. Two reviewers asked for the gentle way up.)
+ */
+export function brandNew(s: Save, fresh: boolean): boolean {
   return (fresh || s.born >= BORN_3) && s.level === 1 && !s.wins && !painted(s) && !Object.keys(s.daily.done).length;
 }
 
@@ -36,14 +41,17 @@ export function comesNext(s: Save, before: number, after: number): number {
   const id = waiting(s);
   if (!id || before === after) return 0;
   if (openedBetween(before, after) === id) return id;
-  // A beginner of 2.1 who has not met the pictures yet.
-  return id === HEART && s.born > 0 && before <= 3 && !s.seen.picAsk ? id : 0;
+  // A beginner who has not met the pictures yet: the heart comes after his second or third level (4.0.2: not after the
+  // first one any more: two tiny boards first).
+  return id === HEART && s.born > 0 && before >= 2 && before <= 3 && !s.seen.picAsk ? id : 0;
 }
 
 /** An open picture to point at without leading there: one that has just opened, or the first time one waits. Or 0. */
 export function pointsAt(s: Save, before: number, after: number): number {
   const id = waiting(s);
   if (!id || comesNext(s, before, after)) return 0;
+  // 4.0.2: a beginner's heart is not pointed at after level 1: it comes by itself after level 2
+  if (id === HEART && s.born > 0 && before < 2 && !s.seen.picAsk) return 0;
   return openedBetween(before, after) || !s.seen.picAsk ? id : 0;
 }
 

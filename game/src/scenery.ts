@@ -115,6 +115,50 @@ export function softScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'
   return true;
 }
 
+/**
+ * 4.0.2: behind a board that is being played the land goes out of focus and a little darker, like the background of a
+ * portrait: the board is the only sharp thing on the screen. It comes back sharp at the win (main.ts focus()).
+ * (Four reviews in a row: « the scenery competes with the puzzle ».) Painted once on a small canvas, which the phone
+ * only has to stretch: no work while playing.
+ */
+export function calmScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'): void {
+  if (lite()) return;
+  let c = box.querySelector('canvas.bd-dof') as HTMLCanvasElement | null;
+  if (!c) {
+    const veil = box.querySelector('.bd-veil');
+    if (!veil) return;
+    c = document.createElement('canvas');
+    c.className = 'bd-dof';
+    c.width = 108;
+    c.height = 216;
+    veil.before(c);
+  }
+  const url = `assets/worlds/${id}${mode === 'light' ? '-day' : ''}.webp`;
+  if (c.dataset.url === url) return;
+  c.dataset.url = url;
+  c.classList.remove('on');
+  const canvas = c;
+  const big = new Image();
+  big.decoding = 'async';
+  big.onload = () => {
+    if (canvas.dataset.url !== url) return;
+    // in steps, as softScenery does
+    const mid = document.createElement('canvas');
+    mid.width = 324;
+    mid.height = 648;
+    const m = mid.getContext('2d');
+    const g = still2d(canvas);
+    if (!m || !g) return;
+    m.imageSmoothingQuality = g.imageSmoothingQuality = 'high';
+    m.drawImage(big, 0, 0, 324, 648);
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    if ('filter' in g) g.filter = mode === 'light' ? 'blur(1.5px) saturate(0.9)' : 'blur(1.5px) saturate(0.84) brightness(0.8)';
+    g.drawImage(mid, -3, -3, canvas.width + 6, canvas.height + 6);
+    canvas.classList.add('on');
+  };
+  big.src = url;
+}
+
 /** Shows the landscape of a world behind the board, or behind the home screen (where the cards stand on its ground). */
 export function showScenery(box: HTMLElement, id: string, mode: 'dark' | 'light', place: 'game' | 'home'): void {
   box.classList.toggle('at-home', place === 'home');
