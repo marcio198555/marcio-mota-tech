@@ -552,6 +552,10 @@ export class UI {
     }
     el.textContent = text;
     el.className = 'hud-note on ' + kind;
+    // (second round) never cut off (« Une nouvelle image cachée t'att… » on a narrow phone): a long one is written smaller
+    el.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(el).fontSize) || 15;
+    while (px > 11 && el.scrollWidth > el.clientWidth + 1) el.style.fontSize = (px -= 0.5) + 'px';
     void el.offsetWidth;
     el.classList.add('pop');
     this.noteTimer = window.setTimeout(() => this.note(null), ms);

@@ -655,7 +655,7 @@ export class BoxPlay {
       if (peek === 1 && !f) {
         q.white = 0.3;
         move = this.way(i).map((v) => v * (0.1 + 0.03 * Math.sin(this.clock * 7))) as P3;
-      } else if (peek === 2 && !f) q.red = 0.7;
+      } else if (peek === 2 && !f) q.red = 1.35 + 0.55 * Math.sin(this.clock * 9); // (second round: was a steady 0.7: too pale to see)
       // turn around the middle, then the squash of the whole box (its feet stay on the floor)
       const [x, y, z] = axis;
       const co = Math.cos(ang);

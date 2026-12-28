@@ -61,6 +61,10 @@
   animation: none;
   opacity: 1;
 }
+/* (second round) how the stars are won: this line stays twice as long */
+.box-tip.on.long {
+  animation-duration: 7s;
+}
 @keyframes box-tip {
   0% { opacity: 0; transform: translateY(-6px); }
   8%, 82% { opacity: 1; transform: none; }
@@ -1525,4 +1529,84 @@ html[data-calm='1'] .home-gift.first {
 /* (second round) the page of the choice on its way out: nothing to see, but it still takes the taps for a moment */
 .mode-page.gone {
   background: none;
+}
+
+/* (second round) the page of style, view and difficulty: lower pictures, so that its button is in sight with long
+   words too (Russian on a phone 740 high) */
+@media (min-height: 641px) {
+  .mode-page.two.panel .mode-card i {
+    height: clamp(46px, 8.6vh, 84px);
+  }
+  .mode-page.two.panel {
+    gap: 9px;
+  }
+}
+
+/* (second round) back from a try-out of the 3D: its button on the home screen glows three times */
+#a-mode .seg button.nudge {
+  animation: nudge3d 1.1s ease-in-out 0.5s 3;
+}
+@keyframes nudge3d {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 209, 102, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.85);
+  }
+}
+html[data-calm='1'] #a-mode .seg button.nudge {
+  animation: none;
+  box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.85);
+}
+/* (second round) the little pictures under the names of the home cards: bigger (they could hardly be read) */
+#scr-home .home .slims .slimcard .m-ic {
+  bottom: 8px;
+  width: 21px;
+  height: 21px;
+  font-size: 17px;
+}
+#scr-home .home .slims .slimcard .m-ic svg {
+  width: 21px;
+  height: 21px;
+}
+#scr-home .home .slims .slimcard .hc-day.mini {
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+#scr-home .home .slims .slimcard .hc-day.mini i {
+  height: 6px;
+}
+#scr-home .home .slims .slimcard .hc-pic,
+#scr-home .home .slims .slimcard .m-ic .done {
+  min-width: 21px;
+  width: 21px;
+  height: 21px;
+}
+#scr-home .home .slims .slimcard small {
+  padding-inline-start: 27px;
+}
+/* the sign of the plain home screen: the crystal and its ring only (its four arrows looked like a pad to press) */
+.pure-mark .pm-n,
+.pure-mark .pm-e,
+.pure-mark .pm-s,
+.pure-mark .pm-w {
+  display: none;
+}
+#scr-home .home .pure-mark svg {
+  height: min(100%, 170px);
+  max-width: 46vw;
+}
+
+/* (second round) three names side by side on a narrow phone: a little more room for the words (« Ein Kreuzfahrt-schiff ») */
+@media (max-width: 340px) {
+  .box-name {
+    padding: 8px 3px;
+    letter-spacing: -0.01em;
+  }
+  .box-names {
+    gap: 6px;
+  }
 }

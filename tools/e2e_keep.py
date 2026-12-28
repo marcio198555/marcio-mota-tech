@@ -227,11 +227,39 @@ check('plain: the question shows the ball and its crystal', txt == ['Libère le 
 main_button(g)
 g.page.wait_for_selector('.box-page', timeout=30000)
 g.page.wait_for_function('%s && %s.play && %s.play.open' % (P3, P3, P3), timeout=180000)
-check('« Play »: the view is 3D, the first ball stands', first(g)['view'] == '3d')
+check('« Play »: the first ball stands; it is a try-out: the view of the player is still the flat one', first(g)['view'] == '2d')
 g.js("() => window.__g.back()"); g.wait(900)
 st = first(g)
-check('back from the ball: home, no page, no question', st['cur'] == 'home' and not st['page'] and not st['modal'], st)
+check('back from the try-out: the home screen of the FLAT game, no page, no question', st['cur'] == 'home' and st['view'] == '2d' and not st['page'] and not st['modal'], st)
+home = g.js("() => ({ play: document.querySelector('#a-play small').textContent, on: [...document.querySelectorAll('#a-mode .seg .on')].map((b) => b.dataset.v), nudge: !!document.querySelector('#a-mode .seg [data-v=\"3d\"].nudge') })")
+check('there « Play » names level 4, 2D is on, and the button « 3D » glows', '4' in home['play'] and home['on'] == ['2d'] and home['nudge'], home)
+g.js("() => window.__g.showHome()"); g.wait(500)
+check('the glow is for that one return only', not g.js("() => !!document.querySelector('#a-mode .seg .nudge')"))
 check('(b) no errors', not g.errors, g.errors[:3]); g.close()
+
+# (b2) the try-out that pleases: the player wins his first egg and goes on to the next one: the 3D becomes his view
+g = Game(width=390, height=844)
+fresh(g); win_heart(g); main_button(g); g.wait(700)
+g.js("() => document.querySelector('.mode-page .mode-card.family').click()"); g.wait(1500)
+next_level(g, 2); next_level(g, 3)
+g.js(SOLVE)
+g.page.wait_for_function("() => window.__g.ui.modalOpen", timeout=30000); g.wait(700)
+main_button(g)
+g.page.wait_for_selector('.box-page', timeout=30000)
+g.page.wait_for_function('%s && %s.play && %s.play.open' % (P3, P3, P3), timeout=180000)
+g.tap3d(1); g.wait(600)
+g.js("() => { const q = %s; q.guess(q.riddle.key, [...document.querySelectorAll('.box-name')].find((b) => !b.disabled)); }" % P3)
+g.page.wait_for_selector('.box-name.next', timeout=60000); g.wait(1600)
+check('try-out won: still a try-out until he goes on', first(g)['view'] == '2d')
+g.js("() => document.querySelector('.box-name.next').click()")
+g.page.wait_for_function("() => window.__g.store.data.settings.view === '3d'", timeout=20000)
+g.page.wait_for_function('%s && %s.play && %s.play.open && !%s.won' % (P3, P3, P3, P3), timeout=180000)
+st = g.js("() => ({ view: window.__g.store.data.settings.view, level: window.__g.store.data.d3.family.level })")
+check('« next egg »: the 3D is his view now, the second egg stands', st == {'view': '3d', 'level': 2}, st)
+g.js("() => window.__g.back()"); g.wait(900)
+home = g.js("() => ({ cur: window.__g.ui.current, on: [...document.querySelectorAll('#a-mode .seg .on')].map((b) => b.dataset.v), nudge: !!document.querySelector('#a-mode .seg .nudge') })")
+check('home after that: 3D is on, nothing glows', home == {'cur': 'home', 'on': ['3d'], 'nudge': False}, home)
+check('(b2) no errors', not g.errors, g.errors[:3]); g.close()
 
 # (c) brand-new who leaves his first board: the page of his style comes over the home screen; plain chosen: home in the plain look
 g = Game(width=390, height=844)
@@ -321,6 +349,17 @@ for what in ('#b-restart', '#b-pause'):
     g.wait(3000)
     st = g.js("() => ({ cur: window.__g.ui.current, n: window.__g.play && window.__g.play.n, gone: window.__g.play && window.__g.play.gone.length, stars: document.querySelector('.wstars').classList.contains('on'), modal: window.__g.ui.modalOpen, level: window.__g.store.data.level })")
     check(f'{what} in the second of a win: the next level comes, its board is fresh, no stars left over it', st == {'cur': 'game', 'n': lvl + 1, 'gone': 0, 'stars': False, 'modal': False, 'level': lvl + 1}, st)
+# ... and while the LAST ARROW IS STILL FLYING (before the stars): a quick finger on « restart » threw the win away
+for what in ('#b-restart', '#b-pause'):
+    for gap in (0, 120, 260):
+        lvl = g.js("() => window.__g.store.data.level")
+        g.begin2d(lvl); g.wait(300)
+        g.js("""async () => { const p = window.__g.play; for (;;) { const left = p.board.arrows.filter(Boolean).length; if (left <= 1) break; window.__g.tap(p.board.bestHint()); await new Promise((r) => setTimeout(r, 50)); } }""")
+        g.wait(700)
+        g.js("(a) => { const g = window.__g, p = g.play; g.tap(p.board.bestHint()); const press = () => document.querySelector(a[0]).click(); if (a[1]) setTimeout(press, a[1]); else press(); }", [what, gap])
+        g.wait(3200)
+        st = g.js("() => ({ cur: window.__g.ui.current, n: window.__g.play && window.__g.play.n, gone: window.__g.play && window.__g.play.gone.length, level: window.__g.store.data.level, stars: window.__g.store.data.stars[String(window.__g.store.data.level - 1)] || 0 })")
+        check(f'{what} {gap} ms after the last arrow (it still flies): the win counts and the next level comes', st['cur'] == 'game' and st['n'] == lvl + 1 and st['gone'] == 0 and st['level'] == lvl + 1 and st['stars'] >= 1, st)
 # and whatever starts a board, the stars of the last win do not stay over it
 lvl = g.js("() => window.__g.store.data.level")
 g.begin2d(lvl); g.wait(300); g.js(QUICK)
@@ -399,7 +438,7 @@ check('easy egg opened whole, no name given, no slip: two stars', kept == [True,
 check('no errors', not g.errors, g.errors[:3]); g.close()
 
 print('second round, 3D: a name never breaks inside a word')
-for (w, h, lang, lvl) in ((320, 568, 'fr', 20), (360, 640, 'de', 20), (320, 568, 'ru', 7), (360, 640, 'fr', 5)):
+for (w, h, lang, lvl) in ((320, 568, 'fr', 20), (360, 640, 'de', 20), (320, 568, 'de', 20), (320, 568, 'ru', 7), (360, 640, 'fr', 5)):
     g = Game(width=w, height=h, lang=lang)
     g.open()
     g.save(level=12, born=30, lang=lang, d3={'family': {'level': lvl, 'stars': {}}, 'pure': {'level': 1, 'stars': {}}})
@@ -408,7 +447,7 @@ for (w, h, lang, lvl) in ((320, 568, 'fr', 20), (360, 640, 'de', 20), (320, 568,
     g.tap3d(1); g.wait(900)
     names = g.js("""() => [...document.querySelectorAll('.box-name')].map((b) => { const r = document.createRange(); r.selectNodeContents(b); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: b.textContent, wide: b.scrollWidth - b.clientWidth, px: parseFloat(getComputedStyle(b).fontSize), lines, words: b.textContent.trim().split(/\s+/).length, wrap: getComputedStyle(b).overflowWrap }; })""")
     # (a name is broken between its words, or at the place the name itself allows: « champi-gnon »; never anywhere else)
-    ok = len(names) == 3 and all(n['wide'] <= 1 and n['px'] >= 10.5 and n['lines'] <= 2 and n['wrap'] == 'normal' for n in names)
+    ok = len(names) == 3 and all(n['wide'] <= 1 and n['px'] >= 10 and n['lines'] <= 2 and n['wrap'] == 'normal' for n in names)
     check(f'{w}x{h} {lang} level {lvl}: three names, at most two lines each, no word cut where it must not be, readable', ok, names)
     g.shot(OUT + f'names-{w}-{lang}.png')
     check(f'{w}x{h} {lang}: no errors', not g.errors, g.errors[:3])

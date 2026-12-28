@@ -48,7 +48,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#282E4B',
     shadow: 'rgba(12,15,36,0.5)',
     halo: 0.42,
-    plate: 'rgba(9,13,34,0.64)', // 4.0.1: (was 0.52) the arrows read better over a busy land
+    plate: 'rgba(9,13,34,0.72)', // 4.0.1: (was 0.52, then 0.64) the arrows read better over a busy land
     rim: 'rgba(214,226,255,0.20)',
     drop: 'rgba(2,4,18,0.50)',
   },

@@ -28,6 +28,8 @@ export interface HomeInfo {
   winter: boolean;
   missions: boolean;
   rush?: { open: boolean; best: number };
+  /** 4.0.1 (second round): back from a try-out of the 3D: its button glows, so that the player knows where it lives. */
+  nudge3d?: boolean;
 }
 
 /** Levels from which a new player sees Blitz and the bottom row, then the missions. */
@@ -68,6 +70,10 @@ function dailyCard(info: HomeInfo): string {
   );
 }
 
+/** A framed picture, in colour (the sign of the hidden pictures on their slim card). */
+const PIC_SIGN =
+  '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="3.5" fill="#7ecbff" stroke="#fff4dc" stroke-width="2"/><circle cx="15.8" cy="9" r="2.1" fill="#ffd166"/><path d="M3.6 17.2 8.4 12l3.6 3.6 2.4-2.2 6 5.2v.4a1.5 1.5 0 0 1-1.5 1.5H5.1a1.5 1.5 0 0 1-1.5-1.5z" fill="#5fd38a"/></svg>';
+
 function picturesCard(s: Save): string {
   const wait = waiting(s);
   const next = upcoming(s);
@@ -75,7 +81,10 @@ function picturesCard(s: Save): string {
   // The count, and a gold dot while one is waiting. 3.0: the first one is open from the start.
   // (second round) a slim card: the count alone (« 2/60 »): its words were cut off in half of the languages
   const sub = `${n}/${PICTURE_COUNT}`;
-  const art = `<span class="hc-pic">${thumb(next || PICTURE_COUNT, 20, next ? 'flat' : '')}${next ? '<i>?</i>' : ''}</span>`;
+  // (second round) a framed picture as its sign: the tiny drawing of the next picture could not be read at this size
+  void thumb;
+  void next;
+  const art = `<span class="hc-pic">${PIC_SIGN}</span>`;
   return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '');
 }
 
@@ -117,7 +126,7 @@ const PURE_MARK = `<div class="pure-mark" aria-hidden="true"><svg viewBox="0 0 2
 <g class="pm-w" stroke="#C9B8A0"><path d="M38 100H16M24 92l-9 8 9 8"/></g>
 </g></svg></div>`;
 
-function modeBar(s: Save): string {
+function modeBar(s: Save, nudge = false): string {
   const view = s.settings.view ?? '2d';
   const style = s.settings.style ?? 'family';
   const b = (g: string, v: string, label: string, on: boolean) => `<button data-g="${g}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(label)}</button>`;
@@ -125,7 +134,7 @@ function modeBar(s: Save): string {
   // 4.0.1: one slim row under the big button. The two views stay side by side (nobody has to look for the 3D); the
   // style and the difficulty are one button that says what is chosen and opens their page (main.ts: askStyle).
   const chip = `<button id="a-tune" class="modechip" aria-label="${esc(t('mode.style'))}, ${esc(t('hard.pick'))}"><span>${esc(t('mode.' + style))} · ${esc(t('hard.' + hard))}</span>${ICON.tune}</button>`;
-  return `<div class="modebar" id="a-mode"><div class="seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d')}</div>${chip}</div>`;
+  return `<div class="modebar" id="a-mode"><div class="seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d').replace('class="', nudge ? 'class="nudge ' : 'class="')}</div>${chip}</div>`;
 }
 
 export function homeHtml(info: HomeInfo): string {
@@ -150,7 +159,7 @@ export function homeHtml(info: HomeInfo): string {
   ${pure ? PURE_MARK : ''}
   <div class="home-actions">
     ${heroHtml(s)}
-    ${modeBar(s)}
+    ${modeBar(s, !!info.nudge3d)}
     <div class="row2 slims">${slims.join('')}</div>
     ${
       more

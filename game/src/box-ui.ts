@@ -181,11 +181,14 @@ export class BoxScreen {
       gemCut: this.riddle.gemCut,
       onOff: (nth, piece, rush) => this.off(nth, piece, rush),
       onBlocked: () => {
+        const before = this.stars;
         this.blocked++;
         this.sfx.box.dull();
         this.sfx.knock();
         this.hooks.haptic('bump');
-        this.say(t('box.blocked'));
+        // (second round) the blocked arrow that costs a star says so: « 5 blocked arrows », and the star jumps
+        const cost = !this.riddle.pure && !!this.worth && this.stars < before;
+        this.say(cost ? t('pure.slips', { n: this.blocked }) : t('box.blocked'));
         this.worthNow();
         this.mark();
       },
@@ -268,11 +271,13 @@ export class BoxScreen {
     }
   }
 
-  private say(text: string): void {
+  /** `long`: a line the player should have the time to read twice (how the stars are won). */
+  private say(text: string, long = false): void {
     this.tip.textContent = text;
-    this.tip.classList.remove('on');
+    this.tip.classList.remove('on', 'long');
     void this.tip.offsetWidth;
     this.tip.classList.add('on');
+    if (long) this.tip.classList.add('long');
   }
 
   private hint(): void {
@@ -298,7 +303,8 @@ export class BoxScreen {
     this.offs.push(piece);
     this.worthNow();
     this.mark(); // (before a win: the win wipes it)
-    if (this.first && n === 2) this.say(t('box.hold'));
+    // (second round) in the first eggs the line about the stars has the screen first; « hold an arrow » comes a little later
+    if (this.first && n === (this.riddle.early ? 4 : 2)) this.say(t('box.hold'));
     if (this.riddle.pure) {
       if (this.play && this.play.board.left === 0) this.win(true); // nothing to guess: the last arrow frees the crystal
       return;
@@ -331,7 +337,7 @@ export class BoxScreen {
     this.fitNames();
     this.worthNow();
     // (second round) in the first eggs the line says how the stars are won: a name given early is worth more
-    if (!quiet) this.say(t(this.riddle.early ? 'egg.early' : 'box.guess'));
+    if (!quiet) this.say(t(this.riddle.early ? 'egg.early' : 'box.guess'), !!this.riddle.early);
   }
 
   /** 4.0.1 (second round): a name never breaks inside a word: on a narrow phone a long one is written smaller. */
@@ -355,7 +361,7 @@ export class BoxScreen {
       b.style.whiteSpace = '';
       b.style.fontSize = '';
       px = base;
-      while (px > 10.5 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
+      while (px > 10 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
     }
   }
 

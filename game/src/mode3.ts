@@ -26,6 +26,8 @@ export interface Mode3Host {
   home(): void;
   /** This phone cannot show 3D: the game goes on flat. */
   flat(): void;
+  /** 4.0.1 (second round): the player goes on to the next egg or ball (he likes it: a try-out becomes his view). */
+  onward?(): void;
 }
 
 export class Mode3 {
@@ -124,6 +126,7 @@ export class Mode3 {
   private async on(n: number): Promise<void> {
     if (this.busy) return;
     this.busy = true;
+    this.d.onward?.();
     try {
       await this.d.adBreak(n + 1);
     } finally {

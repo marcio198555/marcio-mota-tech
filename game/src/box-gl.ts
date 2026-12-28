@@ -238,7 +238,7 @@ interface Mesh {
 
 const cream = lin('#FFF7E8');
 /** 4.0, plain look: the gold of the arrows (the colour of its mirror), and the light of the crystal. */
-const GOLD: V3 = [1.0, 0.74, 0.32];
+const GOLD: V3 = [1.0, 0.76, 0.3];
 const CRYSTAL: V3 = lin('#9FE8FF');
 
 /** 4.0: the crystal inside a plain ball: six sides, two points. */
@@ -668,7 +668,7 @@ export class BoxGL implements Guest {
     else gl.uniform4f(u.uClayM, 0.4, 0.04, 0.22, 0.2);
     // 4.0.1: (was 1) not a pure mirror any more: a third of the gold is its own colour, so that an arrow stays bright
     // where it mirrors the dark room, and reads at once on every stone
-    gl.uniform2f(u.uStuff ?? null, pure ? 0.66 : 0, 0);
+    gl.uniform2f(u.uStuff ?? null, pure ? 0.5 : 0, 0); // (second round: 0.66 → 0.5: brighter still on the pale stones)
     gl.uniform3fv(u.uColor, pure ? GOLD : cream);
     gl.vertexAttrib3f(2, 0, 0, 0);
     each(this.rods, (_, q) => {
@@ -690,7 +690,7 @@ export class BoxGL implements Guest {
     each(this.shades, (i, q) => {
       gl.uniform4fv(t.u.uPart, q.m);
       const c = this.colors[i];
-      const deep = 0.42;
+      const deep = this.pure ? 0.3 : 0.42; // (second round) plain look: a darker shadow: gold on a pale stone needs its outline
       gl.uniform3f(t.u.uColor, deep + 0.3 * c[0], deep + 0.3 * c[1], deep + 0.3 * c[2]);
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);

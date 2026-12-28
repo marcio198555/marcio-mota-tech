@@ -133,6 +133,8 @@ interface Play {
   /** 2.1: first board of someone who came through a friend's link; the next `coach` moves are shown. */
   newcomer?: boolean;
   coach?: number;
+  /** 4.0.1 (second round): the very first board of a new player (the heart): it has the name of the game and stands in the meadow. */
+  firstEver?: boolean;
   /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
   rush?: RushState;
   /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
@@ -162,6 +164,9 @@ class Game {
   private chooser: { close(): void } | null = null;
   /** 4.0.1: the start is over. */
   private started = false;
+  /** 4.0.1 (second round): the egg or ball on the screen is a try-out (the invitation after the third level). */
+  private trial3d = false;
+  private nudge3d = false;
   /** 4.0.1: the page of the choice was opened from the home screen (with the difficulty, and « back » closes it). */
   private panel = false;
   // 2.0.1 DYNAMIC: Blitz clock
@@ -365,8 +370,20 @@ class Game {
         if (on) restDeep(true);
       },
       home: () => {
+        // (second round) back from a try-out: the flat game is still the player's view, and the home screen shows
+        // him where the 3D lives (its button glows three times)
+        const tried = this.trial3d;
+        this.trial3d = false;
+        this.nudge3d = tried && !this.in3d();
         this.showHome();
+        this.nudge3d = false;
         restDeep(false);
+      },
+      onward: () => {
+        if (!this.trial3d) return;
+        this.trial3d = false; // he wants more of it: the 3D is his view now
+        this.store.data.settings.view = '3d';
+        this.store.save();
       },
       flat: () => {
         // this phone cannot show 3D: the player goes on with the flat boards
@@ -539,7 +556,9 @@ class Game {
       this.backdropFx.want(false);
       if (scr === 'home') this.ui.placeLand();
     } else if (scr === 'game' && p) {
-      const th = p.rush ? RUSH_THEME : p.kind === 'picture' ? PICTURE_THEME : p.kind === 'level' ? themeOf(worldOf(p.n)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
+      // (second round) the very first board of a new player stands in the meadow of the first world, like the levels
+      // that follow it (the painter's room with its rainbow and its pots looked crowded and made for small children)
+      const th = p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
@@ -604,6 +623,7 @@ class Game {
 
   private homeInfo() {
     return {
+      nudge3d: this.nudge3d,
       level: this.store.data.level,
       dailyDone: (this.store.data.daily.done[String(this.today())] ?? 0) > 0,
       streak: this.streak(),
@@ -938,7 +958,7 @@ class Game {
   /** 3.0.1: the world whose landscape is on the screen now. */
   private land(): { id: string; mode: 'dark' | 'light' } {
     const p = this.ui.current === 'game' ? this.play : null;
-    const th = !p || p.kind === 'level' ? themeOf(worldOf(p && !p.rush ? p.n : this.store.data.level)) : p.kind === 'picture' ? PICTURE_THEME : dailyTheme(p.day);
+    const th = !p || p.kind === 'level' ? themeOf(worldOf(p && !p.rush ? p.n : this.store.data.level)) : p.kind === 'picture' ? (p.firstEver ? themeOf(worldOf(1)) : PICTURE_THEME) : dailyTheme(p.day);
     return { id: (p?.rush ? RUSH_THEME : th).id, mode: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark' };
   }
 
@@ -1335,9 +1355,9 @@ class Game {
             label: t('home.play'),
             kind: 'primary',
             run: () => {
-              s.settings.view = '3d';
-              this.store.save();
-              this.applySettings();
+              // (second round) a try-out: his view stays the flat one unless he goes on to a second egg. (With the
+              // view changed at once, « back » landed on a home screen in 3D: where had the flat levels gone?)
+              this.trial3d = true;
               this.mode3.start();
               done(true);
             },
@@ -1399,6 +1419,10 @@ class Game {
       tune: this.tuneOf(kind, n, day, level), // 3.0
     };
     if (kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0
+    // (second round) the very first board of a new player: the name of the game, the meadow of the first world (set
+    // here, before the screen is shown: the land is chosen at that moment)
+    const firstEver = kind === 'picture' && n === HEART && this.play.coach === COACHED;
+    this.play.firstEver = firstEver;
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     if (this.play.friend || this.play.trial) this.play.key = ''; // 3.0: a friend's challenge starts from the beginning
     const kept = this.runOf(this.play);
@@ -1410,12 +1434,11 @@ class Game {
     this.row.show(this.play.tune ?? null); // 3.0: before the board is laid out: the row takes its place
     this.screenFx();
     // (second round) the very first board of a new player has the name of the game, not « Picture 1 » (« Level 1 » came after it: odd)
-    const firstEver = kind === 'picture' && n === HEART && this.play.coach === COACHED;
     this.ui.setHud(firstEver ? BRAND : kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
     this.ui.endless = board.zen; // 3.0: no hearts are lost
     // (second round) the first two times a level has flames beside its name, a line says what they mean
     const told = this.store.data.seen;
-    if (kind === 'level' && level.difficulty !== 'normal' && (told.flames ?? 0) < 2 && !friendly) {
+    if (kind === 'level' && (level.difficulty === 'hard' || level.difficulty === 'expert') && (told.flames ?? 0) < 2 && !friendly) {
       told.flames = (told.flames ?? 0) + 1;
       this.store.save();
       this.ui.note(t('flame.tip'), 3600, 'mission');
@@ -1573,6 +1596,15 @@ class Game {
   }
 
   /** The button under the board. On a picture that is well under way it asks first. */
+  /**
+   * 4.0.1 (second round): the board is won at this very moment: its last arrow is still flying, or its stars are on the
+   * screen. The buttons « restart » and « pause » do nothing then (a quick finger on « restart » threw the win away,
+   * or left the stars standing over a board that had begun again).
+   */
+  private winning(p: Play | null): boolean {
+    return !!p && p.done && !p.over && !p.rush && (!p.won || this.winStars.up);
+  }
+
   private askRestart(): void {
     const p = this.play;
     const share = this.view.paint ? this.view.paint.share : 0;
@@ -1581,7 +1613,7 @@ class Game {
     const picture = !!p && p.kind === 'picture';
     // (second round) in the second of a win the next board is on its way: the button does nothing (the level began
     // again under the stars, and they stayed there)
-    if (p && p.done && this.winStars.up) return;
+    if (this.winning(p)) return;
     const under = !!p && !p.done && !p.over && !p.rush && (picture ? share >= 0.2 : p.gone.length >= 3);
     if (!p || !under) {
       this.restart();
@@ -2029,7 +2061,7 @@ class Game {
   /** The button at the top left: the clock stands still and the strip comes back, until the player goes on. */
   private pause(): void {
     const p = this.play;
-    if (p && p.done && this.winStars.up) return; // (second round) in the second of a win: nothing (it threw the player to the home screen)
+    if (this.winning(p)) return; // (second round) in the second of a win: nothing (it threw the player to the home screen)
     if (!p || p.rush || p.done || p.over) return this.leave();
     p.held = Date.now();
     this.showLast(0);
