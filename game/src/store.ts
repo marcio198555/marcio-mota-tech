@@ -133,6 +133,8 @@ export interface Save {
     pic?: boolean;
     /** 2.1: the player already heard that a hidden picture is waiting. */
     picAsk?: boolean;
+    /** 4.0.2: the player has put the heart off himself (« later »): it does not come by itself again. */
+    picLater?: boolean;
     /** 3.0: told once that the sound goes around the head with headphones. */
     space?: boolean;
     /** 4.0.1: how often the tip « hold an arrow to see its way » was shown (three times at most). */

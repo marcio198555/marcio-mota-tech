@@ -6,7 +6,7 @@
 
 import { onLost2d } from './back'; // 3.0.1
 import { throatOf } from './clayvoice';
-import { t } from './i18n';
+import { t, hasText } from './i18n';
 import { dprUpTo } from './lite';
 import { calm } from './motion';
 import type { MusicBox, Plan } from './musicbox';
@@ -202,7 +202,14 @@ export function toySings(sheet: HTMLElement, key: string, box: MusicBox, quiet: 
   return stop;
 }
 
+/** 4.0.2: the title of a tune, '' when it has none (the five notes of the plain style: « ♪ tune.pure » stood on the screen). */
+export function tuneTitle(id: string): string {
+  const key = 'tune.' + id;
+  return hasText(key) ? t(key) : '';
+}
+
 /** The title of the tune, small, for the dialog at the end ('' when the board had none). */
 export function tuneLine(score: Score | null | undefined): string {
-  return score ? `<p class="tune-line"><i>♪</i> ${esc(t('tune.' + score.tune.id))}</p>` : '';
+  const title = score ? tuneTitle(score.tune.id) : '';
+  return title ? `<p class="tune-line"><i>♪</i> ${esc(title)}</p>` : '';
 }

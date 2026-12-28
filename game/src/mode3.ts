@@ -28,6 +28,8 @@ export interface Mode3Host {
   flat(): void;
   /** 4.0.1 (second round): the player goes on to the next egg or ball (he likes it: a try-out becomes his view). */
   onward?(): void;
+  /** 4.0.2: this egg is a try-out from the flat game: its end also offers the way back. */
+  trial?(): boolean;
 }
 
 export class Mode3 {
@@ -67,11 +69,12 @@ export class Mode3 {
       title: `${t('egg.level', { n: l.n })} · ${t('hard.' + l.hard)}`,
       kept,
       slipEvery: style === 'family' ? (l.hard >= 2 ? 3 : l.hard === 1 ? 5 : 0) : 0,
-      early: style === 'family' && l.n <= 3,
+      early: l.n <= 3, // (4.0.2: the plain style too: its first balls say how the stars are kept)
       // (eight colours, four cuts: thirty-two levels before one comes back)
       gem: style === 'pure' ? GEMS[(l.n - 1) % GEMS.length] : undefined,
       gemCut: gemCutOf(l.n),
       n: l.n,
+      trial: !!this.d.trial?.(),
     };
     this.close(false);
     this.d.quiet(true);

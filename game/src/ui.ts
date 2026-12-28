@@ -489,6 +489,9 @@ export class UI {
   setHud(name: string, difficulty: Difficulty | null, brand = false): void {
     $(this.root, '#h-name').textContent = name;
     ($(this.root, '#h-name').parentElement as HTMLElement).classList.toggle('brand', brand);
+    // ... and nothing but the lesson: no lamp, no restart, no line of notes yet (two reviewers: « the hint supply and
+    // the musical decoration compete with the lesson »)
+    this.root.classList.toggle('lesson', brand);
     const tag = $(this.root, '#h-tag');
     if (difficulty && difficulty !== 'normal' && difficulty !== 'easy') {
       // 4.0.1: flames, not the words « hard » and « expert »: those words now belong to the difficulty the player
@@ -547,6 +550,9 @@ export class UI {
   note(text: string | null, ms = 1500, kind = ''): void {
     const el = $(this.root, '#h-note');
     window.clearTimeout(this.noteTimer);
+    // 4.0.2: while a line stands under the bar, a tip takes its place below it (« Flammes : niveau corsé ! » was
+    // half covered by the tip about the zoom on a small phone)
+    this.root.classList.toggle('noted', !!text);
     if (!text) {
       el.textContent = '';
       el.className = 'hud-note';

@@ -738,7 +738,20 @@ export function language(): string {
   return current;
 }
 
+/** 4.0.2: is there a text under this name? (For names made at run time, like the title of a tune.) */
+export function hasText(key: string): boolean {
+  return (LANGS[current].dict[key] ?? en[key]) !== undefined;
+}
+
+const missed = new Set<string>();
+
 export function t(key: string, vars?: Record<string, string | number>): string {
+  // 4.0.2: a name without a text is said once in the log of the page, so that the tests see it (« ♪ tune.pure » stood
+  // on the screen of a player of the plain style and no test knew)
+  if (!hasText(key) && !missed.has(key)) {
+    missed.add(key);
+    if (typeof console !== 'undefined') console.error('Fletch: no text for « ' + key + ' »');
+  }
   let s = LANGS[current].dict[key] ?? en[key] ?? key;
   if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
   return s;

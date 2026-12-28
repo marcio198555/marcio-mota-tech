@@ -41,9 +41,11 @@ export function comesNext(s: Save, before: number, after: number): number {
   const id = waiting(s);
   if (!id || before === after) return 0;
   if (openedBetween(before, after) === id) return id;
-  // A beginner who has not met the pictures yet: the heart comes after his second or third level (4.0.2: not after the
-  // first one any more: two tiny boards first).
-  return id === HEART && s.born > 0 && before >= 2 && before <= 3 && !s.seen.picAsk ? id : 0;
+  // A beginner who has not painted the heart yet: it comes after his second level (4.0.2: not after the first one any
+  // more: two tiny boards first). If he leaves it (the house in the strip, the game closed), it comes again after his
+  // next level, up to level 5, until he paints it or says « later » himself (4.0.2: it used to come once only, and a
+  // player who left at that moment never met the pictures: found by a reviewer who played).
+  return id === HEART && s.born > 0 && before >= 2 && before <= 5 && !s.seen.picLater ? id : 0;
 }
 
 /** An open picture to point at without leading there: one that has just opened, or the first time one waits. Or 0. */
@@ -51,7 +53,7 @@ export function pointsAt(s: Save, before: number, after: number): number {
   const id = waiting(s);
   if (!id || comesNext(s, before, after)) return 0;
   // 4.0.2: a beginner's heart is not pointed at after level 1: it comes by itself after level 2
-  if (id === HEART && s.born > 0 && before < 2 && !s.seen.picAsk) return 0;
+  if (id === HEART && s.born > 0 && before < 2 && !s.seen.picAsk && !s.seen.picLater) return 0;
   return openedBetween(before, after) || !s.seen.picAsk ? id : 0;
 }
 

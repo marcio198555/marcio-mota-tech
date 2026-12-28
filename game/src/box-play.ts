@@ -386,6 +386,9 @@ export class BoxPlay {
   step(dt: number): void {
     this.clock += dt;
     this.idle += dt;
+    // 4.0.2: while the egg is being solved its land steps back; it is all colour again when the toy comes out
+    const land = this.o.land3;
+    if (land) land.calm += ((this.open && !this.rush && !this.freed ? 1 : 0) - land.calm) * Math.min(1, dt * 2.4);
     if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 2);
     const g = this.finger;
     if (g && !g.moved && !this.peeked && g.piece >= 0 && this.open && !this.freed && !this.rush && !this.board.gone[g.piece] && performance.now() - g.t0 > 300) {
@@ -1080,6 +1083,7 @@ export class BoxPlay {
     this.stage.free(this.toy.mesh);
     this.box.free();
     this.stage.guest = null;
+    if (this.o.land3) this.o.land3.calm = 0; // (4.0.2: the land is shared: whoever shows it next gets it in full colour)
     this.stage.land3 = null;
     this.stage.onLost = () => {};
     this.stage.canvas.remove();

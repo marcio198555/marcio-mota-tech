@@ -2,7 +2,7 @@
 // to choose from, and the end.
 
 import type { Sfx } from './audio';
-import { gemRowHtml } from './journey3';
+import { eggRowHtml, gemRowHtml } from './journey3';
 import type { BoxShape } from './box';
 import { BoxPlay } from './box-play';
 import { throatOf } from './clayvoice';
@@ -45,6 +45,8 @@ export interface Riddle {
   gemCut?: number;
   /** 4.0.2: the number of the level (plain look: the crystal it frees is the n-th of the collection). */
   n?: number;
+  /** 4.0.2: a try-out from the flat game: at its end a second button leads back there. */
+  trial?: boolean;
   /** 4.0.1: the hard boards of the family look: three blocked arrows cost a star. */
   strict?: boolean;
   /** 4.0.1 (second round): so many blocked arrows cost a star (0: none do). Instead of `strict`. */
@@ -327,6 +329,9 @@ export class BoxScreen {
     // (second round) in the first eggs the line about the stars has the screen first; « hold an arrow » comes a little later
     if (this.first && n === (this.riddle.early ? 4 : 2)) this.say(t('box.hold'));
     if (this.riddle.pure) {
+      // 4.0.2: in the first balls a line says how the stars are kept (a reviewer: « the stars mean something else in
+      // each style: say it beside them »)
+      if (n === 1 && this.riddle.early) this.say(t('pure.early'), true);
       if (this.play && this.play.board.left === 0) this.win(true); // nothing to guess: the last arrow frees the crystal
       return;
     }
@@ -336,11 +341,15 @@ export class BoxScreen {
 
   private showNames(quiet = false): void {
     if (this.names.childElementCount) return;
-    // 4.0.1: what a right name is worth now: the stars go out one by one as the egg opens
-    const worth = el('div', 'box-stars box-worth');
-    for (let i = 0; i < 3; i++) worth.append(el('i', ''));
-    this.names.append(worth);
-    this.worth = worth;
+    // 4.0.1: what a right name is worth now: the stars go out one by one as the egg opens.
+    // 4.0.2: they stand beside the level, at the top, from the first second; a second row above the names said the
+    // same thing twice (a reviewer). Only a board without that line at the top still gets its row here.
+    if (!this.now) {
+      const worth = el('div', 'box-stars box-worth');
+      for (let i = 0; i < 3; i++) worth.append(el('i', ''));
+      this.names.append(worth);
+      this.worth = worth;
+    }
     const all = [this.riddle.key, ...this.riddle.others].map((k) => ({ k, name: t('pic.name.' + k) }));
     all.sort((a, b) => a.name.localeCompare(b.name));
     for (const { k, name } of all) {
@@ -358,7 +367,7 @@ export class BoxScreen {
     this.fitNames();
     this.worthNow();
     // (second round) in the first eggs the line says how the stars are won: a name given early is worth more
-    if (!quiet) this.say(t(this.riddle.early ? 'egg.early' : 'box.guess'), !!this.riddle.early);
+    if (!quiet) this.say(t(this.riddle.early ? 'egg.early' : this.riddle.what ? 'box.guess.what' : 'box.guess'), !!this.riddle.early); // (4.0.2: « what » for a thing)
   }
 
   /** 4.0.1 (second round): a name never breaks inside a word: on a narrow phone a long one is written smaller. */
@@ -370,7 +379,9 @@ export class BoxScreen {
       b.style.whiteSpace = 'nowrap';
       const base = parseFloat(getComputedStyle(b).fontSize) || 16;
       let px = base;
-      while (px > 13 && wide()) b.style.fontSize = (px -= 0.5) + 'px';
+      // (4.0.2: down to 15 px only, it was 13: « Une grenouille » stood on one line from edge to edge of its button;
+      // on two lines it has air)
+      while (px > 15 && wide()) b.style.fontSize = (px -= 0.5) + 'px';
       if (!wide()) continue;
       // else on two lines, broken between its words (or where the name itself allows it: « champi-gnon »); smaller
       // while it needs a third line or one word alone is too wide
@@ -485,13 +496,13 @@ export class BoxScreen {
       if (this.riddle.gem) shine.style.setProperty('--gem', this.riddle.gem);
       for (let i = 0; i < 8; i++) shine.append(el('i', ''));
       this.root.append(shine);
-      // 4.0.2: the stone joins the others: the row of his crystals, the new one popping in
-      if (this.riddle.n) {
-        const gems = el('div', 'box-gems');
-        gems.innerHTML = gemRowHtml(this.riddle.n, true);
-        this.root.append(gems);
-        window.setTimeout(() => !this.gone && gems.classList.add('on'), 1500);
-      }
+    }
+    // 4.0.2: what was freed joins the others: the row of his crystals, or of his eggs, the new one popping in
+    if (this.riddle.n) {
+      const gems = el('div', 'box-gems');
+      gems.innerHTML = pure ? gemRowHtml(this.riddle.n, true) : eggRowHtml(this.riddle.n, true);
+      this.root.append(gems);
+      window.setTimeout(() => !this.gone && gems.classList.add('on'), pure ? 1500 : 2200);
     }
     this.hooks.haptic('win');
     if (!pure) this.sfx.box.close(0.25, throatOf(this.riddle.key)); // (the plain look has its own closing chord)
@@ -519,6 +530,17 @@ export class BoxScreen {
       this.hooks.next(this.kept);
     };
     this.names.replaceChildren(next);
+    // 4.0.2: a try-out: « next egg » makes the 3D his view; the way back to the flat game has a button of its own
+    // (a reviewer: « the end of the try-out offers only the next egg and a small arrow »)
+    if (this.riddle.trial && this.hooks.home) {
+      const back = el('button', 'box-name back', t('common.back')) as HTMLButtonElement;
+      back.type = 'button';
+      back.onclick = () => {
+        this.sfx.click();
+        this.hooks.home?.();
+      };
+      this.names.append(back);
+    }
     window.setTimeout(() => !this.gone && this.names.classList.add('on'), 1300);
   }
 

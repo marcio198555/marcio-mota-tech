@@ -34,6 +34,7 @@ OVERFLOW = """() => {
       if (r.right > pr.right + 1 || r.left < pr.left - 1) { clipped = true; break; }
     }
     if (clipped) { bad.push('cut off by its box: ' + text); continue; }
+    if (el.id === 'h-name' && el.parentElement.classList.contains('brand')) continue; // 4.0.2: the logo stands there on the very first board
     if (el.id === 'h-name' && r.height > 30) { bad.push('level name on two lines: ' + text); continue; }
     if (r.right > vw + 1 || r.left < -1) bad.push('outside screen: ' + text);
     else if (el.scrollWidth > el.clientWidth + 1 && st.overflowX !== 'visible') bad.push('cut off: ' + text);

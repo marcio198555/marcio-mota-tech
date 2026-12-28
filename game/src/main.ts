@@ -2,6 +2,7 @@
 // sounds and the ad bridge.
 
 import { PURE_DIRS, PURE_WORLD } from './pure-look';
+import { FROM_ALL } from './home-ui';
 import { PURE_TUNE } from './pure-tune';
 import { flatten } from './deep';
 import { Mode3 } from './mode3';
@@ -60,7 +61,7 @@ import { streakInfo } from './streak';
 import { partyDay, winterDay, winterWins } from './season';
 import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
-import { NoteRow, tuneLine } from './tune-ui'; // 3.0
+import { NoteRow, tuneLine, tuneTitle } from './tune-ui'; // 3.0
 import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
@@ -245,7 +246,15 @@ class Game {
       openCards: () => this.click(() => this.cards.make()), // 3.0
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
       pause: () => this.click(() => this.pause()), // 3.0
-      skip: () => this.click(() => this.begin('level', this.store.data.level, 0, true)), // 3.0
+      skip: () =>
+        this.click(() => {
+          // 4.0.2: « later » on the heart is the player's own word: it waits in the album and does not come again by itself
+          if (this.play?.kind === 'picture' && this.play.n === HEART) {
+            this.store.data.seen.picLater = true;
+            this.store.save();
+          }
+          this.begin('level', this.store.data.level, 0, true); // 3.0
+        }),
       restart: () => this.click(() => this.askRestart()),
       hint: () => this.hint(),
       fit: () => this.view.resetZoom(),
@@ -386,6 +395,7 @@ class Game {
         this.nudge3d = false;
         restDeep(false);
       },
+      trial: () => this.trial3d, // 4.0.2
       onward: () => {
         if (!this.trial3d) return;
         this.trial3d = false; // he wants more of it: the 3D is his view now
@@ -483,7 +493,9 @@ class Game {
       this.newMissionDay();
       if (track(this.store.data, e).length) {
         this.store.save();
-        if (this.ui.current === 'game') this.ui.note(t('journey.missions.toast'), 2300, 'mission');
+        // (4.0.2: not before the missions are on his home screen: « Mission accomplie ! » on level 1 meant nothing to a new player)
+        const s = this.store.data;
+        if (this.ui.current === 'game' && (!s.born || s.level >= FROM_ALL)) this.ui.note(t('journey.missions.toast'), 2300, 'mission');
       }
     });
     window.addEventListener('pagehide', () => this.music.setHidden(true)); // 2.0.1 DYNAMIC:
@@ -1220,6 +1232,7 @@ class Game {
     Object.assign(this.store.data.settings, patch);
     this.store.save();
     this.applySettings();
+    if ('theme' in patch || 'clock' in patch) this.screenFx(); // 4.0.2: day or night changed: the land behind follows at once
     this.unlock();
     this.sfx.click();
     this.ui.renderSettings(this.store.data.settings, this.native.version, __PRIVACY_URL__, this.native.adChoicesRequired(), this.stars());
@@ -1476,7 +1489,7 @@ class Game {
     this.screenFx();
     this.focus(true); // 4.0.2
     // (second round) the very first board of a new player has the name of the game, not « Picture 1 » (« Level 1 » came after it: odd)
-    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null, kind === 'level' && n === 1 && !flow && brandNew(this.store.data, true)); // 2.1: the daily board says so too
+    this.ui.setHud(kind === 'picture' ? (firstEver ? t('pic.hud.first') : t('pic.hud', { n })) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null, kind === 'level' && n === 1 && !flow && brandNew(this.store.data, true)); // 2.1: the daily board says so too
     this.ui.endless = board.zen; // 3.0: no hearts are lost
     // (second round) the first two times a level has flames beside its name, a line says what they mean
     const told = this.store.data.seen;
@@ -1825,7 +1838,9 @@ class Game {
       this.ui.setSkip(false); // 3.0
       this.ui.setFresh(false); // 3.0
       if (p.board.remaining) this.keep(p, id); // 2.1
-      if (p.gone.length >= 2) this.strip.hide(); // 3.0: who plays on wants to see this level and its hearts
+      // 3.0: who plays on wants to see this level and its hearts. 4.0.2: from his first arrow on (it was the second:
+      // a reviewer who played: « the old result still sits on the board I am playing »)
+      if (p.gone.length >= 1) this.strip.hide();
       if (p.board.remaining === 0) {
         p.done = true;
         this.ui.banner(null);
@@ -2086,7 +2101,7 @@ class Game {
     const tune = p.tune && document.querySelector('#banner.hidden') ? p.tune.tune.id : ''; // not behind a tip
     if (r.picture) this.ui.note(t('pic.win.opened'), 3200, 'mission');
     else if (r.palette) this.ui.note(t('win.unlock', { name: t('palette.' + r.palette) }), 3200, 'mission');
-    else if (tune && tune !== this.toldTune) this.ui.note('♪ ' + t('tune.' + tune), 2600);
+    else if (tune && tune !== this.toldTune && tuneTitle(tune)) this.ui.note('♪ ' + tuneTitle(tune), 2600); // (4.0.2: a tune without a title says nothing)
     this.toldTune = tune;
   }
 

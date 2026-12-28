@@ -33,7 +33,7 @@ export interface HomeInfo {
 
 /** Levels from which a new player sees Blitz and the bottom row, then the missions. */
 const FROM_MORE = 3;
-const FROM_ALL = 6;
+export const FROM_ALL = 6;
 
 const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);

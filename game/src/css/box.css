@@ -1892,3 +1892,43 @@ html[data-calm='1'] .gem-row .gem.new { animation: none; }
   background: url(assets/ui/logo.webp) center / contain no-repeat;
   filter: drop-shadow(0 2px 5px rgba(6, 8, 30, 0.55));
 }
+
+/* 4.0.2: the very first board is nothing but its lesson: no lamp, no restart, no line of notes yet */
+.lesson #b-hint,
+.lesson #b-restart,
+.lesson #h-tune {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 4.0.2: a tip never lies over the line under the top bar: it stands below it as long as that line is there */
+.banner {
+  transition: top 0.2s ease;
+}
+.noted .banner {
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 112px);
+}
+
+/* 4.0.2: at the end of a try-out, the way back beside « next egg »: a quiet button */
+.box-name.back {
+  flex: 0 1 auto;
+  padding: 8px 20px;
+  background: rgba(16, 20, 52, 0.66);
+  color: #fff;
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+.box-page.pure .box-name.back {
+  background: rgba(10, 11, 20, 0.6);
+  color: #f0e6c8;
+  border-color: rgba(232, 196, 110, 0.4);
+}
+
+/* 4.0.2: ... and the eggs of the family 3D the same way */
+.gem-row.eggs b {
+  color: #ffd166;
+}
+.box-page:not(.pure) .box-gems .gem-row {
+  background: rgba(16, 20, 52, 0.62);
+  border-color: rgba(255, 255, 255, 0.22);
+}

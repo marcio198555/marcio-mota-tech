@@ -68,13 +68,14 @@ for style in ('family', 'pure'):
         at = kept[style].get('at')
         check(f'{tag}: two arrows off', st['used'] == 2, st)
         check(f'{tag}: board kept after each step', bool(at) and len(at['off']) == 2 and at['blocked'] == 1, at)
-        b = boxes(g, ['.box-count', '.box-names', '.box-worth', '.box-name'])
+        b = boxes(g, ['.box-count', '.box-names', '.box-name'])
         # (its class, not how far its fade-in has come: a machine that draws 3D with its processor takes its time)
         shown = g.js("() => document.querySelector('.box-count').classList.contains('on')")
         check(f'{tag}: count in sight', shown and b['.box-count'] and 0 <= b['.box-count'][1] and b['.box-count'][3] <= h, b['.box-count'])
         if style == 'family':
-            n = g.js("() => document.querySelectorAll('.box-worth i.got').length")
-            check(f'{tag}: three stars shown above the names', n == 3 and b['.box-worth'] and b['.box-worth'][1] >= 0, (n, b['.box-worth']))
+            # 4.0.2: the stars stand beside the level at the top (one row, not a second one above the names)
+            n = g.js("() => [document.querySelectorAll('.box-level .box-now i').length, document.querySelectorAll('.box-level .box-now i.got').length, document.querySelectorAll('.box-worth').length]")
+            check(f'{tag}: three stars beside the level, no second row above the names', n[0] == 3 and 1 <= n[1] <= 3 and n[2] == 0, n)
             check(f'{tag}: count clear of the names', not cross(b['.box-count'], b['.box-name']), (b['.box-count'], b['.box-name']))
         g.shot(OUT + f'two-{tag}.png')
         # leave and come back: the same board, two arrows gone

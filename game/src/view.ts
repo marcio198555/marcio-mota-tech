@@ -112,6 +112,8 @@ interface Ripple {
   px?: boolean;
   /** 2.0.1 DYNAMIC: a soft filled glow instead of a ring. */
   fill?: boolean;
+  /** 4.0.2: how much thicker than usual its line is. */
+  w?: number;
 }
 
 interface Spark {
@@ -894,7 +896,21 @@ export class BoardView {
       const n = a.cells.length;
       const w = (this.level as Level).w;
       const at = steps + 0.62;
-      this.ripples.push({ x: (a.cells[n - 1] % w) + 0.5 + DX[a.dir] * at, y: Math.floor(a.cells[n - 1] / w) + 0.5 + DY[a.dir] * at, t0: t0 + 430 * KNOCK_AT, color: this.theme.danger, k: 0.85, life: 300 });
+      // 4.0.2: (a reviewer: « the thin red circle is barely visible on the dark plate ») a white flash, a thick red
+      // ring, a white one inside it, and a few sparks
+      const x = (a.cells[n - 1] % w) + 0.5 + DX[a.dir] * at;
+      const y = Math.floor(a.cells[n - 1] / w) + 0.5 + DY[a.dir] * at;
+      const hit = t0 + 430 * KNOCK_AT;
+      this.ripples.push({ x, y, t0: hit, color: '#FFFFFF', k: 0.8, life: 220, fill: true });
+      this.ripples.push({ x, y, t0: hit, color: this.theme.danger, k: 1.0, life: 400, w: 2 });
+      this.ripples.push({ x, y, t0: hit + 50, color: '#FFFFFF', k: 0.6, life: 300 });
+      const X = this.sx(x);
+      const Y = this.sy(y);
+      for (let i = 0; i < 6 && this.sparks.length < MAX_SPARKS; i++) {
+        const ang = (i / 6) * Math.PI * 2 + 0.5;
+        const sp = 70 + Math.random() * 50;
+        this.sparks.push({ x: X, y: Y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 30, rot: 0, vr: 0, t0: hit, life: 380, color: i % 2 ? '#FFFFFF' : this.theme.danger, size: 4, dot: true });
+      }
     }
     this.invalidate();
   }
@@ -1892,7 +1908,7 @@ export class BoardView {
       }
       ctx.globalAlpha = (1 - u) * 0.7;
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = Math.max(1.5, cs * 0.09 * (1 - u) * Math.sqrt(p.k ?? 1));
+      ctx.lineWidth = Math.max(1.5, cs * 0.09 * (1 - u) * Math.sqrt(p.k ?? 1)) * (p.w ?? 1);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;

@@ -154,6 +154,7 @@ uniform vec3 uShine;      // their colour in the clay
 uniform vec3 uRim;        // the sky, mirrored at the rims
 uniform vec2 uMark;       // depth of the fingerprints, unrest of the colour
 uniform float uFaint;
+uniform float uCalm;      // 4.0.2: 1 while an egg is being solved in front of it: the land steps back a little
 out vec4 o;
 void main() {
   vec4 g = texture(uGrain, vG.xy) - 0.5;
@@ -174,6 +175,9 @@ void main() {
   }
   vec3 a = sqrt(max(c, 0.0)), b = sqrt(a);
   c = 0.585122 * a + 0.783140 * b - 0.368263 * sqrt(b);
+  // 4.0.2: quieter colours and a little less light behind an egg that is being solved (a reviewer: « flowers,
+  // windmill and sky all ask for attention »)
+  c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))), 0.36 * uCalm) * (1.0 - 0.16 * uCalm);
   highp float k = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5; // finer than one step of colour: no bands
   o = vec4((c + k * (1.0 / 255.0) * vK.y) * uFaint, vK.y * uFaint);
 }`;
@@ -246,6 +250,8 @@ export class Land3D {
   room: [number, number, number, number] = [0, 0, 0, 0.5];
   /** The land shines through (0 to 1), as the room of the toys does. */
   alpha = 1;
+  /** 4.0.2: 0 to 1: how far the land steps back (quieter colours, a little less light) behind an egg under way. */
+  calm = 0;
   /** Strength of the wind; 0 = calm. */
   wind = 1;
   private readonly gl: WebGL2RenderingContext;
@@ -623,6 +629,7 @@ export class Land3D {
     gl.uniform3fv(U.uShine, l(info.day.sun, info.night.sun));
     gl.uniform3fv(U.uRim, l(info.day.low, info.night.low));
     gl.uniform1f(U.uFaint, this.alpha);
+    gl.uniform1f(U.uCalm, this.calm);
     gl.uniform4fv(U.uRoom, this.room);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);

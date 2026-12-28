@@ -73,8 +73,10 @@ const check = (ok: boolean, msg: string) => {
   // 4.0.2: the first minute: level 1, level 2, then the heart by itself
   check(comesNext(up(1, {}), 1, 2) === 0 && pointsAt(up(1, {}), 1, 2) === 0, '4.0.2: after level 1 comes level 2, not the heart, and nothing points at it yet');
   check(comesNext(up(2, {}), 2, 3) === HEART, '4.0.2: after level 2 the heart comes by itself');
-  check(comesNext(up(3, {}), 3, 4) === HEART && comesNext(up(3, {}, { seen: { picAsk: true } }), 3, 4) === 0, '4.0.2: who has not met it yet meets it after level 3; who left it for later is not sent there again');
-  check(comesNext(up(4, {}), 4, 5) === 0, '4.0.2: and never later than that by this rule');
+  check(comesNext(up(3, {}), 3, 4) === HEART && comesNext(up(3, {}, { seen: { picAsk: true } }), 3, 4) === HEART, '4.0.2: who has not painted it yet meets it after level 3, also when it had come once already (he left at that moment)');
+  check(comesNext(up(3, {}, { seen: { picAsk: true, picLater: true } }), 3, 4) === 0 && comesNext(up(5, {}, { seen: { picLater: true } }), 5, 6) === 0, '4.0.2: who has said « later » himself is not sent there again');
+  check(comesNext(up(4, {}), 4, 5) === HEART && comesNext(up(5, {}), 5, 6) === HEART && comesNext(up(6, {}), 6, 7) === 0, '4.0.2: it comes up to level 5, never later by this rule');
+  check(comesNext(up(4, { 1: 3 }), 4, 5) === 2, '4.0.2: the heart painted: after level 4 the second picture comes');
   check(comesNext(save({ level: 58, wins: 57 }), 57, 58) === 0 && pointsAt(save({ level: 58, wins: 57 }), 57, 58) === 1, 'a player from before the pictures is pointed at them once');
   check(pointsAt(save({ level: 59, wins: 58, seen: { picAsk: true } as Save['seen'] }), 58, 59) === 0, 'and only once');
 

@@ -82,6 +82,31 @@ export function gemRowHtml(won: number, fresh = false): string {
   return `<span class="gem-row" role="img" aria-label="${have}">${row}<b dir="ltr">${have <= GEM_KINDS ? `${have}/${GEM_KINDS}` : have}</b></span>`;
 }
 
+// 4.0.2: the eggs of the family look as a small row, like the crystals of the plain one
+const EGGS: readonly string[] = ['#FF7FA8', '#FFD166', '#58C4FF', '#5FE3A1', '#C58CF2', '#FF9F6B', '#7FE0E0', '#FFB3D1'];
+const EGG = 'M8 1C12.4 1 15 8 15 13.2C15 18 12 21 8 21C4 21 1 18 1 13.2C1 8 3.6 1 8 1Z';
+
+/**
+ * 4.0.2: the toys the player has found in his eggs, as a small row: eight eggs of the set he is in, the opened ones
+ * in colour, and how many of all of them he has. `fresh`: the last one has just been found (it pops).
+ * (A reviewer who played: « the collection is in the plain 3D only ».)
+ */
+export function eggRowHtml(won: number, fresh = false): string {
+  const all = toys().length;
+  const have = Math.max(0, Math.min(all, Math.floor(won)));
+  const base = Math.floor(Math.max(0, have - 1) / EGGS.length) * EGGS.length;
+  let row = '';
+  for (let n = base + 1; n <= base + EGGS.length; n++) {
+    if (n > all) break;
+    const c = EGGS[(n - 1) % EGGS.length];
+    row +=
+      n <= have
+        ? `<svg class="gem got${fresh && n === have ? ' new' : ''}" style="--c:${c}" viewBox="0 0 16 22" aria-hidden="true"><path d="${EGG}" fill="${c}"/><path d="M3.4 9.5C4.3 6 6 3.6 8 3.2C6.6 5.2 5.6 7.4 5.2 10.4Z" fill="rgba(255,255,255,0.6)"/><path d="M8 21C12 21 15 18 15 13.2C13.6 16.6 10.6 18.6 6 19.6C6.6 20.5 7.3 21 8 21Z" fill="rgba(40,20,60,0.22)"/></svg>`
+        : `<svg class="gem" viewBox="0 0 16 22" aria-hidden="true"><path d="${EGG}" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.36)" stroke-width="1"/></svg>`;
+  }
+  return `<span class="gem-row eggs" role="img" aria-label="${have}">${row}<b dir="ltr">${have}/${all}</b></span>`;
+}
+
 /** A number that looks thrown, always the same for the same inputs. */
 function mix(a: number, b: number): number {
   let x = (Math.imul(a, 0x9e3779b1) ^ Math.imul(b + 0x7f4a7c15, 0x85ebca6b)) >>> 0;
