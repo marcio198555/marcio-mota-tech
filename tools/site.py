@@ -7,6 +7,7 @@ What goes in: site/ (page, styles, scripts, texts.json, config.json, static file
 the game (game/build.sh site). What comes out:
 
     index.html, fr/index.html, ...     the landing page, one static page per language of site/config.json
+    guide/index.html, fr/guide/ ...    4.0: how to solve arrow puzzles, with boards to play (site/guide.json, six languages)
     play/index.html + manifest         the game in the browser: play/?c=L37-3-83 opens a friend's board
     .well-known/assetlinks.json        lets the Android app open the play links
     404.html robots.txt sitemap.xml .nojekyll app-ads.txt favicon.ico img/ fonts/
@@ -158,6 +159,7 @@ def landing(cfg, texts, css, js):
     page = (SITE / 'page.html').read_text(encoding='utf-8')
     suggest = esbuild(SITE / 'suggest.js')
     words30 = json.loads((SITE / 'words30.json').read_text(encoding='utf-8'))
+    guide = json.loads((SITE / 'guide.json').read_text(encoding='utf-8'))['texts']
     for world in WORLDS:
         if not (SITE / f'static/media/lands/{world}.webp').exists():
             fail(f'site/static/media/lands/{world}.webp is missing: tools/site_media.py makes it')
@@ -218,6 +220,7 @@ def landing(cfg, texts, css, js):
             'figs': ''.join(f'<img src="/img/toys/{k}.webp" width="150" height="150" loading="lazy" alt="">' for k in ('penguin', 'unicorn', 'fox', 'heart', 'panda', 'whale', 'rocket')),
             'css': css,
             'js': js,
+            'guide': f'<p><a href="{lang["path"]}guide/">{html.escape(guide[code]["link"])}</a></p>' if code in guide else '',
             'font': '',
             'preload': f'\n<link rel="preload" href="/fonts/h-{code}.woff2" as="font" type="font/woff2" crossorigin>\n<style>@font-face{{font-family:Head;font-weight:800;font-display:swap;src:url(/fonts/h-{code}.woff2) format("woff2")}}</style>',
         }
@@ -272,6 +275,95 @@ def play_page(cfg, texts, build):
     }, ensure_ascii=False, indent=1) + '\n')
 
 
+#: 4.0: the guide. Colours of the arrows by their direction, as in the game by day; who waits on each board; the special arrows.
+GUIDE_COLOURS = ('#1273C4', '#E8640A', '#D42F5C', '#0B8F62')
+GUIDE_TOYS = {'rule': 'bee', 'head': 'turtle', 'chain': 'penguin', 'real': 'fox'}
+GUIDE_ICONS = (
+    '<circle cx="31" cy="31" r="29" fill="#f2b441"/><path d="M22 30v-6a9 9 0 0 1 18 0v6" stroke="#1b1b24" stroke-width="5"/><rect x="17" y="28" width="28" height="20" rx="5" fill="#1b1b24"/><circle cx="31" cy="38" r="3.4" fill="#f2b441"/>',
+    '<circle cx="31" cy="31" r="29" fill="#1273c4"/><text x="31" y="45" text-anchor="middle" font-family="Head,sans-serif" font-weight="800" font-size="42" fill="#fff">?</text>',
+    '<path d="M39 20c2-7 7-9 11-7" stroke="#8a5a2b" stroke-width="4"/><circle cx="51" cy="13" r="5" fill="#ff8a1f"/><circle cx="28" cy="36" r="23" fill="#1b1b24"/><circle cx="20" cy="26" r="5" fill="#fff" opacity=".3"/><text x="28" y="46" text-anchor="middle" font-family="Head,sans-serif" font-weight="800" font-size="30" fill="#fff">3</text>',
+)
+
+
+def guide_board(name, b, t, title):
+    """A board as a picture that needs no script: 10 units a cell. An arrow is one line, drawn as a dash as long as its
+    body; the line goes on out of the board, so guide.ts only has to push the dash along."""
+    w, h, step, r = b['w'], b['h'], 10, 3.8
+    out = [f'<circle class="dot" cx="{x * step}" cy="{y * step}" r="1"/>' for y in range(h) for x in range(w)]
+    n = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
+    for i, (cells, way) in enumerate(b['a']):
+        at = [(c % w * step, c // w * step) for c in cells]
+        line, length = f'M{at[0][0]} {at[0][1]}', 0.0
+        for k in range(1, len(at)):
+            before, (x, y) = at[k - 1], at[k]
+            dx, dy = (x - before[0]) // step, (y - before[1]) // step
+            length += step
+            if k + 1 < len(at):
+                ex, ey = (at[k + 1][0] - x) // step, (at[k + 1][1] - y) // step
+                if (ex, ey) != (dx, dy):  # a round corner
+                    line += f'L{n(x - dx * r)} {n(y - dy * r)}A{r} {r} 0 0 {1 if dx * ey - dy * ex > 0 else 0} {n(x + ex * r)} {n(y + ey * r)}'
+                    length += r * (3.14159265 / 2 - 2)
+        (x, y), (dx, dy) = at[-1], ((0, -1), (1, 0), (0, 1), (-1, 0))[way]
+        edge = {0: y, 1: (w - 1) * step - x, 2: (h - 1) * step - y, 3: x}[way]
+        far = edge + length + 16
+        (tx, ty), (sx, sy) = at[0], at[1]  # what may be tapped: the cells of the body, from the edge behind the tail to the one before the head
+        body, whole = f'M{tx - (sx - tx) // 2} {ty - (sy - ty) // 2}{line.replace("M", "L", 1)}L{x + dx * 5} {y + dy * 5}', f'{line}L{n(x + dx * (far + 2))} {n(y + dy * (far + 2))}'
+        head = f'M{n(x + dx * 5.2)} {n(y + dy * 5.2)}L{n(x - dx * 1.6 - dy * 4)} {n(y - dy * 1.6 + dx * 4)}L{n(x - dx * 1.6 + dy * 4)} {n(y - dy * 1.6 - dx * 4)}Z'
+        dash = f'stroke-dasharray="{n(length)} 999"'
+        out.append(f'<g class="ar" role="button" tabindex="0" aria-label="{html.escape(t["arrow"])} {i + 1}" data-out="{n(far)}" style="--c:{GUIDE_COLOURS[way]};--dx:{dx * 1.6}px;--dy:{dy * 1.6}px">'
+                   f'<path class="hit" d="{body}"/><path class="sh" transform="translate(.4 1.5)" d="{whole}" {dash}/><path class="hs" transform="translate(.4 1.5)" d="{head}"/>'
+                   f'<path class="b" d="{whole}" {dash}/><circle class="t" cx="{at[0][0]}" cy="{at[0][1]}" r="3.1"/><path class="hi" transform="translate(-.7 -.9)" d="{whole}" {dash}/><path class="h" d="{head}"/></g>')
+    data = html.escape(json.dumps({'w': w, 'h': h, 'a': b['a']}, separators=(',', ':')))
+    return (f'<figure class="bd" data-b="{data}" data-no="{html.escape(t["blocked"])}" data-done="{html.escape(t["done"])}">'
+            f'<svg viewBox="-8 -8 {(w - 1) * step + 16} {(h - 1) * step + 16}" role="group" aria-label="{html.escape(title)}">{"".join(out)}<line class="ray" style="display:none"/></svg>'
+            f'<img class="won" src="/img/toys/{GUIDE_TOYS[name]}.webp" width="150" height="150" loading="lazy" alt="" hidden>'
+            f'<figcaption><span role="status">{html.escape(t["tap"])}</span><button type="button" hidden>{html.escape(t["again"])}</button></figcaption></figure>')
+
+
+def guide_pages(cfg, texts, css, js):
+    """4.0: /guide/, /fr/guide/, ...: how to solve arrow puzzles, with small boards to play in the page (site/guide.json)."""
+    data = json.loads((SITE / 'guide.json').read_text(encoding='utf-8'))
+    page, base, guides = (SITE / 'guide.html').read_text(encoding='utf-8'), cfg['base'], data['texts']
+    css += esbuild(SITE / 'guide.css')
+    js += esbuild(SITE / 'guide.ts', '--bundle', '--format=iife')
+    where = {code: cfg['languages'][code]['path'] + 'guide/' for code in cfg['languages'] if code in guides}
+    if sorted(where) != sorted(guides):
+        fail('site/guide.json has a language that the site does not know')
+    alternates = '\n'.join([f'<link rel="alternate" hreflang="{cfg["languages"][c]["hreflang"]}" href="{base}{p}">' for c, p in where.items()] + [f'<link rel="alternate" hreflang="x-default" href="{base}{where["en"]}">'])
+    for code, t in guides.items():
+        lang, url = cfg['languages'][code], base + where[code]
+        if len(t['steps']) != 8 or len(t['special']) != 3 or sorted(t) != sorted(guides['en']):
+            fail(f'site/guide.json: {code} is not complete')
+        e = html.escape
+        links = lambda a, z: ''.join(f'{a}<a href="{p}" hreflang="{cfg["languages"][c]["hreflang"]}" lang="{c}"{" aria-current=" + chr(34) + "page" + chr(34) if c == code else ""}>{e(texts[c]["name"])}</a>{z}' for c, p in where.items())
+        graph = [x for x in jsonld(cfg, texts[code], url, code)['@graph'] if x['@type'] in ('WebSite', ['VideoGame', 'WebApplication'], 'MobileApplication')]
+        maker = {'@type': 'Person', 'name': 'Marcio Mota'}
+        graph += [
+            {'@type': 'Article', '@id': url + '#article', 'mainEntityOfPage': url, 'headline': t['title'], 'description': t['description'], 'image': base + '/img/og4.jpg', 'inLanguage': lang['hreflang'],
+             'datePublished': '2026-12-28', 'dateModified': last_change() or '2026-12-28', 'author': maker, 'publisher': maker, 'about': {'@id': base + '/play/#game'}},
+            {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Fletch', 'item': base + lang['path']}, {'@type': 'ListItem', 'position': 2, 'name': t['link'], 'item': url}]},
+            {'@type': 'FAQPage', '@id': url + '#faq', 'inLanguage': lang['hreflang'], 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in t['faq']]},
+        ]
+        tip = lambda k: f'<h2><span class="n">{k}</span>{e(t["steps"][k - 1][0])}</h2>' + (f'<p>{e(t["steps"][k - 1][1])}</p>' if t['steps'][k - 1][1] else '')
+        name = {'rule': t['steps'][0][0], 'head': t['steps'][1][0], 'chain': t['steps'][3][0], 'real': t['real'][0]}
+        write(where[code].strip('/') + '/index.html', fill(page, {
+            'lang': code, 'og': lang['og'], 'base': base, 'url': url, 'home': lang['path'], 'alternates': alternates,
+            'store': e(cfg['store']), 'privacy': e(cfg['privacy']), 'contact': e(cfg['contact']),
+            **{'t.' + k: e(flat(v)) for k, v in texts[code].items()},
+            **{'g.' + k: e(v) for k, v in t.items() if isinstance(v, str)},
+            'h1': '<br>'.join(e(x) for x in t['h1'].split('\n')),
+            **{f's{k}': tip(k) for k in range(1, 9)},
+            **{'board.' + k: guide_board(k, b, t, name[k]) for k, b in data['boards'].items()},
+            'special': ''.join(f'<li><svg viewBox="0 0 62 62" aria-hidden="true">{icon}</svg><h3>{e(a)}</h3><p>{e(b)}</p></li>' for icon, (a, b) in zip(GUIDE_ICONS, t['special'])),
+            'real': e(t['real'][0]), 'real_text': e(t['real'][1]),
+            'faq': '\n    '.join(f'<details{" open" if k == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for k, (q, a) in enumerate(t['faq'])),
+            'rows': str((len(where) + 1) // 2), 'menu': links('<li>', '</li>'), 'footlangs': links('', ''),
+            'figs': ''.join(f'<img src="/img/toys/{k}.webp" width="150" height="150" loading="lazy" alt="">' for k in ('penguin', 'unicorn', 'fox', 'heart', 'panda', 'whale', 'rocket')),
+            'jsonld': script({'@context': 'https://schema.org', '@graph': graph}), 'css': css, 'js': js,
+        }))
+    return where
+
+
 #: Occasions of the musical cards, as in game/src/cards.ts.
 CARD_OCCASIONS = ('birthday', 'newyear', 'thinking', 'thanks', 'luck')
 
@@ -319,7 +411,7 @@ def card_pages(cfg):
     }))
 
 
-def small_files(cfg):
+def small_files(cfg, guide):
     base = cfg['base']
     prints = cfg['fingerprints']
     if not prints or any(not re.fullmatch(r'([0-9A-F]{2}:){31}[0-9A-F]{2}', p) for p in prints):
@@ -336,6 +428,8 @@ def small_files(cfg):
     same = ''.join(f'<xhtml:link rel="alternate" hreflang="{l["hreflang"]}" href="{base}{l["path"]}"/>' for l in cfg['languages'].values())
     same += f'<xhtml:link rel="alternate" hreflang="x-default" href="{base}/"/>'
     urls = [f'<url><loc>{base}{l["path"]}</loc>{changed}{same}</url>' for l in cfg['languages'].values()]
+    tips = ''.join(f'<xhtml:link rel="alternate" hreflang="{cfg["languages"][c]["hreflang"]}" href="{base}{p}"/>' for c, p in guide.items())
+    urls += [f'<url><loc>{base}{p}</loc>{changed}{tips}</url>' for p in guide.values()]
     urls += [f'<url><loc>{base}/{n}/</loc>{changed}</url>' for n in ('play', 'press', 'made')]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
     # Search Console could not fetch the XML on github.io (Dec 2026): the same addresses as plain text, one per line
@@ -354,6 +448,8 @@ def report(cfg):
         print(f'{lang["path"]:<8} {page.stat().st_size / 1000:6.1f} kB, {size / 1000:5.1f} kB before anybody scrolls')
         if size > PAGE_LIMIT:
             fail(f'{lang["path"]} is heavier than {PAGE_LIMIT / 1000:.0f} kB')
+    for path in sorted(OUT.glob('**/guide/index.html')):
+        print(f'/{path.parent.relative_to(OUT)}/ {path.stat().st_size / 1000:6.1f} kB, {packed(path) / 1000:5.1f} kB to download')
     play = OUT / 'play/index.html'
     print(f'/play/   {play.stat().st_size / 1000:6.1f} kB, {packed(play) / 1000:5.1f} kB to download')
     cards = sorted(OUT.glob('card/*/*/index.html'))
@@ -389,8 +485,9 @@ def main():
         fail('the page script would close early')
     landing(cfg, texts, css, js)
     play_page(cfg, texts, not opts.keep_game)
+    guide = guide_pages(cfg, texts, css, js)
     card_pages(cfg)
-    small_files(cfg)
+    small_files(cfg, guide)
     report(cfg)
 
 

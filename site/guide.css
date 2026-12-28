@@ -1,0 +1,346 @@
+/* 4.0: the guide « how to solve arrow puzzles »: small boards to play between the tips (site/guide.html, tools/site.py) */
+.sky {
+  padding-bottom: calc(var(--round) + 26px);
+  background: linear-gradient(#3f9fd9, #8ed4f0 78%, #a9dff3);
+}
+.sky .top {
+  margin-inline: auto;
+}
+.lead {
+  position: relative;
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding: 14px var(--side) 0;
+  color: #fff;
+}
+.lead h1 {
+  font-size: clamp(38px, 10.6vw, 84px);
+  text-shadow: 0 2px 0 #2466ad, 0 4px 0 #1f5a9d, 0 10px 26px rgba(12, 48, 110, 0.4);
+}
+.lead p {
+  max-width: 34em;
+  margin-top: 18px;
+  color: #0d2f5c;
+  font-size: 19px;
+  text-wrap: pretty;
+}
+.lead img {
+  position: absolute;
+  inset: auto var(--side) -76px auto;
+  z-index: 2;
+  width: 112px;
+}
+.trick {
+  display: grid;
+  gap: 30px;
+}
+.trick + .trick {
+  margin-top: 84px;
+}
+.guide h2 {
+  font-size: clamp(30px, 7.6vw, 46px);
+  line-height: 1.08;
+}
+.n {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(120% 90% at 50% 0, #fff0a8, rgba(255, 240, 168, 0) 60%), linear-gradient(var(--sun), var(--sun2));
+  box-shadow: 0 5px 0 var(--edge), 0 12px 20px rgba(120, 60, 0, 0.25);
+  color: #3b1d00;
+  margin-bottom: 18px;
+  font: 800 32px/1 var(--display);
+  letter-spacing: 0;
+}
+.text + .text {
+  margin-top: 64px;
+}
+.s1 {
+  background: linear-gradient(#e2f6ff, #dcf8c9);
+}
+.s1 h2 {
+  color: #0f62b5;
+}
+.s2 {
+  background: var(--cream);
+}
+.s2 h2 {
+  color: #c4391f;
+}
+.s3 {
+  background: #d9f7c8;
+}
+.s3 h2 {
+  color: #17763a;
+}
+.s4 {
+  background: linear-gradient(#cfeaff, #ffe3f1);
+}
+.s4 h2 {
+  color: #6b2bd9;
+}
+.s5 {
+  background: linear-gradient(#2a1bcf, #5a45ea);
+  color: #fff;
+}
+.s5 h2 {
+  color: #ffd84d;
+}
+.s6 {
+  background: var(--cream);
+}
+.s6 details {
+  max-width: 800px;
+}
+.guide .end .app {
+  max-width: 330px;
+  margin: 26px auto 0;
+  text-align: start;
+}
+
+/* ---- the special arrows ---- */
+.three {
+  display: grid;
+  gap: 16px;
+  margin-top: 30px;
+  padding: 0;
+  list-style: none;
+}
+.three li {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 2px 16px;
+  align-items: center;
+  padding: 16px 20px 18px 16px;
+  border-radius: 28px;
+  background: #fff;
+}
+.three svg {
+  grid-row: span 2;
+  width: 62px;
+  height: 62px;
+  stroke: none;
+}
+.three h3 {
+  align-self: end;
+  font-size: 22px;
+}
+.three p {
+  align-self: start;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* ---- a board to play ---- */
+.bd {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 400px);
+  margin: 0;
+}
+.bd > svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 8px solid #fff;
+  border-radius: 38px;
+  background: #f4f8ff;
+  box-shadow: 0 20px 44px rgba(30, 60, 120, 0.2), inset 0 0 0 2px #dbe6f7;
+  stroke-linecap: round;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bd .dot {
+  fill: #cfdcf0;
+  stroke: none;
+}
+.bd .ar {
+  cursor: pointer;
+  outline: none;
+}
+.bd .ar path,
+.bd .ar circle {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* the lines go on out of the board (see guide_board in tools/site.py): only the body itself may be tapped */
+  pointer-events: none;
+}
+.bd .ar .hit {
+  pointer-events: stroke;
+  stroke: transparent;
+  stroke-width: 10;
+  stroke-linecap: butt;
+}
+.bd .off .hit {
+  pointer-events: none;
+}
+.bd .sh {
+  stroke: #16245c;
+  stroke-width: 4.9;
+  opacity: 0.17;
+}
+.bd .b {
+  stroke: var(--c);
+  stroke-width: 4.5;
+}
+.bd .hi {
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.42;
+}
+.bd .t {
+  fill: var(--c);
+  stroke: #fff;
+  stroke-width: 0.7;
+}
+.bd .h {
+  fill: var(--c);
+  stroke: var(--c);
+  stroke-width: 1.7;
+}
+.bd .hs {
+  fill: #16245c;
+  stroke: #16245c;
+  stroke-width: 1.9;
+  opacity: 0.17;
+}
+.bd .ar:focus-visible .sh,
+.bd .stop .sh {
+  transform: none;
+  stroke: #ffc21a;
+  stroke-width: 8.6;
+  opacity: 1;
+}
+.bd .ar:focus-visible .hs,
+.bd .stop .hs {
+  transform: none;
+  fill: #ffc21a;
+  stroke: #ffc21a;
+  stroke-width: 5.6;
+  opacity: 1;
+}
+.bd .ray {
+  stroke: #e0245e;
+  stroke-width: 1.3;
+  stroke-dasharray: 0.1 2.7;
+}
+.bd figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  min-height: 60px;
+  padding: 10px 6px 0;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.bd button {
+  flex: none;
+  padding: 10px 20px 12px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 4px 0 #c3d2ea, 0 8px 18px rgba(30, 60, 120, 0.2);
+  color: var(--ink);
+  font: 800 18px/1.15 var(--display);
+  cursor: pointer;
+}
+.bd button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #c3d2ea, 0 4px 10px rgba(30, 60, 120, 0.2);
+}
+.bd button[hidden] {
+  display: none;
+}
+.bd .won {
+  position: absolute;
+  top: calc((100% - 60px) / 2);
+  left: 50%;
+  width: 46%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.bd .won[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bd .no {
+    animation: bump 0.34s ease;
+  }
+  .bd .won {
+    animation: pop 0.7s cubic-bezier(0.2, 1.7, 0.4, 1);
+  }
+}
+@keyframes bump {
+  35% {
+    transform: translate(var(--dx), var(--dy));
+  }
+  65% {
+    transform: translate(calc(var(--dx) * -0.35), calc(var(--dy) * -0.35));
+  }
+}
+@keyframes pop {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+  }
+}
+@media (min-width: 860px) {
+  .lead {
+    padding-top: 34px;
+    padding-bottom: 20px;
+  }
+  .lead img {
+    right: max(var(--side), 40px);
+    bottom: -40px;
+    width: 230px;
+  }
+  .trick {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 70px;
+    align-items: center;
+  }
+  .turn .bd {
+    order: -1;
+  }
+  .turn {
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+  .trick + .trick {
+    margin-top: 110px;
+  }
+  .bd {
+    width: min(100%, 440px);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+  }
+  .pair .text + .text {
+    margin-top: 0;
+  }
+  .pair + .text {
+    margin-top: 90px;
+  }
+  .three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .three li {
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding: 24px;
+  }
+  .three svg {
+    grid-row: auto;
+  }
+}
+@media (max-width: 859px) {
+  .pair + .text {
+    margin-top: 64px;
+  }
+}

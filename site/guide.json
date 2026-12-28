@@ -1,0 +1,771 @@
+{
+ "boards": {
+  "rule": {
+   "w": 4,
+   "h": 4,
+   "a": [
+    [
+     [
+      12,
+      8,
+      4
+     ],
+     0
+    ],
+    [
+     [
+      2,
+      1,
+      0
+     ],
+     3
+    ],
+    [
+     [
+      9,
+      10,
+      11
+     ],
+     1
+    ]
+   ]
+  },
+  "head": {
+   "w": 6,
+   "h": 5,
+   "a": [
+    [
+     [
+      7,
+      13,
+      19,
+      20,
+      21,
+      15,
+      9,
+      10,
+      11,
+      17,
+      23,
+      29
+     ],
+     2
+    ],
+    [
+     [
+      8,
+      14
+     ],
+     2
+    ],
+    [
+     [
+      22,
+      16
+     ],
+     0
+    ],
+    [
+     [
+      1,
+      0,
+      6,
+      12
+     ],
+     2
+    ],
+    [
+     [
+      24,
+      25,
+      26,
+      27
+     ],
+     1
+    ],
+    [
+     [
+      5,
+      4,
+      3,
+      2
+     ],
+     3
+    ]
+   ]
+  },
+  "chain": {
+   "w": 6,
+   "h": 6,
+   "a": [
+    [
+     [
+      0,
+      6,
+      7,
+      1,
+      2,
+      3,
+      4
+     ],
+     1
+    ],
+    [
+     [
+      12,
+      13,
+      14,
+      20
+     ],
+     2
+    ],
+    [
+     [
+      25,
+      31,
+      30,
+      24,
+      18,
+      19
+     ],
+     1
+    ],
+    [
+     [
+      33,
+      34,
+      35,
+      29,
+      28
+     ],
+     3
+    ],
+    [
+     [
+      5,
+      11,
+      17
+     ],
+     2
+    ],
+    [
+     [
+      23,
+      22,
+      16,
+      15
+     ],
+     3
+    ],
+    [
+     [
+      21,
+      27,
+      26,
+      32
+     ],
+     2
+    ],
+    [
+     [
+      10,
+      9,
+      8
+     ],
+     3
+    ]
+   ]
+  },
+  "real": {
+   "w": 6,
+   "h": 8,
+   "a": [
+    [
+     [
+      44,
+      43,
+      42
+     ],
+     3
+    ],
+    [
+     [
+      5,
+      11,
+      17,
+      23,
+      29,
+      35,
+      41,
+      47
+     ],
+     2
+    ],
+    [
+     [
+      27,
+      33,
+      39,
+      45,
+      46
+     ],
+     1
+    ],
+    [
+     [
+      14,
+      8,
+      2
+     ],
+     0
+    ],
+    [
+     [
+      10,
+      4,
+      3,
+      9,
+      15,
+      16
+     ],
+     1
+    ],
+    [
+     [
+      40,
+      34,
+      28,
+      22
+     ],
+     0
+    ],
+    [
+     [
+      24,
+      30,
+      36,
+      37,
+      38
+     ],
+     1
+    ],
+    [
+     [
+      1,
+      0,
+      6,
+      7
+     ],
+     1
+    ],
+    [
+     [
+      18,
+      19,
+      13,
+      12
+     ],
+     3
+    ],
+    [
+     [
+      31,
+      25
+     ],
+     0
+    ],
+    [
+     [
+      32,
+      26,
+      20,
+      21
+     ],
+     1
+    ]
+   ]
+  }
+ },
+ "texts": {
+  "en": {
+   "title": "How to Solve Arrow Puzzles: 8 Tricks You Can Try Here",
+   "description": "Stuck in an arrow puzzle? Eight simple tricks for flat boards and 3D eggs, each with a little board to play right on the page. Padlocks and bombs included.",
+   "h1": "How to solve\nany arrow puzzle",
+   "intro": "An arrow puzzle looks like a knot, but it has only one rule. With these eight habits you empty even the crowded boards. The boards on this page are real: tap an arrow.",
+   "tap": "Tap an arrow.",
+   "blocked": "Blocked! The outlined arrow is in its way.",
+   "done": "Board empty, well done!",
+   "again": "Play again",
+   "arrow": "Arrow",
+   "steps": [
+    [
+     "One rule, that’s all",
+     "An arrow slides straight ahead, the way its head points. It leaves only if nothing lies between its head and the edge. Here one of the three has to wait. Which one?"
+    ],
+    [
+     "Look at the head, forget the body",
+     "The body follows the head like the coaches of a train. Only the line in front of the head counts. That’s why the longest arrow, the one that looks most tangled, is the only one here that can go."
+    ],
+    [
+     "Start at the edge",
+     "Go once round the board with your eyes. An arrow whose head touches the edge and points outwards is free at once. Each one that goes opens the way for those behind it."
+    ],
+    [
+     "All blocked? Follow the chain",
+     "Pick any arrow and see what stands in its way. Ask the same about that one, and so on: after a few steps you reach an arrow that is free. On this board only one of eight can start. Find it."
+    ],
+    [
+     "You can’t spoil anything",
+     "An arrow that leaves only makes room, it never closes a way. So every free arrow is a good move, whatever the order. No need to plan ten moves ahead."
+    ],
+    [
+     "Look before you tap",
+     "In Fletch a wrong tap costs a heart, and you have three per level. Looking is free: keep your finger on an arrow and you see its way and what blocks it. And the hint shows an arrow that can leave."
+    ],
+    [
+     "Padlocks, question marks, bombs",
+     ""
+    ],
+    [
+     "In 3D, turn it",
+     "On the egg and the ball the rule stays the same: straight ahead of the head, the way must be free up to the edge of that side. But half of the arrows are always out of sight. Nothing moves in front? Turn it with your finger, the next one is round the back."
+    ]
+   ],
+   "special": [
+    [
+     "Padlock",
+     "Its key lies on another arrow. Send that one away first."
+    ],
+    [
+     "Question mark",
+     "The arrow shows its direction as soon as a square next to it is empty. Clear the space around it."
+    ],
+    [
+     "Bomb",
+     "Every arrow that leaves brings it closer to zero. Open its way before anything else."
+    ]
+   ],
+   "real": [
+    "And now a real level",
+    "This is level 9 of the game, medium difficulty. Four of its eleven arrows can start."
+   ],
+   "faq": [
+    [
+     "Can a board become impossible?",
+     "No. An arrow that leaves never blocks another one, so there is always a free one until the board is empty. Only a bomb or your hearts can end a level."
+    ],
+    [
+     "What if I run out of hearts?",
+     "You start the level again, as often as you like. The settings also have a zen mode in which a wrong tap costs nothing."
+    ],
+    [
+     "Where can I play Fletch?",
+     "In your browser with nothing to install, or offline with the free Android app from Google Play. Flat boards, eggs and stone balls, in four difficulties."
+    ]
+   ],
+   "end": "Ready for the next board?",
+   "link": "8 tricks for arrow puzzles",
+   "video": "An egg covered with arrows opens piece by piece in the game"
+  },
+  "fr": {
+   "title": "Jeu de flèches : 8 astuces pour réussir, à essayer ici",
+   "description": "Tu bloques sur un jeu de flèches ? Huit astuces simples pour les plateaux 2D et les œufs en 3D, chacune avec un petit plateau à jouer sur la page. Cadenas et bombes compris.",
+   "h1": "Comment réussir\nun jeu de flèches",
+   "intro": "Un jeu de flèches ressemble à un nœud, mais il n’a qu’une seule règle. Avec ces huit réflexes, tu vides même les plateaux les plus remplis. Les plateaux de cette page sont vrais : touche une flèche.",
+   "tap": "Touche une flèche.",
+   "blocked": "Bloquée ! La flèche entourée lui barre la route.",
+   "done": "Plateau vide, bravo !",
+   "again": "Rejouer",
+   "arrow": "Flèche",
+   "steps": [
+    [
+     "Une règle, c’est tout",
+     "Une flèche glisse tout droit, dans le sens de sa pointe. Elle ne part que si rien ne se trouve entre sa pointe et le bord. Ici, une des trois doit attendre. Laquelle ?"
+    ],
+    [
+     "Regarde la pointe, oublie le corps",
+     "Le corps suit la pointe comme les wagons d’un train. Seule compte la ligne devant la pointe. C’est pour ça que la plus longue, celle qui a l’air la plus emmêlée, est la seule ici qui peut partir."
+    ],
+    [
+     "Commence par le bord",
+     "Fais une fois le tour du plateau des yeux. Une flèche dont la pointe touche le bord et regarde dehors est libre tout de suite. Chacune qui part ouvre la route à celles de derrière."
+    ],
+    [
+     "Tout est bloqué ? Remonte la chaîne",
+     "Prends n’importe quelle flèche et regarde qui lui barre la route. Pose la même question pour celle-là, et ainsi de suite : en quelques pas, tu arrives à une flèche libre. Sur ce plateau, une seule sur huit peut commencer. Trouve-la."
+    ],
+    [
+     "Tu ne peux rien gâcher",
+     "Une flèche qui part fait de la place, elle ne ferme jamais une sortie. Chaque flèche libre est donc un bon coup, dans n’importe quel ordre. Pas besoin de prévoir dix coups à l’avance."
+    ],
+    [
+     "Regarde avant de toucher",
+     "Dans Fletch, une erreur coûte un cœur, et tu en as trois par niveau. Regarder ne coûte rien : garde le doigt sur une flèche, tu vois son chemin et ce qui la bloque. Et l’indice te montre une flèche qui peut partir."
+    ],
+    [
+     "Cadenas, points d’interrogation, bombes",
+     ""
+    ],
+    [
+     "En 3D, fais tourner",
+     "Sur l’œuf et la boule, la règle reste la même : tout droit devant la pointe, la route doit être libre jusqu’au bord de ce côté. Mais la moitié des flèches est toujours cachée. Rien ne bouge devant ? Tourne avec ton doigt, la suivante est derrière."
+    ]
+   ],
+   "special": [
+    [
+     "Cadenas",
+     "Sa clé se trouve sur une autre flèche. Fais d’abord partir celle-là."
+    ],
+    [
+     "Point d’interrogation",
+     "La flèche montre sa direction dès qu’une case à côté est vide. Dégage autour d’elle."
+    ],
+    [
+     "Bombe",
+     "Chaque flèche qui part la rapproche de zéro. Ouvre-lui la route avant tout le reste."
+    ]
+   ],
+   "real": [
+    "Et maintenant, un vrai niveau",
+    "C’est le niveau 9 du jeu, en difficulté moyenne. Quatre des onze flèches peuvent commencer."
+   ],
+   "faq": [
+    [
+     "Un plateau peut-il devenir impossible ?",
+     "Non. Une flèche qui part n’en bloque jamais une autre : il en reste toujours une de libre, jusqu’à ce que le plateau soit vide. Seuls une bombe ou tes cœurs peuvent arrêter un niveau."
+    ],
+    [
+     "Et si je n’ai plus de cœurs ?",
+     "Tu recommences le niveau, autant de fois que tu veux. Dans les réglages, il y a aussi un mode zen où une erreur ne coûte rien."
+    ],
+    [
+     "Où jouer à Fletch ?",
+     "Dans ton navigateur, sans rien installer, ou hors ligne avec l’appli Android gratuite de Google Play. Plateaux, œufs et boules de pierre, en quatre difficultés."
+    ]
+   ],
+   "end": "On passe au prochain plateau ?",
+   "link": "8 astuces pour les jeux de flèches",
+   "video": "Un œuf couvert de flèches s’ouvre morceau par morceau dans le jeu"
+  },
+  "pt": {
+   "title": "Jogo de setas: 8 truques para resolver, experimenta aqui",
+   "description": "Não consegues passar um jogo de setas? Oito truques simples para tabuleiros 2D e ovos em 3D, cada um com um pequeno tabuleiro para jogar na página. Com cadeados e bombas.",
+   "h1": "Como resolver\num jogo de setas",
+   "intro": "Um jogo de setas parece um nó, mas só tem uma regra. Com estes oito hábitos esvazias até os tabuleiros mais cheios. Os tabuleiros desta página são a sério: toca numa seta.",
+   "tap": "Toca numa seta.",
+   "blocked": "Bloqueada! A seta contornada tapa-lhe o caminho.",
+   "done": "Tabuleiro vazio, boa!",
+   "again": "Jogar de novo",
+   "arrow": "Seta",
+   "steps": [
+    [
+     "Uma regra, e é só",
+     "Uma seta desliza a direito, no sentido da ponta. Só sai se não houver nada entre a ponta e a borda. Aqui, uma das três tem de esperar. Qual?"
+    ],
+    [
+     "Olha para a ponta, esquece o corpo",
+     "O corpo segue a ponta como as carruagens de um comboio. Só conta a linha à frente da ponta. Por isso, a mais comprida, a que parece mais enredada, é a única aqui que pode sair."
+    ],
+    [
+     "Começa pela borda",
+     "Dá uma volta ao tabuleiro com os olhos. Uma seta com a ponta encostada à borda e virada para fora está livre. Cada uma que sai abre caminho às que estão atrás."
+    ],
+    [
+     "Tudo bloqueado? Segue a cadeia",
+     "Escolhe uma seta qualquer e vê quem lhe tapa o caminho. Faz a mesma pergunta para essa, e assim por diante: em poucos passos chegas a uma seta livre. Neste tabuleiro, só uma em oito pode começar. Encontra-a."
+    ],
+    [
+     "Não consegues estragar nada",
+     "Uma seta que sai só faz espaço, nunca fecha um caminho. Por isso, cada seta livre é uma boa jogada, seja qual for a ordem. Não precisas de prever dez jogadas."
+    ],
+    [
+     "Olha antes de tocar",
+     "No Fletch, um erro custa um coração, e tens três por nível. Olhar não custa nada: mantém o dedo numa seta e vês o caminho dela e o que a bloqueia. E a dica mostra uma seta que pode sair."
+    ],
+    [
+     "Cadeados, pontos de interrogação, bombas",
+     ""
+    ],
+    [
+     "Em 3D, roda",
+     "No ovo e na esfera a regra é a mesma: a direito, à frente da ponta, o caminho tem de estar livre até à borda desse lado. Mas metade das setas está sempre escondida. Nada mexe à frente? Roda com o dedo, a próxima está atrás."
+    ]
+   ],
+   "special": [
+    [
+     "Cadeado",
+     "A chave está noutra seta. Tira essa primeiro."
+    ],
+    [
+     "Ponto de interrogação",
+     "A seta mostra a direção assim que uma casa ao lado fica vazia. Abre espaço à volta dela."
+    ],
+    [
+     "Bomba",
+     "Cada seta que sai aproxima-a do zero. Abre-lhe o caminho antes de tudo o resto."
+    ]
+   ],
+   "real": [
+    "E agora, um nível a sério",
+    "É o nível 9 do jogo, em dificuldade média. Quatro das onze setas podem começar."
+   ],
+   "faq": [
+    [
+     "Um tabuleiro pode ficar impossível?",
+     "Não. Uma seta que sai nunca bloqueia outra: há sempre uma livre até o tabuleiro ficar vazio. Só uma bomba ou os teus corações podem parar um nível."
+    ],
+    [
+     "E se eu ficar sem corações?",
+     "Recomeças o nível, as vezes que quiseres. Nas definições há também um modo zen, em que um erro não custa nada."
+    ],
+    [
+     "Onde posso jogar Fletch?",
+     "No navegador, sem instalar nada, ou sem internet com a aplicação grátis para Android, no Google Play. Tabuleiros, ovos e esferas de pedra, em quatro dificuldades."
+    ]
+   ],
+   "end": "Vamos ao próximo tabuleiro?",
+   "link": "8 truques para jogos de setas",
+   "video": "Um ovo coberto de setas abre-se peça a peça no jogo"
+  },
+  "es": {
+   "title": "Juego de flechas: 8 trucos para resolverlo, prueba aquí",
+   "description": "¿Se te resiste un juego de flechas? Ocho trucos sencillos para tableros 2D y huevos en 3D, cada uno con un tablero pequeño para jugar en la página. Con candados y bombas.",
+   "h1": "Cómo resolver\nun juego de flechas",
+   "intro": "Un juego de flechas parece un nudo, pero solo tiene una regla. Con estos ocho hábitos vacías hasta los tableros más llenos. Los tableros de esta página son de verdad: toca una flecha.",
+   "tap": "Toca una flecha.",
+   "blocked": "¡Bloqueada! La flecha marcada le corta el paso.",
+   "done": "¡Tablero vacío, muy bien!",
+   "again": "Jugar otra vez",
+   "arrow": "Flecha",
+   "steps": [
+    [
+     "Una regla y ya está",
+     "Una flecha se desliza en línea recta, hacia donde apunta. Solo sale si no hay nada entre su punta y el borde. Aquí, una de las tres tiene que esperar. ¿Cuál?"
+    ],
+    [
+     "Mira la punta, olvida el cuerpo",
+     "El cuerpo sigue a la punta como los vagones de un tren. Solo cuenta la línea que hay delante de la punta. Por eso la más larga, la que parece más enredada, es la única aquí que puede salir."
+    ],
+    [
+     "Empieza por el borde",
+     "Recorre el borde del tablero con la mirada. Una flecha con la punta pegada al borde y mirando hacia fuera está libre. Cada una que sale abre paso a las de detrás."
+    ],
+    [
+     "¿Todo bloqueado? Sigue la cadena",
+     "Elige una flecha cualquiera y mira quién le corta el paso. Haz la misma pregunta con esa, y así sucesivamente: en pocos pasos llegas a una flecha libre. En este tablero solo puede empezar una de ocho. Encuéntrala."
+    ],
+    [
+     "No puedes estropear nada",
+     "Una flecha que sale solo deja sitio, nunca cierra un camino. Así que cualquier flecha libre es una buena jugada, sea cual sea el orden. No hace falta pensar diez jugadas por delante."
+    ],
+    [
+     "Mira antes de tocar",
+     "En Fletch, un error cuesta un corazón, y tienes tres por nivel. Mirar no cuesta nada: mantén el dedo sobre una flecha y ves su camino y lo que la bloquea. Y la pista te muestra una flecha que puede salir."
+    ],
+    [
+     "Candados, interrogaciones y bombas",
+     ""
+    ],
+    [
+     "En 3D, gíralo",
+     "En el huevo y la esfera la regla es la misma: en línea recta delante de la punta, el camino debe estar libre hasta el borde de ese lado. Pero la mitad de las flechas siempre está oculta. ¿Delante no se mueve nada? Gira con el dedo, la siguiente está detrás."
+    ]
+   ],
+   "special": [
+    [
+     "Candado",
+     "Su llave está en otra flecha. Saca primero esa."
+    ],
+    [
+     "Interrogación",
+     "La flecha muestra su dirección en cuanto una casilla de al lado queda vacía. Despeja a su alrededor."
+    ],
+    [
+     "Bomba",
+     "Cada flecha que sale la acerca a cero. Ábrele paso antes que nada."
+    ]
+   ],
+   "real": [
+    "Y ahora, un nivel de verdad",
+    "Es el nivel 9 del juego, en dificultad media. Cuatro de las once flechas pueden empezar."
+   ],
+   "faq": [
+    [
+     "¿Un tablero puede volverse imposible?",
+     "No. Una flecha que sale nunca bloquea a otra: siempre queda alguna libre hasta que el tablero está vacío. Solo una bomba o tus corazones pueden parar un nivel."
+    ],
+    [
+     "¿Y si me quedo sin corazones?",
+     "Empiezas el nivel de nuevo, las veces que quieras. En los ajustes hay también un modo zen en el que un error no cuesta nada."
+    ],
+    [
+     "¿Dónde se juega a Fletch?",
+     "En el navegador, sin instalar nada, o sin internet con la aplicación gratuita para Android de Google Play. Tableros, huevos y esferas de piedra, en cuatro dificultades."
+    ]
+   ],
+   "end": "¿Vamos al siguiente tablero?",
+   "link": "8 trucos para juegos de flechas",
+   "video": "Un huevo cubierto de flechas se abre pieza a pieza en el juego"
+  },
+  "de": {
+   "title": "Pfeile-Spiel lösen: 8 Tricks, gleich hier zum Ausprobieren",
+   "description": "Im Pfeile-Spiel festgefahren? Acht einfache Tricks für flache Felder und 3D-Eier, jeder mit einem kleinen Feld zum Spielen direkt auf der Seite. Auch Schlösser und Bomben.",
+   "h1": "So löst du\njedes Pfeile-Spiel",
+   "intro": "Ein Pfeile-Rätsel sieht aus wie ein Knoten, hat aber nur eine einzige Regel. Mit diesen acht Gewohnheiten räumst du auch volle Felder leer. Die Felder auf dieser Seite sind echt: Tippe auf einen Pfeil.",
+   "tap": "Tippe auf einen Pfeil.",
+   "blocked": "Blockiert! Der umrandete Pfeil liegt im Weg.",
+   "done": "Feld leer, super!",
+   "again": "Nochmal spielen",
+   "arrow": "Pfeil",
+   "steps": [
+    [
+     "Eine Regel, mehr nicht",
+     "Ein Pfeil gleitet geradeaus in die Richtung seiner Spitze. Er kann nur hinaus, wenn zwischen Spitze und Rand nichts liegt. Hier muss einer der drei warten. Welcher?"
+    ],
+    [
+     "Schau auf die Spitze, nicht auf den Körper",
+     "Der Körper folgt der Spitze wie die Wagen einer Lok. Es zählt nur die Linie vor der Spitze. Darum ist der längste Pfeil, der am verworrensten aussieht, hier der einzige, der loskann."
+    ],
+    [
+     "Fang am Rand an",
+     "Geh mit den Augen einmal um das Feld. Ein Pfeil, dessen Spitze am Rand liegt und nach außen zeigt, ist sofort frei. Jeder, der geht, macht den Weg für die hinter ihm frei."
+    ],
+    [
+     "Alles blockiert? Folge der Kette",
+     "Nimm irgendeinen Pfeil und schau, wer ihm im Weg liegt. Stell dieselbe Frage bei diesem, und so weiter: Nach wenigen Schritten kommst du zu einem freien Pfeil. Auf diesem Feld kann nur einer von acht anfangen. Finde ihn."
+    ],
+    [
+     "Du kannst nichts verderben",
+     "Ein Pfeil, der geht, schafft Platz und versperrt nie einen Weg. Jeder freie Pfeil ist also ein guter Zug, egal in welcher Reihenfolge. Du musst keine zehn Züge vorausdenken."
+    ],
+    [
+     "Erst schauen, dann tippen",
+     "In Fletch kostet ein Fehler ein Herz, und du hast drei pro Level. Schauen kostet nichts: Halte den Finger auf einem Pfeil, dann siehst du seinen Weg und was ihn blockiert. Und der Tipp zeigt dir einen Pfeil, der hinaus kann."
+    ],
+    [
+     "Schlösser, Fragezeichen, Bomben",
+     ""
+    ],
+    [
+     "In 3D: drehen",
+     "Auf dem Ei und der Kugel gilt dieselbe Regel: Geradeaus vor der Spitze muss der Weg bis zum Rand dieser Seite frei sein. Aber die Hälfte der Pfeile ist immer verdeckt. Vorne bewegt sich nichts? Dreh mit dem Finger, der nächste ist hinten."
+    ]
+   ],
+   "special": [
+    [
+     "Schloss",
+     "Der Schlüssel liegt auf einem anderen Pfeil. Schick zuerst diesen weg."
+    ],
+    [
+     "Fragezeichen",
+     "Der Pfeil zeigt seine Richtung, sobald ein Feld neben ihm leer ist. Schaff Platz um ihn herum."
+    ],
+    [
+     "Bombe",
+     "Jeder Pfeil, der geht, bringt sie näher an die Null. Mach ihr vor allem anderen den Weg frei."
+    ]
+   ],
+   "real": [
+    "Und jetzt ein echtes Level",
+    "Das ist Level 9 aus dem Spiel, mittlere Schwierigkeit. Vier der elf Pfeile können anfangen."
+   ],
+   "faq": [
+    [
+     "Kann ein Feld unlösbar werden?",
+     "Nein. Ein Pfeil, der geht, blockiert nie einen anderen: Einer ist immer frei, bis das Feld leer ist. Nur eine Bombe oder deine Herzen können ein Level beenden."
+    ],
+    [
+     "Was, wenn ich keine Herzen mehr habe?",
+     "Du fängst das Level neu an, so oft du willst. In den Einstellungen gibt es auch einen Zen-Modus, in dem ein Fehler nichts kostet."
+    ],
+    [
+     "Wo kann ich Fletch spielen?",
+     "Im Browser, ohne etwas zu installieren, oder offline mit der kostenlosen Android-App von Google Play. Felder, Eier und Steinkugeln in vier Schwierigkeiten."
+    ]
+   ],
+   "end": "Bereit für das nächste Feld?",
+   "link": "8 Tricks für Pfeile-Spiele",
+   "video": "Ein Ei voller Pfeile öffnet sich im Spiel Stück für Stück"
+  },
+  "it": {
+   "title": "Gioco di frecce: 8 trucchi per risolverlo, prova qui",
+   "description": "Un gioco di frecce ti blocca? Otto trucchi semplici per griglie 2D e uova in 3D, ognuno con una piccola griglia da giocare nella pagina. Lucchetti e bombe compresi.",
+   "h1": "Come risolvere\nun gioco di frecce",
+   "intro": "Un gioco di frecce sembra un nodo, ma ha una sola regola. Con queste otto abitudini svuoti anche le griglie più piene. Le griglie di questa pagina sono vere: tocca una freccia.",
+   "tap": "Tocca una freccia.",
+   "blocked": "Bloccata! La freccia contornata le sbarra la strada.",
+   "done": "Griglia vuota, ottimo!",
+   "again": "Gioca ancora",
+   "arrow": "Freccia",
+   "steps": [
+    [
+     "Una regola, e basta",
+     "Una freccia scivola dritta, nel verso della punta. Esce solo se non c’è niente tra la punta e il bordo. Qui una delle tre deve aspettare. Quale?"
+    ],
+    [
+     "Guarda la punta, dimentica il corpo",
+     "Il corpo segue la punta come i vagoni di un treno. Conta solo la linea davanti alla punta. Per questo la più lunga, quella che sembra più ingarbugliata, è l’unica qui che può partire."
+    ],
+    [
+     "Parti dal bordo",
+     "Fai un giro della griglia con gli occhi. Una freccia con la punta sul bordo e rivolta verso l’esterno è subito libera. Ognuna che esce apre la strada a quelle dietro."
+    ],
+    [
+     "Tutto bloccato? Segui la catena",
+     "Prendi una freccia qualsiasi e guarda chi le sbarra la strada. Fai la stessa domanda per quella, e così via: in pochi passi arrivi a una freccia libera. In questa griglia può partire solo una su otto. Trovala."
+    ],
+    [
+     "Non puoi rovinare niente",
+     "Una freccia che esce fa solo spazio, non chiude mai una strada. Quindi ogni freccia libera è una buona mossa, in qualsiasi ordine. Non serve pensare dieci mosse avanti."
+    ],
+    [
+     "Guarda prima di toccare",
+     "In Fletch un errore costa un cuore, e ne hai tre per livello. Guardare non costa niente: tieni il dito su una freccia e vedi il suo percorso e cosa la blocca. E l’aiuto mostra una freccia che può uscire."
+    ],
+    [
+     "Lucchetti, punti interrogativi, bombe",
+     ""
+    ],
+    [
+     "In 3D, gira",
+     "Sull’uovo e sulla sfera la regola è la stessa: dritto davanti alla punta, la strada deve essere libera fino al bordo di quel lato. Ma metà delle frecce è sempre nascosta. Davanti non si muove niente? Gira con il dito, la prossima è dietro."
+    ]
+   ],
+   "special": [
+    [
+     "Lucchetto",
+     "La chiave sta su un’altra freccia. Fai uscire prima quella."
+    ],
+    [
+     "Punto interrogativo",
+     "La freccia mostra la direzione appena una casella accanto è vuota. Libera lo spazio intorno."
+    ],
+    [
+     "Bomba",
+     "Ogni freccia che esce la avvicina allo zero. Aprile la strada prima di tutto il resto."
+    ]
+   ],
+   "real": [
+    "E adesso un livello vero",
+    "È il livello 9 del gioco, difficoltà media. Quattro delle undici frecce possono partire."
+   ],
+   "faq": [
+    [
+     "Una griglia può diventare impossibile?",
+     "No. Una freccia che esce non ne blocca mai un’altra: ce n’è sempre una libera finché la griglia non è vuota. Solo una bomba o i tuoi cuori possono fermare un livello."
+    ],
+    [
+     "E se finisco i cuori?",
+     "Ricominci il livello, tutte le volte che vuoi. Nelle impostazioni c’è anche una modalità zen, in cui un errore non costa niente."
+    ],
+    [
+     "Dove si gioca a Fletch?",
+     "Nel browser, senza installare niente, oppure offline con l’app gratuita per Android su Google Play. Griglie, uova e sfere di pietra, in quattro difficoltà."
+    ]
+   ],
+   "end": "Passiamo alla prossima griglia?",
+   "link": "8 trucchi per i giochi di frecce",
+   "video": "Un uovo coperto di frecce si apre pezzo per pezzo nel gioco"
+  }
+ }
+}

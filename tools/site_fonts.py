@@ -9,9 +9,13 @@ ROOT = Path(__file__).resolve().parent.parent; SITE = ROOT / 'site'; SRC = Path(
 FONT = {'ru': ('Nunito.ttf', 900), 'uk': ('Nunito.ttf', 900), 'ar': ('BalooBhaijaan2.ttf', 800), 'th': ('Mitr-SemiBold.ttf', 0), 'ko': ('Jua-Regular.ttf', 0), 'ja': ('MPLUSRounded1c-Black.ttf', 0), 'zh-cn': (CJK, 2), 'zh-tw': (CJK, 3)}
 KEYS = ('play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_title', 'video_title', 'faq_title', 'q1', 'q2', 'q3', 'q4', 'end_title', 'lost_title')
 texts = json.loads((SITE / 'texts.json').read_text(encoding='utf-8')); words = json.loads((SITE / 'words30.json').read_text(encoding='utf-8')); out = SITE / 'static/fonts'; made = {}
+guide = json.loads((SITE / 'guide.json').read_text(encoding='utf-8'))['texts']
+def more(code):  # 4.0: the headings of the guide
+    g = guide.get(code)
+    return '' if not g else ''.join([g['h1'], g['again'], g['end'], g['real'][0], '?', *(x[0] for k in ('steps', 'special', 'faq') for x in g[k])])
 def letters(code):
     t, w = texts[code], words[code]
-    return ''.join(sorted(set(''.join([t[k] for k in KEYS] + [w['h1'], w['make'], *w['names'], *(w[k][0] for k in ('egg', 'pure', 'hard', 'music', 'toys', 'worlds', 'card')), *w['hard'][1]]).replace('\n', ' ').replace('|', '').replace('~', ' ') + ' 0123456789')))
+    return ''.join(sorted(set(''.join([more(code)] + [t[k] for k in KEYS] + [w['h1'], w['make'], *w['names'], *(w[k][0] for k in ('egg', 'pure', 'hard', 'music', 'toys', 'worlds', 'card')), *w['hard'][1]]).replace('\n', ' ').replace('|', '').replace('~', ' ') + ' 0123456789')))
 with tempfile.TemporaryDirectory() as tmp:
     for code in texts:
         name, how = FONT.get(code, ('Baloo2.ttf', 800)); extra = []
