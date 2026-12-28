@@ -330,7 +330,7 @@ def small_files(cfg):
     }], indent=2) + '\n')
     # GitHub Pages would otherwise leave out .well-known.
     write('.nojekyll', '')
-    write('robots.txt', f'User-agent: *\nDisallow:\n\nSitemap: {base}/sitemap.xml\n')
+    write('robots.txt', f'User-agent: *\nDisallow:\n\nSitemap: {base}/sitemap.xml\nSitemap: {base}/sitemap.txt\n')
     day = last_change()
     changed = f'<lastmod>{day}</lastmod>' if day else ''
     same = ''.join(f'<xhtml:link rel="alternate" hreflang="{l["hreflang"]}" href="{base}{l["path"]}"/>' for l in cfg['languages'].values())
@@ -338,6 +338,8 @@ def small_files(cfg):
     urls = [f'<url><loc>{base}{l["path"]}</loc>{changed}{same}</url>' for l in cfg['languages'].values()]
     urls += [f'<url><loc>{base}/{n}/</loc>{changed}</url>' for n in ('play', 'press', 'made')]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
+    # Search Console could not fetch the XML on github.io (Dec 2026): the same addresses as plain text, one per line
+    write('sitemap.txt', ''.join(re.search(r'<loc>(.*?)</loc>', u)[1] + '\n' for u in urls))
 
 
 def report(cfg):
