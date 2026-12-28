@@ -1606,34 +1606,21 @@ export class BoardView {
         q.lineWidth = (out - line * 0.5) * 2;
         q.fillStyle = q.strokeStyle = '#000';
         q.fill(p);
+        // 4.0.2: a soft shade around the plate seats it in the land (a reviewer: « a flat rectangle pasted onto the
+        // meadow »): the shadow of its outline, which takes the colour of the glass with it below. Only on the dark
+        // glass; painted once, with the plate, in the same pass.
+        if (this.theme.ink === THEMES.dark.ink) {
+          q.shadowColor = 'rgba(0,0,0,0.85)';
+          q.shadowBlur = this.cell * 0.34 * k;
+          q.shadowOffsetY = this.cell * 0.09 * k;
+        }
         q.stroke(p);
+        q.shadowColor = 'transparent';
         q.globalCompositeOperation = 'source-in';
         q.fillStyle = this.theme.plate;
         q.fillRect(0, 0, img.width / k, h);
         g.globalCompositeOperation = 'destination-over';
         g.setTransform(1, 0, 0, 1, 0, 0);
-        g.drawImage(glass, 0, 0);
-        // 4.0.2: a soft shade around the plate seats it in the land (a reviewer: « a flat rectangle pasted onto the
-        // meadow »). Only around it: under the glass nothing gets darker. Painted once, with the plate.
-        const far = img.width + 64;
-        q.setTransform(1, 0, 0, 1, 0, 0);
-        q.globalCompositeOperation = 'source-over';
-        q.clearRect(0, 0, glass.width, glass.height);
-        q.setTransform(k, 0, 0, k, -far, 0);
-        q.shadowColor = this.theme.ink === THEMES.dark.ink ? 'rgba(2,4,18,0.6)' : 'rgba(30,40,90,0.3)';
-        q.shadowBlur = this.cell * 0.36 * k;
-        q.shadowOffsetX = far;
-        q.shadowOffsetY = this.cell * 0.1 * k;
-        q.lineWidth = out * 2;
-        q.fillStyle = q.strokeStyle = '#000';
-        q.fill(p);
-        q.stroke(p);
-        q.shadowColor = 'transparent';
-        q.setTransform(k, 0, 0, k, 0, 0);
-        q.globalCompositeOperation = 'destination-out';
-        q.lineWidth = (out - line) * 2;
-        q.fill(p);
-        q.stroke(p);
         g.drawImage(glass, 0, 0);
       }
       g.globalCompositeOperation = 'source-over';
