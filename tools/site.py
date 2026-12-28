@@ -114,6 +114,8 @@ def jsonld(cfg, text, url, code):
         '@type': ['VideoGame', 'WebApplication'],
         '@id': base + '/play/#game',
         'name': 'Fletch',
+        'alternateName': ['Fletch: Arrow Puzzle 3D', 'Fletch: Arrow Escape Puzzle'],
+        'sameAs': cfg['store'],
         'url': base + '/play/',
         'description': text['description'],
         'image': base + '/img/og.jpg',
@@ -131,7 +133,7 @@ def jsonld(cfg, text, url, code):
     app = {
         '@type': 'MobileApplication',
         '@id': base + '/#android',
-        'name': 'Fletch: Arrow Escape Puzzle',
+        'name': 'Fletch: Arrow Puzzle 3D',
         'operatingSystem': 'Android 7.0 or later',
         'applicationCategory': 'GameApplication',
         'installUrl': cfg['store'],
@@ -142,7 +144,12 @@ def jsonld(cfg, text, url, code):
     }
     page = {'@type': 'WebPage', '@id': url, 'url': url, 'name': text['title'], 'inLanguage': cfg['languages'][code]['hreflang'], 'about': {'@id': game['@id']}}
     site = {'@type': 'WebSite', '@id': base + '/#site', 'url': base + '/', 'name': 'Fletch'}
-    return {'@context': 'https://schema.org', '@graph': [site, page, game, app]}
+    graph, video = [site, page, game, app], cfg['video']
+    if video.get('date') and url != game['url']:  # the film that stands on the page
+        graph.append({'@type': 'VideoObject', '@id': url + '#film', 'name': video['title'], 'description': text['description'], 'thumbnailUrl': base + video['poster'], 'uploadDate': video['date'], 'duration': video['duration'],
+                      'embedUrl': f'https://www.youtube.com/embed/{video["id"]}', 'url': f'https://www.youtube.com/watch?v={video["id"]}'})
+        page['video'] = {'@id': url + '#film'}
+    return {'@context': 'https://schema.org', '@graph': graph}
 
 
 def landing(cfg, texts, css, js):
@@ -204,6 +211,9 @@ def landing(cfg, texts, css, js):
             'jsonld': script(jsonld(cfg, {**texts[code], 'description': texts[code]['description']}, url, code)),
             'w.h1': lines(w['h1']), 'w.h1flat': flat30(w['h1']), 'w.lead': html.escape(w['lead']), 'w.lead_flat': html.escape(w['lead'], quote=True), 'w.make': html.escape(w['make']),
             **{f'w.{k}': lines(w[k][0]) for k in ('music', 'toys', 'worlds', 'card')}, **{f'w.{k}_text': html.escape(w[k][1]) for k in ('music', 'toys', 'worlds', 'card')}, 'w.worlds_flat': flat30(w['worlds'][0]),
+            # 4.0: the egg and the stone ball
+            'w.egg': lines(w['egg'][0]), 'w.egg_flat': flat30(w['egg'][0]), 'w.egg_text': html.escape(w['egg'][1]), 'w.pure': lines(w['pure'][0]), 'w.pure_flat': flat30(w['pure'][0]), 'w.pure_text': html.escape(w['pure'][1]), 'w.gems': html.escape(w['gems']),
+            'w.hard': flat30(w['hard'][0]), 'hard': ''.join(f'<li>{html.escape(x)}</li>' for x in w['hard'][1]),
             'lands': ''.join(f'<li><img src="/media/lands/{k}.webp" width="480" height="800" loading="lazy" decoding="async" alt=""><p class="names">{html.escape(name)}</p></li>' for k, name in zip(WORLDS, w['names'])),
             'figs': ''.join(f'<img src="/img/toys/{k}.webp" width="150" height="150" loading="lazy" alt="">' for k in ('penguin', 'unicorn', 'fox', 'heart', 'panda', 'whale', 'rocket')),
             'css': css,
@@ -359,7 +369,12 @@ def main():
     texts = json.loads((SITE / 'texts.json').read_text(encoding='utf-8'))
     check_texts(texts, cfg['languages'])
     # Until the version with the hidden pictures is on Google Play, the page says so ("app_has_pictures" in config.json).
-    for t in texts.values():
+    # 4.0: title, genre and description with the words people really type (Google Play's own suggestions, 28 Dec 2026)
+    seo = json.loads((SITE / 'seo40.json').read_text(encoding='utf-8'))
+    for code, t in texts.items():
+        if code not in seo:
+            fail(f'site/seo40.json: no texts for {code}')
+        t.update(seo[code])
         soon = t.pop('app_note_soon')
         if not cfg['app_has_pictures']:
             t['app_note'] = soon

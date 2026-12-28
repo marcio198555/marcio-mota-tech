@@ -41,7 +41,25 @@
   "card": [
    "Kirim kartu\nmusik",
    "Kirim nama temanmu yang ditulis dengan panah: kartunya terbuka di browser apa pun dan langsung berbunyi, tanpa aplikasi."
-  ]
+  ],
+  "egg": [
+   "Putar telurnya:\nsiapa di dalam?",
+   "2D atau 3D: papan seperti biasa, atau telur dan bola yang kamu putar dengan jari"
+  ],
+  "pure": [
+   "Bebaskan kristal\ndalam 3D",
+   "Dua gaya: Keluarga (padang rumput dan hewan kecil) atau Murni (batu, emas, tenang)"
+  ],
+  "hard": [
+   "Pilih tingkat\nkesulitan",
+   [
+    "Mudah",
+    "Sedang",
+    "Sulit",
+    "Ahli"
+   ]
+  ],
+  "gems": "32 kristal untuk ditemukan di gaya Murni"
  },
  "de": {
   "h1": "Befreie die Pfeile,\nweck das Spielzeug",
@@ -85,7 +103,25 @@
   "card": [
    "Verschick eine\nMusikkarte",
    "Schick Freunden ihren Namen aus Pfeilen: Die Karte öffnet sich in jedem Browser und spielt sofort, ganz ohne App."
-  ]
+  ],
+  "egg": [
+   "Dreh das Ei:\nWer ist drin?",
+   "2D oder 3D: flache Felder wie immer, oder Eier und Kugeln, die du mit dem Finger drehst"
+  ],
+  "pure": [
+   "Befreie den Kristall\nin 3D",
+   "Zwei Stile: Familie (Wiese und kleine Tiere) oder Pur (Stein, Gold, Ruhe)"
+  ],
+  "hard": [
+   "Wähle die\nSchwierigkeit",
+   [
+    "Leicht",
+    "Mittel",
+    "Schwer",
+    "Experte"
+   ]
+  ],
+  "gems": "32 Kristalle zum Finden im Stil Pur"
  },
  "en": {
   "h1": "Free the arrows,\nwake up the toys",
@@ -129,7 +165,25 @@
   "card": [
    "Send a friend\na musical card",
    "Send a friend their name written in arrows: the card opens in any browser and plays at once, no app needed."
-  ]
+  ],
+  "egg": [
+   "Turn the egg:\nwho’s inside?",
+   "2D or 3D: flat boards as always, or eggs and spheres you turn with your finger"
+  ],
+  "pure": [
+   "Free the crystal\nin 3D",
+   "Two styles: Family (meadow and little animals) or Pure (stone, gold, calm)"
+  ],
+  "hard": [
+   "Pick your\ndifficulty",
+   [
+    "Easy",
+    "Medium",
+    "Hard",
+    "Expert"
+   ]
+  ],
+  "gems": "32 crystals to find in the Pure style"
  },
  "es": {
   "h1": "Libera las flechas,\ndespierta los juguetes",
@@ -173,7 +227,25 @@
   "card": [
    "Envía una tarjeta\nmusical",
    "Envía a un amigo su nombre escrito con flechas: la tarjeta se abre en cualquier navegador y suena al momento, sin instalar nada."
-  ]
+  ],
+  "egg": [
+   "Gira el huevo:\n¿quién está dentro?",
+   "2D o 3D: los tableros de siempre, o huevos y esferas que giras con el dedo"
+  ],
+  "pure": [
+   "Libera el cristal\nen 3D",
+   "Dos estilos: Familia (prado y animalitos) o Puro (piedra, oro, calma)"
+  ],
+  "hard": [
+   "Elige la\ndificultad",
+   [
+    "Fácil",
+    "Medio",
+    "Difícil",
+    "Experto"
+   ]
+  ],
+  "gems": "32 cristales por encontrar en el estilo Puro"
  },
  "fr": {
   "h1": "Libère les flèches,\nréveille les jouets",
@@ -217,7 +289,25 @@
   "card": [
    "Envoie une carte\nmusicale",
    "Envoie à un ami son prénom écrit en flèches : la carte s'ouvre dans n'importe quel navigateur et se joue tout de suite, sans rien installer."
-  ]
+  ],
+  "egg": [
+   "Tourne l’œuf :\nqui est dedans ?",
+   "2D ou 3D : les plateaux de toujours, ou des œufs et des sphères à tourner du doigt"
+  ],
+  "pure": [
+   "Libère le cristal\nen 3D",
+   "Deux styles : Famille (prairie et petits animaux) ou Pur (pierre, or, calme)"
+  ],
+  "hard": [
+   "Choisis ta\ndifficulté",
+   [
+    "Facile",
+    "Moyen",
+    "Difficile",
+    "Expert"
+   ]
+  ],
+  "gems": "32 cristaux à trouver dans le style Pur"
  },
  "it": {
   "h1": "Libera le frecce,\nsveglia i giocattoli",
@@ -261,7 +351,25 @@
   "card": [
    "Manda una cartolina\nmusicale",
    "Manda a un amico il suo nome scritto con le frecce: la cartolina si apre in qualsiasi browser e suona subito, senza installare nulla."
-  ]
+  ],
+  "egg": [
+   "Gira l’uovo:\nchi c’è dentro?",
+   "2D o 3D: le tavole di sempre, oppure uova e sfere che giri con il dito"
+  ],
+  "pure": [
+   "Libera il cristallo\nin 3D",
+   "Due stili: Famiglia (prato e animaletti) o Puro (pietra, oro, calma)"
+  ],
+  "hard": [
+   "Scegli la\ndifficoltà",
+   [
+    "Facile",
+    "Medio",
+    "Difficile",
+    "Esperto"
+   ]
+  ],
+  "gems": "32 cristalli da trovare nello stile Puro"
  },
  "nl": {
   "h1": "Bevrijd de pijlen,\nwek het speelgoed",
@@ -305,7 +413,25 @@
   "card": [
    "Stuur een\nmuzikale kaart",
    "Stuur een vriend zijn naam in pijlen: de kaart opent in elke browser en speelt meteen, zonder app."
-  ]
+  ],
+  "egg": [
+   "Draai het ei:\nwie zit erin?",
+   "2D of 3D: de vertrouwde borden, of eieren en bollen die je met je vinger draait"
+  ],
+  "pure": [
+   "Bevrijd het kristal\nin 3D",
+   "Twee stijlen: Familie (wei en kleine dieren) of Puur (steen, goud, rust)"
+  ],
+  "hard": [
+   "Kies je\nniveau",
+   [
+    "Makkelijk",
+    "Normaal",
+    "Moeilijk",
+    "Expert"
+   ]
+  ],
+  "gems": "32 kristallen om te vinden in de stijl Puur"
  },
  "pl": {
   "h1": "Uwolnij strzałki,\nobudź zabawki",
@@ -349,7 +475,25 @@
   "card": [
    "Wyślij muzyczną\nkartkę",
    "Wyślij znajomemu jego imię ułożone ze strzałek: kartka otwiera się w każdej przeglądarce i od razu gra, bez instalowania."
-  ]
+  ],
+  "egg": [
+   "Obróć jajko:\nkto jest w środku?",
+   "2D lub 3D: znane plansze albo jajka i kule, które obracasz palcem"
+  ],
+  "pure": [
+   "Uwolnij kryształ\nw 3D",
+   "Dwa style: Rodzinny (łąka i małe zwierzątka) lub Czysty (kamień, złoto, spokój)"
+  ],
+  "hard": [
+   "Wybierz poziom\ntrudności",
+   [
+    "Łatwy",
+    "Średni",
+    "Trudny",
+    "Ekspert"
+   ]
+  ],
+  "gems": "32 kryształy do znalezienia w stylu Czystym"
  },
  "pt": {
   "h1": "Liberta as setas,\nacorda os brinquedos",
@@ -393,7 +537,25 @@
   "card": [
    "Envia um postal\nmusical",
    "Envia a um amigo o nome dele escrito em setas: o postal abre em qualquer navegador e toca logo, sem instalar nada."
-  ]
+  ],
+  "egg": [
+   "Roda o ovo:\nquem está dentro?",
+   "2D ou 3D: os tabuleiros de sempre, ou ovos e esferas que rodas com o dedo"
+  ],
+  "pure": [
+   "Liberta o cristal\nem 3D",
+   "Dois estilos: Família (prado e animaizinhos) ou Puro (pedra, ouro, calma)"
+  ],
+  "hard": [
+   "Escolhe a\ndificuldade",
+   [
+    "Fácil",
+    "Médio",
+    "Difícil",
+    "Perito"
+   ]
+  ],
+  "gems": "32 cristais para encontrar no estilo Puro"
  },
  "vi": {
   "h1": "Giải thoát mũi tên,\nđánh thức đồ chơi",
@@ -437,7 +599,25 @@
   "card": [
    "Gửi tấm thiệp\nâm nhạc",
    "Gửi cho bạn bè tên của họ viết bằng mũi tên: thiệp mở được trong mọi trình duyệt và phát nhạc ngay, không cần cài ứng dụng."
-  ]
+  ],
+  "egg": [
+   "Xoay quả trứng:\nai ở bên trong?",
+   "2D hoặc 3D: bảng quen thuộc, hoặc trứng và khối cầu xoay bằng ngón tay"
+  ],
+  "pure": [
+   "Giải thoát pha lê\ntrong 3D",
+   "Hai phong cách: Gia đình (đồng cỏ và thú nhỏ) hoặc Tinh giản (đá, vàng, tĩnh lặng)"
+  ],
+  "hard": [
+   "Chọn\nđộ khó",
+   [
+    "Dễ",
+    "Vừa",
+    "Khó",
+    "Cao thủ"
+   ]
+  ],
+  "gems": "32 viên pha lê để tìm trong phong cách Tinh giản"
  },
  "tr": {
   "h1": "Okları kurtar,\noyuncakları uyandır",
@@ -481,7 +661,25 @@
   "card": [
    "Müzikli bir\nkart gönder",
    "Arkadaşına adını oklarla yazıp gönder: kart her tarayıcıda açılır ve hemen çalar, uygulama gerekmez."
-  ]
+  ],
+  "egg": [
+   "Yumurtayı çevir:\niçinde kim var?",
+   "2D veya 3D: alıştığın tahtalar ya da parmağınla çevirdiğin yumurtalar ve küreler"
+  ],
+  "pure": [
+   "3D kristali\nserbest bırak",
+   "İki stil: Aile (çayır ve minik hayvanlar) veya Sade (taş, altın, huzur)"
+  ],
+  "hard": [
+   "Zorluğu\nsen seç",
+   [
+    "Kolay",
+    "Orta",
+    "Zor",
+    "Uzman"
+   ]
+  ],
+  "gems": "Sade stilinde bulunacak 32 kristal"
  },
  "ru": {
   "h1": "Освободи стрелки,\nразбуди игрушки",
@@ -525,7 +723,25 @@
   "card": [
    "Отправь\nмузыкальную открытку",
    "Отправь другу его имя из стрелок: открытка открывается в любом браузере и сразу играет, без установки."
-  ]
+  ],
+  "egg": [
+   "Поверни яйцо:\nкто внутри?",
+   "2D или 3D: привычные поля или яйца и шары, которые вращаются пальцем"
+  ],
+  "pure": [
+   "Освободи кристалл\nв 3D",
+   "Два стиля: Семейный (луг и маленькие зверята) или Чистый (камень, золото, покой)"
+  ],
+  "hard": [
+   "Выбери\nсложность",
+   [
+    "Легко",
+    "Средне",
+    "Сложно",
+    "Эксперт"
+   ]
+  ],
+  "gems": "32 кристалла, которые можно найти в чистом стиле"
  },
  "uk": {
   "h1": "Звільни стрілки,\nрозбуди іграшки",
@@ -569,7 +785,25 @@
   "card": [
    "Надішли\nмузичну листівку",
    "Надішли другові його ім'я зі стрілок: листівка відкривається в будь-якому браузері й одразу грає, без встановлення."
-  ]
+  ],
+  "egg": [
+   "Поверни яйце:\nхто всередині?",
+   "2D або 3D: звичні поля або яйця й кулі, які обертаються пальцем"
+  ],
+  "pure": [
+   "Звільни кристал\nу 3D",
+   "Два стилі: Сімейний (луг і маленькі звірята) або Чистий (камінь, золото, спокій)"
+  ],
+  "hard": [
+   "Обери\nскладність",
+   [
+    "Легко",
+    "Середньо",
+    "Складно",
+    "Експерт"
+   ]
+  ],
+  "gems": "32 кристали, які можна знайти в чистому стилі"
  },
  "ar": {
   "h1": "حرّر الأسهم\nوأيقظ الألعاب",
@@ -613,7 +847,25 @@
   "card": [
    "أرسل بطاقة\nموسيقية",
    "أرسل إلى صديقك اسمه مكتوبًا بالأسهم: تُفتح البطاقة في أي متصفح وتعزف فورًا، دون تثبيت أي تطبيق."
-  ]
+  ],
+  "egg": [
+   "أدِر البيضة:\nمن بداخلها؟",
+   "2D أو 3D: اللوحات المعتادة، أو بيض وكرات تديرها بإصبعك"
+  ],
+  "pure": [
+   "حرِّر البلّورة\nبتقنية 3D",
+   "نمطان: عائلي (المرج والحيوانات الصغيرة) أو نقي (حجر وذهب وهدوء)"
+  ],
+  "hard": [
+   "اختر\nمستوى الصعوبة",
+   [
+    "سهل",
+    "متوسط",
+    "صعب",
+    "خبير"
+   ]
+  ],
+  "gems": "32 بلورة يمكنك العثور عليها في النمط النقي"
  },
  "hi": {
   "h1": "तीरों को आज़ाद करो,\nखिलौनों को जगाओ",
@@ -657,7 +909,25 @@
   "card": [
    "म्यूज़िकल कार्ड\nभेजो",
    "दोस्त को तीरों से लिखा उसका नाम भेजें: कार्ड किसी भी ब्राउज़र में खुलता है और तुरंत बजता है, ऐप की ज़रूरत नहीं।"
-  ]
+  ],
+  "egg": [
+   "अंडा घुमाओ:\nअंदर कौन है?",
+   "2D या 3D: हमेशा वाले बोर्ड, या अंडे और गोले जिन्हें आप उंगली से घुमाते हैं"
+  ],
+  "pure": [
+   "3D में क्रिस्टल\nआज़ाद करो",
+   "दो स्टाइल: परिवार (घास का मैदान और नन्हे जानवर) या सादा (पत्थर, सोना, सुकून)"
+  ],
+  "hard": [
+   "कठिनाई\nखुद चुनो",
+   [
+    "आसान",
+    "मध्यम",
+    "कठिन",
+    "एक्सपर्ट"
+   ]
+  ],
+  "gems": "सादा स्टाइल में खोजने के लिए 32 क्रिस्टल"
  },
  "th": {
   "h1": "ปล่อยลูกศร\nปลุกของเล่น",
@@ -701,7 +971,25 @@
   "card": [
    "ส่งการ์ดดนตรี\nให้เพื่อน",
    "ส่งชื่อเพื่อนที่เขียนด้วยลูกศร การ์ดเปิดได้ในทุกเบราว์เซอร์และเล่นเพลงทันที ไม่ต้องติดตั้งแอป"
-  ]
+  ],
+  "egg": [
+   "หมุนไข่\nใครอยู่ข้างใน?",
+   "2D หรือ 3D: กระดานแบบเดิม หรือไข่และทรงกลมที่หมุนได้ด้วยนิ้ว"
+  ],
+  "pure": [
+   "ปลดปล่อยคริสตัล\nแบบ 3D",
+   "สองสไตล์: ครอบครัว (ทุ่งหญ้าและสัตว์ตัวน้อย) หรือ เรียบหรู (หิน ทอง ความสงบ)"
+  ],
+  "hard": [
+   "เลือก\nระดับความยาก",
+   [
+    "ง่าย",
+    "ปานกลาง",
+    "ยาก",
+    "เซียน"
+   ]
+  ],
+  "gems": "คริสตัล 32 ชิ้นให้ค้นหาในสไตล์เรียบหรู"
  },
  "ko": {
   "h1": "화살표를 풀고\n장난감을 깨워요",
@@ -745,7 +1033,25 @@
   "card": [
    "음악 카드를\n보내 보세요",
    "친구 이름을 화살표로 써서 보내세요. 어떤 브라우저에서든 열려 바로 연주되고, 앱은 필요 없어요."
-  ]
+  ],
+  "egg": [
+   "알을 돌려 봐요\n안에 누가 있을까요?",
+   "2D 또는 3D: 익숙한 평면 보드, 또는 손가락으로 돌리는 알과 구"
+  ],
+  "pure": [
+   "3D 크리스털을\n꺼내 보세요",
+   "두 가지 스타일: 패밀리(초원과 작은 동물들) 또는 퓨어(돌, 금, 고요함)"
+  ],
+  "hard": [
+   "난이도를\n골라 보세요",
+   [
+    "쉬움",
+    "보통",
+    "어려움",
+    "전문가"
+   ]
+  ],
+  "gems": "퓨어 스타일에서 찾을 수 있는 크리스털 32개"
  },
  "ja": {
   "h1": "矢印を外して\nおもちゃを起こそう",
@@ -789,7 +1095,25 @@
   "card": [
    "音楽カードを\n送ろう",
    "友だちの名前を矢印で書いて送れます。どのブラウザでも開いてすぐに演奏、アプリは不要です。"
-  ]
+  ],
+  "egg": [
+   "タマゴを回そう\n中にいるのはだれ？",
+   "2Dまたは3D：いつもの平らなボード、または指で回すタマゴや球体"
+  ],
+  "pure": [
+   "3Dで\nクリスタルを解放",
+   "2つのスタイル：ファミリー（草原と小さな動物たち）またはピュア（石と金、静けさ）"
+  ],
+  "hard": [
+   "難易度を\n選べる",
+   [
+    "初級",
+    "中級",
+    "上級",
+    "達人"
+   ]
+  ],
+  "gems": "ピュアスタイルで見つかるクリスタル32種類"
  },
  "zh-cn": {
   "h1": "解开箭头\n唤醒玩具",
@@ -833,7 +1157,25 @@
   "card": [
    "寄一张\n音乐贺卡",
    "把朋友的名字用箭头写出来寄给他：任何浏览器都能打开，立刻演奏，无需安装应用。"
-  ]
+  ],
+  "egg": [
+   "转动彩蛋\n里面是谁？",
+   "2D 或 3D：熟悉的平面棋盘，或用手指转动的彩蛋和球体"
+  ],
+  "pure": [
+   "3D 模式\n解放水晶",
+   "两种风格：家庭（草地和小动物）或纯净（石、金与宁静）"
+  ],
+  "hard": [
+   "四种难度\n任你选",
+   [
+    "简单",
+    "普通",
+    "困难",
+    "专家"
+   ]
+  ],
+  "gems": "纯净风格中有 32 颗水晶等你发现"
  },
  "zh-tw": {
   "h1": "解開箭頭\n喚醒玩具",
@@ -877,6 +1219,24 @@
   "card": [
    "寄一張\n音樂賀卡",
    "把朋友的名字用箭頭寫出來寄給他：任何瀏覽器都能開啟，立刻演奏，不必安裝應用程式。"
-  ]
+  ],
+  "egg": [
+   "轉動彩蛋\n裡面是誰？",
+   "2D 或 3D：熟悉的平面棋盤，或用手指轉動的彩蛋和球體"
+  ],
+  "pure": [
+   "3D 模式\n解放水晶",
+   "兩種風格：家庭（草地和小動物）或純淨（石、金與寧靜）"
+  ],
+  "hard": [
+   "四種難度\n任你選",
+   [
+    "簡單",
+    "普通",
+    "困難",
+    "專家"
+   ]
+  ],
+  "gems": "純淨風格中有 32 顆水晶等你發現"
  }
 }

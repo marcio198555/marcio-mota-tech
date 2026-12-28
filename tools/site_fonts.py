@@ -11,7 +11,7 @@ KEYS = ('play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_tit
 texts = json.loads((SITE / 'texts.json').read_text(encoding='utf-8')); words = json.loads((SITE / 'words30.json').read_text(encoding='utf-8')); out = SITE / 'static/fonts'; made = {}
 def letters(code):
     t, w = texts[code], words[code]
-    return ''.join(sorted(set(''.join([t[k] for k in KEYS] + [w['h1'], w['make'], *w['names'], *(w[k][0] for k in ('music', 'toys', 'worlds', 'card'))]).replace('\n', ' ').replace('|', '').replace('~', ' ') + ' 0123456789')))
+    return ''.join(sorted(set(''.join([t[k] for k in KEYS] + [w['h1'], w['make'], *w['names'], *(w[k][0] for k in ('egg', 'pure', 'hard', 'music', 'toys', 'worlds', 'card')), *w['hard'][1]]).replace('\n', ' ').replace('|', '').replace('~', ' ') + ' 0123456789')))
 with tempfile.TemporaryDirectory() as tmp:
     for code in texts:
         name, how = FONT.get(code, ('Baloo2.ttf', 800)); extra = []

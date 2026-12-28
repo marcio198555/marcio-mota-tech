@@ -335,6 +335,13 @@ svg {
   font-size: 15.5px;
   font-weight: 600;
 }
+.say .kind {
+  margin: 0 0 10px;
+  background: #ffd23f;
+  color: #1b2160;
+  font-size: 15px;
+  font-weight: 700;
+}
 /* a button of clay: light from above, a thick edge below, it gives way under the finger */
 .play {
   display: inline-flex;
@@ -444,6 +451,62 @@ main > section {
 .text p {
   max-width: 34em;
   text-wrap: pretty;
+}
+/* 4.0: the egg in the meadow, and the stone ball in the dark */
+.egg,
+.pure {
+  display: grid;
+  gap: 44px;
+}
+.egg {
+  background: linear-gradient(#cdefff, #dcf8c9);
+}
+.egg h2 {
+  color: #0f62b5;
+}
+.egg h3 {
+  margin-top: 30px;
+  color: #17763a;
+}
+.hard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+.hard li {
+  padding: 9px 20px 8px;
+  border: 3px solid #fff;
+  border-radius: 26px;
+  background: #23934d;
+  box-shadow: 0 6px 14px rgba(20, 60, 90, 0.22);
+  color: #fff;
+  font: 800 19px/1.15 var(--display);
+}
+.hard li:nth-child(2) {
+  background: #b46a00;
+}
+.hard li:nth-child(3) {
+  background: #d04a12;
+}
+.hard li:nth-child(4) {
+  background: #cf2457;
+}
+.pure {
+  background: radial-gradient(120% 80% at 50% 100%, #1b2a6b, #0b1030 55%, #05071a);
+  color: #dfe5ff;
+}
+.pure h2 {
+  color: #ffd98a;
+}
+.pure .frame {
+  background: linear-gradient(145deg, #ffe9b0, #b98524);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 -8px 14px rgba(120, 76, 6, 0.45);
+}
+.pure .frame video {
+  background: #070a20;
 }
 .music {
   display: grid;
@@ -728,9 +791,17 @@ footer .fine {
   section {
     padding-block: 110px 170px;
   }
+  .egg,
   .music {
     grid-template-columns: 1.15fr 0.85fr;
     align-items: center;
+  }
+  .pure {
+    grid-template-columns: 0.85fr 1.15fr;
+    align-items: center;
+  }
+  .pure .frame {
+    order: -1;
   }
   .toys {
     padding-bottom: 90px;

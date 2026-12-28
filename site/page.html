@@ -43,6 +43,7 @@
     </details>
   </header>
   <div class="say">
+    <p class="kind">%%t.kind%%</p>
     <h1>%%w.h1%%</h1>
     <a class="play" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><span>%%h.play%%</span></a>
     <p>%%h.play_note%%</p>
@@ -50,6 +51,25 @@
   <a class="app" href="%%store%%"><img src="/img/icon-192.png" width="48" height="48" alt=""><span><b>%%h.app%%</b><small>%%h.app_note%%</small></span></a>
 </div>
 <main>
+  <section class="egg">
+    <div class="text">
+      <h2>%%w.egg%%</h2>
+      <p>%%w.egg_text%%</p>
+      <h3>%%w.hard%%</h3>
+      <ul class="hard">%%hard%%</ul>
+    </div>
+    <div class="frame"><video muted loop playsinline preload="none" width="540" height="960" poster="/media/egg.webp" data-src="/media/egg.mp4" aria-label="%%w.egg_flat%%"></video></div>
+  </section>
+
+  <section class="pure">
+    <div class="text">
+      <h2>%%w.pure%%</h2>
+      <p>%%w.pure_text%%</p>
+      <p>%%w.gems%%</p>
+    </div>
+    <div class="frame"><video muted loop playsinline preload="none" width="540" height="960" poster="/media/pure.webp" data-src="/media/pure.mp4" aria-label="%%w.pure_flat%%"></video></div>
+  </section>
+
   <section class="music">
     <div class="text">
       <h2>%%w.music%%</h2>
