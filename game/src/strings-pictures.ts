@@ -107,7 +107,7 @@ export const STRINGS_PICTURES: Record<string, Record<string, string>> = {
   fr: {
     'pic.hud': "Image {n}",
     'pic.home': "Images",
-    'pic.home.sub': "{n}/{t} peintes",
+    'pic.home.sub': "{n}/{t} découvertes",
     'pic.home.wait': "Une t'attend !",
     'pic.album': "Album",
     'pic.new': "Nouveau",

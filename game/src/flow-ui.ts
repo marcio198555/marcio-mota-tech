@@ -83,6 +83,11 @@ export class WinStars {
     if (this.el.classList.contains('on')) this.el.className = 'wstars up';
   }
 
+  /** 4.0.1 (second round): the stars of a win are on the screen at this moment. */
+  get up(): boolean {
+    return this.el.classList.contains('on');
+  }
+
   clear(): void {
     this.el.className = 'wstars';
     this.el.innerHTML = '';

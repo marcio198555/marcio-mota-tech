@@ -105,6 +105,18 @@
   height: 24px;
   transition: background 0.3s ease;
 }
+/* (second round) a star that goes out jumps and falls back grey: the player sees that he has just lost it */
+.box-worth i.lost {
+  animation: box-lost 0.55s ease-out both;
+}
+@keyframes box-lost {
+  0% { transform: scale(1.5) rotate(-14deg); background: #ffd166; }
+  45% { transform: scale(1.25) rotate(10deg); background: #ff8f7a; }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box-worth i.lost { animation: none; }
+}
 .box-count {
   position: absolute;
   z-index: 3;
@@ -178,7 +190,10 @@
   font-size: 1.05rem;
   font-weight: 800;
   line-height: 1.12;
-  overflow-wrap: break-word;
+  /* (second round) never broken inside a word (« paquebo-t »): box-ui.ts writes a long name smaller instead */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.25s ease, background 0.2s ease;
 }
 .box-name:active {
@@ -1179,6 +1194,8 @@ html[data-calm='1'] .pure-mark * {
   height: 320px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(159, 216, 255, 0.3) 0, rgba(232, 196, 110, 0.14) 38%, rgba(232, 196, 110, 0) 68%);
+  /* (in the colour of this level's crystal: box-ui.ts sets --gem; an old browser keeps the line above) */
+  background: radial-gradient(circle, color-mix(in srgb, var(--gem, #9fd8ff) 34%, transparent) 0, rgba(232, 196, 110, 0.14) 38%, rgba(232, 196, 110, 0) 68%);
   animation: shine-breath 2.6s ease-in-out infinite;
 }
 .box-shine i {
@@ -1244,4 +1261,230 @@ html[data-calm='1'] .box-shine i { animation: none; opacity: 0.85; }
     width: 14px;
     height: 14px;
   }
+}
+
+/* 4.0.1 (second round): on the page of the choice every card is as bright as the others (dimmed, the one not chosen
+   looked switched off, and the 3D looked locked); the chosen one has the gold frame and a tick. */
+.mode-page.two .mode-card {
+  position: relative;
+  opacity: 1;
+}
+.mode-page.two .mode-card.on::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffd166
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c2140' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.8'/%3E%3C/svg%3E")
+    center / 19px no-repeat;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+html[dir='rtl'] .mode-page.two .mode-card.on::after {
+  right: auto;
+  left: -9px;
+}
+.mode-page.two .mode-row {
+  padding: 0 4px; /* (room for the tick at the corner of a card) */
+}
+
+/* 4.0.1 (second round): a NEW player is asked his style only: two tall pictures of the game itself, one tap. */
+.mode-page.two.lone .mode-row {
+  gap: 14px;
+}
+.mode-page.two.lone .mode-card {
+  justify-content: flex-start;
+  padding: 10px 10px 14px;
+}
+.mode-page.two.lone .mode-card i {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  max-height: 42vh;
+  border-radius: 16px;
+}
+.mode-page.two.lone .mode-card.family i {
+  background-image: url(assets/ui/style-family.webp);
+}
+.mode-page.two.lone .mode-card.pure i {
+  background-image: url(assets/ui/style-pure.webp);
+}
+.mode-page.two.lone .mode-card b {
+  font-size: 1.3rem;
+}
+.mode-page.two.lone.picked .mode-card:not(.on) {
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .mode-page.two.lone {
+    display: flex;
+    gap: 8px;
+  }
+  .mode-page.two.lone > .mode-row {
+    width: min(100%, 560px);
+    align-self: center;
+  }
+  .mode-page.two.lone .mode-card i {
+    aspect-ratio: 16 / 9;
+    max-height: 38vh;
+  }
+}
+
+/* 4.0.1 (second round): the 3D, shown once to a new player after his third level: a picture of what waits there. */
+.sheet.offer3d {
+  padding-top: 18px;
+}
+.offer3d-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 38vh;
+  margin: 0 0 14px;
+  border-radius: 18px;
+  background: #1b1f3a center / cover no-repeat;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+}
+.offer3d-art.family {
+  background-image: url(assets/ui/mode-3d-family.webp);
+}
+.offer3d-art.pure {
+  background-image: url(assets/ui/mode-3d-pure.webp);
+}
+.offer3d-art i {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #ffd166;
+  color: #1c2140;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+html[dir='rtl'] .offer3d-art i {
+  left: auto;
+  right: 10px;
+}
+
+/* 4.0.1 (second round): the home screen has ONE big thing, « Play ». Under the row of the ways to play, slim cards of
+   one height, two in a row (an odd last one takes the whole row). */
+#scr-home .home .row2.slims {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#scr-home .home .row2.slims > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+#scr-home .home .slimcard .m-ic {
+  display: grid;
+  place-items: center;
+  width: 28px;
+}
+#scr-home .home .slimcard .hc-day.mini {
+  width: 26px;
+  height: 27px;
+  padding-bottom: 3px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+#scr-home .home .slimcard .hc-day.mini i {
+  height: 7px;
+}
+#scr-home .home .slimcard .hc-pic {
+  min-width: 28px;
+  width: 28px;
+  height: 28px;
+}
+#scr-home .home .slimcard .hc-pic b {
+  font-size: 14px;
+}
+#scr-home .home .slimcard .done {
+  flex: none;
+  width: 22px;
+  margin-inline-start: auto;
+  color: var(--accent2, #ffbe50);
+}
+#scr-home .home .slimcard small .sign {
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 3px;
+  vertical-align: -0.12em;
+}
+@media (max-width: 379px) {
+  #scr-home .home .slimcard .m-ic {
+    width: 24px;
+  }
+  #scr-home .home .slimcard .hc-day.mini {
+    width: 23px;
+    height: 24px;
+    font-size: 12px;
+  }
+  #scr-home .home .slimcard .hc-pic {
+    min-width: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}
+/* the musical card: a gift at the top of the screen, opposite the gear */
+.home-gift {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px);
+  left: 12px;
+  padding: 0;
+  border: 0;
+  background: var(--panel);
+}
+.home-gift img {
+  width: 30px;
+  height: 30px;
+}
+.home-gift.first {
+  box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.8);
+  animation: giftnudge 6s ease-in-out 1.5s infinite;
+}
+html[data-calm='1'] .home-gift.first {
+  animation: none;
+}
+@keyframes giftnudge {
+  0%,
+  84%,
+  100% {
+    transform: rotate(0);
+  }
+  87% {
+    transform: rotate(-10deg);
+  }
+  90% {
+    transform: rotate(9deg);
+  }
+  93% {
+    transform: rotate(-6deg);
+  }
+  96% {
+    transform: rotate(3deg);
+  }
+}
+/* the plain home screen: its sign is smaller (it looked like a pad to press), and its cards have a fine gold line
+   (they nearly vanished into the dark page) */
+#scr-home .home .pure-mark svg {
+  height: min(100%, 150px);
+  max-width: 40vw;
+}
+:root[data-style='pure'] #scr-home .home .card-btn {
+  box-shadow: inset 0 0 0 1px rgba(232, 196, 110, 0.26);
+}
+:root[data-style='pure'] #scr-home .home .modechip,
+:root[data-style='pure'] #scr-home .home .modebar .seg {
+  box-shadow: inset 0 0 0 1px rgba(232, 196, 110, 0.26);
+}
+
+/* (second round) the page of the choice on its way out: nothing to see, but it still takes the taps for a moment */
+.mode-page.gone {
+  background: none;
 }

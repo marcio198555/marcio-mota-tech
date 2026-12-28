@@ -2,6 +2,9 @@
 // challenge and the hidden pictures), then the rest, quieter. It grows with the player: a new
 // one sees three things, the others come one by one with the levels. Players from before 2.1
 // keep everything they had.
+// 4.0.1 (second round): ONE big thing only. Everything else is a slim card of the same height, two in a row (the daily
+// challenge and the pictures were tall cards that asked for as much attention as « Play »); the musical card is a gift
+// at the top of the screen, opposite the gear.
 
 import { painted, upcoming, waiting } from './album';
 import { thumb } from './album-ui';
@@ -34,8 +37,9 @@ const FROM_ALL = 6;
 const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
+/** A slim card: a little picture, a name, a line under it (the same card as Blitz and the missions). */
 function hcard(id: string, art: string, title: string, sub: string, extra = '', cls = '', sign = ''): string {
-  return `<button id="${id}" class="hcard${cls}"><span class="hc-top">${art}${extra}</span><b>${esc(title)}</b><small>${sign}${esc(sub)}</small></button>`;
+  return `<button id="${id}" class="card-btn slimcard${cls}"><span class="m-ic">${art}</span><span><b>${esc(title)}</b><small>${sign}${esc(sub)}</small></span>${extra}</button>`;
 }
 
 function dailyCard(info: HomeInfo): string {
@@ -50,7 +54,7 @@ function dailyCard(info: HomeInfo): string {
   const sub = fire ? t('home.streak', { n: info.streak }) : info.dailyDone ? t('home.daily.done') : date;
   return hcard(
     'a-daily',
-    `<span class="hc-day"><i></i>${now.getDate()}</span>`,
+    `<span class="hc-day mini"><i></i>${now.getDate()}</span>`,
     t('home.daily'),
     sub,
     info.dailyDone ? `<i class="done">${ICON.check}</i>` : '',
@@ -65,17 +69,21 @@ function picturesCard(s: Save): string {
   const n = painted(s);
   // The count, and a gold dot while one is waiting. 3.0: the first one is open from the start.
   const sub = n ? t('pic.home.sub', { n, t: PICTURE_COUNT }) : t('pic.home.wait');
-  const art = `<span class="hc-pic">${thumb(next || PICTURE_COUNT, 42, next ? 'flat' : '')}${next ? '<b>?</b>' : ''}</span>`;
+  const art = `<span class="hc-pic">${thumb(next || PICTURE_COUNT, 28, next ? 'flat' : '')}${next ? '<b>?</b>' : ''}</span>`;
   return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '');
 }
 
-/** 3.0: the way to the musical cards. At the turn of the year it stands above everything else. */
+/**
+ * 3.0: the way to the musical cards. 4.0.1 (second round): a gift at the top of the screen, opposite the gear: as a
+ * wide card under « Play » it asked for as much attention as the game itself. At the turn of the year it has a gold
+ * ring and moves a little now and then.
+ */
 function cardsCard(): string {
   if (!CARDS) return '';
   const now = new Date();
   const first = cardsFirst(now);
   const sub = occasionsOn(now)[0] === 'newyear' ? t('card.home.newyear') : t('card.home.sub');
-  return `<button id="a-card" class="ccard${first ? ' first' : ''}"><img src="assets/pics/t/gift.webp" alt="" width="40" height="40"><span><b>${esc(t('card.home'))}</b><small>${esc(sub)}</small></span></button>`;
+  return `<button id="a-card" class="ibtn home-gift${first ? ' first' : ''}" aria-label="${esc(t('card.home'))}. ${esc(sub)}"><img src="assets/pics/t/gift.webp" alt="" width="30" height="30"></button>`;
 }
 
 /**
@@ -122,9 +130,12 @@ export function homeHtml(info: HomeInfo): string {
   const pure = s.settings.style === 'pure'; // 4.0: nothing for children pushed forward
   const blitz = info.rush && (more || pure) ? rushCardHtml(info.rush) : '';
   const missions = info.missions && all ? missionsCardHtml(s) : '';
+  // 4.0.1 (second round): the slim cards, two in a row; an odd last one takes the whole row (css/box.css: .slims)
+  const slims = [dailyCard(info), pure ? '' : picturesCard(s), blitz, missions].filter(Boolean);
   return `
 <div class="home">
   <button id="a-settings" class="ibtn home-gear" aria-label="${esc(t('home.settings'))}">${ICON.gear}</button>
+  ${more && !pure ? cardsCard() : ''}
   <div class="brand">
     <h1 class="logo"><img src="assets/ui/logo.webp" alt="${BRAND}" width="225" height="94" onerror="this.replaceWith(this.alt)"></h1>
     ${more ? '' : `<p>${esc(t('home.tagline'))}</p>`}
@@ -134,10 +145,7 @@ export function homeHtml(info: HomeInfo): string {
   <div class="home-actions">
     ${heroHtml(s)}
     ${modeBar(s)}
-    ${cardsFirst() && !pure ? cardsCard() : ''}
-    <div class="duo${pure ? ' one' : ''}">${dailyCard(info)}${pure ? '' : picturesCard(s)}</div>
-    ${cardsFirst() || pure ? '' : cardsCard()}
-    ${blitz || missions ? `<div class="row2${blitz && missions ? '' : ' one'}">${blitz}${missions}</div>` : ''}
+    <div class="row2 slims">${slims.join('')}</div>
     ${
       more
         ? `<div class="navrow">${nav('a-levels', ICON.grid, t('journey.btn.map'))}${nav('a-trophies', ICON.trophy, t('home.trophies'))}${nav('a-stats', STATS_ICON, t('social.btn.stats'))}</div>`

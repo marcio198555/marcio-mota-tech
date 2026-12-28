@@ -63,6 +63,9 @@ export interface BoxOptions {
   round?: number;
   /** 4.0: plain and noble: a ball of polished stone with arrows of gold in a dark room, a crystal inside and no toy. */
   pure?: boolean;
+  /** 4.0.1, plain look: the colour of the crystal inside, and its cut. */
+  gem?: string;
+  gemCut?: number;
   /** 4.0: the land in real 3D around the box (then no picture), and how much it is night there (0 to 1). */
   land3?: Land3D | null;
   night?: number;
@@ -153,6 +156,9 @@ export class BoxPlay {
   private two: { id: number; x: number; y: number; far0: number; near0: number; mid0: number; pan0: number } | null = null;
   /** 4.0: a finger rests on an arrow: it leans the way it would go, and the arrow in its way glows red. Nothing is counted. */
   private peeked: { piece: number; by: number } | null = null;
+  /** 4.0.1 (second round): the same arrow was touched twice while blocked: its way and what stands in it stay lit a moment. */
+  private shown: { piece: number; by: number; t: number } | null = null;
+  private lastNo = -1;
   /** 4.0, plain look: how far the crystal has risen (0 to 1). */
   private risen = 0;
   private fall = 0;
@@ -190,6 +196,7 @@ export class BoxPlay {
       this.box.pure = true;
       this.box.form = BALL;
       this.box.core.glow = 0.75;
+      if (o.gem) this.box.setGem(o.gem, o.gemCut ?? 0);
       this.box.core.size = 0.3 * Math.min(o.shape.w, o.shape.h, o.shape.d) * this.cell;
     }
     if ((o.land3 || o.pure) && !calm()) {
@@ -386,6 +393,7 @@ export class BoxPlay {
       this.o.onPeek?.(this.peeked.by < 0);
     }
     if (this.peeked && (!g || g.moved)) this.peeked = null;
+    if (this.shown && ((this.shown.t -= dt) <= 0 || this.board.gone[this.shown.piece] || this.board.gone[this.shown.by])) this.shown = null;
     this.arrive(dt);
     this.alive(dt);
     this.turn(dt);
@@ -597,7 +605,8 @@ export class BoxPlay {
     for (let i = 0; i < box.parts.length; i++) {
       const q = box.parts[i];
       const f = this.flying.get(i);
-      const peek = this.peeked && (this.peeked.piece === i ? 1 : this.peeked.by === i ? 2 : 0);
+      const lit = this.peeked ?? this.shown;
+      const peek = lit && (lit.piece === i ? 1 : lit.by === i ? 2 : 0);
       if (!f && !s && q.m[0] === 1 && !q.white && !q.red && this.hinted !== i && !peek) continue;
       const c = box.mid[i];
       let move: P3 = [0, 0, 0];
@@ -763,6 +772,8 @@ export class BoxPlay {
     this.hinted = -1;
     const by = this.board.blocker(i);
     if (by < 0) {
+      this.lastNo = -1;
+      this.shown = null;
       this.off(i);
       // it peeps out of a new hole
       const h = this.box.openness;
@@ -773,6 +784,9 @@ export class BoxPlay {
     this.flying.set(i, { kind: 'no', t: 0, way, by });
     if (!this.flying.has(by)) this.flying.set(by, { kind: 'push', t: 0, way });
     this.fxNo(by);
+    // (second round) twice on the same arrow: the player has not seen what blocks it: it stays red for a moment
+    this.shown = this.lastNo === i ? { piece: i, by, t: 2.2 } : null;
+    this.lastNo = i;
     this.o.onBlocked(i, by);
   }
 

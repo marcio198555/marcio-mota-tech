@@ -1,6 +1,6 @@
 // Saved progress and settings. Everything stays on the device.
 
-import { fresh3, kept3 } from './journey3';
+import { fresh3, keepAt, kept3 } from './journey3';
 import type { Save3 } from './journey3';
 
 export interface Settings {
@@ -137,6 +137,10 @@ export interface Save {
     space?: boolean;
     /** 4.0.1: how often the tip « hold an arrow to see its way » was shown (three times at most). */
     peekTold?: number;
+    /** 4.0.1: the 3D was shown to this player (the whole page of the choice, the invitation after the third level, or his own switch). */
+    offer3d?: boolean;
+    /** 4.0.1 (second round): how often the line about the flames beside the name of a level was shown (twice at most). */
+    flames?: number;
   };
   ads: { lastAt: number; since: number };
   stats: Stats;
@@ -203,8 +207,9 @@ function way3(w: Partial<Save3> | undefined): Save3 {
   if (!w || typeof w !== 'object') return out;
   if (Number(w.level) >= 1) out.level = Math.floor(Number(w.level));
   if (w.stars && typeof w.stars === 'object') out.stars = { ...w.stars };
-  const at = kept3(w.at); // 4.0.1
-  if (at) out.at = at;
+  // 4.0.1: the boards left half done (the newest one last, so that it ends up as `at`)
+  const kept = [...(Array.isArray(w.more) ? w.more.slice(0, 4) : []), w.at].map(kept3).filter((k): k is NonNullable<typeof k> => !!k);
+  for (const k of kept) keepAt(out, k);
   return out;
 }
 

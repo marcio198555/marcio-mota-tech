@@ -22,6 +22,9 @@ export interface Level3 {
   stones: number;
 }
 
+/** 4.0.1: the crystals of the plain look: every level frees one of another colour (ice, emerald, rose, amethyst, topaz, sapphire, amber, sea). */
+export const GEMS: readonly string[] = ['#9FE8FF', '#7CF2B0', '#FF9FB4', '#C9A2FF', '#FFD98A', '#8FB8FF', '#FFB98A', '#A6FFEA'];
+
 /** Stones of the plain look, by the way an arrow points; a new set every ten levels. */
 export const STONES: readonly (readonly [string, string, string, string])[] = [
   ['#EFEADF', '#CDBFA6', '#5F6E88', '#2C3042'], // ivory, sand, slate, night
@@ -123,7 +126,24 @@ export interface Save3 {
   /** Next level to play. */
   level: number;
   stars: Record<string, number>;
+  /** 4.0.1: the board left half done (the newest one). */
   at?: Kept3 | null;
+  /** 4.0.1 (second round): ... and those of the other difficulties (one each: trying « hard » must not cost the board begun on « medium »). */
+  more?: Kept3[];
+}
+
+/** The kept board of this level at this difficulty, if there is one. */
+export function keptOf(w: Save3, n: number, hard: number): Kept3 | null {
+  for (const k of [w.at, ...(w.more ?? [])]) if (k && k.n === n && k.hard === hard) return k;
+  return null;
+}
+
+/** Keeps a board: it becomes the newest one; the one it replaces moves to the others, where each difficulty has one place. */
+export function keepAt(w: Save3, k: Kept3): void {
+  const old = [w.at, ...(w.more ?? [])].filter((x): x is Kept3 => !!x && x.n === k.n && x.hard !== k.hard);
+  const seen = new Set<number>();
+  w.more = old.filter((x) => !seen.has(x.hard) && !!seen.add(x.hard)).slice(0, 3);
+  w.at = k;
 }
 
 /** A kept level as it was stored, or nothing when it cannot be trusted. */

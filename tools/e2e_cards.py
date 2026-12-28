@@ -259,9 +259,11 @@ def sender(browser):
     p = f.open('/play/?debug&live')
     p.evaluate('__g.setSave({ level: 12, born: 30, wins: 11 })')
     p.wait_for_selector('#a-card.first')
-    order = p.evaluate("[...document.querySelector('.home-actions').children].map((e) => e.id || e.className)")
-    # (4.0.1: « Play » is always first, then the one row of the ways to play; the card comes right after them)
-    check(order[:3] == ['hero', 'a-mode', 'a-card'], 'the last days of the year: the card stands first of the cards, right under « Play » and the row of the ways to play', order)
+    # 4.0.1 (second round): the card is a gift at the top of the home screen, opposite the gear (as a wide card under
+    # « Play » it asked for as much attention as the game). At the turn of the year it has a gold ring.
+    gift = p.evaluate("(() => { const r = (s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }; const g = document.querySelector('#a-card'); return { gift: r('#a-card'), gear: r('#a-settings'), play: r('#a-play'), wide: innerWidth, ring: getComputedStyle(g).boxShadow !== 'none', label: g.getAttribute('aria-label') || '', inRow: !!g.closest('.home-actions') }; })()")
+    check(not gift['inRow'] and gift['gift'][3] <= gift['play'][1] and gift['gift'][0] < gift['wide'] / 2 < gift['gear'][0] and abs(gift['gift'][1] - gift['gear'][1]) <= 2 and gift['ring'] and len(gift['label']) > 8,
+          'the last days of the year: the card is a gift with a gold ring at the top of the home screen, opposite the gear', gift)
     p.tap('#a-card')
     f.step('make')
     check(p.locator('#c-occ button').first.get_attribute('data-o') == 'newyear' and p.locator('#c-toys button').count() == 6, 'New Year first, six toys')
@@ -310,8 +312,8 @@ def sender(browser):
     f = Phone(browser, when='2027-03-05T10:00:00', lang='en-GB')
     p = f.open('/play/?debug&live')
     p.evaluate('__g.setSave({ level: 12, born: 30, wins: 11 })')
-    order = p.evaluate("[...document.querySelector('.home-actions').children].map((e) => e.id || e.className)")
-    check('a-card' in order[1:], 'in spring the card has its place further down', order)
+    spring = p.evaluate("(() => { const g = document.querySelector('#a-card'); return { there: !!g, first: g.classList.contains('first'), ring: getComputedStyle(g).boxShadow !== 'none' }; })()")
+    check(spring == {'there': True, 'first': False, 'ring': False}, 'in spring the gift is there too, without its ring', spring)
     p.tap('#a-card')
     check(p.locator('#c-occ [data-o=newyear]').count() == 0, 'no New Year in spring')
     # The keyboard: only the names and the board above them.

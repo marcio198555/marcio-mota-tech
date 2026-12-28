@@ -37,8 +37,15 @@ export interface Riddle {
   title?: string;
   /** 4.0.1: the player left this board half done: it opens as he left it. */
   kept?: Kept | null;
+  /** 4.0.1, plain look: the colour of the crystal inside and its cut (every level frees another one). */
+  gem?: string;
+  gemCut?: number;
   /** 4.0.1: the hard boards of the family look: three blocked arrows cost a star. */
   strict?: boolean;
+  /** 4.0.1 (second round): so many blocked arrows cost a star (0: none do). Instead of `strict`. */
+  slipEvery?: number;
+  /** 4.0.1 (second round): one of the first eggs: the line under the question says how the stars are won. */
+  early?: boolean;
 }
 
 /** 4.0.1: what there is to know of a board under way. */
@@ -104,6 +111,8 @@ export class BoxScreen {
   /** 4.0: which music plays under this riddle ('' = none). */
   private music = '';
   private wrong = 0;
+  /** (second round) the last arrow left before any right name: the egg is open, nothing was guessed. */
+  private cleared = false;
   private won = false;
   /** 4.0.1: the arrows the player took off, in his order, and the names he tried in vain. */
   private offs: number[] = [];
@@ -168,6 +177,8 @@ export class BoxScreen {
       colors: this.riddle.pure ? this.riddle.stones ?? STONES : PALETTES[0].dark,
       round: this.riddle.round ?? 0,
       pure: this.riddle.pure,
+      gem: this.riddle.gem,
+      gemCut: this.riddle.gemCut,
       onOff: (nth, piece, rush) => this.off(nth, piece, rush),
       onBlocked: () => {
         this.blocked++;
@@ -195,16 +206,19 @@ export class BoxScreen {
     // 4.0.1: a board the player had left comes back as he left it
     const k = this.riddle.kept;
     const back = k && k.off.length ? play.restore(k.off) : 0;
-    if (k && back > 0) {
+    // (second round: blocked arrows and lamps from before the first arrow count too: leaving must not wipe them)
+    if (k && (back > 0 || !k.off.length)) {
       this.offs = k.off.slice(0, back);
       this.blocked = k.blocked;
       this.hints = k.hints;
       this.bad = k.no.filter((x) => this.riddle.others.includes(x));
       this.wrong = this.bad.length;
       this.began = performance.now() - k.secs * 1000;
-      this.count.textContent = back === 1 ? t('box.used.1') : t('box.used', { n: back });
-      this.count.classList.add('on');
-      if (!this.riddle.pure) this.showNames(true);
+      if (back > 0) {
+        this.count.textContent = back === 1 ? t('box.used.1') : t('box.used', { n: back });
+        this.count.classList.add('on');
+        if (!this.riddle.pure) this.showNames(true);
+      }
     }
     // The arrows of the plain look play our own five notes; in the meadow they play their song in C, so that it
     // fits the music that plays under it (soundtrack.ts).
@@ -234,6 +248,7 @@ export class BoxScreen {
   }
 
   private readonly layout = (): void => {
+    if (this.names?.classList.contains('on')) this.fitNames(); // (another width: the names are fitted again)
     const p = this.play;
     if (!p) return;
     const r = this.root.getBoundingClientRect();
@@ -313,8 +328,35 @@ export class BoxScreen {
     }
     void this.names.offsetWidth;
     this.names.classList.add('on');
+    this.fitNames();
     this.worthNow();
-    if (!quiet) this.say(t('box.guess'));
+    // (second round) in the first eggs the line says how the stars are won: a name given early is worth more
+    if (!quiet) this.say(t(this.riddle.early ? 'egg.early' : 'box.guess'));
+  }
+
+  /** 4.0.1 (second round): a name never breaks inside a word: on a narrow phone a long one is written smaller. */
+  private fitNames(): void {
+    for (const b of this.names.querySelectorAll<HTMLElement>('.box-name:not(.next)')) {
+      const wide = (): boolean => b.scrollWidth > b.clientWidth + 1;
+      // on one line if it fits there, a little smaller if need be
+      b.style.fontSize = '';
+      b.style.whiteSpace = 'nowrap';
+      const base = parseFloat(getComputedStyle(b).fontSize) || 16;
+      let px = base;
+      while (px > 13 && wide()) b.style.fontSize = (px -= 0.5) + 'px';
+      if (!wide()) continue;
+      // else on two lines, broken between its words (or where the name itself allows it: « champi-gnon »); smaller
+      // while it needs a third line or one word alone is too wide
+      const lines = (): number => {
+        const r = document.createRange();
+        r.selectNodeContents(b);
+        return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+      };
+      b.style.whiteSpace = '';
+      b.style.fontSize = '';
+      px = base;
+      while (px > 10.5 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
+    }
   }
 
   /** 4.0.1: the stars a right name is worth at this moment. */
@@ -322,12 +364,21 @@ export class BoxScreen {
     const w = this.worth;
     if (!w || this.won) return;
     const n = this.stars;
-    [...w.children].forEach((c, i) => c.classList.toggle('got', i < n));
+    [...w.children].forEach((c, i) => {
+      const had = c.classList.contains('got');
+      c.classList.toggle('got', i < n);
+      // (second round) a star that goes out says so: it jumps and falls (the eye is on the egg, not on this row)
+      if (had && i >= n) {
+        c.classList.remove('lost');
+        void (c as HTMLElement).offsetWidth;
+        c.classList.add('lost');
+      }
+    });
   }
 
   /** 4.0.1: the board as it is now is kept: the player can leave and find it again. */
   private mark(): void {
-    if (this.won || !this.offs.length) return;
+    if (this.won || (!this.offs.length && !this.blocked && !this.hints && !this.bad.length)) return;
     this.hooks.mark?.({
       off: this.offs.slice(),
       blocked: this.blocked,
@@ -361,8 +412,12 @@ export class BoxScreen {
     const p = this.play;
     if (!p) return 1;
     if (this.riddle.pure) return Math.max(1, 3 - Math.min(2, this.blocked + this.hints)); // three for a way without a slip
+    // (second round) the whole egg opened without a name: two stars for a way without any slip, one otherwise
+    if (this.cleared) return this.wrong === 0 && this.blocked === 0 ? 2 : 1;
     const share = p.used / this.total;
-    const slips = this.riddle.strict ? Math.floor(this.blocked / 3) : 0; // 4.0.1: on the hard boards three blocked arrows cost a star
+    // 4.0.1: blocked arrows cost a star: three of them on the hard boards, five on the medium ones, none on the easy ones
+    const every = this.riddle.slipEvery ?? (this.riddle.strict ? 3 : 0);
+    const slips = every ? Math.floor(this.blocked / every) : 0;
     return Math.max(1, (share <= 0.24 ? 3 : share <= 0.5 ? 2 : 1) - this.wrong - slips);
   }
 
@@ -379,7 +434,7 @@ export class BoxScreen {
     this.sfx.reveal();
     if (this.music === 'pure') this.sfx.music.once('pur-win', 0.9);
     else if (this.music && guessed) this.sfx.music.once('prairie-win', 0.7);
-    if (!guessed) this.wrong = 9;
+    if (!guessed) this.cleared = true;
     // 4.0.1: the win is kept at this very moment: a player who leaves during the feast has still won
     this.kept = this.stars;
     this.worth = null;
@@ -397,6 +452,7 @@ export class BoxScreen {
       p.confetti(GOLD_DUST, lite() ? 0 : 70);
       const shine = el('div', 'box-shine');
       shine.setAttribute('aria-hidden', 'true');
+      if (this.riddle.gem) shine.style.setProperty('--gem', this.riddle.gem);
       for (let i = 0; i < 8; i++) shine.append(el('i', ''));
       this.root.append(shine);
     }

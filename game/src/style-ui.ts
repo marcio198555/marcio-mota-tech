@@ -1,6 +1,9 @@
 // 4.0: every player chooses how he plays: the style (plain, for those who love the puzzle itself, or the family's with
 // its lands and toys) and the view (flat boards, or eggs and balls to turn). Asked once at the first start; the
 // settings change it at any time.
+// 4.0.1: a NEW player is asked one thing only, after his first board: the style, with two tall pictures; one tap and he
+// plays. The 3D is shown to him two levels later, as an invitation (main.ts: offer3d). Who comes from an older version
+// gets the whole page once (style and view): he knows the game, and the views are what is new for him.
 
 import { t } from './i18n';
 
@@ -13,20 +16,41 @@ const card = (group: string, v: string, title: string, sub: string, on: boolean)
 /** The page of the choice, over everything. `done` gets what was chosen when the player presses the button. */
 export function chooseStyle(
   host: HTMLElement,
-  now: { style: Style; view: View; hard?: number },
+  now: { style: Style; view: View; hard?: number; lone?: boolean },
   click: () => void,
   done: (style: Style, view: View, hard?: number) => void,
 ): { close(): void } {
   const pick = { ...now };
   // 4.0.1: with `hard` the page comes from the home screen: it also asks how hard, and its button says OK
   const panel = now.hard !== undefined;
+  // 4.0.1: `lone`: the style only (a new player): no card is lit before he taps, and his tap is the answer
+  const lone = !!now.lone && !panel;
+  let chosen: Style | null = null;
+  let timer = 0;
+  let gone = 0;
   const root = document.createElement('div');
-  root.className = panel ? 'mode-page two panel' : 'mode-page two';
+  // (second round) the page leaves: it stays there for a moment, empty and see-through, so that the second tap of a
+  // quick finger does not land on the card or the arrow that was under its button
+  const leave = (): void => {
+    root.replaceChildren();
+    root.classList.add('gone');
+    gone = window.setTimeout(() => root.remove(), 380);
+  };
+  root.className = lone ? 'mode-page two lone' : panel ? 'mode-page two panel' : 'mode-page two';
   const draw = (): void => {
     root.dataset.style = pick.style;
     root.dataset.view = pick.view; // 4.0.1: each card shows a real picture of what the player gets (box.css)
+    if (lone) {
+      root.innerHTML =
+        `<h1>${t('mode.ask')}</h1>` +
+        `<div class="mode-row">${card('style', 'family', t('mode.family'), t('mode.family.sub'), chosen === 'family')}${card('style', 'pure', t('mode.pure'), t('mode.pure.sub'), chosen === 'pure')}</div>` +
+        `<p>${t('mode.note')}</p>`;
+      if (chosen) root.classList.add('picked');
+      return;
+    }
+    // (opened from the home screen it is not a question any more: its first title is the word « style », like the two under it)
     root.innerHTML =
-      `<h1>${t('mode.ask')}</h1>` +
+      `<h1>${panel ? t('mode.style') : t('mode.ask')}</h1>` +
       `<div class="mode-row">${card('style', 'pure', t('mode.pure'), t('mode.pure.sub'), pick.style === 'pure')}${card('style', 'family', t('mode.family'), t('mode.family.sub'), pick.style === 'family')}</div>` +
       `<h2>${t('mode.view')}</h2>` +
       `<div class="mode-row">${card('view', 'v2d', t('mode.2d'), t('mode.2d.sub'), pick.view === '2d')}${card('view', 'v3d', t('mode.3d'), t('mode.3d.sub'), pick.view === '3d')}</div>` +
@@ -40,9 +64,20 @@ export function chooseStyle(
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
     if (!b) return;
+    if (lone) {
+      if (chosen || b.dataset.g !== 'style') return; // (one answer: a second finger changes nothing)
+      click();
+      chosen = pick.style = b.dataset.v as Style;
+      draw();
+      timer = window.setTimeout(() => {
+        leave();
+        done(pick.style, pick.view);
+      }, 240); // (the card lights up for a moment: the player sees what he took)
+      return;
+    }
     click();
     if (b.classList.contains('mode-go')) {
-      root.remove();
+      leave();
       done(pick.style, pick.view, pick.hard);
       return;
     }
@@ -52,5 +87,11 @@ export function chooseStyle(
     draw();
   });
   host.append(root);
-  return { close: () => root.remove() };
+  return {
+    close: () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(gone);
+      root.remove();
+    },
+  };
 }

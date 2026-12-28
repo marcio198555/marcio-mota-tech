@@ -67,6 +67,14 @@ def main():
                 ev("__g.showHome()"); check('home of a new player')
                 for lv in (4, 6, 30):
                     ev("n => __g.setSave({ level: n, pics: n > 6 ? { 1: 3, 2: 2 } : {} })", lv); check('home at level %d' % lv)
+                # 4.0.1 (second round): the pages of the choice and the picture that shows the 3D, in every language
+                ev("__g.setSave({ level: 1, pics: {} }); __g.showHome(); __g.askStyle()"); check('style page of a new player')
+                ev("__g.chooser.close(); __g.chooser = null; __g.setSave({ level: 30, pics: { 1: 3, 2: 2 } }); __g.showHome(); __g.askStyle()"); check('page of style and view')
+                ev("__g.chooser.close(); __g.chooser = null; __g.askStyle(undefined, true)"); check('page of style, view and difficulty')
+                ev("__g.chooser.close(); __g.chooser = null; void __g.offer3d()"); check('the 3D is shown (family)')
+                ev("__g.ui.closeModal(true); __g.change({ style: 'pure' }); void __g.offer3d()"); check('the 3D is shown (plain)')
+                ev("__g.ui.closeModal(true); __g.showHome()"); check('plain home')
+                ev("__g.setSave({ level: 30, pics: { 1: 3, 2: 2 } }); __g.showHome()")
                 ev("__g.album()"); check('album')
                 ev("__g.picture(3)"); check('picture')
                 ev("__g.solve(1)"); page.wait_for_selector('#modal:not(.hidden) #sheet h2', timeout=20000); check('picture win')

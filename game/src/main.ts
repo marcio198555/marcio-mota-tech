@@ -31,7 +31,7 @@ import { ICON } from './icons';
 import { emit, on } from './events';
 import { onLite } from './lite'; // 2.1
 import { calm, setCalm } from './motion';
-import { detectLanguage, language, setLanguage, stop, t } from './i18n';
+import { BRAND, detectLanguage, language, setLanguage, stop, t } from './i18n';
 import './locales';
 import type { Arrow, Level } from './types';
 import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
@@ -93,6 +93,8 @@ const DEBUG = new URLSearchParams(location.search).has('debug');
 const CLOCK = new URLSearchParams(location.search).has('clock');
 /** 4.0: the tests start without the page of the choice (style and view), unless they ask for it. */
 const CHOOSE = new URLSearchParams(location.search).has('choose');
+/** 4.0.1: the 3D is shown to a new player once he has won this level (three levels: about a minute and a half of play). */
+const OFFER_3D_AFTER = 3;
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
 if (DEBUG && location.search.includes('toys=off')) noToys();
 else if (DEBUG && !location.search.includes('live')) allowAnyChip();
@@ -219,6 +221,7 @@ class Game {
         this.click(() => {
           // 4.0: the view or the style, changed on the home screen
           Object.assign(this.store.data.settings, patch);
+          if (patch.view === '3d') this.store.data.seen.offer3d = true; // 4.0.1: he found the 3D himself
           this.store.save();
           this.applySettings();
           this.showHome();
@@ -1270,9 +1273,12 @@ class Game {
     const s = this.store.data.settings;
     this.chooser?.close();
     this.panel = panel;
+    // 4.0.1: a new player is asked his style only (one tap, two pictures); the 3D is shown to him a little later
+    // (offer3d). Who comes from an older version sees style and view on one page: the views are what is new for him.
+    const lone = !panel && this.store.data.level <= OFFER_3D_AFTER && !this.played3d();
     this.chooser = chooseStyle(
       this.appRoot,
-      { style: s.style ?? 'family', view: s.view ?? '2d', hard: panel ? this.hard() : undefined },
+      { style: s.style ?? 'family', view: s.view ?? '2d', hard: panel ? this.hard() : undefined, lone },
       () => {
         this.unlock();
         this.sfx.click();
@@ -1281,6 +1287,7 @@ class Game {
         this.chooser = null;
         Object.assign(s, { style, view });
         if (hard !== undefined) s.hard = hard;
+        if ((!lone && !panel) || view === '3d') this.store.data.seen.offer3d = true; // 4.0.1: he has seen the two views side by side
         this.store.save();
         this.applySettings();
         if (panel) return this.showHome(); // 4.0.1: from the home screen: back to it, nothing starts by itself
@@ -1294,6 +1301,52 @@ class Game {
   /** 4.0.1: the player has not chosen his style and view yet (and this is not a test that runs without that page). */
   private choiceDue(): boolean {
     return !this.store.data.settings.style && (!DEBUG || CHOOSE) && !this.chooser;
+  }
+
+  /** 4.0.1: an egg or a ball was opened or begun on this phone. */
+  private played3d(): boolean {
+    const d = this.store.data.d3;
+    return d.family.level > 1 || d.pure.level > 1 || !!d.family.at || !!d.pure.at;
+  }
+
+  /**
+   * 4.0.1: the 3D is shown once to a player who has not seen it: after his third level, when he knows the game (a new
+   * player starts flat: that runs on every phone, and one question at a time is enough).
+   */
+  private offer3dDue(won: number): boolean {
+    const s = this.store.data;
+    return won >= OFFER_3D_AFTER && !s.seen.offer3d && !!s.settings.style && !this.in3d() && (!DEBUG || CHOOSE) && !this.played3d();
+  }
+
+  /** ... a picture of what waits there, and two buttons. Tells whether the player went there. */
+  private offer3d(): Promise<boolean> {
+    const s = this.store.data;
+    s.seen.offer3d = true; // asked once, whatever the answer
+    this.store.save();
+    const pure = this.pure();
+    return new Promise((done) => {
+      this.ui.modal({
+        cls: 'offer3d',
+        art: `<span class="offer3d-art ${pure ? 'pure' : 'family'}"><i>${t('pic.new')} · ${t('mode.3d')}</i></span>`,
+        title: t(pure ? 'pure.who' : 'egg.who'),
+        body: t(pure ? 'pure.turn' : 'egg.turn'),
+        actions: [
+          {
+            label: t('home.play'),
+            kind: 'primary',
+            run: () => {
+              s.settings.view = '3d';
+              this.store.save();
+              this.applySettings();
+              this.mode3.start();
+              done(true);
+            },
+          },
+          { label: t('pic.later'), kind: 'ghost', run: () => done(false) },
+        ],
+        onDismiss: () => done(false),
+      });
+    });
   }
 
   private goOn(): void {
@@ -1312,6 +1365,7 @@ class Game {
     this.rushStop(); // 2.0.1 DYNAMIC:
     this.stopAttract();
     this.ui.closeModal(false);
+    this.winStars.off(); // (second round) whatever starts this board: the stars of the last win never stay over it
     const special = this.store.data.settings.special !== false; // 2.0 PLAY
     // 4.0: the player's own choice of how hard; a friend's board is the friend's, always the usual one
     const fr = this.friend;
@@ -1355,8 +1409,17 @@ class Game {
     this.ui.note(null); // 2.0: journey
     this.row.show(this.play.tune ?? null); // 3.0: before the board is laid out: the row takes its place
     this.screenFx();
-    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
+    // (second round) the very first board of a new player has the name of the game, not « Picture 1 » (« Level 1 » came after it: odd)
+    const firstEver = kind === 'picture' && n === HEART && this.play.coach === COACHED;
+    this.ui.setHud(firstEver ? BRAND : kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
     this.ui.endless = board.zen; // 3.0: no hearts are lost
+    // (second round) the first two times a level has flames beside its name, a line says what they mean
+    const told = this.store.data.seen;
+    if (kind === 'level' && level.difficulty !== 'normal' && (told.flames ?? 0) < 2 && !friendly) {
+      told.flames = (told.flames ?? 0) + 1;
+      this.store.save();
+      this.ui.note(t('flame.tip'), 3600, 'mission');
+    }
     this.ui.setHearts(HEARTS);
     this.ui.setProgress(0);
     this.ui.setFresh(true); // 3.0
@@ -1516,6 +1579,9 @@ class Game {
     // 4.0.1: any board that is under way asks first (the button sits right beside the hint: a slip of the finger
     // must not cost a long board). A Blitz board, a lost one and a fresh one start again at once.
     const picture = !!p && p.kind === 'picture';
+    // (second round) in the second of a win the next board is on its way: the button does nothing (the level began
+    // again under the stars, and they stayed there)
+    if (p && p.done && this.winStars.up) return;
     const under = !!p && !p.done && !p.over && !p.rush && (picture ? share >= 0.2 : p.gone.length >= 3);
     if (!p || !under) {
       this.restart();
@@ -1918,6 +1984,7 @@ class Game {
 
   private async comeNext(p: Play, r: Result, coming: number): Promise<void> {
     this.winStars.off();
+    if (!coming && this.offer3dDue(r.n) && (await this.offer3d())) return; // 4.0.1: he went to see the 3D
     if (!coming) await this.adBreak({ kind: 'level', n: r.n + 1, day: 0 }); // never before a picture
     if (this.play !== p) return; // the player left, or a play link opened its board during the ad
     if (coming) this.begin('picture', coming, 0, true);
@@ -1962,6 +2029,7 @@ class Game {
   /** The button at the top left: the clock stands still and the strip comes back, until the player goes on. */
   private pause(): void {
     const p = this.play;
+    if (p && p.done && this.winStars.up) return; // (second round) in the second of a win: nothing (it threw the player to the home screen)
     if (!p || p.rush || p.done || p.over) return this.leave();
     p.held = Date.now();
     this.showLast(0);

@@ -50,12 +50,24 @@ def set_hard(pg, h):
     pg.wait_for_timeout(700)
 
 
+# 4.0.1 (second round): who comes from an older version (here: level 12, nothing chosen yet) gets the whole page of the
+# choice once (style and view), over his home screen. A NEW player is asked his style only (two cards, one tap): see
+# to_lone_page; the 3D is shown to him after his third level (tools/e2e_keep.py plays that).
+OLD = "localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 12, stars: { '1': 3 }, wins: 11, born: 30 }))"
+
+
 def to_first_page(pg):
-    """4.0.1: a brand-new player starts on his first board; the page of the choice comes when he leaves it (or wins it)."""
+    """The whole page of the choice (style and view): it stands over the home screen of a player who comes from an older version."""
+    pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
+    pg.wait_for_selector('.mode-page.two:not(.lone)', timeout=40000)
+
+
+def to_lone_page(pg):
+    """A brand-new player starts on his first board; the page of his style comes when he leaves it (or wins it)."""
     pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
     pg.wait_for_timeout(900)
     pg.evaluate('() => __g.back()')
-    pg.wait_for_selector('.mode-page.two', timeout=40000)
+    pg.wait_for_selector('.mode-page.two.lone', timeout=40000)
 
 
 def play3(pg, style, n):
@@ -100,15 +112,16 @@ with sync_playwright() as p:
     for style in ('pure', 'family'):
         print(f'-- first start, {style}, 3D')
         b, pg = fresh(p)
+        pg.add_init_script(OLD)
         pg.goto(URL + '&choose')
-        pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
-        pg.wait_for_timeout(900)
-        st = pg.evaluate("() => [__g.ui.current, __g.play && __g.play.kind, !!document.querySelector('.mode-page')]")
-        check(st == ['game', 'picture', False], f'4.0.1: a new player starts on his first board, no page of the choice in front of it: {st}')
         to_first_page(pg)
         pg.wait_for_timeout(500)
+        st = pg.evaluate("() => [__g.ui.current, !!__g.play, document.querySelectorAll('.mode-page .mode-card').length]")
+        check(st == ['home', False, 4], f'a player from an older version: the whole page (two styles, two views) over his home screen: {st}')
         on = pg.evaluate("() => [...document.querySelectorAll('.mode-card.on')].map(b => b.dataset.v)")
         check(on == ['family', 'v2d'], f'the choice starts on family and 2D: {on}')
+        dim = pg.evaluate("() => [...document.querySelectorAll('.mode-page .mode-card')].map(b => getComputedStyle(b).opacity)")
+        check(dim == ['1', '1', '1', '1'], f'(second round) no card looks switched off: {dim}')
         pg.tap(f'.mode-card.{style}')
         pg.tap('.mode-card.v3d')
         pg.tap('.mode-go')
@@ -413,6 +426,10 @@ with sync_playwright() as p:
 print('the first page on a short phone and on a phone lying on its side')
 with sync_playwright() as p:
     b = p.chromium.launch(args=GL)
+    LONE = """() => { const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.top), Math.round(x.right), Math.round(x.bottom)]; };
+      const q = document.querySelector('.mode-page.two.lone');
+      const cut = [...q.querySelectorAll('.mode-card b, .mode-card small')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+      return { more: q.scrollHeight - q.clientHeight, wide: q.scrollWidth - q.clientWidth, h1: r(q.querySelector('h1')), note: r(q.querySelector('p')), cards: [...q.querySelectorAll('.mode-card')].map(r), cut }; }"""
     FIRST = """() => { const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.top), Math.round(x.right), Math.round(x.bottom)]; };
       const q = document.querySelector('.mode-page.two');
       return { more: q.scrollHeight - q.clientHeight, wide: q.scrollWidth - q.clientWidth, h1: r(q.querySelector('h1')), go: r(q.querySelector('.mode-go')), cards: [...q.querySelectorAll('.mode-card')].map(r) }; }"""
@@ -422,6 +439,7 @@ with sync_playwright() as p:
             c.add_init_script(CHIP)
             pg = c.new_page()
             pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+            pg.add_init_script(OLD)
             pg.goto(URL + '&choose')
             to_first_page(pg)
             pg.wait_for_timeout(400)
@@ -429,11 +447,24 @@ with sync_playwright() as p:
             sight = a['h1'][1] >= 0 and a['go'][3] <= h and all(k[0] >= 0 and k[1] >= 0 and k[2] <= w for k in a['cards']) and a['wide'] <= 1
             check(sight, f'{w}x{h} {lang}: the title, the four cards and the button are in sight: {a}')
             c.close()
+            # (second round) the page of a NEW player: its title, its two cards with all their words and the line under them
+            c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale=lang, has_touch=True, is_mobile=True)
+            c.add_init_script(CHIP)
+            pg = c.new_page()
+            pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+            pg.goto(URL + '&choose')
+            to_lone_page(pg)
+            pg.wait_for_timeout(400)
+            a = pg.evaluate(LONE)
+            sight = a['h1'][1] >= 0 and a['note'][3] <= h and len(a['cards']) == 2 and all(k[0] >= 0 and k[1] >= 0 and k[2] <= w for k in a['cards']) and a['wide'] <= 1 and not a['cut']
+            check(sight, f'{w}x{h} {lang}: the page of a new player: the title, the two cards and the line under them are in sight: {a}')
+            c.close()
     # and the button does its work there: a tap on it, lying on the side, opens the game
     c = b.new_context(viewport={'width': 800, 'height': 360}, device_scale_factor=1, locale='fr-CH', has_touch=True, is_mobile=True)
     c.add_init_script(CHIP)
     pg = c.new_page()
     pg.on('pageerror', lambda e: errors.append(str(e)[:300]))
+    pg.add_init_script(OLD)
     pg.goto(URL + '&choose')
     to_first_page(pg)
     pg.wait_for_timeout(400)

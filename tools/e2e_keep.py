@@ -4,8 +4,12 @@
   top row touch neither the question nor its tips.
 - Flat: the restart button asks on a board that is under way; a harder level shows flames, not the words of the
   difficulty; a win counts although the player leaves while the last arrow still flies.
-- The first minute: a brand-new player plays first, and chooses his style and view after his first win, on a page
-  with real pictures; a player of 3.x gets that page at once, over his home screen.
+- The first minute: a brand-new player plays first; after his first win he chooses his style (two pictures, one tap);
+  after his third level the 3D is shown to him once. A player of 3.x gets the whole page (style and view) at once,
+  over his home screen.
+- Second round of reviews: the win second (restart and pause do nothing in it), one kept 3D board per difficulty,
+  slips before the first arrow are kept, fairer stars in the egg, names that never break inside a word, a second tap
+  on « OK » that does not go through.
 - The home screen: « Play » first, then ONE row (the two views, and one button for style and difficulty that opens
   their page; « back » closes that page without a change).
 Plays the built game in a phone-sized browser. Exit code 1 on any failure.
@@ -146,63 +150,100 @@ for wait in (0, 100, 300):
 check('no errors', not g.errors, g.errors[:3])
 g.close()
 
-print('the first minute: play first, choose after the first win')
+print('the first minute: play first, choose the style after the first win, the 3D is shown after the third level')
 def fresh(g):
     g.page.goto(g.url('ads=off&debug&choose'))
     g.page.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
     g.wait(1200)
+SOLVE = """async () => { const g = window.__g; const p = g.play; for (;;) { const left = p.board.arrows.filter(Boolean).length; if (!left || g.play !== p) break; g.tap(p.board.bestHint()); await new Promise((r) => setTimeout(r, 110)); } }"""
 def win_heart(g):
-    g.js("""async () => { const p = window.__g.play; for (;;) { const left = p.board.arrows.filter(Boolean).length; if (!left) break; window.__g.tap(p.board.bestHint()); await new Promise((r) => setTimeout(r, 90)); } }""")
+    g.js(SOLVE)
     g.page.wait_for_function("() => window.__g.ui.modalOpen", timeout=30000)
     g.wait(900)
 def main_button(g):
-    g.js("() => { const b = document.querySelector('.modal .btn.primary, .modal-box .btn.primary, .modal button.primary'); b.click(); }")
+    g.js("() => document.querySelector('#sheet .mbtn.primary').click()")
+def first(g):
+    return g.js("() => ({ cur: %s.ui.current, kind: %s.play && %s.play.kind, n: %s.play && %s.play.n, page: !!document.querySelector('.mode-page:not(.gone)'), lone: !!document.querySelector('.mode-page.lone'), modal: %s.ui.modalOpen, style: %s.store.data.settings.style, view: %s.store.data.settings.view || '2d', seen: !!%s.store.data.seen.offer3d })" % ((G,) * 9))
+def next_level(g, n):
+    g.js(SOLVE)
+    g.page.wait_for_function("() => window.__g.play && window.__g.play.n === %d && !window.__g.play.done" % n, timeout=30000)
+    g.wait(400)
 
-# (a) brand-new: the board first, the page after the first win, then level 1
+# (a) brand-new: the board first (under the name of the game), the style after the first win (two pictures, one tap),
+#     three levels, then the 3D is shown once; « later » goes on flat
 g = Game(width=390, height=844)
 fresh(g)
-st = g.js("() => ({ cur: %s.ui.current, kind: %s.play && %s.play.kind, page: !!document.querySelector('.mode-page') })" % (G, G, G))
+st = first(g)
 check('new player: the game opens on a board, no page in front', st['cur'] == 'game' and st['kind'] == 'picture' and not st['page'], st)
+name = g.js("() => document.getElementById('h-name').textContent.trim()")
+check('new player: his first board has the name of the game, not « Image 1 »', name == 'Fletch', name)
 g.shot(OUT + 'first-0.png')
 win_heart(g)
 g.shot(OUT + 'first-1-win.png')
 main_button(g); g.wait(700)
-check('new player: the page of the choice comes after the first win', g.js("() => !!document.querySelector('.mode-page.two')"))
+st = first(g)
+check('new player: the page of his style comes after the first win', st['lone'], st)
+cards = g.js("() => [...document.querySelectorAll('.mode-page .mode-card')].map((c) => [c.dataset.v, getComputedStyle(c.querySelector('i')).backgroundImage.split('/').pop().replace('\")', ''), c.classList.contains('on'), getComputedStyle(c).opacity])")
+check('page: two cards (family first), a real picture on each, none chosen, none dimmed', [c[0] for c in cards] == ['family', 'pure'] and [c[1] for c in cards] == ['style-family.webp', 'style-pure.webp'] and not any(c[2] for c in cards) and all(c[3] == '1' for c in cards), cards)
+check('page: no view to choose, no button to press', g.js("() => !document.querySelector('.mode-page .mode-go') && !document.querySelector('.mode-page .v3d')"))
+ok = g.js("""async () => { const urls = [...document.querySelectorAll('.mode-page .mode-card i')].map((i) => getComputedStyle(i).backgroundImage.slice(5, -2)); const r = await Promise.all(urls.map((u) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth); im.onerror = () => res(0); im.src = u; }))); return r; }""")
+check('page: the pictures load', ok == [360, 360], ok)
 g.shot(OUT + 'first-2-page.png')
-imgs = g.js("() => [...document.querySelectorAll('.mode-page.two .mode-card i')].map((i) => getComputedStyle(i).backgroundImage)")
-check('page: four real pictures', len(imgs) == 4 and all('assets/ui/mode-' in x for x in imgs), imgs)
-ok = g.js("""async () => { const urls = [...document.querySelectorAll('.mode-page.two .mode-card i')].map((i) => getComputedStyle(i).backgroundImage.slice(5, -2)); const r = await Promise.all(urls.map((u) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth); im.onerror = () => res(0); im.src = u; }))); return r; }""")
-check('page: the pictures load', all(w == 400 for w in ok), ok)
-g.page.tap('.mode-card.v3d'); g.wait(300)
-imgs3 = g.js("() => [...document.querySelectorAll('.mode-page.two .mode-card i')].map((i) => getComputedStyle(i).backgroundImage.split('mode-')[1].split('.')[0])")
-check('page: with 3D chosen the styles show their 3D look', imgs3[:2] == ['3d-pure', '3d-family'], imgs3)
-g.shot(OUT + 'first-3-page3d.png')
-g.page.tap('.mode-card.v2d'); g.wait(200)
-g.page.tap('.mode-go'); g.wait(1500)
-st = g.js("() => ({ cur: %s.ui.current, kind: %s.play && %s.play.kind, n: %s.play && %s.play.n, page: !!document.querySelector('.mode-page'), style: %s.store.data.settings.style, view: %s.store.data.settings.view })" % (G, G, G, G, G, G, G))
-check('new player: after the choice level 1 begins', st['kind'] == 'level' and st['n'] == 1 and not st['page'] and st['style'] == 'family' and st['view'] == '2d', st)
-g.shot(OUT + 'first-4-level1.png')
+g.js("() => { const c = document.querySelectorAll('.mode-page .mode-card'); c[0].click(); c[1].click(); }")  # two fingers: one answer
+g.wait(1500)
+st = first(g)
+check('one tap: family, flat, level 1 begins, the page is gone', st['kind'] == 'level' and st['n'] == 1 and not st['page'] and st['style'] == 'family' and st['view'] == '2d' and not st['seen'], st)
+g.shot(OUT + 'first-3-level1.png')
+for n in (2, 3):
+    next_level(g, n)
+    st = first(g)
+    check('level %d comes by itself, no question' % n, not st['modal'] and st['n'] == n, st)
+g.js(SOLVE)
+g.page.wait_for_function("() => window.__g.ui.modalOpen", timeout=30000); g.wait(700)
+st = first(g)
+check('after level 3 the 3D is shown: a picture, a question', st['modal'] and st['seen'] and g.js("() => !!document.querySelector('#sheet .offer3d-art')"), st)
+txt = g.js("() => ({ title: document.querySelector('#sheet h2').textContent, body: document.querySelector('#sheet p').textContent, tag: document.querySelector('#sheet .offer3d-art i').textContent, btn: [...document.querySelectorAll('#sheet .mbtn')].map((b) => b.textContent.trim()), img: getComputedStyle(document.querySelector('#sheet .offer3d-art')).backgroundImage.split('/').pop().replace('\")', '') })")
+check('its words (family, French)', txt['title'] == 'Qui est dans l’œuf ?' and txt['btn'] == ['Jouer', 'Plus tard'] and '3D' in txt['tag'] and txt['img'] == 'mode-3d-family.webp', txt)
+g.shot(OUT + 'first-4-offer.png')
+g.js("() => document.querySelectorAll('#sheet .mbtn')[1].click()")
+g.page.wait_for_function("() => window.__g.play && window.__g.play.n === 4 && !window.__g.play.done", timeout=30000); g.wait(500)
+st = first(g)
+check('« later »: level 4 begins, flat', st['n'] == 4 and st['view'] == '2d' and not st['modal'], st)
+g.js(SOLVE); g.wait(4000)
+check('it is never shown again', not g.js("() => !!document.querySelector('.modal:not(.hidden) #sheet .offer3d-art')"))
 check('(a) no errors', not g.errors, g.errors[:3]); g.close()
 
-# (b) the same, 3D chosen: the first egg opens
+# (b) the plain style, and « Play » in the question: the first ball opens; back leads home, nothing asks again
 g = Game(width=390, height=844)
-fresh(g); win_heart(g); main_button(g); g.wait(600)
-g.page.tap('.mode-card.v3d'); g.wait(200); g.page.tap('.mode-go')
+fresh(g); win_heart(g); main_button(g); g.wait(700)
+g.js("() => document.querySelector('.mode-page .mode-card.pure').click()"); g.wait(1500)
+st = first(g)
+check('plain chosen: level 1 in the plain look', st['style'] == 'pure' and st['n'] == 1 and st['view'] == '2d', st)
+next_level(g, 2); next_level(g, 3)
+g.js(SOLVE)
+g.page.wait_for_function("() => window.__g.ui.modalOpen", timeout=30000); g.wait(700)
+txt = g.js("() => [document.querySelector('#sheet h2').textContent, getComputedStyle(document.querySelector('#sheet .offer3d-art')).backgroundImage.split('/').pop().replace('\")', '')]")
+check('plain: the question shows the ball and its crystal', txt == ['Libère le cristal', 'mode-3d-pure.webp'], txt)
+main_button(g)
 g.page.wait_for_selector('.box-page', timeout=30000)
-g.page.wait_for_function('%s && %s.play && %s.play.open' % (P3, P3, P3), timeout=120000)
-check('new player who chooses 3D: the first egg opens', g.js("() => window.__g.store.data.settings.view") == '3d')
+g.page.wait_for_function('%s && %s.play && %s.play.open' % (P3, P3, P3), timeout=180000)
+check('« Play »: the view is 3D, the first ball stands', first(g)['view'] == '3d')
 g.js("() => window.__g.back()"); g.wait(900)
-check('back from the egg: home, no page again', g.js("() => window.__g.ui.current") == 'home' and not g.js("() => !!document.querySelector('.mode-page')"))
+st = first(g)
+check('back from the ball: home, no page, no question', st['cur'] == 'home' and not st['page'] and not st['modal'], st)
 check('(b) no errors', not g.errors, g.errors[:3]); g.close()
 
-# (c) brand-new who leaves his first board: the page comes over the home screen; pure and flat chosen: home in the plain look
+# (c) brand-new who leaves his first board: the page of his style comes over the home screen; plain chosen: home in the plain look
 g = Game(width=390, height=844)
 fresh(g)
 g.js("() => window.__g.back()"); g.wait(900)
-check('new player who leaves the first board: the page comes over home', g.js("() => window.__g.ui.current") == 'home' and g.js("() => !!document.querySelector('.mode-page.two')"))
-g.page.tap('.mode-card.pure'); g.wait(200); g.page.tap('.mode-go'); g.wait(900)
+check('new player who leaves the first board: the page of his style over home', g.js("() => window.__g.ui.current") == 'home' and g.js("() => !!document.querySelector('.mode-page.two.lone')"))
+g.page.tap('.mode-card.pure'); g.wait(1200)
 st = g.js("() => ({ cur: window.__g.ui.current, style: window.__g.store.data.settings.style, page: !!document.querySelector('.mode-page') })")
-check('pure chosen there: home in the plain look', st == {'cur': 'home', 'style': 'pure', 'page': False}, st)
+check('plain chosen there: home in the plain look', st == {'cur': 'home', 'style': 'pure', 'page': False}, st)
+# he finds the 3D himself, on the home screen: nothing is shown to him later
+g.page.tap('#a-mode [data-v="3d"]'); g.wait(600)
+check('who switches to 3D himself is not asked later', g.js("() => window.__g.store.data.seen.offer3d") is True)
 check('(c) no errors', not g.errors, g.errors[:3]); g.close()
 
 # (d) a player of 3.x (level 12, nothing chosen): the page at once, over home
@@ -214,11 +255,12 @@ g.save(level=12, born=30)
 g.js("() => { delete window.__g.store.data.settings.style; delete window.__g.store.data.settings.view; window.__g.store.flush(); }")
 g.page.goto(g.url('ads=off&debug&choose'))
 g.page.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000); g.wait(1200)
-st = g.js("() => ({ cur: window.__g.ui.current, page: !!document.querySelector('.mode-page.two'), level: window.__g.store.data.level })")
-check('player of 3.x: the page at once, over his home screen', st == {'cur': 'home', 'page': True, 'level': 12}, st)
+st = g.js("() => ({ cur: window.__g.ui.current, page: !!document.querySelector('.mode-page.two:not(.lone)'), cards: document.querySelectorAll('.mode-page .mode-card').length, level: window.__g.store.data.level })")
+check('player of 3.x: the whole page (two styles, two views) at once, over his home screen', st == {'cur': 'home', 'page': True, 'cards': 4, 'level': 12}, st)
 g.page.tap('.mode-go'); g.wait(900)
 st = g.js("() => ({ cur: window.__g.ui.current, page: !!document.querySelector('.mode-page'), style: window.__g.store.data.settings.style })")
 check('player of 3.x: after the choice his home screen', st == {'cur': 'home', 'page': False, 'style': 'family'}, st)
+check('player of 3.x: he has seen the two views on that page (no question about the 3D later)', g.js("() => window.__g.store.data.seen.offer3d") is True)
 check('(d) no errors', not g.errors, g.errors[:3]); g.close()
 
 print('the home screen and the page of style and difficulty')
@@ -261,6 +303,128 @@ for (w, h, lang, style) in ((390, 844, 'fr', 'family'), (390, 844, 'fr', 'pure')
     g.page.tap('#a-mode [data-v="2d"]'); g.wait(400)
     check(f'{tag}: no errors', not g.errors, g.errors[:3])
     g.close()
+
+print('second round: the second of a win (restart and pause do nothing in it)')
+g = Game(width=390, height=844)
+g.open()
+g.save(level=40, born=30)
+g.mode(style='family', view='2d', hard=1)
+g.home()
+QUICK = """async () => { const g = window.__g; const p = g.play; for (;;) { const left = p.board.arrows.filter(Boolean).length; if (!left || g.play !== p) break; g.tap(p.board.bestHint()); await new Promise((r) => setTimeout(r, 50)); } }"""
+for what in ('#b-restart', '#b-pause'):
+    lvl = g.js("() => window.__g.store.data.level")
+    g.begin2d(lvl); g.wait(300)
+    g.js(QUICK)
+    g.page.wait_for_function("() => window.__g.play.done && document.querySelector('.wstars').classList.contains('on')", timeout=20000)
+    g.wait(300)
+    g.js("(s) => document.querySelector(s).click()", what)
+    g.wait(3000)
+    st = g.js("() => ({ cur: window.__g.ui.current, n: window.__g.play && window.__g.play.n, gone: window.__g.play && window.__g.play.gone.length, stars: document.querySelector('.wstars').classList.contains('on'), modal: window.__g.ui.modalOpen, level: window.__g.store.data.level })")
+    check(f'{what} in the second of a win: the next level comes, its board is fresh, no stars left over it', st == {'cur': 'game', 'n': lvl + 1, 'gone': 0, 'stars': False, 'modal': False, 'level': lvl + 1}, st)
+# and whatever starts a board, the stars of the last win do not stay over it
+lvl = g.js("() => window.__g.store.data.level")
+g.begin2d(lvl); g.wait(300); g.js(QUICK)
+g.page.wait_for_function("() => document.querySelector('.wstars').classList.contains('on')", timeout=20000)
+g.js("(n) => window.__g.begin('level', n, 0)", lvl); g.wait(700)
+check('a board that starts under the stars of a win: they leave', not g.js("() => document.querySelector('.wstars').classList.contains('on')"))
+check('no errors', not g.errors, g.errors[:3]); g.close()
+
+print('second round: the flames are explained twice, then no more')
+g = Game(width=390, height=844)
+g.open(); g.save(level=60, born=30); g.mode(style='family', view='2d', hard=1); g.home()
+said = []
+for n in (25, 30, 55):
+    g.begin2d(n); g.wait(500)
+    said.append(g.js("() => { const e = document.getElementById('h-note'); return e.classList.contains('on') ? e.textContent : ''; }"))
+    g.wait(300)
+check('flames: a line the first two times, none the third', said[0] == said[1] == 'Des flammes : un niveau plus corsé !' and said[2] == '', said)
+check('no errors', not g.errors, g.errors[:3]); g.close()
+
+print('second round, 3D: one kept board per difficulty; slips before the first arrow are kept; fairer stars; the first eggs say how')
+BLOCK = "() => { const p = %s.play; const b = p.board.pieces.map((q) => q.id).find((i) => !p.board.gone[i] && p.board.blocker(i) >= 0); if (b !== undefined) p.tap(b); return b; }" % P3
+g = Game(width=390, height=844)
+g.open()
+g.save(level=12, born=30)
+g.mode(style='family', view='3d', hard=1)
+g.home(); g.play3d()
+rid = g.js("() => ({ every: %s.riddle.slipEvery, early: %s.riddle.early })" % (P3, P3))
+check('medium egg: five blocked arrows cost a star; one of the first eggs', rid == {'every': 5, 'early': True}, rid)
+calc = g.js("() => { const q = %s; const out = []; for (const b of [0, 4, 5, 10]) { q.blocked = b; out.push(q.stars); } q.blocked = 0; q.cleared = true; out.push(q.stars); q.blocked = 1; out.push(q.stars); q.blocked = 0; q.cleared = false; return out; }" % P3)
+check('stars: 3 with up to four slips, 2 from five, 1 from ten; the whole egg opened without a slip: 2, with one: 1', calc == [3, 3, 2, 1, 2, 1], calc)
+g.tap3d(1); g.wait(500)
+tip = g.js("() => document.querySelector('.box-tip').textContent")
+check('first eggs: the line under the question says how the stars are won', tip == 'Devine tôt : plus d’étoiles !', tip)
+g.tap3d(1); g.wait(400)
+g.js("() => window.__g.back()"); g.wait(700)
+# another difficulty: a slip BEFORE any arrow is kept, and the medium board is still there
+g.mode(hard=2); g.play3d()
+check('hard egg: three blocked arrows cost a star', g.js("() => %s.riddle.slipEvery" % P3) == 3)
+g.js(BLOCK); g.wait(400)
+d3 = g.js("() => JSON.parse(JSON.stringify(window.__g.store.data.d3.family))")
+check('a slip before the first arrow is kept', bool(d3.get('at')) and d3['at']['hard'] == 2 and d3['at']['off'] == [] and d3['at']['blocked'] == 1, d3.get('at'))
+check('the board of the other difficulty is kept beside it', [(k['hard'], len(k['off'])) for k in d3.get('more', [])] == [(1, 2)], d3.get('more'))
+g.js("() => window.__g.back()"); g.wait(700)
+g.play3d()
+back = g.js("() => ({ blocked: %s.blocked, used: %s.play.used })" % (P3, P3))
+check('back on the hard board: the slip is still counted, no arrow gone', back == {'blocked': 1, 'used': 0}, back)
+# twice on the same blocked arrow: its way and what blocks it stay lit
+b1 = g.js(BLOCK); g.wait(250); g.js(BLOCK); g.wait(200)
+lit = g.js("() => { const s = %s.play.shown; return s ? [s.piece, s.by >= 0] : null; }" % P3)
+check('twice on the same blocked arrow: it and its blocker stay lit for a moment', lit == [b1, True], lit)
+g.tap3d(1); g.wait(400)
+g.js("() => window.__g.back()"); g.wait(700)
+g.mode(hard=1); g.play3d()
+st = g.state3d()
+check('back on the medium board: its two arrows are still gone', st['used'] == 2, st)
+# reload: both boards survive
+g.js("() => window.__g.store.flush()")
+g.page.goto(g.url('ads=off&debug')); g.page.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000); g.wait(900)
+d3 = g.js("() => JSON.parse(JSON.stringify(window.__g.store.data.d3.family))")
+both = sorted((k['hard'], len(k['off']), k['blocked']) for k in [d3.get('at')] + d3.get('more', []) if k)
+check('after a reload both boards are still kept (medium: two arrows gone; hard: one, and its three slips)', both == [(1, 2, 0), (2, 1, 3)], d3)
+check('no errors', not g.errors, g.errors[:3]); g.close()
+
+# the whole egg opened without a name and without a slip: two stars
+g = Game(width=390, height=844)
+g.open()
+g.save(level=12, born=30)
+g.mode(style='family', view='3d', hard=0)
+g.home(); g.play3d()
+left = 99
+while left and left > 0:
+    left = g.tap3d(1, gap=70)
+g.wait(300)
+kept = g.js("() => [%s.won, %s.kept, window.__g.store.data.d3.family.stars['1']]" % (P3, P3))
+check('easy egg opened whole, no name given, no slip: two stars', kept == [True, 2, 2], kept)
+check('no errors', not g.errors, g.errors[:3]); g.close()
+
+print('second round, 3D: a name never breaks inside a word')
+for (w, h, lang, lvl) in ((320, 568, 'fr', 20), (360, 640, 'de', 20), (320, 568, 'ru', 7), (360, 640, 'fr', 5)):
+    g = Game(width=w, height=h, lang=lang)
+    g.open()
+    g.save(level=12, born=30, lang=lang, d3={'family': {'level': lvl, 'stars': {}}, 'pure': {'level': 1, 'stars': {}}})
+    g.mode(style='family', view='3d', hard=1)
+    g.home(); g.play3d()
+    g.tap3d(1); g.wait(900)
+    names = g.js("""() => [...document.querySelectorAll('.box-name')].map((b) => { const r = document.createRange(); r.selectNodeContents(b); const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; return { text: b.textContent, wide: b.scrollWidth - b.clientWidth, px: parseFloat(getComputedStyle(b).fontSize), lines, words: b.textContent.trim().split(/\s+/).length, wrap: getComputedStyle(b).overflowWrap }; })""")
+    # (a name is broken between its words, or at the place the name itself allows: « champi-gnon »; never anywhere else)
+    ok = len(names) == 3 and all(n['wide'] <= 1 and n['px'] >= 10.5 and n['lines'] <= 2 and n['wrap'] == 'normal' for n in names)
+    check(f'{w}x{h} {lang} level {lvl}: three names, at most two lines each, no word cut where it must not be, readable', ok, names)
+    g.shot(OUT + f'names-{w}-{lang}.png')
+    check(f'{w}x{h} {lang}: no errors', not g.errors, g.errors[:3])
+    g.close()
+
+print('second round: a second tap on « OK » does not go through to the home screen')
+g = Game(width=390, height=844)
+g.open(); g.save(level=12, born=30); g.mode(style='family', view='2d', hard=1); g.home()
+g.page.tap('#a-tune'); g.wait(500)
+box = g.js("() => { const r = document.querySelector('.mode-page .mode-go').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+under = g.js("(p) => { const page = document.querySelector('.mode-page'); page.style.display = 'none'; const e = document.elementFromPoint(p[0], p[1]); page.style.display = ''; const b = e && e.closest('button'); return b ? b.id : ''; }", box)
+g.page.touchscreen.tap(box[0], box[1]); g.wait(60); g.page.touchscreen.tap(box[0], box[1])
+g.wait(1200)
+st = g.js("() => ({ cur: window.__g.ui.current, modal: window.__g.ui.modalOpen, play: !!window.__g.play, egg: !!document.querySelector('.box-page'), page: !!document.querySelector('.mode-page') })")
+check(f'double tap on OK (over « {under} »): home, nothing else opened', st == {'cur': 'home', 'modal': False, 'play': False, 'egg': False, 'page': False}, st)
+check('no errors', not g.errors, g.errors[:3]); g.close()
 
 print('FAILED: %d' % len(bad) if bad else 'ALL OK')
 for n in bad:

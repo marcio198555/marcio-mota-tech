@@ -17,7 +17,7 @@ export const HEART = 1;
 /** The stars of a finished level stand in the middle for this long. */
 export const STARS_MS = 950; // 4.0.1: (was 600) the win is a moment of its own: stars and a word, then the next board (still within 1.5 s)
 /** The result of a level stays in the top bar of the next board for this long. */
-export const STRIP_MS = 5000;
+export const STRIP_MS = 3200; // 4.0.1 (second round): (was 5000) the name of the new level and its hearts are back sooner
 
 /** Levels won before Google's consent question may come (only where the law asks for it); it gets ready one level earlier. */
 export const CONSENT_AFTER_WINS = 6;

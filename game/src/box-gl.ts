@@ -316,14 +316,24 @@ void main() {
   a *= smoothstep(1.0, 0.6, d);
   o = vec4(uGemColor * a * uGemGlow, 1.0);
 }`;
+/**
+ * 4.0.1: the cuts of the crystal: how many sides, how wide, how high its belt, how far its two points. Every level of
+ * the plain look frees another one (with another colour: journey3.ts).
+ */
+const GEM_CUTS: readonly (readonly [number, number, number, number])[] = [
+  [6, 0.5, 0.42, 1.12], // six sides, two points (the first one, since 4.0)
+  [4, 0.66, 0.04, 0.98], // eight faces: a diamond
+  [5, 0.44, 0.58, 1.22], // a tall one with five sides
+  [8, 0.6, 0.15, 0.86], // low and round, many faces
+];
 /** The crystal as points, directions and triangles (every face has its own corners: its faces are flat). */
-function gemMesh(): { v: Float32Array; n: number } {
-  const R = 0.5, H = 0.42, TIP = 1.12;
-  const ring = (y: number): P3[] => [0, 1, 2, 3, 4, 5].map((k) => [R * Math.cos((k * Math.PI) / 3), y, R * Math.sin((k * Math.PI) / 3)] as P3);
+function gemMesh(cut = 0): { v: Float32Array; n: number } {
+  const [S, R, H, TIP] = GEM_CUTS[((cut % GEM_CUTS.length) + GEM_CUTS.length) % GEM_CUTS.length];
+  const ring = (y: number): P3[] => Array.from({ length: S }, (_, k) => [R * Math.cos((k * 2 * Math.PI) / S), y, R * Math.sin((k * 2 * Math.PI) / S)] as P3);
   const [up, low] = [ring(H), ring(-H)];
   const tris: [P3, P3, P3][] = [];
-  for (let k = 0; k < 6; k++) {
-    const j = (k + 1) % 6;
+  for (let k = 0; k < S; k++) {
+    const j = (k + 1) % S;
     tris.push([[0, TIP, 0], up[j], up[k]], [up[k], up[j], low[j]], [up[k], low[j], low[k]], [[0, -TIP, 0], low[k], low[j]]);
   }
   const v = new Float32Array(tris.length * 18);
@@ -353,6 +363,14 @@ export class BoxGL implements Guest {
   pure = false;
   /** 4.0: the crystal inside: how strongly it shines (0: none), how high it floats, how far it has turned. */
   core = { glow: 0, lift: 0, turn: 0, size: 1 };
+  /** 4.0.1: the colour of the crystal of this ball (every level frees another one). */
+  private gemColor: V3 = CRYSTAL;
+  private gemCut = 0;
+  /** (before build(): the mesh of the crystal is made there) */
+  setGem(hex: string, cut = 0): void {
+    this.gemColor = lin(hex);
+    this.gemCut = cut;
+  }
   /** Height above the floor. */
   lift = 0;
   /** 1 = the box is there; fades with its last arrows. */
@@ -414,7 +432,7 @@ export class BoxGL implements Guest {
     this.ground = this.stage.add3d(FLOOR_VERT, FLOOR_FRAG);
     this.gem = this.stage.add3d(GEM_VERT, GEM_FRAG);
     this.shine = this.stage.add3d(GLOW_VERT, GLOW_FRAG);
-    const g = gemMesh();
+    const g = gemMesh(this.gemCut);
     this.gemN = g.n;
     this.gemVao = gl.createVertexArray() as WebGLVertexArrayObject;
     gl.bindVertexArray(this.gemVao);
@@ -690,7 +708,7 @@ export class BoxGL implements Guest {
       gl.uniformMatrix4fv(u.uView, false, view);
       gl.uniform2f(u.uShift, shift[0], shift[1]);
       gl.uniform4f(u.uGemAt, at[0], at[1], at[2], c.size);
-      gl.uniform3fv(u.uGemColor, CRYSTAL);
+      gl.uniform3fv(u.uGemColor, this.gemColor);
       gl.uniform1f(u.uGemGlow, c.glow);
     };
     gl.useProgram(this.gem.p);
@@ -713,7 +731,7 @@ export class BoxGL implements Guest {
       gl.uniformMatrix4fv(u.uView, false, view);
       gl.uniform2f(u.uShift, shift[0], shift[1]);
       gl.uniform4f(u.uGemAt, at[0], at[1], at[2], c.size);
-      gl.uniform3fv(u.uGemColor, CRYSTAL);
+      gl.uniform3fv(u.uGemColor, this.gemColor);
       gl.uniform1f(u.uGemGlow, c.glow);
     };
     const f = [at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]];
