@@ -406,11 +406,18 @@ export class BoxScreen {
       px = base;
       while (px > 13 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
       if (!wide() && lines() <= 2) continue;
-      // else where the name itself allows it (« champi-gnon »), and smaller while it needs a third line
+      // else where the name itself allows it (« champi-gnon »)
       b.textContent = full;
       b.style.fontSize = '';
       px = base;
-      while (px > 10 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
+      while (px > 13 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
+      if (!wide() && lines() <= 2) continue;
+      // else on three lines (« Der / Weihnachts- / mann », « Un / bonhomme / de neige »): letters of a readable size on
+      // three lines, not tiny ones on two (a reviewer: such a name was half as big as its neighbours; 19 of the 1220
+      // names of all languages on a phone 360 px wide)
+      px = Math.min(base, 14.5);
+      b.style.fontSize = px + 'px';
+      while (px > 10 && (wide() || lines() > 3)) b.style.fontSize = (px -= 0.5) + 'px';
     }
   }
 
