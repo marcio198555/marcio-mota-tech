@@ -82,13 +82,18 @@ def main():
         check(ev("__g.play.kind === 'picture' && __g.play.n === 1 && __g.play.tune.tune.id") == 'twinkle', 'the heart, the first picture, plays Twinkle')
         ev("__g.begin('level', 1, 0)")
         page.wait_for_timeout(500)
-        check(ev("__g.play.n") == 1 and page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'level 1 has a line of notes for a progress bar')
+        # 4.0.2: the very first board is nothing but its lesson: the line of notes is there (the arrows play it) but it is
+        # not shown yet; from the next board on it is the progress bar
+        check(ev("__g.play.n") == 1 and ev("!!document.getElementById('h-tune')") and not page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'the very first board: its line of notes plays but is not shown yet (the lesson alone)')
         check(ev("__g.play.tune.tune.id") == 'row' and ev("__g.play.tune.from.length") == 6, 'an English phone opens the game with Row, Row, Row Your Boat')
         ev("() => { __g.unlock(); __g.sfx.box.heard = []; }")
         r = ev(TAP)
         h = ev("__g.sfx.box.heard[0]")
         check(h and h['part'] == 'lead' and 0 <= h['t'] - r['at'] < 0.01 and h['midi'] == ev(SCORE)[0], 'the first arrow sounds at once: %.1f ms' % ((h['t'] - r['at']) * 1000 if h else -1))
         check(secret(page), 'the title of the tune is not on the page')
+        ev("__g.begin('level', 2, 0)")
+        page.wait_for_timeout(500)
+        check(ev("__g.play.n") == 2 and page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'level 2 has a line of notes for a progress bar')
         c.close()
         for lang, song in (('fr-FR', 'clair'), ('ja-JP', 'sakura'), ('es-ES', 'jacques')):
             c, page = game(lang=lang)
