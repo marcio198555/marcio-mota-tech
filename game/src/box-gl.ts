@@ -115,6 +115,8 @@ void main() {
   vec3 c = alb * E * (1.0 - full) * (1.0 - uStuff.x) + s1 * mix(vec3(1.0), alb, uStuff.x);
   c = c * (1.0 - coat) + coat * s2;
   float rim = pow(1.0 - nv, 2.0);
+  // (second round) « no »: the piece itself turns red, whatever its colour (red light alone made a yellow one a soft orange)
+  c = mix(c, vec3(0.86, 0.09, 0.11) * (0.55 + 0.6 * dot(c, vec3(0.3, 0.5, 0.2)) + 0.5 * rim), clamp(uNow.y * 0.45, 0.0, 0.82));
   c += uNow.x * (0.22 + 0.7 * rim) * vec3(1.0, 0.96, 0.86) + uNow.y * (0.16 + 0.8 * rim) * vec3(1.0, 0.10, 0.12);
   o = vec4(show(c), 1.0);
 }`;

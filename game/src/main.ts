@@ -387,6 +387,7 @@ class Game {
       },
       flat: () => {
         // this phone cannot show 3D: the player goes on with the flat boards
+        this.trial3d = false;
         this.store.data.settings.view = '2d';
         this.store.save();
         this.applySettings();
@@ -1352,7 +1353,7 @@ class Game {
         body: t(pure ? 'pure.turn' : 'egg.turn'),
         actions: [
           {
-            label: t('home.play'),
+            label: t('offer3d.try'),
             kind: 'primary',
             run: () => {
               // (second round) a try-out: his view stays the flat one unless he goes on to a second egg. (With the
@@ -1421,8 +1422,9 @@ class Game {
     if (kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0
     // (second round) the very first board of a new player: the name of the game, the meadow of the first world (set
     // here, before the screen is shown: the land is chosen at that moment)
-    // (also when he left it and comes back to it: it is still his first board, in the same place under the same name)
-    const firstEver = kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true);
+    // (also when he left it and comes back to it, or when it comes back by itself after his first level: it is still
+    // his first board, in the same place under the same name, until it is painted or he is past his third level)
+    const firstEver = kind === 'picture' && n === HEART && !(this.store.data.pics[String(HEART)] > 0) && this.store.data.level <= 3;
     this.play.firstEver = firstEver;
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     if (this.play.friend || this.play.trial) this.play.key = ''; // 3.0: a friend's challenge starts from the beginning

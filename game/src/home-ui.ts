@@ -6,8 +6,7 @@
 // challenge and the pictures were tall cards that asked for as much attention as « Play »); the musical card is a gift
 // at the top of the screen, opposite the gear.
 
-import { painted, upcoming, waiting } from './album';
-import { thumb } from './album-ui';
+import { painted, waiting } from './album';
 import { BRAND, language, t } from './i18n';
 import { ICON, SIGN } from './icons';
 import { cardsFirst, occasionsOn } from './cards'; // 3.0
@@ -76,14 +75,11 @@ const PIC_SIGN =
 
 function picturesCard(s: Save): string {
   const wait = waiting(s);
-  const next = upcoming(s);
   const n = painted(s);
   // The count, and a gold dot while one is waiting. 3.0: the first one is open from the start.
   // (second round) a slim card: the count alone (« 2/60 »): its words were cut off in half of the languages
   const sub = `${n}/${PICTURE_COUNT}`;
   // (second round) a framed picture as its sign: the tiny drawing of the next picture could not be read at this size
-  void thumb;
-  void next;
   const art = `<span class="hc-pic">${PIC_SIGN}</span>`;
   return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '');
 }

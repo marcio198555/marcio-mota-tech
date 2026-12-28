@@ -203,7 +203,7 @@ g.page.wait_for_function("() => window.__g.ui.modalOpen", timeout=30000); g.wait
 st = first(g)
 check('after level 3 the 3D is shown: a picture, a question', st['modal'] and st['seen'] and g.js("() => !!document.querySelector('#sheet .offer3d-art')"), st)
 txt = g.js("() => ({ title: document.querySelector('#sheet h2').textContent, body: document.querySelector('#sheet p').textContent, tag: document.querySelector('#sheet .offer3d-art i').textContent, btn: [...document.querySelectorAll('#sheet .mbtn')].map((b) => b.textContent.trim()), img: getComputedStyle(document.querySelector('#sheet .offer3d-art')).backgroundImage.split('/').pop().replace('\")', '') })")
-check('its words (family, French)', txt['title'] == 'Qui est dans l’œuf ?' and txt['btn'] == ['Jouer', 'Plus tard'] and '3D' in txt['tag'] and txt['img'] == 'mode-3d-family.webp', txt)
+check('its words (family, French)', txt['title'] == 'Qui est dans l’œuf ?' and txt['btn'] == ['Essayer', 'Plus tard'] and '3D' in txt['tag'] and txt['img'] == 'mode-3d-family.webp', txt)
 g.shot(OUT + 'first-4-offer.png')
 g.js("() => document.querySelectorAll('#sheet .mbtn')[1].click()")
 g.page.wait_for_function("() => window.__g.play && window.__g.play.n === 4 && !window.__g.play.done", timeout=30000); g.wait(500)

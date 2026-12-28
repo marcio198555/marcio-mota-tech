@@ -188,7 +188,7 @@ export class BoxScreen {
         this.hooks.haptic('bump');
         // (second round) the blocked arrow that costs a star says so: « 5 blocked arrows », and the star jumps
         const cost = !this.riddle.pure && !!this.worth && this.stars < before;
-        this.say(cost ? t('pure.slips', { n: this.blocked }) : t('box.blocked'));
+        this.say(cost ? `${t('pure.slips', { n: this.blocked })} : −1 ★` : t('box.blocked'));
         this.worthNow();
         this.mark();
       },
@@ -274,10 +274,11 @@ export class BoxScreen {
   /** `long`: a line the player should have the time to read twice (how the stars are won). */
   private say(text: string, long = false): void {
     this.tip.textContent = text;
-    this.tip.classList.remove('on', 'long');
+    this.tip.classList.remove('on', 'long', 'stay');
     void this.tip.offsetWidth;
     this.tip.classList.add('on');
-    if (long) this.tip.classList.add('long');
+    // (a long line stays until the next thing has to be said: how the stars are won must not slip by)
+    if (long) this.tip.classList.add('long', 'stay');
   }
 
   private hint(): void {
