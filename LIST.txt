@@ -1,0 +1,10 @@
+total 87136
+drwxr-xr-x  2 runner runner     4096 Dec 28 15:59 .
+drwxr-xr-x 13 runner runner     4096 Dec 28 15:59 ..
+-rw-r--r--  1 runner runner        0 Dec 28 15:59 LIST.txt
+-rw-r--r--  1 runner runner 45610699 Dec 28 15:59 egg-fr-bee.mp4
+-rw-r--r--  1 runner runner 42682912 Dec 28 15:59 egg-fr-penguin.mp4
+-rw-r--r--  1 runner runner   461305 Dec 28 15:59 fr-bee.jpg
+-rw-r--r--  1 runner runner      222 Dec 28 15:59 fr-bee.txt
+-rw-r--r--  1 runner runner   447345 Dec 28 15:59 fr-penguin.jpg
+-rw-r--r--  1 runner runner      227 Dec 28 15:59 fr-penguin.txt
