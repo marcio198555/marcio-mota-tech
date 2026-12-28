@@ -1421,7 +1421,8 @@ class Game {
     if (kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true) && !this.store.data.picRun) this.play.coach = COACHED; // 3.0
     // (second round) the very first board of a new player: the name of the game, the meadow of the first world (set
     // here, before the screen is shown: the land is chosen at that moment)
-    const firstEver = kind === 'picture' && n === HEART && this.play.coach === COACHED;
+    // (also when he left it and comes back to it: it is still his first board, in the same place under the same name)
+    const firstEver = kind === 'picture' && n === HEART && startsOnHeart(this.store.data, true);
     this.play.firstEver = firstEver;
     this.joinFriend(this.play); // 2.0.1 PROGRESS, 2.1: its own method, for pictures too
     if (this.play.friend || this.play.trial) this.play.key = ''; // 3.0: a friend's challenge starts from the beginning
