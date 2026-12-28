@@ -101,20 +101,23 @@ function cardsCard(): string {
  * 4.0: the view and the style, right on the home screen: nobody has to look for them. Two pairs of buttons; the one
  * that is on is the way the big button plays.
  */
-/** 4.0: the sign of the plain style on its home screen: a crystal, and the four ways an arrow can leave. Drawn here, no picture file. */
+/** 4.0: the sign of the plain style on its home screen: a crystal, and the four ways an arrow can leave. Drawn here, no picture file.
+ *  4.0.1 (last round): the crystal is bigger and stands in two quiet rings with three sparks (the reviewers: « a tiny crystal in a void »). */
 const PURE_MARK = `<div class="pure-mark" aria-hidden="true"><svg viewBox="0 0 200 200">
 <defs>
 <radialGradient id="pm-glow"><stop offset="0" stop-color="#e8c46e" stop-opacity=".34"/><stop offset=".55" stop-color="#e8c46e" stop-opacity=".08"/><stop offset="1" stop-color="#e8c46e" stop-opacity="0"/></radialGradient>
 <linearGradient id="pm-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#c99a3c"/></linearGradient>
 <linearGradient id="pm-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c46e"/><stop offset="1" stop-color="#7d5f20"/></linearGradient>
 </defs>
-<circle class="pm-glow" cx="100" cy="100" r="92" fill="url(#pm-glow)"/>
-<circle cx="100" cy="100" r="74" fill="none" stroke="#e8c46e" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 7"/>
-<g class="pm-gem">
+<circle class="pm-glow" cx="100" cy="100" r="96" fill="url(#pm-glow)"/>
+<circle cx="100" cy="100" r="90" fill="none" stroke="#e8c46e" stroke-opacity=".2" stroke-width="1"/>
+<circle class="pm-dash" cx="100" cy="100" r="78" fill="none" stroke="#e8c46e" stroke-opacity=".32" stroke-width="1" stroke-dasharray="2 7"/>
+<g class="pm-sparks" fill="#fff3cf"><path d="M155.4 23.9 L156.9 27.6 L160.6 29.1 L156.9 30.5 L155.4 34.3 L154.0 30.5 L150.2 29.1 L154.0 27.6Z"/><path d="M16.6 129.5 L17.7 132.5 L20.8 133.7 L17.7 134.9 L16.6 137.9 L15.4 134.9 L12.4 133.7 L15.4 132.5Z"/><path d="M139.5 177.3 L140.5 179.9 L143.1 180.9 L140.5 181.9 L139.5 184.5 L138.4 181.9 L135.9 180.9 L138.4 179.9Z"/></g>
+<g class="pm-big"><g class="pm-gem">
 <polygon points="100,58 132,96 100,102" fill="url(#pm-a)"/><polygon points="100,58 68,96 100,102" fill="url(#pm-b)"/>
 <polygon points="68,96 100,102 100,146" fill="#a8822f"/><polygon points="132,96 100,102 100,146" fill="#d9ae52"/>
 <polyline points="100,58 132,96 100,146 68,96 100,58" fill="none" stroke="#fff3cf" stroke-opacity=".7" stroke-width="1.2" stroke-linejoin="round"/>
-</g>
+</g></g>
 <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
 <g class="pm-n" stroke="#F0E6C8"><path d="M100 38V16M92 24l8-9 8 9"/></g>
 <g class="pm-e" stroke="#E8C46E"><path d="M162 100h22M176 92l9 8-9 8"/></g>

@@ -25,13 +25,17 @@ export interface Level3 {
 /** 4.0.1: the crystals of the plain look: every level frees one of another colour (ice, emerald, rose, amethyst, topaz, sapphire, amber, sea). */
 export const GEMS: readonly string[] = ['#9FE8FF', '#7CF2B0', '#FF9FB4', '#C9A2FF', '#FFD98A', '#8FB8FF', '#FFB98A', '#A6FFEA'];
 
-/** Stones of the plain look, by the way an arrow points; a new set every ten levels. */
+/**
+ * Stones of the plain look, by the way an arrow points; a new set every ten levels.
+ * 4.0.1 (last round): cool and darker stones. The pale ivory and the sand had the colour and the brightness of the
+ * gold arrows that lie on them: on those pieces the arrows were hard to read (said by the reviewers three times).
+ */
 export const STONES: readonly (readonly [string, string, string, string])[] = [
-  ['#EFEADF', '#CDBFA6', '#5F6E88', '#2C3042'], // ivory, sand, slate, night
-  ['#E8EFE9', '#9DB8A4', '#3F6B5B', '#1F2F2B'], // jade
-  ['#F2E6E1', '#D9A9A0', '#8A4F58', '#2E2230'], // rose marble
-  ['#E9EDF3', '#A9B7CC', '#4A5F8C', '#1C2238'], // blue granite
-  ['#F4EBD3', '#D8B66A', '#6B5A3C', '#23201C'], // sandstone and ebony
+  ['#9FA9BC', '#75839E', '#4D5B7A', '#2A3048'], // moonstone, slate, deep slate, night
+  ['#93B3A2', '#648C78', '#3C6657', '#1F2F2B'], // jade
+  ['#B79AB2', '#8F6A8A', '#674565', '#2E2230'], // amethyst marble
+  ['#9BAECF', '#6F86B4', '#48608F', '#1C2238'], // blue granite
+  ['#8D9096', '#65686E', '#414349', '#1F2023'], // basalt
 ];
 
 // width, depth, height of the box behind the egg, in cells. Eight levels make a step; the fifth of each step is a

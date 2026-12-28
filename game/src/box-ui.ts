@@ -61,7 +61,7 @@ const CONFETTI = ['#FFD166', '#FF7F72', '#79CCFF', '#B5E352', '#D3BDFF', '#FFFFF
 /** 4.0.1: the feast of the plain look. */
 const GOLD_DUST = ['#E8C46E', '#F3E6C4', '#FFFFFF', '#C99A3C', '#9FB4E8'];
 /** The stones of the plain look, by the way an arrow points: ivory, sand, slate, night. */
-const STONES = ['#EFEADF', '#CDBFA6', '#5F6E88', '#2C3042'];
+const STONES = ['#9FA9BC', '#75839E', '#4D5B7A', '#2A3048']; // (last round) as the first set of journey3.ts
 const el = (tag: string, cls: string, text = ''): HTMLElement => {
   const e = document.createElement(tag);
   e.className = cls;
