@@ -1113,7 +1113,11 @@ export class BoardView {
 
   /** 2.1: radius of an arrow in 3D, in pixels of its canvas. */
   private tube(): number {
-    return Math.max(1.6, this.cell * this.zoom * 0.18 * this.clayDpr());
+    // 4.0.2: on a dense board (small cells) the tubes are a little slimmer, so that the plate shows between them
+    // (a reviewer: « dense boards look thick »): 0.18 of a cell from 34 px on, down to 0.155 at 24 px and below.
+    // (By the cell of the board as it lies, not by the zoom: a pinch does not change how thick they are drawn.)
+    const slim = Math.min(1, Math.max(0, (34 - this.cell) / 10));
+    return Math.max(1.6, this.cell * this.zoom * (0.18 - 0.025 * slim) * this.clayDpr());
   }
 
   /** Pixels of the 3D canvas for one pixel of the page. */
@@ -1171,7 +1175,7 @@ export class BoardView {
     const cs = this.cell * this.zoom;
     // 4.0.1: (was 6 and 0.3) a padlock or a key must be readable on a dense board without zooming; 4.0.2: a little
     // bigger again, with a white rim (play-draw.ts badge)
-    const r = Math.max(10.5, cs * 0.38);
+    const r = Math.max(11.5, cs * 0.38);
     const alpha = this.alphas[a.id] ?? 1;
     if (alpha <= 0) return;
     const X = this.sx(this.midX(a)) + this.joltDx(a.id, now);
