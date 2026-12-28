@@ -371,12 +371,17 @@ check('no errors', not g.errors, g.errors[:3]); g.close()
 print('second round: the flames are explained twice, then no more')
 g = Game(width=390, height=844)
 g.open(); g.save(level=60, born=30); g.mode(style='family', view='2d', hard=1); g.home()
+easy = []
+for n in (1, 2, 6, 12):
+    g.begin2d(n); g.wait(500)
+    easy.append(g.js("() => { const e = document.getElementById('h-note'); return e.classList.contains('on') ? e.textContent : ''; }"))
+check('flames: no line on a level without flames (the easy first ones, an ordinary one)', not any('lamme' in x for x in easy) and not g.js("() => window.__g.store.data.seen.flames"), easy)
 said = []
 for n in (25, 30, 55):
     g.begin2d(n); g.wait(500)
     said.append(g.js("() => { const e = document.getElementById('h-note'); return e.classList.contains('on') ? e.textContent : ''; }"))
     g.wait(300)
-check('flames: a line the first two times, none the third', said[0] == said[1] == 'Des flammes : un niveau plus corsé !' and said[2] == '', said)
+check('flames: a line the first two times, none the third', said[0] == said[1] == 'Flammes : niveau corsé !' and said[2] == '', said)
 check('no errors', not g.errors, g.errors[:3]); g.close()
 
 print('second round, 3D: one kept board per difficulty; slips before the first arrow are kept; fairer stars; the first eggs say how')
