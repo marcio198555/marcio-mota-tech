@@ -32,7 +32,7 @@ with sync_playwright() as p:
             got = [sprite(f'{key}{i}', f'<div class="c{" y" if i else ""}"><span>{l}</span></div>', size, lim) for i, l in enumerate(T[key])]
             if len(set(got)) == 1: break
             size = min(got)
-    for k in ('egg', 'ball', 'flat'): lines(k, 56 if WIDE else 50, (340 if k == 'ball' else 380) if WIDE else 330)
+    for k in ('egg', 'ball', 'flat'): lines(k, 56 if WIDE else 50, (340 if k == 'ball' else 366 if k == 'flat' else 380) if WIDE else 330)
     lines('hard', 48 if WIDE else 44, 420 if WIDE else 330); lines('choir', 48 if WIDE else 50, 340 if WIDE else 330)
     for i, (n, c) in enumerate(zip(T['pills'], ('#35b56a', '#f0a51e', '#f0672e', '#e63e6d'))): sprite(f'pill{i}', f'<div class=p><b style="background:{c}">{n}</b></div>', 27 if WIDE else 22, 190 if WIDE else 150)
     for i in range(11): sprite(f'tog{i}', f'<div class=t><i><u style="right:{3 + 63 * i / 10}px"></u><s style="color:{"#1b2140" if i > 5 else "#fff"}">2D</s><s style="color:{"#1b2140" if i < 5 else "#fff"}">3D</s></i></div>', 24)

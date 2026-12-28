@@ -27,7 +27,7 @@
    "Expert"
   ],
   "free": "Free on Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Arrow Puzzle 3D"
  },
  "fr": {
   "egg": [
@@ -57,7 +57,7 @@
    "Expert"
   ],
   "free": "Gratuit sur Google Play",
-  "sub": "Puzzle de flèches"
+  "sub": "Jeu de flèches 3D"
  },
  "pt": {
   "egg": [
@@ -87,7 +87,7 @@
    "Perito"
   ],
   "free": "Grátis no Google Play",
-  "sub": "Puzzle de setas"
+  "sub": "Jogo de setas 3D"
  },
  "es": {
   "egg": [
@@ -117,7 +117,7 @@
    "Experto"
   ],
   "free": "Gratis en Google Play",
-  "sub": "Puzle de flechas"
+  "sub": "Juego de flechas 3D"
  },
  "de": {
   "egg": [
@@ -147,7 +147,7 @@
    "Experte"
   ],
   "free": "Kostenlos bei Google Play",
-  "sub": "Pfeil-Puzzle"
+  "sub": "Das Pfeile-Spiel 3D"
  },
  "it": {
   "egg": [
@@ -177,7 +177,7 @@
    "Esperto"
   ],
   "free": "Gratis su Google Play",
-  "sub": "Puzzle di frecce"
+  "sub": "Gioco di frecce 3D"
  },
  "nl": {
   "egg": [
@@ -207,7 +207,7 @@
    "Expert"
   ],
   "free": "Gratis in Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Pijlen puzzel spel 3D"
  },
  "pl": {
   "egg": [
@@ -237,7 +237,7 @@
    "Ekspert"
   ],
   "free": "Za darmo w Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Strzałki – gra 3D"
  },
  "ru": {
   "egg": [
@@ -267,7 +267,7 @@
    "Эксперт"
   ],
   "free": "Бесплатно в Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Игра Стрелки 3D"
  },
  "uk": {
   "egg": [
@@ -297,7 +297,7 @@
    "Експерт"
   ],
   "free": "Безкоштовно в Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Гра Стрілки 3D"
  },
  "tr": {
   "egg": [
@@ -327,7 +327,7 @@
    "Uzman"
   ],
   "free": "Google Play'de ücretsiz",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Ok Oyunu 3D"
  },
  "id": {
   "egg": [
@@ -357,7 +357,7 @@
    "Ahli"
   ],
   "free": "Gratis di Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Game Panah 3D"
  },
  "vi": {
   "egg": [
@@ -387,7 +387,7 @@
    "Cao thủ"
   ],
   "free": "Miễn phí trên Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "Game Mũi Tên 3D"
  },
  "th": {
   "egg": [
@@ -417,7 +417,7 @@
    "เซียน"
   ],
   "free": "ฟรีบน Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "เกมลูกศร 3D"
  },
  "hi": {
   "egg": [
@@ -447,7 +447,7 @@
    "एक्सपर्ट"
   ],
   "free": "Google Play पर मुफ़्त",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "तीर वाला गेम 3D"
  },
  "ar": {
   "egg": [
@@ -477,7 +477,7 @@
    "خبير"
   ],
   "free": "مجاني على Google Play",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "لعبة الأسهم 3D"
  },
  "ko": {
   "egg": [
@@ -507,7 +507,7 @@
    "전문가"
   ],
   "free": "Google Play에서 무료",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "화살표 게임 3D"
  },
  "ja": {
   "egg": [
@@ -537,7 +537,7 @@
    "達人"
   ],
   "free": "Google Playで無料",
-  "sub": "矢印パズル"
+  "sub": "矢印ゲーム 3D"
  },
  "zh-cn": {
   "egg": [
@@ -567,7 +567,7 @@
    "专家"
   ],
   "free": "Google Play 免费下载",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "箭头游戏 3D"
  },
  "zh-tw": {
   "egg": [
@@ -597,7 +597,7 @@
    "專家"
   ],
   "free": "Google Play 免費下載",
-  "sub": "Arrow Escape Puzzle"
+  "sub": "箭頭遊戲 3D"
  },
  "pt-br": {
   "egg": [
@@ -627,6 +627,6 @@
    "Perito"
   ],
   "free": "Grátis no Google Play",
-  "sub": "Puzzle de setas"
+  "sub": "Jogo de setas 3D"
  }
 }
