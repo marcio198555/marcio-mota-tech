@@ -691,6 +691,10 @@ for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de
   for (const [k, v] of Object.entries(STRINGS_30[code] ?? {})) if (!(k in dict)) dict[k] = v; // 3.0: never over a text that is there
 }
 
+// 4.0.2: French: the space before ? ! : ; » and after « never ends a line (on a narrow phone « Qui est dans l'œuf »
+// stood alone above its « ? »). A no-break space, which every phone has.
+for (const k of Object.keys(fr)) fr[k] = fr[k].replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+
 export const LANGS: Record<string, { name: string; dict: Dict }> = {
   en: { name: 'English', dict: en },
   fr: { name: 'Français', dict: fr },

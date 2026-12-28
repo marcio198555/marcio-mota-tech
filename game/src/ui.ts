@@ -485,8 +485,10 @@ export class UI {
 
   // ---- game bars ----------------------------------------------------------
 
-  setHud(name: string, difficulty: Difficulty | null): void {
+  /** `brand`: 4.0.2: the very first board of a new player: the logo of the game stands in the place of its name. */
+  setHud(name: string, difficulty: Difficulty | null, brand = false): void {
     $(this.root, '#h-name').textContent = name;
+    ($(this.root, '#h-name').parentElement as HTMLElement).classList.toggle('brand', brand);
     const tag = $(this.root, '#h-tag');
     if (difficulty && difficulty !== 'normal' && difficulty !== 'easy') {
       // 4.0.1: flames, not the words « hard » and « expert »: those words now belong to the difficulty the player

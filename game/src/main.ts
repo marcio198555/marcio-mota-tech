@@ -1391,7 +1391,7 @@ class Game {
         body: t(pure ? 'pure.turn' : 'egg.turn'),
         actions: [
           {
-            label: t('offer3d.try'),
+            label: t(pure ? 'offer3d.try.ball' : 'offer3d.try.egg'), // 4.0.2: (was « Try it ») one egg: it is a try-out, and it says so
             kind: 'primary',
             run: () => {
               // (second round) a try-out: his view stays the flat one unless he goes on to a second egg. (With the
@@ -1476,7 +1476,7 @@ class Game {
     this.screenFx();
     this.focus(true); // 4.0.2
     // (second round) the very first board of a new player has the name of the game, not « Picture 1 » (« Level 1 » came after it: odd)
-    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null); // 2.1: the daily board says so too
+    this.ui.setHud(kind === 'picture' ? t('pic.hud', { n }) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null, kind === 'level' && n === 1 && !flow && brandNew(this.store.data, true)); // 2.1: the daily board says so too
     this.ui.endless = board.zen; // 3.0: no hearts are lost
     // (second round) the first two times a level has flames beside its name, a line says what they mean
     const told = this.store.data.seen;

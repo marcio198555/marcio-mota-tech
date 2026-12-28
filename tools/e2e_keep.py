@@ -28,6 +28,9 @@ bad = []
 G = 'window.__g'
 
 
+def sp(s):
+    """4.0.2: French texts keep their « ? ! : » on the line with a no-break space: compared as ordinary spaces."""
+    return (s or '').replace('\u00a0', ' ')
 def check(name, ok, more=''):
     print(('  ok   ' if ok else '  FAIL ') + name + ((' ' + str(more)) if more and not ok else ''))
     if not ok:
@@ -228,7 +231,7 @@ to_offer(g)
 st = first(g)
 check('after level 5 the 3D is shown: a picture, a question', st['modal'] and st['seen'] and g.js("() => !!document.querySelector('#sheet .offer3d-art')"), st)
 txt = g.js("() => ({ title: document.querySelector('#sheet h2').textContent, body: document.querySelector('#sheet p').textContent, tag: document.querySelector('#sheet .offer3d-art i').textContent, btn: [...document.querySelectorAll('#sheet .mbtn')].map((b) => b.textContent.trim()), img: getComputedStyle(document.querySelector('#sheet .offer3d-art')).backgroundImage.split('/').pop().replace('\")', '') })")
-check('its words (family, French)', txt['title'] == 'Qui est dans l’œuf ?' and txt['btn'] == ['Essayer', 'Plus tard'] and '3D' in txt['tag'] and txt['img'] == 'mode-3d-family.webp', txt)
+check('its words (family, French; 4.0.2: the button says that it is one egg to try)', sp(txt['title']) == 'Qui est dans l’œuf ?' and txt['btn'] == ['Essayer un œuf', 'Plus tard'] and '3D' in txt['tag'] and txt['img'] == 'mode-3d-family.webp', txt)
 g.shot(OUT + 'first-4-offer.png')
 g.js("() => document.querySelectorAll('#sheet .mbtn')[1].click()")
 g.page.wait_for_function("() => window.__g.play && window.__g.play.n === 6 && !window.__g.play.done", timeout=30000); g.wait(500)
@@ -459,7 +462,7 @@ for n in (25, 30, 55):
     g.begin2d(n); g.wait(500)
     said.append(g.js("() => { const e = document.getElementById('h-note'); return e.classList.contains('on') ? e.textContent : ''; }"))
     g.wait(300)
-check('flames: a line the first two times, none the third', said[0] == said[1] == 'Flammes : niveau corsé !' and said[2] == '', said)
+check('flames: a line the first two times, none the third', sp(said[0]) == sp(said[1]) == 'Flammes : niveau corsé !' and said[2] == '', said)
 check('no errors', not g.errors, g.errors[:3]); g.close()
 
 print('second round, 3D: one kept board per difficulty; slips before the first arrow are kept; fairer stars; the first eggs say how')
@@ -475,7 +478,7 @@ calc = g.js("() => { const q = %s; const out = []; for (const b of [0, 4, 5, 10]
 check('stars: 3 with up to four slips, 2 from five, 1 from ten; the whole egg opened without a slip: 2, with one: 1', calc == [3, 3, 2, 1, 2, 1], calc)
 g.tap3d(1); g.wait(500)
 tip = g.js("() => document.querySelector('.box-tip').textContent")
-check('first eggs: the line under the question says how the stars are won', tip == 'Devine tôt : plus d’étoiles !', tip)
+check('first eggs: the line under the question says how the stars are won', sp(tip) == 'Devine tôt : plus d’étoiles !', tip)
 g.tap3d(1); g.wait(400)
 g.js("() => window.__g.back()"); g.wait(700)
 # another difficulty: a slip BEFORE any arrow is kept, and the medium board is still there
@@ -494,7 +497,7 @@ b1 = g.js(BLOCK); g.wait(250); g.js(BLOCK); g.wait(200)
 lit = g.js("() => { const s = %s.play.shown; return s ? [s.piece, s.by >= 0] : null; }" % P3)
 check('twice on the same blocked arrow: it and its blocker stay lit for a moment', lit == [b1, True], lit)
 tip = g.js("() => document.querySelector('.box-tip').textContent")
-check('the third blocked arrow of a hard egg costs a star, and the line says so in signs', tip == '3 flèches bloquées : −1 ★', tip)
+check('the third blocked arrow of a hard egg costs a star, and the line says so in signs', sp(tip) == '3 flèches bloquées : −1 ★', tip)
 g.tap3d(1); g.wait(400)
 g.js("() => window.__g.back()"); g.wait(700)
 g.mode(hard=1); g.play3d()

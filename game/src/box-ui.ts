@@ -207,7 +207,7 @@ export class BoxScreen {
         // (second round) the blocked arrow that costs a star says so: « 5 blocked arrows », and the star jumps
         // (last round: also while the row of stars is not on the screen yet, on a hard egg: the star is lost all the same)
         const cost = !this.riddle.pure && this.stars < before;
-        this.say(cost ? `${t('pure.slips', { n: this.blocked })} : −1 ★` : t('box.blocked'));
+        this.say(cost ? `${t('pure.slips', { n: this.blocked })}\u00a0: −1\u00a0★` : t('box.blocked')); // (4.0.2: its signs stay together)
         this.worthNow();
         this.mark();
       },

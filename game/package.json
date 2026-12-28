@@ -2,7 +2,7 @@
   "name": "fletch-game",
   "private": true,
   "type": "module",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Fletch - arrow escape puzzle (the game page shipped inside the Android app)",
   "scripts": {
     "typecheck": "tsc -p .",

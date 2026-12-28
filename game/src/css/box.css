@@ -1877,3 +1877,18 @@ html[data-calm='1'] .backdrop .bd-dof {
   .box-gems { transition: none; }
 }
 html[data-calm='1'] .gem-row .gem.new { animation: none; }
+
+/* 4.0.2: the very first board of a new player carries the logo of the game where its name stands (a reviewer: « the
+   plain title text: put the real logo there, so that the brand registers at once ») */
+.hud-row .hud-title.brand #h-name {
+  display: block;
+  width: 104px;
+  height: 43px;
+  overflow: hidden;
+  color: transparent;
+  text-shadow: none;
+  font-size: 1px;
+  line-height: 43px;
+  background: url(assets/ui/logo.webp) center / contain no-repeat;
+  filter: drop-shadow(0 2px 5px rgba(6, 8, 30, 0.55));
+}
