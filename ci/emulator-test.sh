@@ -223,7 +223,7 @@ for round in trim gone stuck; do
     adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' | grep "back in the game: well" | tail -1 | tee -a "$OUT/steps.txt" | grep -q well || afail "the game did not say that it is well again"
   fi
   if [ "$round" = stuck ]; then
-    sleep 34 # 3.0.2: the ladder: a fresh page, a new web view, then the new process
+    sleep 44 # 3.0.2: the ladder: a fresh page, a new web view, then the new process (4.0.2: 44 s, it was 34: a slow page gets more time)
     shot "after-stuck-8-new"
     now="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
     log "process before: $old, now: ${now:-none}"
@@ -260,7 +260,14 @@ for round in break ladder; do
   old="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')"
   close_ad || afail "the ad of the break could not be closed ($round)"
   for i in 1 2 3 4; do shot "break-$round-$i"; done
-  if [ "$round" = ladder ]; then sleep 30; else sleep 8; fi
+  if [ "$round" = ladder ]; then sleep 42; else
+    # 4.0.2: a slow host: the fresh page may take up to 16 s (MainActivity, SLOW_MS), and it is looked at for 2.5 s more
+    for i in $(seq 1 24); do
+      adb logcat -d -s Fletch:V 2>/dev/null | grep -q "the picture on the screen is right\|from now on" && break
+      sleep 1
+    done
+    sleep 2
+  fi
   shot "break-$round-5-later"
   stop_if_gone "after an ad break"
   adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.break.txt"

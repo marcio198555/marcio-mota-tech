@@ -258,6 +258,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         // 2.1: very first launch, no saved game (not even from a phone backup): the player may come from the web version.
         if (savedInstanceState == null && !prefs.contains("save")) readReferrer();
         again = savedInstanceState != null;
+        freshAt = SystemClock.uptimeMillis(); // 4.0.2
         web.loadUrl(startUrl());
         if (rungStart) awaitFresh(coverRun, SystemClock.uptimeMillis()); // 3.0.2
         // 2.1: ads start when the page says so (Bridge.startAds). 3.0: after the first levels, and nothing appears before a calm moment.
@@ -822,6 +823,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     static final String LAND = "land";
     /** The page must be well this long after it began to load (rungs 1 to 3), or after the return (in place). */
     private static final long FRESH_MS = 6500;
+    /**
+     * 4.0.2: ... but a page that lives and only needs its time is not a broken one. A slow phone, or one still busy with
+     * putting the ad away, gets this long. Before, its page was given up after 6.5 s and made new again and again: 20 s
+     * and more behind the cover, and no ad breaks on that phone afterwards (seen on the slow emulator, 28.12.2026).
+     */
+    private static final long SLOW_MS = 16000;
+    /** 4.0.2: a page that is ready and says for this long that something is wrong with it is broken, not slow. */
+    private static final long SICK_MS = 2000;
     private static final long AWAKE_MS = 3500;
     private static final long RETURN_MS = 12000;
     /** After the cover is gone Android looks at the screen at these moments (ms). */
@@ -831,6 +840,11 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     private int care = 1;
     /** The rung that made the page now on its way (0: none is on its way). */
     private int freshRung;
+    /** 4.0.2: when the page made new began to load, and when the newest page asked for the saved game (= it lives; any thread). */
+    private long freshAt;
+    private volatile long pageBorn;
+    /** 4.0.2: since when the page made new, ready as it is, says that it is not well (0: it does not say so). */
+    private long sickSince;
     /** Over a recreate(): the rung, and the picture of the cover. */
     private static int nextRung;
     private static Bitmap nextLand;
@@ -884,6 +898,11 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         return health != null && health.replace("\\\"", "\"").contains("\"ok\":true");
     }
 
+    /** 4.0.2: the page is ready and says itself that it is not well: lost canvases, dead timers. (A slow one is not ready yet.) */
+    private static boolean sick(@Nullable String health) {
+        return health != null && health.replace("\\\"", "\"").contains("\"ready\":true");
+    }
+
     private void logHealth(String what, @Nullable String health) {
         long now = SystemClock.uptimeMillis();
         if (now - lastHealthLog < 1000) return;
@@ -922,6 +941,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             pageReady = false;
             queuedJs.clear();
             madeNew = true;
+            sickSince = 0;
+            freshAt = SystemClock.uptimeMillis(); // 4.0.2
             web.resumeTimers();
             web.loadUrl(startUrl()); // the same address: a page made new
             awaitFresh(coverRun, SystemClock.uptimeMillis());
@@ -962,18 +983,23 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             main.postDelayed(() -> awaitFresh(run, SystemClock.uptimeMillis()), 200);
             return;
         }
-        final long ms = SystemClock.uptimeMillis() - from;
-        if (ms > FRESH_MS) {
+        if (coverAsked) return; // 4.0.2: it has said that it is well: the cover goes within 700 ms (`show`), no clock any more
+        final long now = SystemClock.uptimeMillis();
+        final long ms = now - from;
+        final boolean slow = pageBorn >= freshAt && (sickSince == 0 || now - sickSince < SICK_MS); // 4.0.2: it lives and does not complain
+        if (ms > (slow ? SLOW_MS : FRESH_MS)) {
             Trail.add("made new, but not well after " + ms + " ms");
             climb("not well");
             return;
         }
         if (ms > 1600) coverWait.setVisibility(View.VISIBLE);
         main.postDelayed(() -> awaitFresh(run, from), 80); // whether or not the page answers
-        if (!pageReady || coverAsked) return;
+        if (!pageReady) return;
         web.evaluateJavascript(ASK_HEALTH, value -> {
             if (run != coverRun || coverAsked) return;
             if (!well(value)) {
+                if (!sick(value)) sickSince = 0;
+                else if (sickSince == 0) sickSince = SystemClock.uptimeMillis();
                 logHealth("the new page", value);
                 return;
             }
@@ -1354,6 +1380,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
         @JavascriptInterface
         public String loadState() {
+            pageBorn = SystemClock.uptimeMillis(); // 4.0.2: every page asks for this once, first of all
             return prefs.getString("save", "");
         }
 
