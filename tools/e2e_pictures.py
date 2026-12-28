@@ -136,7 +136,7 @@ def main():
         page.click('.al-next')
         page.wait_for_timeout(450)
         check(ev("__g.play.kind") == 'picture' and ev("__g.play.n") == 1 and ev("__g.play.board.remaining === __g.play.total") and not page.is_visible('#modal'), 'the heart opens from the album, without any explanation')
-        check(page.inner_text('#h-name').strip() == 'Picture 1' and not page.is_visible('#h-diff'), 'its title says that it is a picture (%s)' % page.inner_text('#h-name').strip())
+        check(page.inner_text('#h-name').strip() == 'Mystery picture' and not page.is_visible('#h-diff'), 'its title says that it is a picture, a mystery one (%s)' % page.inner_text('#h-name').strip())
         page.wait_for_timeout(400)
         x, y = ev(XY, [ev("__g.play.board.bestHint()"), True])
         page.touchscreen.tap(x, y)
