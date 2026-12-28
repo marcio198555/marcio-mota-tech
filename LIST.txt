@@ -1,0 +1,24 @@
+total 534864
+drwxr-xr-x 2 runner runner     4096 Dec 28 15:44 .
+drwxr-xr-x 4 runner runner     4096 Dec 28 15:44 ..
+-rw-r--r-- 1 runner runner        0 Dec 28 15:44 LIST.txt
+-rw-r--r-- 1 runner runner       86 Dec 28 15:44 de-h.txt
+-rw-r--r-- 1 runner runner       86 Dec 28 15:44 en-h.txt
+-rw-r--r-- 1 runner runner       86 Dec 28 15:44 es-h.txt
+-rw-r--r-- 1 runner runner  1317945 Dec 28 15:44 fletch-4-de-h.jpg
+-rw-r--r-- 1 runner runner 99614720 Dec 28 15:44 fletch-4-de-h.mp4.partaa
+-rw-r--r-- 1 runner runner  8552746 Dec 28 15:44 fletch-4-de-h.mp4.partab
+-rw-r--r-- 1 runner runner  1316437 Dec 28 15:44 fletch-4-en-h.jpg
+-rw-r--r-- 1 runner runner 99614720 Dec 28 15:44 fletch-4-en-h.mp4.partaa
+-rw-r--r-- 1 runner runner  8251445 Dec 28 15:44 fletch-4-en-h.mp4.partab
+-rw-r--r-- 1 runner runner  1313417 Dec 28 15:44 fletch-4-es-h.jpg
+-rw-r--r-- 1 runner runner 99614720 Dec 28 15:44 fletch-4-es-h.mp4.partaa
+-rw-r--r-- 1 runner runner  8836822 Dec 28 15:44 fletch-4-es-h.mp4.partab
+-rw-r--r-- 1 runner runner  1314140 Dec 28 15:44 fletch-4-fr-h.jpg
+-rw-r--r-- 1 runner runner 99614720 Dec 28 15:44 fletch-4-fr-h.mp4.partaa
+-rw-r--r-- 1 runner runner  8482332 Dec 28 15:44 fletch-4-fr-h.mp4.partab
+-rw-r--r-- 1 runner runner  1313450 Dec 28 15:44 fletch-4-pt-h.jpg
+-rw-r--r-- 1 runner runner 99614720 Dec 28 15:44 fletch-4-pt-h.mp4.partaa
+-rw-r--r-- 1 runner runner  8881124 Dec 28 15:44 fletch-4-pt-h.mp4.partab
+-rw-r--r-- 1 runner runner       86 Dec 28 15:44 fr-h.txt
+-rw-r--r-- 1 runner runner       86 Dec 28 15:44 pt-h.txt
