@@ -1,0 +1,519 @@
+{
+ "film": [
+  "egg-lion",
+  "egg-panda",
+  "egg-fox",
+  "egg-penguin",
+  "egg-bee",
+  "egg-cat",
+  "egg-sweet",
+  "egg-rocket",
+  "crystal-ice",
+  "crystal-sea",
+  "crystal-jade"
+ ],
+ "videos": [
+  {
+   "id": "egg-lion",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 9,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A lion"
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "taps": 3,
+     "gap": 0.68,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A frog",
+     "from": 2.2
+    },
+    {
+     "level": 16,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A unicorn",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-panda",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 4,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A teddy bear"
+    },
+    {
+     "level": 18,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A panda",
+     "from": 2.2
+    },
+    {
+     "level": 19,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "An octopus",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-fox",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 6,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.7,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A fox"
+    },
+    {
+     "level": 8,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A dolphin",
+     "from": 2.2
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "An owl",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-penguin",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 12,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A turtle"
+    },
+    {
+     "level": 15,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A penguin",
+     "from": 2.2
+    },
+    {
+     "level": 10,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A dog",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-bee",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A koala"
+    },
+    {
+     "level": 14,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A bee",
+     "from": 2.2
+    },
+    {
+     "level": 20,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A rabbit",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-cat",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A cat"
+    },
+    {
+     "level": 13,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A crab",
+     "from": 2.2
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A whale",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-sweet",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 41,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A donut"
+    },
+    {
+     "level": 57,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A cupcake",
+     "from": 2.2
+    },
+    {
+     "level": 46,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "An ice cream",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-rocket",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 25,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A car"
+    },
+    {
+     "level": 49,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A rocket",
+     "from": 2.2
+    },
+    {
+     "level": 27,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A flying saucer",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "crystal-ice",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Free the crystal",
+    "in 3D"
+   ],
+   "bye": [
+    "Try it,",
+    "it's free!"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Level 1",
+     "sing": 2.6
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Level 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 3,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Level 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "crystal-sea",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Free the crystal",
+    "in 3D"
+   ],
+   "bye": [
+    "Try it,",
+    "it's free!"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Level 1",
+     "sing": 2.6
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Level 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 8,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Level 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "crystal-jade",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Free the crystal",
+    "in 3D"
+   ],
+   "bye": [
+    "Try it,",
+    "it's free!"
+   ],
+   "eggs": [
+    {
+     "level": 13,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Level 1",
+     "sing": 2.6
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Level 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 12,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Level 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ]
+  }
+ ]
+}

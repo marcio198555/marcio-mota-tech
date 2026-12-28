@@ -1,0 +1,61 @@
+name: fletch-eggs
+# Films the Shorts of the 3D game (tools/film/egg3d.py: eggs in the meadow, balls of stone with a crystal), one machine for each.
+# tools/film/eggs.json: "film" says which ones. The finished videos go to the branch "fletch-eggs-<run number>".
+on:
+  push:
+    branches: [fletch-eggs]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: python3 -c "import json; print('jobs=' + json.dumps(json.load(open('tools/film/eggs.json'))['film']))" >> "$GITHUB_OUTPUT"
+  egg:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools and game
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q playwright numpy
+          (cd game && npm ci --silent) && bash game/build.sh
+      - name: Film
+        env: { OUT: out, CHANNEL: chrome, SHARP: '3', CRF: '17' }
+        run: |
+          set -o pipefail
+          python3 tools/film/egg3d.py ${{ matrix.id }} | tee log.txt
+          mkdir send && cp log.txt send/${{ matrix.id }}.txt && cp out/egg-*.mp4 send/
+          ffmpeg -v error -y -i out/egg-${{ matrix.id }}.mp4 -vf "fps=1/1.6,scale=200:-2,tile=12x2" -frames:v 1 -q:v 3 send/${{ matrix.id }}.jpg
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.id }}", path: send, retention-days: 2, compression-level: 0 }
+  collect:
+    needs: egg
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - name: Send
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p send; find got -type f -exec cp {} send/ \;
+          cd send && ls -la | tee LIST.txt
+          git init -q -b "fletch-eggs-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "Eggs, run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD
