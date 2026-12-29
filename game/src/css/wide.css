@@ -1,0 +1,118 @@
+/* A wide window that is not low either (a computer, a tablet lying on its side): the land fills it, its figure in full view
+   on one side, and everything to do stands in a column on the other side. Before, the picture ended at the cards: a
+   computer showed half a figure behind the title and a plain brown page below. (A phone lying on its side has had the same
+   idea since 3.0: journey.css, social.css.) `data-face` on the page says on which side the figure looks at us (scenery.ts). */
+@media (min-width: 860px) and (min-height: 561px) and (min-aspect-ratio: 6/5) {
+  .backdrop.at-home .bd-pic {
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    min-height: 0;
+    object-position: 50% 97%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(4, 6, 20, 0.3), rgba(4, 6, 20, 0) 34%), linear-gradient(270deg, rgba(4, 6, 20, 0.5), rgba(4, 6, 20, 0) 58%);
+  }
+  html[data-theme='light'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 34%), linear-gradient(270deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 58%);
+  }
+  /* the column: the title over the cards, so that nothing lies on the figure */
+  #scr-home .home {
+    max-width: none;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(8px, 2.6vh, 30px);
+    padding: 20px clamp(28px, 5vw, 84px);
+  }
+  #scr-home .home .brand,
+  #scr-home .home .home-actions {
+    flex: 0 0 auto;
+    width: min(440px, 42vw);
+    margin: 0;
+  }
+  #scr-home .home .brand .logo img {
+    width: clamp(200px, 21vw, 300px);
+    height: auto;
+  }
+  /* on the land itself, not on the soil: a quiet strip under the three ways, so that their words can be read anywhere */
+  #scr-home .home .navrow {
+    padding: 4px 6px;
+    border-radius: 20px;
+    background: var(--panel, rgba(24, 28, 62, 0.86));
+    box-shadow: 0 6px 18px rgba(8, 10, 34, 0.18);
+  }
+  #scr-home .home .brand > p {
+    color: #fff;
+    font-weight: 800;
+    text-shadow: 0 0 3px #262a66, 0 1px 2px #262a66, 0 2px 12px rgba(20, 24, 66, 0.75);
+  }
+  /* the figure stands on the right: the column goes to the left */
+  html[data-face='right'] #scr-home .home {
+    align-items: flex-start;
+  }
+  html[data-face='right'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(4, 6, 20, 0.3), rgba(4, 6, 20, 0) 34%), linear-gradient(90deg, rgba(4, 6, 20, 0.5), rgba(4, 6, 20, 0) 58%);
+  }
+  html[data-face='right'][data-theme='light'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 34%), linear-gradient(90deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 58%);
+  }
+  /* the plain style: its crystal in the free half, big */
+  html:root[data-style='pure'] #scr-home .home {
+    align-items: flex-end;
+  }
+  #scr-home .home .pure-mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: calc(min(440px, 42vw) + clamp(28px, 5vw, 84px));
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0;
+  }
+  #scr-home .home .pure-mark svg {
+    height: min(58vh, 460px);
+    max-width: 90%;
+  }
+}
+/* a big screen: the column grows with it */
+@media (min-width: 1500px) and (min-height: 860px) and (min-aspect-ratio: 6/5) {
+  #scr-home .home .brand,
+  #scr-home .home .home-actions {
+    zoom: 1.28;
+  }
+}
+@media (min-width: 2200px) and (min-height: 1200px) and (min-aspect-ratio: 6/5) {
+  #scr-home .home .brand,
+  #scr-home .home .home-actions {
+    zoom: 1.7;
+  }
+}
+/* The little signs of the four cards must not touch the names above them where the cards are low (a square window) */
+@media (max-height: 700px) and (min-width: 380px) {
+  #scr-home .home .slims .slimcard .m-ic,
+  #scr-home .home .slims .slimcard .m-ic svg,
+  #scr-home .home .slims .slimcard .hc-pic,
+  #scr-home .home .slims .slimcard .hc-day.mini,
+  #scr-home .home .slims .slimcard .m-ic .done {
+    min-width: 17px;
+    width: 17px;
+    height: 17px;
+  }
+  #scr-home .home .slims .slimcard .m-ic {
+    bottom: 7px;
+  }
+  #scr-home .home .slims .slimcard .hc-day.mini {
+    border-radius: 5px;
+    font-size: 9.500px;
+  }
+  #scr-home .home .slims .slimcard .hc-day.mini i {
+    height: 5px;
+  }
+  #scr-home .home .slims .slimcard small {
+    padding-inline-start: 23px;
+  }
+}

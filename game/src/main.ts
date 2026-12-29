@@ -18,6 +18,7 @@ import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { toyDemo } from './toy-demo'; // 3.0
 import { landDemo } from './land-demo'; // 4.0
 import { SITE } from './web';
+import { BRIDGE, kitBefore, kitStart } from './portal';
 import { allowAnyChip, noToys } from './toy-show'; // 3.0
 import { TROPHIES, earned } from './trophies';
 import type { Trophy } from './trophies';
@@ -62,7 +63,7 @@ import { partyDay, winterDay, winterWins } from './season';
 import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
 import { NoteRow, tuneLine, tuneTitle } from './tune-ui'; // 3.0
-import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt } from './flow'; // 3.0: from one board to the next
+import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
 import { painted } from './album'; // 3.0
@@ -85,6 +86,9 @@ const CARD_MS = 12000;
 /** 4.0.1: kept so that the pictures of the style page stay in memory until the page shows them. */
 const STYLE_PICS: HTMLImageElement[] = [];
 const HINTS_PER_VIDEO = 2;
+/** Portals: the button of a video says that it is an ad; from this many wins on, the site may show one between two boards. */
+const AD = BRIDGE ? 'AD · ' : '';
+const KIT_AFTER_WINS = 3;
 const MAX_STOCK = 9;
 /** 2.1: moves shown to a newcomer on the very first board (3.0: the heart; a friend's board; it may be any). */
 const COACHED = 3;
@@ -107,6 +111,8 @@ else if (DEBUG && !location.search.includes('live')) allowAnyChip();
 interface Play {
   /** 2.1: the free refill of the hearts of this picture was used. */
   helped?: boolean;
+  /** Portals: an ad has already given the hearts (or the moves) back: once for each try. */
+  saved?: boolean;
   kind: BoardKind;
   n: number;
   day: number;
@@ -473,7 +479,7 @@ class Game {
       }).observe(safe, { box: 'border-box' });
     }
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.back();
+      if (e.key === 'Escape' && !BRIDGE) this.back(); // on a game site this key belongs to the browser (it ends the full screen)
     });
     document.addEventListener('visibilitychange', () => {
       this.music.setHidden(document.hidden); // 2.0.1 DYNAMIC:
@@ -984,6 +990,12 @@ class Game {
   private unlock(): void {
     this.sfx.unlock();
     this.music.unlock();
+  }
+
+  /** Portals: the site pauses the game (an ad, another tab) and lets it go on. */
+  fromSite(paused: boolean): void {
+    if (paused) this.native.onPause();
+    else this.native.onResume();
   }
 
   /** 2.0.1: an ad (or a rewarded video) is on screen: the music waits. */
@@ -1545,7 +1557,7 @@ class Game {
     this.view.load(level, board, { keep: same, wait, slide: flow && !arrival && kind === 'level', flow }); // 2.0.1 DYNAMIC:
     this.makeRoom(); // 3.0: for this board, no longer for the last one
     if (arrival) {
-      this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), themeOf(w).emoji, flight ? FILM_S * 1000 - 250 : 0);
+      this.ui.arrive(t('journey.world.num', { n: w }), worldName(w), (BRIDGE && sceneryFace(themeOf(w).id, mode)) || themeOf(w).emoji, flight ? FILM_S * 1000 - 250 : 0);
       this.play.start = Date.now() + (calm() ? 0 : wait);
       const here = this.play;
       const card = () => void (this.play === here && !here.coach && !here.done && this.specialCard(here)); // 3.0: the explanation waits until the land has been seen
@@ -2190,6 +2202,11 @@ class Game {
       this.afterPicture = false;
       return;
     }
+    if (BRIDGE) {
+      // The site knows how often an ad may come; the game only knows where: between two boards, once the first ones are behind.
+      if (wonAll(s) >= KIT_AFTER_WINS) await this.ad(() => this.native.interstitial(), false);
+      return;
+    }
     if (mayAsk(s) && (await this.native.askConsent())) {
       this.trace('consent: answered');
       return;
@@ -2227,9 +2244,9 @@ class Game {
       this.keep(p);
     };
     if (gift) actions.push({ label: t('links.free.hearts'), kind: 'primary' as const, run: refill });
-    else if (this.native.rewardedReady('heart')) {
+    else if (!(BRIDGE && p.saved) && this.native.rewardedReady('heart')) {
       actions.push({
-        label: reason === 'bomb' ? t(web ? 'links.free.moves' : 'play.bomb.continue') : t(web ? 'links.free.hearts' : 'fail.continue'),
+        label: AD + (reason === 'bomb' ? t(web ? 'links.free.moves' : 'play.bomb.continue') : t(web ? 'links.free.hearts' : 'fail.continue')),
         kind: 'primary' as const,
         run: () => {
           void this.ad(() => this.native.rewarded('heart')).then((ok) => {
@@ -2245,6 +2262,7 @@ class Game {
                 p.hearts = HEARTS;
                 this.ui.setHearts(HEARTS);
               }
+              p.saved = true;
               p.over = false;
               this.keep(p); // 3.0
             } else {
@@ -2683,7 +2701,7 @@ class Game {
       actions: ready
         ? [
             {
-              label: t(web ? 'hint.added' : 'hint.watch', { n: HINTS_PER_VIDEO }),
+              label: AD + t(web ? 'hint.added' : 'hint.watch', { n: HINTS_PER_VIDEO }),
               kind: 'primary',
               run: () => {
                 void this.ad(() => this.native.rewarded('hint')).then((ok) => {
@@ -2718,7 +2736,9 @@ function clock(secs: number): string {
 
 const root = document.getElementById('app');
 if (root) {
+  kitBefore(); // portals
   const game = new Game(root);
+  kitStart(game);
   mendGaps(DEBUG && location.search.includes('nogap')); // 3.0: very old web views
   window.setTimeout(landed, 1500); // 3.0: at the latest
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.

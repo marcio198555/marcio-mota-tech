@@ -15,7 +15,10 @@ export function sceneryUrl(id: string, mode: 'dark' | 'light'): string {
 /** 3.0: this screen shows more than the 1080 pixels of the usual pictures, and the phone has memory for the 4K ones. */
 function wide(): boolean {
   if (lite() || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 4) return false;
-  return Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1) > 1200;
+  const px = window.devicePixelRatio || 1;
+  // (a computer or a tablet lying on its side: the picture is as wide as the window, css/wide.css)
+  const across = innerHeight > 560 && innerWidth > innerHeight ? innerWidth : 0;
+  return Math.max(Math.min(screen.width, screen.height), across) * px > 1200;
 }
 
 /** 3.0: the first landscape is there: the app takes its start picture away (MainActivity.java waits for this mark, but not for long). */
@@ -177,6 +180,7 @@ function paintCalm(canvas: HTMLCanvasElement, url: string, mode: 'dark' | 'light
 /** Shows the landscape of a world behind the board, or behind the home screen (where the cards stand on its ground). */
 export function showScenery(box: HTMLElement, id: string, mode: 'dark' | 'light', place: 'game' | 'home'): void {
   box.classList.toggle('at-home', place === 'home');
+  document.documentElement.dataset.face = (FACE[id]?.[0] ?? 0) > 0.5 ? 'right' : 'left'; // css/wide.css
   const img = box.querySelector('.bd-pic') as HTMLImageElement | null;
   if (!img) return;
   const url = sceneryUrl(id, mode);

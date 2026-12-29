@@ -1,6 +1,7 @@
 // Interface texts. English is the master copy: every other language uses the
 // same keys. Placeholders in braces, like {n}, are replaced at run time.
 
+import { BRIDGE, kitLanguage } from './portal';
 import { STRINGS_PLAY } from './strings-play';
 import { STRINGS_JOURNEY } from './strings-journey';
 import { STRINGS_SOCIAL } from './strings-social';
@@ -712,7 +713,8 @@ export function addLanguage(code: string, name: string, dict: Dict): void {
 let current = 'en';
 
 export function detectLanguage(): string {
-  const list = (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || ['en'];
+  const asked = BRIDGE ? kitLanguage() : ''; // a game site says itself which language its player reads
+  const list = asked ? [asked] : (typeof navigator !== 'undefined' && (navigator.languages || [navigator.language])) || ['en'];
   for (const tag of list) {
     if (!tag) continue;
     const lower = tag.toLowerCase().replace(/_/g, '-');

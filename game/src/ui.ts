@@ -574,7 +574,8 @@ export class UI {
     const box = $(this.root, '#arrive');
     window.clearTimeout(this.arriveTimer);
     box.innerHTML = '<span class="ar-emoji"></span><small></small><b></b>';
-    (box.children[0] as HTMLElement).textContent = emoji;
+    if (emoji[0] === '<') box.children[0].innerHTML = emoji; // portals: the little picture of the world
+    else (box.children[0] as HTMLElement).textContent = emoji;
     (box.children[1] as HTMLElement).textContent = line;
     (box.children[2] as HTMLElement).textContent = name;
     box.className = film ? 'arrive on over-film' : 'arrive on';

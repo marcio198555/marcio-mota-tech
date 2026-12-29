@@ -6,6 +6,7 @@
 // challenge and the pictures were tall cards that asked for as much attention as « Play »); the musical card is a gift
 // at the top of the screen, opposite the gear.
 
+import { BRIDGE, KIT_TITLE } from './portal';
 import { painted, waiting } from './album';
 import { BRAND, language, t } from './i18n';
 import { ICON, SIGN } from './icons';
@@ -152,7 +153,7 @@ export function homeHtml(info: HomeInfo): string {
   ${more && !pure ? cardsCard() : ''}
   <div class="brand">
     <h1 class="logo"><img src="assets/ui/logo.webp" alt="${BRAND}" width="225" height="94" onerror="this.replaceWith(this.alt)"></h1>
-    ${more ? '' : `<p>${esc(t('home.tagline'))}</p>`}
+    ${BRIDGE ? `<p dir="ltr">${KIT_TITLE}</p>` : more ? '' : `<p>${esc(t('home.tagline'))}</p>`}
     ${info.winter && more ? `<span class="ribbon">${SIGN.snow}${esc(t('social.winter'))}</span>` : ''}
   </div>
   ${pure ? PURE_MARK : ''}

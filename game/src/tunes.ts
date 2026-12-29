@@ -23,6 +23,7 @@
 // ago. Notes and chords were written down here from memory, in plain settings of our own: no edition was copied.
 // The source of each tune stands above it, with more in /home/claude/design/music/TUNES.md.
 
+import { KIT_TUNES } from './portal';
 import type { Instrument } from './bank';
 
 export interface Tune {
@@ -441,7 +442,8 @@ export const TUNES: readonly Tune[] = [
 ];
 
 export function tune(id: string): Tune {
-  return TUNES.find((t) => t.id === id) ?? TUNES[0];
+  const wanted = KIT_TUNES[id] ?? id;
+  return TUNES.find((t) => t.id === wanted) ?? TUNES[0];
 }
 
 // ---- reading the notation --------------------------------------------------------------------------------------------

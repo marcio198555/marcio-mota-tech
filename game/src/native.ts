@@ -6,6 +6,7 @@
 
 import { about, trail, trailTo, watch } from './trail'; // 3.0.2
 import { FreeHelp, SITE, sharePicture } from './web'; // 2.1
+import { BRIDGE, kitBreak, kitVideo, kitVideoReady } from './portal';
 
 declare const __VERSION__: string;
 
@@ -116,7 +117,7 @@ declare global {
   }
 }
 
-export type AdsMode = 'app' | 'demo' | 'off' | 'web'; // 2.1: web
+export type AdsMode = 'app' | 'demo' | 'off' | 'web' | 'portal'; // 2.1: web; portal: a game site with ads of its own (portal.ts)
 
 export class Native {
   private adsOn = false;
@@ -150,7 +151,8 @@ export class Native {
   constructor() {
     this.bridge = window.FletchNative ?? null;
     const q = new URLSearchParams(location.search);
-    if (this.bridge) this.mode = 'app';
+    if (BRIDGE) this.mode = 'portal';
+    else if (this.bridge) this.mode = 'app';
     else if (SITE) this.mode = 'web'; // 2.1
     else this.mode = q.get('ads') === 'off' ? 'off' : 'demo';
     if (this.bridge && typeof this.bridge.trail === 'function') { // 3.0.2
@@ -229,6 +231,7 @@ export class Native {
   /** Full-screen ad between two levels. Always resolves, ad or no ad. */
   interstitial(): Promise<void> {
     if (this.mode === 'off' || this.mode === 'web') return Promise.resolve();
+    if (this.mode === 'portal') return kitBreak();
     if (this.mode === 'demo') return this.demoNotice('break');
     if (!this.adsOn) return Promise.resolve(); // 3.0: nobody was asked yet
     return new Promise<void>((resolve) => {
@@ -254,6 +257,7 @@ export class Native {
   rewardedReady(tag = ''): boolean {
     if (this.mode === 'off') return false;
     if (this.mode === 'web') return this.help.ready(tag); // 2.1
+    if (this.mode === 'portal') return kitVideoReady();
     if (this.mode === 'demo') return true;
     try {
       return (this.bridge as AndroidBridge).rewardedReady();
@@ -266,6 +270,7 @@ export class Native {
   rewarded(tag: string): Promise<boolean> {
     if (this.mode === 'off') return Promise.resolve(false);
     if (this.mode === 'web') return Promise.resolve(this.help.take(tag)); // 2.1: at once, no video
+    if (this.mode === 'portal') return kitVideo(tag);
     if (this.mode === 'demo') return this.demoNotice('reward').then(() => true);
     return new Promise<boolean>((resolve) => {
       let done = false;
