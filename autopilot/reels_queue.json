@@ -1265,6 +1265,20 @@
    "publie_le": "2026-12-29T11:15+01:00",
    "permalink": "https://www.instagram.com/reel/Dhh1qZ4hABI/",
    "note": "Refaite de day137 le 29.12.2026 : sans « pour Noël », prix relus le 29.12, cours BNS du 28.12 (0,9239) ; « Côté… » en trop coupé à la fin de s04. Publiée par vidiq_social_post_draft_create + vidiq_social_post_publish (Reel d'essai SS_PERFORMANCE, IA déclarée), postId 49dd4cc1-58cf-4fe7-91df-e88383087b95, media 18366424738223556."
+  },
+  {
+   "id": "day145",
+   "prevu": "2026-12-30T19:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1798540945/tiktok-autopilot/reels/day145_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Baskets On Cloud 6 : Suisse ou France, qui paie le moins ?\n\nSites officiels On (prix relus le 29.12.2026), Cloud 6 homme noire (réf. 3MF10071043) : 190 CHF en Suisse, 160 € en France. Au cours de la Banque nationale suisse du 28.12.2026 (1 € = 0,9239 CHF) : 160 € = 147.82 CHF, soit 42.18 CHF de moins en France. La marque est pourtant née en Suisse, en 2010. Pas de TVA suisse jusqu'à 150 francs d'achats par personne et par jour, si tu les ramènes toi-même (Office fédéral de la douane et de la sécurité des frontières). Sans trajet ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui court tous les dimanches.\n\n#baskets #running #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null,
+   "note": "Refaite de day140 le 29.12.2026 : sans « pour Noël », prix relus le 29.12, cours BNS du 28.12 (0,9239). Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
   }
  ]
 }
