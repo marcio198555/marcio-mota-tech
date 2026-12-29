@@ -4,6 +4,13 @@
 « la Recette 4 ci-dessous » : décision de Marcio du 11.12.2026 (« ta stratégie ne fonctionne pas, change »). Le texte de la
 tâche n'a pas pu être modifié pendant la session du 11.12 (il faut l'accord de Marcio dans un nouveau message).
 
+**Publier un Reel d'essai (depuis le 29.12.2026)** : l'outil `vidiq_instagram_publish_reel` n'existe plus. Procédure qui
+marche : `vidiq_video_upload` (url = video_url) → `vidiq_social_post_draft_create` (media = [{type: video, id: uploadId}],
+text = la légende telle quelle, destination INSTAGRAM 28790973810544181 avec `trialParams: {graduationStrategy: "SS_PERFORMANCE"}`
+et `isAiGenerated` de l'entrée) → `vidiq_social_post_publish` (postId, revision) → `vidiq_social_post_status` jusqu'à
+`completed` (postUrl = permalink). L'avis « pacing too_close » n'est qu'un conseil. Accord de publication sans demander :
+Marcio, 21.11.2026 (« Oui, publie tout seul »).
+
 **Pourquoi** (11.12.2026, Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer… aide-toi de tes
 agents, va regarder sur le web s'il y a des skills… fais vraiment un effort de réflexion pour réussir »).
 
