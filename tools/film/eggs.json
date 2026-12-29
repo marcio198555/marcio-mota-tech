@@ -1,22 +1,5 @@
 {
- "film": [
-  "fr-fruit",
-  "fr-fruit2",
-  "fr-wheels",
-  "fr-sky",
-  "fr-sea",
-  "fr-feast",
-  "fr-flower",
-  "fr-plant",
-  "fr-gold",
-  "fr-home",
-  "fr-party",
-  "fr-mini",
-  "fr-crystal-ice",
-  "fr-crystal-sea",
-  "fr-crystal-jade",
-  "fr-sweet"
- ],
+ "film": ["egg-fruit", "egg-fruit2", "egg-wheels", "egg-sky", "egg-sea", "egg-feast", "egg-flower", "egg-plant", "egg-gold", "egg-home", "egg-party", "egg-mini"],
  "videos": [
   {
    "id": "egg-lion",
