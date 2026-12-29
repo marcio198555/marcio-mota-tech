@@ -9,6 +9,26 @@
    "daily": "/fr/du-jour/",
    "print": "/fr/a-imprimer/",
    "hard": "/fr/difficile/"
+  },
+  "pt": {
+   "daily": "/pt/do-dia/",
+   "print": "/pt/imprimir/",
+   "hard": "/pt/dificil/"
+  },
+  "es": {
+   "daily": "/es/del-dia/",
+   "print": "/es/imprimir/",
+   "hard": "/es/dificil/"
+  },
+  "de": {
+   "daily": "/de/taeglich/",
+   "print": "/de/ausdrucken/",
+   "hard": "/de/schwer/"
+  },
+  "it": {
+   "daily": "/it/del-giorno/",
+   "print": "/it/da-stampare/",
+   "hard": "/it/difficile/"
   }
  },
  "texts": {
@@ -344,6 +364,674 @@
     "game": "Encore plus dur",
     "game_text": "Dans le jeu, le niveau Expert a des plateaux de plus de soixante flèches, avec des cadenas, des points d’interrogation et des bombes. Ou essaie en 3D : la moitié des flèches est toujours de l’autre côté.",
     "end": "Tu en veux encore ?"
+   }
+  },
+  "pt": {
+   "tap": "Toca numa seta.",
+   "blocked": "Bloqueada! A seta contornada tapa-lhe o caminho.",
+   "done": "Tabuleiro vazio, boa!",
+   "again": "Jogar de novo",
+   "hint": "Dica",
+   "free": "Esta pode sair.",
+   "arrow": "Seta",
+   "arrows": "{n} setas",
+   "rounds": "{n} rondas",
+   "numbers": "As setas com o mesmo número saem juntas: primeiro todos os 1, depois todos os 2, e assim por diante.",
+   "more": "Mais para jogar",
+   "links": {
+    "guide": [
+     "8 truques",
+     "Como resolver jogos de setas"
+    ],
+    "daily": [
+     "Tabuleiro do dia",
+     "Um novo todas as manhãs"
+    ],
+    "print": [
+     "Para imprimir",
+     "12 tabuleiros com soluções"
+    ],
+    "hard": [
+     "Tabuleiros difíceis",
+     "Só uma seta pode começar"
+    ]
+   },
+   "daily": {
+    "title": "Jogo de setas do dia: um tabuleiro novo",
+    "description": "O jogo de setas de hoje, igual para toda a gente. Liberta as setas, esvazia o tabuleiro e desafia um amigo. Grátis e sem registo.",
+    "h1": "O jogo de setas\ndo dia",
+    "intro": "Um tabuleiro novo todos os dias, igual para toda a gente. Suave à segunda, difícil ao domingo.",
+    "today": "O tabuleiro de hoje",
+    "perfect": "Sem erros!",
+    "one": "Resolvido com 1 erro",
+    "many": "Resolvido com {n} erros",
+    "share": "Partilhar o resultado",
+    "copied": "Copiado!",
+    "message": "O jogo de setas do dia",
+    "next": "Próximo tabuleiro daqui a {h} h {m} min",
+    "streak": "{n} dias seguidos",
+    "yesterday": "A solução de ontem",
+    "days": "Falhaste um dia?",
+    "days_text": "Os últimos seis tabuleiros ainda estão aqui.",
+    "big": "O tabuleiro grande do dia",
+    "big_text": "No jogo espera-te todos os dias um tabuleiro bem maior, com o seu próprio cenário e um calendário para preencher. Abre-se aqui, no teu navegador.",
+    "big_play": "Jogar o grande",
+    "faq_title": "Bom saber",
+    "faq": [
+     [
+      "Quando chega o tabuleiro novo?",
+      "À meia-noite, onde quer que estejas. A página mostra então o seguinte."
+     ],
+     [
+      "Toda a gente tem o mesmo?",
+      "Sim. O tabuleiro só depende da data, por isso podes comparar o teu resultado com o dos teus amigos."
+     ],
+     [
+      "Preciso de uma conta?",
+      "Não. O teu resultado e os teus dias seguidos ficam só neste navegador."
+     ],
+     [
+      "Porque é que hoje é tão fácil, ou tão difícil?",
+      "A semana vai subindo: tabuleiros pequenos à segunda, cerca de trinta setas ao domingo. Em alguns dias de festa, o tabuleiro tem uma forma própria."
+     ]
+    ],
+    "end": "Um por dia não chega?"
+   },
+   "print": {
+    "title": "Jogo de setas para imprimir, com soluções (PDF)",
+    "description": "12 quebra-cabeças de setas para imprimir, do fácil ao difícil, com soluções. Numera as setas pela ordem em que saem. PDF grátis.",
+    "h1": "Jogo de setas\npara imprimir",
+    "intro": "Doze tabuleiros em papel, do fácil ao difícil, com as soluções. Só precisas de um lápis.",
+    "pdf": "Descarregar o PDF",
+    "pdf_note": "Grátis, 9 páginas A4",
+    "how": "Como se joga no papel",
+    "steps": [
+     [
+      "Olha para as pontas",
+      "Uma seta desliza a direito, no sentido da ponta. Pode sair se não houver nada entre a ponta e a borda."
+     ],
+     [
+      "Escreve 1",
+      "Escreve 1 no círculo de cada seta que pode sair agora."
+     ],
+     [
+      "Depois 2, depois 3",
+      "Imagina que todos os 1 já saíram. Escreve 2 nas setas que podem sair agora. Continua até cada círculo ter o seu número."
+     ]
+    ],
+    "unique": "Cada tabuleiro só tem uma resposta certa: corrigir é num instante.",
+    "inside": "O que há no PDF",
+    "levels": [
+     "Fácil",
+     "Médio",
+     "Difícil"
+    ],
+    "sheet": "Jogo de setas para imprimir, tabuleiros {a} e {b}, {level}",
+    "try": "Experimenta primeiro aqui",
+    "try_text": "A mesma regra no ecrã: toca numa seta que possa sair. Aqui vês logo se acertaste.",
+    "use": "Na escola, em casa, em viagem",
+    "uses": [
+     [
+      "Pinta as rondas",
+      "Uma cor para os 1, outra para os 2. No fim, a folha parece um vitral."
+     ],
+     [
+      "A dois lápis",
+      "À vez, cada um encontra uma seta da ronda. Quem não encontrar passa."
+     ],
+     [
+      "Contra o relógio",
+      "A mesma folha uma semana depois: foste mais rápido?"
+     ]
+    ],
+    "licence": "Podes imprimir e copiar as folhas as vezes que quiseres para a tua família, a tua turma ou a tua sala de espera. Só te pedimos que não as vendas.",
+    "answers": "As soluções",
+    "answers_text": "Estão nas duas últimas páginas do PDF, e aqui:",
+    "show": "Mostrar as soluções",
+    "board": "Tabuleiro {n}",
+    "end": "Queres vê-las a mexer?",
+    "sheet_title": "Jogo de setas",
+    "sheet_rule": "Escreve 1 em cada seta que pode sair agora. Imagina que já saíram e escreve 2 nas seguintes. Continua até cada círculo ter o seu número.",
+    "sheet_name": "Nome:",
+    "sheet_answers": "Soluções",
+    "sheet_foot": "Grátis para casa e para a escola. Mais jogos para imprimir e jogar:",
+    "sheet_play": "Jogar no telemóvel:",
+    "sheet_how": "Uma seta sai a direito, no sentido da ponta. Só pode sair se não houver nada entre a ponta e a borda.",
+    "sheet_stage": [
+     "Três podem sair: escreve 1",
+     "Os 1 já saíram: escreve 2",
+     "Falta uma: escreve 3"
+    ]
+   },
+   "hard": {
+    "title": "Jogo de setas difícil: 5 tabuleiros a sério",
+    "description": "Cinco jogos de setas difíceis para jogar na página. Em cada um, só uma seta pode começar. Com dica e solução. Grátis e sem relógio.",
+    "h1": "Jogo de setas\ndifícil",
+    "intro": "Cinco tabuleiros, e em cada um só uma seta pode começar. Sem relógio e sem vidas: procura o tempo que quiseres.",
+    "board": "Tabuleiro {n}",
+    "solution": "Mostrar a solução",
+    "stuck": "Preso? Três saídas",
+    "tips": [
+     [
+      "Segue uma cadeia",
+      "Escolhe uma seta qualquer e vê o que a bloqueia. Faz a mesma pergunta para essa. Em poucos passos chegas a uma seta livre."
+     ],
+     [
+      "Olha para a borda",
+      "A primeira seta que pode sair tem quase sempre a ponta perto da borda. Dá uma volta ao tabuleiro."
+     ],
+     [
+      "Não consegues estragar nada",
+      "Uma seta que sai só faz espaço. Cada seta livre é uma boa jogada, seja qual for a ordem."
+     ]
+    ],
+    "other": "Preso noutro jogo?",
+    "other_text": "Só conhecemos os nossos próprios tabuleiros, por isso o teu nível não está aqui. Mas a regra é igual em todo o lado, e estes oito truques ajudam em qualquer jogo de setas.",
+    "other_link": "Ler os 8 truques",
+    "game": "Ainda mais difícil",
+    "game_text": "No jogo, o nível Especialista tem tabuleiros com mais de sessenta setas, com cadeados, pontos de interrogação e bombas. Ou experimenta em 3D: metade das setas está sempre do outro lado.",
+    "end": "Ainda queres mais?"
+   }
+  },
+  "es": {
+   "tap": "Toca una flecha.",
+   "blocked": "¡Bloqueada! La flecha marcada le corta el paso.",
+   "done": "¡Tablero vacío, muy bien!",
+   "again": "Jugar otra vez",
+   "hint": "Pista",
+   "free": "Esta puede salir.",
+   "arrow": "Flecha",
+   "arrows": "{n} flechas",
+   "rounds": "{n} rondas",
+   "numbers": "Las flechas con el mismo número salen juntas: primero todos los 1, después todos los 2, y así sucesivamente.",
+   "more": "Más para jugar",
+   "links": {
+    "guide": [
+     "8 trucos",
+     "Cómo resolver juegos de flechas"
+    ],
+    "daily": [
+     "Tablero del día",
+     "Uno nuevo cada mañana"
+    ],
+    "print": [
+     "Para imprimir",
+     "12 fichas con soluciones"
+    ],
+    "hard": [
+     "Tableros difíciles",
+     "Solo una flecha puede empezar"
+    ]
+   },
+   "daily": {
+    "title": "Juego de flechas del día: un tablero nuevo",
+    "description": "El juego de flechas de hoy, el mismo para todos. Libera las flechas, vacía el tablero y reta a un amigo. Gratis y sin registro.",
+    "h1": "El juego de flechas\ndel día",
+    "intro": "Un tablero nuevo cada día, el mismo para todos. Suave el lunes, difícil el domingo.",
+    "today": "El tablero de hoy",
+    "perfect": "¡Sin errores!",
+    "one": "Resuelto con 1 error",
+    "many": "Resuelto con {n} errores",
+    "share": "Compartir mi resultado",
+    "copied": "¡Copiado!",
+    "message": "El juego de flechas del día",
+    "next": "Próximo tablero en {h} h {m} min",
+    "streak": "{n} días seguidos",
+    "yesterday": "La solución de ayer",
+    "days": "¿Te saltaste un día?",
+    "days_text": "Los últimos seis tableros siguen aquí.",
+    "big": "El tablero grande del día",
+    "big_text": "En el juego te espera cada día un tablero mucho más grande, con su propio paisaje y un calendario para completar. Se abre aquí, en tu navegador.",
+    "big_play": "Jugar el grande",
+    "faq_title": "Conviene saber",
+    "faq": [
+     [
+      "¿Cuándo llega el tablero nuevo?",
+      "A medianoche, allí donde estés. La página muestra entonces el siguiente."
+     ],
+     [
+      "¿Todos tenemos el mismo?",
+      "Sí. El tablero solo depende de la fecha, así que puedes comparar tu resultado con el de tus amigos."
+     ],
+     [
+      "¿Necesito una cuenta?",
+      "No. Tu resultado y tus días seguidos se quedan solo en este navegador."
+     ],
+     [
+      "¿Por qué es tan fácil, o tan difícil, hoy?",
+      "La semana va subiendo: tableros pequeños el lunes, unas treinta flechas el domingo. Algunos días de fiesta, el tablero tiene su propia forma."
+     ]
+    ],
+    "end": "¿Uno al día no es suficiente?"
+   },
+   "print": {
+    "title": "Juego de flechas para imprimir, con soluciones",
+    "description": "12 rompecabezas de flechas para imprimir, de fácil a difícil, con soluciones. Numera las flechas en el orden en que salen. PDF gratis.",
+    "h1": "Juego de flechas\npara imprimir",
+    "intro": "Doce tableros en papel, de fácil a difícil, con las soluciones. Solo necesitas un lápiz.",
+    "pdf": "Descargar el PDF",
+    "pdf_note": "Gratis, 9 páginas, para A4 y carta",
+    "how": "Cómo se juega en papel",
+    "steps": [
+     [
+      "Mira las puntas",
+      "Una flecha se desliza en línea recta, hacia donde apunta. Puede salir si no hay nada entre su punta y el borde."
+     ],
+     [
+      "Escribe 1",
+      "Escribe 1 en el círculo de cada flecha que puede salir ahora."
+     ],
+     [
+      "Luego 2, luego 3",
+      "Imagina que todos los 1 ya se han ido. Escribe 2 en las flechas que pueden salir ahora. Sigue hasta que cada círculo tenga su número."
+     ]
+    ],
+    "unique": "Cada tablero tiene una sola respuesta correcta: corregir es cosa de un momento.",
+    "inside": "Qué hay en el PDF",
+    "levels": [
+     "Fácil",
+     "Medio",
+     "Difícil"
+    ],
+    "sheet": "Juego de flechas para imprimir, tableros {a} y {b}, {level}",
+    "try": "Prueba primero aquí",
+    "try_text": "La misma regla en la pantalla: toca una flecha que pueda salir. Aquí ves enseguida si has acertado.",
+    "use": "En clase, en casa, de viaje",
+    "uses": [
+     [
+      "Colorea las rondas",
+      "Un color para los 1, otro para los 2. Al final, la hoja parece una vidriera."
+     ],
+     [
+      "Con dos lápices",
+      "Por turnos, cada uno encuentra una flecha de la ronda. Quien no encuentre ninguna, pasa."
+     ],
+     [
+      "Contra el reloj",
+      "La misma hoja una semana después: ¿has sido más rápido?"
+     ]
+    ],
+    "licence": "Puedes imprimir y copiar las hojas tantas veces como quieras para tu familia, tu clase o tu sala de espera. Solo te pedimos que no las vendas.",
+    "answers": "Las soluciones",
+    "answers_text": "Están en las dos últimas páginas del PDF, y aquí:",
+    "show": "Mostrar las soluciones",
+    "board": "Tablero {n}",
+    "end": "¿Quieres verlas en movimiento?",
+    "sheet_title": "Juego de flechas",
+    "sheet_rule": "Escribe 1 en cada flecha que puede salir ahora. Imagina que ya se han ido y escribe 2 en las siguientes. Sigue hasta que cada círculo tenga su número.",
+    "sheet_name": "Nombre:",
+    "sheet_answers": "Soluciones",
+    "sheet_foot": "Gratis para casa y para clase. Más juegos para imprimir y jugar:",
+    "sheet_play": "Jugar en el móvil:",
+    "sheet_how": "Una flecha sale en línea recta, hacia donde apunta. Solo puede salir si no hay nada entre su punta y el borde.",
+    "sheet_stage": [
+     "Tres pueden salir: escribe 1",
+     "Los 1 ya no están: escribe 2",
+     "Queda una: escribe 3"
+    ]
+   },
+   "hard": {
+    "title": "Juego de flechas difícil: 5 tableros duros",
+    "description": "Cinco juegos de flechas difíciles para jugar en la página. En cada uno, solo una flecha puede empezar. Con pista y solución. Gratis.",
+    "h1": "Juego de flechas\ndifícil",
+    "intro": "Cinco tableros, y en cada uno solo una flecha puede empezar. Sin reloj y sin vidas: busca todo el tiempo que quieras.",
+    "board": "Tablero {n}",
+    "solution": "Mostrar la solución",
+    "stuck": "¿Atascado? Tres salidas",
+    "tips": [
+     [
+      "Sigue una cadena",
+      "Elige una flecha cualquiera y mira qué la bloquea. Hazte la misma pregunta con esa. En pocos pasos llegas a una flecha libre."
+     ],
+     [
+      "Mira el borde",
+      "La primera flecha que puede salir casi siempre tiene la punta cerca del borde. Da una vuelta al tablero."
+     ],
+     [
+      "No puedes estropear nada",
+      "Una flecha que sale solo deja sitio. Cualquier flecha libre es una buena jugada, sea cual sea el orden."
+     ]
+    ],
+    "other": "¿Atascado en otro juego?",
+    "other_text": "Solo conocemos nuestros propios tableros, así que tu nivel no está aquí. Pero la regla es la misma en todas partes, y estos ocho trucos ayudan en cualquier juego de flechas.",
+    "other_link": "Leer los 8 trucos",
+    "game": "Todavía más difícil",
+    "game_text": "En el juego, el nivel Experto tiene tableros con más de sesenta flechas, con candados, interrogaciones y bombas. O pruébalo en 3D: la mitad de las flechas está siempre al otro lado.",
+    "end": "¿Te has quedado con ganas?"
+   }
+  },
+  "de": {
+   "tap": "Tippe auf einen Pfeil.",
+   "blocked": "Blockiert! Der umrandete Pfeil liegt im Weg.",
+   "done": "Feld leer, super!",
+   "again": "Nochmal spielen",
+   "hint": "Tipp",
+   "free": "Dieser kann los.",
+   "arrow": "Pfeil",
+   "arrows": "{n} Pfeile",
+   "rounds": "{n} Runden",
+   "numbers": "Pfeile mit derselben Zahl gehen zusammen: zuerst alle 1er, dann alle 2er und so weiter.",
+   "more": "Noch mehr zum Spielen",
+   "links": {
+    "guide": [
+     "8 Tricks",
+     "So löst du Pfeile-Spiele"
+    ],
+    "daily": [
+     "Feld des Tages",
+     "Jeden Morgen ein neues"
+    ],
+    "print": [
+     "Zum Ausdrucken",
+     "12 Rätsel mit Lösungen"
+    ],
+    "hard": [
+     "Schwere Felder",
+     "Nur ein Pfeil kann anfangen"
+    ]
+   },
+   "daily": {
+    "title": "Pfeile-Rätsel des Tages: jeden Tag ein neues Feld",
+    "description": "Das Pfeile-Rätsel von heute, für alle dasselbe. Schick die Pfeile los, räum das Feld leer und fordere Freunde heraus. Gratis, ohne Anmeldung.",
+    "h1": "Das Pfeile-Rätsel\ndes Tages",
+    "intro": "Jeden Tag ein neues Feld, für alle dasselbe. Montags sanft, sonntags knifflig.",
+    "today": "Das Feld von heute",
+    "perfect": "Ohne Fehler!",
+    "one": "Gelöst mit 1 Fehler",
+    "many": "Gelöst mit {n} Fehlern",
+    "share": "Ergebnis teilen",
+    "copied": "Kopiert!",
+    "message": "Das Pfeile-Rätsel des Tages",
+    "next": "Nächstes Feld in {h} Std. {m} Min.",
+    "streak": "{n} Tage in Folge",
+    "yesterday": "Die Lösung von gestern",
+    "days": "Einen Tag verpasst?",
+    "days_text": "Die letzten sechs Felder sind noch da.",
+    "big": "Das große Feld des Tages",
+    "big_text": "Im Spiel wartet jeden Tag ein viel größeres Feld, mit eigener Landschaft und einem Kalender zum Füllen. Es öffnet sich hier, in deinem Browser.",
+    "big_play": "Das große spielen",
+    "faq_title": "Gut zu wissen",
+    "faq": [
+     [
+      "Wann kommt das neue Feld?",
+      "Um Mitternacht, dort, wo du bist. Die Seite zeigt dann das nächste."
+     ],
+     [
+      "Haben alle dasselbe Feld?",
+      "Ja. Das Feld hängt nur vom Datum ab. Du kannst dein Ergebnis also mit Freunden vergleichen."
+     ],
+     [
+      "Brauche ich ein Konto?",
+      "Nein. Dein Ergebnis und deine Tage in Folge bleiben nur in diesem Browser."
+     ],
+     [
+      "Warum ist es heute so leicht oder so schwer?",
+      "Die Woche steigt an: kleine Felder am Montag, rund dreißig Pfeile am Sonntag. An manchen Feiertagen hat das Feld eine eigene Form."
+     ]
+    ],
+    "end": "Eins am Tag ist zu wenig?"
+   },
+   "print": {
+    "title": "Pfeile-Rätsel zum Ausdrucken, mit Lösungen (PDF)",
+    "description": "12 Pfeile-Rätsel zum Ausdrucken, von leicht bis schwer, mit Lösungen. Nummeriere die Pfeile in der Reihenfolge, in der sie gehen. Gratis-PDF.",
+    "h1": "Pfeile-Rätsel\nzum Ausdrucken",
+    "intro": "Zwölf Felder auf Papier, von leicht bis schwer, mit den Lösungen. Du brauchst nur einen Stift.",
+    "pdf": "PDF herunterladen",
+    "pdf_note": "Gratis, 9 Seiten A4",
+    "how": "So geht es auf Papier",
+    "steps": [
+     [
+      "Schau auf die Spitzen",
+      "Ein Pfeil gleitet geradeaus, dorthin, wo seine Spitze zeigt. Er kann los, wenn zwischen Spitze und Rand nichts im Weg ist."
+     ],
+     [
+      "Schreib 1",
+      "Schreib eine 1 in den Kreis jedes Pfeils, der jetzt loskann."
+     ],
+     [
+      "Dann 2, dann 3",
+      "Stell dir vor, alle 1er sind weg. Schreib eine 2 auf die Pfeile, die jetzt loskönnen. Mach weiter, bis jeder Kreis seine Zahl hat."
+     ]
+    ],
+    "unique": "Jedes Feld hat genau eine richtige Lösung: So sind die Blätter schnell geprüft.",
+    "inside": "Das steckt im PDF",
+    "levels": [
+     "Leicht",
+     "Mittel",
+     "Schwer"
+    ],
+    "sheet": "Pfeile-Rätsel zum Ausdrucken, Felder {a} und {b}, {level}",
+    "try": "Probier es zuerst hier",
+    "try_text": "Dieselbe Regel auf dem Bildschirm: Tippe auf einen Pfeil, der loskann. Hier siehst du sofort, ob du recht hattest.",
+    "use": "Für Schule, Zuhause und unterwegs",
+    "uses": [
+     [
+      "Runden ausmalen",
+      "Eine Farbe für die 1er, eine andere für die 2er. Am Ende sieht das Blatt aus wie ein Kirchenfenster."
+     ],
+     [
+      "Zu zweit",
+      "Abwechselnd findet jeder einen Pfeil der Runde. Wer keinen mehr findet, setzt aus."
+     ],
+     [
+      "Gegen die Uhr",
+      "Dasselbe Blatt eine Woche später: Warst du schneller?"
+     ]
+    ],
+    "licence": "Du darfst die Blätter so oft drucken und kopieren, wie du willst, für Familie, Klasse oder Wartezimmer. Nur verkaufen bitte nicht.",
+    "answers": "Die Lösungen",
+    "answers_text": "Sie stehen auf den letzten zwei Seiten des PDFs, und hier:",
+    "show": "Lösungen zeigen",
+    "board": "Feld {n}",
+    "end": "Willst du sie in Bewegung sehen?",
+    "sheet_title": "Pfeile-Rätsel",
+    "sheet_rule": "Schreib 1 auf jeden Pfeil, der jetzt loskann. Stell dir vor, sie sind weg, und schreib 2 auf die nächsten. Mach weiter, bis jeder Kreis seine Zahl hat.",
+    "sheet_name": "Name:",
+    "sheet_answers": "Lösungen",
+    "sheet_foot": "Gratis für Zuhause und Schule. Mehr Rätsel zum Drucken und Spielen:",
+    "sheet_play": "Auf dem Handy spielen:",
+    "sheet_how": "Ein Pfeil gleitet geradeaus, dorthin, wo seine Spitze zeigt. Er kann nur los, wenn zwischen Spitze und Rand nichts im Weg ist.",
+    "sheet_stage": [
+     "Drei können los: schreib 1",
+     "Die 1er sind weg: schreib 2",
+     "Einer bleibt: schreib 3"
+    ]
+   },
+   "hard": {
+    "title": "Schwere Pfeile-Rätsel: 5 knifflige Felder",
+    "description": "Fünf schwere Pfeile-Rätsel, gleich hier zu spielen. Auf jedem Feld kann nur ein Pfeil anfangen. Mit Tipp und Lösung. Gratis, ohne Zeitdruck.",
+    "h1": "Schwere\nPfeile-Rätsel",
+    "intro": "Fünf Felder, und auf jedem kann nur ein einziger Pfeil anfangen. Keine Uhr, keine Leben: Such, so lange du willst.",
+    "board": "Feld {n}",
+    "solution": "Lösung zeigen",
+    "stuck": "Festgefahren? Drei Auswege",
+    "tips": [
+     [
+      "Folge einer Kette",
+      "Nimm irgendeinen Pfeil und schau, was ihn blockiert. Frag dasselbe bei diesem. Nach wenigen Schritten stehst du vor einem freien Pfeil."
+     ],
+     [
+      "Schau auf den Rand",
+      "Der erste Pfeil, der loskann, hat seine Spitze fast immer nah am Rand. Geh einmal um das Feld herum."
+     ],
+     [
+      "Du kannst nichts verderben",
+      "Ein Pfeil, der geht, schafft nur Platz. Jeder freie Pfeil ist ein guter Zug, egal in welcher Reihenfolge."
+     ]
+    ],
+    "other": "In einem anderen Spiel festgefahren?",
+    "other_text": "Wir kennen nur unsere eigenen Felder, dein Level ist also nicht dabei. Aber die Regel ist überall dieselbe, und diese acht Tricks helfen in jedem Pfeile-Spiel.",
+    "other_link": "Die 8 Tricks lesen",
+    "game": "Noch schwerer",
+    "game_text": "Im Spiel hat die Stufe Experte Felder mit mehr als sechzig Pfeilen, mit Schlössern, Fragezeichen und Bomben. Oder versuch es in 3D: Die Hälfte der Pfeile ist immer auf der anderen Seite.",
+    "end": "Noch nicht genug?"
+   }
+  },
+  "it": {
+   "tap": "Tocca una freccia.",
+   "blocked": "Bloccata! La freccia contornata le sbarra la strada.",
+   "done": "Griglia vuota, ottimo!",
+   "again": "Gioca ancora",
+   "hint": "Indizio",
+   "free": "Questa può uscire.",
+   "arrow": "Freccia",
+   "arrows": "{n} frecce",
+   "rounds": "{n} turni",
+   "numbers": "Le frecce con lo stesso numero escono insieme: prima tutti gli 1, poi tutti i 2, e così via.",
+   "more": "Altro da giocare",
+   "links": {
+    "guide": [
+     "8 trucchi",
+     "Come risolvere i giochi di frecce"
+    ],
+    "daily": [
+     "Griglia del giorno",
+     "Una nuova ogni mattina"
+    ],
+    "print": [
+     "Da stampare",
+     "12 schede con soluzioni"
+    ],
+    "hard": [
+     "Griglie difficili",
+     "Solo una freccia può iniziare"
+    ]
+   },
+   "daily": {
+    "title": "Gioco di frecce del giorno: una griglia nuova",
+    "description": "Il gioco di frecce di oggi, uguale per tutti. Libera le frecce, svuota la griglia e sfida un amico. Gratis e senza registrazione.",
+    "h1": "Il gioco di frecce\ndel giorno",
+    "intro": "Una griglia nuova ogni giorno, uguale per tutti. Dolce il lunedì, tosta la domenica.",
+    "today": "La griglia di oggi",
+    "perfect": "Nessun errore!",
+    "one": "Risolta con 1 errore",
+    "many": "Risolta con {n} errori",
+    "share": "Condividi il risultato",
+    "copied": "Copiato!",
+    "message": "Il gioco di frecce del giorno",
+    "next": "Prossima griglia tra {h} h {m} min",
+    "streak": "{n} giorni di fila",
+    "yesterday": "La soluzione di ieri",
+    "days": "Hai saltato un giorno?",
+    "days_text": "Le ultime sei griglie sono ancora qui.",
+    "big": "La griglia grande del giorno",
+    "big_text": "Nel gioco ti aspetta ogni giorno una griglia molto più grande, con il suo paesaggio e un calendario da riempire. Si apre qui, nel tuo browser.",
+    "big_play": "Gioca la grande",
+    "faq_title": "Buono a sapersi",
+    "faq": [
+     [
+      "Quando arriva la nuova griglia?",
+      "A mezzanotte, ovunque tu sia. La pagina mostra allora la prossima."
+     ],
+     [
+      "Hanno tutti la stessa?",
+      "Sì. La griglia dipende solo dalla data, quindi puoi confrontare il tuo risultato con quello dei tuoi amici."
+     ],
+     [
+      "Serve un account?",
+      "No. Il tuo risultato e i tuoi giorni di fila restano solo in questo browser."
+     ],
+     [
+      "Perché oggi è così facile, o così difficile?",
+      "La settimana sale: griglie piccole il lunedì, una trentina di frecce la domenica. In certi giorni di festa la griglia ha una forma tutta sua."
+     ]
+    ],
+    "end": "Una al giorno non basta?"
+   },
+   "print": {
+    "title": "Gioco di frecce da stampare, con soluzioni (PDF)",
+    "description": "12 rompicapi di frecce da stampare, dal facile al difficile, con le soluzioni. Numera le frecce nell’ordine in cui escono. PDF gratis.",
+    "h1": "Gioco di frecce\nda stampare",
+    "intro": "Dodici griglie su carta, dal facile al difficile, con le soluzioni. Ti serve solo una matita.",
+    "pdf": "Scarica il PDF",
+    "pdf_note": "Gratis, 9 pagine A4",
+    "how": "Come si gioca su carta",
+    "steps": [
+     [
+      "Guarda le punte",
+      "Una freccia scivola dritta, nel verso della punta. Può uscire se tra la punta e il bordo non c’è niente."
+     ],
+     [
+      "Scrivi 1",
+      "Scrivi 1 nel cerchio di ogni freccia che può uscire adesso."
+     ],
+     [
+      "Poi 2, poi 3",
+      "Immagina che tutti gli 1 siano usciti. Scrivi 2 sulle frecce che possono uscire ora. Continua finché ogni cerchio ha il suo numero."
+     ]
+    ],
+    "unique": "Ogni griglia ha una sola risposta giusta: correggere è un attimo.",
+    "inside": "Che cosa c’è nel PDF",
+    "levels": [
+     "Facile",
+     "Medio",
+     "Difficile"
+    ],
+    "sheet": "Gioco di frecce da stampare, griglie {a} e {b}, {level}",
+    "try": "Prova prima qui",
+    "try_text": "La stessa regola sullo schermo: tocca una freccia che può uscire. Qui vedi subito se hai ragione.",
+    "use": "A scuola, a casa, in viaggio",
+    "uses": [
+     [
+      "Colora i turni",
+      "Un colore per gli 1, un altro per i 2. Alla fine il foglio sembra una vetrata."
+     ],
+     [
+      "Con due matite",
+      "A turno, ognuno trova una freccia del turno in corso. Chi non ne trova più passa."
+     ],
+     [
+      "Contro il tempo",
+      "Lo stesso foglio una settimana dopo: hai fatto più in fretta?"
+     ]
+    ],
+    "licence": "Puoi stampare e copiare i fogli quante volte vuoi per la famiglia, la classe o la sala d’attesa. Ti chiediamo solo di non venderli.",
+    "answers": "Le soluzioni",
+    "answers_text": "Sono nelle ultime due pagine del PDF, e qui:",
+    "show": "Mostra le soluzioni",
+    "board": "Griglia {n}",
+    "end": "Vuoi vederle muoversi?",
+    "sheet_title": "Gioco di frecce",
+    "sheet_rule": "Scrivi 1 su ogni freccia che può uscire adesso. Immagina che siano uscite e scrivi 2 sulle successive. Continua finché ogni cerchio ha il suo numero.",
+    "sheet_name": "Nome:",
+    "sheet_answers": "Soluzioni",
+    "sheet_foot": "Gratis per casa e scuola. Altri giochi da stampare e da giocare:",
+    "sheet_play": "Gioca sul telefono:",
+    "sheet_how": "Una freccia esce dritta, nel verso della punta. Può uscire solo se tra la punta e il bordo non c’è niente.",
+    "sheet_stage": [
+     "Tre possono uscire: scrivi 1",
+     "Gli 1 sono usciti: scrivi 2",
+     "Ne resta una: scrivi 3"
+    ]
+   },
+   "hard": {
+    "title": "Gioco di frecce difficile: 5 griglie toste",
+    "description": "Cinque giochi di frecce difficili da giocare nella pagina. In ognuno solo una freccia può iniziare. Con indizio e soluzione. Gratis, senza tempo.",
+    "h1": "Gioco di frecce\ndifficile",
+    "intro": "Cinque griglie, e in ognuna solo una freccia può iniziare. Niente tempo, niente vite: cerca quanto vuoi.",
+    "board": "Griglia {n}",
+    "solution": "Mostra la soluzione",
+    "stuck": "Bloccato? Tre vie d’uscita",
+    "tips": [
+     [
+      "Segui una catena",
+      "Prendi una freccia qualsiasi e guarda che cosa la blocca. Fai la stessa domanda per quella. In pochi passi arrivi a una freccia libera."
+     ],
+     [
+      "Guarda il bordo",
+      "La prima freccia che può uscire ha quasi sempre la punta vicino al bordo. Fai un giro della griglia."
+     ],
+     [
+      "Non puoi rovinare niente",
+      "Una freccia che esce fa solo spazio. Ogni freccia libera è una buona mossa, in qualsiasi ordine."
+     ]
+    ],
+    "other": "Bloccato in un altro gioco?",
+    "other_text": "Conosciamo solo le nostre griglie, quindi il tuo livello non è qui. Ma la regola è la stessa ovunque, e questi otto trucchi aiutano in ogni gioco di frecce.",
+    "other_link": "Leggi gli 8 trucchi",
+    "game": "Ancora più difficile",
+    "game_text": "Nel gioco, il livello Esperto ha griglie con più di sessanta frecce, con lucchetti, punti interrogativi e bombe. Oppure prova in 3D: metà delle frecce è sempre dall’altra parte.",
+    "end": "Ne vuoi ancora?"
    }
   }
  }

@@ -26,9 +26,12 @@
 }
 .lead img {
   position: absolute;
-  inset: auto var(--side) -76px auto;
+  inset: auto var(--side) -94px auto;
   z-index: 2;
   width: 112px;
+}
+.lead:has(> img) {
+  padding-bottom: 22px;
 }
 .trick {
   display: grid;
@@ -290,14 +293,18 @@
   }
 }
 @media (min-width: 860px) {
-  .lead {
+  .lead,
+  .lead:has(> img) {
     padding-top: 34px;
     padding-bottom: 20px;
+  }
+  .lead:has(> img) p {
+    max-width: min(34em, 100% - 290px);
   }
   .lead img {
     right: max(var(--side), 40px);
     bottom: -40px;
-    width: 230px;
+    width: clamp(150px, 18vw, 230px);
   }
   .trick {
     grid-template-columns: 1.1fr 0.9fr;

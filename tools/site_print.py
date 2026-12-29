@@ -82,7 +82,7 @@ p{{margin:0}}
 .tag b.n{{display:grid;place-items:center;width:10.5mm;height:10.5mm;border-radius:50%;background:#15151c;color:#fff;font-size:17pt;padding-top:.9mm}}
 .foot{{position:absolute;left:15mm;right:15mm;bottom:15mm;display:flex;align-items:center;gap:5mm;font-size:9.4pt;line-height:1.35;color:#33333d}}
 .foot svg{{width:14mm;height:14mm;flex:none}}
-.foot b{{color:#15151c}}
+.foot b{{color:#15151c;white-space:nowrap}}
 .foot i{{margin-left:auto;font:800 12pt Head;color:#15151c}}
 /* the first page */
 .sky{{position:absolute;inset:0 0 auto;height:121mm;background:linear-gradient(#3f9fd9,#8ed4f0 78%,#bfe9f7)}}
