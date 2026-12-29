@@ -7,6 +7,7 @@ Basket dessinée à la craie, sans logo. Prix lus en direct le 16.12.2026 (Firec
 | Cloud 6 homme, Black/Black, Suisse | 190.00 CHF, TVA comprise, en stock (réf. 3MF10071043) | https://www.on.com/fr-ch/products/cloud-6-m-3mf1007/mens/black-black-shoes-3MF10071043 | officiel, 16.12.2026 ; relu le 29.12.2026 : inchangé |
 | Même modèle, France | 160,00 €, TVA comprise, en stock (réf. 3MF10071043) | https://www.on.com/fr-fr/products/cloud-6-m-3mf1007/mens/black-black-shoes-3MF10071043 | officiel, 16.12.2026 ; relu le 29.12.2026 : inchangé |
 | Marque née en Suisse | « On AG … was founded in Switzerland in 2010 » ; siège à Zurich (« née à Zurich » n'est pas écrit : ne pas le dire) | https://www.sec.gov/Archives/edgar/data/1858985/000185898525000003/onholdingag-20241231.htm | officiel (rapport annuel) |
+| TVA suisse | taux normal 8,1 % | https://www.estv.admin.ch/fr/taux-tva-suisse | officiel (AFC) |
 | Taux BNS | 1 EUR = 0,9239 CHF, 28.12.2026 (lu le 29.12.2026) | https://www.snb.ch/fr/srv/current_interest_exchange_rates | officiel |
 | Franchise-valeur | pas de TVA si la valeur totale n'excède pas 150 francs, une fois par jour et par personne ; valeur sans la TVA étrangère si elle figure sur la facture | https://www.bazg.admin.ch/fr/taxe-sur-la-valeur-ajoutee-franchise-valeur-a-150-francs | officiel (OFDF), relu le 15.12 |
 

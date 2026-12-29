@@ -1,4 +1,4 @@
-// Vidéo 138 — « Le tableau de Marcio » : sabots Birkenstock Boston, Suisse ou France ? La France gagne, la douane menace, le ticket de caisse sauve (Reel d'essai, recette 4).
+// Vidéo 144 (refaite de la 138 le 29.12.2026) — « Le tableau de Marcio » : sabots Birkenstock Boston, Suisse ou France ? La France gagne, la douane menace, le ticket de caisse sauve (Reel d'essai, recette 4).
 // Prix des sites officiels Birkenstock (15 et 29.12.2026) ; cours BNS du 28.12.2026 ; règle OFDF : valeur sans la TVA étrangère si elle figure sur la quittance ; calculs : days/day144/facts.md.
 // Tout est écrit et dessiné à la craie par le moteur (render/ardoise.js) : aucune image IA, aucun logo.
 (function () {

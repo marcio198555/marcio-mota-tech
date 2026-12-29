@@ -1,4 +1,4 @@
-// Vidéo 140 — « Le tableau de Marcio » : baskets On Cloud 6, Suisse ou France ? Marque suisse, moins chère en France (Reel d'essai, recette 4).
+// Vidéo 145 (refaite de la 140 le 29.12.2026) — « Le tableau de Marcio » : baskets On Cloud 6, Suisse ou France ? Marque suisse, moins chère en France (Reel d'essai, recette 4).
 // Prix des sites officiels (16 et 29.12.2026) ; cours BNS du 28.12.2026 ; douane : OFDF ; calculs : days/day145/facts.md.
 // Tout est écrit et dessiné à la craie par le moteur (render/ardoise.js) : aucune image IA, aucun logo.
 (function () {
