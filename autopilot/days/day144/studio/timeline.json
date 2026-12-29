@@ -1,0 +1,89 @@
+{
+ "duration": 63.143,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Les Birkenstock Boston. Toi, tu les achètes en Suisse. Ton pote, lui, en France.",
+   "start": 0.12,
+   "end": 5.704,
+   "display": "Les Birkenstock Boston. | Toi, tu les achètes en Suisse. | Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.804,
+   "end": 10.588,
+   "display": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et garde bien ton ticket de caisse : à la fin, c'est lui qui fait la différence.",
+   "start": 10.688,
+   "end": 15.019,
+   "display": "Et garde bien ton ticket de caisse : | à la fin, c'est lui | qui fait la différence."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, cent quatre-vingt-cinq francs, et en France, cent soixante-cinq euros.",
+   "start": 15.119,
+   "end": 19.508,
+   "display": "En Suisse, 185 francs, | et en France, 165 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Pour la Banque nationale suisse, c'est un peu moins de nonante-trois centimes.",
+   "start": 19.608,
+   "end": 26.054,
+   "display": "Bon. Un euro vaut moins qu'un franc. | Pour la Banque nationale suisse, | c'est un peu moins de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc cent soixante-cinq euros, ça fait cent cinquante-deux francs et quarante-quatre centimes.",
+   "start": 26.154,
+   "end": 30.985,
+   "display": "Donc 165 euros, | ça fait 152.44 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton pote gagne. Il paie trente-deux francs de moins que toi.",
+   "start": 31.085,
+   "end": 35.732,
+   "display": "Là, ton pote gagne. | Il paie 32 francs de moins que toi."
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse. Et lui, il dépasse de deux francs !",
+   "start": 35.832,
+   "end": 43.41,
+   "display": "Mais attends. | Au-dessus de 150 francs, | la douane demande la TVA suisse. | Et lui, il dépasse de 2 francs !"
+  },
+  {
+   "id": "s10",
+   "text": "Sauf que la douane regarde le prix sans la té-vé-a française, si elle est écrite sur le ticket.",
+   "start": 43.51,
+   "end": 48.867,
+   "display": "Sauf que la douane regarde le prix | sans la TVA française, | si elle est écrite sur le ticket."
+  },
+  {
+   "id": "s11",
+   "text": "Sans elle, il reste cent vingt-sept francs. Donc rien à payer à la douane !",
+   "start": 48.967,
+   "end": 53.211,
+   "display": "Sans elle, il reste 127 francs. | Donc rien à payer à la douane !"
+  },
+  {
+   "id": "s12",
+   "text": "Résultat, trente-deux francs de moins en France, sans compter le trajet.",
+   "start": 53.311,
+   "end": 57.381,
+   "display": "Résultat, 32 francs de moins en France, | sans compter le trajet."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui jette toujours ses tickets de caisse.",
+   "start": 57.481,
+   "end": 62.843,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui jette toujours ses tickets de caisse."
+  }
+ ]
+}

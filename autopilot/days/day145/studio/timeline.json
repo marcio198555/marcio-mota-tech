@@ -1,0 +1,89 @@
+{
+ "duration": 63.09,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces baskets de marque suisse. Toi, tu les achètes en Suisse. Ton pote, lui, en France.",
+   "start": 0.12,
+   "end": 5.878,
+   "display": "Ces baskets de marque suisse. | Toi, tu les achètes en Suisse. | Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.978,
+   "end": 11.055,
+   "display": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "La marque est née en Suisse. Alors, tu crois que c'est moins cher chez nous ?",
+   "start": 11.155,
+   "end": 18.078,
+   "display": "La marque est née en Suisse. | Alors, tu crois que c'est | moins cher chez nous ?"
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, cent nonante francs, et en France, cent soixante euros.",
+   "start": 18.178,
+   "end": 23.205,
+   "display": "En Suisse, 190 francs, | et en France, 160 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Pour la Banque nationale suisse, c'est un peu moins de nonante-trois centimes.",
+   "start": 23.305,
+   "end": 30.147,
+   "display": "Bon. Un euro vaut moins qu'un franc. | Pour la Banque nationale suisse, | c'est un peu moins de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc cent soixante euros, ça fait cent quarante-sept francs et quatre-vingt-deux centimes.",
+   "start": 30.247,
+   "end": 35.091,
+   "display": "Donc 160 euros, | ça fait 147.82 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton pote gagne. Il paie plus de quarante-deux francs de moins que toi.",
+   "start": 35.191,
+   "end": 39.437,
+   "display": "Là, ton pote gagne. | Il paie plus de 42 francs | de moins que toi."
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse.",
+   "start": 39.537,
+   "end": 44.517,
+   "display": "Mais attends. | Au-dessus de 150 francs, | la douane demande la TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Et lui, il passe juste en dessous, à deux francs près !",
+   "start": 44.617,
+   "end": 48.272,
+   "display": "Et lui, il passe juste en dessous, | à 2 francs près !"
+  },
+  {
+   "id": "s11",
+   "text": "Donc il ne paie rien du tout à la douane, s'il les ramène lui-même.",
+   "start": 48.372,
+   "end": 51.999,
+   "display": "Donc il ne paie rien du tout | à la douane, | s'il les ramène lui-même."
+  },
+  {
+   "id": "s12",
+   "text": "Résultat, la marque suisse coûte quarante-deux francs de moins en France, sans compter le trajet.",
+   "start": 52.099,
+   "end": 57.858,
+   "display": "Résultat, la marque suisse coûte | 42 francs de moins en France, | sans compter le trajet."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui court tous les dimanches.",
+   "start": 57.958,
+   "end": 62.79,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui court tous les dimanches."
+  }
+ ]
+}
