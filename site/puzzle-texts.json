@@ -1,0 +1,350 @@
+{
+ "paths": {
+  "en": {
+   "daily": "/daily/",
+   "print": "/printable/",
+   "hard": "/hard/"
+  },
+  "fr": {
+   "daily": "/fr/du-jour/",
+   "print": "/fr/a-imprimer/",
+   "hard": "/fr/difficile/"
+  }
+ },
+ "texts": {
+  "en": {
+   "tap": "Tap an arrow.",
+   "blocked": "Blocked! The outlined arrow is in its way.",
+   "done": "Board empty, well done!",
+   "again": "Play again",
+   "hint": "Hint",
+   "free": "This one can leave.",
+   "arrow": "Arrow",
+   "arrows": "{n} arrows",
+   "rounds": "{n} rounds",
+   "numbers": "Arrows with the same number leave together: first every 1, then every 2, and so on.",
+   "more": "More to play",
+   "links": {
+    "guide": [
+     "8 tricks",
+     "How to solve arrow puzzles"
+    ],
+    "daily": [
+     "Board of the day",
+     "New every morning"
+    ],
+    "print": [
+     "To print",
+     "12 sheets with answers"
+    ],
+    "hard": [
+     "Hard boards",
+     "Only one arrow can start"
+    ]
+   },
+   "daily": {
+    "title": "Daily Arrow Puzzle: One New Board Every Day",
+    "description": "Today’s arrow puzzle, the same board for everyone. Tap the free arrows, clear the board, send your result to a friend. Free, no sign-up.",
+    "h1": "Arrow puzzle\nof the day",
+    "intro": "One new board every day, the same for everyone. Monday is gentle, Sunday is tough.",
+    "today": "Today’s board",
+    "perfect": "No mistake!",
+    "one": "Solved with 1 mistake",
+    "many": "Solved with {n} mistakes",
+    "share": "Share my result",
+    "copied": "Copied!",
+    "message": "Arrow puzzle of the day",
+    "next": "Next board in {h} h {m} min",
+    "streak": "{n} days in a row",
+    "yesterday": "Yesterday’s answer",
+    "days": "Missed a day?",
+    "days_text": "The last six boards are still here.",
+    "big": "The big board of the day",
+    "big_text": "In the game, a much bigger board waits every day, with its own theme and a calendar to fill. It opens right here in your browser.",
+    "big_play": "Play the big one",
+    "faq_title": "Good to know",
+    "faq": [
+     [
+      "When does the new board come?",
+      "At midnight, where you are. The page then shows the next one."
+     ],
+     [
+      "Does everyone get the same board?",
+      "Yes. The board depends only on the date, so you and your friends can compare results."
+     ],
+     [
+      "Do I need an account?",
+      "No. Your result and your days in a row are kept in this browser only."
+     ],
+     [
+      "Why is today’s board so easy, or so hard?",
+      "The week climbs: small boards on Monday, about thirty arrows on Sunday. On a few feast days the board has a shape of its own."
+     ]
+    ],
+    "end": "One a day is not enough?"
+   },
+   "print": {
+    "title": "Printable Arrow Puzzles with Answers (Free PDF)",
+    "description": "12 free arrow puzzles to print, easy to hard, with answers. Number the arrows in the order they leave. For home, class or a train ride.",
+    "h1": "Arrow puzzles\nto print",
+    "intro": "Twelve boards on paper, from easy to hard, with the answers. All you need is a pencil.",
+    "pdf": "Download the PDF",
+    "pdf_note": "Free, 9 pages, for A4 and US Letter",
+    "how": "How it works on paper",
+    "steps": [
+     [
+      "Look at the heads",
+      "An arrow slides straight ahead, the way its head points. It can leave if nothing stands between its head and the edge."
+     ],
+     [
+      "Write 1",
+      "Write 1 in the circle of every arrow that can leave now."
+     ],
+     [
+      "Then 2, then 3",
+      "Imagine that all the 1s are gone. Write 2 on the arrows that can leave now. Go on until every circle has its number."
+     ]
+    ],
+    "unique": "Every board has exactly one right answer, so the sheets are quick to check.",
+    "inside": "What is in the PDF",
+    "levels": [
+     "Easy",
+     "Medium",
+     "Hard"
+    ],
+    "sheet": "Printable arrow puzzles {a} and {b}, {level}",
+    "try": "Try one here first",
+    "try_text": "The same rule on the screen: tap an arrow that can leave. In the browser you see at once if you were right.",
+    "use": "For class, home and travel",
+    "uses": [
+     [
+      "Colour the rounds",
+      "One colour for the 1s, another for the 2s. The finished sheet looks like a stained-glass window."
+     ],
+     [
+      "Two pencils",
+      "Take turns with a friend: each finds one arrow of the round. Whoever finds none passes."
+     ],
+     [
+      "Beat the clock",
+      "Same sheet, a week later. Was it faster this time?"
+     ]
+    ],
+    "licence": "You may print and copy the sheets as often as you like for your family, your class or your waiting room. Only please do not sell them.",
+    "answers": "The answers",
+    "answers_text": "They are on the last two pages of the PDF, and here:",
+    "show": "Show the answers",
+    "board": "Puzzle {n}",
+    "end": "Want to see them move?",
+    "sheet_title": "Arrow puzzles to print",
+    "sheet_rule": "Write 1 on every arrow that can leave now. Imagine that they are gone and write 2 on the next ones. Go on until every circle has its number.",
+    "sheet_name": "Name:",
+    "sheet_answers": "Answers",
+    "sheet_foot": "Free for home and class. More puzzles to print and to play:",
+    "sheet_play": "Play on a phone:",
+    "sheet_how": "An arrow leaves straight ahead, the way its head points. It can leave only if nothing stands between its head and the edge.",
+    "sheet_stage": [
+     "Three can leave: write 1",
+     "The 1s are gone: write 2",
+     "One is left: write 3"
+    ]
+   },
+   "hard": {
+    "title": "Hard Arrow Puzzles: 5 Tough Boards to Try",
+    "description": "Five hard arrow puzzles to play on the page. On each board only one arrow can start. With a hint and the full solution. Free, no timer.",
+    "h1": "Hard arrow\npuzzles",
+    "intro": "Five boards, and on each of them only one arrow can start. No timer, no lives: look for as long as you like.",
+    "board": "Board {n}",
+    "solution": "Show the solution",
+    "stuck": "Stuck? Three ways out",
+    "tips": [
+     [
+      "Follow one chain",
+      "Take any arrow and look at what blocks it. Then ask the same of that one. A few steps later you stand in front of an arrow that is free."
+     ],
+     [
+      "Look at the rim",
+      "The first arrow to leave almost always has its head close to the edge. Go around the board once."
+     ],
+     [
+      "Nothing can go wrong",
+      "An arrow that leaves only makes room. Every free arrow is a good move, in any order."
+     ]
+    ],
+    "other": "Stuck in another game?",
+    "other_text": "We only know our own boards, so your level is not here. But the rule is the same everywhere, and these eight tricks help with any arrow puzzle.",
+    "other_link": "Read the 8 tricks",
+    "game": "Harder still",
+    "game_text": "In the game, the level Expert brings boards with more than sixty arrows, with padlocks, question marks and bombs. Or try it in 3D, where half of the arrows are always on the other side.",
+    "end": "Still hungry?"
+   }
+  },
+  "fr": {
+   "tap": "Touche une flèche.",
+   "blocked": "Bloquée ! La flèche entourée lui barre la route.",
+   "done": "Plateau vide, bravo !",
+   "again": "Rejouer",
+   "hint": "Indice",
+   "free": "Celle-ci peut partir.",
+   "arrow": "Flèche",
+   "arrows": "{n} flèches",
+   "rounds": "{n} tours",
+   "numbers": "Les flèches qui ont le même numéro partent ensemble : d’abord tous les 1, puis tous les 2, et ainsi de suite.",
+   "more": "Encore à jouer",
+   "links": {
+    "guide": [
+     "8 astuces",
+     "Réussir un jeu de flèches"
+    ],
+    "daily": [
+     "Plateau du jour",
+     "Un nouveau chaque matin"
+    ],
+    "print": [
+     "À imprimer",
+     "12 fiches avec solutions"
+    ],
+    "hard": [
+     "Plateaux difficiles",
+     "Une seule flèche peut commencer"
+    ]
+   },
+   "daily": {
+    "title": "Jeu de flèches du jour : un nouveau plateau",
+    "description": "Le casse-tête de flèches du jour, le même pour tout le monde. Libère les flèches, vide le plateau et défie un ami. Gratuit, sans inscription.",
+    "h1": "Le jeu de flèches\ndu jour",
+    "intro": "Un nouveau plateau chaque jour, le même pour tout le monde. Tout doux le lundi, corsé le dimanche.",
+    "today": "Le plateau du jour",
+    "perfect": "Sans faute !",
+    "one": "Réussi avec 1 erreur",
+    "many": "Réussi avec {n} erreurs",
+    "share": "Partager mon résultat",
+    "copied": "Copié !",
+    "message": "Le jeu de flèches du jour",
+    "next": "Prochain plateau dans {h} h {m} min",
+    "streak": "{n} jours de suite",
+    "yesterday": "La solution d’hier",
+    "days": "Tu as raté un jour ?",
+    "days_text": "Les six derniers plateaux sont encore là.",
+    "big": "Le grand plateau du jour",
+    "big_text": "Dans le jeu, un plateau bien plus grand t’attend chaque jour, avec son décor et un calendrier à remplir. Il s’ouvre ici, dans ton navigateur.",
+    "big_play": "Jouer le grand",
+    "faq_title": "Bon à savoir",
+    "faq": [
+     [
+      "Quand arrive le nouveau plateau ?",
+      "À minuit, là où tu es. La page montre alors le suivant."
+     ],
+     [
+      "Tout le monde a-t-il le même ?",
+      "Oui. Le plateau ne dépend que de la date : tu peux donc comparer ton résultat avec celui de tes amis."
+     ],
+     [
+      "Faut-il un compte ?",
+      "Non. Ton résultat et tes jours de suite restent dans ce navigateur, nulle part ailleurs."
+     ],
+     [
+      "Pourquoi est-ce si facile, ou si dur, aujourd’hui ?",
+      "La semaine monte : de petits plateaux le lundi, une trentaine de flèches le dimanche. Certains jours de fête, le plateau a sa propre forme."
+     ]
+    ],
+    "end": "Un par jour, ce n’est pas assez ?"
+   },
+   "print": {
+    "title": "Casse-tête à imprimer : les flèches, avec solutions",
+    "description": "12 casse-tête de flèches à imprimer, du facile au difficile, avec les solutions. Numérote les flèches dans l’ordre de départ. Gratuit.",
+    "h1": "Casse-tête de\nflèches à imprimer",
+    "intro": "Douze plateaux sur papier, du facile au difficile, avec les solutions. Il ne te faut qu’un crayon.",
+    "pdf": "Télécharger le PDF",
+    "pdf_note": "Gratuit, 9 pages A4",
+    "how": "Comment jouer sur papier",
+    "steps": [
+     [
+      "Regarde les pointes",
+      "Une flèche glisse tout droit, dans le sens de sa pointe. Elle peut partir si rien ne se trouve entre sa pointe et le bord."
+     ],
+     [
+      "Écris 1",
+      "Écris 1 dans le rond de chaque flèche qui peut partir maintenant."
+     ],
+     [
+      "Puis 2, puis 3",
+      "Imagine que tous les 1 sont partis. Écris 2 sur les flèches qui peuvent partir à présent. Continue jusqu’à ce que chaque rond ait son numéro."
+     ]
+    ],
+    "unique": "Chaque plateau n’a qu’une seule bonne réponse : les fiches se corrigent en un coup d’œil.",
+    "inside": "Ce qu’il y a dans le PDF",
+    "levels": [
+     "Facile",
+     "Moyen",
+     "Difficile"
+    ],
+    "sheet": "Casse-tête de flèches à imprimer, plateaux {a} et {b}, {level}",
+    "try": "Essaie d’abord ici",
+    "try_text": "La même règle à l’écran : touche une flèche qui peut partir. Ici, tu vois tout de suite si tu as raison.",
+    "use": "En classe, à la maison, en voyage",
+    "uses": [
+     [
+      "Colorie les tours",
+      "Une couleur pour les 1, une autre pour les 2. À la fin, la fiche ressemble à un vitrail."
+     ],
+     [
+      "À deux crayons",
+      "Chacun son tour, on trouve une flèche du tour en cours. Qui n’en trouve plus passe."
+     ],
+     [
+      "Contre la montre",
+      "La même fiche une semaine plus tard : es-tu plus rapide ?"
+     ]
+    ],
+    "licence": "Tu peux imprimer et copier les fiches autant que tu veux pour ta famille, ta classe ou ta salle d’attente. Merci simplement de ne pas les vendre.",
+    "answers": "Les solutions",
+    "answers_text": "Elles sont sur les deux dernières pages du PDF, et ici :",
+    "show": "Montrer les solutions",
+    "board": "Plateau {n}",
+    "end": "Envie de les voir bouger ?",
+    "sheet_title": "Casse-tête de flèches",
+    "sheet_rule": "Écris 1 sur chaque flèche qui peut partir maintenant. Imagine qu’elles sont parties et écris 2 sur les suivantes. Continue jusqu’à ce que chaque rond ait son numéro.",
+    "sheet_name": "Prénom :",
+    "sheet_answers": "Solutions",
+    "sheet_foot": "Gratuit pour la maison et la classe. D’autres casse-tête à imprimer et à jouer :",
+    "sheet_play": "Jouer sur le téléphone :",
+    "sheet_how": "Une flèche part tout droit, dans le sens de sa pointe. Elle ne peut partir que si rien ne se trouve entre sa pointe et le bord.",
+    "sheet_stage": [
+     "Trois peuvent partir : écris 1",
+     "Les 1 sont partis : écris 2",
+     "Il en reste une : écris 3"
+    ]
+   },
+   "hard": {
+    "title": "Jeu de flèches difficile : 5 plateaux corsés",
+    "description": "Cinq plateaux de flèches difficiles à jouer sur la page. Une seule flèche peut commencer. Avec un indice et la solution. Gratuit, sans chrono.",
+    "h1": "Jeu de flèches\ndifficile",
+    "intro": "Cinq plateaux, et sur chacun une seule flèche peut commencer. Pas de chrono, pas de vies : cherche aussi longtemps que tu veux.",
+    "board": "Plateau {n}",
+    "solution": "Montrer la solution",
+    "stuck": "Bloqué ? Trois pistes",
+    "tips": [
+     [
+      "Remonte une chaîne",
+      "Prends n’importe quelle flèche et regarde ce qui la bloque. Pose la même question pour celle-là. En quelques pas, tu arrives à une flèche libre."
+     ],
+     [
+      "Regarde le bord",
+      "La première flèche qui peut partir a presque toujours sa pointe près du bord. Fais une fois le tour du plateau."
+     ],
+     [
+      "Tu ne peux rien gâcher",
+      "Une flèche qui part fait seulement de la place. Chaque flèche libre est un bon coup, dans n’importe quel ordre."
+     ]
+    ],
+    "other": "Bloqué dans un autre jeu ?",
+    "other_text": "Nous ne connaissons que nos propres plateaux : ton niveau n’est donc pas ici. Mais la règle est partout la même, et ces huit astuces aident dans tous les jeux de flèches.",
+    "other_link": "Lire les 8 astuces",
+    "game": "Encore plus dur",
+    "game_text": "Dans le jeu, le niveau Expert a des plateaux de plus de soixante flèches, avec des cadenas, des points d’interrogation et des bombes. Ou essaie en 3D : la moitié des flèches est toujours de l’autre côté.",
+    "end": "Tu en veux encore ?"
+   }
+  }
+ }
+}

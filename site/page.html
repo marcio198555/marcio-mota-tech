@@ -43,8 +43,7 @@
     </details>
   </header>
   <div class="say">
-    <p class="kind">%%t.kind%%</p>
-    <h1>%%w.h1%%</h1>
+    <h1><span class="kind">%%t.kind%%</span> %%w.h1%%</h1>
     <a class="play" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><span>%%h.play%%</span></a>
     <p>%%h.play_note%%</p>
   </div>
@@ -114,6 +113,7 @@
     </div>
   </section>
 
+  %%also%%
   <section class="more">
     <div class="film%%film%%" id="film">
       <h2>%%h.video_title%%</h2>
@@ -137,7 +137,7 @@
 </main>
 <footer>
   <nav aria-label="%%t.languages%%">%%footlangs%%</nav>
-  <p>%%h.by%% <a href="%%privacy%%">%%h.privacy%%</a> <a href="mailto:%%contact%%">%%h.contact%%</a></p>
+  <p>%%h.by%% <a href="%%privacy%%">%%h.privacy%%</a> <a href="mailto:%%contact%%">%%h.contact%%</a> <a href="/press/">Press</a> <a href="/made/">Made with AI</a></p>
   <p class="fine">%%h.credits%%</p>
 </footer>
 <script>%%js%%</script>

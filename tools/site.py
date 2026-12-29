@@ -8,6 +8,8 @@ the game (game/build.sh site). What comes out:
 
     index.html, fr/index.html, ...     the landing page, one static page per language of site/config.json
     guide/index.html, fr/guide/ ...    4.0: how to solve arrow puzzles, with boards to play (site/guide.json, six languages)
+    daily/ printable/ hard/ ...        4.0: the board of the day, sheets to print, hard boards (site/puzzle-texts.json; the
+                                       boards come from tools/site_boards.ts, the PDF files from tools/site_print.py)
     play/index.html + manifest         the game in the browser: play/?c=L37-3-83 opens a friend's board
     .well-known/assetlinks.json        lets the Android app open the play links
     404.html robots.txt sitemap.xml .nojekyll app-ads.txt favicon.ico img/ fonts/
@@ -221,6 +223,7 @@ def landing(cfg, texts, css, js):
             'css': css,
             'js': js,
             'guide': f'<p><a href="{lang["path"]}guide/">{html.escape(guide[code]["link"])}</a></p>' if code in guide else '',
+            'also': f'<section class="alsos">{also_links(code)}</section>' if also_links(code) else '',
             'font': '',
             'preload': f'\n<link rel="preload" href="/fonts/h-{code}.woff2" as="font" type="font/woff2" crossorigin>\n<style>@font-face{{font-family:Head;font-weight:800;font-display:swap;src:url(/fonts/h-{code}.woff2) format("woff2")}}</style>',
         }
@@ -246,10 +249,12 @@ def play_page(cfg, texts, build):
     # Only the head and the <noscript> hold places to fill; the game itself is left alone.
     noscript = ''.join(
         f'<p lang="{c}" dir="{l.get("dir", "ltr")}"><a style="color:#ffd166" href="{l["path"]}">Fletch</a> · {html.escape(texts[c]["description"])}</p>' for c, l in cfg['languages'].items())
+    pages = json.loads((SITE / 'puzzle-texts.json').read_text(encoding='utf-8'))
+    noscript += ''.join('<p>' + ' · '.join(f'<a style="color:#ffd166" href="{where}">{html.escape(pages["texts"][c]["links"][k][0])}</a>' for k, where in [('guide', cfg['languages'][c]['path'] + 'guide/'), *pages['paths'][c].items()]) + '</p>' for c in pages['texts'])
     values = {
         'base': cfg['base'],
         **{'play.' + k: html.escape(v) for k, v in cfg['play'].items()},
-        'play.jsonld': script(jsonld(cfg, texts['en'], cfg['base'] + '/play/', 'en')),
+        'play.jsonld': script(jsonld(cfg, {**texts['en'], 'title': cfg['play']['title'], 'description': cfg['play']['description']}, cfg['base'] + '/play/', 'en')),
     }
     body = body.replace('%%play.noscript%%', '<h1>Fletch</h1><p>The game needs JavaScript.</p>' + noscript)
     write('play/index.html', fill(head, values) + '<style>' + body)
@@ -285,39 +290,27 @@ GUIDE_ICONS = (
 )
 
 
-def guide_board(name, b, t, title):
-    """A board as a picture that needs no script: 10 units a cell. An arrow is one line, drawn as a dash as long as its
-    body; the line goes on out of the board, so guide.ts only has to push the dash along."""
-    w, h, step, r = b['w'], b['h'], 10, 3.8
-    out = [f'<circle class="dot" cx="{x * step}" cy="{y * step}" r="1"/>' for y in range(h) for x in range(w)]
-    n = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
-    for i, (cells, way) in enumerate(b['a']):
-        at = [(c % w * step, c // w * step) for c in cells]
-        line, length = f'M{at[0][0]} {at[0][1]}', 0.0
-        for k in range(1, len(at)):
-            before, (x, y) = at[k - 1], at[k]
-            dx, dy = (x - before[0]) // step, (y - before[1]) // step
-            length += step
-            if k + 1 < len(at):
-                ex, ey = (at[k + 1][0] - x) // step, (at[k + 1][1] - y) // step
-                if (ex, ey) != (dx, dy):  # a round corner
-                    line += f'L{n(x - dx * r)} {n(y - dy * r)}A{r} {r} 0 0 {1 if dx * ey - dy * ex > 0 else 0} {n(x + ex * r)} {n(y + ey * r)}'
-                    length += r * (3.14159265 / 2 - 2)
-        (x, y), (dx, dy) = at[-1], ((0, -1), (1, 0), (0, 1), (-1, 0))[way]
-        edge = {0: y, 1: (w - 1) * step - x, 2: (h - 1) * step - y, 3: x}[way]
-        far = edge + length + 16
-        (tx, ty), (sx, sy) = at[0], at[1]  # what may be tapped: the cells of the body, from the edge behind the tail to the one before the head
-        body, whole = f'M{tx - (sx - tx) // 2} {ty - (sy - ty) // 2}{line.replace("M", "L", 1)}L{x + dx * 5} {y + dy * 5}', f'{line}L{n(x + dx * (far + 2))} {n(y + dy * (far + 2))}'
-        head = f'M{n(x + dx * 5.2)} {n(y + dy * 5.2)}L{n(x - dx * 1.6 - dy * 4)} {n(y - dy * 1.6 + dx * 4)}L{n(x - dx * 1.6 + dy * 4)} {n(y - dy * 1.6 - dx * 4)}Z'
-        dash = f'stroke-dasharray="{n(length)} 999"'
-        out.append(f'<g class="ar" role="button" tabindex="0" aria-label="{html.escape(t["arrow"])} {i + 1}" data-out="{n(far)}" style="--c:{GUIDE_COLOURS[way]};--dx:{dx * 1.6}px;--dy:{dy * 1.6}px">'
-                   f'<path class="hit" d="{body}"/><path class="sh" transform="translate(.4 1.5)" d="{whole}" {dash}/><path class="hs" transform="translate(.4 1.5)" d="{head}"/>'
-                   f'<path class="b" d="{whole}" {dash}/><circle class="t" cx="{at[0][0]}" cy="{at[0][1]}" r="3.1"/><path class="hi" transform="translate(-.7 -.9)" d="{whole}" {dash}/><path class="h" d="{head}"/></g>')
-    data = html.escape(json.dumps({'w': w, 'h': h, 'a': b['a']}, separators=(',', ':')))
-    return (f'<figure class="bd" data-b="{data}" data-no="{html.escape(t["blocked"])}" data-done="{html.escape(t["done"])}">'
-            f'<svg viewBox="-8 -8 {(w - 1) * step + 16} {(h - 1) * step + 16}" role="group" aria-label="{html.escape(title)}">{"".join(out)}<line class="ray" style="display:none"/></svg>'
-            f'<img class="won" src="/img/toys/{GUIDE_TOYS[name]}.webp" width="150" height="150" loading="lazy" alt="" hidden>'
-            f'<figcaption><span role="status">{html.escape(t["tap"])}</span><button type="button" hidden>{html.escape(t["again"])}</button></figcaption></figure>')
+def drawn(jobs):
+    """Pictures of boards, all in one go: site/board.ts draws them, for the pages here and for the page of the day in the browser."""
+    tool = OUT / 'boards-cli.js'
+    tool.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([str(ESBUILD), str(SITE / 'boards-cli.ts'), '--bundle', '--platform=node', f'--outfile={tool}', '--log-level=error'], check=True)
+    run = subprocess.run(['node', str(tool)], input=json.dumps(jobs).encode(), stdout=subprocess.PIPE, check=True)
+    tool.unlink()
+    return json.loads(run.stdout)
+
+
+def figure(picture, b, t, toy, more=''):
+    """A board to play (site/play-board.ts): its picture, who waits under it, what it says, its buttons."""
+    data = html.escape(json.dumps({'w': b['w'], 'h': b['h'], 'a': [x[:2] for x in b['a']]}, separators=(',', ':')))
+    words = f'data-no="{html.escape(t["blocked"])}" data-done="{html.escape(t["done"])}"'
+    button = ''
+    if t.get('hint'):
+        words += f' data-free="{html.escape(t["free"])}"'
+        button = f'<button type="button" class="help">{html.escape(t["hint"])}</button>'
+    return (f'<figure class="bd" data-b="{data}" {words}{more}>{picture}'
+            f'<img class="won" src="/img/toys/{toy}.webp" width="150" height="150" loading="lazy" alt="" hidden>'
+            f'<figcaption><span role="status">{html.escape(t["tap"])}</span>{button}<button type="button" class="again" hidden>{html.escape(t["again"])}</button></figcaption></figure>')
 
 
 def guide_pages(cfg, texts, css, js):
@@ -346,6 +339,7 @@ def guide_pages(cfg, texts, css, js):
         ]
         tip = lambda k: f'<h2><span class="n">{k}</span>{e(t["steps"][k - 1][0])}</h2>' + (f'<p>{e(t["steps"][k - 1][1])}</p>' if t['steps'][k - 1][1] else '')
         name = {'rule': t['steps'][0][0], 'head': t['steps'][1][0], 'chain': t['steps'][3][0], 'real': t['real'][0]}
+        pictures = drawn([{'kind': 'play', 'b': b, 'arrow': t['arrow'], 'title': name[k]} for k, b in data['boards'].items()])
         write(where[code].strip('/') + '/index.html', fill(page, {
             'lang': code, 'og': lang['og'], 'base': base, 'url': url, 'home': lang['path'], 'alternates': alternates,
             'store': e(cfg['store']), 'privacy': e(cfg['privacy']), 'contact': e(cfg['contact']),
@@ -353,14 +347,116 @@ def guide_pages(cfg, texts, css, js):
             **{'g.' + k: e(v) for k, v in t.items() if isinstance(v, str)},
             'h1': '<br>'.join(e(x) for x in t['h1'].split('\n')),
             **{f's{k}': tip(k) for k in range(1, 9)},
-            **{'board.' + k: guide_board(k, b, t, name[k]) for k, b in data['boards'].items()},
+            **{'board.' + k: figure(x, b, t, GUIDE_TOYS[k]) for x, (k, b) in zip(pictures, data['boards'].items())},
             'special': ''.join(f'<li><svg viewBox="0 0 62 62" aria-hidden="true">{icon}</svg><h3>{e(a)}</h3><p>{e(b)}</p></li>' for icon, (a, b) in zip(GUIDE_ICONS, t['special'])),
             'real': e(t['real'][0]), 'real_text': e(t['real'][1]),
             'faq': '\n    '.join(f'<details{" open" if k == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for k, (q, a) in enumerate(t['faq'])),
-            'rows': str((len(where) + 1) // 2), 'menu': links('<li>', '</li>'), 'footlangs': links('', ''),
+            'rows': str((len(where) + 1) // 2), 'menu': links('<li>', '</li>'), 'footlangs': links('', ''), 'also': also_links(code, 'guide'),
             'figs': ''.join(f'<img src="/img/toys/{k}.webp" width="150" height="150" loading="lazy" alt="">' for k in ('penguin', 'unicorn', 'fox', 'heart', 'panda', 'whale', 'rocket')),
             'jsonld': script({'@context': 'https://schema.org', '@graph': graph}), 'css': css, 'js': js,
         }))
+    return where
+
+
+#: 4.0: the pages with boards: of the day, to print, hard. Who stands for each of them, there and in the links (also_links).
+PUZZLE_TOYS = {'guide': 'owl', 'daily': 'bee', 'print': 'panda', 'hard': 'whale'}
+
+
+def also_links(code, here=''):
+    """More to play: the guide, the board of the day, the sheets, the hard boards, as far as they speak this language."""
+    data = json.loads((SITE / 'puzzle-texts.json').read_text(encoding='utf-8'))
+    if code not in data['texts']:
+        return ''
+    t, where = data['texts'][code], {'guide': ('/' if code == 'en' else f'/{code}/') + 'guide/', **data['paths'][code]}
+    items = ''.join(f'<li><a href="{where[k]}"><img src="/img/toys/{PUZZLE_TOYS[k]}.webp" width="58" height="58" loading="lazy" alt=""><b>{html.escape(a)}</b><small>{html.escape(b)}</small></a></li>'
+                    for k, (a, b) in t['links'].items() if k != here)
+    return f'<div class="also"><h3>{html.escape(t["more"])}</h3><ul>{items}</ul></div>'
+
+
+def puzzle_pages(cfg, texts, css, js):
+    """4.0: /daily/, /printable/, /hard/ and the same in the other languages of site/puzzle-texts.json."""
+    data = json.loads((SITE / 'puzzle-texts.json').read_text(encoding='utf-8'))
+    boards = json.loads((SITE / 'puzzles.json').read_text(encoding='utf-8'))
+    first = json.loads((SITE / 'guide.json').read_text(encoding='utf-8'))['boards']['rule']
+    frame, base, e = (SITE / 'more.html').read_text(encoding='utf-8'), cfg['base'], html.escape
+    css += esbuild(SITE / 'guide.css') + esbuild(SITE / 'puzzles.css')
+    script_of = {'print': js + esbuild(SITE / 'guide.ts', '--bundle', '--format=iife'), 'daily': js + esbuild(SITE / 'daily.ts', '--bundle', '--format=iife')}
+    script_of['hard'] = script_of['print']
+    if any('</script' in x for x in script_of.values()):
+        fail('a script of the puzzle pages would close early')
+    arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg>'
+    save = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3h3v8h4.2L12 17.6 6.3 11h4.2zM5 19h14v2.6H5z"/></svg>'
+    put = lambda text, **v: re.sub(r'\{(\w+)\}', lambda m: str(v[m[1]]), text)
+    where = {}
+    for code, t in data['texts'].items():
+        lang, paths = cfg['languages'][code], data['paths'][code]
+        # every picture of a board, drawn in one go
+        want = [('play', first, t['print']['try'])] + [('answer', b, put(t['print']['board'], n=k + 1)) for k, b in enumerate(boards['print'])]
+        want += [(kind, b, put(t['hard']['board'], n=k + 1)) for kind in ('play', 'answer') for k, b in enumerate(boards['hard'])]
+        want += [(k, boards['show'], '') for k in ('paper', 'stage1', 'answer')]
+        svg = drawn([{'kind': k, 'b': b, 'arrow': t['arrow'], 'title': n} for k, b, n in want])
+        tried, sheets, svg = svg[0], svg[1:13], svg[13:]
+        hard, solved, stages = svg[:5], svg[5:10], svg[10:]
+        for kind, path in paths.items():
+            x, url = t[kind], base + path
+            where.setdefault(kind, {})[code] = path
+            alternates = '\n'.join([f'<link rel="alternate" hreflang="{cfg["languages"][c]["hreflang"]}" href="{base}{p[kind]}">' for c, p in data['paths'].items()] + [f'<link rel="alternate" hreflang="x-default" href="{base}{data["paths"]["en"][kind]}">'])
+            links = lambda a, z: ''.join(f'{a}<a href="{p[kind]}" hreflang="{cfg["languages"][c]["hreflang"]}" lang="{c}"{" aria-current=" + chr(34) + "page" + chr(34) if c == code else ""}>{e(texts[c]["name"])}</a>{z}' for c, p in data['paths'].items())
+            graph = [g for g in jsonld(cfg, texts[code], url, code)['@graph'] if g['@type'] in ('WebSite', ['VideoGame', 'WebApplication'], 'MobileApplication')]
+            page = {'@type': 'WebPage', '@id': url, 'url': url, 'name': x['title'], 'description': x['description'], 'inLanguage': lang['hreflang'], 'isPartOf': {'@id': base + '/#site'}, 'about': {'@id': base + '/play/#game'}}
+            graph += [page, {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Fletch', 'item': base + lang['path']}, {'@type': 'ListItem', 'position': 2, 'name': flat(x['h1'].replace('\n', ' ')), 'item': url}]}]
+            lead, main = '', ''
+            if kind == 'daily':
+                now = {'w': first['w'], 'h': first['h'], 'a': first['a']}  # the browser puts the board of its own date here
+                words = {'arrow': t['arrow'], 'arrows': t['arrows'], **{k: x[k] for k in ('perfect', 'one', 'many', 'share', 'copied', 'message', 'next', 'streak')}}
+                lead = (f'<div class="today"><h2 id="date">{e(x["today"])}</h2><span id="count"></span></div>{figure(tried, now, t, "bee").replace("bd", "bd wide", 1)}'
+                        f'<div class="result" id="result" hidden><b id="said"></b><p class="marks" id="marks"></p><p id="row" hidden></p><p id="next"></p><button type="button" id="share">{e(x["share"])}</button></div>'
+                        f'<script type="application/json" id="words">{script(words)}</script>')
+                main = (f'<section class="s1"><div class="trick"><div class="text"><h2>{e(x["yesterday"])}</h2><p class="sub" id="yesterday-date"></p><p>{e(t["numbers"])}</p></div><div class="answer" id="yesterday"></div></div></section>'
+                        f'<section class="s3"><div class="text"><h2>{e(x["days"])}</h2><p>{e(x["days_text"])}</p></div><div class="days"></div></section>'
+                        f'<section class="s5 big"><div class="trick"><div class="text"><h2>{e(x["big"])}</h2><p>{e(x["big_text"])}</p><a class="play" href="/play/?daily">{arrow}<span>{e(x["big_play"])}</span></a></div><img src="/img/day-big.webp" width="600" height="701" loading="lazy" alt=""></div></section>'
+                        f'<section class="s6 faq"><h2>{e(x["faq_title"])}</h2>' + ''.join(f'<details{" open" if k == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for k, (q, a) in enumerate(x['faq'])) + '</section>')
+                graph.append({'@type': 'FAQPage', '@id': url + '#faq', 'inLanguage': lang['hreflang'], 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in x['faq']]})
+            elif kind == 'print':
+                pdf = f'/print/fletch-{"arrow-puzzles-to-print" if code == "en" else "casse-tete-fleches-a-imprimer" if code == "fr" else "arrow-puzzles-" + code}.pdf'
+                if not (SITE / f'static{pdf}').exists():
+                    fail(f'site/static{pdf} is missing: python3 tools/site_print.py')
+                get = f'<a class="play" href="{pdf}" type="application/pdf">{save}<span>{e(x["pdf"])}</span></a>'
+                lead = get + f'<p class="small">{e(x["pdf_note"])}</p>'
+                how = ''.join(f'<li><div><span class="n">{k + 1}</span><h3>{e(a)}</h3><p>{e(b)}</p></div><div class="answer">{stages[k]}</div></li>' for k, (a, b) in enumerate(x['steps']))
+                level = lambda k: x['levels'][k // 2]
+                strip = ''.join(f'<li><a href="{pdf}#page={k + 2}"><img src="/img/print/{code}-{k + 1}.webp" width="620" height="877" loading="lazy" alt="{e(put(x["sheet"], a=2 * k + 1, b=2 * k + 2, level=level(k)))}">{2 * k + 1} + {2 * k + 2} · {e(level(k))}</a></li>' for k in range(6))
+                keys = ''.join(f'<li>{e(put(x["board"], n=k + 1))}{s}</li>' for k, s in enumerate(sheets))
+                main = (f'<section class="s1"><div class="text"><h2>{e(x["how"])}</h2></div><ul class="how">{how}</ul><p class="licence">{e(x["unique"])}</p></section>'
+                        f'<section class="s2"><div class="text"><h2>{e(x["inside"])}</h2></div><ul class="sheets">{strip}</ul>{get}</section>'
+                        f'<section class="s3"><div class="trick"><div class="text"><h2>{e(x["try"])}</h2><p>{e(x["try_text"])}</p></div>{figure(tried, first, t, "panda")}</div></section>'
+                        f'<section class="s4"><div class="text"><h2>{e(x["use"])}</h2></div><ul class="tips">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in x["uses"])}</ul><p class="licence">{e(x["licence"])}</p></section>'
+                        f'<section class="s6"><h2>{e(x["answers"])}</h2><p>{e(x["answers_text"])}</p><details class="show"><summary>{e(x["show"])}</summary><p>{e(t["numbers"])}</p><ul class="answers">{keys}</ul></details></section>')
+                graph.append({'@type': 'LearningResource', '@id': url + '#sheets', 'name': x['title'], 'description': x['description'], 'inLanguage': lang['hreflang'], 'learningResourceType': 'Worksheet', 'isAccessibleForFree': True, 'author': {'@type': 'Person', 'name': 'Marcio Mota'},
+                              'image': f'{base}/img/print/{code}-1.webp', 'encoding': {'@type': 'MediaObject', 'contentUrl': base + pdf, 'encodingFormat': 'application/pdf'}})
+            else:
+                rows = ''
+                for k, b in enumerate(boards['hard']):
+                    name, deep = put(x['board'], n=k + 1), max(a[2] for a in b['a'])
+                    text = (f'<div class="text"><h2>{e(name)}</h2><p class="sub">{e(put(t["arrows"], n=len(b["a"])))} · {e(put(t["rounds"], n=deep))}</p>'
+                            '</div>')
+                    key = f'<details class="show"><summary>{e(x["solution"])}</summary><p>{e(t["numbers"])}</p><div class="answer">{solved[k]}</div></details>'
+                    toy = ('whale', 'unicorn', 'rocket', 'fox', 'penguin')[k]
+                    rows += f'<section class="s{(1, 2, 3, 4, 1)[k]}"><div class="trick{" turn" if k % 2 else ""}">{text}{figure(hard[k], b, t, toy).replace("bd", "bd wide", 1)}{key}</div></section>'
+                guide = lang['path'] + 'guide/'
+                main = (rows + f'<section class="s2"><div class="text"><h2>{e(x["stuck"])}</h2></div><ul class="tips">{"".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in x["tips"])}</ul>'
+                        f'<div class="text" style="margin-top:64px"><h2>{e(x["other"])}</h2><p>{e(x["other_text"])}</p><p><a href="{guide}"><b>{e(x["other_link"])}</b></a></p></div></section>'
+                        f'<section class="s5"><div class="trick"><div class="text"><h2>{e(x["game"])}</h2><p>{e(x["game_text"])}</p><a class="play" href="/play/">{arrow}<span>{e(texts[code]["play"])}</span></a></div>'
+                        f'<div class="frame"><video muted loop playsinline preload="none" width="540" height="960" poster="/media/pure.webp" data-src="/media/pure.mp4" aria-hidden="true"></video></div></div></section>')
+            write(path.strip('/') + '/index.html', fill(frame, {
+                'lang': code, 'og': lang['og'], 'base': base, 'url': url, 'home': lang['path'], 'alternates': alternates, 'kind': {'daily': 'day', 'print': 'sheet', 'hard': 'tough'}[kind],
+                'store': e(cfg['store']), 'privacy': e(cfg['privacy']), 'contact': e(cfg['contact']), **{'t.' + k: e(flat(v)) for k, v in texts[code].items()},
+                'title': e(x['title']), 'description': e(x['description']), 'h1': '<br>'.join(e(v) for v in x['h1'].split('\n')), 'h1flat': e(x['h1'].replace('\n', ' ')), 'intro': e(x['intro']), 'end': e(x['end']),
+                'picture': f'/img/og-{kind}.jpg', 'lead': lead or f'<img src="/img/toys/{PUZZLE_TOYS[kind]}.webp" width="150" height="150" alt="" fetchpriority="high">', 'main': main, 'also': also_links(code, kind),
+                'rows': str((len(data['paths']) + 1) // 2), 'menu': links('<li>', '</li>'), 'footlangs': links('', ''),
+                'figs': ''.join(f'<img src="/img/toys/{k}.webp" width="150" height="150" loading="lazy" alt="">' for k in ('penguin', 'unicorn', 'fox', 'heart', 'panda', 'whale', 'rocket')),
+                'jsonld': script({'@context': 'https://schema.org', '@graph': graph}), 'css': css, 'js': script_of[kind],
+            }))
     return where
 
 
@@ -411,7 +507,7 @@ def card_pages(cfg):
     }))
 
 
-def small_files(cfg, guide):
+def small_files(cfg, families):
     base = cfg['base']
     prints = cfg['fingerprints']
     if not prints or any(not re.fullmatch(r'([0-9A-F]{2}:){31}[0-9A-F]{2}', p) for p in prints):
@@ -428,8 +524,9 @@ def small_files(cfg, guide):
     same = ''.join(f'<xhtml:link rel="alternate" hreflang="{l["hreflang"]}" href="{base}{l["path"]}"/>' for l in cfg['languages'].values())
     same += f'<xhtml:link rel="alternate" hreflang="x-default" href="{base}/"/>'
     urls = [f'<url><loc>{base}{l["path"]}</loc>{changed}{same}</url>' for l in cfg['languages'].values()]
-    tips = ''.join(f'<xhtml:link rel="alternate" hreflang="{cfg["languages"][c]["hreflang"]}" href="{base}{p}"/>' for c, p in guide.items())
-    urls += [f'<url><loc>{base}{p}</loc>{changed}{tips}</url>' for p in guide.values()]
+    for family in families:  # the guide, the board of the day, the sheets, the hard boards: each in its languages
+        tips = ''.join(f'<xhtml:link rel="alternate" hreflang="{cfg["languages"][c]["hreflang"]}" href="{base}{p}"/>' for c, p in family.items()) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{base}{family["en"]}"/>'
+        urls += [f'<url><loc>{base}{p}</loc>{changed}{tips}</url>' for p in family.values()]
     urls += [f'<url><loc>{base}/{n}/</loc>{changed}</url>' for n in ('play', 'press', 'made')]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
     # Search Console could not fetch the XML on github.io (Dec 2026): the same addresses as plain text, one per line
@@ -448,7 +545,7 @@ def report(cfg):
         print(f'{lang["path"]:<8} {page.stat().st_size / 1000:6.1f} kB, {size / 1000:5.1f} kB before anybody scrolls')
         if size > PAGE_LIMIT:
             fail(f'{lang["path"]} is heavier than {PAGE_LIMIT / 1000:.0f} kB')
-    for path in sorted(OUT.glob('**/guide/index.html')):
+    for path in sorted(p for p in OUT.glob('**/index.html') if '<body class="guide' in p.read_text(encoding='utf-8')):
         print(f'/{path.parent.relative_to(OUT)}/ {path.stat().st_size / 1000:6.1f} kB, {packed(path) / 1000:5.1f} kB to download')
     play = OUT / 'play/index.html'
     print(f'/play/   {play.stat().st_size / 1000:6.1f} kB, {packed(play) / 1000:5.1f} kB to download')
@@ -486,8 +583,9 @@ def main():
     landing(cfg, texts, css, js)
     play_page(cfg, texts, not opts.keep_game)
     guide = guide_pages(cfg, texts, css, js)
+    puzzles = puzzle_pages(cfg, texts, css, js)
     card_pages(cfg)
-    small_files(cfg, guide)
+    small_files(cfg, [guide, *puzzles.values()])
     report(cfg)
 
 

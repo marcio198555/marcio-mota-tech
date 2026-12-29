@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="%%lang%%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>%%title%%</title>
+<meta name="description" content="%%description%%">
+<link rel="canonical" href="%%url%%">
+%%alternates%%
+<meta name="theme-color" content="#3FB4E3">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/img/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fletch">
+<meta property="og:locale" content="%%og%%">
+<meta property="og:title" content="%%title%%">
+<meta property="og:description" content="%%description%%">
+<meta property="og:url" content="%%url%%">
+<meta property="og:image" content="%%base%%%%picture%%">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="%%h1flat%%">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/h-%%lang%%.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Head;font-weight:800;font-display:swap;src:url(/fonts/h-%%lang%%.woff2) format("woff2")}</style>
+<style>%%css%%</style>
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">%%jsonld%%</script>
+</head>
+<body class="guide %%kind%%">
+<div class="sky">
+  <header class="top">
+    <a class="brand" href="%%home%%"><img src="/play/assets/ui/logo.webp" width="120" height="50" alt="Fletch"></a>
+    <details class="langs" id="langs">
+      <summary aria-label="%%t.languages%%: %%t.name%%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>%%t.name%%</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <ul style="--rows:%%rows%%">%%menu%%</ul>
+    </details>
+  </header>
+  <div class="lead">
+    <h1>%%h1%%</h1>
+    <p>%%intro%%</p>
+    %%lead%%
+  </div>
+</div>
+<main>
+%%main%%
+  <section class="end">
+    <h2>%%end%%</h2>
+    <a class="play" href="/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><span>%%t.play%%</span></a>
+    <a class="app" href="%%store%%"><img src="/img/icon-192.png" width="48" height="48" loading="lazy" alt=""><span><b>%%t.app%%</b><small>%%t.app_note%%</small></span></a>
+    %%also%%
+    <p class="figs" aria-hidden="true">%%figs%%</p>
+  </section>
+</main>
+<footer>
+  <nav aria-label="%%t.languages%%">%%footlangs%%</nav>
+  <p>%%t.by%% <a href="%%privacy%%">%%t.privacy%%</a> <a href="mailto:%%contact%%">%%t.contact%%</a></p>
+</footer>
+<script>%%js%%</script>
+</body>
+</html>
