@@ -1,0 +1,4 @@
+45 C'est une rose ! arrows 5 of 21 film 12.2 work 1304 s
+42 C'est une tulipe ! arrows 13 of 31 film 28.3 work 3175 s
+60 C'est un tournesol ! arrows 10 of 47 film 42.9 work 5097 s
+fr-flower pictures 1372 45.7 s film, 5242 s work []

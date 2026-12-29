@@ -1,0 +1,4 @@
+34 C'est une pomme ! arrows 16 of 32 film 17.6 work 1725 s
+52 C'est une fraise ! arrows 8 of 43 film 31.5 work 3201 s
+48 C'est un ananas ! arrows 8 of 46 film 45.2 work 4776 s
+fr-fruit pictures 1441 48.0 s film, 4930 s work []

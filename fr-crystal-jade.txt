@@ -1,0 +1,4 @@
+13 ball, arrows 20 film 10.4 work 389 s
+11 ball, arrows 25 film 20.9 work 770 s
+12 ball, arrows 29 film 32.7 work 1202 s
+fr-crystal-jade pictures 1066 35.5 s film, 1249 s work []

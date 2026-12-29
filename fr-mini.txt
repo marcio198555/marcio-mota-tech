@@ -1,0 +1,4 @@
+3 C'est une coccinelle ! arrows 7 of 20 film 13.3 work 710 s
+17 C'est un poisson-clown ! arrows 5 of 21 film 25.3 work 1319 s
+47 C'est un bonhomme de neige ! arrows 6 of 37 film 38.0 work 2053 s
+fr-mini pictures 1223 40.8 s film, 2127 s work []
