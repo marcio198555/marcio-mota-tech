@@ -7,6 +7,7 @@ Montre dessinée à la craie, sans logo.
 |---|---|---|---|
 | C-BLACK SB03B100, Suisse | 130.00 CHF (prix de la page, `og:product:price:amount` 130.00 CHF), pas de promo affichée | https://www.swatch.com/fr-ch/c-black-sb03b100/SB03B100.html | officiel, 14.12.2026 et 29.12.2026 |
 | C-BLACK SB03B100, France | 150.00 € (`og:product:price:amount` 150.00 EUR), pas de promo affichée | https://www.swatch.com/fr-fr/c-black-sb03b100/SB03B100.html | officiel, 14.12.2026 et 29.12.2026 |
+| Matériau | page produit : « Biocéramique : une innovation unique pour un design audacieux et épuré… Craquez pour le noir ton sur ton. », lunette « SWATCH BIOCERAMIC », couleur du boîtier « Noir » | https://www.swatch.com/fr-fr/c-black-sb03b100/SB03B100.html (et fr-ch : « BIG BOLD BIOCERAMIC ») | officiel, lu le 29.12.2026 |
 | Taux BNS | « 1 EUR en CHF 0,9239 », 28.12.2026 | https://www.snb.ch/fr/srv/current_interest_exchange_rates | officiel, lu le 29.12.2026 |
 | Franchise-valeur | franchise si la valeur totale n'excède pas 150 francs par personne et par jour | https://www.bazg.admin.ch/fr/taxe-sur-la-valeur-ajoutee-franchise-valeur-a-150-francs | officiel (OFDF) |
 

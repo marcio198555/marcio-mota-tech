@@ -81,7 +81,7 @@
       block(ctx, t, S('s10'), S('s11'), () => {
         A.write(ctx, 'TVA suisse : 8,1 %', 540, 340, t, { size: 76, color: K.yellow, t0: S('s10'), dur: 0.5 });
         A.write(ctx, 'sur le prix sans la TVA française', 540, 440, t, { size: 62, t0: S('s10') + 0.5, dur: 0.5, maxWidth: 900 });
-        A.write(ctx, '615.17 × 8,1 %', 540, 600, t, { size: 104, font: 'CraieGras', t0: S('s10') + 0.3, dur: 0.6 });
+        A.write(ctx, '615.16 × 8,1 %', 540, 600, t, { size: 104, font: 'CraieGras', t0: S('s10') + 0.3, dur: 0.6 });
         A.line(ctx, 210, 690, 870, 692, t, { t0: S('s10') + 0.9, dur: 0.25 });
         A.write(ctx, '+ 49.83 CHF', 540, 830, t, { size: 124, font: 'CraieGras', color: K.red, t0: mid('s10', 0.5), dur: 0.5 });
       });

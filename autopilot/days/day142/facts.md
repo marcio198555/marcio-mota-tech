@@ -14,7 +14,7 @@ Téléphone dessiné à la craie, sans logo.
 
 ## Calculs (cours BNS du 28.12.2026 : 0,9239)
 - 799 × 0,9239 = 738,1961 → 738.20 CHF ; 738.20 − 699.00 = 39.20 CHF de plus en France (dit : « trente-neuf francs »).
-- TVA suisse sur la valeur sans la TVA française (OFDF) : 799 ÷ 1,20 = 665,83 € × 0,9239 = 615.17 CHF ; 8,1 % = 49.83 CHF (dit : « presque cinquante francs »).
+- TVA suisse sur la valeur sans la TVA française (OFDF) : 799 ÷ 1,20 = 665,83 € × 0,9239 = 615.16 CHF ; 8,1 % = 49.83 CHF (dit : « presque cinquante francs »).
 - 738.20 + 49.83 = 788.03 CHF, soit 89.03 CHF de plus qu'en Suisse (dit : « environ sept cent quatre-vingt-huit francs », « quatre-vingt-neuf francs de plus »). Sans détaxe.
 - s06 « un peu moins de nonante-trois centimes » : 0,9239, juste.
 

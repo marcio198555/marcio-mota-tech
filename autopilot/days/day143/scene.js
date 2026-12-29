@@ -108,7 +108,7 @@
         A.envelope(ctx, 480, 680, 1.1, t, { t0: mid('s13', 0.35), dur: 0.4 });
         A.write(ctx, 'Envoie-la', 540, 900, t, { size: 110, font: 'CraieGras', t0: mid('s13', 0.4), dur: 0.5 });
         A.write(ctx, 'à celui qui achète', 540, 1020, t, { size: 64, t0: mid('s13', 0.55), dur: 0.5, maxWidth: 940 });
-        A.write(ctx, 'tous ses cadeaux en France', 540, 1100, t, { size: 64, t0: mid('s13', 0.7), dur: 0.5, maxWidth: 940 });
+        A.write(ctx, 'tout en France', 540, 1100, t, { size: 64, t0: mid('s13', 0.7), dur: 0.5, maxWidth: 940 });
       });
       block(ctx, t, E('s13') + 0.25, END + 1, () => hook(ctx, t, -10));
       A.signature(ctx);
