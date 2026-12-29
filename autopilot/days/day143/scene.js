@@ -58,7 +58,7 @@
       });
       block(ctx, t, S('s06'), S('s07'), () => {
         A.write(ctx, 'Banque nationale suisse', 540, 400, t, { size: 66, color: K.yellow, t0: S('s06'), dur: 0.5 });
-        A.write(ctx, '11.12.2026', 540, 480, t, { size: 56, color: K.dim, t0: S('s06') + 0.4, dur: 0.3 });
+        A.write(ctx, '28.12.2026', 540, 480, t, { size: 56, color: K.dim, t0: S('s06') + 0.4, dur: 0.3 });
         A.write(ctx, '1 € = 0,9239 CHF', 540, 760, t, { size: 120, font: 'CraieGras', t0: mid('s06', 0.45), dur: 0.7 });
         A.write(ctx, 'un peu moins de 93 centimes', 540, 930, t, { size: 66, color: K.yellow, t0: mid('s06', 0.7), dur: 0.6 });
       });
