@@ -12,7 +12,7 @@ Basket dessinée à la craie, sans logo. Prix lus en direct le 16.12.2026 (Firec
 
 ## Calculs (cours BNS du 28.12.2026 : 0,9239)
 - 160 × 0,9239 = 147,824 → 147.82 CHF ; 190.00 − 147.82 = 42.18 CHF de moins en France (dit : « plus de quarante-deux francs », « quarante-deux francs ») ; 150 − 147.82 = 2.18 (dit : « à deux francs près »).
-- Sans la TVA française (si elle est sur le ticket) : 133,33 € = 123.18 CHF, encore plus loin de la limite.
+- Sans la TVA française (si elle est sur le ticket) : 133,33 € = 123.19 CHF, encore plus loin de la limite.
 - s06 : 0,9239 = « un peu moins de nonante-trois centimes ».
 
 ## Prudence
