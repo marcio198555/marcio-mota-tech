@@ -1,1243 +1,2495 @@
 {
-"film": ["egg-lion", "egg-panda", "egg-fox", "egg-penguin", "egg-bee", "egg-cat", "egg-sweet", "egg-rocket", "fr-lion", "fr-panda", "fr-fox", "fr-cat", "fr-penguin", "fr-bee", "pt-lion", "pt-panda", "pt-fox", "pt-penguin"],
-"videos": [
-{
-"id": "egg-lion",
-"kind": "guess",
-"style": "family",
-"ask": "Who's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 9,
-"hard": 0,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A lion"
-},
-{
-"level": 2,
-"hard": 1,
-"taps": 3,
-"gap": 0.68,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A frog",
-"from": 2.2
-},
-{
-"level": 16,
-"hard": 1,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "A unicorn",
-"from": 2.2
-}
-]
-},
-{
-"id": "egg-panda",
-"kind": "guess",
-"style": "family",
-"ask": "Who's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 4,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A teddy bear"
-},
-{
-"level": 18,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A panda",
-"from": 2.2
-},
-{
-"level": 19,
-"hard": 0,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "An octopus",
-"from": 2.2
-}
-]
-},
-{
-"id": "egg-fox",
-"kind": "guess",
-"style": "family",
-"ask": "Who's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 6,
-"hard": 0,
-"taps": 2,
-"gap": 0.7,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A fox"
-},
-{
-"level": 8,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A dolphin",
-"from": 2.2
-},
-{
-"level": 11,
-"hard": 1,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "An owl",
-"from": 2.2
-}
-]
-},
-{
-"id": "egg-penguin",
-"kind": "guess",
-"style": "family",
-"ask": "Who's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 12,
-"hard": 0,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A turtle"
-},
-{
-"level": 15,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A penguin",
-"from": 2.2
-},
-{
-"level": 10,
-"hard": 1,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "A dog",
-"from": 2.2
-}
-]
-},
-{
-"id": "egg-bee",
-"kind": "guess",
-"style": "family",
-"ask": "Who's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 5,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A koala"
-},
-{
-"level": 14,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A bee",
-"from": 2.2
-},
-{
-"level": 20,
-"hard": 0,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "A rabbit",
-"from": 2.2
-}
-]
-},
-{
-"id": "egg-cat",
-"kind": "guess",
-"style": "family",
-"ask": "Who's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 1,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A cat"
-},
-{
-"level": 13,
-"hard": 0,
-"taps": 3,
-"gap": 0.65,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A crab",
-"from": 2.2
-},
-{
-"level": 7,
-"hard": 1,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "A whale",
-"from": 2.2
-}
-]
-},
-{
-"id": "egg-sweet",
-"kind": "guess",
-"style": "family",
-"ask": "What's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 41,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A donut"
-},
-{
-"level": 57,
-"hard": 0,
-"taps": 5,
-"gap": 0.55,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A cupcake",
-"from": 2.2
-},
-{
-"level": 46,
-"hard": 0,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "An ice cream",
-"from": 2.2
-}
-]
-},
-{
-"id": "egg-rocket",
-"kind": "guess",
-"style": "family",
-"ask": "What's inside?",
-"bye": [
-"How many did",
-"you guess?"
-],
-"eggs": [
-{
-"level": 25,
-"hard": 0,
-"taps": 3,
-"gap": 0.65,
-"wait": 2.3,
-"label": "Easy",
-"color": "#8df27a",
-"name": "A car"
-},
-{
-"level": 49,
-"hard": 0,
-"taps": 5,
-"gap": 0.55,
-"wait": 2.3,
-"label": "Medium",
-"color": "#ffd23f",
-"name": "A rocket",
-"from": 2.2
-},
-{
-"level": 27,
-"hard": 0,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Hard",
-"color": "#ff8a70",
-"name": "A flying saucer",
-"from": 2.2
-}
-]
-},
-{
-"id": "crystal-ice",
-"kind": "crystal",
-"style": "pure",
-"ask": [
-"Free the crystal",
-"in 3D"
-],
-"bye": [
-"Try it,",
-"it's free!"
-],
-"eggs": [
-{
-"level": 1,
-"hard": 1,
-"gaps": [
-0.46,
-0.26
-],
-"day": false,
-"label": "Level 1",
-"sing": 2.6
-},
-{
-"level": 2,
-"hard": 1,
-"gaps": [
-0.36,
-0.2
-],
-"day": false,
-"label": "Level 2",
-"sing": 2.8,
-"from": 2.2
-},
-{
-"level": 3,
-"hard": 1,
-"gaps": [
-0.3,
-0.15
-],
-"day": false,
-"label": "Level 3",
-"sing": 4.6,
-"from": 2.2
-}
-]
-},
-{
-"id": "crystal-sea",
-"kind": "crystal",
-"style": "pure",
-"ask": [
-"Free the crystal",
-"in 3D"
-],
-"bye": [
-"Try it,",
-"it's free!"
-],
-"eggs": [
-{
-"level": 5,
-"hard": 1,
-"gaps": [
-0.46,
-0.26
-],
-"day": false,
-"label": "Level 1",
-"sing": 2.6
-},
-{
-"level": 7,
-"hard": 1,
-"gaps": [
-0.36,
-0.2
-],
-"day": false,
-"label": "Level 2",
-"sing": 2.8,
-"from": 2.2
-},
-{
-"level": 8,
-"hard": 1,
-"gaps": [
-0.3,
-0.15
-],
-"day": false,
-"label": "Level 3",
-"sing": 4.6,
-"from": 2.2
-}
-]
-},
-{
-"id": "crystal-jade",
-"kind": "crystal",
-"style": "pure",
-"ask": [
-"Free the crystal",
-"in 3D"
-],
-"bye": [
-"Try it,",
-"it's free!"
-],
-"eggs": [
-{
-"level": 13,
-"hard": 1,
-"gaps": [
-0.46,
-0.26
-],
-"day": false,
-"label": "Level 1",
-"sing": 2.6
-},
-{
-"level": 11,
-"hard": 1,
-"gaps": [
-0.36,
-0.2
-],
-"day": false,
-"label": "Level 2",
-"sing": 2.8,
-"from": 2.2
-},
-{
-"level": 12,
-"hard": 1,
-"gaps": [
-0.3,
-0.15
-],
-"day": false,
-"label": "Level 3",
-"sing": 4.6,
-"from": 2.2
-}
-]
-},
-{
-"id": "fr-lion",
-"kind": "guess",
-"style": "family",
-"ask": "Qui est dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 9,
-"hard": 0,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Un lion"
-},
-{
-"level": 2,
-"hard": 1,
-"taps": 3,
-"gap": 0.68,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Une grenouille",
-"from": 2.2
-},
-{
-"level": 16,
-"hard": 1,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Une licorne",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "fr-panda",
-"kind": "guess",
-"style": "family",
-"ask": "Qui est dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 4,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Un ours en peluche"
-},
-{
-"level": 18,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Un panda",
-"from": 2.2
-},
-{
-"level": 19,
-"hard": 0,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Une pieuvre",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "fr-fox",
-"kind": "guess",
-"style": "family",
-"ask": "Qui est dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 6,
-"hard": 0,
-"taps": 2,
-"gap": 0.7,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Un renard"
-},
-{
-"level": 8,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Un dauphin",
-"from": 2.2
-},
-{
-"level": 11,
-"hard": 1,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Un hibou",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "fr-penguin",
-"kind": "guess",
-"style": "family",
-"ask": "Qui est dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 12,
-"hard": 0,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Une tortue"
-},
-{
-"level": 15,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Un pingouin",
-"from": 2.2
-},
-{
-"level": 10,
-"hard": 1,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Un chien",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "fr-bee",
-"kind": "guess",
-"style": "family",
-"ask": "Qui est dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 5,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Un koala"
-},
-{
-"level": 14,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Une abeille",
-"from": 2.2
-},
-{
-"level": 20,
-"hard": 0,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Un lapin",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "fr-cat",
-"kind": "guess",
-"style": "family",
-"ask": "Qui est dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 1,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Un chat"
-},
-{
-"level": 13,
-"hard": 0,
-"taps": 3,
-"gap": 0.65,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Un crabe",
-"from": 2.2
-},
-{
-"level": 7,
-"hard": 1,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Une baleine",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "fr-sweet",
-"kind": "guess",
-"style": "family",
-"ask": "Qu'y a-t-il dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 41,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Un donut"
-},
-{
-"level": 57,
-"hard": 0,
-"taps": 5,
-"gap": 0.55,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Un cupcake",
-"from": 2.2
-},
-{
-"level": 46,
-"hard": 0,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Une glace",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "fr-rocket",
-"kind": "guess",
-"style": "family",
-"ask": "Qu'y a-t-il dedans ?",
-"bye": [
-"Combien de",
-"bonnes réponses ?"
-],
-"eggs": [
-{
-"level": 25,
-"hard": 0,
-"taps": 3,
-"gap": 0.65,
-"wait": 2.3,
-"label": "Facile",
-"color": "#8df27a",
-"name": "Une voiture"
-},
-{
-"level": 49,
-"hard": 0,
-"taps": 5,
-"gap": 0.55,
-"wait": 2.3,
-"label": "Moyen",
-"color": "#ffd23f",
-"name": "Une fusée",
-"from": 2.2
-},
-{
-"level": 27,
-"hard": 0,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difficile",
-"color": "#ff8a70",
-"name": "Une soucoupe volante",
-"from": 2.2
-}
-],
-"lang": "fr",
-"free": "Gratuit sur Google Play"
-},
-{
-"id": "pt-lion",
-"kind": "guess",
-"style": "family",
-"ask": "Quem está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 9,
-"hard": 0,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Um leão"
-},
-{
-"level": 2,
-"hard": 1,
-"taps": 3,
-"gap": 0.68,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Uma rã",
-"from": 2.2
-},
-{
-"level": 16,
-"hard": 1,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Um unicórnio",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-},
-{
-"id": "pt-panda",
-"kind": "guess",
-"style": "family",
-"ask": "Quem está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 4,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Um urso de peluche"
-},
-{
-"level": 18,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Um panda",
-"from": 2.2
-},
-{
-"level": 19,
-"hard": 0,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Um polvo",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-},
-{
-"id": "pt-fox",
-"kind": "guess",
-"style": "family",
-"ask": "Quem está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 6,
-"hard": 0,
-"taps": 2,
-"gap": 0.7,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Uma raposa"
-},
-{
-"level": 8,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Um golfinho",
-"from": 2.2
-},
-{
-"level": 11,
-"hard": 1,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Uma coruja",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-},
-{
-"id": "pt-penguin",
-"kind": "guess",
-"style": "family",
-"ask": "Quem está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 12,
-"hard": 0,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Uma tartaruga"
-},
-{
-"level": 15,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Um pinguim",
-"from": 2.2
-},
-{
-"level": 10,
-"hard": 1,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Um cão",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-},
-{
-"id": "pt-bee",
-"kind": "guess",
-"style": "family",
-"ask": "Quem está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 5,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Um coala"
-},
-{
-"level": 14,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Uma abelha",
-"from": 2.2
-},
-{
-"level": 20,
-"hard": 0,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Um coelho",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-},
-{
-"id": "pt-cat",
-"kind": "guess",
-"style": "family",
-"ask": "Quem está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 1,
-"hard": 1,
-"taps": 2,
-"gap": 0.75,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Um gato"
-},
-{
-"level": 13,
-"hard": 0,
-"taps": 3,
-"gap": 0.65,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Um caranguejo",
-"from": 2.2
-},
-{
-"level": 7,
-"hard": 1,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Uma baleia",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-},
-{
-"id": "pt-sweet",
-"kind": "guess",
-"style": "family",
-"ask": "O que está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 41,
-"hard": 0,
-"taps": 4,
-"gap": 0.6,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Um donut"
-},
-{
-"level": 57,
-"hard": 0,
-"taps": 5,
-"gap": 0.55,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Um cupcake",
-"from": 2.2
-},
-{
-"level": 46,
-"hard": 0,
-"taps": 6,
-"gap": 0.5,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Um gelado",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-},
-{
-"id": "pt-rocket",
-"kind": "guess",
-"style": "family",
-"ask": "O que está dentro?",
-"bye": [
-"Quantas",
-"acertaste?"
-],
-"eggs": [
-{
-"level": 25,
-"hard": 0,
-"taps": 3,
-"gap": 0.65,
-"wait": 2.3,
-"label": "Fácil",
-"color": "#8df27a",
-"name": "Um carro"
-},
-{
-"level": 49,
-"hard": 0,
-"taps": 5,
-"gap": 0.55,
-"wait": 2.3,
-"label": "Médio",
-"color": "#ffd23f",
-"name": "Um foguete",
-"from": 2.2
-},
-{
-"level": 27,
-"hard": 0,
-"taps": 5,
-"gap": 0.52,
-"wait": 2.3,
-"label": "Difícil",
-"color": "#ff8a70",
-"name": "Um disco voador",
-"from": 2.2
-}
-],
-"lang": "pt",
-"free": "Grátis no Google Play"
-}
-]
+ "film": [
+  "fr-fruit",
+  "fr-fruit2",
+  "fr-wheels",
+  "fr-sky",
+  "fr-sea",
+  "fr-feast",
+  "fr-flower",
+  "fr-plant",
+  "fr-gold",
+  "fr-home",
+  "fr-party",
+  "fr-mini",
+  "fr-crystal-ice",
+  "fr-crystal-sea",
+  "fr-crystal-jade",
+  "fr-sweet"
+ ],
+ "videos": [
+  {
+   "id": "egg-lion",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 9,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A lion"
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "taps": 3,
+     "gap": 0.68,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A frog",
+     "from": 2.2
+    },
+    {
+     "level": 16,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A unicorn",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-panda",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 4,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A teddy bear"
+    },
+    {
+     "level": 18,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A panda",
+     "from": 2.2
+    },
+    {
+     "level": 19,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "An octopus",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-fox",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 6,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.7,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A fox"
+    },
+    {
+     "level": 8,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A dolphin",
+     "from": 2.2
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "An owl",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-penguin",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 12,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A turtle"
+    },
+    {
+     "level": 15,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A penguin",
+     "from": 2.2
+    },
+    {
+     "level": 10,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A dog",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-bee",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A koala"
+    },
+    {
+     "level": 14,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A bee",
+     "from": 2.2
+    },
+    {
+     "level": 20,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A rabbit",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-cat",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A cat"
+    },
+    {
+     "level": 13,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A crab",
+     "from": 2.2
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A whale",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-sweet",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 41,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A donut"
+    },
+    {
+     "level": 57,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A cupcake",
+     "from": 2.2
+    },
+    {
+     "level": 46,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "An ice cream",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-rocket",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 25,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A car"
+    },
+    {
+     "level": 49,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A rocket",
+     "from": 2.2
+    },
+    {
+     "level": 27,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A flying saucer",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "crystal-ice",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Free the crystal",
+    "in 3D"
+   ],
+   "bye": [
+    "Try it,",
+    "it's free!"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Level 1",
+     "sing": 2.6
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Level 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 3,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Level 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "crystal-sea",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Free the crystal",
+    "in 3D"
+   ],
+   "bye": [
+    "Try it,",
+    "it's free!"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Level 1",
+     "sing": 2.6
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Level 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 8,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Level 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "crystal-jade",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Free the crystal",
+    "in 3D"
+   ],
+   "bye": [
+    "Try it,",
+    "it's free!"
+   ],
+   "eggs": [
+    {
+     "level": 13,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Level 1",
+     "sing": 2.6
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Level 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 12,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Level 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "fr-lion",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qui est dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 9,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un lion"
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "taps": 3,
+     "gap": 0.68,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Une grenouille",
+     "from": 2.2
+    },
+    {
+     "level": 16,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une licorne",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-panda",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qui est dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 4,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un ours en peluche"
+    },
+    {
+     "level": 18,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un panda",
+     "from": 2.2
+    },
+    {
+     "level": 19,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une pieuvre",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-fox",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qui est dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 6,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.7,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un renard"
+    },
+    {
+     "level": 8,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un dauphin",
+     "from": 2.2
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un hibou",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-penguin",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qui est dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 12,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Une tortue"
+    },
+    {
+     "level": 15,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un pingouin",
+     "from": 2.2
+    },
+    {
+     "level": 10,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un chien",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-bee",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qui est dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un koala"
+    },
+    {
+     "level": 14,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Une abeille",
+     "from": 2.2
+    },
+    {
+     "level": 20,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un lapin",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-cat",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qui est dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un chat"
+    },
+    {
+     "level": 13,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un crabe",
+     "from": 2.2
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une baleine",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-sweet",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 41,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un donut"
+    },
+    {
+     "level": 57,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un cupcake",
+     "from": 2.2
+    },
+    {
+     "level": 46,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une glace",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-rocket",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 25,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Une voiture"
+    },
+    {
+     "level": 49,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Une fusée",
+     "from": 2.2
+    },
+    {
+     "level": 27,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une soucoupe volante",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "pt-lion",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Quem está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 9,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Um leão"
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "taps": 3,
+     "gap": 0.68,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Uma rã",
+     "from": 2.2
+    },
+    {
+     "level": 16,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Um unicórnio",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "pt-panda",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Quem está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 4,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Um urso de peluche"
+    },
+    {
+     "level": 18,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Um panda",
+     "from": 2.2
+    },
+    {
+     "level": 19,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Um polvo",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "pt-fox",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Quem está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 6,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.7,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Uma raposa"
+    },
+    {
+     "level": 8,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Um golfinho",
+     "from": 2.2
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Uma coruja",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "pt-penguin",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Quem está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 12,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Uma tartaruga"
+    },
+    {
+     "level": 15,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Um pinguim",
+     "from": 2.2
+    },
+    {
+     "level": 10,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Um cão",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "pt-bee",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Quem está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Um coala"
+    },
+    {
+     "level": 14,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Uma abelha",
+     "from": 2.2
+    },
+    {
+     "level": 20,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Um coelho",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "pt-cat",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Quem está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Um gato"
+    },
+    {
+     "level": 13,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Um caranguejo",
+     "from": 2.2
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Uma baleia",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "pt-sweet",
+   "kind": "guess",
+   "style": "family",
+   "ask": "O que está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 41,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Um donut"
+    },
+    {
+     "level": 57,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Um cupcake",
+     "from": 2.2
+    },
+    {
+     "level": 46,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Um gelado",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "pt-rocket",
+   "kind": "guess",
+   "style": "family",
+   "ask": "O que está dentro?",
+   "bye": [
+    "Quantas",
+    "acertaste?"
+   ],
+   "eggs": [
+    {
+     "level": 25,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "Fácil",
+     "color": "#8df27a",
+     "name": "Um carro"
+    },
+    {
+     "level": 49,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.55,
+     "wait": 2.3,
+     "label": "Médio",
+     "color": "#ffd23f",
+     "name": "Um foguete",
+     "from": 2.2
+    },
+    {
+     "level": 27,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "Difícil",
+     "color": "#ff8a70",
+     "name": "Um disco voador",
+     "from": 2.2
+    }
+   ],
+   "lang": "pt",
+   "free": "Grátis no Google Play"
+  },
+  {
+   "id": "fr-fruit",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 34,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Une pomme"
+    },
+    {
+     "level": 52,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Une fraise",
+     "from": 2.2
+    },
+    {
+     "level": 48,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un ananas",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-fruit2",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 59,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Des cerises",
+     "told": "Ce sont des cerises !"
+    },
+    {
+     "level": 35,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un avocat",
+     "from": 2.2
+    },
+    {
+     "level": 55,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une tranche de pastèque",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-wheels",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 25,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Une voiture"
+    },
+    {
+     "level": 22,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un train à vapeur",
+     "from": 2.2
+    },
+    {
+     "level": 43,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un bus rouge",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-sky",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 27,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Une soucoupe volante"
+    },
+    {
+     "level": 61,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un avion",
+     "from": 2.2
+    },
+    {
+     "level": 49,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une fusée",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-sea",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 37,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un voilier"
+    },
+    {
+     "level": 30,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un coquillage",
+     "from": 2.2
+    },
+    {
+     "level": 39,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un paquebot",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-feast",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 28,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un burger"
+    },
+    {
+     "level": 24,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un gâteau d'anniversaire",
+     "from": 2.2
+    },
+    {
+     "level": 40,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un champignon",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-flower",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 45,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Une rose"
+    },
+    {
+     "level": 42,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Une tulipe",
+     "from": 2.2
+    },
+    {
+     "level": 60,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un tournesol",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-plant",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 26,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un palmier"
+    },
+    {
+     "level": 36,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un cactus",
+     "from": 2.2
+    },
+    {
+     "level": 58,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un trèfle à quatre feuilles",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-gold",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 23,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un trophée"
+    },
+    {
+     "level": 44,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un diamant",
+     "from": 2.2
+    },
+    {
+     "level": 50,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Une couronne",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-home",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 33,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un château"
+    },
+    {
+     "level": 51,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Une maison",
+     "from": 2.2
+    },
+    {
+     "level": 56,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un tracteur",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-party",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qu'y a-t-il dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 31,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Un cadeau"
+    },
+    {
+     "level": 32,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Une cloche",
+     "from": 2.2
+    },
+    {
+     "level": 38,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un cœur",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "fr-mini",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Qui est dedans ?",
+   "bye": [
+    "Combien de",
+    "bonnes réponses ?"
+   ],
+   "eggs": [
+    {
+     "level": 3,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Facile",
+     "color": "#8df27a",
+     "name": "Une coccinelle"
+    },
+    {
+     "level": 17,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Moyen",
+     "color": "#ffd23f",
+     "name": "Un poisson-clown",
+     "from": 2.2
+    },
+    {
+     "level": 47,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Difficile",
+     "color": "#ff8a70",
+     "name": "Un bonhomme de neige",
+     "from": 2.2
+    }
+   ],
+   "lang": "fr",
+   "free": "Gratuit sur Google Play"
+  },
+  {
+   "id": "egg-fruit",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 34,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "An apple"
+    },
+    {
+     "level": 52,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A strawberry",
+     "from": 2.2
+    },
+    {
+     "level": 48,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A pineapple",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-fruit2",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 59,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "Cherries",
+     "told": "They are cherries!"
+    },
+    {
+     "level": 35,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "An avocado",
+     "from": 2.2
+    },
+    {
+     "level": 55,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A slice of watermelon",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-wheels",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 25,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A car"
+    },
+    {
+     "level": 22,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A steam train",
+     "from": 2.2
+    },
+    {
+     "level": 43,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A red bus",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-sky",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 27,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A flying saucer"
+    },
+    {
+     "level": 61,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A plane",
+     "from": 2.2
+    },
+    {
+     "level": 49,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A rocket",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-sea",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 37,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A sailboat"
+    },
+    {
+     "level": 30,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A seashell",
+     "from": 2.2
+    },
+    {
+     "level": 39,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A cruise ship",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-feast",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 28,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A burger"
+    },
+    {
+     "level": 24,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A birthday cake",
+     "from": 2.2
+    },
+    {
+     "level": 40,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A mushroom",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-flower",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 45,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A rose"
+    },
+    {
+     "level": 42,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A tulip",
+     "from": 2.2
+    },
+    {
+     "level": 60,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A sunflower",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-plant",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 26,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A palm tree"
+    },
+    {
+     "level": 36,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A cactus",
+     "from": 2.2
+    },
+    {
+     "level": 58,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A four-leaf clover",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-gold",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 23,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A trophy"
+    },
+    {
+     "level": 44,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A diamond",
+     "from": 2.2
+    },
+    {
+     "level": 50,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A crown",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-home",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 33,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A castle"
+    },
+    {
+     "level": 51,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A house",
+     "from": 2.2
+    },
+    {
+     "level": 56,
+     "hard": 0,
+     "taps": 7,
+     "gap": 0.46,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A tractor",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-party",
+   "kind": "guess",
+   "style": "family",
+   "ask": "What's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 31,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A gift"
+    },
+    {
+     "level": 32,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.54,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A bell",
+     "from": 2.2
+    },
+    {
+     "level": 38,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A heart",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "egg-mini",
+   "kind": "guess",
+   "style": "family",
+   "ask": "Who's inside?",
+   "bye": [
+    "How many did",
+    "you guess?"
+   ],
+   "eggs": [
+    {
+     "level": 3,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.66,
+     "wait": 2.3,
+     "label": "Easy",
+     "color": "#8df27a",
+     "name": "A ladybug"
+    },
+    {
+     "level": 17,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "Medium",
+     "color": "#ffd23f",
+     "name": "A clownfish",
+     "from": 2.2
+    },
+    {
+     "level": 47,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "Hard",
+     "color": "#ff8a70",
+     "name": "A snowman",
+     "from": 2.2
+    }
+   ]
+  },
+  {
+   "id": "fr-crystal-ice",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Libère le cristal",
+    "en 3D"
+   ],
+   "bye": [
+    "Essaie,",
+    "c'est gratuit !"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Niveau 1",
+     "sing": 2.6
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Niveau 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 3,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Niveau 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ],
+   "lang": "fr"
+  },
+  {
+   "id": "fr-crystal-sea",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Libère le cristal",
+    "en 3D"
+   ],
+   "bye": [
+    "Essaie,",
+    "c'est gratuit !"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Niveau 1",
+     "sing": 2.6
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Niveau 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 8,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Niveau 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ],
+   "lang": "fr"
+  },
+  {
+   "id": "fr-crystal-jade",
+   "kind": "crystal",
+   "style": "pure",
+   "ask": [
+    "Libère le cristal",
+    "en 3D"
+   ],
+   "bye": [
+    "Essaie,",
+    "c'est gratuit !"
+   ],
+   "eggs": [
+    {
+     "level": 13,
+     "hard": 1,
+     "gaps": [
+      0.46,
+      0.26
+     ],
+     "day": false,
+     "label": "Niveau 1",
+     "sing": 2.6
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "gaps": [
+      0.36,
+      0.2
+     ],
+     "day": false,
+     "label": "Niveau 2",
+     "sing": 2.8,
+     "from": 2.2
+    },
+    {
+     "level": 12,
+     "hard": 1,
+     "gaps": [
+      0.3,
+      0.15
+     ],
+     "day": false,
+     "label": "Niveau 3",
+     "sing": 4.6,
+     "from": 2.2
+    }
+   ],
+   "lang": "fr"
+  }
+ ]
 }
