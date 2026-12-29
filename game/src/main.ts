@@ -504,7 +504,7 @@ class Game {
     keepLanguage(this.store); // 2.1: from a translated page of the site
     this.applySettings();
     if (adsMayWake(this.store.data)) this.native.startAds(); // 3.0: in silence; Google's question waits for a calm moment
-    new Web({ store: this.store, startAt: (n) => this.startAt(n) }).start(); // 2.1
+    new Web({ store: this.store, startAt: (n) => this.startAt(n), refit: () => this.ui.placeLand() }).start(); // 2.1
     window.fletchLink = (c: string) => void this.openLink(String(c)); // 2.1
     // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
     window.fletchOpen = (screen: string) => this.openFromOutside(screen);

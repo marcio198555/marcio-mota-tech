@@ -46,6 +46,60 @@
   }
 }
 
+/* 4.0: the colourful home has a gift in that corner: the pill stands under the title, and where a phone is too low for it
+   (ui.ts fitHome: fit1 and on, or lying on its side) its icon takes the corner of the gift */
+.w-app.under {
+  position: static;
+  width: auto;
+  height: 42px;
+  margin-top: 10px;
+  padding: 0 17px 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #15225c;
+  font-size: 15px;
+  box-shadow: 0 3px 0 rgba(21, 34, 92, 0.35), 0 10px 24px rgba(0, 0, 0, 0.24);
+}
+.w-app.under span {
+  display: inline;
+}
+.brand .w-app.under svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  color: #0b8a5c;
+  filter: none;
+  animation: none;
+}
+.w-app.corner,
+.w-app.lone {
+  width: 46px;
+  padding: 0;
+  justify-content: center;
+}
+.w-app.corner {
+  display: none;
+}
+.w-app.corner span,
+.w-app.lone span,
+.has-app.fit1 .w-app.under,
+.has-app.fit1 .home-gift {
+  display: none;
+}
+.has-app.fit1 .w-app.corner {
+  display: flex;
+}
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .w-app.under,
+  .has-app .home-gift {
+    display: none;
+  }
+  .has-app .w-app.corner {
+    display: flex;
+  }
+}
+
 /* ---- win dialog, Android: one card under the buttons, never over them ---- */
 .w-card {
   margin-top: 14px;

@@ -40,6 +40,16 @@ function standalone(): boolean {
   }
 }
 
+/** 4.0: shown inside the page of a game site (itch.io, Game Jolt): links open beside it, no home-screen tip. */
+const FRAMED: boolean = (() => {
+  try {
+    return window.top !== window;
+  } catch {
+    return true;
+  }
+})();
+const BESIDE = FRAMED ? ' target="_blank" rel="noopener"' : '';
+
 /** A real iPhone browser with "Add to Home Screen" in its share menu, not the browser inside another app. */
 const canAddToHome = (): boolean => /Safari\//.test(navigator.userAgent) && !/FBAN|FBAV|Instagram|Line\/|Snapchat|musical_ly|TikTok/i.test(navigator.userAgent);
 
@@ -171,6 +181,8 @@ export interface WebHost {
   store: Store;
   /** First visit from the icon on the home screen: go on from the level reached in the browser. */
   startAt(level: number): void;
+  /** 4.0: something was added to the home screen: measure again what has room on it. */
+  refit(): void;
 }
 
 const esc = (s: string): string =>
@@ -235,7 +247,16 @@ export class Web {
     const box = el.querySelector('.home');
     if (!box) return;
     if (this.device === 'android' && !box.querySelector('.w-app')) {
-      box.insertAdjacentHTML('afterbegin', `<a class="w-app" href="${this.appHref()}" aria-label="${esc(t('links.app.btn'))}">${ICONS.get}<span>${esc(t('links.app.btn'))}</span></a>`);
+      const link = (place: string) => `<a class="w-app${place}"${BESIDE} href="${this.appHref()}" aria-label="${esc(t('links.app.btn'))}">${ICONS.get}<span>${esc(t('links.app.btn'))}</span></a>`;
+      const brand = box.querySelector('.brand');
+      if (brand && box.querySelector('.home-gift')) {
+        // 4.0: the corner belongs to the gift (it lay on the button). The way to the app stands under the title; on a phone
+        // too low for it, its icon has the corner and the gift waits (css/web.css, ui.ts fitHome).
+        box.classList.add('has-app');
+        box.insertAdjacentHTML('afterbegin', link(' corner'));
+        brand.insertAdjacentHTML('beforeend', link(' under'));
+        this.h.refit();
+      } else box.insertAdjacentHTML('afterbegin', link(' lone')); // the plain home: its title is wide, so the icon alone
     }
     if (this.device === 'ios') this.iosHome(box);
   }
@@ -248,7 +269,7 @@ export class Web {
     const keep = APP_READY && this.level >= FIRST_TRANSFER ? `<small class="w-keep">${esc(t('links.app.keep', { n: Math.min(LAST_TRANSFER, this.level) }))}</small>` : '';
     el.insertAdjacentHTML(
       'beforeend',
-      `<a class="w-card" href="${this.appHref()}">${emblem(44)}<span><b>${esc(t('links.app.title'))}</b><small>${esc(t('links.app.text'))}</small>${keep}</span><i>${ICONS.get}</i></a>`,
+      `<a class="w-card"${BESIDE} href="${this.appHref()}">${emblem(44)}<span><b>${esc(t('links.app.title'))}</b><small>${esc(t('links.app.text'))}</small>${keep}</span><i>${ICONS.get}</i></a>`,
     );
   }
 
@@ -262,7 +283,7 @@ export class Web {
   // ---- iPhone: the home screen ----
 
   private iosHome(box: Element): void {
-    if (standalone()) return;
+    if (standalone() || FRAMED) return;
     // An icon added to the home screen opens the address of this moment, in a store of its own, separate
     // from Safari's: the level travels in the address (read by fromHomeScreen, ignored everywhere else).
     cleanAddress(this.level >= FIRST_TRANSFER ? '#lv=' + Math.min(LAST_TRANSFER, this.level) : '');
