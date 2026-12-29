@@ -1,0 +1,89 @@
+{
+ "duration": 63.135,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le téléphone Google Pixel dix. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "start": 0.12,
+   "end": 5.656,
+   "display": "Le Google Pixel 10. | Toi, tu l'achètes en Suisse. | Ton voisin, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même téléphone, même mémoire. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.756,
+   "end": 9.512,
+   "display": "Même téléphone, même mémoire. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et attention : à la fin, il y a encore la douane.",
+   "start": 9.612,
+   "end": 12.895,
+   "display": "Et attention : à la fin, | il y a encore la douane."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, il coûte six cent nonante-neuf francs, et en France, sept cent nonante-neuf euros.",
+   "start": 12.995,
+   "end": 18.297,
+   "display": "En Suisse, il coûte 699 francs, | et en France, 799 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Cours de la Banque nationale suisse : un peu moins de nonante-trois centimes.",
+   "start": 18.397,
+   "end": 24.621,
+   "display": "Bon. Un euro vaut moins qu'un franc. | Cours de la Banque nationale suisse : | un peu moins de 93 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc sept cent nonante-neuf euros, ça fait sept cent trente-huit francs et vingt centimes.",
+   "start": 24.721,
+   "end": 30.346,
+   "display": "Donc 799 euros, | ça fait 738.20 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Attends. La France est déjà plus chère. Trente-neuf francs de plus.",
+   "start": 30.446,
+   "end": 34.539,
+   "display": "Attends. | La France est déjà plus chère. | 39 francs de plus."
+  },
+  {
+   "id": "s09",
+   "text": "Et au-dessus de cent cinquante francs, la douane demande la té-vé-a suisse.",
+   "start": 34.639,
+   "end": 39.393,
+   "display": "Et au-dessus de 150 francs, | la douane demande la TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent, sur le prix sans la té-vé-a française. Encore presque cinquante francs suisses.",
+   "start": 39.493,
+   "end": 45.715,
+   "display": "8,1 %, sur le prix sans la TVA française. | Encore presque 50 francs suisses."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, environ sept cent quatre-vingt-huit francs. C'est quatre-vingt-neuf francs de plus qu'en Suisse !",
+   "start": 45.815,
+   "end": 51.867,
+   "display": "Résultat, environ 788 francs. | C'est 89 francs de plus qu'en Suisse !"
+  },
+  {
+   "id": "s12",
+   "text": "Prix du Google Store, sans les offres de fin d'année, sans livraison, au cours du vingt-huit décembre.",
+   "start": 51.967,
+   "end": 57.097,
+   "display": "Prix du Google Store, sans les offres de fin d'année, | sans livraison, au cours du 28 décembre."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui veut acheter son téléphone en France.",
+   "start": 57.197,
+   "end": 62.835,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui qui veut | acheter son téléphone en France."
+  }
+ ]
+}
