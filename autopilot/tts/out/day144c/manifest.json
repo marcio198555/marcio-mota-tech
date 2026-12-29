@@ -1,0 +1,15 @@
+{
+ "job": "day144c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Les Birkenstock Boston. Toi, tu les achètes en Suisse. Ton pote, lui, en France.",
+   "file": "s01.wav",
+   "duration": 7.2,
+   "rate": 24000
+  }
+ ],
+ "total": 7.2
+}
