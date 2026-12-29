@@ -953,3 +953,38 @@ footer .fine {
 .alsos .also h3 {
   font-size: clamp(30px, 7.6vw, 46px);
 }
+
+/* ---- around the New Year: the musical card ---- */
+.wishes {
+  position: relative;
+  display: block;
+  max-width: 760px;
+  margin: 34px auto calc(var(--round) + 34px);
+  overflow: hidden;
+  border: 8px solid #fff;
+  border-radius: 34px;
+  box-shadow: 0 20px 44px rgba(30, 30, 90, 0.26);
+  color: #fff;
+  text-decoration: none;
+}
+.wishes[hidden] {
+  display: none;
+}
+.wishes img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.wishes b {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 44px 16px 14px;
+  background: linear-gradient(rgba(21, 28, 92, 0), rgba(21, 28, 92, 0.92) 55%);
+  font: 800 clamp(23px, 6.2vw, 38px) / 1.1 var(--display);
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .wishes {
+    margin-inline: var(--side);
+  }
+}

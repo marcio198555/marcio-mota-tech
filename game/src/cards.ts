@@ -308,8 +308,8 @@ export function spells(name: string): boolean {
 }
 
 const SPACE = 2;
-/** Widest single line, widest line of two (cells), and the most cells of a board. */
-const ONE = 25;
+/** Widest single line (27: MAMAN and MAMMA stay whole), widest line of two (cells), and the most cells of a board. */
+const ONE = 27;
 const TWO = 26;
 const MOST = 152;
 

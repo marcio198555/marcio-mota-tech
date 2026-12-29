@@ -154,7 +154,7 @@ def site(browser):
     f.p.tap('#c-open')
     f.p.wait_for_selector('#c-row')
     f.p.wait_for_timeout(2500)
-    for path, step in (('/card/', '#c-send'), ('/card/newyear/fr/', '.c-lost'), ('/card/newyear/', '.c-lost')):
+    for path, step in (('/card/', '#maker #to'), ('/card/play/?card=new', '#c-send'), ('/card/newyear/fr/', '.c-lost'), ('/card/newyear/', '.c-lost')):
         f.p.goto(HOME + path)
         check(bool(f.p.wait_for_selector(step, timeout=15000)), f'{path} without a code')
     f.p.goto(f'{HOME}/card/play/?card={code}')

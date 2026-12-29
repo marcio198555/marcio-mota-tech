@@ -124,7 +124,7 @@ for (const n of NAMES) {
     same(validateLevel(level).filter((p) => !/hole|density|free/i.test(p)), [], n);
     const b = new Board(level);
     ok(b.freeArrows().length >= 2, 'more than one way to start');
-    ok(pic.w <= 26 && pic.h <= 31, `${n}: ${pic.w} x ${pic.h}`);
+    ok(pic.w <= 27 && pic.h <= 31, `${n}: ${pic.w} x ${pic.h}`);
     const covered = level.arrows.reduce((s, a) => s + a.cells.length, 0);
     bare = Math.max(bare, pic.count - covered);
     arrange(tune(INFO[occasion].song), k);

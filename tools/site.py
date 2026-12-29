@@ -31,6 +31,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -162,6 +163,7 @@ def landing(cfg, texts, css, js):
     suggest = esbuild(SITE / 'suggest.js')
     words30 = json.loads((SITE / 'words30.json').read_text(encoding='utf-8'))
     guide = json.loads((SITE / 'guide.json').read_text(encoding='utf-8'))['texts']
+    made = json.loads((SITE / 'maker-texts.json').read_text(encoding='utf-8'))  # the musical cards, shown around the New Year (page.ts)
     for world in WORLDS:
         if not (SITE / f'static/media/lands/{world}.webp').exists():
             fail(f'site/static/media/lands/{world}.webp is missing: tools/site_media.py makes it')
@@ -224,6 +226,7 @@ def landing(cfg, texts, css, js):
             'js': js,
             'guide': f'<p><a href="{lang["path"]}guide/">{html.escape(guide[code]["link"])}</a></p>' if code in guide else '',
             'also': f'<section class="alsos">{also_links(code)}</section>' if also_links(code) else '',
+            'wishes': (f'<a class="wishes" href="{made[code]["path"]}" hidden><img src="/img/cards/newyear.jpg" width="1200" height="630" loading="lazy" alt=""><b>{html.escape(made[code]["wish"])}</b></a>' if code in made else ''),
             'font': '',
             'preload': f'\n<link rel="preload" href="/fonts/h-{code}.woff2" as="font" type="font/woff2" crossorigin>\n<style>@font-face{{font-family:Head;font-weight:800;font-display:swap;src:url(/fonts/h-{code}.woff2) format("woff2")}}</style>',
         }
@@ -359,15 +362,17 @@ def guide_pages(cfg, texts, css, js):
 
 
 #: 4.0: the pages with boards: of the day, to print, hard. Who stands for each of them, there and in the links (also_links).
-PUZZLE_TOYS = {'guide': 'owl', 'daily': 'bee', 'print': 'panda', 'hard': 'whale'}
+PUZZLE_TOYS = {'card': 'gift', 'guide': 'owl', 'daily': 'bee', 'print': 'panda', 'hard': 'whale'}
 
 
 def also_links(code, here=''):
-    """More to play: the guide, the board of the day, the sheets, the hard boards, as far as they speak this language."""
+    """More to play: the musical card, the guide, the board of the day, the sheets, the hard boards, as far as they speak this language."""
     data = json.loads((SITE / 'puzzle-texts.json').read_text(encoding='utf-8'))
     if code not in data['texts']:
         return ''
     t, where = data['texts'][code], {'guide': ('/' if code == 'en' else f'/{code}/') + 'guide/', **data['paths'][code]}
+    card = json.loads((SITE / 'maker-texts.json').read_text(encoding='utf-8'))[code]
+    t['links'], where['card'] = {**t['links'], 'card': card['link']}, card['path']
     items = ''.join(f'<li><a href="{where[k]}"><img src="/img/toys/{PUZZLE_TOYS[k]}.webp" width="58" height="58" loading="lazy" alt=""><b>{html.escape(a)}</b><small>{html.escape(b)}</small></a></li>'
                     for k, (a, b) in t['links'].items() if k != here)
     return f'<div class="also"><h3>{html.escape(t["more"])}</h3><ul>{items}</ul></div>'
@@ -460,6 +465,58 @@ def puzzle_pages(cfg, texts, css, js):
     return where
 
 
+def maker_pages(cfg, texts, css, js):
+    """4.0: /musical-card/ and the same in the other languages of site/maker-texts.json: a name becomes a musical card."""
+    data = json.loads((SITE / 'maker-texts.json').read_text(encoding='utf-8'))
+    with tempfile.TemporaryDirectory() as tmp:
+        tool = Path(tmp) / 'cli.js'
+        subprocess.run([str(ESBUILD), str(SITE / 'maker-cli.ts'), '--bundle', '--platform=node', f'--outfile={tool}', '--log-level=error'], check=True)
+        words = json.loads(subprocess.run(['node', str(tool)], input=json.dumps(list(data)).encode(), stdout=subprocess.PIPE, check=True).stdout)
+    frame, base, e = (SITE / 'more.html').read_text(encoding='utf-8'), cfg['base'], html.escape
+    css += esbuild(SITE / 'guide.css') + esbuild(SITE / 'puzzles.css') + esbuild(SITE / 'maker.css')
+    code_js = js + esbuild(SITE / 'maker.ts', '--bundle', '--format=iife')
+    if '</script' in code_js:
+        fail('the script of the card page would close early')
+    send = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 20.6 21.8 12 3.2 3.4v6.5L14 12 3.2 14.1z"/></svg>'
+    for code, x in data.items():
+        lang, url = cfg['languages'][code], base + x['path']
+        alternates = '\n'.join([f'<link rel="alternate" hreflang="{cfg["languages"][c]["hreflang"]}" href="{base}{y["path"]}">' for c, y in data.items()] + [f'<link rel="alternate" hreflang="x-default" href="{base}{data["en"]["path"]}">'])
+        links = lambda a, z: ''.join(f'{a}<a href="{y["path"]}" hreflang="{cfg["languages"][c]["hreflang"]}" lang="{c}"{" aria-current=" + chr(34) + "page" + chr(34) if c == code else ""}>{e(texts[c]["name"])}</a>{z}' for c, y in data.items())
+        graph = [g for g in jsonld(cfg, texts[code], url, code)['@graph'] if g['@type'] in ('WebSite', ['VideoGame', 'WebApplication'], 'MobileApplication')]
+        graph += [{'@type': 'WebPage', '@id': url, 'url': url, 'name': x['title'], 'description': x['description'], 'inLanguage': lang['hreflang'], 'isPartOf': {'@id': base + '/#site'}, 'primaryImageOfPage': f'{base}/img/cards/birthday.jpg'},
+                  {'@type': 'WebApplication', '@id': url + '#maker', 'name': flat(x['h1'].replace('\n', ' ')), 'url': url, 'description': x['description'], 'inLanguage': lang['hreflang'], 'applicationCategory': 'MultimediaApplication', 'operatingSystem': 'Any', 'browserRequirements': 'JavaScript',
+                   'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'}, 'image': f'{base}/img/cards/newyear.jpg'},
+                  {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': 'Fletch', 'item': base + lang['path']}, {'@type': 'ListItem', 'position': 2, 'name': flat(x['h1'].replace('\n', ' ')), 'item': url}]},
+                  {'@type': 'FAQPage', '@id': url + '#faq', 'inLanguage': lang['hreflang'], 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in x['faq']]}]
+        say = {'lang': code, 'base': base, **words[code], **{k: x[k] for k in ('need', 'rude', 'copied', 'copy')}}
+        lead = (f'<form id="maker" autocomplete="off"><div class="stage"><div id="view"></div><img id="scene" src="/img/cards/newyear.jpg" width="1200" height="630" alt=""></div>'
+                f'<div class="occ">{"".join(f"<button type={chr(34)}button{chr(34)} data-o={chr(34)}{o}{chr(34)}>{e(a)}</button>" for o, (a, _) in x["cards"].items())}</div>'
+                f'<div class="two"><label>{e(x["to"])}<input id="to" type="text" maxlength="30" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" dir="auto"></label>'
+                f'<label>{e(x["by"])}<input id="by" type="text" maxlength="30" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" dir="auto"></label></div>'
+                f'<div id="toys" role="group" aria-label="{e(x["toy"])}"></div>'
+                f'<button class="play" type="submit">{send}<span>{e(x["whatsapp"])}</span></button><p id="said" role="status"></p>'
+                f'<div class="rest"><button type="button" id="other">{e(x["other"])}</button><button type="button" id="see">{e(x["see"])}</button></div><p class="free">{e(x["free"])}</p></form>'
+                f'<script type="application/json" id="words">{script(say)}</script>')
+        five = ''.join(f'<li><button type="button" data-o="{o}" data-up="1"><img src="/img/cards/{o}.jpg" width="1200" height="630" loading="lazy" alt=""><b>{e(a)}</b><span>{e(b)}</span></button></li>' for o, (a, b) in x['cards'].items())
+        main = (f'<section class="s1"><div class="trick"><div class="text"><h2>{e(x["got"])}</h2><p>{e(x["got_text"])}</p></div>'
+                f'<div class="frame"><video muted loop playsinline preload="none" width="540" height="960" poster="/media/card-{code}.webp" data-src="/media/card-{code}.mp4" aria-hidden="true"></video></div></div></section>'
+                f'<section class="s3"><div class="text"><h2>{e(x["five"])}</h2></div><ul class="five">{five}</ul></section>'
+                f'<section class="s6 faq"><h2>{e(x["faq_title"])}</h2>' + ''.join(f'<details{" open" if k == 0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for k, (q, a) in enumerate(x['faq'])) + '</section>')
+        for name in (f'media/card-{code}.webp', f'media/card-{code}.mp4'):
+            if not (SITE / 'static' / name).exists():
+                fail(f'site/static/{name} is missing (tools/film/card40.py)')
+        write(x['path'].strip('/') + '/index.html', fill(frame, {
+            'lang': code, 'og': lang['og'], 'base': base, 'url': url, 'home': lang['path'], 'alternates': alternates, 'kind': 'wish',
+            'store': e(cfg['store']), 'privacy': e(cfg['privacy']), 'contact': e(cfg['contact']), **{'t.' + k: e(flat(v)) for k, v in texts[code].items()},
+            'title': e(x['title']), 'description': e(x['description']), 'h1': '<br>'.join(e(v) for v in x['h1'].split('\n')), 'h1flat': e(x['h1'].replace('\n', ' ')), 'intro': e(x['intro']), 'end': e(x['end']),
+            'picture': '/img/cards/newyear.jpg', 'lead': lead, 'main': main, 'also': also_links(code, 'card'),
+            'rows': str((len(data) + 1) // 2), 'menu': links('<li>', '</li>'), 'footlangs': links('', ''),
+            'figs': ''.join(f'<img src="/img/toys/{k}.webp" width="150" height="150" loading="lazy" alt="">' for k in ('penguin', 'unicorn', 'fox', 'heart', 'panda', 'whale', 'rocket')),
+            'jsonld': script({'@context': 'https://schema.org', '@graph': graph}), 'css': css, 'js': code_js,
+        }))
+    return {code: x['path'] for code, x in data.items()}
+
+
 #: Occasions of the musical cards, as in game/src/cards.ts.
 CARD_OCCASIONS = ('birthday', 'newyear', 'thinking', 'thanks', 'luck')
 
@@ -500,11 +557,17 @@ def card_pages(cfg):
     if files < 8:
         fail('the page of the game names its files in another way now: see card_pages')
     write('card/play/index.html', head + '<style>' + body)
-    # /card/ alone: somebody wants to make one.
-    write('card/index.html', fill(template, {
-        'lang': 'en', 'dir': '', 'og': 'en_US', 'base': cfg['base'], 'occasion': 'birthday', 'empty': 'new', 'title': 'Fletch: send a musical card',
+    # /card/ alone (the address in the films): the page where a card is made, in the language of the visitor; for a language
+    # without such a page, the game itself makes the card.
+    made = {code: x['path'] for code, x in json.loads((SITE / 'maker-texts.json').read_text(encoding='utf-8')).items()}
+    page = fill(template, {
+        'lang': 'en', 'dir': '', 'og': 'en_US', 'base': cfg['base'], 'occasion': 'newyear', 'empty': 'new', 'title': 'Fletch: send a musical card',
         'description': 'A name in arrows, a song, a clay toy: make a card for a friend, free and without an account.', 'alt': html.escape(first['alt']), 'open': 'Make a card',
-    }))
+    })
+    page, n = re.subn(r"<script>location\.replace\(.*?</script>", lambda m: f"<script>(()=>{{const p={json.dumps(made, separators=(',', ':'))},l=(navigator.language||'en').slice(0,2);location.replace(p[l]||(l==='en'?p.en:'/card/play/?card=new'))}})()</script>", page)
+    if n != 1:
+        fail('site/card.html hands over in another way now: see card_pages')
+    write('card/index.html', page)
 
 
 def small_files(cfg, families):
@@ -584,8 +647,9 @@ def main():
     play_page(cfg, texts, not opts.keep_game)
     guide = guide_pages(cfg, texts, css, js)
     puzzles = puzzle_pages(cfg, texts, css, js)
+    maker = maker_pages(cfg, texts, css, js)
     card_pages(cfg)
-    small_files(cfg, [guide, *puzzles.values()])
+    small_files(cfg, [guide, *puzzles.values(), maker])
     report(cfg)
 
 

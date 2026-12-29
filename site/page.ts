@@ -16,6 +16,11 @@ if (here !== 'en') {
   }
 }
 
+// 4.0: the musical card stands on top of the page around the New Year.
+const wishes = document.querySelector<HTMLElement>('.wishes');
+const today = new Date();
+if (wishes && ((today.getMonth() === 11 && today.getDate() >= 15) || (today.getMonth() === 0 && today.getDate() <= 10))) wishes.hidden = false;
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
 const loops = [...document.querySelectorAll('video')];

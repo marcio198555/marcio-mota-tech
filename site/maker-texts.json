@@ -1,0 +1,440 @@
+{
+ "fr": {
+  "path": "/fr/carte-musicale/",
+  "title": "Carte de vœux musicale gratuite avec un prénom",
+  "description": "Écris un prénom : il devient une carte musicale en 3D, pour la nouvelle année ou un anniversaire. Gratuit, sans compte, à envoyer sur WhatsApp.",
+  "h1": "Carte musicale\navec un prénom",
+  "intro": "Écris le prénom de quelqu’un. Sur son téléphone, chaque flèche joue un bout de la chanson, puis un jouet en 3D dit ton message.",
+  "to": "Prénom de ton ami",
+  "by": "Ton prénom",
+  "toy": "Le jouet caché dans la carte",
+  "whatsapp": "Envoyer sur WhatsApp",
+  "other": "Autre appli",
+  "copy": "Copier le lien",
+  "copied": "Lien copié. Colle-le dans ton message.",
+  "see": "Voir la carte",
+  "need": "Écris d’abord un prénom.",
+  "rude": "Ce mot ne va pas sur une carte.",
+  "free": "Gratuit, sans compte, rien à installer.",
+  "got": "Ce que ton ami reçoit",
+  "got_text": "Un cadeau avec son prénom. Il l’ouvre, touche les flèches, et la chanson se joue sous ses doigts. À la fin, un jouet se réveille et dit ton message.",
+  "make": "Faire une carte",
+  "five": "Cinq cartes pour cinq moments",
+  "cards": {
+   "newyear": [
+    "Bonne année",
+    "Sur l’air de « Ce n’est qu’un au revoir », avec un feu d’artifice."
+   ],
+   "birthday": [
+    "Joyeux anniversaire",
+    "La chanson que tout le monde connaît, et un gâteau qui sourit."
+   ],
+   "thinking": [
+    "Je pense à toi",
+    "La berceuse de Brahms, tout en douceur."
+   ],
+   "thanks": [
+    "Merci",
+    "L’« Hymne à la joie » de Beethoven."
+   ],
+   "luck": [
+    "Bonne chance",
+    "« When the Saints », pour donner du courage."
+   ]
+  },
+  "faq_title": "Bon à savoir",
+  "faq": [
+   [
+    "C’est vraiment gratuit ?",
+    "Oui. Pas de compte, pas d’abonnement, et pas de publicité sur la carte."
+   ],
+   [
+    "Mon ami doit-il installer quelque chose ?",
+    "Non. La carte s’ouvre dans le navigateur, sur téléphone ou sur ordinateur."
+   ],
+   [
+    "Comment l’envoyer ?",
+    "Touche « Envoyer sur WhatsApp » : le message et le lien sont déjà écrits, tu choisis la personne. Avec « Autre appli », tu peux aussi l’envoyer par SMS ou par e-mail."
+   ],
+   [
+    "Quels prénoms vont ?",
+    "Jusqu’à douze lettres, avec ou sans accents. En japonais ou en arabe, les flèches dessinent un signe et le prénom s’écrit à côté."
+   ],
+   [
+    "Où va le prénom que j’écris ?",
+    "Il reste dans le lien, sous forme de code. Nous n’enregistrons rien."
+   ]
+  ],
+  "end": "Et si tu jouais aussi ?",
+  "link": [
+   "Carte musicale",
+   "Avec un prénom, gratuit"
+  ],
+  "wish": "Envoie tes vœux en musique"
+ },
+ "en": {
+  "path": "/musical-card/",
+  "title": "Free Musical Card with a Name: New Year, Birthday",
+  "description": "Type a name and it becomes a 3D musical card for New Year or a birthday. Free, no sign-up, nothing to install. Send it on WhatsApp.",
+  "h1": "A musical card\nwith their name",
+  "intro": "Type a friend’s name. On their phone, every arrow plays a bit of the song, and a 3D toy says your wish at the end.",
+  "to": "Your friend’s name",
+  "by": "Your name",
+  "toy": "The toy inside the card",
+  "whatsapp": "Send on WhatsApp",
+  "other": "Another app",
+  "copy": "Copy the link",
+  "copied": "Link copied. Paste it into your message.",
+  "see": "See the card",
+  "need": "Type a name first.",
+  "rude": "That word does not go on a card.",
+  "free": "Free, no account, nothing to install.",
+  "got": "What your friend gets",
+  "got_text": "A present with their name on it. They open it, tap the arrows, and the song plays under their fingers. At the end a toy wakes up and says your wish.",
+  "make": "Make a card",
+  "five": "Five cards for five moments",
+  "cards": {
+   "newyear": [
+    "Happy New Year",
+    "To the tune of “Auld Lang Syne”, with fireworks."
+   ],
+   "birthday": [
+    "Happy Birthday",
+    "The song everyone knows, and a cake that smiles."
+   ],
+   "thinking": [
+    "Thinking of you",
+    "Brahms’ lullaby, soft and slow."
+   ],
+   "thanks": [
+    "Thank you",
+    "Beethoven’s “Ode to Joy”."
+   ],
+   "luck": [
+    "Good luck",
+    "“When the Saints Go Marching In”, for courage."
+   ]
+  },
+  "faq_title": "Good to know",
+  "faq": [
+   [
+    "Is it really free?",
+    "Yes. No account, no subscription, and no ads on the card."
+   ],
+   [
+    "Does my friend have to install anything?",
+    "No. The card opens in the browser, on a phone or a computer."
+   ],
+   [
+    "How do I send it?",
+    "Tap “Send on WhatsApp”: the message and the link are already written, you pick the person. With “Another app” you can also send it by text message or e-mail."
+   ],
+   [
+    "Which names work?",
+    "Up to twelve letters, with or without accents. In Japanese or Arabic the arrows draw a sign and the name is written next to it."
+   ],
+   [
+    "Where does the name go?",
+    "It stays in the link, as a code. We store nothing."
+   ]
+  ],
+  "end": "Fancy a game too?",
+  "link": [
+   "Musical card",
+   "With a name, free"
+  ],
+  "wish": "Send your wishes as a song"
+ },
+ "pt": {
+  "path": "/pt/cartao-musical/",
+  "title": "Cartão musical grátis com um nome: Ano Novo",
+  "description": "Escreve um nome e ele transforma-se num cartão musical em 3D, para o Ano Novo ou um aniversário. Grátis e sem registo, envia pelo WhatsApp.",
+  "h1": "Cartão musical\ncom um nome",
+  "intro": "Escreve o nome de alguém. No telemóvel dessa pessoa, cada seta toca um bocadinho da música e, no fim, um brinquedo em 3D diz a tua mensagem.",
+  "to": "Nome do teu amigo",
+  "by": "O teu nome",
+  "toy": "O brinquedo dentro do cartão",
+  "whatsapp": "Enviar pelo WhatsApp",
+  "other": "Outra app",
+  "copy": "Copiar o link",
+  "copied": "Link copiado. Cola-o na tua mensagem.",
+  "see": "Ver o cartão",
+  "need": "Escreve primeiro um nome.",
+  "rude": "Essa palavra não fica bem num cartão.",
+  "free": "Grátis, sem conta, nada para instalar.",
+  "got": "O que o teu amigo recebe",
+  "got_text": "Um presente com o nome dele. Abre-o, toca nas setas e a música soa debaixo dos dedos. No fim, um brinquedo acorda e diz a tua mensagem.",
+  "make": "Fazer um cartão",
+  "five": "Cinco cartões para cinco momentos",
+  "cards": {
+   "newyear": [
+    "Feliz Ano Novo",
+    "Ao som de «Auld Lang Syne», com fogo de artifício."
+   ],
+   "birthday": [
+    "Parabéns",
+    "A canção que toda a gente conhece, e um bolo que sorri."
+   ],
+   "thinking": [
+    "A pensar em ti",
+    "A canção de embalar de Brahms, devagarinho."
+   ],
+   "thanks": [
+    "Obrigado",
+    "O «Hino da Alegria» de Beethoven."
+   ],
+   "luck": [
+    "Boa sorte",
+    "«When the Saints», para dar coragem."
+   ]
+  },
+  "faq_title": "Bom saber",
+  "faq": [
+   [
+    "É mesmo grátis?",
+    "Sim. Sem conta, sem assinatura e sem publicidade no cartão."
+   ],
+   [
+    "O meu amigo tem de instalar alguma coisa?",
+    "Não. O cartão abre-se no navegador, no telemóvel ou no computador."
+   ],
+   [
+    "Como o envio?",
+    "Toca em «Enviar pelo WhatsApp»: a mensagem e o link já estão escritos, só escolhes a pessoa. Com «Outra app» também podes enviá-lo por SMS ou e-mail."
+   ],
+   [
+    "Que nomes servem?",
+    "Até doze letras, com ou sem acentos. Em japonês ou árabe, as setas desenham um sinal e o nome fica escrito ao lado."
+   ],
+   [
+    "Para onde vai o nome que escrevo?",
+    "Fica no link, em forma de código. Não guardamos nada."
+   ]
+  ],
+  "end": "E se jogasses também?",
+  "link": [
+   "Cartão musical",
+   "Com um nome, grátis"
+  ],
+  "wish": "Envia os teus votos em música"
+ },
+ "es": {
+  "path": "/es/tarjeta-musical/",
+  "title": "Tarjeta musical gratis con un nombre: Año Nuevo",
+  "description": "Escribe un nombre y se convierte en una tarjeta musical en 3D, para Año Nuevo o un cumpleaños. Gratis, sin registro. Envíala por WhatsApp.",
+  "h1": "Tarjeta musical\ncon un nombre",
+  "intro": "Escribe el nombre de alguien. En su móvil, cada flecha toca un trocito de la canción y, al final, un juguete en 3D dice tu mensaje.",
+  "to": "Nombre de tu amigo",
+  "by": "Tu nombre",
+  "toy": "El juguete dentro de la tarjeta",
+  "whatsapp": "Enviar por WhatsApp",
+  "other": "Otra app",
+  "copy": "Copiar el enlace",
+  "copied": "Enlace copiado. Pégalo en tu mensaje.",
+  "see": "Ver la tarjeta",
+  "need": "Escribe primero un nombre.",
+  "rude": "Esa palabra no va en una tarjeta.",
+  "free": "Gratis, sin cuenta, nada que instalar.",
+  "got": "Lo que recibe tu amigo",
+  "got_text": "Un regalo con su nombre. Lo abre, toca las flechas y la canción suena bajo sus dedos. Al final, un juguete se despierta y dice tu mensaje.",
+  "make": "Hacer una tarjeta",
+  "five": "Cinco tarjetas para cinco momentos",
+  "cards": {
+   "newyear": [
+    "Feliz Año Nuevo",
+    "Con la melodía de «Auld Lang Syne» y fuegos artificiales."
+   ],
+   "birthday": [
+    "Feliz cumpleaños",
+    "La canción que todos conocen, y una tarta que sonríe."
+   ],
+   "thinking": [
+    "Pienso en ti",
+    "La nana de Brahms, muy suave."
+   ],
+   "thanks": [
+    "Gracias",
+    "El «Himno a la alegría» de Beethoven."
+   ],
+   "luck": [
+    "Buena suerte",
+    "«When the Saints», para dar ánimo."
+   ]
+  },
+  "faq_title": "Conviene saber",
+  "faq": [
+   [
+    "¿De verdad es gratis?",
+    "Sí. Sin cuenta, sin suscripción y sin anuncios en la tarjeta."
+   ],
+   [
+    "¿Mi amigo tiene que instalar algo?",
+    "No. La tarjeta se abre en el navegador, en el móvil o en el ordenador."
+   ],
+   [
+    "¿Cómo la envío?",
+    "Toca «Enviar por WhatsApp»: el mensaje y el enlace ya están escritos, solo eliges a la persona. Con «Otra app» también puedes enviarla por SMS o correo."
+   ],
+   [
+    "¿Qué nombres sirven?",
+    "Hasta doce letras, con o sin acentos. En japonés o en árabe, las flechas dibujan un signo y el nombre se escribe al lado."
+   ],
+   [
+    "¿Adónde va el nombre que escribo?",
+    "Se queda en el enlace, en forma de código. No guardamos nada."
+   ]
+  ],
+  "end": "¿Y si juegas tú también?",
+  "link": [
+   "Tarjeta musical",
+   "Con un nombre, gratis"
+  ],
+  "wish": "Envía tus deseos con música"
+ },
+ "de": {
+  "path": "/de/musikkarte/",
+  "title": "Musikkarte mit Namen, gratis: Neujahr, Geburtstag",
+  "description": "Schreib einen Namen, und er wird zur 3D-Musikkarte für Neujahr oder den Geburtstag. Gratis, ohne Anmeldung, direkt per WhatsApp verschicken.",
+  "h1": "Musikkarte\nmit Namen",
+  "intro": "Schreib einen Namen. Auf dem Handy deines Freundes spielt jeder Pfeil ein Stück vom Lied, und am Ende sagt ein 3D-Spielzeug deinen Wunsch.",
+  "to": "Name deines Freundes",
+  "by": "Dein Name",
+  "toy": "Das Spielzeug in der Karte",
+  "whatsapp": "Per WhatsApp senden",
+  "other": "Andere App",
+  "copy": "Link kopieren",
+  "copied": "Link kopiert. Füg ihn in deine Nachricht ein.",
+  "see": "Karte ansehen",
+  "need": "Schreib zuerst einen Namen.",
+  "rude": "Dieses Wort passt nicht auf eine Karte.",
+  "free": "Gratis, ohne Konto, nichts zu installieren.",
+  "got": "Das bekommt dein Freund",
+  "got_text": "Ein Geschenk mit seinem Namen. Er packt es aus, tippt auf die Pfeile, und das Lied erklingt unter seinen Fingern. Am Ende wacht ein Spielzeug auf und sagt deinen Wunsch.",
+  "make": "Karte machen",
+  "five": "Fünf Karten für fünf Momente",
+  "cards": {
+   "newyear": [
+    "Frohes neues Jahr",
+    "Zur Melodie von „Auld Lang Syne“, mit Feuerwerk."
+   ],
+   "birthday": [
+    "Alles Gute zum Geburtstag",
+    "Das Lied, das alle kennen, und eine Torte, die lächelt."
+   ],
+   "thinking": [
+    "Ich denk an dich",
+    "Das Wiegenlied von Brahms, ganz sanft."
+   ],
+   "thanks": [
+    "Danke",
+    "Beethovens „Ode an die Freude“."
+   ],
+   "luck": [
+    "Viel Glück",
+    "„When the Saints“, das macht Mut."
+   ]
+  },
+  "faq_title": "Gut zu wissen",
+  "faq": [
+   [
+    "Ist das wirklich gratis?",
+    "Ja. Kein Konto, kein Abo und keine Werbung auf der Karte."
+   ],
+   [
+    "Muss mein Freund etwas installieren?",
+    "Nein. Die Karte öffnet sich im Browser, auf dem Handy oder am Computer."
+   ],
+   [
+    "Wie verschicke ich sie?",
+    "Tippe auf „Per WhatsApp senden“: Nachricht und Link sind schon geschrieben, du wählst nur die Person. Mit „Andere App“ geht es auch per SMS oder E-Mail."
+   ],
+   [
+    "Welche Namen gehen?",
+    "Bis zu zwölf Buchstaben, mit oder ohne Akzente. Auf Japanisch oder Arabisch zeichnen die Pfeile ein Zeichen, und der Name steht daneben."
+   ],
+   [
+    "Wohin geht der Name, den ich schreibe?",
+    "Er bleibt als Code im Link. Wir speichern nichts."
+   ]
+  ],
+  "end": "Lust, selbst zu spielen?",
+  "link": [
+   "Musikkarte",
+   "Mit Namen, gratis"
+  ],
+  "wish": "Schick deine Wünsche als Lied"
+ },
+ "it": {
+  "path": "/it/biglietto-musicale/",
+  "title": "Biglietto di auguri musicale gratis con un nome",
+  "description": "Scrivi un nome: diventa un biglietto musicale in 3D per Capodanno o un compleanno. Gratis, senza registrazione, da inviare su WhatsApp.",
+  "h1": "Biglietto musicale\ncon un nome",
+  "intro": "Scrivi il nome di qualcuno. Sul suo telefono ogni freccia suona un pezzetto della canzone e alla fine un giocattolo in 3D dice il tuo messaggio.",
+  "to": "Nome del tuo amico",
+  "by": "Il tuo nome",
+  "toy": "Il giocattolo nel biglietto",
+  "whatsapp": "Invia su WhatsApp",
+  "other": "Altra app",
+  "copy": "Copia il link",
+  "copied": "Link copiato. Incollalo nel tuo messaggio.",
+  "see": "Guarda il biglietto",
+  "need": "Scrivi prima un nome.",
+  "rude": "Questa parola non va su un biglietto.",
+  "free": "Gratis, senza account, niente da installare.",
+  "got": "Cosa riceve il tuo amico",
+  "got_text": "Un regalo con il suo nome. Lo apre, tocca le frecce e la canzone suona sotto le sue dita. Alla fine un giocattolo si sveglia e dice il tuo messaggio.",
+  "make": "Fai un biglietto",
+  "five": "Cinque biglietti per cinque momenti",
+  "cards": {
+   "newyear": [
+    "Buon anno",
+    "Sulle note di «Auld Lang Syne», con i fuochi d’artificio."
+   ],
+   "birthday": [
+    "Buon compleanno",
+    "La canzone che tutti conoscono, e una torta che sorride."
+   ],
+   "thinking": [
+    "Ti penso",
+    "La ninna nanna di Brahms, piano piano."
+   ],
+   "thanks": [
+    "Grazie",
+    "L’«Inno alla gioia» di Beethoven."
+   ],
+   "luck": [
+    "Buona fortuna",
+    "«When the Saints», per dare coraggio."
+   ]
+  },
+  "faq_title": "Buono a sapersi",
+  "faq": [
+   [
+    "È davvero gratis?",
+    "Sì. Niente account, niente abbonamento e niente pubblicità sul biglietto."
+   ],
+   [
+    "Il mio amico deve installare qualcosa?",
+    "No. Il biglietto si apre nel browser, sul telefono o sul computer."
+   ],
+   [
+    "Come lo invio?",
+    "Tocca «Invia su WhatsApp»: messaggio e link sono già scritti, scegli solo la persona. Con «Altra app» puoi inviarlo anche per SMS o e-mail."
+   ],
+   [
+    "Quali nomi vanno bene?",
+    "Fino a dodici lettere, con o senza accenti. In giapponese o in arabo le frecce disegnano un segno e il nome è scritto accanto."
+   ],
+   [
+    "Dove finisce il nome che scrivo?",
+    "Resta nel link, sotto forma di codice. Non salviamo nulla."
+   ]
+  ],
+  "end": "E se giocassi anche tu?",
+  "link": [
+   "Biglietto musicale",
+   "Con un nome, gratis"
+  ],
+  "wish": "Manda i tuoi auguri in musica"
+ }
+}

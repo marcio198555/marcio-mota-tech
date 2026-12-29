@@ -1,0 +1,225 @@
+/* 4.0: the page where a musical card is made (maker_pages in tools/site.py), on top of guide.css and puzzles.css */
+.wish .lead {
+  padding-bottom: 34px;
+}
+.wish .lead h1 {
+  font-size: clamp(36px, 10vw, 72px);
+}
+#maker {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 520px);
+  margin: 26px auto 0;
+  padding: 14px;
+  border-radius: 34px;
+  background: #fff;
+  box-shadow: 0 24px 54px rgba(20, 60, 110, 0.28);
+  color: var(--ink);
+  text-align: start;
+  scroll-margin-top: 12px;
+}
+.stage {
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(#151c5c, #3a2f86);
+}
+#view {
+  height: clamp(168px, 46vw, 230px);
+  padding: 16px 14px 10px;
+}
+#view svg {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#view rect {
+  fill: #0e1444;
+  transition: fill 0.25s;
+}
+#view rect.on {
+  fill: var(--c);
+}
+#view g {
+  fill: #fff8ea;
+  stroke: none;
+  transition: transform 0.32s cubic-bezier(0.5, 0, 0.9, 0.5), opacity 0.32s;
+}
+#view g path:first-child {
+  fill: none;
+  stroke: #fff8ea;
+  stroke-width: 2.6;
+}
+#view g.go {
+  transform: translate(var(--x), var(--y));
+  opacity: 0;
+}
+/* (the pictures of the other pages in .lead and in the sections have frames and places of their own) */
+.wish .lead #maker img,
+.wish main .five img {
+  position: static;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.wish .lead #scene {
+  aspect-ratio: 1200 / 372;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.wish .lead #maker #toys img {
+  max-width: 58px;
+  margin: 0 auto;
+}
+.occ {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.occ button,
+#toys button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 9px 8px;
+  border: 3px solid transparent;
+  border-radius: 17px;
+  background: #eaf1fb;
+  color: var(--ink);
+  font: 700 15px/1.15 var(--text);
+  cursor: pointer;
+}
+.occ button[aria-pressed='true'],
+#toys button[aria-pressed='true'] {
+  border-color: #e39a12;
+  background: #fff3cf;
+}
+#maker label {
+  display: grid;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 700;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 10px;
+}
+#maker input {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 16px;
+  border: 3px solid #c9d8ee;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 20px/1.2 var(--text);
+}
+#maker input:focus {
+  border-color: #1273c4;
+  outline: 0;
+}
+#toys {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+#toys button {
+  padding: 3px;
+}
+#maker .play {
+  justify-content: center;
+  width: 100%;
+  margin: 4px 0 0;
+  padding-inline: 12px;
+  border: 0;
+  font-size: clamp(21px, 6vw, 27px);
+  cursor: pointer;
+}
+#maker .rest {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#maker .rest button {
+  min-height: 50px;
+  padding: 8px 10px 10px;
+  border: 0;
+  border-radius: 18px;
+  background: #eaf1fb;
+  color: var(--ink);
+  font: 700 17px/1.15 var(--text);
+  cursor: pointer;
+}
+#maker button:focus-visible {
+  outline: 4px solid #1273c4;
+  outline-offset: 2px;
+}
+#maker p {
+  margin: 0;
+  max-width: none;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+#said {
+  color: #b3213f;
+}
+#said:empty {
+  display: none;
+}
+#maker .free {
+  color: var(--soft);
+}
+.five {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 22px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.five button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 0 18px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(30, 60, 120, 0.18);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.five button:focus-visible {
+  outline: 4px solid #1273c4;
+  outline-offset: 3px;
+}
+.five b,
+.five span {
+  display: block;
+  padding: 0 20px;
+}
+.five b {
+  margin-top: 14px;
+  font: 800 23px/1.15 var(--display);
+}
+.five span {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 17px;
+}
