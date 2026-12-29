@@ -28,7 +28,7 @@ ease = lambda u: u * u * (3 - 2 * u)
 with sync_playwright() as p:
     b = p.chromium.launch(channel=os.environ.get('CHANNEL') or None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb', '--hide-scrollbars'])
     c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale=V['locale'], has_touch=True, color_scheme='dark'); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
-    cdp = c.new_cdp_session(pg); shot = lambda q=93: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True, 'clip': dict(x=0, y=0, width=W, height=H, scale=1)})['data'])
+    cdp = c.new_cdp_session(pg); shot = lambda q=93: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True, 'clip': dict(x=0, y=0, width=W, height=H, scale=D)})['data'])
     ff = None if STILLS is not None else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', os.environ.get('CRF', '17'), '-pix_fmt', 'yuv420p', '-vf', 'scale=1080:1920:flags=lanczos', f'{OUT}/v-{V["id"]}.mp4'], stdin=subprocess.PIPE)
     st = dict(n=0, dot=None, pic=b''); t0 = time.time(); now = lambda: st['n'] / FPS; T = lambda: ev('()=>__now()')
     def frame(url=0, dim=0, **f):

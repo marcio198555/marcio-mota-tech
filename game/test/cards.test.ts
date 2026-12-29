@@ -134,6 +134,19 @@ for (const n of NAMES) {
     boards++;
   }
 }
+// Some messengers end a link at its last letter or digit: a card whose code ends in - or _ opens all the same.
+let dropped = 0;
+for (const n of NAMES)
+  for (const toy of INFO.birthday.toys) {
+    const c = card(cleanName(n), { from: 'Marcio', toy });
+    const code = encodeCard(c);
+    if (/[-_]$/.test(code)) {
+      dropped++;
+      same(decodeCard(code.slice(0, -1)), c, `${n}: the last sign left off`);
+    }
+  }
+ok(dropped > 5, `only ${dropped} codes end in - or _`);
+
 // The same board for everybody, whoever sends it and whatever waits inside, in capitals or not.
 const key = (c: Card): string => JSON.stringify(cardBoard(c).arrows);
 same(key(card('Léa', { from: 'Tom', toy: 'bee' })), key(card('LÉA')));

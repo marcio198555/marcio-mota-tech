@@ -230,9 +230,12 @@ function unpack(code: string): Card | null {
   return { occasion, to, from, toy, year };
 }
 
-/** The card of a code, or null when it is broken. A - or _ that a messenger put behind the link is left out. */
+/**
+ * The card of a code, or null when it is broken. A - or _ that a messenger put behind the link is left out, and one that
+ * it left off is put back: some end the link they make at the last letter or digit.
+ */
 export function decodeCard(code: string): Card | null {
-  return unpack(code) ?? (/[-_]$/.test(code) ? unpack(code.replace(/[-_]{1,2}$/, '')) : null);
+  return unpack(code) ?? (/[-_]$/.test(code) ? unpack(code.replace(/[-_]{1,2}$/, '')) : null) ?? unpack(code + '-') ?? unpack(code + '_');
 }
 
 /** The code of a card in an address: null when there is none at all, '' when it is empty or cannot be one. */
