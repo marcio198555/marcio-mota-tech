@@ -1,0 +1,4 @@
+26 It's a palm tree! arrows 5 of 28 film 12.3 work 695 s
+36 It's a cactus! arrows 20 of 39 film 31.5 work 1846 s
+58 It's a four-leaf clover! arrows 7 of 38 film 44.5 work 2582 s
+egg-plant pictures 1418 47.3 s film, 2658 s work []

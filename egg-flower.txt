@@ -1,0 +1,4 @@
+45 It's a rose! arrows 5 of 21 film 12.2 work 1099 s
+42 It's a tulip! arrows 13 of 31 film 28.3 work 2675 s
+60 It's a sunflower! arrows 10 of 47 film 42.9 work 4278 s
+egg-flower pictures 1372 45.7 s film, 4412 s work []

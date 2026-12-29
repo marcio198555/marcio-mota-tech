@@ -1,0 +1,4 @@
+28 It's a burger! arrows 7 of 27 film 13.3 work 1628 s
+24 It's a birthday cake! arrows 9 of 31 film 27.4 work 3384 s
+40 It's a mushroom! arrows 12 of 49 film 43.0 work 5423 s
+egg-feast pictures 1373 45.8 s film, 5580 s work []

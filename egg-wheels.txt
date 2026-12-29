@@ -1,0 +1,4 @@
+25 It's a car! arrows 9 of 22 film 14.7 work 1600 s
+22 It's a steam train! arrows 6 of 30 film 27.3 work 3119 s
+43 It's a red bus! arrows 6 of 34 film 39.9 work 4551 s
+egg-wheels pictures 1280 42.7 s film, 4709 s work []

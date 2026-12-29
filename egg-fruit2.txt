@@ -1,0 +1,4 @@
+59 They are cherries! arrows 16 of 36 film 17.8 work 1725 s
+35 It's an avocado! arrows 6 of 38 film 30.5 work 2890 s
+55 It's a slice of watermelon! arrows 7 of 45 film 43.8 work 4360 s
+egg-fruit2 pictures 1398 46.6 s film, 4500 s work []
