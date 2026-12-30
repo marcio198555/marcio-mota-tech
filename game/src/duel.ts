@@ -524,6 +524,93 @@ export class Ghost {
   }
 }
 
+// ---- a race against somebody far away, right now ---------------------------------------------------------------------
+
+/** Steps in which the time of an arrow travels (ms). */
+export const LIVE_TICK = 20;
+/** He has seen that the other one was first, and stops. */
+export const YIELD = '!';
+
+/** One arrow of mine for the other one: which of the free arrows it was, a slip on the way, and when (since the start). */
+export function moveCode(free: number, slip: boolean, at: number): string {
+  const t = Math.max(0, Math.min(0x3ffff, Math.round(at / LIVE_TICK)));
+  return ABC[(free & 31) | (slip ? 32 : 0)] + ABC[t >> 12] + ABC[(t >> 6) & 63] + ABC[t & 63];
+}
+
+export interface LiveDeed {
+  /** Since the start of the race (ms). */
+  at: number;
+  id: number;
+  slip: boolean;
+}
+
+/** The race of somebody who plays at this very moment: his arrows come in little by little (online.ts). */
+export class Live {
+  /** His board as far as his arrows are known. */
+  private readonly side: Side;
+  private board = 0;
+  private text = '';
+  private last = 0;
+  private readonly todo: LiveDeed[] = [];
+  /** When his last board was empty; -1: not yet. */
+  total = -1;
+  /** He has stopped. */
+  yielded = false;
+  /** What came in is no race. */
+  bad = false;
+
+  constructor(
+    private readonly seed: number,
+    private readonly size: Size,
+    private readonly boards: number,
+  ) {
+    this.side = new Side(duelLevel(0, false, size, seed));
+  }
+
+  /** Everything he has sent so far. */
+  read(all: string): void {
+    if (this.bad || all.length <= this.text.length || all.lastIndexOf(this.text, 0) !== 0) return;
+    let k = this.text.length;
+    while (k < all.length && this.total < 0) {
+      if (all[k] === YIELD) {
+        this.yielded = true;
+        k++;
+        break;
+      }
+      if (all.length - k < 4) break;
+      const v = [0, 1, 2, 3].map((i) => ABC.indexOf(all[k + i]));
+      const at = ((v[1] << 12) | (v[2] << 6) | v[3]) * LIVE_TICK;
+      const id = this.side.board.freeArrows()[v[0] & 31];
+      if (v.some((x) => x < 0) || id === undefined || at < this.last) {
+        this.bad = true;
+        return;
+      }
+      this.last = at;
+      this.side.board.remove(id);
+      this.todo.push({ at, id, slip: v[0] > 31 });
+      k += 4;
+      if (this.side.board.remaining) continue;
+      if (++this.board >= this.boards) this.total = at;
+      else this.side.load(duelLevel(this.board, false, this.size, this.seed));
+    }
+    this.text = all.slice(0, k);
+  }
+
+  /** His next arrow that has not been shown yet. */
+  next(): LiveDeed | null {
+    return this.todo[0] ?? null;
+  }
+
+  /** ... has been shown. */
+  take(): void {
+    this.todo.shift();
+  }
+
+  get waiting(): number {
+    return this.todo.length;
+  }
+}
+
 // ---- the record of the player ----------------------------------------------------------------------------------------
 
 export interface DuelSave {
@@ -545,10 +632,71 @@ export interface DuelSave {
   won: number;
   /** Duels on one phone. */
   pairs: number;
+  /** Against players anywhere (mode-online.ts). */
+  net: NetSave;
+}
+
+/** One of his races that lie ready for others: its place, when it was put there, how often it has won and lost since, and what he has been told of it. */
+export interface Kept {
+  i: number;
+  at: number;
+  w: number;
+  f: number;
+}
+
+export interface NetSave {
+  /** He has read what goes over the net, and wants it. */
+  ok: boolean;
+  /** His invented name (names.ts); -1: none yet. */
+  name: number;
+  /** Stars of his rank, all of them together. */
+  stars: number;
+  played: number;
+  won: number;
+  /** His races for others. */
+  kept: Kept[];
+  /** Races of others he has already met (when they were put there). */
+  met: number[];
+}
+
+export const freshNet = (): NetSave => ({ ok: false, name: -1, stars: 0, played: 0, won: 0, kept: [], met: [] });
+
+/** Stars of a rank, and ranks that nobody falls out of again once he has reached them. */
+export const RANK_STARS = 5;
+export const RANK_FLOOR = 5;
+export const TOP_RANK = 99;
+
+export function rankOf(stars: number): { rank: number; stars: number } {
+  const rank = Math.min(TOP_RANK, 1 + Math.floor(stars / RANK_STARS));
+  return { rank, stars: rank === TOP_RANK ? RANK_STARS : stars % RANK_STARS };
+}
+
+/** The stars after a race. Live: two for a victory, one less after a defeat. Against a recorded race: one, and nothing is lost. */
+export function starsAfter(stars: number, won: boolean, live: boolean): number {
+  if (won) return Math.min((TOP_RANK - 1) * RANK_STARS + RANK_STARS, stars + (live ? 2 : 1));
+  if (!live) return stars;
+  const floor = Math.floor((rankOf(stars).rank - 1) / RANK_FLOOR) * RANK_FLOOR * RANK_STARS;
+  return Math.max(floor, stars - 1);
+}
+
+export function netSave(s: Partial<NetSave> | undefined): NetSave {
+  const d = freshNet();
+  if (!s || typeof s !== 'object') return d;
+  const n = (v: unknown): number => Math.max(0, Math.floor(Number(v) || 0));
+  const name = Math.floor(Number(s.name));
+  return {
+    ok: s.ok === true,
+    name: name >= 0 && name < 1000 ? name : -1,
+    stars: Math.min(TOP_RANK * RANK_STARS, n(s.stars)),
+    played: n(s.played),
+    won: n(s.won),
+    kept: Array.isArray(s.kept) ? s.kept.filter((k) => k && typeof k === 'object').map((k) => ({ i: n(k.i), at: n(k.at), w: n(k.w), f: n(k.f) })).slice(-6) : [],
+    met: Array.isArray(s.met) ? s.met.map(n).filter((v) => v > 0).slice(-80) : [],
+  };
 }
 
 export function freshDuel(): DuelSave {
-  return { cup: {}, guests: {}, lost: {}, toy: '', toy2: '', sizes: [1, 1], name: '', played: 0, won: 0, pairs: 0 };
+  return { cup: {}, guests: {}, lost: {}, toy: '', toy2: '', sizes: [1, 1], name: '', played: 0, won: 0, pairs: 0, net: freshNet() };
 }
 
 const table = (o: unknown): Record<string, number> => {
@@ -574,6 +722,7 @@ export function duelSave(s: Partial<DuelSave> | undefined): DuelSave {
     played: n(s.played),
     won: n(s.won),
     pairs: n(s.pairs),
+    net: netSave(s.net),
   };
 }
 
