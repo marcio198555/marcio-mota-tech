@@ -1,0 +1,34 @@
+"""Things of clay for the games on the island (5.0): the raft, its flags, the race. Same kit as the toys: x right, y up, z towards the player."""
+from toykit import *
+def dock():
+    """A tile of the raft: three planks on a white float. The wood is at y = 0, the tile reaches from -1 to 1 in x and z."""
+    t = Toy('dock'); t.lump('white', box((0, -.52, 0), (.955, .36, .955), .16), rough=.004, paint=[('ice', [box((0, -.86, 0), (1.2, .16, 1.2), .05)], .08)])
+    for i, x in enumerate((-.645, 0, .645)): t.lump(('#F3DDB0', '#EFD4A0', '#F6E3BC')[i], box((x, -.095, 0), (.300, .095, .965), .055), rough=.006, freq=4, paint=[('#DDB67C', [box((x + .11 * (i - 1), 0, .1), (.010, .2, .55), .008), box((x - .12, 0, -.3), (.008, .2, .38), .006)], .012)])
+    for x in (-.645, 0, .645): [t.lump('#B98A55', ell((x, .002, z), (.042, .016, .042)), rough=0, solid=False) for z in (-.80, .80)]
+    return t
+def flagpole():
+    """A striped pole with a little flag that stands at the corners of the raft."""
+    t = Toy('flagpole'); t.lump('white', cap((0, -1, 0), (0, .62, 0), .050, .042), rough=0, paint=[('coral', [box((0, y, 0), (.2, .085, .2), .01) for y in (-.82, -.48, -.14, .20, .54)], .02)]); t.lump('gold', ball((0, .70, 0), .085), rough=0, mat='gloss')
+    t.lump('yellow', pil((.33, .38, 0), [(-.30, -.20), (.30, -.02), (.30, .02), (-.30, .20)], .020, .035), rough=.002); return t
+def marker():
+    """A big clay arrow that hangs over a place and points down at it."""
+    t = Toy('marker'); t.lump('#FFC22E', ext((0, 0, 0), [(-.30, .92), (.30, .92), (.30, .10), (.74, .10), (0, -.92), (-.74, .10), (-.30, .10)], .16, .13), rough=.006, k=.05, paint=[('#FFE28A', [box((0, .9, 0), (.5, .16, .5), .05)], .2)]); return t
+def star():
+    t = Toy('star'); P = [((.92 if i % 2 == 0 else .44) * math.sin(i * math.pi / 5), (.92 if i % 2 == 0 else .44) * math.cos(i * math.pi / 5)) for i in range(10)]; t.lump('#FFC62F', pil((0, 0, 0), P, .10, .20), rough=.004, mat='gloss', paint=[('#FFE58A', [ball((-.2, .4, .2), .3)], .25)]); return t
+def cork():
+    """A round float with a rope, for the edge of the track and as an obstacle."""
+    t = Toy('cork'); t.lump('coral', ell((0, -.35, 0), (.62, .62, .62)), k=.05, rough=.004, paint=[('white', [box((0, -.35, 0), (1, .20, 1), .02)], .02)]); t.lump('white', cap((0, .1, 0), (0, .55, 0), .07), ball((0, .62, 0), .11), rough=0); return t
+def crate():
+    t = Toy('crate'); t.lump('dune', box((0, -.42, 0), (.56, .56, .56), .07), rough=.006); [t.lump('tan', box((sx * .47, -.42, .57), (.085, .55, .03), .025), box((sx * .47, -.42, -.57), (.085, .55, .03), .025), rough=.004) for sx in (1, -1)]; [t.lump('tan', box((0, -.42 + sy * .47, s * .57), (.55, .085, .03), .025), rough=.004) for sy in (1, -1) for s in (1, -1)]
+    [t.lump('tan', box((s * .57, -.42 + sy * .47, 0), (.03, .085, .55), .025), rough=.004) for sy in (1, -1) for s in (1, -1)]; return t
+def kart():
+    """A little racing car without a driver: whoever wants sits down in the middle. It looks at the player."""
+    t = Toy('kart'); t.lump('red', box((0, -.60, .10), (.44, .15, .86), .13), ell((0, -.52, .86), (.36, .20, .34)), k=.12, rough=.005, paint=[('white', [box((0, -.4, .7), (.10, .4, .8), .02)], .02)]); t.lump('red', both(box((.52, -.60, -.05), (.13, .16, .46), .10)), k=.08, rough=.005); t.lump('ink', ell((0, -.44, -.18), (.40, .20, .42)), rough=.003, solid=False)
+    for x, z, r, w in ((.66, .62, .25, .13), (.70, -.62, .32, .16)):
+        for s in (1, -1): t.lump('ink', cyl((s * x, -1 + r, z), r, w, .07, (0, 0, 90)), rough=.003); t.lump('gold', cyl((s * (x + w * .72), -1 + r, z), r * .5, w * .45, .03, (0, 0, 90)), rough=.002)
+    t.lump('white', box((0, -.02, -.98), (.66, .035, .17), .03), rough=0); t.lump('red', both(box((.62, -.10, -.98), (.035, .15, .20), .03), cap((.30, -.45, -.86), (.30, -.05, -.98), .045)), rough=0); t.lump('steel', both(cyl((.24, -.56, -.92), .085, .14, .03, (90, 0, 0))), mat='metal', rough=0); t.lump('lemon', both(ell((.22, -.50, 1.14), (.085, .075, .04))), mat='light', rough=0); return t
+def arch():
+    """The gate over the start: two pillars and a beam with arrows on it."""
+    t = Toy('arch'); [t.lump('white', box((s * .92, -.30, 0), (.075, .70, .075), .05), rough=.004, paint=[('coral', [box((s * .92, y, 0), (.2, .09, .2), .01) for y in (-.86, -.5, -.14, .22)], .02)]) for s in (1, -1)]
+    t.lump('royal', box((0, .52, 0), (1.04, .19, .10), .09), rough=.005); [t.lump('yellow', ext((x, .52, s * .10), [(-.17, .055), (.02, .055), (.02, .125), (.19, 0), (.02, -.125), (.02, -.055), (-.17, -.055)], .02, .012), rough=0) for x in (-.62, 0, .62) for s in (1, -1)]; [t.lump('gold', ball((s * .92, .80, 0), .10), rough=0, mat='gloss') for s in (1, -1)]; return t
+PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, kart=kart, arch=arch)

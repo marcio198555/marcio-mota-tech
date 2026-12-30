@@ -10,7 +10,11 @@ import { esc } from './duel-ui';
 import { emit } from './events';
 import { language, t } from './i18n';
 import { ICON } from './icons';
-import { Island3D } from './island3d';
+import { Island3D, thing } from './island3d';
+import { IslandPlay } from './island-play';
+import { DECK, RAFTS, Raft, raftLevel } from './raft';
+import { LOG_COLORS, RAFT_AT, RaftShow } from './raft-show';
+import type { GameKind } from './island-play';
 import { IslandLife } from './island-life';
 import type { Dweller } from './island-life';
 import { encodeIsle } from './isle-code';
@@ -18,7 +22,7 @@ import type { Isle, IsleSave } from './isle-code';
 import { isleLink } from './links';
 import { lite } from './lite';
 import { calm } from './motion';
-import { ownToys } from './mode-duel';
+import { heroOf, ownToys } from './mode-duel';
 import type { Native } from './native';
 import { Orbit } from './orbit';
 import type { Store } from './store';
@@ -43,7 +47,7 @@ export interface IslandDeps {
 
 const RAD = Math.PI / 180;
 /** The whole island in the picture: turn, tilt, and how much of it must fit (halves of its width, of its height). */
-const HOME = { yaw: 0, pitch: 25 * RAD, wide: 11.3, tall: 7.4 };
+const HOME = { yaw: 0.25, pitch: 25 * RAD, wide: 11.3, tall: 7.4 };
 const NEAREST = 2.1;
 /** How far out the place one looks at may be. */
 const ROAM = 9.5;
@@ -134,6 +138,11 @@ export class IslandMode {
   private winter = false;
   /** How far the island stands above the middle of the picture (a card lies below). */
   private up = 0;
+  /** A game is on: the fingers, the camera and the clock belong to it. */
+  private game: IslandPlay | null = null;
+  /** The raft as it waits in the sea, and the big arrow over it. */
+  private raft: RaftShow | null = null;
+  private readonly mark = thing('marker', 0.95);
 
   constructor(private readonly d: IslandDeps) {}
 
@@ -221,10 +230,14 @@ export class IslandMode {
       // the chip was taken away and has come back: the land loads itself again, the toys have to be asked for
       const s = this.star;
       if (s) s.toy = null;
-      void land.open('island');
+      void land.open('island').then(() => {
+        this.game?.renew();
+        if (this.raft) void land.games().then(() => this.raft?.renew());
+      });
     };
     this.nextIn = 1.5;
     stage.alpha = 1;
+    void this.moor();
     show.play();
     this.page?.classList.add('on');
     this.listen(show);
@@ -252,6 +265,9 @@ export class IslandMode {
     this.d.sfx.worldOff();
     if (this.partyAt >= 0) this.d.sfx.music.stop();
     this.partyAt = -1;
+    this.game?.free();
+    this.game = null;
+    this.unmoor();
     const stage = this.show?.stage;
     this.show?.dispose();
     if (stage) {
@@ -287,6 +303,7 @@ export class IslandMode {
 
   /** « Back »: first the toy, then the page. */
   back(): void {
+    if (this.game) return this.game.back();
     if (this.page?.querySelector('.is-first:not(.off)')) return this.known();
     if (this.star) return this.release();
     if (this.partyAt >= 0) return this.party(false);
@@ -304,6 +321,113 @@ export class IslandMode {
     this.d.sfx.box.hush();
   }
 
+  // ---- games ------------------------------------------------------------------------------
+
+  /** The toy with which the player plays here. */
+  private get hero(): string {
+    const s = this.d.store.data;
+    return this.save.hero && ownToys(s).includes(this.save.hero) ? this.save.hero : heroOf(s);
+  }
+
+  /** « I want to be this one! » */
+  private be(): void {
+    const s = this.star;
+    if (!s || this.guest) return;
+    this.save.hero = s.d.key;
+    this.d.store.save();
+    s.toy?.life.laugh();
+    this.life?.jump(s.d, 0.4, Math.PI * 2);
+    this.d.sfx.isle('giggle', s.d.size);
+    this.burst(s.d.x, s.d.y + 0.3, s.d.z, 40, 0.5);
+    this.hint(t('isle.be.done', { toy: t('pic.name.' + s.d.key) }));
+    this.card();
+  }
+
+  /** The buttons of the card for the toy one looks at. */
+  private card(): void {
+    const card = this.page?.querySelector<HTMLElement>('.is-card');
+    const s = this.star;
+    if (!card || !s) return;
+    (card.querySelector('b') as HTMLElement).textContent = t('pic.name.' + s.d.key);
+    (card.querySelector('[data-do="carry"]') as HTMLElement).hidden = !!this.guest || !['walk', 'beach', 'stand', 'perch'].includes(s.d.part.role);
+    const be = card.querySelector('[data-do="be"]') as HTMLElement;
+    be.hidden = !!this.guest;
+    be.classList.toggle('on', this.hero === s.d.key);
+  }
+
+  /** The raft lies ready in the sea (on one's own island). */
+  private async moor(): Promise<void> {
+    const { land, turn } = this;
+    if (!land || this.guest || this.raft || this.game) return;
+    const ok = await land.games().catch(() => false);
+    if (!ok || turn !== this.turn || this.raft || this.game || land !== this.land || !land.info) return;
+    const raft = new Raft(raftLevel(Math.min(RAFTS, this.save.raft.at)), LOG_COLORS, true);
+    raft.calm = calm();
+    this.raft = new RaftShow(raft, land, land.info.level ?? -1.42);
+  }
+
+  private unmoor(): void {
+    this.raft?.free();
+    this.raft = null;
+    if (!this.land) return;
+    this.land.things = [];
+    this.land.shades = [];
+    this.land.ripples = [];
+  }
+
+  /** The raft bobs, the arrow over it hops. */
+  private bob(dt: number): void {
+    const { raft, land, show, mark } = this;
+    if (!raft || !land || !show) return;
+    land.things.length = land.shades.length = land.ripples.length = 0;
+    raft.raft.step(dt);
+    raft.list();
+    const t = show.clock;
+    const hop = calm() ? 0 : Math.abs(Math.sin(t * 2.6));
+    mark.x = RAFT_AT.x;
+    mark.z = RAFT_AT.z;
+    mark.y = (land.info?.level ?? -1.42) + DECK + 1.75 + 0.55 * hop;
+    mark.squash = 1 - 0.1 * Math.max(0, 1 - hop * 5);
+    mark.yaw = this.cam.yaw;
+    land.things.push(mark);
+  }
+
+  /** A game on the island; `n`: which board (0: the newest one). */
+  async play(kind: GameKind, n = 0): Promise<boolean> {
+    const { show, land, life, page } = this;
+    if (!show || !land || !life || !page || this.game) return false;
+    this.known();
+    page.querySelector('.is-list')?.remove();
+    if (this.partyAt >= 0) this.party(false);
+    this.dropStar();
+    if (this.held) this.letGo();
+    this.fingers.clear();
+    window.clearTimeout(this.holdTimer);
+    this.cam.spin = 0;
+    this.d.sfx.worldOff();
+    this.unmoor();
+    const game = new IslandPlay({ page, show, land, life, cam: this.cam, store: this.d.store, sfx: this.d.sfx, native: this.d.native, hero: this.hero, lift: (v) => (this.up = v), end: () => this.stopGame() });
+    this.game = game;
+    if (await game.start(kind, n)) return true;
+    if (this.game === game) this.stopGame();
+    return false;
+  }
+
+  private stopGame(): void {
+    this.game?.free();
+    this.game = null;
+    this.up = 0;
+    if (!this.page) return;
+    void this.moor();
+    this.fingers.clear();
+    this.idle = 0;
+    this.d.sfx.world(this.winter ? 'winter' : 'lagoon');
+    this.cam.turnTo(HOME.yaw);
+    Object.assign(this.cam.goal, { x: 0, y: 0.1, z: 0.4, pitch: HOME.pitch, far: this.homeFar() });
+    this.cam.rate = 2.4;
+    window.setTimeout(() => (this.cam.rate = 7), 1400);
+  }
+
   // ---- the page -------------------------------------------------------------------------
 
   private draw(): void {
@@ -317,11 +441,12 @@ export class IslandMode {
 <header class="is-top">${b('home', ICON.back, t('common.back'))}<h1><button type="button" data-do="help" title="${esc(t('isle.help'))}"><span>${esc(title)}</span><i aria-hidden="true">?</i></button><small></small></h1><span class="is-right">${b('hour', SUN, t('isle.hour'))}${b('photo', CAMERA, t('isle.photo'))}</span></header>
 <div class="is-hint" role="status"></div>
 <footer class="is-bar">
-  ${b('toys', ICON.grid, t('isle.toys'))}<button type="button" class="is-wide party" data-do="party">${NOTE}<span>${esc(t('isle.party'))}</span></button>${this.guest ? b('mine', ICON.home, t('isle.mine')) : b('send', ICON.share, t('isle.send'))}
+  ${b('toys', ICON.grid, t('isle.toys'))}${this.guest ? '' : b('party', NOTE, t('isle.party'), 'party')}${this.guest ? `<button type="button" class="is-wide party" data-do="party">${NOTE}<span>${esc(t('isle.party'))}</span></button>` : `<button type="button" class="is-wide" data-do="play">${ICON.play}<span>${esc(t('isle.play'))}</span></button>`}${this.guest ? b('mine', ICON.home, t('isle.mine')) : b('send', ICON.share, t('isle.send'))}
 </footer>
 <section class="is-card" aria-live="polite"><b></b><div>
   <button type="button" data-do="sing">${NOTE}<span>${esc(t('isle.sing'))}</span></button>
   <button type="button" data-do="carry">${HAND}<span>${esc(t('isle.carry'))}</span></button>
+  <button type="button" class="be" data-do="be">${ICON.play}<span>${esc(t('isle.be'))}</span></button>
   <button type="button" class="x" data-do="drop" aria-label="${esc(t('common.close'))}">${ICON.close}</button>
 </div></section>`;
     p.addEventListener('click', (e) => {
@@ -339,6 +464,8 @@ export class IslandMode {
           return this.photo();
         case 'party':
           return this.party(this.partyAt < 0);
+        case 'play':
+          return void this.play('raft');
         case 'send':
           return this.send();
         case 'toys':
@@ -347,6 +474,8 @@ export class IslandMode {
           return void this.open();
         case 'sing':
           return this.sing();
+        case 'be':
+          return this.be();
         case 'carry':
           return this.hint(t('isle.carry.how'));
         case 'drop':
@@ -379,14 +508,14 @@ export class IslandMode {
   /** What this island is and what one can do here: the first time, and whenever somebody touches the name above. */
   private explain(): void {
     const p = this.page;
-    if (!p || p.querySelector('.is-first')) return;
+    if (!p || this.game || p.querySelector('.is-first')) return;
     if (this.star) this.release();
     p.querySelector('.is-list')?.remove();
     const row = (icon: string, text: string) => `<li>${icon}<span>${esc(t(text))}</span></li>`;
     const s = document.createElement('section');
     s.className = 'is-first';
     s.innerHTML = `<h2>${esc(p.querySelector('.is-top h1 span')?.textContent ?? '')}</h2><p>${esc(t(this.guest ? 'isle.what.friend' : 'isle.what'))}</p>
-<ul>${row(SWIPE, 'isle.how.look')}${row(TOUCH, 'isle.how.touch')}${this.guest ? '' : row(HAND, 'isle.how.carry')}${row(NOTE, 'isle.how.party')}</ul>
+<ul>${this.guest ? '' : row(ICON.play, 'isle.how.play')}${row(TOUCH, this.guest ? 'isle.how.touch' : 'isle.how.touch2')}${this.guest ? '' : row(HAND, 'isle.how.carry')}${row(SWIPE, 'isle.how.look')}${this.guest ? row(NOTE, 'isle.how.party') : ''}</ul>
 <button type="button" data-do="known">${esc(t('mode.go'))}</button>`;
     p.append(s);
     p.classList.add('first');
@@ -471,11 +600,15 @@ export class IslandMode {
       this.partyLights(dt);
     }
     life.step(dt);
-    this.arrivals(dt);
+    if (this.game) this.game.frame(dt);
+    else {
+      this.arrivals(dt);
+      this.bob(dt);
+    }
     this.follow(dt);
     // nobody touches it: the island turns slowly by itself
     this.idle += dt;
-    if (this.idle > 9 && !this.star && !this.held && !this.fingers.size && !calm() && cam.rate > 2) cam.goal.yaw += dt * 0.055 * Math.min(1, (this.idle - 9) / 3);
+    if (this.idle > 9 && !this.game && !this.star && !this.held && !this.fingers.size && !calm() && cam.rate > 2) cam.goal.yaw += dt * 0.055 * Math.min(1, (this.idle - 9) / 3);
     cam.step(dt);
     cam.lift += (this.up - cam.lift) * (1 - Math.exp(-dt * 5));
     this.keepOut();
@@ -501,6 +634,10 @@ export class IslandMode {
     this.wear();
     const s = this.show?.stage;
     if (s) s.shift = [0, this.cam.lift];
+    if (this.game) {
+      this.game.dress();
+      return this.game.look(this.cam.camera());
+    }
     return this.cam.camera();
   }
 
@@ -559,6 +696,14 @@ export class IslandMode {
       this.known();
       const [x, y] = at(e);
       const now = performance.now();
+      if (this.game) {
+        try {
+          c.setPointerCapture(e.pointerId);
+        } catch {
+          /* the finger is gone already */
+        }
+        return this.game.down(e.pointerId, x, y);
+      }
       this.fingers.set(e.pointerId, { id: e.pointerId, x, y, x0: x, y0: y, t0: now, at: now, vx: 0 });
       try {
         c.setPointerCapture(e.pointerId);
@@ -581,6 +726,7 @@ export class IslandMode {
       }
     };
     const move = (e: PointerEvent) => {
+      if (this.game) return this.game.move(e.pointerId, ...at(e));
       const f = this.fingers.get(e.pointerId);
       if (!f) return;
       const [x, y] = at(e);
@@ -601,6 +747,7 @@ export class IslandMode {
       else this.two();
     };
     const up = (e: PointerEvent, ok: boolean) => {
+      if (this.game) return this.game.up(e.pointerId, ...at(e), ok);
       const f = this.fingers.get(e.pointerId);
       if (!f) return;
       this.fingers.delete(e.pointerId);
@@ -616,6 +763,7 @@ export class IslandMode {
     c.addEventListener('pointercancel', (e) => up(e, false));
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
+      if (this.game) return;
       this.idle = 0;
       this.zoom(Math.exp(e.deltaY * 0.0012));
     }, { passive: false });
@@ -752,6 +900,11 @@ export class IslandMode {
     }
     const g = this.cam.ground(x, y, this.floor);
     if (!g || !this.life) return;
+    if (this.raft && !s && Math.hypot(g[0] - RAFT_AT.x, g[2] - RAFT_AT.z) < 3.6) {
+      this.d.native.haptic('tap');
+      this.d.sfx.click();
+      return void this.play('raft');
+    }
     if (twice && !this.near()) {
       this.walkTo(g[0], g[2]);
       this.cam.goal.far = Math.min(this.cam.goal.far, 11);
@@ -789,11 +942,7 @@ export class IslandMode {
     this.cam.turnTo(this.sight(d, this.cam.goal.far));
     this.cam.rate = 4.2;
     window.setTimeout(() => this.star === star && (this.cam.rate = 7), 1200);
-    const card = this.page?.querySelector<HTMLElement>('.is-card');
-    if (card) {
-      (card.querySelector('b') as HTMLElement).textContent = t('pic.name.' + key);
-      (card.querySelector('[data-do="carry"]') as HTMLElement).hidden = !!this.guest || !['walk', 'beach', 'stand', 'perch'].includes(d.part.role);
-    }
+    this.card();
     this.page?.classList.add('star');
     this.d.sfx.isle('meet', d.size);
     if (d.up < 0.05) this.life?.jump(d, 0.22);

@@ -196,6 +196,29 @@ export class Life {
     this.squash.v += v;
   }
 
+  /** 5.0: it is steered by the player: whatever hangs on it swings up or down and to the side, its wheels roll on. */
+  jolt(up: number, side = 0, roll = 0): void {
+    for (const p of this.parts) {
+      p.bounce.v += up;
+      p.sway.v += side;
+    }
+    this.roll += roll;
+    this.lonely = Math.min(this.lonely, 4);
+    this.still = false;
+  }
+
+  /** 5.0: it is dizzy for a moment. */
+  stagger(secs = 0.9): void {
+    this.touch();
+    this.dizzy = Math.max(this.dizzy, secs);
+  }
+
+  /** 5.0: it laughs, without a hop. */
+  laugh(): void {
+    this.touch();
+    this.giggleT = 0;
+  }
+
   /** How far the mouth is open right now, 0 to 1: with every new note it bobs and leans to the other side. */
   sing(v: number): void {
     this.song = v;

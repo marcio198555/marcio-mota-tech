@@ -62,6 +62,8 @@ export const ICON = {
   calendar: svg('<rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M3.5 10.5h17M8 3v4M16 3v4"/>'),
   heart: svg('<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/>', true),
   star: svg('<path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9L12 2.8Z"/>', true),
+  /** 5.0: up into the air. */
+  jump: svg('<path d="M12 3.2 5 10.6h4.1v5.600h5.800v-5.600H19Z" fill="currentColor"/><path d="M6.500 20.400c3.400-1.300 7.600-1.300 11 0"/>'),
   play: svg('<path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/>', true),
   // 3.0
   pause: svg('<rect x="6.4" y="5" width="3.6" height="14" rx="1.2"/><rect x="14" y="5" width="3.6" height="14" rx="1.2"/>', true),

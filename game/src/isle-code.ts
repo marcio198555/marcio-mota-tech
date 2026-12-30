@@ -14,9 +14,15 @@ export interface IsleSave {
   /** Parties held, islands visited. */
   parties: number;
   visits: number;
+  /** The raft: the newest one that may be played, stars and best times (ms) of every raft (number 0 is not used). */
+  raft: { at: number; stars: number[]; best: number[] };
+  /** The toy with which the player plays there ('': the one he has chosen elsewhere). */
+  hero: string;
 }
 
-export const freshIsle = (): IsleSave => ({ here: [], at: {}, told: 0, parties: 0, visits: 0 });
+export const freshIsle = (): IsleSave => ({ here: [], at: {}, told: 0, parties: 0, visits: 0, raft: { at: 1, stars: [], best: [] }, hero: '' });
+/** A list of whole numbers from 0 to `most`, at most 200 long; whatever is wrong in it becomes 0. */
+const numbers = (v: unknown, most: number): number[] => (Array.isArray(v) ? v.slice(0, 200).map((n) => (typeof n === 'number' && n > 0 ? Math.min(most, Math.floor(n)) : 0)) : []);
 
 /** Farther out than this nobody can stand. */
 const REACH = 12.7;
@@ -33,6 +39,8 @@ export function isleSave(s: Partial<IsleSave> | undefined): IsleSave {
       if (p && TOYS.includes(k)) out.at[k] = p;
     }
   for (const k of ['told', 'parties', 'visits'] as const) out[k] = Math.max(0, Math.floor(Number(s[k])) || 0);
+  if (typeof s.hero === 'string' && TOYS.includes(s.hero)) out.hero = s.hero;
+  if (s.raft && typeof s.raft === 'object') out.raft = { at: Math.min(999, Math.max(1, Math.floor(Number(s.raft.at)) || 1)), stars: numbers(s.raft.stars, 3), best: numbers(s.raft.best, 3600000) };
   return out;
 }
 

@@ -2,7 +2,7 @@
 // the sea with its foam, the pond, soft shadows, the light of the lighthouse, and the toys that live there as light copies
 // (assets/lands/folk.bin, made by tools/lands/folk.py). Who stands where and what they do: island-life.ts.
 
-import { fetchLand, unpackLand } from './land-data';
+import { COPY, SHARED, fetchLand, unpackLand } from './land-data';
 import type { LandData, LandInfo, LandLight, PartInfo } from './land-data';
 import { Land3D } from './land3d';
 import type { Drawn, Uniforms } from './land3d';
@@ -228,6 +228,77 @@ void main() {
   o = vec4(vC * (r * r * 0.85 + smoothstep(0.62, 0.86, r) * 1.5) * uFaint, 0.0);
 }`;
 
+/** Drops of water that fly up and fall back. */
+const DROP_VERT = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aPos;
+layout(location=1) in vec4 iFrom;  // place, start
+layout(location=2) in vec4 iFly;   // speed, size
+layout(location=3) in vec4 iLook;  // colour, seed
+uniform mat4 uView;
+uniform vec2 uShift;
+uniform vec3 uEye;
+uniform vec2 uNow;                 // time, level of the water
+out vec2 vQ;
+out vec3 vC;
+${DEPTH}
+void main() {
+  float t = uNow.x - iFrom.w;
+  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  vQ = aPos;
+  vC = iLook.rgb;
+  if (t < 0.0 || t > 1.6) return;
+  vec3 p = iFrom.xyz + iFly.xyz * t;
+  p.y -= 5.5 * t * t;
+  if (p.y < uNow.y - 0.05) return;
+  vec3 v = iFly.xyz - vec3(0.0, 11.0 * t, 0.0);
+  vec3 z = normalize(uEye - p), y = normalize(v - z * dot(v, z) + vec3(0.0, 0.001, 0.0)), x = cross(y, z);
+  float s = iFly.w * smoothstep(0.0, 0.05, t), l = 1.0 + 0.10 * min(length(v), 6.0);
+  p += (x * aPos.x + y * aPos.y * l) * s;
+  gl_Position = uView * vec4(p, 1.0);
+  gl_Position.xy += uShift * gl_Position.w;
+  deep();
+}`;
+
+const DROP_FRAG = `#version 300 es
+precision mediump float;
+in vec2 vQ;
+in vec3 vC;
+uniform float uFaint;
+uniform float uNight;
+out vec4 o;
+void main() {
+  float r = length(vQ), a = smoothstep(1.0, 0.82, r) * uFaint;
+  vec3 c = mix(vC, vec3(1.0), 0.55 * smoothstep(0.55, 0.0, length(vQ - vec2(-0.25, 0.32))) + 0.25 * smoothstep(0.55, 1.0, r));
+  o = vec4(c * mix(1.0, 0.62, uNight) * a, a);
+}`;
+
+/** 5.0: a thing of the games: one of the props of play.bin (its name), or a mesh of its own. */
+export interface Thing {
+  mesh: Drawn | string;
+  x: number;
+  y: number;
+  z: number;
+  size: number;
+  yaw: number;
+  /** As with a toy: 1 = as it is; bend, roll and nod in radians, around the point under its middle. */
+  squash: number;
+  bend: number;
+  roll: number;
+  nod: number;
+  light: Float32Array;
+  /** 0.5: its own colour; up to 1: half as bright again. */
+  lit: number;
+  on: boolean;
+  /** How far it reaches from its middle (in its own size). */
+  reach: number;
+}
+
+/** Everything open: sun, moon and sky; a little blue light from the water. */
+export const OPEN_AIR = Float32Array.from([1, 1, 1, 0.45, 0.62, 0.66, 0.30, 0.42, 0.62]);
+
+export const thing = (mesh: Drawn | string, size: number, o: Partial<Thing> = {}): Thing => ({ mesh, x: 0, y: 0, z: 0, size, yaw: 0, squash: 1, bend: 0, roll: 0, nod: 0, light: OPEN_AIR, lit: 0.5, on: true, reach: 1.8, ...o });
+
 /** One of the inhabitants, as it is drawn: filled in by island-life.ts for every picture. */
 export interface Figure {
   key: string;
@@ -274,6 +345,8 @@ const WATER = {
   foam: ['#FFFFFF', '#A9C4E6'],
   dark: ['#7A6A3E', '#55503A'],
 };
+/** So many shadows or rings at once. */
+const OVALS = 320;
 /** From this size on (pixels of the screen per half height) the finer copy is drawn. */
 const FINE = 46;
 
@@ -285,6 +358,12 @@ interface Folk {
 export class Island3D extends Land3D {
   /** Who is there, and in which picture. */
   figures: Figure[] = [];
+  /** 5.0: the things of the games. */
+  things: Thing[] = [];
+  /** More shadows, ten numbers each: place, strength, two axes (x, z), slopes. */
+  shades: number[] = [];
+  /** Rings that run over the water: place, how far they are (0 to 1), width. */
+  ripples: { x: number; y: number; z: number; u: number; wide: number }[] = [];
   /** Height of the picture in pixels (for the choice of the copies). */
   tall = 800;
   /** Turn of the light of the lighthouse (radians); it shines by night. */
@@ -305,6 +384,11 @@ export class Island3D extends Land3D {
   private rays: { vao: WebGLVertexArrayObject; buf: WebGLBuffer; count: number } | null = null;
   private readonly folk = new Map<string, Folk>();
   private packs: ArrayBuffer | null = null;
+  private readonly props = new Map<string, Folk>();
+  private propPack: ArrayBuffer | null = null;
+  private drop3: { p: WebGLProgram; u: Uniforms } | null = null;
+  private wetVao: { vao: WebGLVertexArrayObject; bufs: WebGLBuffer[]; n: number } | null = null;
+  private drops: Float32Array | null = null;
 
   /** The island and its inhabitants; `season`: which island. False: it cannot be shown. */
   async open(season = 'island'): Promise<boolean> {
@@ -316,7 +400,7 @@ export class Island3D extends Land3D {
   }
 
   /** Puts the copies of all toys on the chip. */
-  private async settle(packed: ArrayBuffer): Promise<void> {
+  private async settle(packed: ArrayBuffer, to = this.folk): Promise<void> {
     const d = await unpackLand(packed);
     if (this.gl.isContextLost()) return;
     const all = new Map<string, Drawn[]>();
@@ -326,7 +410,34 @@ export class Island3D extends Land3D {
       list.push(m);
       all.set(p.info.name, list);
     }
-    for (const [key, [fine, plain]] of all) this.folk.set(key, { fine, plain: plain ?? fine });
+    for (const [key, [fine, plain]] of all) to.set(key, { fine, plain: plain ?? fine });
+  }
+
+  /** 5.0: the things of the games (raft, flags, race) come onto the chip. */
+  async games(): Promise<boolean> {
+    if (this.props.size) return true;
+    const pack = (this.propPack ??= await fetchLand('play'));
+    if (!this.props.size) await this.settle(pack, this.props);
+    return this.props.size > 0;
+  }
+
+  /** A mesh of one's own, in the format of the copies (crawl.ts). */
+  own(data: ArrayBuffer, index: Uint16Array, lo: readonly number[], size: number): Drawn {
+    const at = new ArrayBuffer(COPY);
+    return this.mesh({ kind: 'copies', name: 'own', move: 'still', v: data.byteLength / SHARED, t: index.length / 3, n: 1, lo: [...lo], size, band: [1, 1] }, data, index, at);
+  }
+
+  /** Its points have moved. */
+  moved(d: Drawn, data: ArrayBuffer): void {
+    const gl = this.gl;
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, d.bufs[0]);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+  }
+
+  /** It is not needed any more. */
+  away(d: Drawn): void {
+    if (!this.freed) this.drop(d);
   }
 
   has(key: string): boolean {
@@ -346,11 +457,15 @@ export class Island3D extends Land3D {
     this.water = [];
     this.spots = this.rays = null;
     this.folk.clear();
+    this.props.clear();
+    this.drop3 = null;
+    this.wetVao = null;
+    this.things = [];
   }
 
   override free(): void {
     const gl = this.gl;
-    for (const f of this.folk.values()) {
+    for (const f of [...this.folk.values(), ...this.props.values()]) {
       this.drop(f.fine);
       if (f.plain !== f.fine) this.drop(f.plain);
     }
@@ -371,7 +486,11 @@ export class Island3D extends Land3D {
       gl.deleteVertexArray(this.flying.vao);
       this.flying.bufs.forEach((b) => gl.deleteBuffer(b));
     }
-    for (const x of [this.sea, this.spot, this.ring, this.ray, this.spark]) if (x) gl.deleteProgram(x.p);
+    if (this.wetVao) {
+      gl.deleteVertexArray(this.wetVao.vao);
+      this.wetVao.bufs.forEach((b) => gl.deleteBuffer(b));
+    }
+    for (const x of [this.sea, this.spot, this.ring, this.ray, this.spark, this.drop3]) if (x) gl.deleteProgram(x.p);
     super.free();
   }
 
@@ -527,7 +646,7 @@ export class Island3D extends Land3D {
     const quad = this.buffer(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), []);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
-    const data = new Float32Array(10 * 160);
+    const data = new Float32Array(10 * OVALS);
     const list = gl.createBuffer() as WebGLBuffer;
     gl.bindBuffer(gl.ARRAY_BUFFER, list);
     gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
@@ -570,7 +689,7 @@ export class Island3D extends Land3D {
     const [sx, sz] = [-Math.sin(at), -Math.cos(at)]; // away from the sun
     let n = 0;
     const put = (x: number, y: number, z: number, k: number, a: number, b: number, slope: readonly number[]) => {
-      if (n >= 160 || k <= 0.01) return;
+      if (n >= OVALS || k <= 0.01) return;
       S.data.set([x, y, z, k, sx * a, sz * a, -sz * b, sx * b, slope[0], slope[1]], n++ * 10);
     };
     for (const f of this.figures) {
@@ -583,6 +702,7 @@ export class Island3D extends Land3D {
       const d = f.size * 0.75 + f.up * 0.8;
       put(f.x + sx * d, g + sx * d * f.slope[0] + sz * d * f.slope[1], f.z + sz * d, (0.6 * open * f.shade) / (1 + 0.5 * far), wide * 1.28, wide * 0.8, f.slope); // thrown by sun or moon
     }
+    for (let i = 0; i + 9 < this.shades.length && n < OVALS; i += 10) S.data.set(this.shades.slice(i, i + 10), n++ * 10); // 5.0
     if (n) {
       gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
       this.stamp(this.spot, view, shift, lin(WATER.dark[night > 0.5 ? 1 : 0]).map((v) => 1 - v * 0.6), n);
@@ -597,8 +717,9 @@ export class Island3D extends Land3D {
       if (f.wet === undefined || f.y - f.size > f.wet || f.y + f.size < f.wet || !f.px) continue;
       const w = (f.girth ?? 0.8) * f.size * 2.1;
       const ph = Math.floor((((time * 0.45 + f.size * 7 + f.x * 0.01) % 1) + 1) % 1 * 100);
-      if (n < 160) S.data.set([f.x, f.wet + 0.03, f.z, ph * 10 + 0.75, w, 0, 0, w, 0, 0], n++ * 10);
+      if (n < OVALS) S.data.set([f.x, f.wet + 0.03, f.z, ph * 10 + 0.75, w, 0, 0, w, 0, 0], n++ * 10);
     }
+    for (const r of this.ripples) if (n < OVALS && r.u < 1) S.data.set([r.x, r.y + 0.03, r.z, Math.floor(r.u * 99) * 10 + 0.95 * (1 - r.u * r.u), r.wide, 0, 0, r.wide, 0, 0], n++ * 10); // 5.0
     this.circles(view, shift, night > 0.5 ? [0.62, 0.72, 0.88] : [1, 1, 1], n);
   }
 
@@ -725,7 +846,106 @@ export class Island3D extends Land3D {
     this.stats.calls++;
   }
 
+  // ---- drops of water (5.0) -----------------------------------------------------------
+
+  /** Drops in the air: 12 numbers for each (place, start; speed, size; colour, seed). */
+  splash(list: Float32Array): void {
+    this.drops = list;
+  }
+
+  private rain(view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): void {
+    const { gl } = this;
+    if (this.drops) {
+      if (!this.wetVao) {
+        const vao = gl.createVertexArray() as WebGLVertexArrayObject;
+        const bufs: WebGLBuffer[] = [];
+        gl.bindVertexArray(vao);
+        this.buffer(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), bufs);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+        const b = gl.createBuffer() as WebGLBuffer;
+        bufs.push(b);
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        for (let k = 0; k < 3; k++) {
+          gl.enableVertexAttribArray(1 + k);
+          gl.vertexAttribPointer(1 + k, 4, gl.FLOAT, false, 48, k * 16);
+          gl.vertexAttribDivisor(1 + k, 1);
+        }
+        gl.bindVertexArray(null);
+        this.wetVao = { vao, bufs, n: 0 };
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.wetVao.bufs[1]);
+      gl.bufferData(gl.ARRAY_BUFFER, this.drops, gl.DYNAMIC_DRAW);
+      this.wetVao.n = this.drops.length / 12;
+      this.drops = null;
+    }
+    const W = this.wetVao;
+    if (!W?.n) return;
+    if (!this.drop3) {
+      const p = program(gl, DROP_VERT, DROP_FRAG);
+      this.drop3 = { p, u: places(gl, p) };
+    }
+    const u = this.drop3.u;
+    gl.useProgram(this.drop3.p);
+    gl.uniformMatrix4fv(u.uView, false, view);
+    gl.uniform2fv(u.uShift, shift);
+    gl.uniform4f(u.uDepth, this.depth[0], this.depth[1], 0, 0);
+    gl.uniform3fv(u.uEye, eye);
+    gl.uniform2f(u.uNow, time, this.info?.level ?? -1.42);
+    gl.uniform1f(u.uFaint, this.alpha);
+    gl.uniform1f(u.uNight, night);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.bindVertexArray(W.vao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, W.n);
+    this.stats.calls++;
+  }
+
   // ---- the toys -----------------------------------------------------------------------
+
+  /** 5.0: the things of the games. */
+  private stuff(view: Float32Array, shift: [number, number]): void {
+    const { gl, U } = this;
+    const wide = Math.hypot(view[0], view[4], view[8]);
+    const high = Math.hypot(view[1], view[5], view[9]);
+    for (const f of this.things) {
+      if (!f.on || f.size <= 0.001) continue;
+      const kin = typeof f.mesh === 'string' ? this.props.get(f.mesh) ?? this.folk.get(f.mesh) : null;
+      if (typeof f.mesh === 'string' && !kin) continue;
+      const w = view[3] * f.x + view[7] * f.y + view[11] * f.z + view[15];
+      const r = f.size * f.reach;
+      if (w < -r) continue;
+      const c = view[0] * f.x + view[4] * f.y + view[8] * f.z + view[12] + shift[0] * w;
+      const d = view[1] * f.x + view[5] * f.y + view[9] * f.z + view[13] + shift[1] * w;
+      if (Math.abs(c) > w + r * (wide + 1) || Math.abs(d) > w + r * (high + 1)) continue;
+      const p = kin ? ((f.size * high * this.tall) / (2 * Math.max(0.2, w)) > FINE ? kin.fine : kin.plain) : (f.mesh as Drawn);
+      this.one(p, f.x, f.y, f.z, f.size, f.yaw, f.light, f.lit);
+      gl.uniform4f(U.uBody, Math.max(0.05, f.squash), f.bend, f.roll, f.nod);
+      gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, 0);
+      this.stats.calls++;
+      this.stats.triangles += p.count / 3;
+    }
+    gl.uniform4f(U.uBody, 0, 0, 0, 0);
+  }
+
+  /** The numbers of one copy: they are the same for all its points. */
+  private one(p: Drawn, x: number, y: number, z: number, size: number, yaw: number, L: Float32Array, lit = 0.5): void {
+    const { gl, U } = this;
+    const i = p.info as PartInfo;
+    gl.bindVertexArray(p.vao);
+    for (let k = 6; k < 12; k++) gl.disableVertexAttribArray(k);
+    gl.uniform4f(U.uLo, i.lo[0], i.lo[1], i.lo[2], p.info.name === 'own' ? i.size : (i.size * 65535) / 65520);
+    gl.uniform2fv(U.uBand, i.band ?? [1, 1]);
+    gl.vertexAttrib4f(6, x, y, z, size);
+    const turn = yaw / (2 * Math.PI);
+    gl.vertexAttrib4f(7, turn - Math.floor(turn), 0, 0, 0);
+    gl.vertexAttrib4f(8, L[0] * 0.8, L[0] * 0.8, L[1] * 0.8, L[1] * 0.8);
+    gl.vertexAttrib4f(9, L[2] * 0.8, L[2] * 0.8, 0, lit);
+    const [a, b] = [(L[3] + L[4] + L[5]) / 3, (L[6] + L[7] + L[8]) / 3]; // light from below: weaker, and less of the green of the grass, than on a flower
+    gl.vertexAttrib4f(10, 0.36 * L[3] + 0.34 * a, 0.36 * L[4] + 0.34 * a, 0.36 * L[5] + 0.34 * a, 0);
+    gl.vertexAttrib4f(11, 0.4 * L[6] + 0.4 * b, 0.4 * L[7] + 0.4 * b, 0.4 * L[8] + 0.4 * b, 0);
+  }
 
   protected override crowd(view: Float32Array, shift: [number, number]): void {
     const { gl, U } = this;
@@ -747,20 +967,7 @@ export class Island3D extends Land3D {
       f.px = (f.size * high * this.tall) / (2 * w);
       if (!f.on) continue;
       const p = f.px > FINE ? mesh.fine : mesh.plain;
-      const i = p.info as PartInfo;
-      gl.bindVertexArray(p.vao);
-      for (let k = 6; k < 12; k++) gl.disableVertexAttribArray(k); // one toy: its numbers are the same for all its points
-      gl.uniform4f(U.uLo, i.lo[0], i.lo[1], i.lo[2], (i.size * 65535) / 65520);
-      gl.uniform2fv(U.uBand, i.band ?? [1, 1]);
-      gl.vertexAttrib4f(6, f.x, f.y, f.z, f.size);
-      const turn = f.yaw / (2 * Math.PI);
-      gl.vertexAttrib4f(7, turn - Math.floor(turn), 0, 0, 0);
-      const L = f.light;
-      gl.vertexAttrib4f(8, L[0] * 0.8, L[0] * 0.8, L[1] * 0.8, L[1] * 0.8);
-      gl.vertexAttrib4f(9, L[2] * 0.8, L[2] * 0.8, 0, 0.5);
-      const [a, b] = [(L[3] + L[4] + L[5]) / 3, (L[6] + L[7] + L[8]) / 3]; // light from below: weaker, and less of the green of the grass, than on a flower
-      gl.vertexAttrib4f(10, 0.36 * L[3] + 0.34 * a, 0.36 * L[4] + 0.34 * a, 0.36 * L[5] + 0.34 * a, 0);
-      gl.vertexAttrib4f(11, 0.4 * L[6] + 0.4 * b, 0.4 * L[7] + 0.4 * b, 0.4 * L[8] + 0.4 * b, 0);
+      this.one(p, f.x, f.y, f.z, f.size, f.yaw, f.light);
       gl.uniform4f(U.uBody, Math.max(0.2, f.squash), f.bend, f.roll, f.nod);
       gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, 0);
       this.stats.calls++;
@@ -769,6 +976,7 @@ export class Island3D extends Land3D {
       F.shown++;
     }
     gl.uniform4f(U.uBody, 0, 0, 0, 0);
+    if (this.things.length) this.stuff(view, shift); // 5.0
   }
 
   protected override between(view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): void {
@@ -777,6 +985,7 @@ export class Island3D extends Land3D {
     if (!this.still) this.rings(view, shift, time, night);
     this.marks(view, shift, time);
     this.shines(view, shift, eye, night);
+    this.rain(view, shift, eye, time, night); // 5.0
     this.fire(view, shift, eye, time);
     this.gl.bindVertexArray(null);
   }

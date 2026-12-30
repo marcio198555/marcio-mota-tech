@@ -608,6 +608,7 @@ layout(location=2) in vec4 aLook;   // colour (linear), seed
 uniform mat4 uView;
 uniform vec2 uShift;
 uniform float uNow;
+uniform float uLow;                  // 5.0: height of the floor on which they come to rest
 ${GLSL_ROOM}
 out vec3 vC;
 void main() {
@@ -621,7 +622,7 @@ void main() {
   p.xz += vec2(sin(t * 3.1 + k * 40.0), cos(t * 2.3 + k * 90.0)) * 0.09 * min(t, 1.0);
   float a = t * (5.0 + 5.0 * fract(k * 3.7)) + k * 60.0, b = t * 2.2 + k * 20.0;
   vec3 X = vec3(cos(b), 0.0, -sin(b)), Y = vec3(sin(b) * sin(a), cos(a), cos(b) * sin(a)), n = cross(X, Y);
-  if (p.y < -0.985) { p.y = -0.985; X = vec3(cos(k * 60.0), 0.0, sin(k * 60.0)); Y = vec3(-X.z, 0.0, X.x); n = vec3(0.0, 1.0, 0.0); }
+  if (p.y < uLow) { p.y = uLow; X = vec3(cos(k * 60.0), 0.0, sin(k * 60.0)); Y = vec3(-X.z, 0.0, X.x); n = vec3(0.0, 1.0, 0.0); }
   float q = float(gl_VertexID) * 0.6283185, s = aFly.w * smoothstep(0.0, 0.12, t) * smoothstep(0.0, 0.35, life - t);
   p += (X * cos(q) + Y * sin(q) * 0.72) * s;
   gl_Position = uView * vec4(p, 1.0);
@@ -894,6 +895,9 @@ export class ToyStage {
     this.setLook(this.look);
     return true;
   }
+
+  /** 5.0: where confetti comes to rest (a little over the floor; the island: over the water). */
+  bitLow = -0.985;
 
   /** Confetti and crumbs: `list` holds 12 numbers per piece (see BIT_VERT). */
   throwBits(list: Float32Array): void {
@@ -1286,6 +1290,7 @@ export class ToyStage {
       gl.uniformMatrix4fv(this.uB.uView, false, this.view);
       gl.uniform2fv(this.uB.uShift, this.shift);
       gl.uniform1f(this.uB.uNow, now);
+      gl.uniform1f(this.uB.uLow, this.bitLow);
       gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 10, this.bitN);
     }
     gl.bindVertexArray(null);
