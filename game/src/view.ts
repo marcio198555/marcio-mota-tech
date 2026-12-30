@@ -8,7 +8,7 @@ import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
 import { dprUpTo, goLite } from './lite'; // 2.1
 import { calm } from './motion';
-import { TINTS, drawBomb, drawHand, drawKey, drawNote, drawPadlock, drawQuestion } from './play-draw'; // 2.0 PLAY; 2.1: drawHand; 3.0: drawNote
+import { TINTS, drawBomb, drawHand, drawKey, drawNote, drawPadlock, drawQuestion, loadMarks } from './play-draw'; // 2.0 PLAY; 2.1: drawHand; 3.0: drawNote
 import { NEAR_PX, UNSURE_PX, chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
 import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
 import { PicturePaint } from './picture-paint'; // 2.1
@@ -426,6 +426,8 @@ export class BoardView {
     }
     this.level = level;
     this.board = board;
+    // 5.0: padlocks, keys, bombs and hidden arrows wear small clay pictures
+    if (board.arrows.some((a) => a && (a.key !== undefined || board.bombLeft[a.id] >= 0 || board.isHidden(a.id)))) loadMarks(() => this.invalidate());
     this.exits = [];
     this.bumps = [];
     this.ripples = opt.slide ? this.ripples.filter((r) => r.px) : [];
