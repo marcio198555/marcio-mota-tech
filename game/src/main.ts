@@ -17,7 +17,7 @@ import { trail } from './trail'; // 3.0.2
 import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
-import { BoardView, THEMES } from './view';
+import { BoardView, PURE_BOARD, THEMES } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { signStyle } from './signs'; // 5.0
@@ -70,7 +70,7 @@ import { streakInfo } from './streak';
 import { partyDay, winterDay, winterWins } from './season';
 import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
-import { NoteRow, tuneLine, tuneTitle } from './tune-ui'; // 3.0
+import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
 import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
@@ -232,7 +232,6 @@ class Game {
   /** 3.0: musical cards: the friend's side and the sender's. */
   private readonly cards: CardMode;
   /** 3.0: the notes of the tune under the progress bar. */
-  private readonly row: NoteRow;
   /** 3.0: the result of the last level in the top bar, and its stars before that. */
   private readonly strip: Strip;
   private readonly winStars: WinStars;
@@ -315,7 +314,6 @@ class Game {
       this.film?.stop(); // 3.0
       this.sfx.worldOff();
     };
-    this.row = new NoteRow(document.getElementById('h-tune') as HTMLCanvasElement); // 3.0
     this.strip = new Strip(document.querySelector('.hud-row') as HTMLElement);
     this.winStars = new WinStars(document.getElementById('wstars') as HTMLElement);
     onLite(() => {
@@ -1167,7 +1165,7 @@ class Game {
     if (!this.sfx.music.enabled) this.sfx.music.stop();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', s.theme === 'dark' ? '#0C1022' : '#F4F1EA');
-    const base = THEMES[s.theme];
+    const base = pure ? PURE_BOARD : THEMES[s.theme]; // 5.0
     setWinterOpen(this.winterNow() || winterWins(this.store.data.daily.done) > 0); // 2.0.1 PROGRESS: Frost palette
     const pal = pure ? PURE_DIRS : usablePalette(s.palette, this.stars())[s.theme];
     this.inks = { theme: { ...base, dirs: pal, spark: [...pal, base.hint] }, mono: s.colors === 'mono' }; // 5.0
@@ -1190,7 +1188,6 @@ class Game {
   private layout(): void {
     this.view.resize();
     this.makeRoom();
-    this.row?.resize(); // 3.0
     this.backdropFx.resize(); // 2.0: journey
     this.snowFx.resize();
   }
@@ -1616,7 +1613,6 @@ class Game {
     this.trace(`begin ${kind} ${kind === 'daily' ? day : n}: ${level.w}x${level.h}, ${level.arrows.length} arrows`);
     this.ui.show('game');
     this.ui.note(null); // 2.0: journey
-    this.row.show(this.play.tune ?? null); // 3.0: before the board is laid out: the row takes its place
     this.screenFx();
     this.focus(true); // 4.0.2
     // (second round) the very first board of a new player has the name of the game, not « Picture 1 » (« Level 1 » came after it: odd)
@@ -1688,7 +1684,6 @@ class Game {
     const gone = this.play.total - board.remaining;
     this.sfx.box.start(this.play.tune ?? null, gone, flow);
     if (gone) this.ui.setFresh(false);
-    this.play.gone.forEach((id, i) => this.row.fill(i + 1, this.view.noteColor(level.arrows.find((a) => a.id === id) ?? level.arrows[0])));
     if (this.play.guide || this.play.coach) {
       this.view.pointer = !!this.play.coach || !(this.store.data.stars['1'] > 0); // 2.1: a new player sees where to tap
       this.view.setHint(board.bestHint());
@@ -1912,7 +1907,19 @@ class Game {
     else if (p) this.begin(p.kind, p.n, p.day);
   }
 
+  private callT = 0;
+  /** 5.0: the hint button is quiet; when the player has not found an arrow for a while it lights up. */
+  private rouse(): void {
+    window.clearTimeout(this.callT);
+    this.ui.callHint(false);
+    const p = this.play;
+    this.callT = window.setTimeout(() => {
+      if (p && this.play === p && !p.done && !p.over && !p.rush && this.ui.current === 'game' && (p.freeHint || this.store.data.hints > 0)) this.ui.callHint(true);
+    }, 9000);
+  }
+
   private refreshHints(): void {
+    this.rouse(); // 5.0
     const p = this.play;
     this.ui.setHintCount((p && p.freeHint ? 1 : 0) + this.store.data.hints);
   }
@@ -1922,6 +1929,7 @@ class Game {
     if (!p || p.done || p.over) return;
     if (p.rush && !this.rushRunning) return; // 5.0: 3, 2, 1: the board is not there yet
     this.unlock();
+    this.rouse(); // 5.0
     if (p.held) return this.goAhead(p); // 3.0: on a paused board the first touch only goes on, no arrow leaves
     const a = p.board.get(id);
     if (!a) return;
@@ -1943,7 +1951,6 @@ class Game {
         const own = p.tune.from[nth];
         const color = this.view.noteColor(a);
         this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 });
-        this.row.light(plan, own, color);
       } else this.view.exit(a, pr.steps);
       const now = performance.now();
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
@@ -2481,7 +2488,6 @@ class Game {
     this.view.brisk = false;
     this.friend = null; // 2.0.1 PROGRESS: a Blitz run ends any friend challenge
     this.trace(`begin rush: seed ${seed}`);
-    this.row.show(null); // 3.0: Blitz has its own sounds
     this.ui.show('game');
     this.ui.note(null);
     this.ui.banner(null);

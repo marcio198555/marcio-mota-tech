@@ -29,9 +29,11 @@ export interface Theme {
   shadow: string;
   /** Strength of the light behind a finished picture. */
   halo: number;
-  /** 2.1: the glass plate under the board, its bright rim, and the shadow of the arrows on it. */
-  plate: string;
+  /** 5.0: the board is a solid slab: its face from top to bottom, the edge one sees below it, its bright rim, the shadow it throws; and the shadow of the arrows on it. */
+  plate: readonly [string, string];
+  lip: string;
   rim: string;
+  seat: string;
   drop: string;
 }
 
@@ -39,7 +41,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
   dark: {
     dirs: ['#58C4FF', '#FFD166', '#FF6B8B', '#5FE3A1'],
     mono: '#E6ECFF',
-    dot: 'rgba(160,178,230,0.20)',
+    dot: 'rgba(176,192,255,0.22)',
     danger: '#FF4558',
     hint: '#FFFFFF',
     spark: ['#58C4FF', '#FFD166', '#FF6B8B', '#5FE3A1', '#FFFFFF'],
@@ -48,14 +50,16 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#282E4B',
     shadow: 'rgba(12,15,36,0.5)',
     halo: 0.42,
-    plate: 'rgba(9,13,34,0.6)', // 4.0.2: (0.72 in 4.0.1, over a busy land) the land is out of focus behind a board now: the glass may show a little of it again
-    rim: 'rgba(214,226,255,0.34)',
-    drop: 'rgba(2,4,18,0.50)',
+    plate: ['#222B66', '#1A2152'],
+    lip: '#0E1339',
+    rim: 'rgba(196,208,255,0.36)',
+    seat: 'rgba(4,6,28,0.5)',
+    drop: 'rgba(5,8,32,0.55)',
   },
   light: {
     dirs: ['#1273C4', '#E8640A', '#D42F5C', '#0B8F62'],
     mono: '#232B45',
-    dot: 'rgba(40,52,96,0.20)',
+    dot: 'rgba(120,88,40,0.24)',
     danger: '#D81E34',
     hint: '#141A2E',
     spark: ['#1273C4', '#E8640A', '#D42F5C', '#0B8F62', '#232B45'],
@@ -64,11 +68,16 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
     edge: '#A3AECB',
     shadow: 'rgba(255,255,255,0.55)',
     halo: 0.25,
-    plate: 'rgba(255,255,255,0.66)', // 4.0.1: (was 0.55)
-    rim: 'rgba(255,255,255,0.95)',
-    drop: 'rgba(40,52,96,0.16)', // 4.0.2: (was 0.24) by day the shadows greyed the white glass between two arrows (a reviewer, twice)
+    plate: ['#FFFDF8', '#FFF6E6'],
+    lip: '#E2C391',
+    rim: 'rgba(255,255,255,1)',
+    seat: 'rgba(110,70,16,0.3)',
+    drop: 'rgba(96,66,24,0.20)',
   },
 };
+
+/** 5.0: the board of the plain style: charcoal, with a thin line of gold. */
+export const PURE_BOARD: Theme = { ...THEMES.dark, dot: 'rgba(240,226,190,0.17)', plate: ['#1D2332', '#151A26'], lip: '#07090F', rim: 'rgba(236,214,158,0.34)', seat: 'rgba(0,0,0,0.6)', drop: 'rgba(0,0,0,0.55)' };
 
 interface ExitAnim {
   a: Arrow;
@@ -152,7 +161,10 @@ const NOTE_H = 21;
 /** 2.1: a zoomed picture comes back to its full size in this time before it closes up. */
 const UNZOOM_MS = 300;
 
-const PAD = 14;
+/** 5.0: the slab under a board: how far it reaches beyond the outer cells and how thick it is (in cells); its distance to the edge of the screen (px). */
+const RIM = 0.34;
+const LIP = 0.17;
+const PAD = 8;
 /** Arrival wave: time for the wave to cross the board, and for one arrow to appear. */
 const INTRO_SPREAD = 420;
 const INTRO_MS = 320;
@@ -201,6 +213,21 @@ interface Jolt {
   t0: number;
 }
 
+/** 5.0: single cells without an arrow in the middle of a board: the slab has no hole there. (A bigger hole belongs to the shape of the board.) */
+function holes(dots: readonly number[], w: number, h: number): number[] {
+  const full = new Uint8Array(w * h);
+  for (const c of dots) full[c] = 1;
+  const out: number[] = [];
+  for (let c = 0; c < w * h; c++) {
+    if (full[c]) continue;
+    const x = c % w;
+    const y = Math.floor(c / w);
+    const near = [x > 0 ? full[c - 1] : 0, x < w - 1 ? full[c + 1] : 0, y > 0 ? full[c - w] : 0, y < h - 1 ? full[c + w] : 0];
+    if (near.reduce((a, b) => a + b, 0) >= 3) out.push(c);
+  }
+  return out;
+}
+
 export class BoardView {
   /** 2.0.1 DYNAMIC: `alt` >= 0 when the touch could mean two blocked arrows (nothing should fire). */
   onTap: (id: number, alt: number) => void = () => {};
@@ -232,6 +259,8 @@ export class BoardView {
   private panY = 0;
 
   private dots: number[] = [];
+  /** 5.0: cells without an arrow that the slab covers all the same. */
+  private gaps: number[] = [];
   private exits: ExitAnim[] = [];
   private bumps: BumpAnim[] = [];
   private ripples: Ripple[] = [];
@@ -430,6 +459,7 @@ export class BoardView {
     }
     this.dots = [];
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
+    this.gaps = holes(this.dots, level.w, level.h); // 5.0
     this.plateCell = 0; // 2.1: another outline
     this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now() + (opt.wait ?? 0); // 2.1: `wait`: the board comes in later
     this.introWait = opt.wait ?? 0; // 3.0
@@ -482,11 +512,14 @@ export class BoardView {
 
   private layout(): void {
     if (!this.level) return;
-    const availW = this.vw - 2 * this.pad - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
-    const availH = this.vh - this.insetTop - this.insetBottom - 2 * this.pad;
+    // 5.0: the whole slab with its border and its lower edge has its place on the screen, never cut at the side
+    const slab = 2 * RIM;
+    const pad = this.pad;
+    const availW = this.vw - 2 * pad - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
+    const availH = this.vh - this.insetTop - this.insetBottom - 2 * pad;
     // 4.0.2: a tiny board (the first two levels: 4 x 4) may be drawn bigger: it looked lost in the middle of the screen
     const cap = Math.max(this.level.w, this.level.h) <= 4 ? TINY_CELL : MAX_CELL;
-    this.cell = Math.max(4, Math.min(availW / this.level.w, availH / this.level.h, cap));
+    this.cell = Math.max(4, Math.min(availW / (this.level.w + slab), availH / (this.level.h + slab + LIP), cap));
     this.clampPan();
     this.invalidate();
   }
@@ -1626,7 +1659,7 @@ export class BoardView {
       this.plateCell = this.cell;
       this.plateTheme = this.theme;
       const k = this.dpr;
-      const pad = this.cell * 0.9;
+      const pad = this.cell * 1.15;
       const img = this.plateImg ?? document.createElement('canvas');
       img.width = Math.ceil((lvl.w * this.cell + 2 * pad) * k);
       img.height = Math.ceil((lvl.h * this.cell + 2 * pad) * k);
@@ -1639,58 +1672,51 @@ export class BoardView {
         this.invalidate();
       });
       const p = new Path2D();
-      for (const c of this.dots) p.rect(pad + (c % lvl.w) * this.cell, pad + Math.floor(c / lvl.w) * this.cell, this.cell, this.cell);
-      const shape = (grow: number, tone: string) => {
-        g.fillStyle = tone;
-        g.strokeStyle = tone;
-        g.lineJoin = 'round';
-        g.lineWidth = grow * 2;
-        g.fill(p);
-        g.stroke(p);
-      };
-      g.setTransform(k, 0, 0, k, 0, 0);
-      const out = this.cell * 0.42;
-      const line = Math.max(1, this.cell * 0.035);
-      // Rim: the shape in the rim colour, then the inside taken out; the glass goes underneath.
-      shape(out, '#000');
-      g.globalCompositeOperation = 'source-in';
-      const h = img.height / k;
-      const rim = g.createLinearGradient(0, 0, 0, h);
-      rim.addColorStop(0, this.theme.rim);
-      rim.addColorStop(0.55, 'rgba(160,180,255,0.05)');
-      rim.addColorStop(1, 'rgba(160,180,255,0.12)');
-      g.fillStyle = rim;
-      g.fillRect(0, 0, img.width / k, h);
-      g.globalCompositeOperation = 'destination-out';
-      shape(out - line, '#000');
-      const glass = document.createElement('canvas');
-      glass.width = img.width;
-      glass.height = img.height;
-      const q = glass.getContext('2d');
-      if (q) {
-        q.setTransform(k, 0, 0, k, 0, 0);
+      for (const c of [...this.dots, ...this.gaps]) p.rect(pad + (c % lvl.w) * this.cell, pad + Math.floor(c / lvl.w) * this.cell, this.cell, this.cell);
+      const out = this.cell * RIM;
+      const thick = Math.max(4, this.cell * LIP);
+      const line = Math.max(1.2, this.cell * 0.045);
+      const W = img.width / k;
+      const H = img.height / k;
+      const T = this.theme;
+      /** The outline of the slab, `grow` beyond its cells and `dy` lower, in one colour (or in a gradient over its height). */
+      const slab = (grow: number, dy: number, tone: string | CanvasGradient, shade = 0): HTMLCanvasElement | null => {
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const q = c.getContext('2d');
+        if (!q) return null;
+        q.setTransform(k, 0, 0, k, 0, dy * k);
         q.lineJoin = 'round';
-        q.lineWidth = (out - line * 0.5) * 2;
+        q.lineWidth = grow * 2;
         q.fillStyle = q.strokeStyle = '#000';
-        q.fill(p);
-        // 4.0.2: a soft shade around the plate seats it in the land (a reviewer: « a flat rectangle pasted onto the
-        // meadow »): the shadow of its outline, which takes the colour of the glass with it below. Only on the dark
-        // glass; painted once, with the plate, in the same pass.
-        if (this.theme.ink === THEMES.dark.ink) {
-          q.shadowColor = 'rgba(0,0,0,0.85)';
-          q.shadowBlur = this.cell * 0.34 * k;
-          q.shadowOffsetY = this.cell * 0.09 * k;
+        if (shade) {
+          q.shadowColor = '#000';
+          q.shadowBlur = shade * k;
+          q.shadowOffsetY = shade * 0.45 * k;
         }
+        q.fill(p);
         q.stroke(p);
         q.shadowColor = 'transparent';
+        q.setTransform(k, 0, 0, k, 0, 0);
         q.globalCompositeOperation = 'source-in';
-        q.fillStyle = this.theme.plate;
-        q.fillRect(0, 0, img.width / k, h);
-        g.globalCompositeOperation = 'destination-over';
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.drawImage(glass, 0, 0);
-      }
-      g.globalCompositeOperation = 'source-over';
+        q.fillStyle = tone;
+        q.fillRect(0, 0, W, H);
+        return c;
+      };
+      const down = (a: string, b: string): CanvasGradient => {
+        const f = g.createLinearGradient(0, pad - out, 0, H - pad + out);
+        f.addColorStop(0, a);
+        f.addColorStop(1, b);
+        return f;
+      };
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      const put = (c: HTMLCanvasElement | null) => c && g.drawImage(c, 0, 0);
+      put(slab(out, thick, T.seat, this.cell * 0.5));
+      put(slab(out, thick, T.lip));
+      put(slab(out, 0, T.plate[1]));
+      put(slab(out, 0, down(T.rim, 'rgba(255,255,255,0.05)')));
+      put(slab(out - line, 0, down(T.plate[0], T.plate[1])));
       this.plateImg = img;
       this.platePad = pad;
     }

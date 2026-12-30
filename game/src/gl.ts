@@ -146,7 +146,7 @@ void main() {
   float t = clamp(1.0 - e / R, 0.0, 1.0);
   vec2 g = vec2(dist(at + vec2(0.75, 0.0)) - dist(at - vec2(0.75, 0.0)), dist(at + vec2(0.0, 0.75)) - dist(at - vec2(0.0, 0.75)));
   g /= max(length(g), 0.0001);
-  float th = 1.38 * pow(t, 1.5);
+  float th = 1.2 * pow(t, 2.1); // 5.0: (1.38, 1.5) flatter: a clear colour with a soft edge
   vec3 n = vec3(g * sin(th), cos(th));
   if (tile) {
     t = clamp(1.0 - e / (mat.x * 0.5), 0.0, 1.0);
@@ -157,7 +157,7 @@ void main() {
   float dif = clamp((dot(n, L) + 0.30) / 1.30, 0.0, 1.0);
   float sky = 0.5 - 0.5 * n.y;
   vec3 alb = pow(tint.rgb, vec3(2.2));
-  float ao = tile ? mix(0.74, 1.0, smoothstep(0.0, 0.3, 1.0 - t)) : mix(0.62, 1.0, smoothstep(0.0, 0.5, 1.0 - t));
+  float ao = tile ? mix(0.74, 1.0, smoothstep(0.0, 0.3, 1.0 - t)) : mix(0.76, 1.0, smoothstep(0.0, 0.42, 1.0 - t));
   vec3 lit = alb * (dif * vec3(0.98, 0.95, 0.90) + sky * vec3(0.36, 0.40, 0.50) + vec3(0.06, 0.055, 0.08)) * ao;
   float nh = max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0);
   lit += vec3(1.0, 0.98, 0.94) * (pow(nh, 110.0) * 0.34 + pow(nh, 14.0) * 0.06) * smoothstep(0.02, 0.3, t);

@@ -9,6 +9,7 @@ import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS:
 import { drawThumbs } from './album-ui'; // 2.1
 import { liveBoard } from './fletch-svg'; // 5.0
 import { homeHtml } from './home-ui'; // 2.1
+import { sign } from './signs'; // 5.0
 import { PURE_DIRS } from './pure-look';
 import type { HomeInfo } from './home-ui'; // 2.1
 
@@ -128,17 +129,15 @@ export class UI {
 <header id="hud-top" class="hud hud-top hidden">
   <div class="hud-row">
     <button id="b-pause" class="ibtn">${ICON.pause}</button>
-    <div class="hud-title"><span id="h-name"></span><span id="h-tag" class="tag"></span></div>
+    <div class="hud-mid"><div class="hud-title"><span id="h-name"></span><span id="h-tag" class="tag"></span></div><div class="prog"><i id="h-prog"></i></div></div>
     <div id="h-hearts" class="hearts"></div>
   </div>
-  <div class="prog"><i id="h-prog"></i></div>
-  <canvas id="h-tune" class="hidden" aria-hidden="true"></canvas>
   <div id="h-note" class="hud-note" role="status"></div>
 </header>
 <div id="banner" class="banner hidden" role="status"></div>
 <footer id="hud-bottom" class="hud hud-bottom hidden">
   <button id="b-restart" class="ibtn round">${ICON.restart}</button>
-  <button id="b-hint" class="hintbtn">${ICON.bulb}<span id="b-hint-label"></span><b id="b-hint-n">0</b></button>
+  <button id="b-hint" class="hintbtn"><i id="b-hint-ic"></i><span id="b-hint-label"></span><b id="b-hint-n">0</b></button>
   <button id="b-fit" class="ibtn round ghosted">${ICON.fit}</button>
   <button id="b-skip" class="ibtn round ghosted">${ICON.skip}</button>
 </footer>
@@ -212,6 +211,7 @@ export class UI {
     $(this.root, '#b-restart').setAttribute('aria-label', t('game.restart'));
     $(this.root, '#b-fit').setAttribute('aria-label', t('game.fit'));
     $(this.root, '#b-hint-label').textContent = t('game.hint');
+    $(this.root, '#b-hint-ic').innerHTML = sign('hint'); // 5.0: (in the metal of the style)
   }
 
   /** 2.1: the home screen lives in home-ui.ts; the buttons shown depend on the player's level. */
@@ -523,7 +523,7 @@ export class UI {
 
   setHearts(n: number, lost = false): void {
     const el = $(this.root, '#h-hearts');
-    el.innerHTML = this.endless ? `<i class="on">${ICON.heart}</i><b class="endless">∞</b>` : [0, 1, 2].map((i) => `<i class="${i < n ? 'on' : 'off'}">${ICON.heart}</i>`).join('');
+    el.innerHTML = this.endless ? `<i class="on">${sign('heart')}</i><b class="endless">∞</b>` : [0, 1, 2].map((i) => `<i class="${i < n ? 'on' : 'off'}">${sign('heart')}</i>`).join('');
     el.setAttribute('aria-label', String(n));
     if (lost) {
       el.classList.remove('shake');
@@ -539,6 +539,11 @@ export class UI {
 
   setProgress(frac: number): void {
     $(this.root, '#h-prog').style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
+  }
+
+  /** 5.0: nothing has happened for a while: the hint button lights up. */
+  callHint(on: boolean): void {
+    $(this.root, '#b-hint').classList.toggle('call', on);
   }
 
   setHintCount(n: number): void {

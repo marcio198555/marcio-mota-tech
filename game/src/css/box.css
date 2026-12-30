@@ -1973,13 +1973,3 @@ html[data-calm='1'] .gem-row .gem.new { animation: none; }
 
 /* 4.0.2 (third round): by day the flames of a harder level stood faint on the sky (a grey veil, small amber flames: a
    reviewer who played by day): a white plate like the other signs of that bar, and flames in a full colour */
-:root[data-theme='light'] .tag.flames {
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 1px 3px rgba(40, 52, 96, 0.2);
-}
-:root[data-theme='light'] .tag.flames.expert {
-  color: #e8640a;
-}
-:root[data-theme='light'] .tag.flames.hard {
-  color: #d42f5c;
-}
