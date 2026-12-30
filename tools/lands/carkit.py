@@ -56,7 +56,7 @@ class Wheel(Car):
     def __init__(s, name): super().__init__(name)
     def tyre(s, prof=((.60, .40), (.78, .50), (.92, .475), (.985, .36)), grooves=(-.20, 0, .20), g=.022, bore=.63, c=RUBBER, cuts=(), extra=()):
         P = [(1.0 if a > .98 else a, b) for a, b in prof]; P = [(a, -b) for a, b in P] + [(a, b) for a, b in reversed(P)]; s.dull(c, lathe((0, 0, 0), P, .012, AX), *extra, cut(disc_(0, bore, 1), .02), *[cut(ring(x, 1.004, g), .008) for x in grooves], *cuts, k=.015)
-    def stripe(s, r=.84, c='yellow', w=.016, x=.497): s.dull(c, ring(x, r, w, 1.6), solid=False)
+    def stripe(s, r=.84, c='yellow', w=.022, x=.488): s.dull(c, ring(x, r, w, .95), solid=False)
     def lip(s, r=.625, x=.415, w=.034, c='#D7DFEE'): s.chrome(ring(x, r, w), c=c); s.chrome(lathe((0, 0, 0), [(r - .015, -.38), (r + .022, -.38), (r + .022, .40), (r - .015, .40)], .003, AX), cut(disc_(0, r - .03, 1), .004), c='#9AA6C0', k=0, solid=False)
     def brake(s, x=.06, r=.50): s.chrome(disc_(x, r, .018, .006), c='#AEB8CC', solid=False); s.dull('ink', *around(14, lambda a: ell((x + .02, *AR(a, r * .78)), (.004, .026, .026))), k=0, solid=False); s.dull('ink', disc_(x - .10, .62, .02), solid=False)
     def nut(s, x=.33, r=.075, c='red'): s.chrome(disc_(x, r, .05, .02), solid=False); s.paint(c, ell((x + .055, 0, 0), (.045, r * .72, r * .72)), k=0, solid=False)
