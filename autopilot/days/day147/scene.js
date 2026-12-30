@@ -83,7 +83,7 @@
         A.write(ctx, 'plus de 150 CHF', 600, 560, t, { size: 76, font: 'CraieGras', t0: mid('s09', 0.15), dur: 0.5 });
         A.barrier(ctx, 250, 740, 1, ease.out(prog(t, S('s09') + 0.4, 0.7)));
         A.write(ctx, '= TVA suisse 8,1 %', 660, 940, t, { size: 80, font: 'CraieGras', color: K.red, t0: mid('s09', 0.45), dur: 0.5, maxWidth: 640 });
-        A.write(ctx, '155.90 : 5.90 de trop !', 540, 1090, t, { size: 78, font: 'CraieGras', color: K.yellow, t0: mid('s09', 0.72), dur: 0.5, maxWidth: 880 });
+        A.write(ctx, '5.90 CHF de trop !', 540, 1090, t, { size: 78, font: 'CraieGras', color: K.yellow, t0: mid('s09', 0.72), dur: 0.5, maxWidth: 880 });
       });
       block(ctx, t, S('s10'), S('s11'), () => {
         A.write(ctx, 'La douane enlève', 540, 360, t, { size: 84, font: 'CraieGras', color: K.yellow, t0: S('s10'), dur: 0.5 });
@@ -102,7 +102,7 @@
       });
       block(ctx, t, S('s12'), S('s13'), () => {
         A.write(ctx, '– 13.10 CHF en France', 540, 400, t, { size: 88, maxWidth: 860, font: 'CraieGras', color: K.green, t0: S('s12') + 0.2, dur: 0.6 });
-        A.circle(ctx, 540, 405, 470, 95, t, { color: K.yellow, t0: S('s12') + 0.8, dur: 0.45 });
+        A.circle(ctx, 540, 405, 430, 95, t, { color: K.yellow, t0: S('s12') + 0.8, dur: 0.45 });
         A.write(ctx, 'Mes sources :', 540, 600, t, { size: 70, color: K.yellow, t0: mid('s12', 0.25), dur: 0.35 });
         A.write(ctx, '· site IKEA CH et FR, 30.12.2026', 120, 710, t, { size: 56, align: 'left', t0: mid('s12', 0.32), dur: 0.5, maxWidth: 850 });
         A.write(ctx, '· cours BNS du 29.12.2026', 120, 800, t, { size: 56, align: 'left', t0: mid('s12', 0.42), dur: 0.5 });

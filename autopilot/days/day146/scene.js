@@ -96,7 +96,7 @@
       block(ctx, t, S('s12'), S('s13'), () => {
         A.write(ctx, 'France : 414.20 + 27.96 = 442.16', 540, 330, t, { size: 66, font: 'CraieGras', t0: S('s12'), dur: 0.6, maxWidth: 920 });
         A.write(ctx, '– 73.16 CHF en Suisse', 540, 450, t, { size: 88, maxWidth: 860, font: 'CraieGras', color: K.green, t0: S('s12') + 0.5, dur: 0.6 });
-        A.circle(ctx, 540, 455, 470, 95, t, { color: K.yellow, t0: S('s12') + 1.1, dur: 0.45 });
+        A.circle(ctx, 540, 455, 430, 95, t, { color: K.yellow, t0: S('s12') + 1.1, dur: 0.45 });
         A.write(ctx, 'Mes sources :', 540, 640, t, { size: 70, color: K.yellow, t0: mid('s12', 0.3), dur: 0.35 });
         A.write(ctx, '· site Apple CH et FR, 30.12.2026', 120, 750, t, { size: 56, align: 'left', t0: mid('s12', 0.36), dur: 0.5, maxWidth: 850 });
         A.write(ctx, '· cours BNS du 29.12.2026', 120, 840, t, { size: 56, align: 'left', t0: mid('s12', 0.46), dur: 0.5 });
