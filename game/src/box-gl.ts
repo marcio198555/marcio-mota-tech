@@ -243,6 +243,7 @@ const cream = lin('#FFF7E8');
 /** 4.0, plain look: the gold of the arrows (the colour of its mirror), and the light of the crystal. */
 const GOLD: V3 = [1.0, 0.76, 0.3];
 const CRYSTAL: V3 = lin('#9FE8FF');
+const IVORY: V3 = lin('#EFE6D2');
 
 /** 4.0: the crystal inside a plain ball: six sides, two points. */
 const GEM_VERT = `#version 300 es
@@ -410,6 +411,7 @@ export class BoxGL implements Guest {
   private tex: WebGLTexture | null = null;
   private slabs!: Mesh;
   private rods!: Mesh;
+  private vanes!: Mesh;
   private shades!: Mesh;
   private clay!: { p: WebGLProgram; u: Uniforms };
   private tint!: { p: WebGLProgram; u: Uniforms };
@@ -443,7 +445,7 @@ export class BoxGL implements Guest {
     this.half = [(w / 2 - THICK / 2) * cell, (h / 2 - (board.shape.lid ? THICK / 2 : 0)) * cell, (d / 2 - THICK / 2) * cell];
     this.gaps(c.slabs);
     // packed once; the long lists of numbers they were made from are let go (several megabytes for a big box)
-    this.heaps = [c.slabs, c.rods, c.shade].map((h) => ({ v: new Float32Array(h.v), i: new Uint32Array(h.i), wide: h.v.length / h.points, parts: h.parts }));
+    this.heaps = [c.slabs, c.rods, c.vanes, c.shade].map((h) => ({ v: new Float32Array(h.v), i: new Uint32Array(h.i), wide: h.v.length / h.points, parts: h.parts }));
     for (let i = 0; i < board.pieces.length; i++) this.parts.push({ m: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), white: 0, red: 0, air: 0, hidden: false });
     this.build();
   }
@@ -468,7 +470,7 @@ export class BoxGL implements Guest {
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
     gl.bindVertexArray(null);
-    [this.slabs, this.rods, this.shades] = this.heaps.map((h) => this.mesh(h));
+    [this.slabs, this.rods, this.vanes, this.shades] = this.heaps.map((h) => this.mesh(h));
     this.empty = gl.createVertexArray() as WebGLVertexArrayObject;
     this.tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -704,6 +706,18 @@ export class BoxGL implements Guest {
       gl.uniform4fv(u.uPart, q.m);
       gl.uniform4f(u.uNow, q.white * 0.5, q.red, q.air, pure ? 0.006 : 0.03);
     });
+    // 5.0: their feathers: of the same clay with a good deal of the colour of their piece; ivory on the gold ones
+    if (pure) {
+      gl.uniform4f(u.uClayM, 0.42, 0.04, 0.24, 0.12);
+      gl.uniform2f(u.uStuff ?? null, 0, 0);
+    }
+    each(this.vanes, (i, q) => {
+      const c = this.colors[i];
+      if (pure) gl.uniform3fv(u.uColor, IVORY);
+      else gl.uniform3f(u.uColor, cream[0] * 0.3 + c[0] * 0.62, cream[1] * 0.3 + c[1] * 0.62, cream[2] * 0.3 + c[2] * 0.62);
+      gl.uniform4fv(u.uPart, q.m);
+      gl.uniform4f(u.uNow, q.white * 0.5, q.red, q.air, pure ? 0.006 : 0.03);
+    });
     if (this.core.glow > 0) this.crystal(view, shift, eye);
     // the shadows of the arrows on the slabs
     const t = this.tint;
@@ -818,7 +832,7 @@ export class BoxGL implements Guest {
 
   free(): void {
     const gl = this.stage.gl;
-    for (const m of [this.slabs, this.rods, this.shades]) {
+    for (const m of [this.slabs, this.rods, this.vanes, this.shades]) {
       gl.deleteVertexArray(m.vao);
       m.bufs.forEach((b) => gl.deleteBuffer(b));
     }

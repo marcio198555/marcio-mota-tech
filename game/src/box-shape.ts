@@ -13,9 +13,9 @@ export const THICK = 0.36;
 const GAP = 0.02;
 const ROUND = 0.1;
 const IN = GAP + ROUND;
-/** The arrow: radius of its rod, of the ball at its tail, half width and length of its head. */
+/** The arrow: radius of its rod, half width of the feathers at its tail (5.0: instead of a ball), half width and length of its head. */
 const ROD = 0.118;
-const BALL = 0.178;
+const VANE = 0.306;
 const HEAD = 0.285;
 const HEAD_L = 0.4;
 
@@ -416,15 +416,19 @@ export function trail(map: BoxMap, p: Piece): Knot[] {
   return out;
 }
 
-/** Rings around a line, closed at both ends; the normals come from the triangles. */
-function lathe(heap: Heap, knots: readonly { p: P3; n: P3; t: P3; w: number; h: number }[], seg: number): void {
+/**
+ * Rings around a line, closed at both ends; the normals come from the triangles.
+ * `square`: 2 = round rings, more = rings with straighter sides and rounder corners.
+ */
+function lathe(heap: Heap, knots: readonly { p: P3; n: P3; t: P3; w: number; h: number }[], seg: number, square = 2): void {
+  const bend = (x: number): number => (square === 2 ? x : Math.sign(x) * Math.abs(x) ** (2 / square));
   const first = heap.points;
   const m = knots.length;
   for (const k of knots) {
     const side = unit(cross(k.t, k.n));
     for (let s = 0; s < seg; s++) {
       const a = (s / seg) * 2 * Math.PI;
-      const p = add(add(k.p, side, Math.cos(a) * k.w), k.n, Math.sin(a) * k.h);
+      const p = add(add(k.p, side, bend(Math.cos(a)) * k.w), k.n, bend(Math.sin(a)) * k.h);
       heap.v.push(...p, 0, 0, 0, 0);
     }
   }
@@ -447,21 +451,35 @@ function lathe(heap: Heap, knots: readonly { p: P3; n: P3; t: P3; w: number; h: 
   }
 }
 
-/** Ball, rod and head; and the soft shadow they throw on the slab (last number: how dark, 1 in the middle to 0 outside). */
-function arrow(rods: Heap, shade: Heap, line: Knot[]): void {
+/** Rod and head, the feathers (a clay of their own), and the soft shadow they throw on the slab (last number: how dark, 1 in the middle to 0 outside). */
+function arrow(rods: Heap, vanes: Heap, shade: Heap, line: Knot[]): void {
   const m = line.length;
   const way = (k: number): P3 => unit(sub(line[Math.min(m - 1, k + 1)].p, line[Math.max(0, k - 1)].p));
   const flat = 0.86; // a little pressed
   const t0 = unit(sub(line[1].p, line[0].p));
-  const ball: Parameters<typeof lathe>[1][number][] = [];
-  for (let k = 0; k <= 8; k++) {
-    const a = -Math.PI / 2 + (k / 8) * Math.PI;
-    ball.push({ p: add(line[0].p, t0, Math.sin(a) * BALL), n: line[0].n, t: t0, w: Math.max(0.002, Math.cos(a) * BALL), h: Math.max(0.002, Math.cos(a) * BALL * 0.94) });
+  // 5.0: two swept feathers, as on the flat boards (gl.ts): thin leaves that run along the shaft, straight outside, slanted
+  // in front and behind. They are laid ring by ring from the shaft outwards: [how far out, middle along the shaft, half
+  // their length, half their thickness]
+  const n0 = line[0].n;
+  const s0 = unit(cross(t0, n0));
+  const leaf: [number, number, number, number][] = [
+    [0, 0.075, 0.19, 0.075],
+    [0.1, 0.01, 0.19, 0.072],
+    [0.19, -0.05, 0.188, 0.064],
+    [0.25, -0.09, 0.182, 0.055],
+    [0.283, -0.111, 0.17, 0.042],
+    [0.3, -0.121, 0.148, 0.022],
+    [0.306, -0.124, 0.12, 0.003],
+  ];
+  for (const k of [1, -1]) {
+    const t = s0.map((v) => v * k) as P3;
+    lathe(vanes, leaf.map(([x, z, w, h]) => ({ p: add(add(line[0].p, t, x), t0, z), n: n0, t, w, h })), 14, 3);
   }
-  lathe(rods, ball, 14);
   const t1 = unit(sub(line[m - 1].p, line[m - 2].p));
   const end = line[m - 1];
   const rod = line.map((k, q) => ({ p: k.p, n: k.n, t: way(q), w: ROD, h: ROD * flat }));
+  // its round end between the feathers
+  rod.unshift(...[[-0.17, 0.01], [-0.163, 0.062], [-0.14, 0.092], [-0.1, 0.112]].map(([z, w]) => ({ p: add(line[0].p, t0, z), n: n0, t: t0, w, h: w * flat })));
   lathe(rods, rod, 12);
   // the head: a flat cone with a round back and a round tip
   const prof: [number, number][] = [
@@ -479,13 +497,10 @@ function arrow(rods: Heap, shade: Heap, line: Knot[]): void {
   ];
   lathe(rods, prof.map(([z, w]) => ({ p: add(end.p, t1, z), n: end.n, t: t1, w: w * HEAD, h: Math.min(w * 0.34, 0.6) * HEAD * 0.95 + 0.055 * Math.sqrt(w) })), 14);
   // shadow: a ribbon along the line
-  const rings: { p: P3; n: P3; t: P3; w: number }[] = [];
+  const rings: { p: P3; n: P3; t: P3; w: number; d?: number }[] = []; // d: how dark, 1 if not said
   const R = ROD + 0.12;
-  for (let k = 0; k <= 5; k++) {
-    const a = -1 + k / 5;
-    rings.push({ p: add(line[0].p, t0, a * (BALL + 0.11)), n: line[0].n, t: t0, w: Math.max(0.01, Math.sqrt(Math.max(0, 1 - a * a)) * (BALL + 0.11)) });
-  }
-  rings.push({ p: add(line[0].p, t0, BALL), n: line[0].n, t: t0, w: R + 0.02 });
+  // (lighter behind the feathers: a dark spot between them looked like a hole)
+  for (const [z, w, d] of [[-0.4, 0.2, 0], [-0.33, VANE + 0.03, 0.34], [-0.2, VANE + 0.09, 0.5], [0, VANE + 0.07, 0.72], [0.14, 0.29, 0.9], [0.28, R, 1]]) rings.push({ p: add(line[0].p, t0, z), n: n0, t: t0, w, d });
   for (let k = 1; k < m - 1; k++) rings.push({ p: line[k].p, n: line[k].n, t: way(k), w: R });
   rings.push({ p: add(end.p, t1, -0.26), n: end.n, t: t1, w: R });
   rings.push({ p: add(end.p, t1, -0.15), n: end.n, t: t1, w: HEAD + 0.09 });
@@ -494,7 +509,7 @@ function arrow(rods: Heap, shade: Heap, line: Knot[]): void {
   const first = shade.points;
   for (const k of rings) {
     const side = unit(cross(k.t, k.n));
-    for (let s = -2; s <= 2; s++) shade.v.push(...add(add(k.p, side, (s / 2) * k.w), k.n, 0.004), ...k.n, 1 - Math.abs(s) / 2);
+    for (let s = -2; s <= 2; s++) shade.v.push(...add(add(k.p, side, (s / 2) * k.w), k.n, 0.004), ...k.n, (1 - Math.abs(s) / 2) * (k.d ?? 1));
   }
   for (let r = 0; r + 1 < rings.length; r++)
     for (let s = 0; s < 4; s++) {
@@ -506,6 +521,8 @@ function arrow(rods: Heap, shade: Heap, line: Knot[]): void {
 export interface BoxClay {
   slabs: Heap;
   rods: Heap;
+  /** 5.0: the feathers at the tails. */
+  vanes: Heap;
   shade: Heap;
   /** Middle of every arrow and the way it looks at the world (outwards). */
   mid: P3[];
@@ -517,6 +534,7 @@ export function boxClay(b: BoxBoard): BoxClay {
   const { map, shape } = b;
   const slabs = new Heap();
   const rods = new Heap();
+  const vanes = new Heap();
   const shade = new Heap();
   const X = lines(shape.w, true, true);
   const Y = lines(shape.h, false, shape.lid);
@@ -531,7 +549,9 @@ export function boxClay(b: BoxBoard): BoxClay {
   for (const p of b.pieces) {
     part(slabs, () => slab(slabs, lumps(map, p), X, Y, Z));
     const s0 = shade.i.length;
-    part(rods, () => arrow(rods, shade, trail(map, p)));
+    const v0 = vanes.i.length;
+    part(rods, () => arrow(rods, vanes, shade, trail(map, p)));
+    vanes.parts.push([v0, vanes.i.length - v0]);
     shade.parts.push([s0, shade.i.length - s0]);
     const m: P3 = [0, 0, 0];
     const n: P3 = [0, 0, 0];
@@ -547,5 +567,5 @@ export function boxClay(b: BoxBoard): BoxClay {
     mid.push(m);
     out.push(unit(n));
   }
-  return { slabs, rods, shade, mid, out };
+  return { slabs, rods, vanes, shade, mid, out };
 }

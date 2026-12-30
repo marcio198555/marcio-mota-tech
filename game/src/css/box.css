@@ -82,9 +82,6 @@
   background: rgba(255, 255, 255, 0.24);
   clip-path: polygon(50% 3%, 63% 35%, 97% 38%, 71% 60%, 79% 94%, 50% 76%, 21% 94%, 29% 60%, 3% 38%, 37% 35%);
 }
-.box-stars i.got {
-  background: #ffd166;
-}
 .box-stars i.got:nth-child(1) { animation: box-pop 0.4s 0.1s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
 .box-stars i.got:nth-child(2) { animation: box-pop 0.4s 0.28s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
 .box-stars i.got:nth-child(3) { animation: box-pop 0.4s 0.46s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
@@ -114,8 +111,8 @@
   animation: box-lost 0.55s ease-out both;
 }
 @keyframes box-lost {
-  0% { transform: scale(1.5) rotate(-14deg); background: #ffd166; }
-  45% { transform: scale(1.25) rotate(10deg); background: #ff8f7a; }
+  0% { transform: scale(1.7) rotate(-14deg); opacity: 1; filter: none; }
+  45% { transform: scale(1.35) rotate(10deg); opacity: 1; filter: none; }
   100% { transform: scale(1) rotate(0); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -274,9 +271,6 @@
   background: rgba(10, 11, 20, 0.6);
   color: #e9e3d2;
   font-weight: 600;
-}
-.box-page.pure .box-stars i.got {
-  background: #e8c46e;
 }
 .box-page.pure .box-name {
   border: 1px solid rgba(232, 196, 110, 0.8);
@@ -1271,12 +1265,6 @@ html[data-calm='1'] .backdrop .bd-dof {
   clip-path: polygon(50% 3%, 63% 35%, 97% 38%, 71% 60%, 79% 94%, 50% 76%, 21% 94%, 29% 60%, 3% 38%, 37% 35%);
   transition: background 0.3s ease;
 }
-.box-now i.got {
-  background: #ffd166;
-}
-.box-page.pure .box-now i.got {
-  background: #e8c46e;
-}
 .box-now i.lost {
   animation: box-lost 0.55s ease-out both;
 }
@@ -1422,21 +1410,6 @@ html[data-calm='1'] .gem-row .gem.new { animation: none; }
   top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 112px);
 }
 
-/* 4.0.2: at the end of a try-out, the way back beside « next egg »: a quiet button */
-.box-name.back {
-  flex: 0 1 auto;
-  padding: 8px 20px;
-  background: rgba(16, 20, 52, 0.66);
-  color: #fff;
-  box-shadow: none;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-}
-.box-page.pure .box-name.back {
-  background: rgba(10, 11, 20, 0.6);
-  color: #f0e6c8;
-  border-color: rgba(232, 196, 110, 0.4);
-}
-
 /* 4.0.2: ... and the eggs of the family 3D the same way */
 .gem-row.eggs b {
   color: #ffd166;
@@ -1450,27 +1423,6 @@ html[data-calm='1'] .gem-row .gem.new { animation: none; }
 :root[data-style='pure'] #scr-home .home .modebar .seg {
   border: 1px solid rgba(232, 196, 110, 0.35);
   background: rgba(12, 13, 24, 0.86);
-}
-
-/* 4.0.2: the three names to guess are quiet pills, not three yellow main buttons: the egg is what the eye goes to
-   (a reviewer, twice). The one button of the end (« next egg ») stays yellow, right and wrong keep their colours. */
-.box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no) {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(20, 25, 60, 0.88);
-  box-shadow: 0 4px 0 rgba(4, 6, 24, 0.55);
-  color: #f2f4ff;
-}
-.box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no):active {
-  box-shadow: 0 1px 0 rgba(4, 6, 24, 0.55);
-}
-:root[data-theme='light'] .box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no) {
-  border-color: rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 4px 0 rgba(52, 64, 110, 0.3);
-  color: #2b3156;
-}
-:root[data-theme='light'] .box-page:not(.pure) .box-name:not(.next):not(.back):not(.yes):not(.no):active {
-  box-shadow: 0 1px 0 rgba(52, 64, 110, 0.3);
 }
 
 /* 4.0.2 (third round): by day the card of the family 3D is white: its empty eggs were white on white and its counts

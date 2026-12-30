@@ -983,7 +983,7 @@ class Game {
       else if (value === 'denied') this.ui.toast(t('native.reminder.denied'));
       else if (value === 'blocked' && this.ui.current !== 'game') {
         this.ui.modal({
-          title: t('native.reminder.blocked.title'),
+          title: t('native.reminder.blocked.title'), sign: 'clock',
           body: t('native.reminder.blocked.body'),
           actions: [
             { label: t('native.reminder.blocked.open'), kind: 'primary', run: () => this.native.openNotificationSettings() },
@@ -1011,7 +1011,7 @@ class Game {
     if (this.updateState === 'ready' && !this.updateAsked) {
       this.updateAsked = true; // once per session; Play keeps the update for the next start
       this.ui.modal({
-        title: t('native.update.title'),
+        title: t('native.update.title'), sign: 'gift',
         body: t('native.update.body'),
         actions: [
           {
@@ -1032,7 +1032,7 @@ class Game {
       this.reminderOffer = false;
       // Counted as made once answered (yes, no, or closed): a dialog that replaced it does not count.
       this.ui.modal({
-        title: t('native.reminder.title'),
+        title: t('native.reminder.title'), sign: 'clock',
         body: t('native.reminder.body', { time: this.reminderTime() }),
         actions: [
           { label: t('native.reminder.yes'), kind: 'primary', run: () => this.native.setReminder(true) },
@@ -1369,7 +1369,7 @@ class Game {
 
   private askReset(): void {
     this.ui.modal({
-      title: t('settings.reset'),
+      title: t('settings.reset'), sign: 'again',
       body: t('settings.reset.ask'),
       actions: [
         {
@@ -1808,7 +1808,7 @@ class Game {
     }
     if (this.ui.modalOpen) return;
     this.ui.modal({
-      title: t('pic.again.title'),
+      title: t('pic.again.title'), sign: 'again',
       body: picture ? t('pic.again.body', { n: Math.round(share * 100) }) : undefined,
       actions: [
         { label: t('rush.quit.stay'), kind: 'primary', run: () => undefined },
@@ -2394,7 +2394,7 @@ class Game {
     }
     actions.push({ label: t('fail.retry'), kind: actions.length ? ('ghost' as const) : ('primary' as const), run: () => this.restart() });
     this.ui.modal({
-      title: reason === 'bomb' ? t('play.bomb.title') : t('fail.title'),
+      title: reason === 'bomb' ? t('play.bomb.title') : t('fail.title'), sign: reason === 'bomb' ? 'bomb' : 'heart',
       body: reason === 'bomb' ? t('play.bomb.body') : t('fail.body'),
       actions,
       onDismiss: gift ? refill : () => this.restart(),
@@ -2432,7 +2432,7 @@ class Game {
     if (p && p.rush && !p.rush.ended && this.rushRunning && this.ui.current === 'game') {
       if (this.ui.modalOpen) return;
       this.ui.modal({
-        title: t('rush.quit.title'),
+        title: t('rush.quit.title'), sign: 'blitz',
         body: t('rush.quit.body'),
         actions: [
           { label: t('rush.quit.stay'), kind: 'primary', run: () => this.rushResume() },
@@ -2826,7 +2826,7 @@ class Game {
     const ready = this.native.rewardedReady('hint');
     const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
     this.ui.modal({
-      title: t('hint.title'),
+      title: t('hint.title'), sign: 'hint',
       body: ready || web ? t('hint.body') : t('hint.body') + ' ' + t('ad.unavailable') + stop(),
       actions: ready
         ? [

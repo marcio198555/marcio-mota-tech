@@ -33,6 +33,8 @@ export interface ModalOptions {
   stars?: number;
   /** 2.0 PLAY: small drawing shown above the title (trusted markup made in the code). */
   art?: string;
+  /** 5.0: or one big sign of clay. */
+  sign?: Sign;
   lines?: string[];
   /** 2.0: trusted markup shown under the text (missions panel). */
   html?: string;
@@ -660,7 +662,8 @@ export class UI {
             .map((k) => `<i class="${k <= (o.stars as number) ? 'on' : ''}" style="animation-delay:${k * 110}ms">${sign('star')}</i>`)
             .join('')}</div>`
         : '';
-    sheet.innerHTML = `${stars}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
+    const mark = o.sign ? `<div class="dl-sign">${sign(o.sign)}</div>` : '';
+    sheet.innerHTML = `${stars}${mark}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
       o.html ?? ''}${
       o.lines && o.lines.length ? `<ul class="lines">${o.lines.map((l) => `<li${/^(🏆|🎨|🖼|🎁)/u.test(l) ? ' class="gain"' : ''}>${esc(l)}</li>`).join('')}</ul>` : ''
     }<div class="actions${o.actions.some((a) => a.tile) ? ' has-tiles' : ''}">${o.actions

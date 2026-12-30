@@ -10,6 +10,7 @@ import { t } from './i18n';
 import { lite } from './lite';
 import { mouth } from './musicbox';
 import { PALETTES } from './palettes';
+import { sign } from './signs';
 import { loadScene } from './toy-scene';
 import { fetchToyData, toyStage } from './toy-show';
 import { land3Of } from './land-of';
@@ -163,7 +164,7 @@ export class BoxScreen {
     this.bulb = el('button', 'box-bulb') as HTMLButtonElement;
     this.bulb.type = 'button';
     this.bulb.setAttribute('aria-label', t('game.hint'));
-    this.bulb.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0 0 12 3Z"/></svg>';
+    this.bulb.innerHTML = sign('hint', '', !!riddle.pure);
     this.bulb.onclick = () => this.hint();
     this.names = el('div', 'box-names');
     this.root.append(top, this.count, this.bulb, this.names);
@@ -279,7 +280,8 @@ export class BoxScreen {
     const r = this.root.getBoundingClientRect();
     const a = this.root.querySelector('.box-top')?.getBoundingClientRect();
     const y = (a ? a.bottom - r.top : 90) + 30;
-    const low = r.height - 132;
+    // 5.0: below, the three answers with their pictures, and the strip with the number of arrows above them
+    const low = r.height - (this.riddle.pure ? 104 : r.width > r.height ? 132 : Math.min(72, Math.max(38, r.height * 0.08)) + 96);
     p.space(y, Math.max(160, low - y));
   };
 
@@ -353,7 +355,13 @@ export class BoxScreen {
     const all = [this.riddle.key, ...this.riddle.others].map((k) => ({ k, name: t('pic.name.' + k) }));
     all.sort((a, b) => a.name.localeCompare(b.name));
     for (const { k, name } of all) {
-      const b = el('button', 'box-name', name) as HTMLButtonElement;
+      // 5.0: every answer with its picture: also for a player who cannot read yet
+      const b = el('button', 'box-name') as HTMLButtonElement;
+      const pic = new Image();
+      pic.src = `assets/pics/t/${k}.webp`;
+      pic.alt = '';
+      pic.draggable = false;
+      b.append(pic, el('span', '', name));
       b.type = 'button';
       b.onclick = () => this.guess(k, b);
       if (this.bad.includes(k)) {
@@ -374,11 +382,13 @@ export class BoxScreen {
   private fitNames(): void {
     for (const b of this.names.querySelectorAll<HTMLElement>('.box-name:not(.next)')) {
       // the name as it is written, with the places where it may break (« gre·nouille »), and as one piece per word
-      const full = b.dataset.name ?? (b.dataset.name = b.textContent ?? '');
+      const w = b.querySelector('span'); // (5.0: beside its picture)
+      if (!w) continue;
+      const full = b.dataset.name ?? (b.dataset.name = w.textContent ?? '');
       const plain = full.replace(/\u00ad/g, '');
       const rects = (): DOMRect[] => {
         const r = document.createRange();
-        r.selectNodeContents(b);
+        r.selectNodeContents(w);
         return [...r.getClientRects()];
       };
       // (4.0.2, third round) the room for the words is the button without its padding: `scrollWidth` alone only said
@@ -391,7 +401,7 @@ export class BoxScreen {
       const wide = (): boolean => b.scrollWidth > b.clientWidth + 1 || rects().some((x) => x.width > room() + 0.5);
       const lines = (): number => new Set(rects().map((x) => Math.round(x.top))).size;
       // on one line if it fits there, a little smaller if need be
-      b.textContent = plain;
+      w.textContent = plain;
       b.style.fontSize = '';
       b.style.whiteSpace = 'nowrap';
       const base = parseFloat(getComputedStyle(b).fontSize) || 16;
@@ -407,7 +417,7 @@ export class BoxScreen {
       while (px > 13 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';
       if (!wide() && lines() <= 2) continue;
       // else where the name itself allows it (« champi-gnon »)
-      b.textContent = full;
+      w.textContent = full;
       b.style.fontSize = '';
       px = base;
       while (px > 13 && (wide() || lines() > 2)) b.style.fontSize = (px -= 0.5) + 'px';

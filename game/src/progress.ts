@@ -450,7 +450,7 @@ export class Progress {
     this.h.store.flush();
     const code = encodeBackup(this.save);
     this.h.ui.modal({
-      title: t('social.backup.code.title'),
+      title: t('social.backup.code.title'), sign: 'key',
       body: t('social.backup.code.body'),
       html: `<textarea class="s-codebox" id="s-codebox" readonly rows="4" spellcheck="false">${esc(code)}</textarea>`,
       actions: [
@@ -489,7 +489,7 @@ export class Progress {
 
   importSave(): void {
     this.h.ui.modal({
-      title: t('social.backup.import'),
+      title: t('social.backup.import'), sign: 'key',
       body: t('social.backup.paste'),
       html: `<textarea class="s-codebox" id="s-paste" rows="4" spellcheck="false" autocapitalize="off" placeholder="FLETCH1:…"></textarea><p class="s-err" id="s-paste-err" role="alert"></p>`,
       actions: [
@@ -518,7 +518,7 @@ export class Progress {
   private confirmImport(data: Save): void {
     const s = this.save;
     this.h.ui.modal({
-      title: t('social.backup.ask'),
+      title: t('social.backup.ask'), sign: 'key',
       body: t('social.backup.ask.body', {
         a: s.level,
         s: totalStars(s.stars, s.daily.done, s.pics), // 2.1
