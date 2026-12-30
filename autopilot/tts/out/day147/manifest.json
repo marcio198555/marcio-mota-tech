@@ -1,0 +1,99 @@
+{
+ "job": "day147",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le fauteuil Poang d'Ikéa. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "file": "s01.wav",
+   "duration": 6.72,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même fauteuil, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 5.76,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Et regarde bien les étiquettes : le chiffre est exactement le même.",
+   "file": "s03.wav",
+   "duration": 5.4,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Les prix viennent du site officiel d'Ikéa, pour les deux pays.",
+   "file": "s04.wav",
+   "duration": 4.48,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, cent soixante-neuf francs. En France, cent soixante-neuf euros.",
+   "file": "s05.wav",
+   "duration": 6.36,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Pour la Banque nationale suisse, c'est un peu plus de nonante-deux centimes.",
+   "file": "s06.wav",
+   "duration": 7.68,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Donc cent soixante-neuf euros, ça fait cent cinquante-cinq francs et nonante centimes.",
+   "file": "s07.wav",
+   "duration": 7.2,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Il paie treize francs de moins que toi.",
+   "file": "s08.wav",
+   "duration": 5.8,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la TVA suisse. Et lui, il dépasse.",
+   "file": "s09.wav",
+   "duration": 7.6,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Sauf que la douane regarde le prix sans la TVA française, si elle est écrite sur le ticket.",
+   "file": "s10.wav",
+   "duration": 6.2,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Sans elle, il reste environ cent trente francs. Donc rien à payer à la douane.",
+   "file": "s11.wav",
+   "duration": 5.28,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Résultat : treize francs de moins en France, sans compter le trajet.",
+   "file": "s12.wav",
+   "duration": 5.36,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui passe la frontière pour aller chez Ikéa.",
+   "file": "s13.wav",
+   "duration": 7.0,
+   "rate": 24000
+  }
+ ],
+ "total": 80.84
+}
