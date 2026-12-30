@@ -50,8 +50,11 @@ export function chooseStyle(
       for (const b of words) b.style.fontSize = size + 'px';
     }
     root.removeAttribute('data-trim');
+    root.removeAttribute('data-brief');
     const pic = root.querySelector<HTMLElement>('.mode-card i');
     let high = pic ? parseFloat(getComputedStyle(pic).height) || 0 : 0;
+    // 5.0: on a very small screen the line under each name goes before its picture gets too low to show anything
+    if (high && high - (root.scrollHeight - root.clientHeight) / 2 < 62) root.setAttribute('data-brief', '');
     for (let i = 0; i < 4 && high > 20; i++) {
       const over = root.scrollHeight - root.clientHeight;
       if (over <= 0) break;

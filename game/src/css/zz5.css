@@ -1895,8 +1895,8 @@ html[data-style='pure'] .wbar i {
   gap: 2px;
 }
 .wstars .ws-row i {
-  width: clamp(76px, 22vw, 110px);
-  height: clamp(76px, 22vw, 110px);
+  width: min(clamp(76px, 22vw, 110px), 17vh);
+  height: min(clamp(76px, 22vw, 110px), 17vh);
   filter: drop-shadow(0 6px 7px rgba(6, 8, 36, 0.42));
 }
 .wstars .ws-row i:nth-child(1) .cs {
@@ -1934,8 +1934,8 @@ html[data-style='pure'] .wbar i {
 .ws-hero {
   position: relative;
   display: block;
-  width: clamp(170px, 52vw, 260px);
-  height: clamp(170px, 52vw, 260px);
+  width: min(clamp(170px, 52vw, 260px), 40vh);
+  height: min(clamp(170px, 52vw, 260px), 40vh);
   margin-top: -14px;
 }
 .ws-hero img {
@@ -1985,7 +1985,7 @@ html[data-style='pure'] .wbar i {
   color: var(--v-ink);
   background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1) 80%);
   box-shadow: 0 5px 0 var(--v-lip), 0 12px 22px rgba(6, 8, 36, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.6);
-  font-size: clamp(24px, 7.4vw, 34px);
+  font-size: min(clamp(24px, 7.4vw, 34px), 7vh);
   font-weight: 900;
 }
 .wstars:not(.toy) .ws-word {
@@ -2556,7 +2556,9 @@ html[data-style='pure'] .mode-hard button.on {
   }
   .mode-page:not(.lone) h2 {
     grid-row: 1;
-    align-self: end;
+    align-self: center;
+    margin: 0;
+    font-size: 23px;
   }
   .mode-page:not(.lone) .mode-card i {
     height: 74px;
@@ -3258,5 +3260,116 @@ html[data-calm='1'] .dl-sign .cs {
   .dl-sign .cs {
     width: 68px;
     height: 68px;
+  }
+}
+
+/* what a level holds, on its tile */
+.tkind {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -4px;
+  display: flex;
+  pointer-events: none;
+}
+.tkind img {
+  width: 21px;
+  height: 21px;
+  margin-inline-start: -7px;
+  filter: drop-shadow(0 1.5px 1.5px rgba(8, 10, 40, 0.4));
+}
+/* a long dialog: its button stays in view, over a strip of the sheet */
+.sheet.long .actions {
+  bottom: -22px;
+  margin: 0 -20px -22px;
+  padding: 20px 20px 22px;
+  border-radius: 0 0 32px 32px;
+  background: linear-gradient(180deg, transparent, var(--v-sheet2) 20px);
+}
+
+/* the chain of arrows: the sober style keeps to its gold */
+html[data-style='pure'] .hud-note.combo {
+  border-color: transparent;
+  color: var(--v-gold1);
+}
+html[data-style='pure'] .hud-note.combo.c4 {
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1));
+}
+/* ... and its worlds are quiet pictures */
+html[data-style='pure'] .w-land .w-scene {
+  filter: saturate(0.42) brightness(0.84) contrast(1.05);
+}
+
+/* narrow phones */
+@media (max-width: 350px) {
+  .hud-bottom {
+    grid-template-columns: 50px auto 50px;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .hud-bottom .ibtn.round {
+    width: 50px;
+    height: 54px;
+    border-radius: 18px;
+  }
+  .hintbtn {
+    height: 56px;
+    min-width: 150px;
+    padding: 0 12px 0 6px;
+    gap: 5px;
+    font-size: 17px;
+  }
+  .hud-note.on {
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+}
+
+.mode-page[data-brief] .mode-card small {
+  display: none;
+}
+
+/* a phone lying on its side: dialogs are lower, their buttons stay in view */
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet {
+    width: min(94vw, 520px);
+    max-height: calc(100vh - 16px);
+    padding: 14px 18px 16px;
+    border-radius: 26px;
+    overflow-y: auto;
+  }
+  .sheet h2 {
+    font-size: 22px;
+  }
+  .sheet .actions {
+    margin-top: 10px;
+  }
+  .sheet .actions:not(.has-tiles) {
+    display: flex;
+    flex-flow: row-reverse wrap;
+  }
+  .sheet .actions:not(.has-tiles) > .mbtn {
+    flex: 1 1 160px;
+    min-height: 50px;
+  }
+  .sheet.long .actions {
+    bottom: -16px;
+    margin: 0 -18px -16px;
+    padding: 14px 18px 16px;
+  }
+  .mlist {
+    gap: 7px;
+    margin: 6px 0 2px;
+  }
+  .mrow {
+    padding: 5px 14px 5px 8px;
+  }
+  .mrow .m-ic {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+  .m-bonus {
+    margin-top: 2px;
   }
 }

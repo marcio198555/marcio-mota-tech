@@ -142,7 +142,11 @@ void main() {
   if (e < -0.6) discard;
   bool tile = mat.y > 1.5 && mat.y < 2.5; // cushions lie lower than arrows
   gl_FragDepth = clamp((tile ? 0.1 : mat.y > 2.5 ? 0.3 : 0.5) + e * 0.003 + min(far.z * 1.5, 0.3) + (P.x > 2.5 ? 0.00003 : 0.0), 0.0, 1.0);
-  if (P.x < 2.5) { o = vec4(0.0); return; }
+  if (P.x < 2.5) { // (5.0: not where the edge of an arrow is only half there: the shaft's edge melts into its feathers instead of letting the board through)
+    if (!tile && e < 0.5) discard;
+    o = vec4(0.0);
+    return;
+  }
   float t = clamp(1.0 - e / R, 0.0, 1.0);
   vec2 g = vec2(dist(at + vec2(0.75, 0.0)) - dist(at - vec2(0.75, 0.0)), dist(at + vec2(0.0, 0.75)) - dist(at - vec2(0.0, 0.75)));
   g /= max(length(g), 0.0001);

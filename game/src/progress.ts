@@ -67,11 +67,8 @@ const esc = (s: string): string =>
 const score = (stars: number, secs: number): string => `${'★'.repeat(Math.max(1, Math.min(3, stars)))}${secs > 0 ? ' · ' + clock(secs) : ''}`;
 
 /** Small marks for the level tiles: padlock, mystery, bomb (drawn for this game). */
-const KIND_ICON: Record<SpecialKind, string> = {
-  lock: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5.2a3 3 0 0 1 6 0V7" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor"/></svg>',
-  fog: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="currentColor"/><path d="M6.1 6.3a2 2 0 1 1 2.6 1.9c-.5.2-.7.5-.7 1v.5" fill="none" stroke="var(--sheet)" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.7" r=".95" fill="var(--sheet)"/></svg>',
-  bomb: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="9.5" r="5" fill="currentColor"/><path d="M10 5.5 11.8 3.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 1.4v1.2M14.6 3.4h-1.2M14 2l-.8.8" stroke="#FFB23E" stroke-width="1.2" stroke-linecap="round"/></svg>',
-};
+/** 5.0: the same clay pictures as on the boards (play-draw.ts). */
+const KIND_ICON: Record<SpecialKind, string> = { lock: 'lock-0', fog: 'mystery', bomb: 'bomb' };
 
 
 /** Bar chart icon for the statistics button (same stroke style as icons.ts). */
@@ -421,7 +418,7 @@ export class Progress {
         this.kinds.set(n, k);
       }
       if (k.length && !b.querySelector('.tkind')) {
-        b.insertAdjacentHTML('beforeend', `<span class="tkind">${k.map((x) => `<i class="k-${x}">${KIND_ICON[x]}</i>`).join('')}</span>`);
+        b.insertAdjacentHTML('beforeend', `<span class="tkind">${k.map((x) => `<img src="assets/pics/i/m/${KIND_ICON[x]}.webp" alt="" draggable="false">`).join('')}</span>`);
       }
       if (cached) step(i + 1);
       else window.setTimeout(() => step(i + 1), 0);

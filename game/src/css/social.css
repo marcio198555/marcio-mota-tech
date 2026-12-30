@@ -157,16 +157,19 @@ html[data-calm='1'] .slimcard .dot {
   display: none;
 }
 
-/* ---- missions panel: text and Claim button never collide ---- */
-.mrow {
+/* ---- missions panel: only a row with its button may break into two lines ---- */
+.mrow.due {
   flex-wrap: wrap;
   row-gap: 8px;
 }
-.mrow .m-txt {
+.mrow.due .m-txt {
   flex: 1 1 150px;
 }
+.mrow .m-txt {
+  flex: 1 1 0;
+}
 .mrow .m-claim {
-  margin-left: auto;
+  margin-inline-start: auto;
   min-height: 44px;
   white-space: nowrap;
 }
@@ -480,46 +483,6 @@ html[data-calm='1'] .wchest.ready {
 /* ---- level tiles: marks of the special arrows ---- */
 .tiles .tile {
   position: relative;
-}
-.tkind {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: flex;
-  gap: 1px;
-  color: var(--muted);
-  pointer-events: none;
-}
-.tkind i {
-  display: block;
-  width: 13px;
-  height: 13px;
-}
-.tkind svg {
-  display: block;
-  width: 13px;
-  height: 13px;
-}
-.tkind .k-lock {
-  color: #e0a531;
-}
-.tkind .k-fog {
-  color: #a98cf0;
-}
-.tkind .k-bomb {
-  color: #ff6b6b;
-}
-html[data-theme='light'] .tkind .k-lock {
-  color: #a86f00;
-}
-html[data-theme='light'] .tkind .k-fog {
-  color: #6a4fc2;
-}
-html[data-theme='light'] .tkind .k-bomb {
-  color: #c62d3c;
-}
-.tile.cur .tkind i {
-  color: var(--on-accent);
 }
 
 /* ---- statistics ---- */
