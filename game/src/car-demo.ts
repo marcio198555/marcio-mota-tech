@@ -1,7 +1,7 @@
 // 5.0: a page to look at the racing cars (index.html?cars=formula, never in the app or on the web site): ?yaw=-36&pitch=12&far=5&toy=fox&bare
 
 import { carShown } from './cars3d';
-import { Showroom, stack, wallPaper } from './showroom';
+import { GARAGE_LOOK, Showroom, stack, wallPaper } from './showroom';
 import { ToyShow, allowAnyChip, fetchToyData, filmLevel, toyStage } from './toy-show';
 import { Orbit } from './orbit';
 
@@ -23,6 +23,7 @@ export async function carDemo(host: HTMLElement): Promise<void> {
   await document.fonts.load('900 100px Nunito');
   room.build(wallPaper('Nunito, sans-serif'));
   (stage as { land3: unknown }).land3 = room;
+  stage.setLook(GARAGE_LOOK);
   const cam = new Orbit();
   cam.focal = n('focal', 1.35);
   cam.set({ x: 0, y: n('y', -0.62), z: 0, yaw: n('yaw', -36) * RAD, pitch: n('pitch', 12) * RAD, far: n('far', 6.2) });

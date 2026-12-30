@@ -6,7 +6,7 @@ import { AROUND, Fleet, TONE, carShown } from './cars3d';
 import type { Air, CarShown } from './cars3d';
 import { GRAIN } from './land3d';
 import { lin, places, program } from './toy3d';
-import type { V3 } from './toy3d';
+import type { Look, V3 } from './toy3d';
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
 
@@ -156,6 +156,20 @@ export const GARAGE: Air = {
   top: [0.98, 0.98, 1.02],
   low: [0.50, 0.52, 0.62],
   room: [1, HIGH - 1, 6.5],
+};
+
+/** The same light for the toys that sit in the cars. */
+export const GARAGE_LOOK: Look = {
+  lamps: [
+    { at: [-3.2, 4.2, 4.2], side: 3.4, watts: 400, color: lin('#FFF4E4') },
+    { at: [4.6, 2.2, 2.8], side: 3.5, watts: 150, color: lin('#F0F4FF') },
+    { at: [2.6, 3.4, -3.6], side: 2.2, watts: 300, color: [1, 1, 1] },
+  ],
+  skyTop: lin('#FFFDF8'),
+  skyLow: lin('#D5DBEC'),
+  sky: 0.78,
+  floor: lin('#AEB9D6'),
+  wall: 12,
 };
 
 interface Shape {

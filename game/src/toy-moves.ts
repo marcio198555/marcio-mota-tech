@@ -523,7 +523,7 @@ export class Life {
           m[2] = this.headZ.x;
           if (drive) {
             m[0] = clamp(m[0], -6, 6) - 7 * drive.push;
-            m[1] = clamp(m[1], -14, 14) + 20 * drive.steer;
+            m[1] = this.has('bamboo') || this.data.info.bones.includes('bamboo') ? 0 : clamp(m[1], -14, 14) + 20 * drive.steer;
             m[2] = clamp(m[2], -5, 5) + 9 * drive.steer;
           }
           break;
@@ -554,7 +554,7 @@ export class Life {
           } else {
             m[2] = s * (up * 26 + b * 1.3 + wave(0.27, s * 0.2, 4) + happy * wave(2, s * 0.25, 13)) + w * 0.8;
             m[0] = -w * 0.5;
-            if (drive) {
+            if (drive && !(s < 0 && this.data.info.bones.includes('bamboo'))) {
               m[0] = -66 - s * 15 * drive.steer + b * 0.3;
               m[1] = -s * 14;
               m[2] = s * 6;
