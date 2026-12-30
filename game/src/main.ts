@@ -608,6 +608,18 @@ class Game {
         if (this.ui.current === 'game' && (!s.born || s.level >= FROM_ALL)) this.ui.note(t('journey.missions.toast'), 2300, 'mission');
       }
     });
+    // 5.0: a trophy that was won in a duel, on the island or in a challenge is told right there
+    const won = earned(this.store.data);
+    on((e) => {
+      const late = e.type === 'duel' || e.type === 'isle' || (e.type === 'win' && e.kind === 'fan');
+      window.setTimeout(() => {
+        for (const tr of TROPHIES) {
+          if (won.has(tr.id) || tr.value(this.store.data) < tr.goal) continue;
+          won.add(tr.id);
+          if (late) this.ui.toast(t('win.trophy', { name: this.trophyName(tr) }), 3200); // (a level tells it in its own way)
+        }
+      }, late ? 1200 : 0);
+    });
     window.addEventListener('pagehide', () => this.music.setHidden(true)); // 2.0.1 DYNAMIC:
     document.addEventListener('contextmenu', (e) => e.preventDefault());
 
