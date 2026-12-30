@@ -6,6 +6,7 @@
   inset: 0;
   z-index: 40;
   overflow: hidden;
+  overflow: clip;
   color: #fff;
   background: linear-gradient(180deg, #8fd8ee, #d9f3ee 38%, #57c6df 62%, #2b8fd0);
   -webkit-user-select: none;

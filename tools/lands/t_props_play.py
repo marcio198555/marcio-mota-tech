@@ -73,6 +73,17 @@ def meadow():
         a = rnd.random() * 6.283; r = .50 + .36 * rnd.random(); x, z = r * math.sin(a), r * math.cos(a)
         if abs(x) < .50 and -.62 < z < .66: continue
         t.lump('#479A36', *[cap((x, -.01, z), (x + .022 * math.sin(q + i), .042 + .014 * rnd.random(), z + .022 * math.cos(q + i)), .006, .002) for q in (0, 2.1, 4.2)], k=.004, rough=0, solid=False)
+    # in front of the dancers: a flower bed
+    for i in range(22):
+        x = -.60 + 1.20 * ((i * .618034) % 1) + .03 * rnd.random(); z = .70 + .17 * rnd.random()
+        if math.hypot(x, z) > .885 or math.hypot(x, z) < .70: continue
+        c = ('white', 'pink', 'yellow', 'coral', 'lilac', 'white')[i % 6]; y = .050 + .016 * rnd.random(); q0 = rnd.random() * 6
+        t.lump(c, *[ell((x + .027 * math.sin(q + q0), y, z + .027 * math.cos(q + q0)), (.019, .010, .019)) for q in (0, 1.2566, 2.513, 3.77, 5.03)], k=.005, rough=0, solid=False); t.lump('gold' if c != 'yellow' else 'orange', ball((x, y + .009, z), .014), rough=0, solid=False); t.lump('#4FAE3A', cap((x, -.01, z), (x, y, z), .005), rough=0, solid=False)
+    for i in range(16):
+        x = -.62 + 1.24 * ((i * .7548777) % 1); z = .69 + .19 * rnd.random()
+        if math.hypot(x, z) > .885: continue
+        t.lump('#479A36', *[cap((x, -.01, z), (x + .026 * math.sin(q + i), .058 + .02 * rnd.random(), z + .026 * math.cos(q + i)), .008, .003) for q in (0, 2.1, 4.2)], k=.004, rough=0, solid=False)
+    for x, z, h in ((.40, .74, .07), (.47, .78, .05), (-.44, .77, .06)): t.lump('cream', cap((x, -.01, z), (x, h * .7, z), .016, .013), k=0, rough=0, solid=False); t.lump('red', ell((x, h * .8, z), (.040, .028, .040)), keep(half((x, h * .72, z), (0, 1, 0)), .006), k=0, rough=0, solid=False, paint=[('white', [ball((x + .018 * math.sin(a), h * .8 + .022, z + .020 * math.cos(a)), .008) for a in (0, 2.1, 4.2)], .002)])
     for x, z, r in ((-.86, .30, .060), (-.80, .40, .042), (.88, -.10, .055), (.82, .36, .048), (.10, -.90, .050), (-.62, -.70, .05)): t.lump('steel', ell((x, .0, z), (r, r * .62, r * .9)), rough=.006)
     for x, z, r in ((-.74, -.50, .115), (.70, -.56, .13), (.56, -.70, .085)): t.lump('#4DB83F', ell((x, .055, z), (r, r * .85, r)), ell((x + r * .6, .03, z + r * .3), (r * .7, r * .6, r * .7)), k=.05, rough=.006)
     return t

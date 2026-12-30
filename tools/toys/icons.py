@@ -131,6 +131,11 @@ def i_laugh():
 def i_wow():
     t = Toy('wow'); t.yaw = -6; t.lump('yellow', ball((0, 0, 0), .90), rough=.003, paint=[('orange', [ell((-.64, -.16, .58), (.16, .12, .3)), ell((.64, -.16, .58), (.16, .12, .3))], .10)])
     t.lump('white', *[ell((s * .32, .20, .76), (.19, .23, .12)) for s in (-1, 1)], k=0, rough=0, mat='gloss'); t.lump('cocoa', *[ball((s * .31, .19, .86), .10) for s in (-1, 1)], k=0, rough=0, mat='gloss'); t.lump('#6A1430', ell((0, -.36, .80), (.18, .23, .08)), k=0, rough=0); t.lump('cocoa', *[tube(curve([(s * .32 - .14, .58, .66, .04), (s * .32, .66, .64, .045), (s * .32 + .14, .58, .66, .04)])) for s in (-1, 1)], k=0, rough=0); return t
+def i_little():
+    """For the littlest ones: an arrow with eyes."""
+    t = Toy('little'); t.yaw = -8; c = '#FF5F7E'; d = np.array([.70, .714]); f = lambda q: (*(d * q), 0.)
+    t.lump(c, cap(f(-.86), f(.42), .175), pil(f(.40), [(x * 2.15, y * 1.75) for x, y in HEAD], .10, .15, (0, 0, -44.4)), k=.06, rough=.004); t.lump('blush', pil(f(-.80), [(x * 1.5, y * 1.5) for x, y in VANE], .06, .09, (0, 0, -44.4)), k=0, rough=.004)
+    E = ((-.03, .56), (.50, .04)); t.lump('white', *[ball((x, y, .26), .27) for x, y in E], k=0, rough=0, mat='gloss'); t.lump('cocoa', *[ball((x + .07, y + .06, .42), .145) for x, y in E], k=0, rough=0, mat='gloss'); t.lump('white', *[ball((x + .11, y + .14, .545), .05) for x, y in E], k=0, rough=0, mat='gloss'); return t
 def i_sound():
     """A loudspeaker."""
     t = Toy('sound'); t.lump('sky', box((-.62, 0, 0), (.24, .30, .26), .08), k=0, rough=.004); t.lump('blue', cone((-.14, 0, 0), .26, .66, .30, .05, (0, 0, -90)), k=.02, rough=.004); t.lump('navy', cyl((.17, 0, 0), .52, .04, .03, (0, 0, 90)), k=0, rough=.002)

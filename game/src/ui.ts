@@ -55,6 +55,7 @@ export interface Handlers {
   openStats(): void; // 2.0.1 PROGRESS
   openRush(): void;
   openIsle(): void; // 5.0
+  openLittle(): void;
   /** 5.0: his toy on the home screen was touched. */
   hero(): void;
   openDuel(): void; // 5.0 // 2.0.1 DYNAMIC:
@@ -227,6 +228,7 @@ export class UI {
     bind('#a-play', () => this.h.play());
     bind('#a-duel', () => this.h.openDuel()); // 5.0
     bind('#a-isle', () => this.h.openIsle());
+    bind('#a-little', () => this.h.openLittle());
     const hero = el.querySelector<HTMLElement>('#a-hero');
     hero?.addEventListener('click', () => {
       hero.classList.remove('hop');

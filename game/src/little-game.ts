@@ -93,6 +93,7 @@ export class LittleGame implements Game {
     });
     for (const k of ['pointerup', 'pointercancel', 'pointerleave']) this.lock.addEventListener(k, () => this.letGo());
     f.h.sfx.music.play({ 'prairie-bed': 0.55 }, 1.2);
+    f.h.light(0); // always a sunny day, until they go to sleep
     this.begin();
   }
 
@@ -187,7 +188,7 @@ export class LittleGame implements Game {
     cam.turnTo(RAFT_AT.yaw);
     Object.assign(cam.goal, { x, z, y: this.ground.y + 0.15, pitch, far });
     cam.rate = 2.6;
-    h.lift(tall ? -0.03 : 0);
+    h.lift(tall ? -0.075 : 0);
   }
 
   /** Where the i-th toy dances: two rows in front of the board. */
@@ -344,8 +345,8 @@ export class LittleGame implements Game {
     if (this.count % ROUND === 0) {
       // the end of a round: a giant looks out of the sea, and sparks fly
       const last = this.guests[this.guests.length - 1];
-      const [x, z] = toWorld(0, -8.4);
-      this.giant = { body: thing(last?.key ?? 'teddy', 2.3, { x, z, yaw: RAFT_AT.yaw, reach: 1.6 }), t: 0 };
+      const [x, z] = toWorld(0, -7.3);
+      this.giant = { body: thing(last?.key ?? 'teddy', 2.0, { x, z, yaw: RAFT_AT.yaw, reach: 1.6 }), t: 0 };
       h.sfx.win();
       this.fireworks();
     } else h.sfx.round();
@@ -406,7 +407,7 @@ export class LittleGame implements Game {
     this.toys(dt, now);
     this.friend(dt, now);
     // the clay hand comes after a while: « touch here »
-    const wait = nest.state === 'play' && nest.idle > 0 && nest.shown >= 2;
+    const wait = nest.state === 'play' && nest.idle > 0 && nest.shown >= 2 && this.asleep < 0;
     const free = wait ? this.meshes.find((m) => m.worm.state === 'lie' && nest.board.canLeave(m.worm.id)) : undefined;
     this.hand.classList.toggle('on', !!free);
     if (free) {
@@ -436,7 +437,7 @@ export class LittleGame implements Game {
       G.t += dt;
       const u = Math.min(1, G.t / 1.1);
       const down = Math.max(0, G.t - 5.4) / 1.2;
-      G.body.y = f.sea - 3.1 + 4.0 * (1 - (1 - u) ** 3) * (1 - Math.min(1, down) ** 2) + 0.12 * Math.sin(G.t * 3);
+      G.body.y = f.sea - 2.9 + 3.25 * (1 - (1 - u) ** 3) * (1 - Math.min(1, down) ** 2) + 0.12 * Math.sin(G.t * 3);
       G.body.roll = 0.09 * Math.sin(G.t * 3.1);
       G.body.squash = 1 + 0.03 * Math.sin(G.t * 6.2);
       T.push(G.body);

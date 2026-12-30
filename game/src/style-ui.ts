@@ -16,9 +16,9 @@ const card = (group: string, v: string, title: string, sub: string, on: boolean)
 /** The page of the choice, over everything. `done` gets what was chosen when the player presses the button. */
 export function chooseStyle(
   host: HTMLElement,
-  now: { style: Style; view: View; hard?: number; lone?: boolean },
+  now: { style: Style; view: View; hard?: number; lone?: boolean; little?: boolean },
   click: () => void,
-  done: (style: Style, view: View, hard?: number) => void,
+  done: (style: Style, view: View, hard?: number, little?: boolean) => void,
 ): { close(): void } {
   const pick = { ...now };
   // 4.0.1: with `hard` the page comes from the home screen: it also asks how hard, and its button says OK
@@ -26,6 +26,7 @@ export function chooseStyle(
   // 4.0.1: `lone`: the style only (a new player): no card is lit before he taps, and his tap is the answer
   const lone = !!now.lone && !panel;
   let chosen: Style | null = null;
+  let small = false;
   let timer = 0;
   let gone = 0;
   const root = document.createElement('div');
@@ -73,7 +74,9 @@ export function chooseStyle(
     if (lone) {
       root.innerHTML =
         `<h1>${t('mode.ask')}</h1>` +
-        `<div class="mode-row">${card('style', 'family', t('mode.family'), t('mode.family.sub'), chosen === 'family')}${card('style', 'pure', t('mode.pure'), t('mode.pure.sub'), chosen === 'pure')}</div>` +
+        `<div class="mode-row">${card('style', 'family', t('mode.family'), t('mode.family.sub'), chosen === 'family' && !small)}${card('style', 'pure', t('mode.pure'), t('mode.pure.sub'), chosen === 'pure')}</div>` +
+        // 5.0: a phone in the hands of a small child
+        (now.little ? `<div class="mode-row one">${card('little', 'little', t('little.title'), t('little.pick'), small)}</div>` : '') +
         `<p>${t('mode.note')}</p>`;
       if (chosen) root.classList.add('picked');
       return;
@@ -95,13 +98,14 @@ export function chooseStyle(
     const b = (e.target as HTMLElement).closest('button') as HTMLButtonElement | null;
     if (!b) return;
     if (lone) {
-      if (chosen || b.dataset.g !== 'style') return; // (one answer: a second finger changes nothing)
+      if (chosen || (b.dataset.g !== 'style' && b.dataset.g !== 'little')) return; // (one answer: a second finger changes nothing)
       click();
-      chosen = pick.style = b.dataset.v as Style;
+      small = b.dataset.g === 'little';
+      chosen = pick.style = small ? 'family' : (b.dataset.v as Style);
       draw();
       timer = window.setTimeout(() => {
         leave();
-        done(pick.style, pick.view);
+        done(pick.style, pick.view, undefined, small);
       }, 240); // (the card lights up for a moment: the player sees what he took)
       return;
     }

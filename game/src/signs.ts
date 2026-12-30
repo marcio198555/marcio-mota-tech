@@ -3,7 +3,7 @@
 
 export type Sign =
   | 'again' | 'album' | 'arrow' | 'blitz' | 'board' | 'bomb' | 'chest' | 'clap' | 'clock' | 'cup' | 'daily' | 'dial'
-  | 'duel' | 'egg' | 'flag' | 'flame' | 'gift' | 'hanger' | 'heart' | 'hint' | 'images' | 'island' | 'key' | 'laugh'
+  | 'duel' | 'egg' | 'flag' | 'flame' | 'gift' | 'hanger' | 'heart' | 'hint' | 'images' | 'island' | 'key' | 'laugh' | 'little'
   | 'lock' | 'medal' | 'missions' | 'open' | 'music' | 'mystery' | 'online' | 'party' | 'perfect' | 'repair' | 'send' | 'shield' | 'snow'
   | 'sound' | 'star' | 'stats' | 'trophy' | 'two' | 'unlock' | 'wave' | 'worlds' | 'wow';
 

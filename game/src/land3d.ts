@@ -76,7 +76,7 @@ void main() {
     n = unoct(aNrm);
     float h = clamp(q.y * 0.5 + 0.5, 0.0, 1.0), yaw = iTurn.x * 6.2831853, size = iAt.w, ph = iTurn.w * 6.2831853;
     vec3 at = iAt.xyz;
-    vG.xy = uLo.w > 30.0 ? q.xz * 0.31 : vec2(q.x + 0.5 * q.z, q.y - 0.4 * q.z) * 0.33 * uRough + iTurn.w * 7.0; // (a race road lies flat)
+    vG.xy = uLo.w > 30.0 ? q.xz * 0.31 : vec2(q.x + 0.5 * q.z, q.y - 0.4 * q.z) * 0.33 * uRough * (uMove.w == 0.0 ? max(1.0, size * 1.6) : 1.0) + iTurn.w * 7.0; // (a race road lies flat; the clay of a big thing is not coarser)
     if (uBody.x > 0.0) { // 5.0: a toy of the island
       float k = inversesqrt(uBody.x), b = uBody.y * (0.35 - q.z), c = cos(b), s = sin(b);
       q.xz = vec2(q.x * c + (q.z - 0.35) * s, (q.z - 0.35) * c - q.x * s + 0.35);

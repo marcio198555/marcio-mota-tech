@@ -277,6 +277,80 @@ html:root:root {
 .h5-hero.hop img {
   animation: h5-hop 0.75s cubic-bezier(0.3, 0.6, 0.4, 1);
 }
+/* 5.0: the way to the littlest ones: an arrow with eyes in a bubble beside the hero */
+.h5-little {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: clamp(0px, 7%, 24px);
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  width: 78px;
+  padding: 0;
+  border: 0;
+  color: var(--v-text);
+  background: none;
+}
+.h5-little::before {
+  content: '';
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #ffffff 0 5%, rgba(255, 255, 255, 0) 24%), radial-gradient(circle at 50% 36%, #9fe6ff, #35b3f2 74%);
+  box-shadow: 0 4px 0 #1c86cc, 0 10px 18px var(--v-shade), inset 0 -5px 9px rgba(10, 70, 150, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+.h5-little img {
+  position: absolute;
+  top: -5px;
+  width: 74px;
+  height: 74px;
+  filter: drop-shadow(0 4px 4px rgba(10, 40, 110, 0.35));
+  transform-origin: 40% 62%;
+  animation: h5-little 4.6s ease-in-out infinite;
+}
+.h5-little b {
+  position: relative;
+  margin-top: -7px;
+  max-width: 96px;
+  padding: 3px 12px 4px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--v-sheet);
+  box-shadow: 0 3px 8px var(--v-shade), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.h5-little:active {
+  transform: scale(0.95);
+}
+@keyframes h5-little {
+  0%,
+  72%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: rotate(-9deg) scale(1.05);
+  }
+  85% {
+    transform: rotate(8deg) scale(1.07);
+  }
+  92% {
+    transform: rotate(-4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h5-little img {
+    animation: none;
+  }
+}
+html[data-calm='1'] .h5-little img {
+  animation: none;
+}
+
 @keyframes h5-hop {
   0%,
   100% {
@@ -2515,6 +2589,27 @@ html[data-style='pure'] .mode-hard button.on {
 .mode-page.lone .mode-card.pure i {
   background-image: url(assets/ui/style-pure.webp);
 }
+/* 5.0: and a wide one under them for a small child */
+.mode-row.one {
+  grid-template-columns: 1fr;
+}
+.mode-card.little {
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  column-gap: 16px;
+  padding: 9px 14px 9px 9px;
+  text-align: start;
+}
+.mode-page.lone .mode-card.little i {
+  height: clamp(70px, 11.5vh, 112px);
+  background-image: url(assets/ui/game-little.webp);
+  background-position: 48% 46%;
+  background-size: auto 158%;
+}
+.mode-page.lone .mode-card.little b {
+  font-size: 20px;
+  line-height: 1.15;
+}
 .mode-page.lone.picked .mode-card:not(.on) {
   opacity: 0.4;
 }
@@ -2541,6 +2636,15 @@ html[data-style='pure'] .mode-hard button.on {
   .mode-go {
     min-height: 56px;
     margin-top: 4px;
+  }
+  .mode-page.lone {
+    gap: 12px;
+  }
+  .mode-page.lone .mode-card i {
+    height: clamp(96px, calc(100vh - 402px), 38vh);
+  }
+  .mode-page.lone .mode-card.little i {
+    height: 70px;
   }
 }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -2573,8 +2677,32 @@ html[data-style='pure'] .mode-hard button.on {
   .mode-page:not(.lone) h2:nth-of-type(2) {
     display: none;
   }
-  .mode-page.lone .mode-card i {
-    height: 46vh;
+  .mode-page.lone {
+    flex-flow: row wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 10px 16px;
+  }
+  .mode-page.lone h1,
+  .mode-page.lone p {
+    flex: 1 0 100%;
+  }
+  .mode-page.lone .mode-row {
+    flex: 0 1 400px;
+    width: auto;
+  }
+  .mode-page.lone .mode-row.one {
+    flex-basis: 200px;
+  }
+  .mode-page.lone .mode-card i,
+  .mode-page.lone .mode-card.little i {
+    height: 40vh;
+  }
+  .mode-card.little {
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding: 9px 9px 13px;
+    text-align: center;
   }
 }
 

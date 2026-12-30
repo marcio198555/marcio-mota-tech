@@ -40,6 +40,8 @@ export interface HomeInfo {
   duel?: boolean;
   /** 5.0: so many toys live on the island (0: it is not open yet). */
   isle?: number;
+  /** 5.0: the game for the littlest ones works on this phone. */
+  little?: boolean;
   /** 4.0.1 (second round): back from a try-out of the 3D: its button glows, so that the player knows where it lives. */
   nudge3d?: boolean;
 }
@@ -148,7 +150,7 @@ export function homeHtml(info: HomeInfo): string {
     ${BRIDGE ? `<p dir="ltr">${KIT_TITLE}</p>` : more ? '' : `<p>${esc(t('home.tagline'))}</p>`}
     ${info.winter && more && !pure ? `<span class="h5-event">${sign('snow')}<span>${esc(t('social.winter'))}</span></span>` : ''}
   </div>
-  <div class="h5-stage">${pure ? '' : `<button id="a-hero" class="h5-hero" aria-label="${esc(t('pic.name.' + heroOf(s)))}"><i></i><img src="assets/pics/${heroOf(s)}.webp" alt="" draggable="false"></button>`}</div>
+  <div class="h5-stage">${pure ? '' : `<button id="a-hero" class="h5-hero" aria-label="${esc(t('pic.name.' + heroOf(s)))}"><i></i><img src="assets/pics/${heroOf(s)}.webp" alt="" draggable="false"></button>`}${info.little && !pure ? `<button id="a-little" class="h5-little" aria-label="${esc(t('little.title'))}">${sign('little')}<b>${esc(t('little.home'))}</b></button>` : ''}</div>
   <div class="h5-sheet">
     ${wayHtml(s, pure)}
     ${playHtml(s, pure)}

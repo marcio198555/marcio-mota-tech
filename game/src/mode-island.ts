@@ -142,6 +142,9 @@ export class IslandMode {
   private up = 0;
   /** A game is on: the fingers, the camera and the clock belong to it. */
   private game: IslandPlay | null = null;
+  /** The page was opened for one game only. */
+  private straight: GameKind | null = null;
+  private left: () => void = () => {};
   /** The raft as it waits in the sea, and the big arrow over it. */
   private raft: RaftShow | null = null;
   private readonly mark = thing('marker', 0.95);
@@ -158,14 +161,20 @@ export class IslandMode {
 
   // ---- open and close -------------------------------------------------------------------
 
-  /** Opens the island (`guest`: somebody else's). False: this phone cannot show it. */
-  async open(guest: Isle | null = null): Promise<boolean> {
+  /**
+   * Opens the island (`guest`: somebody else's; `straight`: one of its games at once, `left`: told when it is over: then
+   * the page closes too). False: this phone cannot show it.
+   */
+  async open(guest: Isle | null = null, straight: GameKind | null = null, left: () => void = () => {}): Promise<boolean> {
     this.shut();
     window.clearTimeout(this.freeTimer);
     const turn = ++this.turn;
     this.guest = guest;
+    this.straight = straight;
+    this.left = left;
     this.d.rest(true);
     this.draw();
+    if (straight) this.page?.classList.add('straight', 'of-' + straight);
     trail('island');
     const stage = lite() ? null : toyStage();
     if (!stage || !this.page) return this.fail();
@@ -187,6 +196,7 @@ export class IslandMode {
       }
       stage.land3 = land;
       this.begin(show, land);
+      if (straight && !(await this.play(straight)) && turn === this.turn) return this.fail();
       return true;
     } catch (e) {
       trail('island ' + String(e).slice(0, 60));
@@ -239,10 +249,12 @@ export class IslandMode {
     };
     this.nextIn = 1.5;
     stage.alpha = 1;
-    void this.moor();
+    if (this.straight) this.cam.set({ x: RAFT_AT.x, z: RAFT_AT.z, y: 0, yaw: RAFT_AT.yaw - 0.35, pitch: 50 * RAD, far: 17 }); // there already
+    else void this.moor();
     show.play();
     this.page?.classList.add('on');
     this.listen(show);
+    if (this.straight) return;
     this.d.sfx.world(this.winter ? 'winter' : 'lagoon');
     this.count();
     const bit = this.guest ? 2 : 1;
@@ -309,6 +321,7 @@ export class IslandMode {
   /** « Back »: first the toy, then the page. */
   back(): void {
     if (this.game) return this.game.back();
+    if (this.straight) return; // (it is still on its way in)
     if (this.page?.querySelector('.is-games:not(.off)')) return this.gamesOff();
     if (this.page?.querySelector('.is-first:not(.off)')) return this.known();
     if (this.star) return this.release();
@@ -416,7 +429,8 @@ export class IslandMode {
     s.innerHTML = `<header><h2>${esc(t('isle.play'))}</h2><button type="button" class="x" data-do="play" aria-label="${esc(t('common.close'))}">${ICON.close}</button></header>
 ${card('race', 'race.title', t('race.name', { n: Math.min(COURSES, S.race.at) }), `${sum(S.race.stars)}/${COURSES * 3}`)}
 ${card('raft', 'raft.title', t('raft.name', { n: Math.min(RAFTS, S.raft.at) }), `${sum(S.raft.stars)}/${RAFTS * 3}`)}
-${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best / 1000) }) : t('seek.short'), '')}`;
+${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best / 1000) }) : t('seek.short'), '')}
+${card('little', 'little.title', t('little.short'), '')}`;
     p.append(s);
     p.classList.add('choose');
   }
@@ -457,6 +471,10 @@ ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best 
     this.forced = null;
     this.up = 0;
     if (!this.page) return;
+    if (this.straight) {
+      this.left();
+      return this.leave();
+    }
     void this.moor();
     this.fingers.clear();
     this.idle = 0;

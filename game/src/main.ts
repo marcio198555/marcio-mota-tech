@@ -264,6 +264,7 @@ class Game {
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
       openDuel: () => this.click(() => this.openDuel()), // 5.0
       openIsle: () => this.click(() => this.openIsle()),
+      openLittle: () => this.click(() => this.openLittle()),
       hero: () => this.homeToy.touch(),
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
       openCards: () => this.click(() => this.cards.make()), // 3.0
@@ -621,6 +622,8 @@ class Game {
     // start: only when the home screen is what the player sees (not over a board or a screen he asked for).
     this.started = true;
     if (!asked && code === null && card === null && race === null && isle === null && !after && this.ui.current === 'home' && this.choiceDue()) this.askStyle();
+    // 5.0: a small child was playing when the app was left: back to its game (only the lock of the grown-ups ends that)
+    else if (this.store.data.isle.little.on && !asked && code === null && card === null && race === null && isle === null && this.ui.current === 'home' && !lite() && !BRIDGE) this.openLittle();
   }
 
   // ---- 2.0: journey -------------------------------------------------------
@@ -762,6 +765,7 @@ class Game {
       rush: { open: this.store.data.level >= RUSH_UNLOCK, best: this.store.data.rush.best }, // 2.0.1 DYNAMIC:
       duel: !this.store.data.born || this.store.data.level >= DUEL_FROM, // 5.0
       isle: (!this.store.data.born || this.store.data.level >= DUEL_FROM) && !lite() ? ownToys(this.store.data).length : 0, // 5.0
+      little: !lite() && !BRIDGE,
     };
   }
 
@@ -818,6 +822,7 @@ class Game {
     },
     duel: () => this.openDuel(), // 5.0
     isle: () => this.openIsle(),
+    little: () => this.openLittle(),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -1470,12 +1475,12 @@ class Game {
     const lone = !panel && this.store.data.level <= OFFER_3D_AFTER && !this.played3d();
     this.chooser = chooseStyle(
       this.appRoot,
-      { style: s.style ?? 'family', view: s.view ?? '2d', hard: panel ? this.hard() : undefined, lone },
+      { style: s.style ?? 'family', view: s.view ?? '2d', hard: panel ? this.hard() : undefined, lone, little: !lite() && !BRIDGE },
       () => {
         this.unlock();
         this.sfx.click();
       },
-      (style, view, hard) => {
+      (style, view, hard, little) => {
         this.chooser = null;
         Object.assign(s, { style, view });
         if (hard !== undefined) s.hard = hard;
@@ -1483,6 +1488,7 @@ class Game {
         this.store.save();
         this.applySettings();
         if (panel) return this.showHome(); // 4.0.1: from the home screen: back to it, nothing starts by itself
+        if (little) return this.openLittle(); // 5.0
         if (view === '3d') this.mode3.start();
         else if (then) then();
         else this.showHome();
@@ -2415,6 +2421,19 @@ class Game {
   private openIsle(): void {
     if (this.ui.current !== 'home') this.showHome();
     void this.isle.open();
+  }
+
+  /** 5.0: the game for the littlest ones: straight there. The app comes back to it until a grown-up opens the lock. */
+  private openLittle(): void {
+    const S = this.store.data.isle.little;
+    const on = (v: boolean) => {
+      if (S.on === v) return;
+      S.on = v;
+      this.store.save();
+    };
+    if (this.ui.current !== 'home') this.showHome();
+    on(true);
+    void this.isle.open(null, 'little', () => on(false)).then((ok) => ok || on(false));
   }
 
   private openRush(): void {

@@ -576,7 +576,7 @@ html[data-calm='1'] .ip-bubble i {
   display: block;
   flex: none;
   width: 100%;
-  height: clamp(112px, 18.5vh, 168px);
+  height: clamp(84px, calc((100vh - 176px) / 4), 168px);
   padding: 0;
   overflow: hidden;
   border-radius: 26px;
@@ -767,4 +767,12 @@ html[data-calm='1'] .ip-bubble i {
   58% {
     transform: scale(0.9);
   }
+}
+
+/* opened for one game only: nothing of the island's page */
+.is-page.straight .is-top,
+.is-page.straight .is-bar,
+.is-page.straight .is-hint,
+.is-page.straight .is-card {
+  display: none;
 }

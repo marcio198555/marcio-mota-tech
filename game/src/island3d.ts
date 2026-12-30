@@ -683,7 +683,7 @@ export class Island3D extends Land3D {
     this.sunFor(u, night);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
+    gl.depthMask(true); // (the lens asks how far away the water is)
     const t = this.still ? 0 : time % 3600;
     for (const w of this.water) {
       const [day, dark] = w.pond ? WATER.pond : WATER.tone;
@@ -694,6 +694,7 @@ export class Island3D extends Land3D {
       this.stats.calls++;
       this.stats.triangles += w.count / 3;
     }
+    gl.depthMask(false);
   }
 
   // ---- shadows ------------------------------------------------------------------------
