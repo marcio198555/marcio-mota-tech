@@ -2026,6 +2026,18 @@ html[data-calm='1'] .wstars.on .ws-row i {
   filter: grayscale(1);
   opacity: 0.28;
 }
+.stars.small {
+  margin: 0;
+}
+.stars.small i,
+.stars.small i:nth-child(2) {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+.stars.small i:nth-child(2) {
+  margin: 0 -2px 8px;
+}
 .st-stars i {
   width: 25px;
   height: 25px;
@@ -2562,4 +2574,417 @@ html[data-style='pure'] .mode-hard button.on {
   .mode-page.lone .mode-card i {
     height: 46vh;
   }
+}
+
+/* ================================================================ the duel ================================================================ */
+.du-page,
+.du-hub {
+  --ink: var(--v-text);
+  --gold: var(--v-gold2);
+  color: var(--v-text);
+  background: var(--v-bg0);
+}
+.du-hub,
+.du-hub.pure {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148' fill='none' stroke='%238fa2ff' stroke-opacity='.075' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 92V34m-15 17 15-17 15 17M16 104l8-9 8 9M70 118h54m-17-15 17 15-17 15M58 110l9 8-9 8M118 22v42m-14-15 14 16 14-16M110 12l8 9 8-9'/%3E%3C/svg%3E") 0 0 / 148px, linear-gradient(180deg, var(--v-bg1), var(--v-bg0) 70%);
+}
+.du-head {
+  padding: calc(var(--sat0) + 10px) 14px 10px;
+}
+.du-head h1 {
+  font-size: 22px;
+}
+.du-head .ibtn {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 17px;
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 4px 12px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+}
+.du-mine img {
+  width: 42px;
+  height: 42px;
+}
+.du-scroll {
+  gap: 14px;
+}
+.du-card,
+.du-card.pair:not(.first),
+.du-cup {
+  border: 0;
+  border-radius: 26px;
+  color: var(--v-text);
+  background: linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+  box-shadow: 0 5px 0 var(--v-under), 0 10px 18px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
+}
+.du-cup {
+  padding: 16px;
+  box-shadow: 0 6px 18px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+}
+.du-card:active {
+  transform: translateY(3px);
+}
+.du-card b,
+.du-card.pair:not(.first) b {
+  font-size: 19px;
+  font-weight: 900;
+}
+.du-card small,
+.du-card.pair:not(.first) small,
+.du-cup p,
+.du-rule {
+  color: var(--v-muted);
+  font-size: 15px;
+  font-weight: 650;
+}
+.du-card.first {
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1) 80%);
+  box-shadow: 0 6px 0 var(--v-lip), 0 14px 22px var(--v-shade), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+.du-card.first b {
+  font-size: 23px;
+}
+.du-card.first small {
+  color: #5a3b02;
+  font-weight: 700;
+}
+.du-pict {
+  width: 74px;
+  height: 74px;
+}
+.du-pict > .cs {
+  width: 72px;
+  height: 72px;
+}
+.du-foe {
+  border-radius: 19px;
+  color: var(--v-text);
+  background: var(--v-surface2);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.12);
+}
+.du-foe.shut {
+  opacity: 0.8;
+}
+.du-foe.shut .cs.shut {
+  position: absolute;
+  top: 18px;
+  width: 30px;
+  height: 30px;
+}
+.du-foe.next {
+  border-color: var(--v-gold1);
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+}
+.du-foe b {
+  font-size: 14px;
+}
+.du-cup h2 {
+  font-size: 21px;
+}
+.du-cup h2 .cs {
+  width: 38px;
+  height: 38px;
+  margin: -6px 0;
+}
+.du-cup h2 small,
+.du-card > em {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--v-gold2);
+}
+.du-btn {
+  min-height: 54px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--v-text);
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+  box-shadow: 0 4px 0 var(--v-under), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+  font-size: 18px;
+  font-weight: 850;
+}
+.du-btn:active,
+.du-go:active {
+  transform: translateY(3px);
+}
+.du-btn.main,
+.du-go {
+  min-height: 60px;
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1) 78%);
+  box-shadow: 0 5px 0 var(--v-lip), 0 12px 20px var(--v-shade), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  font-size: 20px;
+}
+.du-box,
+.pure .du-box {
+  border-radius: 32px 32px 0 0;
+  padding: 20px 18px calc(var(--sab0) + 20px);
+  background: linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16);
+}
+.du-box h2 {
+  font-size: 22px;
+}
+.du-toys button {
+  border-radius: 21px;
+  background: var(--v-surface2);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.12);
+}
+.du-toys button.on {
+  border-color: var(--v-gold1);
+  background: var(--v-surface);
+}
+.du-tell {
+  border-radius: 20px;
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 8px 24px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+  font-size: 16px;
+  font-weight: 800;
+}
+/* the race: the stage above, a calm floor for the board below */
+.du-page.solo,
+.du-page.pure.solo {
+  background: linear-gradient(180deg, var(--v-bg1), var(--v-bg0));
+}
+.du-page.solo::before,
+.du-page.solo:not(.night)::before {
+  display: none;
+}
+.du-stage {
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 8px 26px var(--v-shade), 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.du-p,
+.du-time,
+.du-tag {
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 4px 12px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+}
+.du-p {
+  padding: 6px 12px 9px;
+  border-radius: 18px;
+}
+.du-p b {
+  font-size: 16px;
+}
+.du-fill {
+  height: 10px;
+  background: rgba(8, 11, 40, 0.42);
+}
+html[data-theme='light']:not([data-style='pure']) .du-fill {
+  background: rgba(130, 90, 30, 0.17);
+}
+.du-fill i {
+  background: linear-gradient(180deg, #8ff0b8, #36c77d);
+}
+.du-p.p1 .du-fill i {
+  background: linear-gradient(180deg, #ff9db0, #ff4d6d);
+}
+.du-vs em {
+  color: var(--v-gold1);
+  font-size: 18px;
+}
+.du-chain,
+.du-pause {
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 4px 12px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+}
+.du-pause {
+  width: 48px;
+  height: 48px;
+  border-radius: 17px;
+}
+.du-chain i {
+  background: rgba(130, 145, 215, 0.36);
+}
+html[data-theme='light']:not([data-style='pure']) .du-chain i {
+  background: rgba(130, 90, 30, 0.22);
+}
+.du-end {
+  color: #fff;
+}
+.du-end h2 {
+  color: #ffd15c;
+}
+.du-stop button {
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+  color: var(--v-text);
+}
+.du-stop .du-on {
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1));
+  box-shadow: 0 6px 0 var(--v-lip), 0 14px 26px var(--v-shade);
+}
+.du-call h2 {
+  color: var(--v-gold2);
+}
+
+/* ================================================================ the island ================================================================ */
+.is-b,
+.is-bar .is-b,
+.is-top h1 button {
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 4px 12px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+  text-shadow: none;
+}
+.is-b {
+  width: 48px;
+  height: 48px;
+  border-radius: 17px;
+}
+.is-bar .is-b {
+  width: 60px;
+  height: 60px;
+  border-radius: 21px;
+}
+.is-top h1 button {
+  min-height: 48px;
+  border-radius: 17px;
+}
+.is-top h1 i {
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1));
+}
+.is-top h1 small {
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1));
+  font-weight: 900;
+}
+.is-wide,
+.is-first button {
+  min-height: 62px;
+  border-radius: 22px;
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1) 78%);
+  box-shadow: 0 5px 0 var(--v-lip), 0 12px 20px var(--v-shade), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  font-weight: 900;
+}
+.is-page.dance .is-wide.party {
+  color: var(--v-text);
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+  box-shadow: 0 5px 0 var(--v-under), 0 12px 20px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.2);
+}
+.is-first button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--v-lip), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+.is-first,
+.is-card,
+.is-list > div,
+.is-hint {
+  color: var(--v-text);
+  background: linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+  box-shadow: 0 16px 40px var(--v-shade), inset 0 2px 0 rgba(255, 255, 255, 0.16);
+}
+.is-first,
+.is-card {
+  border-radius: 32px;
+}
+.is-first p {
+  color: var(--v-muted);
+}
+.is-first li svg,
+.is-first li:nth-child(2) svg,
+.is-first li:nth-child(3) svg,
+.is-first li:last-child svg {
+  color: var(--v-gold2);
+  background: var(--v-surface);
+}
+.is-card button {
+  min-height: 56px;
+  border-radius: 20px;
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1) 78%);
+  box-shadow: 0 4px 0 var(--v-lip), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  font-weight: 900;
+}
+.is-card button[data-do='carry'] {
+  color: var(--v-text);
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+  box-shadow: 0 4px 0 var(--v-under), inset 0 1.5px 0 rgba(255, 255, 255, 0.2);
+}
+.is-card button.x {
+  color: var(--v-muted);
+  background: var(--v-surface);
+  box-shadow: none;
+}
+.is-list button {
+  border-radius: 18px;
+}
+.is-list button:active {
+  background: var(--v-surface);
+}
+/* the page of the online duel */
+.dn-me,
+.du-hub.pure .dn-me {
+  padding: 14px 16px 20px;
+  border: 0;
+  border-radius: 28px;
+  background: radial-gradient(120% 130% at 18% 0, rgba(120, 150, 255, 0.28), rgba(120, 150, 255, 0) 62%), linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+  box-shadow: 0 6px 18px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
+}
+.du-hub.pure .dn-me {
+  background: radial-gradient(120% 130% at 18% 0, rgba(232, 196, 110, 0.16), rgba(232, 196, 110, 0) 62%), linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+}
+.dn-name b {
+  color: var(--v-text);
+}
+.dn-name button {
+  border-radius: 15px;
+  color: var(--v-text);
+  background: var(--v-surface);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
+}
+.dn-row {
+  border-radius: 20px;
+  color: var(--v-text);
+  background: var(--v-surface2);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.12);
+}
+.dn-row b {
+  font-size: 17px;
+}
+.dn-row small,
+.dn-more,
+.dn-empty {
+  color: var(--v-muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+.dn-row > svg,
+.dn-news,
+.dn-seek em {
+  color: var(--v-gold2);
+}
+.dn-wait i {
+  background: var(--v-muted);
+}
+.dn-bar {
+  height: 11px;
+  border-radius: 6px;
+  background: rgba(8, 11, 40, 0.42);
+}
+html[data-theme='light']:not([data-style='pure']) .dn-bar {
+  background: rgba(130, 90, 30, 0.17);
+}
+.dn-bar i {
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1));
+}
+.dn-ask .cs.big {
+  width: 84px;
+  height: 84px;
+}
+.dn-ask ul {
+  font-weight: 650;
+}
+.dn-last h2 .cs {
+  width: 36px;
+  height: 36px;
 }

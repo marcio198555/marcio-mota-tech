@@ -1215,7 +1215,7 @@
 .du-foe.shut b {
   opacity: 0.55;
 }
-.du-foe.shut .sign {
+.du-foe.shut .cs.shut {
   position: absolute;
   top: 23px;
   width: 23px;
@@ -1431,7 +1431,7 @@
   border-color: rgba(232, 196, 110, 0.28);
   color: rgba(240, 230, 200, 0.35);
 }
-.du-hub.pure .du-foe.shut .sign {
+.du-hub.pure .du-foe.shut .cs.shut {
   display: none;
 }
 .du-hub.pure .du-foe b:empty {
@@ -1581,7 +1581,7 @@ html[data-calm='1'] .du-hub * {
 .du-card > .du-got {
   margin-inline-start: auto;
 }
-.du-card.first .dn-world {
+.du-card.first .du-pict .cs {
   animation: dn-float 3.4s ease-in-out infinite;
 }
 @keyframes dn-float {
@@ -1875,7 +1875,7 @@ html[data-calm='1'] .du-hub * {
 .dn-news[hidden] {
   display: none;
 }
-.dn-last h2 .dn-world {
+.dn-last h2 .cs {
   width: 25px;
   height: 25px;
 }
@@ -1967,7 +1967,7 @@ html[data-calm='1'] .du-hub * {
   max-height: 88%;
   text-align: center;
 }
-.dn-ask .dn-world {
+.dn-ask .cs.big {
   display: block;
   width: 68px;
   height: 68px;

@@ -4,6 +4,7 @@
 // Nobody can write anything to anybody: a toy, an invented name, a rank and the arrows are all that travels. When nobody is
 // there, he runs against the race that a real player has left, and the game says so.
 
+import { sign } from './signs';
 import type { Sfx } from './audio';
 import { TOYS } from './cards';
 import { decodeRace, encodeRace, raceMs, rankOf, starsAfter } from './duel';
@@ -166,7 +167,7 @@ export class OnlineMode {
     <p class="dn-news"${this.news ? '' : ' hidden'}>${esc(this.news)}</p>
   </section>
   <section class="du-cup dn-last">
-    <h2>${WORLD}<span>${esc(t('net.last'))}</span></h2>
+    <h2>${sign('online')}<span>${esc(t('net.last'))}</span></h2>
     <div class="dn-rows">${this.rows()}</div>
   </section>
   <p class="du-rule">${esc(t('net.rule'))}</p>
@@ -256,7 +257,7 @@ export class OnlineMode {
     if (!p) return;
     const s = document.createElement('div');
     s.className = 'du-sheet dn-ask';
-    s.innerHTML = `<div class="du-box">${WORLD}<h2>${esc(t('net.ask'))}</h2><ul><li>${esc(t('net.ask.1'))}</li><li>${esc(t('net.ask.2'))}</li><li>${esc(t('net.ask.3'))}</li></ul>
+    s.innerHTML = `<div class="du-box">${sign('online', 'big')}<h2>${esc(t('net.ask'))}</h2><ul><li>${esc(t('net.ask.1'))}</li><li>${esc(t('net.ask.2'))}</li><li>${esc(t('net.ask.3'))}</li></ul>
 <div class="du-acts"><button type="button" class="du-btn main" data-do="yes">${ICON.check}<span>${esc(t('net.ask.go'))}</span></button><button type="button" class="du-btn" data-do="no"><span>${esc(t('net.ask.no'))}</span></button></div>
 <a class="dn-more" href="${__PRIVACY_URL__}" target="_blank" rel="noopener">${esc(t('settings.privacy'))}</a></div>`;
     s.addEventListener('click', (e) => {
@@ -607,5 +608,3 @@ function seconds(ms: number): string {
 
 const DICE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.6" fill="none" stroke="currentColor" stroke-width="2.1"/><g fill="currentColor"><circle cx="8.300" cy="8.300" r="1.550"/><circle cx="15.700" cy="8.300" r="1.550"/><circle cx="12" cy="12" r="1.550"/><circle cx="8.300" cy="15.700" r="1.550"/><circle cx="15.700" cy="15.700" r="1.550"/></g></svg>';
-export const WORLD =
-  '<svg class="dn-world" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#3FA9F5"/><path d="M9.500 15.500c3.400-4.700 8-6.300 12.500-5.700 1.700 2.600-.8 4.100-3.200 5.100-.7 2.200 1.700 2.900.7 5.100-2.300 1.500-4.900.5-6.200 2.800-1.400 1.900-4.700 1.200-7.200.2.200-2.900 1.300-5.600 3.400-7.500Zm16.200 8.700c3.200-1.700 7.400-.8 8.900 1.900 1.900 1 4.300.5 5.700 2.100-.9 4.600-3.500 8.500-7.200 11-2.500-.5-2.300-3.300-3.700-5-2.400-1.500-5.600-2.600-5.200-6 .3-1.500.6-3 1.500-4Zm5.700-13.200c3.200 1.300 5.700 3.500 7.500 6.300-1.600 1.300-3.600.5-5.100-.7-2.300-.4-4.300-1.500-4-3.500.3-.9.9-1.600 1.600-2.100ZM15 34.500c2 .3 3.300 1.900 3 4-2.200-.8-4.300-2-6-3.600.8-.5 1.900-.6 3-.4Z" fill="#7BD36B"/><path d="M13 10.500a18 18 0 0 1 9-4.300" stroke="#fff" stroke-width="2.600" stroke-linecap="round" fill="none" opacity=".75"/></svg>';

@@ -10,10 +10,11 @@ import { Arena, STAR, esc, time } from './duel-ui';
 import type { ArenaHost, EndCard, Foe, Outcome, Setup } from './duel-ui';
 import { emit } from './events';
 import { t } from './i18n';
-import { ICON, SIGN } from './icons';
+import { ICON } from './icons';
 import { level3 } from './journey3';
 import { raceLink } from './links';
-import { OnlineMode, WORLD } from './mode-online';
+import { OnlineMode } from './mode-online';
+import { sign } from './signs';
 import type { Native } from './native';
 import { ONLINE } from './online';
 import { picture } from './pictures';
@@ -181,10 +182,10 @@ export class DuelMode {
       `<button type="button" class="du-card ${what}${cls}" data-do="${what}"><span class="du-pict">${art}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${more}</button>`;
     this.show(
       t('duel.name'),
-      `${ONLINE ? row('net', WORLD, t('net.name'), t('net.sub'), '', ' first') : ''}
+      `${ONLINE ? row('net', sign('online'), t('net.name'), t('net.sub'), '', ' first') : ''}
   ${row('pair', pairArt(pure, this.toy), t('duel.pair'), t('duel.pair.sub'), '', ONLINE ? '' : ' first')}
-  ${row('far', PLANE, t('duel.far'), t('duel.far.sub'))}
-  ${row('cup', goal && !pure ? pic(goal.key) : SIGN.cup, t('duel.cup'), goal ? t('duel.foe', { name: this.nameOf(goal, n) }) : t('duel.cup.won'), `<em>${n}/${CUP.length}</em>`)}
+  ${row('far', sign('send'), t('duel.far'), t('duel.far.sub'))}
+  ${row('cup', sign('trophy'), t('duel.cup'), goal ? t('duel.foe', { name: this.nameOf(goal, n) }) : t('duel.cup.won'), `<em>${n}/${CUP.length}</em>`)}
   ${pure ? '' : row('guest', pic(guest.key), guest.name, t('duel.guest'), got ? this.stars(got) : '')}
   <p class="du-rule">${esc(t('duel.rule'))}</p>`,
       'hub',
@@ -216,13 +217,13 @@ export class DuelMode {
       const s = this.save.cup[r.key] ?? 0;
       const state = s ? 'won' : i === n ? 'next' : 'shut';
       const inner = pure ? `<span class="du-num">${ROMAN[i]}</span>` : `<img src="assets/pics/t/${r.key}.webp" alt="" draggable="false">`;
-      return `<button type="button" class="du-foe ${state}" data-foe="${i}" aria-label="${esc(this.nameOf(r, i))}${s ? ', ' + s + '/3' : ''}">${inner}${state === 'shut' ? SIGN.padlock : ''}<b>${pure ? '' : esc(r.name)}</b>${s ? this.stars(s) : ''}</button>`;
+      return `<button type="button" class="du-foe ${state}" data-foe="${i}" aria-label="${esc(this.nameOf(r, i))}${s ? ', ' + s + '/3' : ''}">${inner}${state === 'shut' ? sign('lock', 'shut') : ''}<b>${pure ? '' : esc(r.name)}</b>${s ? this.stars(s) : ''}</button>`;
     }).join('');
     const goal = n < CUP.length ? CUP[n] : null;
     this.show(
       t('duel.cup'),
       `<section class="du-cup">
-    <h2>${SIGN.cup}${esc(t('duel.cup'))}<small>${n}/${CUP.length}</small></h2>
+    <h2>${sign('trophy')}${esc(t('duel.cup'))}<small>${n}/${CUP.length}</small></h2>
     <p>${esc(goal ? t('duel.cup.sub') : t('duel.cup.won'))}</p>
     <div class="du-road">${road}</div>
     ${goal ? `<button type="button" class="du-btn main" data-do="next">${ICON.play}<span>${esc(t('duel.foe', { name: this.nameOf(goal, n) }))}</span></button>` : ''}
@@ -578,8 +579,5 @@ function pairArt(pure: boolean, toy: string): string {
   const face = (cls: string, key: string, coin: string): string => (pure ? `<span class="du-coin ${coin} ${cls}"></span>` : `<img class="${cls}" src="assets/pics/t/${key}.webp" alt="" draggable="false">`);
   return `<span class="du-art">${face('a', toy === 'catface' ? 'dogface' : 'catface', 'c1')}<i></i>${face('b', toy, 'c0')}</span>`;
 }
-
-const PLANE =
-  '<svg class="du-plane" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 23.5 43 6 34 41l-11.500-8.500L16 40l-1-11.800Z" fill="#8FD3FF"/><path d="M43 6 15 28.200 16 40l6.500-7.500L34 41Z" fill="#58C4FF"/><path d="M43 6 22.500 32.500 16 40l-1-11.800Z" fill="#2E8FD0"/></svg>';
 
 export type { Foe };
