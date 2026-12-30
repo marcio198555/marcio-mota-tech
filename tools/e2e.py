@@ -250,7 +250,7 @@ def main():
         check(page.is_visible('#modal') and ev("__g.store.data.daily.streak") == 1, 'daily win is recorded with a streak of 1')
         page.tap('#sheet .mbtn.primary')
         page.wait_for_timeout(300)
-        check(page.query_selector('#a-daily .done') is not None, 'home shows the daily challenge as done')
+        check(page.query_selector('#a-daily.is-done .ok') is not None, 'home shows the daily challenge as done')
 
         print('settings')
         page.tap('#a-settings')
@@ -263,7 +263,10 @@ def main():
         check(ev("document.documentElement.dataset.theme") == 'light', 'theme switches to day')
         page.tap('#s-howto')
         page.wait_for_timeout(200)
-        check(page.is_visible('#modal') and len(page.query_selector_all('#sheet .lines li')) == 6, 'how to play lists six rules')
+        # 5.0: the rules are small moving pictures with one sentence each: tap a free arrow, a blocked one costs a heart, hold to see
+        # the way, clear the board, the hint. (Padlocks, mystery arrows and bombs are added only once a player has reached them.)
+        check(page.is_visible('#modal') and len(page.query_selector_all('#sheet .hw-row')) == 5 and len(page.query_selector_all('#sheet svg.hw')) == 4,
+              'how to play shows the five rules, four of them as drawings')
         page.keyboard.press('Escape')
         page.wait_for_timeout(150)
         check(not page.is_visible('#modal'), 'back closes a dialog')
