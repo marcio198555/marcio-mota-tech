@@ -1,0 +1,278 @@
+{
+ "fr": {
+  "path": "/fr/carte-anniversaire/",
+  "title": "Carte d’anniversaire musicale gratuite avec un prénom",
+  "description": "Écris un prénom : il devient une carte d’anniversaire qui joue la chanson, avec un gâteau en 3D. Gratuit, sans compte, à envoyer sur WhatsApp.",
+  "h1": "Carte d’anniversaire\nen musique",
+  "intro": "Écris le prénom de la personne fêtée. Sur son téléphone, chaque flèche joue un bout de « Joyeux anniversaire », puis un gâteau en 3D dit ton message.",
+  "to": "Pour qui ?",
+  "got": "Ce que la personne reçoit",
+  "got_text": "Un cadeau avec son prénom. Elle l’ouvre, touche les flèches, et la chanson se joue sous ses doigts. À la fin, un gâteau se réveille et lui souhaite son anniversaire.",
+  "five": "Pour d’autres moments",
+  "faq": [
+   [
+    "C’est vraiment gratuit ?",
+    "Oui. Pas de compte, pas d’abonnement, et pas de publicité sur la carte."
+   ],
+   [
+    "Je peux la préparer à l’avance ?",
+    "Oui. Fais la carte et garde le lien. Le jour venu, colle-le dans ton message."
+   ],
+   [
+    "Faut-il installer quelque chose pour l’ouvrir ?",
+    "Non. La carte s’ouvre dans le navigateur, sur téléphone ou sur ordinateur."
+   ],
+   [
+    "Comment l’envoyer ?",
+    "Touche « Envoyer sur WhatsApp » : le message et le lien sont déjà écrits, tu choisis la personne. Avec « Autre appli », tu peux aussi l’envoyer par SMS ou par e-mail."
+   ],
+   [
+    "Peut-on changer le gâteau ?",
+    "Oui. Un ours en peluche, un petit gâteau, un cadeau, une licorne ou une glace peuvent aussi attendre dans la carte."
+   ],
+   [
+    "Quels prénoms vont ?",
+    "Jusqu’à douze lettres, avec ou sans accents. « Mamie » ou « Papa » vont aussi."
+   ],
+   [
+    "Où va le prénom que j’écris ?",
+    "Il reste dans le lien, sous forme de code. Nous n’enregistrons rien."
+   ]
+  ],
+  "link": [
+   "Carte d’anniversaire",
+   "Avec un prénom, en musique"
+  ],
+  "wish": "Un anniversaire ? Envoie une carte en musique"
+ },
+ "en": {
+  "path": "/birthday-card/",
+  "title": "Free Musical Birthday Card with Their Name",
+  "description": "Type a name and it becomes a birthday card that plays the song, with a 3D cake. Free, no sign-up, nothing to install. Send it on WhatsApp.",
+  "h1": "A birthday card\nthat plays music",
+  "intro": "Type the name of the birthday person. On their phone, every arrow plays a bit of “Happy Birthday”, and a 3D cake says your wish at the end.",
+  "to": "Who is it for?",
+  "got": "What they get",
+  "got_text": "A present with their name on it. They open it, tap the arrows, and the song plays under their fingers. At the end a cake wakes up and wishes them a happy birthday.",
+  "five": "For other moments",
+  "faq": [
+   [
+    "Is it really free?",
+    "Yes. No account, no subscription, and no ads on the card."
+   ],
+   [
+    "Can I make it in advance?",
+    "Yes. Make the card, keep the link, and paste it into your message on the day."
+   ],
+   [
+    "Do they have to install anything?",
+    "No. The card opens in the browser, on a phone or a computer."
+   ],
+   [
+    "How do I send it?",
+    "Tap “Send on WhatsApp”: the message and the link are already written, you pick the person. With “Another app” you can also send it by text message or e-mail."
+   ],
+   [
+    "Can I change the cake?",
+    "Yes. A teddy bear, a cupcake, a present, a unicorn or an ice cream can wait inside instead."
+   ],
+   [
+    "Which names work?",
+    "Up to twelve letters, with or without accents. “Mom” and “Grandma” work too."
+   ],
+   [
+    "Where does the name go?",
+    "It stays in the link, as a code. We store nothing."
+   ]
+  ],
+  "link": [
+   "Birthday card",
+   "With their name, as a song"
+  ],
+  "wish": "A birthday coming up? Send it as a song"
+ },
+ "pt": {
+  "path": "/pt/cartao-aniversario/",
+  "title": "Cartão de aniversário musical grátis com um nome",
+  "description": "Escreve um nome: transforma-se num cartão de aniversário que toca a música, com um bolo em 3D. Grátis, sem registo, envia pelo WhatsApp.",
+  "h1": "Cartão de aniversário\nque toca música",
+  "intro": "Escreve o nome de quem faz anos. No telemóvel dessa pessoa, cada seta toca um bocadinho dos «Parabéns» e, no fim, um bolo em 3D diz a tua mensagem.",
+  "to": "Para quem?",
+  "got": "O que essa pessoa recebe",
+  "got_text": "Um presente com o seu nome. Abre-o, toca nas setas e a música soa debaixo dos dedos. No fim, um bolo acorda e dá-lhe os parabéns.",
+  "five": "Para outros momentos",
+  "faq": [
+   [
+    "É mesmo grátis?",
+    "Sim. Sem conta, sem assinatura e sem publicidade no cartão."
+   ],
+   [
+    "Posso prepará-lo com antecedência?",
+    "Sim. Faz o cartão, guarda o link e, no dia, cola-o na tua mensagem."
+   ],
+   [
+    "É preciso instalar alguma coisa para o abrir?",
+    "Não. O cartão abre-se no navegador, no telemóvel ou no computador."
+   ],
+   [
+    "Como o envio?",
+    "Toca em «Enviar pelo WhatsApp»: a mensagem e o link já estão escritos, só escolhes a pessoa. Com «Outra app» também podes enviá-lo por SMS ou e-mail."
+   ],
+   [
+    "Posso trocar o bolo?",
+    "Sim. Dentro do cartão também pode estar um ursinho de peluche, um queque, um presente, um unicórnio ou um gelado."
+   ],
+   [
+    "Que nomes servem?",
+    "Até doze letras, com ou sem acentos. «Mãe» e «Avó» também servem."
+   ],
+   [
+    "Para onde vai o nome que escrevo?",
+    "Fica no link, em forma de código. Não guardamos nada."
+   ]
+  ],
+  "link": [
+   "Cartão de aniversário",
+   "Com um nome, em música"
+  ],
+  "wish": "Alguém faz anos? Envia os parabéns em música"
+ },
+ "es": {
+  "path": "/es/tarjeta-cumpleanos/",
+  "title": "Tarjeta de cumpleaños musical gratis con un nombre",
+  "description": "Escribe un nombre: se convierte en una tarjeta de cumpleaños que toca la canción, con una tarta en 3D. Gratis, sin registro, por WhatsApp.",
+  "h1": "Tarjeta de cumpleaños\ncon música",
+  "intro": "Escribe el nombre de quien cumple años. En su móvil, cada flecha toca un trocito del «Cumpleaños feliz» y, al final, una tarta en 3D dice tu mensaje.",
+  "to": "¿Para quién?",
+  "got": "Lo que recibe esa persona",
+  "got_text": "Un regalo con su nombre. Lo abre, toca las flechas y la canción suena bajo sus dedos. Al final, una tarta se despierta y le desea feliz cumpleaños.",
+  "five": "Para otros momentos",
+  "faq": [
+   [
+    "¿De verdad es gratis?",
+    "Sí. Sin cuenta, sin suscripción y sin anuncios en la tarjeta."
+   ],
+   [
+    "¿Puedo prepararla antes?",
+    "Sí. Haz la tarjeta, guarda el enlace y pégalo en tu mensaje el día del cumpleaños."
+   ],
+   [
+    "¿Hay que instalar algo para abrirla?",
+    "No. La tarjeta se abre en el navegador, en el móvil o en el ordenador."
+   ],
+   [
+    "¿Cómo la envío?",
+    "Toca «Enviar por WhatsApp»: el mensaje y el enlace ya están escritos, solo eliges a la persona. Con «Otra app» también puedes enviarla por SMS o correo."
+   ],
+   [
+    "¿Puedo cambiar la tarta?",
+    "Sí. Dentro también puede esperar un osito de peluche, una magdalena, un regalo, un unicornio o un helado."
+   ],
+   [
+    "¿Qué nombres sirven?",
+    "Hasta doce letras, con o sin acentos. «Mamá» y «Abuela» también sirven."
+   ],
+   [
+    "¿Adónde va el nombre que escribo?",
+    "Se queda en el enlace, en forma de código. No guardamos nada."
+   ]
+  ],
+  "link": [
+   "Tarjeta de cumpleaños",
+   "Con un nombre y música"
+  ],
+  "wish": "¿Un cumpleaños? Felicita con música"
+ },
+ "de": {
+  "path": "/de/geburtstagskarte/",
+  "title": "Geburtstagskarte mit Musik und Namen, gratis",
+  "description": "Schreib einen Namen, und er wird zur Geburtstagskarte, die das Lied spielt, mit einer 3D-Torte. Gratis, ohne Anmeldung, direkt per WhatsApp.",
+  "h1": "Geburtstagskarte\nmit Musik",
+  "intro": "Schreib den Namen des Geburtstagskinds. Auf dem Handy spielt jeder Pfeil ein Stück von „Zum Geburtstag viel Glück“, und am Ende sagt eine 3D-Torte deinen Wunsch.",
+  "to": "Für wen?",
+  "got": "Das kommt an",
+  "got_text": "Ein Geschenk mit dem Namen darauf. Auspacken, auf die Pfeile tippen, und das Lied erklingt unter den Fingern. Am Ende wacht eine Torte auf und gratuliert.",
+  "five": "Für andere Momente",
+  "faq": [
+   [
+    "Ist das wirklich gratis?",
+    "Ja. Kein Konto, kein Abo und keine Werbung auf der Karte."
+   ],
+   [
+    "Kann ich sie schon vorher machen?",
+    "Ja. Mach die Karte, speichere den Link und füg ihn am Geburtstag in deine Nachricht ein."
+   ],
+   [
+    "Muss man zum Öffnen etwas installieren?",
+    "Nein. Die Karte öffnet sich im Browser, auf dem Handy oder am Computer."
+   ],
+   [
+    "Wie verschicke ich sie?",
+    "Tippe auf „Per WhatsApp senden“: Nachricht und Link sind schon geschrieben, du wählst nur die Person. Mit „Andere App“ geht es auch per SMS oder E-Mail."
+   ],
+   [
+    "Kann ich die Torte austauschen?",
+    "Ja. In der Karte kann auch ein Teddy, ein Cupcake, ein Geschenk, ein Einhorn oder ein Eis warten."
+   ],
+   [
+    "Welche Namen gehen?",
+    "Bis zu zwölf Buchstaben, mit oder ohne Akzente. „Mama“ und „Oma“ gehen auch."
+   ],
+   [
+    "Wohin geht der Name, den ich schreibe?",
+    "Er bleibt als Code im Link. Wir speichern nichts."
+   ]
+  ],
+  "link": [
+   "Geburtstagskarte",
+   "Mit Namen und Musik"
+  ],
+  "wish": "Geburtstag? Gratuliere mit einem Lied"
+ },
+ "it": {
+  "path": "/it/biglietto-compleanno/",
+  "title": "Biglietto di compleanno musicale gratis con un nome",
+  "description": "Scrivi un nome: diventa un biglietto di compleanno che suona la canzone, con una torta in 3D. Gratis, senza registrazione, su WhatsApp.",
+  "h1": "Biglietto di compleanno\nche suona",
+  "intro": "Scrivi il nome di chi compie gli anni. Sul suo telefono ogni freccia suona un pezzetto di «Tanti auguri a te» e alla fine una torta in 3D dice il tuo messaggio.",
+  "to": "Per chi?",
+  "got": "Cosa riceve",
+  "got_text": "Un regalo con il suo nome. Lo apre, tocca le frecce e la canzone suona sotto le sue dita. Alla fine una torta si sveglia e fa gli auguri.",
+  "five": "Per altri momenti",
+  "faq": [
+   [
+    "È davvero gratis?",
+    "Sì. Niente account, niente abbonamento e niente pubblicità sul biglietto."
+   ],
+   [
+    "Posso prepararlo in anticipo?",
+    "Sì. Fai il biglietto, conserva il link e incollalo nel tuo messaggio il giorno del compleanno."
+   ],
+   [
+    "Bisogna installare qualcosa per aprirlo?",
+    "No. Il biglietto si apre nel browser, sul telefono o sul computer."
+   ],
+   [
+    "Come lo invio?",
+    "Tocca «Invia su WhatsApp»: messaggio e link sono già scritti, scegli solo la persona. Con «Altra app» puoi inviarlo anche per SMS o e-mail."
+   ],
+   [
+    "Posso cambiare la torta?",
+    "Sì. Nel biglietto può aspettare anche un orsacchiotto, un cupcake, un regalo, un unicorno o un gelato."
+   ],
+   [
+    "Quali nomi vanno bene?",
+    "Fino a dodici lettere, con o senza accenti. Vanno bene anche «Mamma» e «Nonna»."
+   ],
+   [
+    "Dove finisce il nome che scrivo?",
+    "Resta nel link, sotto forma di codice. Non salviamo nulla."
+   ]
+  ],
+  "link": [
+   "Biglietto di compleanno",
+   "Con un nome, in musica"
+  ],
+  "wish": "Un compleanno? Fai gli auguri in musica"
+ }
+}

@@ -7,6 +7,8 @@ import { cardBoard, cardPicture, cardYear, cleanName, encodeCard, INFO, occasion
 interface Words {
   lang: string;
   base: string;
+  /** The page for birthdays begins with a birthday, whatever the day. */
+  start?: Occasion;
   you: string;
   need: string;
   rude: string;
@@ -24,7 +26,7 @@ const said = $('said');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DX = [0, 1, 0, -1];
 const DY = [-1, 0, 1, 0];
-let occasion: Occasion = occasionsOn()[0];
+let occasion: Occasion = w.start ?? occasionsOn()[0];
 let toy = INFO[occasion].toys[0];
 let timer = 0;
 

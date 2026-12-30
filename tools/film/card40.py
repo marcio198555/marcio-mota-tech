@@ -1,4 +1,4 @@
-"""card40.py <id> [stills t,t,...] : a Short of a musical card (New Year), filmed picture by picture from the real game, with the game's own sound.
+"""card40.py <id> [stills t,t,...] : a Short of a musical card (New Year, or "occ": birthday), filmed picture by picture from the real game, with the game's own sound.
 cards40.json says who it is for and what is written over it. OUT: folder; SHARP: pixels for one of the page (3 = 1080 x 1920); DIST: a built game.
 FAST=1: a quick look (every third picture, the sound left out). SOUND=1: only the sound, put under the pictures filmed before (v-<id>.mp4)."""
 import sys, os, json, base64, subprocess, time, threading, http.server, functools, wave
@@ -6,7 +6,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); V = next(x for x in json.load(open(f'{HERE}/cards40.json', encoding='utf-8'))['videos'] if x['id'] == sys.argv[1])
 SOUND = os.environ.get('SOUND') == '1'; STILLS = [float(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else [] if SOUND else None; GAME = os.path.normpath(HERE + '/../../game'); DIST = os.environ.get('DIST', GAME + '/dist'); OUT = os.environ.get('OUT', '/tmp/card40'); os.makedirs(OUT, exist_ok=True)
-FPS = 30; W, H = 360, 640; D = float(os.environ.get('SHARP', '3')); FAST = os.environ.get('FAST') == '1'; URL = 'marcio198555.github.io/card'
+FPS = 30; W, H = 360, 640; D = float(os.environ.get('SHARP', '3')); FAST = os.environ.get('FAST') == '1'; URL = 'marcio198555.github.io/card'; OCC = V.get('occ', 'newyear')
 CHIP = open(f'{HERE}/../e2e_back.py').read().split('CHIP = """')[1].split('"""')[0]
 class S(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -47,13 +47,13 @@ with sync_playwright() as p:
             u = ease(min(1, (now() + 1.4 / FPS - z1) / max(.02, due - z1))); frame(dot=[a[0] + (to[0] - a[0]) * u, a[1] + (to[1] - a[1]) * u, press and (due - now()) * FPS < 1.6], **{k: (v() if callable(v) else v) for k, v in f.items()})
         st['dot'] = list(to)
     mid = lambda sel: ev('(s)=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}', sel)
-    pg.add_init_script('window.__base=new Date(2026,11,30,11,0,0).getTime();window.__soundLength=120;window.__sent=[];navigator.share=(d)=>{window.__sent.push(d);return Promise.resolve()};navigator.canShare=()=>true')
+    pg.add_init_script('window.__base=new Date(' + ('2027,1,20' if OCC == 'birthday' else '2026,11,30') + ',11,0,0).getTime();window.__soundLength=120;window.__sent=[];navigator.share=(d)=>{window.__sent.push(d);return Promise.resolve()};navigator.canShare=()=>true')
     pg.add_init_script(CHIP); pg.add_init_script(path=f'{HERE}/clock30.js'); pg.add_init_script(path=f'{HERE}/fakeaudio.js'); pg.goto(BASE + '/index.html?ads=off&debug'); quiet(1200, 900)
     ev("(l)=>{__g.setSave({level:12,born:30,wins:11,settings:{sound:true,melody:true,music:true,haptics:false,lang:l}});__g.change({theme:'dark',clock:false,lang:l})}", V['lang']); quiet(300)
     pg.add_script_tag(path=f'{HERE}/overlay30.js'); ev('()=>__overlay(false,"Baloo")'); ev('()=>document.fonts.load("800 20px Baloo")')
     ev('([css,u])=>{const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);const o=document.getElementById("ov"),d=document.createElement("div"),e=document.createElement("div");d.className="dim";e.className="url";e.innerHTML="<b></b>";e.firstChild.textContent=u;o.insertBefore(d,o.firstChild);o.appendChild(e)}', [CSS, URL])
     # 0. what it is: the gift
-    sys.path.insert(0, HERE); code0 = ev("(v)=>{document.documentElement.classList.add('hook');__g.unlock&&__g.unlock();const c=__g.cards;c.draft={occasion:'newyear',to:v.to,from:v.from,toy:v.toy,toys:[v.toy]};return c.message({occasion:'newyear',to:v.to,from:v.from,toy:v.toy,year:2027}).match(/#([\\w-]+)/)[1]}", V)
+    sys.path.insert(0, HERE); code0 = ev("(v)=>{document.documentElement.classList.add('hook');__g.unlock&&__g.unlock();const c=__g.cards;const o=v.occ||'newyear';c.draft={occasion:o,to:v.to,from:v.from,toy:v.toy,toys:[v.toy]};return c.message({occasion:o,to:v.to,from:v.from,toy:v.toy,year:o==='newyear'?2027:0}).match(/#([\\w-]+)/)[1]}", V)
     ev('(c)=>__g.cards.open(c)', code0); quiet(400, 1200); a0 = T(); words(V['hook'])
     while now() < 1.7: frame()
     cut0 = T(); ev("()=>{document.documentElement.classList.remove('hook');window.__sent=[]}")

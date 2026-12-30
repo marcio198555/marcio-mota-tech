@@ -11,10 +11,11 @@ KEYS = ('play', 'why_title', 'why1_title', 'why2_title', 'why3_title', 'why4_tit
 texts = json.loads((SITE / 'texts.json').read_text(encoding='utf-8')); words = json.loads((SITE / 'words30.json').read_text(encoding='utf-8')); out = SITE / 'static/fonts'; made = {}
 guide = json.loads((SITE / 'guide.json').read_text(encoding='utf-8'))['texts']
 puzzle = json.loads((SITE / 'puzzle-texts.json').read_text(encoding='utf-8'))['texts']
+cards = [json.loads((SITE / f'{f}-texts.json').read_text(encoding='utf-8')) for f in ('maker', 'birthday')]
 def words_of(x): return x if isinstance(x, str) else ''.join(words_of(y) for y in (x.values() if isinstance(x, dict) else x))
 def more(code):  # 4.0: the headings of the guide and of the pages with boards (all their letters, dates too)
-    g = guide.get(code)
-    return '' if not g else (words_of(puzzle[code]) + '0123456789.,·' if code in puzzle else '') + ''.join([g['h1'], g['again'], g['end'], g['real'][0], '?', *(x[0] for k in ('steps', 'special', 'faq') for x in g[k])])
+    g = guide.get(code); made = ''.join(words_of(c[code]) for c in cards if code in c)  # the card pages: all their letters too
+    return made if not g else made + (words_of(puzzle[code]) + '0123456789.,·+' if code in puzzle else '') + ''.join([g['h1'], g['again'], g['end'], g['real'][0], '?', *(x[0] for k in ('steps', 'special', 'faq') for x in g[k])])
 def letters(code):
     t, w = texts[code], words[code]
     return ''.join(sorted(set(''.join([more(code)] + [t[k] for k in KEYS] + [w['h1'], w['make'], *w['names'], *(w[k][0] for k in ('egg', 'pure', 'hard', 'music', 'toys', 'worlds', 'card')), *w['hard'][1]]).replace('\n', ' ').replace('|', '').replace('~', ' ') + ' 0123456789')))
