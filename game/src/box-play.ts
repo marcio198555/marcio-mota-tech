@@ -9,7 +9,7 @@ import { BoxBoard, makeBox } from './box';
 import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
 import { BoxFx } from './box-fx';
-import { stageDrew } from './toy-show';
+import { filmDown, filmLevel, stageDrew } from './toy-show';
 import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
@@ -375,6 +375,7 @@ export class BoxPlay {
     this.slow = Math.max(0, this.slow + (dt > 25 ? 1 : -0.6));
     if (this.slow < 16) return;
     this.slow = 0;
+    if (this.stage.filmed && filmDown(this.sharp)) return; // 5.0
     if (this.sharp > 1) {
       this.sharp = Math.max(1, this.sharp * 0.8);
       hold(this.sharp);
@@ -412,7 +413,18 @@ export class BoxPlay {
     }
     if (!this.stage.ready()) return;
     this.heart(dt);
-    this.stage.draw(this.camera(), this.o.pure ? [] : [this.toy], this.clock);
+    const cam = this.camera();
+    if (this.o.land3) {
+      // 5.0: the egg is sharp, the land around it soft, as in a photograph from near
+      const level = filmLevel();
+      this.stage.filmed = level > 0;
+      if (level) {
+        const q = this.stage.glass();
+        q.level = level;
+        Object.assign(q.focus, { at: Math.hypot(cam.eye[0] - cam.look[0], cam.eye[1] - cam.look[1], cam.eye[2] - cam.look[2]), zone: 1.9, blur: 1.15, wide: 12, glow: [0.2, 0.8] });
+      }
+    }
+    this.stage.draw(cam, this.o.pure ? [] : [this.toy], this.clock);
     this.effects(dt);
     if (!this.seen++) stageDrew(); // the first picture: the stage works on this phone
   }
@@ -1085,6 +1097,8 @@ export class BoxPlay {
     this.stage.guest = null;
     if (this.o.land3) this.o.land3.calm = 0; // (4.0.2: the land is shared: whoever shows it next gets it in full colour)
     this.stage.land3 = null;
+    this.stage.filmed = false; // 5.0
+    this.stage.lens?.drop();
     this.stage.onLost = () => {};
     this.stage.canvas.remove();
     this.fx?.dispose();

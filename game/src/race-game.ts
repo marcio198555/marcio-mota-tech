@@ -60,6 +60,11 @@ export class RaceGame implements Game {
     this.begin(true);
   }
 
+  get film() {
+    const near = this.race.state !== 'race';
+    return near ? { zone: 1.9, blur: 1.3, wide: 11, reach: 9 } : { zone: 7, blur: 0.75, wide: 9, reach: 10 };
+  }
+
   again(): void {
     this.begin(false);
   }

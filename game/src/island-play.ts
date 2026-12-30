@@ -7,11 +7,14 @@ import { esc } from './duel-ui';
 import type { Hero } from './hero';
 import { t } from './i18n';
 import { ICON } from './icons';
+import { thing } from './island3d';
 import type { Island3D } from './island3d';
+import type { Focus } from './lens';
 import type { IslandLife } from './island-life';
 import { calm } from './motion';
 import type { Native } from './native';
 import type { Orbit } from './orbit';
+import { LittleGame } from './little-game';
 import { RaceGame } from './race-game';
 import { RaftGame } from './raft-game';
 import { Splashes } from './raft-show';
@@ -24,7 +27,7 @@ import type { ShownToy, ToyShow } from './toy-show';
 import type { Camera } from './toy3d';
 import { trail } from './trail';
 
-export type GameKind = 'raft' | 'seek' | 'race';
+export type GameKind = 'raft' | 'seek' | 'race' | 'little';
 
 export interface PlayHost {
   page: HTMLElement;
@@ -48,6 +51,8 @@ export interface PlayHost {
 /** What a game is for the frame. */
 export interface Game {
   readonly hero: Hero;
+  /** What the lens does in this game (sharp: the toy; without a word: as on the island), and how far the shadows reach. */
+  readonly film?: Partial<Focus> & { reach?: number };
   /** `dt` seconds later: everything moves and is listed for the picture. */
   step(dt: number): void;
   /** Somebody touched the picture there (pixels of the page). */
@@ -55,6 +60,10 @@ export interface Game {
   jump(): void;
   /** The finger has moved by so many pixels to the right (games without a stick). */
   drag?(dx: number): void;
+  /** Every finger that comes down, at once (the game for the littlest ones: no stick, no waiting). */
+  touch?(x: number, y: number): void;
+  /** The way back of the phone was used; true: the game does not let anybody out like that. */
+  locked?(): boolean;
   again(): void;
   next(): void;
   /** The chip was taken away and has come back. */
@@ -156,7 +165,7 @@ export class IslandPlay {
     h.sfx.music.play({ 'prairie-theme': 0.62 }, 0.8);
     this.begin();
     this.ui.classList.add(kind);
-    this.game = kind === 'raft' ? new RaftGame(this, n) : kind === 'race' ? new RaceGame(this, n) : new SeekGame(this);
+    this.game = kind === 'raft' ? new RaftGame(this, n) : kind === 'race' ? new RaceGame(this, n) : kind === 'little' ? new LittleGame(this) : new SeekGame(this);
     return true;
   }
 
@@ -172,7 +181,7 @@ export class IslandPlay {
   }
 
   back(): void {
-    this.h.end();
+    if (!this.game?.locked?.()) this.h.end();
   }
 
   free(): void {
@@ -182,6 +191,7 @@ export class IslandPlay {
     this.game?.free();
     this.game = null;
     h.land.things = [];
+    h.land.casters = [];
     h.land.shades = [];
     h.land.ripples = [];
     h.land.auras = [];
@@ -213,7 +223,7 @@ export class IslandPlay {
   /** `dt` seconds later (before the camera moves). */
   frame(dt: number): void {
     const { h } = this;
-    h.land.things.length = h.land.shades.length = h.land.ripples.length = h.land.auras.length = 0;
+    h.land.things.length = h.land.shades.length = h.land.ripples.length = h.land.auras.length = h.land.casters.length = 0;
     this.dress = () => {};
     this.game?.step(dt);
     this.wet.show(h.land, h.show.clock);
@@ -225,7 +235,7 @@ export class IslandPlay {
   }
 
   /** The living toy stands there now. `foot`: height of its feet; `ground`: of what is under it (null: water). */
-  wear(x: number, foot: number, z: number, yaw: number, ground: number | null, slope: readonly number[] = [0, 0], shade = true): void {
+  wear(x: number, foot: number, z: number, yaw: number, ground: number | null, slope: readonly number[] = [0, 0], shade = true, cast = true): void {
     const { h, toy } = this;
     const H = this.game?.hero;
     if (!toy || !H) return;
@@ -240,6 +250,10 @@ export class IslandPlay {
       p.squash *= H.squash;
       p.lean += H.lean;
     };
+    if (cast) {
+      Object.assign(this.double, { mesh: h.hero, x, z, y: toy.y + H.size, size: H.size, yaw, squash: H.squash, roll: H.lean });
+      h.land.casters.push(this.double);
+    }
     if (!shade || H.state === 'wet') return;
     const g = ground ?? this.sea + 0.01;
     const up = Math.max(0, toy.y - g);
@@ -249,8 +263,15 @@ export class IslandPlay {
     h.land.shades.push(x + 0.02, g + 0.013, z, k * 0.8, r * 0.62, 0, 0, r * 0.62, slope[0], slope[1]);
   }
 
+  /** The living toy is drawn by itself: for the sun its light copy stands there. */
+  private readonly double = thing('', 0.4, { reach: 1.5 });
+
   /** What the toy does by itself is written just before it is drawn; what the player does comes on top. */
   dress: () => void = () => {};
+
+  get film(): Game['film'] {
+    return this.game?.film;
+  }
 
   /** The camera of this picture. */
   look(c: Camera): Camera {
@@ -273,6 +294,7 @@ export class IslandPlay {
 
   down(id: number, x: number, y: number): void {
     if (this.card) return;
+    if (this.game?.touch) return this.game.touch(x, y);
     if (this.game?.drag) this.pull = { id, x };
     else this.hint('');
     this.stick.down(id, x, y);

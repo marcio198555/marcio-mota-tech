@@ -10,6 +10,7 @@
 //             and glass (sharp), paints with sharp borders, tone curve.
 // The floor has the toy's soft shadow from a small volume (one layer per turn of the toy).
 
+import { Lens } from './lens';
 import { glLost } from './trail'; // 3.0.2
 import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
@@ -814,6 +815,9 @@ export class ToyStage {
   /** 4.0: a land in real 3D instead of the room (while it is loaded), and how much it is night there. */
   land3: Land3D | null = null;
   night = 0;
+  /** 5.0: the lens before a land in 3D, and whether it is used now. */
+  lens: Lens | null = null;
+  filmed = false;
   /** Moves the picture on the screen: right and up, in halves of it. */
   shift: [number, number] = [0, 0];
   /** The graphics chip was taken away: everything must be loaded again (`back`), or is gone for now. */
@@ -834,6 +838,7 @@ export class ToyStage {
     canvas.addEventListener('webglcontextrestored', () => {
       this.inside = null; // 4.0
       this.lit.length = 0;
+      this.lens?.forget(); // 5.0
       glLost(canvas, false); // 3.0.2
       canvas.style.visibility = '';
       this.state = 'new'; // 3.0.1: compiled when a toy is needed, not in the moment the player comes back
@@ -1172,6 +1177,9 @@ export class ToyStage {
     const gl = this.gl;
     const w = this.canvas.width;
     const h = this.canvas.height;
+    // 5.0: the shadows first, then the picture, through the lens
+    if (this.alpha > 0 && this.land3?.ready) this.land3.before(this.night);
+    const lens = this.filmed && this.alpha >= 1 && this.land3?.ready && this.glass().begin(w, h) ? this.lens : null;
     gl.viewport(0, 0, w, h);
     const f = unit([cam.look[0] - cam.eye[0], cam.look[1] - cam.eye[1], cam.look[2] - cam.eye[2]]);
     const r = unit(cross(f, [0, 1, 0]));
@@ -1294,6 +1302,12 @@ export class ToyStage {
       gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 10, this.bitN);
     }
     gl.bindVertexArray(null);
+    lens?.end(this.night);
+  }
+
+  /** 5.0: a lens for this stage (made once). */
+  glass(): Lens {
+    return (this.lens ??= new Lens(this.gl));
   }
 
   private drawLand(): void {
@@ -1317,6 +1331,7 @@ export class ToyStage {
   rest(): void {
     this.bitN = 0;
     this.scenery(null);
+    this.lens?.drop(); // 5.0
     this.canvas.width = this.canvas.height = 1;
   }
 }

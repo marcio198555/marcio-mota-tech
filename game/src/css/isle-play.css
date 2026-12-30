@@ -673,3 +673,98 @@ html[data-calm='1'] .ip-bubble i {
     height: min(46vh, 200px);
   }
 }
+/* the littlest ones: no buttons but the lock, a hand that shows */
+.ip.little .ip-top,
+.ip.little .ip-jump,
+.ip.little .ip-stick,
+.ip.little .ip-hint {
+  display: none;
+}
+.ip-lock {
+  --u: 0;
+  position: absolute;
+  left: 12px;
+  top: calc(var(--sat0) + 12px);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(20, 28, 84, 0.34);
+  touch-action: none;
+}
+.ip-lock svg {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  opacity: 0.9;
+}
+.ip-lock i {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--v-gold1, #ffb01f) calc(var(--u) * 360deg), rgba(255, 255, 255, 0.25) 0);
+  -webkit-mask: radial-gradient(circle, transparent 61%, #000 63%);
+  mask: radial-gradient(circle, transparent 61%, #000 63%);
+  opacity: 0;
+}
+.ip-lock span {
+  position: absolute;
+  left: 58px;
+  top: 50%;
+  width: max-content;
+  max-width: 62vw;
+  padding: 9px 15px;
+  border-radius: 18px;
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 6px 18px var(--v-shade);
+  font-size: 15px;
+  font-weight: 800;
+  opacity: 0;
+  transform: translate(-8px, -50%);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.ip-lock.on i,
+.ip-lock.on span {
+  opacity: 1;
+}
+.ip-lock.on span {
+  transform: translate(0, -50%);
+}
+.ip-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.ip-hand.on {
+  opacity: 1;
+}
+.ip-hand svg {
+  position: absolute;
+  left: -40px;
+  top: -14px;
+  width: 92px;
+  height: 92px;
+  filter: drop-shadow(0 6px 8px rgba(12, 18, 60, 0.35));
+  transform-origin: 46% 20%;
+  animation: ip-hand 1.1s ease-in-out infinite;
+}
+@keyframes ip-hand {
+  0%,
+  100% {
+    transform: translate(10px, 16px) rotate(-6deg);
+  }
+  45%,
+  58% {
+    transform: scale(0.9);
+  }
+}

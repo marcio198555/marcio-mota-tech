@@ -47,6 +47,8 @@ uniform float uRough;     // size of the fingerprints
 uniform vec4 uRoom;       // 4.0: a clearing: middle (x, z), radius (0: none), width of its rim
 uniform vec4 uBody;       // 5.0: a toy that moves (tall 0: none): how tall, sideways bend, roll, nod
 uniform vec4 uSight;      // 5.0: the toy the player steers (w 0: none): nothing may stand between it and the eye
+uniform mat4 uSunView;    // 5.0: the picture that the sun (or the moon) has of the things that move
+out highp vec3 vS;
 out vec3 vC;
 out vec3 vN;
 out vec3 vE;
@@ -163,6 +165,7 @@ void main() {
     vN = n;
     vE = normalize(uEye - p);
   }
+  vS = (uSunView * vec4(p + n * 0.035, 1.0)).xyz * 0.5 + 0.5; // 5.0
   gl_Position = uView * vec4(p, 1.0);
   gl_Position.xy += uShift * gl_Position.w;
   if (gl_Position.w > uDepth.x) gl_Position.z = gl_Position.w - uDepth.y;
@@ -176,7 +179,10 @@ in vec3 vN;
 in vec3 vE;
 in highp vec4 vG;
 in vec2 vK;
+in highp vec3 vS;
 uniform sampler2D uGrain;
+uniform highp sampler2DShadow uShade; // 5.0: who stands in the sun
+uniform vec4 uCast;       // colour that the sun leaves in a shadow, strength (0: no shadows)
 uniform vec3 uTo;         // to the sun or the moon
 uniform vec3 uShine;      // their colour in the clay
 uniform vec3 uRim;        // the sky, mirrored at the rims
@@ -184,15 +190,28 @@ uniform vec2 uMark;       // depth of the fingerprints, unrest of the colour
 uniform float uFaint;
 uniform float uCalm;      // 4.0.2: 1 while an egg is being solved in front of it: the land steps back a little
 out vec4 o;
+/** 5.0: how much of the sun gets here (1: all of it): soft edges, nothing beyond the picture of the sun. */
+float sunny() {
+  highp vec2 e = abs(vS.xy - 0.5);
+  if (uCast.a <= 0.0 || max(e.x, e.y) > 0.497 || vS.z > 0.999) return 1.0;
+  float a = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  vec2 r = vec2(cos(a), sin(a)) * (1.3 / 1024.0), q = vec2(-r.y, r.x);
+  float s = texture(uShade, vec3(vS.xy + r, vS.z)) + texture(uShade, vec3(vS.xy - r, vS.z)) + texture(uShade, vec3(vS.xy + q * 1.9, vS.z)) + texture(uShade, vec3(vS.xy - q * 1.9, vS.z));
+  return mix(s * 0.25, 1.0, smoothstep(0.42, 0.497, max(e.x, e.y)));
+}
 void main() {
   vec4 g = texture(uGrain, vG.xy) - 0.5;
+  vec4 g2 = texture(uGrain, vG.yx * 5.3) - 0.5; // 5.0: the clay from very near
+  g.xyz += g2.xyz * 0.55;
   vec3 n = normalize(vN + g.xyz * uMark.x);
   float nv = max(dot(n, vE), 0.0), f = 1.0 - nv, s = max(dot(2.0 * nv * n - vE, uTo), 0.0);
   f *= f * f;
   s *= s; s *= s; s *= s;
   float w = s * s; w *= w; // a small light on glossy things
-  vec3 c = vC * (1.0 + g.w * uMark.y + dot(g.xyz, uTo) * uMark.x * vG.z);
-  c += uShine * ((0.10 * s + vK.x * w) * vG.z) + uRim * ((0.02 + f * 0.30) * vG.w);
+  float lit = sunny(), sun = vG.z * lit;
+  vec3 c = vC * (1.0 + (g.w + g2.w * 0.35) * uMark.y + dot(g.xyz, uTo) * uMark.x * sun);
+  c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.z * 1.4));
+  c += uShine * ((0.10 * s + vK.x * w) * sun) + uRim * ((0.02 + f * 0.30) * vG.w);
   // the tone curve of the toys (Khronos PBR Neutral), and a quick way to the colours of the screen
   float x = min(c.r, min(c.g, c.b));
   c -= x < 0.08 ? x - 6.25 * x * x : 0.04;
@@ -273,7 +292,7 @@ export class Land3D {
   /** What it is made of; null until it is there. */
   info: LandInfo | null = null;
   /** Numbers for tests: triangles and calls of the last picture, bytes on the chip, longest piece of work while loading (ms). */
-  readonly stats = { triangles: 0, calls: 0, bytes: 0, longest: 0 };
+  readonly stats = { triangles: 0, calls: 0, bytes: 0, longest: 0, shadows: 0 };
   /** 4.0: a clearing in the flowers and the grass: middle (x, z), radius (0: none), width of its rim. */
   room: [number, number, number, number] = [0, 0, 0, 0.5];
   /** The land shines through (0 to 1), as the room of the toys does. */
@@ -287,6 +306,34 @@ export class Land3D {
   protected depth: [number, number] = [28, 0];
   /** 5.0: the toy the player steers: x, y, z, and how much what stands before it makes way (0 to 1). */
   sight: [number, number, number, number] = [0, 0, 0, 0];
+  /** 5.0: right before a picture (the picture of the sun is drawn here). */
+  before(_night: number): void {}
+  /** Strength of the shadows of things that move (0: none), and the picture of the sun. */
+  protected casting = 0;
+  protected readonly sunView = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  /** The picture that the sun has (null: none), and an empty one: the question for a shadow always needs a picture of that kind. */
+  protected sunPic: WebGLTexture | null = null;
+  private noSun: WebGLTexture | null = null;
+  protected emptySun(): WebGLTexture {
+    const gl = this.gl;
+    if (!this.noSun) {
+      this.noSun = gl.createTexture() as WebGLTexture;
+      gl.bindTexture(gl.TEXTURE_2D, this.noSun);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 1, 1);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    }
+    return this.noSun;
+  }
+  /** For every program that asks for the shadows: the picture of the sun lies on place 6. */
+  protected sunFor(U: Uniforms, night: number): void {
+    const gl = this.gl;
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D, this.casting > 0 && this.sunPic ? this.sunPic : this.emptySun());
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(U.uShade, 6);
+    gl.uniformMatrix4fv(U.uSunView, false, this.sunView);
+    gl.uniform4f(U.uCast, 0.47 + 0.10 * night, 0.52 + 0.10 * night, 0.68 + 0.06 * night, this.casting);
+  }
   protected between(_view: Float32Array, _shift: [number, number], _eye: V3, _time: number, _night: number): void {}
   protected crowd(_view: Float32Array, _shift: [number, number], _eye: V3): void {}
   protected readonly gl: WebGL2RenderingContext;
@@ -679,6 +726,7 @@ export class Land3D {
     gl.uniform4fv(U.uRoom, this.room);
     gl.uniform4f(U.uBody, 0, 0, 0, 0); // 5.0
     gl.uniform4fv(U.uSight, this.sight);
+    this.sunFor(U, night);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
@@ -772,6 +820,8 @@ export class Land3D {
   protected forget(): void {
     this.parts = [];
     this.program = this.noise = null;
+    this.sunPic = this.noSun = null; // 5.0
+    this.casting = 0;
     this.U = {};
     this.stats.bytes = 0;
   }
@@ -784,6 +834,7 @@ export class Land3D {
     const gl = this.gl;
     this.parts.forEach((p) => this.drop(p));
     if (this.noise) gl.deleteTexture(this.noise);
+    if (this.noSun) gl.deleteTexture(this.noSun);
     if (this.program) gl.deleteProgram(this.program);
     this.forget();
     this.packed = this.info = null;

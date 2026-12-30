@@ -41,6 +41,8 @@ export class SeekGame implements Game {
     f.hint(t('seek.how'), 7000);
   }
 
+  readonly film = { zone: 2.6, blur: 1.05, wide: 9, reach: 8 };
+
   get hero() {
     return this.seek.hero;
   }
@@ -164,7 +166,7 @@ export class SeekGame implements Game {
       return p === null || m === null ? 0 : Math.max(-0.8, Math.min(0.8, (p - m) / (2 * e)));
     });
     f.toy?.life.look(0, 0.1, 0.5);
-    f.wear(H.x, H.y, H.z, H.yaw, ground, slope, !this.me);
+    f.wear(H.x, H.y, H.z, H.yaw, ground, slope, !this.me, !this.me);
     if (this.me) {
       this.me.size = H.size;
       h.life.guide(this.me, H.x, H.z, Math.max(0, H.y + H.lift - (ground ?? H.y)), H.yaw, 1, 0, ground ?? H.y);

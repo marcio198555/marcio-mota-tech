@@ -29,7 +29,7 @@ import { Orbit } from './orbit';
 import { sign } from './signs';
 import type { Store } from './store';
 import type { ToyData } from './toy-data';
-import { ToyShow, fetchToyData, stageDrew, toyStage } from './toy-show';
+import { ToyShow, fetchToyData, filmLevel, stageDrew, toyStage } from './toy-show';
 import type { ShownToy } from './toy-show';
 import { lin } from './toy3d';
 import type { Camera } from './toy3d';
@@ -275,6 +275,8 @@ export class IslandMode {
     this.show?.dispose();
     if (stage) {
       stage.land3 = null;
+      stage.filmed = false;
+      stage.lens?.drop();
       stage.alpha = 1;
       stage.shift = [0, 0];
     }
@@ -655,10 +657,36 @@ ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best 
     cam.lift += (this.up - cam.lift) * (1 - Math.exp(-dt * 5));
     this.keepOut();
     land.tall = show.stage.canvas.height;
+    this.film(dt);
     land.beam += dt * 0.5;
     land.still = calm() ? 1 : 0;
     land.wind = calm() ? 0 : 1;
     if (show.clock > 0.5) stageDrew();
+  }
+
+  /** The lens: sharp is what one looks at. And the sun looks there too, for the shadows. */
+  private film(dt: number): void {
+    const { land, show, cam, game, star } = this;
+    if (!land || !show) return;
+    const { stage } = show;
+    const level = filmLevel();
+    stage.filmed = level > 0;
+    land.shadowy = level > 0;
+    if (!level) return;
+    const lens = stage.glass();
+    lens.level = level;
+    const F = lens.focus;
+    const near = star && !game;
+    const f = game ? game.film : undefined;
+    const want = near ? { zone: star.d.size * 1.3, blur: 1.9, wide: 14 } : f ?? { zone: 3 + 6 * Math.min(1, cam.far / this.homeFar()), blur: 1.35, wide: 9 };
+    const k = 1 - Math.exp(-dt * 6);
+    F.at += (cam.far - F.at) * Math.min(1, dt * 10);
+    F.zone += ((want.zone ?? 3) - F.zone) * k;
+    F.blur += ((want.blur ?? 1.2) - F.blur) * k;
+    F.wide += ((want.wide ?? 10) - F.wide) * k;
+    F.glow = want.glow ?? [0.22, 0.8];
+    const reach = (f && 'reach' in f ? f.reach : undefined) ?? Math.max(4, Math.min(13.5, cam.far * 0.62));
+    land.lookAt = [cam.x, cam.y, cam.z, reach];
   }
 
   /** The eye never goes into a hill or under the water. */

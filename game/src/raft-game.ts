@@ -28,6 +28,11 @@ export class RaftGame implements Game {
     this.begin();
   }
 
+  get film() {
+    const deep = (this.raft.level.h * TILE) / 2;
+    return this.raft.state === 'won' ? { zone: 1.2, blur: 1.7, wide: 13, reach: deep + 3.5 } : { zone: deep + 0.9, blur: 1.25, wide: 10, reach: deep + 3.5 };
+  }
+
   get hero() {
     return this.raft.hero;
   }

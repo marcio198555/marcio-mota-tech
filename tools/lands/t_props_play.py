@@ -1,5 +1,6 @@
 """Things of clay for the games on the island (5.0): the raft, its flags, the race. Same kit as the toys: x right, y up, z towards the player."""
 from toykit import *
+import random
 def dock():
     """A tile of the raft: three planks on a white float. The wood is at y = 0, the tile reaches from -1 to 1 in x and z."""
     t = Toy('dock'); t.lump('white', box((0, -.52, 0), (.955, .36, .955), .16), rough=.004, paint=[('ice', [box((0, -.86, 0), (1.2, .16, 1.2), .05)], .08)])
@@ -45,10 +46,40 @@ def balloons():
     t = Toy('balloons')
     for x, y, z, c in ((-.42, .28, .05, 'coral'), (.40, .34, -.05, 'sky'), (0, .60, .12, 'yellow')): t.lump(c, ell((x, y, z), (.30, .36, .30)), ball((x, y - .37, z), .05), k=.03, rough=.002, mat='gloss'); t.lump('white', cap((x, y - .4, z), (0, -.9, 0), .014), rough=0, solid=False)
     return t
+def eye():
+    """An eye of the crawling arrows of the littlest ones: it looks up at the one who holds the phone."""
+    t = Toy('eye'); d = (0, .62, .785); at = lambda r, x=0, y=0: (d[0] * r + x, d[1] * r + y * .785, d[2] * r - y * .62)
+    t.lump('white', ball((0, 0, 0), .92), rough=0, mat='gloss'); t.lump('ink', ball(at(.47), .56), rough=0, mat='gloss', solid=False); t.lump('white', ball(at(.90, .21, .21), .165), rough=0, mat='light', solid=False); return t
+def lid(c):
+    """The same eye, closed: clay in the colour of the arrow with a dark line."""
+    t = Toy('lid'); d = (0, .62, .785); P = []
+    for i in range(7):
+        a = math.radians(-54 + 18 * i); x = .66 * math.sin(a); y = -.30 - .20 * math.cos(a); r = math.sqrt(max(.01, .90 - x * x - y * y)); P.append((x, d[1] * r + y * .785, d[2] * r - y * .62))
+    t.lump(c, ball((0, 0, 0), .94), rough=0); t.lump('ink', *[cap(P[i], P[i + 1], .085) for i in range(6)], k=.02, rough=0, solid=False); return t
+def pad():
+    """A stone on which an arrow of the littlest ones lies: its top is at y = 0, it reaches from -1 to 1."""
+    t = Toy('pad'); t.lump('#FFF3D2', box((0, -.16, 0), (.93, .16, .93), .15), rough=.006, freq=3, paint=[('#FBE4B4', [box((0, -.02, 0), (.62, .10, .62), .12)], .10)]); return t
+def meadow():
+    """The little round meadow of the littlest ones: its grass is at y = 0, it reaches from -1 to 1; the front looks at the player."""
+    rnd = random.Random(5); t = Toy('meadow')
+    t.lump('#F4D79C', cyl((0, -.175, 0), .985, .085, .075), k=.05, rough=.005, freq=4)
+    t.lump('#58A944', cyl((0, -.075, 0), .915, .075, .055), k=.05, rough=.005, freq=5, paint=[('#6CBB50', [ell((x, 0, z), (r, .2, r * .8)) for x, z, r in ((-.45, .35, .30), (.42, -.40, .34), (.30, .62, .22), (-.55, -.45, .24))], .16), ('#4B9A3C', [ell((x, 0, z), (r, .2, r * .7)) for x, z, r in ((.62, .20, .20), (-.20, -.62, .22), (-.66, .02, .16), (.05, .80, .16))], .14)])
+    for i in range(30):
+        a = i * 2.39996; r = .80 + .075 * rnd.random(); x, z = r * math.sin(a), r * math.cos(a)
+        if z > .52 and abs(x) < .62: continue
+        c = ('white', 'yellow', 'pink', 'coral', 'lilac')[i % 5]; y = .030
+        t.lump(c, *[ell((x + .019 * math.sin(q), y, z + .019 * math.cos(q)), (.014, .008, .014)) for q in (0, 1.2566, 2.513, 3.77, 5.03)], k=.004, rough=0, solid=False); t.lump('gold' if c != 'yellow' else 'orange', ball((x, y + .006, z), .010), rough=0, solid=False); t.lump('#4FAE3A', cap((x, -.01, z), (x, y, z), .004), rough=0, solid=False)
+    for i in range(26):
+        a = rnd.random() * 6.283; r = .50 + .36 * rnd.random(); x, z = r * math.sin(a), r * math.cos(a)
+        if abs(x) < .50 and -.62 < z < .66: continue
+        t.lump('#479A36', *[cap((x, -.01, z), (x + .022 * math.sin(q + i), .042 + .014 * rnd.random(), z + .022 * math.cos(q + i)), .006, .002) for q in (0, 2.1, 4.2)], k=.004, rough=0, solid=False)
+    for x, z, r in ((-.86, .30, .060), (-.80, .40, .042), (.88, -.10, .055), (.82, .36, .048), (.10, -.90, .050), (-.62, -.70, .05)): t.lump('steel', ell((x, .0, z), (r, r * .62, r * .9)), rough=.006)
+    for x, z, r in ((-.74, -.50, .115), (.70, -.56, .13), (.56, -.70, .085)): t.lump('#4DB83F', ell((x, .055, z), (r, r * .85, r)), ell((x + r * .6, .03, z + r * .3), (r * .7, r * .6, r * .7)), k=.05, rough=.006)
+    return t
 def arch():
     """The gate over the start: two pillars and a beam with arrows on it."""
     t = Toy('arch'); [t.lump('white', box((s * .92, -.30, 0), (.075, .70, .075), .05), rough=.004, paint=[('coral', [box((s * .92, y, 0), (.2, .09, .2), .01) for y in (-.86, -.5, -.14, .22)], .02)]) for s in (1, -1)]
     t.lump('royal', box((0, .52, 0), (1.04, .19, .10), .09), rough=.005); [t.lump('yellow', ext((x, .52, s * .10), [(-.17, .055), (.02, .055), (.02, .125), (.19, 0), (.02, -.125), (.02, -.055), (-.17, -.055)], .02, .012), rough=0) for x in (-.62, 0, .62) for s in (1, -1)]; [t.lump('gold', ball((s * .92, .80, 0), .10), rough=0, mat='gloss') for s in (1, -1)]; return t
-PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, arch=arch, pile=pile, bend=bend, bend2=lambda: bend(-1), balloons=balloons,
+PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, arch=arch, pile=pile, bend=bend, bend2=lambda: bend(-1), balloons=balloons, eye=eye, pad=pad, meadow=meadow, **{f'lid{i}': (lambda c=c: lid(c)) for i, c in enumerate(('#FF4568', '#1C98FF', '#12BE76', '#FFC400', '#9A5BFF', '#FF8630'))},
     kart0=lambda: kart('red', 'white'), kart1=lambda: kart('blue', 'white'), kart2=lambda: kart('green', 'yellow'), kart3=lambda: kart('yellow', 'orange'),
     way0=lambda: sign_('#22C55E', 0), way1=lambda: sign_('#2E9BFF', 1), way2=lambda: sign_('#F43F5E', 2), way3=lambda: sign_('#2E9BFF', 3), gold0=lambda: sign_('#FFB800', 0), gold1=lambda: sign_('#FFB800', 1), gold2=lambda: sign_('#FFB800', 2), gold3=lambda: sign_('#FFB800', 3))

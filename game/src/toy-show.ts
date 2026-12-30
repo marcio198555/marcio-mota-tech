@@ -20,6 +20,15 @@ const NO_CHIP = /swiftshader|llvmpipe|softpipe|software|emulator|basic render/i;
 const FAR = 7.4;
 /** Pixels of the screen for one of the page: all of them on a strong phone; a slow one finds its own number (measure). */
 let sharpest = 3;
+/** 5.0: the same for the lens and the shadows of the lands (lens.ts: 2 everything, 1 no blur, 0 none). */
+let film = 2;
+/** This phone cannot follow: rather no blur than a coarse picture. False: there is nothing left to leave out here. */
+export function filmDown(sharp: number): boolean {
+  if (!((film === 2 && sharp < 2.5) || (film === 1 && sharp < 1.9))) return false;
+  film--;
+  return true;
+}
+export const filmLevel = (): number => (lite() ? 0 : modest() && !keep ? Math.min(1, film) : film);
 const modest = (): boolean => (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
 const TAP_PX = 9;
 const TAP_MS = 380;
@@ -369,6 +378,7 @@ export class ToyShow {
     if (this.slow < 0) this.slow = 0;
     if (this.slow < 14) return;
     this.slow = 0;
+    if (this.stage.filmed && filmDown(this.sharp)) return;
     if (this.sharp > 1) {
       this.sharp = sharpest = Math.max(1, this.sharp * 0.78);
       this.resize();

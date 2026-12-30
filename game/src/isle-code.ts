@@ -20,11 +20,14 @@ export interface IsleSave {
   seek: { wins: number; best: number };
   /** The race: like the raft. */
   race: { at: number; stars: number[]; best: number[] };
+  /** The littlest ones: boards cleared, how far they have come (nest.ts), boards without a bump in a row, toys freed; `on`: the
+   *  game was not left through the lock, so it opens again. */
+  little: { boards: number; step: number; calm: number; toys: number; on: boolean };
   /** The toy with which the player plays there ('': the one he has chosen elsewhere). */
   hero: string;
 }
 
-export const freshIsle = (): IsleSave => ({ here: [], at: {}, told: 0, parties: 0, visits: 0, raft: { at: 1, stars: [], best: [] }, seek: { wins: 0, best: 0 }, race: { at: 1, stars: [], best: [] }, hero: '' });
+export const freshIsle = (): IsleSave => ({ here: [], at: {}, told: 0, parties: 0, visits: 0, raft: { at: 1, stars: [], best: [] }, seek: { wins: 0, best: 0 }, race: { at: 1, stars: [], best: [] }, little: { boards: 0, step: 0, calm: 0, toys: 0, on: false }, hero: '' });
 /** A list of whole numbers from 0 to `most`, at most 200 long; whatever is wrong in it becomes 0. */
 const numbers = (v: unknown, most: number): number[] => (Array.isArray(v) ? v.slice(0, 200).map((n) => (typeof n === 'number' && n > 0 ? Math.min(most, Math.floor(n)) : 0)) : []);
 
@@ -44,6 +47,11 @@ export function isleSave(s: Partial<IsleSave> | undefined): IsleSave {
     }
   for (const k of ['told', 'parties', 'visits'] as const) out[k] = Math.max(0, Math.floor(Number(s[k])) || 0);
   if (s.seek && typeof s.seek === 'object') out.seek = { wins: Math.max(0, Math.floor(Number(s.seek.wins)) || 0), best: Math.max(0, Math.floor(Number(s.seek.best)) || 0) };
+  if (s.little && typeof s.little === 'object') {
+    const whole = (v: unknown, most: number) => Math.max(0, Math.min(most, Math.floor(Number(v)) || 0));
+    const q = s.little;
+    out.little = { boards: whole(q.boards, 1e6), step: whole(q.step, 7), calm: whole(q.calm, 9), toys: whole(q.toys, 1e7), on: q.on === true };
+  }
   if (typeof s.hero === 'string' && TOYS.includes(s.hero)) out.hero = s.hero;
   for (const k of ['raft', 'race'] as const) {
     const q = s[k];

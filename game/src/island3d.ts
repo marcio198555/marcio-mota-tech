@@ -23,6 +23,8 @@ uniform vec2 uShift;
 uniform vec4 uSea;                // level, height of the waves, time, 1 = the pond
 out vec3 vP;
 out float vS;
+uniform mat4 uSunView;
+out highp vec3 vL;
 ${DEPTH}
 void main() {
   float s = aPos.z, t = uSea.z, a = uSea.y * smoothstep(0.1, 4.0, s);
@@ -30,6 +32,7 @@ void main() {
   float y = uSea.x + a * (sin(dot(q, vec2(0.62, 0.41)) + t * 0.9) + 0.6 * sin(dot(q, vec2(-0.35, 0.83)) + t * 1.23)) + 0.014 * (1.0 - uSea.w) * sin(t * 0.8);
   vP = vec3(q.x, y, q.y);
   vS = s;
+  vL = (uSunView * vec4(vP, 1.0)).xyz * 0.5 + 0.5;
   gl_Position = uView * vec4(vP, 1.0);
   gl_Position.xy += uShift * gl_Position.w;
   deep();
@@ -53,6 +56,9 @@ const SEA_FRAG = `#version 300 es
 precision highp float;
 in vec3 vP;
 in float vS;
+in highp vec3 vL;
+uniform highp sampler2DShadow uShade;
+uniform vec4 uCast;
 uniform sampler2D uGrain;
 uniform vec3 uEye;
 uniform vec3 uTo;        // to the sun or the moon in the picture
@@ -89,9 +95,17 @@ void main() {
   f *= f * f * f * f;
   float cover = mix(0.42, 0.95, smoothstep(0.0, mix(2.4, 0.9, pond), s));
   float mirror = 0.02 + 0.80 * f;
+  // the shadow of what stands over the water: soft, and moved about by the waves
+  float lit = 1.0;
+  vec2 e2 = abs(vL.xy - 0.5);
+  if (uCast.a > 0.0 && max(e2.x, e2.y) < 0.49 && vL.z < 0.999) {
+    vec2 r = slope * 0.0035, k = vec2(0.0022, 0.0009);
+    lit = 0.25 * (texture(uShade, vec3(vL.xy + r + k, vL.z)) + texture(uShade, vec3(vL.xy + r - k, vL.z)) + texture(uShade, vec3(vL.xy + r + k.yx * vec2(-1.0, 1.0), vL.z)) + texture(uShade, vec3(vL.xy + r - k.yx * vec2(-1.0, 1.0), vL.z)));
+    c *= mix(vec3(1.0), uCast.rgb * 1.12, (1.0 - lit) * 0.85 * uCast.a);
+  }
   c = mix(c, sky, mirror);
   float d = max(dot(R, uTo), 0.0);
-  c += uBall * (2.2 * pow(d, 420.0) + 0.15 * pow(d, 30.0));
+  c += uBall * (2.2 * pow(d, 420.0) + 0.15 * pow(d, 30.0)) * lit;
   // foam: a line that breathes at the shore, and waves that run up to it and fade
   float n2 = texture(uGrain, q * 0.33 + t * 0.004).w - 0.5;
   float lap = 0.085 + 0.06 * sin(t * 0.8 + n2 * 9.0);
@@ -292,6 +306,8 @@ export interface Thing {
   on: boolean;
   /** How far it reaches from its middle (in its own size). */
   reach: number;
+  /** It throws no shadow. */
+  ghost?: boolean;
 }
 
 /** Everything open: sun, moon and sky; a little blue light from the water. */
@@ -370,6 +386,13 @@ export class Island3D extends Land3D {
   ripples: { x: number; y: number; z: number; u: number; wide: number }[] = [];
   /** Coloured rings on the ground: how far they are (0 to 1), how strong, their width. */
   auras: { x: number; y: number; z: number; wide: number; u: number; k: number; color: number[]; slope: [number, number] }[] = [];
+  /** Things that only throw a shadow (the living toy of the player is drawn elsewhere). */
+  casters: Thing[] = [];
+  /** What the picture of the sun shows: its middle, and how far it reaches. */
+  lookAt: [number, number, number, number] = [0, -1, 0, 9];
+  /** 0: no real shadows (a phone that cannot follow). */
+  shadowy = true;
+  private dark: { tex: WebGLTexture; fb: WebGLFramebuffer } | null = null;
   /** Height of the picture in pixels (for the choice of the copies). */
   tall = 800;
   /** Turn of the light of the lighthouse (radians); it shines by night. */
@@ -466,6 +489,7 @@ export class Island3D extends Land3D {
     this.props.clear();
     this.drop3 = null;
     this.wetVao = null;
+    this.dark = null;
     this.things = [];
   }
 
@@ -478,6 +502,10 @@ export class Island3D extends Land3D {
     for (const w of this.water) {
       gl.deleteVertexArray(w.vao);
       w.bufs.forEach((b) => gl.deleteBuffer(b));
+    }
+    if (this.dark) {
+      gl.deleteTexture(this.dark.tex);
+      gl.deleteFramebuffer(this.dark.fb);
     }
     if (this.spots) {
       gl.deleteVertexArray(this.spots.vao);
@@ -626,6 +654,7 @@ export class Island3D extends Land3D {
     gl.uniform3fv(u.uFog, l(info.day.fog, info.night.fog));
     gl.uniform2f(u.uHaze, 96, 1.5);
     gl.uniform1f(u.uFaint, this.alpha);
+    this.sunFor(u, night);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
@@ -707,6 +736,7 @@ export class Island3D extends Land3D {
       const g = f.y - f.size - f.up;
       const open = (night > 0.5 ? f.light[1] : f.light[0]) * (1 - 1.7 * Math.min(night, 1 - night));
       put(f.x, g, f.z, (0.6 * f.shade) / (1 + 1.1 * far), wide * 0.9, wide * 0.9, f.slope); // right under it
+      if (this.casting > 0) continue; // the real shadow is there
       const d = size * 0.75 + f.up * 0.8;
       put(f.x + sx * d, g + sx * d * f.slope[0] + sz * d * f.slope[1], f.z + sz * d, (0.6 * open * f.shade) / (1 + 0.5 * far), wide * 1.28, wide * 0.8, f.slope); // thrown by sun or moon
     }
@@ -973,6 +1003,100 @@ export class Island3D extends Land3D {
     // right before the eye everything is big
     const near = Math.max(0, Math.min(1, (Math.hypot(tx, ty, tz) - f.size * 1.6 - 0.8) / 1.2));
     return 1 - S[3] * (1 - Math.min(u * u * (3 - 2 * u), along < 2.6 ? near : 1));
+  }
+
+  // ---- the picture that the sun has -----------------------------------------------------
+
+  /** Toys and things as the sun sees them, only their distance: whoever is farther away than what is there lies in the shadow. */
+  override before(night: number): void {
+    const { gl, info } = this;
+    this.casting = 0;
+    if (!this.shadowy || !this.ready || !info || !this.program || !this.folk.size) return;
+    const N = 1024;
+    if (!this.dark) {
+      const tex = gl.createTexture() as WebGLTexture;
+      gl.activeTexture(gl.TEXTURE6);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, N, N);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      const fb = gl.createFramebuffer() as WebGLFramebuffer;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      this.dark = { tex, fb };
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        this.shadowy = false;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return;
+      }
+    }
+    // the sun goes down and the moon comes: for a moment there are no shadows
+    const strong = Math.max(0, 1 - 3.2 * Math.min(night, 1 - night));
+    if (strong <= 0) return;
+    const to = night > 0.5 ? info.night.dir : info.day.dir;
+    const l = Math.hypot(...to) || 1;
+    const z = to.map((v) => v / l);
+    const h = Math.hypot(z[0], z[2]) || 1;
+    const x = [z[2] / h, 0, -z[0] / h];
+    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    const [cx, cy, cz, E] = this.lookAt;
+    const Z = E + 9;
+    // in whole steps of its pixels: nothing trembles while it moves along
+    const step = (2 * E) / N;
+    const on = (a: number[]) => a[0] * cx + a[1] * cy + a[2] * cz;
+    const [u, v, w] = [Math.round(on(x) / step) * step, Math.round(on(y) / step) * step, on(z)];
+    this.sunView.set([x[0] / E, y[0] / E, -z[0] / Z, 0, x[1] / E, y[1] / E, -z[1] / Z, 0, x[2] / E, y[2] / E, -z[2] / Z, 0, -u / E, -v / E, w / Z, 1]);
+    const U = this.U;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.dark.fb);
+    gl.viewport(0, 0, N, N);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(true);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.6, 3);
+    gl.useProgram(this.program);
+    this.sunFor(U, night); // (casting is 0 here: an empty picture)
+    gl.bindTexture(gl.TEXTURE_2D, this.noise);
+    gl.uniform1i(U.uGrain, 0);
+    gl.uniformMatrix4fv(U.uView, false, this.sunView);
+    gl.uniform2f(U.uShift, 0, 0);
+    gl.uniform4f(U.uDepth, 1e6, 0, 0, 0);
+    gl.uniform4f(U.uSight, 0, 0, 0, 0);
+    gl.uniform4f(U.uRoom, 0, 0, 0, 0.5);
+    gl.uniform4f(U.uMove, 0, 0, 0, 0);
+    gl.uniform1i(U.uMode, 1);
+    const V = this.sunView;
+    const seen = (px: number, py: number, pz: number, r: number) => Math.abs(V[0] * px + V[4] * py + V[8] * pz + V[12]) < 1 + r / E && Math.abs(V[1] * px + V[5] * py + V[9] * pz + V[13]) < 1 + r / E;
+    let n = 0;
+    const put = (p: Drawn, f: { x: number; y: number; z: number; size: number; yaw: number; light: Float32Array; squash: number; bend: number; roll: number; nod: number }, size = f.size, low = f.y) => {
+      this.one(p, f.x, low, f.z, size, f.yaw, f.light);
+      gl.uniform4f(U.uBody, Math.max(0.05, f.squash), f.bend, f.roll, f.nod);
+      gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, 0);
+      n++;
+    };
+    for (const f of this.figures) {
+      const mesh = this.folk.get(f.key);
+      const k = f.small ?? 1;
+      if (!mesh || f.size <= 0.001 || k < 0.05 || !seen(f.x, f.y, f.z, f.size * 1.6)) continue;
+      put(mesh.plain, f, f.size * k, f.y - f.size * (1 - k));
+    }
+    for (const list of [this.things, this.casters])
+      for (const f of list) {
+        if (!f.on || f.size <= 0.001 || f.ghost || !seen(f.x, f.y, f.z, f.size * f.reach)) continue;
+        const kin = typeof f.mesh === 'string' ? this.props.get(f.mesh) ?? this.folk.get(f.mesh) : null;
+        if (typeof f.mesh === 'string' && !kin) continue;
+        put(kin ? kin.plain : (f.mesh as Drawn), f);
+      }
+    this.stats.shadows = n;
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.sunPic = this.dark.tex;
+    this.casting = strong;
   }
 
   protected override crowd(view: Float32Array, shift: [number, number], eye: V3): void {
