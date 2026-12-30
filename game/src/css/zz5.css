@@ -2603,8 +2603,8 @@ html[data-style='pure'] .mode-hard button.on {
 .mode-page.lone .mode-card.little i {
   height: clamp(70px, 11.5vh, 112px);
   background-image: url(assets/ui/game-little.webp);
-  background-position: 48% 46%;
-  background-size: auto 158%;
+  background-position: 50% 62%;
+  background-size: auto 128%;
 }
 .mode-page.lone .mode-card.little b {
   font-size: 20px;

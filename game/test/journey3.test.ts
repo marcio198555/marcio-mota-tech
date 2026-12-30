@@ -104,11 +104,12 @@ check(level3('family', 1).seed !== level3('pure', 1).seed, 'the two styles have 
   const fnv = (h: number, x: number): number => Math.imul(h ^ (x >>> 0), 16777619) >>> 0;
   const f32 = new Float32Array(1);
   const u32 = new Uint32Array(f32.buffer);
+  // (5.0: the arrows have feathers now: new numbers for the clay; the boards are the same as ever)
   const known: Record<string, number> = {
     'board family 1 1': 2694520905,
-    'clay family 1 1': 3263919688,
+    'clay family 1 1': 1149445709,
     'board pure 7 1': 3256918977,
-    'clay pure 7 1': 2643494357,
+    'clay pure 7 1': 1846042246,
     'board family 20 2': 1774412566,
     'board pure 33 3': 680914027,
   };
