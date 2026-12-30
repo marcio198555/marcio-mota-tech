@@ -14,7 +14,6 @@ import { Lens } from './lens';
 import { glLost } from './trail'; // 3.0.2
 import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
-import type { Land3D } from './land3d'; // 4.0
 
 export type Uniforms = Record<string, WebGLUniformLocation | null>;
 
@@ -696,6 +695,14 @@ export interface Pose {
   seam?: number;
 }
 
+/** 5.0: what stands around the toys in real 3D: a land (land3d.ts), the garage (showroom.ts). */
+export interface Scenery {
+  readonly ready: boolean;
+  alpha: number;
+  before(night: number): void;
+  draw(view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): void;
+}
+
 export interface Camera {
   eye: V3;
   look: V3;
@@ -813,7 +820,7 @@ export class ToyStage {
   /** Strength of the room: 0 = only the toys over whatever is behind the canvas. */
   alpha = 1;
   /** 4.0: a land in real 3D instead of the room (while it is loaded), and how much it is night there. */
-  land3: Land3D | null = null;
+  land3: Scenery | null = null;
   night = 0;
   /** 5.0: the lens before a land in 3D, and whether it is used now. */
   lens: Lens | null = null;

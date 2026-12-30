@@ -48,6 +48,8 @@ interface Part {
   i: number;
   side: number;
   high: boolean;
+  /** Its root is beside the middle (a tail that comes round the body). */
+  aside: boolean;
   bounce: Spring;
   sway: Spring;
   out: number[];
@@ -67,6 +69,8 @@ export class Life {
   home = 0;
   /** No eyes yet. */
   blind = false;
+  /** 5.0: it sits in a racing car: hands at the wheel, tail tucked in. How far it steers (-1 to 1, 1 = to its left), how hard it is pushed back. */
+  drive: { steer: number; push: number } | null = null;
   /** Asleep and still: nothing needs to be drawn. */
   still = false;
   /** Called when it lands: how hard, 0 to 1. */
@@ -135,7 +139,7 @@ export class Life {
       const out = [0, 0, 0, 1, 1, 1, 0, 0, 0];
       this.moves[name] = out;
       const x = pivots[b][0];
-      this.parts.push({ name, kind, i, side: x < -0.001 ? -1 : 1, high: pivots[b][1] > 0, bounce: new Spring(2.5 + 0.45 * (b % 4), 0.2), sway: new Spring(1.6 + 0.3 * (b % 3), 0.24), out });
+      this.parts.push({ name, kind, i, side: x < -0.001 ? -1 : 1, high: pivots[b][1] > 0, aside: Math.abs(x) > 0.1, bounce: new Spring(2.5 + 0.45 * (b % 4), 0.2), sway: new Spring(1.6 + 0.3 * (b % 3), 0.24), out });
     });
     this.write();
   }
@@ -497,6 +501,8 @@ export class Life {
     const sleepy = this.lonely > TIRED ? 0.3 : 1;
     const wave = (hz: number, off: number, amp: number) => amp * calmer * sleepy * Math.sin((t * hz + off) * TAU);
     const noHead = !this.has('head');
+    const drive = this.drive;
+    if (drive) o.lean -= 0.07 * drive.steer;
     if (noHead) {
       // a toy in one piece turns and leans as a whole
       o.yaw += (this.headY.x * Math.PI * 0.6) / 180;
@@ -515,6 +521,11 @@ export class Life {
           m[0] = this.headX.x;
           m[1] = this.headY.x;
           m[2] = this.headZ.x;
+          if (drive) {
+            m[0] = clamp(m[0], -6, 6) - 7 * drive.push;
+            m[1] = clamp(m[1], -14, 14) + 20 * drive.steer;
+            m[2] = clamp(m[2], -5, 5) + 9 * drive.steer;
+          }
           break;
         case 'eye': {
           m[4] = Math.max(1 - blink, 0.08);
@@ -543,6 +554,11 @@ export class Life {
           } else {
             m[2] = s * (up * 26 + b * 1.3 + wave(0.27, s * 0.2, 4) + happy * wave(2, s * 0.25, 13)) + w * 0.8;
             m[0] = -w * 0.5;
+            if (drive) {
+              m[0] = -66 - s * 15 * drive.steer + b * 0.3;
+              m[1] = -s * 14;
+              m[2] = s * 6;
+            }
           }
           break;
         case 'wing':
@@ -551,11 +567,20 @@ export class Life {
             m[1] = s * (wave(9.5, 0, 9 + 10 * happy) + b * 0.8);
             m[2] = s * (b * 1.2 + up * 8);
           } else m[2] = s * (up * 44 + b * 1.9 + wave(0.27, 0, 4) + happy * wave(2.2, 0, 15)) + w * 0.8;
+          if (drive && !p.high) {
+            m[0] = -48 - s * 15 * drive.steer + b * 0.3;
+            m[2] = s * 16;
+          }
           break;
         case 'tail':
           m[1] = wave(0.5, 0, 7) + happy * wave(2.4, 0, 12) + w * 1.3;
           m[0] = b * 0.9 + wave(0.35, 0.3, 3);
           m[2] = b * 0.35;
+          if (drive && p.aside) {
+            // beside the seat there is no room for it: it stands up behind the back
+            m[1] = 82 + wave(0.5, 0, 5) + clamp(w, -8, 8);
+            m[3] = m[5] = 0.8;
+          }
           break;
         case 'ear':
           m[2] = s * (b * 1.5 + 5 * up) + (Math.sin(t * 0.9 + s) > 0.985 ? s * 7 * Math.sin(t * 60) : 0);
