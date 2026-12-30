@@ -1,0 +1,15 @@
+{
+ "job": "day147e",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s10",
+   "text": "Sauf que la douane regarde le prix sans la TVA française, si elle est bien écrite sur le ticket.",
+   "file": "s10.wav",
+   "duration": 6.24,
+   "rate": 24000
+  }
+ ],
+ "total": 6.24
+}
