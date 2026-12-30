@@ -138,7 +138,7 @@ with sync_playwright() as p:
         bar = pg.evaluate("() => [...document.querySelectorAll('#a-mode .on')].map(b => b.dataset.v)")
         chip = pg.inner_text('#a-tune')
         check(bar == ['3d'] and ('Pur' if style == 'pure' else 'Famille') in chip and 'Moyen' in chip, f'{style}: the home row shows the view, and its button the style and « medium »: {bar}, {chip}')
-        order = pg.evaluate("() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [Math.round(r('#a-play').bottom), Math.round(r('#a-mode').top), Math.round(r('#a-mode .seg').top - r('#a-tune').top)]; }")
+        order = pg.evaluate("() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [Math.round(r('#a-play').bottom), Math.round(r('#a-mode').top), Math.round(r('#a-mode .h5-seg').top - r('#a-tune').top)]; }")
         check(order[0] <= order[1] + 1 and abs(order[2]) <= 4, f'{style}: 4.0.1: « Jouer » stands above the row, and the row is one line: {order}')
         label = pg.inner_text('#a-play small')
         check('3' in label, f'{style}: « Jouer » names level 3 of the 3D journey: {label}')
@@ -350,10 +350,12 @@ with sync_playwright() as p:
 print('the home screen on a phone lying on its side')
 with sync_playwright() as p:
     b = p.chromium.launch(args=GL)
+    # 5.0: the home screen is .h5: the name, the toy, the sheet (play, switches, tiles) and the row of places
     LOOK = """() => { const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.top), Math.round(x.bottom)]; };
-      const home = document.querySelector('.home'), acts = document.querySelector('.home-actions');
-      const words = [...document.querySelectorAll('.navbtn span')].map((e) => Math.round(e.getBoundingClientRect().bottom));
-      return { more: home.scrollHeight - home.clientHeight, first: r(acts.firstElementChild), last: r(acts.lastElementChild), brand: r(document.querySelector('.brand')), words }; }"""
+      const sheet = document.querySelector('.h5-sheet'), btns = [...document.querySelectorAll('.h5 button')];
+      const words = [...document.querySelectorAll('.h5-place > span:last-child')].map((e) => Math.round(e.getBoundingClientRect().bottom));
+      return { more: sheet.scrollHeight - sheet.clientHeight, scrolls: getComputedStyle(sheet).overflowY, first: r(document.querySelector('#a-play')), last: r(document.querySelector('.h5-tiles')),
+        top: Math.min(...btns.map((b) => r(b)[0])), bottom: Math.max(...btns.map((b) => r(b)[1])), brand: r(document.querySelector('.h5-brand .logo')), words }; }"""
     for (w, h, must_fit) in ((800, 360, True), (844, 390, True), (740, 336, False), (640, 312, False)):
         for lang in ('de', 'ja', 'ru'):
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale=lang, has_touch=True, is_mobile=True)
@@ -366,14 +368,14 @@ with sync_playwright() as p:
             pg.evaluate("([lang]) => { __g.winterForce = true; __g.setSave({ level: 60, born: 0, pics: { 1: 3, 2: 2 }, settings: { lang } }); }", [lang])
             pg.wait_for_timeout(500)
             a = pg.evaluate(LOOK)
-            pg.evaluate("() => { const e = document.querySelector('.home'); e.scrollTop = e.scrollHeight; }")
+            pg.evaluate("() => { const e = document.querySelector('.h5-sheet'); e.scrollTop = e.scrollHeight; }")
             pg.wait_for_timeout(150)
             z = pg.evaluate(LOOK)
             if must_fit:
-                check(a['more'] <= 1 and a['first'][0] >= 0 and a['last'][1] <= h and max(a['words']) <= h, f'{w}x{h} {lang}: the whole home screen is in sight: {a}')
+                check(a['more'] <= 1 and a['top'] >= 0 and a['bottom'] <= h and a['brand'][0] >= 0 and max(a['words']) <= h, f'{w}x{h} {lang}: the whole home screen is in sight: {a}')
             else:
                 check(a['first'][0] >= 0 and a['brand'][0] >= 0, f'{w}x{h} {lang}: too low for all of it, but its top is in sight: {a}')
-                check(z['last'][1] <= h and max(z['words']) <= h, f'{w}x{h} {lang}: and the finger reaches the last row: {z}')
+                check(z['last'][1] <= h and max(z['words']) <= h and (a['more'] <= 1 or a['scrolls'] in ('auto', 'scroll')), f'{w}x{h} {lang}: and the finger reaches the last row: {z}')
             c.close()
     b.close()
 
@@ -384,13 +386,10 @@ with sync_playwright() as p:
 print('the home screen fits by itself on upright phones of every height')
 with sync_playwright() as p:
     b = p.chromium.launch(args=GL)
-    SEE = """() => { const home = document.querySelector('.home'), cards = home.querySelector('.home-actions');
-      const top = cards.offsetParent === home ? 0 : home.offsetTop;
-      const under = parseFloat(getComputedStyle(home).paddingBottom) || 0;
-      const words = [...document.querySelectorAll('.navbtn span')].map((e) => Math.round(e.getBoundingClientRect().bottom));
-      const first = cards.firstElementChild.getBoundingClientRect(), brand = home.querySelector('.brand').getBoundingClientRect();
-      return { steps: [...home.classList].filter((c) => /^fit[0-9]$/.test(c)).length, more: Math.round(cards.offsetTop - top + cards.offsetHeight + under - home.clientHeight),
-        words: Math.max(...words), top: Math.round(first.top), brand: [Math.round(brand.top), Math.round(brand.bottom)] }; }"""
+    SEE = """() => { const home = document.querySelector('.h5'), sheet = home.querySelector('.h5-sheet'), logo = home.querySelector('.h5-brand .logo');
+      const words = [...home.querySelectorAll('.h5-place > span:last-child, .h5-tile > b')].map((e) => Math.round(e.getBoundingClientRect().bottom));
+      return { steps: [...home.classList].filter((c) => /^fit[0-9]$/.test(c)).length, more: Math.round(Math.max(home.scrollHeight - home.clientHeight, sheet.scrollHeight - sheet.clientHeight)),
+        words: Math.max(...words), top: Math.round(sheet.getBoundingClientRect().top), brand: [Math.round(logo.getBoundingClientRect().top), Math.round(logo.getBoundingClientRect().bottom)] }; }"""
     for (w, h) in ((360, 604), (360, 616), (360, 640), (360, 720), (320, 604), (320, 640), (412, 732), (360, 760), (412, 915)):
         for lang in ('de', 'ru', 'ja'):
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale=lang, has_touch=True, is_mobile=True)
@@ -406,18 +405,18 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(900)  # the cards have popped in
                 a = pg.evaluate(SEE)
                 a['level'] = lv
-                bad = a['more'] > 1 or a['words'] > h or a['top'] < 0 or (a['steps'] < 5 and (a['brand'][0] < 0 or a['brand'][1] > a['top'] + 1))
+                bad = a['more'] > 1 or a['words'] > h or a['top'] < 0 or a['brand'][0] < 0 or a['brand'][1] > a['top'] + 1
                 if worst is None or bad or a['steps'] > worst['steps']:
                     worst = a
                 if bad:
                     break
-            ok = worst['more'] <= 1 and worst['words'] <= h and worst['top'] >= 0 and (worst['steps'] == 5 or (worst['brand'][0] >= 0 and worst['brand'][1] <= worst['top'] + 1))
+            ok = worst['more'] <= 1 and worst['words'] <= h and worst['top'] >= 0 and worst['brand'][0] >= 0 and worst['brand'][1] <= worst['top'] + 1
             check(ok, f'{w}x{h} {lang}: all of the home screen is in sight, the name of the game above the cards: {worst}')
             if (w, h) in ((360, 760), (412, 915)):
                 check(worst['steps'] == 0, f'{w}x{h} {lang}: where it fits anyway, nothing is made smaller: {worst}')
             else:
-                # (how many steps a phone needs depends on its letters: on the build server a narrow Russian screen takes four; the fifth would give up the name)
-                check(worst['steps'] <= 4, f'{w}x{h} {lang}: made lower only as far as needed (the name of the game stays): {worst}')
+                # (how many steps a phone needs depends on its letters; the fourth and last one hides the toy)
+                check(worst['steps'] <= 3, f'{w}x{h} {lang}: made lower only as far as needed (the toy stays): {worst}')
             c.close()
     b.close()
 
@@ -447,7 +446,7 @@ with sync_playwright() as p:
             sight = a['h1'][1] >= 0 and a['go'][3] <= h and all(k[0] >= 0 and k[1] >= 0 and k[2] <= w for k in a['cards']) and a['wide'] <= 1
             check(sight, f'{w}x{h} {lang}: the title, the four cards and the button are in sight: {a}')
             c.close()
-            # (second round) the page of a NEW player: its title, its two cards with all their words and the line under them
+            # (second round) the page of a NEW player: its title, its cards with all their words and the line under them
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, locale=lang, has_touch=True, is_mobile=True)
             c.add_init_script(CHIP)
             pg = c.new_page()
@@ -456,8 +455,8 @@ with sync_playwright() as p:
             to_lone_page(pg)
             pg.wait_for_timeout(400)
             a = pg.evaluate(LONE)
-            sight = a['h1'][1] >= 0 and a['note'][3] <= h and len(a['cards']) == 2 and all(k[0] >= 0 and k[1] >= 0 and k[2] <= w for k in a['cards']) and a['wide'] <= 1 and not a['cut']
-            check(sight, f'{w}x{h} {lang}: the page of a new player: the title, the two cards and the line under them are in sight: {a}')
+            sight = a['h1'][1] >= 0 and a['note'][3] <= h and len(a['cards']) == 3 and all(k[0] >= 0 and k[1] >= 0 and k[2] <= w for k in a['cards']) and a['wide'] <= 1 and not a['cut']
+            check(sight, f'{w}x{h} {lang}: the page of a new player: the title, the three cards (5.0: the littlest ones too) and the line under them are in sight: {a}')
             c.close()
     # and the button does its work there: a tap on it, lying on the side, opens the game
     c = b.new_context(viewport={'width': 800, 'height': 360}, device_scale_factor=1, locale='fr-CH', has_touch=True, is_mobile=True)
