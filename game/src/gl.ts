@@ -208,9 +208,14 @@ export class ClayArrows {
   private slow = 0;
   private born = 0;
 
-  constructor(canvas: HTMLCanvasElement, keep: boolean) {
+  /**
+   * 5.0: `guest`: one more view beside the board of the game (a duel). It is not counted by the guard and never turns the
+   * light way on for the whole game: if it cannot start, this board alone has flat arrows.
+   */
+  constructor(canvas: HTMLCanvasElement, keep: boolean, private readonly guest = false) {
     this.canvas = canvas;
     this.keep = keep;
+    if (guest) this.born = -1;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       glLost(canvas, true); // 3.0.2
@@ -223,7 +228,7 @@ export class ClayArrows {
       this.start();
       this.onBack();
     });
-    if (!keep) {
+    if (!keep && !guest) {
       if (!this.mayStart()) {
         this.stopped = true;
         goLite();
@@ -270,6 +275,8 @@ export class ClayArrows {
     try {
       const gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: this.keep, failIfMajorPerformanceCaveat: !this.keep });
       if (!gl) {
+        if (this.guest) this.stopped = true;
+        if (this.guest) return;
         // An older phone with a chip still shows sharp flat arrows; without any chip, the light way.
         if (!this.keep && !document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true })) goLite();
         if (!this.keep) this.fine();
@@ -281,6 +288,7 @@ export class ClayArrows {
         if (NO_CHIP.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) {
           this.gl = gl;
           this.off();
+          if (this.guest) return;
           this.fine();
           goLite();
           return;

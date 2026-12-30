@@ -2,6 +2,7 @@
 // very same board in the browser (or in the app when it is installed).
 
 import { parseCode } from './challenge';
+import { language } from './i18n'; // 5.0
 import type { FriendCode } from './challenge';
 
 declare const __PORTAL__: boolean;
@@ -36,6 +37,14 @@ export function playLink(code = ''): string {
  */
 export function cardLink(occasion: string, lang: string, code: string): string {
   return PORTAL ? '' : `${PLAY_URL.replace(/play\/$/, 'card/')}${occasion}/${lang}/#${code}`;
+}
+
+/**
+ * 5.0: link to a race for a friend: the page « duel » (tools/site.py) has the picture that messengers show and opens the
+ * game at once; the race stands behind the #, so it is never sent to a server.
+ */
+export function raceLink(code: string, lang = language()): string {
+  return PORTAL ? '' : `${PLAY_URL.replace(/play\/$/, 'duel/')}${lang}/#${code}`;
 }
 
 /** Google Play link that tells Play Console where the install came from (UTM words in the referrer). */

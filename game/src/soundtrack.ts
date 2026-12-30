@@ -20,6 +20,8 @@ export class Soundtrack {
   private out: GainNode | null = null;
   private readonly files = new Map<string, Promise<AudioBuffer | null>>();
   private readonly voices = new Map<string, Voice>();
+  /** 5.0: how fast the loops run (1 = as recorded; faster is higher too). */
+  private pace = 1;
   /** When bar 1 of the loops began. */
   private epoch = -1;
   private wanted: Record<string, number> = {};
@@ -71,6 +73,7 @@ export class Soundtrack {
           src.loop = true;
           src.loopStart = TURN;
           src.loopEnd = TURN + turn;
+          src.playbackRate.value = this.pace; // 5.0
           src.connect(voice.gain);
           const at = ctx.currentTime + 0.05;
           if (this.epoch < 0) this.epoch = at;
@@ -80,6 +83,15 @@ export class Soundtrack {
       }
       v.gain.gain.setTargetAtTime(level, now, fade / 3);
     }
+  }
+
+  /** 5.0: the last round of a duel: everything a little faster (and higher by as much). 1: as usual again. */
+  tempo(rate: number): void {
+    if (rate === this.pace) return;
+    this.pace = rate;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    for (const v of this.voices.values()) v.src?.playbackRate.setTargetAtTime(rate, ctx.currentTime, 0.12);
   }
 
   /** The arrows sing: the music steps back for a moment. */
@@ -111,6 +123,7 @@ export class Soundtrack {
   /** Everything fades away and stops. */
   stop(fade = 0.8): void {
     this.wanted = {};
+    this.pace = 1; // 5.0
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime;

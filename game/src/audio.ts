@@ -350,4 +350,47 @@ export class Sfx {
       this.tone(f * 2.01, 0.22, 'sine', 0.05, 0.12 + i * 0.085);
     });
   }
+
+  // ---- 5.0: the Duel ----
+
+  /** The arrow of the second player: the same notes, darker, so that each one hears his own. */
+  note2(i: number): void {
+    const f = this.step(BASE / 2, Math.min(i, 14));
+    this.tone(f, 0.3, 'triangle', 0.5);
+    this.tone(f * 3, 0.12, 'sine', 0.1);
+  }
+
+  /** The arrow of a toy that plays by itself: quiet, one can go on listening to one's own. */
+  other(i: number): void {
+    this.tone(this.step(BASE / 2, Math.min(i, 9)), 0.16, 'triangle', 0.13);
+  }
+
+  /** A snowball flies. */
+  whoosh(): void {
+    this.noise(0.42, 0.2, 700, 3600);
+    this.tone(260, 0.38, 'sine', 0.07, 0, 620);
+  }
+
+  /** ... and lands: a soft wet thud. */
+  splat(): void {
+    this.noise(0.16, 0.5, 1500, 180);
+    this.noise(0.3, 0.12, 5200, 900, 0.03);
+    this.tone(150, 0.2, 'sine', 0.5, 0, 58);
+  }
+
+  /** A lump is wiped away. */
+  pop(): void {
+    this.tone(340, 0.07, 'sine', 0.3, 0, 760);
+    this.noise(0.05, 0.12, 4200, 1800);
+  }
+
+  /** A round is won. */
+  round(): void {
+    const third = this.third();
+    [0, third, 3, 5].forEach((k, i) => {
+      const f = this.step(BASE, k);
+      this.tone(f, 0.26, 'sine', 0.34, i * 0.075);
+      this.tone(f * 2, 0.14, 'triangle', 0.1, i * 0.075);
+    });
+  }
 }

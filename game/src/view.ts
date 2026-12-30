@@ -297,6 +297,12 @@ export class BoardView {
 
   /** 2.1: the arrows in 3D, on a canvas between the two others. Null: flat arrows. */
   private readonly clay: ClayArrows | null;
+  /** 5.0: a board for a duel: every touch counts at once (several fingers too), no zoom, no looking at paths. */
+  quick = false;
+  /** 5.0: this board is turned round for somebody who sits opposite: so are the touches on it. */
+  turned = false;
+  /** 5.0: free space around the board (the half of a phone has none to give away). */
+  pad = PAD;
   private paceT = 0;
   private paceSum = 0;
   private paceN = 0;
@@ -474,8 +480,8 @@ export class BoardView {
 
   private layout(): void {
     if (!this.level) return;
-    const availW = this.vw - 2 * PAD - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
-    const availH = this.vh - this.insetTop - this.insetBottom - 2 * PAD;
+    const availW = this.vw - 2 * this.pad - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
+    const availH = this.vh - this.insetTop - this.insetBottom - 2 * this.pad;
     // 4.0.2: a tiny board (the first two levels: 4 x 4) may be drawn bigger: it looked lost in the middle of the screen
     const cap = Math.max(this.level.w, this.level.h) <= 4 ? TINY_CELL : MAX_CELL;
     this.cell = Math.max(4, Math.min(availW / this.level.w, availH / this.level.h, cap));
@@ -522,8 +528,8 @@ export class BoardView {
       this.panY = 0;
       return;
     }
-    const availW = this.vw - 2 * PAD - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
-    const availH = this.vh - this.insetTop - this.insetBottom - 2 * PAD;
+    const availW = this.vw - 2 * this.pad - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
+    const availH = this.vh - this.insetTop - this.insetBottom - 2 * this.pad;
     const maxX = Math.max(0, (this.cell * this.level.w * this.zoom - availW) / 2 + 24);
     const maxY = Math.max(0, (this.cell * this.level.h * this.zoom - availH) / 2 + 24);
     this.panX = Math.max(-maxX, Math.min(maxX, this.panX));
@@ -559,6 +565,7 @@ export class BoardView {
 
   private pos(e: PointerEvent | WheelEvent): { x: number; y: number } {
     const r = this.canvas.getBoundingClientRect();
+    if (this.turned) return { x: r.right - e.clientX, y: r.bottom - e.clientY }; // 5.0
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
@@ -582,6 +589,13 @@ export class BoardView {
     if (now < this.deaf) return;
     if (!this.interactive || !this.level) return;
     if (this.slideT0 && performance.now() - this.slideT0 < SLIDE_OPEN_MS) return; // 2.0.1 DYNAMIC: the board is still coming in
+    if (this.quick) {
+      // 5.0: a race: the arrow leaves when the finger comes down, and two thumbs may play at the same time
+      const q = this.pos(e);
+      const ch = this.pickTap(q.x, q.y);
+      if (ch.id >= 0) this.onTap(ch.id, ch.alt);
+      return;
+    }
     try {
       this.canvas.setPointerCapture(e.pointerId);
     } catch {
@@ -697,7 +711,7 @@ export class BoardView {
   }
 
   private wheel(e: WheelEvent): void {
-    if (!this.interactive || !this.level) return;
+    if (!this.interactive || !this.level || this.quick) return;
     e.preventDefault();
     const p = this.pos(e);
     this.zoomAt(p.x, p.y, this.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15));

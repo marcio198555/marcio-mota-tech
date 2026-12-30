@@ -47,7 +47,8 @@ export interface Handlers {
   openSettings(): void;
   openMissions(): void; // 2.0: journey
   openStats(): void; // 2.0.1 PROGRESS
-  openRush(): void; // 2.0.1 DYNAMIC:
+  openRush(): void;
+  openDuel(): void; // 5.0 // 2.0.1 DYNAMIC:
   openAlbum(): void; // 2.1
   openCards(): void; // 3.0
   home(): void;
@@ -216,6 +217,7 @@ export class UI {
     drawThumbs(el);
     const bind = (sel: string, run: () => void) => el.querySelector(sel)?.addEventListener('click', run);
     bind('#a-play', () => this.h.play());
+    bind('#a-duel', () => this.h.openDuel()); // 5.0
     bind('#a-daily', () => this.h.openDaily());
     bind('#a-pictures', () => this.h.openAlbum());
     bind('#a-card', () => this.h.openCards()); // 3.0

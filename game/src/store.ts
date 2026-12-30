@@ -1,5 +1,7 @@
 // Saved progress and settings. Everything stays on the device.
 
+import { duelSave, freshDuel } from './duel'; // 5.0
+import type { DuelSave } from './duel';
 import { fresh3, keepAt, kept3 } from './journey3';
 import type { Save3 } from './journey3';
 
@@ -141,6 +143,8 @@ export interface Save {
     peekTold?: number;
     /** 4.0.1: the 3D was shown to this player (the whole page of the choice, the invitation after the third level, or his own switch). */
     offer3d?: boolean;
+    /** 5.0: the page of the duel was open. */
+    duel?: boolean;
     /** 4.0.1 (second round): how often the line about the flames beside the name of a level was shown (twice at most). */
     flames?: number;
   };
@@ -169,10 +173,12 @@ export interface Save {
   born: number;
   /** 4.0: the journey in 3D, one for each style (journey3.ts). */
   d3: { pure: Save3; family: Save3 };
+  /** 5.0: the duels. */
+  duel: DuelSave;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
-const BORN = 40; // 4.0
+const BORN = 50; // 5.0
 
 const KEY = 'fletch.save.v1';
 
@@ -199,6 +205,7 @@ function defaults(): Save {
     runs: [],
     born: BORN,
     d3: { pure: fresh3(), family: fresh3() },
+    duel: freshDuel(), // 5.0
   };
 }
 
@@ -237,6 +244,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     runs: (Array.isArray(parsed.runs) ? parsed.runs : []).filter((r) => r && typeof r.key === 'string' && Array.isArray(r.gone) && Array.isArray(r.bombs)),
     born: Number(parsed.born) || 0, // a save made before 2.1 does not have it
     d3: { pure: way3(parsed.d3?.pure), family: way3(parsed.d3?.family) }, // 4.0
+    duel: duelSave(parsed.duel), // 5.0
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;

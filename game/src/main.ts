@@ -6,6 +6,8 @@ import { FROM_ALL } from './home-ui';
 import { PURE_TUNE } from './pure-tune';
 import { flatten } from './deep';
 import { Mode3 } from './mode3';
+import { DUEL_FROM, DuelMode } from './mode-duel'; // 5.0
+import { raceInUrl } from './duel'; // 5.0
 import { chooseStyle } from './style-ui';
 import { dropAfter, keepAfter, readAfter } from './after'; // 3.0.2
 import type { After } from './after';
@@ -14,6 +16,7 @@ import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
+import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { toyDemo } from './toy-demo'; // 3.0
 import { landDemo } from './land-demo'; // 4.0
@@ -31,7 +34,7 @@ import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit, on } from './events';
-import { onLite } from './lite'; // 2.1
+import { lite, onLite } from './lite'; // 2.1; 5.0: lite
 import { calm, setCalm } from './motion';
 import { detectLanguage, language, setLanguage, stop, t } from './i18n';
 import './locales';
@@ -174,6 +177,9 @@ class Game {
   private readonly music = new Music(); // 2.0.1 DYNAMIC:
   /** 4.0: the game in 3D, and the page where the player chooses his style and view. */
   private mode3!: Mode3;
+  private duel!: DuelMode; // 5.0
+  /** 5.0: the colours of the arrows, as the board has them. */
+  private inks: { theme: Theme; mono: boolean } = { theme: THEMES.dark, mono: false };
   private chooser: { close(): void } | null = null;
   /** 4.0.1: the start is over. */
   private started = false;
@@ -248,6 +254,7 @@ class Game {
       openMissions: () => this.click(() => this.openMissions()), // 2.0: journey
       openStats: () => this.click(() => this.openStats()), // 2.0.1 PROGRESS
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
+      openDuel: () => this.click(() => this.openDuel()), // 5.0
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
       openCards: () => this.click(() => this.cards.make()), // 3.0
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
@@ -286,10 +293,12 @@ class Game {
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.8); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.95);
     this.curtain = new Curtain(document.getElementById('app') as HTMLElement, (on) => { // 3.0.1
-      this.view.rest(on);
-      this.backdropFx.rest(on);
-      this.snowFx.rest(on);
-      restDeep(on || !!this.mode3?.active); // 4.0: under the 3D page it stays at rest
+      const duel = !!this.duel?.active; // 5.0: it has boards of its own; the game behind it goes on resting
+      if (duel) this.duel.rest(on);
+      this.view.rest(on || duel);
+      this.backdropFx.rest(on || duel);
+      this.snowFx.rest(on || duel);
+      restDeep(on || !!this.mode3?.active || duel); // 4.0: under the 3D page it stays at rest
     });
     this.view = new BoardView(this.ui.canvas, document.getElementById('under') as HTMLCanvasElement, new ClayArrows(document.getElementById('clay') as HTMLCanvasElement, DEBUG && !location.search.includes('live'))); // 2.1: what stands still, the arrows in 3D, what moves
     this.view.onHurry = () => {
@@ -419,6 +428,27 @@ class Game {
         this.ui.toast(t('mode.no3d'), 3600);
       },
     });
+    // 5.0: the duel
+    this.duel = new DuelMode({
+      host: root,
+      store: this.store,
+      sfx: this.sfx,
+      native: this.native,
+      look: () => ({ ...this.inks, clay: !lite(), keep: DEBUG && !location.search.includes('live'), pure: this.pure(), night: this.pure() || this.store.data.settings.theme === 'dark' }),
+      rest: (on) => {
+        this.rushStop();
+        this.play = null;
+        this.stopAttract();
+        this.ui.closeModal(false);
+        this.music.stepBack(on);
+        this.view.rest(on);
+        this.backdropFx.rest(on);
+        this.snowFx.rest(on);
+        restDeep(on);
+      },
+      adBreak: (n) => this.adBreak({ kind: 'duel', n, day: 0 }),
+      home: () => this.showHome(),
+    });
     this.view.onTap = (id, alt) => (this.cards.active ? this.cards.tap(id, alt) : alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
       this.native.haptic('tap');
@@ -444,6 +474,7 @@ class Game {
     };
     this.native.onCopied = () => this.ui.toast(t('links.copied')); // 2.1
     this.native.onPause = () => {
+      this.duel.hide(); // 5.0
       this.sfx.suspend();
       this.music.setHidden(true); // 2.0.1 DYNAMIC:
       this.rushPause();
@@ -484,6 +515,7 @@ class Game {
     document.addEventListener('visibilitychange', () => {
       this.music.setHidden(document.hidden); // 2.0.1 DYNAMIC:
       if (document.hidden) {
+        this.duel.hide(); // 5.0
         this.sfx.suspend();
         this.rushPause(); // 2.0.1 DYNAMIC:
         this.store.flush();
@@ -525,7 +557,9 @@ class Game {
     // 3.0: a brand-new player who came for nothing in particular starts right on the heart.
     const code = this.native.bridge ? this.native.takeLink() : addressCode();
     const card = this.native.bridge ? null : cardInUrl(location.search); // 3.0: a musical card
+    const race = this.native.bridge ? null : raceInUrl(location.search); // 5.0: a friend's race
     if (card !== null) this.cards.open(card);
+    else if (race !== null) this.meet(race);
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
       // 4.0.1: a brand-new player plays first (the heart, with the hand that shows the way) and chooses his style and
@@ -547,11 +581,12 @@ class Game {
       }, 900);
     }
     if (code !== null && !this.native.bridge) cleanAddress();
+    if (race !== null) cleanAddress(); // 5.0
     if (asked && !(after && asked === 'continue')) this.openFromOutside(asked);
     // 4.0.1: from now on the home screen brings the page of the choice by itself, as long as nothing is chosen. At the
     // start: only when the home screen is what the player sees (not over a board or a screen he asked for).
     this.started = true;
-    if (!asked && code === null && card === null && !after && this.ui.current === 'home' && this.choiceDue()) this.askStyle();
+    if (!asked && code === null && card === null && race === null && !after && this.ui.current === 'home' && this.choiceDue()) this.askStyle();
   }
 
   // ---- 2.0: journey -------------------------------------------------------
@@ -593,7 +628,7 @@ class Game {
     const bd = this.ui.backdropEl;
     bd.classList.toggle('plain', pure && scr !== 'card');
     // 4.0: the music of the plain style plays on under the flat game too; the family's 3D music belongs to its eggs
-    if (!this.mode3.active) {
+    if (!this.mode3.active && !this.duel.active) {
       if (pure && scr !== 'card') this.sfx.music.play({ 'pur-theme': 0.55 });
       else this.sfx.music.stop();
     }
@@ -690,6 +725,7 @@ class Game {
       winter: this.winterNow(),
       missions: true,
       rush: { open: this.store.data.level >= RUSH_UNLOCK, best: this.store.data.rush.best }, // 2.0.1 DYNAMIC:
+      duel: !this.store.data.born || this.store.data.level >= DUEL_FROM, // 5.0
     };
   }
 
@@ -743,6 +779,7 @@ class Game {
       if (this.ui.current === 'game' && p && !p.done) return; // already playing: keep the board
       this.begin('level', this.store.data.level, 0);
     },
+    duel: () => this.openDuel(), // 5.0
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -798,6 +835,8 @@ class Game {
       this.cards.open(card);
       return true;
     }
+    const race = raceInUrl('?' + code); // 5.0: "duel=..."
+    if (race !== null) return this.meet(race);
     const f = parseCode(code);
     const known = f && !(f.kind === 'picture' && f.n > MAX_PICTURE_ID);
     if (!f || !known || (f.kind === 'daily' && f.n > this.today() + 1)) {
@@ -809,6 +848,15 @@ class Game {
     this.ui.closeModal(false);
     this.playFriend(f);
     return true;
+  }
+
+  /** 5.0: a friend's race: the page with his toy and one button. A damaged link says so. */
+  private meet(code: string): boolean {
+    this.showHome();
+    if (this.duel.invite(code)) return true;
+    this.trace('link: no race');
+    this.ui.toast(t('links.bad'), TOAST_START_MS);
+    return false;
   }
 
   /** This player already did the first levels in the browser: an app or a home-screen icon without progress starts there. */
@@ -950,7 +998,10 @@ class Game {
     this.unlock(); // the player was in the middle of the game: sound and music at once, without waiting for a touch
     try {
       const s = this.store.data;
-      if (a.kind === 'egg') {
+      if (a.kind === 'duel') {
+        this.showHome(); // 5.0
+        this.duel.resume(a.n);
+      } else if (a.kind === 'egg') {
         this.showHome(); // 4.0: the home screen lies under the egg
         this.mode3.start();
       } else if (a.kind === 'rush' && s.level >= RUSH_UNLOCK) this.beginRush();
@@ -1065,7 +1116,8 @@ class Game {
     const base = THEMES[s.theme];
     setWinterOpen(this.winterNow() || winterWins(this.store.data.daily.done) > 0); // 2.0.1 PROGRESS: Frost palette
     const pal = pure ? PURE_DIRS : usablePalette(s.palette, this.stars())[s.theme];
-    this.view.setTheme({ ...base, dirs: pal, spark: [...pal, base.hint] }, s.colors === 'mono');
+    this.inks = { theme: { ...base, dirs: pal, spark: [...pal, base.hint] }, mono: s.colors === 'mono' }; // 5.0
+    this.view.setTheme(this.inks.theme, this.inks.mono);
     this.sfx.enabled = s.sound;
     this.sfx.box.enabled = s.sound; // 3.0
     this.sfx.box.strings = s.music !== false;
@@ -1126,6 +1178,7 @@ class Game {
 
   private showHome(): void {
     if (this.mode3.active) this.mode3.close(true); // 4.0
+    this.duel.close(); // 5.0
     // 4.0.1: the last arrow is still in the air: the board is won all the same
     const last = this.play;
     if (last && last.done && !last.won && !last.over && !last.rush && last.kind !== 'picture' && !this.cards.active) {
@@ -1307,6 +1360,10 @@ class Game {
     }
     if (this.mode3.active) {
       this.mode3.leave(); // 4.0
+      return true;
+    }
+    if (this.duel.active) {
+      this.duel.back(); // 5.0
       return true;
     }
     if (this.ui.levelsBack(this.store.data)) return true; // 2.0: journey: world levels -> map
@@ -1803,6 +1860,7 @@ class Game {
   private tap(id: number): void {
     const p = this.play;
     if (!p || p.done || p.over) return;
+    if (p.rush && !this.rushRunning) return; // 5.0: 3, 2, 1: the board is not there yet
     this.unlock();
     if (p.held) return this.goAhead(p); // 3.0: on a paused board the first touch only goes on, no arrow leaves
     const a = p.board.get(id);
@@ -2285,6 +2343,12 @@ class Game {
   // ---- 2.0.1 DYNAMIC: Blitz ⚡ ----------------------------------------------
   // Rules in rush.ts, what is shown in rush-ui.ts. One run: a 3-2-1 start, then small boards one
   // after another on a 60 s clock that stops while the app is hidden or a dialog is open.
+
+  /** 5.0: the page of the duel. */
+  private openDuel(): void {
+    if (this.ui.current !== 'home') this.showHome(); // it lies under it
+    this.duel.open();
+  }
 
   private openRush(): void {
     if (this.store.data.level < RUSH_UNLOCK) {

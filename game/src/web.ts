@@ -107,7 +107,7 @@ export function addressCode(): string | null {
 export function cleanAddress(hash = ''): void {
   try {
     const q = new URLSearchParams(location.search);
-    for (const k of ['c', 'card', 'fbclid', 'igshid', 'gclid']) q.delete(k); // 3.0: card
+    for (const k of ['c', 'card', 'duel', 'fbclid', 'igshid', 'gclid']) q.delete(k); // 3.0: card
     const s = q.toString();
     history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + hash);
   } catch {

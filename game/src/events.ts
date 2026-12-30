@@ -24,7 +24,9 @@ export type GameEvent =
   /** A level or daily board started. */
   | { type: 'start'; kind: BoardKind; n: number; day: number }
   /** 2.0.1 DYNAMIC: a Blitz run ended. */
-  | { type: 'rush'; score: number; boards: number; combo: number; record: boolean };
+  | { type: 'rush'; score: number; boards: number; combo: number; record: boolean }
+  /** 5.0: a duel ended (`pair`: two on one phone: somebody always wins). */
+  | { type: 'duel'; won: boolean; foe: 'pair' | 'cup' | 'guest' | 'friend' };
 
 type Listener = (e: GameEvent) => void;
 

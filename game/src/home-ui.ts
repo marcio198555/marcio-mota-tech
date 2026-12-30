@@ -28,6 +28,8 @@ export interface HomeInfo {
   winter: boolean;
   missions: boolean;
   rush?: { open: boolean; best: number };
+  /** 5.0: the duel is open to this player. */
+  duel?: boolean;
   /** 4.0.1 (second round): back from a try-out of the 3D: its button glows, so that the player knows where it lives. */
   nudge3d?: boolean;
 }
@@ -83,6 +85,15 @@ function picturesCard(s: Save): string {
   // (second round) a framed picture as its sign: the tiny drawing of the next picture could not be read at this size
   const art = `<span class="hc-pic">${PIC_SIGN}</span>`;
   return hcard('a-pictures', art, t('pic.home'), sub, wait ? '<i class="dot gold"></i>' : '');
+}
+
+/** Two arrows against each other. */
+const DUEL_SIGN =
+  '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.2h12.6M11.8 4 16 8.2l-4.2 4.200" stroke="#FFD166"/><path d="M21 15.800H8.400M12.200 11.600 8 15.800l4.200 4.200" stroke="#FF6B8B"/></svg>';
+
+/** 5.0: the duel: a gold dot until the player has been there. */
+function duelCard(s: Save): string {
+  return hcard('a-duel', DUEL_SIGN, t('duel.name'), t('duel.sub'), s.seen.duel ? '' : '<i class="dot gold"></i>');
 }
 
 /**
@@ -146,7 +157,8 @@ export function homeHtml(info: HomeInfo): string {
   const blitz = info.rush && (more || pure) ? rushCardHtml(info.rush) : '';
   const missions = info.missions && all ? missionsCardHtml(s) : '';
   // 4.0.1 (second round): the slim cards, two in a row; an odd last one takes the whole row (css/box.css: .slims)
-  const slims = [dailyCard(info), pure ? '' : picturesCard(s), blitz, missions].filter(Boolean);
+  // 5.0: the duel comes first: it is what brings somebody else
+  const slims = [info.duel ? duelCard(s) : '', dailyCard(info), pure ? '' : picturesCard(s), blitz, missions].filter(Boolean);
   return `
 <div class="home">
   <button id="a-settings" class="ibtn home-gear" aria-label="${esc(t('home.settings'))}">${ICON.gear}</button>
