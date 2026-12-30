@@ -126,6 +126,40 @@ export class Orbit implements View {
     return null;
   }
 
+  /** The nearest view (with the turn, tilt and place of the goal) that holds all these points, with free edges in pixels
+      beside, above and below. Sets the distance of the goal; gives the lift that puts them in the middle of the free part. */
+  hold(points: readonly V3[], side: number, above: number, below: number): number {
+    const g = this.goal;
+    const [sa, ca, sp, cp] = [Math.sin(g.yaw), Math.cos(g.yaw), Math.sin(g.pitch), Math.cos(g.pitch)];
+    const P = points.map(([x, y, z]) => {
+      const [a, b, c] = [x - g.x, y - g.y, z - g.z];
+      return [ca * a - sa * c, -sa * sp * a + cp * b - ca * sp * c, -sa * cp * a - sp * b - ca * cp * c];
+    });
+    const f = this.focal * this.h;
+    let [top, low] = [0, 0];
+    const fits = (far: number): boolean => {
+      let wide = 0;
+      [top, low] = [-1e9, 1e9];
+      for (const [x, y, z] of P) {
+        const w = far + z;
+        if (w < 0.6) return false;
+        wide = Math.max(wide, (Math.abs(x) / w) * f);
+        top = Math.max(top, (y / w) * f);
+        low = Math.min(low, (y / w) * f);
+      }
+      return wide <= this.w / 2 - side && top - low <= this.h - above - below;
+    };
+    let [near, far] = [1, 80];
+    for (let i = 0; i < 24; i++) {
+      const m = (near + far) / 2;
+      if (fits(m)) far = m;
+      else near = m;
+    }
+    fits(far);
+    g.far = far;
+    return 1 - (above + this.h - below + top + low) / this.h;
+  }
+
   /** The distance at which something `half` wide on each side fills the width (or `tall` fills the height). */
   fit(half: number, tall = 0): number {
     const wide = (0.5 * this.w) / this.h / this.focal;

@@ -16,6 +16,8 @@ import type { Worm } from './nest';
 import { RAFT_AT, toRaft, toWorld } from './raft-show';
 import { hash32 } from './rng';
 import { lin } from './toy3d';
+import { treat } from './treats';
+import type { Treat } from './treats';
 import { tuneOfPicture } from './tunes';
 
 const RAD = Math.PI / 180;
@@ -71,6 +73,11 @@ export class LittleGame implements Game {
   private friendHop = 9;
   private friendAt: [number, number] = [0, -2];
   private bag: string[] = [];
+  /** Between two rounds: balloons, music, hide and seek. */
+  private treat: Treat | null = null;
+  private treated = true;
+  /** Tests: this one next. */
+  wanted: number | null = null;
   private sparks: number[] = [];
 
   constructor(private readonly f: IslandPlay) {
@@ -151,6 +158,8 @@ export class LittleGame implements Game {
     const { h } = this.f;
     const S = h.store.data.isle.little;
     this.away();
+    this.treat = null;
+    this.treated = false;
     const seed = hash32(S.boards, 0x11771e);
     const board = S.boards < FIRST.length ? FIRST[S.boards] : tiny(S.step, seed);
     const nest = (this.nest = new Nest(board, COLORS, seed));
@@ -175,20 +184,62 @@ export class LittleGame implements Game {
     this.friendAt = [0, BACK - (rows / 2) * CELL - 0.62];
     this.friendHop = 0;
     // the camera: the board, the friend behind it, the dancers in front
+    this.frame(Math.max((w / 2) * CELL + 0.3, 1.72), this.slot(nest.worms.length > 4 ? 4 : 0)[1] + 0.35, this.friendAt[1] - 0.5);
+  }
+
+  /** Something else for once. */
+  private surprise(): void {
+    const S = this.f.h.store.data.isle.little;
+    this.away();
+    this.pads = [];
+    this.treated = true;
+    this.done = -1;
+    const turn = this.wanted ?? Math.max(0, Math.floor(S.boards / ROUND) - 1);
+    this.treat = treat(
+      {
+        f: this.f,
+        top: this.ground.y,
+        tall: this.f.h.cam.h > this.f.h.cam.w * 1.1,
+        pick: () => this.pick(),
+        hop: () => {
+          this.friendHop = 0;
+          this.f.toy?.life.laugh();
+        },
+        home: (key, x, z) => this.guests.push({ key, body: thing(key, 0.46, { yaw: RAFT_AT.yaw, reach: 1.6 }), from: [x, z], to: [x, z], t: -Math.random() * 0.5, hops: 0, state: 'fly', poke: 9, told: 0, balloon: thing('balloons', 0.62, { reach: 1.6 }) }),
+        point: (at) => this.pointAt(at),
+      },
+      turn,
+    );
+    const R = this.treat.room;
+    this.friendAt = [0, R.back - 0.25];
+    this.friendHop = 0;
+    this.frame(R.half, R.front, R.back - 0.5, R.high);
+  }
+
+  private pointAt(at: { x: number; y: number; z: number } | null): void {
+    this.hand.classList.toggle('on', !!at);
+    if (!at) return;
+    const [x, y] = this.f.h.cam.spot(at.x, at.y, at.z);
+    this.hand.style.transform = `translate(${x.toFixed(0)}px, ${(y + 16).toFixed(0)}px)`;
+  }
+
+  /** The camera shows so much of the meadow: `half` of the width, from front to back, `high` at the back. */
+  private frame(half: number, front: number, back: number, high = 0.9): void {
+    const { h } = this.f;
     const { cam } = h;
     const tall = cam.h > cam.w * 1.1;
-    const front = this.slot(nest.worms.length > 4 ? 4 : 0)[1] + 0.35;
-    const back = this.friendAt[1] - 0.5;
-    const pitch = (tall ? 50 : 42) * RAD;
-    const mid = (front + back) / 2;
-    const [x, z] = toWorld(0, mid);
-    const half = Math.max((w / 2) * CELL + 0.3, 1.72);
-    const deep = (front - back) / 2;
-    const far = cam.fit(half, deep * Math.sin(pitch) * (tall ? 1.3 : 1.08)) + deep * Math.cos(pitch) * 0.3;
+    const [x, z] = toWorld(0, (front + back) / 2);
+    const y = this.ground.y;
     cam.turnTo(RAFT_AT.yaw);
-    Object.assign(cam.goal, { x, z, y: this.ground.y + 0.15, pitch, far });
+    Object.assign(cam.goal, { x, z, y: y + 0.15, pitch: (tall ? 50 : 40) * RAD });
+    const P: [number, number, number][] = [];
+    for (const [px, pz, up] of [[half, front, 0], [half, back, 0], [half * 0.8, back, high], [half * 0.9, front, 0.5]])
+      for (const s of [-1, 1]) {
+        const [a, b] = toWorld(px * s, pz);
+        P.push([a, y + up, b]);
+      }
     cam.rate = 2.6;
-    h.lift(tall ? -0.075 : 0);
+    h.lift(cam.hold(P, 10, Math.max(12, cam.h * (tall ? 0.1 : 0.04)), Math.max(10, cam.h * (tall ? 0.12 : 0.03))));
   }
 
   /** Where the i-th toy dances: two rows in front of the board. */
@@ -238,6 +289,14 @@ export class LittleGame implements Game {
     const k = (top + 0.12 - e[1]) / d[1];
     const [x, z] = toRaft(e[0] + d[0] * k, e[2] + d[2] * k);
     this.seen = [Math.max(-1, Math.min(1, (x - this.friendAt[0]) / 2.4)), Math.max(-0.2, Math.min(0.8, (z - this.friendAt[1]) / 6))];
+    if (this.treat) {
+      if (friend && !this.treat.over) {
+        this.friendHop = 0;
+        this.f.toy?.life.laugh();
+        sfx.isle('giggle', 0.45);
+      } else this.treat.touch(px, py, x, z);
+      return;
+    }
     const q = this.nest.near(x / CELL, (z - BACK) / CELL);
     if (q && (!who || near > 0.8)) {
       native.haptic('tap');
@@ -274,7 +333,8 @@ export class LittleGame implements Game {
         g.from = [...g.to];
       }
     this.f.h.sfx.whoosh();
-    this.begin();
+    if (this.count % ROUND === 0 && !this.treated) this.surprise();
+    else this.begin();
   }
 
   // ---- what happens ---------------------------------------------------------------------------------------------------------------------
@@ -375,13 +435,13 @@ export class LittleGame implements Game {
   step(dt: number): void {
     const { f, nest } = this;
     const { h } = f;
-    const { land, cam } = h;
+    const { land } = h;
     const now = h.show.clock;
     const T = land.things;
     const top = this.ground.y;
     this.played += dt;
     const n = Math.max(1, Math.ceil(dt / 0.02));
-    for (let i = 0; i < n; i++) nest.step(dt / n);
+    if (!this.treat) for (let i = 0; i < n; i++) nest.step(dt / n);
     // the lock of the grown-ups
     if (this.holding > 0) {
       this.holding += dt;
@@ -403,17 +463,26 @@ export class LittleGame implements Game {
       p.body.y = top + 0.045;
       T.push(p.body);
     }
+    this.big(dt);
+    if (this.treat) {
+      this.treat.step(dt, now);
+      this.toys(dt, now);
+      this.friend(dt, now);
+      if (this.asleep >= 0) this.asleep += dt;
+      else if (this.treat.over) {
+        this.pointAt(null);
+        if (this.played > BEDTIME) this.night();
+        else this.begin();
+      }
+      return;
+    }
     this.worms(dt, now);
     this.toys(dt, now);
     this.friend(dt, now);
     // the clay hand comes after a while: « touch here »
     const wait = nest.state === 'play' && nest.idle > 0 && nest.shown >= 2 && this.asleep < 0;
     const free = wait ? this.meshes.find((m) => m.worm.state === 'lie' && nest.board.canLeave(m.worm.id)) : undefined;
-    this.hand.classList.toggle('on', !!free);
-    if (free) {
-      const [x, y] = cam.spot(free.eyes[0].x, free.eyes[0].y, free.eyes[0].z);
-      this.hand.style.transform = `translate(${x.toFixed(0)}px, ${(y + 16).toFixed(0)}px)`;
-    }
+    this.pointAt(free ? free.eyes[0] : null);
     // cleared: they dance, then an arrow says « on »
     if (this.done >= 0) {
       this.done += dt;
@@ -432,6 +501,13 @@ export class LittleGame implements Game {
       }
     }
     if (this.asleep >= 0) this.asleep += dt;
+  }
+
+  /** At the end of a round somebody very big looks out of the sea. */
+  private big(dt: number): void {
+    const { land } = this.f.h;
+    const { f } = this;
+    const T = land.things;
     const G = this.giant;
     if (G) {
       G.t += dt;

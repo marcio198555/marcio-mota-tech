@@ -378,6 +378,15 @@ export class Sfx {
     this.tone(150, 0.2, 'sine', 0.5, 0, 58);
   }
 
+  /** 5.0: a small xylophone (half tones above its lowest note): the stones that sound. */
+  xylo(semi: number): void {
+    const f = 523.25 * 2 ** (semi / 12);
+    this.tone(f, 0.95, 'sine', 0.44);
+    this.tone(f * 3.01, 0.2, 'sine', 0.13);
+    this.tone(f * 6.3, 0.06, 'sine', 0.07);
+    this.noise(0.02, 0.05, 5200, 2400);
+  }
+
   /** A lump is wiped away. */
   pop(): void {
     this.tone(340, 0.07, 'sine', 0.3, 0, 760);

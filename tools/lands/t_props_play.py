@@ -59,6 +59,19 @@ def lid(c):
 def pad():
     """A stone on which an arrow of the littlest ones lies: its top is at y = 0, it reaches from -1 to 1."""
     t = Toy('pad'); t.lump('#FFF3D2', box((0, -.16, 0), (.93, .16, .93), .15), rough=.006, freq=3, paint=[('#FBE4B4', [box((0, -.02, 0), (.62, .10, .62), .12)], .10)]); return t
+def float_(c):
+    """One balloon on its string: a toy hangs on it."""
+    t = Toy('float'); t.lump(c, ell((0, .42, 0), (.43, .52, .43)), k=.02, rough=.002, mat='gloss', paint=[('white', [ell((-.17, .68, .32), (.07, .12, .12), (0, 0, 24))], .06)]); t.lump(c, ball((0, -.12, 0), .055), k=0, rough=0)
+    t.lump('white', tube(curve([(0, -.16, 0, .015), (.04, -.44, 0, .015), (-.04, -.72, 0, .015), (0, -.98, 0, .015)])), rough=0, solid=False); return t
+def key_(c):
+    """A stone that sounds: a white note on it. Its top is at y = 0."""
+    t = Toy('key'); t.lump(c, box((0, -.16, 0), (.93, .17, .93), .22), rough=.005, freq=3)
+    t.lump('white', ell((-.16, .01, .32), (.25, .045, .18), (0, 24, 0)), box((.055, .01, -.08), (.045, .040, .42), .02), box((.20, .01, -.42), (.18, .040, .08), .03, (0, -28, 0)), k=.02, rough=0, solid=False); return t
+def hide():
+    """A bush with flowers: somebody sits behind it."""
+    t = Toy('hide'); t.lump('#3FA94B', ell((-.46, -.48, 0), (.50, .52, .42)), ell((.46, -.46, .02), (.50, .54, .42)), ell((0, -.22, -.02), (.58, .62, .44)), k=.10, rough=.022, freq=6, paint=[('#63C45A', [ell((-.40, -.18, .20), (.34, .22, .3)), ell((.10, .16, .22), (.40, .24, .3)), ell((.52, -.12, .20), (.28, .22, .3))], .16)])
+    for i, (x, y, z, c) in enumerate(((-.52, -.40, .42, 'pink'), (.02, -.08, .47, 'white'), (.50, -.30, .45, 'yellow'), (-.20, -.66, .46, 'coral'), (.30, -.70, .46, 'lilac'))): t.lump(c, *[ell((x + .085 * math.sin(q), y + .085 * math.cos(q), z), (.060, .060, .032)) for q in (0, 1.2566, 2.513, 3.77, 5.03)], k=.012, rough=0, solid=False); t.lump('gold' if c != 'yellow' else 'orange', ball((x, y, z + .02), .045), rough=0, solid=False)
+    return t
 def meadow():
     """The little round meadow of the littlest ones: its grass is at y = 0, it reaches from -1 to 1; the front looks at the player."""
     rnd = random.Random(5); t = Toy('meadow')
@@ -91,6 +104,7 @@ def arch():
     """The gate over the start: two pillars and a beam with arrows on it."""
     t = Toy('arch'); [t.lump('white', box((s * .92, -.30, 0), (.075, .70, .075), .05), rough=.004, paint=[('coral', [box((s * .92, y, 0), (.2, .09, .2), .01) for y in (-.86, -.5, -.14, .22)], .02)]) for s in (1, -1)]
     t.lump('royal', box((0, .52, 0), (1.04, .19, .10), .09), rough=.005); [t.lump('yellow', ext((x, .52, s * .10), [(-.17, .055), (.02, .055), (.02, .125), (.19, 0), (.02, -.125), (.02, -.055), (-.17, -.055)], .02, .012), rough=0) for x in (-.62, 0, .62) for s in (1, -1)]; [t.lump('gold', ball((s * .92, .80, 0), .10), rough=0, mat='gloss') for s in (1, -1)]; return t
-PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, arch=arch, pile=pile, bend=bend, bend2=lambda: bend(-1), balloons=balloons, eye=eye, pad=pad, meadow=meadow, **{f'lid{i}': (lambda c=c: lid(c)) for i, c in enumerate(('#FF4568', '#1C98FF', '#12BE76', '#FFC400', '#9A5BFF', '#FF8630'))},
+TONES = ('#FF4B5C', '#FF9330', '#FFCB1F', '#2FC96B', '#38B6F5', '#4668F0', '#9A5BFF', '#FF6FB5')
+PROPS = dict(hide=hide, **{f'key{i}': (lambda c=c: key_(c)) for i, c in enumerate(TONES)}, **{f'float{i}': (lambda c=c: float_(c)) for i, c in enumerate(('#FF4568', '#1C98FF', '#12BE76', '#FFC400', '#9A5BFF', '#FF8630'))}, dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, arch=arch, pile=pile, bend=bend, bend2=lambda: bend(-1), balloons=balloons, eye=eye, pad=pad, meadow=meadow, **{f'lid{i}': (lambda c=c: lid(c)) for i, c in enumerate(('#FF4568', '#1C98FF', '#12BE76', '#FFC400', '#9A5BFF', '#FF8630'))},
     kart0=lambda: kart('red', 'white'), kart1=lambda: kart('blue', 'white'), kart2=lambda: kart('green', 'yellow'), kart3=lambda: kart('yellow', 'orange'),
     way0=lambda: sign_('#22C55E', 0), way1=lambda: sign_('#2E9BFF', 1), way2=lambda: sign_('#F43F5E', 2), way3=lambda: sign_('#2E9BFF', 3), gold0=lambda: sign_('#FFB800', 0), gold1=lambda: sign_('#FFB800', 1), gold2=lambda: sign_('#FFB800', 2), gold3=lambda: sign_('#FFB800', 3))
