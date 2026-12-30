@@ -63,7 +63,8 @@ XY = """([id, head]) => { const p = __g.play; const a = p.board.get(id); const w
 VISIBLE = """(sel) => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect();
   return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }"""
 
-HOME = ['a-play', 'a-daily', 'a-pictures', 'a-rush', 'a-missions', 'a-levels', 'a-trophies', 'a-stats']
+# 5.0: the family's home: Blitz moved behind the tile of the fan modes (a-fans); the duel and the island are new.
+HOME = ['a-play', 'a-duel', 'a-daily', 'a-pictures', 'a-fans', 'a-levels', 'a-isle', 'a-missions', 'a-trophies', 'a-stats']
 
 
 def main():
@@ -129,7 +130,7 @@ def main():
         check(ev("__g.play.total - __g.play.board.remaining") == 2 and not ev("__g.view.pointer"), 'two touches free two arrows, then the hand goes away')
         page.keyboard.press('Escape')
         page.wait_for_timeout(250)
-        check(shown(page) == ['a-play', 'a-daily', 'a-pictures'] and ev(VISIBLE, '#a-pictures .dot'), 'home of a beginner: play, daily challenge, pictures with a gold dot')
+        check(shown(page) == ['a-play', 'a-daily', 'a-pictures'] and ev(VISIBLE, '#a-pictures .h5-dot'), 'home of a beginner: play, daily challenge, pictures with a gold dot')
         check(not ev(VISIBLE, '.ribbon') and page.is_hidden('#snow, .snow'), 'no ribbon and no snow yet')
         page.click('#a-pictures')
         page.wait_for_timeout(250)
@@ -259,7 +260,7 @@ def main():
         check(labels[0].startswith('Level') and 'Challenge a friend' in labels and 'Album' in labels, 'no picture waits: next is the level (%s)' % labels)
         d = ev("__g.store.data")
         check(d['wins'] == wins and d['stats']['levels'] == levels and d['ads']['since'] == 1, 'it counts for the ad breaks like a level, and for nothing else')
-        check(d['picBest'].get('1', 0) >= 1 and '🏆' in txt, 'time kept, first trophy won')
+        check(d['picBest'].get('1', 0) >= 1 and page.is_visible('#sheet img.cs[src$="/trophy.webp"]'), 'time kept, first trophy won')  # 5.0: a sign of clay for the emoji
         ev("__cards.length = 0")
         button(page, 'Challenge')
         page.wait_for_timeout(400)
@@ -406,7 +407,7 @@ def main():
         check(len(page.query_selector_all('.pcard.is-done')) == 60 and page.query_selector('.al-next.rest') is not None, 'a full album')
         ev("__g.showHome()")
         page.wait_for_timeout(200)
-        check('60/60' in page.inner_text('#a-pictures') and not ev(VISIBLE, '#a-pictures .dot'), 'the home card shows 60/60, no dot')
+        check('60/60' in page.inner_text('#a-pictures') and not ev(VISIBLE, '#a-pictures .h5-dot'), 'the home card shows 60/60, no dot')
 
         # ---- a friend's picture ------------------------------------------------------------------------------------------------
         print("a friend's picture")
@@ -419,7 +420,7 @@ def main():
         check(page.inner_text('#banner').strip() != '' and '1:12' in page.inner_text('#banner'), 'the line at the top tells the score to beat')
         ev("__g.play.start = Date.now() - 65000; __g.solve(1)")
         txt = dialog()
-        check(page.is_visible('#sheet canvas[data-pic="12"]') and '1:12' in txt and '🎁' in txt, 'the result against the friend, with the picture on top: ' + txt.replace('\n', ' | ')[:110])
+        check(page.is_visible('#sheet canvas[data-pic="12"]') and '1:12' in txt and page.is_visible('#sheet img.cs[src$="/gift.webp"]'), 'the result against the friend, with the picture on top: ' + txt.replace('\n', ' | ')[:110])
         check(ev("__g.store.data.pics['12']") == 3 and ev("__g.store.data.level") == 2, 'it stays in the album')
         ev("__cards.length = 0; __shared.length = 0")
         page.click('#sheet .mbtn.primary')
@@ -447,7 +448,7 @@ def main():
         old['settings'].update(melodies=True, clock=d['settings']['clock'])  # 3.0: the new settings
         check(d['settings']['clock'] is True, 'day and night follow the clock from now on (only who had chosen the day keeps it)')
         check(all(d[k] == old[k] for k in ('level', 'stars', 'hints', 'wins', 'settings', 'daily', 'chests', 'rush')) and d['pics'] == {} and d['born'] == 0, 'nothing of the save is lost')
-        check(ev(VISIBLE, '#a-pictures .dot') and ev("document.querySelectorAll('.pcard').length") == 0, 'pictures are waiting for them')
+        check(ev(VISIBLE, '#a-pictures .h5-dot') and ev("document.querySelectorAll('.pcard').length") == 0, 'pictures are waiting for them')
         ev("__g.begin('level', 39, 0)")
         clear()
         page.wait_for_function("__g.play.n === 40", timeout=6000)
@@ -464,16 +465,16 @@ def main():
         print('home grows')
         base = {'v': 1, 'born': 21, 'stars': {'1': 3}, 'seen': SEEN}
         grow = {1: ['a-play', 'a-daily', 'a-pictures'], 2: ['a-play', 'a-daily', 'a-pictures'],  # 3.0: the heart is open from the start
-                3: ['a-play', 'a-daily', 'a-pictures', 'a-rush', 'a-levels', 'a-trophies', 'a-stats'],
+                3: ['a-play', 'a-duel', 'a-daily', 'a-pictures', 'a-fans', 'a-levels', 'a-isle', 'a-trophies', 'a-stats'],
                 6: HOME, 20: HOME, 60: HOME}
         for lv, ids in grow.items():
             load(dict(base, level=lv, stars={} if lv == 1 else {'1': 3}))
             check(ev("__g.ui.current") == 'home' and shown(page) == ids, 'level %d: %s' % (lv, ' '.join(i[2:] for i in shown(page))))
-        check(ev("(() => { const g = (i) => document.getElementById(i).getBoundingClientRect(); return Math.abs(g('a-daily').top - g('a-pictures').top) < 1 && g('a-play').top < g('a-daily').top && g('a-daily').bottom < g('a-rush').top && Math.abs(g('a-rush').top - g('a-missions').top) < 1 && g('a-rush').bottom < g('a-levels').top; })()"),
-              'play, then daily and pictures, then Blitz and missions, then the map')
-        page.wait_for_timeout(700)
-        a = ev("(() => { const b = __g.ui.backdropEl, y = document.querySelector('#scr-home .home-actions').getBoundingClientRect().top, p = b.querySelector('img.bd-pic').getBoundingClientRect(); return [parseFloat(b.style.getPropertyValue('--cut')), y, p.bottom]; })()")
-        check(abs(a[0] - a[1]) < 2 and a[1] <= a[2] <= a[1] + 30, 'the land of the world stands on the upper edge of the cards %s' % a)
+        check(ev("(() => { const g = (i) => document.getElementById(i).getBoundingClientRect(); const row = (a, b) => Math.abs(g(a).top - g(b).top) < 1; return ['a-duel', 'a-pictures', 'a-fans'].every((i) => row('a-daily', i)) && ['a-isle', 'a-missions', 'a-trophies', 'a-stats'].every((i) => row('a-levels', i)) && g('a-play').bottom < g('a-daily').top && g('a-daily').bottom < g('a-levels').top; })()"),
+              'play, then the ways to play in one row, then the places in one row')
+        page.click('#a-fans')
+        page.wait_for_timeout(300)
+        check(ev(VISIBLE, '#scr-fans [data-go="blitz"]'), 'Blitz is behind the tile of the fan modes')
 
         # ---- settings, statistics, trophies --------------------------------------------------------------------------------------------
         print('settings, statistics, trophies')
@@ -484,7 +485,8 @@ def main():
         page.wait_for_timeout(200)
         check('2/60' in page.inner_text('#scr-stats').replace(' ', ''), 'pictures in the statistics')
         ev("__g.showHome(); __g.openTrophies()")
-        txt = dialog()
+        page.wait_for_timeout(200)
+        txt = page.inner_text('#scr-stats')  # 5.0: the trophies are a page of their own
         check('2/10' in txt and '/20' in txt, 'picture trophies with their progress')
         ctx.close()
 
@@ -520,7 +522,10 @@ def main():
         page.wait_for_timeout(700)
         look = ev("({ tile: __g.view.theme.tile, ink: __g.view.theme.ink })")
         c0 = ev("__g.play.board.arrows[0].cells[0]")
-        check(look['ink'] == '#232B45' and near(ev(PIXEL, [c0, 0.24]), look['tile']) and near(ev(PIXEL, [c0, 0.5]), look['ink']), 'dark arrows on light tiles')
+        light = lambda c: sum(int(c[i:i + 2], 16) for i in (1, 3, 5)) / 3
+        # 5.0: the tiles are raised studs of clay with a shadow of the arrow, a shade darker than their colour
+        tile, ink = ev(PIXEL, [c0, 0.24]), ev(PIXEL, [c0, 0.5])
+        check(look['ink'] == '#232B45' and near(tile, look['tile'], 60) and near(ink, look['ink']) and light(tile) - light(ink) > 80, 'dark arrows on light tiles (%s on %s)' % (ink, tile))
         ev("__g.solve(1)")
         check('A heart!' in dialog(), 'the same win')
         ctx.close()
@@ -550,7 +555,7 @@ def main():
             bad = []
 
             def look_at(name, lang, sheet=False):
-                page.wait_for_timeout(60)
+                page.wait_for_timeout(450 if sheet else 60)  # 5.0: a dialog slides up: measure it where it stops
                 for b in ev(OVERFLOW):
                     bad.append('%s [%s] %s' % (lang, name, b))
                 # 3.0: the dialogs that say several things at once keep their button in sight on every upright phone
@@ -563,8 +568,8 @@ def main():
                 for lv, born, winter in ((1, 21, False), (3, 21, True), (6, 21, True), (60, 0, True)):
                     ev("([l, b, w, lang]) => { __g.winterForce = w; __g.setSave({ level: l, born: b, pics: l < 4 ? {} : { 1: 3, 2: 2 }, settings: { lang } }); }", [lv, born, winter, lang])
                     look_at('home %d' % lv, lang)
-                    fit = ev("""(() => { const a = document.querySelector('.home-actions').getBoundingClientRect(), b = document.querySelector('.brand').getBoundingClientRect(), s = document.getElementById('scr-home');
-                        return [Math.round(a.bottom), s.scrollHeight - s.clientHeight, Math.round(b.top), Math.round(a.top - b.bottom)]; })()""")
+                    fit = ev("""(() => { const q = (s) => document.querySelector(s), r = (s) => q(s).getBoundingClientRect(), h = q('#scr-home .h5'), sheet = q('.h5-sheet'), a = r('.h5-sheet'), b = r('.h5-brand .logo');
+                        return [Math.round(q('.h5-nav') ? r('.h5-nav').bottom : a.bottom), Math.max(h.scrollHeight - h.clientHeight, sheet.scrollHeight - sheet.clientHeight), Math.round(b.top), Math.round(a.top - b.bottom)]; })()""")  # 5.0: the home screen is .h5
                     if fit[0] > h or fit[1] > 1 or fit[2] < 0 or (h > w and fit[3] < 0):
                         bad.append('%s home %d does not fit: %s' % (lang, lv, fit))
                 ev("__g.winterForce = false; __g.setSave({ level: 24, pics: { 1: 3, 2: 2, 4: 1, 6: 3 } }); __g.album()")
