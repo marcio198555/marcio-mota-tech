@@ -7,7 +7,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); V = next(x for x in json.load(open(f'{HERE}/eggs.json', encoding='utf-8'))['videos'] if x['id'] == sys.argv[1])
 STILLS = [float(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else None; GAME = os.path.normpath(HERE + '/../../game'); DIST = os.environ.get('DIST', GAME + '/dist'); OUT = os.environ.get('OUT', '/tmp/egg'); os.makedirs(OUT, exist_ok=True)
-FPS = 30; W, H = 360, 640; D = eval(os.environ.get('SHARP', '3'), {'__builtins__': {}}); FAST = os.environ.get('FAST') == '1'; GUESS = V['kind'] == 'guess'; END = 2.8; LANG = V.get('lang', 'en')
+FPS = 30; W, H = 360, 640; D = eval(os.environ.get('SHARP', '3'), {'__builtins__': {}}); FAST = os.environ.get('FAST') == '1'; GUESS = V['kind'] == 'guess'; END = 2.8; LANG = V.get('lang', 'en'); FONT = 'Rounded' if LANG == 'ja' else 'Baloo'
 CHIP = open(f'{HERE}/../e2e_back.py').read().split('CHIP = """')[1].split('"""')[0]  # the game shows 3D only where a graphics chip is: here it is told that there is one
 class S(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -21,6 +21,7 @@ CSS = """.box-top,.box-count,.box-bulb,.box-back,.box-gems,.box-name.next,.box-n
 #ov .rbar{position:absolute;left:62px;right:62px;top:118px;height:9px;border-radius:9px;background:rgba(18,23,74,.45);overflow:hidden;z-index:1}#ov .rbar i{display:block;height:100%;border-radius:9px;background:#ffd23f;transform-origin:0 50%}
 #ov .last{position:absolute;inset:0;background:#8fd8ee center/cover}"""
 if not GUESS: CSS += """#ov .cap{top:44px !important;font-weight:700}#ov .cap span{-webkit-text-stroke:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8)) drop-shadow(0 0 18px rgba(120,190,255,.45));letter-spacing:0}#ov .cap span+span{color:#f6ce74}#ov .dot,#ov .ring{border-color:#f6ce74}#ov .dot{background:rgba(246,206,116,.28)}#ov .flash{background:#000}"""
+if LANG == 'ja': CSS = CSS.replace('font-family:Baloo !important', 'font-family:Rounded !important') + '#ov .cap,.box-name{font-synthesis:none}#ov .rbar{top:127px}'  # Baloo has no Japanese signs
 P = '__g.mode3.page.play'
 # what a player would take off to look inside: the arrows in front of the window he opens, and before them those in their way
 PLAN = """(n) => { const p = """ + P + """, b = p.board, mid = p.box.mid, r = Math.max(...mid.map((m) => Math.hypot(m[0], m[2]))), order = [];
@@ -36,7 +37,7 @@ FIT = """()=>{const fit=()=>{for(const b of document.querySelectorAll('.box-name
   new MutationObserver(fit).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});window.__fit=fit}"""
 with sync_playwright() as p:
     b = p.chromium.launch(channel=os.environ.get('CHANNEL') or None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb', '--hide-scrollbars'])
-    c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale={'fr': 'fr-FR', 'pt': 'pt-PT'}.get(LANG, 'en-US'), has_touch=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
+    c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale={'fr': 'fr-FR', 'pt': 'pt-PT', 'ja': 'ja-JP'}.get(LANG, 'en-US'), has_touch=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); ev = pg.evaluate
     cdp = c.new_cdp_session(pg); shot = lambda q=93: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True, 'clip': dict(x=0, y=0, width=W, height=H, scale=D)})['data'])
     ff = None if STILLS else subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', os.environ.get('CRF', '17'), '-pix_fmt', 'yuv420p', f'{OUT}/v-{V["id"]}.mp4'], stdin=subprocess.PIPE)
     st = dict(n=0, dot=None, pic=b''); cuts = []; t0 = time.time(); now = lambda: st['n'] / FPS; T = lambda: ev('()=>__now()')
@@ -68,7 +69,7 @@ with sync_playwright() as p:
         ev('()=>{delete ' + P + '.stage.ready}')
     def shut(): ev('()=>{const q=' + P.replace('.page.play', '.page?.play') + ';if(q)delete q.stage.ready;__g.mode3.leave()}'); quiet(300, 100)
     pg.add_init_script(CHIP); pg.add_init_script('window.__soundLength=240'); pg.add_init_script(path=f'{HERE}/clock30.js'); pg.add_init_script(path=f'{HERE}/fakeaudio.js'); pg.goto(BASE + '/index.html?ads=off&debug'); quiet(1200, 900)
-    pg.add_script_tag(path=f'{HERE}/overlay30.js'); ev('()=>__overlay(false,"Baloo")'); ev('(css)=>{const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);const o=document.getElementById("ov"),b=document.createElement("div");b.className="rbar";b.innerHTML="<i></i>";o.insertBefore(b,o.firstChild)}', CSS); ev(FIT); ev('()=>document.fonts.load("800 20px Baloo")')
+    pg.add_script_tag(path=f'{HERE}/overlay30.js'); ev('(f)=>__overlay(false,f)', FONT); ev('(css)=>{const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);const o=document.getElementById("ov"),b=document.createElement("div");b.className="rbar";b.innerHTML="<i></i>";o.insertBefore(b,o.firstChild)}', CSS); ev(FIT); ev('(f)=>document.fonts.load(`800 20px ${f}`)', FONT)
     TURN = '([i,free])=>{const p=' + P + ',m=p.box.mid[i];if(Math.hypot(m[0],m[2])<.12)return p.yaw;const w=(a)=>Math.atan2(Math.sin(a),Math.cos(a)),d=w(Math.atan2(-m[0],m[2])-p.yaw),k=Math.abs(d)<free?0:d-Math.sign(d)*free;p.spin=0;if(k)p.turnTo=p.yaw+k;return p.yaw+k}'
     SPOT = '(i)=>{const s=' + P + '.spotOfPiece(i);return[s.x,s.y]}'
     def glide(due, where, press=True, **f):
@@ -96,7 +97,7 @@ with sync_playwright() as p:
             while now() < wait - .5 / FPS: frame(left=left(), flash=flash())
             to = ev(right, e['name']); assert to, 'no right name'
             glide(end, lambda: to[:2], left=left); ev("(n)=>{[...document.querySelectorAll('.box-name')].find((b)=>b.textContent===n).click()}", to[2]); st['dot'] = None; words(None)
-            done = now(); name = e.get('told') or {'fr': "C'est %s !", 'pt': 'É %s!'}.get(LANG, "It's %s!") % (e['name'][0].lower() + e['name'][1:]); told = None
+            done = now(); name = e.get('told') or {'fr': "C'est %s !", 'pt': 'É %s!', 'ja': '正解は%s！'}.get(LANG, "It's %s!") % (e['name'] if LANG == 'ja' else e['name'][0].lower() + e['name'][1:]); told = None
             while told is None or now() < told + e.get('sing', 4.3):
                 if told is None and ev('()=>' + P + '.freed'): told = now(); words([name], '#ffd23f')
                 assert now() < done + 9, 'it does not come out'
@@ -114,7 +115,7 @@ with sync_playwright() as p:
                 frame()
             print(e['level'], 'ball, arrows', total, 'film', round(now(), 1), 'work', round(time.time() - t0), 's', flush=True)
         cuts.append([a, T()]); k + 1 < many and shut()
-    ev("(pic)=>{const l=document.createElement('div');l.className='last';l.style.backgroundImage=`url(/film/${pic}.jpg)`;document.getElementById('ov').insertBefore(l,document.getElementById('ov').firstChild);const s=document.createElement('style');s.textContent='#ov .cap{top:auto !important;bottom:44px}';document.head.appendChild(s);const i=new Image();i.src=`/film/${pic}.jpg`;return i.decode()}", ('riddle-end' if GUESS else 'pure-end') + ('-' + LANG if LANG in ('fr', 'pt') else ''))
+    ev("(pic)=>{const l=document.createElement('div');l.className='last';l.style.backgroundImage=`url(/film/${pic}.jpg)`;document.getElementById('ov').insertBefore(l,document.getElementById('ov').firstChild);const s=document.createElement('style');s.textContent='#ov .cap{top:auto !important;bottom:44px}';document.head.appendChild(s);const i=new Image();i.src=`/film/${pic}.jpg`;return i.decode()}", ('riddle-end' if GUESS else 'pure-end') + ('-' + LANG if LANG in ('fr', 'pt', 'ja') else ''))
     words(None); z = now(); words(V['bye'], '#ffd23f' if GUESS else '#f6ce74')
     while now() < z + END: frame(flash=veil(now() - z))
     cuts[-1][1] = T()

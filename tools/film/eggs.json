@@ -1,5 +1,10 @@
 {
- "film": ["egg-fruit", "egg-fruit2", "egg-wheels", "egg-sky", "egg-sea", "egg-feast", "egg-flower", "egg-plant", "egg-gold", "egg-home", "egg-party", "egg-mini"],
+ "film": [
+  "ja-lion",
+  "ja-panda",
+  "ja-fox",
+  "ja-penguin"
+ ],
  "videos": [
   {
    "id": "egg-lion",
@@ -2473,6 +2478,276 @@
     }
    ],
    "lang": "fr"
+  },
+  {
+   "id": "ja-lion",
+   "kind": "guess",
+   "style": "family",
+   "ask": "中にいるのは？",
+   "bye": [
+    "何問",
+    "わかった？"
+   ],
+   "eggs": [
+    {
+     "level": 9,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "かんたん",
+     "color": "#8df27a",
+     "name": "ライオン"
+    },
+    {
+     "level": 2,
+     "hard": 1,
+     "taps": 3,
+     "gap": 0.68,
+     "wait": 2.3,
+     "label": "ふつう",
+     "color": "#ffd23f",
+     "name": "カエル",
+     "from": 2.2
+    },
+    {
+     "level": 16,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "むずかしい",
+     "color": "#ff8a70",
+     "name": "ユニコーン",
+     "from": 2.2
+    }
+   ],
+   "lang": "ja"
+  },
+  {
+   "id": "ja-panda",
+   "kind": "guess",
+   "style": "family",
+   "ask": "中にいるのは？",
+   "bye": [
+    "何問",
+    "わかった？"
+   ],
+   "eggs": [
+    {
+     "level": 4,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "かんたん",
+     "color": "#8df27a",
+     "name": "テディベア"
+    },
+    {
+     "level": 18,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "ふつう",
+     "color": "#ffd23f",
+     "name": "パンダ",
+     "from": 2.2
+    },
+    {
+     "level": 19,
+     "hard": 0,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "むずかしい",
+     "color": "#ff8a70",
+     "name": "タコ",
+     "from": 2.2
+    }
+   ],
+   "lang": "ja"
+  },
+  {
+   "id": "ja-fox",
+   "kind": "guess",
+   "style": "family",
+   "ask": "中にいるのは？",
+   "bye": [
+    "何問",
+    "わかった？"
+   ],
+   "eggs": [
+    {
+     "level": 6,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.7,
+     "wait": 2.3,
+     "label": "かんたん",
+     "color": "#8df27a",
+     "name": "キツネ"
+    },
+    {
+     "level": 8,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "ふつう",
+     "color": "#ffd23f",
+     "name": "イルカ",
+     "from": 2.2
+    },
+    {
+     "level": 11,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "むずかしい",
+     "color": "#ff8a70",
+     "name": "フクロウ",
+     "from": 2.2
+    }
+   ],
+   "lang": "ja"
+  },
+  {
+   "id": "ja-penguin",
+   "kind": "guess",
+   "style": "family",
+   "ask": "中にいるのは？",
+   "bye": [
+    "何問",
+    "わかった？"
+   ],
+   "eggs": [
+    {
+     "level": 12,
+     "hard": 0,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "かんたん",
+     "color": "#8df27a",
+     "name": "カメ"
+    },
+    {
+     "level": 15,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "ふつう",
+     "color": "#ffd23f",
+     "name": "ペンギン",
+     "from": 2.2
+    },
+    {
+     "level": 10,
+     "hard": 1,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "むずかしい",
+     "color": "#ff8a70",
+     "name": "イヌ",
+     "from": 2.2
+    }
+   ],
+   "lang": "ja"
+  },
+  {
+   "id": "ja-bee",
+   "kind": "guess",
+   "style": "family",
+   "ask": "中にいるのは？",
+   "bye": [
+    "何問",
+    "わかった？"
+   ],
+   "eggs": [
+    {
+     "level": 5,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "かんたん",
+     "color": "#8df27a",
+     "name": "コアラ"
+    },
+    {
+     "level": 14,
+     "hard": 0,
+     "taps": 4,
+     "gap": 0.6,
+     "wait": 2.3,
+     "label": "ふつう",
+     "color": "#ffd23f",
+     "name": "ミツバチ",
+     "from": 2.2
+    },
+    {
+     "level": 20,
+     "hard": 0,
+     "taps": 6,
+     "gap": 0.5,
+     "wait": 2.3,
+     "label": "むずかしい",
+     "color": "#ff8a70",
+     "name": "ウサギ",
+     "from": 2.2
+    }
+   ],
+   "lang": "ja"
+  },
+  {
+   "id": "ja-cat",
+   "kind": "guess",
+   "style": "family",
+   "ask": "中にいるのは？",
+   "bye": [
+    "何問",
+    "わかった？"
+   ],
+   "eggs": [
+    {
+     "level": 1,
+     "hard": 1,
+     "taps": 2,
+     "gap": 0.75,
+     "wait": 2.3,
+     "label": "かんたん",
+     "color": "#8df27a",
+     "name": "ネコ"
+    },
+    {
+     "level": 13,
+     "hard": 0,
+     "taps": 3,
+     "gap": 0.65,
+     "wait": 2.3,
+     "label": "ふつう",
+     "color": "#ffd23f",
+     "name": "カニ",
+     "from": 2.2
+    },
+    {
+     "level": 7,
+     "hard": 1,
+     "taps": 5,
+     "gap": 0.52,
+     "wait": 2.3,
+     "label": "むずかしい",
+     "color": "#ff8a70",
+     "name": "クジラ",
+     "from": 2.2
+    }
+   ],
+   "lang": "ja"
   }
  ]
 }

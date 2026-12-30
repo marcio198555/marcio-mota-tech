@@ -2,8 +2,12 @@
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 F='/home/claude/wt/film/tools/film'
-W={'':('Arrow Puzzle 3D','Free on Google Play'),'-fr':('Jeu de flèches 3D','Gratuit sur Google Play'),'-pt':('Jogo de Setas 3D','Grátis no Google Play')}
+W={'':('Arrow Puzzle 3D','Free on Google Play'),'-fr':('Jeu de flèches 3D','Gratuit sur Google Play'),'-pt':('Jogo de Setas 3D','Grátis no Google Play'),'-ja':('矢印パズル 3D','Google Playで無料')}
+import sys
+if len(sys.argv)>1: W={k:v for k,v in W.items() if k in sys.argv[1:]}  # only these: python3 ends.py -ja
+JA=False  # Baloo has no Japanese signs
 def font(px,w=800):
+    if JA: return ImageFont.truetype(f'{F}/fonts/MPLUSRounded1c-Black.ttf',round(px*.86))
     f=ImageFont.truetype(f'{F}/fonts/Baloo2.ttf',round(px)); f.set_variation_by_axes([w]); return f
 def fit(d,text,px,w,room):
     while d.textlength(text,font=font(px,w))>room: px-=1
@@ -26,6 +30,7 @@ L=np.stack([np.convolve(np.pad(L[:,c],4,'edge'),k,'valid') for c in range(3)],1)
 sky=L[:,None]*(1-u)+R[:,None]*u; sky+=np.random.default_rng(3).normal(0,1.1,sky.shape); m=np.zeros((1920,1080),'f4'); m[y0+8:y1,x0+10:x1-10]=1; m=np.asarray(Image.fromarray((m*255).astype('u1')).filter(ImageFilter.GaussianBlur(5))).astype('f4')/255
 b=a.copy(); b[y0:y1,x0:x1]=sky; a=a*(1-m[...,None])+b*m[...,None]
 for lang,(name,free) in W.items():
+    JA=lang=='-ja'
     im=Image.fromarray(a.clip(0,255).astype('u1')).convert('RGBA'); lay=Image.new('RGBA',(1080*S,130*S),(0,0,0,0)); d=ImageDraw.Draw(lay); f=fit(d,name,76*S,800,700*S)
     d.text((540*S,69*S),name,font=f,fill='#12174a',anchor='mm',stroke_width=9*S,stroke_fill='#12174a'); d.text((540*S,63*S),name,font=f,fill='#ffffff',anchor='mm',stroke_width=8*S,stroke_fill='#1b2160')
     im.alpha_composite(lay.resize((1080,130),Image.LANCZOS),(0,358)); button(im,(172,478,908,590),(249,210,104),(236,184,74),(185,134,42,255),free,'#2a2140',62,8)
