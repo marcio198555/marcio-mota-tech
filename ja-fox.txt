@@ -1,0 +1,4 @@
+6 正解はキツネ！ arrows 12 of 24 film 17.0 work 975 s
+8 正解はイルカ！ arrows 4 of 21 film 28.4 work 1501 s
+11 正解はフクロウ！ arrows 5 of 25 film 40.2 work 2093 s
+ja-fox pictures 1289 43.0 s film, 2168 s work []

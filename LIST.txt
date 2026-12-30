@@ -1,0 +1,15 @@
+total 180204
+drwxr-xr-x  2 runner runner     4096 Dec 30 09:31 .
+drwxr-xr-x 13 runner runner     4096 Dec 30 09:31 ..
+-rw-r--r--  1 runner runner 48144428 Dec 30 09:31 egg-ja-fox.mp4
+-rw-r--r--  1 runner runner 47884481 Dec 30 09:31 egg-ja-lion.mp4
+-rw-r--r--  1 runner runner 44186934 Dec 30 09:31 egg-ja-panda.mp4
+-rw-r--r--  1 runner runner 42388271 Dec 30 09:31 egg-ja-penguin.mp4
+-rw-r--r--  1 runner runner   477363 Dec 30 09:31 ja-fox.jpg
+-rw-r--r--  1 runner runner      236 Dec 30 09:31 ja-fox.txt
+-rw-r--r--  1 runner runner   476347 Dec 30 09:31 ja-lion.jpg
+-rw-r--r--  1 runner runner      242 Dec 30 09:31 ja-lion.txt
+-rw-r--r--  1 runner runner   482633 Dec 30 09:31 ja-panda.jpg
+-rw-r--r--  1 runner runner      238 Dec 30 09:31 ja-panda.txt
+-rw-r--r--  1 runner runner   449004 Dec 30 09:31 ja-penguin.jpg
+-rw-r--r--  1 runner runner      235 Dec 30 09:31 ja-penguin.txt

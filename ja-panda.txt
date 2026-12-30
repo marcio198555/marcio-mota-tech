@@ -1,0 +1,4 @@
+4 正解はテディベア！ arrows 3 of 13 film 10.7 work 968 s
+18 正解はパンダ！ arrows 7 of 30 film 24.1 work 2453 s
+19 正解はタコ！ arrows 5 of 23 film 35.8 work 3604 s
+ja-panda pictures 1158 38.6 s film, 3762 s work []

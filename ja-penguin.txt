@@ -1,0 +1,4 @@
+12 正解はカメ！ arrows 2 of 14 film 10.1 work 523 s
+15 正解はペンギン！ arrows 5 of 19 film 21.9 work 1130 s
+10 正解はイヌ！ arrows 6 of 32 film 34.4 work 1924 s
+ja-penguin pictures 1116 37.2 s film, 2020 s work []
