@@ -101,8 +101,8 @@
         A.write(ctx, 'si tu le ramènes toi-même', 540, 1070, t, { size: 62, t0: mid('s11', 0.75), dur: 0.5 });
       });
       block(ctx, t, S('s12'), S('s13'), () => {
-        A.write(ctx, '– 13.10 CHF en France', 540, 400, t, { size: 88, maxWidth: 860, font: 'CraieGras', color: K.green, t0: S('s12') + 0.2, dur: 0.6 });
-        A.circle(ctx, 540, 405, 430, 95, t, { color: K.yellow, t0: S('s12') + 0.8, dur: 0.45 });
+        A.write(ctx, '– 13.10 CHF en France', 540, 400, t, { size: 88, maxWidth: 780, font: 'CraieGras', color: K.green, t0: S('s12') + 0.2, dur: 0.6 });
+        A.circle(ctx, 540, 405, 445, 92, t, { color: K.yellow, t0: S('s12') + 0.8, dur: 0.45 });
         A.write(ctx, 'Mes sources :', 540, 600, t, { size: 70, color: K.yellow, t0: mid('s12', 0.25), dur: 0.35 });
         A.write(ctx, '· site IKEA CH et FR, 30.12.2026', 120, 710, t, { size: 56, align: 'left', t0: mid('s12', 0.32), dur: 0.5, maxWidth: 850 });
         A.write(ctx, '· cours BNS du 29.12.2026', 120, 800, t, { size: 56, align: 'left', t0: mid('s12', 0.42), dur: 0.5 });
