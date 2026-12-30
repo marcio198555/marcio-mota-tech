@@ -334,6 +334,40 @@ export class IslandLife {
     if (d.doing === 'go' && d.step === 0) d.doing = 'stay';
   }
 
+  /** It stays where it is and looks at somebody (every picture, as long as it is wanted). */
+  attend(d: Dweller, x: number, z: number): void {
+    if (d.doing === 'go' || d.doing === 'sleep' || d.doing === 'dance') d.doing = 'stay';
+    if (d.doing !== 'stay') return;
+    d.friend = null;
+    d.want = Math.atan2(x - d.x, z - d.z);
+    d.left = Math.max(d.left, 1);
+  }
+
+  /** « Come here! »: up to four walkers near by come hopping to a place. How many. */
+  call(x: number, z: number): number {
+    if (this.party || this.kind(x, z) === 0) return 0;
+    const near = this.all
+      .filter((d) => (d.part.role === 'walk' || d.part.role === 'beach') && (d.doing === 'stay' || d.doing === 'go' || d.doing === 'sleep') && !d.home && Math.hypot(d.x - x, d.z - z) < 4.5)
+      .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+    let n = 0;
+    const from = this.rnd() * TAU;
+    for (const d of near) {
+      if (n >= 4) break;
+      const a = from + (n * TAU) / 4;
+      const r = 0.35 + d.size * 0.8;
+      const to: [number, number] = [x + r * Math.sin(a), z + r * Math.cos(a)];
+      if (this.kind(to[0], to[1]) !== 1 || !this.clear(d.x, d.z, to[0], to[1])) continue;
+      this.wake(d);
+      d.friend = null;
+      d.from = [d.x, d.z];
+      d.to = to;
+      d.step = 0;
+      d.doing = 'go';
+      n++;
+    }
+    return n;
+  }
+
   /** The finger holds it: it floats at this place. */
   hold(d: Dweller, x: number, z: number): void {
     d.doing = 'held';

@@ -211,6 +211,8 @@ export interface Figure {
   on: number;
   /** Pixels per half height in the last picture (0: not seen). */
   px: number;
+  /** A ring on the ground: 1 = it can stand here, 2 = it cannot. */
+  mark?: number;
   /** In the water: height of its surface (rings of foam around it), and how wide it is there. */
   wet?: number;
   girth?: number;
@@ -538,7 +540,6 @@ export class Island3D extends Land3D {
 
   /** Foam around everybody who swims, in rings that run away. */
   private rings(view: Float32Array, shift: [number, number], time: number, night: number): void {
-    const { gl } = this;
     let n = 0;
     const S = this.ovals();
     for (const f of this.figures) {
@@ -547,13 +548,30 @@ export class Island3D extends Land3D {
       const ph = Math.floor((((time * 0.45 + f.size * 7 + f.x * 0.01) % 1) + 1) % 1 * 100);
       if (n < 160) S.data.set([f.x, f.wet + 0.03, f.z, ph * 10 + 0.75, w, 0, 0, w, 0, 0], n++ * 10);
     }
+    this.circles(view, shift, night > 0.5 ? [0.62, 0.72, 0.88] : [1, 1, 1], n);
+  }
+
+  private circles(view: Float32Array, shift: [number, number], color: number[], n: number): void {
+    const { gl } = this;
     if (!n) return;
     if (!this.ring) {
       const p = program(gl, SPOT_VERT, RING_FRAG);
       this.ring = { p, u: places(gl, p) };
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    this.stamp(this.ring, view, shift, night > 0.5 ? [0.62, 0.72, 0.88] : [1, 1, 1], n);
+    this.stamp(this.ring, view, shift, color, n);
+  }
+
+  /** Where the toy in the finger would stand. */
+  private marks(view: Float32Array, shift: [number, number], time: number): void {
+    const S = this.ovals();
+    for (const f of this.figures) {
+      if (!f.mark) continue;
+      const w = f.size * 2.3;
+      const ph = Math.floor(((time * 0.8) % 1) * 100);
+      S.data.set([f.x, f.y - f.size - f.up + 0.03, f.z, ph * 10 + 1, w, 0, 0, w, f.slope[0], f.slope[1]], 0);
+      this.circles(view, shift, f.mark === 1 ? [0.45, 1, 0.55] : [1, 0.32, 0.32], 1);
+    }
   }
 
   // ---- the lighthouse -----------------------------------------------------------------
@@ -651,6 +669,7 @@ export class Island3D extends Land3D {
     this.pours(view, shift, eye, time, night);
     this.shadows(view, shift, night);
     if (!this.still) this.rings(view, shift, time, night);
+    this.marks(view, shift, time);
     this.shines(view, shift, eye, night);
     this.gl.bindVertexArray(null);
   }

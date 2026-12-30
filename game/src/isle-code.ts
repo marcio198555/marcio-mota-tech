@@ -1,0 +1,99 @@
+// 5.0: the island as it is kept and as it travels: which toys are there and where the player has put them. A link carries
+// it all (it stands behind the #, so no server ever sees it): whoever opens it walks about on this island.
+
+import { TOYS, cleanName } from './cards';
+import { Bits, Unbits, getName, pack, putName, unpack } from './duel';
+
+export interface IsleSave {
+  /** Toys that have arrived there. */
+  here: string[];
+  /** Where the player has put them: x and z of the island. */
+  at: Record<string, [number, number]>;
+  /** What the player has been told (bits). */
+  told: number;
+  /** Parties held, islands visited. */
+  parties: number;
+  visits: number;
+}
+
+export const freshIsle = (): IsleSave => ({ here: [], at: {}, told: 0, parties: 0, visits: 0 });
+
+/** Farther out than this nobody can stand. */
+const REACH = 12.7;
+const place = (v: unknown): [number, number] | null => (Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Math.abs(n) <= REACH) ? [v[0], v[1]] : null);
+
+/** An island as it was saved; whatever is wrong in it is left out. */
+export function isleSave(s: Partial<IsleSave> | undefined): IsleSave {
+  const out = freshIsle();
+  if (!s || typeof s !== 'object') return out;
+  if (Array.isArray(s.here)) out.here = [...new Set(s.here.filter((k) => typeof k === 'string' && TOYS.includes(k)))];
+  if (s.at && typeof s.at === 'object')
+    for (const k of Object.keys(s.at)) {
+      const p = place(s.at[k]);
+      if (p && TOYS.includes(k)) out.at[k] = p;
+    }
+  for (const k of ['told', 'parties', 'visits'] as const) out[k] = Math.max(0, Math.floor(Number(s[k])) || 0);
+  return out;
+}
+
+/** An island somebody can visit. */
+export interface Isle {
+  keys: string[];
+  at: Record<string, [number, number]>;
+  from: string;
+}
+
+const VERSION = 1;
+const NAME = 14;
+/** Places are kept in steps of 0.2. */
+const GRID = 0.2;
+const MID = 64;
+
+/** The island as a code for a link. */
+export function encodeIsle(i: Isle): string {
+  const b = new Bits();
+  b.put(VERSION, 4);
+  putName(b, cleanName(i.from).slice(0, NAME));
+  // which toys: one bit for each of the list (it only ever grows at its end)
+  b.put(TOYS.length, 8);
+  TOYS.forEach((k) => b.put(i.keys.includes(k) ? 1 : 0, 1));
+  const moved = i.keys.filter((k) => i.at[k] && TOYS.includes(k)).slice(0, 63);
+  b.put(moved.length, 6);
+  for (const k of moved) {
+    b.put(TOYS.indexOf(k), 8);
+    for (const v of i.at[k]) b.put(Math.max(0, Math.min(127, Math.round(v / GRID) + MID)), 7);
+  }
+  return pack(b.end());
+}
+
+/** What a code says; null: damaged, or made by a newer version. */
+export function decodeIsle(code: string): Isle | null {
+  try {
+    const bytes = unpack(code);
+    if (!bytes) return null;
+    const b = new Unbits(bytes);
+    if (b.get(4) !== VERSION) return null;
+    const from = getName(b);
+    const known = b.get(8);
+    const keys: string[] = [];
+    for (let i = 0; i < known; i++) if (b.get(1) && TOYS[i]) keys.push(TOYS[i]);
+    const at: Isle['at'] = {};
+    const moved = b.get(6);
+    for (let i = 0; i < moved; i++) {
+      const k = TOYS[b.get(8)];
+      const p: [number, number] = [(b.get(7) - MID) * GRID, (b.get(7) - MID) * GRID];
+      if (k && place(p)) at[k] = p;
+    }
+    return { keys, at, from };
+  } catch {
+    return null;
+  }
+}
+
+/** The island a link or an address asks for; null: none; '' : there is one, but it is damaged. */
+export function isleInUrl(url: string): string | null {
+  const m = /[?&#]isle=([^&#\s]*)/.exec(url);
+  if (!m) return null;
+  const code = /^[A-Za-z0-9_-]{8,900}/.exec(m[1]);
+  return code ? code[0] : '';
+}

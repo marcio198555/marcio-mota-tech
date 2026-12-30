@@ -47,6 +47,11 @@ export function raceLink(code: string, lang = language()): string {
   return PORTAL ? '' : `${PLAY_URL.replace(/play\/$/, 'duel/')}${lang}/#${code}`;
 }
 
+/** 5.0: link to an island: the page « island » (tools/site.py) shows its picture and opens the game at once; the island stands behind the #. */
+export function isleLink(code: string, lang = language()): string {
+  return PORTAL ? '' : `${PLAY_URL.replace(/play\/$/, 'island/')}${lang}/#${code}`;
+}
+
 /** Google Play link that tells Play Console where the install came from (UTM words in the referrer). */
 export function storeLink(source: string, extra: Record<string, string | number> = {}): string {
   const ref = new URLSearchParams({ utm_source: source, utm_medium: 'game' });

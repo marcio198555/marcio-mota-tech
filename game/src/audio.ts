@@ -384,6 +384,42 @@ export class Sfx {
     this.noise(0.05, 0.12, 4200, 1800);
   }
 
+  /** 5.0: what one hears on the island; `size` of the toy (0.3 to 1): small ones sound higher. */
+  isle(what: 'land' | 'splash' | 'honk' | 'meet' | 'giggle' | 'take' | 'photo', size = 0.4): void {
+    const high = Math.max(0.6, Math.min(1.5, 0.4 / Math.max(0.2, size)));
+    switch (what) {
+      case 'land':
+        this.tone(150 * high, 0.07, 'sine', 0.2, 0, 78 * high);
+        this.noise(0.04, 0.05, 1900, 500);
+        break;
+      case 'splash':
+        this.noise(0.5, 0.22, 900, 3400);
+        this.noise(0.7, 0.10, 4200, 700, 0.12);
+        this.tone(210, 0.28, 'sine', 0.1, 0.02, 90);
+        break;
+      case 'honk':
+        [0, 0.17].forEach((t) => {
+          this.tone(392 * Math.sqrt(high), 0.11, 'triangle', 0.22, t);
+          this.tone(494 * Math.sqrt(high), 0.11, 'triangle', 0.16, t);
+        });
+        break;
+      case 'meet':
+        this.tone(620 * high, 0.09, 'sine', 0.2, 0, 930 * high);
+        this.tone(830 * high, 0.10, 'sine', 0.16, 0.1, 1180 * high);
+        break;
+      case 'giggle':
+        [0, 1, 2, 3].forEach((i) => this.tone((760 + 90 * (i % 2)) * high, 0.06, 'sine', 0.18, i * 0.075, (930 + 60 * i) * high));
+        break;
+      case 'take':
+        this.tone(300 * high, 0.14, 'sine', 0.26, 0, 760 * high);
+        break;
+      case 'photo':
+        this.noise(0.03, 0.3, 5200, 2600);
+        this.noise(0.05, 0.22, 3600, 1400, 0.09);
+        break;
+    }
+  }
+
   /** A round is won. */
   round(): void {
     const third = this.third();

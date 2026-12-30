@@ -1,6 +1,8 @@
 // Saved progress and settings. Everything stays on the device.
 
 import { duelSave, freshDuel } from './duel'; // 5.0
+import { freshIsle, isleSave } from './isle-code'; // 5.0
+import type { IsleSave } from './isle-code';
 import type { DuelSave } from './duel';
 import { fresh3, keepAt, kept3 } from './journey3';
 import type { Save3 } from './journey3';
@@ -175,6 +177,8 @@ export interface Save {
   d3: { pure: Save3; family: Save3 };
   /** 5.0: the duels. */
   duel: DuelSave;
+  /** 5.0: the island of the toys. */
+  isle: IsleSave;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -206,6 +210,7 @@ function defaults(): Save {
     born: BORN,
     d3: { pure: fresh3(), family: fresh3() },
     duel: freshDuel(), // 5.0
+    isle: freshIsle(), // 5.0
   };
 }
 
@@ -245,6 +250,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     born: Number(parsed.born) || 0, // a save made before 2.1 does not have it
     d3: { pure: way3(parsed.d3?.pure), family: way3(parsed.d3?.family) }, // 4.0
     duel: duelSave(parsed.duel), // 5.0
+    isle: isleSave(parsed.isle), // 5.0
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;

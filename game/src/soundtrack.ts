@@ -85,6 +85,13 @@ export class Soundtrack {
     }
   }
 
+  /** 5.0: beats since the first bar of what is playing (`bpm`: of that music); -1: nothing plays yet. */
+  beats(bpm: number): number {
+    const { ctx } = this;
+    if (!ctx || this.epoch < 0 || !this.enabled || ctx.state !== 'running') return -1;
+    return Math.max(0, ((ctx.currentTime - this.epoch) * bpm * this.pace) / 60);
+  }
+
   /** 5.0: the last round of a duel: everything a little faster (and higher by as much). 1: as usual again. */
   tempo(rate: number): void {
     if (rate === this.pace) return;

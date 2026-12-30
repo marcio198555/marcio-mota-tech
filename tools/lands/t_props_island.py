@@ -44,7 +44,7 @@ def garland(n=9, w=1.0):
     """Two poles with coloured lights between them, along x."""
     t = Toy('garland')
     for x in (-w, w): t.lump('cream', cap((x, -1, 0), (x, .42, 0), .034, .028), rough=0, paint=[('coral', [box((x, y, 0), (.1, .07, .1), .01) for y in (-.7, -.35, 0, .35)], .02)]); t.lump('yellow', ball((x, .46, 0), .055), rough=0)
-    S = lambda x: .40 - .26 * (1 - (x / w) ** 2); t.lump('ink', tube([(x, S(x), 0, .010) for x in np.linspace(-w, w, 15)]), rough=0)
+    S = lambda x: .40 - .26 * (1 - (x / w) ** 2); t.lump('navy', tube([(x, S(x), 0, .017) for x in np.linspace(-w, w, 11)]), rough=0)
     for i in range(n): x = -w + (i + 1) * 2 * w / (n + 1); t.lump(('#FF7F72', '#FFD166', '#7EF0DC', '#D3BDFF', '#FF9DC2')[i % 5], ell((x, S(x) - .085, 0), (.052, .070, .052)), rough=0, mat='light', solid=False)
     return t
 def bench():

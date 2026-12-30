@@ -303,6 +303,15 @@ export class Land3D {
     };
   }
 
+  /** 5.0: it was given back for good; the chip it lives on. */
+  get freed(): boolean {
+    return this.gone;
+  }
+
+  get chip(): WebGL2RenderingContext {
+    return this.gl;
+  }
+
   get ready(): boolean {
     return this.parts.length > 0 && !!this.program;
   }

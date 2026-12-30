@@ -8,6 +8,8 @@ import { flatten } from './deep';
 import { Mode3 } from './mode3';
 import { DUEL_FROM, DuelMode } from './mode-duel'; // 5.0
 import { raceInUrl } from './duel'; // 5.0
+import { decodeIsle, isleInUrl } from './isle-code'; // 5.0
+import { IslandMode } from './mode-island'; // 5.0
 import { chooseStyle } from './style-ui';
 import { dropAfter, keepAfter, readAfter } from './after'; // 3.0.2
 import type { After } from './after';
@@ -179,6 +181,7 @@ class Game {
   /** 4.0: the game in 3D, and the page where the player chooses his style and view. */
   private mode3!: Mode3;
   private duel!: DuelMode; // 5.0
+  private isle!: IslandMode; // 5.0
   /** 5.0: the colours of the arrows, as the board has them. */
   private inks: { theme: Theme; mono: boolean } = { theme: THEMES.dark, mono: false };
   private chooser: { close(): void } | null = null;
@@ -256,6 +259,7 @@ class Game {
       openStats: () => this.click(() => this.openStats()), // 2.0.1 PROGRESS
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
       openDuel: () => this.click(() => this.openDuel()), // 5.0
+      openIsle: () => this.click(() => this.openIsle()),
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
       openCards: () => this.click(() => this.cards.make()), // 3.0
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
@@ -294,8 +298,8 @@ class Game {
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.8); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.95);
     this.curtain = new Curtain(document.getElementById('app') as HTMLElement, (on) => { // 3.0.1
-      const duel = !!this.duel?.active; // 5.0: it has boards of its own; the game behind it goes on resting
-      if (duel) this.duel.rest(on);
+      const duel = !!this.duel?.active || !!this.isle?.active; // 5.0: it has boards of its own; the game behind it goes on resting
+      if (this.duel?.active) this.duel.rest(on);
       this.view.rest(on || duel);
       this.backdropFx.rest(on || duel);
       this.snowFx.rest(on || duel);
@@ -450,6 +454,26 @@ class Game {
       adBreak: (n) => this.adBreak({ kind: 'duel', n, day: 0 }),
       home: () => this.showHome(),
     });
+    // 5.0: the island of the toys
+    this.isle = new IslandMode({
+      host: root,
+      store: this.store,
+      sfx: this.sfx,
+      native: this.native,
+      rest: (on) => {
+        this.rushStop();
+        this.play = null;
+        this.stopAttract();
+        this.ui.closeModal(false);
+        this.music.stepBack(on);
+        this.view.rest(on);
+        this.backdropFx.rest(on);
+        this.snowFx.rest(on);
+        restDeep(on);
+      },
+      home: () => this.showHome(),
+      toast: (text, ms) => this.ui.toast(text, ms),
+    });
     this.view.onTap = (id, alt) => (this.cards.active ? this.cards.tap(id, alt) : alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
       this.native.haptic('tap');
@@ -476,6 +500,7 @@ class Game {
     this.native.onCopied = () => this.ui.toast(t('links.copied')); // 2.1
     this.native.onPause = () => {
       this.duel.hide(); // 5.0
+      this.isle.hide();
       this.sfx.suspend();
       this.music.setHidden(true); // 2.0.1 DYNAMIC:
       this.rushPause();
@@ -517,6 +542,7 @@ class Game {
       this.music.setHidden(document.hidden); // 2.0.1 DYNAMIC:
       if (document.hidden) {
         this.duel.hide(); // 5.0
+        this.isle.hide();
         this.sfx.suspend();
         this.rushPause(); // 2.0.1 DYNAMIC:
         this.store.flush();
@@ -559,8 +585,10 @@ class Game {
     const code = this.native.bridge ? this.native.takeLink() : addressCode();
     const card = this.native.bridge ? null : cardInUrl(location.search); // 3.0: a musical card
     const race = this.native.bridge ? null : raceInUrl(location.search); // 5.0: a friend's race
+    const isle = this.native.bridge ? null : isleInUrl(location.search); // 5.0: a friend's island
     if (card !== null) this.cards.open(card);
     else if (race !== null) this.meet(race);
+    else if (isle !== null) this.sail(isle);
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
       // 4.0.1: a brand-new player plays first (the heart, with the hand that shows the way) and chooses his style and
@@ -629,7 +657,7 @@ class Game {
     const bd = this.ui.backdropEl;
     bd.classList.toggle('plain', pure && scr !== 'card');
     // 4.0: the music of the plain style plays on under the flat game too; the family's 3D music belongs to its eggs
-    if (!this.mode3.active && !this.duel.active) {
+    if (!this.mode3.active && !this.duel.active && !this.isle.active) {
       if (pure && scr !== 'card') this.sfx.music.play({ 'pur-theme': 0.55 });
       else this.sfx.music.stop();
     }
@@ -781,6 +809,7 @@ class Game {
       this.begin('level', this.store.data.level, 0);
     },
     duel: () => this.openDuel(), // 5.0
+    isle: () => this.openIsle(),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -838,6 +867,8 @@ class Game {
     }
     const race = raceInUrl('?' + code); // 5.0: "duel=..."
     if (race !== null) return this.meet(race);
+    const isle = isleInUrl('?' + code); // 5.0: "isle=..."
+    if (isle !== null) return this.sail(isle);
     const f = parseCode(code);
     const known = f && !(f.kind === 'picture' && f.n > MAX_PICTURE_ID);
     if (!f || !known || (f.kind === 'daily' && f.n > this.today() + 1)) {
@@ -858,6 +889,19 @@ class Game {
     this.trace('link: no race');
     this.ui.toast(t('links.bad'), TOAST_START_MS);
     return false;
+  }
+
+  /** 5.0: the island of a friend. A damaged link says so. */
+  private sail(code: string): boolean {
+    const isle = decodeIsle(code);
+    this.showHome();
+    if (!isle) {
+      this.trace('link: no island');
+      this.ui.toast(t('links.bad'), TOAST_START_MS);
+      return false;
+    }
+    void this.isle.open(isle);
+    return true;
   }
 
   /** This player already did the first levels in the browser: an app or a home-screen icon without progress starts there. */
@@ -1180,6 +1224,7 @@ class Game {
   private showHome(): void {
     if (this.mode3.active) this.mode3.close(true); // 4.0
     this.duel.close(); // 5.0
+    this.isle.close();
     // 4.0.1: the last arrow is still in the air: the board is won all the same
     const last = this.play;
     if (last && last.done && !last.won && !last.over && !last.rush && last.kind !== 'picture' && !this.cards.active) {
@@ -1365,6 +1410,10 @@ class Game {
     }
     if (this.duel.active) {
       this.duel.back(); // 5.0
+      return true;
+    }
+    if (this.isle.active) {
+      this.isle.back(); // 5.0
       return true;
     }
     if (this.ui.levelsBack(this.store.data)) return true; // 2.0: journey: world levels -> map
@@ -2349,6 +2398,12 @@ class Game {
   private openDuel(): void {
     if (this.ui.current !== 'home') this.showHome(); // it lies under it
     this.duel.open();
+  }
+
+  /** 5.0: the island of the toys. */
+  private openIsle(): void {
+    if (this.ui.current !== 'home') this.showHome();
+    void this.isle.open();
   }
 
   private openRush(): void {
