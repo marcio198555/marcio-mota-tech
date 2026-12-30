@@ -653,13 +653,15 @@ export interface NetSave {
   stars: number;
   played: number;
   won: number;
+  /** About how long a race takes him (ms; 0: not known yet). */
+  ms: number;
   /** His races for others. */
   kept: Kept[];
   /** Races of others he has already met (when they were put there). */
   met: number[];
 }
 
-export const freshNet = (): NetSave => ({ ok: false, name: -1, stars: 0, played: 0, won: 0, kept: [], met: [] });
+export const freshNet = (): NetSave => ({ ok: false, name: -1, stars: 0, played: 0, won: 0, ms: 0, kept: [], met: [] });
 
 /** Stars of a rank, and ranks that nobody falls out of again once he has reached them. */
 export const RANK_STARS = 5;
@@ -690,6 +692,7 @@ export function netSave(s: Partial<NetSave> | undefined): NetSave {
     stars: Math.min(TOP_RANK * RANK_STARS, n(s.stars)),
     played: n(s.played),
     won: n(s.won),
+    ms: Math.min(3600000, n(s.ms)),
     kept: Array.isArray(s.kept) ? s.kept.filter((k) => k && typeof k === 'object').map((k) => ({ i: n(k.i), at: n(k.at), w: n(k.w), f: n(k.f) })).slice(-6) : [],
     met: Array.isArray(s.met) ? s.met.map(n).filter((v) => v > 0).slice(-80) : [],
   };

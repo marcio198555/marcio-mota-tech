@@ -1,5 +1,6 @@
-// 5.0: everything around a duel: its page (two on this phone, the cup, the guest of the month, a friend far away), the
-// invitation of a friend, what is kept, and what comes after the last arrow. The duel itself is duel-ui.ts.
+// 5.0: everything around a duel: its page (online, two on this phone, a friend far away, the cup, the guest of the month),
+// the invitation of a friend, what is kept, and what comes after the last arrow. The duel itself is duel-ui.ts, the page of
+// the online duel mode-online.ts.
 
 import type { Sfx } from './audio';
 import { TOYS } from './cards';
@@ -12,7 +13,9 @@ import { t } from './i18n';
 import { ICON, SIGN } from './icons';
 import { level3 } from './journey3';
 import { raceLink } from './links';
+import { OnlineMode, WORLD } from './mode-online';
 import type { Native } from './native';
+import { ONLINE } from './online';
 import { picture } from './pictures';
 import type { Save, Store } from './store';
 import { trail } from './trail';
@@ -68,11 +71,31 @@ export class DuelMode {
   private lands = Math.floor(Math.random() * PAIRS.length);
   /** What starts again with « Rematch ». */
   private last: (() => void) | null = null;
+  /** Where one gets to when a duel is left. */
+  private out: () => void = () => this.open();
+  /** The page of the online duel. */
+  private readonly net: OnlineMode;
 
-  constructor(private readonly d: DuelDeps) {}
+  constructor(private readonly d: DuelDeps) {
+    this.net = new OnlineMode({
+      host: d.host,
+      store: d.store,
+      sfx: d.sfx,
+      native: d.native,
+      look: () => this.look(),
+      toy: () => this.toy,
+      pickToy: (page, then) => this.chooseToy(page, then),
+      play: (s, over, leave) => {
+        this.begin(s, over, undefined, leave);
+        return this.arena as Arena;
+      },
+      after: (run, n) => this.after(run, n),
+      hub: () => this.open(),
+    });
+  }
 
   get active(): boolean {
-    return !!this.page || !!this.arena;
+    return !!this.page || !!this.arena || this.net.active;
   }
 
   private get save(): DuelSave {
@@ -94,77 +117,120 @@ export class DuelMode {
   /** Opens the page. */
   open(): void {
     this.leaveArena();
+    this.net.close();
     this.d.rest(true);
     this.music(false);
     this.d.store.data.seen.duel = true;
     this.draw();
   }
 
-  private draw(): void {
+  /** The online duel. */
+  private online(): void {
+    this.leaveArena();
+    this.page?.remove();
+    this.page = null;
+    this.net.open();
+  }
+
+  /** A page of the duel: its head, what is on it, and what its buttons do. */
+  private show(title: string, inner: string, cls: string, act: (b: HTMLElement) => void): void {
     const { pure, night } = this.look();
     const old = this.page;
-    const at = old?.querySelector('.du-scroll')?.scrollTop ?? 0;
+    const same = !!old && old.classList.contains(cls);
+    const at = same ? (old?.querySelector('.du-scroll')?.scrollTop ?? 0) : 0;
     const p = document.createElement('main');
-    p.className = `du-hub${pure ? ' pure' : ''}${night ? ' night' : ''}${old ? ' still' : ''}`;
-    const n = beaten(this.save);
-    const now = new Date();
-    const guest = guestOf(now, n);
-    const got = this.save.guests[guestKey(now)] ?? 0;
-    const stars = (k: number): string => `<span class="du-got">${[0, 1, 2].map((i) => STAR.replace('<svg', `<svg class="${i < k ? 'on' : ''}"`)).join('')}</span>`;
-    const pic = (key: string): string => `<img src="assets/pics/t/${key}.webp" alt="" draggable="false">`;
-    const road = CUP.map((r, i) => {
-      const s = this.save.cup[r.key] ?? 0;
-      const state = s ? 'won' : i === n ? 'next' : 'shut';
-      const inner = pure ? `<span class="du-num">${ROMAN[i]}</span>` : pic(r.key);
-      return `<button type="button" class="du-foe ${state}" data-foe="${i}" aria-label="${esc(this.nameOf(r, i))}${s ? ', ' + s + '/3' : ''}">${inner}${state === 'shut' ? SIGN.padlock : ''}<b>${pure ? '' : esc(r.name)}</b>${s ? stars(s) : ''}</button>`;
-    }).join('');
-    const goal = n < CUP.length ? CUP[n] : null;
+    p.className = `du-hub ${cls}${pure ? ' pure' : ''}${night ? ' night' : ''}${old ? ' still' : ''}`;
     p.innerHTML = `
-<header class="du-head"><button type="button" class="ibtn" data-do="home" aria-label="${esc(t('common.back'))}">${ICON.back}</button><h1>${esc(t('duel.name'))}</h1>${
-      pure ? '<span class="ibtn none"></span>' : `<button type="button" class="ibtn du-mine" data-do="toy" aria-label="${esc(t('duel.toy'))}">${pic(this.toy)}</button>`
+<header class="du-head"><button type="button" class="ibtn" data-do="home" aria-label="${esc(t('common.back'))}">${ICON.back}</button><h1>${esc(title)}</h1>${
+      pure ? '<span class="ibtn none"></span>' : `<button type="button" class="ibtn du-mine" data-do="toy" aria-label="${esc(t('duel.toy'))}"><img src="assets/pics/t/${this.toy}.webp" alt="" draggable="false"></button>`
     }</header>
-<div class="du-scroll">
-  <button type="button" class="du-card pair" data-do="pair">${pairArt(pure, this.toy)}<span><b>${esc(t('duel.pair'))}</b><small>${esc(t('duel.pair.sub'))}</small></span></button>
-  <section class="du-cup">
-    <h2>${SIGN.cup}${esc(t('duel.cup'))}<small>${n}/${CUP.length}</small></h2>
-    <p>${esc(n < CUP.length ? t('duel.cup.sub') : t('duel.cup.won'))}</p>
-    <div class="du-road">${road}</div>
-    ${goal ? `<button type="button" class="du-btn main" data-do="next">${ICON.play}<span>${esc(t('duel.foe', { name: this.nameOf(goal, n) }))}</span></button>` : ''}
-  </section>
-  <div class="du-two">
-    ${pure ? '' : `<button type="button" class="du-card guest" data-do="guest">${pic(guest.key)}<span><b>${esc(guest.name)}</b><small>${esc(t('duel.guest'))}</small>${got ? stars(got) : ''}</span></button>`}
-    <button type="button" class="du-card far" data-do="far">${PLANE}<span><b>${esc(t('duel.far'))}</b><small>${esc(t('duel.far.sub'))}</small></span></button>
-  </div>
-  <p class="du-rule">${esc(t('duel.rule'))}</p>
-</div>`;
+<div class="du-scroll">${inner}</div>`;
     p.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('button');
-      if (!b) return;
+      if (!b || !p.contains(b)) return;
       this.d.sfx.unlock();
       this.d.sfx.click();
-      const foe = b.dataset.foe;
-      if (foe !== undefined) return this.pickFoe(Number(foe), b);
-      switch (b.dataset.do) {
-        case 'home':
-          return this.leave();
-        case 'toy':
-          return this.chooseToy();
-        case 'pair':
-          this.score = [0, 0];
-          return this.pairUp();
-        case 'next':
-          return this.against(beaten(this.save));
-        case 'guest':
-          return this.against(-1);
-        case 'far':
-          return this.race();
-      }
+      if (b.dataset.do === 'toy') return this.chooseToy(p, () => (cls === 'cup' ? this.drawCup() : this.draw()));
+      act(b);
     });
     if (old) old.replaceWith(p);
     else this.d.host.append(p);
     this.page = p;
     const sc = p.querySelector('.du-scroll');
     if (sc) sc.scrollTop = at;
+  }
+
+  private stars(k: number): string {
+    return `<span class="du-got">${[0, 1, 2].map((i) => STAR.replace('<svg', `<svg class="${i < k ? 'on' : ''}"`)).join('')}</span>`;
+  }
+
+  /** Whom to play against. */
+  private draw(): void {
+    const { pure } = this.look();
+    const n = beaten(this.save);
+    const now = new Date();
+    const guest = guestOf(now, n);
+    const got = this.save.guests[guestKey(now)] ?? 0;
+    const pic = (key: string): string => `<img src="assets/pics/t/${key}.webp" alt="" draggable="false">`;
+    const goal = n < CUP.length ? CUP[n] : null;
+    const row = (what: string, art: string, title: string, sub: string, more = '', cls = ''): string =>
+      `<button type="button" class="du-card ${what}${cls}" data-do="${what}"><span class="du-pict">${art}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${more}</button>`;
+    this.show(
+      t('duel.name'),
+      `${ONLINE ? row('net', WORLD, t('net.name'), t('net.sub'), '', ' first') : ''}
+  ${row('pair', pairArt(pure, this.toy), t('duel.pair'), t('duel.pair.sub'), '', ONLINE ? '' : ' first')}
+  ${row('far', PLANE, t('duel.far'), t('duel.far.sub'))}
+  ${row('cup', goal && !pure ? pic(goal.key) : SIGN.cup, t('duel.cup'), goal ? t('duel.foe', { name: this.nameOf(goal, n) }) : t('duel.cup.won'), `<em>${n}/${CUP.length}</em>`)}
+  ${pure ? '' : row('guest', pic(guest.key), guest.name, t('duel.guest'), got ? this.stars(got) : '')}
+  <p class="du-rule">${esc(t('duel.rule'))}</p>`,
+      'hub',
+      (b) => {
+        switch (b.dataset.do) {
+          case 'net':
+            return this.online();
+          case 'pair':
+            this.score = [0, 0];
+            return this.pairUp();
+          case 'cup':
+            return this.drawCup();
+          case 'guest':
+            return this.against(-1);
+          case 'far':
+            return this.race();
+          default:
+            return this.leave();
+        }
+      },
+    );
+  }
+
+  /** The cup: twelve toys, one after the other. */
+  private drawCup(): void {
+    const { pure } = this.look();
+    const n = beaten(this.save);
+    const road = CUP.map((r, i) => {
+      const s = this.save.cup[r.key] ?? 0;
+      const state = s ? 'won' : i === n ? 'next' : 'shut';
+      const inner = pure ? `<span class="du-num">${ROMAN[i]}</span>` : `<img src="assets/pics/t/${r.key}.webp" alt="" draggable="false">`;
+      return `<button type="button" class="du-foe ${state}" data-foe="${i}" aria-label="${esc(this.nameOf(r, i))}${s ? ', ' + s + '/3' : ''}">${inner}${state === 'shut' ? SIGN.padlock : ''}<b>${pure ? '' : esc(r.name)}</b>${s ? this.stars(s) : ''}</button>`;
+    }).join('');
+    const goal = n < CUP.length ? CUP[n] : null;
+    this.show(
+      t('duel.cup'),
+      `<section class="du-cup">
+    <h2>${SIGN.cup}${esc(t('duel.cup'))}<small>${n}/${CUP.length}</small></h2>
+    <p>${esc(goal ? t('duel.cup.sub') : t('duel.cup.won'))}</p>
+    <div class="du-road">${road}</div>
+    ${goal ? `<button type="button" class="du-btn main" data-do="next">${ICON.play}<span>${esc(t('duel.foe', { name: this.nameOf(goal, n) }))}</span></button>` : ''}
+  </section>`,
+      'cup',
+      (b) => {
+        const foe = b.dataset.foe;
+        if (foe !== undefined) return this.pickFoe(Number(foe), b);
+        if (b.dataset.do === 'next') return this.against(beaten(this.save));
+        this.draw();
+      },
+    );
   }
 
   private nameOf(r: Rival, i: number): string {
@@ -199,9 +265,7 @@ export class DuelMode {
   }
 
   /** The toys that can play for him. */
-  private chooseToy(): void {
-    const p = this.page;
-    if (!p) return;
+  private chooseToy(p: HTMLElement, then: () => void): void {
     const own = ownToys(this.d.store.data);
     const s = document.createElement('div');
     s.className = 'du-sheet';
@@ -217,15 +281,16 @@ export class DuelMode {
         this.d.store.save();
       }
       s.remove();
-      this.draw();
+      then();
     });
     p.append(s);
   }
 
   // ---- the duels -------------------------------------------------------------------------
 
-  private begin(s: Setup, over: (o: Outcome) => EndCard, chose: (i: 0 | 1, toy: string, size: Size) => void = () => {}): void {
+  private begin(s: Setup, over: (o: Outcome) => EndCard, chose: (i: 0 | 1, toy: string, size: Size) => void = () => {}, out: () => void = () => this.open()): void {
     this.leaveArena();
+    this.out = out;
     this.d.rest(true);
     this.page?.remove();
     this.page = null;
@@ -240,8 +305,13 @@ export class DuelMode {
       },
       chose,
       again: () => void this.after(() => this.last?.(), 1), // (this button is only on the page for two)
-      leave: () => this.open(),
+      leave: () => this.goOut(),
     });
+  }
+
+  private goOut(): void {
+    this.leaveArena();
+    this.out();
   }
 
   /** The next duel, after an ad when one is due. */
@@ -449,6 +519,7 @@ export class DuelMode {
   close(): void {
     const was = this.active;
     this.leaveArena();
+    this.net.close();
     this.page?.remove();
     this.page = null;
     if (!was) return;
@@ -461,7 +532,9 @@ export class DuelMode {
     const sheet = this.page?.querySelector('.du-sheet');
     if (sheet) return sheet.remove();
     if (this.arena && !this.arena.over && !this.arena.paused) return this.arena.pause();
-    if (this.arena) return this.open();
+    if (this.arena) return this.goOut();
+    if (this.net.active) return this.net.back();
+    if (this.page?.classList.contains('cup')) return this.draw();
     this.leave();
   }
 
@@ -469,6 +542,7 @@ export class DuelMode {
   resume(n: number): void {
     if (n === 1) this.pairUp();
     else if (n === 2) this.race();
+    else if (n === 3) this.net.resume();
     else if (n === 9) this.against(-1);
     else if (n >= 10) this.against(n - 10);
     else this.open();
@@ -481,12 +555,13 @@ export class DuelMode {
 
   /** The app goes into the background. */
   hide(): void {
-    this.arena?.pause();
+    if (!this.arena?.far) this.arena?.pause(); // (somebody far away does not wait: the race goes on without me)
+    this.net.hide();
   }
 
   /** Test mode. */
   auto(): void {
-    if (!this.arena) return (this.page?.querySelector('[data-do="next"], [data-do="go"]') as HTMLElement | null)?.click();
+    if (!this.arena) return ((this.page ?? this.net.page)?.querySelector('[data-do="next"], [data-do="yes"], [data-do="go"], [data-do="play"]') as HTMLElement | null)?.click();
     if (this.arena.over) (document.querySelector('.du-end .du-btn.main') as HTMLElement | null)?.click();
     else this.arena.auto();
   }

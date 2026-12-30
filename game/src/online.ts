@@ -57,6 +57,8 @@ const RACES = 400;
 /** A ticket is renewed while somebody waits; older than this (ms) it is worth nothing. The rules say the same. */
 const TICKET_MS = 12000;
 const RENEW_MS = 4500;
+/** Arrows that leave shortly after each other travel together. */
+const SEND_MS = 110;
 /** A sign of life when nothing else is sent. */
 const BEAT_MS = 4000;
 /** From the moment the second one has come in to the start of the race: both see each other, then three, two, one. */
@@ -293,6 +295,7 @@ export class Room implements Wire {
   private want = '';
   private sent = '';
   private busy = false;
+  private flying = 0;
   private moods = 0;
   private seen = -1;
   private waiting: { ok: () => boolean; done: (v: boolean) => void }[] = [];
@@ -458,21 +461,30 @@ export class Room implements Wire {
     void this.push();
   }
 
-  /** One message at a time: what has come together meanwhile goes with the next one. */
+  /**
+   * Several messages may be on their way at once (it takes a while until the server answers). Each one holds everything so
+   * far, and the server refuses one that is shorter than what it has already: whatever overtakes, nothing gets lost.
+   */
   private async push(): Promise<void> {
-    if (this.busy) return;
+    if (this.busy || this.closed || this.want === this.sent) return;
+    if (this.flying > 2) return; // (the answer of one of them sends the rest)
     this.busy = true;
-    const game = this.game;
-    while (this.want !== this.sent && !this.closed && game === this.game) {
-      const v = this.want;
-      this.wrote = clock();
-      const r = await this.line.ask('PUT', `${this.path}/g/${game}/${this.role}`, v, '&print=silent');
-      if (game !== this.game) break;
-      if (r.ok || r.code === 401) this.sent = v;
-      await pause(r.code ? 90 : 500);
-    }
+    const wait = SEND_MS - (clock() - this.wrote);
+    if (wait > 0) await pause(wait);
     this.busy = false;
-    if (this.want !== this.sent && !this.closed) void this.push();
+    const [game, v] = [this.game, this.want];
+    if (this.closed || v === this.sent) return;
+    this.sent = v;
+    this.wrote = clock();
+    this.flying++;
+    const r = await this.line.ask('PUT', `${this.path}/g/${game}/${this.role}`, v, '&print=silent');
+    this.flying--;
+    if (game !== this.game || this.closed) return;
+    if (!r.code || r.code >= 500) {
+      await pause(400);
+      if (this.sent === v) this.sent = ''; // it has not arrived: once more
+    }
+    if (this.want !== this.sent) void this.push();
   }
 
   react(k: number): void {

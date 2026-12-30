@@ -4,7 +4,7 @@
 // Alone against a toy, or against the race of a friend: the toys stand on their stage above, the board is below.
 
 import type { Sfx } from './audio';
-import { CHAIN, COVER_MS, FREEZE_MS, Ghost, Player, RACE_BOARDS, STUN_MS, Side, WINS, duelLevel, raceMs } from './duel';
+import { CHAIN, COVER_MS, FREEZE_MS, Ghost, Live, Player, RACE_BOARDS, STUN_MS, Side, WINS, YIELD, RANK_STARS, duelLevel, moveCode, raceMs, rankOf } from './duel';
 import type { Move, Race, Rival, Size } from './duel';
 import { DuelStage } from './duel-stage';
 import { ClayArrows } from './gl';
@@ -12,6 +12,7 @@ import { t } from './i18n';
 import { ICON } from './icons';
 import { lite } from './lite';
 import { calm } from './motion';
+import type { Wire } from './online';
 import { tones } from './relief';
 import { hash32 } from './rng';
 import { BoardView } from './view';
@@ -35,7 +36,9 @@ export type Foe =
   | { kind: 'pair' }
   | { kind: 'toy'; rival: Rival; pace: number }
   | { kind: 'race' }
-  | { kind: 'ghost'; race: Race };
+  | { kind: 'ghost'; race: Race }
+  /** Somebody far away, at this very moment. */
+  | { kind: 'live'; wire: Wire };
 
 export interface Setup {
   foe: Foe;
@@ -46,6 +49,10 @@ export interface Setup {
   /** Sizes of the boards, for each of the two. */
   sizes: [Size, Size];
   land: string;
+  /** What kind of race it is, in one or two words above the board: « live », « recorded ». */
+  tag?: { text: string; live: boolean };
+  /** Their ranks in the online duel (0: none is shown). */
+  ranks?: [number, number];
   /** On one phone: the lands of the two halves, the duels won in this sitting, the toys to choose from. */
   lands?: [string, string];
   score?: [number, number];
@@ -63,13 +70,24 @@ export interface Outcome {
   /** What he played, for a friend (null on one phone). */
   race: Race | null;
   ms: number;
+  /** Against somebody far away: when he had emptied his last board (-1: he had not), and how it ended: he left, or my connection broke. */
+  his: number;
+  how: 'race' | 'left' | 'cut';
+  /** How much of all boards both had emptied at the end (0 to 1). */
+  parts: [number, number];
 }
 
 export interface EndCard {
   title: string;
   stars?: number;
   lines: string[];
-  buttons: { label: string; icon?: string; main?: boolean; run: () => void }[];
+  /** A rank before and after (online duel). */
+  rank?: { from: number; to: number };
+  /** A small line that may change while the card is there. */
+  note?: string;
+  /** Gestures for the other one. */
+  moods?: boolean;
+  buttons: { label: string; icon?: string; main?: boolean; off?: boolean; run: () => void }[];
 }
 
 export interface ArenaHooks {
@@ -98,6 +116,11 @@ const grid = (n: number): string => {
   for (let i = 1; i <= n + 1; i++) lines += `<path d="M${a + (s * i) / (n + 2)} ${a}v${s}M${a} ${a + (s * i) / (n + 2)}h${s}"/>`;
   return `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="${a}" y="${a}" width="${s}" height="${s}" rx="2.4" stroke-width="2"/>${lines}</svg>`;
 };
+
+/** Gestures for somebody far away: the only thing that can be « said ». */
+export const MOODS: readonly string[] = ['👋', '👏', '😄', '😮', '❤️'];
+/** The arrows of somebody far away are shown so much later than they happened (ms): they come in small groups, and are seen one by one. */
+const LIVE_LATER = 330;
 
 /** What flies at the other one: every toy throws something of its own. */
 const GOO: Record<string, string> = {
@@ -269,7 +292,8 @@ class Half {
   }
 }
 
-type State = 'ready' | 'count' | 'play' | 'between' | 'over';
+/** 'wait': my last board is empty, the other one has not been heard yet. */
+type State = 'ready' | 'count' | 'play' | 'wait' | 'between' | 'over';
 
 export class Arena {
   readonly root: HTMLElement;
@@ -293,6 +317,14 @@ export class Arena {
 
   private toy: Player | null = null;
   private ghost: Ghost | null = null;
+  private live: Live | null = null;
+  /** All my arrows as they were sent, when my last board was empty (ms since the start), when an arrow of his was shown last. */
+  private sent = '';
+  private mine = -1;
+  private shown = 0;
+  private dozing = false;
+  private asking = false;
+  private moodAt = 0;
   /** Boards done by each in a race over several boards, and when their present one began. */
   private readonly done: [number, number] = [0, 0];
   private readonly since: [number, number] = [0, 0];
@@ -328,9 +360,14 @@ export class Arena {
     return this.s.foe.kind === 'pair';
   }
 
-  /** One race over several boards, without rounds: alone, or against the race of a friend. */
+  /** One race over several boards, without rounds: alone, against the race of a friend, or against somebody far away. */
   private get long(): boolean {
-    return this.s.foe.kind === 'race' || this.s.foe.kind === 'ghost';
+    const k = this.s.foe.kind;
+    return k === 'race' || k === 'ghost' || k === 'live';
+  }
+
+  private get wire(): Wire | null {
+    return this.s.foe.kind === 'live' ? this.s.foe.wire : null;
   }
 
   private get boards(): number {
@@ -371,8 +408,10 @@ export class Arena {
     const alone = foe.kind === 'race';
     const vs = (this.vs = el('div', 'du-vs'));
     vs.dir = 'ltr';
-    const who = (i: number): string => `<div class="du-p p${i}"><b>${esc(names[i])}</b><span class="du-fill"><i></i></span>${this.long ? '' : `<span class="du-wins">${STAR.repeat(WINS)}</span>`}</div>`;
+    const rank = (i: number): string => (this.s.ranks?.[i] ? rankBadge(this.s.ranks[i]) : '');
+    const who = (i: number): string => `<div class="du-p p${i}"><b${rank(i) ? ' class="ranked"' : ''}>${i ? '' : rank(0)}<span>${esc(names[i])}</span>${i ? rank(1) : ''}</b><span class="du-fill"><i></i></span>${this.long ? '' : `<span class="du-wins">${STAR.repeat(WINS)}</span>`}</div>`;
     vs.innerHTML = alone ? who(0) + '<time class="du-time">0:00</time>' : `${who(0)}<em>VS</em>${who(1)}`;
+    if (this.s.tag) top.append(el('div', `du-tag${this.s.tag.live ? ' live' : ''}`, `<i></i>${esc(this.s.tag.text)}`));
     this.clockEl = vs.querySelector('.du-time');
     const scene = el('div', 'du-stage');
     top.append(scene, vs);
@@ -385,7 +424,8 @@ export class Arena {
     pause.onclick = () => this.pause();
     low.lead(pause);
     if (!this.o.pure) this.stage = new DuelStage(scene, [toys[0], alone ? '' : toys[1]], this.s.land, this.o.night);
-    else if (!alone) {
+    else if (alone) top.classList.add('bare'); // (nothing to show there)
+    else {
       // The plain style: the other one's own board, small, instead of toys.
       scene.classList.add('mini');
       const b = boardOf(1, this.o);
@@ -416,10 +456,14 @@ export class Arena {
   };
 
   /** How far both are. */
+  private part(i: number): number {
+    const at = this.long ? (this.done[i] + (this.done[i] < this.boards ? this.sides[i].done : 0)) / this.boards : this.sides[i].done;
+    return Math.max(0, Math.min(1, at));
+  }
+
   private standing(): void {
-    const at = (i: number): number => (this.long ? (this.done[i] + (this.done[i] < this.boards ? this.sides[i].done : 0)) / this.boards : this.sides[i].done);
     for (const i of [0, 1]) {
-      const v = Math.max(0, Math.min(1, at(i)));
+      const v = this.part(i);
       if (this.bar) (this.bar.querySelector(`.l${i}`) as HTMLElement).style.setProperty('--p', String(v));
       const p = this.vs?.querySelector(`.p${i} .du-fill i`) as HTMLElement | null;
       if (p) p.style.transform = `scaleX(${v})`;
@@ -456,19 +500,31 @@ export class Arena {
         if (this.gone) return;
       }
     }
-    if (this.state === 'play') this.other(now);
+    if (this.state === 'play' || this.state === 'wait') this.other(now);
+    if (this.wire && !this.gone) {
+      const m = this.wire.mood();
+      if (m >= 0) this.mood(1, m);
+    }
     if (this.clockEl && this.state === 'play') this.clockEl.textContent = time(now - this.startAll);
   };
 
   get paused(): boolean {
-    return this.stoppedAt >= 0;
+    return this.stoppedAt >= 0 || this.asking;
+  }
+
+  /** Somebody far away plays along: the clock cannot stand still. */
+  get far(): boolean {
+    return !!this.wire;
   }
 
   /** The button in the middle, the app in the background, « back ». */
   pause(): void {
     if (this.gone || this.paused || this.state === 'over') return;
-    this.stoppedAt = performance.now();
-    for (const h of this.halves) h.view.setInteractive(false);
+    if (this.wire) this.asking = true; // the race goes on behind it
+    else {
+      this.stoppedAt = performance.now();
+      for (const h of this.halves) h.view.setInteractive(false);
+    }
     const p = el('div', 'du-stop');
     const b = (cls: string, icon: string, label: string, run: () => void) => {
       const x = el('button', cls, icon);
@@ -489,6 +545,10 @@ export class Arena {
   goOn(): void {
     if (this.gone || !this.paused) return;
     this.root.querySelector('.du-stop')?.remove();
+    if (this.asking) {
+      this.asking = false;
+      return;
+    }
     this.off += performance.now() - this.stoppedAt;
     this.stoppedAt = -1;
     if (this.state === 'play') for (const h of this.halves) h.view.setInteractive(true);
@@ -598,7 +658,11 @@ export class Arena {
     const opened = this.stage?.open() ?? Promise.resolve();
     await Promise.race([opened, new Promise((r) => window.setTimeout(r, 1500))]);
     if (this.gone) return;
-    this.later(700, () => this.count(true));
+    if (!this.wire) return this.later(700, () => this.count(true));
+    // both of them start at the same moment, wherever they are; until then they greet each other
+    this.later(350, () => this.stage?.hop(1));
+    this.later(700, () => this.stage?.hop(0));
+    this.later(Math.max(0, this.wire.start - this.now - 3 * 640), () => this.count(true));
   }
 
   /** 3, 2, 1, go. `whole`: the first round; the others start sooner. */
@@ -634,7 +698,7 @@ export class Arena {
     });
     if (!this.pair && this.o.pure && this.s.foe.kind !== 'race') boardOf(1, this.o).view.load(this.sides[1].level, this.sides[1].board, { slide: true });
     this.state = 'play';
-    this.begun = this.now;
+    this.begun = this.wire ? this.wire.start : this.now;
     this.since[0] = this.since[1] = this.begun;
     this.lastAt = this.begun;
     this.slipped = false;
@@ -644,6 +708,7 @@ export class Arena {
     const f = this.s.foe;
     if (f.kind === 'toy') this.toy = new Player(this.sides[1], f.rival, f.pace, hash32(this.s.seed, this.round, 77));
     if (f.kind === 'ghost') this.ghost = new Ghost(f.race.runs[0]);
+    if (f.kind === 'live') this.live = new Live(this.s.seed, this.s.sizes[1], this.boards);
     this.standing();
   }
 
@@ -663,6 +728,7 @@ export class Arena {
     }
     const a = s.board.get(id);
     if (!a) return;
+    const free = this.live ? s.board.freeArrows().indexOf(id) : 0;
     const r = s.tap(id, now);
     if (r.what === 'none') return;
     if (r.what === 'blocked') {
@@ -684,6 +750,7 @@ export class Arena {
     if (i === 0) {
       this.best = Math.max(this.best, s.chain);
       this.runs[this.runs.length - 1].push({ id, dt: now - this.lastAt, slip: this.slipped });
+      if (this.live) this.wire?.tell((this.sent += moveCode(free, this.slipped, now - this.startAll)));
       this.lastAt = now;
       this.slipped = false;
       this.stage?.hop(0);
@@ -695,6 +762,7 @@ export class Arena {
 
   /** What the toy, or the friend of the link, does meanwhile. */
   private other(now: number): void {
+    if (this.live) return this.meanwhile(now, this.live);
     const s = this.sides[1];
     const from = this.since[1];
     for (let guard = 0; guard < 8 && this.state === 'play'; guard++) {
@@ -725,11 +793,48 @@ export class Arena {
     }
   }
 
+  /** Somebody far away: his arrows as they come in, and who was first. */
+  private meanwhile(now: number, live: Live): void {
+    const wire = this.wire;
+    if (!wire) return;
+    live.read(wire.heard());
+    // nothing has been heard of him for a while: his toy nods off
+    const doze = wire.quiet() > 5400 && live.total < 0;
+    if (doze !== this.dozing) {
+      this.dozing = doze;
+      this.stage?.nap(1, doze);
+      this.root.querySelector('.du-top')?.classList.toggle('zz', doze);
+    }
+    for (let guard = 0; guard < 6; guard++) {
+      const d = live.next();
+      if (!d || now < this.startAll + d.at + LIVE_LATER || now - this.shown < (live.waiting > 5 ? 0 : 60)) break;
+      live.take();
+      this.shown = now;
+      if (d.slip) {
+        this.sides[1].chain = 0;
+        this.stage?.slip(1);
+      }
+      this.deed(d.id, this.startAll + d.at);
+    }
+    // who was first? Both phones count from the same moment and tell each other the time of their last arrow.
+    if (this.mine >= 0) {
+      if (live.total >= 0) return this.finish(this.mine < live.total || (this.mine === live.total && wire.first) ? 0 : 1);
+      if (live.yielded || live.bad || wire.gone() || now - this.startAll - this.mine > 4500) return this.finish(0);
+      return;
+    }
+    if (live.total >= 0 && now - this.startAll > live.total) {
+      wire.tell((this.sent += YIELD));
+      return this.finish(1);
+    }
+    if (wire.cut()) return this.finish(1, 'cut');
+    if (wire.gone() || live.bad || wire.quiet() > 16000) this.finish(0, 'left');
+  }
+
   private deed(id: number, at: number): void {
     const s = this.sides[1];
     const a = s.board.get(id);
     if (!a) return;
-    const r = s.tap(id, this.ghost ? Infinity : at);
+    const r = s.tap(id, this.ghost || this.live ? Infinity : at);
     const mini = !this.pair && this.o.pure ? boardOf(1, this.o).view : null;
     if (r.what === 'blocked') {
       mini?.bump(a, r.steps, r.blocker);
@@ -809,7 +914,18 @@ export class Arena {
   private empty(i: 0 | 1, at: number): void {
     if (this.long) {
       this.done[i]++;
-      if (this.done[i] >= this.boards) return this.finish(i);
+      if (this.done[i] >= this.boards) {
+        if (!this.live) return this.finish(i);
+        this.standing();
+        if (i === 1) return;
+        // the other one may have been a blink of an eye faster: his answer is on its way
+        this.mine = Math.round((this.now - this.startAll) / 20) * 20;
+        this.state = 'wait';
+        this.halves[0].view.setInteractive(false);
+        this.halves[0].clean();
+        this.later(900, () => this.state === 'wait' && this.halves[0].say('…', 'small'));
+        return;
+      }
       this.sides[i].load(this.level(i));
       this.since[i] = i === 1 ? at : this.now;
       if (i === 1) {
@@ -859,14 +975,23 @@ export class Arena {
     });
   }
 
-  private finish(winner: 0 | 1): void {
+  private finish(winner: 0 | 1, how: Outcome['how'] = 'race'): void {
     if (this.long) {
       for (const h of this.halves) {
         h.view.setInteractive(false);
         h.clean();
+        if (this.wire) h.say('');
       }
-      this.stage?.end(winner, true);
-      if (winner === 0) {
+      if (this.live) {
+        if (this.live.total >= 0) this.done[1] = this.boards;
+        this.standing();
+        this.root.querySelector('.du-top')?.classList.remove('zz');
+        this.root.querySelectorAll('.du-ball, .du-mess').forEach((x) => x.remove());
+        this.goOn();
+      }
+      if (how !== 'cut') this.stage?.end(winner, true);
+      if (how === 'cut') this.o.sfx.knock();
+      else if (winner === 0) {
         this.halves[0].view.celebrate();
         this.o.sfx.win();
         this.o.haptic('win');
@@ -875,7 +1000,7 @@ export class Arena {
     this.state = 'over';
     this.tasks = [];
     // what he played can be sent to a friend when he emptied every board
-    const whole = !this.pair && winner === 0 && this.runs.every((run, k) => run.length === duelLevel(k, false, this.s.sizes[0], this.s.seed).arrows.length);
+    const whole = !this.pair && this.runs.length >= (this.long ? this.boards : 1) && (this.long || winner === 0) && this.runs.every((run, k) => run.length === duelLevel(k, false, this.s.sizes[0], this.s.seed).arrows.length);
     const race: Race | null = whole ? { seed: this.s.seed, size: this.s.sizes[0], toy: this.s.toys[0], from: '', runs: this.runs } : null;
     const card = this.hooks.over({
       won: winner === 0,
@@ -883,7 +1008,10 @@ export class Arena {
       best: this.best,
       slips: this.slips,
       race,
-      ms: race ? raceMs(race) : this.now - this.startAll,
+      ms: this.mine >= 0 ? this.mine : race ? raceMs(race) : this.now - this.startAll,
+      his: this.live?.total ?? -1,
+      how,
+      parts: [this.part(0), this.part(1)],
     });
     if (this.pair) this.endPair(winner, card);
     else this.later(this.long ? 900 : 0, () => this.endSolo(card));
@@ -894,6 +1022,7 @@ export class Arena {
   private button(b: EndCard['buttons'][number]): HTMLElement {
     const x = el('button', b.main ? 'du-btn main' : 'du-btn', (b.icon ?? '') + `<span>${esc(b.label)}</span>`);
     x.type = 'button';
+    x.disabled = !!b.off;
     x.onclick = () => {
       this.o.sfx.click();
       b.run();
@@ -904,15 +1033,58 @@ export class Arena {
   private endSolo(card: EndCard): void {
     const h = this.halves[0];
     h.say('');
-    const c = el('div', 'du-end');
-    c.append(el('h2', '', esc(card.title)));
+    h.root.append(el('div', 'du-end'));
+    h.root.classList.add('ended');
+    this.card(card);
+  }
+
+  /** Writes the card at the end (again: something on it has changed). */
+  card(card: EndCard): void {
+    const c = this.root.querySelector('.du-end');
+    if (!c || this.gone) return;
+    const old = c.childElementCount > 0;
+    c.classList.toggle('still', old);
+    c.replaceChildren(el('h2', '', esc(card.title)));
     if (card.stars !== undefined) c.append(el('div', 'du-got', [0, 1, 2].map((k) => STAR.replace('<svg', `<svg class="${k < (card.stars ?? 0) ? 'on' : ''}" style="animation-delay:${k * 130}ms"`)).join('')));
     for (const l of card.lines) c.append(el('p', '', esc(l)));
+    if (card.rank) c.append(rankBar(card.rank.from, card.rank.to, old));
+    if (card.moods) {
+      const m = el('div', 'du-moods');
+      m.setAttribute('role', 'group');
+      MOODS.forEach((x, k) => {
+        const b = el('button', '', x);
+        b.type = 'button';
+        b.onclick = () => {
+          const now = performance.now();
+          if (!this.wire || this.wire.gone() || now - this.moodAt < 700) return;
+          this.moodAt = now;
+          this.wire.react(k);
+          this.mood(0, k);
+        };
+        m.append(b);
+      });
+      c.append(m);
+    }
+    if (card.note !== undefined) c.append(el('p', 'du-note', esc(card.note)));
     const row = el('div', 'du-acts');
     row.append(...card.buttons.map((b) => this.button(b)));
     c.append(row);
-    h.root.append(c);
-    h.root.classList.add('ended');
+  }
+
+  /** A gesture appears above a toy (or above the name, where there is no toy). */
+  private mood(i: 0 | 1, k: number): void {
+    const text = MOODS[k];
+    if (!text) return;
+    const r = this.root.getBoundingClientRect();
+    const p = this.stage ? this.stage.spot(i) : null;
+    const q = this.vs?.querySelector(`.p${i}`)?.getBoundingClientRect();
+    const [x, y] = p ? [p.x, p.y - 34] : q ? [q.left + q.width / 2, q.top] : [r.left + r.width / 2, r.top + 60];
+    const b = el('div', `du-mood m${i}`, esc(text));
+    b.style.cssText = `left:${x - r.left}px;top:${Math.max(48, y - r.top)}px`;
+    this.root.append(b);
+    this.stage?.hop(i);
+    this.o.sfx.pop();
+    window.setTimeout(() => b.remove(), 1900);
   }
 
   /** On one phone everybody reads his own end, from his own side. */
@@ -979,6 +1151,31 @@ export class Arena {
     this.o.sfx.music.tempo(1);
     this.root.remove();
   }
+}
+
+/** The shield of a rank. Its colour changes every five ranks. */
+export function rankBadge(rank: number): string {
+  const hue = ['#c98a52', '#9fb2c9', '#f0b83a', '#4fc3a1', '#58a6ff', '#a47cf0', '#ff7fa8', '#ff8a4c', '#e5505f', '#3a3f66'][Math.min(9, Math.floor((rank - 1) / 5))];
+  return `<svg class="du-rank" viewBox="0 0 28 32" aria-hidden="true"><path d="M14 1.500 26 5.200v11.300c0 6.800-4.700 11.400-12 14-7.300-2.600-12-7.200-12-14V5.200Z" fill="${hue}" stroke="#fff" stroke-width="2"/><text x="14" y="20.500" text-anchor="middle">${Math.min(99, rank)}</text></svg>`;
+}
+
+/** The stars of a rank, before and after a race. `still`: it has been seen already. */
+function rankBar(from: number, to: number, still: boolean): HTMLElement {
+  const [a, b] = [rankOf(from), rankOf(to)];
+  const box = el('div', `du-ranks${b.rank > a.rank ? ' up' : b.rank < a.rank ? ' down' : ''}${still ? ' still' : ''}`);
+  const stars = Array.from({ length: RANK_STARS }, (_, k) => {
+    const had = b.rank === a.rank ? k < a.stars : false;
+    const has = k < b.stars;
+    return STAR.replace('<svg', `<svg class="${has ? (had ? 'on' : 'on new') : had ? 'lost' : ''}" style="animation-delay:${300 + k * 110}ms"`);
+  }).join('');
+  box.innerHTML = `${rankBadge(b.rank)}<span class="du-got">${stars}</span>`;
+  return box;
+}
+
+/** ... and as 1:05.3, when two were close. */
+export function tenths(ms: number): string {
+  const d = Math.max(0, Math.round(ms / 100));
+  return `${Math.floor(d / 600)}:${String(Math.floor(d / 10) % 60).padStart(2, '0')}.${d % 10}`;
 }
 
 /** Milliseconds as 1:05. */
