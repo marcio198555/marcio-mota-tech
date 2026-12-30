@@ -91,6 +91,50 @@ def i_dial():
     t = Toy('dial'); t.lump('slate', cyl((0, -.18, 0), .92, .12, .08, R9), keep(half((0, -.44, 0), (0, -1, 0)), .06), k=.02, rough=.003)
     for i, c in enumerate(('#5FD6A2', 'yellow', 'orange', 'red')): a0 = math.radians(-81 + 54 * i - 0); t.lump(c, tube([(.66 * math.sin(a0 + math.radians(d)), -.26 + .66 * math.cos(a0 + math.radians(d)), .12, .135) for d in (-19, -10, 0, 10, 19)], .01), k=0, rough=0)
     t.lump('white', cap((0, -.26, .24), (.30, .22, .24), .10, .035), ball((0, -.26, .22), .16), k=.03, rough=0); return t
+def i_flag():
+    """The end of the way: a chequered flag."""
+    t = Toy('flag'); t.lump('gold', cap((-.62, -.98, 0), (-.62, .92, 0), .085), ball((-.62, .96, 0), .13), k=.02, rough=.003); wave = lambda x: .07 * math.sin(x * 4.2)
+    for i in range(4):
+        for j in range(3): x = -.40 + i * .34; t.lump('white' if (i + j) % 2 else 'slate', box((x, .68 - j * .34, wave(x)), (.175, .175, .06), .02, (0, -math.degrees(math.atan(.29 * math.cos(x * 4.2))), 0)), k=0, rough=.002)
+    return t
+def i_repair():
+    """A plaster: the streak is mended."""
+    t = Toy('repair'); t.lump('amber', box((0, 0, 0), (.98, .34, .12), .30, (0, 0, 38)), rough=.004); t.lump('cream', box((0, 0, .10), (.30, .30, .07), .06, (0, 0, 38)), rough=.003); t.lump('tan', *[ball((x * math.cos(math.radians(38)) - y * math.sin(math.radians(38)), x * math.sin(math.radians(38)) + y * math.cos(math.radians(38)), .16), .045) for x, y in ((-.12, -.12), (.12, -.12), (-.12, .12), (.12, .12), (0, 0))], k=0, rough=0); return t
+def i_perfect():
+    """Without a mistake: sparkles."""
+    t = Toy('perfect'); t.lump('yellow', pil((-.12, -.10, 0), star5(.92, .34, 4), .12, .22), k=.04, mat='gloss', rough=0); t.lump('ice', pil((.62, .62, .06), star5(.40, .36, 4), .06, .12), k=.02, mat='gloss', rough=0); t.lump('coral', pil((.70, -.62, .04), star5(.27, .36, 4), .05, .10), k=.02, mat='gloss', rough=0); return t
+def i_album():
+    t = Toy('album'); t.lump('violet', box((0, 0, .17), (.72, .90, .05), .07), box((0, 0, -.17), (.72, .90, .05), .07), box((-.68, 0, 0), (.09, .90, .21), .07), k=.02, rough=.004); t.lump('cream', box((.02, 0, 0), (.66, .83, .13), .02), k=0, rough=.004); t.lump('yellow', pil((.06, .10, .23), star5(.42, .54), .05, .09), rough=0, mat='gloss'); t.lump('coral', box((.36, -.72, .02), (.09, .34, .03), .01), k=0, rough=.003); return t
+def i_again():
+    """Once more: an arrow of the game that runs in a circle."""
+    t = Toy('again'); a = np.radians(np.linspace(112, -176, 44)); t.lump('#5FD6A2', tube([(.66 * math.cos(x), .66 * math.sin(x), 0, .15) for x in a], .02), pil((-.40, .60, 0), [(0, .46), (.43, -.13), (-.43, -.13)], .09, .13, (0, 0, 120)), k=0, rough=.003); return t
+def i_medal():
+    t = Toy('medal'); t.lump('blue', box((-.26, .56, -.06), (.19, .52, .06), .02, (0, 0, 24)), k=0, rough=.003); t.lump('red', box((.26, .56, .0), (.19, .52, .06), .02, (0, 0, -24)), k=0, rough=.003); t.lump('yellow', cyl((0, -.34, .08), .60, .12, .07, R9), rough=0, mat='gloss'); t.lump('gold', tor((0, -.34, .18), .50, .06, R9), rough=0, mat='gloss'); t.lump('white', pil((0, -.35, .22), star5(.34, .52), .04, .06), rough=0); return t
+def i_unlock():
+    t = Toy('unlock'); t.lump('steel', tube(curve([(-.38, -.05, 0, .13), (-.38, .52, 0, .13), (-.30, .86, 0, .13), (.04, 1.02, 0, .13), (.36, .84, 0, .13), (.44, .56, 0, .13)])), rough=0, mat='gloss'); t.lump('gold', box((0, -.40, 0), (.66, .52, .28), .18), rough=.003); t.lump('cocoa', ball((0, -.30, .30), .13), cap((0, -.34, .29), (0, -.58, .29), .06, .09), k=.02, rough=0); return t
+def i_party():
+    t = Toy('party'); d = np.array([.62, .72, 0]) / np.linalg.norm([.62, .72, 0]); o = np.array([-.72, -.78, 0]); t.lump('violet', cone(tuple(o + d * .50), .05, .42, .52, .05, (0, 0, -40.7)), rough=.004, paint=[('yellow', [box(tuple(o + d * .38), (.6, .07, .6), .01, (0, 0, -40.7)), box(tuple(o + d * .74), (.6, .07, .6), .01, (0, 0, -40.7))], .02)])
+    for x, y, z, c, r in ((.28, .86, .0, 'coral', .10), (.70, .62, .1, 'sky', .11), (.86, .12, 0, 'yellow', .10), (.50, .30, .22, '#5FD6A2', .10), (-.08, .56, .1, 'yellow', .09), (.62, 1.0, 0, '#5FD6A2', .08), (1.0, .46, .05, 'coral', .08)): t.lump(c, ball((x, y, z), r), k=0, rough=0, mat='gloss')
+    t.lump('red', tube(curve([(.10, .16, .1, .055), (.02, .44, .1, .055), (.22, .58, .1, .055), (.10, .84, .1, .045)])), k=0, rough=0); t.lump('sky', tube(curve([(.30, .02, .1, .055), (.56, -.02, .1, .055), (.66, -.24, .1, .055), (.94, -.24, .1, .045)])), k=0, rough=0); return t
+def hand(t, x=0, y=0, a=0, c='yellow', m=1, z=0, s=1):
+    """A mitten hand seen from the palm: four fingers up, the thumb at the side m."""
+    A = math.radians(a); P = lambda u, v, w=0: (x + s * (u * math.cos(A) - v * math.sin(A)), y + s * (u * math.sin(A) + v * math.cos(A)), z + w * s)
+    t.lump(c, ell(P(0, -.18), (.38 * s, .40 * s, .20 * s), (0, 0, a)), *[cap(P(u * .9, .04), P(u * 1.18, v), .115 * s) for u, v in ((-.28, .50), (-.10, .68), (.10, .66), (.28, .46))], cap(P(m * .26, -.26), P(m * .60, .10), .12 * s), k=.045, rough=.004)
+def i_wave():
+    t = Toy('wave'); hand(t, .02, .04, -14, 'yellow', 1, 0, 1.12); t.lump('blue', cyl((-.13, -.72, 0), .34, .13, .08, (0, 0, -14)), k=0, rough=.004); t.lump('sky', *[tube(curve([(s * .74 - .02, .30, 0, .05), (s * .88 - .02, .50, 0, .05), (s * .86 - .02, .72, 0, .05)])) for s in (-1,)], *[tube(curve([(-.62, .74, 0, .045), (-.70, .90, 0, .045), (-.62, 1.04, 0, .045)]))], k=0, rough=0); return t
+def i_clap():
+    t = Toy('clap'); hand(t, -.20, -.16, 16, 'gold', 1, -.16, .98); hand(t, .18, -.22, -14, 'yellow', -1, .16, .98); t.lump('coral', *[cap((x, y, .1), (x * 1.24, y * 1.16, .1), .055) for x, y in ((-.62, .66), (0, .82), (.62, .66))], k=0, rough=0); return t
+def i_laugh():
+    t = Toy('laugh'); t.yaw = -6; t.lump('yellow', ball((0, 0, 0), .90), rough=.003, paint=[('orange', [ell((-.64, -.12, .60), (.17, .13, .3)), ell((.64, -.12, .60), (.17, .13, .3))], .10)])
+    t.lump('cocoa', *[tube(curve([(s * .33 - .17, .20, .80, .06), (s * .33, .37, .80, .065), (s * .33 + .17, .20, .80, .06)])) for s in (-1, 1)], k=0, rough=0)
+    t.lump('#6A1430', ell((0, -.10, .60), (.47, .50, .36)), keep(half((0, -.10, 0), (0, 1, 0)), .05), k=.01, rough=0); t.lump('coral', ell((0, -.42, .72), (.24, .15, .20)), k=0, rough=0); t.lump('white', ell((0, -.125, .70), (.38, .075, .235)), k=0, rough=0); return t
+def i_wow():
+    t = Toy('wow'); t.yaw = -6; t.lump('yellow', ball((0, 0, 0), .90), rough=.003, paint=[('orange', [ell((-.64, -.16, .58), (.16, .12, .3)), ell((.64, -.16, .58), (.16, .12, .3))], .10)])
+    t.lump('white', *[ell((s * .32, .20, .76), (.19, .23, .12)) for s in (-1, 1)], k=0, rough=0, mat='gloss'); t.lump('cocoa', *[ball((s * .31, .19, .86), .10) for s in (-1, 1)], k=0, rough=0, mat='gloss'); t.lump('#6A1430', ell((0, -.36, .80), (.18, .23, .08)), k=0, rough=0); t.lump('cocoa', *[tube(curve([(s * .32 - .14, .58, .66, .04), (s * .32, .66, .64, .045), (s * .32 + .14, .58, .66, .04)])) for s in (-1, 1)], k=0, rough=0); return t
+def i_sound():
+    """A loudspeaker."""
+    t = Toy('sound'); t.lump('sky', box((-.62, 0, 0), (.24, .30, .26), .08), k=0, rough=.004); t.lump('blue', cone((-.14, 0, 0), .26, .66, .30, .05, (0, 0, -90)), k=.02, rough=.004); t.lump('navy', cyl((.17, 0, 0), .52, .04, .03, (0, 0, 90)), k=0, rough=.002)
+    t.lump('yellow', *[tube(curve([(x + r * math.cos(math.radians(d)), r * math.sin(math.radians(d)), 0, .085) for d in (-42, -20, 0, 20, 42)])) for x, r in ((.10, .50), (.10, .84))], k=0, rough=.002); return t
 ICONS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('i_')}
 def sober(c):
     """The same sign for the sober style: ivory, the warm and strong colours in gold."""

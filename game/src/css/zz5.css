@@ -17,7 +17,9 @@
   --v-lip: #c47a06;
   --v-ink: #2b1900;
   --v-shade: rgba(5, 8, 32, 0.42);
-  --v-r: 20px;
+  --v-under: #10163f;
+  --v-ok: #5fe3a1;
+  --v-gold2: #ffc94a;
 }
 html[data-theme='light'] {
   --v-bg0: #ffe9c6;
@@ -34,6 +36,9 @@ html[data-theme='light'] {
   --v-lip: #c07408;
   --v-ink: #2b1900;
   --v-shade: rgba(120, 80, 20, 0.22);
+  --v-under: #dfc190;
+  --v-ok: #12905a;
+  --v-gold2: #b96f00;
 }
 html[data-style='pure'] {
   --v-bg0: #0b0d15;
@@ -50,6 +55,29 @@ html[data-style='pure'] {
   --v-lip: #8d6a22;
   --v-ink: #1e1604;
   --v-shade: rgba(0, 0, 0, 0.5);
+  --v-under: #07090f;
+  --v-ok: #9fd6a8;
+  --v-gold2: #e6c375;
+}
+
+/* the old names of the colours, for everything that was written before: they are the new ones now */
+html:root:root {
+  --bg0: var(--v-bg0);
+  --bg1: var(--v-bg1);
+  --text: var(--v-text);
+  --muted: var(--v-muted);
+  --card: var(--v-surface2);
+  --panel: var(--v-sheet);
+  --sheet: var(--v-sheet);
+  --line: var(--v-line);
+  --accent: var(--v-gold0);
+  --accent2: var(--v-gold1);
+  --on-accent: var(--v-ink);
+  --heart: #ff4d6d;
+  --ok: var(--v-ok);
+  --glow: var(--v-shade);
+  --shadow: 0 18px 46px var(--v-shade);
+  --clay: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 var(--v-lip);
 }
 
 /* a sign of clay */
@@ -1012,15 +1040,6 @@ html[data-theme='light'] .tag.flames {
   box-shadow: 0 5px 0 var(--v-under), 0 10px 18px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.2);
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
-:root {
-  --v-under: #10163f;
-}
-html[data-theme='light'] {
-  --v-under: #dfc190;
-}
-html[data-style='pure'] {
-  --v-under: #07090f;
-}
 .hud-bottom .ibtn.round:active,
 .hintbtn:active {
   transform: translateY(4px);
@@ -1174,4 +1193,223 @@ html[data-calm='1'] .hintbtn.call {
     gap: 2px;
     font-size: 15px;
   }
+}
+
+/* ================================================================ pages and dialogs ================================================================ */
+/* the page behind the menus: calm, with the arrows of the game as a faint pattern */
+.screen.solid,
+.soft-land .screen.solid,
+html[data-theme='light'].soft-land .screen.solid,
+html[data-theme='dark'].soft-land .screen.solid {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148' fill='none' stroke='%238fa2ff' stroke-opacity='.075' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 92V34m-15 17 15-17 15 17M16 104l8-9 8 9M70 118h54m-17-15 17 15-17 15M58 110l9 8-9 8M118 22v42m-14-15 14 16 14-16M110 12l8 9 8-9'/%3E%3C/svg%3E") 0 0 / 148px, linear-gradient(180deg, var(--v-bg1), var(--v-bg0) 70%);
+}
+html[data-theme='light']:not([data-style='pure']) .screen.solid.screen {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='148' fill='none' stroke='%23b9853a' stroke-opacity='.075' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 92V34m-15 17 15-17 15 17M16 104l8-9 8 9M70 118h54m-17-15 17 15-17 15M58 110l9 8-9 8M118 22v42m-14-15 14 16 14-16M110 12l8 9 8-9'/%3E%3C/svg%3E") 0 0 / 148px, linear-gradient(180deg, var(--v-bg1), var(--v-bg0) 70%);
+}
+.bar {
+  gap: 10px;
+  padding: calc(var(--sat, env(safe-area-inset-top, 0px)) + 10px) 14px 10px;
+}
+.bar h2 {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.bar .ibtn {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 17px;
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 4px 12px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* dialogs */
+.modal {
+  padding: 18px;
+  background: rgba(6, 9, 36, 0.62);
+}
+html[data-style='pure'] .modal {
+  background: rgba(2, 3, 8, 0.72);
+}
+.sheet {
+  width: min(100%, 390px);
+  padding: 26px 20px 22px;
+  border: 0;
+  border-radius: 32px;
+  background: linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+  box-shadow: 0 24px 60px rgba(4, 6, 28, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.16);
+}
+.sheet h2 {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.sheet p {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.lines {
+  font-size: 17px;
+  font-weight: 650;
+}
+.sheet .lines li.gain,
+html[data-theme='light'] .sheet .lines li.gain {
+  color: var(--v-gold2);
+  font-weight: 800;
+}
+.actions {
+  gap: 13px;
+  margin-top: 16px;
+}
+.mbtn {
+  min-height: 58px;
+  border: 0;
+  border-radius: 21px;
+  color: var(--v-text);
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+  box-shadow: 0 4px 0 var(--v-under), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+  font-size: 18px;
+  font-weight: 850;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.mbtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--v-under), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+}
+.mbtn.primary {
+  min-height: 62px;
+  color: var(--v-ink);
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1) 78%);
+  box-shadow: 0 5px 0 var(--v-lip), 0 12px 20px var(--v-shade), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  font-size: 20px;
+  font-weight: 900;
+}
+.mbtn.primary:active {
+  box-shadow: 0 2px 0 var(--v-lip), 0 5px 10px var(--v-shade), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+.mbtn.danger {
+  background: linear-gradient(180deg, #ff7385, #ee3350);
+  box-shadow: 0 5px 0 #a3142c, inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+.toast {
+  border: 0;
+  color: var(--v-text);
+  background: var(--v-sheet);
+  box-shadow: 0 8px 24px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.15);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* lists with switches */
+.settings,
+.daily {
+  gap: 16px;
+}
+.group,
+.daily-card,
+.cal {
+  border: 0;
+  border-radius: 24px;
+  background: var(--v-sheet);
+  box-shadow: 0 4px 14px var(--v-shade), inset 0 1.5px 0 rgba(255, 255, 255, 0.12);
+}
+.rowi {
+  min-height: 60px;
+  padding: 9px 18px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.sw {
+  width: 56px;
+  height: 33px;
+  border-radius: 17px;
+  background: rgba(130, 145, 215, 0.34);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.22);
+}
+html[data-theme='light'] .sw {
+  background: rgba(130, 90, 30, 0.22);
+}
+.sw::after {
+  top: 3.5px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+}
+.rowi input:checked + .sw {
+  background: linear-gradient(180deg, var(--v-gold1), var(--v-gold0));
+}
+.rowi input:checked + .sw::after {
+  transform: translateX(22px);
+}
+.seg {
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(8, 11, 40, 0.4);
+}
+html[data-theme='light']:not([data-style='pure']) .seg {
+  background: rgba(130, 90, 30, 0.14);
+}
+.seg button {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 12px;
+  color: var(--v-muted);
+  font-size: 15px;
+  font-weight: 800;
+}
+.seg button.on {
+  color: var(--v-ink);
+  background: linear-gradient(180deg, #ffffff, #e4e9ff);
+  box-shadow: 0 2px 6px var(--v-shade);
+}
+html[data-style='pure'] .seg button.on {
+  background: linear-gradient(180deg, #fbf6e8, #dcd3bd);
+}
+select {
+  min-height: 42px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--v-surface);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+/* levels */
+.tile {
+  border: 0;
+  border-radius: 19px;
+  color: var(--v-text);
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+  box-shadow: 0 4px 0 var(--v-under), inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
+  font-size: 20px;
+}
+.tile b {
+  font-weight: 850;
+}
+.tile.cur {
+  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1));
+  box-shadow: 0 4px 0 var(--v-lip), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+.tile.lock {
+  opacity: 0.42;
+  box-shadow: none;
+}
+.st svg {
+  width: 13px;
+  height: 13px;
+}
+.st i {
+  color: rgba(150, 165, 225, 0.34);
+}
+.st i.on {
+  color: var(--v-gold1);
+}
+.tile.cur .st i {
+  color: rgba(80, 45, 0, 0.3);
+}
+.tile.cur .st i.on {
+  color: #7a4500;
 }

@@ -19,7 +19,7 @@ def icon(n):
     for sub in ('', 'p/'):
         old = K.lin
         if sub: K.lin = lambda c: old(I.sober(c))
-        t = I.ICONS[n](); r = t.mesh(h=.012, dirs=40); K.lin = old; a = K.portrait(r, -18, 10, 384, .05); os.makedirs(f'{PICS}/i/{sub}', exist_ok=True); down(a, 192).save(f'{PICS}/i/{sub}{n}.webp', quality=90, method=6)
+        t = I.ICONS[n](); r = t.mesh(h=.012, dirs=40); K.lin = old; a = K.portrait(r, getattr(t, 'yaw', -18), 10, 384, .05); os.makedirs(f'{PICS}/i/{sub}', exist_ok=True); down(a, 192).save(f'{PICS}/i/{sub}{n}.webp', quality=90, method=6)
     return n
 if __name__ == '__main__':
     A = [a for a in sys.argv[1:] if not a.startswith('--')]; t = time.time()
