@@ -1,0 +1,8 @@
+./LIST.txt
+./fit.jpg
+./fit.json
+./folk.bin
+./pics/fox.webp
+./pics/t/fox.webp
+./toys/fox.bin
+./toys/part-toys0.json
