@@ -2824,10 +2824,19 @@ html[data-theme='light']:not([data-style='pure']) .du-chain i {
   background: rgba(130, 90, 30, 0.22);
 }
 .du-end {
+  --gold: #ffd15c; /* the veil behind it is dark by day too */
   color: #fff;
 }
 .du-end h2 {
   color: #ffd15c;
+}
+html[data-theme='light'] .dn-rank .du-got svg:not(.on),
+html[data-theme='light'] .du-card .du-got svg:not(.on) {
+  fill: rgba(130, 90, 30, 0.24);
+}
+html[data-theme='light'][data-style='pure'] .dn-rank .du-got svg:not(.on),
+html[data-theme='light'][data-style='pure'] .du-card .du-got svg:not(.on) {
+  fill: rgba(20, 24, 40, 0.18);
 }
 .du-stop button {
   background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
