@@ -2842,6 +2842,58 @@ html[data-theme='light']:not([data-style='pure']) .du-chain i {
   color: var(--v-gold2);
 }
 
+/* the end of a race: one gold button, the others side by side below it */
+.du-page.solo .du-hud {
+  height: calc(clamp(56px, 7.8vh, 68px) + var(--edge, 0px));
+}
+.du-acts {
+  flex-flow: row wrap;
+}
+.du-acts .du-btn {
+  flex: 1 1 128px;
+  min-width: 0;
+}
+.du-acts .du-btn.main {
+  flex: 1 0 100%;
+}
+.du-moods button {
+  border-radius: 17px;
+  background: linear-gradient(180deg, var(--v-surface), var(--v-surface2));
+  box-shadow: 0 3px 0 var(--v-under), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+}
+.du-ranks {
+  background: rgba(130, 145, 215, 0.22);
+}
+.du-end.tight {
+  justify-content: flex-start;
+  gap: 4px;
+  overflow-y: auto;
+}
+.du-end.tight h2 {
+  font-size: 23px;
+}
+.du-end.tight .du-ranks {
+  padding-block: 2px;
+}
+@media (max-height: 620px) {
+  .du-page.solo .du-hud {
+    height: calc(52px + var(--edge, 0px));
+  }
+  .du-pause {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+  }
+  .du-btn {
+    min-height: 46px;
+    font-size: 16px;
+  }
+  .du-btn.main {
+    min-height: 52px;
+    font-size: 18px;
+  }
+}
+
 /* ================================================================ the island ================================================================ */
 .is-b,
 .is-bar .is-b,

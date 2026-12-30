@@ -87,7 +87,7 @@ export class DuelStage {
     const feet = h * 0.9;
     const wide = this.keys[1] ? APART + 1.12 : 1.5;
     const shot = show.frame({ x: 0, y: 0, w, h }, -wide, wide, 1.2);
-    shot.px = Math.min(w / (2 * wide), (h * 0.8) / 2.2);
+    shot.px = Math.min(w / (2 * wide), Math.max(h * 0.5, Math.min(h * 0.8, h * 0.9 - 50)) / 2.12); // (5.0: on a low stage their heads stay below the two names)
     show.shot = shot;
     shot.y += feet - show.spotOf(0, -1, 0, shot)[1];
     if (!this.scene) return;

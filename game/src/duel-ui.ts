@@ -1069,6 +1069,9 @@ export class Arena {
     const row = el('div', 'du-acts');
     row.append(...card.buttons.map((b) => this.button(b)));
     c.append(row);
+    // 5.0: a low screen: everything a little closer, before the first line slips under the picture above
+    c.classList.remove('tight');
+    if (c.scrollHeight > c.clientHeight + 1) c.classList.add('tight');
   }
 
   /** A gesture appears above a toy (or above the name, where there is no toy). */
