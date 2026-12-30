@@ -46,6 +46,7 @@ uniform vec3 uFog[2];
 uniform float uRough;     // size of the fingerprints
 uniform vec4 uRoom;       // 4.0: a clearing: middle (x, z), radius (0: none), width of its rim
 uniform vec4 uBody;       // 5.0: a toy that moves (tall 0: none): how tall, sideways bend, roll, nod
+uniform vec4 uSight;      // 5.0: the toy the player steers (w 0: none): nothing may stand between it and the eye
 out vec3 vC;
 out vec3 vN;
 out vec3 vE;
@@ -111,6 +112,13 @@ void main() {
     }
     if (uRoom.z > 0.0) size *= smoothstep(uRoom.z, uRoom.z + uRoom.w, distance(at.xz, uRoom.xy)); // flowers make room for a box
     if (uDepth.z > 0.5 && uBody.x == 0.0) size *= smoothstep(1.0, 1.5, distance(at, uEye) / (0.35 + size)); // 5.0: a tree right before the eye steps aside
+    if (uSight.w > 0.0 && uBody.x == 0.0) { // 5.0: a tree between the eye and the toy crouches
+      vec3 way = uSight.xyz - uEye, to = at + vec3(0.0, 0.25 * size, 0.0) - uEye;
+      float long_ = length(way), along = dot(to, way) / long_, off = length(to - way * (along / long_)), was = size;
+      float stay = max(smoothstep(0.72 * size + 0.12, 0.72 * size + 0.62, off), smoothstep(long_ - 0.62, long_ - 0.12, along));
+      size *= mix(mix(1.0, 0.22, uSight.w), 1.0, stay);
+      at.y -= was - size; // it keeps its feet on the ground
+    }
     float c = cos(yaw), s = sin(yaw), up = q.y + 1.0;
     q.xz = vec2(q.x * c + q.z * s, q.z * c - q.x * s);
     n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
@@ -277,8 +285,10 @@ export class Land3D {
   /** 5.0: the map of an island, and what an island draws between the land and the glow (its sea, the toys on it). */
   map: LandMap | null = null;
   protected depth: [number, number] = [28, 0];
+  /** 5.0: the toy the player steers: x, y, z, and how much what stands before it makes way (0 to 1). */
+  sight: [number, number, number, number] = [0, 0, 0, 0];
   protected between(_view: Float32Array, _shift: [number, number], _eye: V3, _time: number, _night: number): void {}
-  protected crowd(_view: Float32Array, _shift: [number, number]): void {}
+  protected crowd(_view: Float32Array, _shift: [number, number], _eye: V3): void {}
   protected readonly gl: WebGL2RenderingContext;
   protected program: WebGLProgram | null = null;
   protected U: Uniforms = {};
@@ -668,6 +678,7 @@ export class Land3D {
     gl.uniform1f(U.uCalm, this.calm);
     gl.uniform4fv(U.uRoom, this.room);
     gl.uniform4f(U.uBody, 0, 0, 0, 0); // 5.0
+    gl.uniform4fv(U.uSight, this.sight);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
@@ -698,7 +709,7 @@ export class Land3D {
     if (info.round) { // 5.0: the toys of the island, with the same light
       gl.uniform1i(U.uMode, 1);
       gl.uniform4f(U.uMove, 0, 0, 0, 0);
-      this.crowd(view, shift);
+      this.crowd(view, shift, eye);
     }
     for (const p of this.parts) if (p.mode === 0) pass(p);
     gl.depthMask(false);

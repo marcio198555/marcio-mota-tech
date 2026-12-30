@@ -21,14 +21,23 @@ def cork():
 def crate():
     t = Toy('crate'); t.lump('dune', box((0, -.42, 0), (.56, .56, .56), .07), rough=.006); [t.lump('tan', box((sx * .47, -.42, .57), (.085, .55, .03), .025), box((sx * .47, -.42, -.57), (.085, .55, .03), .025), rough=.004) for sx in (1, -1)]; [t.lump('tan', box((0, -.42 + sy * .47, s * .57), (.55, .085, .03), .025), rough=.004) for sy in (1, -1) for s in (1, -1)]
     [t.lump('tan', box((s * .57, -.42 + sy * .47, 0), (.03, .085, .55), .025), rough=.004) for sy in (1, -1) for s in (1, -1)]; return t
-def kart():
+def kart(c='red', d='white'):
     """A little racing car without a driver: whoever wants sits down in the middle. It looks at the player."""
-    t = Toy('kart'); t.lump('red', box((0, -.60, .10), (.44, .15, .86), .13), ell((0, -.52, .86), (.36, .20, .34)), k=.12, rough=.005, paint=[('white', [box((0, -.4, .7), (.10, .4, .8), .02)], .02)]); t.lump('red', both(box((.52, -.60, -.05), (.13, .16, .46), .10)), k=.08, rough=.005); t.lump('ink', ell((0, -.44, -.18), (.40, .20, .42)), rough=.003, solid=False)
+    t = Toy('kart'); t.lump(c, box((0, -.60, .10), (.44, .15, .86), .13), ell((0, -.52, .86), (.36, .20, .34)), k=.12, rough=.005, paint=[(d, [box((0, -.4, .7), (.10, .4, .8), .02)], .02)]); t.lump(c, both(box((.52, -.60, -.05), (.13, .16, .46), .10)), k=.08, rough=.005); t.lump('ink', ell((0, -.44, -.18), (.40, .20, .42)), rough=.003, solid=False)
     for x, z, r, w in ((.66, .62, .25, .13), (.70, -.62, .32, .16)):
         for s in (1, -1): t.lump('ink', cyl((s * x, -1 + r, z), r, w, .07, (0, 0, 90)), rough=.003); t.lump('gold', cyl((s * (x + w * .72), -1 + r, z), r * .5, w * .45, .03, (0, 0, 90)), rough=.002)
-    t.lump('white', box((0, -.02, -.98), (.66, .035, .17), .03), rough=0); t.lump('red', both(box((.62, -.10, -.98), (.035, .15, .20), .03), cap((.30, -.45, -.86), (.30, -.05, -.98), .045)), rough=0); t.lump('steel', both(cyl((.24, -.56, -.92), .085, .14, .03, (90, 0, 0))), mat='metal', rough=0); t.lump('lemon', both(ell((.22, -.50, 1.14), (.085, .075, .04))), mat='light', rough=0); return t
+    t.lump(d, box((0, -.02, -.98), (.66, .035, .17), .03), rough=0); t.lump(c, both(box((.62, -.10, -.98), (.035, .15, .20), .03), cap((.30, -.45, -.86), (.30, -.05, -.98), .045)), rough=0); t.lump('steel', both(cyl((.24, -.56, -.92), .085, .14, .03, (90, 0, 0))), mat='metal', rough=0); t.lump('lemon', both(ell((.22, -.50, 1.14), (.085, .075, .04))), mat='light', rough=0); return t
+def sign_(c, turn):
+    """A big arrow that stands across the road, seen by the one who drives towards it. Its middle is at y = -1: there it turns. turn: quarter turns to the right (0: up)."""
+    t = Toy('way'); a = math.radians(-90 * turn); R = lambda P: [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in P]; A = [(-.30, -.88), (.30, -.88), (.30, -.02), (.80, -.02), (0, .92), (-.80, -.02), (-.30, -.02)]; W = [(-.43, -1.02), (.43, -1.02), (.43, -.16), (1.08, -.16), (0, 1.13), (-1.08, -.16), (-.43, -.16)]
+    t.lump('white', ext((0, -1, 0), R(W), .085, .075), rough=.003); t.lump(c, ext((0, -1, 0), R(A), .20, .11), rough=.004, k=.04); return t
+def pile():
+    """A striped pole that carries the road."""
+    t = Toy('pile'); t.lump('white', cap((0, -1, 0), (0, .96, 0), .085, .075), rough=0, paint=[('coral', [box((0, y, 0), (.3, .09, .3), .01) for y in (-.72, -.32, .08, .48, .88)], .02)]); t.lump('white', cyl((0, .95, 0), .15, .05, .03), rough=0); return t
 def arch():
     """The gate over the start: two pillars and a beam with arrows on it."""
     t = Toy('arch'); [t.lump('white', box((s * .92, -.30, 0), (.075, .70, .075), .05), rough=.004, paint=[('coral', [box((s * .92, y, 0), (.2, .09, .2), .01) for y in (-.86, -.5, -.14, .22)], .02)]) for s in (1, -1)]
     t.lump('royal', box((0, .52, 0), (1.04, .19, .10), .09), rough=.005); [t.lump('yellow', ext((x, .52, s * .10), [(-.17, .055), (.02, .055), (.02, .125), (.19, 0), (.02, -.125), (.02, -.055), (-.17, -.055)], .02, .012), rough=0) for x in (-.62, 0, .62) for s in (1, -1)]; [t.lump('gold', ball((s * .92, .80, 0), .10), rough=0, mat='gloss') for s in (1, -1)]; return t
-PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, kart=kart, arch=arch)
+PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, arch=arch, pile=pile,
+    kart0=lambda: kart('red', 'white'), kart1=lambda: kart('blue', 'white'), kart2=lambda: kart('green', 'yellow'), kart3=lambda: kart('yellow', 'orange'),
+    way0=lambda: sign_('#22C55E', 0), way1=lambda: sign_('#2E9BFF', 1), way2=lambda: sign_('#F43F5E', 2), way3=lambda: sign_('#2E9BFF', 3), gold0=lambda: sign_('#FFB800', 0), gold1=lambda: sign_('#FFB800', 1), gold2=lambda: sign_('#FFB800', 2), gold3=lambda: sign_('#FFB800', 3))

@@ -129,6 +129,11 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'raft.record': 'New record!',
     'raft.best': 'Best: {t}',
     'raft.next': 'Next raft',
+    'seek.name': 'Hide and seek',
+    'seek.how': 'Five toys are hiding. Walk with your thumb, or touch the place to go to',
+    'seek.found': 'Found! {n} of 5',
+    'seek.all': 'All five found!',
+    'seek.next': 'Hide again',
     'trophy.isle': '{n} toys on your island',
   },
   fr: {
@@ -259,6 +264,11 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'raft.record': 'Nouveau record !',
     'raft.best': 'Record : {t}',
     'raft.next': 'Radeau suivant',
+    'seek.name': 'Cache-cache',
+    'seek.how': 'Cinq jouets se cachent. Avance avec le pouce, ou touche l’endroit où aller',
+    'seek.found': 'Trouvé ! {n} sur 5',
+    'seek.all': 'Tous les cinq trouvés !',
+    'seek.next': 'Encore une partie',
     'trophy.isle': '{n} jouets sur ton île',
   },
 };

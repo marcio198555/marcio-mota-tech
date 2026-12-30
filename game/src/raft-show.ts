@@ -30,9 +30,9 @@ export class Splashes {
   constructor(private readonly level: number) {}
 
   /** `power` 0.4: a toy steps into the water, 1: a big arrow dives. */
-  add(x: number, z: number, now: number, power = 1, calm = false): void {
-    this.rings.push({ x, y: this.level, z, t: now, wide: 0.8 + 0.9 * power });
-    if (power > 0.6) this.rings.push({ x, y: this.level, z, t: now + 0.16, wide: 0.6 + 0.6 * power });
+  add(x: number, z: number, now: number, power = 1, calm = false, level = this.level): void {
+    this.rings.push({ x, y: level, z, t: now, wide: 0.8 + 0.9 * power });
+    if (power > 0.6) this.rings.push({ x, y: level, z, t: now + 0.16, wide: 0.6 + 0.6 * power });
     if (calm) return;
     const white = [0.92, 0.98, 1];
     const blue = [0.30, 0.72, 0.95];
@@ -42,7 +42,7 @@ export class Splashes {
       const out = 0.35 + 1.1 * Math.random();
       const up = (2.0 + 2.6 * Math.random()) * (0.65 + 0.45 * power);
       const k = Math.random();
-      this.list.push(x + 0.12 * Math.sin(a), this.level + 0.02, z + 0.12 * Math.cos(a), now + 0.03 * Math.random(), Math.sin(a) * out * power, up, Math.cos(a) * out * power, (0.028 + 0.05 * Math.random() ** 2) * (0.7 + 0.4 * power), ...white.map((w, e) => w * k + blue[e] * (1 - k)), Math.random());
+      this.list.push(x + 0.12 * Math.sin(a), level + 0.02, z + 0.12 * Math.cos(a), now + 0.03 * Math.random(), Math.sin(a) * out * power, up, Math.cos(a) * out * power, (0.028 + 0.05 * Math.random() ** 2) * (0.7 + 0.4 * power), ...white.map((w, e) => w * k + blue[e] * (1 - k)), Math.random());
     }
     if (this.list.length > 12 * 420) this.list.splice(0, this.list.length - 12 * 420);
     this.fresh = true;

@@ -327,6 +327,8 @@ export interface Figure {
   px: number;
   /** A ring on the ground: 1 = it can stand here, 2 = it cannot. */
   mark?: number;
+  /** A game leads it: it is always drawn, also right before the eye. */
+  lead?: boolean;
   /** In the water: height of its surface (rings of foam around it), and how wide it is there. */
   wet?: number;
   girth?: number;
@@ -364,6 +366,8 @@ export class Island3D extends Land3D {
   shades: number[] = [];
   /** Rings that run over the water: place, how far they are (0 to 1), width. */
   ripples: { x: number; y: number; z: number; u: number; wide: number }[] = [];
+  /** Coloured rings on the ground: how far they are (0 to 1), how strong, their width. */
+  auras: { x: number; y: number; z: number; wide: number; u: number; k: number; color: number[]; slope: [number, number] }[] = [];
   /** Height of the picture in pixels (for the choice of the copies). */
   tall = 800;
   /** Turn of the light of the lighthouse (radians); it shines by night. */
@@ -744,6 +748,10 @@ export class Island3D extends Land3D {
       S.data.set([f.x, f.y - f.size - f.up + 0.03, f.z, ph * 10 + 1, w, 0, 0, w, f.slope[0], f.slope[1]], 0);
       this.circles(view, shift, f.mark === 1 ? [0.45, 1, 0.55] : [1, 0.32, 0.32], 1);
     }
+    for (const a of this.auras) { // 5.0
+      S.data.set([a.x, a.y, a.z, Math.floor(a.u * 99) * 10 + a.k, a.wide, 0, 0, a.wide, a.slope[0], a.slope[1]], 0);
+      this.circles(view, shift, a.color, 1);
+    }
   }
 
   // ---- the lighthouse -----------------------------------------------------------------
@@ -947,7 +955,23 @@ export class Island3D extends Land3D {
     gl.vertexAttrib4f(11, 0.4 * L[6] + 0.4 * b, 0.4 * L[7] + 0.4 * b, 0.4 * L[8] + 0.4 * b, 0);
   }
 
-  protected override crowd(view: Float32Array, shift: [number, number]): void {
+  /** Whoever comes between the eye and the toy of the player gets small for a moment. */
+  private aside(f: Figure, eye: V3): number {
+    const S = this.sight;
+    const [wx, wy, wz] = [S[0] - eye[0], S[1] - eye[1], S[2] - eye[2]];
+    const [tx, ty, tz] = [f.x - eye[0], f.y - eye[1], f.z - eye[2]];
+    const long = Math.hypot(wx, wy, wz);
+    const along = (tx * wx + ty * wy + tz * wz) / long;
+    if (along > long - 0.5 || along < -f.size * 2) return 1;
+    const q = Math.max(0, along) / long;
+    const off = Math.hypot(tx - wx * q, ty - wy * q, tz - wz * q);
+    const u = Math.max(0, Math.min(1, (off - f.size * 0.9 - 0.15) / 0.55));
+    // right before the eye everything is big
+    const near = Math.max(0, Math.min(1, (Math.hypot(tx, ty, tz) - f.size * 1.6 - 0.8) / 1.2));
+    return 1 - S[3] * (1 - Math.min(u * u * (3 - 2 * u), along < 2.6 ? near : 1));
+  }
+
+  protected override crowd(view: Float32Array, shift: [number, number], eye: V3): void {
     const { gl, U } = this;
     const F = this.folkStats;
     F.triangles = F.shown = 0;
@@ -966,8 +990,10 @@ export class Island3D extends Land3D {
       if (Math.abs(c) > w + r * (wide + 1) || Math.abs(d) > w + r * (high + 1)) continue;
       f.px = (f.size * high * this.tall) / (2 * w);
       if (!f.on) continue;
+      const k = this.sight[3] && !f.lead ? this.aside(f, eye) : 1;
+      if (k < 0.05) continue;
       const p = f.px > FINE ? mesh.fine : mesh.plain;
-      this.one(p, f.x, f.y, f.z, f.size, f.yaw, f.light);
+      this.one(p, f.x, f.y - f.size * (1 - k), f.z, f.size * k, f.yaw, f.light);
       gl.uniform4f(U.uBody, Math.max(0.2, f.squash), f.bend, f.roll, f.nod);
       gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, 0);
       this.stats.calls++;

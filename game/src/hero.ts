@@ -129,9 +129,24 @@ export class Hero {
       this.yaw += turn * (1 - Math.exp(-dt * 14));
       this.lean += (clamp(-turn * 0.32, -0.2, 0.2) - this.lean) * (1 - Math.exp(-dt * 9));
     } else this.lean *= Math.exp(-dt * 9);
+    const [x0, z0] = [this.x, this.z];
     this.x += this.vx * dt;
     this.z += this.vz * dt;
     this.place.push?.(this, this.size * 0.82);
+    if (this.steep()) {
+      // a step: it hops up by itself; a wall: along it, or not at all
+      const up = (this.place.floor(this.x, this.z) ?? 0) - this.y;
+      if (this.state === 'ground' && up < 0.75 && Math.hypot(wx, wz) > 0.8) this.jump(up + 0.28);
+      const z1 = this.z;
+      this.z = z0;
+      if (this.steep()) {
+        this.x = x0;
+        this.z = z1;
+        if (this.steep()) this.z = z0;
+      }
+      if (this.x === x0) this.vx *= 0.2;
+      if (this.z === z0) this.vz *= 0.2;
+    }
     this.wish -= dt;
     this.grace -= dt;
     const here = this.place.floor(this.x, this.z);
@@ -185,6 +200,13 @@ export class Hero {
 
   /** Height of the water. */
   level = -1.42;
+  /** So high it walks up without a jump. */
+  climb = 0.34;
+
+  private steep(): boolean {
+    const f = this.place.floor(this.x, this.z);
+    return f !== null && f > this.y + (this.state === 'air' ? 0.22 : this.climb);
+  }
 
   /** Small hops, longer and quicker the faster it goes. */
   private gait(dt: number): void {

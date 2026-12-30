@@ -89,7 +89,7 @@ const smooth = (a: number, b: number, v: number) => {
 /** The shorter way from one direction to another. */
 const turnTo = (from: number, to: number) => ((to - from + Math.PI) % TAU + TAU) % TAU - Math.PI;
 
-type Doing = 'stay' | 'go' | 'sleep' | 'dance' | 'held' | 'fall';
+type Doing = 'stay' | 'go' | 'sleep' | 'dance' | 'held' | 'fall' | 'game';
 
 export interface Dweller extends Figure {
   part: Part;
@@ -327,6 +327,66 @@ export class IslandLife {
     d.left = 4 + this.rnd() * 6;
   }
 
+  /** A game moves this toy: where it is now, how high over the ground, where it looks. `ground`: what it stands on, if that is not the bare ground. */
+  guide(d: Dweller, x: number, z: number, lift: number, yaw: number, squash = 1, roll = 0, ground: number | null = null): void {
+    d.doing = 'game';
+    d.lead = true;
+    d.friend = null;
+    d.hop = -1;
+    d.x = x;
+    d.z = z;
+    d.yaw = d.want = yaw;
+    d.squash = squash;
+    d.roll = roll;
+    d.nod = d.bend = 0;
+    d.wet = undefined;
+    const g = ground ?? this.floor(x, z);
+    d.up = lift;
+    d.y = g + d.size + lift;
+    const e = 0.16;
+    d.slope = ground === null ? [clamp((this.ground(x + e, z) - this.ground(x - e, z)) / (2 * e), -1, 1), clamp((this.ground(x, z + e) - this.ground(x, z - e)) / (2 * e), -1, 1)] : [0, 0];
+    d.shade = 1;
+    this.lightAt(x, z, d.light);
+    if (Math.hypot(x, z) > this.map.half * 0.98) d.light[0] = d.light[1] = d.light[2] = 1;
+  }
+
+  /** The game lets it go: it goes on with its own life. */
+  letGo(d: Dweller): void {
+    if (d.doing !== 'game') return;
+    d.doing = 'stay';
+    d.lead = false;
+    d.left = 1 + this.rnd() * 2;
+    d.size = d.part.size;
+    d.on = 1;
+    if (d.part.role === 'road') d.way = this.road.near(d.x, d.z);
+    if (d.part.role === 'rails') d.way = this.rails.near(d.x, d.z);
+  }
+
+  /** Whoever stands in the way of a running toy hops aside. True: somebody did. */
+  makeWay(x: number, z: number, vx: number, vz: number, not: Dweller | null = null): Dweller | null {
+    const v = Math.hypot(vx, vz);
+    if (v < 0.5) return null;
+    for (const d of this.all) {
+      if (d === not || (d.part.role !== 'walk' && d.part.role !== 'beach') || d.doing === 'game' || d.doing === 'held' || d.doing === 'fall' || d.doing === 'dance') continue;
+      const [dx, dz] = [d.x - x, d.z - z];
+      if (Math.hypot(dx, dz) > 0.62 || (d.doing === 'go' && d.step > 0 && d.step < 2)) continue;
+      const side = dx * vz - dz * vx > 0 ? 1 : -1;
+      for (const s of [side, -side]) {
+        const to: [number, number] = [d.x + (s * vz * 0.75 + vx * 0.25) / v, d.z + (-s * vx * 0.75 + vz * 0.25) / v];
+        if (this.kind(to[0], to[1]) !== 1) continue;
+        this.wake(d);
+        d.friend = null;
+        d.from = [d.x, d.z];
+        d.to = to;
+        d.step = 0.001;
+        d.doing = 'go';
+        d.want = d.yaw;
+        return d;
+      }
+    }
+    return null;
+  }
+
   /** Looks at a place, for a moment. */
   lookAt(d: Dweller, x: number, z: number, secs = 3): void {
     d.want = Math.atan2(x - d.x, z - d.z);
@@ -458,7 +518,7 @@ export class IslandLife {
         d.spin = 0;
       }
     }
-    if (d.doing === 'held') return;
+    if (d.doing === 'held' || d.doing === 'game') return;
     if (d.doing === 'fall') {
       d.fall += dt * 9;
       d.drop -= d.fall * dt;
@@ -563,6 +623,7 @@ export class IslandLife {
 
   /** Where everybody is now, and how it holds itself. */
   private place(d: Dweller, dt: number): void {
+    if (d.doing === 'game') return;
     const t = this.time + d.seed;
     const P = d.part;
     const calm = this.calm;
