@@ -99,16 +99,31 @@ def main():
 
         # ---- Blitz: entry ----------------------------------------------------------------------
         print('Blitz')
-        ev("__g.store.data.level = 5; __g.showHome()")  # 2.1: a new player sees the locked card from level 4
+        # 5.0: in the family style Blitz is one of the challenges (the tile a-fans, shown once it is open); the plain
+        # style still has its own tile on the home screen, with a padlock before level 6.
+        def blitz_card():
+            page.click('#a-fans')
+            page.wait_for_timeout(300)
+
+        ev("__g.store.data.level = 5; __g.showHome()")
         page.wait_for_timeout(200)
-        check(page.is_visible('#a-rush') and 'Level 6' in page.inner_text('#a-rush'), 'home shows Blitz, locked before level 6')
+        blitz_card()
+        check(page.query_selector('#scr-fans [data-go="blitz"]') is None, 'before level 6 the challenges have no Blitz')
+        ev("__g.store.data.settings.style = 'pure'; __g.showHome()")
+        page.wait_for_timeout(200)
+        check(page.is_visible('#a-rush') and page.is_visible('#a-rush .h5-mark.shut'), 'plain style: home shows Blitz, locked before level 6')
         page.locator('#a-rush').click(force=True)
         page.wait_for_timeout(200)
         check(ev("__g.ui.current") == 'home' and 'level 6' in page.inner_text('#toast'), 'a locked Blitz says when it opens')
         ev("__g.store.data.level = 12; __g.store.data.wins = 11; __g.showHome()")
         page.wait_for_timeout(200)
-        check('Blitz' in page.inner_text('#a-rush') and '60 seconds' in page.inner_text('#a-rush'), 'Blitz is open from level 6')
-        page.click('#a-rush')
+        check(page.is_visible('#a-rush') and page.query_selector('#a-rush .h5-mark.shut') is None, 'plain style: Blitz is open from level 6')
+        ev("__g.store.data.settings.style = 'family'; __g.showHome()")
+        page.wait_for_timeout(200)
+        blitz_card()
+        card = page.inner_text('#scr-fans [data-go="blitz"]')
+        check('Blitz' in card and '60 seconds' in card, 'family style: Blitz is one of the challenges from level 6')
+        page.click('#scr-fans [data-go="blitz"]')
         page.wait_for_timeout(300)
         check(page.is_visible('#rush-count') and page.inner_text('#rush-count').strip() in ('3', '2'), '3-2-1 countdown first')
         check(ev("document.getElementById('board').style.opacity") == '0' and ev("!__g.view.interactive"), 'no board in play during the countdown')
@@ -131,7 +146,7 @@ def main():
         page.wait_for_timeout(200)
         sc = ev("__g.play.rush.score")
         check(ev("__g.play.rush.boards") == 1 and sc > 0, f'clearing a board scores points ({sc}) and counts it')
-        check(page.inner_text('#h-name').strip() == f'⚡ {sc}', 'the score shows in the top bar')
+        check(page.inner_text('#h-name').strip() == str(sc) and page.is_visible('#h-name img[src$="/blitz.webp"]'), 'the score shows in the top bar')
         check(ev("__g.play.rush.index") == 1 and ev("__g.play.level.w") >= 5 and ev("__g.play.board.remaining") > 0, 'the next board slid in')
         check(ev("__g.view.slideT0 > 0") or ev("document.documentElement.dataset.calm === '1'"), 'it slides (not in calm mode)')
         page.wait_for_timeout(400)
@@ -180,7 +195,10 @@ def main():
         check('Record: 54' in txt and 'New record' not in txt, 'a run below the record shows the record')
         page.locator('#sheet .mbtn').nth(2).click()
         page.wait_for_timeout(300)
-        check(ev("__g.ui.current") == 'home' and 'Best 54' in page.inner_text('#a-rush'), 'home shows the record on the Blitz card')
+        check(ev("__g.ui.current") == 'home', 'Home goes home')
+        blitz_card()
+        check(page.inner_text('#scr-fans [data-go="blitz"] em').strip() == '54', 'the Blitz card shows the record')
+        ev("__g.showHome()")
         check(not ev("document.documentElement.querySelector('.rushing')") and ev("__g.rushTimer") == 0, 'leaving Blitz stops the clock and clears its bar')
         ev("__g.begin('level', 12, 0)")
         page.wait_for_timeout(300)
@@ -232,6 +250,10 @@ def main():
         page.wait_for_timeout(500)
         ev("__g.view.zoomAt(200, 400, 2.2)")
         check(ev("__g.view.zoomed") and page.is_visible('#b-fit'), 'zoomed in: the fit button shows')
+        # 5.0: on a board where nothing has happened there is nothing to start again, and no button for it
+        check(not ev("getComputedStyle(document.querySelector('#b-restart')).opacity > 0.5"), 'a fresh board offers no restart')
+        ev("__g.tap(__g.play.board.bestHint())")
+        page.wait_for_timeout(600)
         z = ev("__g.view.zoom")
         page.click('#b-restart')
         page.wait_for_timeout(300)
@@ -255,7 +277,9 @@ def main():
             classes.append(ev("document.getElementById('h-note').className"))
         check(any('c1' in c for c in classes) and any('c2' in c and 'big' in c for c in classes), 'combo note escalates at ×5 (colour and size)')
         col = ev("""(() => { const el = document.getElementById('h-note'); const s = getComputedStyle(el); return [s.color, s.backgroundColor]; })()""")
-        check('255, 255, 255' in col[1] or 'rgba(255, 255, 255' in col[1], f'the note sits on a light pill in the day theme ({col[1]})')
+        light = [int(v) for v in col[1].split('(')[1].split(')')[0].split(',')[:3]]  # 5.0: a cream pill
+        ink = [int(v) for v in col[0].split('(')[1].split(')')[0].split(',')[:3]]
+        check(min(light) >= 230 and sum(ink) < 450, f'the note sits on a light pill in the day theme, in dark ink ({col})')
         ev("__g.change({ theme: 'dark' })")
         page.wait_for_timeout(1500)
         close_modal()
@@ -336,7 +360,7 @@ def main():
         page.reload()
         page.wait_for_timeout(600)
         check(ev("__g.store.data.level") == 80 and ev("__g.store.data.stats.arrows") == 900 and ev("__g.store.data.rush.runs") == 0, 'a 2.0.0 save loads: progress kept')
-        check(page.is_visible('#a-rush') and page.is_visible('#a-missions'), 'home shows Blitz and missions side by side')
+        check(page.is_visible('#a-fans') and page.is_visible('#a-missions'), 'home shows the challenges (with Blitz) and missions')
 
         check(not errors, 'no console errors' + (': ' + '; '.join(errors[:3]) if errors else ''))
         browser.close()
