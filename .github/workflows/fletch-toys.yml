@@ -1,0 +1,74 @@
+name: fletch-toys
+# Bakes the toys of the game (tools/toys/export.py), their portraits and signs (portraits.py), the light copies for the island (tools/lands/folk.py) and
+# the place of every painted picture on its toy (fit.py) on many machines. The files go to the branch "fletch-toys-<run number>".
+# tools/toys/todo.json: which toys; empty = all.
+on:
+  push:
+    branches: [fletch-toys]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          pip install -q numpy opencv-python-headless
+          (cd tools/toys && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC sdf.c -o libsdf.so -lm)
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys, glob, importlib, os
+          sys.path.insert(0, 'tools/toys'); T = {}
+          for f in sorted(glob.glob('tools/toys/t_*.py')): T.update(importlib.import_module(os.path.basename(f)[:-3]).TOYS)
+          import icons
+          t = json.load(open('tools/toys/todo.json')); toys = t.get('toys') or list(T); signs = t.get('signs') if 'signs' in t else list(icons.ICONS); n = 4 if len(toys) > 16 else 2 if len(toys) > 8 else 1
+          J = [dict(kind='toys', what=' '.join(toys[i:i + n]), id=f'toys{i}') for i in range(0, len(toys), n)] if toys != ['none'] else []
+          J += [dict(kind='signs', what=' '.join(signs[i:i + 12]), id=f'signs{i}') for i in range(0, len(signs), 12)]
+          J += [dict(kind=k, what='all', id=k) for k in t.get('also', [])]; print('jobs=' + json.dumps(J))
+          PY
+  bake:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Tools
+        run: |
+          pip install -q numpy opencv-python-headless pillow
+          cd tools/toys && npm ci --silent && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC sdf.c -o libsdf.so -lm
+      - name: Bake
+        run: |
+          mkdir -p send/toys send/pics/t send/pics/i/p; cp -r game/assets/pics /tmp/pics0; K=${{ matrix.job.kind }}; W="${{ matrix.job.what }}"
+          case $K in
+            toys) python3 tools/toys/export.py $W --out "$PWD/send/toys" && mv send/toys/toys.json "send/toys/part-${{ matrix.job.id }}.json" && python3 tools/toys/portraits.py $W && for n in $W; do cp game/assets/pics/$n.webp send/pics/; cp game/assets/pics/t/$n.webp send/pics/t/; done ;;
+            signs) python3 tools/toys/portraits.py --icons $W && for n in $W; do cp game/assets/pics/i/$n.webp send/pics/i/; cp game/assets/pics/i/p/$n.webp send/pics/i/p/; done ;;
+            folk) (cd tools/lands && python3 folk.py --out "$GITHUB_WORKSPACE/send") ;;
+            fit) python3 tools/toys/fit.py --sheet send/fit.jpg && cp game/assets/toys/fit.json send/ ;;
+          esac
+          find send -type f | head -40
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.job.id }}", path: send, retention-days: 2, compression-level: 0 }
+  collect:
+    needs: bake
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - name: Send
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p send; for d in got/*/; do cp -r "$d". send/; done
+          cd send && find . -type f | sort > LIST.txt && wc -l LIST.txt
+          git init -q -b "fletch-toys-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "Toys, run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD

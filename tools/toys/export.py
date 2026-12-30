@@ -115,4 +115,4 @@ if __name__ == '__main__':
     J = OUT + '/toys.json'; info = json.load(open(J)) if os.path.exists(J) else {}
     for n in A or list(T):
         if '--new' in sys.argv and n in info and os.path.exists(f'{OUT}/{n}.bin'): continue
-        info[n] = export(n, T[n]()); json.dump({k: info[k] for k in sorted(info)}, open(J + '.new', 'w'), separators=(',', ':')); os.replace(J + '.new', J)
+        toy = T[n](); info[n] = export(n, toy.turned()); info[n].update({'turn': toy.turn} if toy.turn else {}); json.dump({k: info[k] for k in sorted(info)}, open(J + '.new', 'w'), separators=(',', ':')); os.replace(J + '.new', J)

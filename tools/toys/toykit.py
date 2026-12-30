@@ -8,6 +8,8 @@ F = ctypes.c_float; PT = ctypes.c_void_p
 PAL = dict(ink='#2A304E', slate='#646F92', steel='#8E9ABA', cool='#B3BFDA', pale='#D8E1F2', white='#FFFFFF', wine='#B3203C', red='#EE3E42', coral='#FF7F72', rust='#DE5B1C', orange='#FF8629', amber='#FFB04A',
   gold='#F2A51C', yellow='#FFCD38', lemon='#FFEC9C', cream='#FFF3D9', sand='#F4D3A0', dune='#D6A56C', tan='#C08350', brown='#9A5C38', cocoa='#693C2C', lime='#B5E352', green='#62C746', leaf='#2F9A45', forest='#1E6E45',
   aqua='#7EF0DC', teal='#27B3A6', ice='#CDEFFF', sky='#79CCFF', blue='#3194F2', royal='#2263C8', navy='#2B4587', blush='#FFD0DC', pink='#FF9DC2', hot='#EE4F97', plum='#B32B73', lilac='#D3BDFF', violet='#9C6EF3', grape='#6B42C6', bead='#14182C')
+# who is shown at an angle (degrees): from the front nobody would know them
+TURN = dict(fish=-46, dolphin=-42, whale=-30, plane=-36, bus=30, train=-30, tractor=-30, car=24)
 # the glow in the eyes of every toy
 IRIS = dict(fox='#E08A1E', panda='#5B8DEF', penguin='#3FA7E8', lion='#C9781C', rabbit='#C45BB8', koala='#6FA04A', owl='#E0901A', catface='#58B04A', dogface='#A8642A', teddy='#B06A28', unicorn='#8A6BFF', octopus='#C86BFF', whale='#46C4FF', dolphin='#3FD0E8', bee='#C98A1E',
   heart='#FF6B8A', ghost='#7C8CFF', shell='#E86BB0', snowman='#4FA8E8', apple='#D0522E', strawberry='#D0522E', cherries='#D0522E', avocado='#6E9A2E', gem='#46C4FF', gift='#46C4FF', ufo='#46D08A', castle='#6B8CFF', house='#C9781C', santa='#4FA8E8', tree='#58B04A', rocket='#5B8DEF', plane='#4FA8E8')
@@ -56,7 +58,7 @@ def pack(prims, k=.1):
 def ev(ops, P, v, amp=0, fr=1):
     v = np.ascontiguousarray(v, 'f4'); out = np.empty(len(v), 'f4'); L.eval(ops.ctypes.data_as(PT), len(ops), P.ctypes.data_as(PT), F(amp), F(fr), v.ctypes.data_as(PT), len(v), out.ctypes.data_as(PT)); return out
 class Toy:
-    def __init__(s, name, ground=-1.0): s.name, s.lumps, s.bones, s.ground, s.up, s.iris = name, [], {'body': (0, -1, 0)}, ground, {}, IRIS.get(name, '#A8642A')
+    def __init__(s, name, ground=-1.0): s.name, s.lumps, s.bones, s.ground, s.up, s.iris, s.turn = name, [], {'body': (0, -1, 0)}, ground, {}, IRIS.get(name, '#A8642A'), TURN.get(name, 0)
     def bone(s, name, pivot, on='body'): s.bones[name] = pivot; s.up[name] = on if on in s.bones else 'body'; return name
     def lump(s, color, *prims, k=.1, bone='body', mat='clay', rough=.007, freq=5, paint=(), solid=True):
         """paint: (color, [prims], softness) lays a second colour where those shapes cover the lump. solid=False: other parts are not placed on it."""
@@ -66,13 +68,14 @@ class Toy:
         z = np.linspace(1.6, -1.6, 801) * side; v = np.stack([np.full(801, x), np.full(801, y), z], 1); d = np.min([ev(l['ops'], l['P'], v) for l in s.lumps if l['solid']], 0); i = np.argmax(d < 0)
         if d[i] >= 0: raise ValueError(f'{s.name}: nothing at {x},{y}')
         q = v[i]; e = np.eye(3) * .01; f = lambda w: np.min([ev(l['ops'], l['P'], w) for l in s.lumps if l['solid']], 0); g = f(q + e) - f(q - e); g /= np.linalg.norm(g) + 1e-9; return q + g * lift, g
-    def eye(s, x, y, r=.085, tall=1.22, color='bead', bone='head', name='eye', white=0, look=(0, 0), face=.55, iris=None, lid=0, mood=0, skin=None, big=1.3):
+    def eye(s, x, y, r=.085, tall=1.22, color='bead', bone='head', name='eye', white=0, look=(0, 0), face=.55, iris=None, lid=0, mood=0, skin=None, big=1.3, wink=0, out=0):
         """A glass bead with a coloured glow in its lower half and two lights; white > 0 puts a white disc behind it. Both sides when x > 0.
         lid: how much of the eye a lid of clay covers (0..0.6); mood: the slant of the lid in degrees (+ kind or sad, - sly or cross)."""
         r = r * big; iris = iris or s.iris
         for sx in ((1, -1) if x > 0 else (1,)):
-            q, g = s.onto(sx * x, y); f = g * (1 - face) + np.array([0, 0, 1]) * face; f /= np.linalg.norm(f); yaw, pit = math.degrees(math.atan2(f[0], f[2])), math.degrees(-math.asin(f[1])); R = rotm((0, yaw, 0)) @ rotm((pit, 0, 0)); b = s.bone(f'{name}{"L" if sx > 0 else "R"}', tuple(q), bone) if x > 0 else s.bone(name, tuple(q), bone)
+            q, g = s.onto(sx * x, y); q = q + np.array([0, 0, out]); f = g * (1 - face) + np.array([0, 0, 1]) * face; f /= np.linalg.norm(f); yaw, pit = math.degrees(math.atan2(f[0], f[2])), math.degrees(-math.asin(f[1])); R = rotm((0, yaw, 0)) @ rotm((pit, 0, 0)); b = s.bone(f'{name}{"L" if sx > 0 else "R"}', tuple(q), bone) if x > 0 else s.bone(name, tuple(q), bone)
             at = lambda dx, dy, dz: tuple(q + R @ np.array([dx, dy, dz]))
+            if wink == sx: s.lump(color, tube(curve([(*at(u * r, r * .35 * (1 - u * u) - r * .1, r * .12), r * .19) for u in (-1, -.5, 0, .5, 1)], 5), .004), bone=b, rough=0, solid=False); continue   # a wink
             if white: s.lump('white', ell(at(0, 0, -.01), (r * white, r * white * tall, r * .5), R), bone=b, mat='gloss', rough=0, solid=False)
             lx, ly = look; z = r * .3 if white else 0
             glow = [(iris, [ell(at(lx * r, (ly - .70 * tall) * r, z + r * .30), (r * .84, r * .66 * tall, r * .60), R)], r * .80)] if iris else ()
@@ -80,7 +83,7 @@ class Toy:
             s.lump('white', ell(at((lx - .30) * r, (ly + .40 * tall) * r, z + r * .40), (r * .35, r * .38, r * .16), R), ball(at((lx + .34) * r, (ly - .30 * tall) * r, z + r * .41), r * .15), k=0, bone=b, mat='light', rough=0, solid=False)
             if lid:
                 m = math.radians(mood) * sx; up = R @ np.array([math.sin(m), math.cos(m), 0]); c = at(0, (1 - 2 * lid) * r * tall, 0); w = 1.14 * (white or 1)
-                s.lump(skin or s.lumps[0]['color'], ell(at(0, 0, z * .5), (r * w, r * tall * w, r * .66 + z * .5), R), keep(half(c, tuple(-up)), .012), k=0, bone=b, rough=.002, solid=False)
+                s.lump(skin or s.lumps[0]['color'], ell(at(0, 0, z * .5), (r * w, r * tall * w, r * .66 + z * .5), R), keep(half(c, tuple(-up)), .022), k=0, bone=b, rough=0, solid=False)
     def brow(s, x, y, w=.09, tilt=0, r=.022, c='cocoa', arch=.25, bone='head'):
         """Eyebrows: small rolls of clay over the eyes. tilt in degrees: + worried or kind, - cross or bold."""
         a = math.radians(tilt)
@@ -111,6 +114,14 @@ class Toy:
         cutp = keep(half(at(0, h * .38, 0), tuple(R @ np.array([0, 1, 0]))), .02); s.lump('#6A1430', ell(at(0, h * .38, 0), (w, h, .04), R), cutp, bone='smile', rough=0, solid=False)
         if tongue: s.lump('coral', ell(at(0, -h * .42, .010), (w * .60, h * .34, .036), R), bone='smile', rough=0, solid=False)
         if teeth: s.lump('white', box(at(0, h * .30, .022), (w * .62, h * .11, .016), .014, R), bone='smile', rough=0, solid=False)
+    def turned(s, yaw=None):
+        """The same toy turned about its axis (fish, plane, bus: from the front nobody knows them). The film of the picture and the game take it like this; on the island they are not turned."""
+        yaw = s.turn if yaw is None else yaw
+        if not yaw: return s
+        R = rotm((0, yaw, 0)); f = lambda ops: [o['m'].__setitem__(slice(None), np.hstack([o['m'].reshape(3, 4)[:, :3] @ R.T, o['m'].reshape(3, 4)[:, 3:]]).ravel().astype('f4')) for o in ops]
+        for l in s.lumps:
+            f(l['ops']); [f(p[1]) for p in l['paint']]
+        s.bones = {k: tuple(R @ np.array(v, float)) for k, v in s.bones.items()}; return s
     def mesh(s, h=.014, dirs=0, reach=.7):
         """All lumps as one vertex list: v, n, rgb (linear), ao, bone, mat, and triangles."""
         V, N, C, T, B, M, base = [], [], [], [], [], [], 0; bn, mats = list(s.bones), ['clay', 'gloss', 'light', 'glass', 'metal']
@@ -158,3 +169,11 @@ def look(r, yaw=0, pitch=10, size=320, bg=(52, 38, 34), v=None, n=None, dist=7.4
     if v is None: v, n = pose(r)
     S = size * 2; m = np.zeros((3, 4), 'f4'); m[:, :3] = rotm((pitch, 0, 0)) @ rotm((0, yaw, 0)); rgb = np.zeros((S, S, 3), 'f4'); z = np.empty((S, S), 'f4'); a = [np.ascontiguousarray(x, t) for x, t in ((r['v'] if v is None else v, 'f4'), (r['n'] if n is None else n, 'f4'), (r['c'], 'f4'), (r['ao'], 'f4'), (r['m'], 'i4'), (r['t'], 'i4'), (m, 'f4'))]
     L.draw(*[x.ctypes.data_as(PT) for x in a[:6]], len(a[5]), a[6].ctypes.data_as(PT), F(f), F(dist), S, S, rgb.ctypes.data_as(PT), z.ctypes.data_as(PT)); al = (z < 1e8).astype('f4')[..., None]; c = np.clip(rgb, 0, 1); c = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)[..., ::-1] * 255; im = c * al + np.array(bg) * (1 - al); return im.reshape(size, 2, size, 2, 3).mean((1, 3)).astype('u1')
+def portrait(r, yaw=-14, pitch=8, size=900, margin=.03, v=None, n=None, dist=7.4, f=2.65, ss=1.0):
+    """The same picture cut out: RGBA, the toy fills the square."""
+    if 'ao' not in r: r['ao'] = np.ones(len(r['v']), 'f4')
+    if v is None: v, n = pose(r)
+    S = int(size * 2 * ss); m = np.zeros((3, 4), 'f4'); m[:, :3] = rotm((pitch, 0, 0)) @ rotm((0, yaw, 0)); q = v @ m[:, :3].T; k = f / (dist - q[:, 2]); X, Y = q[:, 0] * k, q[:, 1] * k   # where it is in the picture, to fill the frame
+    c = np.array([(X.min() + X.max()) / 2, (Y.min() + Y.max()) / 2]); half_ = max(X.max() - X.min(), Y.max() - Y.min()) / 2 * (1 + 2 * margin); g = f * .5 / half_; sh = np.linalg.inv(m[:, :3]) @ np.array([-c[0] * dist / f, -c[1] * dist / f, 0]); v = (v + sh).astype('f4')
+    rgb = np.zeros((S, S, 3), 'f4'); z = np.empty((S, S), 'f4'); a = [np.ascontiguousarray(x, t) for x, t in ((v, 'f4'), (n, 'f4'), (r['c'], 'f4'), (r['ao'], 'f4'), (r['m'], 'i4'), (r['t'], 'i4'), (m, 'f4'))]
+    L.draw(*[x.ctypes.data_as(PT) for x in a[:6]], len(a[5]), a[6].ctypes.data_as(PT), F(g), F(dist), S, S, rgb.ctypes.data_as(PT), z.ctypes.data_as(PT)); al = (z < 1e8).astype('f4')[..., None]; c = np.clip(rgb, 0, 1); c = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055); return np.dstack([c * al, al])   # colours times alpha, 0..1

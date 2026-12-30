@@ -25,7 +25,7 @@ if __name__ == '__main__':
     T = {}; [T.update(importlib.import_module(os.path.basename(f)[:-3]).TOYS) for f in sorted(glob.glob(KIT + '/t_*.py'))]; out, tiles = {}, []
     for k in ROWS:
         if k not in T: continue
-        b, (im, inside, P) = fit(ROWS[k], T[k]()); out[k] = [round(float(x), 3) for x in b[1:]]; S = 260; a = cv2.resize(cv2.cvtColor(im, cv2.COLOR_LAB2BGR), (S, S)) * 255; t = lambda x, y: (int((x + R) / (2 * R) * S), int((R - y) / (2 * R) * S)); s = b[3] / len(P[0])
+        b, (im, inside, P) = fit(ROWS[k], T[k]().turned()); out[k] = [round(float(x), 3) for x in b[1:]]; S = 260; a = cv2.resize(cv2.cvtColor(im, cv2.COLOR_LAB2BGR), (S, S)) * 255; t = lambda x, y: (int((x + R) / (2 * R) * S), int((R - y) / (2 * R) * S)); s = b[3] / len(P[0])
         c = a.copy(); [cv2.rectangle(c, t(b[1] + i * s, b[2] + b[4] - j * s), t(b[1] + (i + .86) * s, b[2] + b[4] - (j + .86) * s), [int(COL[q][e:e + 2], 16) for e in (5, 3, 1)], -1) for j, r in enumerate(P) for i, q in enumerate(r) if q != '.']; a = (a * .45 + c * .55).astype('u1'); cv2.putText(a, f'{k} {b[0]:.2f}', (4, 14), 0, .42, (0, 0, 0), 1, cv2.LINE_AA); tiles.append(a); print(k, f'{b[0]:.2f}', end='; ', flush=True)
     json.dump(out, open(os.path.join(HERE, '../../game/assets/toys/fit.json'), 'w'), separators=(',', ':')); print()
     if '--sheet' in A: tiles += [np.full_like(tiles[0], 255)] * (-len(tiles) % 12); cv2.imwrite(opt('--sheet', ''), cv2.resize(np.vstack([np.hstack(tiles[i:i + 12]) for i in range(0, len(tiles), 12)]), None, fx=.6, fy=.6, interpolation=cv2.INTER_AREA), [1, 85])
