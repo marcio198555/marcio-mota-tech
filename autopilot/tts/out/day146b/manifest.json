@@ -1,0 +1,22 @@
+{
+ "job": "day146b",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s11",
+   "text": "Huit virgule un pour cent de ça : encore vingt-huit francs, à payer à la douane.",
+   "file": "s11.wav",
+   "duration": 6.52,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui veut acheter sa montre en France.",
+   "file": "s13.wav",
+   "duration": 6.88,
+   "rate": 24000
+  }
+ ],
+ "total": 13.4
+}
