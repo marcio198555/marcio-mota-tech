@@ -105,7 +105,7 @@ def main():
         print('home')
         ev("__g.store.data.level = 57; for (let n = 1; n < 57; n++) __g.store.data.stars[n] = 1; __g.showHome()")
         page.wait_for_timeout(300)
-        txt = page.inner_text('.hero')
+        txt = page.inner_text('.h5-sheet')
         check('World 3' in txt and 'Desert' in txt and '16/20' in txt and 'Level 57' in txt, 'hero card: world, progress and level')
         for (w, h) in [(320, 568), (360, 640), (390, 844), (412, 915), (800, 1280)]:
             page.set_viewport_size({'width': w, 'height': h})
@@ -176,16 +176,16 @@ def main():
         ev("__g.store.data.settings.lang = 'fr'; __g.applySettings()")
         fr = ev("(() => { const m = {}; return null; })()")
         ev("__g.showHome()")
-        txt = page.inner_text('.hero')
+        txt = page.inner_text('.h5-sheet')
         check('Monde' in txt, 'texts follow the language (French)')
         ev("__g.store.data.settings.lang = 'en'; __g.applySettings()")
 
         # ---- winter snow ----------------------------------------------------------------------
         print('winter snow')
-        check(not page.is_visible('.ribbon') and not page.is_visible('#snow'), 'no event: no ribbon, no snow')
+        check(not page.is_visible('.h5-event') and not page.is_visible('#snow'), 'no event: no ribbon, no snow')
         ev("__g.winterForce = true; __g.showHome()")
         page.wait_for_timeout(500)
-        check(page.is_visible('.ribbon') and 'Winter event' in page.inner_text('.ribbon'), 'the winter ribbon shows on home')
+        check(page.is_visible('.h5-event') and 'Winter event' in page.inner_text('.h5-event'), 'the winter ribbon shows on home')
         f = ev("__g.snowFx.frames")
         page.wait_for_timeout(400)
         check(page.is_visible('#snow') and ev("__g.snowFx.frames") > f and ev("__g.snowFx.count") <= 40, 'light snow falls (40 flakes at most)')
@@ -211,7 +211,8 @@ def main():
         ev("__g.store.data.chests = { '1': true, '2': true, '3': true }")
         ev("__g.store.data.missions = { day: __g.today(), bonus: false, list: [ {kind:'arrows', goal:3, have:0, claimed:false}, {kind:'levels', goal:1, have:0, claimed:false}, {kind:'combo', goal:3, have:0, claimed:false} ] }; __g.store.data.hints = 0; __g.showHome()")
         page.wait_for_timeout(200)
-        check('0/3' in page.inner_text('#a-missions'), 'home shows the missions card 0/3')
+        # 5.0: the place in the bottom row carries no count while nothing is done, a dot when a reward waits, then the count
+        check(page.is_visible('#a-missions') and page.query_selector('#a-missions .h5-mark, #a-missions .h5-dot') is None, 'home shows the missions card, no mark yet')
         ev("__g.begin('level', 4, 0)")
         page.wait_for_timeout(400)
         for _ in range(3):
@@ -222,7 +223,7 @@ def main():
         win_current()
         ev("__g.ui.closeModal(false); __g.showHome()")
         page.wait_for_timeout(200)
-        check('3/3' in page.inner_text('#a-missions') and page.query_selector('#a-missions .dot') is not None, 'home shows 3/3 with a dot')
+        check(page.query_selector('#a-missions .h5-dot') is not None, 'home shows a dot: all three done, rewards wait')
         page.tap('#a-missions')
         page.wait_for_timeout(250)
         check(len(page.query_selector_all('#sheet .mrow')) == 3 and len(page.query_selector_all('#sheet [data-claim]')) == 3, 'the panel lists the three missions with Claim buttons')
@@ -234,7 +235,8 @@ def main():
         check(ev("__g.store.data.hints") == 5, 'a mission cannot be claimed twice')
         page.click('#sheet .mbtn.primary')
         page.wait_for_timeout(200)
-        check(page.query_selector('#a-missions .dot') is None, 'the dot goes away after claiming')
+        check(page.query_selector('#a-missions .h5-dot') is None, 'the dot goes away after claiming')
+        check('3/3' in page.inner_text('#a-missions'), 'the card then says 3/3')
         ev("__g.store.data.missions.day = __g.today() - 1; __g.newMissionDay(); __g.showHome()")
         check(ev("__g.store.data.missions.day") == ev("__g.today()") and ev("__g.store.data.missions.list.length") == 3 and ev("__g.store.data.missions.list.every(m => m.have === 0 && !m.claimed)"), 'a new day brings new missions')
 
@@ -245,7 +247,7 @@ def main():
         ev("localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 30, stars: {'1': 3}, hints: 4, wins: 5, settings: { theme: 'light' } }))")
         page.reload()
         page.wait_for_timeout(600)
-        check(ev("__g.store.data.level") == 30 and ev("__g.store.data.hints") == 4 and 'Level 30' in page.inner_text('.hero'), 'an old save keeps its progress')
+        check(ev("__g.store.data.level") == 30 and ev("__g.store.data.hints") == 4 and 'Level 30' in page.inner_text('.h5-sheet'), 'an old save keeps its progress')
 
         check(not errors, 'no console errors' + (': ' + '; '.join(errors[:3]) if errors else ''))
         browser.close()
