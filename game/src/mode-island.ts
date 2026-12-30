@@ -57,6 +57,9 @@ const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.300 14.600A8.600 8.600 0 0 1 9.400 3.700a8.600 8.600 0 1 0 10.900 10.900Z"/></svg>';
 const CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 8.500A1.500 1.500 0 0 1 5 7h2.600l1.500-2.300h5.800L16.400 7H19a1.500 1.500 0 0 1 1.500 1.500V17a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 17Z"/><circle cx="12" cy="12.700" r="3.300"/></svg>';
 const NOTE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 17.200V6.100c0-.6.400-1 1-1.200l8-1.900c.7-.2 1.300.3 1.300 1v11.200a2.900 2.900 0 1 1-2-2.700V8.200l-6.300 1.500v9.500a2.900 2.900 0 1 1-2-2Z"/></svg>';
+/** Two fingers that swipe, and one that touches. */
+const SWIPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14.200-5M20 12a8 8 0 0 1-14.200 5"/><path d="M18.600 2.800v4.400h-4.400M5.400 21.200v-4.400h4.400"/></svg>';
+const TOUCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.200 13.500V7.700a1.700 1.700 0 0 1 3.400 0v4.100l4.700 1a2.200 2.200 0 0 1 1.700 2.600l-.7 3.200a3.200 3.200 0 0 1-3.100 2.500h-2.700a3.400 3.400 0 0 1-2.700-1.300l-3.600-4.700a1.600 1.600 0 0 1 2.400-2.100Z"/><path d="M6.300 9.200a5 5 0 1 1 9.200 0"/></svg>';
 const HAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3 9.500 5.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500"/></svg>';
 
 interface Finger {
@@ -129,6 +132,8 @@ export class IslandMode {
   private idle = 0;
   private freeTimer = 0;
   private winter = false;
+  /** How far the island stands above the middle of the picture (a card lies below). */
+  private up = 0;
 
   constructor(private readonly d: IslandDeps) {}
 
@@ -225,9 +230,11 @@ export class IslandMode {
     this.listen(show);
     this.d.sfx.world(this.winter ? 'winter' : 'lagoon');
     this.count();
-    if (!this.guest && !(this.save.told & 1)) {
-      this.save.told |= 1;
-      window.setTimeout(() => this.hint(t('isle.hint')), 3600);
+    const bit = this.guest ? 2 : 1;
+    if (!(this.save.told & bit)) {
+      this.save.told |= bit;
+      const turn = this.turn;
+      window.setTimeout(() => this.turn === turn && this.explain(), calm() ? 500 : 2300);
     }
     if (this.guest) {
       this.save.visits++;
@@ -261,6 +268,7 @@ export class IslandMode {
     this.pinch = null;
     this.bits = [];
     this.sparks = [];
+    this.up = this.cam.lift = 0;
     this.page?.remove();
     this.page = null;
     window.clearTimeout(this.freeTimer);
@@ -279,6 +287,7 @@ export class IslandMode {
 
   /** « Back »: first the toy, then the page. */
   back(): void {
+    if (this.page?.querySelector('.is-first:not(.off)')) return this.known();
     if (this.star) return this.release();
     if (this.partyAt >= 0) return this.party(false);
     this.leave();
@@ -305,7 +314,7 @@ export class IslandMode {
     p.innerHTML = `
 <div class="is-view"></div>
 <div class="is-wait"><i></i></div>
-<header class="is-top">${b('home', ICON.back, t('common.back'))}<h1><span>${esc(title)}</span><small></small></h1><span class="is-right">${b('hour', SUN, t('isle.hour'))}${b('photo', CAMERA, t('isle.photo'))}</span></header>
+<header class="is-top">${b('home', ICON.back, t('common.back'))}<h1><button type="button" data-do="help" title="${esc(t('isle.help'))}"><span>${esc(title)}</span><i aria-hidden="true">?</i></button><small></small></h1><span class="is-right">${b('hour', SUN, t('isle.hour'))}${b('photo', CAMERA, t('isle.photo'))}</span></header>
 <div class="is-hint" role="status"></div>
 <footer class="is-bar">
   ${b('toys', ICON.grid, t('isle.toys'))}<button type="button" class="is-wide party" data-do="party">${NOTE}<span>${esc(t('isle.party'))}</span></button>${this.guest ? b('mine', ICON.home, t('isle.mine')) : b('send', ICON.share, t('isle.send'))}
@@ -342,8 +351,10 @@ export class IslandMode {
           return this.hint(t('isle.carry.how'));
         case 'drop':
           return this.release();
-        case 'shut':
-          return void this.page?.querySelector('.is-list')?.remove();
+        case 'help':
+          return this.page?.querySelector('.is-first') ? this.known() : this.explain();
+        case 'known':
+          return this.known();
       }
     });
     this.d.host.append(p);
@@ -363,6 +374,34 @@ export class IslandMode {
     h.classList.add('on');
     window.clearTimeout(this.hintTimer);
     this.hintTimer = window.setTimeout(() => h.classList.remove('on'), ms);
+  }
+
+  /** What this island is and what one can do here: the first time, and whenever somebody touches the name above. */
+  private explain(): void {
+    const p = this.page;
+    if (!p || p.querySelector('.is-first')) return;
+    if (this.star) this.release();
+    p.querySelector('.is-list')?.remove();
+    const row = (icon: string, text: string) => `<li>${icon}<span>${esc(t(text))}</span></li>`;
+    const s = document.createElement('section');
+    s.className = 'is-first';
+    s.innerHTML = `<h2>${esc(p.querySelector('.is-top h1 span')?.textContent ?? '')}</h2><p>${esc(t(this.guest ? 'isle.what.friend' : 'isle.what'))}</p>
+<ul>${row(SWIPE, 'isle.how.look')}${row(TOUCH, 'isle.how.touch')}${this.guest ? '' : row(HAND, 'isle.how.carry')}${row(NOTE, 'isle.how.party')}</ul>
+<button type="button" data-do="known">${esc(t('mode.go'))}</button>`;
+    p.append(s);
+    p.classList.add('first');
+    // the island moves up into the place that is left above the card
+    const free = p.clientHeight - s.offsetHeight - 80;
+    this.up = free > p.clientHeight * 0.24 ? 1 - (2 * (66 + free / 2)) / p.clientHeight : 0;
+  }
+
+  private known(): void {
+    const s = this.page?.querySelector('.is-first');
+    if (!s) return;
+    this.page?.classList.remove('first');
+    this.up = 0;
+    s.classList.add('off');
+    window.setTimeout(() => s.remove(), 260);
   }
 
   /** All toys of the island as little pictures: a touch flies there. */
@@ -438,6 +477,7 @@ export class IslandMode {
     this.idle += dt;
     if (this.idle > 9 && !this.star && !this.held && !this.fingers.size && !calm() && cam.rate > 2) cam.goal.yaw += dt * 0.055 * Math.min(1, (this.idle - 9) / 3);
     cam.step(dt);
+    cam.lift += (this.up - cam.lift) * (1 - Math.exp(-dt * 5));
     this.keepOut();
     land.tall = show.stage.canvas.height;
     land.beam += dt * 0.5;
@@ -516,6 +556,7 @@ export class IslandMode {
       e.preventDefault();
       this.d.sfx.unlock();
       this.page?.querySelector('.is-list')?.remove();
+      this.known();
       const [x, y] = at(e);
       const now = performance.now();
       this.fingers.set(e.pointerId, { id: e.pointerId, x, y, x0: x, y0: y, t0: now, at: now, vx: 0 });

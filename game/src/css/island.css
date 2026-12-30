@@ -97,14 +97,43 @@ html[data-calm='1'] .is-wait i {
   font-weight: 850;
   line-height: 1.1;
 }
+.is-top h1 button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 5px 7px 5px 14px;
+  border: 0;
+  border-radius: 20px;
+  color: #fff;
+  background: rgba(22, 34, 82, 0.55);
+  font: inherit;
+  text-shadow: 0 1px 2px rgba(8, 14, 48, 0.4);
+  pointer-events: auto;
+  cursor: pointer;
+}
+[dir='rtl'] .is-top h1 button {
+  padding: 5px 14px 5px 7px;
+}
 .is-top h1 span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 7px 14px 6px;
-  border-radius: 20px;
-  background: rgba(22, 34, 82, 0.55);
-  text-shadow: 0 1px 2px rgba(8, 14, 48, 0.4);
+}
+.is-top h1 i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #2b3a78;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 850;
+  text-shadow: none;
 }
 .is-top h1 small {
   min-width: 30px;
@@ -284,6 +313,143 @@ html[data-calm='1'] .is-wait i {
   background: rgba(58, 50, 96, 0.1);
 }
 
+/* the first time: what this is */
+.is-first {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sab0) + 16px);
+  z-index: 6;
+  width: min(94%, 430px);
+  max-height: 78%;
+  padding: 18px 20px 18px;
+  overflow-y: auto;
+  border-radius: 28px;
+  background: rgba(255, 251, 241, 0.97);
+  color: #3a3260;
+  box-shadow: 0 16px 40px rgba(10, 16, 60, 0.42);
+  transform: translateX(-50%);
+  animation: is-first-in 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) both;
+}
+.is-first.off {
+  opacity: 0;
+  transform: translate(-50%, 40px);
+  transition: opacity 0.22s ease, transform 0.24s ease;
+  animation: none;
+  pointer-events: none;
+}
+@keyframes is-first-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 90%);
+  }
+}
+.is-first h2 {
+  margin: 0 0 5px;
+  font-family: inherit;
+  font-size: 25px;
+  font-weight: 850;
+  line-height: 1.15;
+  text-align: center;
+}
+.is-first p {
+  margin: 0 0 13px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.32;
+  text-align: center;
+}
+.is-first ul {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.is-first li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16.5px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.is-first li svg {
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #e8e2ff;
+  color: #6a57e6;
+}
+.is-first li:nth-child(2) svg {
+  background: #d9f3f8;
+  color: #1f93b8;
+}
+.is-first li:nth-child(3) svg {
+  background: #ffe9c2;
+  color: #c07a10;
+}
+.is-first li:last-child svg {
+  background: #ffdce5;
+  color: #dd3e6a;
+}
+.is-first button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 28px;
+  color: #fff;
+  background: linear-gradient(180deg, #8b7bf2, #6a57e6);
+  box-shadow: 0 4px 0 #4c3bbb;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 850;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.is-first button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #4c3bbb;
+}
+.is-page.first .is-bar {
+  transform: translateY(130%);
+  opacity: 0;
+}
+html[data-calm='1'] .is-first {
+  animation: none;
+}
+@media (max-width: 340px), (max-height: 620px) {
+  .is-first {
+    padding: 13px 15px 14px;
+  }
+  .is-first h2 {
+    font-size: 21px;
+  }
+  .is-first p {
+    margin-bottom: 9px;
+    font-size: 15px;
+  }
+  .is-first ul {
+    gap: 6px;
+    margin-bottom: 11px;
+  }
+  .is-first li {
+    font-size: 15px;
+  }
+  .is-first li svg {
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+  }
+  .is-first button {
+    min-height: 48px;
+    font-size: 18px;
+  }
+}
+
 /* a word to the player */
 .is-hint {
   position: absolute;
@@ -385,6 +551,9 @@ html[data-calm='1'] .is-wait i {
 @media (max-width: 340px) {
   .is-top h1 {
     font-size: 17px;
+  }
+  .is-top h1 small {
+    display: none;
   }
   .is-wide {
     min-width: 120px;
