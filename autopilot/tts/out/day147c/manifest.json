@@ -1,0 +1,22 @@
+{
+ "job": "day147c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le fameux fauteuil d'Ikéa, en bois courbé. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "file": "s01.wav",
+   "duration": 7.12,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Sauf que la douane regarde le prix sans la TVA française, si elle est écrite sur le ticket.",
+   "file": "s10.wav",
+   "duration": 5.8,
+   "rate": 24000
+  }
+ ],
+ "total": 12.92
+}
