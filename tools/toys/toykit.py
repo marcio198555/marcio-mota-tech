@@ -8,6 +8,9 @@ F = ctypes.c_float; PT = ctypes.c_void_p
 PAL = dict(ink='#2A304E', slate='#646F92', steel='#8E9ABA', cool='#B3BFDA', pale='#D8E1F2', white='#FFFFFF', wine='#B3203C', red='#EE3E42', coral='#FF7F72', rust='#DE5B1C', orange='#FF8629', amber='#FFB04A',
   gold='#F2A51C', yellow='#FFCD38', lemon='#FFEC9C', cream='#FFF3D9', sand='#F4D3A0', dune='#D6A56C', tan='#C08350', brown='#9A5C38', cocoa='#693C2C', lime='#B5E352', green='#62C746', leaf='#2F9A45', forest='#1E6E45',
   aqua='#7EF0DC', teal='#27B3A6', ice='#CDEFFF', sky='#79CCFF', blue='#3194F2', royal='#2263C8', navy='#2B4587', blush='#FFD0DC', pink='#FF9DC2', hot='#EE4F97', plum='#B32B73', lilac='#D3BDFF', violet='#9C6EF3', grape='#6B42C6', bead='#14182C')
+# the glow in the eyes of every toy
+IRIS = dict(fox='#E08A1E', panda='#5B8DEF', penguin='#3FA7E8', lion='#C9781C', rabbit='#C45BB8', koala='#6FA04A', owl='#E0901A', catface='#58B04A', dogface='#A8642A', teddy='#B06A28', unicorn='#8A6BFF', octopus='#C86BFF', whale='#46C4FF', dolphin='#3FD0E8', bee='#C98A1E',
+  heart='#FF6B8A', ghost='#7C8CFF', shell='#E86BB0', snowman='#4FA8E8', apple='#D0522E', strawberry='#D0522E', cherries='#D0522E', avocado='#6E9A2E', gem='#46C4FF', gift='#46C4FF', ufo='#46D08A', castle='#6B8CFF', house='#C9781C', santa='#4FA8E8', tree='#58B04A', rocket='#5B8DEF', plane='#4FA8E8')
 def lin(c):
     c = PAL.get(c, c); r = np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)]) / 255; return np.where(r <= .04045, r / 12.92, ((r + .055) / 1.055) ** 2.4)
 def rotm(r):
@@ -53,7 +56,7 @@ def pack(prims, k=.1):
 def ev(ops, P, v, amp=0, fr=1):
     v = np.ascontiguousarray(v, 'f4'); out = np.empty(len(v), 'f4'); L.eval(ops.ctypes.data_as(PT), len(ops), P.ctypes.data_as(PT), F(amp), F(fr), v.ctypes.data_as(PT), len(v), out.ctypes.data_as(PT)); return out
 class Toy:
-    def __init__(s, name, ground=-1.0): s.name, s.lumps, s.bones, s.ground, s.up = name, [], {'body': (0, -1, 0)}, ground, {}
+    def __init__(s, name, ground=-1.0): s.name, s.lumps, s.bones, s.ground, s.up, s.iris = name, [], {'body': (0, -1, 0)}, ground, {}, IRIS.get(name, '#A8642A')
     def bone(s, name, pivot, on='body'): s.bones[name] = pivot; s.up[name] = on if on in s.bones else 'body'; return name
     def lump(s, color, *prims, k=.1, bone='body', mat='clay', rough=.007, freq=5, paint=(), solid=True):
         """paint: (color, [prims], softness) lays a second colour where those shapes cover the lump. solid=False: other parts are not placed on it."""
@@ -63,15 +66,25 @@ class Toy:
         z = np.linspace(1.6, -1.6, 801) * side; v = np.stack([np.full(801, x), np.full(801, y), z], 1); d = np.min([ev(l['ops'], l['P'], v) for l in s.lumps if l['solid']], 0); i = np.argmax(d < 0)
         if d[i] >= 0: raise ValueError(f'{s.name}: nothing at {x},{y}')
         q = v[i]; e = np.eye(3) * .01; f = lambda w: np.min([ev(l['ops'], l['P'], w) for l in s.lumps if l['solid']], 0); g = f(q + e) - f(q - e); g /= np.linalg.norm(g) + 1e-9; return q + g * lift, g
-    def eye(s, x, y, r=.085, tall=1.25, color='bead', bone='head', name='eye', white=0, look=(0, 0), face=.55):
-        """A glass bead with two lights; white > 0 puts a white disc behind it. Both sides when x > 0."""
+    def eye(s, x, y, r=.085, tall=1.22, color='bead', bone='head', name='eye', white=0, look=(0, 0), face=.55, iris=None, lid=0, mood=0, skin=None, big=1.3):
+        """A glass bead with a coloured glow in its lower half and two lights; white > 0 puts a white disc behind it. Both sides when x > 0.
+        lid: how much of the eye a lid of clay covers (0..0.6); mood: the slant of the lid in degrees (+ kind or sad, - sly or cross)."""
+        r = r * big; iris = iris or s.iris
         for sx in ((1, -1) if x > 0 else (1,)):
             q, g = s.onto(sx * x, y); f = g * (1 - face) + np.array([0, 0, 1]) * face; f /= np.linalg.norm(f); yaw, pit = math.degrees(math.atan2(f[0], f[2])), math.degrees(-math.asin(f[1])); R = rotm((0, yaw, 0)) @ rotm((pit, 0, 0)); b = s.bone(f'{name}{"L" if sx > 0 else "R"}', tuple(q), bone) if x > 0 else s.bone(name, tuple(q), bone)
             at = lambda dx, dy, dz: tuple(q + R @ np.array([dx, dy, dz]))
             if white: s.lump('white', ell(at(0, 0, -.01), (r * white, r * white * tall, r * .5), R), bone=b, mat='gloss', rough=0, solid=False)
             lx, ly = look; z = r * .3 if white else 0
-            s.lump(color, ell(at(lx * r, ly * r, z), (r, r * tall, r * .5), R), bone=b, mat='gloss', rough=0, solid=False)
-            s.lump('white', ell(at((lx - .30) * r, (ly + .42) * r * 1, z + r * .40), (r * .34, r * .36, r * .16), R), ball(at((lx + .34) * r, (ly - .48) * r, z + r * .37), r * .15), k=0, bone=b, mat='light', rough=0, solid=False)
+            glow = [(iris, [ell(at(lx * r, (ly - .70 * tall) * r, z + r * .30), (r * .84, r * .66 * tall, r * .60), R)], r * .80)] if iris else ()
+            s.lump(color, ell(at(lx * r, ly * r, z), (r, r * tall, r * .5), R), bone=b, mat='gloss', rough=0, solid=False, paint=glow)
+            s.lump('white', ell(at((lx - .30) * r, (ly + .40 * tall) * r, z + r * .40), (r * .35, r * .38, r * .16), R), ball(at((lx + .34) * r, (ly - .30 * tall) * r, z + r * .41), r * .15), k=0, bone=b, mat='light', rough=0, solid=False)
+            if lid:
+                m = math.radians(mood) * sx; up = R @ np.array([math.sin(m), math.cos(m), 0]); c = at(0, (1 - 2 * lid) * r * tall, 0); w = 1.14 * (white or 1)
+                s.lump(skin or s.lumps[0]['color'], ell(at(0, 0, z * .5), (r * w, r * tall * w, r * .66 + z * .5), R), keep(half(c, tuple(-up)), .012), k=0, bone=b, rough=.002, solid=False)
+    def brow(s, x, y, w=.09, tilt=0, r=.022, c='cocoa', arch=.25, bone='head'):
+        """Eyebrows: small rolls of clay over the eyes. tilt in degrees: + worried or kind, - cross or bold."""
+        a = math.radians(tilt)
+        for sx in (1, -1): s.line([(sx * (x + d * w * math.cos(a)), y - d * w * math.sin(a) + arch * w * (1 - d * d)) for d in (-1, 0, 1)], r, c, bone, sink=.25)
     def line(s, pts, r=.022, color='bead', bone='head', mat='clay', sink=.35, n=8, paint=()):
         """A thin roll of clay laid on the surface along x, y points."""
         P = curve([(x, y, 0, r) for x, y in pts], n) if len(pts) > 2 else [(x, y, 0, r) for x, y in pts]; w = [(*s.onto(a[0], a[1], r * (1 - 2 * sink))[0], r) for a in P]; return s.lump(color, tube(w, .005), bone=bone, mat=mat, rough=0, solid=False, paint=paint)
@@ -85,7 +98,19 @@ class Toy:
     def mouth(s, x, y, w=.09, h=.085, bone='head'):
         q, g = s.onto(x, y - h * .5); yaw, pit = math.degrees(math.atan2(g[0], g[2])), math.degrees(-math.asin(np.clip(g[1], -1, 1))); R = rotm((0, yaw, 0)) @ rotm((pit, 0, 0)); at = lambda a, b, c: tuple(q + R @ np.array([a, b, c])); s.bone('mouth', at(0, h, 0), bone)
         s.lump('#6A1430', ell(at(0, 0, 0), (w, h, .045), R), bone='mouth', rough=0, solid=False); s.lump('coral', ell(at(0, -h * .45, .012), (w * .62, h * .42, .045), R), bone='mouth', rough=0, solid=False)
-    def cheeks(s, x, y, r=.07, color='coral', bone='head'): s.dot(x, y, r, color, bone, flat=.25); s.dot(-x, y, r, color, bone, flat=.25)
+    def cheeks(s, x, y, r=.07, color='coral', bone='head'):
+        """Rosy cheeks: soft paint in the clay (a flat drop of clay where a lump has no paint left)."""
+        try: q, _ = s.onto(x, y)
+        except ValueError: return
+        L = [l for l in s.lumps if l['solid']]; d = [abs(float(ev(l['ops'], l['P'], np.array([q]))[0])) for l in L]; l = L[int(np.argmin(d))]
+        if len(l['paint']) >= 4: s.dot(x, y, r, color, bone, flat=.25); s.dot(-x, y, r, color, bone, flat=.25); return
+        z = float(q[2]); l['paint'].append((color, *pack(both(ell((x, y, z), (r * 1.12, r * .88, r * 1.3))), .02), .085))
+    def grin(s, x, y, w=.12, h=.10, bone='head', tongue=True, teeth=False, lift=.014, face=.7):
+        """An open laughing mouth (bone smile: it makes way for the singing mouth)."""
+        q, g = s.onto(x, y - h * .1); g = g * (1 - face) + np.array([0, 0, 1]) * face; g /= np.linalg.norm(g); yaw, pit = math.degrees(math.atan2(g[0], g[2])), math.degrees(-math.asin(np.clip(g[1], -1, 1))); R = rotm((0, yaw, 0)) @ rotm((pit, 0, 0)); at = lambda a, b, c: tuple(q + R @ np.array([a, b, c + lift])); s.bone('smile', at(0, h * .4, 0), bone)
+        cutp = keep(half(at(0, h * .38, 0), tuple(R @ np.array([0, 1, 0]))), .02); s.lump('#6A1430', ell(at(0, h * .38, 0), (w, h, .04), R), cutp, bone='smile', rough=0, solid=False)
+        if tongue: s.lump('coral', ell(at(0, -h * .42, .010), (w * .60, h * .34, .036), R), bone='smile', rough=0, solid=False)
+        if teeth: s.lump('white', box(at(0, h * .30, .022), (w * .62, h * .11, .016), .014, R), bone='smile', rough=0, solid=False)
     def mesh(s, h=.014, dirs=0, reach=.7):
         """All lumps as one vertex list: v, n, rgb (linear), ao, bone, mat, and triangles."""
         V, N, C, T, B, M, base = [], [], [], [], [], [], 0; bn, mats = list(s.bones), ['clay', 'gloss', 'light', 'glass', 'metal']
