@@ -60,7 +60,7 @@ def main():
         print('padlocks and keys')
         begin(21)
         check(page.is_visible('#modal') and 'Padlocks' in page.inner_text('#sheet h2'), 'level 21 opens the padlock tutorial card')
-        check(page.is_visible('#sheet svg.play-art'), 'the card has a drawing')
+        check(page.is_visible('#sheet svg.hw.wide'), 'the card has a drawing')
         close_card()
         check(not page.is_visible('#modal') and ev("__g.store.data.seen.lock"), 'the card closes and is remembered')
         locks = ev("__g.play.level.arrows.filter(a => a.lock !== undefined).map(a => [a.id, a.lock])")
