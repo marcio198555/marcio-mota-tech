@@ -30,14 +30,25 @@ def kart(c='red', d='white'):
 def sign_(c, turn):
     """A big arrow that stands across the road, seen by the one who drives towards it. Its middle is at y = -1: there it turns. turn: quarter turns to the right (0: up)."""
     t = Toy('way'); a = math.radians(-90 * turn); R = lambda P: [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in P]; A = [(-.30, -.88), (.30, -.88), (.30, -.02), (.80, -.02), (0, .92), (-.80, -.02), (-.30, -.02)]; W = [(-.43, -1.02), (.43, -1.02), (.43, -.16), (1.08, -.16), (0, 1.13), (-1.08, -.16), (-.43, -.16)]
-    t.lump('white', ext((0, -1, 0), R(W), .085, .075), rough=.003); t.lump(c, ext((0, -1, 0), R(A), .20, .11), rough=.004, k=.04); return t
+    t.lump('white', ext((0, -1, 0), R(W), .085, .075), rough=.003); t.lump(c, ext((0, -1, 0), R(A), .20, .11), mat='light', rough=.004, k=.04); return t
 def pile():
     """A striped pole that carries the road."""
     t = Toy('pile'); t.lump('white', cap((0, -1, 0), (0, .96, 0), .085, .075), rough=0, paint=[('coral', [box((0, y, 0), (.3, .09, .3), .01) for y in (-.72, -.32, .08, .48, .88)], .02)]); t.lump('white', cyl((0, .95, 0), .15, .05, .03), rough=0); return t
+def bend(k=1):
+    """A board at a bend: two arrow heads that point to the right (k = 1) or to the left, for the one who drives towards it."""
+    t = Toy('bend'); t.lump('white', box((0, -.18, 0), (.98, .42, .07), .10), rough=.003, paint=[('#FFE9C0', [box((0, -.62, 0), (1.2, .12, .3), .04)], .05)]); [t.lump('royal', cap((s * .62, -1, 0), (s * .62, -.4, 0), .055), rough=0) for s in (1, -1)]
+    C = [(-.17, .33), (.02, .33), (.22, 0), (.02, -.33), (-.17, -.33), (.03, 0)]
+    for x in (-.58, 0, .58): t.lump('coral', ext((x, -.18, 0), [(k * a, b) for a, b in (C if k > 0 else C[::-1])], .11, .02), rough=0, k=.02)
+    return t
+def balloons():
+    """Three balloons on their strings; they hang at a pole or over the start."""
+    t = Toy('balloons')
+    for x, y, z, c in ((-.42, .28, .05, 'coral'), (.40, .34, -.05, 'sky'), (0, .60, .12, 'yellow')): t.lump(c, ell((x, y, z), (.30, .36, .30)), ball((x, y - .37, z), .05), k=.03, rough=.002, mat='gloss'); t.lump('white', cap((x, y - .4, z), (0, -.9, 0), .014), rough=0, solid=False)
+    return t
 def arch():
     """The gate over the start: two pillars and a beam with arrows on it."""
     t = Toy('arch'); [t.lump('white', box((s * .92, -.30, 0), (.075, .70, .075), .05), rough=.004, paint=[('coral', [box((s * .92, y, 0), (.2, .09, .2), .01) for y in (-.86, -.5, -.14, .22)], .02)]) for s in (1, -1)]
     t.lump('royal', box((0, .52, 0), (1.04, .19, .10), .09), rough=.005); [t.lump('yellow', ext((x, .52, s * .10), [(-.17, .055), (.02, .055), (.02, .125), (.19, 0), (.02, -.125), (.02, -.055), (-.17, -.055)], .02, .012), rough=0) for x in (-.62, 0, .62) for s in (1, -1)]; [t.lump('gold', ball((s * .92, .80, 0), .10), rough=0, mat='gloss') for s in (1, -1)]; return t
-PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, arch=arch, pile=pile,
+PROPS = dict(dock=dock, flagpole=flagpole, marker=marker, star=star, cork=cork, crate=crate, arch=arch, pile=pile, bend=bend, bend2=lambda: bend(-1), balloons=balloons,
     kart0=lambda: kart('red', 'white'), kart1=lambda: kart('blue', 'white'), kart2=lambda: kart('green', 'yellow'), kart3=lambda: kart('yellow', 'orange'),
     way0=lambda: sign_('#22C55E', 0), way1=lambda: sign_('#2E9BFF', 1), way2=lambda: sign_('#F43F5E', 2), way3=lambda: sign_('#2E9BFF', 3), gold0=lambda: sign_('#FFB800', 0), gold1=lambda: sign_('#FFB800', 1), gold2=lambda: sign_('#FFB800', 2), gold3=lambda: sign_('#FFB800', 3))

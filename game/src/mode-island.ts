@@ -269,6 +269,7 @@ export class IslandMode {
     this.partyAt = -1;
     this.game?.free();
     this.game = null;
+    this.forced = null;
     this.unmoor();
     const stage = this.show?.stage;
     this.show?.dispose();
@@ -441,7 +442,7 @@ ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best 
     this.cam.spin = 0;
     this.d.sfx.worldOff();
     this.unmoor();
-    const game = new IslandPlay({ page, show, land, life, cam: this.cam, store: this.d.store, sfx: this.d.sfx, native: this.d.native, hero: this.hero, lift: (v) => (this.up = v), end: () => this.stopGame() });
+    const game = new IslandPlay({ page, show, land, life, cam: this.cam, store: this.d.store, sfx: this.d.sfx, native: this.d.native, hero: this.hero, lift: (v) => (this.up = v), light: (v) => (this.forced = v), end: () => this.stopGame() });
     this.game = game;
     if (await game.start(kind, n)) return true;
     if (this.game === game) this.stopGame();
@@ -451,6 +452,7 @@ ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best 
   private stopGame(): void {
     this.game?.free();
     this.game = null;
+    this.forced = null;
     this.up = 0;
     if (!this.page) return;
     void this.moor();
@@ -583,7 +585,11 @@ ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best 
 
   // ---- light ----------------------------------------------------------------------------
 
+  /** A game wants day (0) or night (1). */
+  private forced: number | null = null;
+
   private nightNow(): number {
+    if (this.forced !== null) return this.forced;
     return this.hour === 'clock' ? nightAt(new Date(), this.winter) : this.hour === 'night' ? 1 : 0;
   }
 

@@ -3,7 +3,7 @@
 // points down holds it back, those that point aside shove it there. Rules only, no page: a robot can drive in a test.
 
 import { RNG, hash32 } from './rng';
-import { WIDE } from './track';
+import { ROADS, WIDE } from './track';
 
 export const LAPS = 3;
 export const COURSES = 20;
@@ -12,6 +12,9 @@ export const LANE = 1.12;
 const EDGE = WIDE - 0.4;
 /** Between two rows of arrows. */
 const ROW = 9.4;
+/** So many good arrows one after the other, and a golden arrow comes and carries the kart; for so many seconds. */
+export const RIDE = 5;
+export const RIDE_FOR = 2.3;
 /** An arrow that was hit is back after so many seconds. */
 const BACK = 1.6;
 
@@ -43,6 +46,8 @@ export interface Racer {
   du: number;
   /** Good arrows one after the other. */
   chain: number;
+  /** Seconds that are left of the ride on the golden arrow. */
+  ride: number;
   /** Seconds of push and of brake that are left. */
   push: number;
   brake: number;
@@ -64,10 +69,15 @@ export interface Racer {
   nod: number;
 }
 
-export type RaceEvent = { what: 'arrow'; who: number; sign: Sign; points: Points } | { what: 'lap'; who: number; lap: number } | { what: 'done'; who: number; rank: number } | { what: 'bump'; a: number; b: number } | { what: 'hop' | 'land'; who: number };
+export type RaceEvent = { what: 'arrow'; who: number; sign: Sign; points: Points } | { what: 'lap'; who: number; lap: number } | { what: 'done'; who: number; rank: number } | { what: 'bump'; a: number; b: number } | { what: 'hop' | 'land' | 'ride' | 'off'; who: number };
 
 export interface Course {
   n: number;
+  /** Which road, and whether it is driven the other way round. */
+  road: number;
+  back: boolean;
+  /** By night, with the light of the lighthouse. */
+  night: boolean;
   /** Speed of everybody, skill and pace of the rivals. */
   base: number;
   skill: number;
@@ -81,9 +91,12 @@ export interface Course {
 
 export const course = (n: number): Course => ({
   n,
+  road: (n - 1) % ROADS.length,
+  back: Math.floor((n - 1) / ROADS.length) % 2 === 1,
+  night: Math.floor((n - 1) / ROADS.length) % 3 === 2,
   base: 7.2 + 0.07 * Math.min(20, n),
-  skill: Math.min(0.93, 0.36 + 0.032 * n),
-  pace: Math.min(1.01, 0.9 + 0.006 * n),
+  skill: Math.min(0.95, 0.4 + 0.034 * n),
+  pace: 0.93 + 0.0135 * Math.min(20, n),
   turning: n < 4 ? 0 : Math.min(0.55, 0.12 + 0.03 * n),
   secs: Math.max(0.75, 1.3 - 0.03 * n),
   plain: n >= 6,
@@ -120,7 +133,7 @@ export class Race {
       const rival = i > 0;
       // the player starts behind the others: there is somebody to overtake
       const place = rival ? 3 - i : 3;
-      this.racers.push({ key, s: -1.5 - place * 1.25, u: rival ? front * 0.75 : place % 2 ? 0.75 : -0.75, v: 0, du: 0, chain: 0, push: 0, brake: 0, shove: 0, shoved: 0, y: 0, vy: 0, done: 0, base: rival ? c.base * (c.pace + 0.022 * (i - 2)) : c.base, skill: rival ? Math.min(0.96, c.skill + 0.06 * (i - 2)) : 1, lane: 0, seen: -1, roll: 0, nod: 0 });
+      this.racers.push({ key, s: -1.5 - place * 1.25, u: rival ? front * 0.75 : place % 2 ? 0.75 : -0.75, v: 0, du: 0, chain: 0, ride: 0, push: 0, brake: 0, shove: 0, shoved: 0, y: 0, vy: 0, done: 0, base: rival ? c.base * (c.pace + 0.022 * (i - 2)) : c.base, skill: rival ? Math.min(0.96, c.skill + 0.06 * (i - 2)) : 1, lane: 0, seen: -1, roll: 0, nod: 0 });
     });
     this.aim = this.racers[0].u;
   }
@@ -147,7 +160,7 @@ export class Race {
   /** The kart of the player hops. */
   hop(who = 0): void {
     const r = this.racers[who];
-    if (r.y > 0 || this.state === 'count') return;
+    if (r.y > 0 || r.ride > 0 || this.state === 'count') return;
     r.vy = 5.6;
     r.y = 0.001;
     this.on({ what: 'hop', who });
@@ -194,7 +207,15 @@ export class Race {
     // speed
     r.push = Math.max(0, r.push - dt);
     r.brake = Math.max(0, r.brake - dt);
-    let want = r.base * (1 + 0.075 * Math.min(6, r.chain)) + (r.push > 0 ? 3.4 : 0);
+    if (r.ride > 0) {
+      r.ride -= dt;
+      if (r.ride <= 0) {
+        r.ride = 0;
+        r.push = 0.8;
+        this.on({ what: 'off', who: i });
+      }
+    }
+    let want = r.base * (1 + 0.075 * Math.min(6, r.chain)) + (r.ride > 0 ? 6.2 : r.push > 0 ? 3.4 : 0);
     if (i > 0 && !me.done) {
       // nobody runs away for good, nobody is lost
       const gap = r.s - me.s;
@@ -203,7 +224,7 @@ export class Race {
     if (r.brake > 0) want *= 0.5;
     if (r.done) want = Math.min(want, i ? 5 : 3.4);
     const was = r.v;
-    r.v += Math.max(-26 * dt, Math.min((r.push > 0 ? 22 : 9) * dt, want - r.v));
+    r.v += Math.max(-26 * dt, Math.min((r.ride > 0 ? 30 : r.push > 0 ? 22 : 9) * dt, want - r.v));
     // aside
     const aim = Math.max(-EDGE, Math.min(EDGE, i === 0 && !r.done ? this.aim : r.lane));
     let du = Math.max(-1, Math.min(1, (aim - r.u) * 3.2)) * (i === 0 ? 6.2 : 3.4);
@@ -248,7 +269,10 @@ export class Race {
     for (const g of this.signs) {
       const through = a <= b ? g.s > a && g.s <= b : g.s > a || g.s <= b;
       if (!through) continue;
-      if (g.hit > BACK && Math.abs(g.u - r.u) < 0.62 && r.y < 0.5) this.take(r, i, g);
+      if (g.hit > BACK && Math.abs(g.u - r.u) < (r.ride > 0 ? 1.0 : 0.62) && r.y < 0.5) {
+        if (r.ride > 0) g.hit = 0; // nothing stops the golden arrow
+        else this.take(r, i, g);
+      }
       // behind the player the row gets new arrows
       if (i === 0 && g.u > 0) {
         const row = this.signs.filter((o) => o.row === g.row);
@@ -273,6 +297,13 @@ export class Race {
       r.chain++;
       r.push = 0.75 + 0.05 * Math.min(6, r.chain);
       r.brake = 0;
+      if (i === 0 && r.chain % RIDE === 0) {
+        r.ride = RIDE_FOR;
+        r.shoved = 0;
+        this.on({ what: 'arrow', who: i, sign: g, points: p });
+        this.on({ what: 'ride', who: i });
+        return;
+      }
     } else if (p === 2) {
       r.chain = 0;
       r.push = 0;
@@ -310,7 +341,7 @@ export class Race {
         if (Math.abs(ds) > 1.05 || Math.abs(du) > 0.78 || Math.abs(p.y - q.y) > 0.5) continue;
         const side = du >= 0 ? 1 : -1;
         const w = (0.78 - Math.abs(du)) * 7 * dt;
-        const share = a === 0 ? 0.35 : 0.5; // the player keeps his line
+        const share = p.ride > 0 ? 0 : a === 0 ? 0.35 : 0.5; // the player keeps his line
         p.u = Math.max(-EDGE, Math.min(EDGE, p.u - side * w * share));
         q.u = Math.max(-EDGE, Math.min(EDGE, q.u + side * w * (1 - share)));
         const [back, front] = ds > 0 ? [p, q] : [q, p];

@@ -283,9 +283,11 @@ export class Crawler {
   tail: P3 = [0, 0, 0];
 
   constructor(
-    readonly line: Line,
+    readonly line: Pick<Line, 'at'>,
     readonly long: number,
     color: readonly number[],
+    /** It shines by night (0 to 1). */
+    glow = 0,
   ) {
     this.s = shape(long);
     this.index = this.s.index;
@@ -293,7 +295,7 @@ export class Crawler {
     // the feathers: lighter, in the colour of the arrow
     const pale = [1, 0.9, 0.72];
     const vane = color.map((c, k) => pale[k] * 0.36 + c * 0.6);
-    for (let i = 0; i < this.s.n; i++) this.points.color(i, this.s.p[i * 8 + 6] ? vane : color, 0, 0.5);
+    for (let i = 0; i < this.s.n; i++) this.points.color(i, this.s.p[i * 8 + 6] ? vane : color, glow, 0.5);
   }
 
   /** Lays it along its line with its tail at the way `from`. */

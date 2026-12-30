@@ -1,6 +1,6 @@
 // The race of the arrows (5.0): four karts always arrive, good drivers win, bad ones do not, nobody leaves the road.
 import { COURSES, LANE, LAPS, Race, course, raceStars } from '../src/race';
-import { Track } from '../src/track';
+import { ROADS, Track } from '../src/track';
 
 declare const process: { exit(code: number): never };
 let bad = 0;
@@ -9,27 +9,35 @@ const ok = (c: boolean, what: string) => {
   bad++;
   if (bad < 25) console.error('FAIL', what);
 };
-const T = new Track(-1.42);
-console.log('lap', T.long.toFixed(1));
-let tight = 9;
-for (let s = 0; s < T.long; s += 0.5) {
-  const [a, b] = [T.at(s), T.at(s + 1)];
-  const c = Math.acos(Math.min(1, a.t[0] * b.t[0] + a.t[1] * b.t[1] + a.t[2] * b.t[2]));
-  tight = Math.min(tight, 1 / Math.max(1e-6, c));
-  const r = Math.hypot(a.x, a.z);
-  ok(r > 12.2 && r < 19, `road at ${r.toFixed(1)}`);
-  ok(a.y > -1.42 + 0.25, `road over the water ${a.y.toFixed(2)}`);
-  ok(Math.abs(Math.hypot(...a.u) - 1) < 1e-3 && Math.abs(a.s[0] * a.t[0] + a.s[1] * a.t[1] + a.s[2] * a.t[2]) < 0.02, 'frame');
+const tracks = ROADS.flatMap((r) => [new Track(-1.42, r), new Track(-1.42, r, true)]);
+for (const T of tracks) {
+  const L = T.long;
+  let tight = 99;
+  let gap = 99;
+  for (let s = 0; s < L; s += 0.5) {
+    const [a, b] = [T.at(s), T.at(s + 1)];
+    tight = Math.min(tight, 1 / Math.max(1e-6, Math.acos(Math.min(1, a.t[0] * b.t[0] + a.t[1] * b.t[1] + a.t[2] * b.t[2]))));
+    ok(a.y > -1.42 + 0.25, `${T.road.id}: over the water ${a.y.toFixed(2)}`);
+    ok(Math.abs(Math.hypot(...a.u) - 1) < 1e-3 && Math.abs(a.s[0] * a.t[0] + a.s[1] * a.t[1] + a.s[2] * a.t[2]) < 0.02, 'frame');
+    ok(Math.abs(a.t[1]) < 0.26, `${T.road.id}: too steep ${a.t[1].toFixed(2)}`);
+    // where it crosses itself, a kart and the camera fit between
+    for (let q = s + 8; q < s + L - 8; q += 1) {
+      const o = T.at(q);
+      if (Math.hypot(o.x - a.x, o.z - a.z) < 4) gap = Math.min(gap, Math.abs(o.y - a.y));
+    }
+  }
+  ok(tight > 2.8, `${T.road.id}: a bend of ${tight.toFixed(1)}`);
+  ok(gap > 3.2, `${T.road.id}: crossing ${gap.toFixed(1)}`);
+  const m = T.mesh();
+  ok(m.points.points < 65000 && Math.max(...m.index) < m.points.points, 'mesh');
+  if (tracks.indexOf(T) % 2 === 0) console.log(T.road.id, 'lap', L.toFixed(0), 'tightest', tight.toFixed(1), 'crossing', gap > 90 ? '-' : gap.toFixed(1), 'triangles', m.index.length / 3);
 }
-console.log('tightest bend, radius', tight.toFixed(1));
-ok(tight > 4, 'no bend is too tight');
-const m = T.mesh();
-ok(m.points.points < 65000 && Math.max(...m.index) < m.points.points, 'mesh');
-console.log('road', m.points.points, 'points', m.index.length / 3, 'triangles');
 
 /** Drives the player's kart: looks `far` ahead, right with the chance `skill`. */
 function drive(n: number, skill: number, seed: number): { rank: number; time: number; chain: number } {
-  const race = new Race(course(n), T.long, ['fox', 'panda', 'lion', 'robot'], seed);
+  const c = course(n);
+  const T = tracks[c.road * 2 + (c.back ? 1 : 0)];
+  const race = new Race(c, T.long, ['fox', 'panda', 'lion', 'robot'], seed);
   let q = seed + 1;
   const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
   let rank = 0;

@@ -135,7 +135,7 @@ export class IslandLife {
   beat = 0;
   /** Quiet mode: nobody hops high, nothing races. */
   calm = false;
-  /** So much farther out than usual the swimmers and ships are (something lies in their way). */
+  /** So much farther out (and up) than usual the swimmers, ships and flyers are: something lies in their way. */
   out = 0;
   /** Told when somebody lands, honks, splashes. */
   onSound: (what: 'land' | 'splash' | 'honk' | 'meet', d: Dweller) => void = () => {};
@@ -742,7 +742,7 @@ export class IslandLife {
           d.nod = 0.05 * Math.sin(t * 0.7);
         } else if (key(d) === 'ufo') d.roll = 0.12 * Math.sin(t * 1.3);
         base = Math.max(this.floor(d.x, d.z), -1);
-        lift = (P.h ?? 2) + 0.12 * Math.sin(t * 1.5) * (steady ? 1.4 : 1);
+        lift = (P.h ?? 2) + 0.6 * this.out + 0.12 * Math.sin(t * 1.5) * (steady ? 1.4 : 1);
         d.shade = 0.8;
         break;
       }

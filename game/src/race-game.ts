@@ -7,10 +7,10 @@ import { t } from './i18n';
 import { clock } from './island-play';
 import type { Game, IslandPlay } from './island-play';
 import { calm } from './motion';
-import { COURSES, LANE, LAPS, Race, course, raceStars } from './race';
+import { COURSES, LANE, LAPS, RIDE, Race, course, raceStars } from './race';
 import { DRIVER, OWN, RaceShow, SEAT } from './race-show';
 import { hash32 } from './rng';
-import { Track } from './track';
+import { ROADS, Track } from './track';
 
 const RAD = Math.PI / 180;
 /** Who drives against the player. */
@@ -21,8 +21,9 @@ const GOLD = [1, 0.72, 0.2];
 const BLUE = [0.35, 0.75, 1];
 
 export class RaceGame implements Game {
-  private readonly track: Track;
-  private readonly show: RaceShow;
+  private track!: Track;
+  private show!: RaceShow;
+  private laid = '';
   private race!: Race;
   private n: number;
   readonly hero: Hero;
@@ -47,8 +48,6 @@ export class RaceGame implements Game {
   ) {
     const { h } = f;
     this.n = n || Math.min(COURSES, h.store.data.isle.race.at);
-    this.track = new Track(f.sea);
-    this.show = new RaceShow(this.track, h.land, f.sea);
     this.hero = new Hero({ floor: () => 0 });
     this.hero.size = OWN.test(h.hero) ? DRIVER * 1.35 : DRIVER;
     this.rush = document.createElement('div');
@@ -77,6 +76,7 @@ export class RaceGame implements Game {
   free(): void {
     const { h } = this.f;
     h.life.out = 0;
+    h.light(null);
     h.sfx.purr(-1);
     h.sfx.music.tempo(1);
     h.land.throwSparks(new Float32Array(0));
@@ -95,9 +95,18 @@ export class RaceGame implements Game {
       .sort((a, b) => a.v - b.v)
       .slice(0, 3)
       .map((o) => o.k);
-    const race = (this.race = new Race(course(this.n), this.track.long, [h.hero, ...others], seed));
+    const c = course(this.n);
+    const lie = `${c.road} ${c.back}`;
+    if (lie !== this.laid) {
+      this.laid = lie;
+      this.show?.free();
+      this.track = new Track(f.sea, ROADS[c.road], c.back);
+      this.show = new RaceShow(this.track, h.land, f.sea);
+    }
+    h.light(c.night ? 1 : 0);
+    const race = (this.race = new Race(c, this.track.long, [h.hero, ...others], seed));
     race.on = (e) => this.happened(e);
-    this.show.take(race, h.hero);
+    this.show.take(race, h.hero, RIVALS.filter((k) => k !== h.hero && !others.includes(k) && h.land.has(k)).sort((a, b) => hash32(seed, RIVALS.indexOf(a)) - hash32(seed, RIVALS.indexOf(b))));
     this.at = 0;
     this.go = first ? 4.1 : 2.3;
     this.told = 4;
@@ -109,7 +118,7 @@ export class RaceGame implements Game {
     this.order.innerHTML = race.racers.map((r, i) => `<img src="assets/pics/t/${r.key}.webp" alt="" class="${i ? '' : 'me'}">`).join('');
     this.ranks();
     this.view(9, first);
-    f.say(t('race.name', { n: this.n }), 1500, 'small');
+    f.say(t('race.road.' + ROADS[c.road].id), 1700, 'small');
     if (first && this.n === 1) f.hint(t('race.how.1'), 8000);
     else if (first && this.n === 2) f.hint(t('race.how.2'), 8000);
     else if (first && this.n === 4) f.hint(t('race.how.4'), 7000);
@@ -150,7 +159,7 @@ export class RaceGame implements Game {
     const w = track.at(me.s + 5.2);
     const x = q.x + q.s[0] * me.u * 0.72;
     const z = q.z + q.s[2] * me.u * 0.72;
-    const y = q.y + q.s[1] * me.u * 0.72 + 0.55 + me.y * 0.35;
+    const y = q.y + q.s[1] * me.u * 0.72 + 0.62 + me.y * 0.35 + this.show.carried * 0.6;
     const yaw = Math.atan2(-(q.t[0] + w.t[0]), -(q.t[2] + w.t[2]));
     const far = (tall ? Math.max(6.1, cam.fit(1.62, 2)) : 5.4) * (1 - 0.05 * this.fast);
     // the place goes with the kart at once; only turn and tilt glide
@@ -161,7 +170,7 @@ export class RaceGame implements Game {
     cam.z += (z - cam.z) * k;
     cam.yaw += around(cam.yaw, yaw) * s;
     cam.far += (far - cam.far) * s;
-    const pitch = (tall ? 22 : 19) * RAD - Math.asin(q.t[1]) * 0.55;
+    const pitch = (tall ? 18.5 : 17) * RAD - Math.asin(q.t[1]) * 0.55;
     cam.pitch += (pitch - cam.pitch) * s;
     Object.assign(g, { x: cam.x, y: cam.y, z: cam.z, yaw: cam.yaw, pitch: cam.pitch, far: cam.far });
   }
@@ -193,19 +202,19 @@ export class RaceGame implements Game {
     if (!f.stick.held && f.stick.x) this.steer(f.stick.x * dt * 4.6);
     const steps = Math.max(1, Math.ceil(dt / 0.017));
     for (let i = 0; i < steps; i++) race.step(dt / steps);
-    this.fast += ((me.push > 0 ? 1 : 0) - this.fast) * (1 - Math.exp(-dt * 6));
+    this.fast += ((me.ride > 0 ? 1.7 : me.push > 0 ? 1 : 0) - this.fast) * (1 - Math.exp(-dt * 6));
     this.view(dt, race.state === 'over' || (race.state === 'count' && this.go > 3 && this.at < 1.75));
     h.cam.focal = 0.78 * (1 - 0.13 * (calm() ? 0 : this.fast));
-    this.rush.style.opacity = calm() ? '0' : (0.85 * this.fast).toFixed(2);
+    this.rush.style.opacity = calm() ? '0' : Math.min(1, 0.7 * this.fast).toFixed(2);
     const now = h.show.clock;
-    this.show.list(race, now, calm());
+    this.show.list(race, now, dt, calm());
     // the toy of the player sits in the first kart
     const p = this.show.karts[0].at;
     const H = this.hero;
     H.lift = 0;
     H.squash = 1 + (me.y > 0 ? 0.06 : 0) + (calm() ? 0 : 0.02 * Math.sin(now * 47));
     H.lean = p.roll * 1.2;
-    f.wear(p.x, p.y + me.y + (this.show.karts[0].kart ? SEAT : 0), p.z, p.yaw, null, [0, 0], false);
+    f.wear(p.x, p.y + me.y + this.show.carried + (this.show.karts[0].kart ? SEAT : 0), p.z, p.yaw, null, [0, 0], false);
     f.toy?.life.look(Math.max(-0.8, Math.min(0.8, me.du * 0.12)), 0.05, 0.5);
     if (race.state === 'over') {
       this.cheer -= dt;
@@ -216,7 +225,7 @@ export class RaceGame implements Game {
         me.y = Math.max(me.y, 0.001);
       }
     }
-    h.sfx.purr(race.state === 'over' ? 0.25 : race.state === 'count' ? 0.12 + 0.2 * Math.max(0, Math.sin(this.at * 5)) : Math.min(1.5, me.v / 11 + (me.push > 0 ? 0.18 : 0)));
+    h.sfx.purr(race.state === 'over' ? 0.25 : race.state === 'count' ? 0.12 + 0.2 * Math.max(0, Math.sin(this.at * 5)) : Math.min(1.5, me.v / 11 + (me.push > 0 || me.ride > 0 ? 0.18 : 0)));
     this.trailing(dt, now);
     this.ranks();
     const lap = race.lapOf(me);
@@ -231,11 +240,11 @@ export class RaceGame implements Game {
     this.nextSpark = 0.028;
     let n = 0;
     this.race.racers.forEach((r, i) => {
-      if (r.push <= 0) return;
+      if (r.push <= 0 && r.ride <= 0) return;
       const p = this.show.karts[i].at;
       const [sa, ca] = [Math.sin(p.yaw), Math.cos(p.yaw)];
       for (const k of [-0.13, 0.13]) {
-        const c = r.chain >= 4 ? BLUE : GOLD;
+        const c = r.ride > 0 || r.chain < 4 ? GOLD : BLUE;
         this.sparks.push(p.x - sa * 0.62 + ca * k, p.y + r.y + 0.24, p.z - ca * 0.62 - sa * k, now - 0.25, sa * r.v * 0.35 + (Math.random() - 0.5) * 1.3, 0.5 + Math.random() * 0.9, ca * r.v * 0.35 + (Math.random() - 0.5) * 1.3, 0.05 + 0.05 * Math.random(), c[0], c[1], c[2], Math.random());
         n++;
       }
@@ -307,10 +316,7 @@ export class RaceGame implements Game {
         h.sfx.whoosh();
         h.native.haptic('tap');
         life?.jolt(-22, 0, 0.6);
-        if (me.chain >= 3) {
-          f.say('×' + me.chain, 560, 'chain');
-          if (me.chain % 3 === 0) h.sfx.combo(Math.min(4, me.chain / 3));
-        }
+        if (me.chain >= 2 && me.chain % RIDE) f.say('×' + me.chain, 560, 'chain');
       } else if (e.points === 2) {
         h.sfx.bump();
         h.native.haptic('bump');
@@ -323,6 +329,19 @@ export class RaceGame implements Game {
         life?.jolt(8, 0, e.points === 1 ? 1 : -1);
         // the finger goes on from where the kart is now
       }
+    } else if (e.what === 'ride') {
+      // the golden arrow comes up under the kart
+      f.say(t('race.gold'), 1250, 'chain small');
+      h.sfx.combo(4);
+      h.native.haptic('win');
+      life?.laugh();
+      life?.jolt(-40);
+      const p = this.show.karts[0].at;
+      f.confetti(p.x, p.y + 0.3, p.z, 40, 0.6, 0.8);
+      f.shake(0.35);
+    } else if (e.what === 'off') {
+      h.sfx.whoosh();
+      life?.jolt(26);
     } else if (e.what === 'lap') {
       if (e.who) return;
       h.sfx.count(true);

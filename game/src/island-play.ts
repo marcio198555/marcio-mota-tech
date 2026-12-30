@@ -39,6 +39,8 @@ export interface PlayHost {
   hero: string;
   /** The place one looks at stands so much higher than the middle of the picture (halves of its height). */
   lift(v: number): void;
+  /** The light of the island: 0 day, 1 night; null: as it is outside. */
+  light(v: number | null): void;
   /** Back to the island. */
   end(): void;
 }

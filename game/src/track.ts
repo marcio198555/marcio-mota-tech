@@ -1,5 +1,5 @@
-// 5.0: the race track of the toys: a clay road on striped poles, in the sea all the way round the island. Its line, asked by
-// the way driven along it, and its shape as points for the island (format: crawl.ts). No drawing and no page here.
+// 5.0: the race tracks of the toys: clay roads on striped poles, around the island, over the village, over the hill. Their
+// lines, asked by the way driven along them, and their shape as points for the island (format: crawl.ts). No page here.
 
 import { ClayWriter } from './crawl';
 import type { P3 } from './crawl';
@@ -21,37 +21,112 @@ export interface Spot {
   u: P3;
 }
 
-/** The line: distance from the middle of the island and height over the sea, for a direction (0 = towards the player, on to the right). */
-const reach = (a: number): number => 15.1 + 1.25 * Math.sin(3 * a + 0.9) + 0.75 * Math.sin(5 * a - 0.4) + 0.5 * Math.sin(2 * a + 2.1);
-const height = (a: number): number => 1.3 + 0.52 * Math.sin(2 * a + 0.7) + 0.34 * Math.sin(5 * a + 1.2);
+/** A road: the points it goes through (x, z towards the player, height over the sea), closed. It starts at the first one. */
+export interface Road {
+  id: string;
+  points: [number, number, number][];
+  /** Kerbs, road (two shades), belly. */
+  colors: [string, string, string, string, string];
+}
+
+const ring = (): [number, number, number][] => {
+  const out: [number, number, number][] = [];
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * 2 * Math.PI;
+    const r = 15.1 + 1.25 * Math.sin(3 * a + 0.9) + 0.75 * Math.sin(5 * a - 0.4) + 0.5 * Math.sin(2 * a + 2.1);
+    out.push([r * Math.sin(a), r * Math.cos(a), 1.3 + 0.52 * Math.sin(2 * a + 0.7) + 0.34 * Math.sin(5 * a + 1.2)]);
+  }
+  return out;
+};
+
+/** The roads (laid over a map of the highest things of the island: test/race.test.ts looks whether they touch anything). */
+export const ROADS: readonly Road[] = [
+  { id: 'ring', points: ring(), colors: ['#FF5C74', '#FFFDF6', '#B9BEE6', '#AEB4E0', '#6E78C8'] },
+  {
+    id: 'village',
+    points: [[-3.5, 15.2, 1.0], [3.5, 15.4, 1.0], [10.2, 13.6, 1.4], [14.8, 8.8, 2.0], [15.0, 2.6, 2.7], [11.2, -1.9, 3.2], [5.6, -1.7, 3.3], [0.8, 0.9, 3.2], [-4.4, 2.8, 3.1], [-10.2, 2.4, 2.7], [-15.0, 5.2, 2.0], [-15.0, 10.8, 1.4], [-10.0, 14.6, 1.0]],
+    colors: ['#1C98FF', '#FFFDF6', '#C9BFEA', '#BFB4E4', '#7A6FCB'],
+  },
+  {
+    id: 'hill',
+    points: [[-16.6, 3.4, 1.0], [-16.4, -3.4, 1.2], [-14.2, -9.4, 1.7], [-9.4, -13.6, 2.4], [-3.2, -14.8, 3.1], [2.8, -13.0, 3.8], [5.6, -8.2, 4.3], [3.0, -3.6, 4.6], [-2.6, -3.2, 4.6], [-6.4, 0.8, 4.0], [-6.2, 7.0, 2.9], [-8.0, 12.8, 2.0], [-13.2, 14.0, 1.3], [-16.4, 9.8, 1.0]],
+    colors: ['#12BE76', '#FFF6C9', '#B4C6E8', '#A9BCE2', '#5F7CC6'],
+  },
+  {
+    id: 'eight',
+    points: [[-14.6, 11.6, 1.3], [-9.8, 8.2, 1.9], [-4.6, 4.4, 2.8], [1.0, 0.6, 2.9], [6.6, -1.8, 3.1], [12.4, -2.8, 3.1], [17.2, -6.4, 3.1], [17.0, -12.0, 3.5], [12.0, -15.6, 4.4], [6.0, -13.6, 5.7], [2.8, -7.4, 6.8], [1.2, -1.0, 7.2], [0.2, 5.4, 6.6], [-1.8, 11.6, 5.3], [-6.0, 16.8, 3.8], [-12.4, 19.6, 2.6], [-18.2, 18.6, 1.8], [-19.0, 14.6, 1.4]],
+    colors: ['#9A5BFF', '#FFE28A', '#BFC2EC', '#B3B7E6', '#7A5FD0'],
+  },
+];
+
+/** A closed line in even steps of about `step`. */
+function even(raw: readonly P3[], step: number): P3[] {
+  const m = raw.length;
+  const s = [0];
+  for (let i = 1; i <= m; i++) {
+    const [a, b] = [raw[i - 1], raw[i % m]];
+    s.push(s[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
+  }
+  const n = Math.round(s[m] / step);
+  const out: P3[] = [];
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const w = (i * s[m]) / n;
+    while (s[k + 1] < w) k++;
+    const u = (w - s[k]) / (s[k + 1] - s[k]);
+    out.push([0, 1, 2].map((c) => raw[k][c] + (raw[(k + 1) % m][c] - raw[k][c]) * u) as P3);
+  }
+  return out;
+}
 
 export class Track {
   readonly long: number;
-  readonly n = 480;
+  readonly n: number;
   /** Twelve numbers per point: place, along, right, up. */
   private readonly f: Float32Array;
   private readonly d: number;
 
-  constructor(readonly sea: number) {
-    const m = 2400;
+  /** `back`: driven the other way round. */
+  constructor(
+    readonly sea: number,
+    readonly road: Road = ROADS[0],
+    back = false,
+  ) {
+    const P = back ? [road.points[0], ...road.points.slice(1).reverse()] : road.points;
     const raw: P3[] = [];
-    for (let i = 0; i <= m; i++) {
-      const a = (i / m) * 2 * Math.PI;
-      const r = reach(a);
-      raw.push([r * Math.sin(a), sea + height(a), r * Math.cos(a)]);
+    const per = Math.ceil(2400 / P.length);
+    // a smooth line through all of them (Catmull-Rom, the steps as long as the ways between the points)
+    const far = (a: readonly number[], b: readonly number[]) => Math.sqrt(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])) || 1e-3;
+    P.forEach((_, i) => {
+      const [p0, p1, p2, p3] = [-1, 0, 1, 2].map((k) => P[(i + k + P.length) % P.length]);
+      const t1 = far(p0, p1);
+      const t2 = t1 + far(p1, p2);
+      const t3 = t2 + far(p2, p3);
+      for (let k = 0; k < per; k++) {
+        const t = t1 + ((t2 - t1) * k) / per;
+        const at = [0, 1, 2].map((c) => {
+          const mix = (a: number, b: number, x: number, y: number) => (a * (y - t) + b * (t - x)) / (y - x);
+          const [A, B, C] = [mix(p0[c], p1[c], 0, t1), mix(p1[c], p2[c], t1, t2), mix(p2[c], p3[c], t2, t3)];
+          return mix(mix(A, B, 0, t2), mix(B, C, t1, t3), t1, t2);
+        });
+        raw.push([at[0], sea + at[2], at[1]]);
+      }
+    });
+    // even steps, no corners, even steps again
+    let at = even(raw, 0.2);
+    for (let pass = 0; pass < 3; pass++) {
+      const n = at.length;
+      const w = 8;
+      at = at.map((_, i) => {
+        const o: P3 = [0, 0, 0];
+        for (let k = -w; k <= w; k++) for (let c = 0; c < 3; c++) o[c] += at[(i + k + n) % n][c] / (2 * w + 1);
+        return o;
+      });
     }
-    const s = [0];
-    for (let i = 1; i <= m; i++) s.push(s[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1], raw[i][2] - raw[i - 1][2]));
-    this.long = s[m];
-    this.d = this.long / this.n;
-    const at: P3[] = [];
-    let k = 0;
-    for (let i = 0; i < this.n; i++) {
-      const w = i * this.d;
-      while (s[k + 1] < w) k++;
-      const u = (w - s[k]) / (s[k + 1] - s[k]);
-      at.push([0, 1, 2].map((c) => raw[k][c] + (raw[k + 1][c] - raw[k][c]) * u) as P3);
-    }
+    at = even(at, 0.2);
+    this.n = at.length;
+    this.d = Math.hypot(at[1][0] - at[0][0], at[1][1] - at[0][1], at[1][2] - at[0][2]);
+    this.long = this.n * this.d;
     const f = (this.f = new Float32Array(this.n * 12));
     const turn: number[] = [];
     for (let i = 0; i < this.n; i++) {
@@ -106,14 +181,10 @@ export class Track {
       [-WIDE, 0.02, 0], [-0.59, 0.034, 0], [-0.59, 0.034, 3], [-0.53, 0.035, 3], [-0.53, 0.035, 0], [0.53, 0.035, 0], [0.53, 0.035, 3], [0.59, 0.034, 3], [0.59, 0.034, 0], [WIDE, 0.02, 0],
       [WIDE, 0.02, 1], [WIDE + KERB * 0.2, 0.13, 1], [WIDE + KERB * 0.8, 0.13, 1], [WIDE + KERB, 0.05, 1], [WIDE + KERB, -0.34, 2], [0, -0.5, 2], [-WIDE - KERB, -0.34, 2],
     ];
-    const segs = 200;
+    const segs = Math.floor(this.long / 0.5 / 4) * 4;
     const step = this.long / segs;
     const m = P.length;
-    const road = lin('#B9BEE6');
-    const road2 = lin('#AEB4E0');
-    const red = lin('#FF5C74');
-    const white = lin('#FFFDF6');
-    const belly = lin('#6E78C8');
+    const [red, white, road, road2, belly] = this.road.colors.map((c) => lin(c));
     const w = new ClayWriter(segs * 2 * m, TRACK_ROOM.lo, TRACK_ROOM.size);
     const index: number[] = [];
     let k = 0;
