@@ -21,6 +21,7 @@ import { BoardView, PURE_BOARD, THEMES } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { signStyle } from './signs'; // 5.0
+import { dressAll } from './dress'; // 5.0
 import { HomeToy } from './home-toy'; // 5.0
 import { toyDemo } from './toy-demo'; // 3.0
 import { islandDemo } from './island-demo'; // 5.0
@@ -44,7 +45,8 @@ import { calm, setCalm } from './motion';
 import { detectLanguage, language, setLanguage, stop, t } from './i18n';
 import './locales';
 import type { Arrow, Level } from './types';
-import { TUTORIAL_ART } from './play-draw'; // 2.0 PLAY
+import { howToHtml, specialArt } from './howto-ui'; // 5.0
+import { trophiesHtml } from './trophies-ui'; // 5.0
 import type { RemoveResult } from './board'; // 2.0 PLAY
 import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
@@ -1275,19 +1277,10 @@ class Game {
   }
 
   private openTrophies(): void {
-    const s = this.store.data;
-    const got = earned(s);
-    this.ui.modal({
-      title: t('trophies.title') + ` · ${got.size}/${TROPHIES.length}`,
-      lines: TROPHIES.map((tr) =>
-        got.has(tr.id)
-          ? `🏆 ${this.trophyName(tr)}`
-          : `🔒 ${this.trophyName(tr)} (${Math.min(tr.value(s), tr.goal)}/${tr.goal})`,
-      ),
-      cls: 'long', // 3.0: its button is always in view
-      actions: [{ label: t('common.ok'), kind: 'primary', run: () => {} }],
-      onDismiss: () => {},
-    });
+    this.stopAttract();
+    this.ui.show('stats');
+    this.screenFx();
+    this.ui.renderPage('stats', t('trophies.title'), trophiesHtml(this.store.data, (tr) => this.trophyName(tr))); // 5.0: a page of its own
   }
 
   // 2.0.1 PROGRESS: statistics screen
@@ -1367,7 +1360,8 @@ class Game {
   private howTo(): void {
     this.ui.modal({
       title: t('howto.title'),
-      lines: [t('howto.1'), t('howto.2'), t('howto.3'), t('howto.peek'), t('howto.4'), t('howto.5')],
+      html: howToHtml(this.inks.theme.dirs, this.store.data.level), // 5.0: as moving pictures
+      cls: 'long',
       actions: [{ label: t('common.ok'), kind: 'primary', run: () => {} }],
       onDismiss: () => {},
     });
@@ -1741,7 +1735,7 @@ class Game {
     this.ui.modal({
       title: t(`play.tut.${kind}.title`),
       body: t(`play.tut.${kind}.body`),
-      art: TUTORIAL_ART[kind],
+      art: specialArt(kind, this.inks.theme.dirs), // 5.0
       actions: [{ label: t('play.tut.ok'), kind: 'primary', run: go }],
       onDismiss: go,
     });
@@ -2219,7 +2213,7 @@ class Game {
 
   /** An ordinary level is won: its stars for a moment, then the next board comes by itself, its result in the top bar. */
   private flowOn(p: Play, r: Result, coming: number): void {
-    this.winStars.show(r.stars, p.mistakes ? t('win.title') : t('win.perfect')); // 4.0.1: with a word
+    this.winStars.show(r.stars, p.mistakes ? t('win.title') : t('win.perfect'), this.pure() ? '' : heroOf(this.store.data)); // 4.0.1: with a word; 5.0: with his toy
     window.setTimeout(() => {
       if (this.play === p) void this.comeNext(p, r, coming);
     }, calm() ? 700 : STARS_MS);
@@ -2873,6 +2867,7 @@ function clock(secs: number): string {
 const root = document.getElementById('app');
 if (root) {
   kitBefore(); // portals
+  dressAll(); // 5.0: signs of clay instead of emoji
   const game = new Game(root);
   kitStart(game);
   mendGaps(DEBUG && location.search.includes('nogap')); // 3.0: very old web views

@@ -2,7 +2,6 @@
 // and the results. Everything sits in the bars or in the dialog, never over a board in play.
 
 import { t } from './i18n';
-import { SIGN } from './icons'; // 4.0.1
 import { rushClock, RUSH_LOW_MS } from './rush';
 import type { World } from './worlds';
 
@@ -11,14 +10,6 @@ const esc = (s: string): string =>
 
 function q<T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string): T | null {
   return root.querySelector(sel) as T | null;
-}
-
-/** The Blitz card of the home screen: the record when open, the level that opens it when not. */
-export function rushCardHtml(info: { open: boolean; best: number }): string {
-  const sub = info.open ? (info.best > 0 ? t('rush.best', { n: info.best }) : t('rush.sub')) : t('rush.locked');
-  return `<button id="a-rush" class="card-btn slimcard rushcard${info.open ? '' : ' off'}"${
-    info.open ? '' : ' aria-disabled="true"'
-  }><span class="m-ic">${info.open ? SIGN.bolt : SIGN.padlock}</span><span><b>${esc(t('rush.name'))}</b><small>${esc(sub)}</small></span></button>`;
 }
 
 /** Backdrop of a Blitz board (electric violet). */

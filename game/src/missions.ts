@@ -3,6 +3,7 @@
 // hint, and claiming all three gives a bonus. Progress comes from the game
 // events (events.ts), so the play code never has to know about missions.
 
+import type { Sign } from './signs'; // 5.0
 import type { GameEvent } from './events';
 import { INTRO } from './mechanics';
 import { RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
@@ -19,17 +20,17 @@ export const MISSION_BONUS = 2;
 /** Stock of hints never goes above this (chests and missions may go past the usual 9). */
 export const HINT_CAP = 99;
 
-export const MISSION_EMOJI: Record<string, string> = {
-  levels: '🏁',
-  perfect: '✨',
-  combo: '⚡',
-  arrows: '🏹',
-  daily: '📅',
-  stars: '⭐',
-  unlock: '🔓',
-  reveal: '❔',
-  defuse: '💣',
-  rush: '⚡', // 2.0.1 DYNAMIC:
+export const MISSION_SIGN: Record<string, Sign> = {
+  levels: 'flag',
+  perfect: 'perfect',
+  combo: 'blitz',
+  arrows: 'arrow',
+  daily: 'daily',
+  stars: 'star',
+  unlock: 'unlock',
+  reveal: 'mystery',
+  defuse: 'bomb',
+  rush: 'clock', // 2.0.1 DYNAMIC:
 };
 
 /** Padlocks, mystery arrows and bombs only once the player has met them (and kept them on). */

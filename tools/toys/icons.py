@@ -135,6 +135,11 @@ def i_sound():
     """A loudspeaker."""
     t = Toy('sound'); t.lump('sky', box((-.62, 0, 0), (.24, .30, .26), .08), k=0, rough=.004); t.lump('blue', cone((-.14, 0, 0), .26, .66, .30, .05, (0, 0, -90)), k=.02, rough=.004); t.lump('navy', cyl((.17, 0, 0), .52, .04, .03, (0, 0, 90)), k=0, rough=.002)
     t.lump('yellow', *[tube(curve([(x + r * math.cos(math.radians(d)), r * math.sin(math.radians(d)), 0, .085) for d in (-42, -20, 0, 20, 42)])) for x, r in ((.10, .50), (.10, .84))], k=0, rough=.002); return t
+def i_open():
+    """The chest when it opens: the lid falls back, gold and a star shine out."""
+    t = Toy('open'); t.lump('brown', box((0, -.52, 0), (.84, .36, .52), .08), cut(box((0, -.16, 0), (.70, .16, .38), .05), .03), k=.02, rough=.008); t.lump('gold', *[box((x, -.52, 0), (.09, .38, .55), .03) for x in (-.52, .52)], cut(box((0, -.16, 0), (.74, .18, .42), .05), .02), k=0, rough=0, mat='gloss')
+    b = math.radians(78); c = (0, -.10 + .52 * math.sin(b), -.52 + .52 * math.cos(b)); u = np.array([0, math.cos(b), -math.sin(b)]); q = tuple(np.array(c) + u * .02); t.lump('tan', cyl(c, .52, .84, .08, (0, 0, 90)), keep(half(q, tuple(-u)), .03), k=.02, rough=.008); t.lump('gold', *[tor((x, c[1], c[2]), .515, .07, (0, 0, 90)) for x in (-.52, .52)], keep(half(q, tuple(-u)), .02), k=0, rough=0, mat='gloss'); t.lump('brown', box(tuple(np.array(c) - u * .02), (.70, .40, .02), .015, (12, 0, 0)), k=0, rough=.006)
+    t.lump('yellow', ell((0, -.24, 0), (.66, .24, .36)), *[cyl((x, y, z), .15, .035, .03, r) for x, y, z, r in ((-.36, .0, .10, (30, 0, 24)), (.30, .03, .14, (60, 0, -20)), (.02, .03, .24, (70, 0, 5)), (-.14, .06, -.08, (20, 0, -30)), (.46, -.06, -.04, (30, 0, 40)))], k=.02, mat='gloss', rough=0); t.lump('white', pil((.02, .34, .06), star5(.40, .54), .07, .13, (0, 0, 10)), k=.03, mat='light', rough=0); return t
 ICONS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('i_')}
 def sober(c):
     """The same sign for the sober style: ivory, the warm and strong colours in gold."""

@@ -2,6 +2,10 @@
 
 export const STRINGS_50: Record<string, Record<string, string>> = {
   en: {
+    'set.sound': 'Sound',
+    'set.play': 'The game',
+    'set.look': 'The look',
+    'set.more': 'More',
     'duel.name': 'Duel',
     'duel.sub': '2 players',
     'duel.pair': 'Two on this phone',
@@ -113,6 +117,10 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'trophy.isle': '{n} toys on your island',
   },
   fr: {
+    'set.sound': 'Le son',
+    'set.play': 'Le jeu',
+    'set.look': "L'apparence",
+    'set.more': 'Et aussi',
     'duel.name': 'Duel',
     'duel.sub': '2 joueurs',
     'duel.pair': 'À deux sur ce téléphone',

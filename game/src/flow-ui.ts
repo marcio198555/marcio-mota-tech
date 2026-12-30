@@ -2,7 +2,7 @@
 // in a slim strip that takes the place of the top bar, so it never lies over the board: the stars and the time, play
 // again, challenge a friend, home. It goes away by itself, or at once when a heart is lost; the pause button brings it back.
 
-import { ICON } from './icons';
+import { sign } from './signs'; // 5.0
 
 export interface StripAction {
   /** Name for tests and styles. */
@@ -29,7 +29,7 @@ export interface StripOptions {
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
-const stars = (n: number): string => [1, 2, 3].map((k) => `<i class="${k <= n ? 'on' : ''}">${ICON.star}</i>`).join('');
+const stars = (n: number): string => [1, 2, 3].map((k) => `<i class="${k <= n ? 'on' : ''}">${sign('star')}</i>`).join('');
 
 export class Strip {
   private readonly el: HTMLElement;
@@ -82,16 +82,16 @@ export class Strip {
 export class WinStars {
   constructor(private readonly el: HTMLElement) {}
 
-  /** 4.0.1: `word`: a word of praise under the stars: the win has a moment of its own. */
-  show(n: number, word = ''): void {
-    this.el.innerHTML = `<div class="ws-row">${stars(n)}</div>` + (word ? `<p class="ws-word"></p>` : '');
+  /** 4.0.1: `word`: a word of praise: the win has a moment of its own. 5.0: `hero`: the player's toy jumps for joy ('' in the plain style). */
+  show(n: number, word = '', hero = ''): void {
+    this.el.innerHTML = `<i class="ws-rays"></i><div class="ws-row">${stars(n)}</div>${hero ? `<span class="ws-hero"><img src="assets/pics/${hero}.webp" alt=""></span>` : ''}${word ? '<p class="ws-word"></p>' : ''}`;
     const w = this.el.querySelector('.ws-word');
     if (w) w.textContent = word;
-    this.el.className = 'wstars on';
+    this.el.className = 'wstars on' + (hero ? ' toy' : '');
   }
 
   off(): void {
-    if (this.el.classList.contains('on')) this.el.className = 'wstars up';
+    if (this.el.classList.contains('on')) this.el.className = 'wstars up' + (this.el.classList.contains('toy') ? ' toy' : '');
   }
 
   /** 4.0.1 (second round): the stars of a win are on the screen at this moment. */

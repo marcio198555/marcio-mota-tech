@@ -5,7 +5,9 @@
 // time they are drawn (MutationObserver on the screen roots) and main.ts calls
 // it at a few marked places.
 
-import { chestAfterWin, chestState, chestSvg, openChest, CHEST_HINTS } from './chests';
+import { chestAfterWin, chestState, openChest, CHEST_HINTS } from './chests';
+import { sign } from './signs'; // 5.0
+import type { Sign } from './signs';
 import { clock, compare, makeCode } from './challenge';
 import type { BoardKind, FriendCode } from './challenge';
 import { language, t } from './i18n';
@@ -71,8 +73,6 @@ const KIND_ICON: Record<SpecialKind, string> = {
   bomb: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="9.5" r="5" fill="currentColor"/><path d="M10 5.5 11.8 3.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 1.4v1.2M14.6 3.4h-1.2M14 2l-.8.8" stroke="#FFB23E" stroke-width="1.2" stroke-linecap="round"/></svg>',
 };
 
-const SHIELD =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.6v5.6c0 4.7 3.2 8.6 7.5 10 4.3-1.4 7.5-5.3 7.5-10V5.6L12 2.8Z" fill="currentColor"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="var(--sheet)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /** Bar chart icon for the statistics button (same stroke style as icons.ts). */
 export const STATS_ICON =
@@ -171,17 +171,17 @@ export class Progress {
     let card = '';
     if (info.state === 'repair') {
       const back = d.last === today;
-      card = `<div class="s-streak s-repair"><span class="s-ic">🩹</span><span class="s-txt"><b>${esc(
+      card = `<div class="s-streak s-repair"><span class="s-ic">${sign('repair')}</span><span class="s-txt"><b>${esc(
         back ? t('social.repair.back') : t('social.repair.title', { n: info.value }),
       )}</b><small>${esc(back ? t('social.repair.back.sub', { n: info.repairTo }) : t('social.repair.sub'))}</small></span><button class="mbtn primary s-fix" id="d-repair"><span>${esc(
         t('social.repair.btn'),
       )}</span></button></div>`;
     } else if (info.state === 'shield') {
-      card = `<div class="s-streak s-shield saving"><span class="s-ic sh">${SHIELD}</span><span class="s-txt"><b>${esc(t('social.shield.saving'))}</b><small>${esc(
+      card = `<div class="s-streak s-shield saving"><span class="s-ic">${sign('shield')}</span><span class="s-txt"><b>${esc(t('social.shield.saving'))}</b><small>${esc(
         t('social.shield.saving.sub', { n: info.value }),
       )}</small></span></div>`;
     } else {
-      card = `<div class="s-streak s-shield${info.shieldFree ? '' : ' used'}"><span class="s-ic sh">${SHIELD}</span><span class="s-txt"><b>${esc(
+      card = `<div class="s-streak s-shield${info.shieldFree ? '' : ' used'}"><span class="s-ic">${sign('shield')}</span><span class="s-txt"><b>${esc(
         info.shieldFree ? t('social.shield.ready') : t('social.shield.used'),
       )}</b><small>${esc(info.shieldFree ? t('social.shield.ready.sub') : t('social.shield.used.sub'))}</small></span></div>`;
     }
@@ -360,7 +360,7 @@ export class Progress {
   }
 
   private chestArt(c: { hints: number }): string {
-    return `<div class="chest-stage${calm() ? ' still' : ''}">${chestSvg('ready', true)}<span class="chest-gain">💡+${c.hints}</span></div>`;
+    return `<div class="chest-stage${calm() ? ' still' : ''}"><i class="ch-rays"></i>${sign('chest', 'ch-a')}${sign('open', 'ch-b')}<span class="chest-gain" dir="ltr">${sign('hint')}+${c.hints}</span></div>`;
   }
 
   private chestText(c: { w: number; hints: number }): string {
@@ -403,7 +403,7 @@ export class Progress {
       if (!w || c.querySelector('.wchest')) return;
       const st = chestState(s, w);
       const label = st === 'ready' ? ` role="button" tabindex="0" aria-label="${esc(t('social.chest.tap'))}" data-chest="${w}"` : ' aria-hidden="true"';
-      c.insertAdjacentHTML('beforeend', `<span class="wchest ${st}"${label}>${chestSvg(st === 'closed' ? 'closed' : st === 'ready' ? 'ready' : 'open')}</span>`);
+      c.insertAdjacentHTML('beforeend', `<span class="wchest ${st}"${label}>${sign(st === 'open' ? 'open' : 'chest')}</span>`);
     });
     const tiles = el.querySelectorAll('.tiles [data-n]');
     if (!tiles.length || s.settings.special === false) return;
@@ -555,47 +555,49 @@ export class Progress {
     };
     const mins = Math.floor(v.playMs / 60000);
     const time = mins >= 60 ? t('social.time.hm', { h: Math.floor(mins / 60), m: mins % 60 }) : t('social.time.m', { m: mins });
-    const tile = (ic: string, val: string, label: string, cls = '') =>
-      `<div class="st-tile${cls}"><span class="st-ic">${ic}</span><b>${esc(val)}</b><span>${esc(label)}</span></div>`;
-    const section = (title: string, body: string) => `<section class="st-sec"><h3>${esc(title)}</h3><div class="st-grid">${body}</div></section>`;
+    const tile = (ic: Sign, val: string, label: string, cls = '') =>
+      `<div class="st-tile${cls}"><span class="st-ic">${sign(ic)}</span><b>${esc(val)}</b><span>${esc(label)}</span></div>`;
+    // 5.0: four big numbers on tiles, everything else as calm rows: sign, words, number
+    const row = (ic: Sign, val: string, label: string, cls = '') => `<div class="st-row${cls}"><span class="st-ic">${sign(ic)}</span><span>${esc(label)}</span><b>${esc(val)}</b></div>`;
+    const section = (title: string, body: string) => `<section class="st-sec"><h3>${esc(title)}</h3><div class="group">${body}</div></section>`;
     const lvl = this.save.level;
-    const sp = (need: number, ic: string, val: number, label: string) =>
-      lvl > need || val > 0 ? tile(ic, nf(val), label) : tile(ic, '—', t('social.stats.from', { n: need }), ' off');
+    const sp = (need: number, ic: Sign, val: number, label: string) =>
+      lvl > need || val > 0 ? row(ic, nf(val), label) : row(ic, '—', t('social.stats.from', { n: need }), ' off');
     return `<div class="stats-page">
 <div class="st-hero">
-  ${tile('🏁', nf(v.levels), t('social.stats.levels'), ' big')}
-  ${tile('⭐', nf(v.stars), t('social.stats.stars'), ' big')}
-  ${tile('✨', nf(v.perfect), t('social.stats.perfect'), ' big')}
-  ${tile('⏱', time, t('social.stats.time'), ' big')}
+  ${tile('flag', nf(v.levels), t('social.stats.levels'), ' big')}
+  ${tile('star', nf(v.stars), t('social.stats.stars'), ' big')}
+  ${tile('perfect', nf(v.perfect), t('social.stats.perfect'), ' big')}
+  ${tile('clock', time, t('social.stats.time'), ' big')}
 </div>
 ${section(
   t('social.stats.play'),
-  tile('🏹', nf(v.arrows), t('social.stats.arrows')) +
-    tile('⚡', v.bestCombo > 1 ? '×' + nf(v.bestCombo) : '—', t('social.stats.combo')) +
-    tile('💡', nf(v.hints), t('social.stats.hints')) +
-    tile('🗺️', nf(v.worlds), t('social.stats.worlds')) +
-    tile('🎁', nf(v.chests), t('social.stats.chests')) +
-    tile('🏆', `${v.trophies}/${v.trophiesTotal}`, t('social.stats.trophies')),
+  row('arrow', nf(v.arrows), t('social.stats.arrows')) +
+    row('blitz', v.bestCombo > 1 ? '×' + nf(v.bestCombo) : '—', t('social.stats.combo')) +
+    row('hint', nf(v.hints), t('social.stats.hints')) +
+    row('worlds', nf(v.worlds), t('social.stats.worlds')) +
+    row('chest', nf(v.chests), t('social.stats.chests')) +
+    row('trophy', `${v.trophies}/${v.trophiesTotal}`, t('social.stats.trophies')),
 )}
 ${section(
   // 2.1: hidden pictures
   t('pic.home'),
-  tile('🖼️', `${painted(this.save)}/${PICTURE_COUNT}`, t('pic.stats.painted')) +
-    tile('✨', nf(Object.keys(this.save.pics).filter((k) => this.save.pics[k] >= 3).length), t('pic.stats.perfect')) +
-    tile('📚', `${pagesComplete(this.save)}/${PAGE_COUNT}`, t('pic.stats.pages')),
+  row('images', `${painted(this.save)}/${PICTURE_COUNT}`, t('pic.stats.painted')) +
+    row('perfect', nf(Object.keys(this.save.pics).filter((k) => this.save.pics[k] >= 3).length), t('pic.stats.perfect')) +
+    row('album', `${pagesComplete(this.save)}/${PAGE_COUNT}`, t('pic.stats.pages')),
 )}
-${section(t('rush.name'), tile('⚡', v.rushBest > 0 ? nf(v.rushBest) : '—', t('social.stats.rushbest')) + tile('🔁', nf(v.rushRuns), t('social.stats.rushruns')))}
+${section(t('rush.name'), row('blitz', v.rushBest > 0 ? nf(v.rushBest) : '—', t('social.stats.rushbest')) + row('again', nf(v.rushRuns), t('social.stats.rushruns')))}
 ${section(
   t('social.stats.daily'),
-  tile('📅', nf(v.dailies), t('social.stats.dailies')) +
-    tile('🔥', nf(v.streak), t('social.stats.streak')) +
-    tile('🏅', nf(v.best), t('social.stats.best')) +
-    tile('🛡', nf(v.shields), t('social.stats.shields')) +
-    tile('🩹', nf(v.repairs), t('social.stats.repairs')),
+  row('daily', nf(v.dailies), t('social.stats.dailies')) +
+    row('flame', nf(v.streak), t('social.stats.streak')) +
+    row('medal', nf(v.best), t('social.stats.best')) +
+    row('shield', nf(v.shields), t('social.stats.shields')) +
+    row('repair', nf(v.repairs), t('social.stats.repairs')),
 )}
 ${section(
   t('social.stats.special'),
-  sp(21, '🔓', v.unlocks, t('social.stats.unlocks')) + sp(41, '❔', v.reveals, t('social.stats.reveals')) + sp(61, '💣', v.defuses, t('social.stats.defuses')),
+  sp(21, 'unlock', v.unlocks, t('social.stats.unlocks')) + sp(41, 'mystery', v.reveals, t('social.stats.reveals')) + sp(61, 'bomb', v.defuses, t('social.stats.defuses')),
 )}
 </div>`;
   }

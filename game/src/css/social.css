@@ -412,61 +412,7 @@ html[data-calm='1'] .wchest.ready {
     transform: rotate(0) scale(1);
   }
 }
-.chest-stage {
-  position: relative;
-  width: 136px;
-  height: 114px;
-  margin: 30px auto 14px;
-}
-.chest-stage .chest-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.chest-stage .ch-lid {
-  transform-box: view-box;
-  transform-origin: 14px 50px;
-  animation: s-lid 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.6s both;
-}
-.chest-stage .ch-body,
-.chest-stage .ch-lid {
-  animation-fill-mode: both;
-}
-.chest-stage .chest-svg {
-  animation: s-wobble 0.6s ease-in-out both;
-}
-.chest-stage .ch-rays {
-  transform-box: view-box;
-  transform-origin: 60px 52px;
-  opacity: 0;
-  animation:
-    s-rays-in 0.5s ease 0.75s forwards,
-    s-spin 12s linear 0.75s infinite;
-}
-.chest-stage .ch-glow {
-  transform-box: view-box;
-  transform-origin: 60px 52px;
-  animation: s-glow 0.45s ease 0.65s both;
-}
-.chest-stage .ch-spark {
-  opacity: 0;
-  animation: s-twinkle 1.6s ease-in-out 0.9s infinite;
-}
-.chest-gain {
-  position: absolute;
-  left: 50%;
-  top: -40px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: var(--sheet);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-  font-size: 17px;
-  font-weight: 850;
-  white-space: nowrap;
-  transform: translate(-50%, 0);
-  opacity: 0;
-  animation: s-gain 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) 1s forwards;
-}
+
 @keyframes s-wobble {
   0%,
   100% {
@@ -529,25 +475,6 @@ html[data-calm='1'] .wchest.ready {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
   }
-}
-/* calm display: the chest is simply open, nothing moves */
-.chest-stage.still .chest-svg,
-.chest-stage.still .ch-glow,
-.chest-stage.still .ch-spark,
-.chest-stage.still .chest-gain {
-  animation: none;
-}
-.chest-stage.still .ch-lid {
-  animation: none;
-  transform: translate(0, -16px) rotate(-22deg);
-}
-.chest-stage.still .ch-rays {
-  animation: none;
-  opacity: 0.3;
-}
-.chest-stage.still .ch-spark,
-.chest-stage.still .chest-gain {
-  opacity: 1;
 }
 
 /* ---- level tiles: marks of the special arrows ---- */

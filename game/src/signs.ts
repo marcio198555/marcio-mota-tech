@@ -2,8 +2,10 @@
 // The plain style has the same ones in ivory and gold. Nothing here comes from the emoji of a phone.
 
 export type Sign =
-  | 'arrow' | 'blitz' | 'board' | 'bomb' | 'chest' | 'clock' | 'cup' | 'daily' | 'dial' | 'duel' | 'egg' | 'flame' | 'gift' | 'hanger' | 'heart' | 'hint' | 'images' | 'island'
-  | 'key' | 'lock' | 'missions' | 'music' | 'mystery' | 'online' | 'send' | 'shield' | 'snow' | 'star' | 'stats' | 'trophy' | 'two' | 'worlds';
+  | 'again' | 'album' | 'arrow' | 'blitz' | 'board' | 'bomb' | 'chest' | 'clap' | 'clock' | 'cup' | 'daily' | 'dial'
+  | 'duel' | 'egg' | 'flag' | 'flame' | 'gift' | 'hanger' | 'heart' | 'hint' | 'images' | 'island' | 'key' | 'laugh'
+  | 'lock' | 'medal' | 'missions' | 'open' | 'music' | 'mystery' | 'online' | 'party' | 'perfect' | 'repair' | 'send' | 'shield' | 'snow'
+  | 'sound' | 'star' | 'stats' | 'trophy' | 'two' | 'unlock' | 'wave' | 'worlds' | 'wow';
 
 let sober = false;
 /** The signs of the plain style from now on (main.ts, with the settings). */

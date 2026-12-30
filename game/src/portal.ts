@@ -4,7 +4,6 @@
 // Nothing of this is in the app nor on the web site: BRIDGE is false there and the bundler drops it.
 
 import { on } from './events';
-import { SIGNS } from './icons';
 
 declare const __BRIDGE__: boolean;
 
@@ -129,49 +128,6 @@ export const kitVideoReady = (): boolean => ask((k) => !!k.advertisement.isRewar
 /** An ad the player chose. True only when the site says that the reward is earned. */
 export const kitVideo = (tag: string): Promise<boolean> => (kitVideoReady() ? show('REWARDED', tag) : Promise.resolve(false));
 
-// ---- signs instead of emoji ----------------------------------------------------------------------
-
-const WHO: Record<string, string> = {
-  '🏆': 'cup', '🎨': 'palette', '🖼': 'frame', '🎁': 'gift', '🔒': 'padlock', '❄': 'snow', '🩹': 'plaster', '🛡': 'shield', '🎯': 'target',
-  '❤': 'heart', '🖤': 'lost', '⏱': 'watch', '🏁': 'flag', '⭐': 'star', '✨': 'sparkles', '🏹': 'arrows', '⚡': 'bolt', '💡': 'bulb',
-  '🗺': 'map', '📚': 'books', '🔁': 'again', '📅': 'calendar', '🔥': 'flame', '🏅': 'medal', '🔓': 'open', '❔': 'ask', '💣': 'bomb',
-  '🤝': 'friends', '🎉': 'party', '⏰': 'alarm', '👉': 'on',
-};
-const ANY = new RegExp(`(?:${Object.keys(WHO).join('|')})\\uFE0F?`, 'gu');
-
-/** Puts our own drawings where a text has an emoji: they look different on every device, and some sites do not want them. */
-function dress(node: Node): void {
-  if (node.nodeType === Node.TEXT_NODE) {
-    const text = node.nodeValue ?? '';
-    ANY.lastIndex = 0;
-    if (!text || !ANY.test(text)) return;
-    const parent = node.parentElement;
-    if (!parent || /^(TEXTAREA|SCRIPT|STYLE|TITLE)$/.test(parent.tagName) || parent.closest('svg')) return;
-    const box = document.createElement('template');
-    let from = 0;
-    ANY.lastIndex = 0;
-    for (let m = ANY.exec(text); m; m = ANY.exec(text)) {
-      if (m.index > from) box.content.append(text.slice(from, m.index));
-      const pic = document.createElement('span');
-      pic.className = 'sg';
-      pic.innerHTML = SIGNS[WHO[m[0].replace('\uFE0F', '')]] ?? '';
-      box.content.append(pic);
-      from = m.index + m[0].length;
-    }
-    if (from < text.length) box.content.append(text.slice(from));
-    parent.replaceChild(box.content, node);
-    return;
-  }
-  if (node.nodeType !== Node.ELEMENT_NODE) return;
-  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-  const found: Node[] = [];
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    ANY.lastIndex = 0;
-    if (ANY.test(n.nodeValue ?? '')) found.push(n);
-  }
-  found.forEach(dress);
-}
-
 // ---- the start -----------------------------------------------------------------------------------
 
 export interface Game {
@@ -197,25 +153,18 @@ function say(name: string, more?: Record<string, string>): void {
   }
 }
 
-/** Before the game is made: the sound gate, the signs. */
+/** Before the game is made: the sound gate. */
 export function kitBefore(): void {
   if (!BRIDGE) return;
   document.documentElement.dataset.kit = '1';
   silent = !ask((k) => k.platform.isAudioEnabled !== false, true);
   soundGate();
-  new MutationObserver((list) => {
-    for (const m of list) {
-      if (m.type === 'characterData') dress(m.target);
-      else m.addedNodes.forEach(dress);
-    }
-  }).observe(document.body, { childList: true, characterData: true, subtree: true });
   ask((k) => k.setGameLoadingProgress?.(70), undefined);
 }
 
 /** The game exists: it follows the site from here on. */
 export function kitStart(game: Game): void {
   if (!BRIDGE) return;
-  dress(document.body);
   ask((k) => {
     k.platform.on(k.EVENT_NAME.AUDIO_STATE_CHANGED, ((enabled: boolean) => hush(!enabled)) as (v: never) => void);
     k.platform.on(k.EVENT_NAME.PAUSE_STATE_CHANGED, ((paused: boolean) => game.fromSite(paused)) as (v: never) => void);

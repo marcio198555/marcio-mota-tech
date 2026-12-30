@@ -10,6 +10,7 @@ import { drawThumbs } from './album-ui'; // 2.1
 import { liveBoard } from './fletch-svg'; // 5.0
 import { homeHtml } from './home-ui'; // 2.1
 import { sign } from './signs'; // 5.0
+import type { Sign } from './signs';
 import { PURE_DIRS } from './pure-look';
 import type { HomeInfo } from './home-ui'; // 2.1
 
@@ -349,7 +350,7 @@ export class UI {
     el.innerHTML = `${this.header(t('daily.title'))}
 <div class="scroll"><div class="daily">
   <div class="daily-card">
-    <div class="daily-date">${ICON.calendar}<span>${esc(info.dateLabel)}</span>${info.done ? `<i class="done">${ICON.check}</i>` : ''}</div>
+    <div class="daily-date">${sign('daily')}<span>${esc(info.dateLabel)}</span>${info.done ? `<i class="done">${ICON.check}</i>` : ''}</div>
     <button id="d-play" class="cta slim">${ICON.play}<span><b>${esc(info.done ? t('daily.replay') : t('daily.play'))}</b></span></button>
   </div>
   <div class="stats3">
@@ -377,6 +378,7 @@ export class UI {
       `<div class="rowi"><span>${esc(label)}</span><div class="seg" id="${id}">${opts
         .map(([v, l]) => `<button data-v="${v}" class="${v === val ? 'on' : ''}">${esc(l)}</button>`)
         .join('')}</div></div>`;
+    const head = (ic: Sign, key: string) => `<h3 class="set-h">${sign(ic)}${esc(t(key))}</h3>`; // 5.0
     const langs = [['auto', t('settings.language.auto')] as [string, string]].concat(
       Object.keys(LANGS).map((k) => [k, LANGS[k].name] as [string, string]),
     );
@@ -390,21 +392,23 @@ export class UI {
     }).join('');
     el.innerHTML = `${this.header(t('settings.title'))}
 <div class="scroll"><div class="settings">
-  <div class="group">
+  ${head('sound', 'set.sound')}<div class="group">
     ${toggle('s-sound', t('settings.sound'), s.sound)}
     ${toggle('s-music', t('settings.music'), s.music !== false)}
     <label class="rowi"><span>${esc(t('settings.melodies'))}<small class="hint">${esc(t('settings.melodies.hint'))}</small></span><input type="checkbox" id="s-melodies" ${s.melodies !== false ? 'checked' : ''}><i class="sw"></i></label>
     <label class="rowi"><span>${esc(t('settings.space'))}<small class="hint">${esc(t('settings.space.hint'))}</small></span><input type="checkbox" id="s-space" ${this.h.space() ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-haptics', t('settings.haptics'), s.haptics)}
+  </div>
+  ${head('board', 'set.play')}<div class="group">
+    ${seg('s-hard', t('hard.pick'), [['0', t('hard.0')], ['1', t('hard.1')], ['2', t('hard.2')], ['3', t('hard.3')]], String(s.hard === 0 || s.hard === 2 || s.hard === 3 ? s.hard : 1))}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-effects', t('journey.settings.effects'), s.effects !== false)}
     ${toggle('s-praise', t('journey.settings.praise'), s.praise !== false)}
   </div>
-  <div class="group">
+  ${head('hanger', 'set.look')}<div class="group">
     ${seg('s-style', t('mode.style'), [['pure', t('mode.pure')], ['family', t('mode.family')]], s.style ?? 'family')}
     ${seg('s-view', t('mode.view'), [['2d', t('mode.2d')], ['3d', t('mode.3d')]], s.view ?? '2d')}
-    ${seg('s-hard', t('hard.pick'), [['0', t('hard.0')], ['1', t('hard.1')], ['2', t('hard.2')], ['3', t('hard.3')]], String(s.hard === 0 || s.hard === 2 || s.hard === 3 ? s.hard : 1))}
     ${seg('s-theme', t('settings.theme'), [['clock', t('settings.theme.clock')], ['light', t('settings.theme.light')], ['dark', t('settings.theme.dark')]], s.clock ? 'clock' : s.theme)}
     ${seg('s-colors', t('settings.colors'), [['dir', t('settings.colors.dir')], ['mono', t('settings.colors.mono')]], s.colors)}
     <div class="rowi col"><span>${esc(t('settings.palette'))} <b class="star-total">★ ${stars}</b></span><div class="pals" id="s-pal">${pals}</div></div>
@@ -412,7 +416,7 @@ export class UI {
       .map(([v, l]) => `<option value="${v}" ${v === s.lang ? 'selected' : ''}>${esc(l)}</option>`)
       .join('')}</select></label>
   </div>
-  <div class="group">
+  ${head('two', 'set.more')}<div class="group">
     <button class="rowi link" id="s-feedback"><span>${esc(t('settings.feedback'))}</span></button>
     <button class="rowi link" id="s-rate"><span>${esc(t('settings.rate'))}</span></button>
   </div>
@@ -422,7 +426,7 @@ export class UI {
     ${adChoices ? `<button class="rowi link" id="s-adchoices"><span>${esc(t('settings.adchoices'))}</span></button>` : ''}
     <button class="rowi link danger" id="s-reset"><span>${esc(t('settings.reset'))}</span></button>
   </div>
-  <div class="group credits"><div class="rowi" id="s-credits"><span>${esc(t('pic.credits'))}<small class="hint">${esc(t('pic.credits.text'))}</small></span></div></div>
+  <div class="group credits"><div class="rowi" id="s-credits"><span>${esc(t('pic.credits'))}<small class="hint">${esc(t('pic.credits.text'))}<br>Nunito, Manrope: SIL Open Font License 1.1</small></span></div></div>
   <p class="ver">${BRAND} · ${esc(t('settings.version', { v: version }))}</p>
 </div></div>`;
     this.bindBack(el);
@@ -506,7 +510,7 @@ export class UI {
     if (difficulty && difficulty !== 'normal' && difficulty !== 'easy') {
       // 4.0.1: flames, not the words « hard » and « expert »: those words now belong to the difficulty the player
       // chooses, and a level marked EXPERT under the choice « medium » looked like a choice that was ignored.
-      tag.innerHTML = difficulty === 'expert' ? ICON.flame + ICON.flame : ICON.flame;
+      tag.innerHTML = sign('flame').repeat(difficulty === 'expert' ? 2 : 1);
       tag.className = 'tag flames ' + difficulty;
       tag.setAttribute('aria-label', t('diff.' + difficulty));
       tag.setAttribute('role', 'img');
@@ -653,7 +657,7 @@ export class UI {
     const stars =
       o.stars !== undefined
         ? `<div class="stars">${[1, 2, 3]
-            .map((k) => `<i class="${k <= (o.stars as number) ? 'on' : ''}" style="animation-delay:${k * 110}ms">${ICON.star}</i>`)
+            .map((k) => `<i class="${k <= (o.stars as number) ? 'on' : ''}" style="animation-delay:${k * 110}ms">${sign('star')}</i>`)
             .join('')}</div>`
         : '';
     sheet.innerHTML = `${stars}${o.art ?? ''}<h2>${esc(o.title)}</h2>${o.body ? `<p>${esc(o.body)}</p>` : ''}${
