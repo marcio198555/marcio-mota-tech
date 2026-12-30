@@ -6,7 +6,7 @@ import { FROM_ALL } from './home-ui';
 import { PURE_TUNE } from './pure-tune';
 import { flatten } from './deep';
 import { Mode3 } from './mode3';
-import { DUEL_FROM, DuelMode } from './mode-duel'; // 5.0
+import { DUEL_FROM, DuelMode, ownToys } from './mode-duel'; // 5.0
 import { raceInUrl } from './duel'; // 5.0
 import { decodeIsle, isleInUrl } from './isle-code'; // 5.0
 import { IslandMode } from './mode-island'; // 5.0
@@ -615,7 +615,7 @@ class Game {
     // 4.0.1: from now on the home screen brings the page of the choice by itself, as long as nothing is chosen. At the
     // start: only when the home screen is what the player sees (not over a board or a screen he asked for).
     this.started = true;
-    if (!asked && code === null && card === null && race === null && !after && this.ui.current === 'home' && this.choiceDue()) this.askStyle();
+    if (!asked && code === null && card === null && race === null && isle === null && !after && this.ui.current === 'home' && this.choiceDue()) this.askStyle();
   }
 
   // ---- 2.0: journey -------------------------------------------------------
@@ -755,6 +755,7 @@ class Game {
       missions: true,
       rush: { open: this.store.data.level >= RUSH_UNLOCK, best: this.store.data.rush.best }, // 2.0.1 DYNAMIC:
       duel: !this.store.data.born || this.store.data.level >= DUEL_FROM, // 5.0
+      isle: (!this.store.data.born || this.store.data.level >= DUEL_FROM) && !lite() ? ownToys(this.store.data).length : 0, // 5.0
     };
   }
 

@@ -114,7 +114,7 @@ export class IslandMode {
   private moved = false;
   private lastTap = 0;
   /** The toy one looks at; its living self as soon as it is loaded. */
-  private star: { d: Dweller; toy: ShownToy | null; data: ToyData | null; bare: number; side: number } | null = null;
+  private star: { d: Dweller; toy: ShownToy | null; data: ToyData | null; bare: number; side: number; off: number } | null = null;
   private singing = 0;
   private quiet = 0;
   /** 'clock', or as the player wants it. */
@@ -123,6 +123,7 @@ export class IslandMode {
   private partyAt = -1;
   private bang = 0;
   private bits: number[] = [];
+  private sparks: number[] = [];
   private coming: string[] = [];
   private nextIn = 0;
   private idle = 0;
@@ -259,6 +260,7 @@ export class IslandMode {
     this.fingers.clear();
     this.pinch = null;
     this.bits = [];
+    this.sparks = [];
     this.page?.remove();
     this.page = null;
     window.clearTimeout(this.freeTimer);
@@ -306,7 +308,7 @@ export class IslandMode {
 <header class="is-top">${b('home', ICON.back, t('common.back'))}<h1><span>${esc(title)}</span><small></small></h1><span class="is-right">${b('hour', SUN, t('isle.hour'))}${b('photo', CAMERA, t('isle.photo'))}</span></header>
 <div class="is-hint" role="status"></div>
 <footer class="is-bar">
-  ${this.guest ? `<button type="button" class="is-wide" data-do="mine">${esc(t('isle.mine'))}</button>` : `${b('toys', ICON.grid, t('isle.toys'))}<button type="button" class="is-wide party" data-do="party">${NOTE}<span>${esc(t('isle.party'))}</span></button>${b('send', ICON.share, t('isle.send'))}`}
+  ${b('toys', ICON.grid, t('isle.toys'))}<button type="button" class="is-wide party" data-do="party">${NOTE}<span>${esc(t('isle.party'))}</span></button>${this.guest ? b('mine', ICON.home, t('isle.mine')) : b('send', ICON.share, t('isle.send'))}
 </footer>
 <section class="is-card" aria-live="polite"><b></b><div>
   <button type="button" data-do="sing">${NOTE}<span>${esc(t('isle.sing'))}</span></button>
@@ -732,13 +734,17 @@ export class IslandMode {
     this.page?.querySelector('.is-list')?.remove();
     this.dropStar();
     if (this.partyAt >= 0) this.party(false);
-    const star = { d, toy: null as ShownToy | null, data: null as ToyData | null, bare: 0, side: 0 };
+    const star = { d, toy: null as ShownToy | null, data: null as ToyData | null, bare: 0, side: 0, off: 0.62 };
     this.star = star;
     this.life?.wake(d);
     const e = this.cam.eye();
     if (d.part.role === 'walk' || d.part.role === 'beach' || d.part.role === 'stand' || d.part.role === 'perch') this.life?.attend(d, e[0], e[2]);
     this.cam.goal.far = Math.max(NEAREST, d.size * (d.part.role === 'sea' ? 8.5 : d.size > 0.9 ? 7 : 6.2));
     this.cam.goal.pitch = (d.part.role === 'air' ? 4 : 13) * RAD;
+    if (d.part.role === 'road' || d.part.role === 'rails') {
+      this.cam.goal.far = d.size * 8;
+      this.cam.goal.pitch = 24 * RAD;
+    }
     this.cam.turnTo(this.sight(d, this.cam.goal.far));
     this.cam.rate = 4.2;
     window.setTimeout(() => this.star === star && (this.cam.rate = 7), 1200);
@@ -758,15 +764,35 @@ export class IslandMode {
 
   /** The side from which one sees a toy best: nothing stands between, and the way there is short. */
   private sight(d: Dweller, far: number): number {
-    const life = this.life;
     const now = this.cam.yaw;
-    if (!life) return now;
     let best = now;
     let least = 1e9;
     for (let i = 0; i < 24; i++) {
       const k = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 15 * RAD;
-      const [sx, sz] = [Math.sin(now + k), Math.cos(now + k)];
-      let bad = Math.abs(k) * 0.55;
+      const bad = Math.abs(k) * 0.55 + this.between(d, now + k, far, 13 * RAD);
+      if (bad < least) [least, best] = [bad, now + k];
+    }
+    return best;
+  }
+
+  /** The same for a toy on its way: from which of its sides (radians from its nose). */
+  private beside(d: Dweller, far: number, now: number): number {
+    let best = now;
+    let least = 1e9;
+    for (const o of [0.62, -0.62, 0.95, -0.95, 0.35, -0.35, 1.3, -1.3]) {
+      const bad = Math.abs(o - now) * 0.7 + Math.abs(Math.abs(o) - 0.62) * 0.4 + this.between(d, d.yaw + o, far, this.cam.goal.pitch) * 0.8;
+      if (bad < least) [least, best] = [bad, o];
+    }
+    return best;
+  }
+
+  /** How much stands between a toy and an eye in this direction. */
+  private between(d: Dweller, yaw: number, far: number, pitch: number): number {
+    const life = this.life;
+    if (!life) return 0;
+    {
+      const [sx, sz] = [Math.sin(yaw), Math.cos(yaw)];
+      let bad = 0;
       for (const o of life.all) {
         if (o === d || o.up > 1.4) continue;
         const [x, z] = [o.x - d.x, o.z - d.z];
@@ -777,12 +803,11 @@ export class IslandMode {
       for (let s = d.size * 1.1; s < far + 0.5; s += 0.14) {
         const [x, z] = [d.x + sx * s, d.z + sz * s];
         if (life.kind(x, z) === 5) bad += 0.55;
-        const line = d.y + Math.sin(13 * RAD) * s;
+        const line = d.y + Math.tan(pitch) * s;
         if (life.floor(x, z) > line - d.size * 0.6) bad += 0.7;
       }
-      if (bad < least) [least, best] = [bad, now + k];
+      return bad;
     }
-    return best;
   }
 
   /** The living toy takes the place of its light copy, once the camera is near. */
@@ -826,8 +851,12 @@ export class IslandMode {
       this.cam.x += (d.x - this.cam.x) * k;
       this.cam.y += (high - this.cam.y) * k;
       this.cam.z += (d.z - this.cam.z) * k;
-      s.side = Math.max(0, s.side - dt);
-      if (s.side <= 0) this.cam.turnTo(d.yaw + 0.62);
+      s.side -= dt;
+      if (s.side <= 0) {
+        s.side = 0.6;
+        s.off = this.beside(d, g.far, s.off);
+      }
+      if (s.side < 1) this.cam.turnTo(d.yaw + s.off);
     }
     const y = s.toy;
     if (y) {
@@ -951,8 +980,10 @@ export class IslandMode {
       return;
     }
     this.partyAt = show.clock;
-    this.save.parties++;
-    this.d.store.save();
+    if (!this.guest) {
+      this.save.parties++;
+      this.d.store.save();
+    }
     emit({ type: 'isle', party: true });
     this.d.sfx.worldOff();
     this.d.sfx.music.play({ 'prairie-theme': 0.95 }, 0.3);
@@ -977,8 +1008,9 @@ export class IslandMode {
     this.bang = (60 / PARTY_BPM) * (night ? 3 : 4);
     const a = Math.random() * Math.PI * 2;
     if (night) {
-      const r = 2 + Math.random() * 4;
-      this.burst(v[0] + r * Math.sin(a), 3.6 + Math.random() * 1.8, -v[1] + r * Math.cos(a), 90, 1, COLORS[Math.floor(Math.random() * COLORS.length)]);
+      const r = 1.5 + Math.random() * 4;
+      this.burst(v[0] + r * Math.sin(a), 3.4 + Math.random() * 1.6, -v[1] + r * Math.cos(a), 110, 1, COLORS[Math.floor(Math.random() * COLORS.length)]);
+      this.d.sfx.isle('bang', 0.4 + Math.random() * 0.4);
     } else this.burst(v[0] + 2 * Math.sin(a), -0.3, -v[1] + 2 * Math.cos(a), 60, 0.75);
   }
 
@@ -987,18 +1019,20 @@ export class IslandMode {
     const show = this.show;
     if (!show || calm()) return;
     const c0 = one ? lin(one) : null;
+    const list = one ? this.sparks : this.bits;
     for (let i = 0; i < n; i++) {
-      const u = Math.random() * 2 - 1;
-      const a = Math.random() * Math.PI * 2;
+      const u = 1 - (2 * (i + 0.5)) / n; // even on a ball
+      const a = i * 2.39996 + Math.random() * 0.3;
       const s = Math.sqrt(1 - u * u);
-      const v = (one ? 3.1 + 0.5 * Math.random() : 2.2 + 2.4 * Math.random()) * power;
+      const v = (one ? 3.4 + 0.35 * Math.random() : 2.2 + 2.4 * Math.random()) * power;
       const dir = one ? [s * Math.cos(a), u, s * Math.sin(a)] : [s * Math.cos(a) * 0.6, 0.75 + 0.5 * Math.abs(u), s * Math.sin(a) * 0.6];
       const c = c0 ?? lin(COLORS[i % COLORS.length]);
-      this.bits.push(x, y, z, show.clock, dir[0] * v, dir[1] * v + (one ? 1.4 : 0), dir[2] * v, one ? 0.05 : 0.045, c[0] * (one ? 1.6 : 1), c[1] * (one ? 1.6 : 1), c[2] * (one ? 1.6 : 1), Math.random());
+      list.push(x, y, z, show.clock, dir[0] * v, dir[1] * v, dir[2] * v, one ? 0.17 : 0.05, c[0], c[1], c[2], Math.random());
     }
-    const most = 12 * 620;
-    if (this.bits.length > most) this.bits.splice(0, this.bits.length - most);
-    show.stage.throwBits(new Float32Array(this.bits));
+    const most = 12 * 720;
+    if (list.length > most) list.splice(0, list.length - most);
+    if (one) this.land?.throwSparks(new Float32Array(list));
+    else show.stage.throwBits(new Float32Array(list));
   }
 
   // ---- picture and link -----------------------------------------------------------------------

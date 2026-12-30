@@ -395,3 +395,80 @@ html[data-calm='1'] .is-wait i {
     gap: 9px;
   }
 }
+
+/* the way there, on the home screen: a round picture above the cards */
+#scr-home .home-actions {
+  position: relative;
+}
+.isle-globe {
+  position: absolute;
+  inset-inline-end: 6px;
+  bottom: calc(100% + 14px);
+  z-index: 2;
+  width: min(116px, 29vw, 13.4vh);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: isle-bob 5.5s ease-in-out infinite;
+}
+.isle-globe i {
+  position: absolute;
+  inset: 0;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #3fb9d6 47% 62% / 128% auto no-repeat;
+  box-shadow: 0 8px 20px rgba(14, 22, 66, 0.34), inset 0 -6px 14px rgba(8, 40, 96, 0.28), inset 0 5px 10px rgba(255, 255, 255, 0.45);
+}
+.isle-globe b {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  max-width: 128%;
+  padding: 4px 12px 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #ff86a4, #ec4c76);
+  box-shadow: 0 3px 0 #b52f55;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.2;
+  transform: translateX(-50%);
+}
+.isle-globe.new::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 5%;
+  top: 4%;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #ffb52e;
+}
+.isle-globe:active {
+  transform: scale(0.94);
+}
+@keyframes isle-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+html[data-calm='1'] .isle-globe {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .isle-globe {
+    animation: none;
+  }
+}

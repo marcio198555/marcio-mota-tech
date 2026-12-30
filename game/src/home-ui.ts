@@ -30,6 +30,8 @@ export interface HomeInfo {
   rush?: { open: boolean; best: number };
   /** 5.0: the duel is open to this player. */
   duel?: boolean;
+  /** 5.0: so many toys live on the island (0: it is not open yet). */
+  isle?: number;
   /** 4.0.1 (second round): back from a try-out of the 3D: its button glows, so that the player knows where it lives. */
   nudge3d?: boolean;
 }
@@ -90,6 +92,12 @@ function picturesCard(s: Save): string {
 /** Two arrows against each other. */
 const DUEL_SIGN =
   '<svg class="sign" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.2h12.6M11.8 4 16 8.2l-4.2 4.200" stroke="#FFD166"/><path d="M21 15.800H8.400M12.200 11.600 8 15.800l4.200 4.200" stroke="#FF6B8B"/></svg>';
+
+/** 5.0: the way to the island of the toys: a round picture of it above the cards, by day or by night, with how many live there. */
+function isleGlobe(s: Save, toys: number): string {
+  const dark = s.settings.theme === 'dark';
+  return `<button id="a-isle" class="isle-globe${s.isle.here.length < toys ? ' new' : ''}" aria-label="${esc(t('isle.name'))}. ${esc(t('isle.sub', { n: toys }))}"><i style="background-image:url(assets/ui/isle${dark ? '-night' : ''}.webp)"></i><b>${esc(t('isle.name'))}</b></button>`;
+}
 
 /** 5.0: the duel: a gold dot until the player has been there. */
 function duelCard(s: Save): string {
@@ -170,6 +178,7 @@ export function homeHtml(info: HomeInfo): string {
   </div>
   ${pure ? PURE_MARK : ''}
   <div class="home-actions">
+    ${info.isle && !pure ? isleGlobe(s, info.isle) : ''}
     ${heroHtml(s)}
     ${modeBar(s, !!info.nudge3d)}
     <div class="row2 slims">${slims.join('')}</div>

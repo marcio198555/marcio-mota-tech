@@ -185,6 +185,49 @@ uniform vec3 uGlow;
 out vec4 o;
 void main() { o = vec4(uGlow * vB, 0.0); }`;
 
+const SPARK_VERT = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aPos;
+layout(location=1) in vec4 iFrom;  // place, start
+layout(location=2) in vec4 iFly;   // speed, size
+layout(location=3) in vec4 iLook;  // colour, seed
+uniform mat4 uView;
+uniform vec2 uShift;
+uniform vec3 uEye;
+uniform float uNow;
+out vec2 vQ;
+out vec3 vC;
+${DEPTH}
+void main() {
+  float t = uNow - iFrom.w, life = 1.5 + 0.7 * fract(iLook.w * 7.3);
+  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  vQ = aPos;
+  vC = vec3(0.0);
+  if (t < 0.0 || t > life) return;
+  float g = (1.0 - exp(-2.1 * t)) / 2.1;
+  vec3 p = iFrom.xyz + iFly.xyz * g;
+  p.y -= 0.42 * t * t;
+  vec3 z = normalize(uEye - p), x = normalize(vec3(z.z, 0.0, -z.x)), y = cross(z, x);
+  float u = t / life, s = iFly.w * (1.0 - 0.55 * u);
+  p += (x * aPos.x + y * aPos.y) * s;
+  float blink = u > 0.55 ? 0.45 + 0.55 * sin(t * 34.0 + iLook.w * 60.0) : 1.0;
+  vC = mix(iLook.rgb, vec3(1.0, 0.92, 0.75), 0.75 * smoothstep(0.22, 0.0, t)) * (1.0 - u * u) * blink;
+  gl_Position = uView * vec4(p, 1.0);
+  gl_Position.xy += uShift * gl_Position.w;
+  deep();
+}`;
+
+const SPARK_FRAG = `#version 300 es
+precision mediump float;
+in vec2 vQ;
+in vec3 vC;
+uniform float uFaint;
+out vec4 o;
+void main() {
+  float r = max(0.0, 1.0 - length(vQ));
+  o = vec4(vC * (r * r * 0.85 + smoothstep(0.62, 0.86, r) * 1.5) * uFaint, 0.0);
+}`;
+
 /** One of the inhabitants, as it is drawn: filled in by island-life.ts for every picture. */
 export interface Figure {
   key: string;
@@ -254,6 +297,9 @@ export class Island3D extends Land3D {
   private spot: { p: WebGLProgram; u: Uniforms } | null = null;
   private ring: { p: WebGLProgram; u: Uniforms } | null = null;
   private ray: { p: WebGLProgram; u: Uniforms } | null = null;
+  private spark: { p: WebGLProgram; u: Uniforms } | null = null;
+  private flying: { vao: WebGLVertexArrayObject; bufs: WebGLBuffer[]; n: number } | null = null;
+  private sparks: Float32Array | null = null;
   private water: { vao: WebGLVertexArrayObject; bufs: WebGLBuffer[]; count: number; pond: boolean }[] = [];
   private spots: { vao: WebGLVertexArrayObject; quad: WebGLBuffer; list: WebGLBuffer; data: Float32Array } | null = null;
   private rays: { vao: WebGLVertexArrayObject; buf: WebGLBuffer; count: number } | null = null;
@@ -295,7 +341,8 @@ export class Island3D extends Land3D {
 
   protected override forget(): void {
     super.forget();
-    this.sea = this.spot = this.ring = this.ray = null;
+    this.sea = this.spot = this.ring = this.ray = this.spark = null;
+    this.flying = null;
     this.water = [];
     this.spots = this.rays = null;
     this.folk.clear();
@@ -320,7 +367,11 @@ export class Island3D extends Land3D {
       gl.deleteVertexArray(this.rays.vao);
       gl.deleteBuffer(this.rays.buf);
     }
-    for (const x of [this.sea, this.spot, this.ring, this.ray]) if (x) gl.deleteProgram(x.p);
+    if (this.flying) {
+      gl.deleteVertexArray(this.flying.vao);
+      this.flying.bufs.forEach((b) => gl.deleteBuffer(b));
+    }
+    for (const x of [this.sea, this.spot, this.ring, this.ray, this.spark]) if (x) gl.deleteProgram(x.p);
     super.free();
   }
 
@@ -619,6 +670,61 @@ export class Island3D extends Land3D {
     }
   }
 
+  // ---- fireworks ----------------------------------------------------------------------
+
+  /** Sparks in the air: 12 numbers for each (place, start; speed, size; colour, seed). */
+  throwSparks(list: Float32Array): void {
+    this.sparks = list;
+  }
+
+  private fire(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl } = this;
+    if (this.sparks) {
+      if (!this.flying) {
+        const vao = gl.createVertexArray() as WebGLVertexArrayObject;
+        const bufs: WebGLBuffer[] = [];
+        gl.bindVertexArray(vao);
+        this.buffer(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), bufs);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+        const b = gl.createBuffer() as WebGLBuffer;
+        bufs.push(b);
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        for (let k = 0; k < 3; k++) {
+          gl.enableVertexAttribArray(1 + k);
+          gl.vertexAttribPointer(1 + k, 4, gl.FLOAT, false, 48, k * 16);
+          gl.vertexAttribDivisor(1 + k, 1);
+        }
+        gl.bindVertexArray(null);
+        this.flying = { vao, bufs, n: 0 };
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.flying.bufs[1]);
+      gl.bufferData(gl.ARRAY_BUFFER, this.sparks, gl.DYNAMIC_DRAW);
+      this.flying.n = this.sparks.length / 12;
+      this.sparks = null;
+    }
+    const F = this.flying;
+    if (!F?.n) return;
+    if (!this.spark) {
+      const p = program(gl, SPARK_VERT, SPARK_FRAG);
+      this.spark = { p, u: places(gl, p) };
+    }
+    const u = this.spark.u;
+    gl.useProgram(this.spark.p);
+    gl.uniformMatrix4fv(u.uView, false, view);
+    gl.uniform2fv(u.uShift, shift);
+    gl.uniform4f(u.uDepth, this.depth[0], this.depth[1], 0, 0);
+    gl.uniform3fv(u.uEye, eye);
+    gl.uniform1f(u.uNow, time);
+    gl.uniform1f(u.uFaint, this.alpha);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.depthMask(false);
+    gl.bindVertexArray(F.vao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, F.n);
+    this.stats.calls++;
+  }
+
   // ---- the toys -----------------------------------------------------------------------
 
   protected override crowd(view: Float32Array, shift: [number, number]): void {
@@ -671,6 +777,7 @@ export class Island3D extends Land3D {
     if (!this.still) this.rings(view, shift, time, night);
     this.marks(view, shift, time);
     this.shines(view, shift, eye, night);
+    this.fire(view, shift, eye, time);
     this.gl.bindVertexArray(null);
   }
 }

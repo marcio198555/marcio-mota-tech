@@ -385,7 +385,7 @@ export class Sfx {
   }
 
   /** 5.0: what one hears on the island; `size` of the toy (0.3 to 1): small ones sound higher. */
-  isle(what: 'land' | 'splash' | 'honk' | 'meet' | 'giggle' | 'take' | 'photo', size = 0.4): void {
+  isle(what: 'land' | 'splash' | 'honk' | 'meet' | 'giggle' | 'take' | 'photo' | 'bang', size = 0.4): void {
     const high = Math.max(0.6, Math.min(1.5, 0.4 / Math.max(0.2, size)));
     switch (what) {
       case 'land':
@@ -412,6 +412,11 @@ export class Sfx {
         break;
       case 'take':
         this.tone(300 * high, 0.14, 'sine', 0.26, 0, 760 * high);
+        break;
+      case 'bang':
+        this.noise(0.5, 0.16, 1500, 160);
+        this.tone(110, 0.3, 'sine', 0.22, 0, 46);
+        this.noise(0.9, 0.05, 6200, 2600, 0.16);
         break;
       case 'photo':
         this.noise(0.03, 0.3, 5200, 2600);

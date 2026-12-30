@@ -110,6 +110,7 @@ void main() {
       yaw -= a - a0;
     }
     if (uRoom.z > 0.0) size *= smoothstep(uRoom.z, uRoom.z + uRoom.w, distance(at.xz, uRoom.xy)); // flowers make room for a box
+    if (uDepth.z > 0.5 && uBody.x == 0.0) size *= smoothstep(1.0, 1.5, distance(at, uEye) / (0.35 + size)); // 5.0: a tree right before the eye steps aside
     float c = cos(yaw), s = sin(yaw), up = q.y + 1.0;
     q.xz = vec2(q.x * c + q.z * s, q.z * c - q.x * s);
     n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
