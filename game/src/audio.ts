@@ -425,6 +425,58 @@ export class Sfx {
     }
   }
 
+  private motor: { a: OscillatorNode; b: OscillatorNode; putt: OscillatorNode; soft: BiquadFilterNode; out: GainNode } | null = null;
+  /** 5.0: the purr of a wind-up kart; `v`: how fast it goes (0 to 1.5), below 0: it stops. */
+  purr(v: number): void {
+    const ctx = this.ctx;
+    const m = this.motor;
+    if (v < 0 || !this.enabled || !ctx || !this.master || ctx.state !== 'running') {
+      this.motor = null;
+      if (!m || !ctx) return;
+      m.out.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+      for (const o of [m.a, m.b, m.putt]) o.stop(ctx.currentTime + 0.5);
+      window.setTimeout(() => m.out.disconnect(), 700);
+      return;
+    }
+    const now = ctx.currentTime;
+    if (!m) {
+      const osc = (type: OscillatorType, f: number) => {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.value = f;
+        o.start();
+        return o;
+      };
+      const soft = ctx.createBiquadFilter();
+      soft.type = 'lowpass';
+      soft.frequency.value = 420;
+      const beat = ctx.createGain(); // the putt-putt: loud and soft in turn
+      beat.gain.value = 0.62;
+      const depth = ctx.createGain();
+      depth.gain.value = 0.38;
+      const out = ctx.createGain();
+      out.gain.value = 0;
+      const [a, b, putt] = [osc('triangle', 60), osc('square', 121), osc('sine', 12)];
+      const thin = ctx.createGain();
+      thin.gain.value = 0.22;
+      a.connect(beat);
+      b.connect(thin);
+      thin.connect(beat);
+      putt.connect(depth);
+      depth.connect(beat.gain);
+      beat.connect(soft);
+      soft.connect(out);
+      out.connect(this.master);
+      this.motor = { a, b, putt, soft, out };
+      return;
+    }
+    m.a.frequency.setTargetAtTime(58 + 64 * v, now, 0.07);
+    m.b.frequency.setTargetAtTime(117 + 129 * v, now, 0.07);
+    m.putt.frequency.setTargetAtTime(9 + 17 * v, now, 0.07);
+    m.soft.frequency.setTargetAtTime(330 + 520 * v, now, 0.09);
+    m.out.gain.setTargetAtTime(0.10 + 0.05 * Math.min(1, v), now, 0.12);
+  }
+
   /** A round is won. */
   round(): void {
     const third = this.third();

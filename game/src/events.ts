@@ -28,7 +28,7 @@ export type GameEvent =
   /** 5.0: a duel ended (`pair`: two on one phone: somebody always wins). */
   | { type: 'duel'; won: boolean; foe: 'pair' | 'cup' | 'guest' | 'friend' | 'net' }
   /** 5.0: on the island: so many toys live there, a party was held, another island was visited. */
-  | { type: 'isle'; toys?: number; party?: boolean; visit?: boolean; raft?: number; seek?: number };
+  | { type: 'isle'; toys?: number; party?: boolean; visit?: boolean; raft?: number; seek?: number; race?: number };
 
 type Listener = (e: GameEvent) => void;
 

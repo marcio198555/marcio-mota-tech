@@ -329,6 +329,8 @@ export interface Figure {
   mark?: number;
   /** A game leads it: it is always drawn, also right before the eye. */
   lead?: boolean;
+  /** It crouches because it stands in the way (0 to 1: as big as it is). */
+  small?: number;
   /** In the water: height of its surface (rings of foam around it), and how wide it is there. */
   wet?: number;
   girth?: number;
@@ -699,11 +701,13 @@ export class Island3D extends Land3D {
     for (const f of this.figures) {
       if (!f.shade || !f.size) continue;
       const far = Math.max(0, f.up);
-      const wide = f.size * (0.92 + 0.5 * far);
+      const size = f.size * (f.small ?? 1);
+      if (size < 0.02) continue;
+      const wide = size * (0.92 + 0.5 * far);
       const g = f.y - f.size - f.up;
       const open = (night > 0.5 ? f.light[1] : f.light[0]) * (1 - 1.7 * Math.min(night, 1 - night));
       put(f.x, g, f.z, (0.6 * f.shade) / (1 + 1.1 * far), wide * 0.9, wide * 0.9, f.slope); // right under it
-      const d = f.size * 0.75 + f.up * 0.8;
+      const d = size * 0.75 + f.up * 0.8;
       put(f.x + sx * d, g + sx * d * f.slope[0] + sz * d * f.slope[1], f.z + sz * d, (0.6 * open * f.shade) / (1 + 0.5 * far), wide * 1.28, wide * 0.8, f.slope); // thrown by sun or moon
     }
     for (let i = 0; i + 9 < this.shades.length && n < OVALS; i += 10) S.data.set(this.shades.slice(i, i + 10), n++ * 10); // 5.0
@@ -991,6 +995,7 @@ export class Island3D extends Land3D {
       f.px = (f.size * high * this.tall) / (2 * w);
       if (!f.on) continue;
       const k = this.sight[3] && !f.lead ? this.aside(f, eye) : 1;
+      f.small = k;
       if (k < 0.05) continue;
       const p = f.px > FINE ? mesh.fine : mesh.plain;
       this.one(p, f.x, f.y - f.size * (1 - k), f.z, f.size * k, f.yaw, f.light);

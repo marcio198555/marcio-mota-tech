@@ -1,6 +1,6 @@
 // 5.0: the games on the island: what all of them share. The player's toy, alive and steered by the thumb; the counter
 // above; words in the middle of the picture; splashes, confetti, a shaking camera; the card at the end. A game itself
-// (raft-game.ts, seek-game.ts) says what happens; its rules are in files without a page (raft.ts, seek.ts).
+// (raft-game.ts, seek-game.ts, race-game.ts) says what happens; its rules are in files without a page (raft.ts, seek.ts, race.ts).
 
 import type { Sfx } from './audio';
 import { esc } from './duel-ui';
@@ -12,6 +12,7 @@ import type { IslandLife } from './island-life';
 import { calm } from './motion';
 import type { Native } from './native';
 import type { Orbit } from './orbit';
+import { RaceGame } from './race-game';
 import { RaftGame } from './raft-game';
 import { Splashes } from './raft-show';
 import { SeekGame } from './seek-game';
@@ -23,7 +24,7 @@ import type { ShownToy, ToyShow } from './toy-show';
 import type { Camera } from './toy3d';
 import { trail } from './trail';
 
-export type GameKind = 'raft' | 'seek';
+export type GameKind = 'raft' | 'seek' | 'race';
 
 export interface PlayHost {
   page: HTMLElement;
@@ -50,6 +51,8 @@ export interface Game {
   /** Somebody touched the picture there (pixels of the page). */
   tap(x: number, y: number): void;
   jump(): void;
+  /** The finger has moved by so many pixels to the right (games without a stick). */
+  drag?(dx: number): void;
   again(): void;
   next(): void;
   /** The chip was taken away and has come back. */
@@ -65,6 +68,8 @@ export interface EndCard {
   best: number;
   /** Text of the big button. */
   next: string;
+  /** Not good enough for the next one: the big button is « again ». */
+  retry?: boolean;
 }
 
 const RAD = Math.PI / 180;
@@ -149,7 +154,7 @@ export class IslandPlay {
     h.sfx.music.play({ 'prairie-theme': 0.62 }, 0.8);
     this.begin();
     this.ui.classList.add(kind);
-    this.game = kind === 'raft' ? new RaftGame(this, n) : new SeekGame(this);
+    this.game = kind === 'raft' ? new RaftGame(this, n) : kind === 'race' ? new RaceGame(this, n) : new SeekGame(this);
     return true;
   }
 
@@ -261,13 +266,20 @@ export class IslandPlay {
 
   // ---- fingers ------------------------------------------------------------------------------------------------------------------
 
+  /** The finger that steers, and where it was (games without a stick). */
+  private pull = { id: -1, x: 0 };
+
   down(id: number, x: number, y: number): void {
     if (this.card) return;
-    this.hint('');
+    if (this.game?.drag) this.pull = { id, x };
+    else this.hint('');
     this.stick.down(id, x, y);
   }
   move(id: number, x: number, y: number): void {
     this.stick.move(id, x, y);
+    if (id !== this.pull.id || !this.stick.held || this.card) return;
+    this.game?.drag?.(x - this.pull.x);
+    this.pull.x = x;
   }
   up(id: number, x: number, y: number, ok: boolean): void {
     this.stick.up(id, x, y, ok);
@@ -360,7 +372,7 @@ export class IslandPlay {
     e.innerHTML = `<div class="ip-stars">${[0, 1, 2].map(star).join('')}</div>
 <h2>${esc(c.title)}</h2>
 <p><b>${clock(c.secs)}</b>${record ? `<em>${esc(t('raft.record'))}</em>` : c.best > 0 ? `<span>${esc(t('raft.best', { t: clock(c.best) }))}</span>` : ''}</p>
-<div class="ip-acts"><button type="button" class="main" data-ip="next">${ICON.play}<span>${esc(c.next)}</span></button><button type="button" data-ip="again">${ICON.restart}<span>${esc(t('play.again'))}</span></button><button type="button" data-ip="back">${ICON.home}<span>${esc(t('isle.name'))}</span></button></div>`;
+<div class="ip-acts">${c.retry ? `<button type="button" class="main" data-ip="again">${ICON.restart}<span>${esc(t('play.again'))}</span></button>` : `<button type="button" class="main" data-ip="next">${ICON.play}<span>${esc(c.next)}</span></button><button type="button" data-ip="again">${ICON.restart}<span>${esc(t('play.again'))}</span></button>`}<button type="button" data-ip="back">${ICON.home}<span>${esc(t('isle.name'))}</span></button></div>`;
     e.hidden = false;
     this.ui.classList.add('over');
     const { cam } = this.h;

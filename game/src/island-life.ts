@@ -135,6 +135,8 @@ export class IslandLife {
   beat = 0;
   /** Quiet mode: nobody hops high, nothing races. */
   calm = false;
+  /** So much farther out than usual the swimmers and ships are (something lies in their way). */
+  out = 0;
   /** Told when somebody lands, honks, splashes. */
   onSound: (what: 'land' | 'splash' | 'honk' | 'meet', d: Dweller) => void = () => {};
   private readonly road: Track;
@@ -667,8 +669,8 @@ export class IslandLife {
       }
       case 'sea': {
         const way = -(P.v ?? 0.5) * (calm ? 0.5 : 1);
-        d.way += (way * dt) / (this.coast(d.way) + (P.r ?? 4));
-        const R = this.coast(d.way) * 0.35 + 10.2 * 0.65 + (P.r ?? 4);
+        d.way += (way * dt) / (this.coast(d.way) + (P.r ?? 4) + this.out);
+        const R = this.coast(d.way) * 0.35 + 10.2 * 0.65 + (P.r ?? 4) + this.out;
         const [x, z] = [R * Math.sin(d.way), -R * Math.cos(d.way)];
         const heading = d.way + (way > 0 ? Math.PI / 2 : -Math.PI / 2);
         // a direction on the ground: way to the right of the middle is x = sin, z = -cos

@@ -11,7 +11,8 @@ import { emit } from './events';
 import { language, t } from './i18n';
 import { ICON } from './icons';
 import { Island3D, thing } from './island3d';
-import { IslandPlay } from './island-play';
+import { IslandPlay, clock } from './island-play';
+import { COURSES } from './race';
 import { DECK, RAFTS, Raft, raftLevel } from './raft';
 import { LOG_COLORS, RAFT_AT, RaftShow } from './raft-show';
 import type { GameKind } from './island-play';
@@ -25,6 +26,7 @@ import { calm } from './motion';
 import { heroOf, ownToys } from './mode-duel';
 import type { Native } from './native';
 import { Orbit } from './orbit';
+import { sign } from './signs';
 import type { Store } from './store';
 import type { ToyData } from './toy-data';
 import { ToyShow, fetchToyData, stageDrew, toyStage } from './toy-show';
@@ -304,6 +306,7 @@ export class IslandMode {
   /** « Back »: first the toy, then the page. */
   back(): void {
     if (this.game) return this.game.back();
+    if (this.page?.querySelector('.is-games:not(.off)')) return this.gamesOff();
     if (this.page?.querySelector('.is-first:not(.off)')) return this.known();
     if (this.star) return this.release();
     if (this.partyAt >= 0) return this.party(false);
@@ -392,11 +395,43 @@ export class IslandMode {
     land.things.push(mark);
   }
 
+  /** All games of the island on one sheet, each with its picture. */
+  private games(): void {
+    const p = this.page;
+    const old = p?.querySelector('.is-games');
+    if (old) return this.gamesOff();
+    if (!p || this.game) return;
+    this.known();
+    p.querySelector('.is-list')?.remove();
+    if (this.star) this.release();
+    const S = this.save;
+    const sum = (a: number[]) => a.reduce((x, y) => x + (y || 0), 0);
+    const card = (kind: GameKind, title: string, line: string, stars: string) =>
+      `<button type="button" data-game="${kind}"><img src="assets/ui/game-${kind}.webp" alt="" draggable="false"><span><b>${esc(t(title))}</b><small>${esc(line)}${stars ? `<em>${sign('star')}${stars}</em>` : ''}</small></span><i aria-hidden="true">${ICON.play}</i></button>`;
+    const s = document.createElement('section');
+    s.className = 'is-games';
+    s.innerHTML = `<header><h2>${esc(t('isle.play'))}</h2><button type="button" class="x" data-do="play" aria-label="${esc(t('common.close'))}">${ICON.close}</button></header>
+${card('race', 'race.title', t('race.name', { n: Math.min(COURSES, S.race.at) }), `${sum(S.race.stars)}/${COURSES * 3}`)}
+${card('raft', 'raft.title', t('raft.name', { n: Math.min(RAFTS, S.raft.at) }), `${sum(S.raft.stars)}/${RAFTS * 3}`)}
+${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best / 1000) }) : t('seek.short'), '')}`;
+    p.append(s);
+    p.classList.add('choose');
+  }
+
+  private gamesOff(): void {
+    const s = this.page?.querySelector('.is-games:not(.off)');
+    if (!s) return;
+    this.page?.classList.remove('choose');
+    s.classList.add('off');
+    window.setTimeout(() => s.remove(), 240);
+  }
+
   /** A game on the island; `n`: which board (0: the newest one). */
   async play(kind: GameKind, n = 0): Promise<boolean> {
     const { show, land, life, page } = this;
     if (!show || !land || !life || !page || this.game) return false;
     this.known();
+    this.gamesOff();
     page.querySelector('.is-list')?.remove();
     if (this.partyAt >= 0) this.party(false);
     this.dropStar();
@@ -450,10 +485,11 @@ export class IslandMode {
   <button type="button" class="x" data-do="drop" aria-label="${esc(t('common.close'))}">${ICON.close}</button>
 </div></section>`;
     p.addEventListener('click', (e) => {
-      const x = (e.target as HTMLElement).closest<HTMLElement>('[data-do], [data-toy]');
+      const x = (e.target as HTMLElement).closest<HTMLElement>('[data-do], [data-toy], [data-game]');
       if (!x) return;
       this.d.sfx.unlock();
       this.d.sfx.click();
+      if (x.dataset.game) return void this.play(x.dataset.game as GameKind);
       if (x.dataset.toy) return this.visit(x.dataset.toy);
       switch (x.dataset.do) {
         case 'home':
@@ -465,7 +501,7 @@ export class IslandMode {
         case 'party':
           return this.party(this.partyAt < 0);
         case 'play':
-          return void this.play('raft');
+          return this.games();
         case 'send':
           return this.send();
         case 'toys':
@@ -694,6 +730,7 @@ export class IslandMode {
       this.d.sfx.unlock();
       this.page?.querySelector('.is-list')?.remove();
       this.known();
+      this.gamesOff();
       const [x, y] = at(e);
       const now = performance.now();
       if (this.game) {

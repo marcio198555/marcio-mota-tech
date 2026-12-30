@@ -198,10 +198,10 @@ export class Race {
     if (i > 0 && !me.done) {
       // nobody runs away for good, nobody is lost
       const gap = r.s - me.s;
-      want *= gap > 7 ? Math.max(0.9, 1 - (gap - 7) * 0.012) : gap < -9 ? Math.min(1.1, 1 + (-gap - 9) * 0.01) : 1;
+      want *= gap > 7 ? Math.max(0.88, 1 - (gap - 7) * 0.012) : gap < -6 ? Math.min(1.26, 1 + (-gap - 6) * 0.013) : 1;
     }
     if (r.brake > 0) want *= 0.5;
-    if (r.done) want = Math.min(want, 6);
+    if (r.done) want = Math.min(want, i ? 5 : 3.4);
     const was = r.v;
     r.v += Math.max(-26 * dt, Math.min((r.push > 0 ? 22 : 9) * dt, want - r.v));
     // aside
@@ -320,4 +320,5 @@ export class Race {
   }
 }
 
-export const raceStars = (rank: number): number => (rank === 1 ? 3 : rank === 2 ? 2 : 1);
+/** The last one gets none, and the next course stays closed. */
+export const raceStars = (rank: number): number => Math.max(0, 4 - rank);

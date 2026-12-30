@@ -100,10 +100,10 @@ export class Track {
 
   /** The road as points and triangles: grey-lilac clay, kerbs in red and white, a chequered start. */
   mesh(): { points: ClayWriter; index: Uint16Array } {
-    // cross-section: [aside, up, part]: 0 road, 1 kerb, 2 side and belly
+    // cross-section: [aside, up, part]: 0 road, 1 kerb, 2 side and belly, 3 the broken lines between the lanes
     const P: [number, number, number][] = [
       [-WIDE - KERB, -0.34, 2], [-WIDE - KERB, 0.05, 1], [-WIDE - KERB * 0.8, 0.13, 1], [-WIDE - KERB * 0.2, 0.13, 1], [-WIDE, 0.02, 1],
-      [-WIDE, 0.02, 0], [-WIDE * 0.34, 0.035, 0], [WIDE * 0.34, 0.035, 0], [WIDE, 0.02, 0],
+      [-WIDE, 0.02, 0], [-0.59, 0.034, 0], [-0.59, 0.034, 3], [-0.53, 0.035, 3], [-0.53, 0.035, 0], [0.53, 0.035, 0], [0.53, 0.035, 3], [0.59, 0.034, 3], [0.59, 0.034, 0], [WIDE, 0.02, 0],
       [WIDE, 0.02, 1], [WIDE + KERB * 0.2, 0.13, 1], [WIDE + KERB * 0.8, 0.13, 1], [WIDE + KERB, 0.05, 1], [WIDE + KERB, -0.34, 2], [0, -0.5, 2], [-WIDE - KERB, -0.34, 2],
     ];
     const segs = 200;
@@ -132,11 +132,11 @@ export class Track {
           const l = Math.hypot(na, nb) || 1;
           na /= l;
           nb /= l;
-          if (part === 0 || (part === 1 && nb < 0)) [na, nb] = part === 0 ? [0, 1] : [-na, -nb];
+          if (part === 0 || part === 3 || (part === 1 && nb < 0)) [na, nb] = part === 1 ? [-na, -nb] : [0, 1];
           if (j === m - 2) [na, nb] = [0, -1];
           const n = [0, 1, 2].map((e) => q.s[e] * na + q.u[e] * nb);
           w.put(k, q.x + q.s[0] * a + q.u[0] * b, q.y + q.s[1] * a + q.u[1] * b, q.z + q.s[2] * a + q.u[2] * b, n[0], n[1], n[2], part === 2 ? 0.8 : 1);
-          w.color(k, part === 1 ? (stripe ? red : white) : part === 2 ? belly : i % 2 ? road : road2, 0, part === 0 ? 0.3 : 0.5);
+          w.color(k, part === 1 ? (stripe ? red : white) : part === 2 ? belly : part === 3 && i % 4 < 2 ? white : i % 2 ? road : road2, 0, part === 0 || part === 3 ? 0.3 : 0.5);
           k++;
         }
       for (let j = 0; j + 1 < m; j++) {
