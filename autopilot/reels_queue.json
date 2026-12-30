@@ -1293,6 +1293,34 @@
    "publie_le": "2026-12-30T10:27+01:00",
    "permalink": "https://www.instagram.com/reel/DhkU68SuQmQ/",
    "note": "Refaite de day140 le 29.12.2026 : sans « pour Noël », prix relus le 29.12, cours BNS du 28.12 (0,9239). Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
+  },
+  {
+   "id": "day146",
+   "prevu": "2026-12-31T11:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1798626857/tiktok-autopilot/reels/day146_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Apple Watch Series 12 : Suisse ou France, qui paie le moins ?\n\nSites officiels Apple (prix lus le 30.12.2026), Apple Watch Series 12 GPS, boîtier aluminium 42 mm : 369 CHF en Suisse, 449 € en France. Au cours de la Banque nationale suisse du 29.12.2026 (1 € = 0,9225 CHF) : 449 € = 414.20 CHF, soit 45.20 CHF de plus en France. Au-dessus de la franchise de 150 francs, la douane suisse demande la TVA de 8,1 % sur la valeur sans la TVA française (Office fédéral de la douane et de la sécurité des frontières) : 374,17 € = environ 345.17 CHF, donc environ 27.96 CHF de TVA. Total en France : environ 442.16 CHF, soit 73.16 CHF de moins en Suisse. Valable pour un achat privé ramené soi-même. Sans trajet ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui veut acheter sa montre en France.\n\n#applewatch #montreconnectee #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null,
+   "note": "Faite le 30.12.2026 : prix Apple lus le 30.12, cours BNS du 29.12 (0,9225) ; s11 reprise graine 23 (day146b). Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
+  },
+  {
+   "id": "day147",
+   "prevu": "2026-12-31T19:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1798627448/tiktok-autopilot/reels/day147_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Fauteuil IKEA POÄNG : Suisse ou France, qui paie le moins ?\n\nSites officiels IKEA (prix lus le 30.12.2026), POÄNG fauteuil vert foncé/Gunnared gris clair (art. 696.415.90) : 169 CHF en Suisse, 169 € en France. Au cours de la Banque nationale suisse du 29.12.2026 (1 € = 0,9225 CHF) : 169 € = 155.90 CHF, soit 13.10 CHF de moins en France. C'est plus que la franchise de 150 francs, mais la douane suisse retient la valeur sans la TVA française si celle-ci figure sur la facture (Office fédéral de la douane et de la sécurité des frontières) : 140,83 € = environ 129.92 CHF, donc pas de TVA suisse. Valable pour un achat privé ramené soi-même, avec 150 francs au plus d'achats par personne et par jour. Autres règles pour une livraison. Sans trajet ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui passe la frontière pour aller chez IKEA.\n\n#ikea #poang #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null,
+   "note": "Faite le 30.12.2026 : prix IKEA lus le 30.12, cours BNS du 29.12 (0,9225) ; s01 sans le nom POÄNG à la voix (dit « Poing »), reprise day147b ; s10 reprise day147d (« sous le ticket » dans la 1re prise). Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
   }
  ]
 }
