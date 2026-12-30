@@ -1,0 +1,96 @@
+{
+ "duration": 63.278,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "L'Apple Watch Series 12. Toi, tu l'achètes en Suisse. Ton pote, lui, en France.",
+   "start": 0.12,
+   "end": 5.539,
+   "display": "L'Apple Watch Series 12. | Toi, tu l'achètes en Suisse. | Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même taille. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.639,
+   "end": 9.97,
+   "display": "Même modèle, même taille. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "Et attention : à la fin, la douane a son mot à dire.",
+   "start": 10.07,
+   "end": 13.121,
+   "display": "Et attention : à la fin, | la douane a son mot à dire."
+  },
+  {
+   "id": "s04",
+   "text": "Les prix viennent du site officiel d'Apple, pour les deux pays.",
+   "start": 13.221,
+   "end": 17.065,
+   "display": "Les prix viennent du site officiel d'Apple, | pour les deux pays."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, trois cent soixante-neuf francs, et en France, quatre cent quarante-neuf euros.",
+   "start": 17.165,
+   "end": 22.045,
+   "display": "En Suisse, 369 francs, | et en France, 449 euros."
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Pour la Banque nationale suisse, c'est un peu plus de nonante-deux centimes.",
+   "start": 22.145,
+   "end": 28.438,
+   "display": "Bon. Un euro vaut moins qu'un franc. | Pour la Banque nationale suisse, | c'est un peu plus de 92 centimes."
+  },
+  {
+   "id": "s07",
+   "text": "Donc quatre cent quarante-neuf euros, ça fait quatre cent quatorze francs et vingt centimes.",
+   "start": 28.538,
+   "end": 33.357,
+   "display": "Donc 449 euros, | ça fait 414.20 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, c'est toi qui gagnes. Ton pote paie déjà quarante-cinq francs de plus.",
+   "start": 33.457,
+   "end": 37.4,
+   "display": "Là, c'est toi qui gagnes. | Ton pote paie déjà 45 francs de plus."
+  },
+  {
+   "id": "s09",
+   "text": "Et attends. Au-dessus de cent cinquante francs, la douane demande la TVA suisse.",
+   "start": 37.5,
+   "end": 42.99,
+   "display": "Et attends. | Au-dessus de 150 francs, | la douane demande la TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Même sans la TVA française, sa montre vaut encore trois cent quarante-cinq francs.",
+   "start": 43.09,
+   "end": 47.2,
+   "display": "Même sans la TVA française, | sa montre vaut encore 345 francs."
+  },
+  {
+   "id": "s11",
+   "text": "Huit virgule un pour cent de ça : vingt-huit francs de plus à la douane.",
+   "start": 47.3,
+   "end": 52.263,
+   "display": "8,1 % de ça : | 28 francs de plus à la douane."
+  },
+  {
+   "id": "s12",
+   "text": "Résultat : septante-trois francs de moins pour toi en Suisse, sans compter le trajet.",
+   "start": 52.363,
+   "end": 57.318,
+   "display": "Résultat : 73 francs de moins | pour toi en Suisse, | sans compter le trajet."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui veut acheter sa montre en France.",
+   "start": 57.418,
+   "end": 62.978,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui veut acheter sa montre en France."
+  }
+ ]
+}

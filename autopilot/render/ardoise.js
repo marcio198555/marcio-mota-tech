@@ -346,5 +346,48 @@ window.ARD = (function () {
     path(ctx, P([[-20, -4], [13, -28], [-13, -54], [10, -80], [-9, -104], [7, -126]]), t, { width: 4, color: COL.yellow, alpha: 0.85, t0: t2, dur: 0.3 });
     path(ctx, P([[-38, 62], [22, 12], [-22, 12], [38, 62]]), t, { width: 4, color: COL.yellow, alpha: 0.85, t0: t2, dur: 0.3 });
   }
-  return { COL, sneaker, eiffel, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+
+  // courbe lisse (Catmull-Rom) commune aux nouveaux objets
+  function smooth(a, x, y, s) { const q = [], g = (i) => a[Math.max(0, Math.min(a.length - 1, i))];
+    for (let i = 0; i < a.length - 1; i++) for (let k = 0; k < 6; k++) { const u = k / 6, r = [0, 1].map((d) => 0.5 * (2 * g(i)[d] + (g(i + 1)[d] - g(i - 1)[d]) * u + (2 * g(i - 1)[d] - 5 * g(i)[d] + 4 * g(i + 1)[d] - g(i + 2)[d]) * u * u + (3 * g(i)[d] - g(i - 1)[d] - 3 * g(i + 1)[d] + g(i + 2)[d]) * u * u * u)); q.push(r); }
+    q.push(a[a.length - 1]); return q.map(([u, v]) => [x + u * s, y + v * s]); }
+  // montre connectée carrée aux coins arrondis (couronne, bouton, bracelet), sans logo
+  function smartWatch(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const rr = (w, h, r) => { const a = []; const c = [[w / 2 - r, -h / 2 + r, -Math.PI / 2], [w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, Math.PI / 2], [-w / 2 + r, -h / 2 + r, Math.PI]];
+      for (const [cx, cy, a0] of c) for (let k = 0; k <= 6; k++) { const an = a0 + (k / 6) * Math.PI / 2; a.push([x + (cx + Math.cos(an) * r) * s, y + (cy + Math.sin(an) * r) * s]); }
+      a.push(a[0]); return a; };
+    // bracelet haut et bas
+    path(ctx, [[x - 70 * s, y - 120 * s], [x - 66 * s, y - 250 * s], [x + 66 * s, y - 250 * s], [x + 70 * s, y - 120 * s]], t, { width: 6, ...o });
+    path(ctx, [[x - 70 * s, y + 120 * s], [x - 66 * s, y + 250 * s], [x + 66 * s, y + 250 * s], [x + 70 * s, y + 120 * s]], t, { width: 6, ...o });
+    for (let i = 0; i < 3; i++) circle(ctx, x, y + (160 + i * 30) * s, 6 * s, 6 * s, t, { width: 3, alpha: 0.6, t0: t2, dur: 0.1 });
+    // boîtier et écran
+    path(ctx, rr(200, 240, 52), t, { width: 8, t0: t1, dur: 0.45 });
+    path(ctx, rr(164, 204, 38), t, { width: 4, alpha: 0.8, t0: t1, dur: 0.45 });
+    hatch(ctx, x - 70 * s, y - 88 * s, 140 * s, 176 * s, o.screen || 'rgba(124,192,255,0.35)', t, { step: 13, lw: 3, t0: t2, dur: 0.4 });
+    // anneaux d'activité dessinés
+    circle(ctx, x, y, 52 * s, 52 * s, t, { width: 7, color: COL.red, t0: t2, dur: 0.3 });
+    circle(ctx, x, y, 36 * s, 36 * s, t, { width: 6, color: COL.green, t0: t2, dur: 0.3 });
+    circle(ctx, x, y, 21 * s, 21 * s, t, { width: 5, color: COL.blue, t0: t2, dur: 0.3 });
+    // couronne et bouton
+    rect(ctx, x + 100 * s, y - 52 * s, 22 * s, 40 * s, t, { width: 5, t0: t2, dur: 0.15 });
+    rect(ctx, x + 100 * s, y + 18 * s, 12 * s, 54 * s, t, { width: 4, t0: t2, dur: 0.15 });
+  }
+  // fauteuil en bois cintré vu de côté (piètement luge, assise et dossier d'un seul coussin), sans logo
+  function armchair(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const P = (a) => smooth(a, x, y, s);
+    // piètement : patin au sol qui remonte en boucle à l'avant jusqu'à l'accoudoir
+    path(ctx, P([[-150, 190], [-40, 194], [80, 192], [150, 180], [176, 140], [168, 80], [150, 30], [140, -10]]), t, { width: 9, color: o.wood || COL.yellow, ...o });
+    path(ctx, P([[-150, 190], [-158, 172], [-140, 160], [-60, 110], [10, 70]]), t, { width: 8, color: o.wood || COL.yellow, t0: t1, dur: 0.35 });
+    // accoudoir
+    path(ctx, P([[140, -10], [80, -18], [10, -24], [-60, -40]]), t, { width: 8, color: o.wood || COL.yellow, t0: t1, dur: 0.35 });
+    // coussin : assise creusée puis grand dossier incliné
+    path(ctx, P([[150, 40], [110, 66], [40, 84], [-20, 76], [-70, 30], [-108, -60], [-140, -170], [-150, -230], [-122, -246], [-96, -200], [-62, -100], [-30, -10], [10, 30], [70, 30], [130, 18], [150, 40]]), t, { width: 7, t0: t1, dur: 0.6 });
+    hatch(ctx, x - 70 * s, y - 120 * s, 70 * s, 140 * s, o.fill || 'rgba(160,190,170,0.35)', t, { step: 12, lw: 3, t0: t2, dur: 0.4 });
+    hatch(ctx, x - 10 * s, y + 30 * s, 140 * s, 40 * s, o.fill || 'rgba(160,190,170,0.35)', t, { step: 12, lw: 3, t0: t2, dur: 0.3 });
+    // coutures du coussin
+    for (const [u, v] of [[-122, -170], [-96, -100], [-66, -30], [0, 50]]) line(ctx, x + u * s, y + v * s, x + (u + 34) * s, y + (v - 6) * s, t, { width: 4, alpha: 0.6, t0: t2, dur: 0.12 });
+  }
+  return { COL, smartWatch, armchair, sneaker, eiffel, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();
