@@ -1,0 +1,21 @@
+// node tile.mjs in.raw out.raw triangles error : fewer triangles for a tile of ground, its rim stays (called by circuit.py).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { MeshoptEncoder, MeshoptSimplifier } from '../toys/node_modules/meshoptimizer/index.js';
+const [, , src, dst, want, err] = process.argv;
+await MeshoptSimplifier.ready;
+await MeshoptEncoder.ready;
+const raw = readFileSync(src);
+const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+const [nv, nt, na] = new Int32Array(buf, 0, 3);
+const pos = new Float32Array(buf, 12, nv * 3);
+const att = new Float32Array(buf, 12 + nv * 12, nv * na);
+const idx = new Uint32Array(buf, 12 + nv * 12 + nv * na * 4, nt * 3);
+let [out] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, att, na, new Array(na).fill(1), null, Math.min(nt, Number(want)) * 3, Number(err), ['ErrorAbsolute', 'LockBorder']);
+out = new Uint32Array(out);
+const [remap, count] = MeshoptEncoder.reorderMesh(out, true, false);
+const order = new Uint32Array(count);
+for (let i = 0; i < remap.length; i++) if (remap[i] !== 0xffffffff) order[remap[i]] = i;
+const head = Buffer.alloc(8);
+head.writeInt32LE(count, 0);
+head.writeInt32LE(out.length / 3, 4);
+writeFileSync(dst, Buffer.concat([head, Buffer.from(order.buffer), Buffer.from(out.buffer)]));

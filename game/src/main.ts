@@ -29,6 +29,7 @@ import { HomeToy } from './home-toy'; // 5.0
 import { toyDemo } from './toy-demo'; // 3.0
 import { islandDemo } from './island-demo'; // 5.0
 import { carDemo } from './car-demo'; // 5.0
+import { courseDemo } from './course-demo'; // 5.0
 import { landDemo } from './land-demo'; // 4.0
 import { SITE } from './web';
 import { BRIDGE, kitBefore, kitStart } from './portal';
@@ -3079,6 +3080,7 @@ if (root) {
   if (!SITE && !DEBUG && new URLSearchParams(location.search).has('land')) void landDemo(document.getElementById('app') as HTMLElement); // 4.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('island')) void islandDemo(document.getElementById('app') as HTMLElement); // 5.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('cars')) void carDemo(document.getElementById('app') as HTMLElement); // 5.0
+  else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('course')) void courseDemo(document.getElementById('app') as HTMLElement); // 5.0
   // Test hooks, only with ?debug in the address: automated tests drive the game,
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.
   if (DEBUG) {

@@ -708,6 +708,10 @@ export interface Camera {
   look: V3;
   /** Focal length in heights of the picture. */
   focal: number;
+  /** 5.0: what is up for it (a road through a loop); the nearest and the furthest it sees. */
+  up?: V3;
+  near?: number;
+  far?: number;
 }
 
 const DENTS = 32;
@@ -771,6 +775,8 @@ export interface Actor {
   picture?: { tex: WebGLTexture; w: number; h: number; fit: number[]; wake: number[] };
   /** Throws no shadow. */
   bare?: boolean;
+  /** 5.0: how it is turned about its foot (three rows), after its own turn: a driver on a slope. */
+  tilt?: ArrayLike<number>;
 }
 
 /** 4.0: something else in the same picture as the toys (the box around one). */
@@ -813,6 +819,7 @@ export class ToyStage {
   private look: Look = STUDIO;
   private readonly off = new Float32Array(MAX_BONES * 2);
   private readonly view = new Float32Array(16);
+  private readonly leaned = new Float32Array(16);
   private state: 'new' | 'building' | 'ready' | 'lost' = 'new';
   private parallel = false;
   debug: [number, number, number, number] = [0, 0, 0, 0];
@@ -1189,12 +1196,13 @@ export class ToyStage {
     const lens = this.filmed && this.alpha >= 1 && this.land3?.ready && this.glass().begin(w, h) ? this.lens : null;
     gl.viewport(0, 0, w, h);
     const f = unit([cam.look[0] - cam.eye[0], cam.look[1] - cam.eye[1], cam.look[2] - cam.eye[2]]);
-    const r = unit(cross(f, [0, 1, 0]));
+    const r = unit(cross(f, cam.up ?? [0, 1, 0]));
     const u = cross(r, f);
     const asp = w / h;
     const e = cam.eye;
-    const near = 0.5;
-    const far = 40;
+    const near = cam.near ?? 0.5;
+    const far = cam.far ?? 40;
+    if (lens) lens.range = [(2 * far * near) / (far - near), (far + near) / (far - near)];
     const sx = (2 * cam.focal) / asp;
     const sy = 2 * cam.focal;
     const zz = (far + near) / (near - far);
@@ -1243,6 +1251,16 @@ export class ToyStage {
       gl.uniform1f(U.uLift, a.pose.lift);
       gl.uniform1f(U.uSeam, a.pose.seam ?? 1);
       gl.uniform3f(U.uEye, (e[0] - a.x) / a.scale, (e[1] - y) / a.scale - 1, (e[2] - a.z) / a.scale);
+      if (a.tilt) {
+        // the view, seen from its seat: view x (place, turn, place back)
+        const [T, V, M] = [a.tilt, this.view, this.leaned];
+        const p = [a.x, y, a.z];
+        for (let c = 0; c < 3; c++) for (let k = 0; k < 4; k++) M[c * 4 + k] = V[k] * T[c] + V[4 + k] * T[3 + c] + V[8 + k] * T[6 + c];
+        for (let k = 0; k < 4; k++) M[12 + k] = V[12 + k] + V[k] * p[0] + V[4 + k] * p[1] + V[8 + k] * p[2] - M[k] * p[0] - M[4 + k] * p[1] - M[8 + k] * p[2];
+        gl.uniformMatrix4fv(U.uView, false, M);
+        const d = [e[0] - p[0], e[1] - p[1], e[2] - p[2]];
+        gl.uniform3f(U.uEye, (T[0] * d[0] + T[3] * d[1] + T[6] * d[2]) / a.scale, (T[1] * d[0] + T[4] * d[1] + T[7] * d[2]) / a.scale - 1, (T[2] * d[0] + T[5] * d[1] + T[8] * d[2]) / a.scale);
+      }
       const P = a.picture;
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, P ? P.tex : a.mesh.clay);
@@ -1253,6 +1271,7 @@ export class ToyStage {
       gl.bindTexture(gl.TEXTURE_2D, a.mesh.clay);
       gl.bindVertexArray(a.mesh.vao);
       gl.drawElements(gl.TRIANGLES, a.mesh.data.indices.length, gl.UNSIGNED_SHORT, 0);
+      if (a.tilt) gl.uniformMatrix4fv(U.uView, false, this.view);
     }
     gl.disable(gl.CULL_FACE);
     if (this.alpha > 0) {

@@ -1,0 +1,110 @@
+// 5.0: the circuits of the kart races as files (tools/lands/circuit.py): assets/race/<id>.bin (line of the road, ground, single
+// things, things that stand there many times) and three pictures: the ground from above in finished light, what it is made of,
+// the light on the road unrolled along the line.
+
+import type { V3 } from './toy3d';
+
+export interface CourseLight {
+  sun: V3;
+  dir: V3;
+  /** Degrees: 0 = it shines from +z. */
+  yaw: number;
+  top: V3;
+  low: V3;
+  fog: V3;
+  /** Sine of the height, colour. */
+  sky: number[][];
+  glow: number[][];
+}
+
+export interface CopyKind {
+  name: string;
+  move: string;
+  /** Points and triangles of its sizes. */
+  lods: [number, number][];
+  lo: V3;
+  size: number;
+  band: [number, number];
+  from_: number;
+  n: number;
+  high: number;
+  wide: number;
+}
+
+export interface CourseInfo {
+  id: string;
+  /** Length of a lap, samples of the line. */
+  L: number;
+  n: number;
+  /** x0, z0, x1, z1 of the map. */
+  box: [number, number, number, number];
+  ground: [number, number, number, number];
+  /** First point, points, first index, indices, lowest corner, highest corner. */
+  tiles: number[][];
+  solo?: [number, number, number, number];
+  soloTiles: number[][];
+  props: CopyKind[];
+  parts: Record<string, [number, number, string]>;
+  sea: number | null;
+  fog: [number, number];
+  light: CourseLight;
+  knots: number[];
+  start: number;
+  ramps: number[][];
+  items: number[];
+  pads: number[][];
+  coins?: number[][];
+  laps: number;
+}
+
+type Numbers = Float32Array | Uint16Array | Int16Array | Uint8Array | Int8Array;
+
+export interface Course {
+  info: CourseInfo;
+  get(name: string): Numbers;
+  ground: ImageBitmap | HTMLImageElement;
+  mask: ImageBitmap | HTMLImageElement;
+  road: ImageBitmap | HTMLImageElement;
+}
+
+async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  const blob = await r.blob();
+  try {
+    return await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  } catch {
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    await img.decode();
+    URL.revokeObjectURL(img.src);
+    return img;
+  }
+}
+
+export const RACE = 'assets/race/';
+
+/** Loads a circuit. Throws when it is not to be had. */
+export async function loadCourse(id: string): Promise<Course> {
+  const bin = async () => {
+    const r = await fetch(`${RACE}${id}.bin`);
+    if (!r.ok) throw new Error('circuit ' + id + ' ' + r.status);
+    return new Response(r.body?.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  };
+  const [raw, ground, mask, road] = await Promise.all([bin(), picture(`${RACE}${id}-ground.webp`), picture(`${RACE}${id}-mask.webp`), picture(`${RACE}${id}-road.webp`)]);
+  const head = new DataView(raw).getUint32(0, true);
+  const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
+  const base = 4 + head;
+  const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
+  return {
+    info,
+    ground,
+    mask,
+    road,
+    get(name) {
+      const p = info.parts[name];
+      if (!p) throw new Error('circuit ' + id + ': no ' + name);
+      return new kinds[p[2]](raw, base + p[0], p[1]);
+    },
+  };
+}

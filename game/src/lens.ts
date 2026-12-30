@@ -31,13 +31,14 @@ void main() {
   gl_Position = vec4(p, 0.0, 1.0);
 }`;
 
-/** Distance from the depth of the stage (toy3d.ts: near 0.5, far 40), and the blur there. */
+/** Distance from the depth of the stage, and the blur there. */
 const BLUR = `
 uniform highp sampler2D uDeep;
 uniform vec4 uFocus;   // distance, sharp zone, strength, 0
+uniform highp vec2 uRange;
 float blurAt(vec2 u) {
   highp float z = texture(uDeep, u).r * 2.0 - 1.0;
-  highp float w = 1.012658 / max(1.025316 - z, 0.012);
+  highp float w = uRange.x / max(uRange.y - z, 0.0004);
   float far = abs(w - uFocus.x) - uFocus.y;
   return clamp(far / (w + 0.5) * uFocus.z, 0.0, 1.0);
 }`;
@@ -161,6 +162,8 @@ export class Lens {
   /** 2: everything; 1: without blur; 0: no lens at all (a phone that cannot follow). */
   level = 2;
   focus: Focus = { at: 10, zone: 4, blur: 1.2, wide: 11, glow: [0.3, 0.8] };
+  /** Nearest and furthest of the camera, as its depth needs them: 2 f n / (f - n), (f + n) / (f - n). */
+  range: [number, number] = [1.012658, 1.025316];
   private passes: Record<string, Pass> | null = null;
   private w = 0;
   private h = 0;
@@ -290,6 +293,7 @@ export class Lens {
     gl.uniform1i(p.u.uDeep, 1);
     gl.uniform2f(p.u.uPx, 0.5 / w, 0.5 / h);
     gl.uniform4f(p.u.uFocus, F.at, F.zone, F.blur, 0);
+    gl.uniform2fv(p.u.uRange, this.range);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (blur) {
       p = passes.soft;
@@ -334,6 +338,7 @@ export class Lens {
     gl.uniform1i(p.u.uSoft, 2);
     gl.uniform1i(p.u.uGlow, 3);
     gl.uniform4f(p.u.uFocus, F.at, F.zone, F.blur, 0);
+    gl.uniform2fv(p.u.uRange, this.range);
     gl.uniform4f(p.u.uGrade, glows.length ? F.glow[0] + (F.glow[1] - F.glow[0]) * night : 0, blur ? 1 : 0, night, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     for (const i of [3, 2, 1, 0]) bind(i, null as unknown as WebGLTexture);
