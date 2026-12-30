@@ -581,7 +581,9 @@ export class IslandLife {
         void heading;
         d.yaw = Math.atan2(vx, vz) + (P.side ? -Math.PI / 2 * Math.sign(way) : 0);
         [d.x, d.z] = [x, z];
-        base = (this.info.level ?? -1.42) - d.size * (P.side ? 0.22 : 0.62);
+        d.wet = this.info.level ?? -1.42;
+        d.girth = P.side ? 1.15 : 0.95;
+        base = d.wet - d.size * (P.side ? 0.22 : 0.62);
         lift = 0.035 * Math.sin(t * 1.1);
         d.roll = 0.05 * Math.sin(t * 0.9);
         d.nod = 0.04 * Math.sin(t * 0.7);
@@ -602,7 +604,9 @@ export class IslandLife {
         break;
       }
       case 'moor': {
-        base = (this.info.level ?? -1.42) - d.size * 0.55;
+        d.wet = this.info.level ?? -1.42;
+        d.girth = 0.8;
+        base = d.wet - d.size * 0.55;
         lift = 0.06 * Math.sin(t * 1.2);
         d.yaw = 0.5 + 0.3 * Math.sin(t * 0.3);
         d.roll = 0.07 * Math.sin(t * 0.8);
@@ -615,7 +619,9 @@ export class IslandLife {
         const [vx, vz] = [Math.cos(d.way), -Math.sin(d.way)];
         [d.x, d.z] = [(p?.at[0] ?? 0) + 0.72 * Math.sin(d.way), -(p?.at[1] ?? 0) + 0.72 * Math.cos(d.way)];
         d.yaw = Math.atan2(vx, vz);
-        base = (p?.y ?? -1.1) - d.size * 1.05;
+        d.wet = p?.y ?? -1.1;
+        d.girth = 0.7;
+        base = d.wet - d.size * 1.05;
         d.bend = 0.3 * Math.sin(t * 6);
         const u = (t % (P.jump ?? 6)) / 0.9;
         if (u < 1 && !calm) {

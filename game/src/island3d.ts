@@ -3,7 +3,7 @@
 // (assets/lands/folk.bin, made by tools/lands/folk.py). Who stands where and what they do: island-life.ts.
 
 import { fetchLand, unpackLand } from './land-data';
-import type { LandInfo, PartInfo } from './land-data';
+import type { LandData, LandInfo, LandLight, PartInfo } from './land-data';
 import { Land3D } from './land3d';
 import type { Drawn, Uniforms } from './land3d';
 import { lin, places, program } from './toy3d';
@@ -72,7 +72,7 @@ void main() {
   E /= far;
   vec2 q = vP.xz * (1.0 + pond * 0.8);
   vec4 g1 = texture(uGrain, q * 0.075 + t * vec2(0.0045, 0.0070)), g2 = texture(uGrain, q * 0.170 + t * vec2(-0.0110, 0.0060));
-  vec2 slope = (g1.xz + g2.xz - 1.0) * mix(1.05, 0.55, pond);
+  vec2 slope = (g1.xz + g2.xz - 1.0) * mix(0.92, 0.55, pond) / (1.0 + 0.010 * far);
   float w = g1.w + g2.w - 1.0;
   vec3 n = normalize(vec3(slope.x, 1.0, slope.y));
   float s = vS;
@@ -91,7 +91,7 @@ void main() {
   float mirror = 0.02 + 0.80 * f;
   c = mix(c, sky, mirror);
   float d = max(dot(R, uTo), 0.0);
-  c += uBall * (2.4 * pow(d, 260.0) + 0.16 * pow(d, 26.0));
+  c += uBall * (2.2 * pow(d, 420.0) + 0.15 * pow(d, 30.0));
   // foam: a line that breathes at the shore, and waves that run up to it and fade
   float n2 = texture(uGrain, q * 0.33 + t * 0.004).w - 0.5;
   float lap = 0.085 + 0.06 * sin(t * 0.8 + n2 * 9.0);
@@ -99,7 +99,7 @@ void main() {
   float ph = fract(s * 0.40 + t * 0.075 + w * 0.42), line = smoothstep(0.0, 0.035, ph) * smoothstep(0.17, 0.045, ph);
   foam = max(foam, line * smoothstep(2.9, 0.5, s) * smoothstep(-0.10, 0.14, n2 + 0.10 * sin(t * 0.3 + s)) * 0.8) * (1.0 - 0.75 * pond);
   c = mix(c, uFoam, foam);
-  cover = max(max(cover, mirror), foam * 0.96);
+  cover = max(max(cover, mirror), foam * 0.96) * smoothstep(-0.14, -0.01, s);
   float h = 1.0 - exp(-pow(length(vP.xz) / uHaze.x, uHaze.y));
   c = mix(c, uFog, h);
   cover = mix(cover, 1.0, h);
@@ -140,6 +140,22 @@ out vec4 o;
 void main() {
   float r = 1.0 - min(length(vQ), 1.0);
   o = vec4(1.0 - vK * uFaint * r * r * (3.0 - 2.0 * r) * uDark, 1.0);
+}`;
+
+const RING_FRAG = `#version 300 es
+precision mediump float;
+in vec2 vQ;
+in float vK;                       // strength + 10 x phase
+uniform vec3 uDark;
+uniform float uFaint;
+out vec4 o;
+void main() {
+  float ph = floor(vK / 10.0) * 0.01, k = mod(vK, 10.0), r = length(vQ), a = atan(vQ.y, vQ.x);
+  float wob = 0.03 * sin(a * 5.0 + ph * 12.0) + 0.02 * sin(a * 9.0 - ph * 20.0);
+  float near = smoothstep(0.10, 0.0, abs(r - 0.46 + wob) ) * 0.9;
+  float w = 0.46 + ph * 0.5, far = smoothstep(0.045, 0.0, abs(r - w + wob)) * (1.0 - ph) * 0.8;
+  float s = k * max(near, far) * step(r, 1.0) * uFaint;
+  o = vec4(uDark * s, s);
 }`;
 
 const BEAM_VERT = `#version 300 es
@@ -195,6 +211,9 @@ export interface Figure {
   on: number;
   /** Pixels per half height in the last picture (0: not seen). */
   px: number;
+  /** In the water: height of its surface (rings of foam around it), and how wide it is there. */
+  wet?: number;
+  girth?: number;
 }
 
 /** Colours of the water: by day, by night. */
@@ -231,6 +250,7 @@ export class Island3D extends Land3D {
   readonly folkStats = { triangles: 0, shown: 0 };
   private sea: { p: WebGLProgram; u: Uniforms } | null = null;
   private spot: { p: WebGLProgram; u: Uniforms } | null = null;
+  private ring: { p: WebGLProgram; u: Uniforms } | null = null;
   private ray: { p: WebGLProgram; u: Uniforms } | null = null;
   private water: { vao: WebGLVertexArrayObject; bufs: WebGLBuffer[]; count: number; pond: boolean }[] = [];
   private spots: { vao: WebGLVertexArrayObject; quad: WebGLBuffer; list: WebGLBuffer; data: Float32Array } | null = null;
@@ -273,7 +293,7 @@ export class Island3D extends Land3D {
 
   protected override forget(): void {
     super.forget();
-    this.sea = this.spot = this.ray = null;
+    this.sea = this.spot = this.ring = this.ray = null;
     this.water = [];
     this.spots = this.rays = null;
     this.folk.clear();
@@ -298,8 +318,58 @@ export class Island3D extends Land3D {
       gl.deleteVertexArray(this.rays.vao);
       gl.deleteBuffer(this.rays.buf);
     }
-    for (const x of [this.sea, this.spot, this.ray]) if (x) gl.deleteProgram(x.p);
+    for (const x of [this.sea, this.spot, this.ring, this.ray]) if (x) gl.deleteProgram(x.p);
     super.free();
+  }
+
+  // ---- the sky ------------------------------------------------------------------------
+
+  /** The sky all the way round, fine at the horizon, where the sea ends. */
+  protected override dome(info: LandInfo): Drawn {
+    const [ball] = this.axes(info);
+    const high = [-90, -40, -14, -7, -3, -1, 0, 0.8, 1.7, 2.7, 4, 5.5, 7.5, 10, 13, 17, 22, 28, 36, 46, 58, 73, 90];
+    const sides = 72;
+    const v: number[] = [];
+    const t: number[] = [];
+    const color = (l: LandLight, d: V3, c: number): number[] => {
+      const s = l.sky;
+      let i = 1;
+      while (i < s.length - 1 && d[1] > s[i][0]) i++;
+      const k = Math.max(0, Math.min(1, (d[1] - s[i - 1][0]) / (s[i][0] - s[i - 1][0])));
+      const e = k * k * (3 - 2 * k) * 0.5 + k * 0.5;
+      const near = Math.max(0, Math.min(1, d[1] / 0.03)); // the haze at the end of the sea has one colour all round
+      return [1, 2, 3].map((x) => s[i - 1][x] + (s[i][x] - s[i - 1][x]) * e + near * l.glow.reduce((q, g) => q + g[x - 1] * g[4] * Math.max(c, 0) ** g[3], 0));
+    };
+    high.forEach((deg, i) => {
+      const h = (deg * Math.PI) / 180;
+      for (let k = 0; k < sides; k++) {
+        const a = (k * 2 * Math.PI) / sides;
+        const d: V3 = [Math.sin(a) * Math.cos(h), Math.sin(h), Math.cos(a) * Math.cos(h)];
+        const c = d[0] * ball[0] + d[1] * ball[1] + d[2] * ball[2];
+        v.push(d[0] * 30, d[1] * 30, d[2] * 30, ...color(info.day, d, c), ...color(info.night, d, c));
+        if (!i) continue;
+        const k1 = (k + 1) % sides;
+        t.push((i - 1) * sides + k, i * sides + k, i * sides + k1, (i - 1) * sides + k, i * sides + k1, (i - 1) * sides + k1);
+      }
+    });
+    return this.painted('sky', v, t);
+  }
+
+  /** Sun and moon shine more than the clay of the other lands: here one looks at them often. */
+  protected override sunBall(info: LandInfo): Drawn {
+    return super.sunBall({ ...info, ball: { ...(info.ball as NonNullable<LandInfo['ball']>), day: '#FFF3B0' } }, 1.5);
+  }
+
+  /** And the glow right around sun and moon. */
+  protected override *uploads(d: LandData): Generator<() => Drawn> {
+    yield* super.uploads(d);
+    const info = d.info;
+    if (!info.ball) return;
+    const [z] = this.axes(info);
+    const at = z.map((v) => v * 30.2);
+    const r = Math.tan((info.ball.size * Math.PI) / 180) * 30;
+    const rows = [...at, r * 2.9, 0.34, 0.27, 0.08, 0, 0, 0, 0, ...at, r * 3.6, 0.14, 0.21, 0.34, 1, 0, 0, 0];
+    yield () => this.halos({ kind: 'halos', name: 'stars', v: 0, t: 0, lo: [], size: 1 }, new Float32Array(rows), 11, true);
   }
 
   // ---- the water ----------------------------------------------------------------------
@@ -395,6 +465,46 @@ export class Island3D extends Land3D {
 
   // ---- shadows ------------------------------------------------------------------------
 
+  /** A list of flat ovals: place, strength, axes, slope. */
+  private ovals(): NonNullable<Island3D['spots']> {
+    const { gl } = this;
+    if (this.spots) return this.spots;
+    const vao = gl.createVertexArray() as WebGLVertexArrayObject;
+    gl.bindVertexArray(vao);
+    const quad = this.buffer(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), []);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+    const data = new Float32Array(10 * 160);
+    const list = gl.createBuffer() as WebGLBuffer;
+    gl.bindBuffer(gl.ARRAY_BUFFER, list);
+    gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+    [[1, 4, 0], [2, 4, 16], [3, 2, 32]].forEach(([i, n, o]) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o);
+      gl.vertexAttribDivisor(i, 1);
+    });
+    gl.bindVertexArray(null);
+    return (this.spots = { vao, quad, list, data });
+  }
+
+  private stamp(p: { p: WebGLProgram; u: Uniforms }, view: Float32Array, shift: [number, number], color: number[], n: number): void {
+    const { gl } = this;
+    const S = this.ovals();
+    gl.useProgram(p.p);
+    gl.uniformMatrix4fv(p.u.uView, false, view);
+    gl.uniform2fv(p.u.uShift, shift);
+    gl.uniform4f(p.u.uDepth, this.depth[0], this.depth[1], 0, 0);
+    gl.uniform3fv(p.u.uDark, color);
+    gl.uniform1f(p.u.uFaint, this.alpha);
+    gl.enable(gl.BLEND);
+    gl.depthMask(false);
+    gl.bindVertexArray(S.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, S.list);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.data.subarray(0, n * 10));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    this.stats.calls++;
+  }
+
   private shadows(view: Float32Array, shift: [number, number], night: number): void {
     const { gl } = this;
     const info = this.info as LandInfo;
@@ -402,60 +512,48 @@ export class Island3D extends Land3D {
       const p = program(gl, SPOT_VERT, SPOT_FRAG);
       this.spot = { p, u: places(gl, p) };
     }
-    if (!this.spots) {
-      const vao = gl.createVertexArray() as WebGLVertexArrayObject;
-      const bufs: WebGLBuffer[] = [];
-      gl.bindVertexArray(vao);
-      const quad = this.buffer(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), bufs);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
-      const data = new Float32Array(10 * 160);
-      const list = gl.createBuffer() as WebGLBuffer;
-      gl.bindBuffer(gl.ARRAY_BUFFER, list);
-      gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
-      [[1, 4, 0], [2, 4, 16], [3, 2, 32]].forEach(([i, n, o]) => {
-        gl.enableVertexAttribArray(i);
-        gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o);
-        gl.vertexAttribDivisor(i, 1);
-      });
-      gl.bindVertexArray(null);
-      this.spots = { vao, quad, list, data };
-    }
-    const S = this.spots;
-    const at = (info.day.yaw + (info.night.yaw - info.day.yaw) * (night > 0.5 ? 1 : 0)) * (Math.PI / 180);
+    const S = this.ovals();
+    const at = (night > 0.5 ? info.night.yaw : info.day.yaw) * (Math.PI / 180);
     const [sx, sz] = [-Math.sin(at), -Math.cos(at)]; // away from the sun
     let n = 0;
-    const put = (x: number, y: number, z: number, k: number, a: number, b: number, long: number, slope: [number, number]) => {
+    const put = (x: number, y: number, z: number, k: number, a: number, b: number, slope: readonly number[]) => {
       if (n >= 160 || k <= 0.01) return;
-      S.data.set([x, y, z, k, sx * a * long, sz * a * long, -sz * b, sx * b, slope[0], slope[1]], n++ * 10);
+      S.data.set([x, y, z, k, sx * a, sz * a, -sz * b, sx * b, slope[0], slope[1]], n++ * 10);
     };
     for (const f of this.figures) {
       if (!f.shade || !f.size) continue;
       const far = Math.max(0, f.up);
       const wide = f.size * (0.92 + 0.5 * far);
-      const soft = f.shade / (1 + 1.1 * far);
       const g = f.y - f.size - f.up;
-      const open = (night > 0.5 ? f.light[1] : f.light[0]) * (1 - 2 * Math.min(night, 1 - night));
-      put(f.x, g, f.z, 0.62 * soft, wide * 0.9, wide * 0.9, 1, f.slope); // right under it
+      const open = (night > 0.5 ? f.light[1] : f.light[0]) * (1 - 1.7 * Math.min(night, 1 - night));
+      put(f.x, g, f.z, (0.6 * f.shade) / (1 + 1.1 * far), wide * 0.9, wide * 0.9, f.slope); // right under it
       const d = f.size * 0.75 + f.up * 0.8;
-      put(f.x + sx * d, g + (sx * d * f.slope[0] + sz * d * f.slope[1]), f.z + sz * d, 0.62 * open * f.shade / (1 + 0.5 * far), wide * 0.86, wide * 0.8, 1.5, f.slope); // thrown by sun or moon
+      put(f.x + sx * d, g + sx * d * f.slope[0] + sz * d * f.slope[1], f.z + sz * d, (0.6 * open * f.shade) / (1 + 0.5 * far), wide * 1.28, wide * 0.8, f.slope); // thrown by sun or moon
+    }
+    if (n) {
+      gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+      this.stamp(this.spot, view, shift, lin(WATER.dark[night > 0.5 ? 1 : 0]).map((v) => 1 - v * 0.6), n);
+    }
+  }
+
+  /** Foam around everybody who swims, in rings that run away. */
+  private rings(view: Float32Array, shift: [number, number], time: number, night: number): void {
+    const { gl } = this;
+    let n = 0;
+    const S = this.ovals();
+    for (const f of this.figures) {
+      if (f.wet === undefined || f.y - f.size > f.wet || f.y + f.size < f.wet || !f.px) continue;
+      const w = (f.girth ?? 0.8) * f.size * 2.1;
+      const ph = Math.floor((((time * 0.45 + f.size * 7 + f.x * 0.01) % 1) + 1) % 1 * 100);
+      if (n < 160) S.data.set([f.x, f.wet + 0.03, f.z, ph * 10 + 0.75, w, 0, 0, w, 0, 0], n++ * 10);
     }
     if (!n) return;
-    const u = this.spot.u;
-    gl.useProgram(this.spot.p);
-    gl.uniformMatrix4fv(u.uView, false, view);
-    gl.uniform2fv(u.uShift, shift);
-    gl.uniform4f(u.uDepth, this.depth[0], this.depth[1], 0, 0);
-    gl.uniform3fv(u.uDark, lin(WATER.dark[night > 0.5 ? 1 : 0]).map((v) => 1 - v * 0.6));
-    gl.uniform1f(u.uFaint, this.alpha);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
-    gl.depthMask(false);
-    gl.bindVertexArray(S.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, S.list);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.data.subarray(0, n * 10));
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
-    this.stats.calls++;
+    if (!this.ring) {
+      const p = program(gl, SPOT_VERT, RING_FRAG);
+      this.ring = { p, u: places(gl, p) };
+    }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.stamp(this.ring, view, shift, night > 0.5 ? [0.62, 0.72, 0.88] : [1, 1, 1], n);
   }
 
   // ---- the lighthouse -----------------------------------------------------------------
@@ -536,8 +634,9 @@ export class Island3D extends Land3D {
       const L = f.light;
       gl.vertexAttrib4f(8, L[0] * 0.8, L[0] * 0.8, L[1] * 0.8, L[1] * 0.8);
       gl.vertexAttrib4f(9, L[2] * 0.8, L[2] * 0.8, 0, 0.5);
-      gl.vertexAttrib4f(10, L[3], L[4], L[5], 0);
-      gl.vertexAttrib4f(11, L[6], L[7], L[8], 0);
+      const [a, b] = [(L[3] + L[4] + L[5]) / 3, (L[6] + L[7] + L[8]) / 3]; // light from below: weaker, and less of the green of the grass, than on a flower
+      gl.vertexAttrib4f(10, 0.36 * L[3] + 0.34 * a, 0.36 * L[4] + 0.34 * a, 0.36 * L[5] + 0.34 * a, 0);
+      gl.vertexAttrib4f(11, 0.4 * L[6] + 0.4 * b, 0.4 * L[7] + 0.4 * b, 0.4 * L[8] + 0.4 * b, 0);
       gl.uniform4f(U.uBody, Math.max(0.2, f.squash), f.bend, f.roll, f.nod);
       gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, 0);
       this.stats.calls++;
@@ -551,6 +650,7 @@ export class Island3D extends Land3D {
   protected override between(view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): void {
     this.pours(view, shift, eye, time, night);
     this.shadows(view, shift, night);
+    if (!this.still) this.rings(view, shift, time, night);
     this.shines(view, shift, eye, night);
     this.gl.bindVertexArray(null);
   }

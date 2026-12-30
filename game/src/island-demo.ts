@@ -23,7 +23,7 @@ export async function islandDemo(host: HTMLElement): Promise<void> {
   stage.land3 = land;
   const show = new ToyShow(page, stage);
   show.open = false;
-  const at = { yaw: num('yaw', 0), pitch: num('pitch', 30), far: num('far', 31), x: num('x', 0), y: num('y', -1), z: num('z', 0), focal: num('focal', 0.66) };
+  const at = { yaw: num('yaw', 0), pitch: num('pitch', 30), far: num('far', 36), x: num('x', 0), y: num('y', -1), z: num('z', 0), focal: num('focal', 0.78) };
   const RAD = Math.PI / 180;
   show.camera = (): Camera => {
     stage.shift = [0, num('shift', 0)];
@@ -57,7 +57,7 @@ export async function islandDemo(host: HTMLElement): Promise<void> {
     }
     land.tall = stage.canvas.height;
     land.beam += dt * 0.5;
-    info.textContent = `${Math.round(land.stats.triangles / 1000)}k triangles, ${land.stats.calls} calls, toys ${land.folkStats.shown}`;
+    if (!q.has('clean')) info.textContent = `${Math.round(land.stats.triangles / 1000)}k triangles, ${land.stats.calls} calls, toys ${land.folkStats.shown}`;
   };
   Object.assign(window, { __isle: { land, life, at, show, stage } });
   show.play();

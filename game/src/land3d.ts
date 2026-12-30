@@ -384,7 +384,7 @@ export class Land3D {
   }
 
   /** What goes to the chip, piece by piece. */
-  private *uploads(d: LandData): Generator<() => Drawn> {
+  protected *uploads(d: LandData): Generator<() => Drawn> {
     for (const p of d.parts) {
       if (p.info.kind === 'halos') yield () => this.halos(p.info, new Float32Array(p.copies as ArrayBuffer), 11);
       else yield () => this.mesh(p.info, p.vertices as ArrayBuffer, p.indices as Uint16Array, p.copies);
@@ -457,16 +457,16 @@ export class Land3D {
   }
 
   /** Discs that only add light: glow of lamps, fireflies, stars. Per disc: place, size, colour, when, wander, twinkle, phase. */
-  private halos(info: PartInfo, list: Float32Array, wide: number): Drawn {
+  protected halos(info: PartInfo, list: Float32Array, wide: number, soft = false): Drawn {
     const gl = this.gl;
     const n = list.length / wide;
     const star = info.name === 'stars';
-    const rings = star ? [0, 0.45, 1] : [0, 0.12, 0.28, 0.5, 0.75, 1];
-    const sides = star ? 6 : 16;
+    const rings = star && !soft ? [0, 0.45, 1] : [0, 0.12, 0.28, 0.5, 0.75, 1];
+    const sides = soft ? 32 : star ? 6 : 16; // 5.0: soft = the glow around a sun: far away like a star, soft like a lamp
     const v: number[] = [];
     const t: number[] = [];
     rings.forEach((r, i) => {
-      for (let k = 0; k < sides; k++) v.push(r * Math.cos((k * 2 * Math.PI) / sides), r * Math.sin((k * 2 * Math.PI) / sides), star ? (i === 2 ? 0 : 1) : (1 - r) ** 2.6, 0);
+      for (let k = 0; k < sides; k++) v.push(r * Math.cos((k * 2 * Math.PI) / sides), r * Math.sin((k * 2 * Math.PI) / sides), star && !soft ? (i === 2 ? 0 : 1) : (1 - r) ** 2.6, 0);
       if (i) for (let k = 0; k < sides; k++) t.push((i - 1) * sides + k, i * sides + k, i * sides + ((k + 1) % sides), (i - 1) * sides + k, i * sides + ((k + 1) % sides), (i - 1) * sides + ((k + 1) % sides));
     });
     const rows = new Float32Array(n * 12);
@@ -489,7 +489,7 @@ export class Land3D {
   }
 
   /** A mesh with its colours as they are: place, then colour by day and by night (floats). */
-  private painted(name: string, v: number[], t: number[], mode = 2): Drawn {
+  protected painted(name: string, v: number[], t: number[], mode = 2): Drawn {
     const gl = this.gl;
     const vao = gl.createVertexArray() as WebGLVertexArrayObject;
     const bufs: WebGLBuffer[] = [];
@@ -506,7 +506,7 @@ export class Land3D {
   }
 
   /** Direction of the sun and the moon in the picture, and two directions across it. */
-  private axes(info: LandInfo): [V3, V3, V3] {
+  protected axes(info: LandInfo): [V3, V3, V3] {
     const [a, h] = info.body.map((v) => (v * Math.PI) / 180);
     const z: V3 = [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)];
     const x: V3 = [Math.cos(a), 0, Math.sin(a)];
@@ -514,7 +514,7 @@ export class Land3D {
   }
 
   /** The sky: rings around the sun, close together near it, so that its glow is round and soft. */
-  private dome(info: LandInfo): Drawn {
+  protected dome(info: LandInfo): Drawn {
     const [z, x, y] = this.axes(info);
     const v: number[] = [];
     const t: number[] = [];
@@ -541,7 +541,7 @@ export class Land3D {
   }
 
   /** The sun, which is the moon by night: a ball of clay with a light of its own. */
-  private sunBall(info: LandInfo): Drawn {
+  protected sunBall(info: LandInfo, power = 1): Drawn {
     const [z, x, y] = this.axes(info);
     const B = info.ball as NonNullable<LandInfo['ball']>;
     const r = Math.tan((B.size * Math.PI) / 180) * 30;
@@ -560,7 +560,7 @@ export class Land3D {
         const lit = 1.02 + 0.1 * c + 0.1 * (0.5 * b - 0.6 * a);
         let spot = 1;
         if (B.craters) for (const [hx, hy, hr] of holes) spot -= 0.17 * Math.max(0, Math.min(1, (hr - Math.hypot(a - hx, b - hy)) / 0.08 + 0.5));
-        v.push(...[0, 1, 2].map((e) => z[e] * 30 + (x[e] * a + y[e] * b) * r), ...day.map((e) => e * lit), ...dark.map((e, j) => e * lit * (spot + (j - 2) * 0.12 * (1 - spot))));
+        v.push(...[0, 1, 2].map((e) => z[e] * 30 + (x[e] * a + y[e] * b) * r), ...day.map((e) => e * lit * power), ...dark.map((e, j) => e * lit * (spot + (j - 2) * 0.12 * (1 - spot))));
         if (!i) continue;
         const k1 = (k + 1) % S;
         t.push((i - 1) * S + k, i * S + k, i * S + k1, (i - 1) * S + k, i * S + k1, (i - 1) * S + k1);

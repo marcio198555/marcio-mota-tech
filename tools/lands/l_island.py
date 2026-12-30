@@ -48,15 +48,15 @@ def ground(x, d):
     tile = step(.0, .16, np.abs(np.sin(v * 7.2))) * step(.0, .14, np.abs(np.sin(np.arctan2(x - VILLAGE[0], d - VILLAGE[1]) * (3 + 3 * np.floor(v * 7.2 / np.pi + .001))))); plaza = 1 - step(2.18, 2.30, v); c = mix(c, mix(lin('#E3B08E'), mix(lin('#FFE6C4'), lin('#FFC9A8'), .5 + .5 * np.sin(np.floor(v * 7.2 / np.pi) * 2.1)), .35 + .65 * tile), plaza)
     c = mix(c, mix(lin('#E9D3A2'), lin('#6FBFA0'), step(-.2, -.9, ps) if False else 1 - step(-.9, -.1, ps)), 1 - step(.06, .20, ps)); return h, c
 def make():
-    sky = [(-1, '#CFEFEE'), (-.02, '#DDF5EF'), (.03, '#FDF6DA'), (.09, '#D9F4EA'), (.24, '#8FDDF0'), (.5, '#4DB4EE'), (1, '#2C8FDC')]; dark = [(-1, '#5E8FB4'), (-.02, '#6FA0BE'), (.03, '#F3D9B0'), (.08, '#A9CDC4'), (.2, '#4E93BF'), (.42, '#26508F'), (1, '#142052')]
-    day = Light((-52, 40, 5.0, '#FFDDA6'), ('#B4DCFF', '#EAF0E6', .86), sky, [('#FFF6C8', 260, .4)], '#DDF5EF', .0); night = Light((-150, 40, 2.3, '#C4DCFF'), ('#6C9CFF', '#5A80C8', .74), dark, [('#FFF2CC', 420, .55), ('#8FE0FF', 24, .30)], '#6FA0BE', 1.7)
-    L = Land('island', day, night, (16, 9.5), seed=7, fog=(74, 1.7), reach=17.2, wide=181); L.ground = ground; r = L.rnd; L.budget = 38000; L.whole = True; blocks = []
+    sky = [(-1, '#D6F1EC'), (0, '#D6F1EC'), (.045, '#F6F5DE'), (.10, '#DCF4EA'), (.24, '#93DDF1'), (.5, '#4DB4EE'), (1, '#2C8FDC')]; dark = [(-1, '#4F78AE'), (0, '#4F78AE'), (.04, '#C7A6B8'), (.09, '#8FA3C9'), (.2, '#3F6DB2'), (.42, '#213F86'), (1, '#111B4C')]
+    day = Light((-52, 40, 5.0, '#FFDDA6'), ('#B4DCFF', '#EAF0E6', .86), sky, [('#FFF3C0', 26, .20)], '#D6F1EC', .0); night = Light((-150, 40, 2.3, '#C4DCFF'), ('#6C9CFF', '#5A80C8', .74), dark, [('#8FD0FF', 20, .26)], '#4F78AE', 1.7)
+    L = Land('island', day, night, (11, 5.6), seed=7, fog=(74, 1.7), reach=17.2, wide=181); L.ground = ground; r = L.rnd; L.budget = 46000; L.whole = True; blocks = []
     def block(x, d, q): blocks.append((x, d, q))
     face_ = lambda x, d, tx, td: math.degrees(math.atan2(tx - x, -(td - d)))
     for n, t in dict(daisy=(110,), poppy=(100,), bluebell=(90,), buttercup=(90,), pinkdaisy=(100,)).items(): L.prop(n, MEADOW[n], tris=t, move='sway')
     L.prop('tuft', MEADOW['tuft'], tris=(44,), move='sway'); L.prop('roundtree', MEADOW['roundtree'], tris=(620,), move='tree', thin=0); L.prop('cloud', SEA['cloud'], tris=(800,), thin=0, grounded=False, move='drift')
-    for n, t, m in (('pine', 460, 'tree'), ('palm', 640, 'tree'), ('bush', 260, 'still'), ('berry', 420, 'still'), ('rock', 170, 'still'), ('rock2', 170, 'still'), ('reeds', 190, 'sway'), ('lamp', 420, 'still'), ('rail', 120, 'still'), ('garland', 560, 'still'), ('bench', 260, 'still'), ('fence', 190, 'still'), ('lily', 200, 'still'), ('buoy', 260, 'still')): L.prop(n, ISLE[n], tris=(t,), move=m, thin=0 if m in ('still', 'tree') else .12)
-    for n in ('cottage', 'cottage2', 'cottage3', 'lighthouse', 'portal', 'bridge', 'jetty', 'drum', 'parasol', 'towel', 'sandcastle', 'sign'): L.prop(n, ISLE[n], tris=({'cottage': 2600, 'cottage2': 2600, 'cottage3': 2600, 'lighthouse': 2200, 'portal': 900, 'bridge': 1500, 'jetty': 1500, 'drum': 1300, 'sandcastle': 1400}.get(n, 500),), thin=0)
+    for n, t, m in (('pine', 460, 'tree'), ('palm', 640, 'tree'), ('bush', 260, 'still'), ('berry', 420, 'still'), ('rock', 170, 'still'), ('rock2', 170, 'still'), ('reeds', 190, 'sway'), ('lamp', 420, 'still'), ('rail', 120, 'still'), ('garland', 820, 'still'), ('bench', 260, 'still'), ('fence', 190, 'still'), ('lily', 200, 'still'), ('buoy', 260, 'still')): L.prop(n, ISLE[n], tris=(t,), move=m, thin=0 if m in ('still', 'tree') else .12)
+    for n in ('cottage', 'cottage2', 'cottage3', 'lighthouse', 'portal', 'bridge', 'jetty', 'drum', 'plaza', 'parasol', 'towel', 'sandcastle', 'sign'): L.prop(n, ISLE[n], tris=({'cottage': 2600, 'cottage2': 2600, 'cottage3': 2600, 'lighthouse': 2200, 'portal': 900, 'bridge': 1500, 'jetty': 1500, 'drum': 1500, 'plaza': 5200, 'sandcastle': 1400}.get(n, 500),), thin=0)
     L.prop('farisle', ISLE['farisle'], tris=(420,), thin=0, grounded=False); L.prop('farisle2', ISLE['farisle2'], tris=(420,), thin=0, grounded=False)
     # houses
     for n, x, d, q in (('cottage', -1.15, 4.35, .92), ('cottage2', 3.85, 3.95, .98), ('cottage3', 5.75, -1.25, .92), ('cottage', -2.95, -4.75, .90)):
@@ -64,7 +64,7 @@ def make():
         L.lamp(x + f[0] * q * .75, g + q * .5, d + f[1] * q * .75, 5.5, '#FFB45E', .1); L.halo(x + f[0] * q * .52, g + q * .55, d + f[1] * q * .52, q * 1.25, '#FFB44E', .34)
     for x, d, q in list(HOMES.values())[1:]: block(x, d, q * .62)
     # village: stage, lights, lamps, benches
-    vx, vd = VILLAGE; L.solid('drum', vx, vd, .92, sink=0); block(vx, vd, .98)
+    vx, vd = VILLAGE; L.solid('plaza', vx, vd, 2.26, sink=-.004); L.solid('drum', vx, vd, .90, y=-.99, sink=0); block(vx, vd, .98)
     for i in range(6): a = math.radians(30 + 60 * i); R = 2.02 * math.cos(math.radians(30)); L.put('garland', vx + R * math.sin(a), vd + R * math.cos(a), 1.0, 180 - math.degrees(a), check=False, lod=0, sink=.02); b = a + math.radians(30); block(vx + 2.02 * math.sin(b), vd + 2.02 * math.cos(b), .09); L.halo(vx + R * math.sin(a), -.80, vd + R * math.cos(a), 1.0, '#FFC58A', .22)
     for i in range(6): a = math.radians(60 * i); L.lamp(vx + 1.6 * math.sin(a), .05, vd + 1.6 * math.cos(a), 6.5, '#FFC27A', .12)
     for a, u in ((12, 4.35), (74, 4.45), (128, 4.5), (196, 4.1), (248, 4.35), (322, 4.2)):
@@ -129,7 +129,7 @@ def make():
     for x, d, w in blocks: kind[np.hypot(X - x, D_ - d) < w + .10] = 5
     kind[(kind == 4) & (q_ < 1.42)] = 1; kind[np.hypot(X - HILL[0], D_ - HILL[1]) < 1.05] = 5
     A_ = np.linspace(-np.pi, np.pi, 257)[:-1]; line = lambda P: [round(float(v), 3) for v in np.ravel(P)]
-    L.grid = (N, H_, hh, kind); L.extra = dict(ball=dict(day='#FFE88F', night='#FFFBEA', size=2.9, craters=1), stars=160, round=1, level=LEVEL - 1, coast=line(coast(A_)), pond=dict(at=line(POND), y=POND_LEVEL - 1, r=line(pond(A_[::4]))), rails=line(RAILS[:-1]), hole=line([*P[0], *P[-1]]), road=line(ROAD[:-1]), climb=line(CLIMB), hill=line([*HILL, TOP]), village=line(VILLAGE), lighthouse=line([*LIGHT, ly + 1.85 * 1.50]), jetty=line([*JETTY[0], JETTY[1]]), homes={k: line(v) for k, v in HOMES.items()}, roofs=[line([-1.15, 4.35, -1 + .92 * 1.60]), line([3.85, 3.95, -1 + .98 * 1.60]), line([5.75, -1.25, -1 + .92 * 1.60]), line([-2.95, -4.75, -1 + .90 * 1.60])], things=17000)
+    L.grid = (N, H_, hh, kind); L.extra = dict(ball=dict(day='#FFE88F', night='#FFFBEA', size=2.9, craters=1), stars=160, round=1, level=LEVEL - 1, coast=line(coast(A_)), pond=dict(at=line(POND), y=POND_LEVEL - 1, r=line(pond(A_[::4]))), rails=line(RAILS[:-1]), hole=line([*P[0], *P[-1]]), road=line(ROAD[:-1]), climb=line(CLIMB), hill=line([*HILL, TOP]), village=line(VILLAGE), lighthouse=line([*LIGHT, ly + 1.85 * 1.50]), jetty=line([*JETTY[0], JETTY[1]]), homes={k: line(v) for k, v in HOMES.items()}, roofs=[line([-1.15, 4.35, -1 + .92 * 1.60]), line([3.85, 3.95, -1 + .98 * 1.60]), line([5.75, -1.25, -1 + .92 * 1.60]), line([-2.95, -4.75, -1 + .90 * 1.60])], things=30000)
     return L
 if __name__ == '__main__':                              # python3 l_island.py out.png : the plan from above
     import cv2; S = 60; g = np.linspace(-13.5, 13.5, 27 * S // 2 * 2 // 2 * 2 // 2); X, D_ = np.meshgrid(g, -g); h, c = ground(X, D_); gx, gy = np.gradient(h, g[1] - g[0]); sh = np.clip(.80 + .55 * (gy * -.6 + gx * -.6), .35, 1.35)[..., None]; im = srgb(np.clip(c * sh, 0, 1)); im = np.where((h < LEVEL)[..., None], im * .55 + np.array([.2, .65, .8]) * .45, im); im = (np.clip(im, 0, 1)[..., ::-1] * 255).astype('u1').copy(); L = make(); k = len(g) / 27
