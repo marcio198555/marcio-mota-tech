@@ -22,7 +22,7 @@ export interface LandLight {
 }
 
 export interface PartInfo {
-  kind: 'static' | 'copies' | 'halos';
+  kind: 'static' | 'copies' | 'halos' | 'grid';
   name: string;
   move?: string;
   v: number;
@@ -32,9 +32,45 @@ export interface PartInfo {
   size: number;
   bits?: number;
   band?: number[];
+  /** 5.0, a map (kind 'grid'): half of its side. */
+  half?: number;
 }
 
-export interface LandInfo {
+/** 5.0: the ground of an island for things that move about on it. */
+export interface LandMap {
+  /** Points per side, half of the side (the points go from -half to half; rows from the player away). */
+  n: number;
+  half: number;
+  /** Height of the ground above the floor of the village, and what is there (see tools/lands/l_island.py). */
+  height: Float32Array;
+  kind: Uint8Array;
+  /** The same for the light, half as many points: how much of sun, moon and sky gets there, light from below by day and by night (roots). */
+  m: number;
+  light: Uint8Array;
+}
+
+/** 5.0: what only an island has. */
+export interface IslandInfo {
+  round?: number;
+  level: number;
+  /** Distance of the shore from the middle, for 256 directions from -180 degrees on (0 = away from the player). */
+  coast: number[];
+  pond: { at: number[]; y: number; r: number[] };
+  /** Lines on the ground: x, distance, x, distance ... */
+  rails: number[];
+  hole: number[];
+  road: number[];
+  climb: number[];
+  hill: number[];
+  village: number[];
+  lighthouse: number[];
+  jetty: number[];
+  /** Places of the toys that stand still: x, distance, half height; ridges of the roofs: x, distance, height. */
+  homes: Record<string, number[]>;
+  roofs: number[][];
+}
+
+export interface LandInfo extends Partial<IslandInfo> {
   id: string;
   /** Azimuth and height of the sun and the moon in the picture (degrees). */
   body: [number, number];
@@ -59,6 +95,7 @@ export interface LandPart {
 export interface LandData {
   info: LandInfo;
   parts: LandPart[];
+  map?: LandMap;
 }
 
 /** Bytes of a vertex: place (4 x 16), direction (2 x 16), then four (ground) or five (copies) groups of 4 bytes. */
@@ -93,7 +130,20 @@ function* steps(raw: Uint8Array): Generator<void, LandData> {
     }
     at += wide ? n * 2 : n;
   }
+  let map: LandMap | undefined;
   for (const p of info.parts) {
+    if (p.kind === 'grid') { // 5.0
+      const n = p.n ?? 0;
+      const m = n >> 1;
+      const tall = new Uint16Array(n * n);
+      const kind = new Uint8Array(n * n);
+      const light = new Uint8Array(m * m * 9);
+      yield* column(tall, 0, 1, n * n, true);
+      yield* column(kind, 0, 1, n * n, false);
+      for (let k = 0; k < 9; k++) yield* column(light, k, 9, m * m, false);
+      map = { n, half: p.half ?? 1, height: Float32Array.from(tall, (v) => v / 8192 - 2), kind, m, light };
+      continue;
+    }
     if (p.kind === 'halos') {
       const bytes = (p.n ?? 0) * 44;
       parts.push({ info: p, indices: null, vertices: null, copies: raw.slice(at, at + bytes).buffer });
@@ -149,7 +199,7 @@ function* steps(raw: Uint8Array): Generator<void, LandData> {
     yield;
   }
   if (at !== raw.length) throw new Error('land ' + info.id + ': wrong length');
-  return { info, parts };
+  return { info, parts, map };
 }
 
 /** Lets the page draw and listen before the work goes on. */

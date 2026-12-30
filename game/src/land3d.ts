@@ -9,7 +9,7 @@
 // Far away things keep their order without a far plane, so any camera of the toys will do.
 
 import { COPY, FIXED, SHARED, breathe, fetchLand, unpackLand } from './land-data';
-import type { LandData, LandInfo, LandLight, PartInfo } from './land-data';
+import type { LandData, LandInfo, LandLight, LandMap, PartInfo } from './land-data';
 import { STUDIO, lin } from './toy3d';
 import type { Look, V3 } from './toy3d';
 
@@ -45,6 +45,7 @@ uniform vec3 uLow[2];
 uniform vec3 uFog[2];
 uniform float uRough;     // size of the fingerprints
 uniform vec4 uRoom;       // 4.0: a clearing: middle (x, z), radius (0: none), width of its rim
+uniform vec4 uBody;       // 5.0: a toy that moves (tall 0: none): how tall, sideways bend, roll, nod
 out vec3 vC;
 out vec3 vN;
 out vec3 vE;
@@ -73,6 +74,21 @@ void main() {
     float h = clamp(q.y * 0.5 + 0.5, 0.0, 1.0), yaw = iTurn.x * 6.2831853, size = iAt.w, ph = iTurn.w * 6.2831853;
     vec3 at = iAt.xyz;
     vG.xy = vec2(q.x + 0.5 * q.z, q.y - 0.4 * q.z) * 0.33 * uRough + iTurn.w * 7.0;
+    if (uBody.x > 0.0) { // 5.0: a toy of the island
+      float k = inversesqrt(uBody.x), b = uBody.y * (0.35 - q.z), c = cos(b), s = sin(b);
+      q.xz = vec2(q.x * c + (q.z - 0.35) * s, (q.z - 0.35) * c - q.x * s + 0.35);
+      n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
+      q = vec3(q.x * k, (q.y + 1.0) * uBody.x, q.z * k);
+      n = vec3(n.x * uBody.x, n.y * k, n.z * uBody.x);
+      c = cos(uBody.z), s = sin(uBody.z);
+      q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
+      n.xy = vec2(n.x * c - n.y * s, n.y * c + n.x * s);
+      c = cos(uBody.w), s = sin(uBody.w);
+      q.yz = vec2(q.y * c - q.z * s, q.z * c + q.y * s);
+      n.yz = vec2(n.y * c - n.z * s, n.z * c + n.y * s);
+      q.y -= 1.0;
+      n = normalize(n);
+    }
     if (uMove.y != 0.0) { // sails: around their own axle
       float a = uMove.y * uTime + ph, c = cos(a), s = sin(a);
       q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
@@ -84,8 +100,11 @@ void main() {
       at += size * vec3(sin(uTime * 0.7 + ph), 0.6 * sin(uTime * 1.3 + ph), cos(uTime * 0.5 + ph));
     }
     if (uMove.w != 0.0) { // clouds go round; at the ends of their way they shrink and begin again
-      float a0 = atan(at.x, -at.z), a = mod(a0 + uMove.w * uTime + 1.7, 3.4) - 1.7, r = length(at.xz);
-      size *= smoothstep(0.0, 0.16, 1.7 - abs(a));
+      float a0 = atan(at.x, -at.z), a = a0 + uMove.w * uTime, r = length(at.xz);
+      if (uDepth.z < 0.5) { // 5.0: around an island they go all the way
+        a = mod(a + 1.7, 3.4) - 1.7;
+        size *= smoothstep(0.0, 0.16, 1.7 - abs(a));
+      }
       at.xz = vec2(sin(a), -cos(a)) * r;
       at.y += size * 0.12 * sin(uTime * 0.31 + ph);
       yaw -= a - a0;
@@ -182,7 +201,7 @@ void main() {
   o = vec4((c + k * (1.0 / 255.0) * vK.y) * uFaint, vK.y * uFaint);
 }`;
 
-const GRAIN = 128;
+export const GRAIN = 128;
 /** Clay under a magnifying glass: slope of a soft relief in x, y, z, and a slow change of the colour. It repeats. */
 function grain(): Uint8Array {
   const N = GRAIN;
@@ -218,10 +237,10 @@ function grain(): Uint8Array {
   return px;
 }
 
-type Uniforms = Record<string, WebGLUniformLocation | null>;
+export type Uniforms = Record<string, WebGLUniformLocation | null>;
 
 /** A part of the land on the graphics chip. */
-interface Drawn {
+export interface Drawn {
   info: PartInfo;
   vao: WebGLVertexArrayObject;
   bufs: WebGLBuffer[];
@@ -235,7 +254,7 @@ interface Drawn {
   bytes: number;
 }
 
-const MOVES: Record<string, number[]> = { still: [0, 0, 0, 0], sway: [0.055, 0, 0, 0], tree: [0.011, 0, 0, 0], spin: [0, 0.42, 0, 0], flap: [0, 0, 0.9, 0], drift: [0, 0, 0, 0.0021], weed: [0.12, 0, 0, 0] };
+export const MOVES: Record<string, number[]> = { still: [0, 0, 0, 0], sway: [0.055, 0, 0, 0], tree: [0.011, 0, 0, 0], spin: [0, 0.42, 0, 0], flap: [0, 0, 0.9, 0], drift: [0, 0, 0, 0.0021], weed: [0.12, 0, 0, 0] };
 const SKY_RINGS = 34;
 const SKY_SIDES = 48;
 
@@ -254,11 +273,16 @@ export class Land3D {
   calm = 0;
   /** Strength of the wind; 0 = calm. */
   wind = 1;
-  private readonly gl: WebGL2RenderingContext;
-  private program: WebGLProgram | null = null;
-  private U: Uniforms = {};
-  private noise: WebGLTexture | null = null;
-  private parts: Drawn[] = [];
+  /** 5.0: the map of an island, and what an island draws between the land and the glow (its sea, the toys on it). */
+  map: LandMap | null = null;
+  protected depth: [number, number] = [28, 0];
+  protected between(_view: Float32Array, _shift: [number, number], _eye: V3, _time: number, _night: number): void {}
+  protected crowd(_view: Float32Array, _shift: [number, number]): void {}
+  protected readonly gl: WebGL2RenderingContext;
+  protected program: WebGLProgram | null = null;
+  protected U: Uniforms = {};
+  protected noise: WebGLTexture | null = null;
+  protected parts: Drawn[] = [];
   private packed: ArrayBuffer | null = null;
   private turn = 0;
   private gone = false;
@@ -321,6 +345,7 @@ export class Land3D {
     }
     this.parts = parts;
     this.info = data.info;
+    this.map = data.map ?? null;
     this.stats.bytes = parts.reduce((s, p) => s + p.bytes, 0) + (GRAIN * GRAIN * 4 * 4) / 3;
     old.forEach((p) => this.drop(p));
     this.lights();
@@ -369,7 +394,7 @@ export class Land3D {
     if (d.info.stars || d.info.always) yield () => this.stars(d.info);
   }
 
-  private buffer(target: number, data: ArrayBuffer | ArrayBufferView<ArrayBuffer>, bufs: WebGLBuffer[]): WebGLBuffer {
+  protected buffer(target: number, data: ArrayBuffer | ArrayBufferView<ArrayBuffer>, bufs: WebGLBuffer[]): WebGLBuffer {
     const gl = this.gl;
     const b = gl.createBuffer() as WebGLBuffer;
     gl.bindBuffer(target, b);
@@ -378,7 +403,7 @@ export class Land3D {
     return b;
   }
 
-  private mesh(info: PartInfo, vertices: ArrayBuffer, indices: Uint16Array<ArrayBufferLike>, copies: ArrayBuffer | null): Drawn {
+  protected mesh(info: PartInfo, vertices: ArrayBuffer, indices: Uint16Array<ArrayBufferLike>, copies: ArrayBuffer | null): Drawn {
     const gl = this.gl;
     const vao = gl.createVertexArray() as WebGLVertexArrayObject;
     const bufs: WebGLBuffer[] = [];
@@ -418,7 +443,7 @@ export class Land3D {
   }
 
   /** The copies begin with number `first` (WebGL has no other way to leave some out). The buffer and the array object are bound. */
-  private copiesFrom(first: number): void {
+  protected copiesFrom(first: number): void {
     const gl = this.gl;
     const o = first * COPY;
     const at = (i: number, type: number, norm: boolean, off: number) => {
@@ -551,7 +576,7 @@ export class Land3D {
     const far = Math.cos(((info.ball?.size ?? 0) * 1.9 * Math.PI) / 180);
     const n = Math.max(info.stars ?? 0, info.always ?? 0);
     for (let i = 0; rows.length < n * 11 && i < n * 4; i++) {
-      const [a, h] = [(rnd() - 0.5) * 3, 0.06 + rnd() * 0.75];
+      const [a, h] = [(rnd() - 0.5) * (info.round ? 2 * Math.PI : 3), 0.06 + rnd() * 0.75];
       const d: V3 = [Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h)];
       if (d[0] * z[0] + d[1] * z[1] + d[2] * z[2] > far) continue;
       const big = rnd() ** 3;
@@ -619,7 +644,8 @@ export class Land3D {
     const A = (view[2] * view[3] + view[6] * view[7] + view[10] * view[11]) / w2;
     const B = view[14] - A * view[15];
     const D = 28;
-    gl.uniform4f(U.uDepth, D, D * (1 - A - B / D), 0, 0);
+    gl.uniform4f(U.uDepth, D, D * (1 - A - B / D), info.round ?? 0, 0);
+    this.depth = [D, D * (1 - A - B / D)]; // 5.0
     gl.uniform1f(U.uTime, time % 3600);
     gl.uniform1f(U.uNight, night);
     gl.uniform4f(U.uWind, 0.83, 0.55, this.wind * info.sway, 0);
@@ -631,6 +657,7 @@ export class Land3D {
     gl.uniform1f(U.uFaint, this.alpha);
     gl.uniform1f(U.uCalm, this.calm);
     gl.uniform4fv(U.uRoom, this.room);
+    gl.uniform4f(U.uBody, 0, 0, 0, 0); // 5.0
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
@@ -658,6 +685,11 @@ export class Land3D {
     gl.uniform2f(U.uMark, 0.55, 0.16);
     gl.uniform1f(U.uRough, 1);
     for (const p of this.parts) if (p.mode === 1) pass(p, ...((a, b) => [a, b - a] as const)(...(p.info.move === 'drift' ? ([0, p.copies] as [number, number]) : this.seen(p.at as Float32Array, view, shift))));
+    if (info.round) { // 5.0: the toys of the island, with the same light
+      gl.uniform1i(U.uMode, 1);
+      gl.uniform4f(U.uMove, 0, 0, 0, 0);
+      this.crowd(view, shift);
+    }
     for (const p of this.parts) if (p.mode === 0) pass(p);
     gl.depthMask(false);
     gl.enable(gl.BLEND);
@@ -665,6 +697,16 @@ export class Land3D {
     for (const p of this.parts) if (p.mode === 2 && p.info.name === 'sky') pass(p);
     for (const p of this.parts) if (p.mode === 3 && p.info.name === 'stars') pass(p);
     for (const p of this.parts) if (p.mode === 2 && p.info.name !== 'sky') pass(p);
+    if (info.round) { // 5.0
+      gl.bindVertexArray(null);
+      this.between(view, shift, eye, time, night);
+      gl.useProgram(this.program);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.noise);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+    }
     for (const p of this.parts) if (p.mode === 3 && p.info.name !== 'stars') pass(p);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
@@ -699,14 +741,14 @@ export class Land3D {
     };
   }
 
-  private drop(p: Drawn): void {
+  protected drop(p: Drawn): void {
     const gl = this.gl;
     gl.deleteVertexArray(p.vao);
     p.bufs.forEach((b) => gl.deleteBuffer(b));
   }
 
   /** The chip was taken away: nothing of it exists any more. */
-  private forget(): void {
+  protected forget(): void {
     this.parts = [];
     this.program = this.noise = null;
     this.U = {};

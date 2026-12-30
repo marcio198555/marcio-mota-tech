@@ -19,6 +19,7 @@ import { BoardView, THEMES } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { toyDemo } from './toy-demo'; // 3.0
+import { islandDemo } from './island-demo'; // 5.0
 import { landDemo } from './land-demo'; // 4.0
 import { SITE } from './web';
 import { BRIDGE, kitBefore, kitStart } from './portal';
@@ -2810,6 +2811,7 @@ if (root) {
   // 3.0: a page to check the clay toys (never in the app, nor on the web site)
   if (!SITE && !DEBUG && new URLSearchParams(location.search).has('toys')) void toyDemo(document.getElementById('app') as HTMLElement);
   if (!SITE && !DEBUG && new URLSearchParams(location.search).has('land')) void landDemo(document.getElementById('app') as HTMLElement); // 4.0
+  else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('island')) void islandDemo(document.getElementById('app') as HTMLElement); // 5.0
   // Test hooks, only with ?debug in the address: automated tests drive the game,
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.
   if (DEBUG) {
