@@ -648,6 +648,9 @@ ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best 
     else {
       this.arrivals(dt);
       this.bob(dt);
+      // nobody stands before the toy one looks at
+      const d = this.star?.d;
+      land.sight = d ? [d.x, d.y, d.z, Math.min(1, land.sight[3] + dt * 2.5)] : [0, 0, 0, 0];
     }
     this.follow(dt);
     // nobody touches it: the island turns slowly by itself
@@ -684,7 +687,7 @@ ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best 
     F.zone += ((want.zone ?? 3) - F.zone) * k;
     F.blur += ((want.blur ?? 1.2) - F.blur) * k;
     F.wide += ((want.wide ?? 10) - F.wide) * k;
-    F.glow = want.glow ?? [0.22, 0.8];
+    F.glow = want.glow ?? [0.22, 0.5];
     const reach = (f && 'reach' in f ? f.reach : undefined) ?? Math.max(4, Math.min(13.5, cam.far * 0.62));
     land.lookAt = [cam.x, cam.y, cam.z, reach];
   }

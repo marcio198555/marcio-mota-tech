@@ -81,6 +81,8 @@ export class RaceGame implements Game {
   free(): void {
     const { h } = this.f;
     h.life.out = 0;
+    h.land.figures = h.life.all;
+    h.land.sight = [0, 0, 0, 0];
     h.light(null);
     h.sfx.purr(-1);
     h.sfx.music.tempo(1);
@@ -111,7 +113,11 @@ export class RaceGame implements Game {
     h.light(c.night ? 1 : 0);
     const race = (this.race = new Race(c, this.track.long, [h.hero, ...others], seed));
     race.on = (e) => this.happened(e);
-    this.show.take(race, h.hero, RIVALS.filter((k) => k !== h.hero && !others.includes(k) && h.land.has(k)).sort((a, b) => hash32(seed, RIVALS.indexOf(a)) - hash32(seed, RIVALS.indexOf(b))));
+    const fans = RIVALS.filter((k) => k !== h.hero && !others.includes(k) && h.land.has(k)).sort((a, b) => hash32(seed, RIVALS.indexOf(a)) - hash32(seed, RIVALS.indexOf(b)));
+    this.show.take(race, h.hero, fans);
+    // who drives or looks on is not at home on the island meanwhile
+    const busy = new Set([h.hero, ...others, ...fans.slice(0, 12)]);
+    h.land.figures = h.life.all.filter((d) => !busy.has(d.key));
     this.at = 0;
     this.go = first ? 4.1 : 2.3;
     this.told = 4;
@@ -220,6 +226,7 @@ export class RaceGame implements Game {
     H.squash = 1 + (me.y > 0 ? 0.06 : 0) + (calm() ? 0 : 0.02 * Math.sin(now * 47));
     H.lean = p.roll * 1.2;
     f.wear(p.x, p.y + me.y + this.show.carried + (this.show.karts[0].kart ? SEAT : 0), p.z, p.yaw, null, [0, 0], false);
+    h.land.sight = [p.x, p.y + me.y + 0.55, p.z, 1]; // no tree, and nobody who flies by, between the eye and the kart
     f.toy?.life.look(Math.max(-0.8, Math.min(0.8, me.du * 0.12)), 0.05, 0.5);
     if (race.state === 'over') {
       this.cheer -= dt;

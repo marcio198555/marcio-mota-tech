@@ -3,11 +3,15 @@
 
 import { ClayWriter } from './crawl';
 import type { P3 } from './crawl';
+import { pave } from './road';
+import type { Paint } from './road';
 import { lin } from './toy3d';
 
 /** Half the width of the road, and of the kerbs beside it. */
 export const WIDE = 1.72;
-const KERB = 0.26;
+const KERB = 0.3;
+/** The lines between the three lanes. */
+const LANES = 0.56;
 /** The box in which its points are written. */
 export const TRACK_ROOM = { lo: [-22, -22, -22], size: 44 };
 
@@ -25,8 +29,7 @@ export interface Spot {
 export interface Road {
   id: string;
   points: [number, number, number][];
-  /** Kerbs, road (two shades), belly. */
-  colors: [string, string, string, string, string];
+  paint: Paint;
 }
 
 const ring = (): [number, number, number][] => {
@@ -41,21 +44,21 @@ const ring = (): [number, number, number][] => {
 
 /** The roads (laid over a map of the highest things of the island: test/race.test.ts looks whether they touch anything). */
 export const ROADS: readonly Road[] = [
-  { id: 'ring', points: ring(), colors: ['#FF5C74', '#FFFDF6', '#B9BEE6', '#AEB4E0', '#6E78C8'] },
+  { id: 'ring', points: ring(), paint: { floor: 'boards', kerbs: ['#FF4F6B', '#FFFDF6'], tones: ['#DDA66C', '#D0975B', '#E7B47E', '#C98E54'], line: '#FFFDF4', gap: '#5F3A20', belly: '#A8703F' } },
   {
     id: 'village',
     points: [[-3.5, 15.2, 1.0], [3.5, 15.4, 1.0], [10.2, 13.6, 1.4], [14.8, 8.8, 2.0], [15.0, 2.6, 2.7], [11.2, -1.9, 3.2], [5.6, -1.7, 3.3], [0.8, 0.9, 3.2], [-4.4, 2.8, 3.1], [-10.2, 2.4, 2.7], [-15.0, 5.2, 2.0], [-15.0, 10.8, 1.4], [-10.0, 14.6, 1.0]],
-    colors: ['#1C98FF', '#FFFDF6', '#C9BFEA', '#BFB4E4', '#7A6FCB'],
+    paint: { floor: 'smooth', kerbs: ['#1C98FF', '#FFFDF6'], tones: ['#7F88CF', '#6B74BD'], line: '#FFF3C4', gap: '#525A9E', belly: '#5159A6' },
   },
   {
     id: 'hill',
     points: [[-16.6, 3.4, 1.0], [-16.4, -3.4, 1.2], [-14.2, -9.4, 1.7], [-9.4, -13.6, 2.4], [-3.2, -14.8, 3.1], [2.8, -13.0, 3.8], [5.6, -8.2, 4.3], [3.0, -3.6, 4.6], [-2.6, -3.2, 4.6], [-6.4, 0.8, 4.0], [-6.2, 7.0, 2.9], [-8.0, 12.8, 2.0], [-13.2, 14.0, 1.3], [-16.4, 9.8, 1.0]],
-    colors: ['#12BE76', '#FFF6C9', '#B4C6E8', '#A9BCE2', '#5F7CC6'],
+    paint: { floor: 'tiles', kerbs: ['#12BE76', '#FFF6D6'], tones: ['#E58F62', '#DB8257', '#EE9F74', '#D3784D'], line: '#FFF3D2', gap: '#8A452B', belly: '#B0623A' },
   },
   {
     id: 'eight',
     points: [[-14.6, 11.6, 1.3], [-9.8, 8.2, 1.9], [-4.6, 4.4, 2.8], [1.0, 0.6, 2.9], [6.6, -1.8, 3.1], [12.4, -2.8, 3.1], [17.2, -6.4, 3.1], [17.0, -12.0, 3.5], [12.0, -15.6, 4.4], [6.0, -13.6, 5.7], [2.8, -7.4, 6.8], [1.2, -1.0, 7.2], [0.2, 5.4, 6.6], [-1.8, 11.6, 5.3], [-6.0, 16.8, 3.8], [-12.4, 19.6, 2.6], [-18.2, 18.6, 1.8], [-19.0, 14.6, 1.4]],
-    colors: ['#9A5BFF', '#FFE28A', '#BFC2EC', '#B3B7E6', '#7A5FD0'],
+    paint: { floor: 'smooth', kerbs: ['#9A5BFF', '#FFD13D'], tones: ['#4A52A6', '#3C4390'], line: '#8CF4FF', shine: 0.7, gap: '#2C3170', belly: '#343A82' },
   },
 ];
 
@@ -173,50 +176,9 @@ export class Track {
     return { x: g(0), y: g(1), z: g(2), t: v(3), s: v(6), u: v(9) };
   }
 
-  /** The road as points and triangles: grey-lilac clay, kerbs in red and white, a chequered start. */
+  /** The road as points and triangles (road.ts). */
   mesh(): { points: ClayWriter; index: Uint16Array } {
-    // cross-section: [aside, up, part]: 0 road, 1 kerb, 2 side and belly, 3 the broken lines between the lanes
-    const P: [number, number, number][] = [
-      [-WIDE - KERB, -0.34, 2], [-WIDE - KERB, 0.05, 1], [-WIDE - KERB * 0.8, 0.13, 1], [-WIDE - KERB * 0.2, 0.13, 1], [-WIDE, 0.02, 1],
-      [-WIDE, 0.02, 0], [-0.59, 0.034, 0], [-0.59, 0.034, 3], [-0.53, 0.035, 3], [-0.53, 0.035, 0], [0.53, 0.035, 0], [0.53, 0.035, 3], [0.59, 0.034, 3], [0.59, 0.034, 0], [WIDE, 0.02, 0],
-      [WIDE, 0.02, 1], [WIDE + KERB * 0.2, 0.13, 1], [WIDE + KERB * 0.8, 0.13, 1], [WIDE + KERB, 0.05, 1], [WIDE + KERB, -0.34, 2], [0, -0.5, 2], [-WIDE - KERB, -0.34, 2],
-    ];
-    const segs = Math.floor(this.long / 0.5 / 4) * 4;
-    const step = this.long / segs;
-    const m = P.length;
-    const [red, white, road, road2, belly] = this.road.colors.map((c) => lin(c));
-    const w = new ClayWriter(segs * 2 * m, TRACK_ROOM.lo, TRACK_ROOM.size);
-    const index: number[] = [];
-    let k = 0;
-    for (let i = 0; i < segs; i++) {
-      const c = [i * step, (i + 1) * step].map((s) => this.at(s));
-      const stripe = Math.floor(i / 2) % 2;
-      const row = k;
-      for (const q of c)
-        for (let j = 0; j < m; j++) {
-          const [a, b, part] = P[j];
-          const [pa, pb] = [P[Math.max(0, j - 1)], P[Math.min(m - 1, j + 1)]];
-          // the direction across this part of the section
-          const A = pa[2] === part || part === 2 ? pa : P[j];
-          const B = pb[2] === part || part === 2 ? pb : P[j];
-          let [na, nb] = [-(B[1] - A[1]), B[0] - A[0]];
-          const l = Math.hypot(na, nb) || 1;
-          na /= l;
-          nb /= l;
-          if (part === 0 || part === 3 || (part === 1 && nb < 0)) [na, nb] = part === 1 ? [-na, -nb] : [0, 1];
-          if (j === m - 2) [na, nb] = [0, -1];
-          const n = [0, 1, 2].map((e) => q.s[e] * na + q.u[e] * nb);
-          w.put(k, q.x + q.s[0] * a + q.u[0] * b, q.y + q.s[1] * a + q.u[1] * b, q.z + q.s[2] * a + q.u[2] * b, n[0], n[1], n[2], part === 2 ? 0.8 : 1);
-          w.color(k, part === 1 ? (stripe ? red : white) : part === 2 ? belly : part === 3 && i % 4 < 2 ? white : i % 2 ? road : road2, 0, part === 0 || part === 3 ? 0.3 : 0.5);
-          k++;
-        }
-      for (let j = 0; j + 1 < m; j++) {
-        if (P[j][2] !== P[j + 1][2] && P[j][0] === P[j + 1][0] && P[j][1] === P[j + 1][1]) continue;
-        const [a, b] = [row + j, row + m + j];
-        index.push(a, b, b + 1, a, b + 1, a + 1);
-      }
-    }
-    return { points: w, index: Uint16Array.from(index) };
+    return pave((w) => this.at(w), this.long, this.road.paint, { wide: WIDE, kerb: KERB, lane: LANES }, TRACK_ROOM.lo, TRACK_ROOM.size);
   }
 
   /** The chequered line at the start: its own little mesh just over the road. */
@@ -232,7 +194,7 @@ export class Track {
         for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
           const q = this.at(at + (r + b) * d);
           const u = -WIDE + (c + a) * d;
-          const h = 0.052 - 0.012 * Math.abs(u / WIDE);
+          const h = 0.05;
           w.put(k, q.x + q.s[0] * u + q.u[0] * h, q.y + q.s[1] * u + q.u[1] * h, q.z + q.s[2] * u + q.u[2] * h, q.u[0], q.u[1], q.u[2]);
           w.color(k++, lin(dark ? '#2B3370' : '#FFFFFF'), 0, 0.35);
         }

@@ -138,7 +138,7 @@ void main() {
   c = mix(c, min(k, c), 0.34);
   float l = dot(c, vec3(0.3, 0.55, 0.15));
   c = mix(vec3(l), c, 1.12 - 0.05 * uGrade.z);
-  c *= mix(vec3(0.97, 0.985, 1.02), vec3(1.0, 0.988, 0.958), smoothstep(0.12, 0.85, l));
+  c *= mix(vec3(0.97, 0.985, 1.02), vec3(1.028, 1.012, 0.985), smoothstep(0.12, 0.85, l));
   highp vec2 q = vU - 0.5;
   c *= 1.0 - mix(0.30, 0.42, uGrade.z) * dot(q, q) * smoothstep(0.10, 0.5, dot(q, q));
   highp float d = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
@@ -307,7 +307,7 @@ export class Lens {
       bind(0, from.tex);
       gl.uniform1i(p.u.uPic, 0);
       gl.uniform2f(p.u.uPx, 1 / from.w, 1 / from.h);
-      gl.uniform1f(p.u.uFrom, i ? -1 : 0.93 - 0.31 * night);
+      gl.uniform1f(p.u.uFrom, i ? -1 : 0.93 - 0.2 * night);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       from = t;
     });

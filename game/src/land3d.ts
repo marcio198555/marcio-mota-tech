@@ -76,7 +76,7 @@ void main() {
     n = unoct(aNrm);
     float h = clamp(q.y * 0.5 + 0.5, 0.0, 1.0), yaw = iTurn.x * 6.2831853, size = iAt.w, ph = iTurn.w * 6.2831853;
     vec3 at = iAt.xyz;
-    vG.xy = vec2(q.x + 0.5 * q.z, q.y - 0.4 * q.z) * 0.33 * uRough + iTurn.w * 7.0;
+    vG.xy = uLo.w > 30.0 ? q.xz * 0.31 : vec2(q.x + 0.5 * q.z, q.y - 0.4 * q.z) * 0.33 * uRough + iTurn.w * 7.0; // (a race road lies flat)
     if (uBody.x > 0.0) { // 5.0: a toy of the island
       float k = inversesqrt(uBody.x), b = uBody.y * (0.35 - q.z), c = cos(b), s = sin(b);
       q.xz = vec2(q.x * c + (q.z - 0.35) * s, (q.z - 0.35) * c - q.x * s + 0.35);
@@ -141,6 +141,7 @@ void main() {
     vec3 E1 = uSun[1] * sun.y + (uLow[1] * (aSee.x - aSee.y) + uTop[1] * aSee.y) * sky + 2.0 * iNight.rgb * iNight.rgb * (0.35 + 0.65 * hid);
     vec3 E = mix(E0, E1, uNight);
     E += E * alb * max(hid - aSee.z, 0.0) * 0.6; // clay lights clay
+    if (uMove.w != 0.0 && uDepth.z > 0.5) E = mix(E * 0.62 + vec3(0.46, 0.49, 0.53), E * 0.26 + vec3(0.03, 0.045, 0.10), uNight); // 5.0: light goes through a cloud
     vC = alb * (E + aDay.a * mix(uYaw.z, uYaw.w, uNight));
     vC = mix(vC, mix(uFog[0], uFog[1], uNight), iSky.z);
     vG.zw = vec2(mix(sun.x, sun.y, uNight), aSee.x * sky) * (1.0 - iSky.z);
@@ -333,6 +334,10 @@ export class Land3D {
     gl.uniform1i(U.uShade, 6);
     gl.uniformMatrix4fv(U.uSunView, false, this.sunView);
     gl.uniform4f(U.uCast, 0.47 + 0.10 * night, 0.52 + 0.10 * night, 0.68 + 0.06 * night, this.casting);
+  }
+  /** 5.0: a sky with a program of its own. False: it is painted on the ball. */
+  protected heaven(_p: Drawn, _view: Float32Array, _shift: [number, number], _eye: V3, _time: number, _night: number): boolean {
+    return false;
   }
   protected between(_view: Float32Array, _shift: [number, number], _eye: V3, _time: number, _night: number): void {}
   protected crowd(_view: Float32Array, _shift: [number, number], _eye: V3): void {}
@@ -763,7 +768,11 @@ export class Land3D {
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    for (const p of this.parts) if (p.mode === 2 && p.info.name === 'sky') pass(p);
+    for (const p of this.parts)
+      if (p.mode === 2 && p.info.name === 'sky') {
+        if (this.heaven(p, view, shift, eye, time, night)) gl.useProgram(this.program); // 5.0
+        else pass(p);
+      }
     for (const p of this.parts) if (p.mode === 3 && p.info.name === 'stars') pass(p);
     for (const p of this.parts) if (p.mode === 2 && p.info.name !== 'sky') pass(p);
     if (info.round) { // 5.0

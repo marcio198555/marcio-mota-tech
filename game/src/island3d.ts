@@ -2,12 +2,13 @@
 // the sea with its foam, the pond, soft shadows, the light of the lighthouse, and the toys that live there as light copies
 // (assets/lands/folk.bin, made by tools/lands/folk.py). Who stands where and what they do: island-life.ts.
 
+import { SKY_VERT, airOf, clear, heaps, skyFrag } from './island-sky';
 import { COPY, SHARED, fetchLand, unpackLand } from './land-data';
-import type { LandData, LandInfo, LandLight, PartInfo } from './land-data';
+import type { LandData, LandInfo, PartInfo } from './land-data';
 import { Land3D } from './land3d';
 import type { Drawn, Uniforms } from './land3d';
 import { lin, places, program } from './toy3d';
-import type { V3 } from './toy3d';
+import type { Look, V3 } from './toy3d';
 
 const DEPTH = `
 uniform vec4 uDepth;
@@ -115,7 +116,7 @@ void main() {
   c = mix(c, uFoam, foam);
   cover = max(max(cover, mirror), foam * 0.96) * smoothstep(-0.14, -0.01, s);
   float h = 1.0 - exp(-pow(length(vP.xz) / uHaze.x, uHaze.y));
-  c = mix(c, uFog, h);
+  c = mix(c, uFog, h * 0.86); // the end of the sea stays a fine line
   cover = mix(cover, 1.0, h);
   c = tone(c);
   float k = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
@@ -402,6 +403,8 @@ export class Island3D extends Land3D {
   /** Numbers for tests. */
   readonly folkStats = { triangles: 0, shown: 0 };
   private sea: { p: WebGLProgram; u: Uniforms } | null = null;
+  private air: { p: WebGLProgram; u: Uniforms } | null = null;
+  private colors: [number[], number[]] | null = null;
   private spot: { p: WebGLProgram; u: Uniforms } | null = null;
   private ring: { p: WebGLProgram; u: Uniforms } | null = null;
   private ray: { p: WebGLProgram; u: Uniforms } | null = null;
@@ -481,7 +484,7 @@ export class Island3D extends Land3D {
 
   protected override forget(): void {
     super.forget();
-    this.sea = this.spot = this.ring = this.ray = this.spark = null;
+    this.sea = this.air = this.spot = this.ring = this.ray = this.spark = null;
     this.flying = null;
     this.water = [];
     this.spots = this.rays = null;
@@ -524,35 +527,23 @@ export class Island3D extends Land3D {
       gl.deleteVertexArray(this.wetVao.vao);
       this.wetVao.bufs.forEach((b) => gl.deleteBuffer(b));
     }
-    for (const x of [this.sea, this.spot, this.ring, this.ray, this.spark, this.drop3]) if (x) gl.deleteProgram(x.p);
+    for (const x of [this.sea, this.air, this.spot, this.ring, this.ray, this.spark, this.drop3]) if (x) gl.deleteProgram(x.p);
     super.free();
   }
 
   // ---- the sky ------------------------------------------------------------------------
 
-  /** The sky all the way round, fine at the horizon, where the sea ends. */
-  protected override dome(info: LandInfo): Drawn {
-    const [ball] = this.axes(info);
-    const high = [-90, -40, -14, -7, -3, -1, 0, 0.8, 1.7, 2.7, 4, 5.5, 7.5, 10, 13, 17, 22, 28, 36, 46, 58, 73, 90];
-    const sides = 72;
+  /** The ball of the sky all the way round: its colours come from its own program (island-sky.ts). */
+  protected override dome(_info: LandInfo): Drawn {
+    const high = [-90, -30, -6, 12, 40, 90];
+    const sides = 24;
     const v: number[] = [];
     const t: number[] = [];
-    const color = (l: LandLight, d: V3, c: number): number[] => {
-      const s = l.sky;
-      let i = 1;
-      while (i < s.length - 1 && d[1] > s[i][0]) i++;
-      const k = Math.max(0, Math.min(1, (d[1] - s[i - 1][0]) / (s[i][0] - s[i - 1][0])));
-      const e = k * k * (3 - 2 * k) * 0.5 + k * 0.5;
-      const near = Math.max(0, Math.min(1, d[1] / 0.03)); // the haze at the end of the sea has one colour all round
-      return [1, 2, 3].map((x) => s[i - 1][x] + (s[i][x] - s[i - 1][x]) * e + near * l.glow.reduce((q, g) => q + g[x - 1] * g[4] * Math.max(c, 0) ** g[3], 0));
-    };
     high.forEach((deg, i) => {
       const h = (deg * Math.PI) / 180;
       for (let k = 0; k < sides; k++) {
         const a = (k * 2 * Math.PI) / sides;
-        const d: V3 = [Math.sin(a) * Math.cos(h), Math.sin(h), Math.cos(a) * Math.cos(h)];
-        const c = d[0] * ball[0] + d[1] * ball[1] + d[2] * ball[2];
-        v.push(d[0] * 30, d[1] * 30, d[2] * 30, ...color(info.day, d, c), ...color(info.night, d, c));
+        v.push(Math.sin(a) * Math.cos(h) * 30, Math.sin(h) * 30, Math.cos(a) * Math.cos(h) * 30, 0, 0, 0, 0, 0, 0);
         if (!i) continue;
         const k1 = (k + 1) % sides;
         t.push((i - 1) * sides + k, i * sides + k, i * sides + k1, (i - 1) * sides + k, i * sides + k1, (i - 1) * sides + k1);
@@ -561,21 +552,56 @@ export class Island3D extends Land3D {
     return this.painted('sky', v, t);
   }
 
-  /** Sun and moon shine more than the clay of the other lands: here one looks at them often. */
-  protected override sunBall(info: LandInfo): Drawn {
-    return super.sunBall({ ...info, ball: { ...(info.ball as NonNullable<LandInfo['ball']>), day: '#FFF3B0' } }, 1.5);
+  protected override heaven(p: Drawn, view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): boolean {
+    const { gl, info } = this;
+    if (!info) return false;
+    if (!this.air) {
+      const q = program(gl, SKY_VERT, skyFrag(TONE));
+      this.air = { p: q, u: places(gl, q) };
+    }
+    const u = this.air.u;
+    const l = (a: readonly number[], b: readonly number[]): number[] => a.map((v, i) => v + (b[i] - v) * night);
+    gl.useProgram(this.air.p);
+    gl.uniformMatrix4fv(u.uView, false, view);
+    gl.uniform2fv(u.uShift, shift);
+    gl.uniform3fv(u.uEye, eye);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.noise);
+    gl.uniform1i(u.uGrain, 0);
+    this.colors ??= [airOf(info.day.sky), airOf(info.night.sky)];
+    gl.uniform3fv(u.uAir, l(...this.colors));
+    gl.uniform3fv(u.uBall, this.axes(info)[0]);
+    gl.uniform3fv(u.uHalo, l([1.0, 0.8, 0.46], [0.2, 0.36, 0.62]));
+    gl.uniform4f(u.uHigh, this.still ? 0 : time % 3600, 0.55 - 0.3 * night, 1 - 0.25 * night, this.alpha);
+    gl.uniform3fv(u.uCloud, l([1.0, 1.0, 1.02], [0.16, 0.21, 0.4]));
+    gl.bindVertexArray(p.vao);
+    gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_SHORT, 0);
+    this.stats.calls++;
+    this.stats.triangles += p.count / 3;
+    return true;
   }
 
-  /** And the glow right around sun and moon. */
+  /** The living toy under the open sky: as bright as the copies beside it, and with a shadow side. */
+  override look(night: number): Look {
+    const q = super.look(night);
+    return { ...q, sky: 0.6 + 0.2 * night, lamps: q.lamps.map((x, i) => ({ ...x, watts: x.watts * (i ? 0.75 : 0.86) })) };
+  }
+
+  /** The sun is so bright that its middle is nearly white. */
+  protected override sunBall(info: LandInfo): Drawn {
+    return super.sunBall({ ...info, ball: { ...(info.ball as NonNullable<LandInfo['ball']>), day: '#FFF4C6' } }, 2.6);
+  }
+
+  /** Its own air, and more clouds than in its file. */
   protected override *uploads(d: LandData): Generator<() => Drawn> {
+    clear(d.info);
+    this.colors = null;
+    for (const p of d.parts)
+      if (p.info.name === 'cloud') {
+        p.copies = heaps();
+        p.info.n = p.copies.byteLength / COPY;
+      }
     yield* super.uploads(d);
-    const info = d.info;
-    if (!info.ball) return;
-    const [z] = this.axes(info);
-    const at = z.map((v) => v * 30.2);
-    const r = Math.tan((info.ball.size * Math.PI) / 180) * 30;
-    const rows = [...at, r * 2.9, 0.34, 0.27, 0.08, 0, 0, 0, 0, ...at, r * 3.6, 0.14, 0.21, 0.34, 1, 0, 0, 0];
-    yield () => this.halos({ kind: 'halos', name: 'stars', v: 0, t: 0, lo: [], size: 1 }, new Float32Array(rows), 11, true);
   }
 
   // ---- the water ----------------------------------------------------------------------
@@ -652,7 +678,7 @@ export class Island3D extends Land3D {
     };
     gl.uniform3fv(u.uSky, [...skyAt(0.04), ...skyAt(0.3), ...skyAt(0.9)]);
     gl.uniform3fv(u.uFog, l(info.day.fog, info.night.fog));
-    gl.uniform2f(u.uHaze, 96, 1.5);
+    gl.uniform2f(u.uHaze, 135, 1.5);
     gl.uniform1f(u.uFaint, this.alpha);
     this.sunFor(u, night);
     gl.enable(gl.BLEND);
