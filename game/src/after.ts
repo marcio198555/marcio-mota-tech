@@ -39,7 +39,7 @@ export function readAfter(now = Date.now()): After | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const a = JSON.parse(raw) as Partial<After>;
-    const kinds = ['level', 'daily', 'picture', 'rush', 'home', 'egg', 'duel'];
+    const kinds = ['level', 'daily', 'picture', 'rush', 'home', 'egg', 'duel', 'fan'];
     if (!a || !kinds.includes(String(a.kind)) || !(Number(a.at) > now - FRESH_MS) || Number(a.at) > now + 60000) return null;
     return { kind: a.kind as After['kind'], n: Math.max(0, Math.floor(Number(a.n) || 0)), day: Math.floor(Number(a.day) || 0), at: Number(a.at) };
   } catch {

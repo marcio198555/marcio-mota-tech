@@ -145,6 +145,27 @@ def i_open():
     t = Toy('open'); t.lump('brown', box((0, -.52, 0), (.84, .36, .52), .08), cut(box((0, -.16, 0), (.70, .16, .38), .05), .03), k=.02, rough=.008); t.lump('gold', *[box((x, -.52, 0), (.09, .38, .55), .03) for x in (-.52, .52)], cut(box((0, -.16, 0), (.74, .18, .42), .05), .02), k=0, rough=0, mat='gloss')
     b = math.radians(78); c = (0, -.10 + .52 * math.sin(b), -.52 + .52 * math.cos(b)); u = np.array([0, math.cos(b), -math.sin(b)]); q = tuple(np.array(c) + u * .02); t.lump('tan', cyl(c, .52, .84, .08, (0, 0, 90)), keep(half(q, tuple(-u)), .03), k=.02, rough=.008); t.lump('gold', *[tor((x, c[1], c[2]), .515, .07, (0, 0, 90)) for x in (-.52, .52)], keep(half(q, tuple(-u)), .02), k=0, rough=0, mat='gloss'); t.lump('brown', box(tuple(np.array(c) - u * .02), (.70, .40, .02), .015, (12, 0, 0)), k=0, rough=.006)
     t.lump('yellow', ell((0, -.24, 0), (.66, .24, .36)), *[cyl((x, y, z), .15, .035, .03, r) for x, y, z, r in ((-.36, .0, .10, (30, 0, 24)), (.30, .03, .14, (60, 0, -20)), (.02, .03, .24, (70, 0, 5)), (-.14, .06, -.08, (20, 0, -30)), (.46, -.06, -.04, (30, 0, 40)))], k=.02, mat='gloss', rough=0); t.lump('white', pil((.02, .34, .06), star5(.40, .54), .07, .13, (0, 0, 10)), k=.03, mat='light', rough=0); return t
+def i_tower():
+    """The tower with its hundred floors."""
+    t = Toy('tower')
+    for i, c in enumerate(('coral', 'yellow', '#6FE0B0', 'sky')):
+        w, y = .50, -.80 + i * .40; t.lump(c, box((0, y, 0), (w, .19, w * .86), .07), k=0, rough=.004); t.lump('cream', box((0, y + .19, 0), (w + .055, .036, w * .86 + .055), .034), k=0, rough=.002)
+        t.lump('navy', *[box((x, y - .01, w * .86), (.085, .105, .02), .075) for x in ((-.25, .25) if i % 2 else (0,))], k=0, rough=0)
+    t.lump('sand', box((0, -.98, 0), (.74, .05, .66), .05), k=0, rough=.004); t.lump('red', cone((0, .80, 0), .54, .03, .24, .04), k=0, rough=.004); t.lump('cream', cap((0, 1.0, 0), (0, 1.40, 0), .035), k=0, rough=0); t.lump('gold', pil((.21, 1.28, 0), [(-.19, .13), (.22, .01), (-.19, -.13)], .03, .04), k=0, rough=0); return t
+def i_gold():
+    """The arrow of gold: it shines."""
+    t = Toy('gold'); t.lump('violet', cyl((0, 0, -.22), .92, .07, .06, R9), k=0, rough=.004); t.lump('#5B3FD0', cyl((0, 0, -.13), .76, .03, .03, R9), k=0, rough=.004); arrow(t, -45, -.02, -.02, .14, 1.06, 'yellow', 'gold', 1.22)
+    for x, y, r in ((-.52, .46, .24), (.56, -.46, .19), (-.10, .80, .13)): t.lump('white', pil((x, y, .16), star5(r, .34, 4), .03, .07), k=0, rough=0, mat='gloss')
+    return t
+def i_one():
+    """One single heart."""
+    t = i_heart(); t.name = 'one'; t.lump('white', pil((0, .02, .36), [(-.24, .24), (.06, .48), (.17, .48), (.17, -.46), (-.06, -.46), (-.06, .17), (-.17, .09)], .07, .06), k=0, rough=0, mat='gloss'); return t
+def i_dice():
+    """A die: any board, as often as one likes."""
+    t = Toy('dice'); R = rotm((24, -34, 0)); q = lambda p: tuple(R @ np.array(p, 'f4')); d = .56
+    t.lump('blue', box((0, 0, 0), (d + .04, d + .04, d + .04), .16, (24, -34, 0)), k=0, rough=.003, mat='gloss'); e = d + .035; a = .28
+    P = [(x * a, y * a, e) for x, y in ((-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1))] + [(e, y * a, z * a) for y, z in ((-1, 1), (0, 0), (1, -1))] + [(x * a, e, z * a) for x, z in ((-1, 1), (1, -1))]
+    t.lump('white', *[ball(q(p), .115) for p in P], k=0, rough=0, mat='gloss'); return t
 ICONS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('i_')}
 def sober(c):
     """The same sign for the sober style: ivory, the warm and strong colours in gold."""

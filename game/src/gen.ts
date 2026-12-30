@@ -246,10 +246,10 @@ export function generateOnce(p: GenParams, seed: number): Level {
 }
 
 /** Builds a few candidates for the level and keeps the one closest to its targets. */
-export function generate(p: GenParams): Level {
+export function generate(p: GenParams, tries = ATTEMPTS): Level {
   let best: Level | null = null;
   let bestScore = Infinity;
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+  for (let attempt = 0; attempt < tries; attempt++) {
     const lvl = generateOnce(p, hash32(p.seed, attempt, 0x51ed));
     const st = levelStats(lvl);
     const short = lvl.arrows.filter((a) => a.cells.length <= 2).length / Math.max(1, lvl.arrows.length);

@@ -25,7 +25,7 @@ import { settling } from './back'; // 3.0.1
 import { goLite } from './lite';
 
 const FLOATS = 16;
-const MAX = 1600;
+const MAX = 7000; // 5.0: (was 1600) boards of 700 arrows
 const NO_CHIP = /swiftshader|llvmpipe|softpipe|software|emulator|basic render/i;
 const GUARD = 'fletch.3d';
 const SLOW_MS = 260;

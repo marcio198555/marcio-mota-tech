@@ -10,6 +10,9 @@ import { DUEL_FROM, DuelMode, heroOf, ownToys } from './mode-duel'; // 5.0
 import { raceInUrl } from './duel'; // 5.0
 import { decodeIsle, isleInUrl } from './isle-code'; // 5.0
 import { IslandMode } from './mode-island'; // 5.0
+import { FanMode } from './mode-fans'; // 5.0
+import { paintMini } from './mini'; // 5.0
+import type { FanPage, FanRun } from './mode-fans';
 import { chooseStyle } from './style-ui';
 import { dropAfter, keepAfter, readAfter } from './after'; // 3.0.2
 import type { After } from './after';
@@ -96,6 +99,8 @@ const CARD_MS = 12000;
 /** 4.0.1: kept so that the pictures of the style page stay in memory until the page shows them. */
 const STYLE_PICS: HTMLImageElement[] = [];
 const HINTS_PER_VIDEO = 2;
+/** 5.0: the pages of the challenges, by number (for the note that brings the player back after an ad). */
+const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower'];
 /** Portals: the button of a video says that it is an ad; from this many wins on, the site may show one between two boards. */
 const AD = BRIDGE ? 'AD · ' : '';
 const KIT_AFTER_WINS = 3;
@@ -160,6 +165,8 @@ interface Play {
   card?: number;
   /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
   rush?: RushState;
+  /** 5.0: free play, the arrow of gold, one heart, the tower (mode-fans.ts). */
+  fan?: FanRun;
   /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
   tune?: Score | null;
   /** 3.0: the pause button was pressed at this moment: its clock stands still. */
@@ -187,6 +194,7 @@ class Game {
   private duel!: DuelMode; // 5.0
   private homeToy!: HomeToy; // 5.0
   private isle!: IslandMode; // 5.0
+  private fans!: FanMode; // 5.0
   /** 5.0: the colours of the arrows, as the board has them. */
   private inks: { theme: Theme; mono: boolean } = { theme: THEMES.dark, mono: false };
   private chooser: { close(): void } | null = null;
@@ -265,6 +273,7 @@ class Game {
       openDuel: () => this.click(() => this.openDuel()), // 5.0
       openIsle: () => this.click(() => this.openIsle()),
       openLittle: () => this.click(() => this.openLittle()),
+      openFans: (page) => this.click(() => this.fans.open(page as FanPage)),
       hero: () => this.homeToy.touch(),
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
       openCards: () => this.click(() => this.cards.make()), // 3.0
@@ -459,6 +468,36 @@ class Game {
       },
       adBreak: (n) => this.adBreak({ kind: 'duel', n, day: 0 }),
       home: () => this.showHome(),
+    });
+    // 5.0: free play, the arrow of gold, one heart, the tower
+    this.fans = new FanMode({
+      root,
+      store: this.store,
+      ui: this.ui,
+      view: this.view,
+      sfx: this.sfx,
+      native: this.native,
+      web: this.native.mode === 'web',
+      pure: () => this.pure(),
+      inks: () => this.inks,
+      tint: (one) => this.view.setTheme(this.inks.theme, this.inks.mono || one),
+      begin: (run) => this.beginFan(run),
+      current: () => this.play,
+      page: () => {
+        this.rushStop();
+        this.fans.leave();
+        this.play = null;
+        this.aside = null;
+        this.stopAttract();
+        this.view.setInteractive(false);
+        this.screenFx();
+      },
+      home: () => this.showHome(),
+      pause: () => this.adBreak({ kind: 'fan', n: FAN_PAGES.indexOf(this.play?.fan?.kind ?? 'hub'), day: 0 }),
+      video: () => (this.native.rewardedReady('heart') ? () => this.ad(() => this.native.rewarded('heart')) : null),
+      hero: () => heroOf(this.store.data),
+      click: (run) => this.click(run),
+      blitz: { open: () => this.store.data.level >= RUSH_UNLOCK, go: () => this.beginRush() },
     });
     // 5.0: the island of the toys
     this.isle = new IslandMode({
@@ -686,7 +725,7 @@ class Game {
     } else if (scr === 'game' && p) {
       // (second round) the very first board of a new player stands in the meadow of the first world, like the levels
       // that follow it (the painter's room with its rainbow and its pots looked crowded and made for small children)
-      const th = p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
+      const th = p.fan ? themeOf(p.fan.land) : p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
@@ -744,7 +783,7 @@ class Game {
     const tuned = scr === 'card' || (scr === 'game' && !!p && !!p.tune); // a card too
     if (!tuned) this.sfx.box.hush();
     this.music.stepBack(tuned);
-    const mood = scr === 'game' && p ? (p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
+    const mood = scr === 'game' && p ? (p.fan ? 'w' + p.fan.land : p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
     this.music.setMood(mood); // 2.0.1 DYNAMIC:
     const m = moodOf(mood);
     this.sfx.setKey(m.root, m.minor); // 3.0: one key for the music and for every other sound
@@ -823,6 +862,11 @@ class Game {
     duel: () => this.openDuel(), // 5.0
     isle: () => this.openIsle(),
     little: () => this.openLittle(),
+    fans: () => this.fans.open('hub'),
+    free: () => this.fans.open('free'),
+    gold: () => this.fans.open('gold'),
+    clean: () => this.fans.open('clean'),
+    tower: () => this.fans.open('tower'),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -1063,6 +1107,7 @@ class Game {
         this.showHome(); // 4.0: the home screen lies under the egg
         this.mode3.start();
       } else if (a.kind === 'rush' && s.level >= RUSH_UNLOCK) this.beginRush();
+      else if (a.kind === 'fan') this.fans.open(FAN_PAGES[a.n] ?? 'hub'); // 5.0
       else if (a.kind === 'level') this.begin('level', Math.max(1, Math.min(a.n, s.level)), 0, true);
       else if (a.kind === 'picture' && a.n > 0) this.begin('picture', a.n, 0, true);
       else if (a.kind === 'daily' && a.day === this.today()) this.begin('daily', a.n, a.day);
@@ -1078,6 +1123,7 @@ class Game {
     if (this.mode3.active) keepAfter({ kind: 'egg', n: this.store.data.d3[this.pure() ? 'pure' : 'family'].level, day: 0 }); // 4.0: in the middle of the 3D journey
     else if (!p) keepAfter({ kind: 'home', n: 0, day: 0 });
     else if (p.rush) keepAfter({ kind: 'rush', n: 0, day: 0 });
+    else if (p.fan) keepAfter({ kind: 'fan', n: FAN_PAGES.indexOf(p.fan.kind), day: 0 }); // 5.0
     else keepAfter({ kind: p.kind, n: p.n, day: p.day });
     this.store.flush();
   }
@@ -1130,7 +1176,7 @@ class Game {
   /** 3.0.1: the world whose landscape is on the screen now. */
   private land(): { id: string; mode: 'dark' | 'light' } {
     const p = this.ui.current === 'game' ? this.play : null;
-    const th = !p || p.kind === 'level' ? themeOf(worldOf(p && !p.rush ? p.n : this.store.data.level)) : p.kind === 'picture' ? (p.firstEver ? themeOf(worldOf(1)) : PICTURE_THEME) : dailyTheme(p.day);
+    const th = p?.fan ? themeOf(p.fan.land) : !p || p.kind === 'level' ? themeOf(worldOf(p && !p.rush ? p.n : this.store.data.level)) : p.kind === 'picture' ? (p.firstEver ? themeOf(worldOf(1)) : PICTURE_THEME) : dailyTheme(p.day);
     return { id: (p?.rush ? RUSH_THEME : th).id, mode: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark' };
   }
 
@@ -1245,6 +1291,7 @@ class Game {
       this.won(last, true);
     }
     this.rushStop(); // 2.0.1 DYNAMIC:
+    this.fans.leave(); // 5.0
     this.play = null;
     this.aside = null; // 3.0
     this.ui.closeModal(false);
@@ -1263,6 +1310,16 @@ class Game {
   private homeDemo(): void {
     this.view.setDim(0);
     this.pics.demo.stop();
+    const c = this.pure() ? this.ui.dayBoard : null;
+    if (c) {
+      // 5.0: the plain style shows the board of the day as it is
+      const day = this.today();
+      if (this.dayLevel?.day !== day) this.dayLevel = { day, level: makeDaily(day, false) };
+      const { theme } = this.inks;
+      paintMini(c, this.dayLevel.level, { dirs: theme.dirs, plate: theme.plate[0], edge: theme.rim });
+      const n = c.parentElement?.querySelector('[data-arrows]');
+      if (n) n.textContent = t('fan.arrows', { n: this.dayLevel.level.arrows.length });
+    }
     this.homeToy.come(this.ui.homeEl, heroOf(this.store.data), themeOf(worldOf(this.store.data.level)).id, this.store.data.settings.theme !== 'light');
   }
 
@@ -1418,6 +1475,10 @@ class Game {
       this.duel.back(); // 5.0
       return true;
     }
+    if (this.ui.current === 'fans') {
+      this.fans.back(); // 5.0
+      return true;
+    }
     if (this.isle.active) {
       this.isle.back(); // 5.0
       return true;
@@ -1560,6 +1621,7 @@ class Game {
     const prev = this.play; // 2.0.1 DYNAMIC: the same board again keeps its zoom
     const same = !!prev && !prev.rush && prev.kind === kind && prev.n === n && prev.day === day;
     this.rushStop(); // 2.0.1 DYNAMIC:
+    this.fans.leave(); // 5.0
     this.stopAttract();
     this.ui.closeModal(false);
     this.winStars.off(); // (second round) whatever starts this board: the stars of the last win never stay over it
@@ -1690,6 +1752,98 @@ class Game {
     }
     emit({ type: 'start', kind, n, day });
     if (!this.play.coach && !arrival) this.specialCard(this.play); // 2.0 PLAY; 2.1: a newcomer first learns the one rule of the game
+  }
+
+  /** 5.0: a board of free play, of the arrow of gold, of the run with one heart, a floor of the tower (what it is: mode-fans.ts). */
+  private beginFan(run: FanRun): void {
+    const prev = this.play;
+    const same = !!prev?.fan && !!run.key && prev.fan.key === run.key;
+    this.rushStop();
+    this.fans.stop();
+    this.stopAttract();
+    this.ui.closeModal(false);
+    this.winStars.off();
+    this.friend = null;
+    const { level } = run;
+    const board = new Board(level);
+    const p: Play = {
+      kind: 'fan',
+      n: run.n,
+      day: 0,
+      level,
+      board,
+      hearts: run.hearts,
+      mistakes: 0,
+      combo: 0,
+      lastOk: 0,
+      start: Date.now(),
+      live: false,
+      freeHint: this.fans.hints(run),
+      total: level.arrows.length,
+      gone: [],
+      key: run.key,
+      done: false,
+      won: false,
+      over: false,
+      guide: false,
+      fan: run,
+      tune: this.tuneOf('fan', run.n, run.n, level),
+    };
+    this.play = p;
+    const kept = this.runOf(p);
+    this.pics.begun(0);
+    this.trace(`begin ${run.key || run.kind}: ${level.w}x${level.h}, ${level.arrows.length} arrows${kept ? ', goes on' : ''}`);
+    this.ui.show('game');
+    this.ui.note(null);
+    this.screenFx();
+    this.focus(true);
+    this.ui.setHud(run.title, null);
+    this.ui.endless = this.store.data.settings.zen && run.kind === 'free';
+    this.ui.setProgress(0);
+    this.ui.setFresh(!kept);
+    this.refreshHints();
+    this.view.setDim(1);
+    this.view.setInteractive(true);
+    this.strip.hide();
+    this.last = null;
+    this.ui.setSkip(false);
+    this.ui.banner(null);
+    this.bubble = 0;
+    this.layout();
+    this.ui.arrived();
+    this.film?.stop();
+    this.view.brisk = true;
+    this.view.setTheme(this.inks.theme, this.inks.mono || run.mono);
+    this.view.load(level, board, { keep: same, slide: run.slide && !kept, flow: run.slide });
+    this.makeRoom();
+    if (kept) this.resumeBoard(p, kept);
+    this.sfx.box.start(p.tune ?? null, p.total - board.remaining, run.slide);
+    this.fans.begun(p);
+    emit({ type: 'start', kind: 'fan', n: run.n, day: 0 });
+    this.specialCard(p);
+  }
+
+  /** 5.0: an arrow of such a board has left: it is written down first, then it counts. */
+  private fanExit(p: Play, id: number): void {
+    p.gone.push(id);
+    this.fans.exit(p, id);
+    if (p.done) return;
+    if (p.hearts <= 0) {
+      p.over = true;
+      window.setTimeout(() => this.failed(p), 640);
+    }
+    this.keepBoard(p);
+  }
+
+  private fanWon(p: Play, quiet: boolean): void {
+    this.strip.hide();
+    this.forget(p);
+    this.focus(false);
+    this.store.data.ads.since++;
+    const stars = Math.max(1, 3 - p.mistakes);
+    this.trace(`won ${p.key}`);
+    emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars, mistakes: p.mistakes, ms: Date.now() - p.start, first: false, live: false });
+    this.fans.won(p, quiet);
   }
 
   /** 3.0: a picture stands before the first level of a world: its landscape and its film are fetched now, so that nothing is empty for a moment. */
@@ -1903,7 +2057,8 @@ class Game {
     const p = this.play;
     if (p && p.kind === 'picture') this.store.data.picRun = null; // 2.1: from the beginning
     else if (p) this.forget(p); // 3.0
-    if (p && p.rush) this.beginRush(); // 2.0.1 DYNAMIC:
+    if (p && p.fan) this.fans.again(p); // 5.0
+    else if (p && p.rush) this.beginRush(); // 2.0.1 DYNAMIC:
     else if (p) this.begin(p.kind, p.n, p.day);
   }
 
@@ -1933,7 +2088,7 @@ class Game {
     if (p.held) return this.goAhead(p); // 3.0: on a paused board the first touch only goes on, no arrow leaves
     const a = p.board.get(id);
     if (!a) return;
-    p.board.zen = this.store.data.settings.zen; // 2.0 PLAY
+    p.board.zen = this.store.data.settings.zen && !p.fan; // 2.0 PLAY
     if (p.board.isHidden(id)) {
       // 2.0 PLAY: an unrevealed mystery arrow is never a mistake.
       this.view.wobble(a);
@@ -1971,12 +2126,15 @@ class Game {
         this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey
       }
       if (p.rush) this.rushScore(p); // 2.0.1 DYNAMIC:
+      if (p.fan) this.fanExit(p, id); // 5.0
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
       this.afterExit(p, a, res); // 2.0 PLAY
-      this.ui.setProgress(1 - p.board.remaining / p.total);
+      if (!p.fan) this.ui.setProgress(1 - p.board.remaining / p.total);
       this.ui.setSkip(false); // 3.0
       this.ui.setFresh(false); // 3.0
-      if (p.board.remaining) this.keep(p, id); // 2.1
+      if (p.fan) {
+        if (p.over || p.done) return;
+      } else if (p.board.remaining) this.keep(p, id); // 2.1
       // 3.0: who plays on wants to see this level and its hearts. 4.0.2: from his first arrow on (it was the second:
       // a reviewer who played: « the old result still sits on the board I am playing »)
       if (p.gone.length >= 1) this.strip.hide();
@@ -1995,7 +2153,7 @@ class Game {
       return;
     }
     p.mistakes++;
-    if (!this.store.data.settings.zen && !p.rush) p.hearts--; // 2.0.1 DYNAMIC:
+    if ((!this.store.data.settings.zen || (p.fan && p.fan.kind !== 'free')) && !p.rush) p.hearts--; // 2.0.1 DYNAMIC: (5.0: a tower without hearts would be none)
     p.combo = 0;
     this.ui.setFresh(false); // 3.0
     this.keep(p); // 2.1
@@ -2018,7 +2176,8 @@ class Game {
       return;
     }
     this.strip.hide(); // 3.0: the hearts are what counts now
-    this.ui.setHearts(p.hearts, true);
+    if (p.fan) this.fans.slip(p); // 5.0
+    else this.ui.setHearts(p.hearts, true);
     const seen = this.store.data.seen;
     if (pr.free && !p.lockTip) {
       p.lockTip = true;
@@ -2070,6 +2229,7 @@ class Game {
   /** `quiet` (4.0.1): the player is leaving while the last arrow still flies: the win is counted, nothing is shown. */
   private won(p: Play, quiet = false): void {
     this.afterPicture = p.kind === 'picture'; // 2.1: see adBreak
+    if (p.fan) return this.fanWon(p, quiet); // 5.0
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
     this.strip.hide(); // 3.0
     this.forget(p); // 3.0
@@ -2258,6 +2418,8 @@ class Game {
     } else if (p.kind === 'picture' && !p.friend) {
       actions.push({ id: 'next', icon: ICON.skip, label: t('home.level', { n: this.store.data.level }), run: () => this.click(() => this.begin('level', this.store.data.level, 0)) });
     }
+    const { fan } = p; // 5.0
+    if (!ms && fan) actions.push({ id: 'page', icon: ICON.grid, label: t('fan.' + fan.kind), run: () => this.click(() => this.fans.open(fan.kind)) });
     if (!ms && !p.friend && !p.trial) actions.push({ id: 'settings', icon: ICON.gear, label: t('settings.title'), run: () => this.click(() => this.stepAside(p)) });
     actions.push({ id: 'home', icon: ICON.home, label: t('win.home'), run: () => this.click(() => this.leave()) });
     const name = r ? t('home.level', { n: r.n }) : (document.getElementById('h-name') as HTMLElement).textContent;
@@ -2290,6 +2452,7 @@ class Game {
   }
 
   private aside: Play | null = null;
+  private dayLevel: { day: number; level: Level } | null = null; // 5.0
 
   /** Back from the settings to the board, in its new language and colours. True: there was one. */
   private comeBack(): boolean {
@@ -2297,7 +2460,8 @@ class Game {
     this.aside = null;
     if (!p || this.ui.current !== 'settings') return false;
     this.play = p; // the same board: no film of a new world, and its zoom stays
-    this.begin(p.kind, p.n, p.day);
+    if (p.fan) this.fans.again(p); // 5.0
+    else this.begin(p.kind, p.n, p.day);
     return true;
   }
 
@@ -2355,6 +2519,7 @@ class Game {
     if (this.play !== p) return;
     emit({ type: 'fail', kind: p.kind, reason });
     this.sfx.box.rest(); // 3.0: the tune waits
+    if (p.fan) return this.fans.failed(p, reason); // 5.0
     if (reason === 'hearts') this.sfx.fail();
     const actions = [];
     const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
@@ -2466,6 +2631,7 @@ class Game {
 
   private beginRush(): void {
     this.rushStop();
+    this.fans.leave(); // 5.0
     this.stopAttract();
     this.ui.closeModal(false);
     const s = this.store.data;
@@ -2680,7 +2846,7 @@ class Game {
 
   private hint(): void {
     const p = this.play;
-    if (!p || p.done || p.over || p.rush) return; // 2.0.1 DYNAMIC: no hints in Blitz
+    if (!p || p.done || p.over || p.rush || (p.fan && !this.fans.hints(p.fan))) return; // 2.0.1 DYNAMIC: no hints in Blitz
     this.unlock();
     this.goAhead(p); // 3.0
     const cur = this.view.hint;
@@ -2697,7 +2863,9 @@ class Game {
       this.offerHints(p);
       return;
     }
-    this.view.setHint(p.board.bestHint());
+    const best = p.fan ? this.fans.hintFor(p) : p.board.bestHint(); // 5.0
+    this.view.setHint(best);
+    this.view.bring(best); // 5.0: (it may lie outside of the picture)
     this.sfx.hint();
     emit({ type: 'hint' });
     this.refreshHints();

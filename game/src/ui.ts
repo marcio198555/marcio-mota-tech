@@ -7,14 +7,12 @@ import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
 import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
 import { drawThumbs } from './album-ui'; // 2.1
-import { liveBoard } from './fletch-svg'; // 5.0
 import { homeHtml } from './home-ui'; // 2.1
 import { sign } from './signs'; // 5.0
 import type { Sign } from './signs';
-import { PURE_DIRS } from './pure-look';
 import type { HomeInfo } from './home-ui'; // 2.1
 
-export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats' | 'album' | 'card'; // 3.0: card; // 2.0.1 PROGRESS: stats; 2.1: album
+export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats' | 'album' | 'card' | 'fans'; // 5.0: fans; 3.0: card; // 2.0.1 PROGRESS: stats; 2.1: album
 
 export interface ModalAction {
   label: string;
@@ -56,6 +54,8 @@ export interface Handlers {
   openRush(): void;
   openIsle(): void; // 5.0
   openLittle(): void;
+  /** 5.0: free play, the arrow of gold, one heart, the tower, or the page with all of them. */
+  openFans(page: string): void;
   /** 5.0: his toy on the home screen was touched. */
   hero(): void;
   openDuel(): void; // 5.0 // 2.0.1 DYNAMIC:
@@ -110,6 +110,8 @@ export function fitWords(root: ParentNode, sel: string): void {
 
 export class UI {
   readonly canvas: HTMLCanvasElement;
+  /** 5.0: the plain home screen: here the board of the day is drawn (main.ts). */
+  dayBoard: HTMLCanvasElement | null = null;
   private readonly root: HTMLElement;
   private readonly h: Handlers;
   private screen: Screen = 'home';
@@ -151,6 +153,7 @@ export class UI {
 <main id="scr-settings" class="screen solid hidden"></main>
 <main id="scr-stats" class="screen solid hidden"></main>
 <main id="scr-album" class="screen solid hidden"></main>
+<main id="scr-fans" class="screen solid hidden"></main>
 <main id="scr-card" class="screen card hidden"></main>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <canvas id="snow" class="snow hidden"></canvas>
@@ -175,7 +178,7 @@ export class UI {
 
   show(screen: Screen): void {
     this.screen = screen;
-    for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album', 'card']) { // 2.0.1 PROGRESS: stats; 2.1: album
+    for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album', 'card', 'fans']) { // 2.0.1 PROGRESS: stats; 2.1: album
       $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);
     }
     const game = screen === 'game';
@@ -236,7 +239,10 @@ export class UI {
       hero.classList.add('hop');
       this.h.hero();
     });
-    if (info.save.settings.style === 'pure') el.querySelector('.h5-stage')?.append(liveBoard(PURE_DIRS, document.documentElement.dataset.calm === '1'));
+    for (const page of ['free', 'gold', 'tower', 'clean']) bind('#a-' + page, () => this.h.openFans(page)); // 5.0
+    bind('#a-fans', () => this.h.openFans('hub'));
+    const day = el.querySelector<HTMLCanvasElement>('.h5-day .fan-mini');
+    if (day) this.dayBoard = day;
     bind('#a-daily', () => this.h.openDaily());
     bind('#a-pictures', () => this.h.openAlbum());
     bind('#a-card', () => this.h.openCards()); // 3.0
@@ -494,7 +500,7 @@ export class UI {
   }
 
   /** 2.0.1 PROGRESS: a simple page under a header with a back button (statistics; 2.1: the album). `html` is trusted markup. */
-  renderPage(screen: 'stats' | 'album', title: string, html: string): HTMLElement {
+  renderPage(screen: 'stats' | 'album' | 'fans', title: string, html: string): HTMLElement {
     const el = $(this.root, '#scr-' + screen);
     el.innerHTML = `${this.header(title)}<div class="scroll">${html}</div>`;
     this.bindBack(el);
@@ -526,12 +532,30 @@ export class UI {
     }
   }
 
+  /** 5.0: free play, the tower and their like: the name in the bar, and beside it what counts there. */
+  setTag(name: string, text: string, cls: string): void {
+    const n = $(this.root, '#h-name');
+    if (n.textContent !== name) n.textContent = name;
+    const tag = $(this.root, '#h-tag');
+    if (tag.textContent !== text) tag.textContent = text;
+    const c = text ? 'tag ' + cls : 'tag none';
+    if (tag.className !== c && tag.className !== c + ' hit') tag.className = c;
+  }
+
+  shakeTag(): void {
+    const tag = $(this.root, '#h-tag');
+    tag.classList.remove('hit');
+    void tag.offsetWidth;
+    tag.classList.add('hit');
+  }
+
   /** 3.0: Zen: no hearts are lost. */
   endless = false;
 
-  setHearts(n: number, lost = false): void {
+  /** `most` (5.0): so many are shown. */
+  setHearts(n: number, lost = false, most = 3): void {
     const el = $(this.root, '#h-hearts');
-    el.innerHTML = this.endless ? `<i class="on">${sign('heart')}</i><b class="endless">∞</b>` : [0, 1, 2].map((i) => `<i class="${i < n ? 'on' : 'off'}">${sign('heart')}</i>`).join('');
+    el.innerHTML = this.endless ? `<i class="on">${sign('heart')}</i><b class="endless">∞</b>` : [0, 1, 2].slice(0, most).map((i) => `<i class="${i < n ? 'on' : 'off'}">${sign('heart')}</i>`).join('');
     el.setAttribute('aria-label', String(n));
     if (lost) {
       el.classList.remove('shake');

@@ -2,6 +2,8 @@
 
 import { duelSave, freshDuel } from './duel'; // 5.0
 import { freshIsle, isleSave } from './isle-code'; // 5.0
+import { fanSave, freshFans } from './fans'; // 5.0
+import type { FanSave } from './fans';
 import type { IsleSave } from './isle-code';
 import type { DuelSave } from './duel';
 import { fresh3, keepAt, kept3 } from './journey3';
@@ -179,6 +181,8 @@ export interface Save {
   duel: DuelSave;
   /** 5.0: the island of the toys. */
   isle: IsleSave;
+  /** 5.0: free play, the arrow of gold, one heart, the tower. */
+  fan: FanSave;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -211,6 +215,7 @@ function defaults(): Save {
     d3: { pure: fresh3(), family: fresh3() },
     duel: freshDuel(), // 5.0
     isle: freshIsle(), // 5.0
+    fan: freshFans(),
   };
 }
 
@@ -251,6 +256,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     d3: { pure: way3(parsed.d3?.pure), family: way3(parsed.d3?.family) }, // 4.0
     duel: duelSave(parsed.duel), // 5.0
     isle: isleSave(parsed.isle), // 5.0
+    fan: fanSave(parsed.fan),
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;

@@ -118,6 +118,17 @@ function modeBar(s: Save, nudge = false): string {
   return `<div class="h5-mode" id="a-mode"><div class="h5-seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d').replace('class="', nudge ? 'class="nudge ' : 'class="')}</div>${chip}</div>`;
 }
 
+/** 5.0: the plain style: the board of the day as it really is (ui.ts draws it), its date, its arrows, the row of days. */
+function dayHtml(info: HomeInfo): string {
+  const now = new Date();
+  const lang = document.documentElement.lang || undefined;
+  const month = now.toLocaleDateString(lang, { month: 'long' });
+  const week = now.toLocaleDateString(lang, { weekday: 'long' });
+  return `<button id="a-daily" class="h5-day${info.dailyDone ? ' is-done' : ''}"><canvas class="fan-mini" aria-hidden="true"></canvas><span class="h5-when"><small>${esc(t('home.daily'))}</small><b>${now.getDate()}</b><span>${esc(week)}<br>${esc(month)}</span><em>${
+    info.dailyDone ? `<i class="ok">${ICON.check}</i>` : ''
+  }${info.streak > 1 ? `<i class="fire">${sign('flame')}${info.streak}</i>` : ''}<i data-arrows></i></em></span></button>`;
+}
+
 export function homeHtml(info: HomeInfo): string {
   const s = info.save;
   const all = !s.born || s.level >= FROM_ALL;
@@ -126,11 +137,22 @@ export function homeHtml(info: HomeInfo): string {
   const fire = info.streak > 1;
   const wait = waiting(s);
   const n = painted(s);
-  const tiles = [
+  const F = s.fan;
+  const goldStars = Object.keys(F.gold.stars).length;
+  // 5.0: the plain style has every way to play right here; in the family's they are behind one tile
+  const fans = [
+    tile('a-free', 'dice', t('fan.free'), F.free.won ? mark(`${F.free.won > 999 ? '999+' : F.free.won}`) : ''),
+    tile('a-gold', 'gold', t('fan.gold'), goldStars ? mark(`${goldStars}`) : ''),
+    tile('a-tower', 'tower', t('fan.tower'), F.tower.best ? mark(`${F.tower.best}`) : ''),
+    tile('a-clean', 'one', t('fan.clean'), F.clean.best ? mark(`${F.clean.best > 999 ? '999+' : F.clean.best}`) : ''),
+    info.rush ? tile('a-rush', 'blitz', t('rush.name'), info.rush.open ? '' : mark(ICON.lock, ' shut'), info.rush.open ? '' : ' off') : '',
+    info.duel ? tile('a-duel', 'duel', t('duel.name'), s.seen.duel ? '' : dot) : '',
+  ].filter(Boolean);
+  const tiles = pure ? fans : [
     info.duel ? tile('a-duel', 'duel', t('duel.name'), s.seen.duel ? '' : dot) : '',
     tile('a-daily', 'daily', t('home.daily'), info.dailyDone ? mark(ICON.check, ' ok') : fire ? mark(`${info.streak}`, ' fire') : '', info.dailyDone ? ' is-done' : ''),
-    pure ? '' : tile('a-pictures', 'images', t('pic.home'), n ? mark(`${n}/${PICTURE_COUNT}`, wait ? ' new' : '') : wait ? dot : ''),
-    info.rush && (more || pure) ? tile('a-rush', 'blitz', t('rush.name'), info.rush.open ? '' : mark(ICON.lock, ' shut'), info.rush.open ? '' : ' off') : '',
+    tile('a-pictures', 'images', t('pic.home'), n ? mark(`${n}/${PICTURE_COUNT}`, wait ? ' new' : '') : wait ? dot : ''),
+    more ? tile('a-fans', 'tower', t('fan.name'), F.tower.best ? mark(`${F.tower.best}`) : '') : '',
   ].filter(Boolean);
   const done = finished(s);
   const got = claimable(s) > 0;
@@ -150,7 +172,7 @@ export function homeHtml(info: HomeInfo): string {
     ${BRIDGE ? `<p dir="ltr">${KIT_TITLE}</p>` : more ? '' : `<p>${esc(t('home.tagline'))}</p>`}
     ${info.winter && more && !pure ? `<span class="h5-event">${sign('snow')}<span>${esc(t('social.winter'))}</span></span>` : ''}
   </div>
-  <div class="h5-stage">${pure ? '' : `<button id="a-hero" class="h5-hero" aria-label="${esc(t('pic.name.' + heroOf(s)))}"><i></i><img src="assets/pics/${heroOf(s)}.webp" alt="" draggable="false"></button>`}${info.little && !pure ? `<button id="a-little" class="h5-little" aria-label="${esc(t('little.title'))}">${sign('little')}<b>${esc(t('little.home'))}</b></button>` : ''}</div>
+  <div class="h5-stage">${pure ? dayHtml(info) : `<button id="a-hero" class="h5-hero" aria-label="${esc(t('pic.name.' + heroOf(s)))}"><i></i><img src="assets/pics/${heroOf(s)}.webp" alt="" draggable="false"></button>`}${info.little && !pure ? `<button id="a-little" class="h5-little" aria-label="${esc(t('little.title'))}">${sign('little')}<b>${esc(t('little.home'))}</b></button>` : ''}</div>
   <div class="h5-sheet">
     ${wayHtml(s, pure)}
     ${playHtml(s, pure)}

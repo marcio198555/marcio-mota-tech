@@ -8,7 +8,7 @@
 // message...), in upper or lower case.
 
 /** 2.1: the three kinds of board a player can open by number. */
-export type BoardKind = 'level' | 'daily' | 'picture';
+export type BoardKind = 'level' | 'daily' | 'picture' | 'fan'; // 5.0: fan: free play, the arrow of gold, one heart, the tower (no code opens these)
 
 export interface FriendCode {
   kind: BoardKind;

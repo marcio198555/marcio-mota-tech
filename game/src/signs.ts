@@ -3,9 +3,9 @@
 
 export type Sign =
   | 'again' | 'album' | 'arrow' | 'blitz' | 'board' | 'bomb' | 'chest' | 'clap' | 'clock' | 'cup' | 'daily' | 'dial'
-  | 'duel' | 'egg' | 'flag' | 'flame' | 'gift' | 'hanger' | 'heart' | 'hint' | 'images' | 'island' | 'key' | 'laugh' | 'little'
-  | 'lock' | 'medal' | 'missions' | 'open' | 'music' | 'mystery' | 'online' | 'party' | 'perfect' | 'repair' | 'send' | 'shield' | 'snow'
-  | 'sound' | 'star' | 'stats' | 'trophy' | 'two' | 'unlock' | 'wave' | 'worlds' | 'wow';
+  | 'dice' | 'duel' | 'egg' | 'flag' | 'flame' | 'gift' | 'gold' | 'hanger' | 'heart' | 'hint' | 'images' | 'island' | 'key' | 'laugh' | 'little'
+  | 'lock' | 'medal' | 'missions' | 'open' | 'music' | 'mystery' | 'one' | 'online' | 'party' | 'perfect' | 'repair' | 'send' | 'shield' | 'snow'
+  | 'sound' | 'star' | 'stats' | 'tower' | 'trophy' | 'two' | 'unlock' | 'wave' | 'worlds' | 'wow';
 
 let sober = false;
 /** The signs of the plain style from now on (main.ts, with the settings). */

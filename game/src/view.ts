@@ -18,6 +18,8 @@ import { paler, tones } from './relief'; // 2.1
 export interface Theme {
   dirs: readonly [string, string, string, string];
   mono: string;
+  /** 5.0: all other arrows on a board with an arrow of gold. */
+  quiet?: string;
   dot: string;
   danger: string;
   hint: string;
@@ -41,6 +43,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
   dark: {
     dirs: ['#58C4FF', '#FFD166', '#FF6B8B', '#5FE3A1'],
     mono: '#E6ECFF',
+    quiet: '#8291CE',
     dot: 'rgba(176,192,255,0.22)',
     danger: '#FF4558',
     hint: '#FFFFFF',
@@ -59,6 +62,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
   light: {
     dirs: ['#1273C4', '#E8640A', '#D42F5C', '#0B8F62'],
     mono: '#232B45',
+    quiet: '#8A97BE',
     dot: 'rgba(120,88,40,0.24)',
     danger: '#D81E34',
     hint: '#141A2E',
@@ -77,7 +81,7 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
 };
 
 /** 5.0: the board of the plain style: charcoal, with a thin line of gold. */
-export const PURE_BOARD: Theme = { ...THEMES.dark, dot: 'rgba(240,226,190,0.17)', plate: ['#1D2332', '#151A26'], lip: '#07090F', rim: 'rgba(236,214,158,0.34)', seat: 'rgba(0,0,0,0.6)', drop: 'rgba(0,0,0,0.55)' };
+export const PURE_BOARD: Theme = { ...THEMES.dark, quiet: '#77829B', dot: 'rgba(240,226,190,0.17)', plate: ['#1D2332', '#151A26'], lip: '#07090F', rim: 'rgba(236,214,158,0.34)', seat: 'rgba(0,0,0,0.6)', drop: 'rgba(0,0,0,0.55)' };
 
 interface ExitAnim {
   a: Arrow;
@@ -196,6 +200,9 @@ const FEATHER = 0.285;
 const MAX_CELL = 58;
 const TINY_CELL = 72; // 4.0.2
 const MAX_ZOOM = 3.5;
+/** 5.0: the arrow of gold, and the light around it. */
+const GOLD = '#FFB81F';
+const GOLD_LIGHT = '#FFD861';
 /** A finger held this long on an arrow shows its path instead of firing it. */
 const PEEK_MS = 320;
 // 2.0 PLAY: lengths of the special-arrow animations.
@@ -259,6 +266,14 @@ export class BoardView {
   private panY = 0;
 
   private dots: number[] = [];
+  private boxes: [number, number, number, number][] = [];
+  private window: [number, number, number, number] = [0, 0, 0, 0];
+  /** 5.0: this arrow lies in the part of the board that is seen. */
+  private inside(id: number): boolean {
+    const b = this.boxes[id];
+    const w = this.window;
+    return !b || (b[0] < w[2] && b[2] > w[0] && b[1] < w[3] && b[3] > w[1]);
+  }
   /** 5.0: cells without an arrow that the slab covers all the same. */
   private gaps: number[] = [];
   private exits: ExitAnim[] = [];
@@ -462,6 +477,18 @@ export class BoardView {
     this.dots = [];
     for (const a of level.arrows) for (const c of a.cells) this.dots.push(c);
     this.gaps = holes(this.dots, level.w, level.h); // 5.0
+    this.boxes = []; // 5.0: what lies outside of the picture is not drawn (a big board, seen from near)
+    for (const a of level.arrows) {
+      let [x0, y0, x1, y1] = [1e9, 1e9, -1, -1];
+      for (const c of a.cells) {
+        const x = c % level.w;
+        const y = Math.floor(c / level.w);
+        [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+      }
+      this.boxes[a.id] = [x0 - 1, y0 - 1, x1 + 2, y1 + 2];
+    }
+    this.golden = -1;
+    this.way = null;
     this.plateCell = 0; // 2.1: another outline
     this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now() + (opt.wait ?? 0); // 2.1: `wait`: the board comes in later
     this.introWait = opt.wait ?? 0; // 3.0
@@ -577,7 +604,65 @@ export class BoardView {
     return this.zoom > 1.001;
   }
 
+  /** 5.0: as near as one may come: on a very big board a cell can still become as big as on a small one. */
+  private most(): number {
+    return Math.max(MAX_ZOOM, 46 / this.cell);
+  }
+
+  /** 5.0: size of a cell on the page, in pixels, when the whole board is seen. */
+  get fitCell(): number {
+    return this.cell;
+  }
+
+  /** 5.0: the part of the board that is seen, in cells (left, top, right, bottom). */
+  seen(): [number, number, number, number] {
+    return [this.bx(this.insetSide), this.by(this.insetTop), this.bx(this.vw - this.insetSide), this.by(this.vh - this.insetBottom)];
+  }
+
+  /** 5.0: glides to a place of the board (cells), so near that a cell has `size` pixels (0: as near as now). */
+  glide(x: number, y: number, size = 0, ms = 520): void {
+    const lvl = this.level;
+    if (!lvl) return;
+    const z = size ? Math.max(1, Math.min(this.most(), size / this.cell)) : this.zoom;
+    const at = { z: this.zoom, x: this.panX, y: this.panY };
+    const before = this.zoomed;
+    this.zoom = z;
+    this.panX = -(x * this.cell - (this.cell * lvl.w) / 2) * z;
+    this.panY = -(y * this.cell - (this.cell * lvl.h) / 2) * z;
+    this.clampPan();
+    const to = { z: this.zoom, x: this.panX, y: this.panY };
+    if (ms && !calm()) {
+      this.way = { t0: performance.now(), ms, from: at, to };
+      Object.assign(this, { zoom: at.z, panX: at.x, panY: at.y });
+    } else this.way = null;
+    if (before !== to.z > 1.001) this.onZoomChange(to.z > 1.001);
+    this.invalidate();
+  }
+  private way: { t0: number; ms: number; from: { z: number; x: number; y: number }; to: { z: number; x: number; y: number } } | null = null;
+
+  /** 5.0: another part of the board is seen. */
+  onSeen: () => void = () => {};
+
+  /** 5.0: this arrow can be seen: if it is outside of the picture, the view goes there. */
+  bring(id: number): void {
+    const a = this.board?.get(id);
+    if (!a || !this.zoomed) return;
+    const [x0, y0, x1, y1] = this.seen();
+    const [x, y] = [this.midX(a), this.midY(a)];
+    if (x < x0 + 1 || x > x1 - 1 || y < y0 + 1 || y > y1 - 1) this.glide(x, y);
+  }
+
+  /** 5.0: the arrow that has to get out (-1: there is none). The others are quiet then. */
+  setGold(id: number): void {
+    this.golden = id;
+    this.look++;
+    this.stillSign = '';
+    this.invalidate();
+  }
+  private golden = -1;
+
   resetZoom(): void {
+    this.way = null;
     this.zoom = 1;
     this.panX = 0;
     this.panY = 0;
@@ -589,7 +674,7 @@ export class BoardView {
     const before = this.zoomed;
     const fx = this.bx(px);
     const fy = this.by(py);
-    this.zoom = Math.max(1, Math.min(MAX_ZOOM, z));
+    this.zoom = Math.max(1, Math.min(this.most(), z));
     const lvl = this.level as Level;
     this.panX = px - this.cx - (fx * this.cell - (this.cell * lvl.w) / 2) * this.zoom;
     this.panY = py - this.cy - (fy * this.cell - (this.cell * lvl.h) / 2) * this.zoom;
@@ -639,6 +724,7 @@ export class BoardView {
       /* not supported: fine */
     }
     const p = this.pos(e);
+    this.way = null; // 5.0
     this.pointers.set(e.pointerId, p);
     if (this.pointers.size === 1) {
       this.tapStart = { x: p.x, y: p.y, t: performance.now(), id: e.pointerId };
@@ -840,6 +926,7 @@ export class BoardView {
 
   private colorOf(a: Arrow): string {
     if (this.paint) return this.theme.ink; // 2.1: one colour, so that the painting is the show
+    if (this.golden >= 0) return a.id === this.golden ? GOLD : this.theme.quiet ?? this.theme.mono; // 5.0
     return this.mono ? this.theme.mono : this.theme.dirs[a.dir];
   }
 
@@ -1601,7 +1688,7 @@ export class BoardView {
     const solid = !!this.clay?.ready; // 2.1: the arrows have a canvas of their own
     for (const a of board.arrows) {
       if (solid) break;
-      if (!a || bumping.has(a.id) || !this.atRest(a, struck, looked, now)) continue;
+      if (!a || bumping.has(a.id) || !this.inside(a.id) || !this.atRest(a, struck, looked, now)) continue;
       rest.push(a);
       this.resting.add(a.id);
       sign += (board.isHidden(a.id) ? 'h' : '.') + a.id;
@@ -1623,7 +1710,7 @@ export class BoardView {
       this.plate();
       if (this.paint) this.paint.still(g, this.sx(0), this.sy(0), cs, this.theme, now);
       else this.drawDots();
-      for (const a of rest) this.playArrow(a, this.colorOf(a), 1, 0, undefined, now, null);
+      for (const a of rest) this.playArrow(a, this.colorOf(a), 1, a.id === this.golden ? 0.5 : 0, a.id === this.golden ? GOLD_LIGHT : undefined, now, null);
     }
     this.ctx = screen;
   }
@@ -1644,11 +1731,19 @@ export class BoardView {
     ctx.fillStyle = this.theme.dot;
     const r = Math.max(1, this.cell * this.zoom * 0.05);
     ctx.beginPath();
+    const [x0, y0, x1, y1] = this.window;
+    const plain = r < 1.6; // 5.0: (thousands of dots on a big board: small squares are quicker, and look the same)
     for (const c of this.dots) {
-      const x = this.sx((c % w) + 0.5);
-      const y = this.sy(Math.floor(c / w) + 0.5);
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      const cx = (c % w) + 0.5;
+      const cy = Math.floor(c / w) + 0.5;
+      if (cx < x0 || cx > x1 || cy < y0 || cy > y1) continue;
+      const x = this.sx(cx);
+      const y = this.sy(cy);
+      if (plain) ctx.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
+      else {
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
     }
     ctx.fill();
   }
@@ -1763,9 +1858,22 @@ export class BoardView {
     const introOn = introAge < INTRO_SPREAD + INTRO_MS;
     let painting = false;
     if (this.unzoom) this.stepUnzoom(now);
+    if (this.way) {
+      const g = this.way;
+      const u = Math.min(1, (now - g.t0) / g.ms);
+      const k = u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+      // (the size changes evenly for the eye, and the place that is looked at moves evenly too)
+      this.zoom = g.from.z * (g.to.z / g.from.z) ** k;
+      const e = Math.abs(g.to.z - g.from.z) < 1e-6 ? k : (this.zoom - g.from.z) / (g.to.z - g.from.z);
+      this.panX = g.from.x + (g.to.x - g.from.x) * e;
+      this.panY = g.from.y + (g.to.y - g.from.y) * e;
+      if (u >= 1) this.way = null;
+    }
     // 2.1: once the board has arrived and stays in place, only what moves is drawn here (see drawStill).
     const place = `${this.vw},${this.vh},${this.cell},${this.zoom},${this.panX},${this.panY}`;
+    this.window = this.zoomed ? [this.bx(0), this.by(0), this.bx(this.vw), this.by(this.vh)] : [-9, -9, lvl.w + 9, lvl.h + 9]; // 5.0
     const layered = !!this.under && !introOn && place === this.lastPlace && shAge >= SHAKE_MS && slU >= 1 && !(this.paint && this.paint.busy(now));
+    if (place !== this.lastPlace) this.onSeen();
     this.lastPlace = place;
     if (this.paint && !clay) this.paint.cushion = null;
     else if (this.paint && clay && !this.paint.cushion) this.paint.cushion = () => {};
@@ -1829,7 +1937,7 @@ export class BoardView {
     const maxD = Math.hypot(cx, cy) || 1;
     if (layered && this.under) this.drawStill(this.under, board, bumping, struck, looked, now); // 2.1
     for (const a of board.arrows) {
-      if (!a || bumping.has(a.id)) continue;
+      if (!a || bumping.has(a.id) || !this.inside(a.id)) continue;
       if (layered && this.resting.has(a.id)) {
         this.alphas[a.id] = 1;
         continue;
@@ -1854,6 +1962,10 @@ export class BoardView {
       const color = struck.has(a.id) ? this.theme.danger : this.colorOf(a);
       let glow = a.id === this.hintId ? 0.4 + 0.6 * pulse : 0;
       let glowColor: string | undefined = this.paint ? DOUBT_GLOW : undefined; // 2.1: gold shows better on the tiles
+      if (a.id === this.golden) {
+        glow = Math.max(glow, 0.5);
+        glowColor = GOLD_LIGHT;
+      }
       if (looked && a.id === looked.id) glow = Math.max(glow, 0.75);
       // 2.0.1 DYNAMIC: a doubtful touch (both arrows glow) and a padlock that just opened.
       if (this.doubts && this.doubts.ids.indexOf(a.id) >= 0 && now - this.doubts.t0 < DOUBT_MS) {
@@ -1877,7 +1989,7 @@ export class BoardView {
       this.playArrow(a, color, alpha, glow, glowColor, now, looked); // 2.0 PLAY
       if (clay) clay.lift = 0;
     }
-    for (const a of board.arrows) if (a && !bumping.has(a.id)) this.marks(a, now); // 2.0 PLAY
+    if (lvl.special) for (const a of board.arrows) if (a && !bumping.has(a.id) && this.inside(a.id)) this.marks(a, now); // 2.0 PLAY
     if (looked && probe) this.path(looked, probe.free, probe.steps, now);
     if (this.pointer && !introOn) this.point(now); // 2.1
 
@@ -2028,6 +2140,7 @@ export class BoardView {
     if (wasFlying && (!this.exits.length || (this.brisk && !board.remaining && this.exits.every((e) => e.rippled)))) this.onSettled();
     return (
       painting || // 2.1
+      this.way !== null || // 5.0
       this.exits.length > 0 ||
       this.bumps.length > 0 ||
       this.ripples.length > 0 ||
