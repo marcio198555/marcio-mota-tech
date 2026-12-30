@@ -261,7 +261,7 @@ def sender(browser):
     p.wait_for_selector('#a-card.first')
     # 4.0.1 (second round): the card is a gift at the top of the home screen, opposite the gear (as a wide card under
     # « Play » it asked for as much attention as the game). At the turn of the year it has a gold ring.
-    gift = p.evaluate("(() => { const r = (s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }; const g = document.querySelector('#a-card'); return { gift: r('#a-card'), gear: r('#a-settings'), play: r('#a-play'), wide: innerWidth, ring: getComputedStyle(g).boxShadow !== 'none', label: g.getAttribute('aria-label') || '', inRow: !!g.closest('.home-actions') }; })()")
+    gift = p.evaluate("(() => { const r = (s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }; const g = document.querySelector('#a-card'); return { gift: r('#a-card'), gear: r('#a-settings'), play: r('#a-play'), wide: innerWidth, ring: /0px 0px 0px 2.5px/.test(getComputedStyle(g).boxShadow), label: g.getAttribute('aria-label') || '', inRow: !!g.closest('.home-actions') }; })()")
     check(not gift['inRow'] and gift['gift'][3] <= gift['play'][1] and gift['gift'][0] < gift['wide'] / 2 < gift['gear'][0] and abs(gift['gift'][1] - gift['gear'][1]) <= 2 and gift['ring'] and len(gift['label']) > 8,
           'the last days of the year: the card is a gift with a gold ring at the top of the home screen, opposite the gear', gift)
     p.tap('#a-card')
@@ -312,7 +312,7 @@ def sender(browser):
     f = Phone(browser, when='2027-03-05T10:00:00', lang='en-GB')
     p = f.open('/play/?debug&live')
     p.evaluate('__g.setSave({ level: 12, born: 30, wins: 11 })')
-    spring = p.evaluate("(() => { const g = document.querySelector('#a-card'); return { there: !!g, first: g.classList.contains('first'), ring: getComputedStyle(g).boxShadow !== 'none' }; })()")
+    spring = p.evaluate("(() => { const g = document.querySelector('#a-card'); return { there: !!g, first: g.classList.contains('first'), ring: /0px 0px 0px 2.5px/.test(getComputedStyle(g).boxShadow) }; })()")  # 5.0: the corner buttons have a shade; the ring is the gold line
     check(spring == {'there': True, 'first': False, 'ring': False}, 'in spring the gift is there too, without its ring', spring)
     p.tap('#a-card')
     check(p.locator('#c-occ [data-o=newyear]').count() == 0, 'no New Year in spring')
