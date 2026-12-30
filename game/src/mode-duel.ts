@@ -37,7 +37,7 @@ export interface DuelDeps {
 }
 
 /** Toys everybody has from the start. */
-const FIRST: readonly string[] = ['heart', 'catface', 'dogface', 'teddy', 'bee', 'whale'];
+const FIRST: readonly string[] = ['fox', 'heart', 'catface', 'dogface', 'teddy', 'bee', 'whale'];
 
 /** The toys that can play for the player: the first ones, those he has found, and the opponents he has beaten. */
 export function ownToys(s: Save): string[] {
@@ -50,6 +50,11 @@ export function ownToys(s: Save): string[] {
   const eggs = Math.min(80, (s.d3?.family?.level ?? 1) - 1);
   for (let n = 1; n <= eggs; n++) out.add(level3('family', n).key);
   return [...out].filter((k) => TOYS.includes(k));
+}
+
+/** The toy that stands for the player: the one he has chosen, else Fletch, the hero of the game. */
+export function heroOf(s: Save): string {
+  return ownToys(s).includes(s.duel.toy) ? s.duel.toy : 'fox';
 }
 
 /** Pairs of lands for the two halves of a phone. */
@@ -103,8 +108,7 @@ export class DuelMode {
   }
 
   private get toy(): string {
-    const own = ownToys(this.d.store.data);
-    return own.includes(this.save.toy) ? this.save.toy : own[0];
+    return heroOf(this.d.store.data);
   }
 
   private look(): ArenaHost {

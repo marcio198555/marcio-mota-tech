@@ -244,19 +244,13 @@ export class Web {
   }
 
   private home(el: HTMLElement): void {
-    const box = el.querySelector('.home');
+    const box = el.querySelector('.h5');
     if (!box) return;
     if (this.device === 'android' && !box.querySelector('.w-app')) {
-      const link = (place: string) => `<a class="w-app${place}"${BESIDE} href="${this.appHref()}" aria-label="${esc(t('links.app.btn'))}">${ICONS.get}<span>${esc(t('links.app.btn'))}</span></a>`;
-      const brand = box.querySelector('.brand');
-      if (brand && box.querySelector('.home-gift')) {
-        // 4.0: the corner belongs to the gift (it lay on the button). The way to the app stands under the title; on a phone
-        // too low for it, its icon has the corner and the gift waits (css/web.css, ui.ts fitHome).
-        box.classList.add('has-app');
-        box.insertAdjacentHTML('afterbegin', link(' corner'));
-        brand.insertAdjacentHTML('beforeend', link(' under'));
-        this.h.refit();
-      } else box.insertAdjacentHTML('afterbegin', link(' lone')); // the plain home: its title is wide, so the icon alone
+      // 5.0: the way to the app stands under the title, in both styles, on every phone
+      box.classList.add('has-app');
+      box.querySelector('.h5-brand')?.insertAdjacentHTML('beforeend', `<a class="w-app"${BESIDE} href="${this.appHref()}">${ICONS.get}<span>${esc(t('links.app.btn'))}</span></a>`);
+      this.h.refit();
     }
     if (this.device === 'ios') this.iosHome(box);
   }

@@ -185,9 +185,9 @@ export const CUP: readonly Rival[] = [
   { key: 'octopus', name: 'Octa', pace: 1330, slip: 0.04, burst: 2, land: 'reef' },
   { key: 'owl', name: 'Hulda', pace: 1230, slip: 0, land: 'aurora' },
   { key: 'unicorn', name: 'Stella', pace: 1130, slip: 0.03, land: 'rainbow' },
-  { key: 'lion', name: 'Rufus', pace: 1030, slip: 0.04, land: 'desert' },
+  { key: 'crab', name: 'Pinza', pace: 1030, slip: 0.04, land: 'desert' },
   { key: 'robot', name: 'Pixo', pace: 930, slip: 0, land: 'neon' },
-  { key: 'fox', name: 'Fletch', pace: 830, slip: 0.03, land: 'autumn' },
+  { key: 'lion', name: 'Rufus', pace: 830, slip: 0.03, land: 'autumn' }, // the king keeps the cup; Fletch, the fox, plays for you
 ];
 
 /** The guest of the month: somebody new to beat every month, without an update of the game. January first. */

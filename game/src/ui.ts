@@ -7,7 +7,9 @@ import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
 import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
 import { drawThumbs } from './album-ui'; // 2.1
+import { liveBoard } from './fletch-svg'; // 5.0
 import { homeHtml } from './home-ui'; // 2.1
+import { PURE_DIRS } from './pure-look';
 import type { HomeInfo } from './home-ui'; // 2.1
 
 export type Screen = 'home' | 'game' | 'levels' | 'daily' | 'settings' | 'stats' | 'album' | 'card'; // 3.0: card; // 2.0.1 PROGRESS: stats; 2.1: album
@@ -49,6 +51,8 @@ export interface Handlers {
   openStats(): void; // 2.0.1 PROGRESS
   openRush(): void;
   openIsle(): void; // 5.0
+  /** 5.0: his toy on the home screen was touched. */
+  hero(): void;
   openDuel(): void; // 5.0 // 2.0.1 DYNAMIC:
   openAlbum(): void; // 2.1
   openCards(): void; // 3.0
@@ -88,6 +92,16 @@ const esc = (s: string): string =>
 
 /** 2.1: how long the name of a new world stays. */
 export const ARRIVE_MS = 1700;
+
+/** 5.0: words that are wider than their place get smaller letters (down to 10.5 px); what is still too long ends in dots. */
+export function fitWords(root: ParentNode, sel: string): void {
+  root.querySelectorAll<HTMLElement>(sel).forEach((e) => {
+    e.style.fontSize = '';
+    if (e.scrollWidth <= e.clientWidth || !e.clientWidth) return;
+    const now = parseFloat(getComputedStyle(e).fontSize);
+    e.style.fontSize = `${Math.max(10.5, Math.floor(((now * e.clientWidth) / e.scrollWidth) * 10 - 1) / 10)}px`;
+  });
+}
 
 export class UI {
   readonly canvas: HTMLCanvasElement;
@@ -189,17 +203,6 @@ export class UI {
       const bottom = low ? H - low.top : 0;
       return { top, bottom, roomy: H - top - bottom > 112 };
     }
-    if (this.screen === 'home') {
-      // The demo board sits in the gap between the title and the buttons.
-      const brand = this.root.querySelector('.brand');
-      const actions = this.root.querySelector('.home-actions');
-      if (brand && actions) {
-        // 2.1: the board keeps its own margin; a small picture is fine too, and a big one keeps air on both sides
-        const top = brand.getBoundingClientRect().bottom - 2;
-        const bottom = this.root.clientHeight - actions.getBoundingClientRect().top - 2;
-        if (this.root.clientHeight - top - bottom > 112) return { top, bottom, roomy: true, side: Math.round(this.root.clientWidth * 0.11) };
-      }
-    }
     return { top: 0, bottom: 0, roomy: false };
   }
 
@@ -214,12 +217,21 @@ export class UI {
   /** 2.1: the home screen lives in home-ui.ts; the buttons shown depend on the player's level. */
   renderHome(info: HomeInfo): void {
     const el = $(this.root, '#scr-home');
-    el.innerHTML = homeHtml(info);
+    el.querySelector('.h5')?.remove(); // 5.0: (the living toy beside it stays: home-toy.ts)
+    el.insertAdjacentHTML('afterbegin', homeHtml(info));
     drawThumbs(el);
     const bind = (sel: string, run: () => void) => el.querySelector(sel)?.addEventListener('click', run);
     bind('#a-play', () => this.h.play());
     bind('#a-duel', () => this.h.openDuel()); // 5.0
     bind('#a-isle', () => this.h.openIsle());
+    const hero = el.querySelector<HTMLElement>('#a-hero');
+    hero?.addEventListener('click', () => {
+      hero.classList.remove('hop');
+      void hero.offsetWidth;
+      hero.classList.add('hop');
+      this.h.hero();
+    });
+    if (info.save.settings.style === 'pure') el.querySelector('.h5-stage')?.append(liveBoard(PURE_DIRS, document.documentElement.dataset.calm === '1'));
     bind('#a-daily', () => this.h.openDaily());
     bind('#a-pictures', () => this.h.openAlbum());
     bind('#a-card', () => this.h.openCards()); // 3.0
@@ -240,33 +252,27 @@ export class UI {
   }
 
   /**
-   * 4.0: the home screen has three more rows than before (view, style, how hard). Where it is higher than the screen (a
-   * small phone, a phone on its side, larger letters, a language with longer words) it is made lower step by step, and
-   * only as far as this phone needs it: see `.fit1` to `.fit5` in css/box.css. Measured on the phone itself, so no
-   * list of screen sizes has to be right.
+   * 5.0: the toy on the home screen needs its place, and nothing may lie below the edge of the screen. Where the phone is
+   * low (or lies on its side, or has larger letters) the sheet gets lower step by step, `.fit1` to `.fit4` in
+   * css/zz5.css, and only as far as this phone needs it: measured on the phone itself. Then long words get smaller letters.
    */
   private fitHome(): void {
-    const home = this.root.querySelector('#scr-home .home') as HTMLElement | null;
-    const cards = home?.querySelector('.home-actions') as HTMLElement | null;
-    if (!home || !cards || !home.clientHeight) return;
-    // Where the cards end, as they are laid out. (Not `scrollHeight`: while the cards pop in, they are drawn a little
-    // lower than they lie, and that would count as "too high" although everything fits.)
-    const tooHigh = (): boolean => {
-      const top = cards.offsetParent === home ? 0 : home.offsetTop;
-      const under = parseFloat(getComputedStyle(home).paddingBottom) || 0;
-      return cards.offsetTop - top + cards.offsetHeight + under > home.clientHeight + 1;
-    };
-    const steps = ['fit1', 'fit2', 'fit3', 'fit4', 'fit5'];
+    const home = this.root.querySelector('#scr-home .h5') as HTMLElement | null;
+    const stage = home?.querySelector('.h5-stage') as HTMLElement | null;
+    const sheet = home?.querySelector('.h5-sheet') as HTMLElement | null;
+    if (!home || !stage || !sheet || !home.clientHeight) return;
+    const steps = ['fit1', 'fit2', 'fit3', 'fit4'];
     home.classList.remove(...steps);
     for (const step of steps) {
-      if (!tooHigh()) break;
+      if (stage.clientHeight >= 138 && home.scrollHeight <= home.clientHeight + 1 && sheet.scrollHeight <= sheet.clientHeight + 1) break;
       home.classList.add(step);
     }
+    fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span');
   }
 
   /** 3.0: the land of the world is a stage above the cards: its figure stands right on top of them (css/journey.css). */
   placeLand(): void {
-    const cards = this.root.querySelector('#scr-home .home-actions') as HTMLElement | null;
+    const cards = this.root.querySelector('#scr-home .h5-sheet') as HTMLElement | null;
     const H = this.root.clientHeight;
     if (!cards || !H || this.screen !== 'home') return;
     this.fitHome(); // 4.0: first as low as the phone needs it, then the land on top of it
@@ -590,6 +596,10 @@ export class UI {
   arrived(): void {
     window.clearTimeout(this.arriveTimer);
     $(this.root, '#arrive').className = 'arrive';
+  }
+
+  get homeEl(): HTMLElement {
+    return $(this.root, '#scr-home');
   }
 
   get backdropEl(): HTMLElement {

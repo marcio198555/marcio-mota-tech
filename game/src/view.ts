@@ -13,7 +13,7 @@ import { NEAR_PX, UNSURE_PX, chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair t
 import type { TapCandidate, TapChoice } from './taps'; // 2.0.1 DYNAMIC:
 import { PicturePaint } from './picture-paint'; // 2.1
 import { picture, vivid } from './pictures'; // 2.1; 3.0: vivid
-import { tones } from './relief'; // 2.1
+import { paler, tones } from './relief'; // 2.1
 
 export interface Theme {
   dirs: readonly [string, string, string, string];
@@ -179,6 +179,8 @@ function heightOf(age: number, u: number): number {
 function reducedMotion(): boolean {
   return calm();
 }
+/** 5.0: half the width of the feathers at the tail of an arrow, in cells. */
+const FEATHER = 0.285;
 const MAX_CELL = 58;
 const TINY_CELL = 72; // 4.0.2
 const MAX_ZOOM = 3.5;
@@ -1382,6 +1384,26 @@ export class BoardView {
     const tailY = nodeY(i0) + (nodeY(i0 + 1) - nodeY(i0)) * f0;
     const endX = nodeX(i1) + (nodeX(i1 + 1) - nodeX(i1)) * f1;
     const endY = nodeY(i1) + (nodeY(i1 + 1) - nodeY(i1)) * f1;
+    // 5.0: which way the feathers at its tail point; in a corner they swing round
+    let ux = nodeX(i0 + 1) - nodeX(i0);
+    let uy = nodeY(i0 + 1) - nodeY(i0);
+    const swing = f0 > 0.6 ? 1 : f0 < 0.4 && i0 > 0 ? -1 : 0;
+    if (swing) {
+      const vx = nodeX(i0 + 1 + swing) - nodeX(i0 + swing);
+      const vy = nodeY(i0 + 1 + swing) - nodeY(i0 + swing);
+      if (vx !== ux || vy !== uy) {
+        const k = swing > 0 ? (f0 - 0.6) / 0.8 : 0.5 - f0 / 0.8;
+        ux = ux * (1 - k) + vx * k;
+        uy = uy * (1 - k) + vy * k;
+        const l = Math.hypot(ux, uy) || 1;
+        ux /= l;
+        uy /= l;
+      }
+    }
+    // the shaft begins a little inside them, so that their notch can be seen
+    const quill = n > 1 ? 0.15 : 0;
+    const footX = tailX + ux * quill;
+    const footY = tailY + uy * quill;
 
     if (this.clay?.ready) {
       const k = this.clayDpr();
@@ -1392,11 +1414,11 @@ export class BoardView {
       const gc = glowColor ?? this.theme.hint;
       const g = glow > 0 ? 0.35 + 0.6 * glow : 0;
       const add = (ax: number, ay: number, bx: number, by: number, rr: number, head: boolean) => (this.clay as ClayArrows).piece(px(ax), py(ay), px(bx), py(by), rr, head, color, alpha, g, gc);
-      let ax = tailX;
-      let ay = tailY;
-      let bx = tailX;
-      let by = tailY;
-      add(ax, ay, ax, ay, r * 1.42, false); // the round tail
+      let ax = footX;
+      let ay = footY;
+      let bx = footX;
+      let by = footY;
+      (this.clay as ClayArrows).feathers(px(tailX), py(tailY), ux, uy, cs * FEATHER * k, color, alpha, g, gc);
       // One piece per straight run.
       const to = (x: number, y: number) => {
         if (x === bx && y === by) return;
@@ -1409,7 +1431,8 @@ export class BoardView {
         bx = x;
         by = y;
       };
-      for (let i = i0 + 1; i <= i1; i++) to(nodeX(i), nodeY(i));
+      const from = f0 > 1 - quill ? i0 + 2 : i0 + 1; // (its foot is already round the corner)
+      for (let i = from; i <= i1; i++) to(nodeX(i), nodeY(i));
       to(endX, endY);
       add(ax, ay, bx, by, r, false);
       if (!bare) add(endX - dx * 0.19, endY - dy * 0.19, endX + dx * 0.48, endY + dy * 0.48, cs * 0.37 * k, true);
@@ -1425,8 +1448,18 @@ export class BoardView {
     const body = new Path2D();
     const TX = this.sx(tailX);
     const TY = this.sy(tailY);
-    body.moveTo(TX, TY);
-    for (let i = i0 + 1; i <= i1; i++) body.lineTo(this.sx(nodeX(i)), this.sy(nodeY(i)));
+    body.moveTo(this.sx(footX), this.sy(footY));
+    for (let i = f0 > 1 - quill ? i0 + 2 : i0 + 1; i <= i1; i++) body.lineTo(this.sx(nodeX(i)), this.sy(nodeY(i)));
+    // 5.0: the feathers
+    const vane = new Path2D();
+    const fw = cs * FEATHER * 0.86;
+    [[0, 1.02], [1, 0.1], [1, -1.22], [0, -0.3], [-1, -1.22], [-1, 0.1]].forEach(([a, b], i) => {
+      const x = TX + (-uy * a + ux * b) * fw;
+      const y = TY + (ux * a + uy * b) * fw;
+      if (i) vane.lineTo(x, y);
+      else vane.moveTo(x, y);
+    });
+    vane.closePath();
     body.lineTo(this.sx(endX), this.sy(endY));
     const head = (grow: number) => {
       const tipX = this.sx(endX + dx * 0.42);
@@ -1444,16 +1477,16 @@ export class BoardView {
     const tip = bare ? null : head(0);
     const round = Math.max(1, cs * 0.1);
     /** The whole arrow in one colour, moved by (ox, oy), a little thinner or not. */
-    const coat = (tone: string, ox: number, oy: number, thin: number) => {
+    const coat = (tone: string, ox: number, oy: number, thin: number, pale?: string) => {
       ctx.translate(ox, oy);
+      ctx.strokeStyle = ctx.fillStyle = pale ?? tone;
+      ctx.lineWidth = Math.max(0.5, fw * 0.3 - lw * (1 - thin));
+      ctx.fill(vane);
+      ctx.stroke(vane);
       ctx.strokeStyle = tone;
       ctx.fillStyle = tone;
       ctx.lineWidth = lw * thin;
       ctx.stroke(body);
-      // The tail ends in a small bead, so both ends are easy to tell apart.
-      ctx.beginPath();
-      ctx.arc(TX, TY, lw * 0.8 * thin, 0, Math.PI * 2);
-      ctx.fill();
       if (tip) {
         ctx.lineWidth = Math.max(0.5, round - lw * (1 - thin));
         ctx.fill(tip);
@@ -1475,13 +1508,13 @@ export class BoardView {
     }
 
     if (bare || lw < 3) {
-      coat(color, 0, 0, 1);
+      coat(color, 0, 0, 1, paler(color));
       ctx.globalAlpha = 1;
       return;
     }
     const tone = tones(color);
     coat(tone.deep, 0, lw * 0.05, 1);
-    coat(color, 0, -lw * 0.05, 0.84);
+    coat(color, 0, -lw * 0.05, 0.84, paler(color));
     // The shine, on the side of the lamp (top left): a wide soft light, then a thin bright one.
     ctx.strokeStyle = tone.shine;
     ctx.globalAlpha = alpha * 0.26;

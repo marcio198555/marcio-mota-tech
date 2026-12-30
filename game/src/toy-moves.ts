@@ -63,6 +63,8 @@ export class Life {
   awake = 1;
   /** It floats so high above the floor (the wake-up). */
   hover = 0;
+  /** 5.0: the angle at which it stands when it is left alone (radians). */
+  home = 0;
   /** No eyes yet. */
   blind = false;
   /** Asleep and still: nothing needs to be drawn. */
@@ -388,10 +390,10 @@ export class Life {
         if (this.wound > 20 && !calm()) this.dizzy = 1.5;
         this.wound = 0;
         this.rest += DT;
-        const back = wrap(this.yaw);
+        const back = wrap(this.yaw - this.home);
         if (this.rest > 1.9 && Math.abs(back) > 0.02 && !this.busy) {
           if (Math.abs(back) > 0.5 && !calm()) this.hop(0.16 + 0.05 * Math.abs(back), -back / TAU);
-          else this.yaw = back * Math.exp(-6 * DT);
+          else this.yaw = this.home + back * Math.exp(-6 * DT);
         }
       }
     } else this.kick(0, 0.06);

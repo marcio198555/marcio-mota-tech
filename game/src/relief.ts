@@ -28,3 +28,12 @@ export function tones(color: string): Tones {
   }
   return t;
 }
+
+const pales = new Map<string, string>();
+
+/** 5.0: the colour of the feathers of an arrow: a good deal paler than itself. */
+export function paler(color: string): string {
+  let c = pales.get(color);
+  if (!c) pales.set(color, (c = mix(rgb(color), [255, 255, 255], 0.46)));
+  return c;
+}

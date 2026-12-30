@@ -28,6 +28,8 @@ const TAP_MS = 380;
 const STAGES = ['#6A57E6', '#F0689F', '#EE9B32', '#2F9FE0', '#2FB287', '#8A6BF0'];
 
 let shared: ToyStage | null = null;
+/** 5.0: whose show it is right now. */
+let onStage: ToyShow | null = null;
 let refused = false;
 /** Tests and films (?debug): any graphics chip will do, and the canvas can be read. */
 let keep = false;
@@ -174,6 +176,8 @@ export class ToyShow {
   onBack: () => void = () => {};
   /** Called now and then while all toys sleep and nothing is drawn. */
   onNap: () => void = () => {};
+  /** 5.0: another show needs the stage (there is only one): this one must go. */
+  onStolen: () => void = () => {};
   /** A touch while the finger may not play yet. */
   onTap: () => void = () => {};
   /** The finger may play with the toys. */
@@ -199,6 +203,8 @@ export class ToyShow {
     stage: ToyStage,
   ) {
     this.stage = stage;
+    onStage?.onStolen();
+    onStage = this;
     const c = stage.canvas;
     host.append(c);
     this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : modest() ? Math.min(2, sharpest) : sharpest);
@@ -482,6 +488,7 @@ export class ToyShow {
     if (this.gone) return;
     this.stop();
     this.gone = true;
+    if (onStage === this) onStage = null;
     for (const f of this.undo) f();
     for (const t of [...this.props, ...this.toys]) this.stage.free(t.mesh);
     this.toys.length = this.props.length = 0;

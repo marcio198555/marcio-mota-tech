@@ -6,7 +6,7 @@ import { FROM_ALL } from './home-ui';
 import { PURE_TUNE } from './pure-tune';
 import { flatten } from './deep';
 import { Mode3 } from './mode3';
-import { DUEL_FROM, DuelMode, ownToys } from './mode-duel'; // 5.0
+import { DUEL_FROM, DuelMode, heroOf, ownToys } from './mode-duel'; // 5.0
 import { raceInUrl } from './duel'; // 5.0
 import { decodeIsle, isleInUrl } from './isle-code'; // 5.0
 import { IslandMode } from './mode-island'; // 5.0
@@ -20,6 +20,8 @@ import { dayIndex, makeDaily, makeLevel } from './levels';
 import { BoardView, THEMES } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
+import { signStyle } from './signs'; // 5.0
+import { HomeToy } from './home-toy'; // 5.0
 import { toyDemo } from './toy-demo'; // 3.0
 import { islandDemo } from './island-demo'; // 5.0
 import { landDemo } from './land-demo'; // 4.0
@@ -181,6 +183,7 @@ class Game {
   /** 4.0: the game in 3D, and the page where the player chooses his style and view. */
   private mode3!: Mode3;
   private duel!: DuelMode; // 5.0
+  private homeToy!: HomeToy; // 5.0
   private isle!: IslandMode; // 5.0
   /** 5.0: the colours of the arrows, as the board has them. */
   private inks: { theme: Theme; mono: boolean } = { theme: THEMES.dark, mono: false };
@@ -260,6 +263,7 @@ class Game {
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
       openDuel: () => this.click(() => this.openDuel()), // 5.0
       openIsle: () => this.click(() => this.openIsle()),
+      hero: () => this.homeToy.touch(),
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
       openCards: () => this.click(() => this.cards.make()), // 3.0
       home: () => this.click(() => this.leave()), // 2.0.1 DYNAMIC: Blitz asks first
@@ -434,6 +438,7 @@ class Game {
       },
     });
     // 5.0: the duel
+    this.homeToy = new HomeToy(this.sfx, () => this.native.haptic('tap')); // 5.0
     this.duel = new DuelMode({
       host: root,
       store: this.store,
@@ -651,6 +656,7 @@ class Game {
   /** World backdrop behind the board, snow on home and map: the right layers for the screen shown. */
   private screenFx(): void {
     const scr = this.ui.current;
+    if (scr !== 'home') this.homeToy.leave(); // 5.0
     const pure = this.pure();
     const mode = this.cards.atNight || pure ? 'dark' : this.store.data.settings.theme; // 3.0: a New Year card
     if (document.documentElement.dataset.theme !== mode) this.applySettings();
@@ -764,6 +770,7 @@ class Game {
     if (this.ui.current !== 'home') return;
     this.newMissionDay();
     this.ui.renderHome(this.homeInfo());
+    this.homeDemo(); // 5.0
   }
 
   private openMissions(): void {
@@ -1155,6 +1162,7 @@ class Game {
     setLanguage(s.lang === 'auto' ? detectLanguage() : s.lang);
     document.documentElement.dataset.theme = s.theme;
     document.documentElement.dataset.style = s.style ?? 'family'; // 4.0
+    signStyle(s.style === 'pure'); // 5.0
     this.sfx.music.enabled = s.sound && s.music !== false;
     if (!this.sfx.music.enabled) this.sfx.music.stop();
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -1247,10 +1255,11 @@ class Game {
     if (this.started && this.choiceDue()) this.askStyle(); // 4.0.1
   }
 
-  /** 3.0: the land of the world with its figure stands above the cards (ui.ts placeLand), so no board plays there any more. */
+  /** 3.0: the land of the world stands above the cards (ui.ts placeLand). 5.0: and the player's toy in it (home-toy.ts). */
   private homeDemo(): void {
     this.view.setDim(0);
     this.pics.demo.stop();
+    this.homeToy.come(this.ui.homeEl, heroOf(this.store.data), themeOf(worldOf(this.store.data.level)).id, this.store.data.settings.theme !== 'light');
   }
 
   private stopAttract(): void {

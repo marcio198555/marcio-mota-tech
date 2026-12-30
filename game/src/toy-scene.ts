@@ -49,6 +49,34 @@ function tinted(like: V3, c: V3, k: number): V3 {
   return [0, 1, 2].map((i) => like[i] + (Math.min(1.25, c[i] * s) - like[i]) * k) as V3;
 }
 
+/** The colours of its sky and of its ground, as the light on a toy that stands in it. */
+function lightOf(img: HTMLImageElement, night: boolean): Look {
+  const top = average(img, 0, 0.5);
+  const low = average(img, 0.5, 0.74);
+  const ground = average(img, 0.78, 1);
+  const k = night ? 0.88 : 1;
+  return {
+    lamps: STUDIO.lamps.map((l, i) => ({ ...l, watts: l.watts * k, color: i === 1 ? tinted(l.color, low, 0.6) : i === 2 && night ? tinted(l.color, top, 0.35) : l.color })),
+    skyTop: tinted(STUDIO.skyTop, top, 0.7),
+    skyLow: tinted(STUDIO.skyLow, low, 0.7),
+    sky: night ? 0.82 : 1,
+    floor: ground.map((v) => Math.min(0.85, Math.max(0.02, v / 1.3))) as V3,
+    wall: 60,
+  };
+}
+
+/** 5.0: only the light of a landscape (its small picture is enough); null: the light of the studio. */
+export async function sceneLight(url: string, night: boolean): Promise<Look | null> {
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return lightOf(img, night);
+  } catch {
+    return null;
+  }
+}
+
 /** Loads a landscape and makes ready what the stage needs of it; null when it cannot be read (then the toy stands in its studio). */
 export async function loadScene(url: string, night: boolean): Promise<Scene | null> {
   try {
@@ -67,18 +95,7 @@ export async function loadScene(url: string, night: boolean): Promise<Scene | nu
       s.drawImage(img, 0, STRIP * img.naturalHeight, img.naturalWidth, (1 - STRIP) * img.naturalHeight, 0, 0, w, h);
       strip = c;
     }
-    const top = average(img, 0, 0.5);
-    const low = average(img, 0.5, 0.74);
-    const ground = average(img, 0.78, 1);
-    const k = night ? 0.88 : 1;
-    const look: Look = {
-      lamps: STUDIO.lamps.map((l, i) => ({ ...l, watts: l.watts * k, color: i === 1 ? tinted(l.color, low, 0.6) : i === 2 && night ? tinted(l.color, top, 0.35) : l.color })),
-      skyTop: tinted(STUDIO.skyTop, top, 0.7),
-      skyLow: tinted(STUDIO.skyLow, low, 0.7),
-      sky: night ? 0.82 : 1,
-      floor: ground.map((v) => Math.min(0.85, Math.max(0.02, v / 1.3))) as V3,
-      wall: 60,
-    };
+    const look = lightOf(img, night);
     const edge = average(img, 0.9, 1).map((v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)) as V3;
     return { url, soft, strip, look, ground: edge };
   } catch {

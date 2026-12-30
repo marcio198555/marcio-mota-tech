@@ -7,6 +7,9 @@
 // of one arrow do not add up), then the depth of every pixel (its distance to the outline: the innermost piece
 // wins, which joins the pieces without a seam), then the lit colour.
 //
+// 5.0: the tail of an arrow is fletched, like that of a real one (and like the name of the game): two swept feathers, a little
+// paler than the arrow. They point the way it flies, so both of its ends say where it wants to go.
+//
 // 3.0: every piece has a height. A piece above the board is drawn in true perspective, seen from above its middle: bigger
 // and farther out; its shadow stays below, slides away from the lamp, grows softer and paler. Arrows in flight come
 // last, so that their shadow also falls on the arrows they pass (raise()).
@@ -70,7 +73,7 @@ void main() {
   vec2 s = at + V.zw + off;
   gl_Position = vec4(s.x * V.x - 1.0, 1.0 - s.y * V.y, 0.0, 1.0);
   // nothing to draw: no glow on this piece; cushions have one shadow, not two
-  if ((P.x > 0.5 && P.x < 1.5 && glo.a <= 0.0) || (P.x < 0.5 && m.y > 1.5 && P.z < 0.05 * P.y * 4.0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  if ((P.x > 0.5 && P.x < 1.5 && glo.a <= 0.0) || (P.x < 0.5 && m.y > 1.5 && m.y < 2.5 && P.z < 0.05 * P.y * 4.0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
 const FRAG = `#version 300 es
@@ -95,6 +98,14 @@ float tri(vec2 p, vec2 q) {
 }
 // Distance to the outline of the piece (negative inside).
 float dist(vec2 p) {
+  if (mat.y > 2.5) { // 5.0: the feathers: a band bent back on both sides, seg from its lowest to its highest point
+    vec2 f = normalize(seg.zw - seg.xy);
+    float w = mat.x, g = w * 0.20;
+    vec2 e = p - seg.xy;
+    vec2 l = vec2(abs(dot(e, vec2(-f.y, f.x))), dot(e, f) - w * 1.25);
+    vec2 q = vec2(l.x - w + g, (abs(l.y + 0.92 * l.x - w * 0.36) - w * 0.66) * 0.736 + g);
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - g;
+  }
   if (mat.y > 1.5) { // a cushion
     vec2 c = abs(p - seg.xy) - (mat.x - mat.w);
     return length(max(c, 0.0)) + min(max(c.x, c.y), 0.0) - mat.w;
@@ -115,7 +126,7 @@ void main() {
   float sd = dist(at);
   if (P.x < 0.5 || P.x > 3.5) { // shadow (4, 5: of an arrow in flight: first where it is strongest, then its colour)
     float f = clamp(1.0 - (sd + R * 0.55) / (far.x + R * 0.55), 0.0, 1.0);
-    float a = D.a * mat.z * f * f * (3.0 - 2.0 * f) * (mat.y > 1.5 ? 0.6 : 1.0) * far.y;
+    float a = D.a * mat.z * f * f * (3.0 - 2.0 * f) * (mat.y > 1.5 && mat.y < 2.5 ? 0.6 : 1.0) * far.y;
     gl_FragDepth = a + far.z + (P.x > 4.5 ? 0.00003 : 0.0);
     o = vec4(D.rgb * a, a);
     return;
@@ -129,8 +140,8 @@ void main() {
   }
   float e = -sd;
   if (e < -0.6) discard;
-  bool tile = mat.y > 1.5; // cushions lie lower than arrows
-  gl_FragDepth = clamp((tile ? 0.1 : 0.5) + e * 0.003 + min(far.z * 1.5, 0.3) + (P.x > 2.5 ? 0.00003 : 0.0), 0.0, 1.0);
+  bool tile = mat.y > 1.5 && mat.y < 2.5; // cushions lie lower than arrows
+  gl_FragDepth = clamp((tile ? 0.1 : mat.y > 2.5 ? 0.3 : 0.5) + e * 0.003 + min(far.z * 1.5, 0.3) + (P.x > 2.5 ? 0.00003 : 0.0), 0.0, 1.0);
   if (P.x < 2.5) { o = vec4(0.0); return; }
   float t = clamp(1.0 - e / R, 0.0, 1.0);
   vec2 g = vec2(dist(at + vec2(0.75, 0.0)) - dist(at - vec2(0.75, 0.0)), dist(at + vec2(0.0, 0.75)) - dist(at - vec2(0.0, 0.75)));
@@ -155,6 +166,9 @@ void main() {
   float a = clamp(e + 0.5, 0.0, 1.0) * mat.z;
   o = vec4(pow(clamp(lit, 0.0, 1.0), vec3(0.4545)) * a, a);
 }`;
+
+/** 5.0: how much paler the feathers are than their arrow. */
+const PALE = 0.46;
 
 type RGBA = [number, number, number, number];
 const parsed = new Map<string, RGBA>();
@@ -453,6 +467,16 @@ export class ClayArrows {
     d[i + 13] = g[1];
     d[i + 14] = g[2];
     d[i + 15] = glow;
+  }
+
+  /** 5.0: the feathers at the tail of an arrow: the end of its shaft, the way it points (length 1), half their width, in device pixels. */
+  feathers(x: number, y: number, ux: number, uy: number, w: number, color: string, alpha: number, glow: number, glowColor: string): void {
+    if (this.n >= MAX) return;
+    const i = this.n * FLOATS;
+    this.piece(x - ux * w * 1.25, y - uy * w * 1.25, x + ux * w * 1.05, y + uy * w * 1.05, w, false, color, alpha, glow, glowColor);
+    const d = this.data;
+    d[i + 5] = 3;
+    for (let k = 8; k < 11; k++) d[i + k] += (1 - d[i + k]) * PALE;
   }
 
   /** Adds a cushion (a painted tile of a picture): its middle, half its side, the radius of its corners, all in device pixels. `white`: 0 to 1. */
