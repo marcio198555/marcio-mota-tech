@@ -1,3 +1,1 @@
-kp | python3 -u tools/e2e_keep.py > $OUT/e2e-keep.log 2>&1; grep -E "FAIL|passed" $OUT/e2e-keep.log | tail -20; timeout 600 python3 -u tools/e2e_kart.py way > $OUT/e2e-way.log 2>&1; grep -E "FAIL|passed" $OUT/e2e-way.log | tail
-md | timeout 1400 python3 -u tools/e2e_modes.py > $OUT/e2e-modes.log 2>&1 & timeout 1400 python3 -u tools/e2e_toys.py > $OUT/e2e-toys.log 2>&1; wait; grep -E "FAIL|passed|state|Error" $OUT/e2e-modes.log $OUT/e2e-toys.log | tail -40
-qs | timeout 600 python3 -u tools/qa.py de pl ar ja > $OUT/qa.txt 2>&1; tail -30 $OUT/qa.txt; python3 -u tools/e2e_show.py > $OUT/show.txt 2>&1; tail -15 $OUT/show.txt
+egg | timeout 900 python3 -u tools/probe_egg.py
