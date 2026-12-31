@@ -20,7 +20,7 @@ OVERFLOW = """() => {
   const vw = window.innerWidth, vh = window.innerHeight;
   const all = document.querySelectorAll('#app *');
   for (const el of all) {
-    if (el.id === 'board' || el.tagName === 'CANVAS' || el.tagName === 'svg' || el.closest('svg')) continue;
+    if (el.id === 'board' || el.tagName === 'CANVAS' || el.tagName === 'svg' || el.closest('svg, .screen.leave')) continue; // (a page that is on its way out)
     const own = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
     if (!own || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
     const st = getComputedStyle(el);
