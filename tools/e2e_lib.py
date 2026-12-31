@@ -69,7 +69,11 @@ class Phone:
     def tap(self, selector):
         """A real touch on the middle of an element (scrolled into view first)."""
         el = self.page.locator(selector).first
-        el.scroll_into_view_if_needed(timeout=10000)
+        el.wait_for(state='visible', timeout=20000)
+        try:
+            el.scroll_into_view_if_needed(timeout=3000)  # (waits until the element stands still)
+        except Exception:
+            el.evaluate('e => e.scrollIntoViewIfNeeded()')  # (a button that pulses never does: it is touched where it is)
         b = el.bounding_box()
         self.page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
 
