@@ -9,17 +9,31 @@ def lib():
     return ctypes.CDLL(so)
 PT, F = ctypes.c_void_p, ctypes.c_float; ptr = lambda a: a.ctypes.data_as(PT); f4 = lambda a: np.ascontiguousarray(a, 'f4'); nrm = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 hexlin = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]) ** 2.2
-# where the young stars are: direction, distance, power, how large their cave is; colours of the gas from near to far, their light on dust
-STARS = [((-.30, .40, -.92), 2.3, 1.00, .78, ('#7FE6FF', '#FF5FC0', '#5A2AD8', '#FFA8C4')),
-         ((-.62, .52, .70), 2.6, .80, .70, ('#FFE0A0', '#FF7A6A', '#8A2AB0', '#FFAE78')),
-         ((.86, .30, .44), 3.0, .62, .80, ('#A8F0FF', '#3FA8F0', '#3A38C8', '#A8C4FF')),
-         ((.20, -.78, .18), 2.2, .55, .74, ('#8AFFE8', '#2FB0D8', '#3A30B0', '#88D8F0')),
-         ((-.86, -.30, -.30), 2.9, .50, .70, ('#FFC8F0', '#C850E0', '#4A2AB0', '#E8A0E8'))]
-def paint(d, steps=72, seed=5, thick=13., power=.70):
+# where the young stars are: turn and height (degrees), distance, power, how large their cave is; colours of the gas from near to far, their light on dust. The road looks
+# east (turn -15 to 25), west (160 to 210), and once to -110 and 127: something great stands in each of these views, beside the planets, not behind them
+AT = lambda turn, up: (math.cos(math.radians(up)) * math.cos(math.radians(turn)), math.sin(math.radians(up)), math.cos(math.radians(up)) * math.sin(math.radians(turn)))
+STARS = [(AT(16, 27), 2.3, 1.10, .80, ('#6FE8FF', '#FF4FB8', '#2A3AE8', '#FFB47A')),
+         (AT(170, 25), 2.4, 1.00, .80, ('#FFE6A0', '#FF5A6A', '#5A2AD8', '#FF9A5A')),
+         (AT(-111, 24), 2.5, .95, .74, ('#C8FFE8', '#20C8E8', '#2A48E8', '#FFC890')),
+         (AT(127, 22), 2.5, .95, .76, ('#B8F0FF', '#F048C8', '#3A34E0', '#FF9AB8')),
+         (AT(-62, 46), 2.9, .70, .80, ('#9AD8FF', '#4A7CF8', '#4A2AC8', '#A8B8FF')),
+         (AT(66, 44), 2.9, .70, .78, ('#FFF0C0', '#FF9A5A', '#A02A9A', '#FFC08A')),
+         (AT(-150, 58), 3.0, .60, .80, ('#A8F0FF', '#8A5CF8', '#3A38D8', '#C0A8FF')),
+         (AT(40, -62), 2.3, .75, .80, ('#8AFFE8', '#2FB0E8', '#3A30C8', '#7CD8F8')),
+         (AT(-165, -44), 2.6, .70, .76, ('#FFC8F0', '#D050E8', '#4A2AC8', '#E898F0'))]
+def sparks(d, seed=3):
+    """The young stars themselves: some bright points in every cave, soft halos round them."""
+    r = np.random.RandomState(seed); o = np.zeros(d.shape)
+    for at, R, p, cave, cols in STARS:
+        at = nrm(at); x = nrm(np.cross(at, (0, 1, 0))); y = np.cross(x, at); w = cave / R
+        for i in range(16):
+            a, q = r.uniform(0, 6.28), abs(r.normal()) * .30 * w; c = nrm(at + (x * math.cos(a) + y * math.sin(a)) * q); l = np.arccos(np.clip(d @ c, -1, 1)); z = r.uniform(.35, 1) ** 2 * (2.2 if i < 3 else 1); k = (hexlin(cols[0]) + 2) / 3; o += (np.exp(-(l / .0030) ** 2) * 2.4 + np.exp(-l / .010) * .30)[..., None] * z * p * k
+    return o
+def paint(d, steps=72, seed=5, thick=13., power=.36):
     """d: directions (..., 3) -> their light."""
     C = lib(); C.nebula_seed(seed); s = f4([[*(nrm(d_) * r), p * power, c] for d_, r, p, c, _ in STARS]); C.nebula_stars(ptr(s), len(STARS), F(thick)); g = f4([np.concatenate([hexlin(c) for c in k]) for *_, k in STARS]); q = f4(d).reshape(-1, 3); o = np.empty((len(q), 4), 'f4')
-    C.nebula_look(ptr(q), len(q), steps, ptr(g), ptr(f4(hexlin('#4A40D0') * .15)), F(thick), ptr(o)); o = o.reshape(*d.shape[:-1], 4); y = d[..., 1:2]; back = hexlin('#0C0A34') * (1 - .5 * np.abs(y)) + hexlin('#2A1460') * np.exp(-(y / .35) ** 2) * .8
-    return o[..., :3] + back * o[..., 3:]
+    C.nebula_look(ptr(q), len(q), steps, ptr(g), ptr(f4(hexlin('#3A3CD8') * .13)), F(thick), ptr(o)); o = o.reshape(*d.shape[:-1], 4); y = d[..., 1:2]; back = hexlin('#080A2E') * (1 - .5 * np.abs(y)) + hexlin('#1C1258') * np.exp(-(y / .35) ** 2) * .6
+    return o[..., :3] + (back + sparks(np.asarray(d, float))) * (.25 + .75 * o[..., 3:])
 def whole(W):
     e, a = (.5 - (np.arange(W // 2) + .5) / (W // 2)) * math.pi, (np.arange(W) + .5) / W * 2 * math.pi - math.pi; e, a = np.meshgrid(e, a, indexing='ij'); return np.stack([np.cos(e) * np.cos(a), np.sin(e), np.cos(e) * np.sin(a)], -1)
 def make(out=OUT, W=3072, steps=120):

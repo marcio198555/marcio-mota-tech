@@ -15,11 +15,11 @@ static float noise3(float x, float y, float z) {
 }
 // (every layer turned a little, or the lattice shows)
 static float fbm(float x, float y, float z, int n) { float s = 0, a = .5f; for (int i = 0; i < n; i++) { s += a * noise3(x, y, z); float X = .80f * x + .60f * y, Y = -.60f * x + .80f * y, Z = z; x = X * 2.03f + 1.7f; float q = .86f * Y + .51f * Z; z = (-.51f * Y + .86f * Z) * 2.03f + 4.1f; y = q * 2.03f + 9.2f; a *= .5f; } return s / (1 - a * 2); }
-#define MAXS 6
+#define MAXS 10
 static int NS; static float C[MAXS][3], POW[MAXS], CAVE[MAXS];
-#define NT 192
-#define NP 384
-#define NR 96
+#define NT 80
+#define NP 160
+#define NR 64
 #define RMAX 4.2f
 static float *T3[MAXS];
 static float puffs(float x, float y, float z, int n) { float s = 0, a = .5f, w = 0; for (int i = 0; i < n; i++) { s += a * fabsf(2 * noise3(x, y, z) - 1); w += a; float X = .80f * x + .60f * y, Y = -.60f * x + .80f * y, Z = z; x = X * 2.07f + 1.7f; float q = .86f * Y + .51f * Z; z = (-.51f * Y + .86f * Z) * 2.07f + 4.1f; y = q * 2.07f + 9.2f; a *= .52f; } return s / w; }
@@ -37,10 +37,10 @@ static void den(const float *p, int fine, float *gas, float *dust) {
     float some = sm(.40f, .58f, noise3(a / r * 1.9f + 5 * q, b / r * 1.9f + 9, c / r * 1.9f)) * sm(.45f, -.25f, b / r), u = noise3(a / r * 4.2f + .45f * k + q * 7 + .8f * w1, b / r * 4.2f + .8f * w2, c / r * 4.2f + .8f * w0) + .3f * (w1 - w2);
     pil = mxf(pil, some * sm(.44f, .80f, u) * sm(.42f + 1.0f * (.80f - u), .80f + 1.0f * (.80f - u), k) * sm(3.0f, 1.6f, k) * sm(-1.3f, -.8f, back));
   }
-  float m = fbm(x * .95f + 40, y * .95f + 11, z * .95f, 3) - .615f + .19f * body - .34f * hole - .5f * open_ + .52f * pil; *dust = 0;
+  float m = fbm(x * .95f + 40, y * .95f + 11, z * .95f, 3) - .660f + .17f * body - .34f * hole - .5f * open_ + .52f * pil; *dust = 0;
   if (m > -.20f) { float q = m + .30f * (.36f - puffs(x * 2.6f, y * 2.6f + 5, z * 2.6f, fine ? 6 : 3)); *dust = sm(-.004f, fine ? .050f : .07f, q); }
   float f = fbm(x * 1.35f, y * 1.35f, z * 1.35f, fine ? 6 : 3), rid = 1 - fabsf(2 * fbm(x * 1.9f, y * 1.9f + 50, z * 1.9f, fine ? 6 : 3) - 1);
-  *gas = (.75f * sm(.44f, .78f, f + .10f * (rid - .75f)) * (.25f + 1.1f * sm(.62f, .99f, rid) * rid * rid) + .20f * mnf(core, 1.f)) * (1 - *dust);
+  *gas = (.80f * sm(.45f, .78f, f + .10f * (rid - .75f)) * (.25f + 1.1f * sm(.62f, .99f, rid) * rid * rid) + .20f * mnf(core, 1.f)) * (1 - *dust);
 }
 static inline void dirof(int i, int j, float *d) { float t = (i + .5f) / NT * M_PI, p = (j + .5f) / NP * 2 * M_PI, s = sinf(t); d[0] = s * cosf(p); d[1] = cosf(t); d[2] = s * sinf(p); }
 void nebula_stars(const float *s, int n, float thick) {    // x, y, z, power, cave
@@ -69,8 +69,8 @@ void nebula_look(const float *dirs, int n, int steps, const float *glow, const f
       float fade = sm(near, near * 1.8f, t); g *= fade; u *= fade;
       float amb = g + 7.f * u * (.75f + .5f * d[1]); float em[3] = {deep[0] * amb, deep[1] * amb, deep[2] * amb};
       if (g + u > .004f) for (int q = 0; q < NS; q++) {
-        float r, l = lit(q, p, &r); if (l < .002f) continue; float k = r / CAVE[q], I = POW[q] * l / (k * k + .34f); const float *c = glow + 12 * q; float n1 = sm(1.5f, .55f, k), m = sm(3.0f, 1.2f, k);
-        for (int z = 0; z < 3; z++) em[z] += I * (g * (c[6 + z] * (1 - m) + m * (c[3 + z] * (1 - n1) + c[z] * n1)) + 7.5f * u * c[9 + z]);
+        float r, l = lit(q, p, &r); if (l < .002f) continue; float k = r / CAVE[q], I = POW[q] * l / (1.3f * k * k + .16f); const float *c = glow + 12 * q; float n1 = sm(1.5f, .55f, k), m = sm(3.0f, 1.2f, k);
+        for (int z = 0; z < 3; z++) em[z] += I * (g * (c[6 + z] * (1 - m) + m * (c[3 + z] * (1 - n1) + c[z] * n1)) + 6.5f * u * sm(2.7f, .5f, k) * (c[9 + z] * n1 + (1 - n1) * .5f * (c[9 + z] + c[6 + z])));
       }
       float s3[3] = {.72f, .88f, 1.0f};
       for (int z = 0; z < 3; z++) { float A = (u * s3[z] + g * .03f) * thick, x = expf(-A * dt); O[z] += T[z] * em[z] * (A > 1e-4f ? (1 - x) / A : dt); T[z] *= x; }

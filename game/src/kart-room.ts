@@ -202,7 +202,7 @@ export class KartRoom {
   // ---- what is there ----------------------------------------------------------------------------------------------------------
 
   get cls(): number {
-    return Number(this.t.c) || 0;
+    return Math.min(3, Math.max(0, Math.floor(Number(this.t.c) || 0)));
   }
   /** Made by a game that speaks the same way (a newer or older one: not joined). */
   get same(): boolean {

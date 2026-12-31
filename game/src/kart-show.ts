@@ -13,7 +13,7 @@ import { ghostAt } from './kart-ghost';
 import type { Ghost, Place } from './kart-ghost';
 import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
 import type { Kart, KartEvent, Race, Shot } from './kart';
-import { Ride, bumps } from './kart-ride';
+import { Ride, SWAY, bumps } from './kart-ride';
 import { ROW, spot, turn } from './kart-road';
 import type { Spot } from './kart-road';
 import { lite } from './lite';
@@ -85,7 +85,9 @@ export interface Body {
   /** How it rides on its springs. */
   ride4: Ride;
   T0: V3 | null;
+  /** What pushes it: to its right, ahead (smooth). */
   pushed: number;
+  pull: number;
   roll: Swing;
   nod: Swing;
   bob: Swing;
@@ -250,7 +252,7 @@ export class KartShow {
     if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0 };
     const fresh = (): V3 => [0, 0, 0];
     return {
-      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6, ...crew(kart.toy) }), ride4: new Ride(), T0: null, pushed: 0, p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
+      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6, ...crew(kart.toy) }), ride4: new Ride(), T0: null, pushed: 0, pull: 0, p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
       roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, flat: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
     };
   }
@@ -463,7 +465,9 @@ export class KartShow {
     const w = road.at(b.s, b.w);
     const still = calm();
     // how it rests on its wheels: the slope of the ground first, then its springs (kart-ride.ts)
-    const pull = dt > 0 ? clamp((k.v - b.v0) / dt, -30, 30) : 0;
+    // (the rules go on in steps of their own: what pushes it is the mean of the last tenth of a second)
+    if (dt > 0) b.pull += (clamp((k.v - b.v0) / dt, -30, 30) - b.pull) * (1 - Math.exp(-dt * 13));
+    const { pull } = b;
     b.v0 = k.v;
     const speed = clamp(k.v / 12, 0, 1.4);
     const [, slope] = k.air ? [0, 0] : road.ramp(b.s, b.u);
@@ -482,7 +486,7 @@ export class KartShow {
     ride.kick(b.bob.v * 0.5, b.roll.v * 0.6);
     b.bob.v = b.roll.v = 0;
     if (dt > 0 && m) ride.step(dt, CAR, {
-      wheels: m.wheels, air: k.air, right: clamp(b.pushed, -15, 15), ahead: pull, idle: k.v < 0.6 && !k.air && race.t < 1 ? 1 : 0, time: now, much: still ? 0.25 : 1, steer: b.car.steer,
+      wheels: m.wheels, air: k.air, right: clamp(b.pushed, -15, 15), ahead: pull, idle: k.v < 0.6 && !k.air && race.t < 1 ? 1 : 0, time: now, much: still ? 0.25 : 1, steer: b.car.steer, sway: SWAY[k.car],
       ground: (x, z) => {
         const [s1, u1] = [b.s + z * cq0 + x * sq0, b.u + z * sq0 - x * cq0];
         const rough = Math.abs(u1) > w.hw + 0.05 && k.h - flat < 0.3;
@@ -888,7 +892,7 @@ export class KartShow {
     } else b.rear = null;
     // fire from the pipes
     const hot = k.push > 0 || k.ride > 0;
-    if (hot || (race.t < 0 && race.t > -3 && Math.sin(now * 11 + k.i * 3) > 0.86)) {
+    if (hot || (race.t < 0 && race.t > -4 && k.v < 0.6 && b.ride4.revs > 0.62)) {
       const s = hot ? 0.75 + 0.35 * Math.min(1, k.push * 2) : 0.4;
       const col = k.push > 0 && k.pushK > 1.36 ? BLUEFIRE : FIRE;
       for (const f of m.fire) {
@@ -921,6 +925,12 @@ export class KartShow {
       const f = m.fire[Math.floor(Math.random() * m.fire.length)];
       if (f) fx.bit(GLOW, at(f[0], f[1], f[2] - 0.2), [way[0] * 0.45 + rnd(0.4), 0.3 + rnd(0.3), way[2] * 0.45 + rnd(0.4)], { life: 0.35, a: 0.13, b: 0.02, c: k.pushK > 1.36 ? BLUEFIRE : FIRE, alpha: 0.9, add: 1 });
     }
+    // it waits with its engine running: a little smoke, more whenever its driver plays with the gas
+    if (race.t < 0.1 && k.v < 0.8 && m.fire.length && b.far < 18 && Math.random() < 0.10 + 0.55 * b.ride4.revs) {
+      const f = m.fire[Math.floor(Math.random() * m.fire.length)];
+      const g = 0.5 + 1.1 * b.ride4.revs;
+      fx.bit(PUFF, at(f[0], f[1], f[2] - 0.05), [-b.T[0] * g + rnd(0.15), 0.16 + Math.random() * 0.25, -b.T[2] * g + rnd(0.15)], { drag: 1.9, life: 0.7 + Math.random() * 0.4, a: 0.05, b: 0.30, c: SMOKE, alpha: 0.30, spin: rnd(2) });
+    }
     if (k.ride > 0) fx.bit(STAR, add(add(b.p, b.R, rnd(0.9)), b.N, Math.random() * 0.8), [way[0] * 0.3, 0.6, way[2] * 0.3], { life: 0.5, a: 0.02, b: 0.24, c: GOLD, alpha: 1, add: 1, spin: 3 });
     if (k.tow > 0.25 && k === this.me.kart) {
       const r = Math.random() * 6.28;
@@ -952,7 +962,8 @@ export class KartShow {
     const way: V3 = [b.w.T[0] * k.v, b.w.T[1] * k.v, b.w.T[2] * k.v];
     const over = (h: number): V3 => add(b.p, b.N, h);
     if (e.k === 'hop') {
-      b.squash.v += 2.4;
+      b.squash.v += 1.6;
+      b.ride4.kick(0.45);
       life?.jolt(-16);
     } else if (e.k === 'level') {
       const c = HEAT[e.n];
@@ -969,6 +980,7 @@ export class KartShow {
       if (own) this.shake = Math.max(this.shake, 0.14);
     } else if (e.k === 'jump') {
       life?.jolt(-34);
+      b.ride4.kick(0.35, rnd(0.25), -0.3);
       if (race.karts[e.i].vh > 6) this.springs.add(e.i);
       else this.springs.delete(e.i);
     } else if (e.k === 'trick') {

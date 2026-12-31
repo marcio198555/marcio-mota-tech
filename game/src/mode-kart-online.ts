@@ -58,6 +58,8 @@ export interface OnlineHost {
 const WAIT_S = 10;
 /** A race starts at the latest so long after its round was set, ready or not (ms). */
 const PATIENCE_MS = 15000;
+/** A room of strangers that should have begun so long ago is given up (s). */
+const STUCK_S = 15;
 /** So long the results wait for those who are still driving (ms). */
 const LAST_MS = 20000;
 
@@ -429,6 +431,8 @@ export class KartOnline {
       this.onRoom();
       this.count();
       if (!room.friend && iDecide && !room.round(0) && (this.way.time - room.born > WAIT_S * 1000 || room.seats.length === 8)) this.startRound(0);
+      // whoever leads a room of strangers and does not start it (a broken phone, a cheat) keeps nobody waiting for ever
+      if (!room.friend && !iDecide && !room.round(0) && this.way.time - room.born > (WAIT_S + STUCK_S) * 1000) return this.offline();
     }
     if (this.screen === 'wait' || this.screen === 'end') this.follow();
     if (this.screen === 'load') {
@@ -437,6 +441,8 @@ export class KartOnline {
         const all = room.seats.every((s) => (room.person(s)?.w ?? -1) === this.round);
         if (all || this.way.time - r.at > PATIENCE_MS) void room.go(this.round);
       }
+      // ... nor whoever leads and never says « go »: then anybody does
+      if (r && !r.go && !iDecide && this.way.time - r.at > PATIENCE_MS + STUCK_S * 1000) void room.go(this.round);
       this.go();
     }
     this.drawBubbles();
@@ -477,7 +483,7 @@ export class KartOnline {
       if (!q || (s !== room.seat && (q.x || q.at > (r?.at ?? 0)))) return null;
       return { toy: TOYS[q.y] ?? 'heart', car: GARAGE[q.z] ?? 'kart', name: q.n, rank: q.l };
     });
-    this.course = COURSES[m % COURSES.length];
+    this.course = COURSES[Math.abs(Math.floor(m) || 0) % COURSES.length];
     this.link = new Link({ course: this.course, speed: room.cls, seed, people, me: room.seat, toys: this.h.rivals, cars: GARAGE.filter((c) => c !== 'golden'), names: NAMES.length });
     this.racing = true;
     this.reported = false;

@@ -13,11 +13,14 @@ with sync_playwright() as pw:
     except Exception as e: print(E[:4]); raise
     if RACE: p.evaluate("() => { const R = window.__race; R.ff(4.2); R.cast.look('race'); }")
     if O.get('js'): p.evaluate(O['js'])
-    for v in V:
+    def aim(v):
         if v[0] == 's': p.evaluate("(s) => { const R = window.__race, o = window.__course.o; o.eye = o.look = undefined; R.race.karts.forEach((k, i) => { k.s = s - (i ? i * 2.6 - 9 : 0); k.u = (i % 2 ? 1 : -1) * (i ? 1.2 : 0.3); k.v = 11; k.psi = 0; k.air = false; k.h = 0; k.vh = 0; }); R.cast.first = true; R.ff(0.55); }", float(v[1:]))
         elif v[0] == 't': p.evaluate("(i) => { const o = window.__course.o, t = window.__course.land.info.tour[i]; o.eye = t.slice(0, 3); o.look = t.slice(3, 6); o.focal = 0.82; if (window.__race) window.__race.ff(0); }", int(v[1:]))      # the flight before the race
         elif v[0] == 'r': s, _, r = v[1:].partition(':'); u, hi, ba, ah = ([float(x) for x in r.split(',')] + [0, 1.7, 3.6, 7][len(r.split(',')):])[:4] if r else (0, 1.7, 3.6, 7); p.evaluate(f"() => {{ const o = window.__course.o, P = window.__course.land.road; const e = [0,0,0], l = [0,0,0]; P.place({s} - {ba}, {u}, {hi}, e); P.place({s} + {ah}, {u}, 0.5, l); o.eye = e; o.look = l; o.focal = .82; {'window.__race.ff(0);' if RACE else ''} }}")
         else: v_, _, f = v.partition('@'); e, l = v_.split('>'); p.evaluate(f"() => {{ const o = window.__course.o; o.eye = [{e}]; o.look = [{l}]; o.focal = {float(f or .82)}; {'window.__race.ff(0);' if RACE else ''} }}")
+    for v in V:
+        try: aim(v)
+        except Exception as e: print(v, 'FAILED', str(e)[:300], flush=True)
         p.wait_for_timeout(int(float(O.get('t', .35)) * 1000)); pics.append(Image.open(io.BytesIO(p.screenshot(timeout=180000))).convert('RGB'))
         print(v, p.evaluate("() => JSON.stringify(window.__course.land.stats)"), flush=True)
     b.close()

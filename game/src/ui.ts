@@ -1,6 +1,7 @@
 // Everything that is not the board: screens, bars, dialogs. Plain DOM.
 
 import { BRAND, LANGS, t } from './i18n';
+import { numbered } from './online';
 import { ICON } from './icons';
 import type { Save, Settings } from './store';
 import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
@@ -96,6 +97,8 @@ export interface Handlers {
   space(): boolean;
   howTo(): void;
   privacy(e: Event): void;
+  /** Erase the number this phone has for the games over the net (online.ts). */
+  forget(): void;
   /** 5.0: the question about the year of birth once more (a grown-up has asked for it). */
   age(): void;
   reset(): void;
@@ -177,6 +180,7 @@ export class UI {
 <div id="banner" class="banner hidden" role="status"></div>
 <footer id="hud-bottom" class="hud hud-bottom hidden">
   <button id="b-restart" class="ibtn round">${ICON.restart}</button>
+  <button id="b-undo" class="ibtn round hidden">${ICON.undo}<b></b></button>
   <button id="b-hint" class="hintbtn"><i id="b-hint-ic"></i><span id="b-hint-label"></span><b id="b-hint-n">0</b></button>
   <button id="b-fit" class="ibtn round ghosted">${ICON.fit}</button>
   <button id="b-skip" class="ibtn round ghosted">${ICON.skip}</button>
@@ -198,6 +202,7 @@ export class UI {
     $(root, '#b-skip').addEventListener('click', () => this.h.skip());
     $(root, '#b-restart').addEventListener('click', () => this.h.restart());
     $(root, '#b-hint').addEventListener('click', () => this.h.hint());
+    $(root, '#b-undo').addEventListener('click', () => this.onUndo());
     $(root, '#b-fit').addEventListener('click', () => this.h.fit());
     $(root, '#modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget && this.dismiss) this.closeModal(true);
@@ -489,6 +494,7 @@ export class UI {
   ${head('board', 'set.play')}<div class="group">
     ${seg('s-hard', t('hard.pick'), [['0', t('hard.0')], ['1', t('hard.1')], ['2', t('hard.2')], ['3', t('hard.3')]], String(s.hard === 0 || s.hard === 2 || s.hard === 3 ? s.hard : 1))}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
+    ${toggle('s-guide', t('set.guide'), s.guide !== false)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-effects', t('journey.settings.effects'), s.effects !== false)}
     ${toggle('s-praise', t('journey.settings.praise'), s.praise !== false)}
@@ -510,6 +516,7 @@ export class UI {
   <div class="group">
     <button class="rowi link" id="s-howto"><span>${esc(t('settings.howto'))}</span></button>
     ${privacyUrl ? `<a class="rowi link" id="s-privacy" href="${esc(privacyUrl)}" target="_blank" rel="noopener"><span>${esc(t('settings.privacy'))}</span></a>` : ''}
+    ${numbered() ? `<button class="rowi link" id="s-forget"><span>${esc(t('kn.forget'))}</span></button>` : ''}
     ${adChoices ? `<button class="rowi link" id="s-adchoices"><span>${esc(t('settings.adchoices'))}</span></button>` : ''}
     <button class="rowi link" id="s-age"><span>${esc(t('age.row'))}<small class="hint">${esc(t('little.hold'))}</small></span></button>
     <button class="rowi link danger" id="s-reset"><span>${esc(t('settings.reset'))}</span></button>
@@ -532,6 +539,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-sound').addEventListener('change', (e) =>
       this.h.change({ sound: (e.target as HTMLInputElement).checked }),
     );
+    $<HTMLInputElement>(el, '#s-guide').addEventListener('change', (e) => this.h.change({ guide: (e.target as HTMLInputElement).checked }));
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
@@ -590,6 +598,7 @@ export class UI {
     $(el, '#s-rate').addEventListener('click', () => this.h.rate());
     const pr = el.querySelector('#s-privacy');
     if (pr) pr.addEventListener('click', (e) => this.h.privacy(e));
+    el.querySelector('#s-forget')?.addEventListener('click', () => this.h.forget());
     const ac = el.querySelector('#s-adchoices');
     if (ac) ac.addEventListener('click', () => this.h.adChoices());
     $(el, '#s-reset').addEventListener('click', () => this.h.reset());
@@ -688,6 +697,17 @@ export class UI {
     b.textContent = String(n);
     b.classList.toggle('zero', n <= 0);
   }
+
+  /** 5.0: taking the last arrow back (the gold riddles): null = no such button, else how often it still works. */
+  setUndo(left: number | null, on = false): void {
+    const b = $<HTMLButtonElement>(this.root, '#b-undo');
+    b.classList.toggle('hidden', left === null);
+    b.disabled = !on || left === 0;
+    b.setAttribute('aria-label', t('fan.undo'));
+    (b.querySelector('b') as HTMLElement).textContent = left !== null && left < 99 ? String(left) : '';
+  }
+
+  onUndo: () => void = () => {};
 
   setFit(visible: boolean): void {
     $(this.root, '#b-fit').classList.toggle('ghosted', !visible);

@@ -39,7 +39,7 @@ def make():
         for k in range(17):
             a, d = rnd.uniform(0, 6.28), r * math.sqrt(rnd.uniform(.02, .80)); name = ('tuft', 'tuft', 'bush', 'tuft', 'bloom', 'rosebush')[k % 6]; q = dict(tuft=rnd.uniform(.26, .40), bloom=rnd.uniform(.20, .28)).get(name, rnd.uniform(.30, .52)); C.put(name, x + d * math.cos(a), z + d * math.sin(a), q, y=y)
     # stones, crystals, satellites
-    C.prop('rock1', M.asteroid(0), tris=(900, 280, 90), thin=0, grounded=False, move='hover'); C.prop('rock2', M.asteroid(4, '#A08A9E'), tris=(900, 280, 90), thin=0, grounded=False, move='hover'); C.prop('rock3', M.asteroid(8, '#7C86C4', CYAN), tris=(1000, 320, 100), thin=0, grounded=False, move='hover'); C.prop('rock4', M.asteroid(12, '#8C74A8', PINK), tris=(1000, 320, 100), thin=0, grounded=False, move='hover'); C.prop('satellite', M.satellite(), tris=(1500, 520, 170), thin=0, grounded=False, move='hover')
+    C.prop('rock1', M.asteroid(0), tris=(2200, 560, 130), thin=0, grounded=False, move='hover'); C.prop('rock2', M.asteroid(4, '#8F949E'), tris=(2200, 560, 130), thin=0, grounded=False, move='hover'); C.prop('rock3', M.asteroid(8, '#8A8FA8', CYAN), tris=(2300, 600, 140), thin=0, grounded=False, move='hover'); C.prop('rock4', M.asteroid(12, '#A08890', PINK), tris=(2300, 600, 140), thin=0, grounded=False, move='hover'); C.prop('satellite', M.satellite(), tris=(1500, 520, 170), thin=0, grounded=False, move='hover')
     from scipy.spatial import cKDTree as KD; near = KD(T.p); done = 0; sat = 0
     while done < 210:
         x, z = rnd.uniform(-112, 112), rnd.uniform(-100, 100); y = rnd.uniform(-22, 34); q = rnd.uniform(.35, 1.0) ** 1.0 * (1 if done % 6 else 2.6); d = near.query((x, y, z))[0]

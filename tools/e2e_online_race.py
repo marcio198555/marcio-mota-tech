@@ -1,6 +1,6 @@
 """Kart races over the net on the stand-in server: several browsers, late, uneven and lost messages, somebody who leaves,
 a phone put aside, a full server. After `npm run build`:
-  python3 tools/e2e_online_race.py [pictures-folder] [scene ...]     scenes: two friends four full
+  python3 tools/e2e_online_race.py [pictures-folder] [scene ...]     scenes: two friends four full doors
 The race is driven by the game itself (kart.ff), pictures are only drawn when one is taken. Bytes are those the stand-in
 server counts (bodies and headers, per browser)."""
 import functools, http.server, json, os, subprocess, sys, threading, time, urllib.request
@@ -13,6 +13,7 @@ SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'age': {'g': 3, 'at': 4e12}
         'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
 TOYS = ['fox', 'penguin', 'panda', 'robot']
 bad = []
+LIVE = []
 
 
 def check(ok, what):
@@ -42,9 +43,11 @@ class Net:
         s.pw = sync_playwright().start()
         s.br = s.pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
         s.p, s.errs = [], []
+        LIVE.append(s)
         for i in range(players):
             c = s.br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, locale=lang)
             p = c.new_page()
+            p.set_default_timeout(180000)  # two cores, several phones
             s.p.append(p)
             p.on('pageerror', lambda e, i=i: s.errs.append(f'page {i}: ' + str(e)[:500]))
             p.on('console', lambda m, i=i: s.errs.append(f'{i}: ' + m.text[:300]) if m.type == 'error' and 'vibrate' not in m.text and not any(c in m.text for c in ('401', '503', 'ERR_')) else None)
@@ -102,10 +105,16 @@ class Net:
 
     def end(s):
         check(not s.errs, 'no console errors' if not s.errs else f'console errors: {s.errs[:6]}')
-        s.br.close()
-        s.pw.stop()
-        s.child.kill()
-        s.srv.shutdown()
+        s.close()
+
+    def close(s):
+        if s in LIVE:
+            LIVE.remove(s)
+        for f in (s.br.close, s.pw.stop, s.child.kill, s.srv.shutdown):
+            try:
+                f()
+            except Exception:
+                pass
 
 
 def meet(n, players):
@@ -299,15 +308,89 @@ def full():
     n.end()
 
 
+def numbers(n):
+    return json.load(urllib.request.urlopen(f'http://127.0.0.1:{n.port}/_numbers'))
+
+
+def doors():
+    """The friend's link for somebody nobody knows yet and for a child; and the number at the server, erased."""
+    n = Net(3, lag=60, jitter=20, loss=0)
+    # one opens a room with a code
+    n.garage(0)
+    n.press(0, 'open')
+    n.press(0, 'yes')
+    n.press(0, 'make')
+    n.wait(0, 'wait', 30)
+    code = n.p[0].evaluate("() => __g.kart.online.code")
+    # nobody knows how old the second one is: the link asks first
+    p = n.p[1]
+    p.evaluate("() => { delete __g.store.data.age; }")
+    p.evaluate("c => __g.openLink(`kart=${c}`)", code)
+    p.wait_for_selector('.age-veil .age-box', timeout=90000)
+    p.wait_for_timeout(900)
+    on_top = p.evaluate("() => { const b = document.querySelector('.age-veil [data-k=\'2\']'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; }")
+    check(on_top, 'the link asks the year of birth first, and the keys can be touched')
+    n.shot(1, 'door-age')
+    for k in ('2', '0', '0', '0', 'ok'):
+        p.click(f".age-veil [data-k='{k}']")
+    p.wait_for_selector("[data-net='yes']", timeout=30000)
+    n.press(1, 'yes')
+    n.wait(1, 'wait', 30)
+    check(len(n.online(1)['seats']) == 2, 'after the year and the yes: in the friend\'s room')
+    # a child: no door in the garage, and the link leads to the garage and no further
+    p = n.p[2]
+    p.evaluate("() => { __g.store.data.age = { g: 1, at: Date.now() }; }")
+    n.garage(2)
+    check(p.evaluate("() => !document.querySelector('.kn-open')"), 'a child sees no door to the net')
+    p.evaluate("c => __g.openLink(`kart=${c}`)", code)
+    p.wait_for_timeout(2500)
+    o = n.online(2)
+    check(o['screen'] == 'off' and o['view'] == 'garage' and not p.evaluate("() => !!document.querySelector('.age-veil')"), f'a child with a link stays in the garage: {o}')
+    check(len(numbers(n)) == 2, f'no number for the child: {numbers(n)}')
+    n.shot(2, 'door-child')
+    # the number of the first one, erased in the settings
+    p = n.p[0]
+    mine = lambda: p.evaluate("() => localStorage.getItem('fletch.net.test.1')")
+    p.evaluate("() => { __g.kart.goBack(); __g.kart.goBack(); __g.kart.goBack(); }")
+    p.wait_for_timeout(1200)
+    p.evaluate("() => __g.openSettings()")
+    p.wait_for_selector('#s-forget', timeout=30000)
+    p.locator('#s-forget').scroll_into_view_if_needed()
+    n.shot(0, 'forget-row')
+    p.click('#s-forget')
+    p.wait_for_selector('#sheet button.danger', timeout=30000)
+    n.shot(0, 'forget-ask')
+    n.post('_down?on=1')
+    p.click('#sheet button.danger')
+    p.wait_for_timeout(2500)
+    check(bool(mine()) and p.evaluate("() => __g.store.data.duel.net.ok && !!document.querySelector('#s-forget')"), 'without a net: the number stays and the row too')
+    n.shot(0, 'forget-nonet')
+    n.post('_down?on=0')
+    before = len(numbers(n))
+    p.click('#s-forget')
+    p.click('#sheet button.danger')
+    p.wait_for_function("() => !document.querySelector('#s-forget')", timeout=30000)
+    p.wait_for_timeout(300)
+    n.shot(0, 'forget-done')
+    check(mine() is None and len(numbers(n)) == before - 1, f'the number is gone at the server and on the phone: {before} -> {len(numbers(n))}')
+    check(p.evaluate("() => !__g.store.data.duel.net.ok && __g.store.data.duel.net.kept.length === 0"), 'the yes is forgotten too')
+    n.errs[:] = [e for e in n.errs if 'ERR_' not in e]
+    n.end()
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
     if args and '/' in args[0]:
         OUT = args.pop(0)
-    for name in args or ['two', 'friends', 'four', 'full']:
+    for name in args or ['two', 'friends', 'four', 'full', 'doors']:
         print('--', name, flush=True)
         try:
-            {'two': two, 'friends': friends, 'four': four, 'full': full}[name]()
+            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors}[name]()
         except Exception as e:
             check(False, f'{name}: {type(e).__name__}: {str(e)[:700]}')
+        finally:
+            # a scene that broke off must not leave its browser and its server behind
+            while LIVE:
+                LIVE.pop().close()
     print('FAILED' if bad else 'all ok', bad)
     sys.exit(1 if bad else 0)

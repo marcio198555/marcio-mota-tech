@@ -15,6 +15,42 @@ const IDLE_MS = 60000;
 
 let last = 0;
 
+/** Weeks begin on Monday, by the clock of the phone. */
+export const weekOf = (now: number): number => Math.floor((Math.floor((now - new Date(now).getTimezoneOffset() * 60000) / 86400000) + 3) / 7);
+
+/** The line of this week (made when the first thing of a week happens). */
+function thisWeek(s: Save, now: number): number[] {
+  const w = weekOf(now);
+  const all = (s.stats.weeks ??= []);
+  let row = all.find((r) => r[0] === w);
+  if (!row) {
+    all.push((row = [w, 0, 0, 0, 0, 0]));
+    s.stats.weeks = all.slice(-2);
+  }
+  return row;
+}
+
+/** Arrows out, slips, boards and the longest combo of the week and of the step. */
+function tally(s: Save, e: GameEvent, now: number): void {
+  if (e.type !== 'exit' && e.type !== 'mistake' && e.type !== 'win') return;
+  const w = thisWeek(s, now);
+  const steps = e.step === undefined ? null : ((s.stats.steps ??= [0, 1, 2, 3].map(() => [0, 0, 0, 0]))[e.step] ?? null);
+  if (e.type === 'exit') {
+    w[1]++;
+    w[5] = Math.max(w[5], e.combo + 1);
+    if (steps) {
+      steps[1]++;
+      steps[3] = Math.max(steps[3], e.combo + 1);
+    }
+  } else if (e.type === 'mistake') {
+    w[2]++;
+    if (steps) steps[2]++;
+  } else {
+    w[3]++;
+    if (steps) steps[0]++;
+  }
+}
+
 /** Applies one game event to the counters. `now` in ms. Returns true when something changed. */
 export function applyEvent(s: Save, e: GameEvent, now: number): boolean {
   const st = s.stats;
@@ -25,9 +61,12 @@ export function applyEvent(s: Save, e: GameEvent, now: number): boolean {
     return false;
   }
   if (last > 0) {
-    st.playMs += Math.max(0, Math.min(IDLE_MS, now - last));
+    const gap = Math.max(0, Math.min(IDLE_MS, now - last));
+    st.playMs += gap;
+    if (gap) thisWeek(s, now)[4] += gap;
     last = e.type === 'win' || e.type === 'fail' ? 0 : now;
   }
+  tally(s, e, now);
   switch (e.type) {
     case 'exit':
       st.arrows++;

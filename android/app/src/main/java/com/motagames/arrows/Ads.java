@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import com.google.android.libraries.ads.mobile.sdk.MobileAds;
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.AgeRestrictedTreatment;
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
 import com.google.android.libraries.ads.mobile.sdk.common.RequestConfiguration;
@@ -296,8 +297,8 @@ final class Ads {
                 .setRequestConfiguration(new RequestConfiguration.Builder()
                         .setMaxAdContentRating(young ? RequestConfiguration.MaxAdContentRating.MAX_AD_CONTENT_RATING_G : rating())
                         .setAgeRestrictedTreatment(young // 5.0
-                                ? RequestConfiguration.AgeRestrictedTreatment.CHILD
-                                : RequestConfiguration.AgeRestrictedTreatment.UNSPECIFIED)
+                                ? AgeRestrictedTreatment.CHILD
+                                : AgeRestrictedTreatment.UNSPECIFIED)
                         .build())
                 .build();
         // The SDK must be started away from the main thread.

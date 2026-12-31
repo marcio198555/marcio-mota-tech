@@ -4,13 +4,24 @@ import toykit as K
 from toykit import Toy, ell, ball, cone, cap, cut, half, keep
 S = (1, -1); UP, FRONT = (0, 1, 0), (0, 0, 1)
 CYAN, GOLD, PINK, VIOLET, WHITE = '#2FD0FF', '#FFC23A', '#FF5FB0', '#8E6BFF', '#EEF3FF'
-def asteroid(seed=0, c='#8C84B8', crystal=None):
-    t = Toy('asteroid'); r = np.random.RandomState(seed + 3); L = [ell((r.uniform(-.30, .30), r.uniform(-.26, .26), r.uniform(-.30, .30)), (r.uniform(.42, .66), r.uniform(.36, .56), r.uniform(.42, .62)), (r.uniform(-30, 30), r.uniform(0, 90), r.uniform(-30, 30))) for _ in range(5)]; H = []
-    for i in range(7): a, b = r.uniform(0, 6.28), r.uniform(-1, 1); q = math.sqrt(1 - b * b); H.append(cut(ball((.92 * q * math.cos(a), .80 * b, .92 * q * math.sin(a)), r.uniform(.14, .30)), .05))
-    t.lump(c, *L, *H, k=.16, rough=.045, freq=4, paint=[('#5E5790', [ell((r.uniform(-.5, .5), r.uniform(-.4, .4), .6), (.35, .25, .4)), ell((-.6, r.uniform(-.4, .4), -.2), (.35, .3, .4))], .16)])
+def asteroid(seed=0, c='#A79A94', crystal=None):
+    """A broken rock: lumps with flat broken sides, craters with a raised rim, darker in its hollows, pale dust on what looks up."""
+    t = Toy('asteroid rock'); r = np.random.RandomState(seed + 3); lean = lambda d: (math.degrees(math.atan2(d[2], d[1])), 0, -math.degrees(math.atan2(d[0], math.hypot(d[1], d[2])))); D = [nrm(V3(r.normal(size=3)) * (1, .8, 1)) for _ in range(9)]
+    Q = [((r.uniform(-.26, .26), r.uniform(-.20, .20), r.uniform(-.26, .26)), (r.uniform(.48, .72), r.uniform(.40, .60), r.uniform(.46, .68)), (r.uniform(-30, 30), r.uniform(0, 90), r.uniform(-30, 30))) for _ in range(5)]; W = [(d, r.uniform(.60, .76)) for d in D[:6]]; L = [ell(*q) for q in Q]; F_ = [keep(half(tuple(d * w), tuple(d)), .07) for d, w in W]; holes, rims, dark = [], [], []
+    def skin(d):                                         # how far the rock reaches in a direction
+        o = 0
+        for p, e, a in Q:
+            R = rotm(a); u, v = (R.T @ d) / V3(e), (R.T @ V3(p)) / V3(e); A, B, C_ = u @ u, u @ v, v @ v - 1; k = B * B - A * C_; o = max(o, (B + math.sqrt(k)) / A if k > 0 else 0)
+        return min([o] + [w / (d @ n) for n, w in W if d @ n > .05])
+    for i in range(8):
+        a, b = i * 2.399963 + r.uniform(-.4, .4), 1 - 2 * (i + .5) / 8; q = math.sqrt(1 - b * b); d = V3((q * math.cos(a), b * .9, q * math.sin(a))); d = nrm(d); R_ = r.uniform(.12, .30) * (1.15 if i % 3 == 0 else .75); at = d * (skin(d) - .02)
+        rims.append(ell(tuple(at - d * .075), (R_ * 1.22, .115, R_ * 1.22), lean(d))); holes.append(cut(ball(tuple(at + d * R_ * .42), R_), .035)); dark.append(ball(tuple(at - d * R_ * .30), R_ * .72))
+    t.lump(c, *L, *F_, *rims, *holes, k=.12, rough=.060, freq=3.4, paint=[(mix_(c, '#4A3F5E', .55), dark, .10), (mix_(c, '#FFFFFF', .30), [ell((r.uniform(-.3, .3), .74, r.uniform(-.3, .3)), (.55, .30, .50))], .25), (mix_(c, '#5E4A48', .35), [ell((r.uniform(-.6, .6), -.30, r.uniform(-.6, .6)), (.42, .30, .42))], .20)])
+    for i in range(5): d = nrm(V3(r.normal(size=3))); t.lump(mix_(c, '#3E3650', .25), ell(tuple(d * (skin(d) - .01)), (r.uniform(.05, .10), r.uniform(.05, .08), r.uniform(.05, .10))), rough=.03, freq=9)
     if crystal:
-        for i in range(5): a = i * 1.1 + r.uniform(-.2, .2); d = V3((math.sin(a) * .5, 1, math.cos(a) * .5)); d = nrm(d); t.lump(crystal, cone(tuple(d * .78), .085, .012, .20 + .07 * (i % 3), .015, (math.degrees(math.atan2(d[2], d[1])), 0, -math.degrees(math.atan2(d[0], math.hypot(d[1], d[2]))))), rough=0, mat='light', solid=False)
+        for i in range(7): a = i * .9 + r.uniform(-.2, .2); d = nrm(V3((math.sin(a) * (.25 + .12 * (i % 3)), 1, math.cos(a) * (.25 + .12 * (i % 3))))); t.lump(crystal, cone(tuple(d * (skin(d) + .10)), .080 + .02 * (i % 2), .012, .20 + .09 * (i % 3), .015, lean(d)), rough=0, mat='light', solid=False)
     return t
+def mix_(a, b, k): q = [(1 - k) * int(a[i:i + 2], 16) + k * int(b[i:i + 2], 16) for i in (1, 3, 5)]; return '#' + ''.join(f'{int(round(v)):02X}' for v in q)
 def gate(R_=5.4, a=CYAN, b=GOLD):
     """A ring the road goes through; it looks along z."""
     t = Racer('gate'); t.ring((0, 0, 0), R_, .30, FRONT, WHITE, PAINT, 64, 12); [t.ring((0, 0, q * .24), R_ - .20, .075, FRONT, a, LAMP, 64, 6) for q in S]; t.ring((0, 0, 0), R_ + .30, .06, FRONT, b, LAMP, 64, 6)
