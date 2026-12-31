@@ -3,9 +3,9 @@ Bundles game/src/course3d.ts and lens.ts, compiles every program in WebGL2 and s
 import subprocess, tempfile, os, sys; from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); G = ROOT + '/game'
 with tempfile.TemporaryDirectory() as d:
-    open(d + '/a.ts', 'w').write(f"""import {{ SHADERS }} from '{G}/src/course3d'; import {{ Lens }} from '{G}/src/lens';
+    open(d + '/a.ts', 'w').write(f"""import {{ SHADERS }} from '{G}/src/course3d'; import {{ LAND_LEAF_SHADERS }} from '{G}/src/land-leaves'; import {{ Lens }} from '{G}/src/lens';
 const gl = document.createElement('canvas').getContext('webgl2') as WebGL2RenderingContext; const out: string[] = [];
-for (const [n, [v, f]] of Object.entries(SHADERS())) {{
+for (const [n, [v, f]] of Object.entries({{ ...SHADERS(), ...LAND_LEAF_SHADERS() }})) {{
   const p = gl.createProgram() as WebGLProgram; const S = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => {{ const q = gl.createShader(t as number) as WebGLShader; gl.shaderSource(q, s as string); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) out.push(n + ': ' + gl.getShaderInfoLog(q)); gl.attachShader(p, q); return q; }});
   gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) out.push(n + ' link: ' + gl.getProgramInfoLog(p)); void S;
 }}

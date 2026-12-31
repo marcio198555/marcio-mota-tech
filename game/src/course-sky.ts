@@ -1,4 +1,4 @@
-// 5.0: what makes the air of a land deep: heaps of clouds with light in them (assets/race/clouds.webp, painted by tools/lands/clouds.py),
+// 5.0: what makes the air of a land deep: heaps of clouds with light in them (assets/race/cloud-sheet.webp, painted by tools/lands/clouds.py),
 // hills behind hills at the end of the world, and rays of the sun that stand in the haze between the trees.
 
 import type { V3 } from './toy3d';

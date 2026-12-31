@@ -2,7 +2,7 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
-import { crew } from './car-crew';
+import { crew, fit, grips, measure } from './car-crew';
 import { carShown } from './cars3d';
 import type { CarShown, Fleet } from './cars3d';
 import { loadCourse } from './course-data';
@@ -380,8 +380,9 @@ export class KartMode {
     void fetchToyData(who).then((data) => {
       if (!data || turn !== this.turn || this.toyAsked !== who || (this.view !== 'garage' && this.view !== 'net') || !this.show) return;
       this.standUp();
+      measure(data);
       const toy = this.show.add(data, { scale: TOY, bare: true });
-      toy.life.drive = { steer: 0.3, push: 0 };
+      toy.life.drive = { steer: 0.3, push: 0, hands: [0, 0, 0, 0, 0, 0] };
       toy.life.laugh();
       this.toy = toy;
       this.toyAsked = who;
@@ -1169,7 +1170,10 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     }
     const { ride } = this;
     ride.step(dt, CAR, { wheels: m.wheels, ground: () => 0, air: false, right: clamp(this.spin * 1.5, -8, 8), ahead: 0, idle: 0.4, time: this.show?.clock ?? 0, much: calm() ? 0.2 : 1, steer: car.steer, sway: SWAY[car.key] });
-    [car.y, car.roll, car.nod, car.helm, car.drop, car.load] = [TABLE_Y + ride.shown[0], ride.shown[1], ride.shown[2], clamp(ride.helm, -2.3, 2.3), ride.drop, ride.load];
+    [car.y, car.roll, car.nod, car.helm, car.drop, car.load] = [TABLE_Y + ride.shown[0], ride.shown[1], ride.shown[2], clamp(ride.helm, -0.8, 0.8), ride.drop, ride.load];
+    car.reach = fit(this.driver, m);
+    const hands = this.toy?.life.drive?.hands;
+    if (hands) grips(m, car, hands);
   }
 
   /** The race goes on by `dt` seconds. */

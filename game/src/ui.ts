@@ -846,6 +846,7 @@ export class UI {
     this.dismiss = o.onDismiss ?? null;
     this.h.sound?.('open', o.stars ?? 0); // 5.0
     $(this.root, '#modal').classList.remove('hidden');
+    fitWords(sheet, '.actions .tile span');
     this.fitSheet();
   }
 
