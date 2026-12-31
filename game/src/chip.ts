@@ -71,6 +71,9 @@ let fixed = false;
 
 export const chip = (): Readonly<Chip> => now;
 
+/** How strong the chip of this phone is, by its name. */
+export const rank = (): 0 | 1 | 2 | 3 => (fixed ? 3 : powerOf(name));
+
 /** Tests and films: everything, whatever the chip is called. */
 export function fullChip(): void {
   fixed = true;

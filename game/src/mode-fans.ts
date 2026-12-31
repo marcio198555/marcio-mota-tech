@@ -13,7 +13,7 @@ import type { MiniInk } from './mini';
 import { calm } from './motion';
 import type { Native } from './native';
 import type { Sfx } from './audio';
-import { SETS, opened, worn } from './sets';
+import { SETS, opened } from './sets';
 import { setsBind, setsHtml } from './sets-ui';
 import type { SetsHost } from './sets-ui';
 import { sign } from './signs';
@@ -28,7 +28,7 @@ import { nameAt } from './names';
 import { SPARE, choose, fitting, wayBoard, wayStars, webOf } from './modes';
 import type { At, Way, WayBoard, Web } from './modes';
 import type { Arrow } from './types';
-import { levelOf } from './workshop';
+import { encode, levelOf } from './workshop';
 import type { Made } from './workshop';
 import { shopBind, shopHtml } from './workshop-ui';
 import type { ShopHost } from './workshop-ui';
@@ -115,6 +115,9 @@ export interface FanHost {
   click(run: () => void): void;
   /** The race against the clock (rush.ts) has a card on the page of all of them. */
   blitz: { open(): boolean; go(): void };
+  /** A board that is lost is not gone on with. */
+  forget(key: string): void;
+  daily: { done(): boolean; streak(): number; go(): void };
   /** The collections: colours of a set, and putting it on. */
   sets: Pick<SetsHost, 'themeOf' | 'wear'>;
   /** The film of a board that was solved, to be sent. */
@@ -224,37 +227,49 @@ export class FanMode {
 
   private hub(): HTMLElement {
     const S = this.save;
+    const data = this.h.store.data;
     // one mark for something new, on the first of these that was never tried
     const tried = (w: string) => Object.keys(S.ways ?? {}).some((k) => k.startsWith(w));
-    const fresh = !tried('wind') ? 'wind' : !tried('thread') ? 'thread' : !this.h.store.data.shop ? 'shop' : '';
-    const card = (kind: string, ic: Sign, name: string, sub: string, mark: string): string =>
-      `<button type="button" class="fan-card k-${kind}" data-go="${kind}"><span class="fan-pic">${sign(ic)}</span><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${kind === fresh ? `<em>${esc(t('fan.new'))}</em>` : mark ? `<em>${mark}</em>` : ''}</button>`;
+    const fresh = !tried('wind') ? 'wind' : !tried('thread') ? 'thread' : !data.shop ? 'shop' : '';
+    /** A card: its picture, what it is, the best so far and what comes next (nothing yet: what it is about). */
+    const card = (kind: string, ic: Sign, name: string, next: string, best: string): string =>
+      `<button type="button" class="fan-card k-${kind}" data-go="${kind}"><span class="fan-pic">${sign(ic)}</span><span><b>${esc(name)}</b><small>${esc(next)}</small></span>${best ? `<em>${best}</em>` : kind === fresh ? `<em>${esc(t('fan.new'))}</em>` : ''}</button>`;
     const group = (name: string, cards: string): string => `<h2 class="fan-group">${esc(t('fan.group.' + name))}</h2>${cards}`;
-    const stars = Object.values(S.gold.stars).reduce((a, b) => a + b, 0);
+    const star = (n: number): string => (n ? `${grouped(n)}${ICON.star}` : '');
+    const num = (n: number): string => (n ? grouped(n) : '');
+    const wayCard = (way: Way, ic: Sign): string => {
+      const step = stepOf(data, way);
+      const got = Object.values(this.stars(way, step)).reduce((a, v) => a + v, 0);
+      return card(way, ic, t(way + '.name'), got ? t('fan.next', { what: t('fan.riddle', { n: this.wayNow(way, step) }) }) : t(way + '.sub'), star(got));
+    };
+    const gold = Object.values(S.gold.stars).reduce((a, b) => a + b, 0);
+    const locked = SETS.find((x) => !opened(data, x));
+    const day = this.h.daily;
     const el = this.render(
       t('fan.name'),
       `<div class="fan-hub">
   ${group(
-    'ways',
-    card('wind', 'wind', t('wind.name'), t('wind.sub'), '') +
-      card('thread', 'thread', t('thread.name'), t('thread.sub'), '') +
-      card('gold', 'gold', t('fan.gold'), t('fan.gold.sub'), stars ? `${stars}${ICON.star}` : '') +
-      card('free', 'dice', t('fan.free'), t('fan.free.sub'), S.free.won ? grouped(S.free.won) : ''),
+    'daily',
+    card('daily', 'daily', t('daily.title'), t(day.done() ? 'fan.daily.done' : 'fan.daily.todo'), day.streak() ? `${day.streak()} ${sign('flame')}` : '') +
+      card('clean', 'one', t('fan.clean'), t('fan.clean.sub'), num(S.clean.best)) +
+      (this.h.blitz.open() ? card('blitz', 'blitz', t('rush.name'), t('rush.sub'), num(data.rush.best)) : ''),
   )}
   ${group(
-    'mine',
-    card('shop', 'board', t('shop.title'), t('shop.sub'), this.h.store.data.shop?.boards.length ? `${this.h.store.data.shop.boards.length}` : '') +
-      card('sets', 'hanger', t('set.title'), worn(this.h.store.data) ? t('set.name.' + S.worn) : t('set.world'), `${SETS.filter((x) => opened(this.h.store.data, x)).length}/${SETS.length}`),
+    'long',
+    card('tower', 'tower', t('fan.tower'), S.tower.best ? t('fan.next', { what: t('fan.floor', { n: S.tower.floor + 1 }) }) : t('fan.tower.sub'), num(S.tower.best)) +
+      card('gold', 'gold', t('fan.gold'), gold ? t('fan.next', { what: t('fan.riddle', { n: Math.max(1, S.gold.at) }) }) : t('fan.gold.sub'), star(gold)) +
+      wayCard('wind', 'wind') +
+      wayCard('thread', 'thread'),
   )}
   ${group(
-    'records',
-    card('tower', 'tower', t('fan.tower'), t('fan.tower.sub'), S.tower.best ? `${S.tower.best}` : '') +
-      card('clean', 'one', t('fan.clean'), t('fan.clean.sub'), S.clean.best ? grouped(S.clean.best) : '') +
-      (this.h.blitz.open() ? card('blitz', 'blitz', t('rush.name'), t('rush.sub'), this.h.store.data.rush.best ? grouped(this.h.store.data.rush.best) : '') : ''),
+    'other',
+    card('free', 'dice', t('fan.free'), t('fan.free.sub'), num(S.free.won)) +
+      card('shop', 'board', t('shop.title'), t('shop.sub'), num(data.shop?.boards.length ?? 0)) +
+      card('sets', 'hanger', t('set.title'), locked ? t('fan.next', { what: t('set.need.' + locked.need[0], { n: locked.need[1] }) }) : t('set.world'), `${SETS.filter((x) => opened(data, x)).length}/${SETS.length}`),
   )}
 </div>`,
     );
-    this.bind(el, '[data-go]', (b) => (b.dataset.go === 'blitz' ? this.h.blitz.go() : this.open(b.dataset.go as FanPage)));
+    this.bind(el, '[data-go]', (b) => (b.dataset.go === 'daily' ? this.h.daily.go() : b.dataset.go === 'blitz' ? this.h.blitz.go() : this.open(b.dataset.go as FanPage)));
     return el;
   }
 
@@ -291,7 +306,7 @@ export class FanMode {
   playShop(m: Made): void {
     this.made = m;
     const look = m.set ? SETS[m.set - 1].id : '';
-    this.h.begin(this.run('shop', nameAt(m.name), levelOf(m), { n: m.name, land: 1 + (m.name % 20), look }));
+    this.h.begin(this.run('shop', nameAt(m.name), levelOf(m), { key: `shop ${hash32(...Array.from(encode(m), (c) => c.charCodeAt(0)))}`, n: m.name, land: 1 + (m.name % 20), look }));
   }
 
   // ---- wind and thread ----------------------------------------------------------------------------------------------------------------
@@ -343,7 +358,7 @@ export class FanMode {
     const b = this.boardOf(way, n, step);
     const web = webOf(b.level);
     const budget = SPARE[step] >= 99 ? 1e9 : b.par + SPARE[step];
-    this.h.begin(this.run(way, `${t(way + '.name')} ${n}`, b.level, { n, par: b.par, land: 1 + ((n + (way === 'wind' ? 6 : 12)) % 20), way: { web, at: { gone: new Uint8Array(web.n), wind: 0, last: -1 }, price: 0, budget, ask: -1 } }));
+    this.h.begin(this.run(way, `${t(way + '.name')} ${n}`, b.level, { key: `${way} ${n}${this.tail(step)}`, n, par: b.par, land: 1 + ((n + (way === 'wind' ? 6 : 12)) % 20), way: { web, at: { gone: new Uint8Array(web.n), wind: 0, last: -1 }, price: 0, budget, ask: -1 } }));
   }
 
   /** May this free arrow leave now? (A second touch on the same arrow cuts the thread.) */
@@ -388,6 +403,7 @@ export class FanMode {
   private settle(p: FanPlay): void {
     const f = p.fan as FanRun;
     const w = f.way as NonNullable<FanRun['way']>;
+    if (w.price || p.gone.length) (this.save.wayAt ??= {})[f.key] = [w.price, w.at.wind, w.at.last];
     this.hud(p);
     if (!p.board.remaining) return;
     let need = 0;
@@ -395,6 +411,8 @@ export class FanMode {
     else need = fitting('thread', w.web, w.at).length ? 0 : 1;
     if (w.price + need > w.budget) {
       p.over = true;
+      delete this.save.wayAt?.[f.key];
+      this.h.forget(f.key);
       this.h.sfx.fail();
       window.setTimeout(() => {
         if (this.h.current() !== p) return;
@@ -606,8 +624,14 @@ export class FanMode {
     }
     f.left = Math.max(0, f.ms - (Date.now() - p.start));
     ui.setHearts(p.hearts, false, f.most);
-    if (f.way) this.settle(p);
-    else this.hud(p);
+    if (f.way) {
+      const was = p.gone.length ? this.save.wayAt?.[f.key] : undefined;
+      if (was) {
+        for (const id of p.gone) f.way.at.gone[id] = 1;
+        [f.way.price, f.way.at.wind, f.way.at.last] = was;
+      }
+      this.settle(p);
+    } else this.hud(p);
     // a very big board: first all of it, then from near
     const small = view.fitCell < SMALL;
     this.showMap(small ? p : null);

@@ -1,3 +1,5 @@
-eggs | mkdir -p /home/claude/review/v5; cd tools/view; for n in 1 2 3 5; do DIST5=/tmp/distM timeout 900 python3 three5.py F$n style=family n=$n parts=play,win; done; cp /home/claude/review/v5/*.jpg $OUT/ 2>/dev/null; ls $OUT | head -40
-unit | (cd game && npm test 2>&1 | tail -70)
-play | for t in e2e_play e2e_toys e2e_modes; do echo "== $t"; timeout 1500 python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done
+# name | command      (see .github/workflows/fletch-work.yml)
+island | bash tools/view/isle.sh island; (cd game && npm test > $OUT/tests.txt 2>&1); grep -c ": ok" $OUT/tests.txt; tail -3 $OUT/tests.txt
+eggs1 | cd tools/view && python3 lands5.py $OUT/eggs-a.jpg places=meadow:0,beach:0,mill:0,snow:0,sweet:0,canyon:0,city:0,jungle:0,space:0 theme=light cols=9 w=360 h=740 dsf=1
+eggs2 | cd tools/view && python3 lands5.py $OUT/eggs-b.jpg places=meadow:1,beach:1,mill:1,snow:1,sweet:1,canyon:1,city:1,jungle:1,space:1 theme=light cols=9 w=360 h=740 dsf=1
+tris | python3 tools/view/cars/tris.py mill jungle beach snow canyon sweet city space > $OUT/tris.txt 2>&1; cat $OUT/tris.txt

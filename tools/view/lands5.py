@@ -14,7 +14,7 @@ for p in P:
     g.wait(500)
     for _ in range(int(K.get('taps', 0))): g.ev("(() => { const p = __g.mode3.page.play; const f = p.board.frees(); if (f.length) p.tap(f[0]); })()"); g.wait(350)
     if int(K.get('taps', 0)): g.wait(1500)
-    q = Image.open(io.BytesIO(g.p.screenshot())).convert('RGB'); q.save(f"/home/claude/review/v5/egg-{p.replace(':', '')}{K.get('tag', '')}.jpg", quality=92); I.append(q); print(p, round(time.time() - t0, 1), g.errs[:2], flush=True); g.br.close(); g.pw.stop()
+    q = Image.open(io.BytesIO(g.p.screenshot())).convert('RGB'); os.path.isdir('/home/claude/review/v5') and q.save(f"/home/claude/review/v5/egg-{p.replace(':', '')}{K.get('tag', '')}.jpg", quality=92); I.append(q); print(p, round(time.time() - t0, 1), g.errs[:2], flush=True); g.br.close(); g.pw.stop()
     W, H = I[0].size; S = Image.new('RGB', (min(cols, len(I)) * (W + 6), -(-len(I) // cols) * (H + 6)), '#777')
     for k, q in enumerate(I): S.paste(q, (k % cols * (W + 6), k // cols * (H + 6))); ImageDraw.Draw(S).text((k % cols * (W + 6) + 8, k // cols * (H + 6) + H - 26), P[k], font=F, fill='#fff', stroke_width=2, stroke_fill='#000')
     if S.width > 2700: S = S.resize((2700, round(S.height * 2700 / S.width)), Image.LANCZOS)

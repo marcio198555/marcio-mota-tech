@@ -91,7 +91,7 @@ def eyeball(R, cx, cy, rx, ry, bulge, out=1.12, rings=6, around=32):
     P = np.array([(0, 0)] + [(np.cos(a) * r, np.sin(a) * r) for r in out * np.arange(1, rings + 1) / rings for a in 2 * np.pi * np.arange(around) / around]); x, y = cx + P[:, 0] * rx, cy + P[:, 1] * ry; o = np.stack([x, y, np.full(len(P), 3.)], 1); z = 3 - R.hit(o, np.tile([0, 0, -1.], (len(P), 1)), 9.)['tfar']
     M = np.stack([np.ones(len(P)), P[:, 0], P[:, 1], P[:, 0] ** 2, P[:, 1] ** 2], 1); w = np.ones(len(P))
     for _ in range(6): c = np.linalg.lstsq(M * w[:, None], z * w, rcond=None)[0]; w = 1 / (1 + (np.abs(z - M @ c) / .008) ** 2)
-    r2 = (P ** 2).sum(1) / out ** 2; flat = M @ c; z = np.maximum(flat, z - .01) + .004 + bulge * min(rx, ry) * (1 - r2)
+    r2 = (P ** 2).sum(1) / out ** 2; flat = M @ c; z = np.maximum(flat, z - .002) + .004 + bulge * min(rx, ry) * (1 - r2)
     t = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)]
     for g in range(rings - 1): a, b = 1 + g * around, 1 + (g + 1) * around; t += [q for i in range(around) for q in ((a + i, b + i, b + (i + 1) % around), (a + i, b + (i + 1) % around, a + (i + 1) % around))]
     return f4(np.stack([x, y, z], 1)), np.array(t, 'i4'), f4(1 - np.sqrt(r2)), f4(P)
@@ -150,6 +150,8 @@ def make(key, D):
         for a, b, r, s in F.get('short', []): hair = hair * step(r, r + s, along(v, at(a), at(b))[0])
         if F.get('auto'): # short round the eyes and the mouth, wherever they sit
             for q in [(q, max(q[2:4])) for q in D.get('eyes', [])] + ([(D['mouth'], D['mouth'][2])] if 'mouth' in D else []) + ([(D['beak'], D['beak'][2] * 1.2)] if 'beak' in D else []): hair = hair * step(q[1] * .95, q[1] * 1.7, np.linalg.norm(v[:, :2] - np.array(at(q[0][:2]), 'f4'), axis=1) + 9. * (v[:, 2] < 0))
+        if 'mouth' in D: # no hair over the line of the lips, or its edge looks like a saw
+            mx, my = at(D['mouth'][:2]); mw, drop = D['mouth'][2:4]; hair = hair * step(1., 1.6, np.hypot((v[:, 0] - mx) / (1.15 * mw), (v[:, 1] - my) / max(.55 * drop, .045)) + 9. * (v[:, 2] < 0))
     R0 = Rays(v, t); lumps = [dict(v=v, n=n, t=t, b1=b1, b2=b2, w=w2, mat=SKIN, row=0, dist=np.zeros((len(v), 4), 'f4'), uv=uv, hair=hair)]; rows = [['#FFFFFF']]
     # lids over the painted eyes, and a mouth that opens over the painted one
     pick = lambda x, y, r=.03: (lambda q: '#%02X%02X%02X' % tuple(int(round(255 * z)) for z in srgb(np.median(col[T.query(q, k=400)[1]], 0))))(np.array([x, y, 3 - R0.hit([[x, y, 3.]], [[0, 0, -1.]], 9.)['tfar'][0]]))
@@ -159,8 +161,8 @@ def make(key, D):
         return (u0[:, :1] + (u0[:, 1:2] - u0[:, :1]) / .03 * dx * k + (u0[:, 2:3] - u0[:, :1]) / .03 * dy * k).T
     # eyes of their own: a shield like a watch glass over the painted one; iris, lids and lashes are drawn by the game (toy-skin.ts), sharp from any distance
     for name, q in zip(('eyeL', 'eyeR'), D.get('eyes', [])):
-        cx, cy = at(q[:2]); rx, ry = q[2:4]; pv, pt, edge, pp = eyeball(R0, cx, cy, rx, ry, D.get('bulge', .2)); i = bone(name, top, (cx, cy, float(pv[:, 2].mean()))); m = len(pv); dist = np.full((m, 4), -.1, 'f4'); dist[:, 1] = np.clip((rx / ry - 1) * .1, -.1, .1); dist[:, 2] = .05 if q[0] > D['mid'][0] else -.05
-        rows.append([D.get('iris', '#7A3E1C'), [D.get('lid') or pick(cx, cy + ry * 1.75), .01], [D.get('lash', '#1E100B'), .01], [D.get('white', '#F4EFEA'), .01]])
+        cx, cy = at(q[:2]); rx, ry = q[2:4]; pv, pt, edge, pp = eyeball(R0, cx, cy, rx, ry, D.get('bulge', .2)); i = bone(name, top, (cx, cy, float(pv[:, 2].mean()))); m = len(pv); dist = np.full((m, 4), -.1, 'f4'); dist[:, 1] = np.clip((rx / ry - 1) * .1, -.1, .1); dist[:, 2] = (.09 if D.get('screen') else .05) * (1 if q[0] > D['mid'][0] else -1)
+        rows.append([D.get('iris', '#7A3E1C'), [(q[4] if len(q) > 4 else D.get('lid')) or pick(cx, cy + ry * 1.75), .01], [D.get('lash', '#1E100B'), .01], [D.get('white', '#F4EFEA'), .01]])
         n0 = vertex_normals(pv, pt); X_ = unit(np.cross([0, 1, 0], n0)); n0 = unit(n0 + X_ * pp[:, :1] * .85 + np.cross(n0, X_) * pp[:, 1:] * .85) # round like a ball, however flat it lies
         lumps.append(dict(v=pv, n=n0, t=pt, b1=np.full(m, i), b2=np.full(m, i), w=np.zeros(m), mat=EYE, row=len(rows) - 1, dist=dist, uv=(pp + 1.3) / 2.6, hair=np.zeros(m)))
     lips = None

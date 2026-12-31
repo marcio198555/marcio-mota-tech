@@ -22,6 +22,8 @@ export interface CloudInfo {
   sun?: V3;
   shade?: V3;
   show?: number;
+  /** Colour of their shade by night, where a land has both (island, meadow of the eggs). */
+  dark?: V3;
 }
 
 export const CLOUD_VERT = `#version 300 es

@@ -2,7 +2,7 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
-import { crew, fit, grips, measure } from './car-crew';
+import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { carShown } from './cars3d';
 import type { CarShown, Fleet } from './cars3d';
 import { loadCourse } from './course-data';
@@ -26,6 +26,7 @@ import { KartSound, roadKind } from './kart-sound';
 import { KartOnline } from './mode-kart-online';
 import { small } from './age';
 import { ONLINE } from './online';
+import { entered, left, roomy } from './kept';
 import { lite } from './lite';
 import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
@@ -140,7 +141,6 @@ export class KartMode {
   private map: { bg: HTMLCanvasElement; x: number; y: number; k: number; ctx: CanvasRenderingContext2D; size: number } | null = null;
   private skipAt = 0;
   private undo: (() => void)[] = [];
-  private freeTimer = 0;
 
   constructor(private readonly d: KartDeps) {
     this.sound = new KartSound(d.sfx);
@@ -193,7 +193,7 @@ export class KartMode {
 
   async open(): Promise<boolean> {
     this.shut();
-    window.clearTimeout(this.freeTimer);
+    entered('kart');
     const turn = ++this.turn;
     this.d.rest(true);
     trail('kart');
@@ -227,6 +227,7 @@ export class KartMode {
       if (!ok[0] || !room.ready) return this.fail();
       show.camera = () => this.shoot();
       show.onFrame = (dt) => this.frame(dt);
+      show.restful = () => this.view !== 'race' && this.view !== 'end' && this.view !== 'load';
       show.onBack = () => this.renew();
       show.onSlow = () => {
         // fewer flowers first, then fewer pixels
@@ -258,7 +259,7 @@ export class KartMode {
   private renew(): void {
     const { room } = this;
     if (!room) return;
-    room.build();
+    if (this.view !== 'load' && this.view !== 'race' && this.view !== 'end') room.build();
     void Promise.all(GARAGE.map((k) => (k === GARAGE[this.at] || this.race?.karts.some((q) => q.car === k) ? room.fleet.load(k) : null)));
     if (this.land && !this.land.freed) {
       this.land.build();
@@ -299,16 +300,13 @@ export class KartMode {
     this.view = 'garage';
     this.paused = false;
     // the memory of the circuit goes a little later: who comes right back finds it there
-    window.clearTimeout(this.freeTimer);
-    this.freeTimer = window.setTimeout(() => {
+    if (this.land || this.room) left('kart', () => {
       if (this.page) return;
-      this.land?.free();
-      this.land = null;
-      this.landId = '';
+      this.dropLand();
       this.room?.fleet.free();
       this.room?.free();
       this.room = null;
-    }, 20000);
+    });
   }
 
   /** The back button of the phone. */
@@ -339,6 +337,13 @@ export class KartMode {
     return (this.page?.querySelector(q) as HTMLElement | null) ?? null;
   }
 
+  /** The circuit leaves the graphics chip. */
+  private dropLand(): void {
+    this.land?.free();
+    this.land = null;
+    this.landId = '';
+  }
+
   private veil(on: boolean): void {
     const v = this.$('.kt-veil');
     if (!v) return;
@@ -359,9 +364,12 @@ export class KartMode {
     if (!show || !room || !this.page) return;
     this.view = 'garage';
     this.page.dataset.view = 'garage';
+    if (!room.ready) room.build(); // (it made room for the race)
+    if (roomy() < 2) this.dropLand();
     show.stage.land3 = room;
     show.stage.setLook(GARAGE_LOOK);
     show.stage.alpha = 1;
+    show.play();
     this.cam.focal = 1.25;
     this.cam.set({ x: 0, y: -0.5, z: 0, yaw: -36 * RAD, pitch: 13 * RAD, far: 6.6 });
     if (first) this.cam.set({ yaw: -68 * RAD, far: 5.6 });
@@ -394,7 +402,7 @@ export class KartMode {
       this.standUp();
       measure(data);
       const toy = this.show.add(data, { scale: TOY, bare: true });
-      toy.life.drive = { steer: 0.3, push: 0, hands: [0, 0, 0, 0, 0, 0] };
+      toy.life.drive = { steer: 0.3, push: 0, hands: [0, 0, 0, 0, 0, 0], rest: !handy(who) };
       toy.life.laugh();
       this.toy = toy;
       this.toyAsked = who;
@@ -449,8 +457,10 @@ ${
 }
 </section>`;
     this.classes(ui);
-    fitWords(ui, '.kt-stats span, .kt-name > b, .kt-second span');
-    this.page?.style.setProperty('--dock', `${(ui.querySelector('.kt-dock') as HTMLElement | null)?.offsetHeight ?? 0}px`);
+    fitWords(ui, '.kt-stats span, .kt-name > b, .kt-second span, .kt-go .cta b');
+    const dock = ui.querySelector('.kt-dock') as HTMLElement | null;
+    this.page?.style.setProperty('--dock', `${dock?.offsetHeight ?? 0}px`);
+    this.side = clamp(((dock?.offsetWidth ?? 0) * this.grow()) / Math.max(1, this.page?.clientWidth ?? 1), 0.3, 0.6);
     const on = ui.querySelector('.kt-toys .on') as HTMLElement | null;
     const row = ui.querySelector('.kt-toys') as HTMLElement | null;
     if (on && row) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
@@ -665,8 +675,16 @@ ${
     el.classList.toggle('on', !!s);
     if (!s) return;
     const r = (this.page as HTMLElement).getBoundingClientRect();
-    el.style.transform = `translate(${(s.x0 - r.left).toFixed(0)}px, ${(s.y - r.top).toFixed(0)}px)`;
-    (el.firstElementChild as HTMLElement).style.transform = `translateX(${(s.x - s.x0).toFixed(0)}px)`;
+    const k = this.grown;
+    el.style.transform = `translate(${((s.x0 - r.left) / k).toFixed(0)}px, ${((s.y - r.top) / k).toFixed(0)}px)`;
+    (el.firstElementChild as HTMLElement).style.transform = `translateX(${((s.x - s.x0) / k).toFixed(0)}px)`;
+  }
+
+  /** On a large screen all signs of the races are larger, by one factor (css/zz9.css, --kt-k): what is counted in pixels has to know it. */
+  private grown = 1;
+  private grow(): number {
+    const ui = this.$('.kt-ui');
+    return (this.grown = (ui && parseFloat(getComputedStyle(ui).getPropertyValue('--kt-k'))) || 1);
   }
 
   // ---- a race begins --------------------------------------------------------------------------------------------------------
@@ -692,6 +710,8 @@ ${
       this.standUp();
       this.cast?.free();
       this.cast = null;
+      show.stop(); // (the picture of the circuit covers everything: the phone only loads)
+      room.rest();
       const { gl } = show.stage;
       if (!this.land || this.land.freed || this.land.gl !== gl || this.landId !== plan.course) {
         this.land?.free();
@@ -931,6 +951,7 @@ ${
     const { cast, race, page, show, land } = this;
     if (!cast || !race || !page || !show || !land) return;
     this.view = 'race';
+    show.play();
     page.dataset.view = 'race';
     this.left = calm() ? 4.3 : 10.2; // seconds until « Go! »: the flight, the look round the kart, three lamps
     if (this.online.racing) this.left = Math.max(0.01, -this.online.time()); // the same clock for everybody
@@ -984,7 +1005,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { land } = this;
     if (!c || !land) return;
     const { road } = land;
-    const css = c.clientWidth || 104;
+    const css = (c.clientWidth || 104) * this.grow();
     const size = Math.round(css * Math.min(2, window.devicePixelRatio || 1));
     c.width = c.height = size;
     let [x0, z0, x1, z1] = [1e9, 1e9, -1e9, -1e9];
@@ -1113,10 +1134,11 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     }
     // the car stands over the dock
     const tall = this.cam.h > this.cam.w;
-    stage.shift = tall ? [0, 0.30] : [-0.46, -0.03];
+    stage.shift = tall ? [0, 0.30] : [-this.side, -0.03];
     const { toy, car, room } = this;
     if (toy && car && room) {
-      const seat = room.fleet.models.get(car.key)?.seat ?? [0.25, 0];
+      const m = room.fleet.models.get(car.key);
+      const seat = m ? seatOf(toy.key, m) : [0.25, 0];
       const [s, c, sr, cr, sn, cn] = [Math.sin(car.yaw), Math.cos(car.yaw), Math.sin(car.roll), Math.cos(car.roll), Math.sin(car.nod), Math.cos(car.nod)];
       const [px, pz] = [-sr * seat[0], cr * sn * seat[0] + cn * seat[1]];
       toy.x = (c * px + s * pz) * CAR;
@@ -1185,7 +1207,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     [car.y, car.roll, car.nod, car.helm, car.drop, car.load] = [TABLE_Y + ride.shown[0], ride.shown[1], ride.shown[2], clamp(ride.helm, -0.8, 0.8), ride.drop, ride.load];
     car.reach = fit(this.driver, m);
     const hands = this.toy?.life.drive?.hands;
-    if (hands) grips(m, car, hands);
+    if (hands) grips(this.driver, m, car, hands);
   }
 
   /** The race goes on by `dt` seconds. */
@@ -1652,11 +1674,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (!r || !page) return;
     // everything on one page, also on a low one: closer together, and closer again
     r.classList.remove('tight', 'tighter');
-    for (const c of ['tight', 'tighter']) if (r.scrollHeight > Math.min(r.clientHeight, page.clientHeight - 16) + 1) r.classList.add(c);
-    this.sheet = clamp((r.offsetHeight + 22) / Math.max(1, page.clientHeight), 0.1, 0.8);
+    const high = page.clientHeight / this.grow();
+    for (const c of ['tight', 'tighter']) if (r.scrollHeight > Math.min(r.clientHeight, high - 16) + 1) r.classList.add(c);
+    this.sheet = clamp((r.offsetHeight + 22) / Math.max(1, high), 0.1, 0.8);
   }
 
   private sheet = 0.6;
+  /** Lying: the part of the screen the card of the garage takes. */
+  private side = 0.46;
 
   // ---- pause, back ------------------------------------------------------------------------------------------------------------
 

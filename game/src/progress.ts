@@ -201,8 +201,7 @@ export class Progress {
       if (fixed.has(day)) b.classList.add('fixed');
       if (day === today - 1 && info.state === 'repair') b.classList.add('fix');
     });
-    const todayCell = box.querySelector('#d-cal .today') as HTMLElement | null;
-    const base = todayCell ? today - Number(todayCell.textContent) + 1 : -1;
+    const base = Number((box.querySelector('#d-cal') as HTMLElement | null)?.dataset.base ?? -1);
     box.querySelectorAll('#d-cal > i:not(.pad), #d-cal > button').forEach((c) => {
       const day = base >= 0 ? base + Number(c.textContent) - 1 : -1;
       if (kept.has(day)) {

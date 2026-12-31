@@ -1,5 +1,6 @@
-"""Every screen of the game that is not a 3D scene, for the art direction of the menus: python3 screens.py OUTDIR [parts=home,menus,…] [w=412 h=860] [lang=fr-CH] [theme=dark] [style=family] [view=2d] [dsf=1.5] [tag=x] [cols=8] [keep=1] [check=1]
+"""Every screen of the game that is not a 3D scene, for the art direction of the menus: python3 screens.py OUTDIR [parts=home,menus,…] [w=412 h=860] [lang=fr-CH] [theme=dark] [style=family] [view=2d] [dsf=1.5] [tag=x] [cols=8] [keep=1] [check=1] [chip=pretend]
 One picture per screen (OUTDIR/<tag>-<part>-NN-name.jpg; keep=0: only the sheets stay) and one contact sheet per part (OUTDIR/_<tag>-<part>.jpg).
+chip=pretend: the graphics chip only pretends (tools/online/pretend_gpu.js): no 3D in the pictures, but the pages of the races in seconds
 check=1: also what lookover.py finds (pale or cut words, targets too small for a finger) → OUTDIR/<tag>-<part>.txt"""
 import sys, os, io, json, threading, http.server, functools, pathlib, traceback, time
 from playwright.sync_api import sync_playwright
@@ -35,9 +36,10 @@ except OSError: F = ImageFont.load_default()
 
 class G:
     def __init__(s, part, save=None, fresh=False, **settings):
-        s.part = part; s.names = []; s.errs = []; s.bad = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
+        s.part = part; s.names = []; s.errs = []; s.bad = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=['--no-sandbox', '--disable-gpu'] if K.get('chip') == 'pretend' else GL)
         s.c = s.br.new_context(viewport={'width': W, 'height': H}, device_scale_factor=DSF, has_touch=True, is_mobile=True, locale=LANG, timezone_id='Europe/Zurich'); s.p = p = s.c.new_page()
         p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('response', lambda r: s.errs.append(f'{r.status} ' + r.url.split('/', 3)[-1][:120]) if r.status >= 400 else None); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
+        if K.get('chip') == 'pretend': p.add_init_script(path=str(pathlib.Path(__file__).resolve().parents[1] / 'online' / 'pretend_gpu.js'))
         if not fresh:
             sv = json.loads(json.dumps(SAVE)); sv.update(save or {}); sv['settings'] = {**SAVE['settings'], 'style': STYLE, 'view': VIEW, 'theme': THEME, **settings}
             p.add_init_script("if (!sessionStorage.once) { sessionStorage.once = 1; localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(sv)) + '; }')
@@ -146,14 +148,17 @@ def kart():
     g.shot('races', "__g.kart.pick('race')", 1500); g.ev("(() => { const s = document.querySelector('.kt-cups'); if (s) s.scrollTop = 9999; })()"); g.shot('races-b', ms=500); g.shot('trial', "__g.kart.unpick(); __g.kart.pick('trial')", 1300)
     for n, js in (('ask', "ask('')"), ('hub', 'hub()'), ('type', "type('0312')"), ('seek', "busy('…')")): g.shot('net-' + n, f"(() => {{ const o = {K_}online; o.{js}; }})()", 700)
     for n, f in (('friend', 'true'), ('anybody', 'false')):
-        g.shot('net-' + n, "(() => { const o = __g.kart.online, P = [{ y: 1, n: 7 }, { y: 12, n: 31 }, { y: 20, n: 64 }]; o.code = '0312213012'; o.room = { friend: " + f + ", host: 0, seat: 0, cls: 1, seats: [0, 1, 2], person: (i) => P[i] ?? null }; try { o.waiting(); } finally { o.room = null; } })()", 700)
+        g.shot('net-' + n, "(() => { const o = __g.kart.online, P = [7, 31, 64, 12, 45, 3, 58, 22].map((n, i) => ({ y: i * 2 + 1, n })).slice(0, " + ('8' if f == 'true' else '3') + "); o.code = '0312213012'; o.room = { friend: " + f + ", host: 0, seat: 0, cls: 1, seats: P.map((_, i) => i), person: (i) => P[i] ?? null }; try { o.waiting(); } finally { o.room = null; } })()", 700)
     try:
-        g.ev("() => { void __g.kart.begin({ course: 'beach', trial: false, cup: 'sun' }); }"); g.shot('load', ms=700); g.until("() => __g.kart.view === 'race' && !document.querySelector('.kt-veil.on')", 180000); g.ev("() => __g.kart.show.stop()")
+        g.ev("() => { __g.kart.unpick(); __g.kart.pick('race'); document.querySelector('.kt-pick [data-do=cup]').click(); }"); g.shot('load', ms=700); g.until("() => __g.kart.view === 'race' && !document.querySelector('.kt-veil.on')", 180000); g.ev("() => __g.kart.show.stop()")
         g.ev("() => { __g.kart.ff(11); const k = __g.kart.race.karts.find((k) => !k.mind); k.item = 'arrow3'; k.uses = 3; __g.kart.ff(0.1); }"); g.shot('race', ms=900); g.shot('stop', "__g.kart.pause()", 700); g.ev("document.querySelector('.kt-stop [data-do=goon]').click()"); g.ev("() => __g.kart.show.stop()")
         for _ in range(60):
             if g.ev("() => __g.kart.view === 'end' && !!document.querySelector('.kt-res')"): break
             g.ev("() => { __g.kart.ff(__g.kart.view === 'end' ? 1.2 : 8, true); }")
-        g.shot('results', ms=1500); g.shot('table', "document.querySelector('.kt-res [data-do=table]')?.click()", 1600)
+        g.shot('results', ms=1500); g.ev("() => { window.__was = document.querySelector('.kt-ui').innerHTML; }")
+        for n, f in (('friends', 'true'), ('strangers', 'false')):                                             # eight people from the net at the end of a race
+            g.shot('net-end-' + n, "(() => { const o = __g.kart.online, R = __g.kart.race, self = R.karts.findIndex((k) => !k.mind), N = [7, 31, 64, 12, 45, 3, 58, 22]; o.link = { finished() {}, face: (i) => ({ computer: false, me: i === self, seat: i, name: N[i], away: false }), seatOf: [0, 1, 2, 3, 4, 5, 6, 7], self, people: 8 }; o.race = R; o.room = { friend: " + f + ", host: 0, seat: 0, finish: () => null, person: (i) => ({ n: N[i], y: 1 }) }; o.endAt = 1; try { o.results(); } finally { o.link = o.race = o.room = null; } })()", 900)
+        g.ev("() => { const ui = document.querySelector('.kt-ui'); ui.innerHTML = window.__was; delete ui.dataset.res; }"); g.shot('table', "document.querySelector('.kt-res [data-do=table]')?.click()", 1600)
         g.ev("() => { const K = __g.kart; K.tour = K.tour ?? { cup: 'sun', at: 4, grid: [], points: {}, won: {} }; K.tour.at = 4; K.tour.points[K.tour.grid.find((q) => q.person).toy] = 40; void K.finale(); }"); g.until("() => document.querySelector('.kt-prize') && !document.querySelector('.kt-veil.on')", 120000); g.shot('prize', ms=2500)
     except Exception as e: print('  !! race', str(e).split('\n')[0][:200], flush=True)
     g.end()

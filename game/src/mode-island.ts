@@ -22,6 +22,7 @@ import type { Dweller } from './island-life';
 import { encodeIsle } from './isle-code';
 import type { Isle, IsleSave } from './isle-code';
 import { isleLink } from './links';
+import { entered, left as leave } from './kept';
 import { lite } from './lite';
 import { calm } from './motion';
 import { heroOf, ownToys } from './mode-duel';
@@ -143,7 +144,6 @@ export class IslandMode {
   private coming: string[] = [];
   private nextIn = 0;
   private idle = 0;
-  private freeTimer = 0;
   private winter = false;
   /** How far the island stands above the middle of the picture (a card lies below). */
   private up = 0;
@@ -174,7 +174,7 @@ export class IslandMode {
    */
   async open(guest: Isle | null = null, straight: GameKind | null = null, left: () => void = () => {}): Promise<boolean> {
     this.shut();
-    window.clearTimeout(this.freeTimer);
+    entered('isle');
     const turn = ++this.turn;
     this.guest = guest;
     this.straight = straight;
@@ -245,6 +245,7 @@ export class IslandMode {
     if (calm()) this.cam.set({ yaw: HOME.yaw, pitch: HOME.pitch, far });
     show.camera = () => this.shoot();
     show.onFrame = (dt) => this.frame(dt);
+    show.restful = () => !this.game && !this.straight;
     show.onBack = () => {
       // the chip was taken away and has come back: the land loads itself again, the toys have to be asked for
       const s = this.star;
@@ -311,12 +312,11 @@ export class IslandMode {
     this.up = this.cam.lift = 0;
     this.page?.remove();
     this.page = null;
-    window.clearTimeout(this.freeTimer);
-    this.freeTimer = window.setTimeout(() => {
+    if (this.land) leave('isle', () => {
       if (this.page) return;
       this.land?.free();
       this.land = null;
-    }, 45000);
+    });
   }
 
   close(): void {

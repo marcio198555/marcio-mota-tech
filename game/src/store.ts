@@ -137,6 +137,8 @@ export interface Save {
     lost: number[];
     /** Day index -> [hearts left, seconds] of the best win, for the share card. */
     score: Record<string, number[]>;
+    /** 5.0: months (year.ts) whose seal was given. */
+    months?: number[];
   };
   seen: {
     blocked: boolean;
@@ -341,6 +343,8 @@ export class Store {
   /** 2.1: no save was found: a brand-new player. */
   readonly fresh: boolean = true;
   private timer = 0;
+  /** 5.0: how often it was written: tells which copy is the newer one. */
+  private wrote = 0;
   private readonly mirror: Mirror | null;
 
   /** `mirror` is a second copy kept by the Android app (it is part of the phone backup). */
@@ -348,16 +352,26 @@ export class Store {
     this.mirror = mirror;
     this.data = defaults();
     // 2.1: the copy of the page, or, when it is missing or damaged, the one kept by Android.
-    const copies = [() => localStorage.getItem(KEY), () => (mirror ? mirror.load() : null)];
-    for (const read of copies) {
+    // 5.0: the newer one of the two: a page that Android kills right after a win has often not written its own copy yet.
+    const copies: (Partial<Save> & { wrote?: unknown })[] = [];
+    for (const read of [() => localStorage.getItem(KEY), () => (mirror ? mirror.load() : null)]) {
       try {
-        const raw = read();
-        if (!raw) continue;
-        this.data = mergeSave(JSON.parse(raw) as Partial<Save>); // 2.0.1 PROGRESS: shared with the backup import
+        const q = JSON.parse(read() || 'null') as Partial<Save> | null;
+        if (q && typeof q === 'object') copies.push(q);
+      } catch {
+        // unreadable or blocked storage: the other copy
+      }
+    }
+    const age = (q: { wrote?: unknown }): number => (typeof q.wrote === 'number' && q.wrote > 0 ? q.wrote : 0);
+    copies.sort((a, b) => age(b) - age(a));
+    for (const q of copies) {
+      try {
+        this.data = mergeSave(q); // 2.0.1 PROGRESS: shared with the backup import
+        this.wrote = Math.max(...copies.map(age));
         this.fresh = false; // 2.1
         break;
       } catch {
-        // Unreadable or blocked storage: the next copy, or a fresh start.
+        // Damaged: the next copy, or a fresh start.
         this.data = defaults();
       }
     }
@@ -373,7 +387,7 @@ export class Store {
   }
 
   flush(): void {
-    const json = JSON.stringify(this.data);
+    const json = JSON.stringify({ ...this.data, wrote: ++this.wrote });
     try {
       localStorage.setItem(KEY, json);
     } catch {
