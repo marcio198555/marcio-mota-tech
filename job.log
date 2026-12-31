@@ -1,0 +1,15 @@
+ 
+4096 .
+4096 ..
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[I] vae_encode completed in 334.97 s --- executor.cpp:22
+[I] sample completed in 1813.83 s --- executor.cpp:22
+[I] vae_decode completed in 756.30 s --- executor.cpp:22
+[I] DGL execution completed in 2906.57 s --- executor.cpp:22
+real	48m26.618s
+(1536, 3072)
