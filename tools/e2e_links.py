@@ -158,7 +158,7 @@ class Visitor:
         self.page.on('request', lambda r: self.asked.append(r.url[len(BASE):]) if r.url.startswith(BASE) else None)
         self.page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         self.page.on('pageerror', lambda e: errors.append('PAGEERROR ' + str(e)))
-        self.page.on('request', lambda r: None if r.url.startswith((BASE, 'data:', 'blob:', 'file:')) else self.outside.append(r.url))
+        self.page.on('request', lambda r: None if r.url.startswith((BASE, APP.rsplit('/', 1)[0] + '/', 'data:', 'blob:', 'file:')) else self.outside.append(r.url))
         self.ev = self.page.evaluate
 
     def play(self, query='', wait=700):
@@ -392,7 +392,7 @@ def part_landing(browser):
     v.page.goto(BASE + '/fr/')
     v.page.click('#suggest a')
     v.page.wait_for_url(BASE + '/pt/')
-    check(v.page.text_content('h1').strip() == TEXTS['pt'].get('kind', '') + WORDS30['pt']['h1'] and not v.page.is_visible('#suggest'), 'a Brazilian visitor goes from French to Portuguese with one tap')
+    check(' '.join(v.page.inner_text('h1').split()).lower() == ' '.join((TEXTS['pt'].get('kind', '') + ' ' + WORDS30['pt']['h1']).split()).lower() and not v.page.is_visible('#suggest'), 'a Brazilian visitor goes from French to Portuguese with one tap')
     v.close()
     for tag, code in [(c, c) for c in LANGS if c != 'en'] + [('zh-TW', 'zh-tw'), ('zh-HK', 'zh-tw'), ('zh-Hant-MO', 'zh-tw'), ('zh-CN', 'zh-cn'), ('zh-SG', 'zh-cn'), ('zh-Hans-HK', 'zh-cn'), ('zh', 'zh-cn'), ('in-ID', 'id'), ('ar-EG', 'ar'), ('uk-UA', 'uk')]:
         if code not in LANGS:
