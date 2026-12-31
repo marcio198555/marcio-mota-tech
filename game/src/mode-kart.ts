@@ -9,7 +9,8 @@ import { Course3D } from './course3d';
 import { esc } from './duel-ui';
 import { t } from './i18n';
 import { ICON } from './icons';
-import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
+import { CARS, CLASSES, ITEMS, Race, SPEEDS, STEP, coinRows, still } from './kart';
+import { KartAlert } from './kart-alert';
 import type { Item, KartEvent, KartInput } from './kart';
 import { MEDAL_PRIZE, champion, goal, medalOf, rivalFor } from './kart-champ';
 import type { Medal } from './kart-champ';
@@ -84,6 +85,7 @@ export class KartMode {
   private turn = 0;
   private readonly cam = new Orbit();
   private readonly sound: KartSound;
+  private readonly alert = new KartAlert();
   // the garage
   private at = 0;
   private car: CarShown | null = null;
@@ -651,7 +653,7 @@ ${
       const grid = tour ? tour.grid : this.lineUp(plan.trial);
       const race = new Race({
         road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed: S.speed,
-        skill: [0.28, 0.6, 0.92][S.speed], help: S.help ? [0.86, 0.7, 0.6][S.speed] : 0.3, drivers: grid, seed, plain: plan.trial,
+        skill: CLASSES[S.speed].skill, help: S.help ? CLASSES[S.speed].help : CLASSES[S.speed].bare, drivers: grid, seed, plain: plan.trial,
       });
       if (!plan.trial) race.coins.push(...coinRows(road, race.line, info.start, info.items, seed + 1).map(([s, u]) => ({ s, u, gone: 0 })));
       land.line = race.line;
@@ -899,6 +901,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
 <button type="button" class="kt-slide" data-do="slide" aria-label="${esc(t('kart.stat.slide'))}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 53c0-14 1-22 11-27 6-3 10-2 13-2" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M40 11l17 13-17 13z" fill="currentColor"/><path d="M9 54c0-6 0-10 2-15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".55"/></svg><u></u></button>
 </div>
 <div class="kt-say"></div><div class="kt-hint"></div>`;
+    this.alert.mount(ui);
     if (!solo) (ui.querySelector('.kt-order') as HTMLElement).innerHTML = race.karts.map((k) => `<img src="assets/pics/t/${k.toy}.webp" alt="" class="${k.mind ? '' : 'me'}">`).join('');
     this.drawMap();
   }
@@ -1123,7 +1126,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       cast.step(dt, race, 1);
       this.acc = 0;
     } else {
-      this.acc += Math.min(dt, 0.1);
+      this.acc += Math.min(dt, 0.1) * this.alert.speed(dt);
       let n = 0;
       while (this.acc >= STEP && n++ < 7) {
         cast.before();
@@ -1150,6 +1153,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       const list = race.events.splice(0);
       for (const e of list) {
         cast.happened(e, race);
+        this.alert.happened(e, cast.me.kart.i);
         this.hear(e);
       }
     }
@@ -1297,6 +1301,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (b.dataset.n !== l) b.dataset.n = l;
     }
     this.dots();
+    this.alert.tell(dt, race, me, (k) => this.sound.warn(k));
     // sound
     const top = SPEEDS[race.o.speed] * 1.05;
     let near = 0;
@@ -1358,7 +1363,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const near = !own && cast.bodies[e.i].far < 13;
     if (e.k === 'hit') {
       if (own) {
-        sound.hit(e.how === 'honey');
+        if (e.how === 'paint') sfx.splat();
+        else sound.hit(e.how === 'honey');
         native.haptic('bump');
       } else if (e.by === me) {
         sound.burst();
@@ -1370,7 +1376,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (e.k === 'pop' && (own || near)) sound.pop();
     if (e.k === 'use' && !own) {
       if (e.item === 'cloud') sound.thunder();
-      else if (near && (e.item === 'arrow' || e.item === 'arrow3')) sound.fire();
+      else if (near && (e.item === 'arrow' || e.item === 'arrow3' || e.item === 'boomer')) sound.fire();
+      else if (near && e.item === 'whirl') sound.whirl();
       return;
     }
     if (e.k === 'push' && near && e.from === 'item') sound.push(1);
@@ -1399,10 +1406,15 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       sound.bump();
       native.haptic('tap');
     } else if (e.k === 'got') sound.got();
+    else if (e.k === 'catch') sound.got();
     else if (e.k === 'saved') sound.burst();
     else if (e.k === 'use') {
       if (e.item === 'arrow' || e.item === 'arrow3') sound.fire();
       else if (e.item === 'honey') sfx.splat();
+      else if (e.item === 'boomer') sound.boomer();
+      else if (e.item === 'paint') sound.lob();
+      else if (e.item === 'whirl') sound.whirl();
+      else if (e.item === 'snow') sound.roll();
       else if (e.item === 'bubble') sound.bubble();
       else if (e.item === 'magnet') sound.magnet();
       else if (e.item === 'cloud') sound.thunder();
@@ -1604,4 +1616,4 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
 }
 
 const keysDown = (k: Set<string>): boolean => k.has('arrowup') || k.has('w');
-const ITEM_ROW: readonly Item[] = ['turbo', 'turbo3', 'arrow', 'arrow3', 'honey', 'bubble', 'spring', 'magnet', 'cloud', 'gold'];
+const ITEM_ROW: readonly Item[] = ITEMS;

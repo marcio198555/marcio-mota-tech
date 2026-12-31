@@ -17,7 +17,7 @@ export const CUPS: readonly Cup[] = [
 /** A cup opens when the one before it has been driven to its end, in any class and on any place. */
 export function cupOpen(s: KartSave, id: string): boolean {
   const i = CUPS.findIndex((c) => c.id === id);
-  return i <= 0 || s.seen.includes('cups') || [0, 1, 2].some((n) => s.cups[`${CUPS[i - 1].id}.${n}`] > 0);
+  return i <= 0 || s.seen.includes('cups') || [0, 1, 2, 3].some((n) => s.cups[`${CUPS[i - 1].id}.${n}`] > 0);
 }
 
 /** What a car costs in golden arrows (0: open from the start), in the order of the garage. */
@@ -77,7 +77,7 @@ const whole = (v: unknown, most: number): number => Math.max(0, Math.min(most, M
 const table = (v: unknown, most: number): Record<string, number> => {
   const out: Record<string, number> = {};
   if (v && typeof v === 'object' && !Array.isArray(v))
-    for (const [k, n] of Object.entries(v as Record<string, unknown>).slice(0, 200)) if (/^[a-z0-9]{1,16}\.[0-2]$/.test(k) && whole(n, most) > 0) out[k] = whole(n, most);
+    for (const [k, n] of Object.entries(v as Record<string, unknown>).slice(0, 200)) if (/^[a-z0-9]{1,16}\.[0-3]$/.test(k) && whole(n, most) > 0) out[k] = whole(n, most);
   return out;
 };
 
@@ -92,7 +92,7 @@ function tourSave(v: unknown, cars: readonly string[]): KartTour | null {
   if (grid.length !== 8 || new Set(grid.map((g) => g.toy)).size !== 8 || grid.filter((g) => g.person).length !== 1) return null;
   if (grid.some((g) => !TOYS.includes(g.toy) || !GARAGE.includes(g.car) || (g.person && !cars.includes(g.car)))) return null;
   const sum = (w: unknown, most: number): Record<string, number> => Object.fromEntries(grid.map((g) => [g.toy, whole((w as Record<string, unknown> | undefined)?.[g.toy], most)]));
-  return { cup: cup.id, at, speed: whole(q.speed, 2), grid, points: sum(q.points, 15 * at), won: sum(q.won, 15) };
+  return { cup: cup.id, at, speed: whole(q.speed, 3), grid, points: sum(q.points, 15 * at), won: sum(q.won, 15) };
 }
 
 export function kartSave(s: Partial<KartSave> | undefined): KartSave {
@@ -103,7 +103,7 @@ export function kartSave(s: Partial<KartSave> | undefined): KartSave {
   if (Array.isArray(s.cars)) out.cars = [...new Set([...out.cars, ...s.cars.filter((c) => typeof c === 'string' && GARAGE.includes(c))])];
   if (typeof s.car === 'string' && out.cars.includes(s.car)) out.car = s.car;
   if (typeof s.toy === 'string' && TOYS.includes(s.toy)) out.toy = s.toy;
-  out.speed = whole(s.speed, 2);
+  out.speed = whole(s.speed, 3);
   out.best = table(s.best, 3600000);
   out.lap = table(s.lap, 3600000);
   out.place = table(s.place, 8);
