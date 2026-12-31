@@ -19,6 +19,8 @@ export class Pacer {
   private planned = 0;
   /** Seconds from one tap to the next, as this player goes. */
   pace: number;
+  /** 5.0: a band plays under the tune: the nearest place in its rhythm. The first note of a tap never waits for it. */
+  snap: ((t: number) => number) | null = null;
   private last = -Infinity;
 
   constructor(readonly score: Score) {
@@ -62,7 +64,10 @@ export class Pacer {
       let short = Infinity;
       for (let i = a + 1; i < b; i++) short = Math.min(short, notes[i].at - notes[i - 1].at);
       const sec = Math.min(beat, Math.max(GAP / short, (this.pace * 0.95 - GAP) / (notes[b - 1].at - notes[a].at)));
-      for (let i = a + 1; i < b; i++) at[i] = t + (notes[i].at - notes[a].at) * sec;
+      for (let i = a + 1; i < b; i++) {
+        at[i] = t + (notes[i].at - notes[a].at) * sec;
+        if (this.snap) at[i] = Math.max(at[i - 1] + GAP, this.snap(at[i])); // 5.0
+      }
     }
     this.planned = b;
     return [first, b];

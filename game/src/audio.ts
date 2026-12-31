@@ -6,6 +6,7 @@
 
 import { Soundtrack } from './soundtrack';
 import { MusicBox } from './musicbox'; // 3.0
+import type { Instrument } from './bank';
 
 const SCALE = [0, 2, 4, 7, 9];
 const MINOR = [0, 3, 5, 7, 10];
@@ -21,6 +22,8 @@ export class Sfx {
   readonly box = new MusicBox();
   /** 4.0: music that plays on under the game. */
   readonly music = new Soundtrack();
+  /** 5.0: the band of the world (worldmusic.ts): the notes of the arrows are played on its instrument, in its harmony. */
+  band: { readonly live: boolean; readonly voice: Instrument; readonly home: number | null } | null = null;
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private flight: GainNode | null = null; // 3.0
@@ -222,6 +225,8 @@ export class Sfx {
 
   /** Note number `i` of the rising scale (0 = lowest). */
   note(i: number): void {
+    const b = this.band; // 5.0
+    if (b?.live && this.box.climb(b.voice, i, b.home ?? 0)) return;
     const f = this.step(BASE, Math.min(i, 14));
     this.tone(f, 0.34, 'sine', 0.5);
     this.tone(f * 2, 0.16, 'triangle', 0.16);
@@ -526,6 +531,11 @@ export class Sfx {
     return this.enabled && this.ctx && this.master && this.ctx.state === 'running' ? { ctx: this.ctx, out: this.master } : null;
   }
 
+
+  /** 5.0: for the music of the worlds: where it goes, also while the audio clock still stands. */
+  get stage(): { ctx: AudioContext; out: AudioNode } | null {
+    return this.ctx && this.master ? { ctx: this.ctx, out: this.master } : null;
+  }
 
   /** A round is won. */
   round(): void {

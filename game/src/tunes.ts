@@ -24,6 +24,7 @@
 // The source of each tune stands above it, with more in /home/claude/design/music/TUNES.md.
 
 import { KIT_TUNES } from './portal';
+import { OWN_TUNES } from './own-tunes'; // 5.0
 import type { Instrument } from './bank';
 
 export interface Tune {
@@ -443,7 +444,21 @@ export const TUNES: readonly Tune[] = [
 
 export function tune(id: string): Tune {
   const wanted = KIT_TUNES[id] ?? id;
-  return TUNES.find((t) => t.id === wanted) ?? TUNES[0];
+  return TUNES.find((t) => t.id === wanted) ?? OWN_TUNES.find((t) => t.id === wanted) ?? TUNES[0];
+}
+
+/** 5.0: `t` in the key of a band that plays under it (`key`: tonic of its major scale; a tune in minor goes to the minor of the same notes), near its own height, on `voice`, and in its tempo or half or twice of it. */
+export function joinIn(t: Tune, key: number, bpm: number, voice: Instrument): Tune {
+  const want = t.key.endsWith('m') ? key + 9 : key;
+  let up = t.up + ((((want - tonicOf(t.key) - t.up) % 12) + 18) % 12) - 6;
+  const { notes } = read(t, t.full);
+  const low = Math.min(...notes.map((n) => n.midi)) - t.up;
+  const high = Math.max(...notes.map((n) => n.midi)) - t.up;
+  while (high + up > 91 && low + up - 12 >= 55) up -= 12;
+  while (low + up < 60 && high + up + 12 <= 91) up += 12;
+  let tempo = bpm;
+  for (const x of [bpm / 2, bpm * 1.5, bpm * 2]) if (Math.abs(Math.log(x / t.tempo)) < Math.abs(Math.log(tempo / t.tempo))) tempo = x;
+  return { ...t, up, tempo, band: [voice, t.band[1], t.band[2]] };
 }
 
 // ---- reading the notation --------------------------------------------------------------------------------------------
@@ -806,26 +821,26 @@ const FOR_PICTURE: Readonly<Record<string, string>> = {
   owl: 'lullaby', pineapple: 'saints', clover: 'auld', ship: 'danube', castle: 'greensleeves', gem: 'sugarplum',
 };
 
-/** The own tune of each world of the map, by its id. */
+/** The own tune of each world of the map, by its id: 5.0: what its band plays (own-tunes.ts). Without a band: a song that suits it. */
 const FOR_WORLD: Readonly<Record<string, string>> = {
-  meadow: 'jacques', lagoon: 'elise', desert: 'cancan', forest: 'spring', glacier: 'bells', volcano: 'king', ocean: 'danube',
-  neon: 'cancan', zen: 'lullaby', space: 'twinkle', autumn: 'elise', aurora: 'lullaby', reef: 'danube', peaks: 'joy',
-  jungle: 'king', blossom: 'spring', storm: 'elise', candy: 'cancan', crystal: 'twinkle', rainbow: 'joy',
+  meadow: 'jacques', lagoon: 'canon', desert: 'cancan', forest: 'spring', glacier: 'bells', volcano: 'saints', ocean: 'danube',
+  neon: 'tell', zen: 'lullaby', space: 'twinkle', autumn: 'auld', aurora: 'canon', reef: 'danube', peaks: 'joy',
+  jungle: 'susanna', blossom: 'spring', storm: 'tell', candy: 'cancan', crystal: 'twinkle', rainbow: 'joy',
 };
 
-/** What else is heard in a world, in turns, between the levels that play its own tune. */
+/** What else is heard in a world, in turns, between the levels that play its own tune: bright songs that fit over its band (5.0). */
 const ALSO_IN: Readonly<Record<string, string>> = {
-  meadow: 'susanna minuet row clair', lagoon: 'row canon danube clair minuet', desert: 'turca susanna king saints tell',
-  forest: 'greensleeves minuet hanschen nacht', glacier: 'sugarplum shchedryk swan tannenbaum', volcano: 'tell turca bumblebee elise',
-  ocean: 'canon greensleeves swan row minuet', neon: 'entertainer tell joy turca bumblebee', zen: 'sakura canon greensleeves minuet grace',
-  space: 'sugarplum canon joy king minuet', autumn: 'auld greensleeves minuet shchedryk', aurora: 'swan canon greensleeves sugarplum minuet',
-  reef: 'entertainer row susanna turca spring', peaks: 'tell auld minuet grace greensleeves', jungle: 'bumblebee entertainer susanna saints turca',
-  blossom: 'sakura minuet greensleeves clair canon', storm: 'tell shchedryk king turca', candy: 'sugarplum entertainer hanschen turca bells',
-  crystal: 'shchedryk sugarplum minuet canon danube', rainbow: 'entertainer auld saints row turca',
+  meadow: 'susanna minuet row clair spring', lagoon: 'row saints clair danube minuet', desert: 'saints tell susanna turca joy',
+  forest: 'minuet hanschen nacht jacques susanna', glacier: 'twinkle canon tannenbaum minuet halls', volcano: 'cancan tell susanna turca',
+  ocean: 'row canon minuet auld saints', neon: 'cancan joy entertainer turca nacht', zen: 'canon grace minuet clair twinkle',
+  space: 'joy canon tell minuet nacht', autumn: 'minuet susanna grace entertainer row', aurora: 'lullaby twinkle grace minuet joy',
+  reef: 'susanna row cancan saints entertainer', peaks: 'tell auld minuet grace susanna', jungle: 'saints cancan entertainer row turca',
+  blossom: 'minuet clair canon lullaby jacques', storm: 'cancan joy nacht turca', candy: 'hanschen twinkle bells entertainer jacques',
+  crystal: 'canon minuet nacht danube joy', rainbow: 'saints auld row susanna entertainer',
 };
-/** Levels of a world, and those that play its own tune (counted from 0): the first, the seventh, the thirteenth, the last. */
+/** Levels of a world, and those that play its own tune (counted from 0; 5.0: every third or so, and the last). */
 export const LEVELS = 20;
-const OWN = [0, 6, 12, 19];
+const OWN = [0, 3, 6, 9, 12, 16, 19];
 
 /**
  * The song that opens the game, by the language of the phone. Only songs whose every note is certain; the other
@@ -842,7 +857,7 @@ export function tuneOfPicture(key: string): Tune {
 }
 
 export function tuneOfWorld(id: string): Tune {
-  return tune(FOR_WORLD[id] ?? 'twinkle');
+  return OWN_TUNES.find((t) => t.id === 'w-' + id) ?? tune(FOR_WORLD[id] ?? 'twinkle');
 }
 
 export function songOf(lang: string): Tune {
@@ -861,15 +876,15 @@ export function tuneOfDay(day: number, shape: string): Tune {
  * and comes back in the first world. A tune that is too short for the board, or too slow for its few arrows, leaves its
  * turn to another one (not to the one of the next level: that would be the same tune twice).
  */
-export function tuneOfLevel(n: number, world: string, arrows: number, lang: string): Tune {
-  const own = tuneOfWorld(world);
-  const song = songOf(lang);
+export function tuneOfLevel(n: number, world: string, arrows: number, lang: string, band: (t: Tune) => Tune = (t) => t): Tune {
+  const own = band(tuneOfWorld(world));
+  const song = band(songOf(lang));
   if (n < 3) return song;
   const at = (n - 1) % LEVELS;
-  if (n === 3 || OWN.indexOf(at) >= 0) return own;
-  const list = (ALSO_IN[world] ?? 'joy').split(' ').map(tune);
-  const others = (n <= LEVELS ? [song, ...list.filter((t) => t !== song)] : list).filter((t) => t !== own);
-  const turn = at - OWN.filter((x) => x < at).length;
+  if (n === 3 || (n !== 4 && OWN.indexOf(at) >= 0)) return own;
+  const list = (ALSO_IN[world] ?? 'joy').split(' ').map((id) => band(tune(id)));
+  const others = (n <= LEVELS ? [song, ...list.filter((t) => t.id !== song.id)] : list).filter((t) => t.id !== own.id);
+  const turn = at - OWN.filter((x) => x < at).length - (n === 4 ? 1 : 0);
   const count = others.length;
   for (let i = 0; i < count; i++) {
     const t = others[(turn + (i === 0 ? 0 : i === count - 1 ? 1 : i + 1)) % count];
@@ -878,9 +893,9 @@ export function tuneOfLevel(n: number, world: string, arrows: number, lang: stri
   return own;
 }
 
-/** The music of a level. The first two share one song: five arrows ask, four arrows answer. */
-export function scoreOfLevel(n: number, world: string, arrows: number, lang = 'en'): Score {
-  const t = tuneOfLevel(n, world, arrows, lang);
+/** The music of a level. The first two share one song: five arrows ask, four arrows answer. `band`: see joinIn. */
+export function scoreOfLevel(n: number, world: string, arrows: number, lang = 'en', band?: (t: Tune) => Tune): Score {
+  const t = tuneOfLevel(n, world, arrows, lang, band);
   const form = t.open && ((n === 1 && arrows === 5) || (n === 2 && arrows === 4)) ? t.open[n - 1] : '';
   if (!form) return arrange(t, arrows);
   const lead = read(t, form);
