@@ -4,8 +4,8 @@ KINDS are the numbers in the file. A model may say it by its name (NAMES), a col
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-KINDS = dict(plain=0, wood=1, stone=2, plaster=3, shingle=4, rock=5, straw=6, cloth=7, brick=8, window=9, arched=10, shop=11)
-NAMES = dict(arch='rock', rock='rock', stone='rock', guardian='rock', column='rock', wall='rock', bale='straw')     # names of models (t = Toy(name))
+KINDS = dict(plain=0, wood=1, stone=2, plaster=3, shingle=4, rock=5, straw=6, cloth=7, brick=8, window=9, arched=10, shop=11, cake=12)
+NAMES = dict(cookie='cake', ringcake='cake', ginger='cake', arch='rock', rock='rock', stone='rock', guardian='rock', column='rock', wall='rock', bale='straw')     # names of models (t = Toy(name))
 COLOURS = {}                                             # '#RRGGBB': kind, where the look of a part would lead astray
 def srgb(c): c = np.clip(c, 0, None); return np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
 def hsv(c): mx, mn = c.max(), c.min(); d = mx - mn; h = 0 if d < 1e-6 else (60 * ((c[1] - c[2]) / d % 6) if mx == c[0] else 60 * ((c[2] - c[0]) / d + 2) if mx == c[1] else 60 * ((c[0] - c[1]) / d + 4)); return h, 0 if mx < 1e-6 else d / mx, mx
@@ -25,6 +25,7 @@ def look(m, name=''):
         elif hint == 'straw': g = 'straw'
         elif slab and (x < .92 or s > .30): g = 'shingle'; axis = np.cross(thin, (0, 1, 0)); grain[i] = axis / max(1e-9, np.linalg.norm(axis))
         elif hint == 'rock' and s < .50: g = 'rock'
+        elif hint == 'cake': g = 'cake' if 8 < h < 52 and s > .25 else 'plain'
         elif 10 < h < 50 and .22 < s < .80 and .20 < x < .93 or s > .24 and ext[2] > 3.2 * ext[1] and ext[0] < .45 * ext[1]: g = 'wood'
         elif s < .24 and .20 < x < .86: g = 'stone'
         elif s < .30 and x >= .86: g = 'plaster'
