@@ -1,0 +1,47 @@
+49 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== forest-d-m1 mage 768x768 seed 11 15:08:49
+2.83s/it
+vae_encode completed in 2.85 s
+encode_prompt completed in 25.56 s
+101.69s/it
+89.90s/it
+90.44s/it
+sample completed in 282.07 s
+3.69s/it
+vae_decode completed in 3.73 s
+execution completed in 315.41 s
+real	5m15.449s
+changed 0.104 of the square (417, 1124, 276)
+24 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== forest-d-m2 mage 768x768 seed 11 15:14:06
+3.51s/it
+vae_encode completed in 3.53 s
+encode_prompt completed in 19.09 s
+101.78s/it
+90.29s/it
+91.49s/it
+sample completed in 283.59 s
+3.88s/it
+vae_decode completed in 3.92 s
+execution completed in 311.21 s
+real	5m11.251s
+changed 0.096 of the square (10, 965, 230)
+26 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== forest-d-m3 mage 768x768 seed 11 15:19:19
+2.92s/it
+vae_encode completed in 2.94 s
+encode_prompt completed in 22.65 s
+105.77s/it
+90.08s/it
+89.65s/it
+sample completed in 285.53 s
+3.83s/it
+vae_decode completed in 3.88 s
+execution completed in 316.14 s
+real	5m16.182s
+changed 0.586 of the square (307, 1152, 384)
+[0;93m2026-12-31 15:24:37.525976976 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) 0.0 4.852774
