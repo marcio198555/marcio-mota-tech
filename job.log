@@ -1,0 +1,14 @@
+38 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== aurora-d-day-eyes mage 512x512 seed 11 22:03:29
+1.63s/it
+vae_encode completed in 1.64 s
+encode_prompt completed in 29.32 s
+51.22s/it
+35.91s/it
+36.02s/it
+sample completed in 123.17 s
+1.68s/it
+vae_decode completed in 1.70 s
+execution completed in 156.78 s
+real	2m36.810s
