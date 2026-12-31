@@ -32,5 +32,5 @@ for n,what in {'fox':'fox','crab':'crab','penguin':'little penguin','koala':'koa
 for n in list(W):
     if n in('castle',): continue
     what=W[n][0].split(' that ')[0]; open(f'prompts/who/{n}-shut.txt','w').write(f'The {what} has closed both eyes now: soft eyelids are gently shut, with soft curved lash lines, relaxed and happy. Everything else in the picture stays exactly the same: same head, same pose, same light, same background.\n')
-for n,what in {'sheep':'sheep','camel':'camel'}.items(): open(f'prompts/who/{n}-open.txt','w').write(f'The {what} is awake now and looks at us: both eyes are open, large friendly expressive eyes with detailed brown irises and bright reflections. Everything else in the picture stays exactly the same: same head, same pose, same light, same background.\n')
+for n,what in {'sheep':'sheep','camel':'camel','giraffe':'little giraffe'}.items(): open(f'prompts/who/{n}-open.txt','w').write(f'The {what} is awake now and looks at us: both eyes are open, large friendly expressive eyes with detailed brown irises and bright reflections. Everything else in the picture stays exactly the same: same head, same pose, same light, same background.\n')
 print(len(W))
