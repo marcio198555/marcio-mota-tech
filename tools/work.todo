@@ -1,10 +1,3 @@
-# name | command      (see .github/workflows/fletch-work.yml)
-clouds | python3 tools/lands/clouds.py $OUT; python3 tools/lands/nebula.py $OUT 2048
-mill | bash tools/view/land.sh mill
-jungle | bash tools/view/land.sh jungle
-beach | bash tools/view/land.sh beach
-snow | bash tools/view/land.sh snow
-canyon | bash tools/view/land.sh canyon
-sweet | bash tools/view/land.sh sweet
-city | bash tools/view/land.sh city
-space | bash tools/view/land.sh space
+# lead: does the Android part compile, the question of the age, the 3D eggs
+java | mkdir -p android/app/src/main/assets && cp game/dist/index.html android/app/src/main/assets/ && cp -r game/dist/assets android/app/src/main/assets/assets && cd android && (JAVA_HOME=$JAVA_HOME_17_X64 ./gradlew --no-daemon assembleDebug > $OUT/gradle.log 2>&1; echo "exit $?" >> $OUT/gradle.log; grep -nE "error:|warning:|BUILD|exit" $OUT/gradle.log | tail -40; ls -la app/build/outputs/apk/debug/)
+age | cd tools && python3 e2e_age.py $OUT/age

@@ -33,8 +33,8 @@ const load = (id: string) => {
 
 // ---- the letters ------------------------------------------------------------------------------------------------------------
 {
-  const q: Sample = { seat: 3, way: -7.4, u: -3.21, h: 1.2, v: 14.37, psi: -0.4, steer: 0.7, air: true, slide: -1, level: 2, spin: false, bubble: true, ride: false, rain: true, rough: false, push: true, magnet: false, away: false, coins: 7, item: 'spring', done: null };
-  const text = writePacket({ t: 12.34, karts: [q, { ...q, seat: 5, done: 98765, slide: 1 }], events: [{ n: 9, k: 'use', seat: 3, t: 12.1, item: 'arrow', back: true, s: 444.4, u: -2, v: 15, to: 6 }, { n: 10, k: 'hit', seat: 5, t: 12.2, by: 3, how: 'honey' }, { n: 11, k: 'saved', seat: 5, t: 12.3 }] });
+  const q: Sample = { seat: 3, way: -7.4, u: -3.21, h: 1.2, v: 14.37, psi: -0.4, steer: 0.7, air: true, slide: -1, level: 2, spin: false, bubble: true, ride: false, rain: true, rough: false, push: true, magnet: false, splash: true, flat: false, away: false, coins: 7, item: 'spring', done: null };
+  const text = writePacket({ t: 12.34, karts: [q, { ...q, seat: 5, done: 98765, slide: 1 }], events: [{ n: 9, k: 'use', seat: 3, t: 12.1, item: 'arrow', back: true, again: true, s: 444.4, u: -2, v: 15, to: 6 }, { n: 10, k: 'hit', seat: 5, t: 12.2, by: 3, how: 'honey' }, { n: 11, k: 'saved', seat: 5, t: 12.3 }] });
   const p = readPacket(text);
   ok(!!p && p.karts.length === 2 && p.events.length === 3, 'a packet comes back');
   ok(!!p && Math.abs(p.t - 12.34) < 0.011 && Math.abs(p.karts[0].way + 7.4) < 0.03 && Math.abs(p.karts[0].u + 3.21) < 0.03 && Math.abs(p.karts[0].v - 14.37) < 0.03, 'numbers come back');
@@ -44,7 +44,7 @@ const load = (id: string) => {
     const r = readPacket(junk);
     ok(!r || (r.karts.length === 0 && r.events.length === 0), `junk is no packet: ${String(junk)}`);
   }
-  const big = writePacket({ t: 100, karts: Array.from({ length: 8 }, (_, seat) => ({ ...q, seat, done: 200000 })), events: Array.from({ length: 14 }, (_, n) => ({ n, k: 'use' as const, seat: 1, t: 100, item: 'arrow' as const, back: false, s: 1, u: 1, v: 1, to: 1 })) });
+  const big = writePacket({ t: 100, karts: Array.from({ length: 8 }, (_, seat) => ({ ...q, seat, done: 200000 })), events: Array.from({ length: 14 }, (_, n) => ({ n, k: 'use' as const, seat: 1, t: 100, item: 'arrow' as const, back: false, again: false, s: 1, u: 1, v: 1, to: 1 })) });
   ok(big.length <= 600, `the longest line fits: ${big.length}`);
   for (let room = 0; room < 1000; room += 37) ok(roomOfCode(friendCode(room, 777)) === room, 'code ' + room);
   ok(roomOfCode('0123') === -1 && roomOfCode('9999999999') === -1, 'no code');

@@ -260,4 +260,30 @@
   font-size: 11px;
   letter-spacing: -0.2px;
   padding: 3px 0;
+  flex: 1 1 auto; /* a long word takes the room a short one leaves */
 }
+/* (a name of two words may take two lines, ui.ts fitWords) */
+.h5-nav .h5-place > span.two:last-child {
+  white-space: normal;
+}
+
+/* 5.0: a gold riddle has one button more: the last arrow back */
+[data-fan='gold'] .hud-bottom { grid-template-columns: 58px auto auto 58px; }
+[data-fan='gold'] #b-undo { grid-area: 1 / 2; position: relative; width: 58px; }
+[data-fan='gold'] #b-hint { grid-area: 1 / 3; }
+[data-fan='gold'] #b-fit,
+[data-fan='gold'] #b-skip { grid-area: 1 / 4; }
+[data-fan='gold'] #fan-map { grid-area: 1 / 5; }
+#b-undo:disabled { opacity: 0.45; }
+#b-undo b { position: absolute; top: -5px; right: -5px; min-width: 20px; border-radius: 10px; background: #ffc53d; color: #3b2400; font-size: 13px; font-weight: 900; line-height: 20px; }
+#b-undo b:empty { display: none; }
+#b-undo.hidden { display: none; }
+
+/* 5.0: statistics side by side */
+.st-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.st-table th, .st-table td { padding: 9px 4px; text-align: right; font-size: 14px; overflow-wrap: anywhere; }
+.st-table thead th { font-size: 12px; opacity: 0.7; }
+.st-table tbody th { text-align: left; font-weight: 700; padding-left: 12px; }
+.st-table th:first-child { width: 34%; }
+.st-table th:last-child, .st-table td:last-child { padding-right: 12px; }
+.st-table tbody tr + tr { border-top: 1px solid rgba(127, 127, 160, 0.18); }

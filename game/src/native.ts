@@ -33,6 +33,8 @@ interface AndroidBridge {
   share?(text: string): void;
   /** 2.1: wakes the ads up. 3.0: in silence: Google's consent question is loaded where the law asks for it, but not shown. */
   startAds?(): void;
+  /** 5.0: the same for a player of 13 to 15: only advertisements that are fit for the young and know nothing about him. */
+  startAdsYoung?(): void;
   /** 3.0.1: an ad for the break between two boards is loaded. */
   breakReady?(): boolean;
   /** 3.0.1: the small picture that covers the game, e.g. 'winter-day': Android keeps the same one in front until the game is painted again. */
@@ -123,6 +125,9 @@ export type AdsMode = 'app' | 'demo' | 'off' | 'web' | 'portal'; // 2.1: web; po
 
 export class Native {
   private adsOn = false;
+  /** 5.0: a child plays (age.ts): no advertisement at all, and the help that others get for a video costs nothing. */
+  child = false;
+  private young = false;
   readonly bridge: AndroidBridge | null;
   readonly mode: AdsMode;
   hapticsOn = true;
@@ -232,7 +237,7 @@ export class Native {
 
   /** Full-screen ad between two levels. Always resolves, ad or no ad. */
   interstitial(): Promise<void> {
-    if (this.mode === 'off' || this.mode === 'web') return Promise.resolve();
+    if (this.mode === 'off' || this.gives) return Promise.resolve();
     if (this.mode === 'portal') return kitBreak();
     if (this.mode === 'demo') return this.demoNotice('break');
     if (!this.adsOn) return Promise.resolve(); // 3.0: nobody was asked yet
@@ -255,10 +260,15 @@ export class Native {
     });
   }
 
+  /** Help is given at once, once per board: on the web, and to a child. */
+  get gives(): boolean {
+    return this.mode === 'web' || this.child;
+  }
+
   /** The help `tag` can be offered now (the tag only matters on the web). */
   rewardedReady(tag = ''): boolean {
     if (this.mode === 'off') return false;
-    if (this.mode === 'web') return this.help.ready(tag); // 2.1
+    if (this.gives) return this.help.ready(tag); // 2.1
     if (this.mode === 'portal') return kitVideoReady();
     if (this.mode === 'demo') return true;
     try {
@@ -271,7 +281,7 @@ export class Native {
   /** Video the player chose to watch. Resolves true if the reward is earned. */
   rewarded(tag: string): Promise<boolean> {
     if (this.mode === 'off') return Promise.resolve(false);
-    if (this.mode === 'web') return Promise.resolve(this.help.take(tag)); // 2.1: at once, no video
+    if (this.gives) return Promise.resolve(this.help.take(tag)); // 2.1: at once, no video
     if (this.mode === 'portal') return kitVideo(tag);
     if (this.mode === 'demo') return this.demoNotice('reward').then(() => true);
     return new Promise<boolean>((resolve) => {
@@ -455,11 +465,16 @@ export class Native {
   }
 
   /** 2.1: the ads wake up late (see flow.ts). Nothing is shown. */
-  startAds(): void {
-    if (this.adsOn) return;
+  startAds(young = false): void {
+    if (this.adsOn && young && !this.young) this.child = true; // corrected in the settings: none any more until the next start
+    if (this.adsOn || this.child) return;
+    this.young = young;
+    const b = this.bridge;
+    if (young && b && typeof b.startAdsYoung !== 'function') return; // an older shell: rather none
     this.adsOn = true;
     try {
-      this.bridge?.startAds?.();
+      if (young) b?.startAdsYoung?.();
+      else b?.startAds?.();
     } catch {
       /* no ads: fine */
     }

@@ -19,6 +19,7 @@ interface Ends {
   key: string;
   sign: string;
   again: string;
+  drop: string;
   db: string;
   /** Where this phone keeps its number. */
   memory: string;
@@ -28,6 +29,7 @@ const HOME: Ends = {
   key: 'AIzaSyB0BW4GA1K60O1Ua4rW-w4NN00QfZThTZw',
   sign: 'https://identitytoolkit.googleapis.com/v1/accounts:signUp',
   again: 'https://securetoken.googleapis.com/v1/token',
+  drop: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
   db: 'https://fletch-online-default-rtdb.europe-west1.firebasedatabase.app/',
   memory: 'fletch.net.v1',
 };
@@ -41,7 +43,7 @@ function ends(): Ends {
     const port = /^\d{2,5}$/.exec(q.get('net') ?? '');
     if (port) {
       const base = `http://127.0.0.1:${port[0]}`;
-      e = { key: 'test', sign: `${base}/id/v1/accounts:signUp`, again: `${base}/tok/v1/token`, db: `${base}/db/`, memory: 'fletch.net.test' };
+      e = { key: 'test', sign: `${base}/id/v1/accounts:signUp`, again: `${base}/tok/v1/token`, drop: `${base}/id/v1/accounts:delete`, db: `${base}/db/`, memory: 'fletch.net.test' };
     }
     const as = /^\w{1,8}$/.exec(q.get('as') ?? '');
     if (as) e = { ...e, memory: `${e.memory}.${as[0]}` };
@@ -75,6 +77,59 @@ const word = (n: number): string => {
   return [...b].map((v) => ABC[v & 63]).join('');
 };
 
+/** Counts how often the number of this phone has been erased: a Line that is older drops what it had. */
+let forgotten = 0;
+
+const kept = (e: Ends): string => {
+  try {
+    const m = JSON.parse(localStorage.getItem(e.memory) ?? 'null');
+    return m && typeof m.r === 'string' ? m.r : '';
+  } catch {
+    return '';
+  }
+};
+
+/** This phone has a number at the server. */
+export const numbered = (): boolean => ONLINE && !!kept(ends());
+
+/**
+ * Erases that number at the server and then on the phone. False: the server could not be reached, and everything stays as
+ * it was, so that it can be tried again (without the number here nobody could ever ask the server to erase it).
+ */
+export async function forget(): Promise<boolean> {
+  const e = ends();
+  const renew = kept(e);
+  const post = async (url: string, how: RequestInit): Promise<{ code: number; data: any }> => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const stop = new AbortController();
+    const timer = window.setTimeout(() => stop.abort(), 9000);
+    try {
+      const r = await fetch(`${url}?key=${e.key}`, { method: 'POST', cache: 'no-store', credentials: 'omit', signal: stop.signal, ...how });
+      return { code: r.status, data: await r.json().catch(() => null) };
+    } catch {
+      return { code: 0, data: null };
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
+  if (renew) {
+    // a pass for this number first: the server erases only for somebody who shows one
+    const r = await post(e.again, { body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: renew }) });
+    const gone = (x: typeof r): boolean => x.code === 400 && /USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(String(x.data?.error?.message));
+    if (!gone(r)) {
+      if (r.code !== 200 || !r.data?.id_token) return false;
+      const d = await post(e.drop, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: r.data.id_token }) });
+      if (d.code !== 200 && !gone(d)) return false;
+    }
+  }
+  forgotten++;
+  try {
+    localStorage.removeItem(e.memory);
+  } catch {
+    /* there was nothing to keep it in */
+  }
+  return true;
+}
+
 /** No way to the server: no internet, or it is full. */
 export class NoLine extends Error {}
 
@@ -90,6 +145,7 @@ export class Line {
   /** The number of this phone. */
   uid = '';
   private readonly e = ends();
+  private age = forgotten;
   private id = '';
   private until = 0;
   private renew = '';
@@ -99,18 +155,17 @@ export class Line {
   private failing = 0;
 
   constructor() {
-    try {
-      const m = JSON.parse(localStorage.getItem(this.e.memory) ?? 'null');
-      if (m && typeof m.r === 'string') this.renew = m.r;
-    } catch {
-      /* it gets a new number */
-    }
+    this.renew = kept(this.e); // without one it gets a new number
   }
 
   // ---- who I am ---------------------------------------------------------------------------
 
   /** Gets a pass from the server (good for an hour). */
   async sign(): Promise<void> {
+    if (this.age !== forgotten) {
+      this.age = forgotten;
+      this.uid = this.id = this.renew = '';
+    }
     if (this.id && clock() < this.until - 300000) return;
     if (this.renew) {
       const r = await this.raw(`${this.e.again}?key=${this.e.key}`, { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: this.renew }) });
@@ -532,8 +587,13 @@ export class Room implements Wire {
     const alone = !this.t[this.his] || !!this.t[this.his]?.q;
     this.closed = true;
     this.look();
-    if (alone) void this.line.ask('DELETE', this.path, undefined, '', true);
-    else void this.line.ask('PUT', `${this.path}/${this.role}/q`, true, '', true);
+    const out = (): Promise<unknown> => this.line.ask('PUT', `${this.path}/${this.role}/q`, true, '', true);
+    if (!alone) void out();
+    else
+      void this.line.ask('DELETE', this.path, undefined, '', true).then((r) => {
+        if (!r.ok) return out(); // (somebody has come in in this moment)
+        return undefined;
+      });
   }
 }
 

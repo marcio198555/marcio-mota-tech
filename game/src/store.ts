@@ -6,6 +6,8 @@ import { fanSave, freshFans } from './fans'; // 5.0
 import type { FanSave } from './fans';
 import type { IsleSave } from './isle-code';
 import { freshKart, kartSave } from './kart-save'; // 5.0
+import { freshTour, tourSave } from './goals'; // 5.0
+import type { TourSave } from './goals';
 import { freshLong, longSave } from './long'; // 5.0
 import type { LongSave } from './long';
 import type { KartSave } from './kart-save';
@@ -24,6 +26,8 @@ export interface Settings {
   lang: string;
   /** Zen mode: a blocked arrow costs no heart (it still costs a star). */
   zen: boolean;
+  /** 5.0: on big boards, a mark at the edge says where a way is free (not for experts). */
+  guide?: boolean;
   /** Background music (separate from the sound effects). */
   music: boolean;
   /** 3.0: every arrow plays the next note of a tune. Off: the sounds of 2.1. */
@@ -61,6 +65,10 @@ export interface Mission {
 
 /** Lifetime numbers shown on the statistics screen. */
 export interface Stats {
+  /** 5.0: the last two weeks in which something was played: [week, arrows, slips, boards, ms, longest combo]. */
+  weeks?: number[][];
+  /** 5.0: by difficulty step, from the day this was counted first: [boards, arrows, slips, longest combo]. */
+  steps?: number[][];
   arrows: number;
   levels: number;
   perfect: number;
@@ -157,6 +165,8 @@ export interface Save {
     flames?: number;
   };
   ads: { lastAt: number; since: number };
+  /** 5.0: how old the player is, as a group (age.ts: 1 under 13, 2 = 13 to 15, 3 = 16 and over; 0 = closed without an answer), and when he said so. */
+  age: { g: 0 | 1 | 2 | 3; at: number } | null;
   stats: Stats;
   /** Missions of the day `day` (day index, see levels.ts dayIndex). */
   missions: { day: number; list: Mission[]; bonus: boolean };
@@ -193,6 +203,8 @@ export interface Save {
   steps: Record<string, number>;
   /** 5.0: the master journey, the weeks and the endless road (long.ts). */
   long: LongSave;
+  /** 5.0: the grand tour through all games (goals.ts). */
+  tour: TourSave;
   /** First journey level with the boards of 5.0. */
   newFrom: number;
 }
@@ -209,6 +221,7 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
+    age: null,
     settings: { sound: true, haptics: true, theme: 'dark', clock: true, colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, melodies: true, special: true, effects: true, praise: true },
     daily: { done: {}, streak: 0, best: 0, last: -1, shield: -1, kept: [], fixed: [], lost: [], score: {} }, // 2.0.1 PROGRESS: new daily fields
     seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
@@ -231,6 +244,7 @@ function defaults(): Save {
     kart: freshKart(),
     steps: {},
     long: freshLong(),
+    tour: freshTour(),
     newFrom: 1,
   };
 }
@@ -294,7 +308,9 @@ export function mergeSave(parsed: Partial<Save>): Save {
     kart: kartSave(parsed.kart),
     steps: stepsSave(parsed.steps),
     long: longSave(parsed.long),
+    tour: tourSave(parsed.tour),
     newFrom: newFrom(parsed),
+    age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at) } : null,
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;
@@ -368,9 +384,10 @@ export class Store {
   }
 
   reset(): void {
-    const keep = this.data.settings;
+    const { settings, age } = this.data;
     this.data = defaults();
-    this.data.settings = keep;
+    this.data.settings = settings;
+    this.data.age = age; // 5.0: no second try by erasing everything
     this.flush();
   }
 }

@@ -45,3 +45,9 @@
 .lg-miles span.on { color: var(--text); }
 .lg-miles span.on .cs { filter: none; opacity: 1; }
 .lg-play { flex: none; }
+.lg-goal { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--text); flex: none; }
+.lg-goal > .cs { width: 40px; height: 40px; flex: none; }
+.lg-goal > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.lg-pips { display: flex; gap: 4px; }
+.lg-pips i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.lg-pips i.on { background: var(--accent); }

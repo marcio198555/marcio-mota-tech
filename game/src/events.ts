@@ -6,11 +6,11 @@ import type { BoardKind } from './challenge';
 
 export type GameEvent =
   /** An arrow left the board. `combo` counts quick successive exits (0 = first). */
-  | { type: 'exit'; combo: number; kind: BoardKind }
+  | { type: 'exit'; combo: number; kind: BoardKind; step?: number }
   /** The player tapped an arrow that could not leave. */
-  | { type: 'mistake'; kind: BoardKind }
+  | { type: 'mistake'; kind: BoardKind; step?: number }
   /** A board was cleared. `first` is true the first time this level or day is won. */
-  | { type: 'win'; kind: BoardKind; n: number; day: number; stars: number; mistakes: number; ms: number; first: boolean; live: boolean; /** 2.1: the board came from a friend. */ friend?: boolean }
+  | { type: 'win'; kind: BoardKind; n: number; day: number; stars: number; mistakes: number; ms: number; first: boolean; live: boolean; /** 2.1: the board came from a friend. */ friend?: boolean; step?: number }
   /** A board was lost: out of hearts, or a bomb went off. */
   | { type: 'fail'; kind: BoardKind; reason: 'hearts' | 'bomb' }
   /** A hint was used. */

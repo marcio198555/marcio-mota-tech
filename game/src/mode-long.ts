@@ -11,6 +11,8 @@ import {
 } from './long';
 import type { Sfx } from './audio';
 import type { Native } from './native';
+import { GOALS, STAMPS, doneIn, roundOf, stamps, stampsOf, tourTick, value } from './goals';
+import type { Goal } from './goals';
 import { sign } from './signs';
 import type { Sign } from './signs';
 import type { Store } from './store';
@@ -18,6 +20,7 @@ import type { Level } from './types';
 import type { UI } from './ui';
 import type { BoardView } from './view';
 import { worldName } from './journey-ui';
+import { themeOf } from './worlds';
 
 export interface LongRun {
   kind: 'master' | 'week' | 'road';
@@ -56,7 +59,7 @@ export interface LongHost {
   today(): number;
 }
 
-export type LongPage = 'hub' | 'master' | 'world' | 'week' | 'road';
+export type LongPage = 'hub' | 'master' | 'world' | 'week' | 'road' | 'tour';
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 const grouped = (n: number): string => n.toLocaleString(document.documentElement.lang || undefined);
@@ -64,6 +67,12 @@ const stars3 = (k: number): string => `<span class="st">${[1, 2, 3].map((q) => `
 /** The Monday of a week, as the player writes dates. */
 const weekDate = (week: number): string =>
   new Date(Date.UTC(2026, 0, 1) + (WEEK0 + week * 7) * 86400000).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** The land of a world behind its number (the plain style has no pictures). */
+const landPic = (w: number): string => {
+  const { style, theme } = document.documentElement.dataset;
+  return style === 'pure' ? '' : ` style="background-image:url(assets/worlds/t/${themeOf(w).id}${theme === 'light' ? '-day' : ''}.webp)"`;
+};
 
 export class LongMode {
   private page: LongPage = 'hub';
@@ -82,6 +91,7 @@ export class LongMode {
 
   open(page: LongPage = 'hub'): void {
     this.page = page;
+    if (tourTick(this.h.store.data, weekOfDay(this.h.today()))) this.h.store.save();
     if (page === 'week') this.week = weekOfDay(this.h.today());
     this.draw();
     this.h.page();
@@ -95,7 +105,7 @@ export class LongMode {
 
   private draw(): void {
     const title = this.page === 'world' ? worldName(this.world) : t(this.page === 'hub' ? 'long.name' : 'long.' + this.page);
-    const body = this.page === 'hub' ? this.hub() : this.page === 'master' ? this.master() : this.page === 'world' ? this.tiles() : this.page === 'week' ? this.weekPage() : this.road();
+    const body = this.page === 'hub' ? this.hub() : this.page === 'master' ? this.master() : this.page === 'world' ? this.tiles() : this.page === 'week' ? this.weekPage() : this.page === 'tour' ? this.tour() : this.road();
     this.h.ui.show('fans');
     const scr = document.getElementById('scr-fans') as HTMLElement;
     scr.dataset.page = 'long';
@@ -116,7 +126,7 @@ export class LongMode {
   }
 
   private go(what: string, n: number): void {
-    if (what === 'master' || what === 'week' || what === 'road') return this.open(what);
+    if (what === 'master' || what === 'week' || what === 'road' || what === 'tour') return this.open(what);
     if (what === 'world') {
       this.world = n;
       return this.open('world');
@@ -151,6 +161,7 @@ export class LongMode {
       this.card('master', 'medal', t('long.master'), t('long.master.sub'), `${boards}/${MASTER_WORLDS * PER_WORLD}`) +
       this.card('week', 'daily', t('long.week'), t('long.week.sub'), `${now}/${PER_WEEK}`) +
       this.card('road', 'arrow', t('long.road'), t('long.road.sub'), grouped(S.arrows)) +
+      this.card('tour', 'chest', t('long.tour'), t('long.tour.sub'), `${stamps(this.h.store.data)}/${STAMPS}`) +
       `<div class="lg-got">${got('trophy', `${laurels(S)}/${MASTER_WORLDS * 4}`, t('long.laurels'))}${got('shield', `${weekBadges(S).length}`, t('long.badges'))}${got('cup', `${seasonsWon(S).length}`, t('long.seasons'))}${got('flag', `${milesWon(S)}/${MILES.length}`, t('long.goals'))}</div>`
     );
   }
@@ -166,7 +177,7 @@ export class LongMode {
       const l = laurel(S, w, step);
       const here = open && cur && n < PER_WORLD;
       if (here) cur = false;
-      rows += `<button type="button" class="lg-world${here ? ' cur' : ''}${open ? '' : ' shut'}" data-go="world" data-n="${w}" ${open ? '' : 'disabled'}><b class="lg-num">${w}</b><span><b>${esc(worldName(w))}</b>${
+      rows += `<button type="button" class="lg-world${here ? ' cur' : ''}${open ? '' : ' shut'}" data-go="world" data-n="${w}" ${open ? '' : 'disabled'}><b class="lg-num"${landPic(w)}>${w}</b><span><b>${esc(worldName(w))}</b>${
         open ? this.bar(n, PER_WORLD) : `<small>${esc(t('long.locked', { n: OPEN_NEXT }))}</small>`
       }</span><em>${l ? `<i class="lg-laurel l${l}">${sign('trophy')}</i>` : open ? `${worldStars(S, w, step)}/${PER_WORLD * 3}` : sign('lock')}</em></button>`;
     }
@@ -227,6 +238,25 @@ export class LongMode {
       `<p class="lg-head">${esc(t('long.freed', { n: grouped(S.arrows) }))}</p>` +
       (next ? this.bar(S.arrows - before, next - before) + `<p class="lg-next">${esc(t('long.next', { n: grouped(next) }))}</p>` : '') +
       `<div class="lg-miles">${MILES.map((m) => `<span class="${S.arrows >= m ? 'on' : ''}">${sign('medal')}<b>${grouped(m)}</b></span>`).join('')}</div>`
+    );
+  }
+
+  /** The grand tour: the round of the week, then every game with its stamps. */
+  private tour(): string {
+    const s = this.h.store.data;
+    const row = (g: Goal, n: number, of: number, extra: string): string =>
+      `<div class="lg-goal">${sign(g.sign)}<span><b>${esc(t(g.name))}</b>${this.bar(n, of)}${extra}</span><em dir="ltr">${grouped(n)}/${grouped(of)}</em></div>`;
+    const round = roundOf(s.tour.week).map((g) => row(g, doneIn(s, g), g.round, '')).join('');
+    const all = GOALS.map((g) => {
+      const n = value(s, g);
+      const got = stampsOf(s, g);
+      const pips = `<span class="lg-pips">${g.at.map((_, k) => `<i${k < got ? ' class="on"' : ''}></i>`).join('')}</span>`;
+      return row(g, Math.min(n, g.at[Math.min(got, g.at.length - 1)]), g.at[Math.min(got, g.at.length - 1)], pips);
+    }).join('');
+    return (
+      `<p class="lg-head">${esc(t('long.tour.week'))}${s.tour.got ? ' ✓' : ''}</p>${round}` +
+      `<p class="lg-next">${esc(t('long.tour.done', { n: s.tour.rounds }))}</p>` +
+      `<p class="lg-head">${esc(t('long.stamps', { n: `${stamps(s)}/${STAMPS}` }))}</p>${all}`
     );
   }
 

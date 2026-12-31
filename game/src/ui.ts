@@ -1,6 +1,7 @@
 // Everything that is not the board: screens, bars, dialogs. Plain DOM.
 
 import { BRAND, LANGS, t } from './i18n';
+import { numbered } from './online';
 import { ICON } from './icons';
 import type { Save, Settings } from './store';
 import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
@@ -96,6 +97,10 @@ export interface Handlers {
   space(): boolean;
   howTo(): void;
   privacy(e: Event): void;
+  /** Erase the number this phone has for the games over the net (online.ts). */
+  forget(): void;
+  /** 5.0: the question about the year of birth once more (a grown-up has asked for it). */
+  age(): void;
   reset(): void;
   adChoices(): void;
   feedback(): void;
@@ -175,6 +180,7 @@ export class UI {
 <div id="banner" class="banner hidden" role="status"></div>
 <footer id="hud-bottom" class="hud hud-bottom hidden">
   <button id="b-restart" class="ibtn round">${ICON.restart}</button>
+  <button id="b-undo" class="ibtn round hidden">${ICON.undo}<b></b></button>
   <button id="b-hint" class="hintbtn"><i id="b-hint-ic"></i><span id="b-hint-label"></span><b id="b-hint-n">0</b></button>
   <button id="b-fit" class="ibtn round ghosted">${ICON.fit}</button>
   <button id="b-skip" class="ibtn round ghosted">${ICON.skip}</button>
@@ -196,6 +202,7 @@ export class UI {
     $(root, '#b-skip').addEventListener('click', () => this.h.skip());
     $(root, '#b-restart').addEventListener('click', () => this.h.restart());
     $(root, '#b-hint').addEventListener('click', () => this.h.hint());
+    $(root, '#b-undo').addEventListener('click', () => this.onUndo());
     $(root, '#b-fit').addEventListener('click', () => this.h.fit());
     $(root, '#modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget && this.dismiss) this.closeModal(true);
@@ -219,6 +226,7 @@ export class UI {
       if (from !== screen) e.classList.remove('enter');
     }
     if (from !== screen) this.pull(from, screen);
+    if (screen !== 'home' && screen !== 'game') this.oneLine($(this.root, '#scr-' + screen));
     const game = screen === 'game';
     $(this.root, '#hud-top').classList.toggle('hidden', !game);
     $(this.root, '#hud-bottom').classList.toggle('hidden', !game);
@@ -325,9 +333,11 @@ export class UI {
     const sheet = home?.querySelector('.h5-sheet') as HTMLElement | null;
     if (!home || !stage || !sheet || !home.clientHeight) return;
     const steps = ['fit1', 'fit2', 'fit3', 'fit4'];
+    // 5.0: where the last thing ends without its movement: what still slides in must not count as « too low »
+    const end = (e: HTMLElement): number => Math.max(0, ...Array.from(e.children as HTMLCollectionOf<HTMLElement>, (c) => (getComputedStyle(c).position === 'absolute' ? 0 : c.offsetTop + c.offsetHeight)));
     home.classList.remove(...steps);
     for (const step of steps) {
-      if (stage.clientHeight >= 138 && home.scrollHeight <= home.clientHeight + 1 && sheet.scrollHeight <= sheet.clientHeight + 1) break;
+      if (stage.clientHeight >= 138 && end(home) <= home.clientHeight + 1 && end(sheet) <= sheet.clientHeight + 1) break;
       home.classList.add(step);
     }
     fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b, .h5-pic b');
@@ -350,7 +360,17 @@ export class UI {
     return `<div class="bar"><button class="ibtn" data-back>${ICON.back}</button><h2>${esc(title)}</h2><span class="ibtn spacer"></span></div>`;
   }
 
+  /** 5.0: the title of a page stays on one line, in smaller letters when it is long. */
+  private oneLine(el: HTMLElement): void {
+    const h = el.querySelector<HTMLElement>('.bar h2');
+    if (!h || !h.clientWidth) return;
+    h.style.cssText = 'white-space: nowrap';
+    for (let px = parseFloat(getComputedStyle(h).fontSize); px > 19 && h.scrollWidth > h.clientWidth; ) h.style.fontSize = `${--px}px`;
+    if (h.scrollWidth > h.clientWidth) h.style.cssText = 'font-size: 20px'; // (two lines)
+  }
+
   private bindBack(el: HTMLElement): void {
+    this.oneLine(el);
     const b = el.querySelector('[data-back]') as HTMLElement | null;
     if (b) {
       b.setAttribute('aria-label', t('common.back'));
@@ -474,6 +494,7 @@ export class UI {
   ${head('board', 'set.play')}<div class="group">
     ${seg('s-hard', t('hard.pick'), [['0', t('hard.0')], ['1', t('hard.1')], ['2', t('hard.2')], ['3', t('hard.3')]], String(s.hard === 0 || s.hard === 2 || s.hard === 3 ? s.hard : 1))}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
+    ${toggle('s-guide', t('set.guide'), s.guide !== false)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-effects', t('journey.settings.effects'), s.effects !== false)}
     ${toggle('s-praise', t('journey.settings.praise'), s.praise !== false)}
@@ -495,7 +516,9 @@ export class UI {
   <div class="group">
     <button class="rowi link" id="s-howto"><span>${esc(t('settings.howto'))}</span></button>
     ${privacyUrl ? `<a class="rowi link" id="s-privacy" href="${esc(privacyUrl)}" target="_blank" rel="noopener"><span>${esc(t('settings.privacy'))}</span></a>` : ''}
+    ${numbered() ? `<button class="rowi link" id="s-forget"><span>${esc(t('kn.forget'))}</span></button>` : ''}
     ${adChoices ? `<button class="rowi link" id="s-adchoices"><span>${esc(t('settings.adchoices'))}</span></button>` : ''}
+    <button class="rowi link" id="s-age"><span>${esc(t('age.row'))}<small class="hint">${esc(t('little.hold'))}</small></span></button>
     <button class="rowi link danger" id="s-reset"><span>${esc(t('settings.reset'))}</span></button>
   </div>
   <div class="group credits"><div class="rowi" id="s-credits"><span>${esc(t('pic.credits'))}<small class="hint">${esc(t('pic.credits.text'))}<br>Nunito, Manrope: SIL Open Font License 1.1</small></span></div></div>
@@ -516,6 +539,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-sound').addEventListener('change', (e) =>
       this.h.change({ sound: (e.target as HTMLInputElement).checked }),
     );
+    $<HTMLInputElement>(el, '#s-guide').addEventListener('change', (e) => this.h.change({ guide: (e.target as HTMLInputElement).checked }));
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
@@ -537,6 +561,24 @@ export class UI {
       if (v === 'clock') this.h.change({ clock: true });
       else if (v === 'dark' || v === 'light') this.h.change({ clock: false, theme: v });
     });
+    { // 5.0: the year of birth again: a grown-up holds the row for three seconds
+      const row = $(el, '#s-age');
+      let hold = 0;
+      const off = (): void => {
+        window.clearTimeout(hold);
+        row.classList.remove('held');
+      };
+      row.addEventListener('pointerdown', () => {
+        off();
+        row.classList.add('held');
+        hold = window.setTimeout(() => {
+          off();
+          this.h.age();
+        }, 3000);
+      });
+      for (const e of ['pointerup', 'pointercancel', 'pointerleave']) row.addEventListener(e, off);
+      row.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
     segBind('#s-colors', 'colors');
     segBind('#s-style', 'style'); // 4.0
     segBind('#s-view', 'view');
@@ -556,6 +598,7 @@ export class UI {
     $(el, '#s-rate').addEventListener('click', () => this.h.rate());
     const pr = el.querySelector('#s-privacy');
     if (pr) pr.addEventListener('click', (e) => this.h.privacy(e));
+    el.querySelector('#s-forget')?.addEventListener('click', () => this.h.forget());
     const ac = el.querySelector('#s-adchoices');
     if (ac) ac.addEventListener('click', () => this.h.adChoices());
     $(el, '#s-reset').addEventListener('click', () => this.h.reset());
@@ -654,6 +697,17 @@ export class UI {
     b.textContent = String(n);
     b.classList.toggle('zero', n <= 0);
   }
+
+  /** 5.0: taking the last arrow back (the gold riddles): null = no such button, else how often it still works. */
+  setUndo(left: number | null, on = false): void {
+    const b = $<HTMLButtonElement>(this.root, '#b-undo');
+    b.classList.toggle('hidden', left === null);
+    b.disabled = !on || left === 0;
+    b.setAttribute('aria-label', t('fan.undo'));
+    (b.querySelector('b') as HTMLElement).textContent = left !== null && left < 99 ? String(left) : '';
+  }
+
+  onUndo: () => void = () => {};
 
   setFit(visible: boolean): void {
     $(this.root, '#b-fit').classList.toggle('ghosted', !visible);

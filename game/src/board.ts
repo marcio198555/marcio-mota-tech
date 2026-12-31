@@ -183,6 +183,14 @@ export class Board {
     return res;
   }
 
+  /** 5.0: the last arrow that left comes back (taken back in reverse order, its way in is always clear). */
+  restore(a: Arrow): void {
+    if (this.arrows[a.id]) return;
+    for (const c of a.cells) this.owner[c] = a.id;
+    this.arrows[a.id] = a;
+    this.remaining++;
+  }
+
   /** Ids of the arrows that can leave right now (way clear and no padlock). */
   freeArrows(): number[] {
     const out: number[] = [];

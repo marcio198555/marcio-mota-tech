@@ -113,16 +113,16 @@ def chest(open_=0.):
         with put((0, -.06, -.53), (-open_, 0, 0)):
             with put((0, 0, .53)):
                 n = 9; R0 = .54
-                for i in range(n): a = math.radians(3 + 174 * (i + .5) / n); box((1.66, .205, .07), w, (0, R0 * math.sin(a) * .94, R0 * math.cos(a)), (90 - math.degrees(a), 0, 0), r=.026)
+                for i in range(n): a = math.radians(3 + 174 * (i + .5) / n); box((1.66, .205, .07), w, (0, R0 * math.sin(a) * .94, R0 * math.cos(a)), (-math.degrees(a), 0, 0), r=.026)
                 for s in (-1, 1): plate([(R0 * math.cos(a), R0 * .94 * math.sin(a)) for a in np.linspace(0, math.pi, 25)], .07, dw, (s * .775, 0, 0), (0, 90, 0), r=.02)
                 for x in (-.58, .58):
-                    for a in np.linspace(.10, math.pi - .10, 17): box((.17, .125, .08), g, (x, (R0 + .035) * .94 * math.sin(a), (R0 + .035) * math.cos(a)), (90 - math.degrees(a), 0, 0), r=.03)
+                    for a in np.linspace(.10, math.pi - .10, 17): box((.17, .125, .08), g, (x, (R0 + .035) * .94 * math.sin(a), (R0 + .035) * math.cos(a)), (-math.degrees(a), 0, 0), r=.03)
                     [ball(.034, g, (x, (R0 + .085) * .94 * math.sin(a), (R0 + .085) * math.cos(a))) for a in (.5, 1.2, 1.94, 2.64)]
                 plate(rounded(.17, .19, .06), .10, g, (0, -.02, .575), r=.03); cyl(.052, .03, en('#3A1B10'), (0, .0, .635), (90, 0, 0), e=.01); box((.045, .12, .02), en('#3A1B10'), (0, -.07, .635), r=.01)
         if open_:
             ball((.72, .30, .42), S('gold'), (0, -.24, 0)); coins([(-.42, .02, .16, 28, 18), (.34, .04, .20, 58, -16), (.02, .10, .18, 72, 6), (-.18, .12, -.10, 24, -24), (.52, .0, -.04, 34, 34), (-.58, -.04, -.02, 40, 40), (.16, .14, -.16, 12, 10)])
-            lamp((0, .28, .0), 14, '#FFC65A', .2)
-            star5(.36, .0, (0, .52), t=.3); ball((.13, .16, .13), S('jelly', '#FF4D68') if not SOBER else en('#F6EFDF'), (-.44, .20, .06), (20, 10, 20)); ball((.12, .14, .12), S('jelly', '#48B4FF') if not SOBER else en('#9FA8C2'), (.50, .20, .10), (10, 0, -20))
+            lamp((0, .28, .0), 14 * min(1, open_ / 40), '#FFC65A', .2)
+            star5(.36, .0, (0, -.18 + .70 * min(1, max(0, (open_ - 5) / 50)) ** .8), t=.3); ball((.13, .16, .13), S('jelly', '#FF4D68') if not SOBER else en('#F6EFDF'), (-.44, .20, .06), (20, 10, 20)); ball((.12, .14, .12), S('jelly', '#48B4FF') if not SOBER else en('#9FA8C2'), (.50, .20, .10), (10, 0, -20))
 def p_chest(): chest()
 def p_open(): chest(74)
 def p_key():
@@ -143,7 +143,7 @@ def p_medal():
 def p_shield():
     Q = fillet([(0, .98), (.40, .80), (.84, .74), (.82, .06), (.54, -.52), (0, -.98), (-.54, -.52), (-.82, .06), (-.84, .74), (-.40, .80)], .16); plate(Q, .22, S('gold'), r=.09, seg=8); puff([(x * .80, y * .80 + .01) for x, y in Q], .16, en(BLUE, DBLUE), (0, 0, .10), res=.03); star5(.40, .24, (0, .06), t=.26, m=en('#FFF6E0'))
 def p_cup():
-    g = S('gold'); n, k = 200, 14
+    g = S('gold'); n, k = 240, 14
     def f(b):
         top = lambda a: .34 + .50 * (1 - math.sqrt((1 - 2 * abs(((a / (2 * math.pi) * 6 + .5) % 1) - .5)) ** 2 * .9 + .004)) ** .8; V = []
         for sg in (1, -1):
@@ -156,7 +156,7 @@ def p_cup():
             b.faces.new([V[0][k][i], V[0][k][q], V[1][k][q], V[1][k][i]]); b.faces.new([V[0][0][i], V[1][0][i], V[1][0][q], V[0][0][q]])
     with put((0, -.12, 0), (12, 14, 0), 1.04):
         obj(bm_mesh(f), g); torus(.68, .075, g, (0, -.40, 0)); torus(.695, .05, g, (0, -.10, 0)); lathe([(.64, -.42), (.63, -.10), (.58, .10), (.46, .26), (.26, .36), (0, .39)], S('felt', '#D22A48') if not SOBER else S('felt', '#474C5E'))
-        for i in range(6): a = 2 * math.pi * i / 6; ball(.135, en(('#FFF6E0')), (.80 * math.sin(a), .47, .80 * math.cos(a)))
+        for i in range(6): a = 2 * math.pi * (i + .5) / 6; ball(.135, en(('#FFF6E0')), (.81 * math.sin(a), .46, .81 * math.cos(a)))
         for i, c in enumerate((RED, SKY, MINT) * 4): a = 2 * math.pi * (i + .5) / 12; ball((.085, .085, .06), S('jelly', c) if not SOBER else en('#F6EFDF' if i % 2 else '#474C5E'), (.70 * math.sin(a), -.25, .70 * math.cos(a)), (0, math.degrees(a), 0))
 def p_gold():
     cyl(.96, .12, S('felt', '#5B35C8') if not SOBER else en('#3C4152'), (0, 0, -.22), (90, 0, 0), e=.04); torus(.94, .06, S('gold'), (0, 0, -.18), (90, 0, 0)); [spark(r, (x, y, -.08), en('#FFF6E0')) for x, y, r in ((-.52, .44, .23), (.50, -.52, .19), (-.16, .74, .12), (.70, -.16, .10))]
@@ -168,7 +168,7 @@ def p_flame():
 def p_perfect(): spark(.92, (-.14, -.12, 0), S('gold')); spark(.42, (.62, .62, .1), S('ice') if not SOBER else en('#F6EFDF')); spark(.28, (.72, -.62, .08), en(RED, DRED))
 def p_blitz():
     m = N('bolt').set(Base_Color='#FFC21F', Emission_Color='#FFC400', Emission_Strength=.42, Coat_Weight=1., Coat_Roughness=.05, Roughness=.3, Subsurface_Weight=.4, Subsurface_Radius=(.4, .2, .05)) if not SOBER else None
-    if m: g = m.new('TexCoord'); s = m.new('SeparateXYZ'); m.link(g.outputs['Object'], s.inputs[0]); r = m.ramp(m.math('ADD', m.math('MULTIPLY', s.outputs[2], .5), .5), [(.02, '#FF8E12'), (.42, '#FFC61C'), (.9, '#FFF08A')]); m.link(r, m.b.inputs['Base Color'])
+    if m: g = m.new('TexCoord'); s = m.new('SeparateXYZ'); m.link(g.outputs['Object'], s.inputs[0]); r = m.ramp(m.math('ADD', m.math('MULTIPLY', s.outputs[2], .5), .5), [(.02, '#FFA012'), (.42, '#FFD21C'), (.9, '#FFF59A')]); m.link(r, m.b.inputs['Base Color']); m.link(r, m.b.inputs['Emission Color'])
     puff(fillet([(.20, 1.02), (-.60, -.10), (-.10, -.08), (-.26, -1.02), (.62, .24), (.12, .22), (.50, 1.02)], .10), .26, m.m if m else S('gold'), (0, 0, 0), (0, -10, 0), res=.026, ridge=.35)
 # ---------------------------------------------------------------- things
 def p_arrow(): arrow(S('wood', '#D59A5C', dark='#9A5E2C', along='y'), S('gold'), S('vane', '#FFF1D6'), rot=(0, 0, -45), l=1.18, s=1.28)
@@ -177,12 +177,12 @@ def p_hint():
     lathe(soft([(0, -.42), (.20, -.42), (.25, -.28), (.36, -.08), (.56, .16), (.64, .44), (.56, .74), (.34, .94), (0, 1.02)], 3), m); s = S('steel') if not SOBER else S('gold'); lathe(soft([(0, -1.0), (.10, -1.0), (.14, -.92), (.25, -.86), (.25, -.46), (.28, -.42), (0, -.42)], 2), s); [torus(.262, .042, s, (0, y, 0), (0, 0, 7)) for y in (-.52, -.64, -.76)]
     tube([(-.11, -.40, .0), (-.14, .02, 0), (-.27, .30, .0), (-.20, .52, 0), (-.08, .34, 0), (.0, .56, 0), (.08, .34, 0), (.20, .52, 0), (.27, .30, 0), (.14, .02, 0), (.11, -.40, 0)], .034, stuff('glow', '#FFF3C4', power=16.)); ball(.30, stuff('glow', '#FFE08A', power=1.15), (0, .42, -.12))
 def p_clock():
-    c = en(RED, DRED); g = S('gold')
+    c = en(RED, DRED); g = S('gold'); k = en(NIGHT)
     with put((0, -.08, 0), (0, -12, 0)):
-        cyl(.82, .44, c, (0, 0, -.06), (90, 0, 0), e=.14); torus(.71, .085, c, (0, 0, .15), (90, 0, 0)); torus(.655, .028, g, (0, 0, .19), (90, 0, 0)); cyl(.66, .04, S('paper', '#FFFBF0'), (0, 0, .14), (90, 0, 0), e=.01)
-        for i in range(12): a = math.pi / 6 * i; ball(.045 if i % 3 == 0 else .026, en(NIGHT), (.54 * math.sin(a), .54 * math.cos(a), .165))
-        for a, l, r in ((0, .40, .05), (112, .30, .055)): x, y = math.sin(math.radians(a)), math.cos(math.radians(a)); tube([(-x * .06, -y * .06, .20), (x * l, y * l, .20)], r, en(NIGHT), smooth=False)
-        ball(.075, g, (0, 0, .22)); [(ball((.27, .20, .22), g, (s * .54, .80, -.04), (0, 0, -s * 38)), tube([(s * .44, .62, -.04), (s * .52, .74, -.04)], .05, g, smooth=False), lathe(soft([(0, -.16), (.05, -.16), (.09, .16), (0, .16)], 2), g, (s * .50, -.80, 0), (0, 0, s * 32))) for s in (-1, 1)]; tube([(0, .78, -.04), (0, .98, -.04)], .04, g, smooth=False); ball(.075, g, (0, 1.0, -.04))
+        cyl(.82, .44, c, (0, 0, -.06), (90, 0, 0), e=.14); torus(.71, .085, c, (0, 0, .16), (90, 0, 0)); torus(.655, .030, g, (0, 0, .215), (90, 0, 0)); cyl(.66, .06, S('paper', '#FFFBF0'), (0, 0, .180), (90, 0, 0), e=.01)
+        for i in range(12): a = math.pi / 6 * i; ball(.052 if i % 3 == 0 else .030, k, (.52 * math.sin(a), .52 * math.cos(a), .212))
+        for a, l, r in ((0, .40, .058), (112, .30, .064)): x, y = math.sin(math.radians(a)), math.cos(math.radians(a)); tube([(-x * .06, -y * .06, .255), (x * l, y * l, .255)], r, k, smooth=False)
+        ball(.08, g, (0, 0, .29)); [(ball((.27, .20, .22), g, (s * .54, .80, -.04), (0, 0, -s * 38)), tube([(s * .44, .62, -.04), (s * .52, .74, -.04)], .05, g, smooth=False), lathe(soft([(0, -.16), (.05, -.16), (.09, .16), (0, .16)], 2), g, (s * .50, -.80, 0), (0, 0, s * 32))) for s in (-1, 1)]; tube([(0, .78, -.04), (0, .98, -.04)], .04, g, smooth=False); ball(.075, g, (0, 1.0, -.04))
 def p_snow():
     m = S('ice')
     for i in range(6):
@@ -264,27 +264,39 @@ def p_dice():
         box((1.24, 1.24, 1.24), en(BLUE, DBLUE), r=.24, seg=10); a, e, m = .30, .625, en('#FFFFFF')
         for q, r in [((x * a, y * a, e), 0) for x, y in ((-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1))] + [((e, y * a, z * a), 1) for y, z in ((-1, 1), (0, 0), (1, -1))] + [((x * a, e, z * a), 2) for x, z in ((-1, 1), (1, -1))]: ball([(.125, .125, .05), (.05, .125, .125), (.125, .05, .125)][r], m, q)
 def paw(m, pad, loc, rot, k=1):
+    """The paw of the fox: a round palm, four toes, dark pads."""
     with put(loc, rot, k):
-        mb = bpy.data.metaballs.new('paw'); mb.resolution = mb.render_resolution = .035; mb.threshold = .35; o = bpy.data.objects.new('paw', mb); bpy.context.scene.collection.objects.link(o); mb.materials.append(m)
-        for x, y, r, s in ((0, -.10, .62, (1, .92, .62)), (-.40, .40, .33, (1, 1.15, .8)), (-.14, .56, .35, (1, 1.15, .8)), (.14, .56, .35, (1, 1.15, .8)), (.40, .40, .33, (1, 1.15, .8)), (0, -.52, .56, (.86, 1, .7)), (0, -.86, .52, (.84, 1, .7))): e = mb.elements.new(type='ELLIPSOID'); e.co = P(x, y, 0); e.radius = r * 1.32; e.size_x, e.size_z, e.size_y = s[0], s[1], s[2]
-        ball((.26, .20, .10), pad, (0, -.14, .26)); [ball((.10, .13, .07), pad, (x, y, .20)) for x, y in ((-.40, .40), (-.14, .56), (.14, .56), (.40, .40))]
+        ball((.56, .50, .34), m, (0, -.06, 0)); [ball((.215, .275, .235), m, (x, y, .02), (0, 0, a)) for x, y, a in ((-.47, .33, 26), (-.17, .56, 8), (.17, .56, -8), (.47, .33, -26))]
+        lathe(soft([(0, -1.10), (.36, -1.10), (.40, -1.0), (.37, -.70), (.40, -.40), (.30, -.10), (0, -.05)], 2), m); torus(.385, .045, pad, (0, -.72, 0))
+        puff(fillet([(0, .20), (.20, .10), (.32, -.12), (.24, -.30), (0, -.24), (-.24, -.30), (-.32, -.12), (-.20, .10)], .09), .10, pad, (0, -.06, .27), res=.02); [ball((.10, .135, .075), pad, (x, y, .20), (0, 0, a)) for x, y, a in ((-.48, .36, 26), (-.17, .60, 8), (.17, .60, -8), (.48, .36, -26))]
 def p_wave():
-    f = S('felt', '#F07A2C') if not SOBER else en('#F6EFDF'); paw(f, en('#5B2E2A', '#43201E', rough=.4), (.08, .02, 0), (0, 0, -14), .98); [tube(q, .05, en(SKY, DSKY)) for q in ([(-.72, .16, .1), (-.86, .38, .1), (-.82, .62, .1)], [(-.94, .26, .1), (-1.04, .44, .1), (-1.02, .62, .1)])]
+    f = S('felt', '#F07A2C') if not SOBER else en('#F6EFDF'); paw(f, en('#5B2E2A', '#43201E', rough=.4), (.10, .10, 0), (0, -10, -13), 1.04); [tube(q, .05, en(SKY, DSKY)) for q in ([(-.72, .16, .1), (-.86, .38, .1), (-.82, .62, .1)], [(-.94, .26, .1), (-1.04, .44, .1), (-1.02, .62, .1)])]
 def p_clap():
-    f, g = S('felt', '#F07A2C') if not SOBER else en('#F6EFDF'), S('felt', '#FFA04A') if not SOBER else en('#E9C57A'); p = en('#5B2E2A', '#43201E', rough=.4); paw(g, p, (-.30, -.22, -.22), (0, 34, 16), .84); paw(f, p, (.24, -.24, .16), (0, 24, -14), .84); [tube([(x, y, .1), (x * 1.26, y * 1.16, .1)], .06, en(HON, DHON), smooth=False) for x, y in ((-.66, .66), (0, .84), (.66, .66))]
+    f, g = S('felt', '#F07A2C') if not SOBER else en('#F6EFDF'), S('felt', '#FFA04A') if not SOBER else en('#E9C57A'); p = en('#5B2E2A', '#43201E', rough=.4); paw(g, p, (-.32, -.10, -.26), (0, 26, 17), .84); paw(f, p, (.26, -.12, .18), (0, -14, -15), .84); [tube([(x, y, .1), (x * 1.26, y * 1.16, .1)], .06, en(HON, DHON), smooth=False) for x, y in ((-.66, .66), (0, .84), (.66, .66))]
 def face():
     ball(.94, en('#FFC93A', '#FFAE1E')); [ball((.18, .13, .06), en('#FF8A5A'), (s * .60, -.16, .70), (0, s * 40, 0)) for s in (-1, 1)]
 def p_laugh():
     face(); k = en('#4A2214', rough=.1); [tube([(s * .33 - .17, .16, .90), (s * .33, .34, .92), (s * .33 + .17, .16, .90)], .058, k) for s in (-1, 1)]
-    with put((0, -.12, .78), (12, 0, 0)): M = [(.44 * math.cos(a), .46 * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 30)]; plate(fillet(M, .05), .10, en('#6A1430', '#4A0C22'), (0, 0, .07), r=.04); plate(fillet([(-.36, 0), (-.33, -.10), (.33, -.10), (.36, 0)], .03), .06, en('#FFFFFF'), (0, -.012, .115), r=.02); ball((.21, .12, .05), en('#FF6F86'), (0, -.33, .12))
+    with put((0, -.10, .90), (9, 0, 0)): M = [(.44 * math.cos(a), .46 * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 30)]; plate(fillet(M, .05), .10, en('#6A1430', '#4A0C22'), (0, 0, .07), r=.04); plate(fillet([(-.36, 0), (-.33, -.10), (.33, -.10), (.36, 0)], .03), .06, en('#FFFFFF'), (0, -.012, .115), r=.02); ball((.21, .12, .05), en('#FF6F86'), (0, -.33, .12))
 def p_wow():
     face(); k = en('#4A2214', rough=.1); [(ball((.17, .20, .08), en('#FFFFFF', rough=.05), (s * .32, .16, .84)), ball((.085, .10, .05), k, (s * .31, .15, .91)), ball(.026, S('glow', '#FFFFFF', power=2.), (s * .31 + .03, .20, .955)), tube([(s * .32 - .15, .50, .80), (s * .32, .58, .77), (s * .32 + .15, .50, .80)], .042, k)) for s in (-1, 1)]; ball((.16, .21, .08), en('#6A1430', '#4A0C22'), (0, -.38, .84)); ball((.10, .08, .05), en('#FF6F86'), (0, -.49, .885))
-PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}
-VIEW = dict(worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stats=dict(eye=(-2.4, 1.9, 8.0)), tower=dict(eye=(-2.6, 1.7, 8.0), span=2.95, look=(0, .20, 0)), two=dict(eye=(0, 1.4, 8.6)), online=dict(eye=(0, .9, 8.6)), trophy=dict(eye=(0, 1.0, 8.6)), cup=dict(eye=(0, 1.6, 8.6)), hanger=dict(eye=(0, .6, 8.6)), dial=dict(look=(0, .10, 0)), party=dict(look=(.08, .06, 0)), open=dict(look=(0, .10, 0), span=2.55), chest=dict(look=(0, -.08, 0)), gift=dict(look=(0, .02, 0)), key=dict(span=2.4), unlock=dict(look=(0, .04, 0), span=2.45), lock=dict(look=(0, .06, 0)), day=dict(look=(0, .06, 0)), daily=dict(look=(0, .06, 0)), wave=dict(look=(-.04, .0, 0), span=2.4), clap=dict(look=(0, .04, 0), span=2.35), medal=dict(look=(0, .02, 0)), album=dict(span=2.35), clock=dict(look=(0, .04, 0), span=2.35), bomb=dict(look=(.02, .02, 0), span=2.35))
+def x_slim(): arrow(S('wood', '#C98B4C', dark='#8A5226', along='y'), S('gold'), S('vane', '#FFF1D6'), rot=(0, 0, -45), l=1.42, s=.74)      # long and slim: the arrow on the fox's back (start_fox.py)
+PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}; EXTRA = dict(slim=x_slim)
+VIEW = dict(slim=dict(span=2.9), worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stats=dict(eye=(-2.4, 1.9, 8.0)), tower=dict(eye=(-2.6, 1.7, 8.0), span=2.95, look=(0, .20, 0)), two=dict(eye=(0, 1.4, 8.6)), online=dict(eye=(0, .9, 8.6)), trophy=dict(eye=(0, 1.0, 8.6)), cup=dict(eye=(0, 1.6, 8.6)), hanger=dict(eye=(0, .6, 8.6)), dial=dict(look=(0, .10, 0)), party=dict(look=(.08, .06, 0)), open=dict(look=(0, .10, 0), span=2.55), chest=dict(look=(0, -.08, 0)), gift=dict(look=(0, .02, 0)), key=dict(span=2.4), unlock=dict(look=(0, .04, 0), span=2.45), lock=dict(look=(0, .06, 0)), day=dict(look=(0, .06, 0)), daily=dict(look=(0, .06, 0)), wave=dict(look=(-.04, .0, 0), span=2.4), clap=dict(look=(0, .04, 0), span=2.35), medal=dict(look=(0, .02, 0)), album=dict(span=2.35), clock=dict(look=(0, .04, 0), span=2.35), bomb=dict(look=(.02, .02, 0), span=2.35))
+def film(out, size, spp, n=14):
+    """The chest opens: n pictures side by side (chest-film.webp): it jumps a little, the lid flies up, swings past its place and settles."""
+    from PIL import Image
+    A = [0, 5, 16, 32, 50, 66, 77, 83, 84, 81, 77, 74.5, 73.5, 74][:n]; F = []; only = [int(x) for x in K['frames'].split(',')] if 'frames' in K else None   # frames=1,2 strip=FILE: only these pictures of a strip that exists
+    for i, a in enumerate(A):
+        if only and i not in only: continue
+        studio(size, spp=spp, span=2.86, look=(0, .20, 0), eye=(0, .95, 8.6)); chest(a); f = os.path.join(out, f'film-{i:02d}.png'); shoot(f); F.append(f); print('film', i, flush=True)
+    if only: Z = Image.open(K['strip']).convert('RGBA'); [Z.paste(Image.open(f).convert('RGBA').resize((320, 320), Image.LANCZOS), (i * 320, 0)) for i, f in zip(only, F)]; Z.save(os.path.join(out, 'chest-film.webp'), quality=86, alpha_quality=92, method=6); return
+    Z = Image.new('RGBA', (320 * len(F), 320)); [Z.paste(Image.open(f).convert('RGBA').resize((320, 320), Image.LANCZOS), (i * 320, 0)) for i, f in enumerate(F)]; Z.save(os.path.join(out, 'chest-film.webp'), quality=86, alpha_quality=92, method=6); [os.remove(f) for f in F]
 if __name__ == '__main__':
     A = sys.argv[1:]; OUT = A[0]; K = dict(a.split('=') for a in A[1:] if '=' in a); names = [a for a in A[1:] if '=' not in a] or list(PROPS); SOBER = K.get('sober') == '1'
     for n in names:
+        if n == 'film': film(OUT, int(K.get('size', 384)), int(K.get('spp', 96))); continue
         t = time.time(); v = dict(span=2.3, eye=(0, .8, 8.6)); v.update(VIEW.get(n, {})); studio(int(K.get('size', 384)), spp=int(K.get('spp', 96)), **v)
-        try: PROPS[n]()
+        try: (PROPS.get(n) or EXTRA[n])()
         except Exception as e: import traceback; traceback.print_exc(); print('!!', n, e, flush=True); continue
         shoot(os.path.join(OUT, ('p-' if SOBER else '') + n + '.png')); print(n, round(time.time() - t, 1), 's', flush=True)
