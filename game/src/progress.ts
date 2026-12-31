@@ -201,8 +201,7 @@ export class Progress {
       if (fixed.has(day)) b.classList.add('fixed');
       if (day === today - 1 && info.state === 'repair') b.classList.add('fix');
     });
-    const todayCell = box.querySelector('#d-cal .today') as HTMLElement | null;
-    const base = todayCell ? today - Number(todayCell.textContent) + 1 : -1;
+    const base = Number((box.querySelector('#d-cal') as HTMLElement | null)?.dataset.base ?? -1);
     box.querySelectorAll('#d-cal > i:not(.pad), #d-cal > button').forEach((c) => {
       const day = base >= 0 ? base + Number(c.textContent) - 1 : -1;
       if (kept.has(day)) {
@@ -300,7 +299,7 @@ export class Progress {
    * The first or a new best win of a daily board: score kept for the share card,
    * streak (today, or yesterday as a repair). Returns the lines for the win dialog.
    */
-  dailyWon(day: number, stars: number, prevStars: number, hearts: number, secs: number, first: boolean): string[] {
+  dailyWon(day: number, stars: number, prevStars: number, hearts: number, secs: number, first: boolean, live = false): string[] {
     const s = this.save;
     const d = s.daily;
     const key = String(day);
@@ -309,7 +308,7 @@ export class Progress {
     const lines: string[] = [];
     if (!first) return lines;
     const keptBefore = d.kept.length;
-    const res = recordDaily(d, day, this.h.today());
+    const res = recordDaily(d, day, live ? day : this.h.today()); // begun on its own day: no repair, whatever the clock says now
     if (res === 'repaired') lines.push(t('social.repair.done', { n: d.streak }));
     else if (d.kept.length > keptBefore) lines.push(t('social.shield.kept'));
     if (winterDay(day) && winterWins(d.done) === 1) lines.push(t('social.frost.got'));

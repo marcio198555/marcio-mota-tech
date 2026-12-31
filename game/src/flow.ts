@@ -58,6 +58,16 @@ export function pointsAt(s: Save, before: number, after: number): number {
   return openedBetween(before, after) || !s.seen.picAsk ? id : 0;
 }
 
+/**
+ * A new player is not stopped twice in a row: between two things that come by themselves (the heart, the style page, the
+ * difficulty, the offer of the 3D, the year of birth, Google's question, the first advertisement) lie two boards or more.
+ */
+export const QUIET_BOARDS = 2;
+export const mayInterrupt = (s: Save): boolean => wonAll(s) - (s.seen.askedAt ?? -QUIET_BOARDS) >= QUIET_BOARDS;
+export const interrupted = (s: Save): void => {
+  s.seen.askedAt = wonAll(s);
+};
+
 /** The consent question can be prepared, without showing anything. 5.0: only for somebody who has said that he is 13 or more (age.ts). */
 export function adsMayWake(s: Save): boolean {
   return wonAll(s) >= CONSENT_AFTER_WINS - 1 && grown(s);

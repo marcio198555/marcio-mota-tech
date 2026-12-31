@@ -639,15 +639,6 @@ html[data-calm='1'] .ip-bubble i {
   height: 22px;
   opacity: 0.9;
 }
-.ip-lock i {
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  background: conic-gradient(var(--v-gold1, #ffb01f) calc(var(--u) * 360deg), rgba(255, 255, 255, 0.25) 0);
-  -webkit-mask: radial-gradient(circle, transparent 61%, #000 63%);
-  mask: radial-gradient(circle, transparent 61%, #000 63%);
-  opacity: 0;
-}
 .ip-lock span {
   position: absolute;
   left: 58px;
@@ -666,7 +657,6 @@ html[data-calm='1'] .ip-bubble i {
   transition: opacity 0.2s ease, transform 0.2s ease;
   pointer-events: none;
 }
-.ip-lock.on i,
 .ip-lock.on span {
   opacity: 1;
 }

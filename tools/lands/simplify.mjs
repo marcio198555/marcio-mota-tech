@@ -15,7 +15,7 @@ const idx = new Uint32Array(buf, 12 + nv * 12 + nv * na * 4, nt * 3);
 let t = Math.min(nt, Number(want));
 let out, error;
 for (let i = 0; i < 8; i++) {
-  [out, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, att, na, new Array(na).fill(1), null, t * 3, 1e6, ['ErrorAbsolute', 'RegularizeLight', ...(process.argv[6] ? ['Prune'] : [])]);
+  [out, error] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, att, na, new Array(na).fill(1), null, t * 3, 1e6, ['ErrorAbsolute', 'RegularizeLight', ...(process.argv.includes('prune') ? ['Prune'] : []), ...(process.argv.includes('lock') ? ['LockBorder'] : [])]);
   if (!Number(most) || new Set(out).size <= Number(most)) break;
   t = Math.round(t * 0.93);
 }

@@ -11,7 +11,7 @@ import { onLost2d, settling, whenBack } from './back'; // 3.0.1
 import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
 import { DX, DY } from './types';
-import type { Arrow, Level } from './types';
+import type { Arrow, Dir, Level } from './types';
 import { keepShare } from './chip'; // 5.0
 import { dprUpTo, goLite, lite } from './lite'; // 2.1
 import { calm } from './motion';
@@ -190,6 +190,7 @@ const SLIDE_MS = 300;
 const SLIDE_OPEN_MS = 190;
 const SHAKE_MS = 340;
 const DOUBT_MS = 950;
+const WHY_MS = 1200; // 3.18: how long a refused touch shows what is in the way
 const GLOW_MS = 650;
 /** 3.0: a second touch on the arrow of an unclear touch counts within this time. */
 const ASK_MS = 4000;
@@ -349,6 +350,7 @@ export class BoardView {
   brisk = false;
   private shakeT0 = 0;
   private doubts: { ids: number[]; t0: number } | null = null;
+  private whys: { id: number; blink: number[]; t0: number } | null = null;
   private glows: { id: number; t0: number }[] = [];
   /** 3.0: the arrows that lay beside one that has just risen. */
   private dips: { ids: number[]; t0: number }[] = [];
@@ -514,6 +516,7 @@ export class BoardView {
     if (!opt.slide) this.sparks = [];
     this.notes = [];
     this.doubts = null;
+    this.whys = null;
     this.asked = null; // 3.0
     this.dips = [];
     this.glows = [];
@@ -1175,6 +1178,10 @@ export class BoardView {
   /** 5.0: an arrow that had left is on the board again (taken back). */
   restore(id: number): void {
     this.exits = this.exits.filter((e) => e.a.id !== id);
+    this.turns = [];
+    this.cracks = [];
+    this.bursts = [];
+    this.unties = [];
     this.reveals.push({ id, t0: performance.now() });
     this.hintId = -1;
     this.stillSign = '';
@@ -1327,6 +1334,15 @@ export class BoardView {
 
   private midY(a: Arrow): number {
     return Math.floor(a.cells[(a.cells.length - 1) >> 1] / (this.level as Level).w) + 0.5;
+  }
+
+  /**
+   * 3.18 « why is it blocked »: for a moment the arrow `id` shows the line to what is in its way (a weathercock: its
+   * four ways), and the arrows in `blink` flash: those that can crack its ice, or the partner on its ribbon.
+   */
+  why(id: number, blink: number[] = []): void {
+    this.whys = { id, blink, t0: performance.now() };
+    this.invalidate();
   }
 
   /** A tap on a padlocked arrow: it shakes in place and its key glows. */
@@ -2239,6 +2255,7 @@ export class BoardView {
     const id = a.id;
     if (struck.has(id) || id === this.hintId || (looked && (looked.id === id || looked.lock === id))) return false;
     if (this.doubts && now - this.doubts.t0 < DOUBT_MS && this.doubts.ids.indexOf(id) >= 0) return false;
+    if (this.whys && now - this.whys.t0 < WHY_MS && this.whys.blink.indexOf(id) >= 0) return false;
     if (this.boom && this.boom.id === id) return false;
     for (const g of this.glows) if (g.id === id && now - g.t0 < GLOW_MS) return false;
     for (const j of this.jolts) if (j.id === id || j.key === id) return false;
@@ -2662,6 +2679,10 @@ export class BoardView {
     const probe = looked ? board.probe(looked.id) : null;
     if (probe && !probe.free) struck.add(probe.blocker);
 
+    const why = this.whys && now - this.whys.t0 < WHY_MS && board.get(this.whys.id) ? this.whys : null;
+    const told = why ? board.probe(why.id) : null;
+    if (told && !told.free && board.iceLeft((why as { id: number }).id) === 0) struck.add(told.blocker);
+
     const pulse = this.hintId >= 0 ? 0.5 + 0.5 * Math.sin(now / 190) : 0;
     const cx = lvl.w / 2;
     const cy = lvl.h / 2;
@@ -2712,6 +2733,10 @@ export class BoardView {
           glowColor = this.tintOf(a.id);
         }
       }
+      if (why && why.blink.indexOf(a.id) >= 0) {
+        glow = calm() ? 0.9 : 0.35 + 0.65 * Math.abs(Math.sin(((now - why.t0) / WHY_MS) * Math.PI * 3));
+        glowColor = DOUBT_GLOW;
+      }
       if (probe && !probe.free && a.id === probe.blocker) {
         // What stands in the way glows red.
         glow = 0.55 + 0.35 * Math.sin(now / 170);
@@ -2738,6 +2763,7 @@ export class BoardView {
     if (lvl.special) for (const a of board.arrows) if (a && !bumping.has(a.id) && this.inside(a.id)) this.marks(a, now); // 2.0 PLAY
     if (lvl.special) this.later(now);
     if (looked && probe) this.path(looked, probe.free, probe.steps, now);
+    else if (why) this.tellWhy(why.id, now);
     if (this.pointer && !introOn) this.point(now); // 2.1
 
     for (const b of this.bumps) {
@@ -2934,6 +2960,7 @@ export class BoardView {
       shAge < SHAKE_MS || // 2.0.1 DYNAMIC:
       slU < 1 ||
       (this.doubts !== null && now - this.doubts.t0 < DOUBT_MS) ||
+      (this.whys !== null && now - this.whys.t0 < WHY_MS + 40) ||
       this.glows.some((g) => now - g.t0 < GLOW_MS) ||
       this.waves.length > 0 ||
       (board.remaining === 1 && !!clay && !this.paint && !this.brisk && !calm())
@@ -3017,9 +3044,24 @@ export class BoardView {
     if (u >= 1) this.unzoom = null;
   }
 
+  /** The line of a refused touch. A weathercock: where it looks now, and fainter the three ways it can still turn to. */
+  private tellWhy(id: number, now: number): void {
+    const board = this.board as Board;
+    const a = board.get(id);
+    if (!a || board.iceLeft(id) > 0) return;
+    const looks = board.dirOf(id);
+    for (let q = a.vane ? 3 : 0; q >= 0; q--) {
+      const way = ((looks + q) % 4) as Dir;
+      const p = board.probe(id, way);
+      if (q === 0 && p.free && !a.vane) return; // its way is clear: the ribbon holds it, the partner flashes
+      // the next quarter turn a little brighter than the two after it
+      this.path(a, p.free, p.steps, now, way, q === 0 ? 1 : q === 1 ? 0.62 : 0.36);
+    }
+  }
+
   /** Dashes running from the head of an arrow to the edge, or to what blocks it. */
-  private path(a: Arrow, free: boolean, steps: number, now: number): void {
-    a = this.real(a);
+  private path(a: Arrow, free: boolean, steps: number, now: number, way?: Dir, fade = 1): void {
+    a = way === undefined ? this.real(a) : { ...a, dir: way };
     const ctx = this.ctx;
     const w = (this.level as Level).w;
     const cs = this.cell * this.zoom;
@@ -3030,7 +3072,7 @@ export class BoardView {
     const dy = DY[a.dir];
     const from = 0.66;
     // Free: the dashes run past the edge of the board. Blocked: they stop at the obstacle.
-    const to = free ? steps + 1.15 : steps + 0.5;
+    const to = free ? steps + 1.15 : Math.max(steps + 0.5, way === undefined ? 0 : 0.76); // (round a weathercock the bar stays outside its brass)
     const color = free ? this.theme.hint : this.theme.danger;
     const dash = Math.max(3, cs * 0.17);
     ctx.save();
@@ -3040,7 +3082,7 @@ export class BoardView {
     ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(2, cs * 0.085);
     if (to > from + 0.05) {
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = 0.9 * fade;
       ctx.setLineDash([dash, dash * 1.25]);
       ctx.lineDashOffset = -((now / 26) % (dash * 2.25));
       ctx.beginPath();
@@ -3049,7 +3091,7 @@ export class BoardView {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = fade;
     const ex = this.sx(hx + dx * to);
     const ey = this.sy(hy + dy * to);
     if (free) {

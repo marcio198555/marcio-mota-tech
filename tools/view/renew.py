@@ -20,9 +20,9 @@ WHERE = {
     'ui/game-seek.webp': (['fox', 'heart', 'donut', 'burger', 'crown', 'frog', 'koala', 'panda', 'catface', 'bee'], [], None, 'seek', 'seek', 3),
     'ui/isle.webp': (['fox', 'panda', 'lion', 'rabbit', 'teddy', 'penguin'], [], None, 'isle', 'isle', 0),
     'ui/isle-night.webp': (['fox', 'panda', 'lion', 'rabbit', 'teddy', 'penguin'], [], None, 'isle', 'night', 0),
-    'pics/k/home.webp': (GRID, CARS[:8], 'beach', 'race', 'race', 1),
+    'pics/k/home.webp': (GRID, CARS[:8], 'beach', 'race', 'race', 2),
     **{f'race/{c}.webp': (['fox'], ['kart'], c, 'load', 'load-' + c, 2) for c in LANDS},
-    **{f'pics/k/c-{c}.webp': ([], [], c, 'load', 'small-' + c, 0) for c in LANDS},
+    **{f'pics/k/c-{c}.webp': ([], [], c, 'load', 'small-' + c, 0) for c in LANDS[8:]},
     **{f'pics/k/car-{c}.webp': ([], [c], None, 'cars', 'car-' + c, 0) for c in CARS},
 }
 # the portraits pics/KEY.webp (900) and pics/t/KEY.webp (264) stand here: home, album, page and card of a picture, win, map (the pin), garage (the row of drivers), lists and seats of the
@@ -30,6 +30,7 @@ WHERE = {
 BY_HAND = {
     'android/app/src/main/res/drawable-nodpi/start_fox.webp': 'fox: python3 tools/toys/start_fox.py OUT fox=PORTRAIT.png arrow=ARROW.png, then … put OUT',
     'game/assets/worlds/*.webp': 'painted lands with their own clay animals (duck, dinosaur, robot …): the painters of the lands; then tools/land_light.py',
+    'game/assets/pics/k/c-<first eight circuits>.webp': 'from the air, chosen by the builders of these lands (the four newer ones are in the list above)',
     'store/': 'icon and pictures of the shop: a decision of the owner',
 }
 def when(*files):

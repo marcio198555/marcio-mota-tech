@@ -197,7 +197,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': 'Ages 2 to 6: toys, colours, no reading',
     'little.short': 'The arrows have eyes!',
     'little.lock': 'Way out for grown-ups',
-    'little.hold': 'Grown-ups: hold for 3 seconds',
+    'little.hold': 'For grown-ups',
     'trophy.isle': '{n} toys on your island',
   },
   fr: {
@@ -396,7 +396,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2 à 6 ans : des jouets, des couleurs, rien à lire',
     'little.short': 'Les flèches ont des yeux !',
     'little.lock': 'Sortie pour les grands',
-    'little.hold': 'Les grands : garde le doigt 3 secondes',
+    'little.hold': 'Pour les grandes personnes',
     'trophy.isle': '{n} jouets sur ton île',
   },
   // The other languages; race.* is left out for now (that part is being rewritten) and falls back to English.
@@ -596,7 +596,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2 a 6 anos: brinquedos e cores, sem nada para ler',
     'little.short': 'As setas têm olhos!',
     'little.lock': 'Saída para os crescidos',
-    'little.hold': 'Crescidos: premir 3 segundos',
+    'little.hold': 'Para crescidos',
     'trophy.isle': '{n} brinquedos na tua ilha',
   },
   es: {
@@ -795,7 +795,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': 'De 2 a 6 años: juguetes y colores, sin nada que leer',
     'little.short': '¡Las flechas tienen ojos!',
     'little.lock': 'Salida para mayores',
-    'little.hold': 'Mayores: mantener 3 segundos',
+    'little.hold': 'Para mayores',
     'trophy.isle': '{n} juguetes en tu isla',
   },
   de: {
@@ -994,7 +994,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2 bis 6 Jahre: Spielzeug, Farben, nichts zu lesen',
     'little.short': 'Die Pfeile haben Augen!',
     'little.lock': 'Ausgang für Grosse',
-    'little.hold': 'Für Grosse: 3 Sekunden halten',
+    'little.hold': 'Für Erwachsene',
     'trophy.isle': '{n} Spielzeuge auf der Insel',
   },
   it: {
@@ -1193,7 +1193,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': 'Da 2 a 6 anni: giocattoli, colori, niente da leggere',
     'little.short': 'Le frecce hanno gli occhi!',
     'little.lock': 'Uscita per i grandi',
-    'little.hold': 'Grandi: premete 3 secondi',
+    'little.hold': 'Per i grandi',
     'trophy.isle': '{n} giocattoli sull\'isola',
   },
   ja: {
@@ -1392,7 +1392,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2〜6歳向け：おもちゃと色だけ、文字なし',
     'little.short': '矢印におめめがあるよ！',
     'little.lock': '大人用の出口',
-    'little.hold': '大人の方：3秒長押し',
+    'little.hold': '大人の方へ',
     'trophy.isle': '島のおもちゃ{n}個',
   },
   ko: {
@@ -1591,7 +1591,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2~6세: 장난감과 색깔, 글 읽기 없이',
     'little.short': '화살표에 눈이 있어요!',
     'little.lock': '어른용 나가기',
-    'little.hold': '어른: 3초 누르기',
+    'little.hold': '어른용',
     'trophy.isle': '내 섬의 장난감 {n}개',
   },
   'zh-cn': {
@@ -1790,7 +1790,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2到6岁：玩具和颜色，不用识字',
     'little.short': '箭头长眼睛啦！',
     'little.lock': '大人出口',
-    'little.hold': '大人请按住3秒',
+    'little.hold': '请大人操作',
     'trophy.isle': '你的岛上有{n}个玩具',
   },
   'zh-tw': {
@@ -1989,7 +1989,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2到6歲：玩具和顏色，不用認字',
     'little.short': '箭頭長眼睛了！',
     'little.lock': '大人出口',
-    'little.hold': '大人請按住3秒',
+    'little.hold': '請大人操作',
     'trophy.isle': '你的島上有 {n} 個玩具',
   },
   ru: {
@@ -2188,7 +2188,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2–6 лет: игрушки, цвета, читать не нужно',
     'little.short': 'У стрелок есть глазки!',
     'little.lock': 'Выход для взрослых',
-    'little.hold': 'Взрослые: держите 3 секунды',
+    'little.hold': 'Для взрослых',
     'trophy.isle': 'Игрушек на острове: {n}',
   },
   uk: {
@@ -2387,7 +2387,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2–6 років: іграшки, кольори, читати не треба',
     'little.short': 'У стрілок є оченята!',
     'little.lock': 'Вихід для дорослих',
-    'little.hold': 'Дорослі: тримайте 3 секунди',
+    'little.hold': 'Для дорослих',
     'trophy.isle': 'Іграшок на острові: {n}',
   },
   pl: {
@@ -2586,7 +2586,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2–6 lat: zabawki, kolory, nic do czytania',
     'little.short': 'Strzałki mają oczy!',
     'little.lock': 'Wyjście dla dorosłych',
-    'little.hold': 'Dorośli: trzymajcie 3 sekundy',
+    'little.hold': 'Dla dorosłych',
     'trophy.isle': 'Zabawki na wyspie: {n}',
   },
   tr: {
@@ -2785,7 +2785,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2-6 yaş: oyuncaklar, renkler, okumak yok',
     'little.short': 'Okların gözleri var!',
     'little.lock': 'Büyükler için çıkış',
-    'little.hold': 'Büyükler: 3 saniye basın',
+    'little.hold': 'Büyükler için',
     'trophy.isle': 'Adanda {n} oyuncak',
   },
   nl: {
@@ -2984,7 +2984,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2 tot 6 jaar: speeltjes, kleuren, niets te lezen',
     'little.short': 'De pijlen hebben ogen!',
     'little.lock': 'Uitgang voor groten',
-    'little.hold': 'Grote mensen: 3 seconden',
+    'little.hold': 'Voor grote mensen',
     'trophy.isle': '{n} speeltjes op je eiland',
   },
   hi: {
@@ -3183,7 +3183,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2 से 6 साल: खिलौने, रंग, पढ़ना नहीं',
     'little.short': 'तीरों की आँखें हैं!',
     'little.lock': 'बड़ों के लिए बाहर',
-    'little.hold': 'बड़े: 3 सेकंड दबाएँ',
+    'little.hold': 'बड़ों के लिए',
     'trophy.isle': 'आपके टापू पर {n} खिलौने',
   },
   id: {
@@ -3382,7 +3382,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2–6 tahun: mainan, warna, tanpa membaca',
     'little.short': 'Panahnya punya mata!',
     'little.lock': 'Keluar untuk orang dewasa',
-    'little.hold': 'Orang dewasa: tahan 3 detik',
+    'little.hold': 'Untuk orang dewasa',
     'trophy.isle': '{n} mainan di pulaumu',
   },
   vi: {
@@ -3581,7 +3581,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2 đến 6 tuổi: đồ chơi, màu sắc, không cần đọc',
     'little.short': 'Mũi tên có mắt đấy!',
     'little.lock': 'Lối ra cho người lớn',
-    'little.hold': 'Người lớn: giữ 3 giây',
+    'little.hold': 'Dành cho người lớn',
     'trophy.isle': 'Đảo của bạn: {n} đồ chơi',
   },
   th: {
@@ -3780,7 +3780,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': '2–6 ปี: ของ\u200bเล่น สีสัน ไม่\u200bต้อง\u200bอ่าน',
     'little.short': 'ลูกศรมีตาด้วย!',
     'little.lock': 'ทางออกผู้ใหญ่',
-    'little.hold': 'ผู้ใหญ่: กดค้าง 3 วิ',
+    'little.hold': 'สำหรับผู้ใหญ่',
     'trophy.isle': 'ของเล่น {n} ตัวบนเกาะคุณ',
   },
   ar: {
@@ -3979,7 +3979,7 @@ export const STRINGS_50: Record<string, Record<string, string>> = {
     'little.pick': 'من 2 إلى 6 سنوات: ألعاب وألوان بلا قراءة',
     'little.short': 'للأسهم عيون!',
     'little.lock': 'مخرج للكبار',
-    'little.hold': 'للكبار: ضغط 3 ثوانٍ',
+    'little.hold': 'للكبار',
     'trophy.isle': 'الألعاب في جزيرتك: {n}',
   },
 };

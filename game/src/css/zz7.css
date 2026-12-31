@@ -1352,8 +1352,8 @@ html[data-theme='light'] .kt-stats i {
   padding: 12px 14px 14px;
 }
 
-/* lying: everything smaller and at the sides */
-@media (orientation: landscape) and (max-height: 560px) {
+/* lying: everything smaller and at the sides (a large lying screen grows as a whole: zz9.css, --kt-k) */
+@media (orientation: landscape) {
   .kt-cups {
     max-width: 980px;
     grid-template-columns: 1fr;

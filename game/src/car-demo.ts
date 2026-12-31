@@ -1,6 +1,6 @@
 // 5.0: a page to look at the racing cars (index.html?cars=formula, never in the app or on the web site): ?yaw=-36&pitch=12&far=5&toy=fox&bare
 
-import { crew, fit, grips, measure } from './car-crew';
+import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { carShown } from './cars3d';
 import { GARAGE_LOOK, Showroom, TABLE_Y } from './showroom';
 import { ToyShow, allowAnyChip, fetchToyData, filmLevel, toyStage } from './toy-show';
@@ -56,13 +56,13 @@ export async function carDemo(host: HTMLElement): Promise<void> {
     const m = room.fleet.models.get(k);
     if (!data || !m) return false;
     measure(data);
-    const toy = show.add(data, { scale: 0.4, x: 0, z: m.seat[1] * size, y: TABLE_Y + m.seat[0] * size });
+    const toy = show.add(data, { scale: 0.4, x: 0, z: m.seat[1] * size, y: TABLE_Y + seatOf(who_, m)[0] * size });
     if (!toy) return false;
     toy.bare = true;
     const hands = [0, 0, 0, 0, 0, 0];
-    toy.life.drive = { steer: steer * 1.6, push: 0, hands };
+    toy.life.drive = { steer: steer * 1.6, push: 0, hands, rest: !handy(who_) };
     car.reach = fit(who_, m);
-    grips(m, car, hands);
+    grips(who_, m, car, hands);
     window.clearInterval(looks);
     if (q.has('look')) looks = window.setInterval(() => toy.life.look(n('look', 0), n('looky', 0), 0.6), 500);
     now = toy;

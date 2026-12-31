@@ -33,8 +33,8 @@ def cut(v, n, uv, t, tip, spec, mine):
     # the inside: from the joint to the edge of the cut, pressed in a little
     inside = []
     if len(P) > 3:
-        P = np.array(P); a = np.arctan2(P[:, 2] - joint, P[:, 0] - cx); P = P[np.argsort(a)]; far = np.hypot(P[:, 0] - cx, P[:, 2] - joint); ok = far > .3 * np.median(far); P = P[ok]; k = len(P); mid = np.array([cx, cy, joint + .02 * deep]); r = np.array([0, .45, .82, .985])
-        for low_, dy in ((0, .10 * hw), (1, -.16 * hw)):
+        P = np.array(P); a = np.arctan2(P[:, 2] - joint, P[:, 0] - cx); P = P[np.argsort(a)]; far = np.hypot(P[:, 0] - cx, P[:, 2] - joint); ok = far > .3 * np.median(far); P = P[ok]; k = len(P); mid = np.array([cx, cy, joint + .02 * deep]); r = np.array([0, .35, .62, .8])
+        for low_, dy in ((0, .02 * hw), (1, -.12 * hw)):
             pts = np.concatenate([mid[None]] + [mid + (P - mid) * q + np.array([0, dy * (1 - q ** 4), 0]) for q in r[1:]]); tr = [(0, 1 + i, 2 + i) for i in range(k - 1)]
             for g in range(len(r) - 2): A, B = 1 + g * k, 1 + (g + 1) * k; tr += [q for i in range(k - 1) for q in ((A + i, B + i, B + i + 1), (A + i, B + i + 1, A + i + 1))]
             tr = np.array(tr, 'i4'); e = np.cross(pts[tr[:, 1]] - pts[tr[:, 0]], pts[tr[:, 2]] - pts[tr[:, 0]]); want = 1 if low_ else -1

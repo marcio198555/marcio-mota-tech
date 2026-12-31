@@ -88,6 +88,14 @@ def glyphs(weight=900):
         from fontTools.varLib import instancer
         f = instancer.instantiateVariableFont(TTFont(os.path.join(HERE, '../../game/assets/fonts/nunito-latin.woff2')), {'wght': weight}); _font[weight] = (f, f.getGlyphSet(), f.getBestCmap(), f['head'].unitsPerEm)
     return _font[weight]
+def simple(r):
+    """An outline that crosses itself (a corner of the font's 7 does) loses its small loops."""
+    r = np.asarray(r, float)
+    for _ in range(12):
+        a, b = r, np.roll(r, -1, 0); d = b - a; n = len(r); i, j = np.triu_indices(n, 2); ok = ~((i == 0) & (j == n - 1)); i, j = i[ok], j[ok]; w = d[i, 0] * d[j, 1] - d[i, 1] * d[j, 0]; e = a[j] - a[i]; w_ = np.where(np.abs(w) < 1e-12, 1e-12, w); t = (e[:, 0] * d[j, 1] - e[:, 1] * d[j, 0]) / w_; u = (e[:, 0] * d[i, 1] - e[:, 1] * d[i, 0]) / w_; k = np.where((np.abs(w) > 1e-12) & (t > 1e-9) & (t < 1 - 1e-9) & (u > 1e-9) & (u < 1 - 1e-9))[0]
+        if not len(k): break
+        k = k[0]; x = a[i[k]] + d[i[k]] * t[k]; A, B = np.vstack([x[None], r[i[k] + 1:j[k] + 1]]), np.vstack([r[:i[k] + 1], x[None], r[j[k] + 1:]]); r = A if abs(area(A)) > abs(area(B)) else B
+    return r
 def letters(text, weight=900, steps=4, gap=0):
     """Shapes of a word, its capitals 1 high, centred: a list of [outline, hole, ...]."""
     from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -107,7 +115,7 @@ def letters(text, weight=900, steps=4, gap=0):
         big = [r for r in rings if area(r) * area(max(rings, key=lambda q: abs(area(q)))) > 0]; holes = [r for r in rings if not any(r is b for b in big)]
         for b in big: out.append([b] + [h for h in holes if inside(h[0], b)])
         x += g.width + gap * 1000
-    x -= gap * 1000; return [[(r - (x / 2, high / 2)) / high for r in s] for s in out], x / high
+    x -= gap * 1000; return [[simple((r - (x / 2, high / 2)) / high) for r in s] for s in out], x / high
 def inside(p, poly): x, y = p; a, b = poly, np.roll(poly, -1, 0); c = ((a[:, 1] > y) != (b[:, 1] > y)) & (x < (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / (b[:, 1] - a[:, 1] + 1e-12) + a[:, 0]); return c.sum() % 2 == 1
 ARROW = [(-.17, -.5), (.17, -.5), (.17, .02), (.44, .02), (0, .52), (-.44, .02), (-.17, .02)]
 def round_(n=40, r=.5): a = np.arange(n) * math.tau / n; return np.stack([r * np.cos(a), r * np.sin(a)], 1)
@@ -298,7 +306,7 @@ class Racer(Car):
     def foil(s, p, span, chord, tilt, c=CARBON, m=WEAVE, x=0, both=False, thick=.13, camber=.09, bend=0., sweep=0., taper=0., rows=9, **k):
         """A wing across the car (span: half of it); bend: how much higher its ends are, sweep: how far behind, taper: how much narrower."""
         n = 9; u = (1 - np.cos(np.linspace(0, math.pi, n))) / 2; th = thick * 1.48 * (.2969 * np.sqrt(u) - .126 * u - .3516 * u * u + .2843 * u ** 3 - .1015 * u ** 4) * 2; mid = -camber * 4 * u * (1 - u); a = math.radians(tilt); R = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
-        S = np.vstack([np.column_stack([.5 - u, mid + th]), np.column_stack([.5 - u, mid - th])[::-1]]); T = np.vstack([np.gradient(S[:n], axis=0), np.gradient(S[n:], axis=0)]); T[0] = (0, 1); T[-1] = (0, 1); N2 = nrm(np.column_stack([T[:, 1], -T[:, 0]])); V, N = [], []; e = .018 / max(span, .02)
+        S = np.vstack([np.column_stack([.5 - u, mid + th]), np.column_stack([.5 - u, mid - th])[::-1]]); T = np.vstack([np.gradient(S[:n], axis=0), np.gradient(S[n:], axis=0)]); T[0] = (0, 1); T[-1] = (0, 1); N2 = nrm(np.column_stack([T[:, 1], -T[:, 0]])); V, N = [], []; e = .007 / max(span, .02)
         for w, q in [(-1 - e, .30), *[(w, 1.) for w in np.linspace(-1, 1, rows)], (1 + e, .30)]:
             o = S * (1, 1); o[:, 1] = np.tile(mid, 2)[np.r_[:n, 2 * n - 1:n - 1:-1]] * (1 - q) + o[:, 1] * q if q < 1 else o[:, 1]; g = min(abs(w), 1.) * (1 if w > 0 else -1); o = (o * chord * (1 - taper * g * g) * (.96 if q < 1 else 1)) @ R.T; d = N2 @ R.T; sl = 2 * bend * g / span; tip = 0 if q == 1 else math.copysign(.9, w); V.append(np.column_stack([np.full(len(o), x + w * span), p[0] + o[:, 1] + bend * g * g, p[1] + o[:, 0] - sweep * abs(g)])); N.append(nrm(np.column_stack([-sl * d[:, 1] + tip, d[:, 1], d[:, 0]])))
         r = len(V); j = 2 * n; t = quads(r, j, True); t = t[~((np.arange(len(t)) % j == n - 1))] if False else t; base = r * j; caps = []

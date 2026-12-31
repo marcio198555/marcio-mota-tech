@@ -27,9 +27,9 @@ class Set(Racer):
         """A tyre that lies about or leans somewhere."""
         w = WW.Wheel('x'); w.tyre(.60, .45, .50, .39, (-.2, 0, .2), .02, .05, n=44); w.words('FLETCH', .765, .11, c='#8C93A6'); F_ = turnto(axis); R = np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1); q = rotm((turn, 0, 0)); k = V3((r * .74, r, r)); L = [(w.parts, TYRE)]
         if rim:                                              # a rim with five double spokes, a hub, nuts; dark behind them
-            x = WW.Wheel('y'); x.rim(.60, .45, .036, rim, -.12, PAINT, 48); x.rev([(-.26, .59), (-.30, .0001)], n=30, c=INK, m=DULL); x.rev([(-.05, .17), (.17, .165), (.22, .12), (.235, .070), (.235, .0001)], n=26, c=rim, m=PAINT); x.rev([(.235, .062), (.262, .056), (.270, .0001)], n=20, c=GOLD, m=CHROME); L.append((x.parts, None))
+            x = WW.Wheel('y'); x.rim(.60, .45, .036, rim, -.12, BRUSH, 48); x.rev([(-.26, .59), (-.30, .0001)], n=30, c=INK, m=DULL); x.rev([(-.05, .17), (.17, .165), (.22, .12), (.235, .070), (.235, .0001)], n=26, c=rim, m=BRUSH); x.rev([(.235, .062), (.262, .056), (.270, .0001)], n=20, c=GOLD, m=CHROME); L.append((x.parts, None))
             for i in range(5):
-                a = i * math.tau / 5; e, f = V3((0, math.cos(a), math.sin(a))), V3((0, math.sin(a), -math.cos(a))); R5 = np.stack([f, e, V3((1, 0, 0))], 1); [x.plate(rounded([(o * .030 - .026, .12), (o * .030 + .026, .12), (o * .105 + .034, .575), (o * .105 - .034, .575)], .012, 2), .045, (.165, 0, 0), R5, .016, rim, PAINT, lod=2) for o in (1, -1)]; b = a + math.tau / 10; x.ball((.225, .105 * math.cos(b), .105 * math.sin(b)), (.018, .020, .020), STEEL, CHROME, n=8)
+                a = i * math.tau / 5; e, f = V3((0, math.cos(a), math.sin(a))), V3((0, math.sin(a), -math.cos(a))); R5 = np.stack([f, e, V3((1, 0, 0))], 1); [x.plate(rounded([(o * .030 - .026, .12), (o * .030 + .026, .12), (o * .105 + .034, .575), (o * .105 - .034, .575)], .012, 2), .045, (.165, 0, 0), R5, .016, rim, BRUSH, lod=2) for o in (1, -1)]; b = a + math.tau / 10; x.ball((.225, .105 * math.cos(b), .105 * math.sin(b)), (.018, .020, .020), STEEL, CHROME, n=8)
         for P, m in L:
             for v, n, t, c, m_, l in P: s.add((v * k, nrm(n / k), t), p, R @ q, c, m_ if m is None else m if c != '#8C93A6' else DULL, l)
     def cup(s, p, k=1., c=GOLD):
@@ -277,13 +277,13 @@ def calm_(f):
     open_ = (f.sum(-1) > .004).astype(float); open_[G(open_, 1.5) < .35] = 0; far = np.clip((D(open_) - 2) / 12, 0, 1); soft = lambda s: np.stack([G(np.minimum(f[..., k], 12 * np.median(f[..., k]) + .5) * open_, s) for k in range(3)], -1) / np.maximum(G(open_, s), 1e-3)[..., None]; a, b, c = soft(1.3), soft(3.), soft(7.); w = np.clip(far * 2, 0, 1)[..., None]; x = np.clip(far * 2 - 1, 0, 1)[..., None]; o = (a * (1 - w) + b * w) * (1 - x) + c * x; return np.where(open_[..., None] > 0, o, f)
 def less_(v, t, A, m, share):
     """Fewer triangles over the same points, stuff by stuff: none may lose its area (flat walls and thin cushions would vanish)."""
-    area = lambda t: np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1).sum(); out = []; stuff = m[t[:, 0]]
+    t = np.asarray(t); area = lambda t: np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1).sum(); near = np.linalg.norm(v[t].mean(1) - (1.55, Y0 + .30, -3.62), axis=1) < .34; out = [t[near]] if near.any() else []; t = t[~near]; stuff = m[t[:, 0]]      # (the spare wheel stands right behind the car: it stays as it is)
     for k in np.unique(stuff):
         g = t[stuff == k]; k_ = share
         while True:
             if k_ >= .97: out.append(g); break
-            u, i = np.unique(g, return_inverse=True); q, f, _ = simplify(v[u], i.reshape(-1, 3).astype('u4'), A[u], max(8, len(g) * k_), 0); f = u[q[f]]
-            if len(f) and area(f) > .965 * area(g): out.append(f); break
+            flat = k == BRICK; u, i = np.unique(g, return_inverse=True); q, f, _ = simplify(v[u], i.reshape(-1, 3).astype('u4'), A[u] * (.25 if flat else 1), max(8, len(g) * (min(k_, .06) if flat else k_)), 0, lock=flat); f = u[q[f]]      # (a flat wall keeps its edge)
+            if len(f) and area(f) > (.965 if area(g) > .5 else .85 if k == BRUSH else .55) * area(g): out.append(f); break
             k_ *= 1.35
     return np.vstack(out)
 def set_file(s, L, out, spp=128, near=.5):
@@ -298,17 +298,35 @@ def set_file(s, L, out, spp=128, near=.5):
             t, F = F[:k], F[k:]; A = lambda o: np.hstack([G['n'][o] * .02, srgb(col[o]) * .12, np.sqrt(light[o]) * .10, np.eye(16)[G['m'][o]] * .2]); u, i = np.unique(t.ravel(), return_index=True); to = np.zeros(n, 'i4'); to[u] = np.arange(len(u)); t0 = to[t]; m0 = G['m'][u]; V0 = G['v'][u]; ar = lambda v, t, m: np.bincount(m[t[:, 0]], np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1), 16); was = ar(V0, t0, m0); sh = near * (1, .32, .9, .9, 1, .6, .6, .5)[c]
             while True:                                      # (as few as possible, but nothing may lose its area)
                 q, t, er = simplify(V0, t0.astype('u4'), A(u), len(t0) * sh, 0); now = ar(V0[q], t, m0[q]); sh *= 1.3
-                if sh >= 1.3 or (now >= was * .975).all(): break
+                if sh >= 1.3 or (now >= was * np.where(was > .5, .97, .70)).all(): break
             o = u[q]; t = t.astype('i4'); v = G['v'][o]; few = less_(v, t, A(o), G['m'][o], .30).astype('i4'); print('piece', c, len(to[to > 0]), 'points', k, '->', len(t), '->', len(few), 'error', round(float(er), 4)); lo, hi = v.min(0), v.max(0); size = float((hi - lo).max())
             body.append(b''.join([codes(t), planes(np.round((v - lo) / size * 65535).astype('i4'), 16), planes(np.round(octa(G['n'][o]) * 2047).astype('i4') + 2048, 16), planes(np.round(np.sqrt(np.clip(col[o], 0, 1)) * 255).astype('i4')), planes(np.round(np.clip(G['m'][o] * 0 + 255, 0, 255)).astype('i4')), planes(G['m'][o]), planes(np.round(np.sqrt(np.clip(light[o] / LK, 0, 1)) * 255).astype('i4')), planes(G['x'][o, 0].astype('i4')), few.astype('<u2').tobytes()])); info.append(dict(v=len(o), t=len(t), glass=0, few=len(few), cell=c, lo=r5(lo), hi=r5(hi), size=round(size, 5)))
     f = calm_(L.floor(spp)); fb = np.round(np.sqrt(np.clip(f / LK, 0, 1)) * 255).astype('u1'); j = json.dumps(dict(name='garage', parts=info, floor=[FL, X0, X1, Z0, Z1], lk=LK), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); data = gzip.compress(np.array([len(j)], '<u4').tobytes() + j + b''.join(body) + b''.join(planes(fb[..., k].ravel().astype('i4')) for k in range(3)), 9, mtime=0); open(f'{out}/garage.bin', 'wb').write(data); print('set:', len(data) // 1024, 'KB', sum(p['t'] for p in info), 'triangles', sum(p['few'] for p in info), 'few', len(info), 'pieces', flush=True)
+def slim(src, out, share=.62):
+    """A set that is there already, with fewer triangles (nothing is baked again)."""
+    r = gzip.open(src).read(); n = int(np.frombuffer(r, '<u4', 1)[0]); I = json.loads(r[4:4 + n]); at = 4 + n; b = np.frombuffer(r, 'u1'); body, info = [], []
+    def col(c, wide):
+        nonlocal at
+        z = b[at:at + c].astype(int) + (b[at + c:at + 2 * c].astype(int) << 8) if wide else b[at:at + c].astype(int); at += c * (2 if wide else 1); return np.cumsum(np.where(z & 1, -((z + 1) >> 1), z >> 1)) & (0xffff if wide else 0xff)
+    for p in I['parts']:
+        m = p['t'] * 3; c = b[at:at + m].astype(int) + (b[at + m:at + 2 * m].astype(int) << 8); top = np.cumsum(c == 0) - (c == 0); t = (top - c).reshape(-1, 3); at += 2 * m; P, N = np.stack([col(p['v'], True) for _ in range(3)], 1), np.stack([col(p['v'], True) for _ in range(2)], 1); C_ = np.stack([col(p['v'], False) for _ in range(4)], 1); M = col(p['v'], False); E = np.stack([col(p['v'], False) for _ in range(4)], 1); at += p['few'] * 6
+        v = np.array(p['lo']) + P / 65535 * p['size']; M[(M == PAINT) & (np.linalg.norm(v - (1.55, Y0 + .30, -3.62), axis=1) < .31) & (C_[:, :3].min(1) > 200)] = BRUSH      # (the spare wheel was baked with a painted rim)
+        A = np.hstack([(N - 2048) / 2047 * .02, C_[:, :3] / 255 * .12, E[:, :3] / 255 * .10 * math.sqrt(LK), np.eye(16)[M] * .2]); ar = lambda t: np.bincount(M[t[:, 0]], np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1) / 2, 16); was = ar(t); sh = share
+        while True:
+            q, f, er = simplify(v, t.astype('u4'), A, len(t) * sh, 0); f = q[f].astype(int); sh *= 1.12
+            if sh > 1.12 or (ar(f) >= was * np.where(was > .25, .97, .70)).all(): break
+        f = t if sh > 1.12 else f; u, i = np.unique(f.ravel(), return_index=True); o = u[np.argsort(i)]; to = np.zeros(p['v'], int); to[o] = np.arange(len(o)); f = to[f]; few = less_(v[o], f.astype('i4'), A[o], M[o], .28); lo, hi = v[o].min(0), v[o].max(0); size = float((hi - lo).max())
+        body.append(b''.join([codes(f.astype('i4')), planes(np.round((v[o] - lo) / size * 65535).astype('i4'), 16), planes(N[o].astype('i4'), 16), planes(C_[o].astype('i4')), planes(M[o].astype('i4')), planes(E[o].astype('i4')), few.astype('<u2').tobytes()])); info.append(dict(p, v=len(o), t=len(f), few=len(few), lo=r5(lo), hi=r5(hi), size=round(size, 5))); print('piece', p['cell'], p['t'], '->', len(f), '->', len(few), 'error', round(float(er), 4), flush=True)
+    j = json.dumps(dict(I, parts=info), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); data = gzip.compress(np.array([len(j)], '<u4').tobytes() + j + b''.join(body) + r[at:], 9, mtime=0); open(out, 'wb').write(data); print('set:', len(data) // 1024, 'KB', sum(p['t'] for p in info), 'triangles', sum(p['few'] for p in info), 'few')
 def tone(c): c = np.maximum(c, 0); x = c.min(-1, keepdims=True); c = c - np.where(x < .08, x - 6.25 * x * x, .04); p = c.max(-1, keepdims=True); q = 1 - .0576 / np.maximum(p - .52, 1e-6); hi = c * (q / np.maximum(p, 1e-6)); g = 1 - 1 / (.15 * (p - q) + 1); return srgb(np.where(p > .76, hi * (1 - g) + q * g, c))
 def picture(L, eye, look, focal, w, h, shift=(0, 0), ss=2):
     eye, look = V3(eye), V3(look); f = nrm(look - eye); r = nrm(np.cross(f, UP)); u = np.cross(r, f); W, H = w * ss, h * ss; x, y = np.meshgrid((np.arange(W) + .5) / W * 2 - 1, 1 - (np.arange(H) + .5) / H * 2); d = nrm(f + r * ((x - shift[0]) * w / h / 2 / focal)[..., None] + u * ((y - shift[1]) / 2 / focal)[..., None]).reshape(-1, 3); c = L.see(eye, d)[:, :3].reshape(H, W, 3); c = tone(c).reshape(h, ss, w, ss, 3).mean((1, 3)); return (np.clip(c, 0, 1) * 255 + .5).astype('u1')
 def orbit(yaw, pitch, far, y): a, b = math.radians(yaw), math.radians(pitch); return V3((math.sin(a) * math.cos(b) * far, y + math.sin(b) * far, math.cos(a) * math.cos(b) * far)), V3((0, y, 0))
 if __name__ == '__main__':
     from PIL import Image
-    A = sys.argv[1:]; O = {a.split('=')[0]: a.split('=')[1] for a in A if '=' in a}; t0 = time.time(); G = collect(scene()); print(len(G['v']), 'points', len(G['t']), 'triangles', f'{time.time() - t0:.0f} s', flush=True); L = Lit(G, int(O.get('spp', 24)))
+    A = sys.argv[1:]; O = {a.split('=')[0]: a.split('=')[1] for a in A if '=' in a}
+    if 'slim' in O: slim(O['slim'], O['out'], float(O.get('share', .62))); sys.exit()
+    t0 = time.time(); G = collect(scene()); print(len(G['v']), 'points', len(G['t']), 'triangles', f'{time.time() - t0:.0f} s', flush=True); L = Lit(G, int(O.get('spp', 24)))
     if 'out' in O: os.makedirs(O['out'], exist_ok=True); sky_file(L, O['out']); set_file(None, L, O['out'], int(O.get('fspp', 96))); print('files', f'{time.time() - t0:.0f} s', flush=True)
     if 'see' in O:
         e, l = orbit(-34, 13, 6.4, -.48); e2, l2 = orbit(36, 17, 3.75, -.36); P = [picture(L, e, l, 1.25, 412, 860, (0, .30)), picture(L, e2, l2, 1.25, 1000, 480, (-.46, -.03)), picture(L, (0, .6, 5.6), (0, .1, -5), .8, 1000, 560), picture(L, (0, .6, -4.6), (0, .1, 5), .8, 1000, 560)]; [Image.fromarray(p).save(f'{O["see"][:-4]}-{i}.jpg', quality=90) for i, p in enumerate(P)]; print('seen', f'{time.time() - t0:.0f} s')

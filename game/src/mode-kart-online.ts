@@ -226,7 +226,7 @@ export class KartOnline {
     if (!ui) return null;
     this.screen = screen;
     ui.innerHTML = `<div class="kn-page kn-${screen}">${html}</div>`;
-    fitWords(ui, '.kn-page h2, .kn-page .cta b, .kn-page .kt-second span');
+    fitWords(ui, '.kn-page h2, .kn-page .cta b, .kn-page .kt-second span, .kn-seats small');
     return ui.firstElementChild as HTMLElement;
   }
 
@@ -706,7 +706,7 @@ export class KartOnline {
         : room.host === room.seat && this.round < 9
           ? `<button type="button" class="cta" data-net="next">${ICON.flag}<b>${esc(t('kn.next'))}</b></button>`
           : `<p class="kn-note">${this.round < 9 ? esc(t('kn.waithost', { name: nameAt(room.person(room.host)?.n) })) : ''}</p>`;
-    const html = `<div class="kt-res"><h2 class="${place <= 3 ? 'p' + place : ''}">${esc(place <= 3 ? t('kart.place.' + place) : t('kart.place.n', { n: place }))}</h2>${friends ? `<p class="kn-head">${esc(t('kn.points'))}</p>` : ''}
+    const html = `<div class="kt-res kn-end"><h2 class="${place <= 3 ? 'p' + place : ''}">${esc(place <= 3 ? t('kart.place.' + place) : t('kart.place.n', { n: place }))}</h2>${friends ? `<p class="kn-head">${esc(t('kn.points'))}</p>` : ''}
 <ol class="kt-rows kn-rows${friends ? ' pts' : ''}">${rows}</ol>${link.people > 1 ? this.gestures() : ''}
 <div class="kt-go"><button type="button" class="kt-second" data-net="home" aria-label="${esc(t('kart.leave'))}">${ICON.home}</button>${next}</div></div>`;
     // written again only when something is different: a button must not vanish under the finger
