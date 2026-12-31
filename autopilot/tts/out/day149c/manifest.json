@@ -1,0 +1,15 @@
+{
+ "job": "day149c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s09",
+   "text": "Et la douane ? Sous cent cinquante francs, il ne paie rien du tout.",
+   "file": "s09.wav",
+   "duration": 4.68,
+   "rate": 24000
+  }
+ ],
+ "total": 4.68
+}
