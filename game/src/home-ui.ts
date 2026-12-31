@@ -22,7 +22,7 @@ import { claimable, finished } from './missions';
 import { heroOf } from './mode-duel';
 import { PICTURE_COUNT } from './pictures';
 import { sceneryFace } from './scenery';
-import { sign } from './signs';
+import { daySign, sign } from './signs';
 import type { Sign } from './signs';
 import type { Save } from './store';
 import { WORLD_SIZE, progressOf, worldOf } from './worlds';
@@ -88,7 +88,7 @@ function playHtml(s: Save, pure: boolean): string {
 
 /** A way to play: a sign of clay and a name. `mark`: a number or a tick in its corner. */
 function tile(id: string, name: Sign, label: string, mark = '', cls = ''): string {
-  return `<button id="${id}" class="h5-tile t-${name}${cls}"><span class="h5-ic">${sign(name)}${mark}</span><b>${esc(label)}</b></button>`;
+  return `<button id="${id}" class="h5-tile t-${name}${cls}"><span class="h5-ic">${name === 'daily' ? daySign() : sign(name)}${mark}</span><b>${esc(label)}</b></button>`;
 }
 
 /** 5.0: the races: a wide picture out of the game itself. */

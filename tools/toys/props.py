@@ -89,7 +89,7 @@ def p_tower():
     sheet(1, 1, lambda u, v: (.02 + .36 * u, 1.46 - .13 * (1 - (1 - u) * .0) + (.115 - .115 * u) * (2 * v - 1), .03 * math.sin(u * 6)), S('satin', HON, dark=DHON), 14, 6, .015)
 def p_trail(): pass
 # ---------------------------------------------------------------- rewards
-def p_star(): star5(1.04, 0, (0, -.05), t=.36)
+def p_star(): star5(1.04, 0, (0, -.05), S('gold', '#FFE48A') if not SOBER else None, t=.40)
 def p_heart(): puff(heart(), .46, en(RED, DRED), (0, .02, 0), (0, -8, 0))
 def p_one():
     p_heart(); text('1', 1.05, .16, S('gold'), (.02, .0, .47), (-4, -8, 0), r=.035)
@@ -145,7 +145,7 @@ def p_shield():
 def p_cup():
     g = S('gold'); n, k = 200, 14
     def f(b):
-        top = lambda a: .30 + .62 * abs(((a / (2 * math.pi) * 6 + .5) % 1) - .5) ** .9 * 2 * .92; V = []
+        top = lambda a: .34 + .50 * (1 - math.sqrt((1 - 2 * abs(((a / (2 * math.pi) * 6 + .5) % 1) - .5)) ** 2 * .9 + .004)) ** .8; V = []
         for sg in (1, -1):
             rows = []
             for j in range(k + 1): v = j / k; rows.append([b.verts.new(P((.66 + .17 * v * top(a) + sg * .035) * math.sin(a), -.42 + v * top(a), (.66 + .17 * v * top(a) + sg * .035) * math.cos(a))) for a in np.linspace(0, 2 * math.pi, n + 1)[:-1]])
@@ -155,8 +155,8 @@ def p_cup():
             for j in range(k): b.faces.new([V[0][j][i], V[0][j][q], V[0][j + 1][q], V[0][j + 1][i]]); b.faces.new([V[1][j][i], V[1][j + 1][i], V[1][j + 1][q], V[1][j][q]])
             b.faces.new([V[0][k][i], V[0][k][q], V[1][k][q], V[1][k][i]]); b.faces.new([V[0][0][i], V[1][0][i], V[1][0][q], V[0][0][q]])
     with put((0, -.12, 0), (12, 14, 0), 1.04):
-        obj(bm_mesh(f), g); torus(.68, .075, g, (0, -.40, 0)); torus(.695, .05, g, (0, -.10, 0)); ball((.60, .62, .60), S('felt', '#C8203F') if not SOBER else S('felt', '#474C5E'), (0, -.38, 0))
-        for i in range(6): a = 2 * math.pi * i / 6; ball(.095, en(('#FFF6E0')), (.86 * math.sin(a), .52, .86 * math.cos(a)))
+        obj(bm_mesh(f), g); torus(.68, .075, g, (0, -.40, 0)); torus(.695, .05, g, (0, -.10, 0)); lathe([(.64, -.42), (.63, -.10), (.58, .10), (.46, .26), (.26, .36), (0, .39)], S('felt', '#D22A48') if not SOBER else S('felt', '#474C5E'))
+        for i in range(6): a = 2 * math.pi * i / 6; ball(.135, en(('#FFF6E0')), (.80 * math.sin(a), .47, .80 * math.cos(a)))
         for i, c in enumerate((RED, SKY, MINT) * 4): a = 2 * math.pi * (i + .5) / 12; ball((.085, .085, .06), S('jelly', c) if not SOBER else en('#F6EFDF' if i % 2 else '#474C5E'), (.70 * math.sin(a), -.25, .70 * math.cos(a)), (0, math.degrees(a), 0))
 def p_gold():
     cyl(.96, .12, S('felt', '#5B35C8') if not SOBER else en('#3C4152'), (0, 0, -.22), (90, 0, 0), e=.04); torus(.94, .06, S('gold'), (0, 0, -.18), (90, 0, 0)); [spark(r, (x, y, -.08), en('#FFF6E0')) for x, y, r in ((-.52, .44, .23), (.50, -.52, .19), (-.16, .74, .12), (.70, -.16, .10))]
@@ -167,18 +167,19 @@ def p_flame():
     puff(fillet(Q, .10), .40, o.m if o else S('gold'), res=.03); puff(fillet([(.02, .22), (.22, -.12), (.34, -.44), (.20, -.76), (0, -.84), (-.22, -.76), (-.34, -.46), (-.20, -.16)], .10), .20, S('glow', '#FFE066', power=1.5) if not SOBER else en('#F6EFDF'), (0, -.02, .30), res=.025)
 def p_perfect(): spark(.92, (-.14, -.12, 0), S('gold')); spark(.42, (.62, .62, .1), S('ice') if not SOBER else en('#F6EFDF')); spark(.28, (.72, -.62, .08), en(RED, DRED))
 def p_blitz():
-    m = N('bolt').set(Base_Color='#FFC21F', Emission_Color='#FFA400', Emission_Strength=.30, Coat_Weight=1., Coat_Roughness=.05, Roughness=.3, Subsurface_Weight=.4, Subsurface_Radius=(.4, .2, .05)) if not SOBER else None
-    if m: g = m.new('TexCoord'); s = m.new('SeparateXYZ'); m.link(g.outputs['Object'], s.inputs[0]); r = m.ramp(m.math('ADD', m.math('MULTIPLY', s.outputs[2], .5), .5), [(.02, '#FF7A12'), (.5, '#FFB81C'), (.95, '#FFE15A')]); m.link(r, m.b.inputs['Base Color'])
+    m = N('bolt').set(Base_Color='#FFC21F', Emission_Color='#FFC400', Emission_Strength=.42, Coat_Weight=1., Coat_Roughness=.05, Roughness=.3, Subsurface_Weight=.4, Subsurface_Radius=(.4, .2, .05)) if not SOBER else None
+    if m: g = m.new('TexCoord'); s = m.new('SeparateXYZ'); m.link(g.outputs['Object'], s.inputs[0]); r = m.ramp(m.math('ADD', m.math('MULTIPLY', s.outputs[2], .5), .5), [(.02, '#FF8E12'), (.42, '#FFC61C'), (.9, '#FFF08A')]); m.link(r, m.b.inputs['Base Color'])
     puff(fillet([(.20, 1.02), (-.60, -.10), (-.10, -.08), (-.26, -1.02), (.62, .24), (.12, .22), (.50, 1.02)], .10), .26, m.m if m else S('gold'), (0, 0, 0), (0, -10, 0), res=.026, ridge=.35)
 # ---------------------------------------------------------------- things
 def p_arrow(): arrow(S('wood', '#D59A5C', dark='#9A5E2C', along='y'), S('gold'), S('vane', '#FFF1D6'), rot=(0, 0, -45), l=1.18, s=1.28)
 def p_hint():
-    m = N('bulb').set(Base_Color='#FFE08A', Emission_Color='#FFB52A', Emission_Strength=.95, Transmission_Weight=.35, Roughness=.12, IOR=1.3, Coat_Weight=1., Coat_Roughness=.02, Subsurface_Weight=.5, Subsurface_Radius=(.4, .25, .1)); f = m.new('LayerWeight', Blend=.35); m.link(m.ramp(f.outputs['Facing'], [(.0, '#FFF3B8'), (.45, '#FFC63A'), (1., '#F58A10')]), m.b.inputs['Emission Color']); m = m.m
+    m = N('bulb').set(Base_Color='#FFC94A', Transmission_Weight=.92, Roughness=.06, IOR=1.18, Coat_Weight=1., Coat_Roughness=.02, Emission_Strength=.62); f = m.new('LayerWeight', Blend=.42); m.link(m.ramp(f.outputs['Facing'], [(.0, '#FFE27A'), (.5, '#FFB31F'), (1., '#F07C08')]), m.b.inputs['Emission Color']); m = m.m
     lathe(soft([(0, -.42), (.20, -.42), (.25, -.28), (.36, -.08), (.56, .16), (.64, .44), (.56, .74), (.34, .94), (0, 1.02)], 3), m); s = S('steel') if not SOBER else S('gold'); lathe(soft([(0, -1.0), (.10, -1.0), (.14, -.92), (.25, -.86), (.25, -.46), (.28, -.42), (0, -.42)], 2), s); [torus(.262, .042, s, (0, y, 0), (0, 0, 7)) for y in (-.52, -.64, -.76)]
+    tube([(-.11, -.40, .0), (-.14, .02, 0), (-.27, .30, .0), (-.20, .52, 0), (-.08, .34, 0), (.0, .56, 0), (.08, .34, 0), (.20, .52, 0), (.27, .30, 0), (.14, .02, 0), (.11, -.40, 0)], .034, stuff('glow', '#FFF3C4', power=16.)); ball(.30, stuff('glow', '#FFE08A', power=1.15), (0, .42, -.12))
 def p_clock():
     c = en(RED, DRED); g = S('gold')
     with put((0, -.08, 0), (0, -12, 0)):
-        cyl(.80, .40, c, (0, 0, -.06), (90, 0, 0), e=.12); torus(.70, .07, g, (0, 0, .15), (90, 0, 0)); cyl(.66, .04, S('paper', '#FFFBF0'), (0, 0, .14), (90, 0, 0), e=.01)
+        cyl(.82, .44, c, (0, 0, -.06), (90, 0, 0), e=.14); torus(.71, .085, c, (0, 0, .15), (90, 0, 0)); torus(.655, .028, g, (0, 0, .19), (90, 0, 0)); cyl(.66, .04, S('paper', '#FFFBF0'), (0, 0, .14), (90, 0, 0), e=.01)
         for i in range(12): a = math.pi / 6 * i; ball(.045 if i % 3 == 0 else .026, en(NIGHT), (.54 * math.sin(a), .54 * math.cos(a), .165))
         for a, l, r in ((0, .40, .05), (112, .30, .055)): x, y = math.sin(math.radians(a)), math.cos(math.radians(a)); tube([(-x * .06, -y * .06, .20), (x * l, y * l, .20)], r, en(NIGHT), smooth=False)
         ball(.075, g, (0, 0, .22)); [(ball((.27, .20, .22), g, (s * .54, .80, -.04), (0, 0, -s * 38)), tube([(s * .44, .62, -.04), (s * .52, .74, -.04)], .05, g, smooth=False), lathe(soft([(0, -.16), (.05, -.16), (.09, .16), (0, .16)], 2), g, (s * .50, -.80, 0), (0, 0, s * 32))) for s in (-1, 1)]; tube([(0, .78, -.04), (0, .98, -.04)], .04, g, smooth=False); ball(.075, g, (0, 1.0, -.04))

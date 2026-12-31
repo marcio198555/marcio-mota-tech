@@ -92,7 +92,7 @@ def stuff(kind, color=None, **k):
     try:
         if m and m.name: return m
     except ReferenceError: pass
-    MATS[key] = m = globals()['m_' + kind](color, **k); return m
+    f = globals()['m_' + kind]; MATS[key] = m = f(**k) if color is None else f(color, **k); return m
 def m_gold(c=None, rough=.2, hammer=.0):
     n = N('gold'); n.set(Base_Color=c or '#FFD766', Metallic=.86, Roughness=rough, Specular_Tint='#FFF0C0', Emission_Color='#FFA81E', Emission_Strength=.13); q = n.noise(7, 5, .6); n.link(n.ramp(q, [(.3, rough * .8), (.7, rough * 1.5)]), n.b.inputs['Roughness'])
     g = n.noise(3.2, 2, .4); f = n.noise(60, 3, .6); h = n.math('ADD', n.math('MULTIPLY', g, .8 + hammer), n.math('MULTIPLY', f, .06)); n.bump(h, .18, .03); n.set(Coat_Weight=.35, Coat_Roughness=.12); return n.m
@@ -235,10 +235,10 @@ def text(t, size, depth, m, loc=(0, 0, 0), rot=(0, 0, 0), r=.02, font='nunito'):
     cu = bpy.data.curves.new('x', 'FONT'); cu.body = t; cu.size = size; cu.font = bpy.data.fonts.load(f, check_existing=True); cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = max(1e-4, depth / 2 - r); cu.bevel_depth = r; cu.bevel_resolution = 4; o = bpy.data.objects.new('x', cu); bpy.context.scene.collection.objects.link(o); cu.materials.append(m)
     o.matrix_world = Matrix.Translation(P(*loc)) @ R(*rot) @ Matrix.Rotation(math.pi / 2, 4, 'X'); return o
 def letters(out, wght=900):
-    """Our Nunito as a font of one weight that Blender can read."""
-    from fontTools.ttLib import TTFont
-    from fontTools.varLib.instancer import instantiateVariableFont
-    f = TTFont(os.path.join(FONT, 'nunito-latin.woff2')); f = instantiateVariableFont(f, {'wght': wght}); f.flavor = None; f.save(out)
+    """Our Nunito as a font of one weight that Blender can read (made by the Python of the machine, which has fontTools)."""
+    import subprocess
+    code = "import sys; from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont as I; f = I(TTFont(sys.argv[1]), {'wght': int(sys.argv[3])}); f.flavor = None; f.save(sys.argv[2])"
+    subprocess.run(['python3', '-c', code, os.path.join(FONT, 'nunito-latin.woff2'), out, str(wght)], check=True)
 def along(pts, step, closed=False):
     """Places and directions at equal distances along a line of points."""
     p = [Vector(q) for q in pts] + ([Vector(pts[0])] if closed else []); L = [0]

@@ -10,8 +10,11 @@ import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS:
 import { drawThumbs } from './album-ui'; // 2.1
 import { aboutRules, bindChooser, chooserHtml, stepBadge, stepOf } from './difficulty';
 import type { Step } from './difficulty';
+import { calm } from './motion';
+import { sceneryUrl } from './scenery'; // 5.0
+import { themeOf } from './worlds';
 import { FROM_ALL, homeHtml } from './home-ui'; // 2.1
-import { sign } from './signs'; // 5.0
+import { daySign, sign } from './signs'; // 5.0
 import type { Sign } from './signs';
 import type { HomeInfo } from './home-ui'; // 2.1
 
@@ -148,6 +151,7 @@ export class UI {
   /** 2.0: world whose levels are shown on the levels screen (null = the map). */
   world: number | null = null;
   private arriveTimer = 0;
+  private pullT = 0;
   private noteTimer = 0;
 
   constructor(root: HTMLElement, handlers: Handlers) {
@@ -206,15 +210,31 @@ export class UI {
 
   show(screen: Screen): void {
     this.h.uncover(); // 5.0: what lies over the screens goes: a screen that is shown is seen
+    const from = this.screen;
     this.screen = screen;
     for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album', 'card', 'fans']) { // 2.0.1 PROGRESS: stats; 2.1: album
-      $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);
+      const e = $(this.root, '#scr-' + s);
+      e.classList.toggle('hidden', s !== screen);
+      e.classList.remove('leave');
+      if (from !== screen) e.classList.remove('enter');
     }
+    if (from !== screen) this.pull(from, screen);
     const game = screen === 'game';
     $(this.root, '#hud-top').classList.toggle('hidden', !game);
     $(this.root, '#hud-bottom').classList.toggle('hidden', !game);
     if (!game) this.banner(null);
     if (screen === 'home') this.placeLand(); // 3.0
+  }
+
+  /** 5.0: a pull of focus from one page to the next (css/zz9.css): both are there for a moment, only the new one can be touched. */
+  private pull(from: Screen, to: Screen): void {
+    window.clearTimeout(this.pullT);
+    if (to !== 'game' && to !== 'card') $(this.root, '#scr-' + to).classList.add('enter');
+    if (from !== 'game' && from !== 'card' && !calm()) $(this.root, '#scr-' + from).classList.add('leave');
+    this.pullT = window.setTimeout(() => {
+      this.root.querySelectorAll('.screen.leave').forEach((e) => e.classList.remove('leave'));
+      this.pullT = window.setTimeout(() => this.root.querySelectorAll('.screen.enter').forEach((e) => e.classList.remove('enter')), 800);
+    }, 200);
   }
 
   /** Heights of the two bars, so the board can be laid out between them. */
@@ -358,7 +378,8 @@ export class UI {
       if (cur) cur.scrollIntoView({ block: 'center' });
       return;
     }
-    el.innerHTML = `${this.header(worldName(world))}<div class="scroll">${worldHtml(save, world)}</div>`;
+    // 5.0: the land itself stands behind the upper half of the page
+    el.innerHTML = `<div class="w-sky" aria-hidden="true"><img src="${sceneryUrl(themeOf(world).id, save.settings.style === 'pure' ? 'dark' : save.settings.theme)}" alt="" decoding="async"></div>${this.header(worldName(world))}<div class="scroll">${worldHtml(save, world)}</div>`;
     const back = $(el, '[data-back]');
     back.setAttribute('aria-label', t('common.back'));
     back.addEventListener('click', () => this.renderLevels(save, null));
@@ -399,7 +420,7 @@ export class UI {
     el.innerHTML = `${this.header(t('daily.title'))}
 <div class="scroll"><div class="daily">
   <div class="daily-card">
-    <div class="daily-date">${sign('daily')}<span>${esc(info.dateLabel)}</span>${info.done ? `<i class="done">${ICON.check}</i>` : ''}</div>
+    <div class="daily-date">${daySign()}<span>${esc(info.dateLabel)}</span>${info.done ? `<i class="done">${ICON.check}</i>` : ''}</div>
     <button id="d-play" class="cta slim">${ICON.play}<span><b>${esc(info.done ? t('daily.replay') : t('daily.play'))}</b></span></button>
   </div>
   ${chooserHtml(info.step, aboutRules)}
@@ -766,8 +787,10 @@ export class UI {
     sheet.classList.remove('low');
     // (its last line, the buttons: rays and shines may hang over the edge)
     const last = sheet.querySelector('.actions') ?? sheet.lastElementChild;
+    const prop = sheet.querySelector('.dl-sign'); // (it stands on the upper edge)
     const over = (): boolean => {
       if (!last) return false;
+      if (prop && prop.getBoundingClientRect().top < 4) return true;
       const r = sheet.getBoundingClientRect();
       const k = r.height / (sheet.offsetHeight || 1); // (it grows while it comes in)
       return last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(sheet).paddingBottom) * k > r.bottom + 2;
