@@ -1,4 +1,17 @@
-manor | cd tools/lands && python3 circuit.py manor --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/manor.jpg manor t0 t1 t2 s12 s70 s200 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh manor
-castle | cd tools/lands && python3 circuit.py castle --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/castle.jpg castle t0 t1 t2 s12 s140 s215 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh castle
-clouds | cd tools/lands && python3 circuit.py clouds --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/clouds.jpg clouds t0 t1 t2 s12 s70 s140 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh clouds
-reef | cd tools/lands && python3 circuit.py reef --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/reef.jpg reef t0 t1 t2 s12 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh reef
+# menus: every circuit with all eight drivers and its card, the new figures, the pages with the check of words and buttons, the repaired tests
+land-a | python3 tools/view/menupics.py $OUT/pics parts=race; python3 tools/view/menupics.py $OUT/pics parts=load course=beach,mill
+land-b | python3 tools/view/menupics.py $OUT/pics parts=load course=snow,city,canyon
+land-c | python3 tools/view/menupics.py $OUT/pics parts=load course=sweet,jungle,space
+land-d | python3 tools/view/menupics.py $OUT/pics parts=load course=reef,manor,castle,clouds
+cars | python3 tools/view/menupics.py $OUT/pics parts=cars
+faces | python3 tools/view/renew.py $OUT/faces build=0 put=0 only=panda,penguin,rabbit,robot,teddy,ui/game-little.webp,ui/game-seek.webp,ui/isle.webp,ui/isle-night.webp
+tests-a | python3 tools/site.py > /dev/null 2>&1; for t in e2e_pictures e2e_links; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done
+tests-b | for t in e2e_kart e2e_progress e2e e2e_journey e2e_flow; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done
+tests-c | (cd game && npm test 2>&1 | grep -v "  ok" | tail -30); python3 tools/qa.py 2>&1 | tail -60
+lying | python3 tools/view/screens.py $OUT tag=lying w=860 h=412 check=1 keep=0 parts=home,menus,modes,kart
+small | python3 tools/view/screens.py $OUT tag=small w=360 h=640 check=1 keep=0 parts=home,modes,long,kart
+day | python3 tools/view/screens.py $OUT tag=day theme=light check=1 keep=0 parts=home,play,modes,long,kart
+ar | python3 tools/view/screens.py $OUT tag=ar lang=ar check=1 keep=0 parts=home,menus,modes
+ja | python3 tools/view/screens.py $OUT tag=ja lang=ja check=1 keep=0 parts=home,menus,modes
+pure | python3 tools/view/screens.py $OUT tag=pure style=pure check=1 keep=0 parts=home,menus,modes,long
+site | (cd game && bash build.sh site 2>&1 | tail -2); python3 tools/view/screens.py $OUT tag=web dist=game/dist/site w=1280 h=800 dsf=1 check=1 keep=0 parts=home,modes
