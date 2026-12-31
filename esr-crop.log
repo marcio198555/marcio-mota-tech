@@ -1,0 +1,33 @@
+[V] version: stable-diffusion.cpp version master-1352-400a530, commit 400a530 --- main.cpp:620
+[V] System Info: 
+   SSE3 = 1 |    SSSE3 = 1 |    AVX = 1 |    AVX2 = 1 |    F16C = 1 |    FMA = 1 |    BMI2 = 1 |    AVX512 = 1 |    AVX512_VBMI = 1 |    AVX512_VNNI = 1 |    LLAMAFILE = 1 |    OPENMP = 1 |    REPACK = 1 |  --- main.cpp:621
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/esrgan.pth' using torch zip format, prefix = '' --- model_loader.cpp:243
+[V] Initializing backend: CPU --- ggml_extend_backend.cpp:562
+[V] esrgan: scale = 4, num_block = 23, num_in_ch = 3, num_out_ch = 3, num_feat = 64, num_grow_ch = 32 --- esrgan.hpp:79
+[V] esrgan: scale = 4, num_block = 23, num_in_ch = 3, num_out_ch = 3, num_feat = 64, num_grow_ch = 32 --- esrgan.hpp:79
+[I] Upscaler architecture: esrgan, weight type: f16 --- image_upscale.cpp:95
+[V] auto-fit plan: 1 model, 1 phase, 13710.04 MiB RAM for weights --- run_plan.cpp:83
+[V]   load_upscaler: 31.87 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 1024.00 MiB reserved --- run_plan.cpp:83
+[V]   phase fold: load_upscaler --- run_plan.cpp:114
+[V] auto-fit plan: 1 model, 1 phase, 13710.04 MiB RAM for weights --- run_plan.cpp:83
+[V]   load_upscaler: 31.87 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 1024.00 MiB reserved --- run_plan.cpp:83
+[V]   phase fold: load_upscaler --- run_plan.cpp:114
+[V] fold enlarge: item 1/1 --- executor.cpp:179
+[I] upscaling from (372 x 372) to (1488 x 1488) --- upscaler.cpp:98
+[V] num tiles : 4, 4  --- tiling.cpp:180
+[V] processing 16 tiles --- tiling.cpp:181
+[V] esrgan build cached graph cut plan done (taking 2 ms) --- ggml_graph_cut.cpp:716
+[V] weight residency prepared params backend buffers ( 31.87 MB, 702 tensors, 1 blocks, RAM) on CPU --- residency.cpp:397
+[V] esrgan compute buffer size: 416.19 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+  |===>                                              |  1/16 -   4.78s/it - ETA 01:11[K  |======>                                           |  2/16 -   4.38s/it - ETA 01:04[K  |=========>                                        |  3/16 -   4.63s/it - ETA 00:59[K  |============>                                     |  4/16 -   4.53s/it - ETA 00:54[K  |===============>                                  |  5/16 -   4.51s/it - ETA 00:50[K  |==================>                               |  6/16 -   4.50s/it - ETA 00:45[K  |=====================>                            |  7/16 -   4.46s/it - ETA 00:40[K  |=========================>                        |  8/16 -   4.54s/it - ETA 00:36[K  |============================>                     |  9/16 -   4.51s/it - ETA 00:31[K  |===============================>                  | 10/16 -   4.52s/it - ETA 00:27[K  |==================================>               | 11/16 -   4.60s/it - ETA 00:22[K  |=====================================>            | 12/16 -   4.51s/it - ETA 00:18[K  |========================================>         | 13/16 -   4.54s/it - ETA 00:13[K  |===========================================>      | 14/16 -   4.70s/it - ETA 00:09[K  |==============================================>   | 15/16 -   4.64s/it - ETA 00:04[K  |==================================================| 16/16 -   4.60s/it[K
+[V] free compute buffer: 416.19 MB(RAM) on CPU --- compute_workspace.cpp:420
+[I] upscale completed in 73.00 s --- executor.cpp:22
+[I] DGL execution completed in 73.00 s --- executor.cpp:22
+[I] save result image 0 to 'm/up-out.png' (success) --- main.cpp:494
+[I] 1/1 images saved --- main.cpp:570
+
+real	1m13.775s
+user	4m48.658s
+sys	0m1.111s

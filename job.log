@@ -1,0 +1,45 @@
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+[0;93m2026-12-31 11:00:51.483038540 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1472, 736) -0.050837904 5.75734
+
+real	0m17.784s
+user	0m33.120s
+sys	0m1.917s
+remote: 
+remote: Create a pull request for 'fletch-worlds-out/t5-large' on GitHub by visiting:        
+remote:      https://github.com/marcio198555/marcio-mota-tech/pull/new/fletch-worlds-out/t5-large        
+remote: 
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+[I] vae_encode completed in 46.91 s --- executor.cpp:22
+[I] sample completed in 181.94 s --- executor.cpp:22
+[I] vae_decode completed in 100.15 s --- executor.cpp:22
+[I] DGL execution completed in 329.56 s --- executor.cpp:22
+real	5m29.582s
+(1120, 1120)
+ 
+4096 .
+4096 ..
+207513 crop.png
+99060839 depth.onnx
+67040989 esrgan.pth
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+1017436 up-in.png
+[I] upscale completed in 73.00 s --- executor.cpp:22
+[I] DGL execution completed in 73.00 s --- executor.cpp:22
+real	1m13.775s
+(1488, 1488)
+[I] vae_encode completed in 137.84 s --- executor.cpp:22
+[I] sample completed in 615.88 s --- executor.cpp:22
+[I] vae_decode completed in 304.36 s --- executor.cpp:22
+[I] DGL execution completed in 1059.23 s --- executor.cpp:22
+real	17m39.253s
+(1472, 2944)
