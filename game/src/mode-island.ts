@@ -515,7 +515,7 @@ ${card('little', 'little.title', t('little.short'), '')}`;
     const title = this.guest ? (this.guest.from ? t('isle.of', { name: this.guest.from }) : t('isle.friend')) : t('isle.name');
     p.innerHTML = `
 <div class="is-view"></div>
-<div class="is-wait"><i></i></div>
+<div class="is-wait"><img src="assets/ui/isle${document.documentElement.dataset.theme !== 'light' ? '-night' : ''}.webp" alt=""><span class="z-load"><b>${esc(title)}</b><i class="z-tube"><i></i></i></span></div>
 <header class="is-top">${b('home', ICON.back, t('common.back'))}<h1><button type="button" data-do="help" title="${esc(t('isle.help'))}"><span>${esc(title)}</span><i aria-hidden="true">?</i></button><small></small></h1><span class="is-right">${b('hour', SUN, t('isle.hour'))}${b('photo', CAMERA, t('isle.photo'))}</span></header>
 <div class="is-hint" role="status"></div>
 <footer class="is-bar">
