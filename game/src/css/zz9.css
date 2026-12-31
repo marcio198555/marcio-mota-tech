@@ -176,7 +176,7 @@ html[data-style='pure'] .screen.solid.screen {
 }
 .mbtn.danger {
   color: #fff;
-  background: radial-gradient(120% 92% at 50% -30%, rgba(255, 236, 236, 0.62) 0%, rgba(255, 200, 200, 0.2) 36%, rgba(255, 200, 200, 0) 60%), linear-gradient(180deg, #ea4058, #b8142f);
+  background: radial-gradient(120% 92% at 50% -36%, rgba(255, 236, 236, 0.5) 0%, rgba(255, 200, 200, 0.12) 36%, rgba(255, 200, 200, 0) 56%), linear-gradient(180deg, #d5304a, #a8102a);
   box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.6), inset 0 -8px 12px rgba(120, 0, 30, 0.35), 0 9px 20px rgba(226, 40, 70, 0.3);
 }
 
@@ -606,6 +606,10 @@ html[data-theme='light'] .sw {
 }
 .rowi input:checked + .sw::after {
   transform: translateX(24px);
+}
+html[data-style='pure'] .rowi input:checked + .sw {
+  background: linear-gradient(180deg, #b98c38, #dcb96a);
+  box-shadow: inset 0 2px 4px rgba(70, 44, 0, 0.42);
 }
 .seg,
 html[data-theme='light']:not([data-style='pure']) .seg,
@@ -1945,6 +1949,16 @@ html[data-theme='light']:not([data-style='pure']) .box-name {
 }
 .screen.enter .scroll > * > :nth-child(n + 7) {
   animation-delay: 0.21s;
+}
+/* the map opens at the land where one is, far down its list: there the cards follow each other in threes, the first of them at once */
+.screen.enter .scroll > .wmap > :nth-child(3n) {
+  animation-delay: 0s;
+}
+.screen.enter .scroll > .wmap > :nth-child(3n + 1) {
+  animation-delay: 0.03s;
+}
+.screen.enter .scroll > .wmap > :nth-child(3n + 2) {
+  animation-delay: 0.06s;
 }
 /* a dialog springs up, the prop on its edge a moment later */
 @keyframes z9-dialog {
@@ -3437,7 +3451,7 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 .h5-chip::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
+  inset: -7px 0;
 }
 .h5.fit3 .h5-seg button::after {
   inset: -8px 0;
@@ -3465,13 +3479,18 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
   position: absolute;
   inset: -7px 0;
 }
-.sheet .mbtn.mbtn {
+.sheet .mbtn.mbtn,
+.sheet.quick .mbtn.mbtn.ghost {
   min-height: 48px;
 }
-.c-back.c-back,
-.c-listen.c-listen {
+#c-back,
+#c-listen {
+  flex: none;
   width: 48px;
   height: 48px;
+}
+.c-occ button {
+  min-width: 48px;
 }
 /* what erases: red that can still be read on glass */
 .rowi.danger,

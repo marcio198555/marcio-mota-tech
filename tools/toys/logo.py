@@ -50,14 +50,14 @@ def balloon(rings, R0, thick, m, loc, res=.0125):
                     if len(v) > 2:
                         try: bm.faces.new(v if sg > 0 else v[::-1])
                         except ValueError: pass
-    o = obj(bm_mesh(f), m, mat4(loc)); o.modifiers.clear(); sm = o.modifiers.new('s', 'SMOOTH'); sm.factor = .5; sm.iterations = 3; sb = o.modifiers.new('u', 'SUBSURF'); sb.levels = sb.render_levels = 1; return o
+    o = obj(bm_mesh(f), m, mat4(loc)); o.modifiers.clear(); sm = o.modifiers.new('s', 'SMOOTH'); sm.factor = .5; sm.iterations = 7; sb = o.modifiers.new('u', 'SUBSURF'); sb.levels = sb.render_levels = 1; return o
 D = json.load(open(K['shape'])); k = float(K.get('k', 1)); studio(int(1500 * k), int(640 * k), spp=int(K.get('spp', 192)), eye=(-.5, 1.6, 12), look=(0, .13, 0), span=2.86, key=.98, world=.95, rim=.6, warm='#FFF3E2', cool='#C4D4FF')
-por = N('porcelain'); q = por.noise(1.6, 3, .5); por.link(por.ramp(q, [(.3, '#FFF8EC'), (.7, '#FFFFFF')]), por.b.inputs['Base Color']); por.set(Roughness=.30, Subsurface_Weight=.22, Subsurface_Radius=(.05, .035, .025), Subsurface_Scale=.4, Coat_Weight=.9, Coat_Roughness=.07, Coat_IOR=1.5, Emission_Color='#FFF3E0', Emission_Strength=.10); por = por.m
+por = N('porcelain'); q = por.noise(1.6, 3, .5); por.link(por.ramp(q, [(.3, '#FFFCF4'), (.7, '#FFFFFF')]), por.b.inputs['Base Color']); por.set(Roughness=.32, Subsurface_Weight=.05, Subsurface_Radius=(.04, .036, .03), Subsurface_Scale=.3, Coat_Weight=.9, Coat_Roughness=.08, Coat_IOR=1.45, Emission_Color='#FFFAF0', Emission_Strength=.24); por = por.m
 base = N('base'); q = base.noise(1.1, 3, .5); base.link(base.mix(base.ramp(q, [(.3, 0.), (.75, 1.)]), '#3846C4', '#232C93'), base.b.inputs['Base Color']); base.set(Roughness=.34, Coat_Weight=.9, Coat_Roughness=.10, Coat_IOR=1.45); base = base.m; gold = stuff('gold')
 for r in D['base']:
     if r['hole']: continue
     plate(r['pts'], .34, base, (0, 0, -.13), r=.11, seg=9, holes=[h['pts'] for h in D['base'] if h['hole'] and h['of'] == r['me'] and len(h['pts']) > 14]); tube([(x * .9965, y * .992, .012) for x, y in r['pts']], .011, gold, smooth=False, closed=True)
 for r in D['letters']:
-    if not r['hole']: balloon([r] + [h for h in D['letters'] if h['hole'] and h['of'] == r['me']], .150, .20, por, (0, 0, .12), res=.0125 if k > .7 else .02)
+    if not r['hole']: balloon([r] + [h for h in D['letters'] if h['hole'] and h['of'] == r['me']], .150, .20, por, (0, 0, .12), res=.0095 if k > .7 else .0125)
 X = lambda px: (px - W / 2) / U; y = (H / 2 - 1240) / U; tube([(X(330), y, .10), (X(2640), y, .10)], .112, gold, smooth=False); ball(.182, gold, (X(330), y, .11)); puff(fillet([(0, .30), (.262, -.115), (-.262, -.115)], .055), .20, gold, (X(2700) - .035, y, .11), (0, 0, -90), res=.012, ridge=.30)
 shoot(os.path.join(sys.argv[1], 'logo.png')); print('logo done', flush=True)

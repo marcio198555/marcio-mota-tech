@@ -37,7 +37,7 @@ class G:
     def __init__(s, part, save=None, fresh=False, **settings):
         s.part = part; s.names = []; s.errs = []; s.bad = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
         s.c = s.br.new_context(viewport={'width': W, 'height': H}, device_scale_factor=DSF, has_touch=True, is_mobile=True, locale=LANG, timezone_id='Europe/Zurich'); s.p = p = s.c.new_page()
-        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
+        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('response', lambda r: s.errs.append(f'{r.status} ' + r.url.split('/', 3)[-1][:120]) if r.status >= 400 else None); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
         if not fresh:
             sv = json.loads(json.dumps(SAVE)); sv.update(save or {}); sv['settings'] = {**SAVE['settings'], 'style': STYLE, 'view': VIEW, 'theme': THEME, **settings}
             p.add_init_script("if (!sessionStorage.once) { sessionStorage.once = 1; localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(sv)) + '; }')
