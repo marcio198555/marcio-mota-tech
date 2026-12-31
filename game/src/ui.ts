@@ -297,7 +297,7 @@ export class UI {
       hero.classList.add('hop');
       this.h.hero();
     });
-    for (const page of ['free', 'gold', 'tower', 'clean', 'sets']) bind('#a-' + page, () => this.h.openFans(page)); // 5.0
+    for (const page of ['free', 'gold', 'tower', 'clean', 'sets', 'shop', 'wind', 'thread']) bind('#a-' + page, () => this.h.openFans(page)); // 5.0
     bind('#a-fans', () => this.h.openFans('hub'));
     const day = el.querySelector<HTMLCanvasElement>('.h5-day .fan-mini');
     if (day) this.dayBoard = day;
@@ -699,11 +699,21 @@ export class UI {
   }
 
   /** 5.0: taking the last arrow back (the gold riddles): null = no such button, else how often it still works. */
-  setUndo(left: number | null, on = false): void {
+  setUndo(left: number | null, on = false, look?: { turn: number; color: string; label: string; call: boolean }): void {
     const b = $<HTMLButtonElement>(this.root, '#b-undo');
     b.classList.toggle('hidden', left === null);
+    b.classList.toggle('call', !!look?.call);
     b.disabled = !on || left === 0;
-    b.setAttribute('aria-label', t('fan.undo'));
+    b.setAttribute('aria-label', look ? look.label : t('fan.undo'));
+    const svg = b.querySelector('svg') as SVGElement;
+    const want = look ? ICON.jump : ICON.undo;
+    if (b.dataset.icon !== (look ? 'wind' : 'undo')) {
+      b.dataset.icon = look ? 'wind' : 'undo';
+      svg.outerHTML = want;
+    }
+    const now = b.querySelector('svg') as SVGElement;
+    now.style.transform = look ? `rotate(${look.turn * 90}deg) scale(1.35)` : '';
+    now.style.color = look ? look.color : '';
     (b.querySelector('b') as HTMLElement).textContent = left !== null && left < 99 ? String(left) : '';
   }
 

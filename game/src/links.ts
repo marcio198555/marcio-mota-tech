@@ -63,6 +63,11 @@ export function kartInUrl(url: string): string | null {
   return m ? m[1] : null;
 }
 
+/** 5.0: link to a board made in the workshop; the board stands behind the #, so it is never sent to a server. */
+export function shopLink(code: string): string {
+  return PORTAL ? '' : `${PLAY_URL}#w=${code}`;
+}
+
 /** Google Play link that tells Play Console where the install came from (UTM words in the referrer). */
 export function storeLink(source: string, extra: Record<string, string | number> = {}): string {
   const ref = new URLSearchParams({ utm_source: source, utm_medium: 'game' });
