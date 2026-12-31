@@ -4,6 +4,7 @@
 //   L37        level 37           D352       daily challenge #352 (day index 351)
 //   L37-3-83   level 37, 3 stars in 83 seconds
 //   P12-3-72   hidden picture 12 (2.1)
+//   L250-3-83-N  level 250 as built since the boards grew (journey); without the N: the board of the released game
 // Codes are found anywhere in a pasted text ("Fletch L37", "l-37", a whole share
 // message...), in upper or lower case.
 
@@ -18,6 +19,8 @@ export interface FriendCode {
   stars: number;
   /** Friend's time in seconds, 0 when unknown. */
   secs: number;
+  /** Level codes only: the friend played the new board of this number (absent: the released one). */
+  grown?: boolean;
 }
 
 /** Highest level a code may name (the generator goes on forever; this keeps codes sane). */
@@ -27,7 +30,7 @@ export const MAX_PICTURE = 999;
 /** 2.1: number of hidden pictures there are; a play link to a higher one opens the game instead. */
 export const MAX_PICTURE_ID = 60;
 
-const RE = /(?:^|[^a-z0-9])([ldp])[\s#:-]*(\d{1,5})(?:\s*-\s*([1-3])(?:\s*-\s*(\d{1,5}))?)?(?![0-9])/i;
+const RE = /(?:^|[^a-z0-9])([ldp])[\s#:-]*(\d{1,5})(?:\s*-\s*([1-3])(?:\s*-\s*(\d{1,5}))?)?(-n(?![a-z0-9]))?(?![0-9])/i;
 
 /** Reads a friend code. Returns null when there is none (or it names no real board). */
 export function parseCode(text: string): FriendCode | null {
@@ -39,7 +42,9 @@ export function parseCode(text: string): FriendCode | null {
   const secs = m[4] ? Number(m[4]) : 0;
   if (m[1].toLowerCase() === 'l') {
     if (num < 1 || num > MAX_LEVEL) return null;
-    return { kind: 'level', n: num, stars, secs: stars ? secs : 0 };
+    const code: FriendCode = { kind: 'level', n: num, stars, secs: stars ? secs : 0 };
+    if (m[5]) code.grown = true;
+    return code;
   }
   if (num < 1) return null;
   if (m[1].toLowerCase() === 'p') {
@@ -50,10 +55,11 @@ export function parseCode(text: string): FriendCode | null {
 }
 
 /** The code of a board with a score, e.g. "L37-3-83" or "D352-2-140" ("D352-2" when the time is unknown). */
-export function makeCode(kind: BoardKind, n: number, stars: number, secs: number): string {
+export function makeCode(kind: BoardKind, n: number, stars: number, secs: number, grown = false): string {
   const s = Math.max(1, Math.min(3, Math.round(stars)));
   const base = `${kind === 'level' ? 'L' : kind === 'picture' ? 'P' : 'D'}${kind === 'daily' ? n + 1 : n}-${s}`;
-  return secs > 0 ? `${base}-${Math.max(1, Math.min(99999, Math.round(secs)))}` : base;
+  const code = secs > 0 ? `${base}-${Math.max(1, Math.min(99999, Math.round(secs)))}` : base;
+  return grown && kind === 'level' ? `${code}-N` : code;
 }
 
 /** 1: the player beat the friend, 0: a tie, -1: the friend is still ahead. Without a friend's score: 1. */

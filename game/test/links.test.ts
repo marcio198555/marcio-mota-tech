@@ -3,6 +3,8 @@ declare const process: { exit(code: number): never };
 // of the web version (free help once per board, when the app card may show). Run: tsx test/links.test.ts
 
 import { makeCode, parseCode } from '../src/challenge';
+import { makeLevel } from '../src/levels';
+import { journeyLevel } from '../src/long';
 import { LANGS, setLanguage } from '../src/i18n';
 import { PLAY_URL, STORE_URL, appLink, codeFromUrl, playLink, rawCode, readCode, storeLink } from '../src/links';
 import { answerText, dailyShareText, levelShareText, pictureShareText, rushShareText } from '../src/share';
@@ -44,6 +46,26 @@ check(same(readCode('D352'), { kind: 'daily', n: 351, stars: 0, secs: 0 }), 'a d
 check(same(readCode('p12-3-72'), { kind: 'picture', n: 12, stars: 3, secs: 72 }), 'a picture code');
 check(readCode('hello') === null && readCode('') === null && readCode(PLAY_URL) === null, 'no code: nothing');
 check(parseCode('L0') === null && parseCode('D0') === null && parseCode('P0') === null && parseCode('L10000') === null, 'numbers that name no board');
+
+// ---- which board of a level a code means ----------------------------------------------------------
+{
+  const old = parseCode('L250-3-83')!;
+  const grown = parseCode('L250-3-83-N')!;
+  check(!old.grown && grown.grown === true && grown.n === 250 && grown.secs === 83, 'the mark is read, a code of the released game has none');
+  check(makeCode('level', 250, 3, 83) === 'L250-3-83' && makeCode('level', 250, 3, 83, true) === 'L250-3-83-N', 'the mark is written only for a new board');
+  check(makeCode('daily', 9, 3, 83, true) === 'D10-3-83', 'days have no mark');
+  check(codeFromUrl(playLink('L250-3-83-N'))?.grown === true && readCode('Fletch L250-n!')?.grown === true, 'the mark travels in links and pasted texts');
+  check(!readCode('L250-3-83 - nice one')?.grown && !readCode('L250 -now')?.grown, 'a word behind a code is not the mark');
+  check(levelShareText({ n: 250, stars: 3, secs: 83 }, true, true).endsWith(playLink('L250-3-83-N')), 'a new board is shared with the mark');
+  check(answerText('level', 250, 3, 70, true, true).endsWith(playLink('L250-3-70-N')), 'the answer keeps the mark');
+  // The released board above 200 for an old code, the new one for a marked code (same rule as main.ts begin()).
+  const board = (code: string) => {
+    const f = parseCode(code)!;
+    return JSON.stringify(journeyLevel(f.n, true, 1, f.grown ? 1 : Infinity).arrows);
+  };
+  check(board('L250') === JSON.stringify(makeLevel(250, true).arrows), 'an old friend link opens the released board also above 200');
+  check(board('L250-N') === JSON.stringify(journeyLevel(250, true, 1, 1).arrows) && board('L250-N') !== board('L250'), 'a marked link opens the new board');
+}
 
 // ---- Google Play link --------------------------------------------------------------------------
 {
