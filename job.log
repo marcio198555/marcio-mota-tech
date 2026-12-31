@@ -1,0 +1,24 @@
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+663263 ref-eye.png
+1366059 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+2170 winter-d-day.dgl
+681858 winter-d-m1-ref.png
+12 winter-d-m1.box
+1792 winter-d-m1.dgl
+284 winter-d-m1.txt
+1366059 winter-d.png
+[I] vae_encode completed in 333.25 s --- executor.cpp:22
+[I] sample completed in 1811.05 s --- executor.cpp:22
+[I] vae_decode completed in 753.14 s --- executor.cpp:22
+[I] DGL execution completed in 2899.11 s --- executor.cpp:22
+real	48m19.135s
+(1536, 3072)
