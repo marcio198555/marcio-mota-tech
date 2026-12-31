@@ -2,7 +2,8 @@
 import { isSolvable, levelStats, validateLevel } from '../src/board';
 import { RULES, setStep, stepOf } from '../src/difficulty';
 import type { Step } from '../src/difficulty';
-import { makeLevel } from '../src/levels';
+import { makeDaily, makeLevel } from '../src/levels';
+import { raftLevel } from '../src/raft';
 import * as L from '../src/long';
 import { mergeSave } from '../src/store';
 import { STRINGS_LONG } from '../src/strings-long';
@@ -73,6 +74,15 @@ console.log('prints', prints.join(', '));
   }
   ok(mergeSave({ level: 57 } as never).newFrom === 57 && mergeSave({}).newFrom === 1 && mergeSave({ level: 57, newFrom: 9 } as never).newFrom === 9, 'where the new boards begin');
   ok(mergeSave({ level: 57, runs: [{ key: 'level 57 1 h3' }] } as never).newFrom === 58, 'a begun board stays');
+}
+
+// the board of the day by step, and the rafts
+{
+  for (const step of [0, 1, 2, 3] as Step[]) {
+    for (const day of [360, 365, 371]) check(L.dailyLevel(day, true, step), `daily ${day} step ${step}`);
+    for (const n of [1, 9, 30, 60]) check(raftLevel(n, 0, step), `raft ${n} step ${step}`);
+  }
+  ok(JSON.stringify(L.dailyLevel(400, true, 1)) === JSON.stringify(makeDaily(400, true)), 'the medium daily board stays');
 }
 
 // what is collected

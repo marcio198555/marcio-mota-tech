@@ -1,6 +1,7 @@
 // 5.0: hide and seek on the island: five toys hide behind trees, houses and rocks, the player's toy looks for them. Now
 // and then one of them calls. Whoever is found comes along in a row behind the seeker. Rules and movement only, no page.
 
+import type { Step } from './difficulty';
 import { Hero, around } from './hero';
 import type { Dweller, IslandLife } from './island-life';
 import { IsleGround } from './isle-ground';
@@ -177,7 +178,8 @@ export type SeekEvent = { what: 'call' | 'found'; h: Hider; n: number } | { what
 
 /** How near one must come. */
 const NEAR = 1.05;
-const CALL = 5.5;
+/** Seconds between two calls, by step: the harder, the more one has to search alone. */
+const CALL: readonly number[] = [3.8, 5.5, 8.5, 13];
 
 export class Seek {
   readonly hiders: Hider[] = [];
@@ -199,6 +201,7 @@ export class Seek {
     who: readonly Dweller[],
     start: P2,
     seed: number,
+    readonly hard: Step = 1,
   ) {
     this.hero = new Hero(ground);
     this.hero.set(start[0], start[1], 0);
@@ -316,7 +319,7 @@ export class Seek {
     }
     this.next -= dt;
     if (this.next > 0) return;
-    this.next = CALL;
+    this.next = CALL[this.hard];
     // the one that has kept quiet longest, the nearer ones first
     let best: Hider | null = null;
     let most = -1;

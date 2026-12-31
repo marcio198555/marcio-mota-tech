@@ -3,9 +3,9 @@
 // Rules and boards only; the pages are in mode-long.ts. All boards here are new in 5.0 and must stay as they are once
 // released (test/long.test.ts keeps their print).
 
-import { MAX_H, MAX_W, difficultyOf, makeLevel } from './levels';
+import { MAX_H, MAX_W, dailyParams, difficultyOf, makeDaily, makeLevel } from './levels';
 import { INTRO } from './mechanics';
-import { planLevel } from './special';
+import { planDaily, planLevel } from './special';
 import { Board, levelStats } from './board';
 import { generateOnce } from './gen';
 import type { GenParams } from './gen';
@@ -219,6 +219,24 @@ export function journeyLevel(n: number, special: boolean, step: Step, since: num
     const plan = planLevel(n);
     if (step === 3 && !plan.length && n > INTRO.bomb) plan.push(rng.pick(['lock', 'bomb'] as const));
     applySpecial(level, plan);
+  }
+  return level;
+}
+
+/** The board of the day at a step: medium is the released one, the same for everybody; the others have their own. */
+export function dailyLevel(day: number, special: boolean, step: Step): Level {
+  if (step === 1) return makeDaily(day, special);
+  const seed = hash32(day, step, 0x0da1);
+  const rng = new RNG(hash32(seed, 0x51));
+  const [w, h] = [[9, 13], [0, 0], [15, 21], [16, 23]][step];
+  const level = buildBoard({ w, h, shape: dailyParams(day).shape, kind: KIND_ORDER[((day % KIND_ORDER.length) + KIND_ORDER.length) % KIND_ORDER.length], step, seed, special: [], grade: 0 });
+  level.difficulty = NAMES[step];
+  if (special && step > 0) {
+    const plan = planDaily(day);
+    if (step === 3 && !plan.length) plan.push(rng.pick(['lock', 'fog', 'bomb'] as const));
+    level.n = 120; // (the amounts of a board well on the way)
+    applySpecial(level, plan);
+    level.n = 0;
   }
   return level;
 }
