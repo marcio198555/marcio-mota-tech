@@ -10,7 +10,7 @@ def tell(x):
     if x not in said and 'ERR_' not in x: said.add(x); print('!!', x, flush=True)
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D); p = c.new_page(); p.on('pageerror', lambda e: tell(str(e))); p.on('console', lambda m: tell(m.text) if m.type in ('error', 'warning') else None)
-    p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off&{A[0]}'); 
+    p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off&full&{A[0]}'); 
     while True:                                          # (says how far it is, so that one sees where it stands still)
         try: p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=30000); break
         except Exception:
