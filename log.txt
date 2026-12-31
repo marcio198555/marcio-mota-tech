@@ -1,0 +1,875 @@
+29s [trellis:dbg] birefnet                     -> CPU, 9 nodes ...
+830s [trellis:dbg] birefnet                     done in 1034.7 ms
+832s [trellis:dbg] birefnet                     -> CPU, 9 nodes ...
+833s [trellis:dbg] birefnet                     done in 1084.7 ms
+834s [trellis:dbg] birefnet                     -> CPU, 9 nodes ...
+835s [trellis:dbg] birefnet                     done in 1088.9 ms
+835s [2/6] DINOv3 conditioning
+835s [trellis:dbg] extra-bufts: skipped on the CPU backend
+835s [trellis:dbg] extra-bufts: dev=1 reg=0 proc=0 repack=(none)
+835s [trellis:dbg] phase: streaming weights...
+835s [trellis:dbg] load dinov3.gguf                  314.1 ms
+835s [trellis:dbg] dinov3                       -> CPU, 1410 nodes ...
+843s [trellis:dbg] dinov3                       done in 7355.4 ms
+843s       cond tokens=1029
+843s       [stats] cond_512 (DINOv3@512) n=1053696 mean=-0.0000 std=1.0000 min=-29.337 max=24.501 nan/inf=0
+843s [3/6] sparse-structure flow + decode
+843s [trellis:dbg] extra-bufts: skipped on the CPU backend
+843s [trellis:dbg] extra-bufts: dev=1 reg=0 proc=0 repack=(none)
+843s [trellis:dbg] phase: streaming weights...
+844s [trellis:dbg] load ss_flow.gguf                 993.6 ms
+844s [trellis:dbg] dit.build_graph                     0.7 ms
+844s [trellis:dbg] dit.graph                    3973 nodes
+844s [trellis:dbg] dit.alloc_graph                     1.3 ms
+844s       [flow] [....................]  0/6    0.0s  starting    
+844s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+854s [trellis:dbg] dit.forward                  still running, 10s
+864s [trellis:dbg] dit.forward                  still running, 20s
+874s [trellis:dbg] dit.forward                  still running, 30s
+884s [trellis:dbg] dit.forward                  still running, 40s
+894s [trellis:dbg] dit.forward                  still running, 50s
+904s [trellis:dbg] dit.forward                  still running, 60s
+914s [trellis:dbg] dit.forward                  still running, 70s
+924s [trellis:dbg] dit.forward                  still running, 80s
+934s [trellis:dbg] dit.forward                  still running, 90s
+944s [trellis:dbg] dit.forward                  still running, 100s
+954s [trellis:dbg] dit.forward                  still running, 110s
+961s [trellis:dbg] dit.forward                  done in 117973.9 ms
+962s [trellis:dbg] dit.readback                        0.0 ms
+962s       [dit-fwd  0] t=1000.000 mean=0.0079 std=1.0755 min=-3.947 max=4.440 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+962s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+972s [trellis:dbg] dit.forward                  still running, 10s
+982s [trellis:dbg] dit.forward                  still running, 20s
+992s [trellis:dbg] dit.forward                  still running, 30s
+1002s [trellis:dbg] dit.forward                  still running, 40s
+1012s [trellis:dbg] dit.forward                  still running, 50s
+1022s [trellis:dbg] dit.forward                  still running, 60s
+1032s [trellis:dbg] dit.forward                  still running, 70s
+1042s [trellis:dbg] dit.forward                  still running, 80s
+1052s [trellis:dbg] dit.forward                  still running, 90s
+1062s [trellis:dbg] dit.forward                  still running, 100s
+1072s [trellis:dbg] dit.forward                  still running, 110s
+1079s [trellis:dbg] dit.forward                  done in 117550.3 ms
+1079s [trellis:dbg] dit.readback                        0.0 ms
+1079s       [dit-fwd  1] t=1000.000 mean=0.0059 std=1.0399 min=-4.187 max=4.068 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1079s       [flow] [###.................]  1/6  235.5s  ~1178s left 
+1079s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1089s [trellis:dbg] dit.forward                  still running, 10s
+1099s [trellis:dbg] dit.forward                  still running, 20s
+1109s [trellis:dbg] dit.forward                  still running, 30s
+1119s [trellis:dbg] dit.forward                  still running, 40s
+1129s [trellis:dbg] dit.forward                  still running, 50s
+1139s [trellis:dbg] dit.forward                  still running, 60s
+1149s [trellis:dbg] dit.forward                  still running, 70s
+1159s [trellis:dbg] dit.forward                  still running, 80s
+1169s [trellis:dbg] dit.forward                  still running, 90s
+1179s [trellis:dbg] dit.forward                  still running, 100s
+1189s [trellis:dbg] dit.forward                  still running, 110s
+1197s [trellis:dbg] dit.forward                  done in 117820.2 ms
+1197s [trellis:dbg] dit.readback                        0.0 ms
+1197s       [dit-fwd  2] t=961.539 mean=0.0090 std=1.0537 min=-4.004 max=4.345 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1197s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1207s [trellis:dbg] dit.forward                  still running, 10s
+1217s [trellis:dbg] dit.forward                  still running, 20s
+1227s [trellis:dbg] dit.forward                  still running, 30s
+1237s [trellis:dbg] dit.forward                  still running, 40s
+1247s [trellis:dbg] dit.forward                  still running, 50s
+1257s [trellis:dbg] dit.forward                  still running, 60s
+1267s [trellis:dbg] dit.forward                  still running, 70s
+1277s [trellis:dbg] dit.forward                  still running, 80s
+1287s [trellis:dbg] dit.forward                  still running, 90s
+1297s [trellis:dbg] dit.forward                  still running, 100s
+1307s [trellis:dbg] dit.forward                  still running, 110s
+1314s [trellis:dbg] dit.forward                  done in 117441.5 ms
+1314s [trellis:dbg] dit.readback                        0.0 ms
+1314s       [dit-fwd  3] t=961.539 mean=0.0088 std=0.9896 min=-3.971 max=3.849 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1314s       [flow] [######..............]  2/6  470.8s  ~942s left  
+1314s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1324s [trellis:dbg] dit.forward                  still running, 10s
+1334s [trellis:dbg] dit.forward                  still running, 20s
+1344s [trellis:dbg] dit.forward                  still running, 30s
+1354s [trellis:dbg] dit.forward                  still running, 40s
+1364s [trellis:dbg] dit.forward                  still running, 50s
+1374s [trellis:dbg] dit.forward                  still running, 60s
+1384s [trellis:dbg] dit.forward                  still running, 70s
+1394s [trellis:dbg] dit.forward                  still running, 80s
+1404s [trellis:dbg] dit.forward                  still running, 90s
+1414s [trellis:dbg] dit.forward                  still running, 100s
+1424s [trellis:dbg] dit.forward                  still running, 110s
+1432s [trellis:dbg] dit.forward                  done in 117550.1 ms
+1432s [trellis:dbg] dit.readback                        0.0 ms
+1432s       [dit-fwd  4] t=909.091 mean=0.0390 std=1.0900 min=-4.111 max=4.780 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1432s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1442s [trellis:dbg] dit.forward                  still running, 10s
+1452s [trellis:dbg] dit.forward                  still running, 20s
+1462s [trellis:dbg] dit.forward                  still running, 30s
+1472s [trellis:dbg] dit.forward                  still running, 40s
+1482s [trellis:dbg] dit.forward                  still running, 50s
+1492s [trellis:dbg] dit.forward                  still running, 60s
+1502s [trellis:dbg] dit.forward                  still running, 70s
+1512s [trellis:dbg] dit.forward                  still running, 80s
+1522s [trellis:dbg] dit.forward                  still running, 90s
+1532s [trellis:dbg] dit.forward                  still running, 100s
+1542s [trellis:dbg] dit.forward                  still running, 110s
+1549s [trellis:dbg] dit.forward                  done in 117293.4 ms
+1549s [trellis:dbg] dit.readback                        0.0 ms
+1549s       [dit-fwd  5] t=909.091 mean=0.0424 std=1.0847 min=-3.960 max=4.755 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1549s       [flow] [##########..........]  3/6  705.6s  ~706s left  
+1549s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1559s [trellis:dbg] dit.forward                  still running, 10s
+1569s [trellis:dbg] dit.forward                  still running, 20s
+1579s [trellis:dbg] dit.forward                  still running, 30s
+1589s [trellis:dbg] dit.forward                  still running, 40s
+1599s [trellis:dbg] dit.forward                  still running, 50s
+1609s [trellis:dbg] dit.forward                  still running, 60s
+1619s [trellis:dbg] dit.forward                  still running, 70s
+1629s [trellis:dbg] dit.forward                  still running, 80s
+1639s [trellis:dbg] dit.forward                  still running, 90s
+1649s [trellis:dbg] dit.forward                  still running, 100s
+1659s [trellis:dbg] dit.forward                  still running, 110s
+1667s [trellis:dbg] dit.forward                  done in 117729.6 ms
+1667s [trellis:dbg] dit.readback                        0.0 ms
+1667s       [dit-fwd  6] t=833.333 mean=0.0376 std=1.0910 min=-4.371 max=4.675 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1667s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1677s [trellis:dbg] dit.forward                  still running, 10s
+1687s [trellis:dbg] dit.forward                  still running, 20s
+1697s [trellis:dbg] dit.forward                  still running, 30s
+1707s [trellis:dbg] dit.forward                  still running, 40s
+1717s [trellis:dbg] dit.forward                  still running, 50s
+1727s [trellis:dbg] dit.forward                  still running, 60s
+1737s [trellis:dbg] dit.forward                  still running, 70s
+1747s [trellis:dbg] dit.forward                  still running, 80s
+1757s [trellis:dbg] dit.forward                  still running, 90s
+1767s [trellis:dbg] dit.forward                  still running, 100s
+1777s [trellis:dbg] dit.forward                  still running, 110s
+1784s [trellis:dbg] dit.forward                  done in 117392.8 ms
+1784s [trellis:dbg] dit.readback                        0.0 ms
+1784s       [dit-fwd  7] t=833.333 mean=0.0402 std=1.0801 min=-4.225 max=4.833 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1784s       [flow] [#############.......]  4/6  940.8s  ~470s left  
+1784s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1794s [trellis:dbg] dit.forward                  still running, 10s
+1804s [trellis:dbg] dit.forward                  still running, 20s
+1814s [trellis:dbg] dit.forward                  still running, 30s
+1824s [trellis:dbg] dit.forward                  still running, 40s
+1834s [trellis:dbg] dit.forward                  still running, 50s
+1844s [trellis:dbg] dit.forward                  still running, 60s
+1854s [trellis:dbg] dit.forward                  still running, 70s
+1864s [trellis:dbg] dit.forward                  still running, 80s
+1874s [trellis:dbg] dit.forward                  still running, 90s
+1884s [trellis:dbg] dit.forward                  still running, 100s
+1894s [trellis:dbg] dit.forward                  still running, 110s
+1902s [trellis:dbg] dit.forward                  done in 117819.3 ms
+1902s [trellis:dbg] dit.readback                        0.0 ms
+1902s       [dit-fwd  8] t=714.286 mean=0.0382 std=1.0935 min=-4.496 max=4.658 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+1902s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+1912s [trellis:dbg] dit.forward                  still running, 10s
+1922s [trellis:dbg] dit.forward                  still running, 20s
+1932s [trellis:dbg] dit.forward                  still running, 30s
+1942s [trellis:dbg] dit.forward                  still running, 40s
+1952s [trellis:dbg] dit.forward                  still running, 50s
+1962s [trellis:dbg] dit.forward                  still running, 60s
+1972s [trellis:dbg] dit.forward                  still running, 70s
+1982s [trellis:dbg] dit.forward                  still running, 80s
+1992s [trellis:dbg] dit.forward                  still running, 90s
+2002s [trellis:dbg] dit.forward                  still running, 100s
+2012s [trellis:dbg] dit.forward                  still running, 110s
+2020s [trellis:dbg] dit.forward                  done in 117390.6 ms
+2020s [trellis:dbg] dit.readback                        0.0 ms
+2020s       [dit-fwd  9] t=714.286 mean=0.0355 std=1.0812 min=-4.494 max=4.643 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+2020s       [flow] [################....]  5/6  1176.0s  ~235s left  
+2020s [trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
+2030s [trellis:dbg] dit.forward                  still running, 10s
+2040s [trellis:dbg] dit.forward                  still running, 20s
+2050s [trellis:dbg] dit.forward                  still running, 30s
+2060s [trellis:dbg] dit.forward                  still running, 40s
+2070s [trellis:dbg] dit.forward                  still running, 50s
+2080s [trellis:dbg] dit.forward                  still running, 60s
+2090s [trellis:dbg] dit.forward                  still running, 70s
+2100s [trellis:dbg] dit.forward                  still running, 80s
+2110s [trellis:dbg] dit.forward                  still running, 90s
+2120s [trellis:dbg] dit.forward                  still running, 100s
+2130s [trellis:dbg] dit.forward                  still running, 110s
+2137s [trellis:dbg] dit.forward                  done in 117535.8 ms
+2137s [trellis:dbg] dit.readback                        0.0 ms
+2137s       [dit-fwd 10] t=500.000 mean=0.0360 std=1.1160 min=-4.656 max=5.334 nan/inf=0  out=0x7fdbcd5da040 buf=CPU
+2137s       [flow] [####################]  6/6  1293.5s  ~0s left    
+2137s       [flow] 6 steps, 11 forwards, 1293.5s
+2137s [trellis:dbg] extra-bufts: skipped on the CPU backend
+2137s [trellis:dbg] extra-bufts: dev=1 reg=0 proc=0 repack=(none)
+2137s [trellis:dbg] phase: streaming weights...
+2137s [trellis:dbg] load ss_dec.gguf                  235.4 ms
+2137s [trellis:dbg] ss_decode                    -> CPU, 168 nodes ...
+2142s [trellis:dbg] ss_decode                    done in 4129.7 ms
+2142s [trellis:dbg] ss_decode                    -> CPU, 84 nodes ...
+2144s [trellis:dbg] ss_decode                    done in 2108.3 ms
+2144s [trellis:dbg] ss_decode                    -> CPU, 92 nodes ...
+2147s [trellis:dbg] ss_decode                    done in 2812.6 ms
+2147s       active voxels @res32 = 5038
+2147s [4/7] shape SLAT flow (512)
+2147s [trellis:dbg] extra-bufts: skipped on the CPU backend
+2147s [trellis:dbg] extra-bufts: dev=1 reg=0 proc=0 repack=(none)
+2147s [trellis:dbg] phase: streaming weights...
+2147s [trellis:dbg] load shape_flow_512.gguf          852.6 ms
+2147s [trellis:dbg] dit.build_graph                     0.8 ms
+2147s [trellis:dbg] dit.graph                    4303 nodes
+2147s [trellis:dbg] dit.alloc_graph                     1.4 ms
+2147s       [flow] [....................]  0/4    0.0s  starting    
+2147s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+2157s [trellis:dbg] dit.forward                  still running, 10s
+2167s [trellis:dbg] dit.forward                  still running, 20s
+2177s [trellis:dbg] dit.forward                  still running, 30s
+2187s [trellis:dbg] dit.forward                  still running, 40s
+2197s [trellis:dbg] dit.forward                  still running, 50s
+2207s [trellis:dbg] dit.forward                  still running, 60s
+2217s [trellis:dbg] dit.forward                  still running, 70s
+2227s [trellis:dbg] dit.forward                  still running, 80s
+2237s [trellis:dbg] dit.forward                  still running, 90s
+2247s [trellis:dbg] dit.forward                  still running, 100s
+2257s [trellis:dbg] dit.forward                  still running, 110s
+2267s [trellis:dbg] dit.forward                  still running, 120s
+2277s [trellis:dbg] dit.forward                  still running, 130s
+2287s [trellis:dbg] dit.forward                  still running, 140s
+2297s [trellis:dbg] dit.forward                  still running, 150s
+2307s [trellis:dbg] dit.forward                  still running, 160s
+2317s [trellis:dbg] dit.forward                  still running, 170s
+2327s [trellis:dbg] dit.forward                  still running, 180s
+2337s [trellis:dbg] dit.forward                  still running, 190s
+2347s [trellis:dbg] dit.forward                  still running, 200s
+2353s [trellis:dbg] dit.forward                  done in 205706.8 ms
+2353s [trellis:dbg] dit.readback                        0.2 ms
+2353s       [dit-fwd  0] t=1000.000 mean=0.0555 std=1.3972 min=-7.006 max=8.689 nan/inf=0  out=0x7fdafa772040 buf=CPU
+2353s       [flow] [#####...............]  1/4  205.7s  ~617s left  
+2353s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+2363s [trellis:dbg] dit.forward                  still running, 10s
+2373s [trellis:dbg] dit.forward                  still running, 20s
+2383s [trellis:dbg] dit.forward                  still running, 30s
+2393s [trellis:dbg] dit.forward                  still running, 40s
+2403s [trellis:dbg] dit.forward                  still running, 50s
+2413s [trellis:dbg] dit.forward                  still running, 60s
+2423s [trellis:dbg] dit.forward                  still running, 70s
+2433s [trellis:dbg] dit.forward                  still running, 80s
+2443s [trellis:dbg] dit.forward                  still running, 90s
+2453s [trellis:dbg] dit.forward                  still running, 100s
+2463s [trellis:dbg] dit.forward                  still running, 110s
+2473s [trellis:dbg] dit.forward                  still running, 120s
+2483s [trellis:dbg] dit.forward                  still running, 130s
+2493s [trellis:dbg] dit.forward                  still running, 140s
+2503s [trellis:dbg] dit.forward                  still running, 150s
+2513s [trellis:dbg] dit.forward                  still running, 160s
+2523s [trellis:dbg] dit.forward                  still running, 170s
+2533s [trellis:dbg] dit.forward                  still running, 180s
+2543s [trellis:dbg] dit.forward                  still running, 190s
+2553s [trellis:dbg] dit.forward                  still running, 200s
+2559s [trellis:dbg] dit.forward                  done in 205999.3 ms
+2559s [trellis:dbg] dit.readback                        0.2 ms
+2559s       [dit-fwd  1] t=900.000 mean=0.0528 std=1.3797 min=-5.997 max=6.531 nan/inf=0  out=0x7fdafa772040 buf=CPU
+2559s       [flow] [##########..........]  2/4  411.7s  ~412s left  
+2559s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+2569s [trellis:dbg] dit.forward                  still running, 10s
+2579s [trellis:dbg] dit.forward                  still running, 20s
+2589s [trellis:dbg] dit.forward                  still running, 30s
+2599s [trellis:dbg] dit.forward                  still running, 40s
+2609s [trellis:dbg] dit.forward                  still running, 50s
+2619s [trellis:dbg] dit.forward                  still running, 60s
+2629s [trellis:dbg] dit.forward                  still running, 70s
+2639s [trellis:dbg] dit.forward                  still running, 80s
+2649s [trellis:dbg] dit.forward                  still running, 90s
+2659s [trellis:dbg] dit.forward                  still running, 100s
+2669s [trellis:dbg] dit.forward                  still running, 110s
+2679s [trellis:dbg] dit.forward                  still running, 120s
+2689s [trellis:dbg] dit.forward                  still running, 130s
+2699s [trellis:dbg] dit.forward                  still running, 140s
+2709s [trellis:dbg] dit.forward                  still running, 150s
+2719s [trellis:dbg] dit.forward                  still running, 160s
+2729s [trellis:dbg] dit.forward                  still running, 170s
+2739s [trellis:dbg] dit.forward                  still running, 180s
+2749s [trellis:dbg] dit.forward                  still running, 190s
+2759s [trellis:dbg] dit.forward                  still running, 200s
+2765s [trellis:dbg] dit.forward                  done in 206206.8 ms
+2765s [trellis:dbg] dit.readback                        0.2 ms
+2765s       [dit-fwd  2] t=750.000 mean=0.0526 std=1.3714 min=-5.818 max=5.853 nan/inf=0  out=0x7fdafa772040 buf=CPU
+2765s       [flow] [###############.....]  3/4  617.9s  ~206s left  
+2765s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+2775s [trellis:dbg] dit.forward                  still running, 10s
+2785s [trellis:dbg] dit.forward                  still running, 20s
+2795s [trellis:dbg] dit.forward                  still running, 30s
+2805s [trellis:dbg] dit.forward                  still running, 40s
+2815s [trellis:dbg] dit.forward                  still running, 50s
+2825s [trellis:dbg] dit.forward                  still running, 60s
+2835s [trellis:dbg] dit.forward                  still running, 70s
+2845s [trellis:dbg] dit.forward                  still running, 80s
+2855s [trellis:dbg] dit.forward                  still running, 90s
+2865s [trellis:dbg] dit.forward                  still running, 100s
+2875s [trellis:dbg] dit.forward                  still running, 110s
+2885s [trellis:dbg] dit.forward                  still running, 120s
+2895s [trellis:dbg] dit.forward                  still running, 130s
+2905s [trellis:dbg] dit.forward                  still running, 140s
+2915s [trellis:dbg] dit.forward                  still running, 150s
+2925s [trellis:dbg] dit.forward                  still running, 160s
+2935s [trellis:dbg] dit.forward                  still running, 170s
+2945s [trellis:dbg] dit.forward                  still running, 180s
+2955s [trellis:dbg] dit.forward                  still running, 190s
+2965s [trellis:dbg] dit.forward                  still running, 200s
+2972s [trellis:dbg] dit.forward                  done in 206213.0 ms
+2972s [trellis:dbg] dit.readback                        0.2 ms
+2972s       [dit-fwd  3] t=500.000 mean=0.0510 std=1.3234 min=-5.637 max=5.838 nan/inf=0  out=0x7fdafa772040 buf=CPU
+2972s       [flow] [####################]  4/4  824.1s  ~0s left    
+2972s       [flow] 4 steps, 4 forwards, 824.1s
+2972s       [stats] slat (res32) n=161216 mean=-0.3535 std=5.5324 min=-28.398 max=23.727 nan/inf=0
+2972s [5/7] FlexiDualGrid shape decode -> mesh @res512
+2972s [trellis:dbg] shape_dec.gguf: 2 small-K quantized tensor(s) -> F16
+2972s [trellis:dbg] extra-bufts: skipped on the CPU backend
+2972s [trellis:dbg] extra-bufts: dev=1 reg=0 proc=0 repack=(none)
+2972s [trellis:dbg] phase: streaming weights...
+2973s [trellis:dbg] load shape_dec.gguf               900.8 ms
+2973s [trellis:dbg] shape_decode                 -> CPU, 2 nodes ...
+2973s [trellis:dbg] shape_decode                 done in 16.8 ms
+2973s [trellis:dbg] shape_decode                 -> CPU, 812 nodes ...
+2982s [trellis:dbg] shape_decode                 done in 9699.2 ms
+2982s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+2982s [trellis:dbg] sparse.c2s                   done in 4.5 ms
+2982s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+2982s [trellis:dbg] sparse.c2s                   done in 9.1 ms
+2982s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+2990s [trellis:dbg] sparse.c2s                   done in 7232.0 ms
+2990s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+2992s [trellis:dbg] sparse.c2s                   done in 2471.5 ms
+2992s [trellis:dbg] shape_decode                 -> CPU, 3248 nodes ...
+3002s [trellis:dbg] shape_decode                 still running, 10s
+3012s [trellis:dbg] shape_decode                 still running, 20s
+3022s [trellis:dbg] shape_decode                 still running, 30s
+3032s [trellis:dbg] shape_decode                 still running, 40s
+3042s [trellis:dbg] shape_decode                 still running, 50s
+3044s [trellis:dbg] shape_decode                 done in 51950.9 ms
+3044s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3044s [trellis:dbg] sparse.c2s                   done in 11.6 ms
+3044s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3044s [trellis:dbg] sparse.c2s                   done in 25.6 ms
+3045s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3054s [trellis:dbg] sparse.c2s                   done in 9251.8 ms
+3054s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3056s [trellis:dbg] sparse.c2s                   done in 2204.2 ms
+3057s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3058s [trellis:dbg] sparse.c2s                   done in 1700.5 ms
+3058s [trellis:dbg] shape_decode                 -> CPU, 1624 nodes ...
+3068s [trellis:dbg] shape_decode                 still running, 10s
+3078s [trellis:dbg] shape_decode                 still running, 20s
+3088s [trellis:dbg] shape_decode                 still running, 30s
+3098s [trellis:dbg] shape_decode                 still running, 40s
+3099s [trellis:dbg] shape_decode                 done in 40895.4 ms
+3100s       [c2s-subdiv-stream] blocks.2.8 N=115388 chunks=2x65536
+3100s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3100s [trellis:dbg] sparse.c2s                   done in 21.0 ms
+3100s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3100s [trellis:dbg] sparse.c2s                   done in 18.6 ms
+3100s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3100s [trellis:dbg] sparse.c2s                   done in 47.3 ms
+3100s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3100s [trellis:dbg] sparse.c2s                   done in 39.0 ms
+3101s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3108s [trellis:dbg] sparse.c2s                   done in 7701.9 ms
+3109s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3115s [trellis:dbg] sparse.c2s                   done in 5873.3 ms
+3115s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3116s [trellis:dbg] sparse.c2s                   done in 840.5 ms
+3116s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3117s [trellis:dbg] sparse.c2s                   done in 842.4 ms
+3117s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3118s [trellis:dbg] sparse.c2s                   done in 838.0 ms
+3118s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3119s [trellis:dbg] sparse.c2s                   done in 834.2 ms
+3119s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3120s [trellis:dbg] sparse.c2s                   done in 809.3 ms
+3120s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3120s [trellis:dbg] sparse.c2s                   done in 831.4 ms
+3121s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3121s [trellis:dbg] sparse.c2s                   done in 831.3 ms
+3122s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3122s [trellis:dbg] sparse.c2s                   done in 821.0 ms
+3122s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3123s [trellis:dbg] sparse.c2s                   done in 722.5 ms
+3124s [trellis:dbg] shape_decode                 -> CPU, 812 nodes ...
+3134s [trellis:dbg] shape_decode                 still running, 10s
+3144s [trellis:dbg] shape_decode                 still running, 20s
+3154s [trellis:dbg] shape_decode                 still running, 30s
+3162s [trellis:dbg] shape_decode                 done in 38412.9 ms
+3163s       [c2s-subdiv-stream] blocks.3.4 N=580932 chunks=9x65536
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 10.7 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 10.6 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 11.7 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 15.2 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 12.8 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 11.2 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 11.2 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 11.3 ms
+3163s [trellis:dbg] sparse.c2s                   -> CPU, 2 nodes ...
+3163s [trellis:dbg] sparse.c2s                   done in 11.7 ms
+3164s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3164s [trellis:dbg] sparse.c2s                   done in 50.4 ms
+3165s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3165s [trellis:dbg] sparse.c2s                   done in 49.0 ms
+3165s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3165s [trellis:dbg] sparse.c2s                   done in 50.8 ms
+3165s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3165s [trellis:dbg] sparse.c2s                   done in 48.9 ms
+3165s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+3165s [trellis:dbg] sparse.c2s                   done in 21.1 ms
+3165s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3168s [trellis:dbg] sparse.c2s                   done in 2669.9 ms
+3168s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3171s [trellis:dbg] sparse.c2s                   done in 2666.4 ms
+3171s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3174s [trellis:dbg] sparse.c2s                   done in 2676.2 ms
+3174s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3177s [trellis:dbg] sparse.c2s                   done in 2672.6 ms
+3177s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3179s [trellis:dbg] sparse.c2s                   done in 2661.9 ms
+3180s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3182s [trellis:dbg] sparse.c2s                   done in 2675.0 ms
+3182s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3185s [trellis:dbg] sparse.c2s                   done in 2670.7 ms
+3185s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3188s [trellis:dbg] sparse.c2s                   done in 2654.5 ms
+3188s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+3190s [trellis:dbg] sparse.c2s                   done in 2296.3 ms
+3191s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3191s [trellis:dbg] sparse.c2s                   done in 348.6 ms
+3191s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3192s [trellis:dbg] sparse.c2s                   done in 369.5 ms
+3192s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3192s [trellis:dbg] sparse.c2s                   done in 360.3 ms
+3192s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3192s [trellis:dbg] sparse.c2s                   done in 351.4 ms
+3192s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3193s [trellis:dbg] sparse.c2s                   done in 372.9 ms
+3193s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3193s [trellis:dbg] sparse.c2s                   done in 351.4 ms
+3193s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3194s [trellis:dbg] sparse.c2s                   done in 363.3 ms
+3194s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3194s [trellis:dbg] sparse.c2s                   done in 347.8 ms
+3194s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3194s [trellis:dbg] sparse.c2s                   done in 345.5 ms
+3194s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3195s [trellis:dbg] sparse.c2s                   done in 370.4 ms
+3195s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3195s [trellis:dbg] sparse.c2s                   done in 342.1 ms
+3195s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3196s [trellis:dbg] sparse.c2s                   done in 376.0 ms
+3196s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3196s [trellis:dbg] sparse.c2s                   done in 344.0 ms
+3196s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3196s [trellis:dbg] sparse.c2s                   done in 357.2 ms
+3197s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3197s [trellis:dbg] sparse.c2s                   done in 364.7 ms
+3197s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3197s [trellis:dbg] sparse.c2s                   done in 353.0 ms
+3197s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3198s [trellis:dbg] sparse.c2s                   done in 338.9 ms
+3198s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3198s [trellis:dbg] sparse.c2s                   done in 345.5 ms
+3198s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3198s [trellis:dbg] sparse.c2s                   done in 352.4 ms
+3199s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3199s [trellis:dbg] sparse.c2s                   done in 369.5 ms
+3199s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3199s [trellis:dbg] sparse.c2s                   done in 347.0 ms
+3199s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3200s [trellis:dbg] sparse.c2s                   done in 343.3 ms
+3200s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3200s [trellis:dbg] sparse.c2s                   done in 357.6 ms
+3200s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3200s [trellis:dbg] sparse.c2s                   done in 335.0 ms
+3201s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3201s [trellis:dbg] sparse.c2s                   done in 352.1 ms
+3201s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3201s [trellis:dbg] sparse.c2s                   done in 339.8 ms
+3201s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3202s [trellis:dbg] sparse.c2s                   done in 353.3 ms
+3202s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3202s [trellis:dbg] sparse.c2s                   done in 368.0 ms
+3202s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3202s [trellis:dbg] sparse.c2s                   done in 333.8 ms
+3203s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3203s [trellis:dbg] sparse.c2s                   done in 344.5 ms
+3203s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3203s [trellis:dbg] sparse.c2s                   done in 362.3 ms
+3203s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3204s [trellis:dbg] sparse.c2s                   done in 342.0 ms
+3204s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3204s [trellis:dbg] sparse.c2s                   done in 362.8 ms
+3204s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3205s [trellis:dbg] sparse.c2s                   done in 350.7 ms
+3205s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3205s [trellis:dbg] sparse.c2s                   done in 347.9 ms
+3205s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3205s [trellis:dbg] sparse.c2s                   done in 367.0 ms
+3205s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+3205s [trellis:dbg] sparse.c2s                   done in 121.8 ms
+3206s [trellis:dbg] shape_decode                 -> CPU, 3 nodes ...
+3206s [trellis:dbg] shape_decode                 done in 233.4 ms
+3206s [trellis:dbg] shape_decode                 -> CPU, 3 nodes ...
+3206s [trellis:dbg] shape_decode                 done in 262.3 ms
+3206s [trellis:dbg] shape_decode                 -> CPU, 3 nodes ...
+3207s [trellis:dbg] shape_decode                 done in 100.6 ms
+3207s       decoded voxels @res512 = 2384337
+3207s       mesh V=2384337 F=4786428
+3209s       filled 3473 small holes -> V=2387810 F=4807522
+3209s [6/7] texture SLAT flow + PBR decode
+3209s [trellis:dbg] tex_flow_512.gguf: 1 small-K quantized tensor(s) -> F16
+3209s [trellis:dbg] extra-bufts: skipped on the CPU backend
+3209s [trellis:dbg] extra-bufts: dev=1 reg=0 proc=0 repack=(none)
+3209s [trellis:dbg] phase: streaming weights...
+3210s [trellis:dbg] load tex_flow_512.gguf            960.8 ms
+3210s [trellis:dbg] dit.build_graph                     0.8 ms
+3210s [trellis:dbg] dit.graph                    4303 nodes
+3210s [trellis:dbg] dit.alloc_graph                     1.1 ms
+3210s       [flow] [....................]  0/6    0.0s  starting    
+3210s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+3220s [trellis:dbg] dit.forward                  still running, 10s
+3230s [trellis:dbg] dit.forward                  still running, 20s
+3240s [trellis:dbg] dit.forward                  still running, 30s
+3250s [trellis:dbg] dit.forward                  still running, 40s
+3260s [trellis:dbg] dit.forward                  still running, 50s
+3270s [trellis:dbg] dit.forward                  still running, 60s
+3280s [trellis:dbg] dit.forward                  still running, 70s
+3290s [trellis:dbg] dit.forward                  still running, 80s
+3300s [trellis:dbg] dit.forward                  still running, 90s
+3310s [trellis:dbg] dit.forward                  still running, 100s
+3320s [trellis:dbg] dit.forward                  still running, 110s
+3330s [trellis:dbg] dit.forward                  still running, 120s
+3340s [trellis:dbg] dit.forward                  still running, 130s
+3350s [trellis:dbg] dit.forward                  still running, 140s
+3360s [trellis:dbg] dit.forward                  still running, 150s
+3370s [trellis:dbg] dit.forward                  still running, 160s
+3380s [trellis:dbg] dit.forward                  still running, 170s
+3390s [trellis:dbg] dit.forward                  still running, 180s
+3400s [trellis:dbg] dit.forward                  still running, 190s
+3410s [trellis:dbg] dit.forward                  still running, 200s
+3418s [trellis:dbg] dit.forward                  done in 207190.8 ms
+3418s [trellis:dbg] dit.readback                        0.2 ms
+3418s       [dit-fwd  0] t=1000.000 mean=0.0153 std=1.2278 min=-5.699 max=5.166 nan/inf=0  out=0x7fdafa6bc040 buf=CPU
+3418s       [flow] [###.................]  1/6  207.2s  ~1036s left 
+3418s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+3428s [trellis:dbg] dit.forward                  still running, 10s
+3438s [trellis:dbg] dit.forward                  still running, 20s
+3448s [trellis:dbg] dit.forward                  still running, 30s
+3458s [trellis:dbg] dit.forward                  still running, 40s
+3468s [trellis:dbg] dit.forward                  still running, 50s
+3478s [trellis:dbg] dit.forward                  still running, 60s
+3488s [trellis:dbg] dit.forward                  still running, 70s
+3498s [trellis:dbg] dit.forward                  still running, 80s
+3508s [trellis:dbg] dit.forward                  still running, 90s
+3518s [trellis:dbg] dit.forward                  still running, 100s
+3528s [trellis:dbg] dit.forward                  still running, 110s
+3538s [trellis:dbg] dit.forward                  still running, 120s
+3548s [trellis:dbg] dit.forward                  still running, 130s
+3558s [trellis:dbg] dit.forward                  still running, 140s
+3568s [trellis:dbg] dit.forward                  still running, 150s
+3578s [trellis:dbg] dit.forward                  still running, 160s
+3588s [trellis:dbg] dit.forward                  still running, 170s
+3598s [trellis:dbg] dit.forward                  still running, 180s
+3608s [trellis:dbg] dit.forward                  still running, 190s
+3618s [trellis:dbg] dit.forward                  still running, 200s
+3624s [trellis:dbg] dit.forward                  done in 206525.5 ms
+3624s [trellis:dbg] dit.readback                        0.2 ms
+3624s       [dit-fwd  1] t=937.500 mean=0.0112 std=1.2887 min=-6.019 max=5.533 nan/inf=0  out=0x7fdafa6bc040 buf=CPU
+3624s       [flow] [######..............]  2/6  413.7s  ~827s left  
+3624s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+3634s [trellis:dbg] dit.forward                  still running, 10s
+3644s [trellis:dbg] dit.forward                  still running, 20s
+3654s [trellis:dbg] dit.forward                  still running, 30s
+3664s [trellis:dbg] dit.forward                  still running, 40s
+3674s [trellis:dbg] dit.forward                  still running, 50s
+3684s [trellis:dbg] dit.forward                  still running, 60s
+3694s [trellis:dbg] dit.forward                  still running, 70s
+3704s [trellis:dbg] dit.forward                  still running, 80s
+3714s [trellis:dbg] dit.forward                  still running, 90s
+3724s [trellis:dbg] dit.forward                  still running, 100s
+3734s [trellis:dbg] dit.forward                  still running, 110s
+3744s [trellis:dbg] dit.forward                  still running, 120s
+3754s [trellis:dbg] dit.forward                  still running, 130s
+3764s [trellis:dbg] dit.forward                  still running, 140s
+3774s [trellis:dbg] dit.forward                  still running, 150s
+3784s [trellis:dbg] dit.forward                  still running, 160s
+3794s [trellis:dbg] dit.forward                  still running, 170s
+3804s [trellis:dbg] dit.forward                  still running, 180s
+3814s [trellis:dbg] dit.forward                  still running, 190s
+3824s [trellis:dbg] dit.forward                  still running, 200s
+3831s [trellis:dbg] dit.forward                  done in 207284.5 ms
+3831s [trellis:dbg] dit.readback                        0.2 ms
+3831s       [dit-fwd  2] t=857.143 mean=0.0094 std=1.2914 min=-6.007 max=5.491 nan/inf=0  out=0x7fdafa6bc040 buf=CPU
+3831s       [flow] [##########..........]  3/6  621.0s  ~621s left  
+3831s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+3841s [trellis:dbg] dit.forward                  still running, 10s
+3851s [trellis:dbg] dit.forward                  still running, 20s
+3861s [trellis:dbg] dit.forward                  still running, 30s
+3871s [trellis:dbg] dit.forward                  still running, 40s
+3881s [trellis:dbg] dit.forward                  still running, 50s
+3891s [trellis:dbg] dit.forward                  still running, 60s
+3901s [trellis:dbg] dit.forward                  still running, 70s
+3911s [trellis:dbg] dit.forward                  still running, 80s
+3921s [trellis:dbg] dit.forward                  still running, 90s
+3931s [trellis:dbg] dit.forward                  still running, 100s
+3941s [trellis:dbg] dit.forward                  still running, 110s
+3951s [trellis:dbg] dit.forward                  still running, 120s
+3961s [trellis:dbg] dit.forward                  still running, 130s
+3971s [trellis:dbg] dit.forward                  still running, 140s
+3981s [trellis:dbg] dit.forward                  still running, 150s
+3991s [trellis:dbg] dit.forward                  still running, 160s
+4001s [trellis:dbg] dit.forward                  still running, 170s
+4011s [trellis:dbg] dit.forward                  still running, 180s
+4021s [trellis:dbg] dit.forward                  still running, 190s
+4031s [trellis:dbg] dit.forward                  still running, 200s
+4039s [trellis:dbg] dit.forward                  done in 207065.2 ms
+4039s [trellis:dbg] dit.readback                        0.2 ms
+4039s       [dit-fwd  3] t=750.000 mean=0.0069 std=1.2820 min=-5.964 max=5.440 nan/inf=0  out=0x7fdafa6bc040 buf=CPU
+4039s       [flow] [#############.......]  4/6  828.1s  ~414s left  
+4039s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+4049s [trellis:dbg] dit.forward                  still running, 10s
+4059s [trellis:dbg] dit.forward                  still running, 20s
+4069s [trellis:dbg] dit.forward                  still running, 30s
+4079s [trellis:dbg] dit.forward                  still running, 40s
+4089s [trellis:dbg] dit.forward                  still running, 50s
+4099s [trellis:dbg] dit.forward                  still running, 60s
+4109s [trellis:dbg] dit.forward                  still running, 70s
+4119s [trellis:dbg] dit.forward                  still running, 80s
+4129s [trellis:dbg] dit.forward                  still running, 90s
+4139s [trellis:dbg] dit.forward                  still running, 100s
+4149s [trellis:dbg] dit.forward                  still running, 110s
+4159s [trellis:dbg] dit.forward                  still running, 120s
+4169s [trellis:dbg] dit.forward                  still running, 130s
+4179s [trellis:dbg] dit.forward                  still running, 140s
+4189s [trellis:dbg] dit.forward                  still running, 150s
+4199s [trellis:dbg] dit.forward                  still running, 160s
+4209s [trellis:dbg] dit.forward                  still running, 170s
+4219s [trellis:dbg] dit.forward                  still running, 180s
+4229s [trellis:dbg] dit.forward                  still running, 190s
+4239s [trellis:dbg] dit.forward                  still running, 200s
+4246s [trellis:dbg] dit.forward                  done in 207166.6 ms
+4246s [trellis:dbg] dit.readback                        0.2 ms
+4246s       [dit-fwd  4] t=600.000 mean=0.0062 std=1.2627 min=-6.082 max=5.356 nan/inf=0  out=0x7fdafa6bc040 buf=CPU
+4246s       [flow] [################....]  5/6  1035.2s  ~207s left  
+4246s [trellis:dbg] dit.forward                  -> CPU, 4303 nodes ...
+4256s [trellis:dbg] dit.forward                  still running, 10s
+4266s [trellis:dbg] dit.forward                  still running, 20s
+4276s [trellis:dbg] dit.forward                  still running, 30s
+4286s [trellis:dbg] dit.forward                  still running, 40s
+4296s [trellis:dbg] dit.forward                  still running, 50s
+4306s [trellis:dbg] dit.forward                  still running, 60s
+4316s [trellis:dbg] dit.forward                  still running, 70s
+4326s [trellis:dbg] dit.forward                  still running, 80s
+4336s [trellis:dbg] dit.forward                  still running, 90s
+4346s [trellis:dbg] dit.forward                  still running, 100s
+4356s [trellis:dbg] dit.forward                  still running, 110s
+4366s [trellis:dbg] dit.forward                  still running, 120s
+4376s [trellis:dbg] dit.forward                  still running, 130s
+4386s [trellis:dbg] dit.forward                  still running, 140s
+4396s [trellis:dbg] dit.forward                  still running, 150s
+4406s [trellis:dbg] dit.forward                  still running, 160s
+4416s [trellis:dbg] dit.forward                  still running, 170s
+4426s [trellis:dbg] dit.forward                  still running, 180s
+4436s [trellis:dbg] dit.forward                  still running, 190s
+4446s [trellis:dbg] dit.forward                  still running, 200s
+4453s [trellis:dbg] dit.forward                  done in 206961.8 ms
+4453s [trellis:dbg] dit.readback                        0.2 ms
+4453s       [dit-fwd  5] t=375.000 mean=0.0060 std=1.2232 min=-6.130 max=5.398 nan/inf=0  out=0x7fdafa6bc040 buf=CPU
+4453s       [flow] [####################]  6/6  1242.2s  ~0s left    
+4453s       [flow] 6 steps, 6 forwards, 1242.2s
+4453s [trellis:dbg] tex_dec.gguf: 2 small-K quantized tensor(s) -> F16
+4453s [trellis:dbg] extra-bufts: skipped on the CPU backend
+4453s [trellis:dbg] extra-bufts: dev=1 reg=0 proc=0 repack=(none)
+4453s [trellis:dbg] phase: streaming weights...
+4454s [trellis:dbg] load tex_dec.gguf                 744.7 ms
+4454s [trellis:dbg] shape_decode                 -> CPU, 2 nodes ...
+4454s [trellis:dbg] shape_decode                 done in 14.8 ms
+4454s [trellis:dbg] shape_decode                 -> CPU, 812 nodes ...
+4463s [trellis:dbg] shape_decode                 done in 9667.8 ms
+4463s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4463s [trellis:dbg] sparse.c2s                   done in 9.5 ms
+4463s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4471s [trellis:dbg] sparse.c2s                   done in 7219.3 ms
+4471s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4473s [trellis:dbg] sparse.c2s                   done in 2482.4 ms
+4473s [trellis:dbg] shape_decode                 -> CPU, 3248 nodes ...
+4483s [trellis:dbg] shape_decode                 still running, 10s
+4493s [trellis:dbg] shape_decode                 still running, 20s
+4503s [trellis:dbg] shape_decode                 still running, 30s
+4513s [trellis:dbg] shape_decode                 still running, 40s
+4523s [trellis:dbg] shape_decode                 still running, 50s
+4525s [trellis:dbg] shape_decode                 done in 51718.8 ms
+4525s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4525s [trellis:dbg] sparse.c2s                   done in 16.4 ms
+4525s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4534s [trellis:dbg] sparse.c2s                   done in 9335.8 ms
+4535s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4537s [trellis:dbg] sparse.c2s                   done in 2212.4 ms
+4537s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4539s [trellis:dbg] sparse.c2s                   done in 1685.4 ms
+4539s [trellis:dbg] shape_decode                 -> CPU, 1624 nodes ...
+4549s [trellis:dbg] shape_decode                 still running, 10s
+4559s [trellis:dbg] shape_decode                 still running, 20s
+4569s [trellis:dbg] shape_decode                 still running, 30s
+4579s [trellis:dbg] shape_decode                 still running, 40s
+4580s [trellis:dbg] shape_decode                 done in 41065.8 ms
+4581s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4581s [trellis:dbg] sparse.c2s                   done in 50.1 ms
+4581s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4581s [trellis:dbg] sparse.c2s                   done in 35.9 ms
+4581s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4589s [trellis:dbg] sparse.c2s                   done in 7694.2 ms
+4589s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4595s [trellis:dbg] sparse.c2s                   done in 5970.7 ms
+4595s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4596s [trellis:dbg] sparse.c2s                   done in 830.2 ms
+4596s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4597s [trellis:dbg] sparse.c2s                   done in 815.1 ms
+4597s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4598s [trellis:dbg] sparse.c2s                   done in 834.9 ms
+4598s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4599s [trellis:dbg] sparse.c2s                   done in 826.4 ms
+4599s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4600s [trellis:dbg] sparse.c2s                   done in 827.2 ms
+4600s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4601s [trellis:dbg] sparse.c2s                   done in 837.2 ms
+4601s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4602s [trellis:dbg] sparse.c2s                   done in 816.6 ms
+4602s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4603s [trellis:dbg] sparse.c2s                   done in 809.9 ms
+4603s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4603s [trellis:dbg] sparse.c2s                   done in 730.2 ms
+4604s [trellis:dbg] shape_decode                 -> CPU, 812 nodes ...
+4614s [trellis:dbg] shape_decode                 still running, 10s
+4624s [trellis:dbg] shape_decode                 still running, 20s
+4634s [trellis:dbg] shape_decode                 still running, 30s
+4642s [trellis:dbg] shape_decode                 done in 38045.2 ms
+4644s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4644s [trellis:dbg] sparse.c2s                   done in 48.7 ms
+4644s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4644s [trellis:dbg] sparse.c2s                   done in 50.3 ms
+4644s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4644s [trellis:dbg] sparse.c2s                   done in 49.3 ms
+4645s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4645s [trellis:dbg] sparse.c2s                   done in 52.2 ms
+4645s [trellis:dbg] sparse.c2s                   -> CPU, 4 nodes ...
+4645s [trellis:dbg] sparse.c2s                   done in 23.3 ms
+4645s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4648s [trellis:dbg] sparse.c2s                   done in 2684.4 ms
+4648s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4651s [trellis:dbg] sparse.c2s                   done in 2650.3 ms
+4651s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4653s [trellis:dbg] sparse.c2s                   done in 2710.5 ms
+4654s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4656s [trellis:dbg] sparse.c2s                   done in 2664.3 ms
+4656s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4659s [trellis:dbg] sparse.c2s                   done in 2671.0 ms
+4659s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4662s [trellis:dbg] sparse.c2s                   done in 2667.8 ms
+4662s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4665s [trellis:dbg] sparse.c2s                   done in 2643.8 ms
+4665s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4668s [trellis:dbg] sparse.c2s                   done in 2643.7 ms
+4668s [trellis:dbg] sparse.c2s                   -> CPU, 194 nodes ...
+4670s [trellis:dbg] sparse.c2s                   done in 2291.6 ms
+4670s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4671s [trellis:dbg] sparse.c2s                   done in 342.3 ms
+4671s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4671s [trellis:dbg] sparse.c2s                   done in 358.5 ms
+4671s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4672s [trellis:dbg] sparse.c2s                   done in 340.4 ms
+4672s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4672s [trellis:dbg] sparse.c2s                   done in 376.9 ms
+4672s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4672s [trellis:dbg] sparse.c2s                   done in 343.2 ms
+4672s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4673s [trellis:dbg] sparse.c2s                   done in 342.3 ms
+4673s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4673s [trellis:dbg] sparse.c2s                   done in 372.2 ms
+4673s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4674s [trellis:dbg] sparse.c2s                   done in 340.6 ms
+4674s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4674s [trellis:dbg] sparse.c2s                   done in 345.6 ms
+4674s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4674s [trellis:dbg] sparse.c2s                   done in 348.1 ms
+4674s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4675s [trellis:dbg] sparse.c2s                   done in 355.1 ms
+4675s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4675s [trellis:dbg] sparse.c2s                   done in 369.4 ms
+4675s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4676s [trellis:dbg] sparse.c2s                   done in 342.4 ms
+4676s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4676s [trellis:dbg] sparse.c2s                   done in 357.2 ms
+4676s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4676s [trellis:dbg] sparse.c2s                   done in 362.1 ms
+4676s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4677s [trellis:dbg] sparse.c2s                   done in 354.5 ms
+4677s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4677s [trellis:dbg] sparse.c2s                   done in 372.0 ms
+4677s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4678s [trellis:dbg] sparse.c2s                   done in 349.6 ms
+4678s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4678s [trellis:dbg] sparse.c2s                   done in 338.1 ms
+4678s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4678s [trellis:dbg] sparse.c2s                   done in 361.3 ms
+4678s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4679s [trellis:dbg] sparse.c2s                   done in 337.5 ms
+4679s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4679s [trellis:dbg] sparse.c2s                   done in 337.9 ms
+4679s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4680s [trellis:dbg] sparse.c2s                   done in 369.5 ms
+4680s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4680s [trellis:dbg] sparse.c2s                   done in 356.4 ms
+4680s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4680s [trellis:dbg] sparse.c2s                   done in 375.5 ms
+4680s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4681s [trellis:dbg] sparse.c2s                   done in 338.4 ms
+4681s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4681s [trellis:dbg] sparse.c2s                   done in 338.0 ms
+4681s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4682s [trellis:dbg] sparse.c2s                   done in 366.3 ms
+4682s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4682s [trellis:dbg] sparse.c2s                   done in 350.4 ms
+4682s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4682s [trellis:dbg] sparse.c2s                   done in 350.1 ms
+4682s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4683s [trellis:dbg] sparse.c2s                   done in 368.0 ms
+4683s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4683s [trellis:dbg] sparse.c2s                   done in 353.9 ms
+4683s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4684s [trellis:dbg] sparse.c2s                   done in 362.8 ms
+4684s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4684s [trellis:dbg] sparse.c2s                   done in 347.7 ms
+4684s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4684s [trellis:dbg] sparse.c2s                   done in 340.4 ms
+4684s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4685s [trellis:dbg] sparse.c2s                   done in 366.9 ms
+4685s [trellis:dbg] sparse.c2s                   -> CPU, 190 nodes ...
+4685s [trellis:dbg] sparse.c2s                   done in 117.5 ms
+4685s [trellis:dbg] shape_decode                 -> CPU, 3 nodes ...
+4685s [trellis:dbg] shape_decode                 done in 230.7 ms
+4686s [trellis:dbg] shape_decode                 -> CPU, 3 nodes ...
+4686s [trellis:dbg] shape_decode                 done in 245.6 ms
+4686s [trellis:dbg] shape_decode                 -> CPU, 3 nodes ...
+4686s [trellis:dbg] shape_decode                 done in 88.6 ms
+4686s       PBR voxels=2384337 @res512
+4686s [7/7] write out/pumpkin.glb
+4689s   weld: V 2387810->2384847 (2963 near-duplicates merged, eps=0.00024)
+4690s   [fill-holes-stream] directed F=4807522 boundary=63989 (single edge map)
+4692s   [fill-holes-stream] undirected F=4807539 boundary=63964 (single edge map)
+4692s   fill_holes: 4681 boundary loops filled (+19583 faces)
+4692s   [bvh-mem] F=4827105 nodes=3362753 build-working~0.17 GiB
+4708s   remesh_dc: 5122863 active voxels -> V=4408359 F=8923104 (eps=0.001965, project_back=0.00)
+4716s     [clean] faces=8923104, flipped 0 for consistent winding
+4719s   remesh postproc: dropped 701 floater comps -> V=4320207 F=8747836
+4719s   QEM simplify: F=8747836 -> target 120000 faces
+               total        used        free      shared  buff/cache   available
+Mem:           15982        2841        5116          49        8417       13140
+Swap:           3071           0        3071
