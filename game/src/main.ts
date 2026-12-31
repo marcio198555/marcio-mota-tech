@@ -46,6 +46,7 @@ import { Native } from './native';
 import { STUFFS } from './stuffs'; // 5.0
 import { news as newSet, setTheme, worn as wornSet } from './sets';
 import { closeShow, openShow } from './show';
+import { stepOf } from './difficulty';
 import { clearing } from './fans';
 import type { SetLook } from './sets'; // 5.0: collections
 import { ARRIVE_MS, UI, fitWords } from './ui';
@@ -506,6 +507,9 @@ class Game {
         this.screenFx();
       },
       home: () => this.showHome(),
+      keep: () => {
+        if (this.play) this.keep(this.play);
+      },
       pause: () => this.adBreak({ kind: 'fan', n: FAN_PAGES.indexOf(this.play?.fan?.kind ?? 'hub'), day: 0 }),
       video: () => (this.native.rewardedReady('heart') ? () => this.ad(() => this.native.rewarded('heart')) : null),
       hero: () => heroOf(this.store.data),
@@ -1535,6 +1539,7 @@ class Game {
   }
 
   private change(patch: Partial<Settings>): void {
+    if (patch.guide !== undefined) this.view.guide = patch.guide; // 5.0
     Object.assign(this.store.data.settings, patch);
     this.store.save();
     this.applySettings();
@@ -1818,6 +1823,7 @@ class Game {
     // (second round) the very first board of a new player has the name of the game, not « Picture 1 » (« Level 1 » came after it: odd)
     this.ui.setHud(kind === 'picture' ? (firstEver ? t('pic.hud.first') : t('pic.hud', { n })) : kind === 'level' ? t('home.level', { n }) : t('home.daily'), kind === 'level' ? level.difficulty : kind === 'daily' && level.arrows.length >= 30 ? 'hard' : null, kind === 'level' && n === 1 && !flow && brandNew(this.store.data, true)); // 2.1: the daily board says so too
     this.ui.endless = board.zen; // 3.0: no hearts are lost
+    this.view.guide = this.store.data.settings.guide !== false && this.store.data.settings.hard !== 3; // 5.0
     // (second round) the first two times a level has flames beside its name, a line says what they mean
     const told = this.store.data.seen;
     if (kind === 'level' && (level.difficulty === 'hard' || level.difficulty === 'expert') && (told.flames ?? 0) < 2 && !friendly) {
@@ -1936,7 +1942,8 @@ class Game {
     this.screenFx();
     this.focus(true);
     this.ui.setHud(run.title, null);
-    this.ui.endless = this.store.data.settings.zen && run.kind === 'free';
+    this.ui.endless = this.store.data.settings.zen && (run.kind === 'free' || run.kind === 'gold');
+    this.view.guide = this.store.data.settings.guide !== false && stepOf(this.store.data, run.kind) < 3;
     this.ui.setProgress(0);
     this.ui.setFresh(!kept);
     this.refreshHints();
@@ -1962,6 +1969,11 @@ class Game {
   }
 
   /** 5.0: an arrow of such a board has left: it is written down first, then it counts. */
+  /** 5.0: the difficulty step a board is played at (for the statistics). */
+  private stepNow(p: Play): number {
+    return p.fan ? stepOf(this.store.data, p.fan.kind) : (p.hard ?? 1);
+  }
+
   private fanExit(p: Play, id: number): void {
     p.gone.push(id);
     this.fans.exit(p, id);
@@ -1980,7 +1992,7 @@ class Game {
     this.store.data.ads.since++;
     const stars = Math.max(1, 3 - p.mistakes);
     this.trace(`won ${p.key}`);
-    emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars, mistakes: p.mistakes, ms: Date.now() - p.start, first: false, live: false });
+    emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars, mistakes: p.mistakes, ms: Date.now() - p.start, first: false, live: false, step: this.stepNow(p) });
     this.fans.won(p, quiet);
   }
 
@@ -2272,7 +2284,7 @@ class Game {
       if (chain >= 5 && chain % 5 === 0 && !last) this.view.wave(a.cells[0] % p.level.w, Math.floor(a.cells[0] / p.level.w)); // 5.0
       if (p.rush) this.rushScore(p); // 2.0.1 DYNAMIC:
       if (p.fan) this.fanExit(p, id); // 5.0
-      emit({ type: 'exit', combo: p.combo, kind: p.kind });
+      emit({ type: 'exit', combo: p.combo, kind: p.kind, step: this.stepNow(p) });
       this.afterExit(p, a, res); // 2.0 PLAY
       if (!p.fan) this.ui.setProgress(1 - p.board.remaining / p.total);
       this.ui.setSkip(false); // 3.0
@@ -2298,7 +2310,7 @@ class Game {
       return;
     }
     p.mistakes++;
-    if ((!this.store.data.settings.zen || (p.fan && p.fan.kind !== 'free')) && !p.rush) p.hearts--; // 2.0.1 DYNAMIC: (5.0: a tower without hearts would be none)
+    if ((!this.store.data.settings.zen || (p.fan && p.fan.kind !== 'free' && p.fan.kind !== 'gold')) && !p.rush) p.hearts--; // 2.0.1 DYNAMIC: (5.0: a tower without hearts would be none)
     p.combo = 0;
     this.ui.setFresh(false); // 3.0
     this.keep(p); // 2.1
@@ -2314,7 +2326,7 @@ class Game {
       } else this.sfx.bump();
     }
     this.native.haptic('bump');
-    emit({ type: 'mistake', kind: p.kind });
+    emit({ type: 'mistake', kind: p.kind, step: this.stepNow(p) });
     this.ui.note(null); // 2.0: journey
     if (p.rush) {
       this.rushMistake(p); // 2.0.1 DYNAMIC: −3 s, no hearts, no tips
@@ -2425,6 +2437,7 @@ class Game {
       first: firstWin,
       live: p.live,
       friend: !!p.friend, // 2.1
+      step: this.stepNow(p),
     });
     if (!quiet) {
       this.view.celebrate();

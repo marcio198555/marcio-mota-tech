@@ -92,6 +92,8 @@ export interface FanHost {
   /** A page of these four is on the screen: the land behind it, no board. */
   page(): void;
   home(): void;
+  /** The board as it stands is kept (to go on with it later). */
+  keep(): void;
   /** Where an ad may come. */
   pause(): Promise<void>;
   /** Hearts for a video (null: there is none now). */
@@ -113,6 +115,8 @@ const grouped = (n: number): string => n.toLocaleString(document.documentElement
 const SMALL = 17;
 /** Size of a cell when one looks from near. */
 const NEAR = 27;
+/** How often an arrow may be taken back on a gold board, by step. */
+const UNDOS = [99, 99, 3, 0];
 const MARKS = [50, 100, 200, 400, 700, 1000, 1500, 2000, 3000, 5000, 7500, 10000];
 /** One line under the four steps: what they change. */
 const about = (s: Step): string => t('fan.about.' + s);
@@ -129,7 +133,9 @@ export class FanMode {
   private map: HTMLCanvasElement | null = null;
   private climbing: HTMLElement | null = null;
 
-  constructor(private readonly h: FanHost) {}
+  constructor(private readonly h: FanHost) {
+    h.ui.onUndo = () => h.click(() => this.undo());
+  }
 
   private get save(): FanSave {
     return this.h.store.data.fan;
@@ -462,9 +468,35 @@ export class FanMode {
     } else if (f.kind === 'clean') title = grouped(f.before + p.gone.length);
     else if (f.kind === 'free') tag = grouped(p.board.remaining);
     ui.setTag(title, tag, 'fan-tag ' + cls);
+    ui.setUndo(f.kind === 'gold' && UNDOS[stepOf(this.h.store.data, 'gold')] > 0 ? this.undos(f) : null, p.gone.length > 0 && !p.done);
     if (f.ms) ui.setProgress(f.left / f.ms);
     else if (f.gold < 0) ui.setProgress(1 - p.board.remaining / p.total);
     else ui.setProgress(Math.min(1, (f.par - 1 - f.need.size) / Math.max(1, f.par - 1)));
+  }
+
+  /** Takes the last arrow back (gold riddles). A board where this was done gives two stars at most. */
+  undo(): void {
+    const p = this.h.current();
+    const f = p?.fan;
+    if (!p || !f || f.kind !== 'gold' || p.done || p.over || !p.gone.length || this.undos(f) <= 0) return;
+    const id = p.gone.pop() as number;
+    const a = p.level.arrows.find((x) => x.id === id);
+    if (!a) return;
+    p.board.restore(a);
+    (this.save.gold.undid ??= {})[f.key] = (this.save.gold.undid?.[f.key] ?? 0) + 1;
+    f.need = new Set(p.board.mustLeaveFirst(f.gold));
+    f.spare = Math.max(0, p.gone.length - (f.par - 1 - f.need.size));
+    this.h.view.restore(id);
+    this.h.sfx.click();
+    this.h.keep();
+    this.h.store.save();
+    this.hud(p);
+    if (this.map) this.drawMap();
+  }
+
+  private undos(f: FanRun): number {
+    const all = UNDOS[stepOf(this.h.store.data, 'gold')];
+    return all >= 99 ? 99 : Math.max(0, all - (this.save.gold.undid?.[f.key] ?? 0));
   }
 
   /** An arrow has left (it is already among those that are gone). */
@@ -604,6 +636,7 @@ export class FanMode {
 
   /** The board is no longer one of these. */
   leave(): void {
+    this.h.ui.setUndo(null);
     this.stop();
     this.showMap(null);
     this.h.tint(false);
@@ -733,7 +766,9 @@ export class FanMode {
     }
     if (f.kind === 'gold') {
       const taps = p.gone.length;
-      const stars = Math.max(1, goldStars(taps, f.par) - (p.mistakes > 1 ? 1 : 0));
+      const undone = (S.gold.undid?.[f.key] ?? 0) > 0;
+      const stars = Math.min(undone ? 2 : 3, Math.max(1, goldStars(taps, f.par) - (p.mistakes > 1 ? 1 : 0)));
+      if (S.gold.undid) delete S.gold.undid[f.key];
       S.gold.stars[String(f.n)] = Math.max(S.gold.stars[String(f.n)] ?? 0, stars);
       if (f.n >= S.gold.at) S.gold.at = f.n + 1;
       this.h.store.save();
@@ -746,7 +781,7 @@ export class FanMode {
       this.h.ui.modal({
         title: f.spare ? t('fan.gold.free') : t('fan.gold.exact'),
         stars,
-        lines: [t('fan.taps', { n: taps }), ...(f.spare ? [t('fan.gold.more', { n: f.spare })] : [])],
+        lines: [t('fan.taps', { n: taps }), ...(f.spare ? [t('fan.gold.more', { n: f.spare })] : []), ...(undone ? [t('fan.undone')] : [])],
         actions,
         onDismiss: () => this.open('gold'),
       });
@@ -935,6 +970,7 @@ export class FanMode {
   /** The button « again ». */
   again(p: FanPlay): void {
     const f = p.fan as FanRun;
+    if (f.kind === 'gold' && this.save.gold.undid) delete this.save.gold.undid[f.key];
     if (f.kind === 'free') this.playFree();
     else if (f.kind === 'gold') this.playGold(f.n);
     else if (f.kind === 'clean') this.playClean();

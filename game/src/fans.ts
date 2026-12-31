@@ -246,7 +246,8 @@ export interface FanSave {
     done: Record<string, number>;
   };
   /** Stars by number, the riddle that comes next. */
-  gold: { at: number; stars: Record<string, number> };
+  /** `undid`: how often an arrow was taken back on a board that is under way (by its key). */
+  gold: { at: number; stars: Record<string, number>; undid?: Record<string, number> };
   /** Best run in arrows; the run that is under way (seed 0: none), and the best one before it. */
   clean: { best: number; seed: number; i: number; arrows: number; from: number };
   /** Floors done, highest floor ever, hearts, how often this block was begun; `saved`: the hearts of this block were given back once. */

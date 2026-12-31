@@ -10,7 +10,7 @@ import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
 import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
-import { dprUpTo, goLite } from './lite'; // 2.1
+import { dprUpTo, goLite, lite } from './lite'; // 2.1
 import { calm } from './motion';
 import { TINTS, drawBomb, drawHand, drawKey, drawNote, drawPadlock, drawQuestion, loadMarks } from './play-draw'; // 2.0 PLAY; 2.1: drawHand; 3.0: drawNote
 import { NEAR_PX, UNSURE_PX, chooseTap } from './taps'; // 2.0.1 DYNAMIC: fair taps
@@ -179,6 +179,8 @@ interface Spark {
 
 /** 2.0.1 DYNAMIC: no more than this many particles at a time. */
 const MAX_SPARKS = 40;
+/** So long nothing has moved before the mark to a free arrow comes. */
+const GUIDE_MS = 2200;
 /** 2.0.1 DYNAMIC: Blitz, next board sliding in; screen shake of a blast; glow of a doubtful tap; glow of an opened padlock. */
 const SLIDE_MS = 300;
 /** 3.0: it listens a little earlier: by the time the finger is up again, the board is in its place. */
@@ -360,6 +362,9 @@ export class BoardView {
   private plateCell = 0;
   private plateTheme: Theme | null = null;
   private platePad = 0;
+  /** 5.0: pixels of the slab's picture for one of the page: more than the screen's on a board that is looked at from near. */
+  private plateK = 1;
+  private spare: { img: HTMLCanvasElement; k: number } | null = null;
   private raf = 0;
   private dirty = true;
   private interactive = true;
@@ -409,6 +414,7 @@ export class BoardView {
     // 3.0.1: the phone had taken the memory of a canvas away: all of it again, the kept plate too
     const empty = () => {
       this.plateImg = null;
+      this.spare = null;
       this.stillSign = '';
       this.clay?.again();
       this.invalidate();
@@ -475,7 +481,7 @@ export class BoardView {
     this.leaving = null;
     if (opt.slide && !calm() && old && this.level && !this.paint) {
       const z = this.zoom;
-      this.leaving = { img: old, x: this.sx(0) - this.platePad * z, y: this.sy(0) - this.platePad * z, w: (old.width / this.dpr) * z, h: (old.height / this.dpr) * z };
+      this.leaving = { img: old, x: this.sx(0) - this.platePad * z, y: this.sy(0) - this.platePad * z, w: (old.width / this.plateK) * z, h: (old.height / this.plateK) * z };
       this.plateImg = null;
     }
     this.level = level;
@@ -624,6 +630,42 @@ export class BoardView {
     return ((py - this.cy - this.panY) / this.zoom + bh / 2) / this.cell;
   }
 
+  /** 5.0: a thrown board (pixels a millisecond), or one that springs back from beyond its edge. */
+  private fling: { vx: number; vy: number; t: number } | null = null;
+  private trail: { x: number; y: number; t: number }[] = [];
+  private lastBlank = { x: 0, y: 0, t: -1e9 };
+
+  /** How far the view can be moved from the middle, to each side. */
+  private bounds(): [number, number] {
+    const lvl = this.level as Level;
+    const availW = this.vw - 2 * this.pad - 2 * this.insetSide;
+    const availH = this.vh - this.insetTop - this.insetBottom - 2 * this.pad;
+    return [Math.max(0, (this.cell * lvl.w * this.zoom - availW) / 2 + 24), Math.max(0, (this.cell * lvl.h * this.zoom - availH) / 2 + 24)];
+  }
+
+  /** One frame of a thrown board. */
+  private stepFling(now: number): void {
+    const f = this.fling as { vx: number; vy: number; t: number };
+    const dt = Math.min(48, Math.max(0, now - f.t));
+    f.t = now;
+    const [mx, my] = this.bounds();
+    const one = (pan: number, v: number, m: number): [number, number] => {
+      const over = pan > m ? pan - m : pan < -m ? pan + m : 0;
+      // beyond the edge it is slowed hard and pulled back, without bouncing off
+      v *= Math.exp(-dt / (over ? 45 : 300));
+      pan += v * dt;
+      if (over) pan -= over * (1 - Math.exp(-dt / 90));
+      return [pan, v];
+    };
+    [this.panX, f.vx] = one(this.panX, f.vx, mx);
+    [this.panY, f.vy] = one(this.panY, f.vy, my);
+    if (Math.abs(f.vx) < 0.015 && Math.abs(f.vy) < 0.015 && Math.abs(this.panX) <= mx + 0.6 && Math.abs(this.panY) <= my + 0.6) {
+      this.fling = null;
+      this.clampPan();
+      this.stillSign = ''; // (the slab is painted sharp again)
+    }
+  }
+
   private clampPan(): void {
     if (!this.level) return;
     if (this.zoom <= 1.001) {
@@ -632,10 +674,7 @@ export class BoardView {
       this.panY = 0;
       return;
     }
-    const availW = this.vw - 2 * this.pad - 2 * this.insetSide; // 2.0.1 DYNAMIC: side inset
-    const availH = this.vh - this.insetTop - this.insetBottom - 2 * this.pad;
-    const maxX = Math.max(0, (this.cell * this.level.w * this.zoom - availW) / 2 + 24);
-    const maxY = Math.max(0, (this.cell * this.level.h * this.zoom - availH) / 2 + 24);
+    const [maxX, maxY] = this.bounds();
     this.panX = Math.max(-maxX, Math.min(maxX, this.panX));
     this.panY = Math.max(-maxY, Math.min(maxY, this.panY));
   }
@@ -665,6 +704,7 @@ export class BoardView {
     if (!lvl) return;
     const z = size ? Math.max(1, Math.min(this.most(), size / this.cell)) : this.zoom;
     const at = { z: this.zoom, x: this.panX, y: this.panY };
+    this.fling = null;
     const before = this.zoomed;
     this.zoom = z;
     this.panX = -(x * this.cell - (this.cell * lvl.w) / 2) * z;
@@ -679,6 +719,77 @@ export class BoardView {
     this.invalidate();
   }
   private way: { t0: number; ms: number; from: { z: number; x: number; y: number }; to: { z: number; x: number; y: number } } | null = null;
+
+  /** 5.0: on a big board seen from near, a soft mark at the edge says where an arrow can still go. */
+  guide = false;
+  private guideAt = { sign: '', t: 0, id: -1 };
+
+  /** Returns true while the mark is coming. */
+  private freeMark(ctx: CanvasRenderingContext2D, board: Board, now: number): boolean {
+    if (!this.guide || !this.zoomed || !this.interactive || this.quick) return false;
+    const sign = `${board.remaining},${Math.round(this.panX / 8)},${Math.round(this.panY / 8)},${Math.round(this.zoom * 20)}`;
+    const g = this.guideAt;
+    if (g.sign !== sign) {
+      g.sign = sign;
+      g.t = now;
+      g.id = -1;
+      window.clearTimeout(this.guideTimer);
+      this.guideTimer = window.setTimeout(() => this.invalidate(), GUIDE_MS);
+    }
+    const age = now - g.t - GUIDE_MS;
+    if (age < -20 || this.pointers.size || this.fling || this.way) return false;
+    const [x0, y0, x1, y1] = this.seen();
+    if (g.id < 0) {
+      // the nearest free arrow that is out of sight; none while one can be seen
+      let best = Infinity;
+      for (const id of board.freeArrows()) {
+        const a = board.get(id);
+        if (!a) continue;
+        const x = this.midX(a);
+        const y = this.midY(a);
+        if (x > x0 && x < x1 && y > y0 && y < y1) {
+          g.id = -2;
+          return false;
+        }
+        const d = Math.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2);
+        if (d < best) {
+          best = d;
+          g.id = id;
+        }
+      }
+    }
+    const a = g.id >= 0 ? board.get(g.id) : null;
+    if (!a) return false;
+    const mx = this.cx;
+    const my = this.cy;
+    const dx = this.sx(this.midX(a)) - mx;
+    const dy = this.sy(this.midY(a)) - my;
+    const hw = this.vw / 2 - this.insetSide - 26;
+    const hh = (this.vh - this.insetTop - this.insetBottom) / 2 - 26;
+    const k = Math.min(1, hw / Math.max(1, Math.abs(dx)), hh / Math.max(1, Math.abs(dy)));
+    const u = Math.max(0, Math.min(1, age / 450));
+    const beat = calm() || age > 3600 ? 0 : Math.sin(age / 260) * 4;
+    ctx.save();
+    ctx.translate(mx + dx * k, my + dy * k);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.translate(beat, 0);
+    ctx.globalAlpha = 0.92 * u;
+    ctx.fillStyle = 'rgba(12,16,48,0.62)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFDD7A';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-4, -8);
+    ctx.lineTo(6, 0);
+    ctx.lineTo(-4, 8);
+    ctx.stroke();
+    ctx.restore();
+    return !calm() && age < 3600;
+  }
+  private guideTimer = 0;
 
   /** 5.0: another part of the board is seen. */
   onSeen: () => void = () => {};
@@ -703,6 +814,7 @@ export class BoardView {
 
   resetZoom(): void {
     this.way = null;
+    this.fling = null;
     this.zoom = 1;
     this.panX = 0;
     this.panY = 0;
@@ -765,6 +877,8 @@ export class BoardView {
     }
     const p = this.pos(e);
     this.way = null; // 5.0
+    this.fling = null;
+    this.trail = [{ x: p.x, y: p.y, t: now }];
     this.pointers.set(e.pointerId, p);
     if (this.pointers.size === 1) {
       this.tapStart = { x: p.x, y: p.y, t: performance.now(), id: e.pointerId };
@@ -796,9 +910,16 @@ export class BoardView {
         window.clearTimeout(this.peekTimer);
       }
       if (this.moved && this.zoomed) {
-        this.panX += p.x - prev.x;
-        this.panY += p.y - prev.y;
-        this.clampPan();
+        // it follows the finger; beyond the edge only a third of the way, like something on a spring
+        const [mx, my] = this.bounds();
+        const give = calm() ? 0 : 0.33;
+        const dx = p.x - prev.x;
+        const dy = p.y - prev.y;
+        this.panX += Math.abs(this.panX + dx) > mx && dx * this.panX > 0 ? dx * give : dx;
+        this.panY += Math.abs(this.panY + dy) > my && dy * this.panY > 0 ? dy * give : dy;
+        if (!give) this.clampPan();
+        this.trail.push({ x: p.x, y: p.y, t: performance.now() });
+        if (this.trail.length > 6) this.trail.shift();
         this.invalidate();
       }
     } else if (this.pointers.size === 2 && this.pinch) {
@@ -829,9 +950,42 @@ export class BoardView {
       const sure = !!ch.ask && !!this.asked && this.asked.id === ch.id && performance.now() - this.asked.t < ASK_MS;
       this.asked = ch.ask && !sure ? { id: ch.id, t: performance.now() } : null;
       if (ch.id >= 0) this.onTap(ch.id, sure ? -1 : ch.alt);
+      else this.blankTap(p.x, p.y);
+    }
+    if (this.moved && this.zoomed && !this.pointers.size) this.release();
+    else if (!this.pointers.size) {
+      this.stillSign = ''; // (the slab may be painted sharper now)
+      this.invalidate();
     }
     if (this.pointers.size < 2) this.pinch = null;
     if (this.pointers.size === 0) this.tapStart = null;
+  }
+
+  /** The finger leaves a board that it was moving: it goes on with the speed of the hand. */
+  private release(): void {
+    const last = this.trail[this.trail.length - 1];
+    const now = performance.now();
+    const from = this.trail.find((q) => now - q.t < 110);
+    let vx = 0;
+    let vy = 0;
+    if (!calm() && last && from && last !== from && now - last.t < 70) {
+      const dt = Math.max(16, last.t - from.t);
+      vx = Math.max(-4, Math.min(4, (last.x - from.x) / dt));
+      vy = Math.max(-4, Math.min(4, (last.y - from.y) / dt));
+    }
+    this.fling = { vx, vy, t: now };
+    this.invalidate();
+  }
+
+  /** Twice on an empty place of a big board: near to it, and twice again: the whole board. */
+  private blankTap(x: number, y: number): void {
+    const now = performance.now();
+    const twice = now - this.lastBlank.t < 320 && Math.hypot(x - this.lastBlank.x, y - this.lastBlank.y) < 40;
+    this.lastBlank = { x, y, t: twice ? -1e9 : now };
+    if (!twice || this.cell >= 24) return;
+    const lvl = this.level as Level;
+    if (this.cell * this.zoom < 22) this.glide(this.bx(x), this.by(y), 30, 420);
+    else this.glide(lvl.w / 2, lvl.h / 2, this.cell, 420);
   }
 
   private cancel(e: PointerEvent): void {
@@ -971,6 +1125,15 @@ export class BoardView {
   }
 
   /** The arrow is already gone from the board: play its flight out. 3.0: `note`: what it played rises beside the board. */
+  /** 5.0: an arrow that had left is on the board again (taken back). */
+  restore(id: number): void {
+    this.exits = this.exits.filter((e) => e.a.id !== id);
+    this.reveals.push({ id, t0: performance.now() });
+    this.hintId = -1;
+    this.stillSign = '';
+    this.invalidate();
+  }
+
   exit(a: Arrow, steps: number, note?: { color: string; pair: boolean }, last = false): void {
     const total = steps + a.cells.length + 2.5;
     const still = calm();
@@ -1867,20 +2030,49 @@ export class BoardView {
   };
 
   /** 2.1: the board lies on a slab that follows its outline, so the arrows read well on every scenery. 5.0: with a frame, made of the stuff of its world. */
+  /** Two paintings of the slab: the whole board at a glance, and a finer one for when one is near. Painting it
+   *  costs a hitch, so it is done only when the hand rests, and both are kept. */
+  private sharpness(lvl: Level): number {
+    if (this.zoom <= 1.4 || lite()) return this.dpr;
+    const w = (lvl.w + 2.3) * this.cell;
+    const h = (lvl.h + 2.3) * this.cell;
+    return Math.max(this.dpr, Math.min(this.dpr * 1.75, 4096 / w, 4096 / h, Math.sqrt(2.5e6 / (w * h))));
+  }
+
   private plate(): void {
     const lvl = this.level as Level;
     const ctx = this.ctx;
-    if (this.plateCell !== this.cell || this.plateTheme !== this.theme || !this.plateImg) {
+    const near = this.sharpness(lvl);
+    // (it is painted anew only when the hand lets go: during a pinch the old picture is stretched)
+    const resting = !this.pointers.size && !this.way && !this.fling;
+    const same = this.plateCell === this.cell && this.plateTheme === this.theme && this.plateImg !== null;
+    let paint = !same;
+    if (same && resting && Math.abs(near - this.plateK) > 0.01) {
+      const s = this.spare;
+      if (s && Math.abs(s.k - near) <= 0.01) {
+        this.spare = { img: this.plateImg as HTMLCanvasElement, k: this.plateK };
+        this.plateImg = s.img;
+        this.plateK = s.k;
+        this.stillSign = '';
+      } else paint = true;
+    }
+    if (paint) {
       this.plateCell = this.cell;
       this.plateTheme = this.theme;
-      const k = this.dpr;
+      const k = near;
+      this.stillSign = '';
+      // (the other painting stays; after a change of size or colour there is none worth keeping)
+      const reuse = same ? this.spare?.img : this.plateImg;
+      this.spare = same ? { img: this.plateImg as HTMLCanvasElement, k: this.plateK } : null;
+      this.plateK = near;
+      const img = reuse ?? document.createElement('canvas');
       const pad = this.cell * 1.15;
-      const img = this.plateImg ?? document.createElement('canvas');
       img.width = Math.ceil((lvl.w * this.cell + 2 * pad) * k);
       img.height = Math.ceil((lvl.h * this.cell + 2 * pad) * k);
       const g = img.getContext('2d');
       if (!g) return;
-      if (img !== this.plateImg) onLost2d(img, () => { // 3.0.1
+      if (!reuse) onLost2d(img, () => { // 3.0.1
+        if (this.spare?.img === img) this.spare = null;
         if (this.plateImg !== img) return;
         this.plateImg = null;
         this.stillSign = '';
@@ -2057,7 +2249,7 @@ export class BoardView {
       this.platePad = pad;
     }
     const z = this.zoom;
-    ctx.drawImage(this.plateImg, this.sx(0) - this.platePad * z, this.sy(0) - this.platePad * z, (this.plateImg.width / this.dpr) * z, (this.plateImg.height / this.dpr) * z);
+    if (this.plateImg) ctx.drawImage(this.plateImg, this.sx(0) - this.platePad * z, this.sy(0) - this.platePad * z, (this.plateImg.width / this.plateK) * z, (this.plateImg.height / this.plateK) * z);
   }
 
   /** Returns true while something is still moving. */
@@ -2097,6 +2289,7 @@ export class BoardView {
     const introOn = introAge < INTRO_SPREAD + INTRO_MS;
     let painting = false;
     if (this.unzoom) this.stepUnzoom(now);
+    if (this.fling) this.stepFling(now);
     if (this.way) {
       const g = this.way;
       const u = Math.min(1, (now - g.t0) / g.ms);
@@ -2106,7 +2299,10 @@ export class BoardView {
       const e = Math.abs(g.to.z - g.from.z) < 1e-6 ? k : (this.zoom - g.from.z) / (g.to.z - g.from.z);
       this.panX = g.from.x + (g.to.x - g.from.x) * e;
       this.panY = g.from.y + (g.to.y - g.from.y) * e;
-      if (u >= 1) this.way = null;
+      if (u >= 1) {
+        this.way = null;
+        this.stillSign = '';
+      }
     }
     // 2.1: once the board has arrived and stays in place, only what moves is drawn here (see drawStill).
     const place = `${this.vw},${this.vh},${this.cell},${this.zoom},${this.panX},${this.panY}`;
@@ -2415,11 +2611,14 @@ export class BoardView {
     ctx.globalAlpha = 1;
     if (this.paint && this.paint.over(ctx, now)) painting = true; // 2.1
     if (this.notes.length) this.freeNotes(ctx, now); // 3.0
+    const pointing = this.freeMark(ctx, board, now); // 5.0
 
     if (wasFlying && (!this.exits.length || (this.brisk && !board.remaining && this.exits.every((e) => e.rippled)))) this.onSettled();
     return (
       painting || // 2.1
       this.way !== null || // 5.0
+      this.fling !== null ||
+      pointing ||
       this.exits.length > 0 ||
       this.bumps.length > 0 ||
       this.ripples.length > 0 ||
