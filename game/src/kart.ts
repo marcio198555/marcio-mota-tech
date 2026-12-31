@@ -333,6 +333,22 @@ export function coinRows(road: Road, line: Float32Array, start: number, items: r
     }
     s += n * 1.9 + 11 + rnd() * 15;
   }
+  // a secret: where a wide lawn lets one cut a bend, three arrows wait out on the grass, on the inner side
+  const wide: number[] = [];
+  const w = spot();
+  for (let at = 0; at < road.L; at += 1) {
+    road.at(at, w);
+    if (Math.min(w.left, w.right) >= 5) wide.push(at);
+  }
+  if (wide.length) {
+    const mid = wide[wide.length >> 1];
+    const side = line[Math.floor(mid / road.ds) % road.n] < 0 ? -1 : 1;
+    for (let i = -1; i <= 1; i++) {
+      const at = road.wrap(mid + i * 2.2);
+      road.at(at, w);
+      out.push([at, side * (w.hw + 2.8)]);
+    }
+  }
   return out;
 }
 
