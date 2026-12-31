@@ -4,6 +4,16 @@
 
 /** An eye, drawn: white, iris with its rays, pupil, the light in it, lashes and two lids. `e`: place on it (1: its rim), `wide`: its width / height, `side`: which eye. */
 const GLSL_EYE = `
+/** A robot's eye: light on a screen of black glass. It blinks, looks aside and smiles. */
+vec3 screenOf(vec2 e, float wide, vec3 light, vec3 glass, inout vec4 m, inout vec4 m2, out float lit) {
+  float shut = uGaze.z, smile = uGaze.w, h = 0.68 * max(1.0 - shut, 0.1), px = max(fwidth(e.y), 0.004);
+  vec2 q = vec2((e.x - uGaze.x * 0.22) * wide, e.y - uGaze.y * 0.18);
+  float d = length(q / vec2(0.54 + 0.06 * shut, h)), under = length(vec2(q.x / 0.74, (q.y + h * (1.85 - 1.15 * smile)) / h)), aa = 1.5 * px / h;
+  lit = (1.0 - smoothstep(1.0 - aa, 1.0 + aa, d)) * smoothstep(1.0 - aa, 1.0 + aa, under);
+  m = vec4(0.3, 0.04, 0.08, 0.5);
+  m2 = vec4(0.0);
+  return glass + light * 0.22 * exp(-3.0 * max(d - 1.0, 0.0)) * (1.0 - lit) * (1.0 - shut);
+}
 vec3 eyeOf(vec2 e, float wide, float side, int line, inout vec4 m, inout vec4 m2, inout float glint) {
   vec3 iris = texelFetch(uClay, ivec2(0, line), 0).rgb, lid = texelFetch(uClay, ivec2(1, line), 0).rgb, lash = texelFetch(uClay, ivec2(2, line), 0).rgb, white = texelFetch(uClay, ivec2(3, line), 0).rgb;
   float r = length(e), px = max(fwidth(r), 0.004), x2 = min(e.x * e.x, 1.2);
@@ -75,7 +85,7 @@ vec3 mouthOf(vec2 t, float open, float teeth, int line, inout vec4 m, inout vec4
   c = mix(c, tg, 1.0 - smoothstep(0.93, 1.0, d));
   c = mix(c, vec3(0.86, 0.84, 0.8) * (0.7 + 0.3 * smoothstep(0.0, 0.14, s)), teeth * smoothstep(0.3, 0.5, open) * (1.0 - smoothstep(0.17 - px, 0.17 + px, s + 0.12 * u * u)) * smoothstep(0.62, 0.56, abs(u)));
   c *= 0.55 + 0.45 * smoothstep(0.0, 0.2, s);
-  float out_ = max(smoothstep(0.0, -px, s - 0.02), smoothstep(1.0, 1.0 + px, s + 0.02));
+  float out_ = max(max(smoothstep(0.0, -px, s - 0.02), smoothstep(1.0, 1.0 + px, s + 0.02)), 1.0 - smoothstep(0.02, 0.14, open)); // shut: one clean line, nothing of the inside
   c = mix(c, lip, out_);
   m = vec4(mix(0.32, 0.7, out_), 0.04, 0.1, 0.4 * (1.0 - out_));
   m2 = vec4(0.25, 0.1 * (1.0 - out_), 0.0, 0.0);
@@ -140,12 +150,12 @@ void main() {
     own = h.g;
   }`,
     )
-    .replace('vec4 m = uMat[mat], m2 = uMat2[mat];', 'vec4 m = uMat[min(mat, 4)], m2 = uMat2[min(mat, 4)];\n  vec3 skin = vec3(1.0);\n  if (mat == 5) {\n    skin = texture(uSkin, vUv).rgb;\n    vec2 k = texture(uMarks, vUv).rg;\n    hairy = uFur.x > 0.0 ? smoothstep(0.0, 0.25, vHair.y) : 0.0;\n    float wet = 1.0 - smoothstep(0.3, 0.55, k.x);\n    m = vec4(clamp(k.x, 0.3, 0.95), 0.036, 0.09, wet * 0.9 * (1.0 - hairy));\n    m2 = vec4(0.2, 0.0, 0.0, 0.0);\n  }\n  float glint = 0.0;\n  if (mat == 6) skin = eyeOf(vUv * 2.6 - 1.3, 1.0 + vPaint.y * 10.0, vPaint.z > 0.0 ? 1.0 : -1.0, vMat.y, m, m2, glint);\n  if (mat == 7) skin = mouthOf(vUv, uMouth.x, uLips[3].y, vMat.y, m, m2);')
+    .replace('vec4 m = uMat[mat], m2 = uMat2[mat];', 'vec4 m = uMat[min(mat, 4)], m2 = uMat2[min(mat, 4)];\n  vec3 skin = vec3(1.0);\n  if (mat == 5) {\n    skin = texture(uSkin, vUv).rgb;\n    vec2 k = texture(uMarks, vUv).rg;\n    hairy = uFur.x > 0.0 ? smoothstep(0.0, 0.25, vHair.y) : 0.0;\n    float wet = 1.0 - smoothstep(0.3, 0.55, k.x);\n    m = vec4(clamp(k.x, 0.3, 0.95), 0.036, 0.09, wet * 0.9 * (1.0 - hairy));\n    m2 = vec4(0.2, 0.0, 0.0, 0.0);\n  }\n  float glint = 0.0;\n  vec4 scrLit = vec4(0.0);\n  if (mat == 6 && abs(vPaint.z) > 0.07) {\n    scrLit.rgb = texelFetch(uClay, ivec2(3, vMat.y), 0).rgb;\n    skin = screenOf(vUv * 2.6 - 1.3, 1.0 + vPaint.y * 10.0, scrLit.rgb, texelFetch(uClay, ivec2(1, vMat.y), 0).rgb, m, m2, scrLit.a);\n  } else if (mat == 6) skin = eyeOf(vUv * 2.6 - 1.3, 1.0 + vPaint.y * 10.0, vPaint.z > 0.0 ? 1.0 : -1.0, vMat.y, m, m2, glint);\n  if (mat == 7) skin = mouthOf(vUv, uMouth.x, uLips[3].y, vMat.y, m, m2);')
     .replace('vec3 alb = row.rgb;', 'vec3 alb = mat >= 6 ? skin : mat == 5 ? skin * mix(1.0, shell > 0.0 ? (0.68 + 0.42 * shell) * (0.9 + 0.2 * own) : 0.66, hairy) : row.rgb;')
     .replace('int paints = int(row.a);', 'int paints = mat >= 6 ? 0 : int(row.a);')
     .replace('if (mat == 0) s1 +=', 'if (mat == 0 || mat == 5) s1 += (1.0 - 0.6 * hairy) *')
     .replace('E *= seam;', 'E *= seam;\n  if (mat >= 5) E = mix(E, dot(E, vec3(0.3, 0.55, 0.15)) * vec3(1.05, 1.0, 0.92), 0.5); // as in a film: the characters have a light of their own, the room only tints it')
-    .replace('c += uWake.w *', 'c = mix(c, vec3(1.15, 1.17, 1.2), glint * (1.0 - tile));\n  c += uWake.w *')
+    .replace('c += uWake.w *', 'c = mix(c, vec3(1.15, 1.17, 1.2), glint * (1.0 - tile));\n  c = mix(c, scrLit.rgb * 1.25 + 0.06, scrLit.a * (1.0 - tile));\n  c += uWake.w *')
     .replace('c = c * (1.0 - coat)', 'c += alb * E * (1.0 - nv) * (1.0 - nv) * 0.45 * hairy; // light in the tips of the hairs\n  c = c * (1.0 - coat)');
 
 /** The hairs: small cones side by side, each of its own length (r) and shade (g). They repeat at the borders. */
