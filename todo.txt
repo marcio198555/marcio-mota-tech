@@ -19,9 +19,12 @@ meadow-d-day-big after=meadow-d-day big meadow-d-day
 winter-f mend winter-e "wipe 660,1336,800,1404" "0.90 0.892 0.26|11|The blurred place at the right edge becomes smooth soft snow. Everything else stays exactly the same."
 winter-f-day after=winter-f ROW=old day winter winter-f 11
 autumn-q-day ROW=old day autumn autumn-q 11
-desert-k11 ROW=old night desert 11 1 r
-desert-k23 ROW=old night desert 23 1 r
-desert-k37 ROW=old night desert 37 1 r
+desert-m mend desert-k11 "wipe 60,1458,182,1498 252,1458,376,1498" "0.31 0.90 0.60|11|There is only smooth fine rippled sand in front of the camel, in the same red golden colour. Everything else stays exactly the same."
+desert-m-day after=desert-m ROW=old day desert desert-m 11
+desert-m-big after=desert-m big desert-m
+desert-m-day-big after=desert-m-day big desert-m-day
+desert-m-eyes after=desert-m ROW=old eyes desert-m camel-shut 0.1000 0.8000 0.2393 11
+desert-m-day-eyes after=desert-m-day ROW=old eyes desert-m-day camel-shut 0.1000 0.8000 0.2393 11
 candy-d-big after=candy-d big candy-d
 candy-d-day-big after=candy-d-day big candy-d-day
 candy-d-eyes after=candy-d ROW=old eyes candy-d frog-shut 0.1741 0.7620 0.3967 11
