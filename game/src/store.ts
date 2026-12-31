@@ -165,6 +165,8 @@ export interface Save {
     pic?: boolean;
     /** 2.1: the player already heard that a hidden picture is waiting. */
     picAsk?: boolean;
+    /** 5.0: « what's new » for somebody who comes from 4.0: false while it waits for him (main.ts news). */
+    news5?: boolean;
     /** 4.0.2: the player has put the heart off himself (« later »): it does not come by itself again. */
     picLater?: boolean;
     /** 3.0: told once that the sound goes around the head with headphones. */
@@ -358,6 +360,8 @@ export function mergeSave(parsed: Partial<Save>): Save {
     newFrom: newFrom(parsed),
     age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at), ...(parsed.age.n ? { n: whole(parsed.age.n, 9) } : {}) } : null,
   };
+  // 5.0: a save written by 4.0 (it has the 3D ways and nothing of 5.0 yet) with levels won: « what's new » waits for its player, once
+  if (parsed.newFrom === undefined && parsed.d3 && Number(parsed.wins) > 0 && parsed.seen?.news5 === undefined) out.seen.news5 = false;
   numbers(out, d);
   const dl = out.daily;
   for (const k of ['kept', 'fixed', 'lost'] as const) if (!Array.isArray(dl[k])) dl[k] = [];

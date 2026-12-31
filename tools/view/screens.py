@@ -164,7 +164,16 @@ def kart():
     g.end()
 
 
-P = dict(first=first, home=home, menus=menus, play=play, modes=modes, long=long, isle=isle, kart=kart)
+def new():
+    """The review of 31 Dec: « what's new » for a player of 4.0, the closed door of the garage before and after its picture has come, the door to the races over the net."""
+    sv = {'kart': {'coins': 140, 'cars': ['kart', 'formula', 'duck'], 'cups': {'sun.1': 2}, 'seen': ['steer', 'slide', 'item', 'start']}}
+    g = G('new', save=sv); g.ev("__g.store.data.seen.news5 = false; __g.news()"); g.shot('news', ms=800); g.ev("__g.ui.closeModal(true)")
+    g.p.route('**/garage-door.webp', lambda r: r.abort()); g.ev("__g.openScreen('kart')"); g.wait(500); g.shot('door-bare', ms=10); g.br.close(); g.pw.stop()
+    h = G('new', save=sv); h.names = list(g.names); h.bad = list(g.bad); h.ev("__g.openScreen('kart')"); h.wait(500); h.shot('door', ms=10)
+    h.until("() => __g.kart.show && __g.kart.car && !document.querySelector('.kt-veil.on')", 120000); h.shot('net-hub', "__g.kart.online.hub()", 800); h.end()
+
+
+P = dict(first=first, home=home, menus=menus, play=play, modes=modes, long=long, isle=isle, kart=kart, new=new)
 if __name__ == '__main__':
     for k in K.get('parts', ','.join(P)).split(','):
         t = time.time()

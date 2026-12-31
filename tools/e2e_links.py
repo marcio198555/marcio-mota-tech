@@ -745,7 +745,7 @@ def part_share(browser):
         film(v)
         sent = ev('window.__sent || []')
         texts = [d.get('text', '') for d in sent]
-        good = [s for s in texts if re.search(re.escape(PLAY) + r'\?c=L8-[1-3]-\d+' + LAST, s)]
+        good = [s for s in texts if re.search(re.escape(PLAY) + r'\?c=L8-[1-3]-\d+(-[A-Z])?' + LAST, s)]
         check(len(sent) >= 1 and len(good) == len(texts) and '{' not in ''.join(texts), f'{code}: a level: {json.dumps(texts[:1], ensure_ascii=False)[:120]}')
         day = ev('__g.today()')
         ev("d => { window.__sent = []; __g.ui.closeModal(false); __g.begin('daily', 0, d); }", day)

@@ -200,7 +200,12 @@ export class KartMode {
     trail('kart');
     const page = document.createElement('div');
     page.className = 'kt-page';
-    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil door on"><i></i></div>';
+    // the door is closed: its sign and its name are there before its picture has come (a slow line showed a plain red page)
+    page.innerHTML = `<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil door on"><u class="kt-doorsign">${sign('arrow')}</u><img class="kt-doorpic" src="assets/ui/garage-door.webp" alt="" draggable="false"><p class="kt-doorword"><small>FLETCH</small><b>${esc(t('kart.title'))}</b></p><i></i></div>`;
+    const door = page.querySelector('.kt-doorpic') as HTMLImageElement;
+    const there = (): void => door.classList.add('on');
+    if (door.complete && door.naturalWidth) there();
+    else door.addEventListener('load', there, { once: true });
     this.d.host.append(page);
     this.page = page;
     const stage = toyStage();

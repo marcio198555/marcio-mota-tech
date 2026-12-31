@@ -34,7 +34,9 @@ import { spread } from './kinds';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
-import { signStyle } from './signs'; // 5.0
+import { sign, signStyle } from './signs'; // 5.0
+import { COURSES, GARAGE } from './kart-save'; // 5.0: what's new counts them
+import { ITEMS } from './kart';
 import { dressAll } from './dress'; // 5.0
 import { HomeToy } from './home-toy'; // 5.0
 import { toyDemo } from './toy-demo'; // 3.0
@@ -141,6 +143,8 @@ const DEBUG = new URLSearchParams(location.search).has('debug');
 const CLOCK = new URLSearchParams(location.search).has('clock');
 /** 4.0: the tests start without the page of the choice (style and view), unless they ask for it. */
 const CHOOSE = new URLSearchParams(location.search).has('choose');
+/** 5.0: « what's new » is shown in a test too (&news). */
+const NEWS = new URLSearchParams(location.search).has('news');
 /** 4.0.1: the 3D is shown to a new player once he has won this level (three levels: about a minute and a half of play). */
 const OFFER_3D_AFTER = 5; // 4.0.2: (was 3) the style is chosen after the heart, between levels 2 and 3: three more levels in it first
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
@@ -1566,6 +1570,33 @@ class Game {
     this.homeDemo();
     window.setTimeout(() => this.nativeCalm(), 700); // 2.0.1 NATIVE
     if (this.started && this.choiceDue()) this.askStyle(); // 4.0.1
+    else if (this.started && this.newsDue()) this.news(); // 5.0
+  }
+
+  /** 5.0: somebody who comes from 4.0 (store.ts news5) and has nothing else to answer just now. */
+  private newsDue(): boolean {
+    return this.store.data.seen.news5 === false && (!DEBUG || NEWS) && !this.chooser && !this.ui.modalOpen;
+  }
+
+  /** 5.0: « what's new », once: three pictures and one way in. Whatever he does with it, it does not come again. */
+  private news(): void {
+    this.store.data.seen.news5 = true;
+    this.store.save();
+    const safe = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+    const row = (pic: string, name: string, line: string): string => `<li>${pic}<span><b>${safe(name)}</b><small>${safe(line)}</small></span></li>`;
+    const img = (name: string): string => `<img src="assets/pics/k/${name}.webp" alt="" draggable="false">`;
+    this.ui.modal({
+      cls: 'news',
+      title: t('news.title'),
+      html: `<button type="button" class="nw-x" aria-label="${safe(t('common.close'))}">${ICON.close}</button><ul class="nw">${
+        row(`<span class="nw-pic">${img('home')}</span>`, t('kart.title'), t('news.kart', { c: COURSES.length, v: GARAGE.length, s: ITEMS.length })) +
+        row(`<span class="nw-pic two">${img('car-kart')}${img('car-duck')}</span>`, t('kn.online'), t('news.net')) +
+        row(`<span class="nw-pic three">${sign('ice')}${sign('ribbon')}${sign('vane')}</span>`, t('long.name'), t('news.long'))
+      }</ul>`,
+      actions: [{ label: t('news.go'), kind: 'primary', run: () => this.openKart() }],
+      onDismiss: () => undefined,
+    });
+    document.querySelector('#sheet .nw-x')?.addEventListener('click', () => this.ui.closeModal(true));
   }
 
   /** 3.0: the land of the world stands above the cards (ui.ts placeLand). 5.0: and the player's toy in it (home-toy.ts). */
