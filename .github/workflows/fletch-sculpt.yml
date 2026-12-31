@@ -1,0 +1,57 @@
+name: fletch-sculpt
+# Marcio said yes in the chat on 31.12.2026 at 09:03: the open tool trellis.cpp (MIT) with Microsoft's TRELLIS.2 weights (MIT) turns the pictures of his own characters, cars and landscapes into 3D models, here, without a graphics chip.
+on:
+  push:
+    branches: [fletch-art-in]
+    paths: [sculpt.txt]
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      items: ${{ steps.l.outputs.items }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "items=$(grep -v '^#' sculpt.txt | awk 'NF>=2' | jq -R -s -c 'split("\n") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  sculpt:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        item: ${{ fromJson(needs.list.outputs.items) }}
+    steps:
+      - name: Build
+        run: |
+          nproc; free -g; df -h / | tail -1; lscpu | grep -E "Model name" | cut -c1-200
+          git clone -q --depth 1 https://github.com/pwilkin/trellis.cpp t && cd t && (git submodule update --init --depth 1 --recursive || true)
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON > /tmp/cmake.log 2>&1 || (tail -30 /tmp/cmake.log; exit 1)
+          cmake --build build --target trellis-cli -j 4 > /tmp/build.log 2>&1 || (tail -40 /tmp/build.log; exit 1)
+          ls -la build/trellis-cli
+      - name: Weights
+        run: |
+          mkdir -p models && cd models
+          set -- ${{ matrix.item }}; RES=${3:-1024}
+          for f in dinov3 ss_flow ss_dec shape_flow_512 shape_dec tex_dec birefnet tex_flow_512; do echo $f; done > l
+          if [ "$RES" != 512 ]; then echo shape_flow_1024 >> l; echo tex_flow_1024 >> l; fi
+          time xargs -P 4 -I{} curl -sSL --fail --retry 4 -o {}.gguf https://huggingface.co/ilintar/trellis2-gguf/resolve/main/q8/{}.gguf < l
+          ls -la; free -g
+      - name: Sculpt
+        run: |
+          set -- ${{ matrix.item }}; URL=$1; NAME=$2; RES=${3:-1024}; TEX=${4:-512}; SEED=${5:-7}
+          curl -sSL --fail --retry 3 -o in.png "$URL"; file in.png
+          mkdir -p out
+          ( while true; do sleep 60; echo "$(date +%T) $(free -m | awk '/Mem/{print $3" MB"}')"; done ) & W=$!
+          (time ./t/build/trellis-cli in.png "out/$NAME.glb" --models models --backend CPU --threads 4 --res $RES --tex-res $TEX --seed $SEED --faces 120000 --atlas 2048 --verbose) > "out/$NAME.log" 2>&1 || true
+          kill $W; tail -60 "out/$NAME.log" | cut -c1-200; ls -la out
+      - name: Keep
+        if: always()
+        run: |
+          set -- ${{ matrix.item }}; NAME=$2
+          mkdir /tmp/k && cd /tmp/k && git init -q && cp $GITHUB_WORKSPACE/out/* . && git add -A
+          git -c user.name=fletch -c user.email=fletch@users.noreply.github.com commit -qm "Sculpted: $NAME"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/fletch-sculpt-$NAME
