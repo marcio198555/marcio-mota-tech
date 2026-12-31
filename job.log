@@ -1,0 +1,22 @@
+ 
+4096 .
+4096 ..
+314008 aurora-d-eyes-ref.png
+1739 aurora-d-eyes.dgl
+295055 blossom-c-eyes-ref.png
+1731 blossom-c-eyes.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+314008 ref-eye.png
+314008 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+1648874 up-in.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[I] vae_encode completed in 333.83 s --- executor.cpp:22
+[I] sample completed in 1828.76 s --- executor.cpp:22
+[I] vae_decode completed in 760.93 s --- executor.cpp:22
+[I] DGL execution completed in 2925.18 s --- executor.cpp:22
+real	48m45.207s
+(1536, 3072)
