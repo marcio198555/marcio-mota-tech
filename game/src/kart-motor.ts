@@ -64,7 +64,7 @@ export interface Ride {
   near: number;
   side: number;
   rough: boolean;
-  /** What the road is made of there: 1 wood, -1 ice, -3 glass and light, 0 the usual one of its land. */
+  /** What the road is made of there: 1 wood, -1 ice, -3 glass and light; 0 and -2 (a bridge of bricks) the usual one of its land. */
   kind?: number;
   /** The car that is near. */
   who?: string;
@@ -227,7 +227,7 @@ export class KartMotor {
   private ground(o: Ride, now: number): void {
     const [road, side] = GROUND[this.course] ?? GROUND.mill;
     const k = o.kind ?? 0;
-    const on = o.rough ? side : k > 0.5 ? 'wood' : k < -2 ? 'metal' : k < -0.5 ? 'ice' : road;
+    const on = o.rough ? side : k > 0.5 ? 'wood' : k < -2.5 ? 'metal' : k < -0.5 && k > -1.5 ? 'ice' : road;
     if (on !== this.wheelsOf) {
       this.wheels?.stop();
       this.wheels = null;

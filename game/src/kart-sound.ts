@@ -19,7 +19,7 @@ const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? 
 /** Never dull, not even under water. */
 const CLEAR = ['warn', 'light', 'go', 'lap', 'coin', 'got', 'level1', 'level2', 'level3', 'tick'];
 
-/** What the road is made of at `s` (kart-road.ts, ROW): 1 wood, -1 ice, -3 glass and light, else 0. */
+/** What the road is made of at `s` (kart-road.ts, ROW): 1 wood, -1 ice, -2 a bridge of bricks, -3 glass and light, else 0. */
 export function roadKind(road: { n: number; ds: number; row: Float32Array }, s: number): number {
   const i = Math.floor(s / road.ds) % road.n;
   return road.row[(i < 0 ? i + road.n : i) * 11 + 5];
@@ -38,6 +38,7 @@ export class KartSound {
   private chainAt = 0;
 
   private readonly motor: KartMotor;
+  private readonly last = new Map<string, number>();
   private nearWas = 0;
   private passed = 0;
 
@@ -67,6 +68,10 @@ export class KartSound {
 
   /** One of the sounds from the file. Under water they are dull, but not those that tell something. */
   private fx(name: string, o: SoundOptions = {}): boolean {
+    // two balloons that burst at the same moment: once is enough, twice would only be too loud
+    const now = this.sfx.desk?.ctx.currentTime ?? 0;
+    if (now - (this.last.get(name) ?? -1) < 0.05) return true;
+    this.last.set(name, now);
     const dull = this.motor.wet && CLEAR.indexOf(name) < 0;
     return this.sfx.bank.play('race', name, dull ? { ...o, cut: 2300, vol: (o.vol ?? 1) * 1.15 } : o);
   }
