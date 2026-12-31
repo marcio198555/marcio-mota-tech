@@ -675,6 +675,11 @@ export class KartOnline {
     if (!link || !race || !room || !ui) return;
     if (!this.endAt) this.endAt = performance.now();
     this.screen = 'end';
+    // the same list on every phone: what each one has driven is in the room
+    for (let s = 0; s < 8; s++) {
+      const ms = room.finish(this.round, s);
+      if (ms !== null && s !== room.seat) link.finished(s, ms);
+    }
     const persons = race.karts.filter((k) => !link.face(k.i).computer);
     const open = persons.some((k) => k.done === null && !link.face(k.i).away);
     const over = !open || performance.now() - this.endAt > LAST_MS;
