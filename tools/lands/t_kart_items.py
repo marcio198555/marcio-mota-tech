@@ -34,7 +34,7 @@ def honey():
     [t.ball((x, y, z), q, '#FFE08A', PAINT, n=9, lod=1) for x, y, z, q in ((.22, -.885, .12, .030), (-.20, -.90, .20, .022), (.02, -.875, -.20, .026), (-.30, -.905, -.10, .018))]; return t
 def pot():
     """The pot it comes from."""
-    t = Car('i_pot'); t.rev([(-.86, .0001), (-.86, .46), (-.78, .56), (-.30, .68), (.10, .66), (.34, .54), (.40, .50), (.42, .55), (.56, .55), (.58, .50), (.56, .44)], (0, 0, 0), UPV, '#F6A21B', PAINT, 40, lod=2); t.rev([(.50, .47), (.52, .30), (.53, .0001)], (0, 0, 0), UPV, '#FFC23A', PAINT, 28, lod=1); b = t.shell('#F6A21B', ell((0, -.18, 0), (.66, .62, .66)), k=.05, share=.6); [t.sign(b, [round_()], (0, -.2, 0), o, .78, c='#FFF6DC', lift=.03, lod=1, reach=1.2, e=.16) for o in ((0, 0, 1), (0, 0, -1))]; [t.emblem(b, (0, -.2, 0), o, .50, c='#C96A10', lift=.042, reach=1.2, e=.14) for o in ((0, 0, 1), (0, 0, -1))]
+    t = Car('i_pot'); t.rev([(-.86, .0001), (-.86, .46), (-.78, .56), (-.30, .68), (.10, .66), (.34, .54), (.40, .50), (.42, .55), (.56, .55), (.58, .50), (.56, .44)], (0, 0, 0), UPV, '#F6A21B', PAINT, 72, lod=2); t.rev([(.50, .47), (.52, .30), (.53, .0001)], (0, 0, 0), UPV, '#FFC23A', PAINT, 28, lod=1); b = t.shell('#F6A21B', ell((0, -.18, 0), (.66, .62, .66)), k=.05, share=.6); [t.sign(b, [round_()], (0, -.2, 0), o, .78, c='#FFF6DC', lift=.03, lod=1, reach=1.2, e=.16) for o in ((0, 0, 1), (0, 0, -1))]; [t.emblem(b, (0, -.2, 0), o, .50, c='#C96A10', lift=.042, reach=1.2, e=.14) for o in ((0, 0, 1), (0, 0, -1))]
     t.tube([(.40, .56, .22), (.46, .40, .28), (.50, .16, .32), (.49, .05, .32)], (.075, .07, .065, .085), '#FFB526', PAINT, 10, 5, lod=1); return t
 def magnet():
     """A horseshoe, white tips to the front."""
@@ -43,7 +43,7 @@ def magnet():
     for q in S: t.box((q * .46, 0, .60), (.198, .172, .17), .055, None, 'white', PAINT, lod=2)
     return t
 def spring():
-    t = Car('i_spring'); q = np.linspace(0, 1, 97); t.tube(np.stack([.52 * np.cos(q * 5 * math.tau), -.80 + 1.5 * q, .52 * np.sin(q * 5 * math.tau)], 1), .075, '#FF7A2E', PAINT, 9, lod=2); [t.rev([(-.07, .0001), (-.07, .66), (-.02, .72), (.04, .70), (.07, .60), (.07, .0001)], (0, y, 0), UPV, c, m, 36, lod=2) for y, c, m in ((-.90, SILVER, CHROME), (.80, 'red', PAINT))]; return t
+    t = Car('i_spring'); q = np.linspace(0, 1, 241); t.tube(np.stack([.52 * np.cos(q * 5 * math.tau), -.80 + 1.5 * q, .52 * np.sin(q * 5 * math.tau)], 1), .085, '#FF7A2E', PAINT, 22, lod=2); [t.rev([(-.07, .0001), (-.07, .66), (-.02, .72), (.04, .70), (.07, .60), (.07, .0001)], (0, y, 0), UPV, c, m, 36, lod=2) for y, c, m in ((-.90, SILVER, CHROME), (.80, 'red', PAINT))]; return t
 def cloud():
     """A little storm: dark puffs and a bolt."""
     t = Car('i_cloud'); t.shell('#5E6D94', ell((0, .12, 0), (.62, .42, .46)), ell((-.52, .02, .05), (.36, .30, .34)), ell((.54, .03, -.04), (.38, .31, .34)), ell((-.22, .36, -.05), (.38, .34, .34)), ell((.26, .42, .04), (.36, .34, .32)), ell((.02, .02, .30), (.40, .28, .26)), k=.07, m=DULL, share=3, bands=[('#8FA0C8', [box((0, 1.10, 0), (2, .60, 2), .1)])])
