@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        item: ["k1"]
+        item: ["c1"]
     env:
       JOB: ${{ matrix.item }}
       TOKEN: ${{ github.token }}
