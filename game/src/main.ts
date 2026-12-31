@@ -44,6 +44,8 @@ import type { BoardRun, Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
 import { STUFFS } from './stuffs'; // 5.0
+import { setTheme, worn as wornSet } from './sets';
+import type { SetLook } from './sets'; // 5.0: collections
 import { ARRIVE_MS, UI, fitWords } from './ui';
 import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
@@ -106,7 +108,7 @@ const CARD_MS = 12000;
 const STYLE_PICS: HTMLImageElement[] = [];
 const HINTS_PER_VIDEO = 2;
 /** 5.0: the pages of the challenges, by number (for the note that brings the player back after an ad). */
-const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower'];
+const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower', 'sets'];
 /** Portals: the button of a video says that it is an ad; from this many wins on, the site may show one between two boards. */
 const AD = BRIDGE ? 'AD · ' : '';
 const KIT_AFTER_WINS = 3;
@@ -495,6 +497,14 @@ class Game {
       pause: () => this.adBreak({ kind: 'fan', n: FAN_PAGES.indexOf(this.play?.fan?.kind ?? 'hub'), day: 0 }),
       video: () => (this.native.rewardedReady('heart') ? () => this.ad(() => this.native.rewarded('heart')) : null),
       hero: () => heroOf(this.store.data),
+      sets: {
+        themeOf: (set) => ({ theme: this.wear(this.pure() ? 'pure' : themeOf(worldOf(this.store.data.level)).id, set), mono: this.inks.mono }),
+        wear: (id) => {
+          this.store.data.fan.worn = id;
+          this.store.save();
+          this.dress(this.ground);
+        },
+      },
       click: (run) => this.click(run),
       blitz: { open: () => this.store.data.level >= RUSH_UNLOCK, go: () => this.beginRush() },
     });
@@ -729,7 +739,7 @@ class Game {
   private dress(id: string): void {
     this.ground = id;
     const own = this.store.data.settings;
-    const sign = [own.style, id, this.cards.atNight, own.theme, own.palette, own.colors].join();
+    const sign = [own.style, id, this.cards.atNight, own.theme, own.palette, own.colors, this.store.data.fan.worn].join();
     if (sign === this.wears) return;
     this.wears = sign;
     this.inks = { ...this.inks, theme: this.wear(id) };
@@ -737,7 +747,7 @@ class Game {
   }
 
   /** 5.0: the colours of a board in the stuff of a world. */
-  private wear(id: string): Theme {
+  private wear(id: string, chosen?: SetLook | null): Theme {
     const own = this.store.data.settings;
     const pure = own.style === 'pure';
     const night = pure || this.cards.atNight || own.theme === 'dark';
@@ -748,6 +758,9 @@ class Game {
       const dirs = pals ? pals[mode] : PURE_DIRS;
       return { ...base, dirs, spark: [...dirs, base.hint] };
     };
+    // 5.0: a set of the collections over it (not on a picture, whose tiles are the point)
+    const set = chosen !== undefined ? chosen : id === 'picture' ? null : wornSet(this.store.data);
+    if (set) return setTheme(look(set.pale ? 'light' : 'dark'), set);
     return dressed(STUFFS[name], look('dark'), night ? null : look('light'));
   }
 
@@ -930,6 +943,7 @@ class Game {
     gold: () => this.fans.open('gold'),
     clean: () => this.fans.open('clean'),
     tower: () => this.fans.open('tower'),
+    sets: () => this.fans.open('sets'),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -2174,12 +2188,16 @@ class Game {
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
       this.sfx.box.spot([0, 1, 0, -1][a.dir], [1, 0, -1, 0][a.dir]); // 3.0: heard from where it flies out
+      const last = p.board.remaining === 0 && !p.rush; // 5.0
       const plan = p.tune ? this.sfx.box.tap(nth) : null;
       if (p.tune && plan) {
         const own = p.tune.from[nth];
         const color = this.view.noteColor(a);
-        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 });
-      } else this.view.exit(a, pr.steps);
+        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 }, last);
+      } else this.view.exit(a, pr.steps, undefined, last);
+      const set = this.view.worn; // 5.0: its sound
+      if (!this.view.paint) this.sfx.touch(set ? set.voice : '');
+      if (last && !this.view.paint) this.sfx.finale();
       const now = performance.now();
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
@@ -2189,6 +2207,8 @@ class Game {
       } else if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
       else this.sfx.note(p.combo);
       if (plan) this.native.beat(plan.wait.map((x) => x * 1000)); // 3.0: the phone taps along with the song
+      else if (last) this.native.beat([0, 90, 210]);
+      else if (p.combo > 0 && (p.combo + 1) % 5 === 0) this.native.beat([0, 70]);
       else this.native.haptic('tap');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
@@ -2198,6 +2218,7 @@ class Game {
         const step = chain % 5 === 0 && chain >= 5;
         this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey
       }
+      if (chain >= 5 && chain % 5 === 0 && !last) this.view.wave(a.cells[0] % p.level.w, Math.floor(a.cells[0] / p.level.w)); // 5.0
       if (p.rush) this.rushScore(p); // 2.0.1 DYNAMIC:
       if (p.fan) this.fanExit(p, id); // 5.0
       emit({ type: 'exit', combo: p.combo, kind: p.kind });

@@ -332,6 +332,62 @@ void main() {
     sharp = 0.95; tight = 260.0; soft = 0.10; shine = 0.26; coat = film * 0.6 + 0.6;
 #elif STUFF == 20 // enamel (the plain style)
     sharp = 0.50; tight = 170.0; soft = 0.09; shine = 0.13; coat = vec3(1.0, 0.96, 0.88);
+#elif STUFF == 21 // leather: a fine grain and a row of pale stitches along each edge
+    vec2 c = cells(W * 3.1 + mark);
+    float pore = smoothstep(0.0, 0.22, c.x), g1 = cloud(W * 0.9 + mark);
+    alb *= mix(1.0, 0.74 + 0.18 * pore + 0.20 * g1, k);
+    float av = abs(W.y), x = W.x * 1.25;
+    float dash = smoothstep(0.30, 0.22, abs(fract(x + av * 0.0) - 0.5)) * smoothstep(0.115, 0.045, abs(av - 0.50));
+    float seam = smoothstep(0.17, 0.02, abs(av - 0.50));
+    alb = mix(alb, alb * 0.55, seam * 0.75 * k);
+    alb = mix(alb, vec3(0.90, 0.74, 0.48), dash * k);
+    bump = pore * 0.07 - seam * 0.35 + dash * 0.55;
+    sharp = 0.20; tight = 46.0; soft = 0.14;
+#elif STUFF == 22 // chalk: dusty, full of little holes, no shine at all
+    float g1 = cloud(W * 1.6 + mark), g2 = noise(W * 11.0 + mark), g3 = noise(vec2(W.x * 1.5, W.y * 9.0) + mark);
+    float hole = smoothstep(0.62, 0.86, g2) * (0.5 + g3);
+    alb = mix(alb, vec3(0.93), (0.10 + 0.16 * g1) * k);
+    alb *= mix(1.0, 0.78 + 0.30 * g3 - 0.34 * hole, k);
+    n = normalize(vec3(n.xy * 0.55, n.z));
+    bump = g2 * 0.12;
+    own = alb * 0.10;
+    sharp = 0.0; tight = 8.0; soft = 0.02;
+#elif STUFF == 23 // embroidery: satin stitches laid aslant, each with its own gleam
+    float d = (W.x * 1.0 + abs(W.y) * 0.75) * 2.3;
+    float id = floor(d), f = fract(d);
+    float ridge = sin(f * 3.14159);
+    float fine = noise(vec2(W.x * 3.0 - W.y * 2.0, (W.x + W.y) * 14.0) + mark);
+    alb *= mix(1.0, 0.62 + 0.50 * ridge + 0.18 * (hash(vec2(id, mark)) - 0.3) + 0.10 * fine, k);
+    bump = ridge * 0.45;
+    sharp = 0.28; tight = 36.0; soft = 0.20;
+    own = alb * pow(ridge, 6.0) * 0.10 * k;
+#elif STUFF == 24 // ink of a brush: flat and full, darker where it pooled, dry strokes along the way
+    float g1 = cloud(W * 0.8 + mark), bristle = noise(vec2(W.x * 0.55, W.y * 8.0) + mark);
+    n = normalize(vec3(n.xy * 0.22, 1.0));
+    alb *= mix(1.0, 0.82 + 0.34 * g1, k);
+    float dry = smoothstep(0.66, 0.92, bristle) * smoothstep(0.35, 0.95, abs(W.y));
+    alb = mix(alb, vec3(0.86, 0.80, 0.68), dry * 0.65 * k);
+    alb = mix(alb, alb * 0.45, smoothstep(0.55, 1.0, thin * 2.2) * 0.7);
+    own = alb * 0.16;
+    sharp = 0.22; tight = 130.0; soft = 0.0;
+#elif STUFF == 25 // a band of night sky: deep at its edge, light in its middle, small stars in it
+    float core = smoothstep(0.70, 0.0, thin);
+    vec2 p = W * 2.1 + mark, i = floor(p), f = fract(p) - 0.5;
+    f += (vec2(hash(i), hash(i + 5.0)) - 0.5) * 0.6;
+    float star = smoothstep(0.17, 0.0, length(f)) * step(0.45, hash(i + 2.0));
+    float ray = smoothstep(0.035, 0.0, min(abs(f.x), abs(f.y))) * smoothstep(0.42, 0.0, length(f)) * step(0.80, hash(i + 2.0));
+    own = alb * (0.16 + 0.42 * core) + vec3(1.0, 0.97, 0.90) * (star + ray) * 1.1 * k;
+    alb *= 0.34;
+    sharp = 0.7; tight = 220.0; soft = 0.08; shine = 0.18; coat = alb * 2.0 + 0.3;
+#elif STUFF == 26 // veined stone set in gold
+    float f = cloud(W * vec2(0.42, 0.62) + mark) * 3.4 + W.x * 0.18 + W.y * 0.27;
+    float vein = pow(1.0 - abs(sin(f * 3.14)), 9.0), white = pow(1.0 - abs(sin(f * 3.14 * 0.57 + 1.9)), 6.0);
+    alb = mix(alb, vec3(0.92, 0.90, 0.86), white * 0.45 * k);
+    alb = mix(alb, vec3(1.0, 0.70, 0.22), vein * 0.85 * k);
+    float rimg = mat.y > 2.5 ? 0.0 : smoothstep(0.44, 0.54, t);
+    alb = mix(alb, vec3(0.62, 0.38, 0.08), rimg);
+    own = vec3(0.55, 0.36, 0.07) * rimg * (0.25 + 0.75 * max(dot(n, L), 0.0));
+    sharp = 0.85; tight = 150.0; soft = 0.12; shine = 0.20 + 0.45 * rimg; coat = mix(vec3(1.0), vec3(1.25, 0.95, 0.45), rimg);
 #else // clay, worked by hand
     float g1 = cloud(W * 0.75 + mark), g2 = noise(W * 5.0 + mark);
     alb *= mix(1.0, 0.95 + 0.09 * g1, k);

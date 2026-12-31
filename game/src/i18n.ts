@@ -15,6 +15,7 @@ import { STRINGS_CARDS } from './strings-cards'; // 3.0
 import { STRINGS_BOX } from './strings-box'; // 4.0
 import { STRINGS_50 } from './strings-50'; // 5.0: the duel
 import { STRINGS_KART } from './strings-kart'; // 5.0: the races
+import { STRINGS_SETS } from './strings-sets'; // 5.0: collections
 import { STRINGS_30 } from './strings-30'; // 3.0: the other languages
 
 export const BRAND = 'Fletch';
@@ -691,7 +692,7 @@ for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de
   Object.assign(dict, STRINGS_FLOW[code] ?? {}); // 3.0
   Object.assign(dict, STRINGS_CARDS[code] ?? {}); // 3.0
   Object.assign(dict, STRINGS_BOX[code] ?? {}); // 4.0
-  Object.assign(dict, STRINGS_50[code] ?? {}, STRINGS_KART[code] ?? {}); // 5.0
+  Object.assign(dict, STRINGS_50[code] ?? {}, STRINGS_KART[code] ?? {}, STRINGS_SETS[code] ?? {}); // 5.0
   for (const [k, v] of Object.entries(STRINGS_30[code] ?? {})) if (!(k in dict)) dict[k] = v; // 3.0: never over a text that is there
 }
 
@@ -710,7 +711,7 @@ export const LANGS: Record<string, { name: string; dict: Dict }> = {
 
 /** More languages can be added at run time (see locales.ts). */
 export function addLanguage(code: string, name: string, dict: Dict): void {
-  LANGS[code] = { name, dict: { ...STRINGS_30[code], ...STRINGS_MUSIC[code], ...STRINGS_FLOW[code], ...STRINGS_BOX[code], ...STRINGS_50[code], ...STRINGS_KART[code], ...dict } }; // 3.0: titles of the tunes; 4.0: the game in 3D, the styles, how hard
+  LANGS[code] = { name, dict: { ...STRINGS_30[code], ...STRINGS_MUSIC[code], ...STRINGS_FLOW[code], ...STRINGS_BOX[code], ...STRINGS_50[code], ...STRINGS_KART[code], ...STRINGS_SETS[code], ...dict } }; // 3.0: titles of the tunes; 4.0: the game in 3D, the styles, how hard
 }
 
 let current = 'en';

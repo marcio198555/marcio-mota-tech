@@ -11,6 +11,9 @@ import type { MiniInk } from './mini';
 import { calm } from './motion';
 import type { Native } from './native';
 import type { Sfx } from './audio';
+import { SETS, opened, worn } from './sets';
+import { closeSetShow, setsBind, setsHtml } from './sets-ui';
+import type { SetsHost } from './sets-ui';
 import { sign } from './signs';
 import type { Sign } from './signs';
 import type { Store } from './store';
@@ -95,6 +98,8 @@ export interface FanHost {
   click(run: () => void): void;
   /** The race against the clock (rush.ts) has a card on the page of all of them. */
   blitz: { open(): boolean; go(): void };
+  /** The collections: colours of a set, and putting it on. */
+  sets: Pick<SetsHost, 'themeOf' | 'wear'>;
 }
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -106,7 +111,7 @@ const SMALL = 17;
 const NEAR = 27;
 const MARKS = [50, 100, 200, 400, 700, 1000, 1500, 2000];
 
-export type FanPage = 'hub' | FanKind;
+export type FanPage = 'hub' | 'sets' | FanKind;
 
 export class FanMode {
   private page: FanPage = 'hub';
@@ -131,12 +136,13 @@ export class FanMode {
     this.page = page;
     this.h.ui.show('fans');
     (this.h.root.querySelector('#scr-fans') as HTMLElement).dataset.page = page; // (the styles of this page, before it is measured)
-    void (page === 'hub' ? this.hub() : page === 'free' ? this.free() : page === 'gold' ? this.gold() : page === 'clean' ? this.clean() : this.tower());
+    void (page === 'hub' ? this.hub() : page === 'free' ? this.free() : page === 'gold' ? this.gold() : page === 'clean' ? this.clean() : page === 'sets' ? this.sets() : this.tower());
     this.h.page();
   }
 
   /** The way back: from a page to the one before it, else to the home screen. */
   back(): void {
+    if (closeSetShow()) return;
     if (this.page !== 'hub' && !this.h.pure()) this.open('hub');
     else this.h.home();
   }
@@ -167,6 +173,7 @@ export class FanMode {
     const el = this.render(
       t('fan.name'),
       `<div class="fan-hub">
+  ${card('sets', 'hanger', t('set.title'), worn(this.h.store.data) ? t('set.name.' + S.worn) : t('set.world'), `${SETS.filter((x) => opened(this.h.store.data, x)).length}/${SETS.length}`)}
   ${card('tower', 'tower', t('fan.tower'), t('fan.tower.sub'), S.tower.best ? `${S.tower.best}` : '')}
   ${card('gold', 'gold', t('fan.gold'), t('fan.gold.sub'), stars ? `${stars}${ICON.star}` : '')}
   ${card('clean', 'one', t('fan.clean'), t('fan.clean.sub'), S.clean.best ? grouped(S.clean.best) : '')}
@@ -175,6 +182,20 @@ export class FanMode {
 </div>`,
     );
     this.bind(el, '[data-go]', (b) => (b.dataset.go === 'blitz' ? this.h.blitz.go() : this.open(b.dataset.go as FanPage)));
+    return el;
+  }
+
+  // ---- the collections --------------------------------------------------------------------------------------------------------------
+
+  private sets(): HTMLElement {
+    const host: SetsHost = { root: this.h.root, store: this.h.store, sfx: this.h.sfx, native: this.h.native, click: (r) => this.h.click(r), ...this.h.sets };
+    const el = this.render(t('set.title'), setsHtml(host));
+    setsBind(host, el, () => {
+      const at = el.querySelector('.scroll')?.scrollTop ?? 0;
+      const now = this.sets();
+      const box = now.querySelector('.scroll');
+      if (box) box.scrollTop = at;
+    });
     return el;
   }
 

@@ -237,6 +237,9 @@ export interface FanSave {
   clean: { best: number; seed: number; i: number; arrows: number; from: number };
   /** Floors done, highest floor ever, hearts, how often this block was begun; `saved`: the hearts of this block were given back once. */
   tower: { floor: number; best: number; hearts: number; turn: number; saved: boolean };
+  /** Collections (sets.ts): the set that is worn ('': as the world is), and those the player has been told of. */
+  worn: string;
+  told: string[];
 }
 
 export const freshFans = (): FanSave => ({
@@ -244,6 +247,8 @@ export const freshFans = (): FanSave => ({
   gold: { at: 1, stars: {} },
   clean: { best: 0, seed: 0, i: 0, arrows: 0, from: 0 },
   tower: { floor: 0, best: 0, hearts: 3, turn: 0, saved: false },
+  worn: '',
+  told: [],
 });
 
 const num = (v: unknown, a: number, b: number, d: number): number => (typeof v === 'number' && isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : d);
@@ -265,5 +270,7 @@ export function fanSave(v: unknown): FanSave {
     gold: { at: num(g.at, 1, 99999, 1), stars: table(g.stars, 1, 3) },
     clean: { best: num(c.best, 0, 1e9, 0), seed: num(c.seed, 0, 2 ** 31, 0), i: num(c.i, 0, 99999, 0), arrows: num(c.arrows, 0, 1e9, 0), from: num(c.from, 0, 1e9, 0) },
     tower: { floor, best: Math.max(floor, num(w.best, 0, 99999, 0)), hearts: num(w.hearts, 1, 3, 3), turn: num(w.turn, 0, 1e6, 0), saved: w.saved === true },
+    worn: typeof (v as { worn?: unknown }).worn === 'string' ? (v as { worn: string }).worn.slice(0, 20) : '',
+    told: Array.isArray((v as { told?: unknown }).told) ? (v as { told: unknown[] }).told.filter((x): x is string => typeof x === 'string').slice(0, 40) : [],
   };
 }
