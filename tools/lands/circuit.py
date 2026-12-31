@@ -137,6 +137,18 @@ class Course:
                 if done >= n: break
                 w = r.uniform(*q); d = np.array((-gx[i], -gz[i])) / math.hypot(gx[i], gz[i]); s.put(names[r.randint(len(names))], x[i] + d[0] * off * w, z[i] + d[1] * off * w, w, math.degrees(math.atan2(d[0], d[1])), y=float(h[i]) - 2 * w * down, sink=0); done += 1
         return done
+    def dress(s, on, names, n, size=(.3, .6), up=.62, seed=3, low=-.2, deep=.10):
+        """Green on single things themselves (a gate of rock, a ruin): plants stand where their skin looks up. on: entries of s.solids; low: only above this height of the model."""
+        r_ = np.random.RandomState(seed)
+        for r, p, q, R in on:
+            m = plain(r) if isinstance(r, Car) else r if isinstance(r, dict) else r.mesh(h=.05); v, t = np.asarray(m['v'], float), np.asarray(m['t']); w = v @ np.asarray(R, float).T * q + p; e = np.cross(w[t[:, 1]] - w[t[:, 0]], w[t[:, 2]] - w[t[:, 0]]); a = np.linalg.norm(e, axis=1); ny = np.abs(e[:, 1]) / np.maximum(a, 1e-9); ok = (e[:, 1] > 0) & (ny > up) & (v[t].mean(1)[:, 1] > low) & (a > 0)
+            if not ok.any(): continue
+            P, W = w[t[ok]], a[ok] / a[ok].sum(); had = []
+            for i in r_.choice(len(P), n * 6, p=W):
+                u, f = sorted(r_.uniform(size=2)); o = P[i][0] * u + P[i][1] * (f - u) + P[i][2] * (1 - f); z = r_.uniform(*size)
+                if any((o[0] - b[0]) ** 2 + (o[2] - b[2]) ** 2 < (.45 * (z + b[3])) ** 2 for b in had): continue
+                had.append((*o, z)); s.put(names[r_.randint(len(names))], o[0], o[2], z, y=float(o[1]) - deep * z, sink=0)
+                if len(had) >= n: break
     def beams(s, n=26, near=(1.5, 15), long=(9, 15), wide=(.5, 1.4), strong=(.10, .24), seed=4):
         """Rays of the sun that stand between the trees beside the road (after the trees have been put)."""
         r = np.random.RandomState(seed); T = [k for k in s.copies if s.props[k['name']].move == 'tree' and s.props[k['name']].top * k['q'] + k['q'] > 2.2]

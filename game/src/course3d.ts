@@ -8,6 +8,7 @@ import { PLANET_VERT, planetFrag } from './course-planets';
 import { BEAM_FRAG, BEAM_VERT, CLOUDS, CLOUD_VERT, DEEP, RIDGE_VERT, TOWN, cloudFrag, deepFrag, falling, heaps, ridgeFrag, townFrag } from './course-sky';
 import { TURF_REACH, Turf, fuse, leafFrag, leafVert, turfFrag, turfVert } from './foliage';
 import { drawn } from './lens';
+import type { Sunny } from './lens';
 import { calm } from './motion';
 import type { Air } from './cars3d';
 import type { Course, CourseInfo } from './course-data';
@@ -87,9 +88,11 @@ uniform sampler2D uShape;  // which way the ground looks (x, z), how much it sta
 uniform vec4 uRock;        // walls of grown rock: how much, moss on their ledges, 0, 1 = there is a map of the heights
 uniform vec4 uMoss;
 uniform float uGlint;      // snow and sugar glitter
+uniform vec4 uSoil;        // bare ground from near: ripples of sand, stones, tiles, puddles
 uniform vec3 uSunC;
 out vec4 o;
 ${COMMON}
+${TOWN}
 vec3 layer(float id) {
   float h = fract(sin(id * 127.1) * 43758.5453);
   return h < 0.28 ? vec3(0.74, 0.60, 0.56) : h < 0.52 ? vec3(1.03, 0.92, 0.84) : h < 0.76 ? vec3(1.34, 1.26, 1.10) : vec3(1.12, 0.80, 0.64);
@@ -122,7 +125,18 @@ void main() {
   float k = mix(a.g * 0.65 + b.g * 0.35, a.r * 0.72 + b.r * 0.28, m.g) - 0.5;
   c *= 1.0 + k * mix(0.75, 1.55, m.g) * near * (1.0 - 0.7 * wall);
   c = mix(c, c * vec3(1.06, 1.0, 0.86) + vec3(0.012, 0.010, 0.0) * m.r, m.g * near * smoothstep(0.55, 0.85, a.r));
-  if (wall > 0.0 && uStrata > 0.0) {
+  if (wall > 0.0 && uStrata > 1.5) {
+    // a giant cake: sponge and chocolate, cream and jam between
+    float y = vP.y + 0.16 * (b.g - 0.5) + 0.05 * sin((vP.x + vP.z) * 1.9 + 4.0 * b.b), t = y / 1.9, id = floor(t), f = t - id, w = max(fwidth(t), 0.004);
+    vec4 s1 = texture(uDetail, vec2(vP.x + vP.z, vP.y * 1.3) * 0.37), s2 = texture(uDetail, vec2(vP.x - vP.z, vP.y * 1.2) * 1.31);
+    float pore = smoothstep(0.46, 0.30, s1.b * 0.5 + s2.g * 0.5) * smoothstep(50.0, 8.0, d);
+    vec3 dough = (mod(id, 2.0) < 0.5 ? vec3(0.78, 0.44, 0.15) : vec3(0.25, 0.095, 0.045)) * (0.78 + 0.44 * s1.g) * (1.0 - 0.45 * pore);
+    float cream = smoothstep(0.60 - w, 0.60 + w, f) * smoothstep(0.98 + w, 0.98 - w, f), jam = smoothstep(0.73 - w, 0.73 + w, f + 0.03 * (s1.b - 0.5)) * smoothstep(0.86 + w, 0.86 - w, f - 0.03 * (s2.b - 0.5));
+    vec3 q = mix(mix(dough, vec3(1.0, 0.88, 0.80), cream), vec3(0.72, 0.045, 0.11) * (0.7 + 0.6 * s2.g), jam);
+    q *= 1.0 - 0.38 * smoothstep(0.10, 0.0, abs(f - 0.56)) - 0.20 * smoothstep(0.06, 0.0, f);   // the cream swells out: shade below it
+    vec3 light = uSunC * m.r * max(dot(N, uSunTo), 0.0) * 0.95 + uHaze * (0.46 + 0.20 * N.y);
+    c = mix(c, q * light, wall);
+  } else if (wall > 0.0 && uStrata > 0.0) {
       float st = wall;
       highp float y = vP.y + 0.30 * sin(vP.x * 0.19 + vP.z * 0.13) + (b.b - 0.5) * 0.7;
       y += 0.62 * sin(y * 0.83) + 0.16 * sin(y * 2.3 + 1.0); // layers of different thickness
@@ -147,6 +161,32 @@ void main() {
     c = mix(c, uMoss.rgb * l * 2.7 * (0.5 + r3.r), ledge * wall * 0.85);
   }
   c *= 1.0 + clamp(hollow * 1.6, -0.45, 0.30) * uRock.w;
+  float bare = (1.0 - m.g) * (1.0 - wall);
+  if (bare > 0.05 && d < 30.0) {
+    float here = smoothstep(30.0, 9.0, d) * bare;
+    if (uSoil.x > 0.0) {   // the wind draws lines in the sand
+      highp float r = dot(vP.xz, vec2(0.83, 0.56)) * 7.6 + 9.0 * b.g + 2.6 * a.g;
+      c *= 1.0 + uSoil.x * here * smoothstep(0.90, 0.98, N.y) * 0.13 * (sin(r) + 0.45 * sin(r * 2.0 + 0.9)) * (0.35 + 0.65 * m.r) * smoothstep(1.6, 0.6, fwidth(r));
+    }
+    if (uSoil.y > 0.0) for (int i = 0; i < 2; i++) {   // stones, each with its light and its shade
+      highp vec2 g = vP.xz * (i == 0 ? 1.15 : 3.1) + float(i) * 7.3, id = floor(g);
+      vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5453);
+      if (h.z > (i == 0 ? 0.13 : 0.24) * uSoil.y * (0.4 + 1.2 * b.g)) continue;
+      vec2 f = fract(g) - 0.5 - (h.xy - 0.5) * 0.5;
+      f = vec2(f.x * 0.8 + f.y * 0.6, f.y * 0.8 - f.x * 0.6) * vec2(1.0, 1.15 + 0.7 * h.x);
+      float r = 0.08 + 0.12 * h.y, l = length(f), st = smoothstep(r, r - max(fwidth(l) * 1.5, 0.006), l), sh = smoothstep(r * 1.55, r * 0.7, length(f + uSunTo.xz * r * 0.7)) * (1.0 - st);
+      vec3 n = normalize(vec3(f.x, sqrt(max(r * r - l * l, 0.0)) + 0.02, f.y));
+      c *= 1.0 - 0.40 * sh * here * m.r;
+      c = mix(c, mix(c, vec3(dot(c, vec3(0.34, 0.46, 0.20))), 0.45) * (0.72 + 0.5 * h.x) * (0.62 + 0.75 * max(dot(n, uSunTo), 0.0)) * (0.8 + 0.4 * a.b), st * here);
+    }
+  }
+  if (uSoil.z > 0.0 && bare > 0.05) {   // slabs of a pavement, no two alike
+    highp vec2 g = vP.xz / 1.5, id = floor(g);
+    vec2 e = 0.5 - abs(fract(g) - 0.5), wg = max(fwidth(g), 1e-4);
+    float soft = smoothstep(0.30, 0.06, max(wg.x, wg.y)), h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453);
+    c *= mix(1.0, (0.84 + 0.32 * h) * (0.90 + 0.20 * a.g), soft * bare);
+    c *= 1.0 - 0.55 * bare * soft * (1.0 - smoothstep(0.012, 0.012 + max(wg.x, wg.y) * 1.4, min(e.x, e.y)));
+  }
   float lit = sunny(vS);
   c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.02, 0.5, m.r));
   if (uGlint > 0.0 && d < 34.0) { // every crystal is a small mirror that looks somewhere else
@@ -157,7 +197,16 @@ void main() {
     float on = pow(max(dot(look, normalize(uSunTo - way / d)), 0.0), 60.0) * step(0.55, h.z) * smoothstep(0.10, 0.02, dot(f, f)) * smoothstep(34.0, 8.0, d) * smoothstep(0.25, 0.7, m.r) * lit;
     c += uSunC * on * uGlint * 2.2;
   }
-  if (m.b > 0.02) { // wet sand mirrors the sky
+  if (uSoil.w > 0.0 && m.b > 0.02) { // after the rain: the town stands on its head in the puddles
+    vec3 V = -way / d;
+    float pool = smoothstep(0.50, 0.60, b.g * 0.75 + a.g * 0.25) * bare, rough = 1.0 - pool;
+    vec3 M0 = normalize(vec3(0.0, 1.0, 0.0) + vec3(V.x, 0.0, V.z) * (a.b - 0.5) * 0.35 * rough + (a.rgb - 0.5) * 0.015), R0 = reflect(-V, M0);
+    R0.y = abs(R0.y);
+    vec4 T0 = town(R0, mix(0.006, 0.060, rough), uFar.w);
+    float f0 = pow(1.0 - clamp(dot(M0, V), 0.0, 1.0), 4.0);
+    c *= 1.0 - 0.40 * pool;
+    c += (T0.rgb * 1.2 + uHaze * 0.55 * (1.0 - T0.a)) * (0.05 + 0.95 * f0) * mix(0.30, 1.0, pool) * uSoil.w * bare;
+  } else if (m.b > 0.02) { // wet sand mirrors the sky
     vec3 V = -way / d;
     float f = pow(1.0 - max(V.y, 0.0), 4.0);
     c = mix(c, uHaze * 1.05, m.b * (0.10 + 0.55 * f));
@@ -230,9 +279,9 @@ void main() {
     vec4 a = texture(uDetail, vec2(s, u) * 0.37), b = texture(uDetail, vec2(u, s) * 0.061);
     alb = mix(vec3(0.235, 0.245, 0.215), vec3(0.46, 0.44, 0.36), 0.18 + 0.6 * h + 0.5 * (a.b - 0.5) + 0.4 * (b.g - 0.5));
     alb *= 1.0 + (a.g - 0.5) * 0.35 * near;
-    float gw = max(w, ws) * 0.7, gap = smoothstep(0.045 + gw, 0.012, g + 0.02 * (a.g - 0.5)), moss = smoothstep(0.50, 0.72, b.b * 0.55 + a.b * 0.25 + 0.42 * gap + 0.42 * smoothstep(-1.15, -0.05, e));
+    float gw = max(w, ws) * 0.7, gap = smoothstep(0.030 + gw, 0.008, g + 0.03 * (a.g - 0.5)), moss = smoothstep(0.52, 0.74, b.b * 0.62 + a.b * 0.28 + 0.24 * gap + 0.42 * smoothstep(-1.15, -0.05, e));
     alb = mix(alb, vec3(0.055, 0.060, 0.050), gap * 0.85 * smoothstep(1.2, 0.2, gw * 8.0));
-    alb = mix(alb, mix(vec3(0.10, 0.22, 0.045), vec3(0.20, 0.36, 0.08), a.g), moss * 0.85);
+    alb = mix(alb, mix(vec3(0.070, 0.135, 0.028), vec3(0.165, 0.270, 0.055), a.g), moss * 0.85);
     vec2 to = vec2(min(f.x, 1.0 - f.x) * 0.86, min(f.y, 1.0 - f.y) * wide);
     bump = ((to.x < to.y ? along * sign(f.x - 0.5) : across * sign(f.y - 0.5)) * smoothstep(0.17, 0.03, g) * 0.75 * (1.0 - 0.6 * moss) + along * (a.g - 0.5) * 0.35 + across * (a.b - 0.5) * 0.35 + (hash(id.x * 3.1 + id.y) - 0.5) * 0.10 * along) * smoothstep(34.0, 6.0, d);
     float lane = (u - vA.w) / 1.0;
@@ -573,7 +622,17 @@ vec3 stuff(vec3 c, vec3 N, highp vec3 way) {   // (N, vO: where the thing itself
     highp vec2 w = vec2(dot(vO, t) * 0.5 + r, dot(vO, g) * 2.1);
     c *= mix(1.0, 0.52 + 0.96 * texture(uDetail, w).a, near);
   } else if (k < 7.5) c *= mix(1.0, 0.90 + 0.20 * texture(uDetail, q * 1.7 + r).b, near); // cloth
-  else if (k > 11.5) {      // cake, dough: crumbs and pores, browner here and there
+  else if (k > 12.5) {      // courses of hewn stones, joints with moss in them
+    highp vec2 b = vec2(a.x > a.z ? vO.z : vO.x, vO.y / 0.44);
+    float row = floor(b.y), hr = own(row * 3.7), len = 0.62 + 0.42 * hr;
+    b.x = b.x / len + hr * 7.0;
+    vec2 id = vec2(floor(b.x), row), f = fract(b), wb = max(fwidth(b), 1e-4), g2 = min(f, 1.0 - f) * vec2(len, 0.44);
+    float h = own(id.x * 1.7 + row * 13.3), here = smoothstep(0.8, 0.2, max(wb.x, wb.y)), pxl = max(wb.x * len, wb.y * 0.44), joint = smoothstep(0.022 + pxl, 0.008, min(g2.x, g2.y)), edge = smoothstep(0.075 + pxl, 0.02, min(g2.x, g2.y));
+    vec4 s1 = texture(uDetail, q * 0.31 + h * 3.0), s2 = texture(uDetail, q * 1.17 + r);
+    c *= (0.72 + 0.56 * s1.g) * (0.86 + 0.28 * s2.b) * mix(1.0, (0.78 + 0.40 * h) * (1.0 + 0.10 * (f.y - 0.5)) * (1.0 - 0.18 * edge), here);
+    c *= 1.0 - 0.55 * joint * here;
+    moss = max(smoothstep(0.55, 1.05, N.y * 0.9 + (s1.r - 0.45) * 1.1 + 0.2), 0.75 * joint * here * smoothstep(0.42, 0.62, s1.r + 0.12)) * 0.9 + 0.35 * smoothstep(0.62, 0.80, texture(uDetail, q * 0.05 + 0.3).g);
+  } else if (k > 11.5) {    // cake, dough: crumbs and pores, browner here and there
     vec4 s1 = texture(uDetail, q * 0.83 + r), s2 = texture(uDetail, q * 2.6 + r * 2.0);
     float pore = smoothstep(0.44, 0.28, s1.b * 0.55 + s2.g * 0.45);
     c *= mix(1.0, (0.84 + 0.32 * s1.g) * (1.0 - 0.50 * pore) * (0.92 + 0.16 * s2.b), near) * mix(vec3(1.0), vec3(0.92, 0.80, 0.66), smoothstep(0.50, 0.72, texture(uDetail, q * 0.11 + r).g));
@@ -832,7 +891,8 @@ void main() {
   // the sun behind a wave shines through its back
   c += uWater[0] * uSunC * 0.16 * uBank.w * smoothstep(0.02, 0.30, n.x * uSunTo.x + n.y * uSunTo.z) * calm;
   float spark = pow(max(dot(normalize(vec3(n.x * 1.6 + (g.y - 0.5) * 0.9, 1.0, n.y * 1.6 + (g.w - 0.5) * 0.9)), normalize(V + uSunTo)), 0.0), 220.0);
-  c += uSunC * (0.35 * pow(s, 60.0) + 2.4 * spark * calm);
+  spark *= smoothstep(0.50, 0.66, texture(uGrain, vP.xz * 1.37 + vec2(0.09, -0.07) * t).w * 0.6 + texture(uGrain, vP.zx * 2.9 - vec2(0.05, 0.11) * t).y * 0.4);
+  c += uSunC * (0.35 * pow(s, 60.0) + 3.4 * spark * calm);
   // waves that run up the shore, and foam that breaks into lace
   float lace = a.w * 0.5 + b.w * 0.3 + g.w * 0.2, run = 0.5 + 0.5 * sin(t * 0.75 + a.y * 7.0);
   // light that dances on the ground under it: a net of bright lines
@@ -978,9 +1038,31 @@ const ROCK: Record<string, [number, number]> = { jungle: [1, 0.9], mill: [0.9, 0
 /** What lies at the edges of the road, land by land. */
 const DUST: Record<string, string> = { beach: '#DCC596', mill: '#A08A5E', snow: '#EEF4FC', canyon: '#C47C4E', sweet: '#F2C4A0', jungle: '#7E6E46', city: '#3A3C50', garden: '#A08A5E' };
 
+/** Bare ground from near: ripples, stones, tiles, puddles. */
+const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1, 0, 0], beach: [1, 0.45, 0, 0], mill: [0, 0.7, 0, 0], jungle: [0, 0.9, 0, 0], snow: [0.55, 0, 0, 0], city: [0, 0, 1, 1], garden: [0, 0.7, 0, 0] };
+
 const COPY = 32;
 /** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
 const WAYS: Record<string, number> = { float: 1, spin: 2, turn: 3, cheer: 4, flag: 5, wheel: 6, roll: 7, propeller: 8 };
+
+/** All programs of a circuit, for the test that looks whether every chip understands them (tools/view/shaders.py). */
+export const SHADERS = (): Record<string, [string, string]> => ({
+  road: [ROAD_VERT, ROAD_FRAG],
+  ground: [GROUND_VERT, GROUND_FRAG],
+  fall: [FALL_VERT, FALL_FRAG],
+  solo: [SOLO_VERT, SOLO_FRAG],
+  copy: [COPY_VERT, SOLO_FRAG],
+  sea: [SEA_VERT, SEA_FRAG],
+  leaf: [leafVert(HEAD), leafFrag(COMMON)],
+  turf: [turfVert(HEAD), turfFrag(COMMON)],
+  sky: [SKY_VERT, skyFrag(TONE)],
+  deep: [SKY_VERT, deepFrag(TONE)],
+  planet: [PLANET_VERT, planetFrag(TONE)],
+  cloud: [CLOUD_VERT, cloudFrag(TONE)],
+  ridge: [RIDGE_VERT, ridgeFrag(TONE)],
+  town: [RIDGE_VERT, townFrag(TONE)],
+  beam: [BEAM_VERT, BEAM_FRAG],
+});
 
 export class Course3D {
   alpha = 1;
@@ -1675,6 +1757,7 @@ export class Course3D {
     const { gl, info, stats } = this;
     const l = info.light;
     stats.triangles = stats.calls = stats.copies = 0;
+    drawn.sun = this.thin > 1 ? null : this.rays(view, shift, eye);
     this.go(time);
     this.frustum(view, shift);
     gl.enable(gl.DEPTH_TEST);
@@ -1739,6 +1822,8 @@ export class Course3D {
     const lies = info.moss ?? MOSS[info.id];
     gl.uniform4fv(q.u.uMoss, lies ? [...lin(lies[0]), lies[1]] : [0, 0, 0, 0]);
     this.bind(q.u, 'uShape', 4, this.tex.shape ?? this.tex.mask);
+    gl.uniform4fv(q.u.uSoil, this.thin < 2 ? info.soil ?? SOIL[info.id] ?? [0, 0, 0, 0] : [0, 0, 0, 0]);
+    this.houses(q.u);
     gl.bindVertexArray(this.vaos.ground);
     this.strip(this.tiles);
     // the air
@@ -1800,6 +1885,22 @@ export class Course3D {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
+  }
+
+  /** For the lens: where the sun stands in the picture, and how much of its rays one sees from here. */
+  private rays(v: Float32Array, shift: readonly number[], eye: V3): Sunny | null {
+    const { info } = this;
+    const strong = info.rays ?? (info.night || info.space ? 0 : 0.85);
+    if (!strong) return null;
+    const p = info.light.dir.map((c, i) => eye[i] + c * 400);
+    const at = (r: number) => v[r] * p[0] + v[4 + r] * p[1] + v[8 + r] * p[2] + v[12 + r];
+    const w = at(3);
+    if (w <= 1) return null;
+    const [x, y] = [(at(0) / w + shift[0]) * 0.5 + 0.5, (at(1) / w + shift[1]) * 0.5 + 0.5];
+    // it fades when the sun is well outside of the picture
+    const out = Math.max(0, Math.abs(x - 0.5) - 0.5, Math.abs(y - 0.5) - 0.5);
+    const k = Math.max(0, 1 - out / 0.45);
+    return { at: [x, y], strong: strong * k * k, colour: [1, 0.88, 0.62] };
   }
 
   /** Heaps of clouds, and hills behind hills. */

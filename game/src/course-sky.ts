@@ -114,13 +114,20 @@ void main() {
   float x = vA.x, w = max(fwidth(vA.y), 0.0008), h0 = heap(x), h = smoothstep(0.30, 0.74, h0);
   // the tops of trees along the edge
   float k = x * uRough.z, t1 = abs(fract(k) - 0.5) * 2.0, t2 = abs(fract(k * 1.63 + 0.3) - 0.5) * 2.0, n = texture(uGrain, vec2(x * 23.0, 0.77)).w;
-  h += uRough.y * (max((1.0 - t1) * (0.5 + n), (1.0 - t2) * (1.5 - n)) - 0.4) * 0.034;
+  h += max(uRough.y, 0.0) * (max((1.0 - t1) * (0.5 + n), (1.0 - t2) * (1.5 - n)) - 0.4) * 0.034;
   float a = smoothstep(w, -w, vA.y - h);
   if (a < 0.01) discard;
   vec3 d = normalize(vP - uEye);
   // slopes that look at the sun are lighter; woods and meadows; mist at the foot
   float side = heap(x + 0.004) - heap(x - 0.004), sunny_ = clamp(0.55 + side * 9.0 * sign(uBall.x * d.z - uBall.z * d.x) + 0.25 * (n - 0.5), 0.0, 1.0), patch_ = smoothstep(0.42, 0.62, texture(uGrain, vec2(x * 14.0, vA.y * 1.3 + uRidge.w)).w);
   vec3 c = uHill.rgb * mix(0.72, 1.16, patch_) * (uSunC * (0.18 + 0.62 * sunny_) + uAir[3] * 0.35);
+  if (uRough.y < 0.0) {     // high mountains: ribs of rock that run down from the tops, snow between them
+    float q = h - vA.y, k1 = x * 13.0 + q * 0.75, s0 = uRidge.w, r1 = texture(uGrain, vec2(k1, s0 + q * 0.22)).w, r2 = texture(uGrain, vec2(x * 31.0 - q * 1.5, s0 + 0.21 + q * 0.6)).w, r3 = texture(uGrain, vec2(x * 83.0, vA.y * 4.0)).w;
+    float turn_ = sign(uBall.x * d.z - uBall.z * d.x), l1 = (texture(uGrain, vec2(k1 + 0.022, s0 + q * 0.22)).w - r1) * 9.0 + (texture(uGrain, vec2(x * 31.0 - q * 1.5 + 0.03, s0 + 0.21 + q * 0.6)).w - r2) * 4.0;
+    float light = clamp(0.50 + l1 * turn_, 0.0, 1.0), lies = smoothstep(0.42, 0.56, vA.y * 0.42 + r1 * 0.42 + r2 * 0.22 + (r3 - 0.5) * 0.22 + light * 0.06) * -uRough.y;
+    vec3 rock = mix(vec3(0.17, 0.21, 0.31), vec3(0.34, 0.37, 0.46), r2 * 0.6 + r3 * 0.4);
+    c = mix(rock, vec3(0.88, 0.94, 1.0), lies) * (uSunC * (0.06 + 0.62 * light) + uAir[3] * 0.42);
+  }
   float s = max(dot(d, uBall), 0.0), foot = smoothstep(0.75, 0.0, vA.y);
   // (far away everything turns to the blue of the air, only the mist at the foot is pale)
   vec3 air = mix(mix(uAir[1], uAir[2], 0.55), mix(uAir[0], uAir[1], 0.4), foot) + uSunC * (0.10 * pow(s, 4.0) + 0.12 * pow(s, 20.0));
