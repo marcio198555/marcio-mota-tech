@@ -132,7 +132,7 @@ const server = http.createServer(async (req, res) => {
 
   if (method === 'GET') {
     const by = url.searchParams.get('orderBy');
-    const most = Number(url.searchParams.get('limitToLast') ?? 0);
+    const keep = Number(url.searchParams.get('limitToLast') ?? 0);
     const ok = me.read(path, { now: at });
     if (!ok.allowed) return refuse(res, `read ${path} by ${auth?.uid}`);
     if ((req.headers.accept ?? '').includes('text/event-stream')) {
@@ -153,7 +153,8 @@ const server = http.createServer(async (req, res) => {
       l.write('put', { path: '/', data: valueAt(path) });
       listeners.add(l);
       const beat = setInterval(() => l.write('keep-alive', null), 30000);
-      req.on('close', () => {
+      // (the answer closes when the phone stops listening; the request has closed long before)
+      res.on('close', () => {
         listeners.delete(l);
         clearInterval(beat);
       });
@@ -163,7 +164,7 @@ const server = http.createServer(async (req, res) => {
     if (by && v && typeof v === 'object') {
       const key = JSON.parse(by);
       const list = Object.entries(v).sort((a, b) => (a[1]?.[key] ?? 0) - (b[1]?.[key] ?? 0));
-      v = Object.fromEntries(most ? list.slice(-most) : list);
+      v = Object.fromEntries(keep ? list.slice(-keep) : list);
     }
     await wait(LAG / 2);
     return send(res, 200, v);
