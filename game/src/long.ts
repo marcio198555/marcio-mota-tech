@@ -12,6 +12,7 @@ import type { GenParams } from './gen';
 import { RNG, hash32 } from './rng';
 import { buildMask } from './shapes';
 import { applySpecial } from './special';
+import { COMES, applyLater, planTroubles, spread } from './kinds';
 import type { Difficulty, Level, ShapeName, SpecialKind } from './types';
 import type { Step } from './difficulty';
 
@@ -201,7 +202,16 @@ const JOURNEY: readonly (readonly (readonly [number, number])[])[] = [
  * expert have boards of their own from the first level, larger, deeper and trickier; easy and medium grow on.
  */
 export function journeyLevel(n: number, special: boolean, step: Step, since: number): Level {
-  if (n < since || (step < 2 && n <= GROW_AFTER)) return makeLevel(n, special, step);
+  if (n < since) return makeLevel(n, special, step);
+  if (step < 2 && n <= GROW_AFTER) {
+    // The released board; the later kinds may join it for somebody who has not played it yet.
+    if (!special || !spread.on) return makeLevel(n, special, step);
+    const old = planLevel(n);
+    const t = planTroubles(n, step, old);
+    if (!t.later.length) return makeLevel(n, special, step);
+    const level = applySpecial(makeLevel(n, false, step), t.old);
+    return applyLater(level, t.later, step, n === COMES[t.later[0]][step]);
+  }
   const seed = hash32(n, step, 0x70c4);
   const rng = new RNG(hash32(seed, 0x51));
   const rhythm = difficultyOf(n);
@@ -218,7 +228,9 @@ export function journeyLevel(n: number, special: boolean, step: Step, since: num
   if (special) {
     const plan = planLevel(n);
     if (step === 3 && !plan.length && n > INTRO.bomb) plan.push(rng.pick(['lock', 'bomb'] as const));
-    applySpecial(level, plan);
+    const t = spread.on ? planTroubles(n, step, plan) : { old: plan, later: [] };
+    applySpecial(level, t.old);
+    if (t.later.length) applyLater(level, t.later, step, n === COMES[t.later[0]][step]);
   }
   return level;
 }

@@ -153,9 +153,10 @@ ${o.note ? `<p class="show-note">${esc(o.note)}</p>` : ''}
       const a = s.board.get(o.order[i]);
       if (!a) continue;
       const pr = s.board.probe(a.id);
+      const flying = a.vane ? { ...a, dir: s.board.dirOf(a.id) } : a;
       s.board.remove(a.id);
       const last = s.board.remaining === 0;
-      s.view.exit(a, pr.steps, undefined, last);
+      s.view.exit(flying, pr.steps, undefined, last);
       if (k === 0) {
         o.sfx.touch(o.theme.set?.voice ?? 'wood');
         o.sfx.note(Math.floor((i / Math.max(1, o.order.length - 1)) * 12));
