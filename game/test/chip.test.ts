@@ -31,7 +31,9 @@ const many = (ms: number, k: number): number[] => Array.from({ length: k }, () =
 ok(firstSteps([900, 2400, 700, ...many(16.7, 60)]) === 0, 'a good phone that loads for long at the start keeps everything');
 ok(firstSteps([1500, ...many(33, 30)]) === 0, 'thirty pictures a second at the start are no reason either');
 ok(firstSteps([5800, 3300, ...many(135, 8)]) === 3, 'pictures that take 135 ms: three steps less at once');
-ok(firstSteps(many(250, 8)) === 9 && firstSteps(many(250, 5)) === 0, 'a quarter of a second for each: as light as it goes; five pictures say noth{ // the first seconds of a start: every picture takes 150 ms
+ok(firstSteps(many(250, 8)) === 9 && firstSteps(many(250, 5)) === 0, 'a quarter of a second for each: as light as it goes; five pictures say nothing yet');
+
+{ // the first seconds of a start: every picture takes 150 ms
   const G = globalThis as unknown as { requestAnimationFrame?: unknown; performance: { now(): number }; document: { hidden?: boolean } };
   const old = Object.getOwnPropertyDescriptor(globalThis, 'performance') as PropertyDescriptor;
   let at = 0;
@@ -52,8 +54,6 @@ ok(firstSteps(many(250, 8)) === 9 && firstSteps(many(250, 5)) === 0, 'a quarter 
   delete G.requestAnimationFrame;
   Object.defineProperty(globalThis, 'performance', old);
 }
-
-ing yet');
 
 const run = (ms: (i: number) => number, pictures: number): [number, number] => {
   const p = new Pace();
