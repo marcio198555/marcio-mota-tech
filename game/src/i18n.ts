@@ -25,7 +25,25 @@ export const BRAND = 'Fletch';
 
 type Dict = Record<string, string>;
 
-const en: Dict = {
+// 5.0: 0.9 MB of the game are its words in twenty languages, and a player reads one of them. In the built page every language lies beside
+// the script as plain text (tools/words.ts writes it, build.sh puts it in) and is read when it is needed; here, for the tests, all are there.
+declare const __WORDS__: boolean | undefined;
+const page = new Map<string, Dict>();
+/** The words of one language out of the page. */
+function read(code: string): Dict {
+  let d = page.get(code);
+  if (!d) {
+    try {
+      d = JSON.parse(document.getElementById('words-' + code)?.textContent || '{}') as Dict;
+    } catch {
+      d = {};
+    }
+    page.set(code, d);
+  }
+  return d;
+}
+
+const en: Dict = typeof __WORDS__ !== 'undefined' ? read('en') : {
   'home.trophies': "Trophies",
   'home.trophies.count': "{n} of {t} won",
   'trophies.title': "Trophies",
@@ -135,7 +153,7 @@ const en: Dict = {
   'common.erase': 'Erase',
 };
 
-const fr: Dict = {
+const fr: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trophées",
   'home.trophies.count': "{n} sur {t} gagnés",
   'trophies.title': "Trophées",
@@ -245,7 +263,7 @@ const fr: Dict = {
   'common.erase': 'Effacer',
 };
 
-const pt: Dict = {
+const pt: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Troféus",
   'home.trophies.count': "{n} de {t} ganhos",
   'trophies.title': "Troféus",
@@ -355,7 +373,7 @@ const pt: Dict = {
   'common.erase': 'Apagar',
 };
 
-const es: Dict = {
+const es: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trofeos",
   'home.trophies.count': "{n} de {t} ganados",
   'trophies.title': "Trofeos",
@@ -465,7 +483,7 @@ const es: Dict = {
   'common.erase': 'Borrar',
 };
 
-const de: Dict = {
+const de: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trophäen",
   'home.trophies.count': "{n} von {t} gewonnen",
   'trophies.title': "Trophäen",
@@ -575,7 +593,7 @@ const de: Dict = {
   'common.erase': 'Löschen',
 };
 
-const it: Dict = {
+const it: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trofei",
   'home.trophies.count': "{n} su {t} vinti",
   'trophies.title': "Trofei",
@@ -686,7 +704,7 @@ const it: Dict = {
 };
 
 // Feature texts kept in their own files, merged into the dictionaries here.
-for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
+if (typeof __WORDS__ === 'undefined') for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
   Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_JOURNEY[code] ?? {}, STRINGS_SOCIAL[code] ?? {}, STRINGS_NEXT[code] ?? {}); // 2.0.1 DYNAMIC:
   Object.assign(dict, STRINGS_NATIVE[code] ?? {}); // 2.0.1 NATIVE
   Object.assign(dict, STRINGS_PICTURES[code] ?? {}); // 2.1
@@ -701,7 +719,7 @@ for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de
 
 // 4.0.2: French: the space before ? ! : ; » and after « never ends a line (on a narrow phone « Qui est dans l'œuf »
 // stood alone above its « ? »). A no-break space, which every phone has.
-for (const k of Object.keys(fr)) fr[k] = fr[k].replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+if (typeof __WORDS__ === 'undefined') for (const k of Object.keys(fr)) fr[k] = fr[k].replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 
 export const LANGS: Record<string, { name: string; dict: Dict }> = {
   en: { name: 'English', dict: en },
@@ -711,6 +729,13 @@ export const LANGS: Record<string, { name: string; dict: Dict }> = {
   de: { name: 'Deutsch', dict: de },
   it: { name: 'Italiano', dict: it },
 };
+
+if (typeof __WORDS__ !== 'undefined') {
+  for (const e of document.querySelectorAll<HTMLElement>('script[id^="words-"]')) {
+    const code = e.id.slice(6);
+    LANGS[code] = { name: e.dataset.name ?? code, get dict() { return read(code); } };
+  }
+}
 
 /** More languages can be added at run time (see locales.ts). */
 export function addLanguage(code: string, name: string, dict: Dict): void {

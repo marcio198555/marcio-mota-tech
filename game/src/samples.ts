@@ -4,6 +4,8 @@
 
 import { BANK } from './bank';
 import type { Instrument } from './bank';
+import { roomy } from './kept';
+import { unpack } from './unpack';
 
 export interface Loaded {
   buffer: AudioBuffer;
@@ -94,6 +96,7 @@ export class Samples {
       }
       this.done(key, null);
     };
+    if (roomy() < 3) return void unpack(ctx, (this.files.get(name) as ArrayBuffer).slice(0)).then(ok, () => this.done(key, name)); // 5.0: fewer samples where memory is short
     // Old web views only know the form with two functions. The bytes are copied: decoding uses them up.
     const p = ctx.decodeAudioData((this.files.get(name) as ArrayBuffer).slice(0), ok, () => this.done(key, name)) as Promise<AudioBuffer> | undefined;
     if (p && p.catch) p.catch(() => undefined);

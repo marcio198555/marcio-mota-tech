@@ -104,3 +104,6 @@ export function tileOf(name: string, back: () => void): HTMLImageElement | null 
   i.addEventListener('load', back, { once: true });
   return null;
 }
+
+/** 5.0: its picture is still on its way (a broken one is not waited for). */
+export const tileComing = (name: string): boolean => pics.get(name)?.complete === false;

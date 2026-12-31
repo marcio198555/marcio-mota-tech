@@ -198,6 +198,10 @@ interface Bit {
 
 export type BitLook = Partial<Omit<Bit, 'k' | 'p' | 'v' | 't'>>;
 
+/** The two edges of the piece that is being laid down (nothing is made anew for each of the hundreds in a picture). */
+const SIDE: V3 = [0, 0, 0];
+const TOP: V3 = [0, 0, 0];
+
 export class KartFx {
   private readonly bits: Bit[] = [];
   private readonly data = new Float32Array(MOST * F);
@@ -305,17 +309,28 @@ export class KartFx {
 
   /** ... that looks at the camera; turned by `turn`. */
   face(k: number, p: V3, size: number, c: readonly number[], alpha: number, q = 0, add = 0, turn = 0): void {
-    const [s, w] = [Math.sin(turn) * size, Math.cos(turn) * size];
+    const s = Math.sin(turn) * size;
+    const w = Math.cos(turn) * size;
     const { right: r, up: u } = this;
-    this.quad(k, p, [r[0] * w + u[0] * s, r[1] * w + u[1] * s, r[2] * w + u[2] * s], [u[0] * w - r[0] * s, u[1] * w - r[1] * s, u[2] * w - r[2] * s], c, alpha, q, add);
+    for (let i = 0; i < 3; i++) {
+      SIDE[i] = r[i] * w + u[i] * s;
+      TOP[i] = u[i] * w - r[i] * s;
+    }
+    this.quad(k, p, SIDE, TOP, c, alpha, q, add);
   }
 
   /** ... that tumbles through the air (paper, leaves). */
   tumble(k: number, p: V3, size: number, turn: number, q: number, c: readonly number[], alpha: number): void {
-    const [s, o, w] = [Math.sin(turn), Math.cos(turn), Math.cos(turn * 1.7 + q * 6)];
+    const s = Math.sin(turn);
+    const o = Math.cos(turn);
+    const w = Math.cos(turn * 1.7 + q * 6);
     const { right: r, up: u } = this;
     const t = size * w * (k === LEAF ? 1.25 : 0.7);
-    this.quad(k, p, [(r[0] * o + u[0] * s) * size, (r[1] * o + u[1] * s) * size, (r[2] * o + u[2] * s) * size], [(u[0] * o - r[0] * s) * t, (u[1] * o - r[1] * s) * t, (u[2] * o - r[2] * s) * t], c, alpha, w, 0);
+    for (let i = 0; i < 3; i++) {
+      SIDE[i] = (r[i] * o + u[i] * s) * size;
+      TOP[i] = (u[i] * o - r[i] * s) * t;
+    }
+    this.quad(k, p, SIDE, TOP, c, alpha, w, 0);
   }
 
   /** ... long, from a to b, as wide as `w` (half). */

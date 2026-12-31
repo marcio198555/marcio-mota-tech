@@ -3,7 +3,7 @@
 
 import { PLUMES, drawBrass, drawChips, drawCount, drawCrack, drawIce, drawRibbon, drawShards } from './kinds-draw';
 import type { Pt } from './kinds-draw';
-import { MATS, tileOf } from './stuffs'; // 5.0
+import { MATS, tileComing, tileOf } from './stuffs'; // 5.0
 import type { Slab, Stuff } from './stuffs';
 import type { Leave, SetLook } from './sets'; // 5.0: collections
 import { drawBit, leaveBits } from './bits';
@@ -2405,11 +2405,21 @@ export class BoardView {
       const W = img.width / k;
       const H = img.height / k;
       const T = this.theme;
+      // The sheets it is painted on are used again and again, and given back at the end: thirteen of them, each as large as the board,
+      // held eighty megabytes until the browser cleared them away.
+      const sheets: HTMLCanvasElement[] = [];
+      const free: HTMLCanvasElement[] = [];
+      const sheet = (): HTMLCanvasElement => {
+        const old = free.pop();
+        const c = old ?? document.createElement('canvas');
+        if (!old) sheets.push(c);
+        c.width = img.width; // (this also wipes it)
+        c.height = img.height;
+        return c;
+      };
       /** The outline of the slab, `grow` beyond its cells and `dy` lower, in one colour (or in a gradient over its height). */
       const slab = (grow: number, dy: number, tone: string | CanvasGradient, shade = 0): HTMLCanvasElement | null => {
-        const c = document.createElement('canvas');
-        c.width = img.width;
-        c.height = img.height;
+        const c = sheet();
         const q = c.getContext('2d');
         if (!q) return null;
         q.setTransform(k, 0, 0, k, 0, dy * k);
@@ -2443,9 +2453,7 @@ export class BoardView {
       const dress = (c: HTMLCanvasElement | null, deep: number, shine = 0): HTMLCanvasElement | null => {
         const q = c?.getContext('2d');
         if (!c || !q || !stuff || !tile) return c;
-        const own = document.createElement('canvas');
-        own.width = c.width;
-        own.height = c.height;
+        const own = sheet();
         own.getContext('2d')?.drawImage(c, 0, 0);
         const lay = (img: HTMLImageElement, how: GlobalCompositeOperation, alpha: number) => {
           const p2 = q.createPattern(img, 'repeat');
@@ -2469,23 +2477,30 @@ export class BoardView {
             m.fillStyle = stuff.shine[0];
             m.fillRect(0, 0, l.width, l.height);
             lay(l as unknown as HTMLImageElement, 'screen', shine * stuff.shine[1]);
+            l.width = l.height = 0;
           }
         }
         q.setTransform(1, 0, 0, 1, 0, 0);
         q.globalAlpha = 1;
         q.globalCompositeOperation = 'destination-in';
         q.drawImage(own, 0, 0);
+        free.push(own);
         q.globalCompositeOperation = 'source-atop';
         return c;
       };
       g.setTransform(1, 0, 0, 1, 0, 0);
-      const put = (c: HTMLCanvasElement | null) => c && g.drawImage(c, 0, 0);
+      const put = (c: HTMLCanvasElement | null): void => {
+        if (!c) return;
+        g.drawImage(c, 0, 0);
+        free.push(c);
+      };
       const deep = T.deep ?? 0;
       put(slab(out, thick, T.seat, this.cell * 0.5));
       put(dress(slab(out, thick, T.lip), deep * 0.7));
       put(slab(out, 0, T.plate[1]));
       put(slab(out, 0, down(T.rim, 'rgba(255,255,255,0.06)')));
-      if (!stuff) put(slab(out - line, 0, down(T.plate[0], T.plate[1])));
+      // (until the picture of its stuff is there it is a plain slab: everything is painted once more in a moment)
+      if (!stuff || (!tile && tileComing(stuff.tile))) put(slab(out - line, 0, down(T.plate[0], T.plate[1])));
       else {
         // a raised frame, a groove, and the face a little lower
         const band = Math.max(3, this.cell * 0.15);
@@ -2526,6 +2541,7 @@ export class BoardView {
               e.globalAlpha = a;
               e.drawImage(cut, this.cell * dy * 0.6 * k, this.cell * dy * k);
             }
+            free.push(cut);
           }
           put(edge);
         }
@@ -2543,6 +2559,7 @@ export class BoardView {
             q2.setTransform(1, 0, 0, 1, 0, 0);
             q2.globalCompositeOperation = 'destination-out';
             q2.drawImage(hole, 0, 0);
+            free.push(hole);
             if (trim.dash) {
               // cut into stitches by slanted gaps: they read on the sides and on the ends alike
               const step = Math.max(6, this.cell * 0.34) * k;
@@ -2564,6 +2581,7 @@ export class BoardView {
           }
         }
       }
+      for (const c of sheets) c.width = c.height = 0;
       this.plateImg = img;
       this.platePad = pad;
     }
