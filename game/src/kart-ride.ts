@@ -29,6 +29,9 @@ function noise(x: number, y: number): number {
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v - 0.5;
 }
 
+/** How wild the ground beside the road is in some lands (1 = as everywhere). */
+export const WILD: Record<string, number> = { canyon: 1.35, jungle: 1.2, beach: 0.9, snow: 0.7, city: 0.6, clouds: 0.5 };
+
 /** Height of the ground beside its smooth shape: `rough` = beside the road. */
 export function bumps(s: number, u: number, rough: boolean, kerb: number): number {
   if (rough) return 0.085 * noise(s * 1.15, u * 1.3) + 0.045 * noise(s * 2.9 + 40, u * 3.1);

@@ -13,7 +13,7 @@ import { ghostAt } from './kart-ghost';
 import type { Ghost, Place } from './kart-ghost';
 import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
 import type { Kart, KartEvent, Race, Shot } from './kart';
-import { Ride, SWAY, bumps } from './kart-ride';
+import { Ride, SWAY, WILD, bumps } from './kart-ride';
 import { ROW, spot, turn } from './kart-road';
 import type { Spot } from './kart-road';
 import { lite } from './lite';
@@ -171,6 +171,7 @@ export class KartShow {
     this.fx.much = calm() ? 0.25 : lite() ? 0.45 : 1;
     this.air = new KartAir(land.info, this.fx, () => land.heads);
     this.dirt = dirt(land.info.id);
+    this.wild = WILD[land.info.id] ?? 1;
     land.solid = (view, shift, eye, time) => {
       const o = { grain: land.grain, time, tall: show.stage.canvas.height, shade: (u: Record<string, WebGLUniformLocation | null>) => land.shadows(u) };
       this.fleet.stats.triangles = this.fleet.stats.calls = 0;
@@ -491,7 +492,7 @@ export class KartShow {
         const [s1, u1] = [b.s + z * cq0 + x * sq0, b.u + z * sq0 - x * cq0];
         const rough = Math.abs(u1) > w.hw + 0.05 && k.h - flat < 0.3;
         const kerb = clamp((Math.abs(u1) - w.hw + 0.38) / 0.3, 0, 1) * Math.min(1, 2 * (road.row[kerbs * ROW + (u1 < 0 ? 9 : 10)] ?? 0));
-        return road.ramp(road.wrap(s1), u1)[0] - flat + z * Math.tan(base) + (k.ride > 0 ? 0 : bumps(s1, u1, rough, rough ? 0 : kerb) * clamp(k.v / 5, 0.15, 1));
+        return road.ramp(road.wrap(s1), u1)[0] - flat + z * Math.tan(base) + (k.ride > 0 ? 0 : bumps(s1, u1, rough, rough ? 0 : kerb) * (rough ? this.wild : 1) * clamp(k.v / 5, 0.15, 1));
       },
     });
     const roll = ride.shown[1] - (still ? 0 : clamp(skew * 0.075 * speed, -0.06, 0.06));
@@ -818,6 +819,8 @@ export class KartShow {
   private readonly air: KartAir;
   /** What the wheels throw up beside the road. */
   private readonly dirt: V3[];
+  /** How much the ground beside the road shakes a car here. */
+  private readonly wild: number;
 
   private shot(s: Shot, dt: number, now: number, T: CarShown[]): void {
     const { road } = this.land;

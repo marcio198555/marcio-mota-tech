@@ -60,8 +60,8 @@ def make():
     # the big wheel beside the pier, the lighthouse on its hill, a gate of rock, the village
     p, F_ = look(K_[9] + 7, 8.6, 1); C.solid(Z.wheelstand(), p[0], p[2], 5.2, R=F_, y=1.45, take=6); axle = (p, F_); [th.rev([(-4.6, .24), (1.4, .24)], p + F_ @ V3((x, -p[1], z)), UPV, D_, DULL, 9) for x in (-3.4, 0, 3.4) for z in (-1.8, 1.8)]; th.box((p[0], 1.36, p[2]), (4.3, .12, 2.6), .03, F_, W_, DULL)
     a, F_ = T.pose(K_[9] + 7, float(T.hw[T.i(K_[9] + 7)]) + 3.2); th.box((a[0], 1.36, a[2]), (3.4, .10, 1.1), .03, F_, W_, DULL)
-    C.solid(ISLE['lighthouse'](), -29.5, -33, 4.4, 200, sink=.05, take=4.2); C.solid(R.rockarch(), *T.pose(K_[18] + 5)[0][[0, 2]], 4.1, R=T.pose(K_[18] + 5)[1], y=T.pose(K_[18] + 5)[0][1] - .1, take=6.5)
-    for n, x, z, q, yaw in (('cottage', -24, 16.5, 1.9, 190), ('cottage2', -33, 17.0, 2.0, 172), ('cottage3', -42, 13.5, 1.9, 150), ('cottage', -28, .5, 1.9, 10), ('cottage2', -39, -4.5, 1.9, 20), ('cottage3', -4, 13.5, 1.8, 250)): C.solid(ISLE[n](), x, z, q, yaw, sink=.02, take=2.6 * q / 1.9)
+    C.solid(ISLE['lighthouse'](), -29.5, -33, 4.4, 200, sink=.05, take=4.2); C.solid(R.rockarch(), *T.pose(K_[18] + 5)[0][[0, 2]], 4.1, R=T.pose(K_[18] + 5)[1], y=T.pose(K_[18] + 5)[0][1] - .1, take=6.5); gate = C.solids[-1:]
+    HOMES = (('cottage', -24, 16.5, 1.9, 190), ('cottage2', -33, 17.0, 2.0, 172), ('cottage3', -42, 13.5, 1.9, 150), ('cottage', -28, .5, 1.9, 10), ('cottage2', -39, -4.5, 1.9, 20), ('cottage3', -4, 13.5, 1.8, 250)); spots(C, HOMES)
     for x, z in ((-19.5, 14.8), (-37.2, 2.8), (-8.0, 7.6)): C.solid(R.stall(('#FF9DC2', '#79CCFF', '#FFC928')[int(x) % 3]), x, z, 1.0, 160 if z > 9 else 20, take=1.3)
     # the beach: towers, parasols, boards to surf, castles of sand, boats, buoys
     for x, z, yaw in ((61.0, 24, 60), (-68, 33, -40), (8, 45.4, 0)): C.solid(R.tower(), x, z, 1.35, yaw, take=1.6)
@@ -79,6 +79,8 @@ def make():
     [C.plant(n, f) for n, f in {**PA, **PI, 'oak': G.oak(2, '#34602F', '#A9BC50'), 'olive': G.oak(5, '#4C6A48', '#B7C68A', 'clump', 'clump', '#8C7A62', wide=1.08, high=.88, size=.34)}.items()]
     for n, c in (('hibiscus', '#FF5C86'), ('hibiscus2', '#FF8A4A'), ('hibiscus3', '#FFF0F2'), ('bougain', '#D8469E')): C.plant(n, G.bush(len(n), '#2A5C32', '#94B848', bloom=c), move='tree')
     C.plant('bush', G.bush(1), move='tree'); C.plant('berry', G.bush(3, berry='#E2362F'), move='tree'); C.plant('agave', G.agave(1), move='still', see=(.16, .06)); C.plant('agave2', G.agave(3, '#A6BC82', 4), move='still', see=(.16, .06)); C.plant('banana', G.bananas(2), move='sway')
+    C.plant('tuft', G.clump('grass1', ('#6E9A44', '#A8BC58'), 7, 1.2, 1.6, .55), move='sway', see=(.05, .02)); C.dress(gate, ['tuft', 'tuft', 'tuft', 'bush', 'hibiscus', 'tuft', 'agave'], 46, (.30, .68))
+    homes(C, HOMES, green=('hibiscus', 'hibiscus2', 'bougain'))
     C.prop('rock', ISLE['rock'], tris=(460, 160, 60), thin=0); C.prop('rock2', ISLE['rock2'], tris=(460, 160, 60), thin=0); C.plant('reeds', G.clump('grass3', ('#A8AE58', '#C2BE6E'), 5, 2.0, 1.35, .30, tails=2), move='sway', see=(.12, .05)); C.prop('lamp', ISLE['lamp'], tris=(1100, 380, 130), thin=0)
     for i, q in enumerate(np.arange(K_[8] + 9, K_[14] - 10, 11)): d = 1 if i % 2 else -1; p, F_ = T.pose(q, d * (float(T.hw[T.i(q)]) + .38)); C.put('lamp', p[0], p[2], 1.25, 0, y=p[1] - .1, sink=0)
     for i, q in enumerate(np.arange(K_[0] - 14, K_[3], 7.0)): p, F_ = T.pose(q, -(float(T.hw[T.i(q)]) + 2.6)); C.free(p[0], p[2], .8, 1.0) and C.put(('palm', 'palm3', 'palm2')[i % 3], p[0], p[2], rnd.uniform(2.4, 3.0), take=.8)

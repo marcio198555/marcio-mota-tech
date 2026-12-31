@@ -45,7 +45,7 @@ def make():
         a, b = a * T.ds, b * T.ds
         for q in np.arange(a - .5, b + .6, 1.0): p, F_ = T.pose(q); th.box(p - F_[:, 1] * .26, (float(T.hw[T.i(q)]) + .26, .16, .53), .06, F_, '#8A4B28' if int(q) % 2 else '#A5623A', PAINT)
         for d in S__:
-            P = [T.pose(q, d * (float(T.hw[T.i(q)]) + .20), .62)[0] for q in np.arange(a - .5, b + .6, .8)]; M.twist(th, P, .11, len(P) * .35, (RED, 'white'), 8)
+            P = [T.pose(q, d * (float(T.hw[T.i(q)]) + .20), .62)[0] for q in np.arange(a - .5, b + .6, .8)]; M.twist(th, P, .11, len(P) * .35, (RED, 'white'), 8, per=10)
             for q in np.arange(a - .5, b + .6, 2.4): p, F_ = T.pose(q, d * (float(T.hw[T.i(q)]) + .20)); th.tube([p - F_[:, 1] * .2, p + F_[:, 1] * .62], .10, 'white', PAINT, 7); th.ball(p + F_[:, 1] * .80, .17, (PINK, MINT, LEMON)[int(q / 2.4) % 3], PAINT, n=8)
         n = max(1, int((b - a) / 7))
         for i in range(n + 1):
@@ -62,8 +62,8 @@ def make():
     for n_, x, z, q, yaw in (('cupcake', -42, -56, 5.0, 10), ('icecream', 62, -30, 5.4, -40), ('cupcake', 76, 52, 5.2, -130), ('cake', -76, 8, 4.0, 90), ('icecream', -10, 66, 4.6, 180), ('cherries', 58, 50, 3.6, 200), ('donut', -78, 48, 3.8, 110), ('cupcake', 2, -56, 4.6, 0)):
         if n_ in food: C.solid(food[n_](), x, z, q, yaw, sink=.04, take=q * .7)
     # canes and lollipops along the road, fences of wafers
-    for i, c in enumerate(((RED, 'white'), ('#2FB36A', 'white'), (PINK, LEMON))): C.prop(f'cane{i}', M.cane(*c), tris=(560, 220, 90), thin=0)
-    for i, c in enumerate((((PINK, 'white'), MINT), ((SKY, 'white'), RED), ((LEMON, '#FF9A3C'), LILAC), ((LILAC, 'white'), LEMON))): C.prop(f'lolly{i}', M.lolly(*c), tris=(620, 240, 90), thin=0)
+    for i, c in enumerate(((RED, 'white'), ('#2FB36A', 'white'), (PINK, LEMON))): C.prop(f'cane{i}', M.cane(*c), tris=(1700, 640, 200), thin=0)
+    for i, c in enumerate((((PINK, 'white'), MINT), ((SKY, 'white'), RED), ((LEMON, '#FF9A3C'), LILAC), ((LILAC, 'white'), LEMON))): C.prop(f'lolly{i}', M.lolly(*c), tris=(1500, 560, 170), thin=0)
     k = 0
     for q in np.arange(6, T.L, 8.5):
         for d in S__:
@@ -86,4 +86,4 @@ def make():
     C.prop('carouseltop', Z.carouseltop(), tris=(1500, 700, 300), thin=0, grounded=False, move='turn'); C.put('carouseltop', cx, cz, k, 0, y=cy, sink=0); C.prop('horse', Z.horse(), tris=(1900, 820, 300), thin=0, grounded=False); C.ride('horse', ring_(1.08 * k, lambda a: .82 + .24 * math.sin(3 * a)), 6, .5 * 1.08 * k, q=.56, smooth=False)
     butterflies(C, 40, cs=((PINK, '#FFD0E8'), (SKY, 'white'), (LEMON, 'white'))); bunting(C, (K_[0] - 14, K_[0] + 21, K_[2] - 4, K_[12], K_[25]), (PINK, 'white', MINT, LEMON, LILAC)); watchers(C, ((K_[2] + 6, 1, 5), (K_[4] + 6, -1, 5), (K_[6] - 2, 1, 4), (K_[8] + 6, 1, 5), (K_[12] + 4, 1, 4), (K_[16] + 2, -1, 4), (K_[18] - 2, 1, 5), (K_[20], -1, 5), (K_[23], 1, 5), (K_[25] + 4, -1, 5)))
     C.ridge(300, -2, 70, '#E8A6D0', .74, 2, .8, 0); C.ridge(220, -2, 44, '#F2B8CC', .58, 5, .7, 0)
-    C.info.update(air='sugar', paint=['#6E6A86', '#9A95B0', '#FFF6EA', '#F0509A'], water=['#C08150', '#8B4F2C', '#5E3219'], ramps=[[round(K_[5] - 6, 1), 4.6, 1.15, 2.2, 0], [round(K_[22] + 6, 1), 4.4, 1.05, 1.5, 1.1]], items=[round(q, 1) for q in (K_[2] + 10, K_[6] + 4, K_[11] + 4, K_[15] - 4, K_[19] + 8, K_[25] + 4)], pads=[[round(K_[1] + 18, 1), 0], [round(K_[9] - 4, 1), 1.0], [round(K_[13] + 2, 1), 0], [round(K_[17] - 4, 1), 0], [round(K_[23] - 2, 1), -1.0]], laps=3, podium=[9, -1.2, 138], tour=[[-62, 16, 8, -11, 7, 5, 5, -1, -4], [40, 15, -24, 4, 8, 0, -6, -1, 6]]); return C
+    C.info.update(air='sugar', strata=2.0, paint=['#6E6A86', '#9A95B0', '#FFF6EA', '#F0509A'], water=['#C08150', '#8B4F2C', '#5E3219'], ramps=[[round(K_[5] - 6, 1), 4.6, 1.15, 2.2, 0], [round(K_[22] + 6, 1), 4.4, 1.05, 1.5, 1.1]], items=[round(q, 1) for q in (K_[2] + 10, K_[6] + 4, K_[11] + 4, K_[15] - 4, K_[19] + 8, K_[25] + 4)], pads=[[round(K_[1] + 18, 1), 0], [round(K_[9] - 4, 1), 1.0], [round(K_[13] + 2, 1), 0], [round(K_[17] - 4, 1), 0], [round(K_[23] - 2, 1), -1.0]], laps=3, podium=[9, -1.2, 138], tour=[[-62, 16, 8, -11, 7, 5, 5, -1, -4], [40, 15, -24, 4, 8, 0, -6, -1, 6]]); return C

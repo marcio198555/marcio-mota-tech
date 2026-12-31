@@ -14,7 +14,7 @@ import { applySpecial } from './special';
 import type { Difficulty, Level, ShapeName } from './types';
 import type { Step } from './difficulty';
 
-export type FanKind = 'free' | 'gold' | 'clean' | 'tower';
+export type FanKind = 'free' | 'gold' | 'clean' | 'tower' | 'shop' | 'wind' | 'thread';
 
 /** Many shapes that also look good on a tall board. */
 const SHAPES: readonly ShapeName[] = ['heart', 'star', 'ellipse', 'hexagon', 'diamond', 'ring', 'round', 'hourglass', 'plus', 'cross', 'arrow', 'triangle', 'blob', 'frame'];
@@ -40,7 +40,7 @@ export const SIZES: readonly Size[] = [
   { id: 'MAX', w: 48, h: 72, tries: 1 },
 ];
 /** The four grades: how long an arrow may get, how many are free at the start, how straight they lie. */
-const GRADES: readonly { len: number; free: number; straight: number; name: Difficulty }[] = [
+export const GRADES: readonly { len: number; free: number; straight: number; name: Difficulty }[] = [
   { len: 7, free: 0.4, straight: 0.7, name: 'easy' },
   { len: 11, free: 0.22, straight: 0.58, name: 'normal' },
   { len: 16, free: 0.11, straight: 0.5, name: 'hard' },
@@ -254,6 +254,8 @@ export interface FanSave {
   tower: { floor: number; best: number; hearts: number; turn: number; saved: boolean };
   /** The step of difficulty that what stands above belongs to; the progress of the other steps waits on the shelf. */
   on: Record<Shelved, Step>;
+  /** wind and thread (modes.ts): stars by board number, for each way and step ("wind 2"). */
+  ways?: Record<string, Record<string, number>>;
   shelf: Record<string, unknown>;
   /** Collections (sets.ts): the set that is worn ('': as the world is), and those the player has been told of. */
   worn: string;

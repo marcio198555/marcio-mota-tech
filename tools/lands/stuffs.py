@@ -4,7 +4,7 @@ KINDS are the numbers in the file. A model may say it by its name (NAMES), a col
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-KINDS = dict(plain=0, wood=1, stone=2, plaster=3, shingle=4, rock=5, straw=6, cloth=7, brick=8, window=9, arched=10, shop=11, cake=12)
+KINDS = dict(plain=0, wood=1, stone=2, plaster=3, shingle=4, rock=5, straw=6, cloth=7, brick=8, window=9, arched=10, shop=11, cake=12, masonry=13)
 NAMES = dict(cookie='cake', ringcake='cake', ginger='cake', arch='rock', rock='rock', stone='rock', guardian='rock', column='rock', wall='rock', bale='straw')     # names of models (t = Toy(name))
 COLOURS = {}                                             # '#RRGGBB': kind, where the look of a part would lead astray
 def srgb(c): c = np.clip(c, 0, None); return np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)

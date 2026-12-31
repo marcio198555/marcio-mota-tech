@@ -336,7 +336,7 @@ export class Progress {
     lines.push(t('social.friend.you', { score: score(stars, secs) }));
     if (f.stars) lines.push(t('social.friend.them', { score: score(f.stars, f.secs) }));
     lines.push(...extra);
-    const answer = share ?? (() => this.h.native.share(answerText(p.kind, p.kind === 'daily' ? p.day : p.n, stars, secs, !!f.stars && r > 0)));
+    const answer = share ?? (() => this.h.native.share(answerText(p.kind, p.kind === 'daily' ? p.day : p.n, stars, secs, !!f.stars && r > 0, f.grown)));
     const actions: ModalAction[] = [
       { label: t('social.friend.back'), kind: 'primary', icon: ICON.share, keepOpen: true, run: answer },
       { label: t('win.replay'), run: () => this.h.restart() },
@@ -708,7 +708,7 @@ ${section(
 
   /** Text shared from the win dialog of a level. */
   levelShare(n: number, stars: number, secs: number, usual = true): string {
-    return levelShareText({ n, stars, secs }, usual);
+    return levelShareText({ n, stars, secs }, usual, n >= this.save.newFrom); // the code says which board of this number
   }
 
   /** The friend code of a board with a score (shown in tests and share texts). */
