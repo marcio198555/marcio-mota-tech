@@ -27,9 +27,9 @@ class Set(Racer):
         """A tyre that lies about or leans somewhere."""
         w = WW.Wheel('x'); w.tyre(.60, .45, .50, .39, (-.2, 0, .2), .02, .05, n=44); w.words('FLETCH', .765, .11, c='#8C93A6'); F_ = turnto(axis); R = np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1); q = rotm((turn, 0, 0)); k = V3((r * .74, r, r)); L = [(w.parts, TYRE)]
         if rim:                                              # a rim with five double spokes, a hub, nuts; dark behind them
-            x = WW.Wheel('y'); x.rim(.60, .45, .036, rim, -.12, PAINT, 48); x.rev([(-.26, .59), (-.30, .0001)], n=30, c=INK, m=DULL); x.rev([(-.05, .17), (.17, .165), (.22, .12), (.235, .070), (.235, .0001)], n=26, c=rim, m=PAINT); x.rev([(.235, .062), (.262, .056), (.270, .0001)], n=20, c=GOLD, m=CHROME); L.append((x.parts, None))
+            x = WW.Wheel('y'); x.rim(.60, .45, .036, rim, -.12, BRUSH, 48); x.rev([(-.26, .59), (-.30, .0001)], n=30, c=INK, m=DULL); x.rev([(-.05, .17), (.17, .165), (.22, .12), (.235, .070), (.235, .0001)], n=26, c=rim, m=BRUSH); x.rev([(.235, .062), (.262, .056), (.270, .0001)], n=20, c=GOLD, m=CHROME); L.append((x.parts, None))
             for i in range(5):
-                a = i * math.tau / 5; e, f = V3((0, math.cos(a), math.sin(a))), V3((0, math.sin(a), -math.cos(a))); R5 = np.stack([f, e, V3((1, 0, 0))], 1); [x.plate(rounded([(o * .030 - .026, .12), (o * .030 + .026, .12), (o * .105 + .034, .575), (o * .105 - .034, .575)], .012, 2), .045, (.165, 0, 0), R5, .016, rim, PAINT, lod=2) for o in (1, -1)]; b = a + math.tau / 10; x.ball((.225, .105 * math.cos(b), .105 * math.sin(b)), (.018, .020, .020), STEEL, CHROME, n=8)
+                a = i * math.tau / 5; e, f = V3((0, math.cos(a), math.sin(a))), V3((0, math.sin(a), -math.cos(a))); R5 = np.stack([f, e, V3((1, 0, 0))], 1); [x.plate(rounded([(o * .030 - .026, .12), (o * .030 + .026, .12), (o * .105 + .034, .575), (o * .105 - .034, .575)], .012, 2), .045, (.165, 0, 0), R5, .016, rim, BRUSH, lod=2) for o in (1, -1)]; b = a + math.tau / 10; x.ball((.225, .105 * math.cos(b), .105 * math.sin(b)), (.018, .020, .020), STEEL, CHROME, n=8)
         for P, m in L:
             for v, n, t, c, m_, l in P: s.add((v * k, nrm(n / k), t), p, R @ q, c, m_ if m is None else m if c != '#8C93A6' else DULL, l)
     def cup(s, p, k=1., c=GOLD):
@@ -277,13 +277,13 @@ def calm_(f):
     open_ = (f.sum(-1) > .004).astype(float); open_[G(open_, 1.5) < .35] = 0; far = np.clip((D(open_) - 2) / 12, 0, 1); soft = lambda s: np.stack([G(np.minimum(f[..., k], 12 * np.median(f[..., k]) + .5) * open_, s) for k in range(3)], -1) / np.maximum(G(open_, s), 1e-3)[..., None]; a, b, c = soft(1.3), soft(3.), soft(7.); w = np.clip(far * 2, 0, 1)[..., None]; x = np.clip(far * 2 - 1, 0, 1)[..., None]; o = (a * (1 - w) + b * w) * (1 - x) + c * x; return np.where(open_[..., None] > 0, o, f)
 def less_(v, t, A, m, share):
     """Fewer triangles over the same points, stuff by stuff: none may lose its area (flat walls and thin cushions would vanish)."""
-    area = lambda t: np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1).sum(); out = []; stuff = m[t[:, 0]]
+    t = np.asarray(t); area = lambda t: np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1).sum(); near = np.linalg.norm(v[t].mean(1) - (1.55, Y0 + .30, -3.62), axis=1) < .34; out = [t[near]] if near.any() else []; t = t[~near]; stuff = m[t[:, 0]]      # (the spare wheel stands right behind the car: it stays as it is)
     for k in np.unique(stuff):
         g = t[stuff == k]; k_ = share
         while True:
             if k_ >= .97: out.append(g); break
             flat = k == BRICK; u, i = np.unique(g, return_inverse=True); q, f, _ = simplify(v[u], i.reshape(-1, 3).astype('u4'), A[u] * (.25 if flat else 1), max(8, len(g) * (min(k_, .06) if flat else k_)), 0, lock=flat); f = u[q[f]]      # (a flat wall keeps its edge)
-            if len(f) and area(f) > (.965 if area(g) > .5 else .55) * area(g): out.append(f); break
+            if len(f) and area(f) > (.965 if area(g) > .5 else .85 if k == BRUSH else .55) * area(g): out.append(f); break
             k_ *= 1.35
     return np.vstack(out)
 def set_file(s, L, out, spp=128, near=.5):
@@ -310,7 +310,8 @@ def slim(src, out, share=.62):
         z = b[at:at + c].astype(int) + (b[at + c:at + 2 * c].astype(int) << 8) if wide else b[at:at + c].astype(int); at += c * (2 if wide else 1); return np.cumsum(np.where(z & 1, -((z + 1) >> 1), z >> 1)) & (0xffff if wide else 0xff)
     for p in I['parts']:
         m = p['t'] * 3; c = b[at:at + m].astype(int) + (b[at + m:at + 2 * m].astype(int) << 8); top = np.cumsum(c == 0) - (c == 0); t = (top - c).reshape(-1, 3); at += 2 * m; P, N = np.stack([col(p['v'], True) for _ in range(3)], 1), np.stack([col(p['v'], True) for _ in range(2)], 1); C_ = np.stack([col(p['v'], False) for _ in range(4)], 1); M = col(p['v'], False); E = np.stack([col(p['v'], False) for _ in range(4)], 1); at += p['few'] * 6
-        v = np.array(p['lo']) + P / 65535 * p['size']; A = np.hstack([(N - 2048) / 2047 * .02, C_[:, :3] / 255 * .12, E[:, :3] / 255 * .10 * math.sqrt(LK), np.eye(16)[M] * .2]); ar = lambda t: np.bincount(M[t[:, 0]], np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1) / 2, 16); was = ar(t); sh = share
+        v = np.array(p['lo']) + P / 65535 * p['size']; M[(M == PAINT) & (np.linalg.norm(v - (1.55, Y0 + .30, -3.62), axis=1) < .31) & (C_[:, :3].min(1) > 200)] = BRUSH      # (the spare wheel was baked with a painted rim)
+        A = np.hstack([(N - 2048) / 2047 * .02, C_[:, :3] / 255 * .12, E[:, :3] / 255 * .10 * math.sqrt(LK), np.eye(16)[M] * .2]); ar = lambda t: np.bincount(M[t[:, 0]], np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1) / 2, 16); was = ar(t); sh = share
         while True:
             q, f, er = simplify(v, t.astype('u4'), A, len(t) * sh, 0); f = q[f].astype(int); sh *= 1.12
             if sh > 1.12 or (ar(f) >= was * np.where(was > .25, .97, .70)).all(): break
