@@ -13,7 +13,7 @@ import { ghostAt } from './kart-ghost';
 import type { Ghost, Place } from './kart-ghost';
 import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
 import type { Kart, KartEvent, Race, Shot } from './kart';
-import { Ride, bumps } from './kart-ride';
+import { Ride, SWAY, bumps } from './kart-ride';
 import { ROW, spot, turn } from './kart-road';
 import type { Spot } from './kart-road';
 import { lite } from './lite';
@@ -486,7 +486,7 @@ export class KartShow {
     ride.kick(b.bob.v * 0.5, b.roll.v * 0.6);
     b.bob.v = b.roll.v = 0;
     if (dt > 0 && m) ride.step(dt, CAR, {
-      wheels: m.wheels, air: k.air, right: clamp(b.pushed, -15, 15), ahead: pull, idle: k.v < 0.6 && !k.air && race.t < 1 ? 1 : 0, time: now, much: still ? 0.25 : 1, steer: b.car.steer,
+      wheels: m.wheels, air: k.air, right: clamp(b.pushed, -15, 15), ahead: pull, idle: k.v < 0.6 && !k.air && race.t < 1 ? 1 : 0, time: now, much: still ? 0.25 : 1, steer: b.car.steer, sway: SWAY[k.car],
       ground: (x, z) => {
         const [s1, u1] = [b.s + z * cq0 + x * sq0, b.u + z * sq0 - x * cq0];
         const rough = Math.abs(u1) > w.hw + 0.05 && k.h - flat < 0.3;
@@ -956,7 +956,8 @@ export class KartShow {
     const way: V3 = [b.w.T[0] * k.v, b.w.T[1] * k.v, b.w.T[2] * k.v];
     const over = (h: number): V3 => add(b.p, b.N, h);
     if (e.k === 'hop') {
-      b.squash.v += 2.4;
+      b.squash.v += 1.6;
+      b.ride4.kick(0.45);
       life?.jolt(-16);
     } else if (e.k === 'level') {
       const c = HEAT[e.n];
@@ -973,6 +974,7 @@ export class KartShow {
       if (own) this.shake = Math.max(this.shake, 0.14);
     } else if (e.k === 'jump') {
       life?.jolt(-34);
+      b.ride4.kick(0.35, rnd(0.25), -0.3);
       if (race.karts[e.i].vh > 6) this.springs.add(e.i);
       else this.springs.delete(e.i);
     } else if (e.k === 'trick') {

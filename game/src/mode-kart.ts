@@ -30,7 +30,7 @@ import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
 import type { Native } from './native';
 import { Orbit } from './orbit';
-import { Ride } from './kart-ride';
+import { Ride, SWAY } from './kart-ride';
 import { GARAGE_LOOK, Showroom, TABLE_Y } from './showroom';
 import { sign } from './signs';
 import type { Store } from './store';
@@ -1163,7 +1163,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (!calm()) this.ride.kick(-1.15, 0.12, 0.35);
     }
     const { ride } = this;
-    ride.step(dt, CAR, { wheels: m.wheels, ground: () => 0, air: false, right: clamp(this.spin * 1.5, -8, 8), ahead: 0, idle: 0.4, time: this.show?.clock ?? 0, much: calm() ? 0.2 : 1, steer: car.steer });
+    ride.step(dt, CAR, { wheels: m.wheels, ground: () => 0, air: false, right: clamp(this.spin * 1.5, -8, 8), ahead: 0, idle: 0.4, time: this.show?.clock ?? 0, much: calm() ? 0.2 : 1, steer: car.steer, sway: SWAY[car.key] });
     [car.y, car.roll, car.nod, car.helm, car.drop, car.load] = [TABLE_Y + ride.shown[0], ride.shown[1], ride.shown[2], clamp(ride.helm, -2.3, 2.3), ride.drop, ride.load];
   }
 
