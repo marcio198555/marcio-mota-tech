@@ -320,7 +320,7 @@ export class KartMode {
     this.swing = 0;
     this.sitDown();
     this.paint();
-    this.d.sfx.music.solo('race-garage', 0.5);
+    this.d.sfx.music.solo('race-garage', 0.62);
     window.requestAnimationFrame(() => this.veil(false));
   }
 
@@ -789,7 +789,7 @@ ${
     cast.apart = true;
     this.measure();
     this.ended = true;
-    this.d.sfx.music.solo('race-podium', 0.62, 0.3, true);
+    this.d.sfx.music.solo('race-podium', 0.85, 0.3, true);
     this.d.native.haptic('win');
     this.sound.golden();
     this.veil(false);
@@ -825,7 +825,7 @@ ${
     cast.look(calm() ? 'grid' : 'fly');
     this.hud();
     this.d.sfx.music.tempo(1);
-    this.d.sfx.music.solo(this.song, 0.34, 1.4, true); // softly over the circuit; at « Go! » from its first bar
+    this.d.sfx.music.solo(this.song, 0.5, 1.4, true); // softly over the circuit; at « Go! » from its first bar
     this.say(t('kart.course.' + this.plan.course), 2600, 'title');
     window.requestAnimationFrame(() => this.veil(false));
   }
@@ -1056,16 +1056,16 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
         this.dots();
         return;
       }
-      race.t = -this.left;
+      race.t = Math.min(-STEP / 2, -this.left);
     }
     this.steer(dt);
     const input = (i: number): KartInput => (i === me.i ? this.input : this.quiet);
     if (race.t < 0) {
-      // the clock of the lamps is this one: whole steps would run ahead of it
-      race.t -= STEP;
+      // the clock of the lamps is this one: whole steps would run ahead of it. The step that ends the wait goes over zero
+      // inside the rules: they say « Go! »
+      race.t = this.left > 0 ? -this.left - STEP : -STEP / 2;
       cast.before();
       race.step(input);
-      race.t = Math.max(race.t, -this.left);
       this.after();
       cast.step(dt, race, 1);
       this.acc = 0;
@@ -1273,14 +1273,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (e.k === 'count') {
       this.say(String(e.n), 820, 'count n' + e.n);
       sfx.count(false);
-      if (e.n === 3) sfx.music.solo(this.song, 0.1, 0.8);
+      if (e.n === 3) sfx.music.solo(this.song, 0.16, 0.8);
       native.haptic('tap');
       return;
     }
     if (e.k === 'go') {
       this.say(t('kart.start'), 900, 'go');
       sfx.count(true);
-      sfx.music.solo(this.song, 0.6, 0.06, true);
+      sfx.music.solo(this.song, 0.88, 0.06, true);
       native.haptic('bump');
       if (this.hint === 'start') this.dropHint();
       return;
@@ -1354,7 +1354,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     sfx.music.stop(0.4);
     sfx.music.once(place <= 3 || this.plan.trial ? 'race-win' : 'race-lose', 0.95);
     const turn = this.turn;
-    window.setTimeout(() => turn === this.turn && this.view === 'end' && !this.ended && sfx.music.solo('race-garage', 0.4, 2), 3300);
+    window.setTimeout(() => turn === this.turn && this.view === 'end' && !this.ended && sfx.music.solo('race-garage', 0.5, 2), 3300);
     this.ended = false;
     native.haptic('win');
     this.say(t('kart.finish'), 1700, 'go');
@@ -1436,7 +1436,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (this.view !== 'race' || this.paused || !this.page) return;
     this.paused = true;
     this.sound.stop();
-    this.d.sfx.music.solo(this.song, 0.16, 0.4);
+    this.d.sfx.music.solo(this.song, 0.24, 0.4);
     this.d.sfx.click();
     this.stick = null;
     this.ring();
@@ -1458,7 +1458,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     this.$('.kt-stop')?.remove();
     if (this.race) {
       this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
-      this.d.sfx.music.solo(this.song, this.race.t > 0 ? 0.6 : 0.2, 0.5);
+      this.d.sfx.music.solo(this.song, this.race.t > 0 ? 0.88 : 0.3, 0.5);
     }
     this.show?.play();
   }

@@ -145,12 +145,12 @@ export class KartSound {
     if (e) {
       e.src.playbackRate.setTargetAtTime(0.55 + 1.55 * this.rev, now, 0.03);
       e.soft.frequency.setTargetAtTime(420 + 1900 * this.rev, now, 0.05);
-      e.out.gain.setTargetAtTime(0.105 + 0.05 * this.rev, now, 0.06);
+      e.out.gain.setTargetAtTime(0.056 + 0.036 * this.rev, now, 0.06); // well below the music: it runs all the time
     }
     const q = this.other;
     if (q) {
       q.src.playbackRate.setTargetAtTime(1.15 + 0.35 * o.v + 0.12 * o.side, now, 0.08);
-      q.out.gain.setTargetAtTime(0.085 * o.near * o.near, now, 0.08);
+      q.out.gain.setTargetAtTime(0.06 * o.near * o.near, now, 0.08);
       q.pan?.pan.setTargetAtTime(clamp(o.side, -0.8, 0.8), now, 0.08);
     }
     const s = this.tyres;
