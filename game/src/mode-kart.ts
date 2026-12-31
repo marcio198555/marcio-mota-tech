@@ -11,7 +11,7 @@ import { t } from './i18n';
 import { ICON } from './icons';
 import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
 import type { Item, KartEvent, KartInput } from './kart';
-import { COURSES, GARAGE, PRICES } from './kart-save';
+import { CUPS, GARAGE, PRICES } from './kart-save';
 import type { CourseId, KartSave } from './kart-save';
 import { CAR, KartShow, TOY } from './kart-show';
 import { KartSound } from './kart-sound';
@@ -21,6 +21,7 @@ import { calm } from './motion';
 import type { Native } from './native';
 import { Orbit } from './orbit';
 import { GARAGE_LOOK, Showroom, stack, wallPaper } from './showroom';
+import { sign } from './signs';
 import type { Store } from './store';
 import { TURNED } from './toy-moves';
 import { ToyShow, fetchToyData, filmLevel, stageDrew, toyStage } from './toy-show';
@@ -46,17 +47,38 @@ const RAD = Math.PI / 180;
 const RIVALS = ['panda', 'fox', 'lion', 'robot', 'penguin', 'rabbit', 'frog', 'koala', 'unicorn', 'owl', 'teddy', 'crab', 'octopus', 'dogface', 'catface', 'bee', 'pineapple', 'snowman', 'strawberry', 'ghost', 'cupcake', 'pumpkin', 'cactus', 'burger'];
 /** Prize in golden arrows for the places. */
 const PRIZE = [30, 22, 16, 12, 9, 7, 6, 5];
+/** And for the places in a whole cup. */
+const CUP_PRIZE = [80, 60, 45, 30, 24, 20, 16, 12];
 /** Finger: so many pixels from the middle are all the way to the side. */
 const REACH = 54;
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 export const clock = (secs: number): string => `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}.${Math.floor((secs * 10) % 10)}`;
 
-type View = 'garage' | 'load' | 'race' | 'end';
+type View = 'garage' | 'pick' | 'load' | 'race' | 'end';
 
 interface Plan {
   course: CourseId;
   /** Against the clock: alone, without surprises. */
   trial: boolean;
+  /** One of the four races of a cup. */
+  cup?: string;
+}
+
+interface Driver {
+  toy: string;
+  car: string;
+  person: boolean;
+}
+
+/** A cup that is being driven: the same eight in four races, whoever has most points wins. */
+interface Tour {
+  cup: string;
+  at: number;
+  speed: number;
+  grid: Driver[];
+  points: Record<string, number>;
+  /** Points of the last race, and the places in it. */
+  won: Record<string, number>;
 }
 
 export class KartMode {
@@ -81,6 +103,7 @@ export class KartMode {
   private grab: { id: number; x: number; x0: number; t: number } | null = null;
   // the race
   private plan: Plan = { course: 'beach', trial: false };
+  private tour: Tour | null = null;
   private left = 0;
   private paused = false;
   private readonly input: KartInput = still();
@@ -246,7 +269,8 @@ export class KartMode {
     if (this.view === 'race') {
       if (this.paused) this.resume();
       else this.pause();
-    } else if (this.view === 'end') this.toGarage();
+    } else if (this.view === 'pick') this.unpick();
+    else if (this.view === 'end') this.toGarage();
     else if (this.view === 'load') this.toGarage();
     else {
       this.close();
@@ -418,7 +442,7 @@ ${
   }
 
   private click(e: MouseEvent): void {
-    const el = (e.target as HTMLElement).closest('[data-do],[data-toy],[data-speed]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('[data-do],[data-toy],[data-speed],[data-course]') as HTMLElement | null;
     if (!el) return;
     if (el.dataset.toy) {
       this.save.toy = el.dataset.toy;
@@ -435,6 +459,11 @@ ${
       this.page?.querySelectorAll('.kt-speed button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.speed === el.dataset.speed));
       return;
     }
+    if (el.dataset.course) {
+      this.d.sfx.click();
+      void this.begin({ course: el.dataset.course as CourseId, trial: this.picking === 'trial' });
+      return;
+    }
     const what = el.dataset.do;
     if (what === 'prev' || what === 'next') return this.step(what === 'next' ? 1 : -1);
     if (what === 'buy') return this.buy();
@@ -442,7 +471,10 @@ ${
     if (what === 'item' || what === 'slide') return; // pressed, not clicked
     this.d.sfx.click();
     if (what === 'close') this.goBack();
-    else if (what === 'race' || what === 'trial') void this.begin({ course: COURSES[0], trial: what === 'trial' });
+    else if (what === 'race' || what === 'trial') this.pick(what);
+    else if (what === 'cup') this.startCup(el.dataset.cup as string);
+    else if (what === 'table') this.standings();
+    else if (what === 'round') this.nextRound();
     else if (what === 'goon') this.resume();
     else if (what === 'restart' || what === 'again') void this.begin(this.plan);
     else if (what === 'leave' || what === 'garage') this.toGarage();
@@ -476,12 +508,23 @@ ${
     }
     if (b) return;
     e.preventDefault();
+    this.hold(e.pointerId);
     if (!this.stick) this.stick = { id: e.pointerId, x0: e.clientX, x: e.clientX, y: e.clientY };
     else this.press(e.pointerId, null); // a second finger anywhere slides too
     this.ring();
   }
 
+  /** Everything this finger does now arrives here, whatever becomes of the thing it has touched first. */
+  private hold(id: number): void {
+    try {
+      this.page?.setPointerCapture(id);
+    } catch {
+      /* the finger is gone already */
+    }
+  }
+
   private press(id: number, b: HTMLElement | null): void {
+    this.hold(id);
     this.holds.add(id);
     this.hop = true;
     this.autoSlide = false;
@@ -529,7 +572,7 @@ ${
     const k = e.key === ' ' ? 'space' : e.key.toLowerCase();
     if (this.view === 'garage') {
       if (on && (k === 'arrowleft' || k === 'arrowright')) this.step(k === 'arrowright' ? 1 : -1);
-      if (on && k === 'enter') void this.begin({ course: COURSES[0], trial: false });
+      if (on && k === 'enter') this.pick('race');
       return;
     }
     if (!/^(arrow(up|down|left|right)|[wasde]|space|shift|enter)$/.test(k)) return;
@@ -561,6 +604,7 @@ ${
   private async begin(plan: Plan): Promise<void> {
     const { show, room, page } = this;
     if (!show || !room || !page) return;
+    show.play();
     const turn = ++this.turn;
     this.plan = plan;
     this.sound.stop();
@@ -588,14 +632,9 @@ ${
       this.tell(0.35);
       const { info, road } = land;
       const S = this.save;
-      const me = this.driver;
       const seed = Math.floor(Math.random() * 1e6);
-      const mixed = <T>(a: readonly T[]): T[] => a.map((v) => [Math.random(), v] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-      const foes = plan.trial ? [] : mixed(RIVALS.filter((k) => k !== me)).slice(0, 7);
-      const cars = mixed(GARAGE.filter((c) => c !== S.car && c !== 'golden'));
-      // the player starts from the sixth place
-      const grid = foes.map((toy, i) => ({ toy, car: cars[i % cars.length], person: false }));
-      grid.splice(Math.min(5, grid.length), 0, { toy: me, car: S.car, person: true });
+      const tour = plan.cup && this.tour?.cup === plan.cup ? this.tour : null;
+      const grid = tour ? tour.grid : this.lineUp(plan.trial);
       const race = new Race({
         road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed: S.speed,
         skill: [0.28, 0.6, 0.92][S.speed], help: S.help ? [0.86, 0.7, 0.6][S.speed] : 0.3, drivers: grid, seed, plain: plan.trial,
@@ -628,6 +667,119 @@ ${
       this.toGarage();
       this.d.toast(t('kart.no3d'), 3000);
     }
+  }
+
+  /** Who drives, and from which place: the player starts from the sixth. */
+  private lineUp(alone: boolean): Driver[] {
+    const S = this.save;
+    const me = this.driver;
+    const mixed = <T>(a: readonly T[]): T[] => a.map((v) => [Math.random(), v] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+    const foes = alone ? [] : mixed(RIVALS.filter((k) => k !== me)).slice(0, 7);
+    const cars = mixed(GARAGE.filter((c) => c !== S.car && c !== 'golden'));
+    const grid: Driver[] = foes.map((toy, i) => ({ toy, car: cars[i % cars.length], person: false }));
+    grid.splice(Math.min(5, grid.length), 0, { toy: me, car: S.car, person: true });
+    return grid;
+  }
+
+  // ---- which circuit, which cup -----------------------------------------------------------------------------------------------
+
+  private picking: 'race' | 'trial' = 'race';
+
+  private pick(what: 'race' | 'trial'): void {
+    const ui = this.$('.kt-ui');
+    if (!ui || !this.page) return;
+    this.picking = what;
+    this.view = 'pick';
+    this.page.dataset.view = 'pick';
+    const S = this.save;
+    const trial = what === 'trial';
+    const medal = (n: number | undefined) => (n && n <= 3 ? `<i class="kt-medal m${n}">${n}</i>` : n ? `<i class="kt-medal">${n}</i>` : '');
+    const cups = CUPS.map((c) => {
+      const key = `${c.id}.${S.speed}`;
+      const on = this.tour && this.tour.cup === c.id && this.tour.speed === S.speed && this.tour.at > 0 && this.tour.at < c.courses.length ? this.tour : null;
+      const cards = c.courses.map((id, i) => {
+        const k = `${id}.${S.speed}`;
+        const best = trial ? (S.best[k] ? `<em>${clock(S.best[k] / 1000)}</em>` : '') : medal(S.place[k]);
+        return `<button type="button" class="kt-course" data-course="${id}"><img src="assets/pics/k/c-${id}.webp" alt="" draggable="false"><u>${i + 1}</u><b>${esc(t('kart.course.' + id))}</b>${best}</button>`;
+      });
+      return `<section class="kt-cup"><h3>${sign('trophy')}<b>${esc(t('kart.cup.' + c.id))}</b>${trial ? '' : medal(S.cups[key])}</h3><div class="kt-courses">${cards.join('')}</div>${
+        trial || c.courses.length < 4 ? '' : `<button type="button" class="cta" data-do="cup" data-cup="${c.id}">${ICON.flag}<b>${esc(on ? t('kart.cup.goon', { n: on.at + 1, of: c.courses.length }) : t('kart.cup.start'))}</b></button>`
+      }</section>`;
+    });
+    ui.innerHTML = `<div class="kt-pick"><header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button><h2>${esc(trial ? t('kart.trial') : t('kart.pick'))}</h2><span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header><div class="kt-cups">${cups.join('')}</div></div>`;
+    window.setTimeout(() => this.view === 'pick' && this.show?.stop(), 260);
+  }
+
+  private unpick(): void {
+    this.view = 'garage';
+    if (this.page) this.page.dataset.view = 'garage';
+    this.paint();
+    this.show?.play();
+  }
+
+  private startCup(id: string): void {
+    const cup = CUPS.find((c) => c.id === id);
+    if (!cup) return;
+    const T = this.tour;
+    if (!T || T.cup !== id || T.speed !== this.save.speed || T.at < 1 || T.at >= cup.courses.length)
+      this.tour = { cup: id, at: 0, speed: this.save.speed, grid: this.lineUp(false), points: {}, won: {} };
+    void this.begin({ course: cup.courses[(this.tour as Tour).at], trial: false, cup: id });
+  }
+
+  /** The points after a race of the cup: first as they were, then with what was won. */
+  private standings(): void {
+    const { tour } = this;
+    const ui = this.$('.kt-ui');
+    const cup = CUPS.find((c) => c.id === tour?.cup);
+    if (!tour || !cup || !ui) return;
+    const all = tour.grid.map((g) => ({ g, now: tour.points[g.toy] ?? 0, won: tour.won[g.toy] ?? 0 })).sort((a, b) => b.now - a.now || b.won - a.won);
+    const most = Math.max(1, all[0].now);
+    const last = tour.at >= cup.courses.length;
+    ui.innerHTML = `<div class="kt-res kt-table"><h2>${esc(t('kart.cup.' + cup.id))}</h2><p class="kt-round-n">${cup.courses.map((_, i) => `<i class="${i < tour.at ? 'on' : ''}"></i>`).join('')}</p>
+<ol class="kt-rows">${all.map((o, i) => `<li class="${o.g.person ? 'me' : ''}" style="animation-delay:${i * 55}ms"><i>${i + 1}</i><img src="assets/pics/t/${o.g.toy}.webp" alt=""><span class="kt-points"><u style="--from:${Math.round((100 * (o.now - o.won)) / most)}%;--to:${Math.round((100 * o.now) / most)}%"></u></span><em>+${o.won}</em><b>${o.now}</b></li>`).join('')}</ol>
+<div class="kt-go"><button type="button" class="kt-second" data-do="garage" aria-label="${esc(t('kart.leave'))}">${ICON.home}</button><button type="button" class="cta" data-do="round">${last ? sign('trophy') : ICON.flag}<b>${esc(last ? t('kart.podium') : t('kart.next.race', { n: tour.at + 1, of: cup.courses.length }))}</b></button></div></div>`;
+    this.measure();
+    this.d.sfx.combo(2);
+  }
+
+  private nextRound(): void {
+    const { tour } = this;
+    const cup = CUPS.find((c) => c.id === tour?.cup);
+    if (!tour || !cup) return this.toGarage();
+    if (tour.at >= cup.courses.length) return void this.finale();
+    // the next race starts in the order of the points
+    tour.grid = [...tour.grid].sort((a, b) => (tour.points[b.toy] ?? 0) - (tour.points[a.toy] ?? 0));
+    void this.begin({ course: cup.courses[tour.at], trial: false, cup: cup.id });
+  }
+
+  /** The end of a cup: the podium, what was won. */
+  private async finale(): Promise<void> {
+    const { tour, cast, race, page } = this;
+    const ui = this.$('.kt-ui');
+    if (!tour || !cast || !race || !page || !ui) return this.toGarage();
+    const turn = this.turn;
+    this.veil(true);
+    await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 280));
+    const order = [...tour.grid].sort((a, b) => (tour.points[b.toy] ?? 0) - (tour.points[a.toy] ?? 0) || (tour.won[b.toy] ?? 0) - (tour.won[a.toy] ?? 0));
+    const place = order.findIndex((g) => g.person) + 1;
+    await cast.podium(order.map((g) => race.karts.find((k) => k.toy === g.toy)?.i ?? -1));
+    if (turn !== this.turn || !this.page) return;
+    const S = this.save;
+    const key = `${tour.cup}.${tour.speed}`;
+    S.cups[key] = S.cups[key] ? Math.min(S.cups[key], place) : place;
+    const won = CUP_PRIZE[place - 1] ?? 10;
+    S.coins += won;
+    S.all += won;
+    this.d.store.save();
+    this.tour = null;
+    ui.innerHTML = `<div class="kt-final"><small>${esc(t('kart.cup.' + tour.cup))}</small><h2 class="${place <= 3 ? 'p' + place : ''}">${esc(place <= 3 ? t('kart.place.' + place) : t('kart.place.n', { n: place }))}</h2></div>
+<div class="kt-res kt-prize"><div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div><div class="kt-go"><button type="button" class="cta" data-do="garage">${ICON.home}<b>${esc(t('kart.done'))}</b></button></div></div>`;
+    cast.apart = true;
+    this.measure();
+    this.d.sfx.win();
+    this.d.native.haptic('win');
+    this.sound.golden();
+    this.veil(false);
   }
 
   private loading(course: string): void {
@@ -814,7 +966,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { show, cast } = this;
     const stage = (show as ToyShow).stage;
     if (this.view === 'race' || this.view === 'end') {
-      stage.shift = [0, 0];
+      const up = cast?.pulled ?? 0;
+      stage.shift = show && show.height > show.width ? [0, (this.sheet - 0.02) * up] : [-0.42 * up, 0];
       cast?.dress();
       return (cast as KartShow).cam;
     }
@@ -838,7 +991,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (!show) return;
     const stage = show.stage;
     stage.filmed = filmLevel() > 0;
-    if (view === 'garage' || view === 'load') {
+    if (view === 'garage' || view === 'load' || view === 'pick') {
       this.cam.w = show.width;
       this.cam.h = show.height;
       const { room, car } = this;
@@ -1197,6 +1350,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { cast, race, page } = this;
     const ui = this.$('.kt-ui');
     if (!cast || !race || !page || !ui) return;
+    cast.apart = true;
     const S = this.save;
     const me = cast.me.kart;
     const id = `${this.plan.course}.${race.o.speed}`;
@@ -1222,15 +1376,36 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const times = race.karts.map((k) => k.done ?? race.t + Math.max(0.2, (race.o.laps * race.road.L - k.way) / Math.max(7, SPEEDS[race.o.speed] * 0.93)));
     const order = race.karts.map((k, i) => ({ k, time: times[i] })).sort((a, b) => a.time - b.time);
     order.forEach((o, i) => (o.k.place = i + 1));
+    const cup = this.plan.cup && this.tour ? this.tour : null;
+    if (cup) {
+      cup.at++;
+      order.forEach((o, i) => {
+        cup.won[o.k.toy] = Race.points(i + 1);
+        cup.points[o.k.toy] = (cup.points[o.k.toy] ?? 0) + Race.points(i + 1);
+      });
+    }
     const title = this.plan.trial ? clock((me.done ?? 0)) : me.place <= 3 ? t('kart.place.' + me.place) : t('kart.place.n', { n: me.place });
     const rows = this.plan.trial
       ? `<ul class="kt-laps">${me.laps.slice(0, race.o.laps).map((l, i) => `<li class="${Math.round(l * 1000) === lap ? 'top' : ''}"><span>${esc(t('kart.lap', { n: i + 1 }))}</span><b>${clock(l)}</b></li>`).join('')}</ul><p class="kt-best">${record ? `<em>${esc(t('kart.record'))}</em>` : `${esc(t('kart.best'))} <b>${clock(was / 1000)}</b>`}</p>`
       : `<ol class="kt-rows">${order.map((o, i) => `<li class="${o.k === me ? 'me' : ''}" style="animation-delay:${i * 55}ms"><i>${i + 1}</i><img src="assets/pics/t/${o.k.toy}.webp" alt=""><img class="car" src="assets/pics/k/car-${o.k.car}.webp" alt=""><span>${clock(o.time)}</span><b>+${Race.points(i + 1)}</b></li>`).join('')}</ol>`;
     ui.innerHTML = `<div class="kt-res"><h2 class="${!this.plan.trial && me.place <= 3 ? 'p' + me.place : ''}">${esc(title)}</h2>${rows}
 <div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div>
-<div class="kt-go"><button type="button" class="kt-second" data-do="garage">${ICON.home}</button><button type="button" class="cta" data-do="again">${ICON.restart}<b>${esc(t('kart.again'))}</b></button></div></div>`;
+<div class="kt-go">${
+      cup
+        ? `<button type="button" class="cta" data-do="table">${ICON.play}<b>${esc(t('kart.next'))}</b></button>`
+        : `<button type="button" class="kt-second" data-do="garage" aria-label="${esc(t('kart.leave'))}">${ICON.home}</button><button type="button" class="cta" data-do="again">${ICON.restart}<b>${esc(t('kart.again'))}</b></button>`
+    }</div></div>`;
     if (this.plan.trial ? record : me.place <= 3) this.d.sfx.combo(3);
+    this.measure();
   }
+
+  /** How much of the page the sheet at the bottom covers. */
+  private measure(): void {
+    const [r, page] = [this.$('.kt-res'), this.page];
+    if (r && page) this.sheet = clamp((r.offsetHeight + 22) / Math.max(1, page.clientHeight), 0.1, 0.8);
+  }
+
+  private sheet = 0.6;
 
   // ---- pause, back ------------------------------------------------------------------------------------------------------------
 
@@ -1297,7 +1472,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       show.clock += STEP;
       if (this.view as View === 'garage') break;
     }
-    this.stick = null;
+    if (auto) this.stick = null;
     show.step(0);
     return `${this.view} t=${race.t.toFixed(2)} place=${k.place} lap=${k.lap} v=${k.v.toFixed(1)} u=${k.u.toFixed(2)} item=${k.item} gold=${k.gold}`;
   }

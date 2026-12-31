@@ -6,7 +6,7 @@
   "description": "Fletch - arrow escape puzzle (the game page shipped inside the Android app)",
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "tsx test/levels.test.ts && tsx test/next.test.ts && tsx test/links.test.ts && tsx test/pictures.test.ts && tsx test/toys.test.ts && tsx test/journey3.test.ts && tsx test/tunes.test.ts && tsx test/flow.test.ts && tsx test/cards.test.ts && tsx test/island.test.ts && tsx test/raft.test.ts && tsx test/seek.test.ts && tsx test/race.test.ts && tsx test/nest.test.ts && tsx test/fans.test.ts",
+    "test": "tsx test/levels.test.ts && tsx test/next.test.ts && tsx test/links.test.ts && tsx test/pictures.test.ts && tsx test/toys.test.ts && tsx test/journey3.test.ts && tsx test/tunes.test.ts && tsx test/flow.test.ts && tsx test/cards.test.ts && tsx test/island.test.ts && tsx test/raft.test.ts && tsx test/seek.test.ts && tsx test/race.test.ts && tsx test/kart.test.ts && tsx test/nest.test.ts && tsx test/fans.test.ts",
     "build": "bash build.sh",
     "build:site": "bash build.sh site"
   },

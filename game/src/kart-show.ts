@@ -3,7 +3,7 @@
 // the circuit is drawn by course3d.ts, the cars by cars3d.ts, the drivers by the stage of the toys.
 
 import { Fleet, carShown } from './cars3d';
-import type { CarShown } from './cars3d';
+import type { Air, CarShown } from './cars3d';
 import type { Course3D } from './course3d';
 import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
 import type { Kart, KartEvent, Race, Shot } from './kart';
@@ -104,7 +104,7 @@ const unit = (a: V3): V3 => {
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dist = (a: V3, b: V3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-export type CameraMode = 'fly' | 'grid' | 'race' | 'end' | 'back';
+export type CameraMode = 'fly' | 'grid' | 'race' | 'end' | 'back' | 'podium';
 
 export class KartShow {
   readonly fx: KartFx;
@@ -151,7 +151,7 @@ export class KartShow {
       const o = { grain: land.grain, time, tall: show.stage.canvas.height, shade: (u: Record<string, WebGLUniformLocation | null>) => land.shadows(u) };
       this.fleet.stats.triangles = this.fleet.stats.calls = 0;
       this.fleet.draw(this.bodies.map((b) => b.car), land.air, view, shift, [1e9, 0], eye, o);
-      this.fleet.draw(this.things, land.air, view, shift, [1e9, 0], eye, o);
+      this.fleet.draw(this.things, this.mode === 'podium' && this.spot ? this.spot : land.air, view, shift, [1e9, 0], eye, this.mode === 'podium' ? { ...o, shade: (u) => (land.shadows(u), show.stage.gl.uniform4f(u.uCast, 0.4, 0.47, 0.62, 0)) } : o);
       show.stage.gl.disable(show.stage.gl.CULL_FACE);
     };
     land.light = (view, shift, eye, time) => {
@@ -253,6 +253,7 @@ export class KartShow {
     this.since += dt;
     this.fx.step(dt);
     const now = this.show.clock;
+    if (this.mode === 'podium') return this.ceremony(dt, now);
     for (const b of this.bodies) this.place(b, dt, race, now);
     this.follow(dt, race);
     this.land.aim(this.cam, this.show.width / Math.max(1, this.show.height));
@@ -266,7 +267,7 @@ export class KartShow {
       // whoever drives between the camera and the player dissolves
       const f = this.fx.away;
       const deep = (b.p[0] - eye[0]) * f[0] + (b.p[1] + 0.4 - eye[1]) * f[1] + (b.p[2] - eye[2]) * f[2];
-      b.car.gone = own || this.mode !== 'race' ? 0 : clamp((2.95 - deep) / 0.75, 0, 1);
+      b.car.gone = own || this.mode !== 'race' ? 0 : clamp((2.9 - deep) / 0.42, 0, 1);
       b.car.on = own || (b.car.gone < 1 && this.land.sees(b.p[0], b.p[1] + 0.5, b.p[2], 1.6));
       if (b.toy) {
         b.toy.hidden = !b.car.on || (b.car.gone ?? 0) > 0.4;
@@ -398,7 +399,104 @@ export class KartShow {
 
   /** Right before the picture: the drivers' own movements are worked out, now they turn with their cars. */
   dress(): void {
+    if (this.mode === 'podium') {
+      for (const [i, b] of this.best.entries()) if (b.toy) b.toy.pose.yaw += this.standAt[i] ?? 0;
+      return;
+    }
     for (const b of this.bodies) if (b.toy) b.toy.pose.yaw += b.yaw;
+  }
+
+  // ---- the end of a cup -----------------------------------------------------------------------------------------------------
+
+  private best: Body[] = [];
+  /** Its own light: it always comes from the side of the camera. */
+  private spot: Air | null = null;
+  private standAt: number[] = [];
+  private shotAt = 0;
+
+  /** The three best on their steps, the others in front of them. `order`: numbers of the karts, from the first to the last. */
+  async podium(order: readonly number[]): Promise<void> {
+    await Promise.all([this.fleet.load('i_podium'), this.fleet.load('i_cup')]);
+    this.best = order.map((i) => this.bodies.find((b) => b.kart.i === i)).filter((b): b is Body => !!b);
+    this.look('podium');
+    this.fx.clear();
+    this.shotAt = 0.5;
+    this.lamps = 0;
+    this.rush = 0;
+    this.shake = 0;
+    for (const [i, b] of this.best.entries()) {
+      b.car.on = false;
+      const { toy } = b;
+      if (!toy) continue;
+      toy.life.drive = null;
+      toy.tilt = undefined;
+      toy.hidden = false;
+      toy.level = i < 3 ? 0 : 1;
+      if (i < 3) toy.life.dance(112);
+      else toy.life.hop(0.3);
+    }
+  }
+
+  private ceremony(dt: number, now: number): void {
+    const { land, show, fx, cam } = this;
+    const { road, info } = land;
+    // where it stands: along the road, beside its middle, and which way it looks (0: ahead, 90: to the right)
+    const [ds, side_, deg] = info.podium ?? [7.5, 0, 0];
+    const w = road.at(info.start + ds, this.w);
+    const ahead: V3 = unit([w.T[0], 0, w.T[2]]);
+    const [sa, ca] = [Math.sin((deg * Math.PI) / 180), Math.cos((deg * Math.PI) / 180)];
+    const flat: V3 = [ahead[0] * ca - ahead[2] * sa, 0, ahead[2] * ca + ahead[0] * sa];
+    const right: V3 = [-flat[2], 0, flat[0]]; // the camera looks the other way, so its left is this side
+    const foot = add(w.p, w.R, side_);
+    const at = (x: number, y: number, z: number): V3 => [foot[0] - right[0] * x + flat[0] * z, foot[1] + y, foot[2] - right[2] * x + flat[2] * z];
+    const front = Math.atan2(flat[0], flat[2]);
+    const tall = show.width / Math.max(1, show.height) < 0.8;
+    const size = 1.55;
+    const T: CarShown[] = [carShown('i_podium', size, { x: foot[0], y: foot[1] + 0.02, z: foot[2], yaw: front, level: 0 })];
+    const tops: [number, number][] = [[0, 0.02], [-0.68, -0.3], [0.68, -0.5]];
+    this.standAt = [];
+    this.best.forEach((b, i) => {
+      const { toy } = b;
+      if (!toy) return;
+      const S = i < 3 ? 0.62 : 0.42;
+      const p = i < 3 ? at(tops[i][0] * size, (tops[i][1] + 1.02) * size, 0) : at((i - 5) * (tall ? 0.72 : 1.0), 0, 2.45 + 0.28 * Math.abs(i - 5));
+      toy.scale = S;
+      toy.x = p[0];
+      toy.y = p[1];
+      toy.z = p[2];
+      // the best look at the camera, the others at the best
+      this.standAt[i] = i < 3 ? front - (i === 1 ? -0.2 : i === 2 ? 0.2 : 0) : front + Math.PI + (i - 5) * 0.2;
+      if (i >= 3 && Math.random() < dt * 0.8) toy.life.hop(0.22 + Math.random() * 0.2);
+    });
+    const q = at(tall ? 0 : 2.25, 0, 1.0);
+    T.push(carShown('i_cup', tall ? 0.42 : 0.6, { x: q[0], y: q[1] + 0.02, z: q[2], yaw: front + now * 0.8, level: 0, ghost: [1, 0.7, 0.2, 0.1] }));
+    this.things = T;
+    this.spot = { ...land.air, sunTo: unit([flat[0] * 0.75 + right[0] * 0.45, 0.8, flat[2] * 0.75 + right[2] * 0.45]) };
+    // paper from both sides, and a shine behind the winner
+    this.shotAt -= dt;
+    if (this.shotAt <= 0 && !calm()) {
+      this.shotAt = 0.75;
+      for (const side of [-1, 1]) {
+        const p = at(side * 2.6, 0.5, 0.6);
+        for (let i = 0; i < 26; i++) fx.bit(PAPER, p, [right[0] * side * (0.8 + Math.random() * 2) + rnd(0.6), 4.6 + Math.random() * 2.4, right[2] * side * (0.8 + Math.random() * 2) + rnd(0.6)], { g: 3.6, drag: 0.9, life: 3 + Math.random(), a: 0.055, b: 0.055, c: PAPERS[i % 6], alpha: 1, hold: 0.86, spin: rnd(12) });
+      }
+    }
+    const star = at(0, 2.35, -0.75);
+    fx.face(SHINE, star, 2.7 + 0.1 * Math.sin(now * 2), [1, 0.86, 0.4], 0.26, now * 0.25, 1);
+    // the camera comes nearer and swings a little
+    const e = 1 - Math.exp(-this.since * 1.1);
+    const swing = calm() ? 0 : 0.2 * Math.sin(this.since * 0.4);
+    const far = mix(9.4, tall ? 6.9 : 6.2, e);
+    this.pulled += ((this.apart ? 1 : 0) - this.pulled) * (1 - Math.exp(-dt * 3));
+    cam.eye = at(Math.sin(swing) * far, mix(3.4, 2.05, e), Math.cos(swing) * far);
+    cam.look = at(0, tall ? 1.28 : 1.15, 0);
+    cam.focal = tall ? 0.92 : 1.02;
+    cam.up = [0, 1, 0];
+    this.axes();
+    land.aim(cam, show.width / Math.max(1, show.height));
+    land.shadeAt = [foot[0], foot[1], foot[2], 8];
+    this.near.length = 0;
+    for (const b of this.best) this.near.push(b);
   }
 
   // ---- what lies and flies there --------------------------------------------------------------------------------------------
@@ -752,11 +850,18 @@ export class KartShow {
 
   // ---- the camera -----------------------------------------------------------------------------------------------------------
 
+  /** The list of the results lies over the lower part: the camera steps back. */
+  apart = false;
+  /** How far it has done so, 0 to 1. */
+  pulled = 0;
+
   look(mode: CameraMode): void {
     if (mode === this.mode) return;
     this.mode = mode;
     this.since = 0;
     if (mode === 'race' || mode === 'back') this.first = true;
+    this.apart = false;
+    this.pulled = 0;
   }
 
   private follow(dt: number, race: Race): void {
@@ -776,7 +881,7 @@ export class KartShow {
     };
     if (this.mode === 'fly') {
       // over the circuit: three views, each glides on
-      const views: [number, number, number, number, number, number][] = [[info.start + 26, 5, 5.2, -24, -1, 1.2], [info.start + info.L * 0.42, -6, 6.5, -20, 1.2, 1], [info.start + info.L * 0.74, 6, 5, -22, -1, 1]];
+      const views: [number, number, number, number, number, number][] = [[info.start + 26, 3, 5.4, -24, -1, 1.4], [info.start + info.L * 0.42, -2.5, 6.8, -20, 1.2, 1.2], [info.start + info.L * 0.74, 2.5, 5.6, -22, -1, 1.2]];
       const each = 1.9;
       const i = Math.min(views.length - 1, Math.floor(this.since / each));
       const t = this.since - i * each;
@@ -805,15 +910,19 @@ export class KartShow {
       return;
     }
     if (this.mode === 'end') {
-      const a = Math.PI * 0.12 + this.since * 0.42;
+      // it drives on and looks back at the player, from the middle of the road
+      const side = k.u > 0 ? -1 : 1;
+      const a = side * (0.52 + 0.20 * Math.sin(this.since * 0.5));
       const w = me.w;
       const d: V3 = [0, 1, 2].map((q) => w.T[q] * Math.cos(a) + w.R[q] * Math.sin(a)) as V3;
-      const g = add(add(me.p, d, tall ? 3.3 : 3.0), w.N, 1.15);
-      const e = this.since < 0.05 ? 1 : 1 - Math.exp(-dt * 5);
-      const eye = this.since < 0.05 ? g : (cam.eye.map((v, q) => v + (g[q] - v) * e) as V3);
+      const now = this.since < 0.05;
+      const e = now ? 1 : 1 - Math.exp(-dt * 4);
+      this.pulled += ((this.apart ? 1 : 0) - this.pulled) * (now ? 1 : 1 - Math.exp(-dt * 3));
+      const g = add(add(me.p, d, mix(tall ? 3.4 : 3.1, tall ? 4.3 : 3.5, this.pulled)), w.N, 1.05);
       // it rides along: only what is left of the way glides
       const go = k.v * dt;
-      put(add(eye, w.T, this.since < 0.05 ? 0 : go * (1 - e)), add(me.p, w.N, tall ? 0.38 : 0.45), tall ? 0.95 : 1.1);
+      const eye = now ? g : add(cam.eye.map((v, q) => v + (g[q] - v) * e) as V3, w.T, go * (1 - e));
+      put(eye, add(me.p, w.N, tall ? 0.42 : 0.45), tall ? 0.95 : 1.1);
       this.rush = 0;
       this.axes();
       return;

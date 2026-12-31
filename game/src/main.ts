@@ -36,7 +36,7 @@ import { landDemo } from './land-demo'; // 4.0
 import { SITE } from './web';
 import { BRIDGE, kitBefore, kitStart } from './portal';
 import { allowAnyChip, noToys } from './toy-show'; // 3.0
-import { TROPHIES, earned } from './trophies';
+import { TROPHIES, earned, worth } from './trophies';
 import type { Trophy } from './trophies';
 import { Store, mergeSave } from './store';
 import type { BoardRun, Save, Settings } from './store';
@@ -643,7 +643,7 @@ class Game {
       const late = e.type === 'duel' || e.type === 'isle' || (e.type === 'win' && e.kind === 'fan');
       window.setTimeout(() => {
         for (const tr of TROPHIES) {
-          if (won.has(tr.id) || tr.value(this.store.data) < tr.goal) continue;
+          if (won.has(tr.id) || worth(tr, this.store.data) < tr.goal) continue;
           won.add(tr.id);
           if (late) this.ui.toast(t('win.trophy', { name: this.trophyName(tr) }), 3200); // (a level tells it in its own way)
         }
@@ -846,6 +846,7 @@ class Game {
       duel: !this.store.data.born || this.store.data.level >= DUEL_FROM, // 5.0
       isle: (!this.store.data.born || this.store.data.level >= DUEL_FROM) && !lite() ? ownToys(this.store.data).length : 0, // 5.0
       little: !lite() && !BRIDGE,
+      kart: !BRIDGE,
     };
   }
 

@@ -63,4 +63,19 @@ def turbo():
     t.rev([(-.92, .20), (-1.05, .23), (-1.22, .15), (-1.42, .0001)], (0, 0, 0), UPV, '#FF9A1E', LAMP, 20, lod=2); t.rev([(-.92, .13), (-1.02, .14), (-1.14, .08), (-1.24, .0001)], (0, 0, .0), UPV, '#FFF0A8', LAMP, 16, lod=1); return t
 def bubble():
     t = Car('i_bubble'); b = t.shell('#8ADCFF', ell((0, 0, 0), (.92, .92, .92)), share=3); t.sign(b, [np.array(rounded(ARROW, .04, 3))], (0, 0, 0), FRONT, .90, c='white', lift=.008, lod=2, reach=1.2, e=.14); t.sign(b, [np.array(rounded(ARROW, .04, 3))], (0, 0, 0), (0, 0, -1), .90, c='white', lift=.008, lod=2, reach=1.2, e=.14); return t
-ITEMS = dict(i_turbo=turbo, i_bubble=bubble, i_coin=coin, i_ball=ball, i_ball2=lambda: ball('#1E8CF0', 'white', 'i_ball2'), i_ball3=lambda: ball('#FFB400', 'white', 'i_ball3'), i_ball4=lambda: ball('#22B45A', 'white', 'i_ball4'), i_arrow=seeker, i_blue=lambda: seeker('#1E78F0', 'white', 'i_blue', False), i_honey=honey, i_pot=pot, i_magnet=magnet, i_spring=spring, i_cloud=cloud, i_gold=ride)
+def podium():
+    """Three steps for the three best: number, stripe and a red cloth on every one."""
+    t = Car('i_podium')
+    for x, top, c, d, n in ((0, .02, '#FFC01F', '#FFE28A', '1'), (-.68, -.30, '#C9D3EA', 'white', '2'), (.68, -.50, '#E8935A', '#FFC79E', '3')):
+        h = (top + 1) / 2; w = .335 if x else .345; z = .36 if x else .40
+        t.box((x, top - h, 0), (w, h, z), .035, None, c, PAINT, lod=2); t.box((x, top - .035, 0), (w + .018, .035, z + .018), .02, None, 'white', PAINT, lod=2); t.box((x, top + .006, 0), (w - .05, .012, z - .05), .008, None, '#D9213A', DULL, lod=2); t.box((x, -.965, 0), (w + .012, .035, z + .012), .018, None, INK, DULL, lod=1)
+        t.sign(None, [round_(48)], (x, top - .28 if x == 0 else top - .24, z + .002), FRONT, .40 if x == 0 else .32, c='white', m=PAINT, lift=.003, lod=2); t.word(None, n, (x, top - .28 if x == 0 else top - .24, z + .002), FRONT, .27 if x == 0 else .21, c=INK, m=DULL, lift=.006, lod=2)
+        for q in S: t.box((x + q * (w - .07), top - h, z + .001), (.012, h - .11, .004), .003, None, d, PAINT, lod=1)
+    return t
+def cup():
+    """The golden cup with an arrow."""
+    t = Car('i_cup'); G_ = '#FFB91E'
+    t.rev([(-1.0, .0001), (-1.0, .46), (-.93, .47), (-.90, .44), (-.74, .40), (-.70, .37)], (0, 0, 0), UPV, '#1B2350', PAINT, 40, lod=2); t.rev([(-.70, .36), (-.67, .30), (-.62, .14), (-.44, .085), (-.36, .13), (-.32, .13), (-.29, .10), (-.22, .20), (-.08, .38), (.16, .50), (.50, .555), (.70, .565), (.745, .585), (.765, .56), (.75, .53), (.50, .50), (.16, .44), (-.05, .30), (-.14, .0001)], (0, 0, 0), UPV, G_, CHROME, 48, lod=2)
+    for q in S: t.tube([(q * .54, .58, 0), (q * .80, .60, 0), (q * .94, .40, 0), (q * .84, .10, 0), (q * .58, -.06, 0), (q * .40, -.04, 0)], .045, G_, CHROME, 10, 6, lod=2)
+    t.plate(rounded(sc(ARROW, .62), .035, 4), .10, (0, .30, .50), rotm((-7, 0, 0)), .03, '#FFF1B8', CHROME, lod=2); t.box((0, -.85, .43), (.20, .065, .012), .008, None, G_, CHROME, lod=1); return t
+ITEMS = dict(i_turbo=turbo, i_bubble=bubble, i_coin=coin, i_ball=ball, i_ball2=lambda: ball('#1E8CF0', 'white', 'i_ball2'), i_ball3=lambda: ball('#FFB400', 'white', 'i_ball3'), i_ball4=lambda: ball('#22B45A', 'white', 'i_ball4'), i_arrow=seeker, i_blue=lambda: seeker('#1E78F0', 'white', 'i_blue', False), i_honey=honey, i_pot=pot, i_magnet=magnet, i_spring=spring, i_cloud=cloud, i_gold=ride, i_podium=podium, i_cup=cup)

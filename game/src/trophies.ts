@@ -70,8 +70,17 @@ export const TROPHIES: readonly Trophy[] = [
   { id: 'winter12', kind: 'winter', key: 'social.trophy.winter', goal: 12, value: (s) => winterWins(s.daily.done) },
 ];
 
+/** How far a trophy is; a save from long ago may lack a part of the game: 0. */
+export function worth(tr: Trophy, s: Save): number {
+  try {
+    return tr.value(s) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function earned(s: Save): Set<string> {
   const out = new Set<string>();
-  for (const tr of TROPHIES) if (tr.value(s) >= tr.goal) out.add(tr.id);
+  for (const tr of TROPHIES) if (worth(tr, s) >= tr.goal) out.add(tr.id);
   return out;
 }

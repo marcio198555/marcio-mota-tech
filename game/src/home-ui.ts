@@ -42,6 +42,8 @@ export interface HomeInfo {
   isle?: number;
   /** 5.0: the game for the littlest ones works on this phone. */
   little?: boolean;
+  /** 5.0: the races are part of this version. */
+  kart?: boolean;
   /** 4.0.1 (second round): back from a try-out of the 3D: its button glows, so that the player knows where it lives. */
   nudge3d?: boolean;
 }
@@ -83,6 +85,12 @@ function playHtml(s: Save, pure: boolean): string {
 /** A way to play: a sign of clay and a name. `mark`: a number or a tick in its corner. */
 function tile(id: string, name: Sign, label: string, mark = '', cls = ''): string {
   return `<button id="${id}" class="h5-tile t-${name}${cls}"><span class="h5-ic">${sign(name)}${mark}</span><b>${esc(label)}</b></button>`;
+}
+
+/** 5.0: the races: a wide picture out of the game itself. */
+function raceHtml(s: Save): string {
+  const wins = s.kart.wins;
+  return `<button id="a-kart" class="h5-race"><img src="assets/pics/k/home.webp" alt="" draggable="false" decoding="async"><span><b>${esc(t('kart.title'))}</b><small>${esc(t('kart.sub'))}</small></span>${wins ? mark(`${sign('cup')}${wins}`, ' wins') : s.kart.races ? '' : `<i class="h5-new">${esc(t('kart.new'))}</i>`}</button>`;
 }
 
 /** A place of the game, in the bar at the bottom. */
@@ -158,6 +166,7 @@ export function homeHtml(info: HomeInfo): string {
   const got = claimable(s) > 0;
   const places = [
     place('a-levels', 'worlds', t('journey.btn.map')),
+    info.kart && pure ? place('a-kart', 'flag', t('kart.title')) : '',
     info.isle && !pure ? place('a-isle', 'island', t('isle.name'), s.isle.here.length < info.isle ? dot : '') : '',
     info.missions && all ? place('a-missions', 'missions', t('journey.missions'), got ? dot : done ? mark(`${done}/3`) : '') : '',
     place('a-trophies', 'trophy', t('home.trophies')),
@@ -177,6 +186,7 @@ export function homeHtml(info: HomeInfo): string {
     ${wayHtml(s, pure)}
     ${playHtml(s, pure)}
     ${modeBar(s, !!info.nudge3d)}
+    ${info.kart && more && !pure ? raceHtml(s) : ''}
     <div class="h5-tiles n${tiles.length}">${tiles.join('')}</div>
   </div>
   ${more ? `<nav class="h5-nav">${places.join('')}</nav>` : ''}

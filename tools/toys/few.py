@@ -24,5 +24,5 @@ if __name__ == '__main__':
         I, p, n, paint, part, row, t = read(key); col = np.array([lin(r[0] if isinstance(r[0], str) else r[0][0]) for r in I['paint']]); hot = np.zeros((len(p), 20)); hot[np.arange(len(p)), part & 31] = .5; att = np.hstack([n * .05, np.sqrt(col[row]) * .5, paint * .22, hot[:, :16]]); out = []
         for want in (5200, 1300):
             o, q, err = simplify(p, t.astype('u4'), att, want); out.append(o[q].astype('u2')); print(f'  {key}: {len(t)} -> {len(q)} (away {err:.4f})', end='')
-        b = np.array([len(x) for x in out], '<u4').tobytes() + b''.join(x.tobytes() for x in out); z = gzip.compress(b, 9, mtime=0); open(f'{D}/few/{key}.bin', 'wb').write(z); tot += len(z); print(f'  {len(z) >> 10} KB', flush=True)
+        b = np.array([x.size for x in out], '<u4').tobytes() + b''.join(x.tobytes() for x in out); z = gzip.compress(b, 9, mtime=0); open(f'{D}/few/{key}.bin', 'wb').write(z); tot += len(z); print(f'  {len(z) >> 10} KB', flush=True)
     print(f'{tot >> 10} KB')

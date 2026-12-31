@@ -55,6 +55,8 @@ export interface CourseInfo {
   pads: number[][];
   coins?: number[][];
   laps: number;
+  /** Where the podium stands: along the road from the start, beside its middle, which way it looks (degrees to the right of ahead). */
+  podium?: [number, number, number];
 }
 
 type Numbers = Float32Array | Uint16Array | Int16Array | Uint8Array | Int8Array;

@@ -3,7 +3,7 @@
 
 import { PICTURE_COUNT, RESERVE_COUNT, picture } from './pictures';
 import type { Picture } from './pictures';
-import { toyKeys } from './toy-data';
+import { loadFew, toyKeys } from './toy-data';
 import { ToyShow, allowAnyChip, dress, fetchToyData, stageColor, toyStage } from './toy-show';
 import { WakeUp } from './toy-wake';
 
@@ -22,6 +22,7 @@ export async function toyDemo(host: HTMLElement): Promise<void> {
   const q = new URLSearchParams(location.search);
   let at = Math.max(0, keys.indexOf(q.get('toys') || ''));
   let six = q.has('six');
+  const level = Number(q.get('level') || 0); // the shorter lists of triangles: 1 or 2
   let show: ToyShow | null = null;
   let voice = 0;
   let t = 0;
@@ -56,8 +57,9 @@ export async function toyDemo(host: HTMLElement): Promise<void> {
     for (const [i, k] of names.entries()) {
       const d = await fetchToyData(k);
       if (!d || show !== s) continue;
-      if (six) s.add(d, { x: i % 2 ? 0.98 : -0.98, z: 1 - 1.75 * Math.floor(i / 2), scale: 0.74 });
-      else s.add(d);
+      if (level) await loadFew(k); // before its lists go to the graphics chip
+      const toy = six ? s.add(d, { x: i % 2 ? 0.98 : -0.98, z: 1 - 1.75 * Math.floor(i / 2), scale: 0.74 }) : s.add(d);
+      toy.level = level;
     }
     if (show !== s || !s.toys.length) return;
     s.shot = six ? { at: [0, -0.35, -0.75], far: 10, pitch: 0.5, x: page.clientWidth / 2, y: free().h * 0.52, px: Math.min(page.clientWidth / 4.1, free().h / 5.2) } : s.frameToy(free(), s.toys[0]);
