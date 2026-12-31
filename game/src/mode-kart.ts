@@ -22,6 +22,8 @@ import { CUPS, GARAGE, PRICES, cupOpen } from './kart-save';
 import type { CourseId, KartDriver as Driver, KartSave, KartTour as Tour } from './kart-save';
 import { CAR, KartShow, TOY } from './kart-show';
 import { KartSound } from './kart-sound';
+import { KartOnline } from './mode-kart-online';
+import { ONLINE } from './online';
 import { lite } from './lite';
 import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
@@ -65,7 +67,7 @@ export const clock = (secs: number): string => `${Math.floor(secs / 60)}:${Strin
 /** What this phone can show of a circuit, once it is known (Course3D.thin). */
 let thin: 0 | 1 | 2 = 0;
 
-type View = 'garage' | 'pick' | 'load' | 'race' | 'end';
+type View = 'garage' | 'net' | 'pick' | 'load' | 'race' | 'end';
 
 interface Plan {
   course: CourseId;
@@ -136,6 +138,30 @@ export class KartMode {
 
   constructor(private readonly d: KartDeps) {
     this.sound = new KartSound(d.sfx);
+    this.online = new KartOnline({
+      d, sound: this.sound, rivals: RIVALS, ui: () => this.$('.kt-ui'), save: () => this.save, driver: () => this.driver,
+      enter: () => this.netPage(), garage: () => this.toGarage(), race: (course) => void this.begin({ course, trial: false }), settled: () => this.measure(),
+    });
+  }
+
+  /** 5.0: the races over the net (their pages and the room; the race runs here). */
+  readonly online: KartOnline;
+
+  /** The page of the online races lies over the garage (whatever was there before). */
+  private netPage(): void {
+    if (this.view !== 'garage' && this.view !== 'net') {
+      this.turn++;
+      this.sound.stop();
+      this.paused = this.leaving = false;
+      this.cast?.free();
+      this.cast = null;
+      this.race = null;
+      this.d.sfx.music.tempo(1);
+      this.show?.play();
+      this.garage();
+    }
+    this.view = 'net';
+    if (this.page) this.page.dataset.view = 'net';
   }
 
   get active(): boolean {
@@ -241,6 +267,7 @@ export class KartMode {
   }
 
   private shut(): void {
+    this.online.leave();
     this.turn++;
     this.leaving = false;
     this.sound.stop();
@@ -281,9 +308,10 @@ export class KartMode {
   goBack(): void {
     if (this.leaving) return;
     if (this.view === 'race') {
-      if (this.paused) this.resume();
+      if (this.paused || this.$('.kt-stop')) this.resume();
       else this.pause();
-    } else if (this.view === 'pick') this.unpick();
+    } else if (this.view === 'net') this.online.back();
+    else if (this.view === 'pick') this.unpick();
     else if (this.view === 'end') this.toGarage();
     else if (this.view === 'load') this.toGarage();
     else {
@@ -294,7 +322,9 @@ export class KartMode {
 
   /** The app goes to the background. */
   hide(): void {
-    if (this.view === 'race' && !this.paused) this.pause();
+    // over the net nothing waits: a computer drives on for the one who is away
+    if (this.online.racing) this.online.away(true);
+    else if (this.view === 'race' && !this.paused) this.pause();
     this.sound.stop();
   }
 
@@ -343,7 +373,7 @@ export class KartMode {
     this.toyAsked = who;
     const turn = this.turn;
     void fetchToyData(who).then((data) => {
-      if (!data || turn !== this.turn || this.toyAsked !== who || this.view !== 'garage' || !this.show) return;
+      if (!data || turn !== this.turn || this.toyAsked !== who || (this.view !== 'garage' && this.view !== 'net') || !this.show) return;
       this.standUp();
       const toy = this.show.add(data, { scale: TOY, bare: true });
       toy.life.drive = { steer: 0.3, push: 0 };
@@ -396,7 +426,7 @@ export class KartMode {
 <div class="kt-class">${chooserHtml(toStep(S.speed, 0))}</div>
 ${
   mine
-    ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button></div>`
+    ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button>${ONLINE ? `<button type="button" class="kt-second kn-open" data-net="open" aria-label="${esc(t('kn.online'))}">${ICON.share}<span>${esc(t('kn.online'))}</span></button>` : ''}</div>`
     : `<div class="kt-go"><button type="button" class="cta${S.coins >= price ? '' : ' off'}" data-do="buy"><img src="assets/pics/k/coin.webp" alt=""><b>${esc(S.coins >= price ? t('kart.open', { n: price }) : t('kart.need', { n: price - S.coins }))}</b></button></div>`
 }
 </section>`;
@@ -465,13 +495,13 @@ ${
     on(page, 'contextmenu', (e: Event) => e.preventDefault());
     on(window, 'keydown', (e: KeyboardEvent) => this.key(e, true));
     on(window, 'keyup', (e: KeyboardEvent) => this.key(e, false));
-    on(document, 'visibilitychange', () => document.hidden && this.hide());
+    on(document, 'visibilitychange', () => (document.hidden ? this.hide() : this.online.away(false)));
     on(window, 'resize', () => this.view === 'race' && this.drawMap());
   }
 
   private click(e: MouseEvent): void {
-    const el = (e.target as HTMLElement).closest('[data-do],[data-toy],[data-course]') as HTMLElement | null;
-    if (!el) return;
+    const el = (e.target as HTMLElement).closest('[data-do],[data-net],[data-toy],[data-course]') as HTMLElement | null;
+    if (!el || this.online.click(el)) return;
     if (el.dataset.toy) {
       this.save.toy = el.dataset.toy;
       this.d.store.save();
@@ -513,10 +543,10 @@ ${
       this.grab = { id: e.pointerId, x: e.clientX, x0: e.clientX, t: performance.now() };
       return;
     }
-    if (this.view === 'end') return;
+    if (this.view === 'end' || el.closest('.kt-stop')) return;
     if (this.view !== 'race' || this.paused) return;
-    if (this.left > 4.4) this.skipAt = 1; // the flight over the circuit is cut short
-    const b = el.closest('[data-do]') as HTMLElement | null;
+    if (this.left > 4.4 && !this.online.racing) this.skipAt = 1; // the flight over the circuit is cut short
+    const b = el.closest('[data-do],[data-net]') as HTMLElement | null;
     if (b?.dataset.do === 'slide') {
       e.preventDefault();
       this.press(e.pointerId, b);
@@ -655,16 +685,19 @@ ${
       this.tell(0.35);
       const { info, road } = land;
       const S = this.save;
-      const seed = Math.floor(Math.random() * 1e6);
+      const net = this.online.racing ? this.online.link : null;
+      const speed = net ? this.online.speed : S.speed;
+      const seed = net ? net.o.seed : Math.floor(Math.random() * 1e6);
       const tour = plan.cup && this.tour?.cup === plan.cup ? this.tour : null;
-      const grid = tour ? tour.grid : this.lineUp(plan.trial);
+      const grid = net ? net.grid : tour ? tour.grid : this.lineUp(plan.trial);
       const race = new Race({
-        road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed: S.speed,
-        skill: CLASSES[S.speed].skill, help: S.help ? CLASSES[S.speed].help : CLASSES[S.speed].bare, drivers: grid, seed, plain: plan.trial,
+        road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed,
+        skill: CLASSES[speed].skill, help: S.help ? CLASSES[speed].help : CLASSES[speed].bare, drivers: grid, seed, plain: plan.trial,
       });
       if (!plan.trial) race.coins.push(...coinRows(road, race.line, info.start, info.items, seed + 1).map(([s, u]) => ({ s, u, gone: 0 })));
       land.line = race.line;
       const cast = new KartShow(show, land, room.fleet as Fleet);
+      cast.self = net ? net.self : -1;
       this.cast = cast;
       await cast.load(race, (k) => this.tell(0.35 + 0.65 * k));
       if (turn !== this.turn || !this.page) {
@@ -692,6 +725,8 @@ ${
       show.step(0);
       await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 120));
       if (turn !== this.turn || !this.page) return;
+      // over the net: wait until everybody has the circuit
+      if (net && (!(await this.online.ready(race)) || turn !== this.turn || !this.page)) return;
       this.veil(true);
       await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 240));
       if (turn !== this.turn || !this.page) return;
@@ -878,6 +913,7 @@ ${
     this.view = 'race';
     page.dataset.view = 'race';
     this.left = calm() ? 4.3 : 10.2; // seconds until « Go! »: the flight, the look round the kart, three lamps
+    if (this.online.racing) this.left = Math.max(0.01, -this.online.time()); // the same clock for everybody
     this.skipAt = 0;
     this.place = this.lapShown = 0;
     this.coinsShown = -1;
@@ -917,7 +953,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
 </div>
 <div class="kt-say"></div><div class="kt-hint"></div>`;
     this.alert.mount(ui);
-    if (!solo) (ui.querySelector('.kt-order') as HTMLElement).innerHTML = race.karts.map((k) => `<img src="assets/pics/t/${k.toy}.webp" alt="" class="${k.mind ? '' : 'me'}">`).join('');
+    if (!solo) (ui.querySelector('.kt-order') as HTMLElement).innerHTML = race.karts.map((k) => `<img src="assets/pics/t/${k.toy}.webp" alt="" class="${k === this.cast?.me.kart ? 'me' : ''}">`).join('');
     this.drawMap();
   }
 
@@ -1074,7 +1110,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (!show) return;
     const stage = show.stage;
     stage.filmed = filmLevel() > 0;
-    if (view === 'garage' || view === 'load' || view === 'pick') {
+    if (view === 'garage' || view === 'net' || view === 'load' || view === 'pick') {
       this.cam.w = show.width;
       this.cam.h = show.height;
       const { room, car } = this;
@@ -1109,12 +1145,12 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { race, cast } = this;
     if (!race || !cast) return;
     const me = cast.me.kart;
+    const net = this.online.racing ? this.online.link : null;
     // before the start: the flight over the circuit, a look round the kart, then the lamps
     if (this.left > 0) {
-      const was = this.left;
-      this.left -= dt;
+      this.left = net ? -this.online.time() : this.left - dt;
       if (this.skipAt && this.left > 4.35) this.left = 4.35;
-      if (was > 4.35 && this.left <= 4.35 && cast.mode === 'fly') {
+      if (this.left <= 4.35 && cast.mode === 'fly') {
         cast.look('grid');
         this.$('.kt-hud')?.classList.remove('off');
       }
@@ -1125,6 +1161,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
         this.sound.drive({ v: 0, slide: 0, push: false, air: false, ready: 0.02, near: 0, side: 0, rough: false });
         this.sound.crowd(0.7);
         this.dots();
+        if (net) this.online.frame(race, cast);
         return;
       }
       race.t = Math.min(-STEP / 2, -this.left);
@@ -1136,10 +1173,26 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       // inside the rules: they say « Go! »
       race.t = this.left > 0 ? -this.left - STEP : -STEP / 2;
       cast.before();
+      net?.before();
       race.step(input);
       this.after();
       cast.step(dt, race, 1);
       this.acc = 0;
+    } else if (net) {
+      // the server's clock: a phone that has slept or stuttered jumps to it instead of running behind for good
+      const now = this.online.time();
+      if (now - race.t > 1.5) race.t = now - STEP;
+      if (this.view === 'race' && cast.mode !== 'race') {
+        cast.look('race');
+        this.$('.kt-hud')?.classList.remove('off');
+      }
+      for (let n = 0; race.t + STEP <= now && n < 10; n++) {
+        cast.before();
+        net.before();
+        race.step(input);
+        this.after();
+      }
+      cast.step(dt, race, clamp((now - race.t) / STEP, 0, 1));
     } else {
       this.acc += Math.min(dt, 0.1) * this.alert.speed(dt);
       let n = 0;
@@ -1155,6 +1208,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     }
     this.lamps();
     this.tellAll(dt);
+    if (net) this.online.frame(race, cast);
   }
 
   private acc = 0;
@@ -1164,6 +1218,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { race, cast } = this;
     if (!race || !cast) return;
     this.input.hop = this.input.item = this.input.back = false;
+    if (this.online.racing) this.online.after(race.events);
     if (race.events.length) {
       const list = race.events.splice(0);
       for (const e of list) {
@@ -1503,6 +1558,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     S.coins += won;
     S.all += won;
     this.d.store.save();
+    // over the net everybody's time comes from their own phone
+    if (this.online.racing) return this.online.results();
     // who is still on the way: a good guess
     const times = race.karts.map((k) => k.done ?? race.t + Math.max(0.2, (race.o.laps * race.road.L - k.way) / Math.max(7, SPEEDS[race.o.speed] * 0.93)));
     const order = race.karts.map((k, i) => ({ k, time: times[i] })).sort((a, b) => a.time - b.time);
@@ -1554,10 +1611,13 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   // ---- pause, back ------------------------------------------------------------------------------------------------------------
 
   private pause(): void {
-    if (this.view !== 'race' || this.paused || this.leaving || !this.page) return;
-    this.paused = true;
-    this.sound.stop();
-    this.d.sfx.music.solo(this.song, 0.24, 0.4);
+    if (this.view !== 'race' || this.paused || this.leaving || !this.page || this.$('.kt-stop')) return;
+    const net = this.online.racing; // the others drive on: nothing stands still
+    if (!net) {
+      this.paused = true;
+      this.sound.stop();
+      this.d.sfx.music.solo(this.song, 0.24, 0.4);
+    }
     this.d.sfx.click();
     this.stick = null;
     this.ring();
@@ -1568,15 +1628,18 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
 <button type="button" class="kt-switch${S.auto ? ' on' : ''}" data-do="auto"><span>${esc(t('kart.auto'))}</span><i></i></button>
 <button type="button" class="kt-switch${S.help ? ' on' : ''}" data-do="help"><span>${esc(t('kart.help'))}</span><i></i></button>
 <button type="button" class="cta" data-do="goon">${ICON.play}<b>${esc(t('kart.goon'))}</b></button>
-<div class="kt-pair"><button type="button" class="kt-second" data-do="restart">${ICON.restart}<span>${esc(t('kart.restart'))}</span></button><button type="button" class="kt-second" data-do="leave">${ICON.home}<span>${esc(t('kart.leave'))}</span></button></div></div>`;
+<div class="kt-pair">${net ? '' : `<button type="button" class="kt-second" data-do="restart">${ICON.restart}<span>${esc(t('kart.restart'))}</span></button>`}<button type="button" class="kt-second" data-do="leave">${ICON.home}<span>${esc(t('kart.leave'))}</span></button></div></div>`;
     this.$('.kt-ui')?.append(box);
-    this.show?.stop();
+    if (!net) this.show?.stop();
   }
 
   private resume(): void {
-    if (!this.paused) return;
-    this.paused = false;
     this.$('.kt-stop')?.remove();
+    if (!this.paused) {
+      if (this.online.racing && this.race) this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
+      return;
+    }
+    this.paused = false;
     if (this.race) {
       this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
       this.d.sfx.music.solo(this.song, this.race.t > 0 ? 0.88 : 0.3, 0.5);
@@ -1587,6 +1650,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   private leaving = false;
 
   private toGarage(): void {
+    this.online.leave();
     const turn = ++this.turn;
     this.sound.stop();
     this.paused = false;
