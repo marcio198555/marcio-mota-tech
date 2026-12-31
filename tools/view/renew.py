@@ -12,7 +12,7 @@ It needs a browser and some minutes: locally through the queue, or as a job of t
 import sys, subprocess, pathlib, json, time
 R = pathlib.Path(__file__).resolve().parents[2]; AS = R / 'game/assets'; T = pathlib.Path(__file__).resolve().parent
 CAST = sorted(p.stem for p in (AS / 'toys').glob('*.bin')); CARS = 'kart formula gt retro buggy duck monster shark rocketcar golden'.split()
-GRID = 'fox panda lion rabbit frog penguin teddy koala'.split(); LANDS = 'beach mill snow city canyon sweet jungle space'.split()
+GRID = 'fox panda lion rabbit frog penguin teddy koala'.split(); LANDS = 'beach mill snow city canyon sweet jungle space reef manor castle clouds'.split()
 # picture → who is on it, which cars, which circuit, the part of menupics.py that takes it, the name there, the frame that is taken
 WHERE = {
     'ui/game-raft.webp': (['fox'], [], None, 'raft', 'raft', 1),
