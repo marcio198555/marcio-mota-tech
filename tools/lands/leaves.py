@@ -239,7 +239,13 @@ CELLS = dict(
     **{'bark_' + k: (128, 384, lambda W, H, k=k: bark(k, W, H)) for k in ('oak', 'birch', 'fir', 'palm')},
     plain=(16, 16, lambda W, H: np.tile((.5, .5, .5, 1.0), (H, W, 1))))
 SHEETS = dict(
-    mill=('broad', 'clump', 'fir', 'fern', 'birch', 'petals', 'bark_oak', 'bark_birch', 'bark_fir', 'plain', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip', 'sun', 'vine'))
+    mill=('broad', 'clump', 'fir', 'fern', 'birch', 'petals', 'bark_oak', 'bark_birch', 'bark_fir', 'plain', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip', 'sun', 'vine'),
+    jungle=('big', 'broad', 'clump', 'palm', 'fern', 'banana', 'vine', 'petals', 'bark_oak', 'bark_palm', 'grass0', 'grass1', 'grass3', 'butter', 'corn', 'bell', 'daisy', 'plain'),
+    beach=('palm', 'broad', 'clump', 'tufts', 'agave', 'banana', 'petals', 'bark_palm', 'bark_oak', 'bark_fir', 'grass0', 'grass1', 'grass2', 'grass3', 'daisy', 'butter', 'poppy', 'clover', 'plain'),
+    snow=('firsnow', 'fir', 'clumpsnow', 'birch', 'bark_fir', 'bark_birch', 'grass0', 'grass2', 'bell', 'daisy', 'plain'),
+    canyon=('birch', 'broad', 'clump', 'tufts', 'agave', 'palm', 'petals', 'bark_oak', 'bark_palm', 'bark_fir', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'butter', 'plain'),
+    sweet=('fluff', 'petals', 'broad', 'clump', 'bark_birch', 'bark_oak', 'grass0', 'grass1', 'grass3', 'daisy', 'tulip', 'corn', 'clover', 'butter', 'poppy', 'plain'),
+    city=('broad', 'clump', 'palm', 'petals', 'bark_oak', 'bark_palm', 'grass0', 'grass1', 'spike', 'daisy', 'tulip', 'butter', 'plain'))
 WIDE, GAP = 2048, 8
 def pack(names, W, H):
     """Best place for every picture, the large ones first (free rectangles that may overlap); None: too much for W x H."""

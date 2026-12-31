@@ -11,7 +11,7 @@ def srgb(c): c = np.clip(c, 0, None); return np.where(c <= .0031308, c * 12.92, 
 def hsv(c): mx, mn = c.max(), c.min(); d = mx - mn; h = 0 if d < 1e-6 else (60 * ((c[1] - c[2]) / d % 6) if mx == c[0] else 60 * ((c[2] - c[0]) / d + 2) if mx == c[1] else 60 * ((c[0] - c[1]) / d + 4)); return h, 0 if mx < 1e-6 else d / mx, mx
 def look(m, name=''):
     """m: a mesh as in circuit.py (v, n, c, t, m: 1 glossy, 2 light). Gives (kind, direction of the grain, a number of its own) for every point."""
-    v, c, t, mat = np.asarray(m['v'], float), srgb(np.asarray(m['c'], float)), np.asarray(m['t']), np.asarray(m['m']); n = len(v); kind, grain, own = np.zeros(n, 'i4'), np.tile((1., 0, 0), (n, 1)), np.zeros(n); hint = next((k for q, k in NAMES.items() if name.startswith(q)), None)
+    v, c, t, mat = np.asarray(m['v'], float), srgb(np.asarray(m['c'], float)), np.asarray(m['t']), np.asarray(m['m']); n = len(v); kind, grain, own = np.zeros(n, 'i4'), np.tile((1., 0, 0), (n, 1)), np.zeros(n); hint = next((k for q, k in NAMES.items() if q in name), None)
     if not len(t): return kind, grain, own
     u = np.unique(np.round(v, 5), axis=0, return_inverse=True)[1].ravel(); e = np.vstack([t[:, [0, 1]], t[:, [1, 2]]]); k, lab = connected_components(coo_matrix((np.ones(len(e)), (u[e[:, 0]], u[e[:, 1]])), shape=(u.max() + 1,) * 2), directed=False); lab = lab[u]; size = float((v.max(0) - v.min(0)).max()); order = np.argsort(lab, kind='stable'); cut = np.r_[0, np.flatnonzero(np.diff(lab[order])) + 1, n]; rnd = np.random.RandomState(7)
     for a, b in zip(cut, cut[1:]):

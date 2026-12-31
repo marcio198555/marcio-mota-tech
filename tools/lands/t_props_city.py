@@ -59,3 +59,6 @@ def tree(c='#2E9C6A', d='#53D08F', light=CYAN):
     t = K.Toy('citytree'); t.lump('#4A5190', K.box((0, -.90, 0), (.36, .12, .36), .04), rough=0); t.lump('brown', K.cap((0, -.9, 0), (0, -.1, 0), .07, .055), rough=.01); t.lump(c, K.ball((0, .32, 0), .50), K.ball((-.30, .12, .10), .32), K.ball((.32, .08, .06), .32), K.ball((.05, .0, .32), .30), K.ball((.20, .54, .10), .30), k=.10, rough=.02, freq=6, paint=[(d, [K.ball((-.10, .76, .10), .40)], .30)])
     for i in range(16): a = i * 2.4; y = -.12 + .055 * i; r = .60 * math.sqrt(max(.05, 1 - ((y - .28) / .62) ** 2)); t.lump(('#FFE08A', light, '#FF9AD0')[i % 3], K.ball((r * math.sin(a), y, r * math.cos(a)), .040), rough=0, mat='light', solid=False)
     return t
+def planter():
+    """A round tub of stone round the foot of a tree, a ring of light under its rim."""
+    t = Racer('stone planter'); t.rev([(-1, 1.02), (-.96, 1.08), (-.30, 1.16), (-.20, 1.20), (-.12, 1.16), (-.12, .98), (-.24, .94), (-.24, .0001)], (0, 0, 0), UP, '#7078A8', DULL, 22, crease=40); t.rev([(-.38, 1.17), (-.35, 1.21), (-.32, 1.17)], (0, 0, 0), UP, CYAN, LAMP, 22); return t

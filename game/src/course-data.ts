@@ -116,6 +116,12 @@ export interface CourseInfo {
   ridges?: Ridge[];
   /** Rays of the sun in the haze. */
   beams?: Beam[];
+  /** The green between blossoms and of needles under snow. */
+  stem?: string;
+  /** Snow and sugar glitter: how much. */
+  glint?: number;
+  /** Steep ground is grown rock: how much of it shows, how much moss or snow lies on its ledges. */
+  rock?: [number, number];
   /** Moss (or snow) on stones and roofs: colour, how much. */
   moss?: [string, number];
   /** Dust at the edges of the road: its colour. */
