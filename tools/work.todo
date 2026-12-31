@@ -1,2 +1,10 @@
-# name | command      (see .github/workflows/fletch-work.yml)
-mouth | python3 tools/view/toyfilm.py $OUT/mouth.mp4 fox secs=11.5 fps=25 w=420 h=420 dsf=2 fur=14 zoom=2.4 drop=.34 sheet=$OUT/mouth.jpg every=.12 tw=150 cols=16 "do=0.4:sing_(1);;4.2:sing_(0);;5.2:l.laugh();;7.2:l.lonely=9;l.fidget='stretch';l.fidgetT=0"
+# the menus before the work: every screen in every situation
+b-night | python3 tools/view/screens.py $OUT tag=night
+b-day | python3 tools/view/screens.py $OUT tag=day theme=light keep=0
+b-pure | python3 tools/view/screens.py $OUT tag=pure style=pure keep=0; python3 tools/view/screens.py $OUT tag=pureday style=pure theme=light keep=0 parts=home,menus,modes
+b-small | python3 tools/view/screens.py $OUT tag=small w=360 h=640 keep=0
+b-lying | python3 tools/view/screens.py $OUT tag=lying w=860 h=412 keep=0
+b-tablet | python3 tools/view/screens.py $OUT tag=tablet w=800 h=1280 dsf=1 keep=0 cols=6
+b-de | python3 tools/view/screens.py $OUT tag=de lang=de-DE keep=0 parts=home,menus,play,modes,kart
+b-ar | python3 tools/view/screens.py $OUT tag=ar lang=ar keep=0 parts=home,menus,play,modes,kart
+b-ja | python3 tools/view/screens.py $OUT tag=ja lang=ja keep=0 parts=home,menus,play,modes,kart
