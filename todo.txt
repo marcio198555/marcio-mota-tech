@@ -1,4 +1,5 @@
 # ID [after=ID,ID] command (worker.sh)
+film-meadow films meadow meadow-day
 film-forest films forest forest-day
 film-lagoon films lagoon lagoon-day
 forest-f mend forest-d "wipe 553,1200,642,1304 466,1126,554,1266 508,1316,556,1348" "0.729 0.800 0.36|11|The blurred places in the middle become dense green ferns with fine leaves, soft moss, grass and small white flowers at the edge of the dark quiet water. No animals and no toadstools there. The big bear in front stays exactly the same. Everything else stays exactly the same."
