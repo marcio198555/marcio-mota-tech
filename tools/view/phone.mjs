@@ -5,7 +5,7 @@ if (!t) { console.log('no page to listen to'); process.exit(0); }
 const w = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, x) => { w.onopen = r; w.onerror = x; }); let id = 0; const open = new Map();
 w.onmessage = (m) => { const d = JSON.parse(m.data); open.get(d.id)?.(d.result ?? d.error); };
 const send = (method, params = {}) => new Promise((r) => { open.set(++id, r); w.send(JSON.stringify({ id, method, params })); });
-await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 2000 }); await send('Profiler.start'); console.log('listening', new Date().toISOString().slice(11, 23)); await wait(secs * 1000);
+await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 2000 }); await send('Profiler.start'); console.log('listening', new Date().toISOString().slice(11, 23)); for (let i = 0; i < secs && w.readyState === 1; i++) await wait(1000); if (w.readyState !== 1) { console.log("the page stopped answering"); process.exit(0); }
 const p = (await send('Profiler.stop')).profile, N = new Map(p.nodes.map((n) => [n.id, n])), up = new Map(p.nodes.flatMap((n) => (n.children ?? []).map((c) => [c, n.id])));
 const nm = (i) => { const f = N.get(i).callFrame; return f.functionName || `(${f.lineNumber + 1}:${f.columnNumber})`; }; const own = {}, whole = {}, blocks = []; let at = 0, cur = null;
 p.samples.forEach((s, k) => { const d = p.timeDeltas[k] / 1000; at += d; const n = nm(s); own[n] = (own[n] || 0) + d; const seen = new Set(); for (let j = s; j; j = up.get(j)) seen.add(nm(j)); for (const q of seen) whole[q] = (whole[q] || 0) + d;
