@@ -35,7 +35,7 @@ static void ways(const float *o0, const float *n0, int spp, int bounce, float ep
       float al[3], m[3]; hitat(h, u, v, al, m); if (m[0] * d[0] + m[1] * d[1] + m[2] * d[2] > 0) for (int k = 0; k < 3; k++) m[k] = -m[k]; for (int k = 0; k < 3; k++) T[k] *= al[k], o[k] += d[k] * t + m[k] * eps, n[k] = m[k];
       if (b > 1) { float p = mx(T[0], mx(T[1], T[2])); if (p < .7f) { if (rnd(R) > p) break; for (int k = 0; k < 3; k++) T[k] /= p; } }
     }
-    for (int k = 0; k < 3; k++) S[k] += mn(L[k], 60.f);
+    for (int k = 0; k < 3; k++) S[k] += mn(L[k], 160.f);
   }
   for (int k = 0; k < 3; k++) out[k] = S[k] / spp;
 }
