@@ -222,6 +222,9 @@ def sea_arch(c='#3E6FA8', d='#5C97C9'):
     r = np.random.RandomState(3)
     for i in range(34):
         x = r.uniform(.08, math.pi - .08); p = V3((5.4 * math.cos(x), 5.6 * math.sin(x) - .4, r.uniform(-.7, .7))); n_ = V3((math.cos(x), math.sin(x), 0)); t.ball(tuple(p + n_ * (.75 - .2 * math.sin(x))), r.uniform(.14, .34), ('#FF5E8A', '#FFB03A', '#9B6BFF', d)[i % 4], DULL, n=9)
+    for i in range(22):                                                                                  # branches of coral and flat weed on her back
+        x = r.uniform(.25, math.pi - .25); n_ = V3((math.cos(x), math.sin(x), 0)); p = V3((5.4 * math.cos(x), 5.6 * math.sin(x) - .4, r.uniform(-.8, .8))) + n_ * (1.0 - .3 * math.sin(x)); col = ('#FF5E8A', '#FF8A3A', '#C86BFF', '#2FBF9A')[i % 4]
+        for j in range(3): e = p + n_ * r.uniform(.45, 1.0) + V3((r.uniform(-.45, .45), r.uniform(-.1, .4), r.uniform(-.45, .45))); t.tube([tuple(p), tuple((p + e) / 2 + V3((0, .18, 0))), tuple(e)], .085, col, DULL, 6); t.ball(tuple(e), .13, col, DULL, n=7)
     return t
 
 # ---- above the clouds --------------------------------------------------------------------------------------------------------------------

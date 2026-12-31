@@ -90,6 +90,7 @@ export class KartAir {
     else if (kind === 'deep') {
       this.motes(t, cam, Math.round(90 * much), [c3('#CFF8FF')], 0.028, 0.5, 1, [0.25, -0.08, 0.15]);
       this.rise(t, cam, Math.round(34 * much));
+      this.shafts(t, cam, few < 2 ? 9 : 4);
     }
     else if (kind === 'neon') this.motes(t, cam, Math.round(120 * much), NEON, 0.07, 0.85, 1, [0.3, 0.42, 0.2]);
     else if (kind === 'stars') {
@@ -186,6 +187,22 @@ export class KartAir {
       const see = this.at(i, now, cam, [19, 9, 22], [0.1, 0.95, 0.05], 0.22);
       const h = H[i * 6 + 4];
       if (see > 0.02) fx.face(BUBBLE, p, 0.05 + 0.15 * h * h, WHITE, see * 0.8, h);
+    }
+  }
+
+  /** Light that falls in from the top of the sea, slowly waving. */
+  private shafts(now: number, cam: Camera, n: number): void {
+    const { fx, p } = this;
+    const c = c3('#BFF6FF');
+    for (let i = 0; i < n; i++) {
+      const see = this.at(i * 7 + 3, 0, cam, [62, 1, 70], [0, 0, 0], 0);
+      if (see < 0.02) continue;
+      const h = H[i * 6 + 2];
+      const lean = 4.5 + 1.2 * Math.sin(now * 0.35 + i * 2);
+      const far = Math.hypot(p[0] - cam.eye[0], p[2] - cam.eye[2]);
+      const near = clamp((far - 9) / 12, 0, 1);
+      const beat = 0.7 + 0.3 * Math.sin(now * (0.5 + h) + i);
+      if (near > 0.02) fx.beam(WIND, [p[0] + lean, cam.eye[1] + 22, p[2]], [p[0], cam.eye[1] - 5, p[2]], 1.1 + 2.2 * h, c, 0.13 * see * near * beat, 0, 1);
     }
   }
 

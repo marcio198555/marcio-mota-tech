@@ -1392,7 +1392,7 @@ export class Course3D {
     const g = l.glow[0] ?? [1, 1, 0.8, 26, 0.2];
     gl.uniform3f(q.u.uHalo, g[0] * g[4] * 5, g[1] * g[4] * 5, g[2] * g[4] * 5);
     const { night } = info;
-    gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : 0.85, 1, 1);
+    gl.uniform4f(q.u.uHigh, time, info.space || info.air === 'deep' ? 0 : night ? 0.75 : 0.85, 1, 1);
     if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
     else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
     gl.uniform2f(q.u.uStars, info.space ? 2 : night ? 1 : 0, time % 1000);
