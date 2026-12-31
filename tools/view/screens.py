@@ -83,7 +83,7 @@ def home():
 
 def menus():
     g = G('menus'); g.shot('worlds', "__g.openLevels()", 1300); g.shot('world', "__g.ui.renderLevels(__g.store.data, 7)", 900); g.shot('daily', "__g.openDaily()", 1200)
-    g.shot('stats', "__g.store.data.stats.playMs = 4e7; __g.store.data.stats.arrows = 12345; __g.openStats()", 900); g.shot('missions', CLOSE + "__g.openMissions()", 900)
+    g.shot('stats', "(() => { const s = __g.store.data.stats, w = Math.floor((Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) + 3) / 7); Object.assign(s, { playMs: 4e7, arrows: 12345, weeks: [[w, 812, 31, 24, 54e5, 14], [w - 1, 640, 40, 19, 42e5, 11]], steps: [[12, 300, 4, 9], [80, 2400, 60, 14], [22, 900, 51, 12], [3, 140, 20, 8]] }); __g.openStats(); })()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 300"); g.shot('stats-b', ms=300); g.shot('missions', CLOSE + "__g.openMissions()", 900)
     g.shot('trophies', CLOSE + "__g.openTrophies()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 1100"); g.shot('trophies-b', ms=300)
     g.shot('settings', "__g.openSettings()", 900)
     for k, y in (('b', 640), ('c', 1300), ('d', 9999)): g.ev(f"document.querySelector('#scr-settings .scroll').scrollTop = {y}"); g.shot('settings-' + k, ms=300)

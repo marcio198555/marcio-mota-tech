@@ -3596,3 +3596,34 @@ html[data-theme='light'] .clock.low {
   position: absolute;
   inset: -8px -6px;
 }
+
+/* the tables of the statistics: figures in a column, one quiet line between two rows */
+.st-table th,
+.st-table td {
+  padding: 13px 4px;
+  font-size: var(--t-more);
+  text-align: end;
+}
+.st-table td {
+  font-weight: 850;
+}
+.st-table thead th {
+  padding-bottom: 6px;
+  color: var(--v-muted);
+  font-size: var(--t-small);
+  font-weight: 750;
+  opacity: 1;
+}
+.st-table tbody th {
+  padding-inline: 18px 4px;
+  text-align: start;
+  font-size: var(--t-more);
+  font-weight: 700;
+}
+.st-table th:last-child,
+.st-table td:last-child {
+  padding-inline: 4px 18px;
+}
+.st-table tbody tr + tr {
+  border-top-color: var(--v-line);
+}
