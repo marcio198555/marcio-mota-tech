@@ -17,13 +17,14 @@ import { Music } from './music';
 import { PIECES } from './pieces';
 import type { Piece } from './pieces';
 import { shiftOf } from './samples';
+import { unpack } from './unpack';
 
 type Layer = 'bed' | 'beat' | 'lift' | 'lead';
 const LAYERS: readonly Layer[] = ['bed', 'beat', 'lift', 'lead'];
 /** A loop turns round this long after its first bar, where the file holds the same sound twice. */
 const TURN = 0.12;
 /** Volume of the whole band, compared with the files. */
-const BAND = 1.5;
+const BAND = 1.35;
 /** From how warm on a layer plays, and below what it leaves again. */
 const WARM: Readonly<Record<Layer, readonly [number, number]>> = { bed: [0, -1], beat: [1, 0.5], lift: [1.9, 1.3], lead: [2.6, 1.9] };
 /** What plays where nothing is played: which layers, for how many bars, round and round. */
@@ -260,6 +261,33 @@ export class WorldMusic implements Company {
   /** After a win the band may play its tune for so many bars, even when the arrows bring one of their own. */
   private leadTill = 0;
 
+  /**
+   * The flight that opens a world has begun and plays its own sound (audio.ts, world): the band is silent until it lands,
+   * `secs` from now, and there stands bar 1 of the piece.
+   */
+  film(secs: number): void {
+    const b = this.band;
+    const c = this.ctx;
+    if (!c) return;
+    const now = c.currentTime;
+    this.landing = this.quietTill = now + secs;
+    if (!b) return;
+    if (b.id !== this.wish) {
+      this.dismiss(b, 0.4);
+      this.band = null;
+      return;
+    }
+    for (const l of LAYERS) {
+      b.gain[l].gain.cancelScheduledValues(now);
+      b.gain[l].gain.setTargetAtTime(0, now, 0.06);
+    }
+    for (const s of b.src) s.stop(now + 0.4);
+    this.start(b, this.landing);
+    this.enter('bed', this.landing, 0.01);
+  }
+  /** Audio clock: the piece must not begin before. */
+  private landing = 0;
+
   /** A dialog lies over everything: the music goes on behind the glass. */
   private open(): number {
     return this.soft ? 900 : 20000;
@@ -443,6 +471,7 @@ export class WorldMusic implements Company {
       this.dismiss(old, 0.5, at);
       at += 0.12;
     }
+    at = Math.max(at, this.landing);
     const piece = PIECES[id];
     const bus = c.createGain();
     bus.connect(this.filter as AudioNode);
@@ -459,7 +488,7 @@ export class WorldMusic implements Company {
     this.since = {};
     this.strollAt = 0;
     this.leadTill = 0;
-    this.quietTill = 0;
+    this.quietTill = this.landing;
     this.start(b, at);
     this.enter('bed', at, 0.25);
     if (!this.game && !this.solo) this.enter('lead', at, 0.25);
@@ -665,17 +694,3 @@ export class WorldMusic implements Company {
     d.gain.setTargetAtTime(1, t + secs, 0.4);
   }
 }
-
-/** Unpacks a file; on a weak phone with half as many samples a second (nobody hears it on its loudspeaker): half the memory. */
-function unpack(ctx: AudioContext, raw: ArrayBuffer): Promise<AudioBuffer> {
-  if (lite() && typeof OfflineAudioContext === 'function') {
-    try {
-      const small = new OfflineAudioContext(2, 1, 24000);
-      return small.decodeAudioData(raw.slice(0)).catch(() => ctx.decodeAudioData(raw));
-    } catch {
-      /* an old web view: as usual */
-    }
-  }
-  return ctx.decodeAudioData(raw);
-}
-
