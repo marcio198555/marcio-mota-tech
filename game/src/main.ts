@@ -25,7 +25,8 @@ import type { After } from './after';
 import { trail } from './trail'; // 3.0.2
 import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
-import { dayIndex, makeDaily, makeLevel } from './levels';
+import { dayIndex, makeDaily } from './levels';
+import { journeyLevel } from './long';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
@@ -1840,7 +1841,7 @@ class Game {
     const fr = this.friend;
     const friendly = !!fr && fr.kind === kind && fr.n === n;
     const hard = kind === 'level' && !friendly ? this.hard() : 1;
-    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? makeLevel(n, special, hard) : makeDaily(day, special);
+    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? journeyLevel(n, special, toStep(hard), friendly ? 1 : this.store.data.newFrom) : makeDaily(day, special);
     const board = new Board(level);
     // 5.0: what the difficulty changes on the board itself; a friend's board is played as he played it
     const step: Step = friendly ? 1 : kind === 'level' ? toStep(hard) : stepOf(this.store.data, kind === 'daily' ? 'daily' : 'pictures');

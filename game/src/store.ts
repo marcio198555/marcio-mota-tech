@@ -193,6 +193,8 @@ export interface Save {
   steps: Record<string, number>;
   /** 5.0: the master journey, the weeks and the endless road (long.ts). */
   long: LongSave;
+  /** First journey level with the boards of 5.0. */
+  newFrom: number;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -229,6 +231,7 @@ function defaults(): Save {
     kart: freshKart(),
     steps: {},
     long: freshLong(),
+    newFrom: 1,
   };
 }
 
@@ -250,6 +253,17 @@ function stepsSave(v: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (v && typeof v === 'object') for (const [k, s] of Object.entries(v)) if (s === 0 || s === 1 || s === 2 || s === 3) out[k] = s;
   return out;
+}
+
+/**
+ * The first journey level that gets the boards of 5.0 (long.ts: journeyLevel). A save from before keeps every board it
+ * has seen: those below its level, and its level too when that one is begun.
+ */
+function newFrom(s: Partial<Save>): number {
+  if (Number(s.newFrom) >= 1) return Math.floor(Number(s.newFrom));
+  const level = Number(s.level) >= 1 ? Math.floor(Number(s.level)) : 1;
+  const begun = Array.isArray(s.runs) && s.runs.some((r) => String(r?.key).startsWith(`level ${level} `));
+  return begun ? level + 1 : level;
 }
 
 export function mergeSave(parsed: Partial<Save>): Save {
@@ -280,6 +294,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     kart: kartSave(parsed.kart),
     steps: stepsSave(parsed.steps),
     long: longSave(parsed.long),
+    newFrom: newFrom(parsed),
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;
