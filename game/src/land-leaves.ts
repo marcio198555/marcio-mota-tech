@@ -393,8 +393,10 @@ export interface Moment {
   cast(u: Record<string, WebGLUniformLocation | null>): void;
 }
 
-const STIFF: Record<string, number> = { still: 0, tree: 0.030, sway: 0.10, weed: 0.16 };
+const STIFF: Record<string, number> = { still: 0, tree: 0.018, sway: 0.08, weed: 0.14 };
 const WORDS = COPY / 4;
+/** Plants in the order of their distance (number, distance, ...), used again for every picture. */
+const RINGS: number[][] = [[], [], [], []];
 
 export class LandLeaves {
   triangles = 0;
@@ -776,12 +778,16 @@ export class LandLeaves {
           staging.set(k.rows.subarray(i * WORDS, i * WORDS + WORDS), o);
           staging[o + 9] = ((staging[o + 9] & 0xffffff) | (Math.max(0, Math.min(255, Math.round(here * 255))) << 24)) >>> 0;
         };
+        // what is near comes first: it hides the leaves behind it before they cost anything
+        RINGS.forEach((r) => (r.length = 0));
         for (let i = 0, o = 0; i < k.n; i++, o += WORDS) {
-          const [x, y, z, s] = [k.at[o], k.at[o + 1], k.at[o + 2], k.at[o + 3]];
-          if (!sees(x, y - s + k.high * s * 0.5, z, k.reach * s)) continue;
-          const d = Math.hypot(x - m.eye[0], y - m.eye[1], z - m.eye[2]);
-          const big = (s * tall) / Math.max(0.3, d);
-          if (big < 0.003) continue;
+          const s = k.at[o + 3];
+          const d = Math.hypot(k.at[o] - m.eye[0], k.at[o + 1] - m.eye[1], k.at[o + 2] - m.eye[2]);
+          if (s * tall > 0.003 * d && sees(k.at[o], k.at[o + 1] - s + k.high * s * 0.5, k.at[o + 2], k.reach * s)) RINGS[d < 3 ? 0 : d < 7 ? 1 : d < 14 ? 2 : 3].push(i, d);
+        }
+        for (const ring of RINGS) for (let c = 0; c < ring.length; c += 2) {
+          const [i, d] = [ring[c], ring[c + 1]];
+          const big = (k.at[i * WORDS + 3] * tall) / Math.max(0.3, d);
           // which size: a little later back than there, so that it does not go to and fro
           const now = k.shown[i] & 3;
           const want = Math.min(last, big > see0 * (now === 0 ? 0.92 : 1.08) ? 0 : big > see1 * (now <= 1 ? 0.92 : 1.08) ? 1 : 2);

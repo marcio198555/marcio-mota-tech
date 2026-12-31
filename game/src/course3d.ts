@@ -1062,6 +1062,8 @@ const DUST: Record<string, string> = { beach: '#DCC596', mill: '#A08A5E', snow: 
 const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1, 0, 0], beach: [1, 0.45, 0, 0], mill: [0, 0.7, 0, 0], jungle: [0, 0.9, 0, 0], snow: [0.55, 0, 0, 0], city: [0, 0, 1, 1], garden: [0, 0.7, 0, 0] };
 
 const COPY = 32;
+/** Plants in the order of their distance (number, distance, ...), used again for every picture. */
+const RINGS: number[][] = [[], [], [], [], []];
 /** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
 const WAYS: Record<string, number> = { float: 1, spin: 2, turn: 3, cheer: 4, flag: 5, wheel: 6, roll: 7, propeller: 8 };
 
@@ -2166,15 +2168,19 @@ export class Course3D {
           }
           staging[at + 7] = ((staging[at + 7] & 0xffffff) | (Math.max(0, Math.min(255, Math.round(here * 255))) << 24)) >>> 0;
         };
-        for (let i = k.from; i < k.from + k.n; i++) {
+        // what is near comes first: it hides the leaves behind it before they cost anything
+        const fades = k.fades * near;
+        RINGS.forEach((r) => (r.length = 0));
+        for (let i = k.from, o = k.from * 8; i < k.from + k.n; i++, o += 8) {
+          const s = copyAt[o + 3];
+          const d = Math.hypot(copyAt[o] - eye[0], copyAt[o + 1] - eye[1], copyAt[o + 2] - eye[2]);
+          if ((fades && d > fades) || s * px < 0.004 * d) continue;
+          if (this.sees(copyAt[o], copyAt[o + 1] - s + k.high * s * 0.5, copyAt[o + 2], k.reach * s)) RINGS[d < 7 ? 0 : d < 16 ? 1 : d < 34 ? 2 : d < 70 ? 3 : 4].push(i, d);
+        }
+        for (const ring of RINGS) for (let c = 0; c < ring.length; c += 2) {
+          const [i, d] = [ring[c], ring[c + 1]];
           const o = i * 8;
-          const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
-          const d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]);
-          const fades = k.fades * near;
-          if (fades && d > fades) continue;
-          if (!this.sees(x, y - s + k.high * s * 0.5, z, k.reach * s)) continue;
-          const big = (s * px) / Math.max(0.5, d);
-          if (big < 0.004) continue;
+          const big = (copyAt[o + 3] * px) / Math.max(0.5, d);
           // small ones grow out of the ground while one comes nearer
           const up = fades ? Math.min(1, (fades - d) / (fades * 0.22)) : 1;
           const grown = up * (2 - up);
