@@ -1,0 +1,14 @@
+37 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== rush-d-eyes mage 512x512 seed 11 21:34:17
+1.77s/it
+vae_encode completed in 1.78 s
+encode_prompt completed in 29.59 s
+51.24s/it
+36.23s/it
+36.25s/it
+sample completed in 123.75 s
+1.66s/it
+vae_decode completed in 1.69 s
+execution completed in 157.77 s
+real	2m37.802s
