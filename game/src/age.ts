@@ -2,7 +2,8 @@
 // advertisement could come and before the first game with strangers. Only the group stays on the phone, never the year:
 // under 13, 13 to 15, 16 and over. Whoever is under 13, or has not answered, sees no advertisement and meets no strangers;
 // nothing on the page says so, and there is no second try (a child must not learn which year opens a door). A grown-up can
-// ask for the question again in the settings: he holds the row for three seconds, like the lock of the littlest ones.
+// ask for the question again in the settings: he answers a multiplication first, like at the lock of the littlest ones.
+// Closed twice without an answer, the third question has no cross.
 
 import { t } from './i18n';
 import { ICON } from './icons';
@@ -41,7 +42,7 @@ export const small = (s: Save): boolean => ageGroup(s) === 1;
 /** The question may come between two boards now. */
 export const ageAsks = (s: Save, wins: number, now = Date.now()): boolean => wins >= AGE_AFTER_WINS && !ageGroup(s, now) && now - (s.age?.at ?? 0) > REST;
 
-let open: { box: HTMLElement; end: (g: AgeGroup | 0) => void } | null = null;
+let open: { box: HTMLElement; end: (g: AgeGroup | 0) => void; must?: boolean } | null = null;
 
 /** The question is on the screen. */
 export const ageOpen = (): boolean => !!open;
@@ -49,21 +50,23 @@ export const ageOpen = (): boolean => !!open;
 /** The way back of the phone, or the cross: no answer, everything stays shut. */
 export function closeAge(): boolean {
   if (!open) return false;
-  open.end(0);
+  if (!open.must) open.end(0);
   return true;
 }
 
 /** Asks for the year of birth. Answers with the group, or 0 when it was closed without an answer. */
-export function askAge(s: Save, save: () => void, tap: () => void = () => undefined): Promise<AgeGroup | 0> {
+export function askAge(s: Save, save: () => void, tap: () => void = () => undefined, how: { must?: boolean; fix?: boolean } = {}): Promise<AgeGroup | 0> {
   if (open) return Promise.resolve(0);
   return new Promise((resolve) => {
     let year = '';
+    // the game asks by itself and was sent away twice: no way past it this time
+    const must = !!how.must && (s.age?.n ?? 0) >= 2;
     const box = document.createElement('div');
     box.className = 'age-veil';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-labelledby', 'age-t');
-    box.innerHTML = `<div class="age-box"><button type="button" class="age-x" data-k="x" aria-label="${t('common.close')}">${ICON.close}</button><h2 id="age-t">${t('age.title')}</h2><div class="age-year" aria-live="polite">${'<i></i>'.repeat(4)}</div><div class="age-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9]
+    box.innerHTML = `<div class="age-box">${must ? '' : `<button type="button" class="age-x" data-k="x" aria-label="${t('common.close')}">${ICON.close}</button>`}<h2 id="age-t">${t('age.title')}</h2><div class="age-year" aria-live="polite">${'<i></i>'.repeat(4)}</div><div class="age-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9]
       .map((n) => `<button type="button" data-k="${n}">${n}</button>`)
       .join('')}<button type="button" class="soft" data-k="b" aria-label="${t('age.back')}">${ICON.back}</button><button type="button" data-k="0">0</button><button type="button" class="ok" data-k="ok" aria-label="${t('common.ok')}" disabled>${ICON.check}</button></div><p>${t('age.note')}</p></div>`;
     const cells = Array.from(box.querySelectorAll('.age-year i'));
@@ -86,10 +89,11 @@ export function askAge(s: Save, save: () => void, tap: () => void = () => undefi
       open = null;
       document.removeEventListener('keydown', key, true);
       const was = ageGroup(s);
-      // no second try for a child: an answer « under 13 » stays until the game asks again by itself (a year later)
-      if (was === 1 && g > 1) g = 1;
+      // no second try for a child: an answer « under 13 » stays until the game asks again by itself (a year later),
+      // or until a grown-up has passed the check and asked for the question (`fix`)
+      if (was === 1 && g > 1 && !how.fix) g = 1;
       if (g || !was) {
-        s.age = { g, at: Date.now() };
+        s.age = g ? { g, at: Date.now() } : { g, at: Date.now(), n: (s.age?.n ?? 0) + 1 };
         save();
       }
       box.classList.add('off');
@@ -120,8 +124,71 @@ export function askAge(s: Save, save: () => void, tap: () => void = () => undefi
       if (b && !b.disabled) press(b.dataset.k as string);
     });
     document.addEventListener('keydown', key, true);
-    open = { box, end };
+    open = { box, end, must };
     show();
+    (document.getElementById('app') ?? document.body).append(box);
+  });
+}
+
+/**
+ * The check for grown-ups: a multiplication, new numbers each time. True when it was solved; a wrong answer, the cross or the
+ * way back close it. (Before the age question is asked again, and before the corner of the littlest ones is left.)
+ */
+export function askGrown(tap: () => void = () => undefined): Promise<boolean> {
+  if (open) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const a = 12 + Math.floor(Math.random() * 8);
+    const b = 6 + Math.floor(Math.random() * 4);
+    let typed = '';
+    let good = false;
+    const box = document.createElement('div');
+    box.className = 'age-veil grown';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'grown-t');
+    box.innerHTML = `<div class="age-box"><button type="button" class="age-x" data-k="x" aria-label="${t('common.close')}">${ICON.close}</button><h2 id="grown-t" data-sum="${a} ${b}" dir="ltr">${a} × ${b} = ?</h2><div class="age-year" aria-live="polite" dir="ltr">${'<i></i>'.repeat(3)}</div><div class="age-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9]
+      .map((n) => `<button type="button" data-k="${n}">${n}</button>`)
+      .join('')}<button type="button" class="soft" data-k="b" aria-label="${t('age.back')}">${ICON.back}</button><button type="button" data-k="0">0</button><button type="button" class="ok" data-k="ok" aria-label="${t('common.ok')}" disabled>${ICON.check}</button></div><p>${t('little.hold')}</p></div>`;
+    const cells = Array.from(box.querySelectorAll('.age-year i'));
+    const ok = box.querySelector<HTMLButtonElement>('.ok') as HTMLButtonElement;
+    const end = (): void => {
+      if (!open || open.box !== box) return;
+      open = null;
+      document.removeEventListener('keydown', key, true);
+      box.classList.add('off');
+      window.setTimeout(() => box.remove(), 220);
+      resolve(good);
+    };
+    const press = (k: string): void => {
+      tap();
+      if (k === 'x') return end();
+      if (k === 'ok') {
+        if (!typed) return;
+        good = Number(typed) === a * b;
+        return end();
+      }
+      if (k === 'b') typed = typed.slice(0, -1);
+      else if (typed.length < 3) typed += k;
+      cells.forEach((c, i) => {
+        c.textContent = typed[i] ?? '';
+        c.classList.toggle('now', i === typed.length);
+      });
+      ok.disabled = !typed;
+    };
+    const key = (e: KeyboardEvent): void => {
+      const k = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'b' : e.key === 'Enter' ? 'ok' : '';
+      if (!k) return;
+      e.preventDefault();
+      e.stopPropagation();
+      press(k);
+    };
+    box.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-k]');
+      if (btn && !btn.disabled) press(btn.dataset.k as string);
+    });
+    document.addEventListener('keydown', key, true);
+    open = { box, end };
+    cells[0].classList.add('now');
     (document.getElementById('app') ?? document.body).append(box);
   });
 }

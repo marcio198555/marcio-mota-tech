@@ -97,9 +97,9 @@ import { partyDay, winterDay, winterWins } from './season';
 import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture, tuneOfWorld } from './tunes'; // 3.0: every board plays a tune
 import type { Score, Tune } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
-import { ageAsks, ageGroup, askAge, closeAge, small } from './age'; // 5.0
+import { ageAsks, ageGroup, askAge, askGrown, closeAge, small } from './age'; // 5.0
 import { forget } from './online';
-import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
+import { interrupted, mayInterrupt, HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
 import { painted } from './album'; // 3.0
@@ -357,7 +357,10 @@ class Game {
       howTo: () => this.howTo(),
       age: () => {
         const s = this.store.data;
-        void askAge(s, () => this.store.flush(), () => this.sfx.click()).then((g) => g && this.known());
+        const tap = (): void => this.sfx.click();
+        void askGrown(tap).then(async (ok) => {
+          if (ok && (await askAge(s, () => this.store.flush(), tap, { fix: true }))) this.known();
+        });
       },
       privacy: (e) => {
         // In the app the shell opens the page; on the web the link works by itself.
@@ -1589,8 +1592,9 @@ class Game {
   private startJourney(): void {
     const s = this.store.data;
     const go = (): void => (this.in3d() ? this.mode3.start() : this.begin('level', s.level, 0)); // (or the next egg)
-    if (s.level < 4 || s.steps.asked !== undefined) return go();
+    if (s.level < 4 || s.steps.asked !== undefined || !mayInterrupt(s)) return go();
     s.steps.asked = 1;
+    interrupted(s);
     this.store.save();
     askStep(this.ui, { title: t('hard.pick'), step: stepOf(s, 'journey'), about: aboutSized, onPick: (step) => this.pickStep('journey', step), onGo: go });
   }
@@ -1885,6 +1889,7 @@ class Game {
     // 4.0.1: a new player is asked his style only (one tap, two pictures); the 3D is shown to him a little later
     // (offer3d). Who comes from an older version sees style and view on one page: the views are what is new for him.
     const lone = !panel && this.store.data.level <= OFFER_3D_AFTER && !this.played3d();
+    if (!panel) interrupted(this.store.data);
     this.chooser = chooseStyle(
       this.appRoot,
       { style: s.style ?? 'family', view: s.view ?? '2d', hard: panel ? this.hard() : undefined, lone, little: !lite() && !BRIDGE },
@@ -1910,7 +1915,7 @@ class Game {
 
   /** 4.0.1: the player has not chosen his style and view yet (and this is not a test that runs without that page). */
   private choiceDue(): boolean {
-    return !this.store.data.settings.style && (!DEBUG || CHOOSE) && !this.chooser;
+    return !this.store.data.settings.style && (!DEBUG || CHOOSE) && !this.chooser && mayInterrupt(this.store.data);
   }
 
   /** 4.0.1: an egg or a ball was opened or begun on this phone. */
@@ -1925,13 +1930,14 @@ class Game {
    */
   private offer3dDue(won: number): boolean {
     const s = this.store.data;
-    return won >= OFFER_3D_AFTER && !s.seen.offer3d && !!s.settings.style && !this.in3d() && (!DEBUG || CHOOSE) && !this.played3d();
+    return won >= OFFER_3D_AFTER && mayInterrupt(s) && !s.seen.offer3d && !!s.settings.style && !this.in3d() && (!DEBUG || CHOOSE) && !this.played3d();
   }
 
   /** ... a picture of what waits there, and two buttons. Tells whether the player went there. */
   private offer3d(): Promise<boolean> {
     const s = this.store.data;
     s.seen.offer3d = true; // asked once, whatever the answer
+    interrupted(s);
     this.store.save();
     const pure = this.pure();
     return new Promise((done) => {
@@ -2798,7 +2804,11 @@ class Game {
     const trophies = TROPHIES.filter((tr) => got.has(tr.id) && !trophiesBefore.has(tr.id));
     // 3.0: a picture that comes next by itself, or one that is only pointed at.
     const own = p.kind === 'level' && !p.trial;
-    const coming = own ? comesNext(s, levelBefore, s.level) : 0;
+    let coming = own ? comesNext(s, levelBefore, s.level) : 0;
+    if (coming === HEART) {
+      if (mayInterrupt(s)) interrupted(s);
+      else coming = 0;
+    }
     const open = own ? pointsAt(s, levelBefore, s.level) : 0;
     if (coming || open) s.seen.picAsk = true;
     this.store.save();
@@ -3013,17 +3023,20 @@ class Game {
       return;
     }
     // 5.0: the year of birth, once, before anything of an advertisement wakes up; and no advertisement right after it
-    if (this.native.mode === 'app' && ageAsks(s, wonAll(s))) {
-      const g = await askAge(s, () => this.store.flush(), () => this.sfx.click());
+    if (this.native.mode === 'app' && ageAsks(s, wonAll(s)) && mayInterrupt(s)) {
+      interrupted(s);
+      const g = await askAge(s, () => this.store.flush(), () => this.sfx.click(), { must: true });
       this.trace('age: ' + (g ? 'answered' : 'closed'));
       this.known();
       return;
     }
-    if (mayAsk(s) && (await this.native.askConsent())) {
+    if (mayAsk(s) && mayInterrupt(s) && (await this.native.askConsent())) {
+      interrupted(s);
+      this.store.save();
       this.trace('consent: answered');
       return;
     }
-    if (adDue(s, Date.now())) {
+    if (adDue(s, Date.now()) && mayInterrupt(s)) {
       s.ads.since = 0;
       s.ads.lastAt = Date.now();
       this.store.save();

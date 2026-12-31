@@ -176,7 +176,3 @@ html[dir='rtl'] .age-x {
     grid-row: 1 / 4;
   }
 }
-.rowi.held {
-  opacity: 0.6;
-  transition: opacity 3s linear;
-}
