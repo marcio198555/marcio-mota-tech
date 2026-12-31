@@ -193,3 +193,104 @@ export function heaps(id: string, sun: V3, info: CloudInfo): { data: Float32Arra
   ring(4, [4, 5, 6], [low + 10, low + 34], [9, 16]);
   return { data: new Float32Array(out), n: out.length / 8 };
 }
+
+/** Where a direction lies in the picture of the sky among the stars (deep.webp, painted by tools/lands/nebula.py). */
+export const DEEP = `
+uniform sampler2D uDeep;
+vec2 deepAt(vec3 d) { return vec2(atan(d.z, d.x) * 0.15915494 + 0.5, 0.5 - asin(clamp(d.y, -1.0, 1.0)) * 0.31830989); }
+vec3 deep(vec3 d, float blur) { vec3 c = textureLod(uDeep, deepAt(d), blur).rgb; return c * c * 1.6; }
+`;
+
+/** The sky among the stars: gas and dust with light in it, finer unrest over it, stars that stay sharp however near one looks, one that falls now and then, the sign of the arrow. */
+export const deepFrag = (tone: string): string => `#version 300 es
+precision highp float;
+in vec3 vD;
+uniform sampler2D uGrain;
+uniform vec3 uBall;       // to the sun
+uniform vec3 uHalo;       // its light
+uniform vec4 uClock;      // time, how bright gas and stars are, how many layers of stars
+uniform vec3 uFrom;       // a star that falls: where from, where to, how bright it is
+uniform vec3 uTo;
+uniform float uFall;
+out vec4 o;
+${tone}
+${DEEP}
+float seg(vec2 p, vec2 a, vec2 b) {
+  vec2 q = p - a, l = b - a;
+  return length(q - l * clamp(dot(q, l) / dot(l, l), 0.0, 1.0));
+}
+void main() {
+  vec3 d = normalize(vD);
+  vec2 at = deepAt(d);
+  float flat_ = smoothstep(0.98, 0.90, abs(d.y));
+  vec3 n = (texture(uGrain, at * vec2(38.0, 19.0)).xyw - 0.5) * flat_, n2 = (texture(uGrain, at * vec2(122.0, 61.0) + 0.37).xyw - 0.5) * flat_;
+  vec3 c = textureLod(uDeep, at + n.xy * vec2(0.0016, 0.0032) + n2.xy * vec2(0.0005, 0.0010), 0.0).rgb;
+  c *= c * 1.6 * uClock.y;
+  float l0 = max(c.r, max(c.g, c.b));
+  c *= 1.0 + (n.z * 0.9 + n2.z * 0.8) * smoothstep(0.02, 0.20, l0);
+  float open_ = 1.0 - 0.80 * smoothstep(0.03, 0.22, l0);
+  float s = max(dot(d, uBall), 0.0);
+  for (int i = 0; i < 3; i++) {
+    if (float(i) >= uClock.z) break;
+    float k = i == 0 ? 31.0 : i == 1 ? 66.0 : 128.0;
+    vec3 q = d * k + float(i) * 17.0, id = floor(q), f = fract(q) - 0.5;
+    float h = fract(sin(dot(id, vec3(12.989, 78.233, 37.719))) * 43758.5453), u = fract(h * 97.0);
+    if (h < (i == 0 ? 0.905 : i == 1 ? 0.84 : 0.70)) continue;
+    // where it stands: a point of the ball itself, well inside its cell, so it is round and never cut
+    vec3 m = id + 0.5 + (i == 0 ? 0.16 : 0.45) * (vec3(u, fract(h * 531.0), fract(h * 211.0)) - 0.5) - float(i) * 17.0;
+    float L = length(m);
+    if (abs(L - k) > 0.17) continue;
+    m /= L;
+    vec3 v = (d - m) * k;
+    float r = length(v), tw = 0.74 + 0.26 * sin(uClock.x * (1.2 + 3.0 * u) + h * 90.0);
+    vec3 hue = mix(vec3(0.66, 0.80, 1.0), vec3(1.0, 0.82, 0.58), smoothstep(0.45, 0.95, fract(h * 53.0)));
+    if (i == 0) {           // the few great ones have a glow and four fine rays
+      vec3 X = normalize(cross(m, vec3(0.0, 1.0, 0.02))), Y = cross(X, m);
+      vec2 w = abs(vec2(dot(v, X), dot(v, Y)));
+      float ray = exp(-w.x * 74.0) * exp(-w.y * 9.0) + exp(-w.y * 74.0) * exp(-w.x * 9.0);
+      c += hue * tw * (0.4 + u) * (3.4 * smoothstep(0.075, 0.015, r) + 0.42 * exp(-r * 13.0) + 0.75 * ray) * smoothstep(0.36, 0.22, r) * mix(1.0, open_, 0.5);
+    } else c += hue * tw * open_ * (i == 1 ? 0.35 + 1.5 * u * u : 0.28 + 0.35 * u) * smoothstep(i == 1 ? 0.11 + 0.07 * u : 0.15, 0.02, r);
+  }
+  // the sign of the arrow
+  const vec3 C = vec3(0.560, 0.420, -0.714), X = vec3(0.787, 0.0, 0.617), Y = vec3(-0.259, 0.907, -0.331);
+  float w = dot(d, C);
+  if (w > 0.90) {
+    vec2 p = vec2(dot(d, X), dot(d, Y)) / w * 8.5;
+    vec2 P[8] = vec2[8](vec2(-1.75, 0.02), vec2(-0.55, -0.06), vec2(0.55, 0.05), vec2(1.75, 0.0), vec2(1.02, 0.80), vec2(0.36, 1.42), vec2(0.98, -0.78), vec2(0.30, -1.36));
+    float line = 9.0;
+    for (int i = 0; i < 3; i++) line = min(line, seg(p, P[i], P[i + 1]));
+    line = min(line, min(min(seg(p, P[3], P[4]), seg(p, P[4], P[5])), min(seg(p, P[3], P[6]), seg(p, P[6], P[7]))));
+    c += vec3(0.45, 0.65, 1.0) * smoothstep(0.022, 0.004, line) * 0.20;
+    for (int i = 0; i < 8; i++) {
+      vec2 q = p - P[i];
+      float l = length(q), t = 0.85 + 0.15 * sin(uClock.x * 2.0 + float(i) * 1.7);
+      c += vec3(1.0, 0.90, 0.66) * t * (smoothstep(0.075, 0.02, l) * 2.0 + 0.22 * exp(-l * 9.0) + 0.5 * smoothstep(0.018, 0.0, min(abs(q.x), abs(q.y))) * smoothstep(0.30, 0.0, l));
+    }
+  }
+  if (uFall > 0.0) {        // bright in front, a long tail behind it
+    vec3 l = uTo - uFrom, q = d - uFrom;
+    float t = clamp(dot(q, l) / dot(l, l), 0.0, 1.0), r = length(q - l * t);
+    c += vec3(0.80, 0.92, 1.0) * uFall * (2.2 * t * t * smoothstep(0.0032 * (0.25 + t), 0.0, r) + 0.25 * t * t * exp(-r * 130.0));
+  }
+  c = mix(c, vec3(4.0, 3.7, 3.2), smoothstep(0.9990, 0.9994, s));
+  c += uHalo * (0.09 * pow(s, 5.0) + 0.20 * pow(s, 28.0) + 0.45 * pow(s, 190.0) + 0.9 * pow(s, 900.0));
+  c = tone(c);
+  float k = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+  o = vec4(c + k / 255.0, 1.0);
+}`;
+
+/** A star that falls, now and then: from where to where (directions), how bright just now (0: none). Rolled anew every few seconds. */
+export function falling(time: number): { from: V3; to: V3; bright: number } {
+  const every = 7.3;
+  const n = Math.floor(time / every);
+  const h = (k: number) => {
+    const x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const t = (time - n * every - 4 * h(1)) / 0.95;
+  if (t < 0 || t > 1.25) return { from: [0, 1, 0], to: [0, 1, 0], bright: 0 };
+  const dir = (yaw: number, up: number): V3 => [Math.cos(up) * Math.cos(yaw), Math.sin(up), Math.cos(up) * Math.sin(yaw)];
+  const [yaw, up, turn, long] = [h(2) * 6.2832, 0.25 + h(3) * 0.75, (h(4) < 0.5 ? 1 : -1) * (0.35 + 0.4 * h(5)), 0.22 + 0.3 * h(6)];
+  const at = (k: number) => dir(yaw + turn * k * long * 2, up - long * k);
+  return { from: at(Math.max(0, t - 0.42)), to: at(Math.min(1, t)), bright: Math.min(1, t * 5) * Math.max(0, Math.min(1, (1.25 - t) * 4)) };
+}

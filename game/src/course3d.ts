@@ -5,7 +5,7 @@
 
 import { TONE } from './cars3d';
 import { PLANET_VERT, planetFrag } from './course-planets';
-import { BEAM_FRAG, BEAM_VERT, CLOUDS, CLOUD_VERT, RIDGE_VERT, cloudFrag, heaps, ridgeFrag } from './course-sky';
+import { BEAM_FRAG, BEAM_VERT, CLOUDS, CLOUD_VERT, DEEP, RIDGE_VERT, cloudFrag, deepFrag, falling, heaps, ridgeFrag } from './course-sky';
 import { TURF_REACH, Turf, fuse, leafFrag, leafVert, turfFrag, turfVert } from './foliage';
 import { calm } from './motion';
 import type { Air } from './cars3d';
@@ -199,6 +199,7 @@ uniform vec3 uPaint[4];    // asphalt dark and light, edge lines, kerb
 uniform vec4 uDust;        // what the wind has blown from the land to its edges: colour, how much
 out vec4 o;
 ${COMMON}
+${DEEP}
 float hash(float x) { return fract(sin(x * 127.1) * 43758.5453); }
 void main() {
   highp float s = vA.x, u = vA.y, hw = vA.z;
@@ -273,7 +274,10 @@ void main() {
     vec4 a = texture(uDetail, g * 0.013, 4.0), b = texture(uDetail, g.yx * 0.031 + 0.3, 3.5);
     float k = 0.55 * a.g + 0.45 * b.b;
     alb = vec3(0.020, 0.024, 0.070);
-    lamp = mix(vec3(0.007, 0.011, 0.055), vec3(0.060, 0.014, 0.170), smoothstep(0.38, 0.66, k)) + vec3(0.004, 0.050, 0.120) * smoothstep(0.46, 0.72, 0.5 * a.b + 0.5 * b.g);
+    lamp = (mix(vec3(0.007, 0.011, 0.055), vec3(0.060, 0.014, 0.170), smoothstep(0.38, 0.66, k)) + vec3(0.004, 0.050, 0.120) * smoothstep(0.46, 0.72, 0.5 * a.b + 0.5 * b.g)) * 0.55;
+    vec3 up = under > 0.5 ? -vN : vN, M0 = normalize(up + (texture(uDetail, vec2(s, u) * 0.083).rgb - 0.5) * 0.09), R0 = reflect(-E0, M0);
+    float f0 = pow(1.0 - clamp(dot(M0, E0), 0.0, 1.0), 4.0);
+    lamp += deep(normalize(E0 * -1.0 - up * 0.30), 1.5) * vec3(0.24, 0.30, 0.46) + deep(R0, 2.2) * (0.07 + 0.80 * f0);
     for (int i = 0; i < 2; i++) {   // stars in the glass, at two depths
       vec2 q = (vec2(s, u) - E0.xz * (i == 0 ? 0.5 : 1.7)) * (i == 0 ? 3.4 : 2.3) + float(i) * 7.7, id = floor(q), f = fract(q) - 0.5;
       float h = hash(id.x * 1.9 + id.y * 23.3), r = dot(f, f);
@@ -478,6 +482,8 @@ out vec3 vC;
 out vec3 vN;
 out vec3 vG;
 out vec3 vR;
+out highp vec3 vO;
+out vec3 vL;
 flat out vec2 vM;
 void main() {
   vR = unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
@@ -485,6 +491,8 @@ void main() {
   vP = uLo.xyz + aPos * uLo.w;
   vC = aCol * aCol * 2.0;
   vN = unoct(aNrm);
+  vO = vP;
+  vL = vN;
   vG = aSee;
   vS = (uSunView * vec4(vP + vN * 0.05, 1.0)).xyz * 0.5 + 0.5;
   put(vP);
@@ -493,15 +501,15 @@ void main() {
 /** Wood, stone, plaster, shingles, rock, straw, cloth: worked out over the finished light (tools/lands/stuffs.py says what is what). */
 const STUFF = `
 float own(float x) { return fract(sin(x * 91.7) * 43758.5453); }
-vec3 stuff(vec3 c, vec3 N, highp vec3 way) {
+vec3 stuff(vec3 c, vec3 N, highp vec3 way) {   // (N, vO: where the thing itself has its sides and points, so nothing swims when it moves)
   float d = length(way), near = smoothstep(75.0, 6.0, d), fine = smoothstep(26.0, 4.0, d), k = vM.x, r = vM.y;
   vec3 g = normalize(vR), t = cross(N, g), a = abs(N);
   float along_ = length(t);
   t = along_ > 0.05 ? t / along_ : normalize(cross(N, vec3(0.31, 0.93, 0.17)));
-  highp vec2 q = a.y > max(a.x, a.z) ? vP.xz : a.x > a.z ? vP.zy : vP.xy;
+  highp vec2 q = a.y > max(a.x, a.z) ? vO.xz : a.x > a.z ? vO.zy : vO.xy;
   float moss = 0.0;
   if (k < 1.5) {            // wood: long grain, darker veins, every board a little different
-    highp vec2 w = along_ > 0.35 ? vec2(dot(vP, g) * 0.17 + r * 7.0, dot(vP, t) * 1.05 + r * 5.0) : vec2(dot(vP, t), dot(vP, cross(N, t))) * 0.9;
+    highp vec2 w = along_ > 0.35 ? vec2(dot(vO, g) * 0.17 + r * 7.0, dot(vO, t) * 1.05 + r * 5.0) : vec2(dot(vO, t), dot(vO, cross(N, t))) * 0.9;
     float a1 = texture(uDetail, w).a, a2 = texture(uDetail, w * vec2(2.7, 3.3) + 0.37).a, knot = texture(uDetail, w * vec2(0.9, 0.36) + 0.71).g;
     c *= mix(vec3(1.0), vec3(0.60 + 0.80 * a1) * (0.80 + 0.40 * a2) * mix(vec3(1.10, 0.98, 0.86), vec3(0.92, 0.99, 1.04), knot), near) * (0.86 + 0.28 * r);
     c *= 1.0 - 0.45 * fine * smoothstep(0.66, 0.78, knot);
@@ -514,7 +522,7 @@ vec3 stuff(vec3 c, vec3 N, highp vec3 way) {
     c *= mix(1.0, (0.86 + 0.28 * s1.g) * (0.95 + 0.10 * s2.b), near);
   } else if (k < 4.5) {     // shingles in rows, the lower edge of each a little lifted, no two alike
     vec3 down = normalize(vec3(0.0, -1.0, 0.0) + N * N.y + 1e-4);
-    highp float v = dot(vP, down) / 0.23, row = floor(v), f = v - row, u = dot(vP, g) / 0.27 + 0.5 * mod(row, 2.0) + 0.3 * own(row);
+    highp float v = dot(vO, down) / 0.23, row = floor(v), f = v - row, u = dot(vO, g) / 0.27 + 0.5 * mod(row, 2.0) + 0.3 * own(row);
     highp float id = floor(u);
     float e = u - id, h = own(id * 1.7 + row * 13.3), s1 = texture(uDetail, q * 0.77 + h).g, round_ = 1.0 - 0.5 * pow(abs(e * 2.0 - 1.0), 4.0) - 0.10 * h;
     float wv = max(fwidth(v), 1e-3), edge = smoothstep(round_ + wv, round_ - wv, f), lip = smoothstep(0.26, 0.0, f) , gap = smoothstep(0.055 + fwidth(u), 0.0, min(e, 1.0 - e));
@@ -523,12 +531,12 @@ vec3 stuff(vec3 c, vec3 N, highp vec3 way) {
     moss = smoothstep(0.52, 0.86, texture(uDetail, q * 0.09 + r).g * 0.8 + 0.25 * h) * 0.55 * step(0.2, N.y);
   } else if (k < 5.5) {     // grown rock: layers, cracks, lichen
     vec4 s1 = texture(uDetail, q * 0.17 + r), s2 = texture(uDetail, q * 0.61 + r * 2.0);
-    float lay = texture(uDetail, vec2(q.x * 0.05, vP.y * 0.55 + 0.4 * s1.g)).g;
+    float lay = texture(uDetail, vec2(q.x * 0.05, vO.y * 0.55 + 0.4 * s1.g)).g;
     c *= mix(1.0, (0.58 + 0.84 * s1.g) * (0.78 + 0.44 * s2.b) * (0.80 + 0.40 * lay), near);
     c *= 1.0 - 0.40 * near * smoothstep(0.045, 0.0, abs(s1.b - 0.5)) ;
     moss = smoothstep(0.30, 0.90, N.y * 0.85 + (s1.r - 0.45) * 1.2 + (s2.g - 0.5) * 0.5);
   } else if (k < 6.5) {     // straw
-    highp vec2 w = vec2(dot(vP, t) * 0.5 + r, dot(vP, g) * 2.1);
+    highp vec2 w = vec2(dot(vO, t) * 0.5 + r, dot(vO, g) * 2.1);
     c *= mix(1.0, 0.52 + 0.96 * texture(uDetail, w).a, near);
   } else c *= mix(1.0, 0.90 + 0.20 * texture(uDetail, q * 1.7 + r).b, near); // cloth
   if (moss > 0.0 && uMoss.a > 0.0) {
@@ -547,6 +555,8 @@ in vec3 vC;
 in vec3 vN;
 in vec3 vG;
 in vec3 vR;
+in highp vec3 vO;
+in vec3 vL;
 flat in vec2 vM;
 uniform vec3 uSunC;
 uniform sampler2D uDetail;
@@ -558,7 +568,7 @@ void main() {
   highp vec3 way = vP - uEye;
   vec3 V = -normalize(way), N = normalize(vN);
   float lit = sunny(vS), f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
-  vec3 c = (vM.x > 0.5 ? stuff(vC, N, way) : vC) * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
+  vec3 c = (vM.x > 0.5 ? stuff(vC, normalize(vL), way) : vC) * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
   c += uSunC * vG.x * lit * (0.02 * pow(r, 12.0) + vG.y * (0.10 * pow(r, 40.0) + 0.9 * pow(r, 260.0))) + uHaze * f * (0.05 + 0.40 * vG.y) * (0.4 + 0.6 * vG.x);
   c = tone(haze(c, way));
   o = vec4(c + dith(), 1.0);
@@ -590,11 +600,15 @@ out vec3 vC;
 out vec3 vN;
 out vec3 vG;
 out vec3 vR;
+out highp vec3 vO;
+out vec3 vL;
 flat out vec2 vM;
 void main() {
   vR = unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
   vM = vec2(floor(aStuff.x * 255.0 + 0.5), fract(aStuff.w + iTurn.w * 7.0));
   vec3 q = uLo.xyz + aPos * uLo.w, n = unoct(aNrm), at = iAt.xyz;
+  vO = q * iAt.w + iTurn.w * vec3(37.0, 0.0, 23.0);
+  vL = n;
   float h = clamp(q.y * 0.5 + 0.5, 0.0, 1.0), yaw = iTurn.x * 3.14159265, size = iAt.w * iMore.w, ph = iTurn.w * 6.2831853, t = uTime.x;
   float dye = 1.0;
   if (uMove.z != 0.0) { // birds: their wings, and a round in the air; butterflies: small rounds, quick wings
@@ -638,7 +652,6 @@ void main() {
   float c = cos(yaw), s = sin(yaw), up = q.y + 1.0;
   q.xz = vec2(q.x * c + q.z * s, q.z * c - q.x * s);
   n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
-  vR.xz = vec2(vR.x * c + vR.z * s, vR.z * c - vR.x * s);
   q.xz += iTurn.yz * up;
   float gust = sin(dot(at.xz, uTime.yz) * 0.35 - t * 1.25), sway = max(uMove.x, 0.0) * iMore.y * up * up;
   q.xz += sway * (uTime.yz * (0.55 + 0.45 * gust) * (0.7 + 0.3 * sin(t * 2.3 + ph)) + 0.35 * vec2(sin(t * 1.7 + ph), cos(t * 1.9 + ph * 1.7)));
@@ -1030,6 +1043,8 @@ export class Course3D {
       this.heaps = h.n;
       this.flock('clouds', h.data, [4, 4]);
     }
+    if (course.deep) this.picture('deep', course.deep, true);
+    this.picture('dark', { w: 1, h: 1, data: new Uint8Array([0, 0, 0, 255]) }, false, false);
     if (info.beams?.length) this.flock('beams', new Float32Array(info.beams.flat()), [4, 2]);
     if (info.sea !== null) this.picture('depth', { w: 256, h: 256, data: course.get('depth') as Uint8Array, one: true }, false, false);
     const vao = (name: string): WebGLVertexArrayObject => {
@@ -1073,7 +1088,7 @@ export class Course3D {
     }
     this.pave();
     this.copies();
-    if (info.green && this.tex.leaves) {
+    if (info.green?.map[0] && this.tex.leaves) {
       this.turf ??= new Turf(info.green, info.box, course.get('green') as Uint8Array, course.get('rise') as Uint16Array);
       this.turf.build(gl, (b) => this.bufs.push(b));
     }
@@ -1557,6 +1572,7 @@ export class Course3D {
     this.common(q.u, view, shift, eye, time);
     this.bind(q.u, 'uLight', 1, this.tex.road);
     this.bind(q.u, 'uDetail', 2, this.tex.detail);
+    this.bind(q.u, 'uDeep', 3, this.tex.deep ?? this.tex.dark);
     gl.uniform4f(q.u.uLap, info.L, info.start, 0, 0);
     const dust = info.dust ?? DUST[info.id];
     gl.uniform4fv(q.u.uDust, dust ? [...lin(dust), info.night ? 0.4 : 1] : [0, 0, 0, 0]);
@@ -1601,21 +1617,30 @@ export class Course3D {
     gl.bindVertexArray(this.vaos.ground);
     this.strip(this.tiles);
     // the air
-    q = this.prog('sky', SKY_VERT, skyFrag(TONE));
+    const g = l.glow[0] ?? [1, 1, 0.8, 26, 0.2];
+    q = this.tex.deep ? this.prog('deep', SKY_VERT, deepFrag(TONE)) : this.prog('sky', SKY_VERT, skyFrag(TONE));
     gl.useProgram(q.p);
     gl.uniformMatrix4fv(q.u.uView, false, view);
     gl.uniform2fv(q.u.uShift, shift);
     gl.uniform3fv(q.u.uEye, eye);
-    gl.uniform3fv(q.u.uAir, this.airs);
     gl.uniform3fv(q.u.uBall, l.dir);
-    const g = l.glow[0] ?? [1, 1, 0.8, 26, 0.2];
     gl.uniform3f(q.u.uHalo, g[0] * g[4] * 5, g[1] * g[4] * 5, g[2] * g[4] * 5);
-    const { night } = info;
-    gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : this.heaps ? 0.42 : 0.85, 1, 1);
-    if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
-    else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
-    gl.uniform2f(q.u.uStars, info.space ? 2 : night ? 1 : 0, time % 1000);
     this.bind(q.u, 'uGrain', 1, this.tex.grain);
+    if (this.tex.deep) {
+      this.bind(q.u, 'uDeep', 2, this.tex.deep);
+      gl.uniform4f(q.u.uClock, calm() ? 0 : time % 1000, info.deep ?? 0.8, this.thin > 1 ? 2 : 3, 0);
+      const f = falling(calm() ? 0 : time);
+      gl.uniform3fv(q.u.uFrom, f.from);
+      gl.uniform3fv(q.u.uTo, f.to);
+      gl.uniform1f(q.u.uFall, calm() ? 0 : f.bright);
+    } else {
+      gl.uniform3fv(q.u.uAir, this.airs);
+      const { night } = info;
+      gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : this.heaps ? 0.42 : 0.85, 1, 1);
+      if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
+      else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
+      gl.uniform2f(q.u.uStars, info.space ? 2 : night ? 1 : 0, time % 1000);
+    }
     gl.bindVertexArray(this.vaos.cube);
     gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
     stats.calls++;
