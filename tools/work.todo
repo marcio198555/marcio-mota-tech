@@ -1,2 +1,1 @@
-phone-new | bash tools/view/phone.sh
-phone-notoys | Q='&toys=off' bash tools/view/phone.sh
+win | SECS=80 bash tools/view/bisect.sh none none

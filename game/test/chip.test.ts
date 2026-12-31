@@ -1,5 +1,5 @@
 // 5.0: how the game finds out what a phone can draw (src/chip.ts).
-import { BEST, Pace, chip, firstSteps, less, meetChip, more, powerOf, slower, startOf } from '../src/chip';
+import { BEST, Pace, chip, firstSteps, less, meetChip, more, powerOf, slower, startOf, watchStart } from '../src/chip';
 
 let bad = 0;
 const ok = (c: boolean, what: string): void => {
@@ -32,6 +32,28 @@ ok(firstSteps([900, 2400, 700, ...many(16.7, 60)]) === 0, 'a good phone that loa
 ok(firstSteps([1500, ...many(33, 30)]) === 0, 'thirty pictures a second at the start are no reason either');
 ok(firstSteps([5800, 3300, ...many(135, 8)]) === 3, 'pictures that take 135 ms: three steps less at once');
 ok(firstSteps(many(250, 8)) === 9 && firstSteps(many(250, 5)) === 0, 'a quarter of a second for each: as light as it goes; five pictures say nothing yet');
+
+{ // the first seconds of a start: every picture takes 150 ms
+  const G = globalThis as unknown as { requestAnimationFrame?: unknown; performance: { now(): number }; document: { hidden?: boolean } };
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'performance') as PropertyDescriptor;
+  let at = 0;
+  const wait: (() => void)[] = [];
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => at }, configurable: true });
+  G.requestAnimationFrame = (f: () => void) => wait.push(f);
+  box.clear();
+  watchStart();
+  for (let i = 0; i < 30 && wait.length; i++) (at += 150, (wait.shift() as () => void)());
+  meetChip('Adreno (TM) 750');
+  ok(chip().film < 2 && chip().sharp < 3 && !box.has('fletch.chip'), 'a slow start: fewer pixels and a simpler lens at once, and nothing of it is kept');
+  slower(1);
+  const kept = JSON.parse(box.get('fletch.chip') as string) as { s: number; f: number };
+  ok(kept.f === 2 && kept.s === Math.round((less(BEST) as typeof BEST).sharp * 100) / 100, 'a step measured later in play is kept, without the lent ones');
+  box.clear();
+  meetChip('Adreno (TM) 750');
+  ok(chip().sharp === BEST.sharp && chip().film === BEST.film, 'the next start has its whole quality again');
+  delete G.requestAnimationFrame;
+  Object.defineProperty(globalThis, 'performance', old);
+}
 
 const run = (ms: (i: number) => number, pictures: number): [number, number] => {
   const p = new Pace();
