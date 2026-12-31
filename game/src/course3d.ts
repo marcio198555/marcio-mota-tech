@@ -103,7 +103,7 @@ void main() {
   highp vec2 at = (vP.xz - uBox.xy) / (uBox.zw - uBox.xy);
   highp vec3 way = vP - uEye;
   float d = length(way), near = smoothstep(46.0, 3.0, d);
-  vec4 a = texture(uDetail, vP.xz * 0.23), b = texture(uDetail, vP.zx * 0.071 + 0.37);
+  vec4 a = texture(uDetail, vP.xz * 0.23), b = texture(uDetail, vP.zx * 0.071 + 0.37, 1.5);
   // how steep it is: from the map of the heights (smooth), or from the triangles
   vec3 N;
   float hollow = 0.0;
@@ -363,7 +363,7 @@ void main() {
     gloss = 0.85;
   } else if (vK.x < -1.5) {
     // the city at night: wet asphalt, lines of light at both sides, arrows that run
-    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047);
+    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047, 2.0);
     alb = mix(uPaint[0], uPaint[1], clamp(0.5 + (a.b - 0.5) * 0.5 * near + (b.g - 0.5) * 0.7, 0.0, 1.0));
     float x = abs(u) - hw + 0.40, core = smoothstep(w, -w, abs(x) - 0.05), halo = exp(-abs(x) * 3.2) * step(e, 0.0);
     vec3 neon = u < 0.0 ? vec3(0.05, 0.75, 1.0) : vec3(1.0, 0.12, 0.62);
@@ -375,9 +375,9 @@ void main() {
     lamp += vec3(1.0, 0.72, 0.10) * smoothstep(w, -w, abs(ar) - 0.05) * 1.6 + vec3(0.85, 0.9, 1.0) * dash * step(6.5, abs(z)) * 0.5;
     // it has rained: the town lies on the street, sharp in the puddles, in long streaks where it is only wet
     vec3 E0 = -way / d;
-    vec4 pd = texture(uDetail, vec2(s, u) * 0.029 + 0.2);
+    vec4 pd = texture(uDetail, vec2(s, u) * 0.029 + 0.2, 3.5), rip = texture(uDetail, vec2(s, u) * 0.17, 2.0);
     float pool = smoothstep(0.515, 0.60, pd.g + 0.10 * (b.g - 0.5)) * smoothstep(0.05, -0.25, e), rough = 1.0 - pool;
-    vec3 flat_ = normalize(vec3(E0.x, 0.0, E0.z)), M0 = normalize(vN + flat_ * (a.b - 0.5) * 0.30 * rough * near + (a.rgb - 0.5) * 0.015 * pool), R0 = reflect(-E0, M0);
+    vec3 flat_ = normalize(vec3(E0.x, 0.0, E0.z)), M0 = normalize(vN + flat_ * (rip.b - 0.5) * 0.42 * rough + (rip.rgb - 0.5) * 0.012 * pool), R0 = reflect(-E0, M0);
     float f0 = pow(1.0 - clamp(dot(M0, E0), 0.0, 1.0), 4.0);
     R0.y = abs(R0.y);
     vec4 T0 = town(R0, mix(0.006, 0.055, rough), uFar.w);
@@ -395,14 +395,14 @@ void main() {
     gloss = 0.7;
   } else if (vK.x < 0.5) {
     // asphalt: grains of stone, patches, a darker track of rubber where all of them drive
-    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047), fine = texture(uDetail, vec2(u, s) * 1.93 + 0.31);
+    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047, 2.0), fine = texture(uDetail, vec2(u, s) * 1.93 + 0.31);
     float grit = (a.b - 0.5) * 0.55 * near + (fine.b - 0.5) * 0.75 * smoothstep(13.0, 2.0, d);
     alb = mix(uPaint[0], uPaint[1], clamp(0.5 + grit + (b.g - 0.5) * 0.62, 0.0, 1.0));
     float lane = (u - vA.w) / 0.95, seam = abs(fract(s / 23.0 + 0.37) - 0.5) * 23.0;
     alb *= 1.0 - 0.26 * exp(-lane * lane) * (0.75 + 0.5 * b.r);
     alb *= 1.0 - 0.35 * near * smoothstep(0.05, 0.02, abs(seam - 0.02));
     // warm and cool places, mended holes with tar round them, the tracks of tyres where all of them drive
-    vec4 big = texture(uDetail, vec2(s, u) * 0.013);
+    vec4 big = texture(uDetail, vec2(s, u) * 0.013, 4.0);
     alb *= mix(vec3(1.07, 1.0, 0.91), vec3(0.94, 0.99, 1.06), big.g);
     float hole = floor(s / 13.0), hh = hash(hole * 1.37);
     if (hh > 0.70) {
