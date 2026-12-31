@@ -1,6 +1,8 @@
 // 4.0: a land as a file (assets/lands/<id>.bin, made by tools/lands/export_land.py): what is in it, and unpacking in small steps, so
 // that the game never stands still while a land arrives. The reverse of land.py.
 
+import type { SheetInfo } from './foliage';
+
 /** Light of a day or of a night, as numbers for the shader and for the toys (linear). */
 export interface LandLight {
   sun: number[];
@@ -22,7 +24,7 @@ export interface LandLight {
 }
 
 export interface PartInfo {
-  kind: 'static' | 'copies' | 'halos' | 'grid';
+  kind: 'static' | 'copies' | 'halos' | 'grid' | 'leaves' | 'lawn';
   name: string;
   move?: string;
   v: number;
@@ -34,6 +36,23 @@ export interface PartInfo {
   band?: number[];
   /** 5.0, a map (kind 'grid'): half of its side. */
   half?: number;
+  /** 5.0: 1: it also says what it is made of (wood, stone, shingles ...: STUFF in course3d.ts). */
+  stuff?: number;
+  /** 5.0, a plant of real leaves (kind 'leaves'): points and triangles of its sizes; how large on the screen it must be for the first two; height, width. */
+  lods?: [number, number][];
+  see?: [number, number];
+  high?: number;
+  wide?: number;
+  /** 5.0, grass (kind 'lawn'): see GreenInfo in foliage.ts; `pic`: points of the ground from above, `side`: squares that are sown together. */
+  map?: [number, number];
+  pic?: number;
+  box?: number[];
+  rise?: [number, number];
+  many?: number;
+  side?: number;
+  reach?: number;
+  grass?: number[][];
+  flowers?: number[][];
 }
 
 /** 5.0: the ground of an island for things that move about on it. */
@@ -83,6 +102,8 @@ export interface LandInfo extends Partial<IslandInfo> {
   stars?: number;
   /** Stars that are there by day too (space, neon). */
   always?: number;
+  /** 5.0: the pictures of its leaves (assets/lands/leaf-<name>.webp). */
+  sheet?: SheetInfo;
 }
 
 export interface LandPart {
@@ -90,6 +111,10 @@ export interface LandPart {
   indices: Uint16Array | null;
   vertices: ArrayBuffer | null;
   copies: ArrayBuffer | null;
+  /** 5.0: the sizes of a plant, the near one first. */
+  lods?: { indices: Uint16Array; vertices: ArrayBuffer }[];
+  /** 5.0: where grass grows (four numbers a point), how high it is there, the ground by day and by night (colour, share of the sun). */
+  lawn?: { map: Uint8Array; rise: Uint16Array; day: Uint8Array; night: Uint8Array };
 }
 
 export interface LandData {
@@ -103,6 +128,19 @@ export const FIXED = 24;
 export const SHARED = 28;
 /** Bytes of a copy: place and size (4 floats), turn, lean (2), phase (4 x 16), then 16 bytes of light. */
 export const COPY = 40;
+/** 5.0: bytes of a point of a leaf: place (3 x 16), fifth wave, two directions (4 x 8), colour and looseness, four waves, light, place in the sheet (2 x 16). */
+export const LEAF = 28;
+
+/** The copies lie in the file sorted by what they are; here every one of them is one row. */
+function rowsOf(raw: Uint8Array, at: number, n: number): Uint8Array<ArrayBuffer> {
+  const copies = new Uint8Array(n * COPY);
+  for (let i = 0; i < n; i++) {
+    copies.set(raw.subarray(at + i * 16, at + i * 16 + 16), i * COPY);
+    copies.set(raw.subarray(at + n * 16 + i * 8, at + n * 16 + i * 8 + 8), i * COPY + 16);
+    copies.set(raw.subarray(at + n * 24 + i * 16, at + n * 24 + i * 16 + 16), i * COPY + 24);
+  }
+  return copies;
+}
 
 /** Longest time in one go, in milliseconds. */
 const SLICE = 5;
@@ -144,6 +182,45 @@ function* steps(raw: Uint8Array): Generator<void, LandData> {
       map = { n, half: p.half ?? 1, height: Float32Array.from(tall, (v) => v / 8192 - 2), kind, m, light };
       continue;
     }
+    if (p.kind === 'lawn') { // 5.0
+      const [W, H] = p.map ?? [0, 0];
+      const n = (p.pic ?? 0) ** 2;
+      const lawn = { map: new Uint8Array(W * H * 4), rise: new Uint16Array(W * H), day: new Uint8Array(n * 4), night: new Uint8Array(n * 4) };
+      for (let k = 0; k < 4; k++) yield* column(lawn.map, k, 4, W * H, false);
+      yield* column(lawn.rise, 0, 1, W * H, true);
+      for (let k = 0; k < 8; k++) yield* column(k < 4 ? lawn.day : lawn.night, k & 3, 4, n, false);
+      parts.push({ info: p, indices: null, vertices: null, copies: null, lawn });
+      continue;
+    }
+    if (p.kind === 'leaves') { // 5.0
+      const lods: NonNullable<LandPart['lods']> = [];
+      for (const [v, t] of p.lods ?? []) {
+        const m = t * 3;
+        const indices = new Uint16Array(m);
+        let top = 0;
+        for (let i = 0; i < m; i++) {
+          const c = raw[at + i] | (raw[at + m + i] << 8);
+          indices[i] = top - c;
+          if (!c) top++;
+        }
+        at += m * 2;
+        yield;
+        const vertices = new ArrayBuffer(v * LEAF);
+        const [u8, i8, u16] = [new Uint8Array(vertices), new Int8Array(vertices), new Uint16Array(vertices)];
+        for (let k = 0; k < 3; k++) yield* column(u16, k, LEAF / 2, v, true);
+        for (let k = 0; k < 4; k++) yield* column(i8, 8 + k, LEAF, v, false, 1, 128);
+        for (let k = 0; k < 4; k++) yield* column(u8, 12 + k, LEAF, v, false);
+        for (let k = 0; k < 5; k++) yield* column(i8, k < 4 ? 16 + k : 6, LEAF, v, false, 1, 128);
+        for (let k = 0; k < 4; k++) yield* column(u8, 20 + k, LEAF, v, false);
+        for (let k = 0; k < 2; k++) yield* column(u16, 12 + k, LEAF / 2, v, true);
+        lods.push({ indices, vertices });
+      }
+      const n = p.n ?? 0;
+      parts.push({ info: p, indices: null, vertices: null, copies: rowsOf(raw, at, n).buffer, lods });
+      at += n * COPY;
+      yield;
+      continue;
+    }
     if (p.kind === 'halos') {
       const bytes = (p.n ?? 0) * 44;
       parts.push({ info: p, indices: null, vertices: null, copies: raw.slice(at, at + bytes).buffer });
@@ -164,7 +241,7 @@ function* steps(raw: Uint8Array): Generator<void, LandData> {
     }
     at += m * 2;
     const fixed = p.kind === 'static';
-    const size = fixed ? FIXED : SHARED;
+    const size = !fixed ? SHARED : p.stuff ? FIXED + 4 : FIXED;
     const vertices = new ArrayBuffer(p.v * size);
     const u8 = new Uint8Array(vertices);
     const u16 = new Uint16Array(vertices);
@@ -177,7 +254,7 @@ function* steps(raw: Uint8Array): Generator<void, LandData> {
     if (fixed) {
       for (let k = 0; k < 2; k++) yield* column(i16, 4 + k, s2, p.v, true, 64, 32768);
       for (let c = 0; c < 2; c++) for (let k = 0; k < 3; k++) yield* column(u32, 3 + c, s4, p.v, true, 1, k * 10, true);
-      for (let k = 0; k < 4; k++) yield* column(u8, 20 + k, size, p.v, false);
+      for (let k = 0; k < (p.stuff ? 8 : 4); k++) yield* column(u8, 20 + k, size, p.v, false);
       parts.push({ info: p, indices, vertices, copies: null });
       continue;
     }
@@ -188,14 +265,8 @@ function* steps(raw: Uint8Array): Generator<void, LandData> {
     // the fifth number of the sun shares its group with nothing: the next column begins four bytes on
     for (let k = 0; k < 4; k++) yield* column(u8, 24 + k, size, p.v, false);
     const n = p.n ?? 0;
-    const copies = new Uint8Array(n * COPY);
-    for (let i = 0; i < n; i++) {
-      copies.set(raw.subarray(at + i * 16, at + i * 16 + 16), i * COPY);
-      copies.set(raw.subarray(at + n * 16 + i * 8, at + n * 16 + i * 8 + 8), i * COPY + 16);
-      copies.set(raw.subarray(at + n * 24 + i * 16, at + n * 24 + i * 16 + 16), i * COPY + 24);
-    }
+    parts.push({ info: p, indices, vertices, copies: rowsOf(raw, at, n).buffer });
     at += n * COPY;
-    parts.push({ info: p, indices, vertices, copies: copies.buffer });
     yield;
   }
   if (at !== raw.length) throw new Error('land ' + info.id + ': wrong length');
