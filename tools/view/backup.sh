@@ -5,6 +5,7 @@ OUT=${OUT:-/tmp/backup}; mkdir -p "$OUT"; PKG=com.motagames.arrows.dev; ACT=$PKG
 export ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk} JAVA_HOME=${JAVA_HOME_17_X64:-${JAVA_HOME:-}}
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 adb() { timeout 45 "$ANDROID_HOME/platform-tools/adb" "$@"; } # (a phone that has died would be waited for without end)
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
 say() { echo "[$(date -u +%T)] $*"; }
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 A=android/app/src/main/assets; mkdir -p $A && cp game/dist/index.html $A/ && rm -rf $A/assets && cp -rL game/dist/assets $A/assets; chmod +x android/gradlew; (cd android && ./gradlew --no-daemon -q assembleDebug 2>&1 | tail -15); APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1); say "app: $APK"

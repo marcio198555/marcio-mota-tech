@@ -1,4 +1,4 @@
 phone-new | bash tools/view/phone.sh
 phone-old | bash tools/view/phone.sh 78bdf95f027033cfdc6c8854b8acb5b075633299
 backup | bash tools/view/backup.sh
-start | cd tools/view && python3 start.py n=5
+unit | (cd game && npm test 2>&1 | tail -40)

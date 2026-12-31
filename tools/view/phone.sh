@@ -3,6 +3,7 @@
 set -u; OUT=${OUT:-/tmp/phone}; mkdir -p "$OUT"; PKG=com.motagames.arrows.dev; HERE=$PWD; W=$PWD
 export ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk} JAVA_HOME=${JAVA_HOME_17_X64:-${JAVA_HOME:-}}; export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 adb() { timeout 45 "$ANDROID_HOME/platform-tools/adb" "$@"; } # (a phone that has died would be waited for without end)
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
 say() { echo "[$(date -u +%T)] $*"; }
 if [ -n "${1:-}" ]; then git fetch -q --depth 1 origin "$1" && git worktree add -q -f /tmp/other FETCH_HEAD && W=/tmp/other && ln -s "$HERE/game/node_modules" $W/game/node_modules; fi
 sed -i 's/ --minify / /' $W/game/build.sh; (cd $W/game && bash build.sh 2>&1 | tail -1); A=$W/android/app/src/main/assets; mkdir -p $A && cp $W/game/dist/index.html $A/ && rm -rf $A/assets && cp -rL $W/game/dist/assets $A/assets; chmod +x $W/android/gradlew; (cd $W/android && ./gradlew --no-daemon -q assembleDebug 2>&1 | tail -15); APK=$(ls $W/android/app/build/outputs/apk/debug/*.apk | head -1); say "app: $APK $(du -m "$APK" | cut -f1) MB of $(git -C $W log --oneline | head -1)"

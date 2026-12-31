@@ -74,6 +74,7 @@ import type { RemoveResult } from './board'; // 2.0 PLAY
 import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
+import { watchStart } from './chip';
 import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery } from './scenery'; // 2.1 // 2.0: journey
 import { lightMenus } from './land-look'; // 5.0
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldById, worldOf } from './worlds'; // 2.0: journey
@@ -146,6 +147,11 @@ const OFFER_3D_AFTER = 5; // 4.0.2: (was 3) the style is chosen after the heart,
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
 if (DEBUG && location.search.includes('toys=off')) noToys();
 else if (DEBUG && !location.search.includes('live')) allowAnyChip(location.search.includes('nolite'));
+/** 5.0: the first landscape is there: from now on the pictures tell whether this phone can follow (tests on machines without a chip keep everything). */
+const begun = (): void => {
+  landed();
+  if (!DEBUG || location.search.includes('live')) watchStart();
+};
 
 interface Play {
   /** 2.1: the free refill of the hearts of this picture was used. */

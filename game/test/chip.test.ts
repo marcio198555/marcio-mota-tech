@@ -1,5 +1,5 @@
 // 5.0: how the game finds out what a phone can draw (src/chip.ts).
-import { BEST, Pace, chip, less, meetChip, more, powerOf, slower, startOf } from '../src/chip';
+import { BEST, Pace, chip, firstSteps, less, meetChip, more, powerOf, slower, startOf } from '../src/chip';
 
 let bad = 0;
 const ok = (c: boolean, what: string): void => {
@@ -26,6 +26,12 @@ for (let q = less(c); q; q = less(c)) {
 }
 ok(n >= 5 && n <= 10 && c.sharp === 1 && c.film === 0 && c.fur === 4, `${n} steps from everything to the simplest picture`);
 ok(more({ sharp: 1.6, film: 0, fur: 7 }, startOf(3)).sharp < 2.2, 'later it tries a little more, not everything');
+
+const many = (ms: number, k: number): number[] => Array.from({ length: k }, () => ms);
+ok(firstSteps([900, 2400, 700, ...many(16.7, 60)]) === 0, 'a good phone that loads for long at the start keeps everything');
+ok(firstSteps([1500, ...many(33, 30)]) === 0, 'thirty pictures a second at the start are no reason either');
+ok(firstSteps([5800, 3300, ...many(135, 8)]) === 3, 'pictures that take 135 ms: three steps less at once');
+ok(firstSteps(many(250, 8)) === 9 && firstSteps(many(250, 5)) === 0, 'a quarter of a second for each: as light as it goes; five pictures say nothing yet');
 
 const run = (ms: (i: number) => number, pictures: number): [number, number] => {
   const p = new Pace();
