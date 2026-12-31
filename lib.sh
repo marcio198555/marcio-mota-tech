@@ -43,10 +43,10 @@ from PIL import Image; Image.open('$1').convert('RGB').resize(($3,$4),Image.BICU
   ( time sdbin/sd-cli -M dgl --script dgl/seedvr2.dgl -t 4 -v ) > out/$2.log 2>&1; grep -aE "error|\[E\]|completed in|real" out/$2.log | tail -12; [ -s m/up-out.png ] && shot $2; mv m/up-out.png keepraw/$2.png 2>/dev/null; keep "$2"; }
 esr() { # IN OUT : Real-ESRGAN, four times
   ( time sdbin/sd-cli -M upscale --upscale-model m/esrgan.pth -i $1 -o m/up-out.png -t 4 -v ) > out/$2.log 2>&1; grep -aE "error|\[E\]|completed in|real" out/$2.log | tail -8; [ -s m/up-out.png ] && shot $2; mv m/up-out.png keepraw/$2.png 2>/dev/null; keep "$2"; }
-mage() { # OUT W H SEED PROMPTFILE REF [HOLD] [own|old] : one picture with Mage-Flow edit turbo, through a script; HOLD 0.94 to 0.98: starts from the sketch under that much noise
+mage() { # OUT W H SEED PROMPTFILE REF [HOLD] [own|old] [MASK] : one picture with Mage-Flow edit turbo, through a script; HOLD 0.94 to 0.98: starts from the sketch under that much noise
   local O=$1 W=$2 HH=$3 S=$4 P=$5 R=$6; mkdir -p keepraw
   if [ ! -s "$R" ]; then echo "== $O: reference $R is missing"; return 1; fi; cp $P out/$O-prompt.txt 2>/dev/null
-  python3 dgl/mage.py m/$O.dgl $R m/$O.png $W $HH $S $P ${7:-1} ${8:-${ROW:-own}} && sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -3
+  python3 dgl/mage.py m/$O.dgl $R m/$O.png $W $HH $S $P ${7:-1} ${8:-${ROW:-own}} ${9:--} && sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -3
   echo "== $O mage ${W}x$HH seed $S $(date -u +%T)"
   ( time sdbin/sd-cli -M dgl --script m/$O.dgl -t 4 -v ) > out/$O.log 2>&1
   tr '\r' '\n' < out/$O.log | grep -aoE "[0-9.]+s/it|(sample|vae_encode|vae_decode|encode_prompt|execution) completed in [0-9.]+ s|^real.*|^\[E\].{0,200}" | awk '!a[$0]++' | tail -14
@@ -76,3 +76,4 @@ large() { # NAME W H : an accepted picture (ref/acc/NAME.webp) enlarged by SeedV
   [ -s m/seedvr2.safetensors ] || need seedvr2; seed2 ref/acc/$1.webp $1-big ${2:-1536} ${3:-3072}; }
 films() { # NAME... : opening films of finished pictures (ref/fin)
   command -v ffmpeg > /dev/null || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg) > /dev/null 2>&1; for n in "$@"; do python3 film/run.py $n; keep "film $n"; done; }
+[ -f tasks.sh ] && . ./tasks.sh

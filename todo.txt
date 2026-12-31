@@ -1,52 +1,53 @@
 # ID [after=ID,ID] command (worker.sh)
 t-meadow-own ROW=own night meadow 11 1 r
 meadow-b ROW=old night meadow 11 0.95 r
-meadow-b-day after=meadow-b ROW=old day meadow meadow-b 11
-lagoon-a ROW=old night lagoon 11 0.95
-lagoon-a-day after=lagoon-a ROW=old day lagoon lagoon-a 11
-desert-a ROW=old night desert 11 0.95 r
-desert-a-day after=desert-a ROW=old day desert desert-a 11
-forest-b ROW=old night forest 11 0.95
-forest-b-day after=forest-b ROW=old day forest forest-b 11
-glacier-a ROW=old night glacier 11 0.95
-glacier-a-day after=glacier-a ROW=old day glacier glacier-a 11
-volcano-a ROW=old night volcano 11 0.95 r
-volcano-a-day after=volcano-a ROW=old day volcano volcano-a 11
-ocean-a ROW=old night ocean 11 0.95 r
-ocean-a-day after=ocean-a ROW=old day ocean ocean-a 11
-autumn-a ROW=old night autumn 11 0.95 r
-autumn-a-day after=autumn-a ROW=old day autumn autumn-a 11
-winter-a ROW=old night winter 11 0.95 r
-winter-a-day after=winter-a ROW=old day winter winter-a 11
-candy-a ROW=old night candy 11 0.95
-candy-a-day after=candy-a ROW=old day candy candy-a 11
-space-a ROW=old night space 11 0.95 r
-space-a-day after=space-a ROW=old day space space-a 11
-blossom-a ROW=old night blossom 11 0.95
-blossom-a-day after=blossom-a ROW=old day blossom blossom-a 11
-rainbow-a ROW=old night rainbow 11 0.95
-rainbow-a-day after=rainbow-a ROW=old day rainbow rainbow-a 11
-zen-a ROW=old night zen 11 0.95
-zen-a-day after=zen-a ROW=old day zen zen-a 11
-neon-a ROW=old night neon 11 0.95 r
-neon-a-day after=neon-a ROW=old day neon neon-a 11
-picture-a ROW=old night picture 11 0.95
-picture-a-day after=picture-a ROW=old day picture picture-a 11
-daily-a ROW=old night daily 11 0.95 r
-daily-a-day after=daily-a ROW=old day daily daily-a 11
-newyear-a ROW=old night newyear 11 0.95
-newyear-a-day after=newyear-a ROW=old day newyear newyear-a 11
-rush-a ROW=old night rush 11 0.95 r
-rush-a-day after=rush-a ROW=old day rush rush-a 11
-aurora-a ROW=old night aurora 11 0.95 r
-aurora-a-day after=aurora-a ROW=old day aurora aurora-a 11
-jungle-a ROW=old night jungle 11 0.95 r
-jungle-a-day after=jungle-a ROW=old day jungle jungle-a 11
-reef-a ROW=old night reef 11 0.95 r
-reef-a-day after=reef-a ROW=old day reef reef-a 11
-crystal-a ROW=old night crystal 11 0.95 r
-crystal-a-day after=crystal-a ROW=old day crystal crystal-a 11
-peaks-a ROW=old night peaks 11 0.95 r
-peaks-a-day after=peaks-a ROW=old day peaks peaks-a 11
-storm-a ROW=old night storm 11 0.95 r
-storm-a-day after=storm-a ROW=old day storm storm-a 11
+meadow-c ROW=old night meadow 11 1 r
+meadow-c-day after=meadow-c ROW=old day meadow meadow-c 11
+lagoon-c ROW=old night lagoon 11 1
+lagoon-c-day after=lagoon-c ROW=old day lagoon lagoon-c 11
+desert-c ROW=old night desert 11 1 r
+desert-c-day after=desert-c ROW=old day desert desert-c 11
+forest-c ROW=old night forest 11 1
+forest-c-day after=forest-c ROW=old day forest forest-c 11
+glacier-c ROW=old night glacier 11 1
+glacier-c-day after=glacier-c ROW=old day glacier glacier-c 11
+volcano-c ROW=old night volcano 11 1 r
+volcano-c-day after=volcano-c ROW=old day volcano volcano-c 11
+ocean-c ROW=old night ocean 11 1 r
+ocean-c-day after=ocean-c ROW=old day ocean ocean-c 11
+autumn-c ROW=old night autumn 11 1 r
+autumn-c-day after=autumn-c ROW=old day autumn autumn-c 11
+winter-c ROW=old night winter 11 1 r
+winter-c-day after=winter-c ROW=old day winter winter-c 11
+candy-c ROW=old night candy 11 1
+candy-c-day after=candy-c ROW=old day candy candy-c 11
+space-c ROW=old night space 11 1 r
+space-c-day after=space-c ROW=old day space space-c 11
+blossom-c ROW=old night blossom 11 1
+blossom-c-day after=blossom-c ROW=old day blossom blossom-c 11
+rainbow-c ROW=old night rainbow 11 1
+rainbow-c-day after=rainbow-c ROW=old day rainbow rainbow-c 11
+zen-c ROW=old night zen 11 1
+zen-c-day after=zen-c ROW=old day zen zen-c 11
+neon-c ROW=old night neon 11 1 r
+neon-c-day after=neon-c ROW=old day neon neon-c 11
+picture-c ROW=old night picture 11 1
+picture-c-day after=picture-c ROW=old day picture picture-c 11
+daily-c ROW=old night daily 11 1 r
+daily-c-day after=daily-c ROW=old day daily daily-c 11
+newyear-c ROW=old night newyear 11 1
+newyear-c-day after=newyear-c ROW=old day newyear newyear-c 11
+rush-c ROW=old night rush 11 1 r
+rush-c-day after=rush-c ROW=old day rush rush-c 11
+aurora-c ROW=old night aurora 11 1 r
+aurora-c-day after=aurora-c ROW=old day aurora aurora-c 11
+jungle-c ROW=old night jungle 11 1 r
+jungle-c-day after=jungle-c ROW=old day jungle jungle-c 11
+reef-c ROW=old night reef 11 1 r
+reef-c-day after=reef-c ROW=old day reef reef-c 11
+crystal-c ROW=old night crystal 11 1 r
+crystal-c-day after=crystal-c ROW=old day crystal crystal-c 11
+peaks-c ROW=old night peaks 11 1 r
+peaks-c-day after=peaks-c ROW=old day peaks peaks-c 11
+storm-c ROW=old night storm 11 1 r
+storm-c-day after=storm-c ROW=old day storm storm-c 11
