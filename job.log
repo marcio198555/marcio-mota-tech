@@ -1,0 +1,17 @@
+206 words; small copy (512, 1024) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== crystal-c mage 768x1536 seed 11 13:58:00
+4.05s/it
+3.70s/it
+vae_encode completed in 7.79 s
+encode_prompt completed in 42.29 s
+246.86s/it
+234.74s/it
+236.60s/it
+sample completed in 718.24 s
+5.01s/it
+4.80s/it
+vae_decode completed in 9.85 s
+execution completed in 779.03 s
+real	12m59.055s
+time ok (1536, 768) 0.19515681 5.24876
