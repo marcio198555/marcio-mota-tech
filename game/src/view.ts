@@ -1178,6 +1178,10 @@ export class BoardView {
   /** 5.0: an arrow that had left is on the board again (taken back). */
   restore(id: number): void {
     this.exits = this.exits.filter((e) => e.a.id !== id);
+    this.turns = [];
+    this.cracks = [];
+    this.bursts = [];
+    this.unties = [];
     this.reveals.push({ id, t0: performance.now() });
     this.hintId = -1;
     this.stillSign = '';

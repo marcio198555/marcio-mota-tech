@@ -105,6 +105,8 @@ export interface BoardRun {
   mistakes: number;
   secs: number;
   bombs: [number, number][];
+  /** 3.17: the step back of this board is used. */
+  back?: number;
 }
 
 export interface Save {
