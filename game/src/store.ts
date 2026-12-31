@@ -144,6 +144,8 @@ export interface Save {
     blocked: boolean;
     zoom: boolean;
     review: number;
+    /** 5.0: levels won when the game last stopped the player with a question of its own (flow.ts mayInterrupt). */
+    askedAt?: number;
     peek: boolean;
     /** Tutorials of the new arrow kinds already shown. */
     lock: boolean;
@@ -173,7 +175,7 @@ export interface Save {
   };
   ads: { lastAt: number; since: number };
   /** 5.0: how old the player is, as a group (age.ts: 1 under 13, 2 = 13 to 15, 3 = 16 and over; 0 = closed without an answer), and when he said so. */
-  age: { g: 0 | 1 | 2 | 3; at: number } | null;
+  age: { g: 0 | 1 | 2 | 3; at: number; n?: number } | null;
   stats: Stats;
   /** Missions of the day `day` (day index, see levels.ts dayIndex). */
   missions: { day: number; list: Mission[]; bonus: boolean };
@@ -287,6 +289,38 @@ function newFrom(s: Partial<Save>): number {
   return begun ? level + 1 : level;
 }
 
+const whole = (v: unknown, most: number, or = 0): number => {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.max(0, Math.min(most, n)) : or;
+};
+
+/** A damaged save (or one written by hand): every number is a whole number in reason, every switch of its kind, what is broken goes. */
+function numbers(out: Save, d: Save): void {
+  const set = out.settings as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(d.settings)) if (typeof set[k] !== typeof v) set[k] = v;
+  out.level = Math.max(1, whole(out.level, 1e7, 1));
+  out.hints = whole(out.hints, 1e6);
+  out.wins = whole(out.wins, 1e7);
+  const stats = out.stats as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(d.stats)) if (typeof v === 'number') stats[k] = whole(stats[k], 1e12);
+  out.ads = { lastAt: whole(out.ads.lastAt, 1e15), since: whole(out.ads.since, 1e6) };
+  out.daily.streak = whole(out.daily.streak, 1e5);
+  out.daily.best = whole(out.daily.best, 1e5);
+  if (typeof out.daily.last !== 'number' || !Number.isFinite(out.daily.last)) out.daily.last = -1;
+  const list = out.missions.list;
+  if (!Array.isArray(list) || !list.every((m) => m && typeof m.kind === 'string' && m.goal > 0)) out.missions = d.missions;
+  const shop = out.shop as unknown as { draft?: unknown; mask?: unknown; boards?: unknown } | undefined;
+  if (shop !== undefined) {
+    if (!shop || typeof shop !== 'object') delete out.shop;
+    else
+      out.shop = {
+        draft: typeof shop.draft === 'string' ? shop.draft : '',
+        mask: typeof shop.mask === 'string' ? shop.mask : '',
+        boards: Array.isArray(shop.boards) ? shop.boards.filter((b): b is string => typeof b === 'string') : [],
+      };
+  }
+}
+
 export function mergeSave(parsed: Partial<Save>): Save {
   const d = defaults();
   const out: Save = {
@@ -317,11 +351,9 @@ export function mergeSave(parsed: Partial<Save>): Save {
     long: longSave(parsed.long),
     tour: tourSave(parsed.tour),
     newFrom: newFrom(parsed),
-    age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at) } : null,
+    age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at), ...(parsed.age.n ? { n: whole(parsed.age.n, 9) } : {}) } : null,
   };
-  if (!Array.isArray(out.missions.list)) out.missions = d.missions;
-  if (!(out.level >= 1)) out.level = 1;
-  if (!(out.hints >= 0)) out.hints = 0;
+  numbers(out, d);
   const dl = out.daily;
   for (const k of ['kept', 'fixed', 'lost'] as const) if (!Array.isArray(dl[k])) dl[k] = [];
   if (!dl.score || typeof dl.score !== 'object') dl.score = {};

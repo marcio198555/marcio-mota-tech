@@ -574,24 +574,7 @@ export class UI {
       if (v === 'clock') this.h.change({ clock: true });
       else if (v === 'dark' || v === 'light') this.h.change({ clock: false, theme: v });
     });
-    { // 5.0: the year of birth again: a grown-up holds the row for three seconds
-      const row = $(el, '#s-age');
-      let hold = 0;
-      const off = (): void => {
-        window.clearTimeout(hold);
-        row.classList.remove('held');
-      };
-      row.addEventListener('pointerdown', () => {
-        off();
-        row.classList.add('held');
-        hold = window.setTimeout(() => {
-          off();
-          this.h.age();
-        }, 3000);
-      });
-      for (const e of ['pointerup', 'pointercancel', 'pointerleave']) row.addEventListener(e, off);
-      row.addEventListener('contextmenu', (e) => e.preventDefault());
-    }
+    $(el, '#s-age').addEventListener('click', () => this.h.age()); // 5.0: the year of birth again, behind the check for grown-ups
     segBind('#s-colors', 'colors');
     segBind('#s-style', 'style'); // 4.0
     segBind('#s-view', 'view');
