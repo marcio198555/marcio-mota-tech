@@ -62,7 +62,7 @@ def w_big():
     t.plate(H, .030, (.12, 0, 0), (0, 90, 0), .012, 'yellow', PAINT, lod=2); t.rev([(-.04, .52), (-.04, .0001)], n=30, c='#0D0E12', m=DULL, lod=2); t.lugs(12, .490, .425, .020); t.rev([(.10, .195), (.24, .185), (.27, .165), (.27, .115), (.36, .105), (.385, .080), (.385, .0001)], n=28, c='grape', m=PAINT, crease=30, lod=1); t.lugs(8, .150, .265, .018); return t
 def w_wire():
     """Wire spokes that cross, a white flank, a chrome wing nut."""
-    t = Wheel('w_wire'); t.tyre(.71, .30, .46, .30, (-.15, 0, .15), .020, .035); t.band(.4635, .775, .895, 'cream', lod=2); t.rim(.71, .30, .030); t.rev([(-.32, .72), (-.32, .0001)], n=30, c='#0D0E12', m=DULL, lod=2); up = lambda a, r, x: (x, r * math.cos(a), r * math.sin(a))
+    t = Wheel('w_wire'); t.tyre(.71, .30, .46, .30, (-.15, 0, .15), .020, .035); t.band(.4635, .775, .895, 'cream', lod=2); t.rim(.71, .30, .030); t.rev([(-.42, .0001), (-.42, .30), (-.38, .43), (-.30, .46), (-.27, .44), (-.24, .46), (-.21, .44), (-.18, .46), (-.16, .42), (-.15, .0001)], n=36, c=STEEL, m=BRUSH, crease=30, lod=2); up = lambda a, r, x: (x, r * math.cos(a), r * math.sin(a))
     for i in range(20):
         a = i * math.tau / 20
         for d in (.62, -.62): t.rod(up(a, .095, .40), up(a + d, .700, .06), .0095, c=SILVER, n=5, lod=1)

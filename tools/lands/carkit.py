@@ -187,6 +187,10 @@ class Car:
         keep, s.parts = s.parts, []; w = .0185
         if kind == 'race':                                   # flat below, open above, two grips, lamps and buttons in its middle
             a = np.radians(np.linspace(-52, 232, 44)); P = [(r * math.cos(x), r * .92 * math.sin(x), 0) for x in a]; s.tube([*P, (-r * .40, -r * .80, 0), (r * .40, -r * .80, 0)], w, c, HIDE, 12, close=True)
+        elif kind == 'ship':                                 # of wood, with a handle at the end of every spoke
+            s.ring((0, 0, 0), r, .020, FRONT_, c, PAINT, 44, 10); [s.ring((0, 0, z), r, .0065, FRONT_, GOLD, CHROME, 44, 6, lod=0) for z in (.017, -.017)]
+            for i in range(8): e = V3((math.cos(i * math.tau / 8), math.sin(i * math.tau / 8), 0)); s.tube([e * .02, e * r * .55, e * r, e * r * 1.22, e * r * 1.42, e * r * 1.62, e * r * 1.74], (.009, .011, .010, .010, .0145, .0125, .006), c, PAINT, 8, lod=1); s.ball(e * r + V3((0, 0, .018)), .005, GOLD, n=6, lod=0)
+            s.rev([(-.026, .030), (.012, .036), (.024, .026), (.030, .0001)], (0, 0, 0), FRONT_, hub, CHROME, 24); s.held, s.parts = s.parts, keep; return
         else: s.ring((0, 0, 0), r, w, FRONT_, c, HIDE, 48, 12)
         for q in (1, -1): a = np.radians(np.linspace(8, 42, 7)); s.tube([(q * r * math.cos(x), r * math.sin(x) * (.92 if kind == 'race' else 1), 0) for x in a], w * 1.22, INK, CLOTH, 12, lod=0)     # where the hands hold it
         for a in np.arange(3) * math.tau / 3 + .52 + (0 if spokes == 3 else 0): s.ring((r * math.cos(a), r * math.sin(a) * (.92 if kind == 'race' else 1), 0), w * 1.12, .0022, (-math.sin(a), math.cos(a), 0), 'cream', CLOTH, 14, 5, lod=0)
@@ -300,6 +304,11 @@ class Racer(Car):
         r = len(V); j = 2 * n; t = quads(r, j, True); t = t[~((np.arange(len(t)) % j == n - 1))] if False else t; base = r * j; caps = []
         for i, z in ((0, -1.), (r - 1, 1.)): V.append(V[i].copy()); N.append(np.tile((z, 0., 0.), (j, 1))); caps += [(base + b_, base + (j - 1 - b_), base + b_ + 1) for b_ in range(n - 1)] + [(base + b_ + 1, base + (j - 1 - b_), base + (j - 2 - b_)) for b_ in range(n - 1)]; base += j
         s.add((np.vstack(V), np.vstack(N), np.vstack([t, np.array(caps)])), c=c, m=m, both=both, **{'lod': 2, **k})
+    def guard(s, p, r, w, a0, a1, c, m=PAINT, both=True, lod=2):
+        """A mud guard over a wheel (its axle is p): a crowned sheet with rolled edges, dark below. Angles from the front over the top to the back."""
+        n, k = 20, 11; a, u = np.radians(np.linspace(a0, a1, n)), np.linspace(-1, 1, k); q = r + .020 * (1 - u * u) - .030 * np.abs(u) ** 7; end = np.minimum(np.arange(n), np.arange(n)[::-1]); q = q[None] - np.where(end == 0, .010, 0)[:, None]; W = w * (1 - np.where(end == 0, .06, 0))[:, None] * u[None]
+        P = np.stack([p[0] + W, p[1] + q * np.sin(a)[:, None], p[2] + q * np.cos(a)[:, None]], -1); N = nrm(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0))); out = np.stack([0 * W, np.repeat(np.sin(a)[:, None], k, 1), np.repeat(np.cos(a)[:, None], k, 1)], -1); N = N * np.sign((N * out).sum(-1))[..., None]; t = quads(n, k)
+        s.add((P.reshape(-1, 3), N.reshape(-1, 3), t), c=c, m=m, both=both, lod=lod); s.add(((P - N * .012).reshape(-1, 3), -N.reshape(-1, 3), t), c=INK, m=DULL, both=both, lod=1); E = np.vstack([P[:, 0], P[-1, 1:], P[::-1, -1][1:], P[0, ::-1][1:-1]]); s.tube(E - nrm(np.stack([0 * E[:, 0], E[:, 1] - p[1], E[:, 2] - p[2]], 1)) * .005, .0085, c, m, 7, close=True, both=both, lod=1)
     def duo(s, f):                                       # the same thing on both sides, not mirrored (writing)
         for q in (1, -1): f(q)
     def cap_(s, on, p, out, r=.045, c=SILVER):           # the lid of the tank

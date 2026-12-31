@@ -40,7 +40,7 @@ if __name__ == '__main__':
             if n in WW.WHEELS: write(n, WW.WHEELS[n](), OUT, sizes=(1200, 300, 60), hard=(1e9, 2600, 300), ground=False, h=.03)
             elif n == 'i_glove': write(n, IT.ITEMS[n](), OUT, sizes=(5200, 1100, 300), hard=(3000, 700, 180), ground=False, h=.0042)
             elif n in IT.ITEMS: write(n, IT.ITEMS[n](), OUT, sizes=(3600, 1000, 260), hard=(2600, 700, 180), ground=False, h=.018)
-            else: write(n, CC.CARS[n](), OUT, h=.018 if FAST else .0105, sizes=(24000, 5200, 1300), hard=(1e9, 7000, 900))
+            else: write(n, CC.CARS[n](), OUT, h=.018 if FAST else .0105, sizes=(24000, 5200, 1300), hard=(26000, 7000, 900))
             print(f'  {time.time() - t0:.0f} s', flush=True)
         except Exception: import traceback; traceback.print_exc(); bad.append(n)      # the others go on
     if bad: print('NOT MADE:', *bad); sys.exit(1)

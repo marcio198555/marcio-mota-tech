@@ -13,6 +13,9 @@ const NOD = 0.26;
 const HANG = -0.058;
 const TOP = 0.085;
 
+/** How much each car leans and dives, how hard its springs are: a kart hardly gives, a truck on giant wheels swings slowly. */
+export const SWAY: Record<string, [number, number]> = { kart: [0.55, 1.5], formula: [0.5, 1.6], gt: [0.85, 1.1], duck: [1.4, 0.75], buggy: [1.5, 0.7], retro: [1.2, 0.8], shark: [1, 1], monster: [1.75, 0.5], rocketcar: [1.05, 0.95], golden: [0.8, 1.15] };
+
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 /** Unrest without a rhythm: the same place has always the same height. */
 const hash = (i: number, j: number): number => {
@@ -49,6 +52,8 @@ export interface RideOn {
   much: number;
   /** Turn of the front wheels. */
   steer: number;
+  /** One of SWAY. */
+  sway?: readonly [number, number];
 }
 
 export class Ride {
@@ -72,6 +77,11 @@ export class Ride {
   private rev = 0;
   private revAt = 0.4;
   private fresh = true;
+
+  /** How much gas its driver gives right now while it stands (0 to 1.6). */
+  get revs(): number {
+    return this.rev;
+  }
 
   /** A push from outside: up, to the side, to the front (speeds). */
   kick(up: number, side = 0, front = 0): void {
@@ -121,15 +131,20 @@ export class Ride {
     }
     this.rev *= Math.exp(-dt * 4.5);
     const shake = o.idle * o.much * (0.55 + this.rev);
+    const [lean, hard] = o.sway ?? [1, 1];
+    const [spring, damp] = [K * hard, C * Math.sqrt(hard)];
+    // so many radians for each metre per second and second, whatever the car's width and length are
+    const [px, pz] = [(P[0][0] ** 2 + P[2][0] ** 2) / 2, (P[0][1] ** 2 + P[2][1] ** 2) / 2];
+    const [pushR, pushN] = [(-o.right * 0.0058 * lean * o.much * spring * px) / ROLL, (-o.ahead * 0.0040 * lean * o.much * spring * pz) / NOD];
     const n = Math.min(6, Math.max(1, Math.ceil(dt / 0.0085)));
     const h = Math.min(dt, 0.05) / n;
     for (let k = 0; k < n; k++) {
       // in the air the body floats where it was, the wheels hang down
-      let [fh, fr, fn] = [o.air ? -K * HANG - 24 * this.heave - 4 * this.vh : 0, -o.right * 0.62 * o.much, -o.ahead * 0.25 * o.much];
+      let [fh, fr, fn] = [o.air ? -spring * HANG - 24 * this.heave - 4 * this.vh : 0, pushR, pushN];
       for (let i = 0; i < 4; i++) {
         const [x, z] = P[i];
         const [body, vb] = [this.heave + x * this.roll - z * this.nod, this.vh + x * this.vr - z * this.vn];
-        const f = (K / 4) * (y[i] - body) + (C / 4) * (vy[i] - vb);
+        const f = (spring / 4) * (y[i] - body) + (damp / 4) * (vy[i] - vb);
         fh += f;
         fr += (f * x) / ROLL;
         fn -= (f * z) / NOD;
