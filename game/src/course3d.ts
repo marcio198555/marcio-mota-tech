@@ -574,6 +574,7 @@ uniform sampler2D uGrain;
 uniform vec4 uFall;
 uniform vec3 uSunC;
 uniform vec3 uWater[3];
+uniform float uLava;
 out vec4 o;
 ${COMMON}
 void main() {
@@ -583,6 +584,7 @@ void main() {
   vec3 c = mix(uWater[1] * 0.85, uWater[0], smoothstep(0.36, 0.56, n));
   c = mix(c, vec3(0.96, 0.99, 1.0), clamp(smoothstep(0.47, 0.66, n) + low * 0.85 + lip * 0.35, 0.0, 1.0));
   c *= 0.42 * uSunC + vec3(0.30, 0.34, 0.38);
+  if (uLava > 0.0) c = mix(vec3(0.75, 0.07, 0.0), vec3(2.3, 0.85, 0.06), smoothstep(0.36, 0.60, n)) + vec3(0.4, 0.8, 0.2) * (smoothstep(0.55, 0.72, n) + low * 0.6 + lip * 0.3);
   float al = smoothstep(1.0, 0.80, abs(vT.x) + 0.42 * (b - 0.5)) * mix(0.90, 0.72 + 0.6 * (n - 0.4), 0.6);
   al *= smoothstep(0.0, 0.12, vT.y + 0.05);
   highp vec3 way = vP - uEye;
@@ -895,6 +897,7 @@ uniform vec3 uAir[6];
 uniform vec3 uSunC;
 uniform vec3 uWater[3];   // near the shore, further, deep
 uniform vec4 uBank;       // colour of the land all round that lies on the water, how clear the water is
+uniform float uLava;      // this is no water
 out vec4 o;
 ${COMMON}
 vec3 sky(float y) {
@@ -908,6 +911,27 @@ void main() {
   highp vec2 at = (vP.xz - uBox.xy) / (uBox.zw - uBox.xy);
   vec2 e = abs(at - 0.5);
   float out_ = smoothstep(0.40, 0.5, max(e.x, e.y)), k = mix(texture(uDepth, at).r, 1.0, out_), deep = k * k;
+  if (uLava > 0.0) {   // lava: plates of dark crust that drift, fire in the cracks between them, bright along the rocks
+    highp vec2 q = vP.xz * 0.20 + vec2(sin(vP.z * 0.21 + t * 0.25), sin(vP.x * 0.17 - t * 0.2)) * 0.45;
+    highp vec2 id = floor(q), f = fract(q);
+    float one = 9.0, two = 9.0, who = 0.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      highp vec2 c = id + vec2(x, y);
+      highp vec3 h = fract(sin(vec3(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)), dot(c, vec2(113.5, 271.9)))) * 43758.5453);
+      float r = length(vec2(x, y) + 0.5 + 0.4 * sin(h.xy * 6.3 + t * 0.35) - f);
+      if (r < one) { two = one; one = r; who = h.z; } else two = min(two, r);
+    }
+    float edge = two - one + 0.12 * (texture(uGrain, vP.xz * 0.21).w - 0.5), soft = max(fwidth(q.x) + fwidth(q.y), 0.01);
+    float crack = 1.0 - smoothstep(0.08, 0.20 + soft, edge);
+    float boil = texture(uGrain, vP.xz * 0.06 + vec2(0.012, 0.008) * t).w;
+    vec3 crust = vec3(0.10, 0.015, 0.02) * (0.6 + 0.9 * who) + vec3(0.55, 0.05, 0.0) * smoothstep(0.55, 0.0, edge) * (0.4 + boil);
+    vec3 fire = mix(vec3(1.7, 0.30, 0.02), vec3(2.3, 1.35, 0.20), smoothstep(0.10, 0.0, edge));
+    vec3 c = mix(crust, fire, max(crack, smoothstep(0.60, 0.74, boil)) * (0.85 + 0.15 * sin(t * 2.0 + who * 30.0)));
+    c = mix(c, vec3(2.3, 1.5, 0.30), smoothstep(0.20, 0.02, k + (boil - 0.5) * 0.2) * (1.0 - out_));
+    c = tone(haze(c, way));
+    o = vec4(c + dith(), 1.0);
+    return;
+  }
   vec3 V = -way / d;
   vec4 a = texture(uGrain, vP.xz * 0.045 + vec2(0.011, 0.007) * t), b = texture(uGrain, vP.zx * 0.11 + vec2(-0.017, 0.013) * t), g = texture(uGrain, vP.xz * 0.37 + vec2(0.03, -0.041) * t);
   float calm = 1.0 / (1.0 + d * 0.030);
@@ -1941,6 +1965,7 @@ export class Course3D {
       gl.uniform3fv(q.u.uAir, this.airs);
       const water = (info.water ?? ['#6FE6D6', '#22B4CF', '#1273BE']).map((c) => lin(c));
       gl.uniform3fv(q.u.uWater, water.flat());
+      gl.uniform1f(q.u.uLava, info.air === 'embers' ? 1 : 0);
       const near = info.ridges?.[info.ridges.length - 1];
       const land = near ? [near[5] ** 2, near[6] ** 2, near[7] ** 2] : [this.airs[0], this.airs[1], this.airs[2]];
       const lit = l.sun.map((v, i) => (near ? v * 0.34 + this.airs[9 + i] * 0.35 : 1));
@@ -2070,6 +2095,7 @@ export class Course3D {
     this.bind(q.u, 'uGrain', 1, this.tex.grain);
     gl.uniform3fv(q.u.uWater, (info.water ?? ['#6FE6D6', '#22B4CF', '#1273BE']).flatMap((c) => lin(c)));
     gl.bindVertexArray(this.vaos.fall);
+    gl.uniform1f(q.u.uLava, info.air === 'embers' ? 1 : 0);
     for (const [x, y, z, w, h, yaw, leap] of info.falls) {
       if (!this.sees(x, y - h / 2, z, h / 2 + w)) continue;
       gl.uniform4f(q.u.uFall, x, y, z, h);

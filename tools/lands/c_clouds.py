@@ -74,5 +74,5 @@ def make():
     C.ride('airship', [(-66, 18, 20), (-20, 22, 52), (48, 19, 44), (70, 22, -20), (10, 24, -64), (-58, 20, -30)], 2, 5.0, q=3.2)
     C.prop('bird', Z.bird('#FFFFFF', '#5BC0FF'), tris=(400, 160, 70), thin=0, grounded=False, move='wings')
     for i in range(46): a = rnd.uniform(0, 6.28); r_ = rnd.uniform(14, 70); C.put('bird', r_ * math.sin(a), r_ * .8 * math.cos(a) - 8, rnd.uniform(.5, .8), y=rnd.uniform(10, 24))
-    C.info.update(air='petals', paint=['#CFC8EE', '#EDE9FF', '#FFFFFF', '#FF8FB8'], podium=[9, -1.2, 138], tour=tour(T), laps=2,
+    C.info.update(air='petals', paint=['#CFC8EE', '#EDE9FF', '#FFFFFF', '#FF8FB8'], podium=[9, -1.2, 138], tour=[view((34, 7, 50), (80, 5, 47), (12, .5, -1)), along_(T, K_[7], 26, 6, 5.0), view((-60, 34, 56), (0, 3, -4), (12, -3, -6))], laps=2,
         **marks(T, ramps=(K_[3] + 2, K_[15] + 2), items=(K_[2] - 4, K_[5] + 4, K_[8] + 2, K_[11] + 4, K_[14] + 2, K_[18]), pads=((K_[4] + 2, 0), (K_[7] - 4, 0), (K_[10] + 2, -1.0), (K_[13] - 2, 1.0), (K_[17], 0)))); return C

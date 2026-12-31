@@ -96,5 +96,5 @@ def make():
         x, z, y = rnd.uniform(-75, 75), rnd.uniform(-70, 66), rnd.uniform(5, 17); q = rnd.uniform(.45, 1.2)
         u, f = T.near(np.array([x]), np.array([z]), False)
         if abs(u[0]) > 5.5 or y > 9: C.put(('jelly', 'jelly2')[i % 2], x, z, q, y=y)
-    C.info.update(air='deep', clouds=dict(many=0), paint=['#465274', '#67759C', '#FFF6DC', '#FFD9E6'], podium=[9, -1.2, 138], tour=tour(T), laps=2,
+    C.info.update(air='deep', clouds=dict(many=0), paint=['#465274', '#67759C', '#FFF6DC', '#FFD9E6'], podium=[9, -1.2, 138], tour=[along_(T, K_[0] + 40, 30, 3, 2.5, ahead=6), along_(T, float(T.near(np.array([bows[0][0][0]]), np.array([bows[0][0][2]]), False)[1][0] * T.ds), 20, -3, 2.0), view((44, 22, 46), (4, 3, -6), (-10, -2, -4))], laps=2,
         **marks(T, ramps=(K_[5] - 2, K_[14] + 4), items=(K_[2] - 2, K_[6], K_[9] + 3, K_[12] + 2, K_[16] + 4, K_[20]), pads=((K_[3] + 3, 0), (K_[8], 0), (K_[10] + 4, -1.0), (K_[15] + 6, 0), (K_[18], 1.0)))); return C

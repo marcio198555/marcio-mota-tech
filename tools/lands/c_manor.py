@@ -87,5 +87,5 @@ def make():
         C.ride(f'spirit{j % 3}', w, 1, 2.6, q=1.0, at=j * 7.0)
     C.prop('bfly0', Z.bfly('#9FE8FF', '#E8FBFF'), tris=(80, 40), thin=0, grounded=False, move='flutter', lit=1.0)
     for i in range(70): q0 = rnd.uniform(0, T.L); p, _ = T.pose(q0, rnd.choice((-1, 1)) * rnd.uniform(5.5, 12)); C.put('bfly0', p[0], p[2], .12, y=p[1] + rnd.uniform(.5, 2.5), sink=0)
-    C.info.update(air='flies', night=1, moon=[91, 19, 7.0], paint=['#4A4A78', '#66669A', '#E9E1FF', '#FF9A4A'], podium=[9, -1.2, 138], tour=tour(T), laps=2,
+    C.info.update(air='flies', night=1, moon=[91, 19, 7.0], paint=['#4A4A78', '#66669A', '#E9E1FF', '#FF9A4A'], podium=[9, -1.2, 138], tour=[view((14, 8, 40), (76, 15, 45), (11, .8, 1)), along_(T, hq, 24, 0, 3.0), view((HX + 24, 16, HZ + 32), (HX, 3, HZ + 8), (-9, -1, 0))], laps=2,
         **marks(T, ramps=(K_[6] - 2, K_[15] + 2), items=(K_[2] - 2, K_[5] + 3, K_[9] + 4, K_[12] + 6, K_[16] + 4, K_[19]), pads=((K_[3] + 6, 0), (K_[8] + 6, 0), (K_[10], -1.0), (K_[14] + 4, 1.0), (K_[18] + 4, 0)))); return C
