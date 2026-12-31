@@ -1,0 +1,14 @@
+41 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== meadow-d-eyes mage 512x512 seed 11 15:40:59
+1.73s/it
+vae_encode completed in 1.74 s
+encode_prompt completed in 37.68 s
+69.44s/it
+54.33s/it
+54.38s/it
+sample completed in 178.17 s
+2.00s/it
+vae_decode completed in 2.02 s
+execution completed in 220.75 s
+real	3m40.788s
