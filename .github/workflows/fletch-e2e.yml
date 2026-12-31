@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 18
       matrix:
         t:
           - e2e.py
@@ -26,6 +27,9 @@ jobs:
           - e2e_gpu.py
           - e2e_isle.py
           - e2e_journey.py
+          - e2e_kart.py way
+          - e2e_kart.py cup
+          - e2e_kart.py sizes
           - e2e_keep.py
           - e2e_links.py
           - e2e_modes.py

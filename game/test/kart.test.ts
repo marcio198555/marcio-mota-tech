@@ -2,6 +2,7 @@
 import { CARS, Race, STEP, coinRows, racingLine, still, ITEMS } from '../src/kart';
 import type { KartInput } from '../src/kart';
 import { Road } from '../src/kart-road';
+import { Tape, ghostAt, ghostTime, readGhost, writeGhost } from '../src/kart-ghost';
 import { cupOpen, freshKart, kartSave } from '../src/kart-save';
 declare const process: { exit(code: number): never };
 interface Raw extends Uint8Array {
@@ -87,6 +88,40 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
     ok(r.karts.every((k) => Number.isFinite(k.way) && k.way > 40), `${item}: everybody goes on`);
     ok(r.karts[5].item === null, `${item}: used up`);
   }
+}
+// the ghost: a drive that is written down, packed, read again, and driven once more
+{
+  const { info, road } = load('beach');
+  const race = new Race({ road, start: info.start, laps: info.laps, items: [], pads: info.pads, coins: [], speed: 1, skill: 0.8, help: 0.6, seed: 5, plain: true, drivers: [{ toy: 'fox', car: 'gt', person: false }] });
+  const tape = new Tape();
+  const real: number[][] = [];
+  const k = race.karts[0];
+  for (let i = 0; i < 60 * 300 && k.done === null; i++) {
+    race.step(still);
+    if (race.t > 0) {
+      tape.add(race.t, k.way, k.u, k.h, k.psi + k.skew);
+      real.push([race.t, k.way, k.u, k.h]);
+    }
+  }
+  const total = info.laps * road.L;
+  const ms = Math.round((k.done ?? 0) * 1000);
+  const g = tape.ghost(ms, 'gt', 'fox', total);
+  const text = writeGhost(g);
+  const r = readGhost(text, total);
+  ok(!!r && r.ms === ms && r.n === g.n && r.d.every((v, i) => v === g.d[i]), `the ghost can be read again (${(text.length / 1024).toFixed(1)} kB)`);
+  const p = { way: 0, u: 0, h: 0, turn: 0, v: 0 };
+  let [far, late] = [0, 0];
+  for (const [t, way, u] of real.filter((_, i) => i % 7 === 0 && i > 30)) {
+    ghostAt(g, t, p);
+    far = Math.max(far, Math.hypot(p.way - way, p.u - u));
+    late = Math.max(late, Math.abs(ghostTime(g, way) - t));
+  }
+  ok(far < 0.7 && late < 0.06, `it drives as it was driven (${far.toFixed(2)} away at most, ${late.toFixed(3)} s)`);
+  ok(ghostTime(g, total + 9) === ms / 1000 && ghostTime(g, -50) >= 0, 'before the start and after the end');
+  const J = JSON.parse(text);
+  for (const [what, v] of [['nothing', null], ['no json', '{'], ['another version', JSON.stringify({ ...J, v: 2 })], ['a car that does not exist', JSON.stringify({ ...J, car: 'x' })], ['a toy that does not exist', JSON.stringify({ ...J, toy: 'x' })],
+    ['half of it', JSON.stringify({ ...J, d: J.d.slice(0, 400) })], ['no letters', JSON.stringify({ ...J, d: '***' })], ['another circuit', JSON.stringify({ ...J, total: 5 })], ['no time', JSON.stringify({ ...J, ms: 0 })]] as [string, string | null][])
+    ok(readGhost(v, total) === null, 'no ghost: ' + what);
 }
 // what is kept: anything may be wrong in a file
 {

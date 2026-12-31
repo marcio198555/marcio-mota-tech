@@ -11,6 +11,8 @@ import { t } from './i18n';
 import { ICON } from './icons';
 import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
 import type { Item, KartEvent, KartInput } from './kart';
+import { Tape, ghostTime, keepGhost, loadGhost } from './kart-ghost';
+import type { Ghost } from './kart-ghost';
 import { CUPS, GARAGE, PRICES, cupOpen } from './kart-save';
 import type { CourseId, KartDriver as Driver, KartSave, KartTour as Tour } from './kart-save';
 import { CAR, KartShow, TOY } from './kart-show';
@@ -23,6 +25,7 @@ import { Orbit } from './orbit';
 import { GARAGE_LOOK, Showroom, stack, wallPaper } from './showroom';
 import { sign } from './signs';
 import type { Store } from './store';
+import { fitWords } from './ui';
 import { TURNED } from './toy-moves';
 import { ToyShow, fetchToyData, filmLevel, stageDrew, toyStage } from './toy-show';
 import type { ShownToy } from './toy-show';
@@ -94,6 +97,10 @@ export class KartMode {
   private prize: { place: number; won: number; opens: string } | null = null;
   private left = 0;
   private paused = false;
+  /** Against the clock: this drive as it is written down, and the best one, which drives along. */
+  private tape: Tape | null = null;
+  private rival: Ghost | null = null;
+  private gapAt = 0;
   private readonly input: KartInput = still();
   private readonly quiet: KartInput = still();
   private stick: { id: number; x0: number; x: number; y: number } | null = null;
@@ -371,6 +378,8 @@ ${
     : `<div class="kt-go"><button type="button" class="cta${S.coins >= price ? '' : ' off'}" data-do="buy"><img src="assets/pics/k/coin.webp" alt=""><b>${esc(S.coins >= price ? t('kart.open', { n: price }) : t('kart.need', { n: price - S.coins }))}</b></button></div>`
 }
 </section>`;
+    fitWords(ui, '.kt-stats span, .kt-speed button, .kt-name > b, .kt-second span');
+    this.page?.style.setProperty('--dock', `${(ui.querySelector('.kt-dock') as HTMLElement | null)?.offsetHeight ?? 0}px`);
     const on = ui.querySelector('.kt-toys .on') as HTMLElement | null;
     const row = ui.querySelector('.kt-toys') as HTMLElement | null;
     if (on && row) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
@@ -646,6 +655,13 @@ ${
         cast.free();
         return;
       }
+      this.tape = plan.trial ? new Tape() : null;
+      this.rival = plan.trial ? loadGhost(`${plan.course}.${S.speed}`, info.laps * road.L) : null;
+      if (this.rival) await cast.haunt(this.rival);
+      if (turn !== this.turn || !this.page) {
+        cast.free();
+        return;
+      }
       this.race = race;
       // the programs of the circuit compile while nobody sees it
       show.stage.setLook(land.look);
@@ -706,6 +722,7 @@ ${
       }</section>`;
     });
     ui.innerHTML = `<div class="kt-pick"><header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button><h2>${esc(trial ? t('kart.trial') : t('kart.pick'))}</h2><span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header><div class="kt-cups">${cups.join('')}</div></div>`;
+    fitWords(ui, '.kt-course b, .kt-cup h3 b');
     window.setTimeout(() => this.view === 'pick' && this.show?.stop(), 260);
   }
 
@@ -862,7 +879,7 @@ ${
 <div class="kt-ring"><i></i></div>
 <div class="kt-hud off">
 <button type="button" class="kt-round kt-pause" data-do="pause" aria-label="${esc(t('kart.pause'))}">${ICON.pause}</button>
-<div class="kt-top"><span class="kt-lap">${ICON.flag}<b></b></span><span class="kt-clock"></span>${solo ? '' : '<span class="kt-coins"><img src="assets/pics/k/coin.webp" alt=""><b>0</b></span>'}</div>
+<div class="kt-top"><span class="kt-lap">${ICON.flag}<b></b></span><span class="kt-clock"></span>${solo ? (this.rival ? '<span class="kt-gap" dir="ltr"></span>' : '') : '<span class="kt-coins"><img src="assets/pics/k/coin.webp" alt=""><b>0</b></span>'}</div>
 <canvas class="kt-map" width="10" height="10"></canvas>
 ${solo ? '' : '<div class="kt-place"><b></b><i></i></div>'}
 <div class="kt-order"></div>
@@ -935,6 +952,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       g.stroke();
     };
     for (const b of cast.bodies) if (b !== cast.me) dot(b.p, size * 0.034, '#5B7BFF', '#0b1238');
+    const soul = cast.spirit;
+    if (soul) dot(soul, size * 0.034, '#9FE3FF', '#0b1238');
     // the own one: an arrow that shows where it goes
     const m = cast.me;
     g.save();
@@ -1096,6 +1115,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       while (this.acc >= STEP && n++ < 7) {
         cast.before();
         race.step(input);
+        if (this.view === 'race') this.tape?.add(race.t, me.way, me.u, me.h, me.psi + me.skew);
         this.acc -= STEP;
         this.after();
       }
@@ -1208,6 +1228,18 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const c = $('.kt-clock');
     const time = clock(Math.max(0, me.done ?? race.t));
     if (c && c.textContent !== time) c.textContent = time;
+    this.gapAt -= dt;
+    if (this.rival && this.gapAt <= 0 && me.done === null) {
+      this.gapAt = 0.2;
+      const e = $('.kt-gap');
+      const gap = race.t > 0.6 ? race.t - ghostTime(this.rival, me.way) : 0;
+      const even = Math.abs(gap) < 0.05;
+      const text = race.t > 0.6 ? `${even ? '±' : gap < 0 ? '−' : '+'}${Math.min(99, Math.abs(gap)).toFixed(1)}` : clock(this.rival.ms / 1000);
+      if (e && e.textContent !== text) {
+        e.textContent = text;
+        e.className = 'kt-gap' + (race.t > 0.6 && !even ? (gap < 0 ? ' ahead' : ' behind') : '');
+      }
+    }
     if (me.gold !== this.coinsShown) {
       const e = $('.kt-coins');
       this.coinsShown = me.gold;
@@ -1404,7 +1436,11 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     let record = false;
     if (this.plan.trial) {
       record = !was || ms < was;
-      if (record) S.best[id] = ms;
+      if (record) {
+        S.best[id] = ms;
+        const g = this.tape?.ghost(ms, me.car, me.toy, race.o.laps * race.road.L);
+        if (g && g.n > 20) keepGhost(id, g);
+      }
     } else {
       S.races++;
       if (me.place === 1) S.wins++;

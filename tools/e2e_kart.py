@@ -4,7 +4,7 @@ podium, the second cup, a race against the clock, what is left behind, and wheth
 usual and lying phones.
 The 3D is drawn without a graphics chip here: a small window, and the clock is moved by hand (KartMode.ff).
 
-Usage: python3 tools/e2e_kart.py [way] [cup] [sizes]      (nothing: all of it)
+Usage: python3 tools/e2e_kart.py [way] [cup] [sizes [320x568 …]]      (nothing: all of it)
 """
 import sys
 from playwright.sync_api import sync_playwright
@@ -211,7 +211,10 @@ def cup(br):
 
 def sizes(br):
     print('everything has its place')
+    ONLY = [a for a in sys.argv[1:] if 'x' in a and a[0].isdigit()]
     for w, h, lang in ((320, 568, 'de'), (360, 640, 'fr'), (412, 915, 'ru'), (360, 740, 'ar'), (844, 390, 'fr'), (640, 312, 'de'), (820, 1180, 'en')):
+        if ONLY and f'{w}x{h}' not in ONLY:
+            continue
         p = Phone(br, {**SAVE, 'kart': {'coins': 1250, 'seen': ['cups']}, 'settings': {'style': 'family', 'view': '2d', 'lang': lang}}, w=w, h=h, query='?debug&ads=off&nolite')
         name = f'{w}x{h} {lang}'
         p.ev("__g.openScreen('kart')")
@@ -239,7 +242,7 @@ def sizes(br):
 
 
 def main():
-    want = sys.argv[1:] or ['way', 'cup', 'sizes']
+    want = [a for a in sys.argv[1:] if a in ('way', 'cup', 'sizes')] or ['way', 'cup', 'sizes']
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
         for part in want:

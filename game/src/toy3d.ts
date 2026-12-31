@@ -305,6 +305,7 @@ uniform highp sampler2D uClay;  // colours: a row per kind of lump, clay first, 
 uniform float uBump;
 uniform float uSeam;      // strength of the shadow where lumps touch (less while the eyes are closed)
 uniform float uShady;     // 5.0: share of the first lamp that something else keeps away
+uniform float uVanish;    // 5.0: share of its points that are left out (a ghost, a driver between the camera and the player)
 uniform vec4 uMat[5];     // roughness, mirror at right angles, roughness and strength of the varnish
 uniform vec4 uMat2[5];    // light through the clay, own light, metal, dents
 uniform vec4 uDebug;
@@ -312,6 +313,7 @@ ${GLSL_ROOM}
 out vec4 o;
 ${GLSL_SHINE}
 void main() {
+  if (uVanish > 0.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < uVanish) discard;
   vec3 n = normalize(vN);
   int mat = vMat.x;
   vec4 m = uMat[mat], m2 = uMat2[mat];
@@ -836,6 +838,8 @@ export interface Actor {
   level?: number;
   /** 5.0: how much of the first lamp (the sun) something else keeps away: 0 to 1. */
   shady?: number;
+  /** 5.0: how much of it one can see through: 0 to 1. */
+  gone?: number;
   /** 5.0: it is not in this picture (its shadow may be). */
   hidden?: boolean;
 }
@@ -1332,6 +1336,7 @@ export class ToyStage {
       gl.bindTexture(gl.TEXTURE_2D, a.mesh.clay);
       gl.bindVertexArray(a.mesh.vao);
       if (U.uShady) gl.uniform1f(U.uShady, a.shady ?? 0); // 5.0
+      if (U.uVanish) gl.uniform1f(U.uVanish, a.gone ?? 0);
       const [from, n] = a.mesh.lists[Math.min(a.level ?? 0, a.mesh.lists.length - 1)];
       gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2);
       if (a.tilt) gl.uniformMatrix4fv(U.uView, false, this.view);
