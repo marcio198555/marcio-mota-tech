@@ -44,6 +44,7 @@ jobs:
           - e2e_play.py
           - e2e_progress.py
           - e2e_toys.py
+          - e2e_show.py
           - e2e_worlds.py
           - qa.py en fr de es pt
           - qa.py it nl pl ru uk

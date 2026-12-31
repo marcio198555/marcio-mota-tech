@@ -1037,6 +1037,7 @@ class Game {
       return;
     }
     this.ui.closeModal(false);
+    closeShow(); // 5.0: a film or a set card does not stay over the screen that comes
     if (screen !== 'continue' && screen !== 'blitz') this.rushStop(); // leaving a Blitz run stops its clock
     run();
   }
@@ -1074,6 +1075,7 @@ class Game {
    * and whatever is on screen stays. A day that has begun further east (tomorrow here) can be played.
    */
   private openLink(code: string): boolean {
+    closeShow(); // 5.0: nor over the board of a link
     const card = cardInUrl('?' + code); // 3.0: Android hands over "card=..." like the address of the browser
     if (card !== null) {
       this.cards.open(card);

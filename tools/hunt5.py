@@ -47,6 +47,7 @@ GOOD = """() => { const g = window.__g;
   if (g.isle.active) { const q = g.isle.game && g.isle.game.game, r = q && q.raft; if (r && r.board) { const f = r.board.freeArrows(); if (f.length) { r.send(f[0]); return 'raft'; } } return 'isle'; }
   if (g.play && g.play.board && g.play.board.remaining && !(g.play.rush && !g.rushRunning)) { const f = g.play.fan, free = g.play.board.freeArrows(); const h = f && f.gold >= 0 ? (free.find((i) => i === f.gold) ?? free.find((i) => f.need.has(i)) ?? -1) : g.play.board.bestHint(); if (h >= 0) { g.tap(h); return 'flat'; } } return ''; }"""
 BACK = "() => { if (window.__fletch) return window.__fletch.back(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return 'key'; }"
+WHERE = """() => [[...document.querySelectorAll('.mode-page')].map((e) => e.className + '/' + e.children.length), !!__g.chooser, __g.panel, __g.kart.active && __g.kart.view, [...document.querySelectorAll('.kt-page, .kt-stop, .kt-veil')].map((e) => e.className), !!(__g.isle.game && __g.isle.game.game), document.visibilityState]"""
 found = []
 
 
@@ -179,8 +180,10 @@ def one(br, base, seed):
                 note('below zero: hints or coins')
             before = s
         # can the player always get home, and play?
+        way = []  # what the way home looked like, told when it fails
         for _ in range(22):
             s = p.evaluate(STATE)
+            way.append((s['scr'], s['choose'], s['modal'], s['over'], s['kart'], s['isle'], p.evaluate(WHERE)))
             if s['scr'] == 'home' and not s['modal'] and not s['over'] and not s['choose']:
                 break
             if s['lock']:
@@ -199,7 +202,7 @@ def one(br, base, seed):
                 p.wait_for_timeout(900)
         s = p.evaluate(STATE)
         if not (s['scr'] == 'home' and not s['modal'] and not s['over']):
-            note(f'does not come home by itself: {s}')
+            note(f'does not come home by itself: {s}\n     way {way[-6:]}')
         else:
             p.wait_for_timeout(600)
             here = p.evaluate("() => [...document.querySelectorAll('.screen:not(.hidden)')].map((e) => e.id)")
@@ -207,7 +210,7 @@ def one(br, base, seed):
                 note(f'on the home page, but these are on: {here}')
             go = [b for b in p.evaluate(BTN) if b[2].startswith('a-play')]
             if not go:
-                note('no play button on the home page: ' + str([b[2] for b in p.evaluate(BTN)][:12]))
+                note('no play button on the home page: ' + str([b[2] for b in p.evaluate(BTN)][:12]) + f'\n     now {p.evaluate(WHERE)}\n     way {way[-4:]}')
             else:
                 p.touchscreen.tap(go[0][0], go[0][1])
                 for _ in range(120):
