@@ -29,6 +29,7 @@ import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex } from './levels';
 import { dailyLevel, journeyLevel, weekOfDay } from './long';
+import { spread } from './kinds';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
@@ -91,7 +92,7 @@ import { cardInUrl } from './cards'; // 3.0
 import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { partyDay, winterDay, winterWins } from './season';
-import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
+import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture, tuneOfWorld } from './tunes'; // 3.0: every board plays a tune
 import type { Score, Tune } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
 import { ageAsks, ageGroup, askAge, closeAge, small } from './age'; // 5.0
@@ -372,7 +373,6 @@ class Game {
     this.view.onHurry = () => {
       this.ui.arrived();
       this.film?.stop(); // 3.0
-      this.sfx.worldOff();
     };
     this.strip = new Strip(document.querySelector('.hud-row') as HTMLElement);
     this.winStars = new WinStars(document.getElementById('wstars') as HTMLElement);
@@ -949,7 +949,7 @@ class Game {
     // 3.0: a board that plays its tune needs silence around it; away from the board, the tune fades out.
     const tuned = scr === 'card' || (scr === 'game' && !!p && !!p.tune); // a card too
     if (!tuned) this.sfx.box.hush();
-    this.music.stepBack(scr === 'card'); // 5.0: under a board the band of its world plays, the arrows play along
+    this.music.stepBack(scr === 'card' || this.mode3.active || this.duel.active || this.isle.active || this.kart.active); // 5.0: under a board the band of its world plays, the arrows play along
     const mood = scr === 'game' && p ? (p.fan ? 'w' + p.fan.land : p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
     this.music.place(this.pieceOf(), mood, scr === 'game' && p ? (!p.tune ? '' : p.tune.tune.id.startsWith('w-') ? 'own' : 'song') : null); // 5.0
     const m = moodOf(mood);
@@ -1507,7 +1507,7 @@ class Game {
     const arrows = level.arrows.length;
     const band = this.music.pieceFor(this.pieceOf(kind, n, day, land)); // 5.0: in its key and its tempo
     const join = (t: Tune): Tune => (band ? joinIn(t, band.key, band.bpm, band.voice) : t);
-    if (this.pure()) return arrange(band ? join(PURE_TUNE) : PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them
+    if (this.pure()) return arrange(band ? join(tuneOfWorld('pure')) : PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them (5.0: the tune of its band)
     if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, language(), join);
     return arrange(join(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape)), arrows);
   }
@@ -2245,15 +2245,22 @@ class Game {
   /** 3.0: the film of a new world, behind its name. The board comes in when the camera stands still, or at once when it cannot be shown. */
   private openWorld(id: string, mode: 'dark' | 'light', then: () => void): void {
     const asked = Date.now();
+    let from = 0;
     this.film = playFilm(this.ui.backdropEl, id, mode, {
       begun: () => {
+        from = Date.now();
         this.trace(`film ${id}: runs after ${Date.now() - asked} ms`);
         this.sfx.world(id);
-        this.music.hush(FILM_S - 0.3, 0); // 5.0: then its band comes in
+        this.music.film(FILM_S - 0.1); // 5.0: where it lands, its band comes in
       },
       still: () => {
         this.trace(`film ${id}: still after ${Date.now() - asked} ms`);
         this.film = null;
+        if (from && Date.now() - from < FILM_S * 1000 - 120) {
+          // 5.0: tapped away: its sound goes with it, the band begins now (else its last chord rings on under the first bar)
+          this.sfx.worldOff();
+          this.music.film(0.12);
+        }
         this.ui.arrived();
         this.view.hurry();
         window.setTimeout(then, 450);
@@ -2271,7 +2278,7 @@ class Game {
   private specialCard(p: Play): void {
     const seen = this.store.data.seen;
     const kinds = p.level.special;
-    const kind = kinds ? (['lock', 'fog', 'bomb'] as const).find((k) => kinds.indexOf(k) >= 0 && !seen[k]) : undefined;
+    const kind = kinds ? (['lock', 'fog', 'bomb', 'ice', 'ribbon', 'vane'] as const).find((k) => kinds.indexOf(k) >= 0 && !seen[k]) : undefined;
     if (!kind) return;
     seen[kind] = true;
     this.store.save();
@@ -2290,6 +2297,15 @@ class Game {
 
   /** 2.0 PLAY: padlocks that opened, mystery arrows that showed up, bombs that ticked, defused or went off. */
   private afterExit(p: Play, a: Arrow, res: RemoveResult): void {
+    if (res.cracked.length) {
+      this.view.crack(res.cracked, res.thawed);
+      if (res.thawed.length) this.sfx.iceBurst();
+      else this.sfx.iceCrack();
+    }
+    if (res.turned.length) {
+      this.view.turn(res.turned);
+      this.sfx.vaneTurn();
+    }
     if (res.unlocked.length && p.lockTip) this.banner(null); // 2.0.1 DYNAMIC: the padlock tip no longer applies
     for (const l of res.unlocked) {
       this.view.unlock(l, a);
@@ -2486,20 +2502,39 @@ class Game {
       this.sfx.click();
       return;
     }
+    if (p.board.iceLeft(id) > 0) {
+      // Ice only rings: a touch on it is never a mistake.
+      this.view.iceRing(a);
+      this.sfx.iceRing();
+      return;
+    }
     const pr = p.board.probe(id);
-    if (pr.free && !p.board.locked(id)) {
+    const dir = p.board.dirOf(id);
+    const flying = a.vane ? { ...a, dir } : a; // a weathercock flies where it points now
+    const tied = p.board.partner(id);
+    if (p.board.canLeave(id)) {
       if (p.fan && !this.fans.allow(p, id)) return; // 5.0: wind and thread
       const res = p.board.remove(id);
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
-      this.sfx.box.spot([0, 1, 0, -1][a.dir], [1, 0, -1, 0][a.dir]); // 3.0: heard from where it flies out
+      this.sfx.box.spot([0, 1, 0, -1][dir], [1, 0, -1, 0][dir]); // 3.0: heard from where it flies out
+      if (tied >= 0) {
+        // The ribbon: both leave in the same moment.
+        const b = p.board.get(tied) as Arrow;
+        const steps = p.board.probe(tied).steps;
+        const more = p.board.remove(tied);
+        for (const k of ['unlocked', 'revealed', 'cracked', 'thawed', 'turned'] as const) res[k] = [...res[k], ...more[k]];
+        this.view.untie(a, b);
+        this.view.exit(b, steps);
+        this.sfx.ribbon();
+      }
       const last = p.board.remaining === 0 && !p.rush; // 5.0
       const plan = p.tune ? this.sfx.box.tap(nth) : null;
       if (p.tune && plan) {
         const own = p.tune.from[nth];
         const color = this.view.noteColor(a);
-        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 }, last);
-      } else this.view.exit(a, pr.steps, undefined, last);
+        this.view.exit(flying, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 }, last);
+      } else this.view.exit(flying, pr.steps, undefined, last);
       const set = this.view.worn; // 5.0: its sound
       if (!this.view.paint) this.sfx.touch(set ? set.voice : '');
       if (last && !this.view.paint) this.sfx.finale();
@@ -2515,7 +2550,7 @@ class Game {
       if (plan) this.native.beat(plan.wait.map((x) => x * 1000)); // 3.0: the phone taps along with the song
       else if (last) this.native.beat([0, 90, 210]);
       else if (p.combo > 0 && (p.combo + 1) % 5 === 0) this.native.beat([0, 70]);
-      else this.native.haptic('tap');
+      else this.native.haptic('tap', set ? set.voice : '');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
       const tier = Math.min(4, Math.floor(chain / 5) + 1);
@@ -2534,7 +2569,10 @@ class Game {
       this.ui.setFresh(false); // 3.0
       if (p.fan) {
         if (p.over || p.done) return;
-      } else if (p.board.remaining) this.keep(p, id); // 2.1
+      } else if (p.board.remaining) {
+        if (tied >= 0) p.gone.push(id);
+        this.keep(p, tied >= 0 ? tied : id); // 2.1
+      }
       // 3.0: who plays on wants to see this level and its hearts. 4.0.2: from his first arrow on (it was the second:
       // a reviewer who played: « the old result still sits on the board I am playing »)
       if (p.gone.length >= 1) this.strip.hide();
@@ -2558,12 +2596,18 @@ class Game {
     p.combo = 0;
     this.ui.setFresh(false); // 3.0
     this.keep(p); // 2.1
-    if (pr.free) {
+    const locked = pr.free && p.board.locked(id);
+    if (locked) {
       // 2.0 PLAY: the way is clear but the padlock is shut: shake in place, the key glows.
       this.view.lockBump(a);
       this.sfx.lock();
     } else {
-      this.view.bump(a, pr.steps, pr.blocker);
+      if (pr.free) {
+        // Its own way is clear: the arrow on the same ribbon is what is held. Show that one and what stands before it.
+        const other = p.board.probe(tied);
+        this.view.bump(p.board.get(tied) as Arrow, other.steps, other.blocker);
+        this.view.doubt([id]);
+      } else this.view.bump(flying, pr.steps, pr.blocker);
       if (p.tune) {
         this.sfx.box.dull(); // 3.0: a dull pluck; the tune waits
         this.sfx.knock();
@@ -2580,7 +2624,7 @@ class Game {
     if (p.fan) this.fans.slip(p); // 5.0
     else this.ui.setHearts(p.hearts, true, p.most);
     const seen = this.store.data.seen;
-    if (pr.free && !p.lockTip) {
+    if (locked && !p.lockTip) {
       p.lockTip = true;
       this.banner(t('play.lock.tip')); // 2.0 PLAY
     } else if (!seen.blocked) {
@@ -3466,6 +3510,8 @@ class Game {
       /** Plays one arrow every `ms` like a good player. */
       solveSlow: (ms = 450) => this.pics.solveSlow(ms, tap),
       album: () => this.pics.album(),
+      /** Hands out ice, ribbon and weathercock on the journey (they are not yet spread). */
+      kinds: (on = true) => (spread.on = on),
       /** Changes the save (settings and seen are merged) and goes home. */
       setSave: (patch: Partial<Save>) => {
         const d = this.store.data;

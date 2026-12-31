@@ -6,7 +6,7 @@
 import { TONE } from './cars3d';
 import { PLANET_VERT, planetFrag } from './course-planets';
 import { BEAM_FRAG, BEAM_VERT, CLOUDS, CLOUD_VERT, DEEP, RIDGE_VERT, TOWN, cloudFrag, deepFrag, falling, heaps, ridgeFrag, townFrag } from './course-sky';
-import { TURF_REACH, Turf, fuse, leafFrag, leafVert, turfFrag, turfVert } from './foliage';
+import { TURF_REACH, Turf, fuse, halved, leafFrag, leafVert, turfFrag, turfVert } from './foliage';
 import { drawn } from './lens';
 import type { Sunny } from './lens';
 import { calm } from './motion';
@@ -103,7 +103,7 @@ void main() {
   highp vec2 at = (vP.xz - uBox.xy) / (uBox.zw - uBox.xy);
   highp vec3 way = vP - uEye;
   float d = length(way), near = smoothstep(46.0, 3.0, d);
-  vec4 a = texture(uDetail, vP.xz * 0.23), b = texture(uDetail, vP.zx * 0.071 + 0.37);
+  vec4 a = texture(uDetail, vP.xz * 0.23), b = texture(uDetail, vP.zx * 0.071 + 0.37, 1.5);
   // how steep it is: from the map of the heights (smooth), or from the triangles
   vec3 N;
   float hollow = 0.0;
@@ -363,7 +363,7 @@ void main() {
     gloss = 0.85;
   } else if (vK.x < -1.5) {
     // the city at night: wet asphalt, lines of light at both sides, arrows that run
-    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047);
+    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047, 2.0);
     alb = mix(uPaint[0], uPaint[1], clamp(0.5 + (a.b - 0.5) * 0.5 * near + (b.g - 0.5) * 0.7, 0.0, 1.0));
     float x = abs(u) - hw + 0.40, core = smoothstep(w, -w, abs(x) - 0.05), halo = exp(-abs(x) * 3.2) * step(e, 0.0);
     vec3 neon = u < 0.0 ? vec3(0.05, 0.75, 1.0) : vec3(1.0, 0.12, 0.62);
@@ -375,9 +375,9 @@ void main() {
     lamp += vec3(1.0, 0.72, 0.10) * smoothstep(w, -w, abs(ar) - 0.05) * 1.6 + vec3(0.85, 0.9, 1.0) * dash * step(6.5, abs(z)) * 0.5;
     // it has rained: the town lies on the street, sharp in the puddles, in long streaks where it is only wet
     vec3 E0 = -way / d;
-    vec4 pd = texture(uDetail, vec2(s, u) * 0.029 + 0.2);
+    vec4 pd = texture(uDetail, vec2(s, u) * 0.029 + 0.2, 3.5), rip = texture(uDetail, vec2(s, u) * 0.17, 2.0);
     float pool = smoothstep(0.515, 0.60, pd.g + 0.10 * (b.g - 0.5)) * smoothstep(0.05, -0.25, e), rough = 1.0 - pool;
-    vec3 flat_ = normalize(vec3(E0.x, 0.0, E0.z)), M0 = normalize(vN + flat_ * (a.b - 0.5) * 0.30 * rough * near + (a.rgb - 0.5) * 0.015 * pool), R0 = reflect(-E0, M0);
+    vec3 flat_ = normalize(vec3(E0.x, 0.0, E0.z)), M0 = normalize(vN + flat_ * (rip.b - 0.5) * 0.42 * rough + (rip.rgb - 0.5) * 0.012 * pool), R0 = reflect(-E0, M0);
     float f0 = pow(1.0 - clamp(dot(M0, E0), 0.0, 1.0), 4.0);
     R0.y = abs(R0.y);
     vec4 T0 = town(R0, mix(0.006, 0.055, rough), uFar.w);
@@ -395,14 +395,14 @@ void main() {
     gloss = 0.7;
   } else if (vK.x < 0.5) {
     // asphalt: grains of stone, patches, a darker track of rubber where all of them drive
-    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047), fine = texture(uDetail, vec2(u, s) * 1.93 + 0.31);
+    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047, 2.0), fine = texture(uDetail, vec2(u, s) * 1.93 + 0.31);
     float grit = (a.b - 0.5) * 0.55 * near + (fine.b - 0.5) * 0.75 * smoothstep(13.0, 2.0, d);
     alb = mix(uPaint[0], uPaint[1], clamp(0.5 + grit + (b.g - 0.5) * 0.62, 0.0, 1.0));
     float lane = (u - vA.w) / 0.95, seam = abs(fract(s / 23.0 + 0.37) - 0.5) * 23.0;
     alb *= 1.0 - 0.26 * exp(-lane * lane) * (0.75 + 0.5 * b.r);
     alb *= 1.0 - 0.35 * near * smoothstep(0.05, 0.02, abs(seam - 0.02));
     // warm and cool places, mended holes with tar round them, the tracks of tyres where all of them drive
-    vec4 big = texture(uDetail, vec2(s, u) * 0.013);
+    vec4 big = texture(uDetail, vec2(s, u) * 0.013, 4.0);
     alb *= mix(vec3(1.07, 1.0, 0.91), vec3(0.94, 0.99, 1.06), big.g);
     float hole = floor(s / 13.0), hh = hash(hole * 1.37);
     if (hh > 0.70) {
@@ -582,7 +582,7 @@ void main() {
 }`;
 
 /** Wood, stone, plaster, shingles, rock, straw, cloth: worked out over the finished light (tools/lands/stuffs.py says what is what). */
-const STUFF = `
+export const STUFF = `
 float own(float x) { return fract(sin(x * 91.7) * 43758.5453); }
 vec3 stuff(vec3 c, vec3 N, highp vec3 way) {   // (N, vO: where the thing itself has its sides and points, so nothing swims when it moves)
   float d = length(way), near = smoothstep(75.0, 6.0, d), fine = smoothstep(26.0, 4.0, d), k = vM.x, r = vM.y;
@@ -655,7 +655,7 @@ vec3 stuff(vec3 c, vec3 N, highp vec3 way) {   // (N, vO: where the thing itself
 `;
 
 /** A window with a room behind it: one looks in from the side one stands on; a lamp, pictures, curtains, blinds, plants, a cat; shops with their shelves. vR: the place on the pane. */
-const PANE = `
+export const PANE = `
 vec3 pane(vec3 c, vec3 N, highp vec3 way) {
   float r = vM.y, k = vM.x, shop = step(10.5, k), on = step(0.5, vG.z);
   vec2 q = vR.xy, w = max(fwidth(q), 1e-4), e = min(q, 1.0 - q);
@@ -911,7 +911,16 @@ void main() {
 }`;
 
 /** Detail from near, 512 x 512, repeats: blades of grass, sand, stones of the asphalt, the grain of wood (255 / 2 = no change). */
-function detail(): Uint8Array {
+export function detail(): Uint8Array {
+  const steps = detailSteps();
+  for (;;) {
+    const r = steps.next();
+    if (r.done) return r.value;
+  }
+}
+
+/** The same in small steps: every `yield` is a good moment to let the game go on. */
+export function* detailSteps(): Generator<void, Uint8Array> {
   const N = 512;
   let seed = 71;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -934,9 +943,18 @@ function detail(): Uint8Array {
     }
     return out;
   };
-  const [A, B, C, D] = [layer(9), layer(26), layer(70), layer(190)];
+  const A = layer(9);
+  yield;
+  const B = layer(26);
+  yield;
+  const C = layer(70);
+  yield;
+  const D = layer(190);
+  yield;
   const W = layer(6, 0.06);
+  yield;
   const W2 = layer(20, 0.12);
+  yield;
   // blades: short strokes, light over dark
   const grass = new Float32Array(N * N).fill(0.36);
   for (let i = 0; i < 9000; i++) {
@@ -947,9 +965,11 @@ function detail(): Uint8Array {
       for (let q = -w; q <= w; q += 0.7) grass[((Math.round(px + q) + N * 2) % N) + N * ((Math.round(py) + N * 2) % N)] = v * (0.72 + 0.28 * (k / l));
     }
   }
+  yield;
   const px = new Uint8Array(N * N * 4);
   const put = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (let i = 0; i < N * N; i++) {
+    if (i === (N * N) >> 1) yield;
     const grit = rnd();
     px[i * 4] = put(grass[i] + A[i] * 0.22);
     px[i * 4 + 1] = put(0.5 + A[i] * 0.34 + B[i] * 0.30 + C[i] * 0.16 + (grit > 0.985 ? 0.24 : grit < 0.02 ? -0.26 : (grit - 0.5) * 0.10));
@@ -1042,6 +1062,8 @@ const DUST: Record<string, string> = { beach: '#DCC596', mill: '#A08A5E', snow: 
 const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1, 0, 0], beach: [1, 0.45, 0, 0], mill: [0, 0.7, 0, 0], jungle: [0, 0.9, 0, 0], snow: [0.55, 0, 0, 0], city: [0, 0, 1, 1], garden: [0, 0.7, 0, 0] };
 
 const COPY = 32;
+/** Plants in the order of their distance (number, distance, ...), used again for every picture. */
+const RINGS: number[][] = [[], [], [], [], []];
 /** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
 const WAYS: Record<string, number> = { float: 1, spin: 2, turn: 3, cheer: 4, flag: 5, wheel: 6, roll: 7, propeller: 8 };
 
@@ -1240,10 +1262,10 @@ export class Course3D {
     this.picture('road', course.road, true);
     this.picture('detail', { w: 512, h: 512, data: detail() }, true);
     this.picture('grain', { w: 128, h: 128, data: grain() }, true);
-    if (info.green && course.leaves) this.tex.leaves = fuse(gl, (n, v, f) => this.prog(n, v, f), course.leaves, info.green.sheet);
+    if (info.green && course.leaves) this.tex.leaves = fuse(gl, (n, v, f) => this.prog(n, v, f), course.leaves, course.leaves.width < info.green.sheet.w ? halved(info.green.sheet) : info.green.sheet);
     if (info.green && info.parts.rise) this.picture('shape', { w: info.green.map[0], h: info.green.map[1], data: shape(course.get('rise') as Uint16Array, info.green, info.box) }, false);
     if (course.clouds) {
-      this.tex.clouds = fuse(gl, (n, v, f) => this.prog(n, v, f), course.clouds, CLOUDS);
+      this.tex.clouds = fuse(gl, (n, v, f) => this.prog(n, v, f), course.clouds, course.clouds.width < CLOUDS.w ? halved(CLOUDS) : CLOUDS);
       const h = heaps(info.id, info.light.dir, info.clouds ?? {});
       this.heaps = h.n;
       this.flock('clouds', h.data, [4, 4]);
@@ -2146,15 +2168,19 @@ export class Course3D {
           }
           staging[at + 7] = ((staging[at + 7] & 0xffffff) | (Math.max(0, Math.min(255, Math.round(here * 255))) << 24)) >>> 0;
         };
-        for (let i = k.from; i < k.from + k.n; i++) {
+        // what is near comes first: it hides the leaves behind it before they cost anything
+        const fades = k.fades * near;
+        RINGS.forEach((r) => (r.length = 0));
+        for (let i = k.from, o = k.from * 8; i < k.from + k.n; i++, o += 8) {
+          const s = copyAt[o + 3];
+          const d = Math.hypot(copyAt[o] - eye[0], copyAt[o + 1] - eye[1], copyAt[o + 2] - eye[2]);
+          if ((fades && d > fades) || s * px < 0.004 * d) continue;
+          if (this.sees(copyAt[o], copyAt[o + 1] - s + k.high * s * 0.5, copyAt[o + 2], k.reach * s)) RINGS[d < 7 ? 0 : d < 16 ? 1 : d < 34 ? 2 : d < 70 ? 3 : 4].push(i, d);
+        }
+        for (const ring of RINGS) for (let c = 0; c < ring.length; c += 2) {
+          const [i, d] = [ring[c], ring[c + 1]];
           const o = i * 8;
-          const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
-          const d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]);
-          const fades = k.fades * near;
-          if (fades && d > fades) continue;
-          if (!this.sees(x, y - s + k.high * s * 0.5, z, k.reach * s)) continue;
-          const big = (s * px) / Math.max(0.5, d);
-          if (big < 0.004) continue;
+          const big = (copyAt[o + 3] * px) / Math.max(0.5, d);
           // small ones grow out of the ground while one comes nearer
           const up = fades ? Math.min(1, (fades - d) / (fades * 0.22)) : 1;
           const grown = up * (2 - up);

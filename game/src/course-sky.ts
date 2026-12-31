@@ -1,4 +1,4 @@
-// 5.0: what makes the air of a land deep: heaps of clouds with light in them (assets/race/clouds.webp, painted by tools/lands/clouds.py),
+// 5.0: what makes the air of a land deep: heaps of clouds with light in them (assets/race/cloud-sheet.webp, painted by tools/lands/clouds.py),
 // hills behind hills at the end of the world, and rays of the sun that stand in the haze between the trees.
 
 import type { V3 } from './toy3d';
@@ -235,7 +235,7 @@ void main() {
   vec3 c = textureLod(uDeep, at + n.xy * vec2(0.0016, 0.0032) + n2.xy * vec2(0.0005, 0.0010), 0.0).rgb;
   c *= c * 1.6 * uClock.y;
   float l0 = max(c.r, max(c.g, c.b));
-  c *= 1.0 + (n.z * 0.9 + n2.z * 0.8) * smoothstep(0.02, 0.20, l0);
+  c *= 1.0 + (n.z * 0.40 + n2.z * 0.45) * smoothstep(0.02, 0.20, l0);
   float open_ = 1.0 - 0.80 * smoothstep(0.03, 0.22, l0);
   float s = max(dot(d, uBall), 0.0);
   for (int i = 0; i < 3; i++) {

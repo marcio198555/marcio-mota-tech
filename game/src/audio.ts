@@ -7,6 +7,7 @@
 import { Soundtrack } from './soundtrack';
 import { MusicBox } from './musicbox'; // 3.0
 import type { Instrument } from './bank';
+import { SoundBank } from './soundbank'; // 5.0
 
 const SCALE = [0, 2, 4, 7, 9];
 const MINOR = [0, 3, 5, 7, 10];
@@ -24,6 +25,8 @@ export class Sfx {
   readonly music = new Soundtrack();
   /** 5.0: the band of the world (worldmusic.ts): the notes of the arrows are played on its instrument, in its harmony. */
   band: { readonly live: boolean; readonly voice: Instrument; readonly home: number | null } | null = null;
+  /** 5.0: sounds that lie in files, built in layers. */
+  readonly bank = new SoundBank(() => this.stage, () => this.desk);
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private flight: GainNode | null = null; // 3.0
@@ -183,14 +186,14 @@ export class Sfx {
         this.tone(up(784) * 2.41, 0.09, 'sine', 0.1);
         break;
       case 'chalk':
-        this.noise(0.1, 0.16, 7000, 2600);
-        this.noise(0.03, 0.2, 3000, 900, 0.07);
+        this.noise(0.1, 0.36, 3600, 1500);
+        this.noise(0.03, 0.4, 2200, 700, 0.07);
         break;
       case 'metal':
         this.tone(up(1568), 0.34, 'sine', 0.13);
         this.tone(up(1568) * 2.76, 0.18, 'sine', 0.07);
         this.tone(up(1568) * 5.4, 0.07, 'sine', 0.04);
-        this.noise(0.015, 0.18, 8000, 4000);
+        this.noise(0.015, 0.15, 6500, 3500);
         break;
       case 'thread':
         this.tone(up(392), 0.22, 'triangle', 0.3);
@@ -319,6 +322,38 @@ export class Sfx {
   /** The bomb goes off. */
   boom(): void {
     this.blast(); // 2.0.1 DYNAMIC: noise-based blast
+  }
+
+  // ---- ice, ribbon, weathercock (hooks: plain sounds until the composer's are in) ----
+
+  /** A touch on a block of ice: it only rings. */
+  iceRing(): void {
+    const k = this.key(1320);
+    this.tone(1320 * k, 0.35, 'sine', 0.18);
+    this.tone(1990 * k, 0.25, 'sine', 0.08, 0.01);
+  }
+
+  /** An arrow left beside a block of ice: one crack. */
+  iceCrack(): void {
+    this.noise(0.05, 0.22, 6000, 2200);
+  }
+
+  /** The ice bursts. */
+  iceBurst(): void {
+    this.noise(0.18, 0.3, 8000, 1500);
+    this.tone(2400 * this.key(2400), 0.12, 'triangle', 0.08, 0.02);
+  }
+
+  /** The bow opens: both arrows are leaving. */
+  ribbon(): void {
+    this.noise(0.14, 0.12, 2500, 5000);
+  }
+
+  /** The weathercocks turn a quarter. */
+  vaneTurn(): void {
+    const k = this.key(900);
+    this.tone(900 * k, 0.04, 'triangle', 0.1, 0.06);
+    this.tone(1350 * k, 0.09, 'sine', 0.08, 0.1);
   }
 
   // ---- 2.0.1 DYNAMIC: Blitz, combos, a stronger blast ----

@@ -5,6 +5,8 @@
 // a place where the music is the same before and after, so nothing is heard. Loops of one tempo that start from the
 // same moment stay bar on bar: one can fade into the other at any time.
 
+import { unpack } from './unpack';
+
 /** Seconds of one turn of each loop. */
 const LOOPS: Readonly<Record<string, number>> = {
   'prairie-theme': 71.111111, // second version: bright, with a beat (108 and 84 beats a minute)
@@ -58,7 +60,7 @@ export class Soundtrack {
       const ctx = this.ctx as AudioContext;
       f = fetch(`assets/sound/music/${name}.mp3`)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('none'))))
-        .then((b) => ctx.decodeAudioData(b))
+        .then((b) => unpack(ctx, b))
         .catch(() => null);
       this.files.set(name, f);
     }

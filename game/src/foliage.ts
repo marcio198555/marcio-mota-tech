@@ -79,7 +79,7 @@ void main() {
 }`;
 
 /** What is covered, with an edge one pixel wide whatever its size; and how a plant comes and goes: in dots that no eye finds. */
-const EDGE = `
+export const EDGE = `
 uniform sampler2D uLeaf;
 uniform float uSoft;      // 1: the coverage of the pixel makes the edge, 0: there are no samples
 float edge(float a) {
@@ -150,6 +150,11 @@ void main() {
 }`;
 
 type Make = (name: string, vert: string, frag: string) => { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
+
+/** The same sheet at half its size (for a phone with little memory: `picture(url, true)` in course-data.ts). */
+export function halved(s: SheetInfo): SheetInfo {
+  return { ...s, w: s.w >> 1, h: s.h >> 1, cells: s.cells.map(([x, y, w, h, ...more]) => [x >> 1, y >> 1, w >> 1, h >> 1, ...more.slice(1)]) };
+}
 
 export function fuse(gl: WebGL2RenderingContext, make: Make, src: TexImageSource, info: SheetInfo): WebGLTexture {
   const { w, h, cells } = info;
@@ -323,7 +328,7 @@ void main() {
   o = vec4(c + dith(), uSoft > 0.5 ? a : 1.0);
 }`;
 
-/** A square of the land, SIDE wide: its middle, its lowest and highest ground, its tufts (those that stay longest first; none before somebody comes near). */
+/** A square of the land, `side` wide: its middle, its lowest and highest ground, its tufts (those that stay longest first; none before somebody comes near). */
 interface Patch {
   cx: number;
   cz: number;
@@ -349,6 +354,8 @@ export class Turf {
     private readonly box: readonly number[],
     private readonly map: Uint8Array,
     private readonly rise: Uint16Array,
+    /** Width of a square (a small world has smaller ones). */
+    private readonly side = SIDE,
   ) {}
 
   /** Height of the ground. */
@@ -366,12 +373,13 @@ export class Turf {
 
   /** Divides the land into squares; what grows on them is sown when somebody comes near. */
   private lay(): void {
+    const { side } = this;
     const [x0, z0, x1, z1] = this.box;
-    for (let cz = 0; cz < Math.ceil((z1 - z0) / SIDE); cz++) for (let cx = 0; cx < Math.ceil((x1 - x0) / SIDE); cx++) {
-      const [x, z] = [x0 + (cx + 0.5) * SIDE, z0 + (cz + 0.5) * SIDE];
+    for (let cz = 0; cz < Math.ceil((z1 - z0) / side); cz++) for (let cx = 0; cx < Math.ceil((x1 - x0) / side); cx++) {
+      const [x, z] = [x0 + (cx + 0.5) * side, z0 + (cz + 0.5) * side];
       let [lo, hi] = [1e9, -1e9];
       for (let k = 0; k < 25; k++) {
-        const y = this.height(x + ((k % 5) / 4 - 0.5) * SIDE, z + (Math.floor(k / 5) / 4 - 0.5) * SIDE);
+        const y = this.height(x + ((k % 5) / 4 - 0.5) * side, z + (Math.floor(k / 5) / 4 - 0.5) * side);
         lo = Math.min(lo, y);
         hi = Math.max(hi, y);
       }
@@ -381,11 +389,11 @@ export class Turf {
 
   /** Sows one square (once): the same grass at the same places every time. */
   private sow(c: Patch): void {
-    const { info, box, map } = this;
+    const { info, box, map, side } = this;
     const [x0, z0, x1, z1] = box;
     const [W, H] = info.map;
-    const per = Math.round(SIDE * Math.sqrt(info.many));
-    const g = SIDE / per;
+    const per = Math.round(side * Math.sqrt(info.many));
+    const g = side / per;
     let seed = 1 + ((c.cx * 7919 + c.cz * 104729) % 2147480000);
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const u16 = (v: number) => Math.max(0, Math.min(65535, Math.round(v * 65535)));
@@ -395,8 +403,8 @@ export class Turf {
     const from = new Uint32Array(257);
     let n = 0;
     for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) {
-      const x = x0 + c.cx * SIDE + (i + rnd()) * g;
-      const z = z0 + c.cz * SIDE + (j + rnd()) * g;
+      const x = x0 + c.cx * side + (i + rnd()) * g;
+      const z = z0 + c.cz * side + (j + rnd()) * g;
       const [p, q, r, s, t] = [rnd(), rnd(), rnd(), rnd(), rnd()];
       if (x >= x1 || z >= z1) continue;
       const o = (Math.round(((x - x0) / (x1 - x0)) * (W - 1)) + W * Math.round(((z - z0) / (z1 - z0)) * (H - 1))) * 4;
@@ -463,7 +471,7 @@ export class Turf {
   draw(gl: WebGL2RenderingContext, eye: V3, sees: (x: number, y: number, z: number, r: number) => boolean, much: number, reach: number): { triangles: number; copies: number } {
     const { patches, staging } = this;
     const near: { c: Patch; d: number }[] = [];
-    const R = SIDE * 0.7072;
+    const R = this.side * 0.7072;
     for (const c of patches) {
       if (c.data && !c.n) continue;
       const y = Math.max(c.lo, Math.min(c.hi, eye[1]));

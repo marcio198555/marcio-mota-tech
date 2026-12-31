@@ -24,7 +24,7 @@ class S(http.server.SimpleHTTPRequestHandler):
 
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=DIST)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&ads=off'
+BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&nolite&ads=off'
 SEEN = {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True, 'pic': True, 'isle': True, 'duel': True}
 SAVE = {'v': 1, 'level': 137, 'wins': 136, 'born': 40, 'hints': 3, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '6': 1, '8': 3, '9': 3, '12': 2}, 'stars': {str(i): 3 if i % 3 else 2 for i in range(1, 137)}, 'chests': {str(i): True for i in range(1, 6)},
         'settings': {'clock': False}, 'seen': SEEN,
@@ -37,7 +37,7 @@ class G:
     def __init__(s, part, save=None, fresh=False, **settings):
         s.part = part; s.names = []; s.errs = []; s.bad = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
         s.c = s.br.new_context(viewport={'width': W, 'height': H}, device_scale_factor=DSF, has_touch=True, is_mobile=True, locale=LANG, timezone_id='Europe/Zurich'); s.p = p = s.c.new_page()
-        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
+        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('response', lambda r: s.errs.append(f'{r.status} ' + r.url.split('/', 3)[-1][:120]) if r.status >= 400 else None); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
         if not fresh:
             sv = json.loads(json.dumps(SAVE)); sv.update(save or {}); sv['settings'] = {**SAVE['settings'], 'style': STYLE, 'view': VIEW, 'theme': THEME, **settings}
             p.add_init_script("if (!sessionStorage.once) { sessionStorage.once = 1; localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(sv)) + '; }')
@@ -112,7 +112,8 @@ def play():
 
 def modes():
     g = G('modes'); g.shot('fans', "__g.openScreen('fans')", 1000)
-    for n in ('free', 'gold', 'clean', 'tower'): g.shot(n, f"__g.openScreen('{n}')", 1000)
+    for n in ('free', 'gold', 'clean', 'tower', 'wind', 'thread', 'shop'): g.shot(n, f"__g.openScreen('{n}')", 1000)
+    g.shot('shop-b', "document.querySelector('.shop [data-act=arrow]')?.click(); document.querySelector('.shop [data-act=propose]')?.click(); document.querySelector('.shop [data-act=keep]')?.click()", 900); g.shot('shop-c', "(() => { const s = document.querySelector('#scr-fans .scroll'); if (s) s.scrollTop = 9999; })()", 500)
     g.shot('blitz-ready', "__g.showHome(); __g.openScreen('blitz')", 1300); g.shot('blitz', ms=4500)
     g.shot('blitz-end', "(() => { for (let i = 0; i < 9; i++) { const p = __g.play; if (p && p.board.remaining) __g.tap(p.board.bestHint()); } const r = __g.play && __g.play.rush; if (r) { r.left = 0.2; } })()", 5000)
     try: g.ev("() => { const r = __g.play && __g.play.rush; if (r) r.left = 1; }"); g.until("document.querySelector('#modal:not(.hidden) .rush-res')", 30000); g.shot('blitz-res', ms=1100)

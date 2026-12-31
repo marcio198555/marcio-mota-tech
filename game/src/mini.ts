@@ -45,6 +45,9 @@ export function drawMini(g: CanvasRenderingContext2D, level: Level, w: number, h
       if (i) g.lineTo(x, y);
       else g.moveTo(x, y);
     }
+    // a weathercock points where the board would say (every arrow gone has turned it), with a short tail
+    const d = a.vane ? (((a.dir + (gone?.size ?? 0)) & 3) as Arrow['dir']) : a.dir;
+    if (a.vane) g.lineTo(ox + ((a.cells[0] % level.w) + 0.5 - DX[d] * 0.34) * cell, oy + (Math.floor(a.cells[0] / level.w) + 0.5 - DY[d] * 0.34) * cell);
     g.strokeStyle = g.fillStyle = tone;
     g.lineWidth = Math.max(0.7, cell * wide);
     g.stroke();
@@ -52,7 +55,7 @@ export function drawMini(g: CanvasRenderingContext2D, level: Level, w: number, h
     const c = a.cells[n - 1];
     const x = ox + ((c % level.w) + 0.5) * cell;
     const y = oy + (Math.floor(c / level.w) + 0.5) * cell;
-    const [dx, dy] = [DX[a.dir], DY[a.dir]];
+    const [dx, dy] = [DX[d], DY[d]];
     g.beginPath();
     g.moveTo(x + dx * cell * 0.46, y + dy * cell * 0.46);
     g.lineTo(x - dx * cell * 0.08 - dy * cell * 0.34, y - dy * cell * 0.08 + dx * cell * 0.34);

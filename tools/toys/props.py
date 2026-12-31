@@ -280,6 +280,21 @@ def p_laugh():
     with put((0, -.10, .90), (9, 0, 0)): M = [(.44 * math.cos(a), .46 * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 30)]; plate(fillet(M, .05), .10, en('#6A1430', '#4A0C22'), (0, 0, .07), r=.04); plate(fillet([(-.36, 0), (-.33, -.10), (.33, -.10), (.36, 0)], .03), .06, en('#FFFFFF'), (0, -.012, .115), r=.02); ball((.21, .12, .05), en('#FF6F86'), (0, -.33, .12))
 def p_wow():
     face(); k = en('#4A2214', rough=.1); [(ball((.17, .20, .08), en('#FFFFFF', rough=.05), (s * .32, .16, .84)), ball((.085, .10, .05), k, (s * .31, .15, .91)), ball(.026, S('glow', '#FFFFFF', power=2.), (s * .31 + .03, .20, .955)), tube([(s * .32 - .15, .50, .80), (s * .32, .58, .77), (s * .32 + .15, .50, .80)], .042, k)) for s in (-1, 1)]; ball((.16, .21, .08), en('#6A1430', '#4A0C22'), (0, -.38, .84)); ball((.10, .08, .05), en('#FF6F86'), (0, -.49, .885))
+def p_wind():
+    a, b = en(RED, DRED), en('#FFF6E4', '#EAD9B8'); g = S('gold'); tube([(-.74, -1.04, 0), (-.74, .80, 0)], .062, S('wood', '#D59A5C', dark='#9A5E2C', along='y'), smooth=False); ball(.115, g, (-.74, .88, 0))
+    with put((-.72, .46, 0), (0, -26, 0)):                                         # the sock: wide and open where the wind comes in, narrow and light where it leaves
+        r = lambda u: .37 - .20 * u; ax = lambda u: (.14 + 1.70 * u, -.34 * u ** 1.8 + .06 * math.sin(u * 7.) * u)
+        sheet(1, 1, lambda u, v: (ax(u)[0], ax(u)[1] + r(u) * math.cos(2 * math.pi * v), r(u) * math.sin(2 * math.pi * v)), [a, b], 60, 44, .03, lambda u, v: int(u * 5) % 2)
+        torus(.38, .042, g, (.14, 0, 0), (0, 0, 90)); [tube([(0, .02, 0), (.14, .37 * math.cos(t), .37 * math.sin(t))], .014, g, smooth=False) for t in (0, 2.1, 4.2)]
+    air = en(SKY, DSKY); tube([(-.46, -.80, .1), (-.10, -.76, .1), (.34, -.79, .1), (.74, -.76, .1), (.90, -.56, .1), (.76, -.38, .1), (.56, -.44, .1), (.58, -.58, .1)], .052, air, taper=[.25, .8, 1, 1, 1, 1, .8, .5]); tube([(-.44, -.50, .1), (-.16, -.47, .1), (.20, -.50, .1)], .042, air, taper=[.3, 1, .3])
+def p_thread():
+    w, c, g = S('wood', '#D59A5C', dark='#9A5E2C', along='y'), en('#22C7B4', '#109A92'), S('gold')
+    with put((-.32, -.08, -.10), (8, 0, 13)):
+        for y in (-.66, .66): lathe(soft([(0, -.11), (.52, -.11), (.57, 0), (.52, .11), (0, .11)], 2), w, (0, y, 0))
+        cyl(.36, 1.16, c); [torus(.385, .058, c, (0, -.50 + i * .1, 0), (2.2 * (1 if i % 2 else -1), 0, 0)) for i in range(11)]
+    with put((.40, .0, .44), (0, 0, -31)):                                         # the needle, its eye above
+        tube([(0, -1.02, 0), (0, -.62, 0), (0, .30, 0), (0, .70, 0)], .062, g, smooth=False, taper=[.06, .72, 1, 1.05]); tube([(.088 * math.cos(t), .85 + .185 * math.sin(t), 0) for t in np.linspace(0, 2 * math.pi, 25)[:-1]], .038, g, closed=True)
+    tube([(.05, .30, .30), (.20, .62, .44), (.46, .98, .44), (.78, 1.04, .30), (.86, .80, .36), (.84, .66, .62), (1.00, .40, .58), (.90, .10, .50), (1.02, -.18, .46), (.90, -.44, .44)], .036, c)
 def x_slim(): arrow(S('wood', '#C98B4C', dark='#8A5226', along='y'), S('gold'), S('vane', '#FFF1D6'), rot=(0, 0, -45), l=1.42, s=.74)      # long and slim: the arrow on the fox's back (start_fox.py)
 PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}; EXTRA = dict(slim=x_slim)
 VIEW = dict(slim=dict(span=2.9), worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stats=dict(eye=(-2.4, 1.9, 8.0)), tower=dict(eye=(-2.6, 1.7, 8.0), span=2.95, look=(0, .20, 0)), two=dict(eye=(0, 1.4, 8.6)), online=dict(eye=(0, .9, 8.6)), trophy=dict(eye=(0, 1.0, 8.6)), cup=dict(eye=(0, 1.6, 8.6)), hanger=dict(eye=(0, .6, 8.6)), dial=dict(look=(0, .10, 0)), party=dict(look=(.08, .06, 0)), open=dict(look=(0, .10, 0), span=2.55), chest=dict(look=(0, -.08, 0)), gift=dict(look=(0, .02, 0)), key=dict(span=2.4), unlock=dict(look=(0, .04, 0), span=2.45), lock=dict(look=(0, .06, 0)), day=dict(look=(0, .06, 0)), daily=dict(look=(0, .06, 0)), wave=dict(look=(-.04, .0, 0), span=2.4), clap=dict(look=(0, .04, 0), span=2.35), medal=dict(look=(0, .02, 0)), album=dict(span=2.35), clock=dict(look=(0, .04, 0), span=2.35), bomb=dict(look=(.02, .02, 0), span=2.35))

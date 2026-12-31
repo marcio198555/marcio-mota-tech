@@ -123,6 +123,9 @@ declare global {
 
 export type AdsMode = 'app' | 'demo' | 'off' | 'web' | 'portal'; // 2.1: web; portal: a game site with ads of its own (portal.ts)
 
+/** How long the phone hums for an arrow of each collection (ms; in the app the shell picks one of its own taps). */
+const FEELS: Record<string, number> = { leather: 16, wood: 11, glass: 5, stone: 20, chalk: 6, metal: 14, thread: 7, ink: 9, neon: 6, stars: 10 };
+
 export class Native {
   private adsOn = false;
   /** 5.0: a child plays (age.ts): no advertisement at all, and the help that others get for a video costs nothing. */
@@ -302,13 +305,14 @@ export class Native {
     });
   }
 
-  haptic(kind: 'tap' | 'bump' | 'win'): void {
+  /** `feel` (5.0): the collection under the finger; each has its own tap. */
+  haptic(kind: 'tap' | 'bump' | 'win', feel = ''): void {
     if (!this.hapticsOn) return;
     try {
       if (this.bridge) {
-        this.bridge.haptic(kind);
+        this.bridge.haptic(feel && kind === 'tap' ? 'feel:' + feel : kind);
       } else if (navigator.vibrate) {
-        navigator.vibrate(kind === 'tap' ? 8 : kind === 'bump' ? [18, 40, 28] : [14, 50, 14, 50, 30]);
+        navigator.vibrate(kind === 'tap' ? (FEELS[feel] ?? 8) : kind === 'bump' ? [18, 40, 28] : [14, 50, 14, 50, 30]);
       }
     } catch {
       /* no vibration: fine */

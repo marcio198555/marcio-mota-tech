@@ -70,7 +70,9 @@ const score = (stars: number, secs: number): string => `${'★'.repeat(Math.max(
 
 /** Small marks for the level tiles: padlock, mystery, bomb (drawn for this game). */
 /** 5.0: the same clay pictures as on the boards (play-draw.ts). */
-const KIND_ICON: Record<SpecialKind, string> = { lock: 'lock-0', fog: 'mystery', bomb: 'bomb' };
+const KIND_ICON: Partial<Record<SpecialKind, string>> = { lock: 'lock-0', fog: 'mystery', bomb: 'bomb' }; // (ice, ribbon, weathercock: no sign on the tiles yet)
+/** The marks on the tiles; the plain style has them in slate and gold, like its other signs. */
+const kindIcon = (k: SpecialKind): string => (document.documentElement.dataset.style === 'pure' ? `p/${({ lock: 'lock', fog: 'mystery', bomb: 'bomb' } as Partial<Record<SpecialKind, string>>)[k]}` : `m/${KIND_ICON[k]}`);
 
 
 /** Bar chart icon for the statistics button (same stroke style as icons.ts). */
@@ -424,7 +426,7 @@ export class Progress {
         this.kinds.set(n, k);
       }
       if (k.length && !b.querySelector('.tkind')) {
-        b.insertAdjacentHTML('beforeend', `<span class="tkind">${k.map((x) => `<img src="assets/pics/i/m/${KIND_ICON[x]}.webp" alt="" draggable="false">`).join('')}</span>`);
+        b.insertAdjacentHTML('beforeend', `<span class="tkind">${k.filter((x) => KIND_ICON[x]).map((x) => `<img src="assets/pics/i/${kindIcon(x)}.webp" alt="" draggable="false">`).join('')}</span>`);
       }
       if (cached) step(i + 1);
       else window.setTimeout(() => step(i + 1), 0);
