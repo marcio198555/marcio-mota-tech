@@ -35,6 +35,7 @@
   --g-well-in: inset 0 1.5px 3px rgba(var(--v-tint), 0.5), 0 1px 0 rgba(255, 255, 255, 0.08);
   --g-solid: linear-gradient(176deg, var(--v-surface2), var(--v-sheet) 34%, var(--v-sheet2));
   --g-picked: linear-gradient(180deg, #ffffff, #ebe9fb);
+  --g-veil: radial-gradient(90% 60% at 50% 46%, rgba(var(--v-tint), 0.5), rgba(var(--v-tint), 0.8));
 
   --g-honey: radial-gradient(120% 92% at 50% -14%, rgba(255, 253, 238, 0.98) 0%, rgba(255, 243, 190, 0.6) 36%, rgba(255, 228, 140, 0) 66%), linear-gradient(180deg, #ffd763 0%, #ffbc25 50%, #f89d0a 100%);
   --g-honey-edge: inset 0 1.5px 1px rgba(255, 255, 255, 0.9), inset 0 -8px 12px rgba(210, 98, 0, 0.4), inset 0 0 0 1px rgba(200, 112, 0, 0.22);
@@ -54,6 +55,7 @@ html[data-theme='light'] {
   --g-well-in: inset 0 1.5px 3px rgba(104, 67, 47, 0.16);
   --g-solid: linear-gradient(176deg, #ffffff, var(--v-sheet) 40%, var(--v-sheet2));
   --g-picked: linear-gradient(180deg, #ffffff, #fff8ec);
+  --g-veil: radial-gradient(90% 60% at 50% 46%, rgba(70, 40, 40, 0.34), rgba(60, 34, 40, 0.6));
 }
 html[data-style='pure'] {
   --v-tint: 0, 0, 0;
@@ -71,6 +73,7 @@ html[data-style='pure'] {
   --g-well-in: inset 0 0 0 1px rgba(232, 214, 168, 0.07);
   --g-solid: linear-gradient(180deg, #1a1f2c, #141824);
   --g-picked: linear-gradient(180deg, #fbf6e8, #e4dbc6);
+  --g-veil: radial-gradient(90% 60% at 50% 46%, rgba(var(--v-tint), 0.5), rgba(var(--v-tint), 0.8));
   --g-honey: linear-gradient(180deg, #f2dca2, #ddb768 56%, #cfa24a);
   --g-honey-edge: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(110, 78, 18, 0.3);
   --g-honey-cast: 0 8px 18px rgba(0, 0, 0, 0.36);
@@ -812,10 +815,7 @@ html[data-theme='light'] .cal-grid button.past {
 
 /* ================================================================ dialogs ================================================================ */
 .modal {
-  background: radial-gradient(90% 60% at 50% 46%, rgba(var(--v-tint), 0.5), rgba(var(--v-tint), 0.8));
-}
-html[data-theme='light']:not([data-style='pure']) .modal {
-  background: radial-gradient(90% 60% at 50% 46%, rgba(70, 40, 40, 0.34), rgba(60, 34, 40, 0.6));
+  background: var(--g-veil);
 }
 .sheet {
   width: min(100%, 392px);
@@ -2984,7 +2984,7 @@ html[data-style='pure'] .set-bar i {
   box-shadow: none;
 }
 .show {
-  background: rgba(var(--v-tint), 0.72);
+  background: var(--g-veil);
 }
 .show-card {
   border-radius: var(--r-page);
@@ -3026,7 +3026,7 @@ html[data-style='pure'] .set-bar i {
   box-shadow: var(--g-edge), 0 26px 64px rgba(var(--v-tint), 0.55);
 }
 .kt-stop {
-  background: rgba(var(--v-tint), 0.55);
+  background: var(--g-veil);
 }
 .kt-stop .kt-sheet {
   animation: z9-card 0.42s var(--spring) both;
@@ -3297,4 +3297,77 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 }
 .h5:not(.pure) .h5-tile.t-medal {
   --a: rgba(255, 206, 84, 0.8);
+}
+
+/* the pages of cards use the height of the phone: on a tall one the cards are taller, their props larger */
+@media (orientation: portrait) {
+  .fan-hub {
+    grid-auto-rows: clamp(100px, 14.4vh, 142px);
+  }
+  .fan-hub .fan-pic {
+    width: clamp(88px, 12.4vh, 118px);
+    height: clamp(88px, 12.4vh, 118px);
+  }
+  .lg-p-hub .lg-card {
+    min-height: clamp(100px, 14.4vh, 142px);
+  }
+  .lg-p-hub .lg-card > .cs {
+    width: clamp(84px, 12vh, 112px);
+    height: clamp(84px, 12vh, 112px);
+  }
+}
+
+/* the ways to duel: each card in the light of what stands on it, all pictures of one size */
+.du-hub:not(.pure) .du-card:not(.first) {
+  --a: rgba(255, 255, 255, 0.3);
+  background: radial-gradient(150px 120px at 62px 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
+}
+[dir='rtl'] .du-hub:not(.pure) .du-card:not(.first) {
+  background: radial-gradient(150px 120px at calc(100% - 62px) 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
+}
+.du-hub:not(.pure) .du-card.pair:not(.first) {
+  --a: rgba(255, 128, 96, 0.6);
+}
+.du-hub:not(.pure) .du-card.far:not(.first) {
+  --a: rgba(70, 200, 230, 0.58);
+}
+.du-hub:not(.pure) .du-card.cup:not(.first) {
+  --a: rgba(255, 196, 70, 0.62);
+}
+.du-hub:not(.pure) .du-card.guest:not(.first) {
+  --a: rgba(255, 96, 116, 0.6);
+}
+.du-pict img {
+  width: 88px;
+  height: 88px;
+  filter: drop-shadow(0 8px 8px rgba(var(--v-tint), 0.4));
+}
+.du-pict > .du-art {
+  transform: scale(1.3);
+}
+.du-pict > .du-art img {
+  filter: none;
+}
+@media (orientation: portrait) {
+  .du-hub .du-card,
+  .du-hub .du-card.first {
+    min-height: clamp(98px, 13.6vh, 134px);
+  }
+}
+
+/* the curtain between the pages of the races: the land out of focus, as between all other pages */
+.kt-veil,
+.kt-load {
+  background: url(assets/ui/grain.png) 0 0 / 96px, var(--land-light, none) center / 100% 100% no-repeat, linear-gradient(180deg, var(--v-bg1), var(--v-bg0));
+}
+.kt-loadcard {
+  padding-inline: 28px;
+  background: linear-gradient(180deg, rgba(10, 8, 32, 0), rgba(10, 8, 32, 0.62) 40%, rgba(10, 8, 32, 0.9));
+}
+.kt-loadcard small {
+  color: #ffe08a;
+  font-size: var(--t-row);
+}
+.kt-loadcard em {
+  color: #e6e4f6;
 }

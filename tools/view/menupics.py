@@ -1,0 +1,70 @@
+"""The pictures of the menus that are taken out of the game itself, so that they always show the game as it is:
+python3 menupics.py OUTDIR [parts=race,isle,raft,seek,little] [dist=…]   → OUTDIR/<name>-<n>.png (some to choose from) and OUTDIR/_<name>.jpg
+python3 menupics.py put OUTDIR race=2 isle=0 …                           → the chosen ones into game/assets (sizes and names in PUT)
+Run it again whenever toys, cars or lands look different."""
+import sys, io, json, os, threading, http.server, functools, pathlib, traceback, time
+from PIL import Image, ImageDraw, ImageFilter
+R = pathlib.Path(__file__).resolve().parents[2]; AS = R / 'game/assets'
+PUT = dict(race=('pics/k/home.webp', (1080, 480), 84), isle=('ui/isle.webp', (690, 600), 82), night=('ui/isle-night.webp', (690, 600), 82), raft=('ui/game-raft.webp', (960, 460), 82), seek=('ui/game-seek.webp', (960, 460), 82), little=('ui/game-little.webp', (960, 460), 82))
+if sys.argv[1] == 'put':
+    D = pathlib.Path(sys.argv[2])
+    for a in sys.argv[3:]:
+        n, k = a.split('='); f, (w, h), q = PUT[n]; i = Image.open(D / f'{n}-{k}.png').convert('RGB'); s = max(w / i.width, h / i.height); i = i.resize((round(i.width * s), round(i.height * s)), Image.LANCZOS); x, y = (i.width - w) // 2, (i.height - h) // 2
+        i.crop((x, y, x + w, y + h)).filter(ImageFilter.UnsharpMask(.7, 40, 1)).save(AS / f, quality=q, method=6); print(f, (AS / f).stat().st_size)
+    sys.exit()
+from playwright.sync_api import sync_playwright
+OUT = pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True); K = dict(a.split('=', 1) for a in sys.argv[2:] if '=' in a); DIST = K.get('dist', str(R / 'game/dist'))
+class S(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def copyfile(self, s, o):
+        try: super().copyfile(s, o)
+        except (BrokenPipeError, ConnectionResetError): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=DIST)); threading.Thread(target=srv.serve_forever, daemon=True).start(); BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+GL = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']
+def sheet(name, I):
+    if not I: return
+    w = 640; h = round(I[0].height * w / I[0].width); n = 3; Z = Image.new('RGB', (n * (w + 6), -(-len(I) // n) * (h + 6)), '#777')
+    for k, i in enumerate(I): i.save(OUT / f'{name}-{k}.png'); j = i.resize((w, h), Image.LANCZOS); ImageDraw.Draw(j).text((8, 6), f'{name} {k}', fill='#fff', stroke_width=2, stroke_fill='#000'); Z.paste(j, (k % n * (w + 6), k // n * (h + 6)))
+    Z.save(OUT / f'_{name}.jpg', quality=88); print(name, len(I), flush=True)
+def page(b, w, h, dsf, url, save=None):
+    c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dsf, has_touch=True, locale='en'); p = c.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e)[:400]))
+    if save: p.add_init_script("localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(save)))
+    p.goto(BASE + url); return p
+def snap(p, ms=350): p.wait_for_timeout(ms); return Image.open(io.BytesIO(p.screenshot(timeout=240000))).convert('RGB')
+
+# the wedge: the fox in front, the others left and right behind him; the camera low before them, looking back at them
+WEDGE = """([s0, C]) => { const R = window.__race, o = window.__course.o, road = window.__course.land.road, W = [[0, 0], [-2.0, -2.1], [-2.3, 2.1], [-4.3, -.4], [-5.0, -3.4], [-5.2, 3.3], [-7.0, 1.5], [-7.6, -2.0]];
+  R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], v: 11, psi: (i % 2 ? 1 : -1) * .05 * (i > 0), air: false, h: 0, vh: 0 })); R.cast.look('race'); R.ff(.12);
+  R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], h: 0 })); const e = [0, 0, 0], l = [0, 0, 0], [ahead, side, high, back, aim, focal] = C; road.place(s0 + ahead, side, high, e); road.place(s0 - back, 0, aim, l); o.eye = e; o.look = l; o.focal = focal; R.ff(0); }"""
+def race(b):
+    I = []
+    for course, spots in (('beach', (8, 60)), ('mill', (30,))):
+        p = page(b, 720, 320, 1.5, f'?ads=off&course={course}&race=1&me=0&toys=fox,panda,lion,rabbit,frog,penguin,teddy,koala&cars=formula,kart,gt,retro,buggy,duck,monster,shark'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=240000); p.evaluate("() => window.__race.ff(4.2)")
+        for s in spots:
+            for cam in ((5.4, -1.1, .95, 3.0, 1.15, 1.0), (4.6, 1.5, .75, 3.4, 1.25, .92)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [s, list(cam), WEDGE]); I.append(snap(p, 500))
+        print(course, p.errs[:2], flush=True); p.context.close()
+    sheet('race', I)
+SV = {'v': 1, 'level': 60, 'wins': 59, 'born': 40, 'pics': {str(i): 3 for i in range(1, 30)}, 'settings': {'style': 'family', 'view': '2d', 'theme': 'light', 'clock': False}, 'seen': {'offer3d': True, 'isle': True}, 'isle': {'told': 3}}
+CLEAN = ".is-ui, .is-page > *:not(canvas):not(.is-view), .is-hud, .is-tip, .is-bar { opacity: 0 !important }"
+def island(p):
+    p.wait_for_function('() => window.__g', timeout=60000); p.evaluate("() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }"); p.evaluate("async () => { const h = Object.keys(await (await fetch('assets/toys/toys.json')).json()); __g.store.data.isle.here = h.slice(0, 40); __g.openScreen('isle'); }"); p.wait_for_function("() => __g.isle.life && document.querySelector('.is-page.on')", timeout=240000)
+    p.evaluate("() => { const I = __g.isle; window.ff = (secs, dt = 1 / 30) => { const s = I.show.stage, d = s.draw; s.draw = () => {}; for (let i = 0; i < Math.round(secs / dt); i++) I.show.step(dt); s.draw = d; I.show.step(.0001); I.show.stop(); }; I.show.stop(); }")
+def isle(b):
+    p = page(b, 460, 400, 1.5, '?debug&ads=off', SV); island(p); p.add_style_tag(content=CLEAN)
+    for name, hour, dark in (('isle', 'day', 0), ('night', 'night', 1)): p.evaluate("([h, d]) => { __g.isle.hour = h; __g.isle.dark = d; ff(3); }", [hour, dark]); sheet(name, [snap(p, 500)])
+    print(p.errs[:2]); p.context.close()
+def game(kind, secs):
+    def f(b):
+        p = page(b, 640, 307, 1.5, '?debug&ads=off', SV); island(p); p.evaluate(f"async () => {{ __g.isle.hour = 'day'; __g.isle.dark = 0; ff(1); __g.isle.show.play(); await __g.isle.play('{kind}'); }}"); p.wait_for_timeout(2500); p.add_style_tag(content=CLEAN); I = []
+        for s in secs: p.evaluate("(s) => { __g.isle.show.stop(); ff(s); }", s); I.append(snap(p, 400))
+        print(kind, p.errs[:2]); p.context.close(); sheet(kind, I)
+    return f
+P = dict(race=race, isle=isle, raft=game('raft', (1.2, 2, 3)), seek=game('seek', (1.2, 2, 3)), little=game('little', (1.2, 2, 3)))
+with sync_playwright() as pw:
+    b = pw.chromium.launch(args=GL)
+    for k in K.get('parts', ','.join(P)).split(','):
+        t = time.time()
+        try: P[k](b)
+        except Exception: traceback.print_exc()
+        print(k, round(time.time() - t), 's', flush=True)
+    b.close()

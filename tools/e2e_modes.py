@@ -44,7 +44,7 @@ def set_hard(pg, h):
     pg.tap('#a-tune')
     pg.wait_for_selector('.mode-page.two.panel', timeout=10000)
     pg.wait_for_timeout(250)
-    pg.tap(f'.mode-hard [data-v="{h}"]')
+    pg.tap(f'.mode-page .df [data-df="{h}"]')
     pg.wait_for_timeout(150)
     pg.tap('.mode-page.two .mode-go')
     pg.wait_for_timeout(700)

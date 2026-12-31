@@ -1,8 +1,11 @@
-"""Every screen of the game that is not a 3D scene, for the art direction of the menus: python3 screens.py OUTDIR [parts=home,menus,…] [w=412 h=860] [lang=fr-CH] [theme=dark] [style=family] [view=2d] [dsf=1.5] [tag=x] [cols=8] [keep=1]
-One picture per screen (OUTDIR/<tag>-<part>-NN-name.jpg; keep=0: only the sheets stay) and one contact sheet per part (OUTDIR/_<tag>-<part>.jpg)."""
+"""Every screen of the game that is not a 3D scene, for the art direction of the menus: python3 screens.py OUTDIR [parts=home,menus,…] [w=412 h=860] [lang=fr-CH] [theme=dark] [style=family] [view=2d] [dsf=1.5] [tag=x] [cols=8] [keep=1] [check=1]
+One picture per screen (OUTDIR/<tag>-<part>-NN-name.jpg; keep=0: only the sheets stay) and one contact sheet per part (OUTDIR/_<tag>-<part>.jpg).
+check=1: also what lookover.py finds (pale or cut words, targets too small for a finger) → OUTDIR/<tag>-<part>.txt"""
 import sys, os, io, json, threading, http.server, functools, pathlib, traceback, time
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lookover import look
 
 OUT = pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 K = dict(a.split('=', 1) for a in sys.argv[2:] if '=' in a)
@@ -32,7 +35,7 @@ except OSError: F = ImageFont.load_default()
 
 class G:
     def __init__(s, part, save=None, fresh=False, **settings):
-        s.part = part; s.names = []; s.errs = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
+        s.part = part; s.names = []; s.errs = []; s.bad = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
         s.c = s.br.new_context(viewport={'width': W, 'height': H}, device_scale_factor=DSF, has_touch=True, is_mobile=True, locale=LANG, timezone_id='Europe/Zurich'); s.p = p = s.c.new_page()
         p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
         if not fresh:
@@ -47,8 +50,10 @@ class G:
             if js: s.ev(js)
             s.wait(ms); f = f'{TAG}-{s.part}-{len(s.names) + 1:02d}-{name}'
             Image.open(io.BytesIO(s.p.screenshot(timeout=120000))).convert('RGB').save(OUT / f'{f}.jpg', quality=88); s.names.append(f)
+            if K.get('check') == '1': s.bad += [f'{name}: {b}' for b in dict.fromkeys(look(s.p, DSF))]
         except Exception as e: print('  !!', s.part, name, str(e).split('\n')[0][:200], flush=True)
     def end(s):
+        if K.get('check') == '1': (OUT / f'{TAG}-{s.part}.txt').write_text('\n'.join(s.bad) + '\n'); print(TAG, s.part, len(s.bad), 'remarks', flush=True)
         s.br.close(); s.pw.stop(); sheet(f'{TAG}-{s.part}', s.names); print(TAG, s.part, len(s.names), 'pictures', ('ERRORS ' + str(s.errs[:4])) if s.errs else '', flush=True)
 
 

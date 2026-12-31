@@ -446,20 +446,20 @@ for (w, h, lang, style) in ((390, 844, 'fr', 'family'), (390, 844, 'fr', 'pure')
     check(f'{tag}: everything ends inside the screen', r['last'][3] <= h + 1, (r['last'], r['fit']))
     # the page opened from the row
     g.page.tap('#a-tune'); g.wait(500)
-    q = g.js("""() => { const p = document.querySelector('.mode-page.two.panel'); if (!p) return null; const go = p.querySelector('.mode-go').getBoundingClientRect(); const hd = [...p.querySelectorAll('.mode-hard button')]; return { more: p.scrollHeight - p.clientHeight, goBottom: Math.round(go.bottom), goText: p.querySelector('.mode-go').textContent, hard: hd.map((b) => b.textContent), cut: hd.some((b) => b.scrollWidth > b.clientWidth + 1), on: p.querySelector('.mode-hard .on')?.dataset.v }; }""")
+    q = g.js("""() => { const p = document.querySelector('.mode-page.two.panel'); if (!p) return null; const go = p.querySelector('.mode-go').getBoundingClientRect(); const hd = [...p.querySelectorAll('.df [data-df]')]; return { more: p.scrollHeight - p.clientHeight, goBottom: Math.round(go.bottom), goText: p.querySelector('.mode-go').textContent, hard: hd.map((b) => b.textContent), cut: hd.some((b) => b.scrollWidth > b.clientWidth + 1), on: p.querySelector('.mode-hard .on')?.dataset.v }; }""")
     check(f'{tag}: the page opens with the difficulty', bool(q) and len(q['hard']) == 4 and q['on'] == '1', q)
     if q:
         check(f'{tag}: the page fits, button in sight', q['more'] <= 1 and q['goBottom'] <= h, q)
         check(f'{tag}: no word of the difficulty is cut', not q['cut'], q['hard'])
     other = 'pure' if style == 'family' else 'family'
     g.page.tap(f'.mode-page.two .mode-card.{other}'); g.wait(150)
-    g.page.tap('.mode-hard [data-v="3"]'); g.wait(150)
+    g.page.tap('.mode-page .df [data-df="3"]'); g.wait(150)
     g.page.tap('.mode-go'); g.wait(800)
     st = g.js("() => ({ style: window.__g.store.data.settings.style, hard: window.__g.store.data.settings.hard, view: window.__g.store.data.settings.view, cur: window.__g.ui.current, page: !!document.querySelector('.mode-page'), egg: !!document.querySelector('.box-page') })")
     check(f'{tag}: OK keeps the choice and returns home', st == {'style': other, 'hard': 3, 'view': '2d', 'cur': 'home', 'page': False, 'egg': False}, st)
     # back closes it without a change
     g.page.tap('#a-tune'); g.wait(400)
-    g.page.tap('.mode-hard [data-v="0"]'); g.wait(100)
+    g.page.tap('.mode-page .df [data-df="0"]'); g.wait(100)
     g.js("() => window.__g.back()"); g.wait(400)
     st = g.js("() => ({ hard: window.__g.store.data.settings.hard, page: !!document.querySelector('.mode-page') })")
     check(f'{tag}: « back » closes the page and changes nothing', st == {'hard': 3, 'page': False}, st)
