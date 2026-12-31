@@ -1,0 +1,129 @@
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+  cleared: 3
+  beside the road: 33 toys
+  egg in snow: at (-48, 0.86, 20), 0 plants gone
+  egg in snow: at (-28, 3.98, 22.5), 0 plants gone
+  fan_snowman.0: 121072 -> 758 triangles, 553 vertices
+  fan_teddy.0: 107576 -> 758 triangles, 513 vertices
+  fan_panda.0: 98020 -> 760 triangles, 501 vertices
+  fan_rabbit.0: 88092 -> 759 triangles, 479 vertices
+  fan_koala.0: 115148 -> 760 triangles, 481 vertices
+  fan_penguin.0: 118320 -> 759 triangles, 509 vertices
+  fan_santa.0: 190212 -> 759 triangles, 583 vertices
+  fan_owl.0: 86548 -> 757 triangles, 514 vertices
+  pennant0.0: 364 -> 340 triangles, 228 vertices
+  pennant1.0: 364 -> 340 triangles, 228 vertices
+  flag0.0: 472 -> 472 triangles, 354 vertices
+  flag1.0: 472 -> 472 triangles, 354 vertices
+  flag2.0: 472 -> 472 triangles, 354 vertices
+  flag3.0: 472 -> 472 triangles, 354 vertices
+  pine.0: 37572 -> 3399 triangles, 1855 vertices
+  bush.0: 16032 -> 620 triangles, 312 vertices
+  rock.0: 17132 -> 460 triangles, 232 vertices
+  rock2.0: 18664 -> 460 triangles, 232 vertices
+  ice.0: 29720 -> 619 triangles, 405 vertices
+  stake.0: 104 -> 104 triangles, 86 vertices
+  lamp.0: 24044 -> 1100 triangles, 626 vertices
+  balloon0.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon1.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon2.0: 2280 -> 1888 triangles, 1410 vertices
+  cabin0.0: 456 -> 414 triangles, 326 vertices
+  cabin1.0: 456 -> 414 triangles, 326 vertices
+  cabin2.0: 456 -> 414 triangles, 326 vertices
+  skate_penguin.0: 118320 -> 899 triangles, 595 vertices
+  skate_rabbit.0: 88092 -> 899 triangles, 562 vertices
+  skate_teddy.0: 107576 -> 898 triangles, 599 vertices
+snow: 448 long, ground 377 x 345, 1003 copies, 251 single things, 1459081 points, 2441682 triangles, 12 s
+  light on all points 39 s
+  snow-ground.webp: 2048 x 1872, 664 KB
+  snow-mask.webp: 1024 x 936, 157 KB
+  ground 2048 x 1872: 26 s
+  snow-road.webp: 4096 x 128, 23 KB
+  road 4096 x 64: 7 s
+  ground: 116171 points, 214042 triangles in 132 tiles
+  single things: 406609 points, 521212 triangles (111724 from afar) in 46 tiles
+  balloon0.1: 2280 -> 900 triangles, 748 vertices
+  balloon0.2: 2280 -> 259 triangles, 266 vertices
+  balloon1.1: 2280 -> 900 triangles, 748 vertices
+  balloon1.2: 2280 -> 259 triangles, 266 vertices
+  balloon2.1: 2280 -> 900 triangles, 748 vertices
+  balloon2.2: 2280 -> 259 triangles, 266 vertices
+  bush.1: 16032 -> 210 triangles, 107 vertices
+  bush.2: 16032 -> 70 triangles, 37 vertices
+  cabin0.1: 456 -> 320 triangles, 251 vertices
+  cabin0.2: 456 -> 110 triangles, 140 vertices
+  cabin1.1: 456 -> 320 triangles, 251 vertices
+  cabin1.2: 456 -> 110 triangles, 140 vertices
+  cabin2.1: 456 -> 320 triangles, 251 vertices
+  cabin2.2: 456 -> 110 triangles, 140 vertices
+  fan_koala.1: 115148 -> 439 triangles, 293 vertices
+  fan_koala.2: 115148 -> 250 triangles, 170 vertices
+  fan_owl.1: 86548 -> 439 triangles, 309 vertices
+  fan_owl.2: 86548 -> 244 triangles, 173 vertices
+  fan_panda.1: 98020 -> 438 triangles, 309 vertices
+  fan_panda.2: 98020 -> 250 triangles, 177 vertices
+  fan_penguin.1: 118320 -> 437 triangles, 305 vertices
+  fan_penguin.2: 118320 -> 249 triangles, 184 vertices
+  fan_rabbit.1: 88092 -> 439 triangles, 290 vertices
+  fan_rabbit.2: 88092 -> 250 triangles, 165 vertices
+  fan_santa.1: 190212 -> 439 triangles, 344 vertices
+  fan_santa.2: 190212 -> 249 triangles, 208 vertices
+  fan_snowman.1: 121072 -> 438 triangles, 331 vertices
+  fan_snowman.2: 121072 -> 248 triangles, 189 vertices
+  fan_teddy.1: 107576 -> 439 triangles, 307 vertices
+  fan_teddy.2: 107576 -> 250 triangles, 187 vertices
+  ice.1: 29720 -> 219 triangles, 165 vertices
+  ice.2: 29720 -> 80 triangles, 70 vertices
+  lamp.1: 24044 -> 380 triangles, 225 vertices
+  lamp.2: 24044 -> 130 triangles, 87 vertices
+  pine.1: 37572 -> 680 triangles, 400 vertices
+  pine.2: 37572 -> 210 triangles, 133 vertices
+  rock.1: 17132 -> 160 triangles, 82 vertices
+  rock.2: 17132 -> 60 triangles, 32 vertices
+  rock2.1: 18664 -> 160 triangles, 82 vertices
+  rock2.2: 18664 -> 60 triangles, 32 vertices
+  skate_penguin.1: 118320 -> 437 triangles, 305 vertices
+  skate_penguin.2: 118320 -> 249 triangles, 184 vertices
+  skate_rabbit.1: 88092 -> 439 triangles, 290 vertices
+  skate_rabbit.2: 88092 -> 250 triangles, 165 vertices
+  skate_teddy.1: 107576 -> 439 triangles, 307 vertices
+  skate_teddy.2: 107576 -> 250 triangles, 187 vertices
+  stake.1: 104 -> 60 triangles, 45 vertices
+  stake.2: 104 -> 16 triangles, 16 vertices
+  1003 copies of 30 things
+snow: 6040 KB + pictures 845 KB, 125 s in all
+  cleared: 3
+  beside the road: 33 toys
+  egg in snow: at (-48, 0.86, 20), 0 plants gone
+  egg in snow: at (-28, 3.98, 22.5), 0 plants gone
+snow: 251 single things, 28 hang
+   logs          +0.37 … +0.03   at (-20.4, 28.2) size 1.00
+   tyres         +0.25 … +0.01   at (-40.5, -17.2) size 0.95
+   tyres         +0.22 … -0.00   at (-27.5, -30.2) size 0.95
+   tyres         +0.22 … -0.00   at (9.2, 8.8) size 0.95
+   tyres         +0.20 … -0.02   at (-56.9, 51.0) size 0.95
+   tyres         +0.19 … -0.11   at (-54.1, 52.2) size 0.95
+   tyres         +0.18 … -0.09   at (-24.5, -5.1) size 0.95
+   gantry        +0.17 … -0.36   at (-14.0, 48.2) size 1.00
+   tyres         +0.17 … -0.00   at (-65.8, 34.8) size 0.95
+   tyres         +0.16 … -0.06   at (-26.4, -37.6) size 0.95
+   tyres         +0.16 … -0.10   at (7.2, 5.7) size 0.95
+   tyres         +0.15 … -0.07   at (-59.6, 48.8) size 0.95
+   tyres         +0.14 … -0.06   at (60.1, -37.4) size 0.95
+   chalet        +0.13 … -0.84   at (6.0, 36.0) size 2.70
+   tyres         +0.13 … -0.04   at (-53.2, 36.0) size 0.95
+   chalet        +0.13 … -0.81   at (28.0, 59.0) size 2.60
+   chalet        +0.13 … -0.81   at (-34.0, 37.0) size 2.60
+   tyres         +0.13 … -0.06   at (-14.8, -25.2) size 0.95
+   tyres         +0.13 … -0.00   at (58.3, 32.8) size 0.95
+   tyres         +0.13 … -0.07   at (59.9, -27.3) size 0.95
+   chalet        +0.12 … -0.77   at (63.0, 44.0) size 2.50
+   chalet        +0.12 … -0.77   at (-12.0, 38.0) size 2.50
+   chalet        +0.12 … -0.77   at (-46.0, 58.5) size 2.50
+   chalet        +0.12 … -0.77   at (10.0, 61.5) size 2.50
+   igloo         +0.12 … -0.05   at (-73.0, 21.0) size 1.70
+   tyres         +0.12 … -0.09   at (-24.3, -40.9) size 0.95
+   tyres         +0.12 … -0.05   at (48.9, -15.5) size 0.95
+   tyres         +0.12 … -0.12   at (60.4, 26.0) size 0.95
+   copies: {'fan_snowman': (8, 'worst +0.90 at (-3, 41)'), 'fan_teddy': (8, 'worst +0.90 at (-2, 41)'), 'fan_panda': (5, 'worst +0.90 at (-4, 41)'), 'fan_rabbit': (6, 'worst +0.90 at (-20, 40)'), 'fan_koala': (5, 'worst +0.90 at (-12, 56)'), 'fan_penguin': (5, 'worst +0.90 at (-11, 56)'), 'fan_santa': (6, 'worst +0.90 at (-0, 41)'), 'fan_owl': (6, 'worst +0.91 at (-8, 56)'), 'pine': (6, 'worst +0.40 at (-79, -49)'), 'bush': (18, 'worst +0.67 at (-60, -63)'), 'rock': (6, 'worst +1.29 at (85, -13)'), 'rock2': (10, 'worst +2.64 at (82, -72)'), 'ice': (1, 'worst +0.13 at (-79, 22)')}

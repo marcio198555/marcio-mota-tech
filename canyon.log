@@ -1,0 +1,138 @@
+  cleared: 27
+  beside the road: 38 toys
+  egg in canyon: at (10, 8.35, 38), 0 plants gone
+  egg in canyon: at (-17.5, 1.44, -8.5), 0 plants gone
+  fan_turtle.0: 136036 -> 758 triangles, 574 vertices
+  fan_crab.0: 119148 -> 758 triangles, 503 vertices
+  fan_teddy.0: 107576 -> 758 triangles, 515 vertices
+  fan_heart.0: 73116 -> 755 triangles, 460 vertices
+  fan_dogface.0: 110732 -> 757 triangles, 486 vertices
+  fan_cactus.0: 97256 -> 760 triangles, 498 vertices
+  fan_owl.0: 86548 -> 756 triangles, 514 vertices
+  fan_koala.0: 115148 -> 760 triangles, 482 vertices
+  pennant0.0: 364 -> 340 triangles, 228 vertices
+  pennant1.0: 364 -> 340 triangles, 228 vertices
+  flag0.0: 472 -> 472 triangles, 354 vertices
+  flag1.0: 472 -> 472 triangles, 354 vertices
+  flag2.0: 472 -> 472 triangles, 354 vertices
+  flag3.0: 472 -> 472 triangles, 354 vertices
+  fan.0: 1132 -> 898 triangles, 489 vertices
+  saguaro1.0: 22972 -> 900 triangles, 465 vertices
+  saguaro0.0: 20616 -> 900 triangles, 472 vertices
+  pear.0: 25512 -> 620 triangles, 332 vertices
+  sage.0: 27296 -> 516 triangles, 257 vertices
+  sage2.0: 27296 -> 516 triangles, 257 vertices
+  crock0.0: 18224 -> 460 triangles, 232 vertices
+  crock1.0: 18196 -> 460 triangles, 232 vertices
+  tumble.0: 756 -> 756 triangles, 378 vertices
+  reeds.0: 16360 -> 416 triangles, 233 vertices
+  palm.0: 67788 -> 1899 triangles, 1113 vertices
+  tuft.0: 15808 -> 72 triangles, 50 vertices
+  poppy.0: 20288 -> 280 triangles, 158 vertices
+  balloon0.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon1.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon2.0: 2280 -> 1888 triangles, 1410 vertices
+  gull.0: 348 -> 150 triangles, 138 vertices
+  loco.0: 3211 -> 2916 triangles, 2651 vertices
+  wagon0.0: 1120 -> 1066 triangles, 830 vertices
+  wagon1.0: 2412 -> 2109 triangles, 1566 vertices
+  wagon2.0: 1120 -> 1066 triangles, 830 vertices
+  wagon3.0: 1568 -> 1410 triangles, 1066 vertices
+  roller.0: 756 -> 756 triangles, 378 vertices
+canyon: 556 long, ground 393 x 333, 1707 copies, 112 single things, 769256 points, 1311102 triangles, 10 s
+  light on all points 16 s
+  canyon-ground.webp: 2048 x 1736, 645 KB
+  canyon-mask.webp: 1024 x 868, 167 KB
+  ground 2048 x 1736: 20 s
+  canyon-road.webp: 4096 x 128, 27 KB
+  road 4096 x 64: 5 s
+  ground: 115270 points, 211783 triangles in 143 tiles
+  single things: 264758 points, 396106 triangles (79796 from afar) in 44 tiles
+  balloon0.1: 2280 -> 900 triangles, 748 vertices
+  balloon0.2: 2280 -> 259 triangles, 266 vertices
+  balloon1.1: 2280 -> 900 triangles, 748 vertices
+  balloon1.2: 2280 -> 259 triangles, 266 vertices
+  balloon2.1: 2280 -> 900 triangles, 748 vertices
+  balloon2.2: 2280 -> 259 triangles, 266 vertices
+  crock0.1: 18224 -> 160 triangles, 82 vertices
+  crock0.2: 18224 -> 60 triangles, 32 vertices
+  crock1.1: 18196 -> 160 triangles, 82 vertices
+  crock1.2: 18196 -> 60 triangles, 32 vertices
+  fan.1: 1132 -> 358 triangles, 220 vertices
+  fan.2: 1132 -> 120 triangles, 100 vertices
+  fan_cactus.1: 97256 -> 439 triangles, 299 vertices
+  fan_cactus.2: 97256 -> 248 triangles, 168 vertices
+  fan_crab.1: 119148 -> 440 triangles, 307 vertices
+  fan_crab.2: 119148 -> 243 triangles, 181 vertices
+  fan_dogface.1: 110732 -> 439 triangles, 289 vertices
+  fan_dogface.2: 110732 -> 247 triangles, 166 vertices
+  fan_heart.1: 73116 -> 440 triangles, 277 vertices
+  fan_heart.2: 73116 -> 250 triangles, 159 vertices
+  fan_koala.1: 115148 -> 440 triangles, 291 vertices
+  fan_koala.2: 115148 -> 249 triangles, 171 vertices
+  fan_owl.1: 86548 -> 440 triangles, 314 vertices
+  fan_owl.2: 86548 -> 248 triangles, 173 vertices
+  fan_teddy.1: 107576 -> 439 triangles, 304 vertices
+  fan_teddy.2: 107576 -> 249 triangles, 184 vertices
+  fan_turtle.1: 136036 -> 439 triangles, 348 vertices
+  fan_turtle.2: 136036 -> 248 triangles, 201 vertices
+  gull.1: 348 -> 64 triangles, 42 vertices
+  loco.1: 3211 -> 1091 triangles, 1156 vertices
+  loco.2: 3211 -> 362 triangles, 437 vertices
+  palm.1: 67788 -> 620 triangles, 390 vertices
+  palm.2: 67788 -> 190 triangles, 137 vertices
+  pear.1: 25512 -> 208 triangles, 118 vertices
+  pear.2: 25512 -> 69 triangles, 41 vertices
+  poppy.1: 20288 -> 98 triangles, 59 vertices
+  poppy.2: 20288 -> 35 triangles, 25 vertices
+  reeds.1: 16360 -> 138 triangles, 89 vertices
+  reeds.2: 16360 -> 44 triangles, 40 vertices
+  roller.1: 756 -> 336 triangles, 180 vertices
+  sage.1: 27296 -> 180 triangles, 91 vertices
+  sage.2: 27296 -> 60 triangles, 32 vertices
+  sage2.1: 27296 -> 180 triangles, 91 vertices
+  sage2.2: 27296 -> 60 triangles, 32 vertices
+  saguaro0.1: 20616 -> 299 triangles, 164 vertices
+  saguaro0.2: 20616 -> 90 triangles, 47 vertices
+  saguaro1.1: 22972 -> 300 triangles, 159 vertices
+  saguaro1.2: 22972 -> 88 triangles, 45 vertices
+  tuft.1: 15808 -> 28 triangles, 28 vertices
+  tumble.1: 756 -> 560 triangles, 280 vertices
+  wagon0.1: 1120 -> 688 triangles, 586 vertices
+  wagon0.2: 1120 -> 236 triangles, 251 vertices
+  wagon1.1: 2412 -> 700 triangles, 669 vertices
+  wagon1.2: 2412 -> 239 triangles, 297 vertices
+  wagon2.1: 1120 -> 688 triangles, 586 vertices
+  wagon2.2: 1120 -> 236 triangles, 251 vertices
+  wagon3.1: 1568 -> 695 triangles, 627 vertices
+  wagon3.2: 1568 -> 240 triangles, 290 vertices
+  1707 copies of 37 things
+canyon: 4888 KB + pictures 839 KB, 86 s in all
+  cleared: 27
+  beside the road: 38 toys
+  egg in canyon: at (10, 8.35, 38), 0 plants gone
+  egg in canyon: at (-17.5, 1.44, -8.5), 0 plants gone
+canyon: 112 single things, 22 hang
+   tyres         +2.79 … -0.44   at (50.1, 23.5) size 0.95
+   house         +1.26 … -0.05   at (30.4, 33.4) size 1.00
+   brace         +1.09 … +0.98   at (8.0, -45.8) size 1.00
+   brace         +1.09 … +0.98   at (14.5, -45.5) size 1.00
+   brace         +1.09 … +0.98   at (4.8, -45.9) size 1.00
+   brace         +1.09 … +0.98   at (11.3, -45.7) size 1.00
+   house         +1.06 … -0.03   at (24.8, 34.8) size 1.00
+   tyres         +0.17 … -0.11   at (-65.9, 33.9) size 0.95
+   gantry        +0.17 … -0.34   at (-19.0, 46.1) size 1.00
+   tyres         +0.16 … -0.10   at (-52.6, -6.9) size 0.95
+   tyres         +0.16 … -0.15   at (58.8, 32.1) size 0.95
+   house         +0.15 … -0.03   at (20.3, 53.4) size 1.00
+   tyres         +0.15 … -0.40   at (-57.6, -10.4) size 0.95
+   tyres         +0.14 … -0.11   at (-62.6, 44.5) size 0.95
+   tyres         +0.14 … -0.04   at (63.2, 24.1) size 0.95
+   tyres         +0.14 … -0.18   at (-65.5, 37.5) size 0.95
+   tyres         +0.14 … -0.07   at (-49.7, -6.1) size 0.95
+   tyres         +0.13 … -0.01   at (50.3, 12.6) size 0.95
+   tyres         +0.13 … -0.05   at (-64.7, 41.2) size 0.95
+   house         +0.12 … -0.03   at (6.5, 54.8) size 1.00
+   tyres         +0.12 … -0.13   at (-64.5, 27.0) size 0.95
+   tyres         +0.12 … -0.03   at (51.3, 16.4) size 0.95
+   copies: {'fan_turtle': (5, 'worst +0.90 at (-9, 39)'), 'fan_crab': (6, 'worst +0.91 at (-9, 39)'), 'fan_teddy': (5, 'worst +0.90 at (-10, 39)'), 'fan_heart': (4, 'worst +0.90 at (-26, 38)'), 'fan_dogface': (3, 'worst +0.90 at (-6, 39)'), 'fan_cactus': (3, 'worst +0.89 at (-28, 38)'), 'fan_owl': (4, 'worst +0.91 at (-6, 39)'), 'fan_koala': (2, 'worst +0.90 at (-7, 39)'), 'pear': (1, 'worst +1.45 at (-67, -58)'), 'sage': (3, 'worst +0.38 at (88, -65)'), 'sage2': (1, 'worst +2.81 at (-73, 9)'), 'crock0': (12, 'worst +5.43 at (84, -15)'), 'crock1': (13, 'worst +4.21 at (55, -65)'), 'reeds': (14, 'worst +0.29 at (-73, -21)'), 'palm': (1, 'worst +0.20 at (-48, -21)')}

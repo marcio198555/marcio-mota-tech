@@ -1,0 +1,178 @@
+  cleared: 0
+  cleared: 2
+  cleared: 1
+  beside the road: 35 toys
+  egg in sweet: at (87, 5.13, 66), 0 plants gone
+  egg in sweet: at (17, 1.73, 31), 2 plants gone
+  fan_strawberry.0: 81440 -> 755 triangles, 517 vertices
+  fan_rabbit.0: 88092 -> 759 triangles, 476 vertices
+  fan_unicorn.0: 133292 -> 759 triangles, 547 vertices
+  fan_bee.0: 106436 -> 757 triangles, 471 vertices
+  fan_catface.0: 95392 -> 758 triangles, 494 vertices
+  fan_cupcake.0: 89052 -> 752 triangles, 509 vertices
+  fan_donut.0: 86872 -> 755 triangles, 521 vertices
+  fan_heart.0: 73116 -> 755 triangles, 460 vertices
+  pennant0.0: 364 -> 340 triangles, 228 vertices
+  pennant1.0: 364 -> 340 triangles, 228 vertices
+  flag0.0: 472 -> 472 triangles, 354 vertices
+  flag1.0: 472 -> 472 triangles, 354 vertices
+  flag2.0: 472 -> 472 triangles, 354 vertices
+  flag3.0: 472 -> 472 triangles, 354 vertices
+  cane2.0: 584 -> 560 triangles, 348 vertices
+  cane0.0: 584 -> 560 triangles, 348 vertices
+  lolly0.0: 740 -> 589 triangles, 444 vertices
+  cane1.0: 584 -> 560 triangles, 348 vertices
+  floss3.0: 28168 -> 1300 triangles, 661 vertices
+  floss1.0: 28168 -> 1300 triangles, 661 vertices
+  floss2.0: 28168 -> 1300 triangles, 661 vertices
+  floss0.0: 28168 -> 1300 triangles, 661 vertices
+  drop4.0: 24080 -> 260 triangles, 132 vertices
+  drop0.0: 24080 -> 260 triangles, 132 vertices
+  drop2.0: 24080 -> 260 triangles, 132 vertices
+  drop3.0: 24080 -> 260 triangles, 132 vertices
+  drop1.0: 24080 -> 260 triangles, 132 vertices
+  cookie.0: 94168 -> 700 triangles, 437 vertices
+  mallow2.0: 27156 -> 240 triangles, 122 vertices
+  mallow.0: 27156 -> 240 triangles, 122 vertices
+  cream.0: 67756 -> 896 triangles, 469 vertices
+  spr4.0: 8456 -> 120 triangles, 62 vertices
+  spr3.0: 8456 -> 120 triangles, 62 vertices
+  spr2.0: 8456 -> 120 triangles, 62 vertices
+  spr1.0: 8456 -> 120 triangles, 62 vertices
+  spr0.0: 8456 -> 120 triangles, 62 vertices
+  daisy.0: 17312 -> 291 triangles, 168 vertices
+  pinkdaisy.0: 17412 -> 281 triangles, 169 vertices
+  buttercup.0: 20288 -> 259 triangles, 147 vertices
+  balloon0.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon1.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon2.0: 2280 -> 1888 triangles, 1410 vertices
+  loco.0: 3211 -> 2916 triangles, 2651 vertices
+  wagon0.0: 2412 -> 2109 triangles, 1566 vertices
+  wagon1.0: 1120 -> 1066 triangles, 830 vertices
+  wagon2.0: 2412 -> 2109 triangles, 1566 vertices
+  wagon3.0: 1568 -> 1410 triangles, 1066 vertices
+  carouseltop.0: 1000 -> 972 triangles, 814 vertices
+  horse.0: 129904 -> 1894 triangles, 1270 vertices
+  bfly1.0: 76 -> 76 triangles, 85 vertices
+  bfly2.0: 76 -> 76 triangles, 85 vertices
+  bfly0.0: 76 -> 76 triangles, 85 vertices
+sweet: 549 long, ground 385 x 325, 2102 copies, 194 single things, 936488 points, 1531032 triangles, 26 s
+  light on all points 22 s
+  sweet-ground.webp: 2048 x 1728, 394 KB
+  sweet-mask.webp: 1024 x 864, 85 KB
+  ground 2048 x 1728: 41 s
+  sweet-road.webp: 4096 x 128, 17 KB
+  road 4096 x 64: 6 s
+  ground: 59670 points, 101663 triangles in 132 tiles
+  single things: 349344 points, 490396 triangles (98913 from afar) in 51 tiles
+  balloon0.1: 2280 -> 900 triangles, 748 vertices
+  balloon0.2: 2280 -> 259 triangles, 266 vertices
+  balloon1.1: 2280 -> 900 triangles, 748 vertices
+  balloon1.2: 2280 -> 259 triangles, 266 vertices
+  balloon2.1: 2280 -> 900 triangles, 748 vertices
+  balloon2.2: 2280 -> 259 triangles, 266 vertices
+  bfly0.1: 76 -> 40 triangles, 35 vertices
+  bfly1.1: 76 -> 40 triangles, 35 vertices
+  bfly2.1: 76 -> 40 triangles, 35 vertices
+  buttercup.1: 20288 -> 94 triangles, 57 vertices
+  buttercup.2: 20288 -> 35 triangles, 25 vertices
+  cane0.1: 584 -> 218 triangles, 169 vertices
+  cane0.2: 584 -> 90 triangles, 78 vertices
+  cane1.1: 584 -> 218 triangles, 169 vertices
+  cane1.2: 584 -> 90 triangles, 78 vertices
+  cane2.1: 584 -> 218 triangles, 169 vertices
+  cane2.2: 584 -> 46 triangles, 44 vertices
+  carouseltop.1: 1000 -> 620 triangles, 658 vertices
+  carouseltop.2: 1000 -> 261 triangles, 352 vertices
+  cookie.1: 94168 -> 240 triangles, 169 vertices
+  cookie.2: 94168 -> 77 triangles, 64 vertices
+  cream.1: 67756 -> 295 triangles, 152 vertices
+  cream.2: 67756 -> 100 triangles, 51 vertices
+  daisy.1: 17312 -> 108 triangles, 68 vertices
+  daisy.2: 17312 -> 39 triangles, 28 vertices
+  drop0.1: 24080 -> 100 triangles, 52 vertices
+  drop0.2: 24080 -> 40 triangles, 22 vertices
+  drop1.1: 24080 -> 100 triangles, 52 vertices
+  drop1.2: 24080 -> 40 triangles, 22 vertices
+  drop2.1: 24080 -> 100 triangles, 52 vertices
+  drop2.2: 24080 -> 40 triangles, 22 vertices
+  drop3.1: 24080 -> 100 triangles, 52 vertices
+  drop3.2: 24080 -> 40 triangles, 22 vertices
+  drop4.1: 24080 -> 100 triangles, 52 vertices
+  drop4.2: 24080 -> 40 triangles, 22 vertices
+  fan_bee.1: 106436 -> 435 triangles, 275 vertices
+  fan_bee.2: 106436 -> 245 triangles, 161 vertices
+  fan_catface.1: 95392 -> 439 triangles, 297 vertices
+  fan_catface.2: 95392 -> 249 triangles, 174 vertices
+  fan_cupcake.1: 89052 -> 436 triangles, 306 vertices
+  fan_cupcake.2: 89052 -> 249 triangles, 167 vertices
+  fan_donut.1: 86872 -> 436 triangles, 322 vertices
+  fan_donut.2: 86872 -> 250 triangles, 173 vertices
+  fan_heart.1: 73116 -> 440 triangles, 277 vertices
+  fan_heart.2: 73116 -> 250 triangles, 159 vertices
+  fan_rabbit.1: 88092 -> 440 triangles, 286 vertices
+  fan_rabbit.2: 88092 -> 250 triangles, 163 vertices
+  fan_strawberry.1: 81440 -> 439 triangles, 313 vertices
+  fan_strawberry.2: 81440 -> 250 triangles, 175 vertices
+  fan_unicorn.1: 133292 -> 439 triangles, 324 vertices
+  fan_unicorn.2: 133292 -> 250 triangles, 192 vertices
+  floss0.1: 28168 -> 430 triangles, 222 vertices
+  floss0.2: 28168 -> 129 triangles, 69 vertices
+  floss1.1: 28168 -> 429 triangles, 221 vertices
+  floss1.2: 28168 -> 129 triangles, 69 vertices
+  floss2.1: 28168 -> 429 triangles, 221 vertices
+  floss2.2: 28168 -> 129 triangles, 69 vertices
+  floss3.1: 28168 -> 429 triangles, 221 vertices
+  floss3.2: 28168 -> 129 triangles, 69 vertices
+  horse.1: 129904 -> 815 triangles, 582 vertices
+  horse.2: 129904 -> 296 triangles, 223 vertices
+  loco.1: 3211 -> 1089 triangles, 1155 vertices
+  loco.2: 3211 -> 362 triangles, 437 vertices
+  lolly0.1: 740 -> 240 triangles, 232 vertices
+  lolly0.2: 740 -> 89 triangles, 106 vertices
+  mallow.1: 27156 -> 90 triangles, 47 vertices
+  mallow.2: 27156 -> 40 triangles, 22 vertices
+  mallow2.1: 27156 -> 90 triangles, 47 vertices
+  mallow2.2: 27156 -> 40 triangles, 22 vertices
+  pinkdaisy.1: 17412 -> 108 triangles, 70 vertices
+  pinkdaisy.2: 17412 -> 39 triangles, 31 vertices
+  spr0.1: 8456 -> 50 triangles, 27 vertices
+  spr1.1: 8456 -> 50 triangles, 27 vertices
+  spr2.1: 8456 -> 50 triangles, 27 vertices
+  spr3.1: 8456 -> 50 triangles, 27 vertices
+  spr4.1: 8456 -> 50 triangles, 27 vertices
+  wagon0.1: 2412 -> 700 triangles, 669 vertices
+  wagon0.2: 2412 -> 239 triangles, 297 vertices
+  wagon1.1: 1120 -> 688 triangles, 586 vertices
+  wagon1.2: 1120 -> 236 triangles, 251 vertices
+  wagon2.1: 2412 -> 700 triangles, 669 vertices
+  wagon2.2: 2412 -> 239 triangles, 297 vertices
+  wagon3.1: 1568 -> 695 triangles, 627 vertices
+  wagon3.2: 1568 -> 240 triangles, 290 vertices
+  2102 copies of 52 things
+sweet: 5393 KB + pictures 496 KB, 144 s in all
+  cleared: 0
+  cleared: 2
+  cleared: 1
+  beside the road: 35 toys
+  egg in sweet: at (87, 5.13, 66), 0 plants gone
+  egg in sweet: at (17, 1.73, 31), 2 plants gone
+sweet: 194 single things, 17 hang
+   tyres         +7.53 … -0.68   at (44.3, -12.8) size 0.95
+   board         +7.46 … -0.76   at (39.3, -21.3) size 0.80
+   board         +7.45 … -0.76   at (39.0, -21.8) size 0.80
+   board         +7.18 … -0.76   at (32.4, -27.9) size 0.80
+   wafer         +1.39 … -0.99   at (5.5, -25.5) size 0.80
+   tyres         +0.86 … +0.14   at (-50.1, 9.4) size 0.95
+   icecream      +0.55 … -0.35   at (62.0, -30.0) size 5.40
+   tyres         +0.51 … +0.04   at (-26.5, 5.1) size 0.95
+   icecream      +0.49 … -0.21   at (-10.0, 66.0) size 4.60
+   cupcake       +0.31 … -0.21   at (76.0, 52.0) size 5.20
+   cupcake       +0.30 … -0.20   at (-42.0, -56.0) size 5.00
+   cupcake       +0.28 … -0.18   at (2.0, -56.0) size 4.60
+   donut         +0.27 … -0.15   at (-78.0, 48.0) size 3.80
+   cake          +0.24 … -0.16   at (-76.0, 8.0) size 4.00
+   cherries      +0.23 … -0.14   at (58.0, 50.0) size 3.60
+   carouselfoot  +0.18 … +0.00   at (24.0, 33.0) size 2.25
+   gantry        +0.18 … -0.34   at (-19.0, 46.1) size 1.00
+   copies: {'fan_strawberry': (8, 'worst +0.90 at (-8, 39)'), 'fan_rabbit': (8, 'worst +0.91 at (-8, 39)'), 'fan_unicorn': (5, 'worst +0.90 at (-9, 39)'), 'fan_bee': (6, 'worst +0.90 at (-26, 38)'), 'fan_catface': (5, 'worst +0.90 at (-19, 53)'), 'fan_cupcake': (5, 'worst +0.90 at (-17, 54)'), 'fan_donut': (6, 'worst +0.91 at (-5, 39)'), 'fan_heart': (7, 'worst +0.95 at (-25, -41)'), 'floss2': (1, 'worst +0.19 at (62, 53)'), 'drop0': (10, 'worst +0.22 at (70, -0)'), 'drop3': (10, 'worst +0.41 at (52, -62)'), 'drop2': (7, 'worst +1.13 at (-6, -49)'), 'drop4': (10, 'worst +0.23 at (-70, 52)'), 'drop1': (14, 'worst +0.48 at (-74, -66)'), 'cookie': (23, 'worst +0.94 at (20, -80)'), 'mallow2': (2, 'worst +0.72 at (-89, 79)'), 'mallow': (1, 'worst +0.12 at (-29, -78)'), 'cream': (1, 'worst +0.22 at (-6, -77)'), 'spr2': (1, 'worst +0.92 at (-28, -28)'), 'spr1': (1, 'worst +0.54 at (16, 52)'), 'spr4': (1, 'worst +0.34 at (35, -49)'), 'bfly1': (7, 'worst +1.29 at (-55, -20)'), 'bfly2': (4, 'worst +1.21 at (48, 10)'), 'bfly0': (2, 'worst +1.62 at (66, -2)')}

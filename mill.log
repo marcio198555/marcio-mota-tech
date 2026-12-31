@@ -1,0 +1,176 @@
+  in rows: 1049
+  cleared: 93
+  beside the road: 33 toys
+  egg in mill: at (-39.5, 1.77, 32), 20 plants gone
+  egg in mill: at (-17, 1.74, -33), 6 plants gone
+  fan_rabbit.0: 88092 -> 759 triangles, 476 vertices
+  fan_ladybug.0: 93304 -> 755 triangles, 493 vertices
+  fan_owl.0: 86548 -> 756 triangles, 514 vertices
+  fan_frog.0: 90896 -> 760 triangles, 502 vertices
+  fan_bee.0: 106436 -> 756 triangles, 471 vertices
+  fan_teddy.0: 107576 -> 758 triangles, 515 vertices
+  fan_dogface.0: 110732 -> 757 triangles, 486 vertices
+  fan_mushroom.0: 104472 -> 759 triangles, 513 vertices
+  pennant0.0: 364 -> 340 triangles, 228 vertices
+  pennant1.0: 364 -> 340 triangles, 228 vertices
+  flag0.0: 472 -> 472 triangles, 354 vertices
+  flag1.0: 472 -> 472 triangles, 354 vertices
+  flag2.0: 472 -> 472 triangles, 354 vertices
+  flag3.0: 472 -> 472 triangles, 354 vertices
+  sails2.0: 2464 -> 2100 triangles, 1344 vertices
+  sails.0: 2464 -> 2100 triangles, 1344 vertices
+  bale.0: 1252 -> 691 triangles, 695 vertices
+  sheep.0: 152480 -> 2598 triangles, 1539 vertices
+  tulip5.0: 23736 -> 148 triangles, 97 vertices
+  tulip0.0: 23736 -> 148 triangles, 97 vertices
+  tulip6.0: 23736 -> 148 triangles, 97 vertices
+  tulip1.0: 23736 -> 148 triangles, 97 vertices
+  tulip2.0: 23736 -> 148 triangles, 97 vertices
+  tulip3.0: 23736 -> 148 triangles, 97 vertices
+  tulip4.0: 23736 -> 148 triangles, 97 vertices
+  lavender.0: 50948 -> 260 triangles, 153 vertices
+  sunflower.0: 26584 -> 419 triangles, 266 vertices
+  roundtree.0: 29892 -> 2000 triangles, 1014 vertices
+  pine.0: 32000 -> 1499 triangles, 758 vertices
+  bush.0: 21648 -> 800 triangles, 402 vertices
+  berry.0: 50084 -> 999 triangles, 547 vertices
+  rock.0: 18224 -> 460 triangles, 232 vertices
+  reeds.0: 16360 -> 416 triangles, 233 vertices
+  daisy.0: 17312 -> 291 triangles, 168 vertices
+  poppy.0: 20288 -> 280 triangles, 158 vertices
+  buttercup.0: 20288 -> 259 triangles, 147 vertices
+  bluebell.0: 50948 -> 300 triangles, 175 vertices
+  tuft.0: 15808 -> 72 triangles, 50 vertices
+  balloon0.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon1.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon2.0: 2280 -> 1888 triangles, 1410 vertices
+  gull.0: 348 -> 150 triangles, 138 vertices
+  tractor.0: 218416 -> 1699 triangles, 1187 vertices
+  trailer.0: 642 -> 607 triangles, 551 vertices
+  plane.0: 1544 -> 1118 triangles, 874 vertices
+  propeller.0: 148 -> 128 triangles, 104 vertices
+  banner.0: 1742 -> 1741 triangles, 1372 vertices
+  bfly1.0: 76 -> 76 triangles, 85 vertices
+  bfly0.0: 76 -> 76 triangles, 85 vertices
+  bfly2.0: 76 -> 76 triangles, 85 vertices
+mill: 469 long, ground 361 x 313, 4895 copies, 184 single things, 1151612 points, 1878592 triangles, 16 s
+  light on all points 26 s
+  mill-ground.webp: 2048 x 1776, 324 KB
+  mill-mask.webp: 1024 x 888, 99 KB
+  ground 2048 x 1776: 22 s
+  mill-road.webp: 4096 x 128, 13 KB
+  road 4096 x 64: 5 s
+  ground: 44728 points, 76737 triangles in 101 tiles
+  single things: 224076 points, 288962 triangles (58172 from afar) in 35 tiles
+  bale.1: 1252 -> 238 triangles, 250 vertices
+  bale.2: 1252 -> 152 triangles, 168 vertices
+  balloon0.1: 2280 -> 900 triangles, 748 vertices
+  balloon0.2: 2280 -> 259 triangles, 266 vertices
+  balloon1.1: 2280 -> 900 triangles, 748 vertices
+  balloon1.2: 2280 -> 259 triangles, 266 vertices
+  balloon2.1: 2280 -> 900 triangles, 748 vertices
+  balloon2.2: 2280 -> 259 triangles, 266 vertices
+  berry.1: 50084 -> 339 triangles, 198 vertices
+  berry.2: 50084 -> 107 triangles, 68 vertices
+  bfly0.1: 76 -> 40 triangles, 35 vertices
+  bfly1.1: 76 -> 40 triangles, 35 vertices
+  bfly2.1: 76 -> 40 triangles, 35 vertices
+  bluebell.1: 50948 -> 102 triangles, 62 vertices
+  bluebell.2: 50948 -> 40 triangles, 30 vertices
+  bush.1: 21648 -> 270 triangles, 137 vertices
+  bush.2: 21648 -> 90 triangles, 47 vertices
+  buttercup.1: 20288 -> 94 triangles, 57 vertices
+  buttercup.2: 20288 -> 35 triangles, 25 vertices
+  daisy.1: 17312 -> 108 triangles, 68 vertices
+  daisy.2: 17312 -> 39 triangles, 28 vertices
+  fan_bee.1: 106436 -> 439 triangles, 279 vertices
+  fan_bee.2: 106436 -> 245 triangles, 162 vertices
+  fan_dogface.1: 110732 -> 439 triangles, 289 vertices
+  fan_dogface.2: 110732 -> 247 triangles, 166 vertices
+  fan_frog.1: 90896 -> 439 triangles, 299 vertices
+  fan_frog.2: 90896 -> 249 triangles, 178 vertices
+  fan_ladybug.1: 93304 -> 440 triangles, 303 vertices
+  fan_ladybug.2: 93304 -> 243 triangles, 178 vertices
+  fan_mushroom.1: 104472 -> 437 triangles, 309 vertices
+  fan_mushroom.2: 104472 -> 248 triangles, 181 vertices
+  fan_owl.1: 86548 -> 440 triangles, 314 vertices
+  fan_owl.2: 86548 -> 248 triangles, 173 vertices
+  fan_rabbit.1: 88092 -> 440 triangles, 286 vertices
+  fan_rabbit.2: 88092 -> 250 triangles, 163 vertices
+  fan_teddy.1: 107576 -> 439 triangles, 304 vertices
+  fan_teddy.2: 107576 -> 249 triangles, 184 vertices
+  gull.1: 348 -> 64 triangles, 42 vertices
+  lavender.1: 50948 -> 90 triangles, 56 vertices
+  lavender.2: 50948 -> 34 triangles, 27 vertices
+  pine.1: 32000 -> 479 triangles, 246 vertices
+  pine.2: 32000 -> 150 triangles, 80 vertices
+  plane.1: 1544 -> 699 triangles, 624 vertices
+  plane.2: 1544 -> 253 triangles, 256 vertices
+  poppy.1: 20288 -> 98 triangles, 59 vertices
+  poppy.2: 20288 -> 35 triangles, 25 vertices
+  propeller.1: 148 -> 60 triangles, 56 vertices
+  reeds.1: 16360 -> 138 triangles, 89 vertices
+  reeds.2: 16360 -> 44 triangles, 40 vertices
+  rock.1: 18224 -> 160 triangles, 82 vertices
+  rock.2: 18224 -> 60 triangles, 32 vertices
+  roundtree.1: 29892 -> 639 triangles, 329 vertices
+  roundtree.2: 29892 -> 189 triangles, 100 vertices
+  sails.1: 2464 -> 900 triangles, 672 vertices
+  sails.2: 2464 -> 260 triangles, 274 vertices
+  sails2.1: 2464 -> 900 triangles, 672 vertices
+  sails2.2: 2464 -> 260 triangles, 274 vertices
+  sheep.1: 152480 -> 800 triangles, 500 vertices
+  sheep.2: 152480 -> 218 triangles, 149 vertices
+  sunflower.1: 26584 -> 150 triangles, 101 vertices
+  sunflower.2: 26584 -> 50 triangles, 39 vertices
+  tractor.1: 218416 -> 616 triangles, 500 vertices
+  tractor.2: 218416 -> 239 triangles, 190 vertices
+  trailer.1: 642 -> 378 triangles, 370 vertices
+  trailer.2: 642 -> 142 triangles, 153 vertices
+  tuft.1: 15808 -> 28 triangles, 28 vertices
+  tulip0.1: 23736 -> 59 triangles, 39 vertices
+  tulip0.2: 23736 -> 20 triangles, 14 vertices
+  tulip1.1: 23736 -> 59 triangles, 39 vertices
+  tulip1.2: 23736 -> 22 triangles, 17 vertices
+  tulip2.1: 23736 -> 60 triangles, 40 vertices
+  tulip2.2: 23736 -> 22 triangles, 15 vertices
+  tulip3.1: 23736 -> 59 triangles, 39 vertices
+  tulip3.2: 23736 -> 20 triangles, 14 vertices
+  tulip4.1: 23736 -> 59 triangles, 39 vertices
+  tulip4.2: 23736 -> 20 triangles, 14 vertices
+  tulip5.1: 23736 -> 59 triangles, 39 vertices
+  tulip5.2: 23736 -> 22 triangles, 15 vertices
+  tulip6.1: 23736 -> 59 triangles, 39 vertices
+  tulip6.2: 23736 -> 20 triangles, 14 vertices
+  4895 copies of 50 things
+mill: 3655 KB + pictures 437 KB, 107 s in all
+  in rows: 1049
+  cleared: 93
+  beside the road: 33 toys
+  egg in mill: at (-39.5, 1.77, 32), 20 plants gone
+  egg in mill: at (-17, 1.74, -33), 6 plants gone
+mill: 184 single things, 23 hang
+   tyres         +0.92 … +0.54   at (60.1, 9.8) size 0.95
+   tyres         +0.76 … -0.03   at (62.2, 19.1) size 0.95
+   tyres         +0.76 … -0.03   at (61.2, 12.8) size 0.95
+   tyres         +0.40 … -0.05   at (61.9, 15.9) size 0.95
+   mill          +0.27 … -0.11   at (34.0, -50.0) size 5.40
+   mill          +0.24 … -0.10   at (-40.0, 4.5) size 4.80
+   mill          +0.24 … -0.10   at (66.0, 41.0) size 4.80
+   mill          +0.24 … -0.10   at (-6.0, -61.0) size 4.80
+   mill          +0.23 … -0.09   at (41.0, 12.5) size 4.60
+   mill          +0.23 … -0.09   at (-74.0, -8.0) size 4.60
+   mill          +0.22 … -0.09   at (30.0, -11.0) size 4.40
+   mill          +0.22 … -0.09   at (-72.0, 53.0) size 4.40
+   mill          +0.21 … -0.08   at (-27.0, -14.5) size 4.20
+   gantry        +0.17 … -0.34   at (-19.0, 45.1) size 1.00
+   tyres         +0.16 … -0.03   at (58.4, 31.0) size 0.95
+   tyres         +0.15 … -0.07   at (10.1, 6.9) size 0.95
+   tyres         +0.14 … -0.03   at (-59.8, 45.7) size 0.95
+   tyres         +0.13 … -0.65   at (-64.6, 41.2) size 0.95
+   tyres         +0.13 … -0.07   at (9.5, 16.2) size 0.95
+   tyres         +0.13 … -0.05   at (10.2, 13.0) size 0.95
+   tyres         +0.13 … -0.05   at (56.8, 33.4) size 0.95
+   cottage       +0.12 … -0.08   at (-53.0, 11.5) size 2.00
+   cottage       +0.12 … -0.08   at (62.0, 10.0) size 2.00
+   copies: {'fan_rabbit': (8, 'worst +0.90 at (-8, 38)'), 'fan_ladybug': (8, 'worst +0.91 at (-7, 38)'), 'fan_owl': (5, 'worst +0.91 at (-9, 38)'), 'fan_frog': (6, 'worst +0.90 at (-25, 37)'), 'fan_bee': (5, 'worst +0.90 at (-19, 52)'), 'fan_teddy': (5, 'worst +0.90 at (-17, 53)'), 'fan_dogface': (6, 'worst +0.90 at (-5, 38)'), 'fan_mushroom': (6, 'worst +0.90 at (-15, 53)'), 'sheep': (2, 'worst +0.18 at (29, -62)'), 'roundtree': (1, 'worst +0.22 at (-68, 50)'), 'berry': (3, 'worst +0.30 at (24, -62)'), 'bush': (1, 'worst +0.21 at (23, -7)'), 'rock': (1, 'worst +0.12 at (-79, 14)'), 'reeds': (2, 'worst +0.15 at (9, -66)'), 'bfly0': (6, 'worst +1.28 at (-64, -9)'), 'bfly1': (3, 'worst +1.22 at (37, 53)'), 'bfly2': (7, 'worst +1.17 at (-38, 57)')}
