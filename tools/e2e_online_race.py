@@ -329,7 +329,7 @@ def doors():
     p.evaluate("c => __g.openLink(`kart=${c}`)", code)
     p.wait_for_selector('.age-veil .age-box', timeout=90000)
     p.wait_for_timeout(900)
-    on_top = p.evaluate("() => { const b = document.querySelector('.age-veil [data-k=\'2\']'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; }")
+    on_top = p.evaluate("() => { const b = [...document.querySelectorAll('.age-veil button')].find((x) => x.textContent === '2'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; }")
     check(on_top, 'the link asks the year of birth first, and the keys can be touched')
     n.shot(1, 'door-age')
     for k in ('2', '0', '0', '0', 'ok'):
