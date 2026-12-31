@@ -216,6 +216,12 @@ void main() {
   float gloss = 0.10;
   vec3 lamp = vec3(0.0);
   float kerb = vK.x > 1.5 ? 0.0 : u < 0.0 ? vK.y : vK.z, side = vK.w;
+  // which way u and s grow over the road, and how its skin leans out of the flat (edges of stones, ribs, thick icing)
+  highp vec3 px = dFdx(vP), py = dFdy(vP);
+  vec2 du = vec2(dFdx(u), dFdy(u)), ds = vec2(dFdx(s), dFdy(s));
+  float det = du.x * ds.y - du.y * ds.x;
+  det = det < 0.0 ? -1.0 : 1.0;
+  vec3 across = normalize((px * ds.y - py * ds.x) * det + 1e-9), along = normalize((py * du.x - px * du.y) * det + 1e-9), bump = vec3(0.0);
   if (vK.x < -4.5) {
     // old slabs of stone: rows of them, moss in the gaps and at the edges, golden arrows let into some
     float wide = 1.18, row = floor(s / 0.86), h0 = hash(row), a0 = u / wide + h0 * 0.8;
@@ -227,6 +233,8 @@ void main() {
     float gw = max(w, ws) * 0.7, gap = smoothstep(0.045 + gw, 0.012, g + 0.02 * (a.g - 0.5)), moss = smoothstep(0.50, 0.72, b.b * 0.55 + a.b * 0.25 + 0.42 * gap + 0.42 * smoothstep(-1.15, -0.05, e));
     alb = mix(alb, vec3(0.055, 0.060, 0.050), gap * 0.85 * smoothstep(1.2, 0.2, gw * 8.0));
     alb = mix(alb, mix(vec3(0.10, 0.22, 0.045), vec3(0.20, 0.36, 0.08), a.g), moss * 0.85);
+    vec2 to = vec2(min(f.x, 1.0 - f.x) * 0.86, min(f.y, 1.0 - f.y) * wide);
+    bump = ((to.x < to.y ? along * sign(f.x - 0.5) : across * sign(f.y - 0.5)) * smoothstep(0.17, 0.03, g) * 0.75 * (1.0 - 0.6 * moss) + along * (a.g - 0.5) * 0.35 + across * (a.b - 0.5) * 0.35 + (hash(id.x * 3.1 + id.y) - 0.5) * 0.10 * along) * smoothstep(34.0, 6.0, d);
     float lane = (u - vA.w) / 1.0;
     alb *= 1.0 - 0.16 * exp(-lane * lane);
     highp float z = mod(s - uLap.y - 7.0, 46.0) - 23.0;
@@ -248,7 +256,11 @@ void main() {
     float lane = (u - vA.w) / 1.0;
     pink *= 1.0 - 0.10 * exp(-lane * lane);
     alb = mix(waffle, pink, ice);
-    alb = mix(alb, vec3(1.0, 0.86, 0.88), lip * 0.55);
+    alb = mix(alb, vec3(1.0, 0.86, 0.88), lip * 0.40);
+    vec2 wf = fract(vec2(s, u) / 0.74) - 0.5, slope = smoothstep(0.56, 0.64, g) * smoothstep(0.86, 0.78, g) * sign(wf);
+    float out0 = u < 0.0 ? -1.0 : 1.0;
+    bump = (along * slope.x + across * slope.y) * -0.75 * (1.0 - ice) + across * out0 * smoothstep(-0.26, -0.02, x) * ice * 1.25 + (along * (b.g - 0.5) + across * (b.b - 0.5)) * 0.35 * ice;
+    alb *= 1.0 - 0.40 * smoothstep(0.16, 0.0, x) * (1.0 - ice);   // its shade on the waffle
     for (int i = 0; i < 2; i++) {   // sprinkles
       vec2 q = vec2(s, u) / 0.42 + float(i) * 11.3, id = floor(q), f = fract(q) - 0.5;
       float h = hash(id.x * 1.3 + id.y * 17.7), an = h * 40.0;
@@ -256,8 +268,12 @@ void main() {
         f -= (vec2(hash(id.x + id.y * 3.1), hash(id.x * 2.3 + id.y)) - 0.5) * 0.35;
         f = vec2(f.x * cos(an) - f.y * sin(an), f.x * sin(an) + f.y * cos(an));
         float d2 = length(vec2(max(abs(f.x) - 0.15, 0.0), f.y)) - 0.055, k = fract(h * 91.0), ww = max(w, ws) / 0.42;
+        vec2 f3 = f + vec2(0.030, 0.045);
+        alb *= 1.0 - 0.34 * smoothstep(0.035 + ww, -0.03, length(vec2(max(abs(f3.x) - 0.15, 0.0), f3.y)) - 0.055) * ice * smoothstep(0.5, 0.12, ww);
         vec3 c1 = k < 0.2 ? vec3(1.0, 0.78, 0.06) : k < 0.4 ? vec3(0.10, 0.62, 0.95) : k < 0.6 ? vec3(0.98, 0.98, 0.98) : k < 0.8 ? vec3(0.36, 0.80, 0.22) : vec3(0.62, 0.22, 0.90);
-        alb = mix(alb, c1, smoothstep(ww, -ww, d2) * ice * smoothstep(0.55, 0.15, ww));
+        float is = smoothstep(ww, -ww, d2) * ice * smoothstep(0.55, 0.15, ww);
+        alb = mix(alb, c1 * (0.86 + 0.34 * smoothstep(-0.03, 0.05, f.y)), is);
+        bump = mix(bump, (across * cos(an) - along * sin(an)) * clamp(f.y / 0.055, -1.0, 1.0) * 0.8, is);
       }
     }
     float dash = smoothstep(w, -w, abs(u) - 0.055) * smoothstep(ws, -ws, abs(fract(s / 4.0) - 0.5) * 4.0 - 0.9);
@@ -267,7 +283,7 @@ void main() {
     alb = mix(alb, vec3(1.0, 0.95, 0.90), dash * 0.85 * step(6.5, abs(z)));
     alb = mix(alb, vec3(0.20, 0.075, 0.035), smoothstep(w, -w, ar - 0.075));
     alb = mix(alb, vec3(1.0, 0.93, 0.80), smoothstep(w, -w, ar));
-    gloss = mix(0.12, 0.60, ice);
+    gloss = mix(0.12, 0.72, ice);
   } else if (vK.x < -2.5) {
     // glass full of stars: one looks into it, light runs along its edges and through its middle
     vec3 E0 = -way / d;
@@ -396,6 +412,7 @@ void main() {
     alb *= 1.0 - 0.6 * smoothstep(0.02 + w, 0.008, abs(half_)) * near;
     vec2 n = vec2((abs(u) - hw + 0.22), (abs(f - 0.5) - 0.25) * 0.46);
     alb = mix(alb, vec3(0.10, 0.09, 0.10), smoothstep(0.026, 0.016, length(n)) * near);
+    bump = (along * sign(f - 0.5) * smoothstep(0.16, 0.05, min(f, 1.0 - f)) * 0.8 + along * (g - 0.5) * 0.7 + along * (h - 0.5) * 0.16) * smoothstep(0.7, 0.15, wy);
     float lane = (u - vA.w) / 1.0;
     alb *= 1.0 - 0.18 * exp(-lane * lane);
     float edge = smoothstep(w, -w, abs(abs(u) - hw + 0.42) - 0.05);
@@ -429,15 +446,20 @@ void main() {
     c *= 1.0 - 0.5 * smoothstep(0.45 - 0.032 - ws, 0.45 - 0.008, gap) * smoothstep(0.35, 0.05, ws);
     c *= 0.74 + 0.36 * sin(0.35 + t * 2.3);
     c = mix(c, dirt, blown * 0.42 * smoothstep(0.62, 0.40, f1.b));
-    alb = mix(alb, c, smoothstep(-0.38 - w, -0.38 + w, e) * smoothstep(0.02, 0.2, kerb));
+    float isk = smoothstep(-0.38 - w, -0.38 + w, e) * smoothstep(0.02, 0.2, kerb);
+    alb = mix(alb, c, isk);
+    bump = mix(bump, across * (u < 0.0 ? -1.0 : 1.0) * (t - 0.42) * 1.25 + along * sign(fract(s / 0.9 + 0.5) - 0.5) * smoothstep(0.36, 0.445, gap) * 0.7 * smoothstep(0.35, 0.05, ws) + (along * (f1.b - 0.5) + across * (f1.g - 0.5)) * 0.25 * near, isk);
     gloss = 0.16;
   }
   if (side > 0.5) alb *= 0.55;
   float lit = sunny(vS);
   vec3 E = L * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.05, 0.6, sun));
+  // what leans towards the sun is lighter
+  vec3 Nb = normalize(vN + bump);
+  E *= clamp(1.0 + (0.25 + 0.95 * sun * lit) * (dot(Nb, uSunTo) - dot(vN, uSunTo)) + 0.30 * (Nb.y - vN.y), 0.35, 1.7);
   vec3 c = alb * E;
   // a sheen of sun and sky at a flat angle
-  vec3 V = -way / d, N = normalize(vN + (texture(uDetail, vec2(s, u) * 0.9).rgb - 0.5) * 0.10 * near);
+  vec3 V = -way / d, N = normalize(Nb + (texture(uDetail, vec2(s, u) * 0.9).rgb - 0.5) * 0.10 * near);
   float f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
   c += uSunC * sun * lit * gloss * (0.55 * pow(r, 18.0) + 0.9 * pow(r, 90.0)) + uHaze * f * gloss * 1.1 + lamp;
   c = tone(haze(c, way));
@@ -498,7 +520,7 @@ out highp vec3 vO;
 out vec3 vL;
 flat out vec2 vM;
 void main() {
-  vR = aStuff.x * 255.0 > 8.5 ? vec3(aStuff.yz, 0.0) : unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
+  vR = abs(aStuff.x * 255.0 - 10.0) < 1.5 ? vec3(aStuff.yz, 0.0) : unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
   vM = vec2(floor(aStuff.x * 255.0 + 0.5), aStuff.w);
   vP = uLo.xyz + aPos * uLo.w;
   vC = aCol * aCol * 2.0;
@@ -551,7 +573,11 @@ vec3 stuff(vec3 c, vec3 N, highp vec3 way) {   // (N, vO: where the thing itself
     highp vec2 w = vec2(dot(vO, t) * 0.5 + r, dot(vO, g) * 2.1);
     c *= mix(1.0, 0.52 + 0.96 * texture(uDetail, w).a, near);
   } else if (k < 7.5) c *= mix(1.0, 0.90 + 0.20 * texture(uDetail, q * 1.7 + r).b, near); // cloth
-  else {                    // bricks in rows, no two alike, some of them darker, pale joints
+  else if (k > 11.5) {      // cake, dough: crumbs and pores, browner here and there
+    vec4 s1 = texture(uDetail, q * 0.83 + r), s2 = texture(uDetail, q * 2.6 + r * 2.0);
+    float pore = smoothstep(0.44, 0.28, s1.b * 0.55 + s2.g * 0.45);
+    c *= mix(1.0, (0.84 + 0.32 * s1.g) * (1.0 - 0.50 * pore) * (0.92 + 0.16 * s2.b), near) * mix(vec3(1.0), vec3(0.92, 0.80, 0.66), smoothstep(0.50, 0.72, texture(uDetail, q * 0.11 + r).g));
+  } else {                  // bricks in rows, no two alike, some of them darker, pale joints
     highp vec2 b = vec2(a.x > a.z ? vO.z : vO.x, vO.y) / vec2(0.34, 0.135);
     float row = floor(b.y);
     b.x += 0.5 * mod(row, 2.0);
@@ -643,6 +669,7 @@ flat in vec2 vM;
 uniform vec3 uSunC;
 uniform sampler2D uDetail;
 uniform vec4 uMoss;       // what grows (or lies) on stones and roofs: colour, how much
+uniform float uFew;       // 2: a slow phone, without the fine drawing
 out vec4 o;
 ${COMMON}
 ${STUFF}
@@ -651,7 +678,7 @@ void main() {
   highp vec3 way = vP - uEye;
   vec3 V = -normalize(way), N = normalize(vN);
   float lit = sunny(vS), f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
-  vec3 c = (vM.x > 8.5 ? pane(vC, N, way) : vM.x > 0.5 ? stuff(vC, normalize(vL), way) : vC) * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
+  vec3 c = (vM.x < 0.5 || uFew > 1.5 ? vC : abs(vM.x - 10.0) < 1.5 ? pane(vC, N, way) : stuff(vC, normalize(vL), way)) * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
   c += uSunC * vG.x * lit * (0.02 * pow(r, 12.0) + vG.y * (0.10 * pow(r, 40.0) + 0.9 * pow(r, 260.0))) + uHaze * f * (0.05 + 0.40 * vG.y) * (0.4 + 0.6 * vG.x);
   c = tone(haze(c, way));
   o = vec4(c + dith(), 1.0);
@@ -687,7 +714,7 @@ out highp vec3 vO;
 out vec3 vL;
 flat out vec2 vM;
 void main() {
-  vR = aStuff.x * 255.0 > 8.5 ? vec3(aStuff.yz, 0.0) : unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
+  vR = abs(aStuff.x * 255.0 - 10.0) < 1.5 ? vec3(aStuff.yz, 0.0) : unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
   vM = vec2(floor(aStuff.x * 255.0 + 0.5), fract(aStuff.w + iTurn.w * 7.0));
   vec3 q = uLo.xyz + aPos * uLo.w, n = unoct(aNrm), at = iAt.xyz;
   vO = q * iAt.w + iTurn.w * vec3(37.0, 0.0, 23.0);
@@ -1685,6 +1712,7 @@ export class Course3D {
       this.bind(q.u, 'uDetail', 1, this.tex.detail);
       const moss = info.moss ?? MOSS[info.id];
       gl.uniform4fv(q.u.uMoss, moss ? [...lin(moss[0]), moss[1]] : [0, 0, 0, 0]);
+      gl.uniform1f(q.u.uFew, this.thin);
       gl.vertexAttrib4f(11, 0, 0.5, 0.5, 0);
       gl.bindVertexArray(this.vaos.solo);
       if (this.solosFar.length) {
@@ -1919,6 +1947,7 @@ export class Course3D {
     this.bind(u, 'uDetail', 1, this.tex.detail);
     const lies = info.moss ?? MOSS[info.id];
     gl.uniform4fv(u.uMoss, lies ? [...lin(lies[0]), lies[1]] : [0, 0, 0, 0]);
+    gl.uniform1f(u.uFew, this.thin);
     gl.vertexAttrib4f(11, 0, 0.5, 0.5, 0);
     gl.uniform1f(u.uYaw, (l.yaw * Math.PI) / 180);
     gl.uniform4f(u.uTime, time, 0.86, -0.5, this.loud);
@@ -2000,15 +2029,20 @@ export class Course3D {
       const px = Math.hypot(view[1], view[5], view[9]);
       const third = staging.length / 3;
       const count = [0, 0, 0];
+      const floats = new Float32Array(staging.buffer, staging.byteOffset, staging.length);
       const near = [1, 0.62, 0.34][this.thin];
       const less = [1, 1.35, 2.1][this.thin];
       for (const k of plants) {
         const sizes = k.lods.length;
         const [see0, see1] = [(k.leaf as [number, number])[0] * less, (k.leaf as [number, number])[1] * less];
         count[0] = count[1] = count[2] = 0;
-        const put = (o: number, lod: number, here: number) => {
+        const put = (o: number, lod: number, here: number, grown: number) => {
           const at = lod * third + count[lod]++ * 8;
           for (let c = 0; c < 8; c++) staging[at + c] = copyRaw[o + c];
+          if (grown < 1) { // its foot stays where it is
+            floats[at + 1] = copyAt[o + 1] - copyAt[o + 3] * (1 - grown);
+            floats[at + 3] = copyAt[o + 3] * grown;
+          }
           staging[at + 7] = ((staging[at + 7] & 0xffffff) | (Math.max(0, Math.min(255, Math.round(here * 255))) << 24)) >>> 0;
         };
         for (let i = k.from; i < k.from + k.n; i++) {
@@ -2020,8 +2054,9 @@ export class Course3D {
           if (!this.sees(x, y - s + k.high * s * 0.5, z, k.reach * s)) continue;
           const big = (s * px) / Math.max(0.5, d);
           if (big < 0.004) continue;
-          // small ones come and go in dots
-          const all = fades ? Math.min(1, (fades - d) / (fades * 0.22)) : 1;
+          // small ones grow out of the ground while one comes nearer
+          const up = fades ? Math.min(1, (fades - d) / (fades * 0.22)) : 1;
+          const grown = up * (2 - up);
           // which size: a little later back than there, so that it does not go to and fro
           const now = this.shownAs[i] & 3;
           let want = big > see0 * (now === 0 ? 0.92 : 1.08) ? 0 : big > see1 * (now <= 1 ? 0.92 : 1.08) ? 1 : 2;
@@ -2035,10 +2070,10 @@ export class Course3D {
           }
           this.seenAt[i] = time;
           const t = (time - this.since[i]) / 0.28;
-          if (this.shownAs[i] >> 2 === (this.shownAs[i] & 3) || t >= 1 || t < 0) put(o, this.shownAs[i] & 3, all < 1 ? all * 0.5 : 1);
+          if (this.shownAs[i] >> 2 === (this.shownAs[i] & 3) || t >= 1 || t < 0) put(o, this.shownAs[i] & 3, 1, grown);
           else { // both are there, each in the dots that the other one leaves
-            put(o, this.shownAs[i] & 3, t * 0.5 * all);
-            put(o, this.shownAs[i] >> 2, 1 - t * 0.5);
+            put(o, this.shownAs[i] & 3, t * 0.5, grown);
+            put(o, this.shownAs[i] >> 2, 1 - t * 0.5, grown);
           }
         }
         if (!count[0] && !count[1] && !count[2]) continue;
