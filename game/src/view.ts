@@ -10,6 +10,7 @@ import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
 import { DX, DY } from './types';
 import type { Arrow, Level } from './types';
+import { keepShare } from './chip'; // 5.0
 import { dprUpTo, goLite, lite } from './lite'; // 2.1
 import { calm } from './motion';
 import { TINTS, drawBomb, drawHand, drawKey, drawNote, drawPadlock, drawQuestion, loadMarks } from './play-draw'; // 2.0 PLAY; 2.1: drawHand; 3.0: drawNote
@@ -1515,9 +1516,11 @@ export class BoardView {
     if (!clay || clay.keep || !clay.ready) return;
     if (clay.scale > 0.5) {
       clay.scale = Math.max(0.5, clay.scale * (much ? 0.5 : 0.72));
+      keepShare(clay.scale); // 5.0
       this.fitClay();
     } else {
       clay.off();
+      keepShare(0); // 5.0
       this.stillSign = '';
     }
     this.invalidate();

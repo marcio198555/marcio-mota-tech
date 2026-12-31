@@ -9,7 +9,8 @@ import { BoxBoard, makeBox } from './box';
 import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
 import { BoxFx } from './box-fx';
-import { filmDown, filmLevel, skinFor, stageDrew } from './toy-show';
+import { Pace, chip, less, slower } from './chip'; // 5.0
+import { filmLevel, sharpNow, skinFor, stageDrew } from './toy-show';
 import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
@@ -87,29 +88,6 @@ export interface BoxOptions {
   mouth: () => number;
 }
 
-/**
- * 4.0: how sharp this phone can draw the 3D game and stay fluid (pixels of the screen for one of the page, 1 to 3).
- * A phone that cannot follow gets fewer pixels (measure); what it found is kept, for the next level and for the next
- * two weeks, so that not every level begins with a jerk. After two weeks it may try the full sharpness again.
- */
-const SHARP_KEY = 'fletch.sharp3';
-const SHARP_DAYS = 14;
-let held = 3;
-try {
-  const raw = JSON.parse(localStorage.getItem(SHARP_KEY) || 'null') as { v?: unknown; at?: unknown } | null;
-  const now = Date.now();
-  if (raw && typeof raw.v === 'number' && raw.v >= 1 && raw.v <= 3 && typeof raw.at === 'number' && raw.at <= now && now - raw.at < SHARP_DAYS * 86400000) held = raw.v;
-} catch {
-  /* no storage, or a note that cannot be read: full sharpness */
-}
-function hold(v: number): void {
-  held = v;
-  try {
-    localStorage.setItem(SHARP_KEY, JSON.stringify({ v: Math.round(v * 100) / 100, at: Date.now() }));
-  } catch {
-    /* kept for this visit only */
-  }
-}
 
 export class BoxPlay {
   readonly board: BoxBoard;
@@ -139,7 +117,9 @@ export class BoxPlay {
   private w = 1;
   private h = 1;
   private sharp: number;
-  private slow = 0;
+  private readonly pace = new Pace();
+  private since = 0;
+  private born = 0;
   private seen = 0;
   private free = { y: 0, h: 1 };
   private finger: { id: number; x: number; y: number; x0: number; y0: number; t0: number; at: number; moved: boolean; piece: number } | null = null;
@@ -218,7 +198,7 @@ export class BoxPlay {
     const scale = Math.min(room / round, ((shape.h - 0.75) * this.cell) / (hi[1] + 1)) * (1 - 0.14 * (o.round ?? 0));
     this.toy = { mesh: stage.add(o.data, skinFor()), pose: this.pose, x: 0, z: 0, scale };
     this.away = this.awayTo = Math.PI * (0.75 + 0.5 * ((o.seed * 0.618) % 1));
-    this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : held);
+    this.sharp = sharpNow();
     const c = stage.canvas;
     host.append(c);
     if (!calm()) this.fx = new BoxFx(host);
@@ -370,22 +350,36 @@ export class BoxPlay {
     const now = performance.now();
     const dt = now - this.last;
     this.last = now;
-    if (this.seen > 8 && !settling()) this.measure(dt);
-    this.step(Math.min(dt, 60) / 1000);
+    if (!settling() && this.seen > 2 && (this.seen > 8 || now - this.born > 1500)) this.measure(dt);
+    else this.pace.wait(1);
+    // 5.0: the film of the landing begins with the first picture, and it lasts as long on a slow phone as on a fast one
+    if (!this.seen) {
+      if (!this.since) this.since = now;
+      if (!this.stage.ready() && now - this.since < 9000) {
+        this.raf = requestAnimationFrame(this.tick);
+        return;
+      }
+      this.born = now;
+    }
+    let left = dt;
+    if (!this.open && this.seen > 2) for (left = Math.min(dt, 1200); left > 60 && !this.open; left -= 30) this.film(0.03);
+    this.step(Math.min(left, 60) / 1000);
     if (!this.raf && !this.gone) this.raf = requestAnimationFrame(this.tick);
   };
 
   private measure(dt: number): void {
-    this.slow = Math.max(0, this.slow + (dt > 25 ? 1 : -0.6));
-    if (this.slow < 16) return;
-    this.slow = 0;
-    if (this.stage.filmed && filmDown(this.sharp)) return; // 5.0
-    if (this.o.land3?.thinner?.()) return;
-    if (this.sharp > 1) {
-      this.sharp = Math.max(1, this.sharp * 0.8);
-      hold(this.sharp);
-      this.resize();
-    } else if (!lite()) goLite();
+    const steps = this.pace.add(dt);
+    if (!steps) return;
+    for (let n = steps; n > 0; n--) {
+      if (chip().sharp <= 1.65 && this.o.land3?.thinner?.()) continue;
+      if (less(chip())) slower(1);
+      else {
+        if (!lite()) goLite();
+        break;
+      }
+    }
+    this.sharp = sharpNow();
+    this.resize();
   }
 
   /** Lets `dt` seconds pass and draws. */
@@ -395,7 +389,6 @@ export class BoxPlay {
     // 4.0.2: while the egg is being solved its land steps back; it is all colour again when the toy comes out
     const land = this.o.land3;
     if (land) land.calm += ((this.open && !this.rush && !this.freed ? 1 : 0) - land.calm) * Math.min(1, dt * 2.4);
-    if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 2);
     const g = this.finger;
     if (g && !g.moved && !this.peeked && g.piece >= 0 && this.open && !this.freed && !this.rush && !this.board.gone[g.piece] && performance.now() - g.t0 > 300) {
       this.peeked = { piece: g.piece, by: this.board.blocker(g.piece) };
@@ -403,7 +396,7 @@ export class BoxPlay {
     }
     if (this.peeked && (!g || g.moved)) this.peeked = null;
     if (this.shown && ((this.shown.t -= dt) <= 0 || this.board.gone[this.shown.piece] || this.board.gone[this.shown.by])) this.shown = null;
-    this.arrive(dt);
+    this.film(dt);
     this.alive(dt);
     this.turn(dt);
     this.fly(dt);
@@ -578,6 +571,12 @@ export class BoxPlay {
   }
 
   /** The box falls onto the ground, softly squashed. */
+  /** The camera comes, the egg falls out of the sky. */
+  private film(dt: number): void {
+    if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 2);
+    this.arrive(dt);
+  }
+
   private arrive(dt: number): void {
     if (!this.landed && this.intro > 0.52) {
       this.box.lift = 60; // still above the clouds

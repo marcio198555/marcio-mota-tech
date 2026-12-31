@@ -142,7 +142,7 @@ const CHOOSE = new URLSearchParams(location.search).has('choose');
 const OFFER_3D_AFTER = 5; // 4.0.2: (was 3) the style is chosen after the heart, between levels 2 and 3: three more levels in it first
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
 if (DEBUG && location.search.includes('toys=off')) noToys();
-else if (DEBUG && !location.search.includes('live')) allowAnyChip();
+else if (DEBUG && !location.search.includes('live')) allowAnyChip(location.search.includes('nolite'));
 
 interface Play {
   /** 2.1: the free refill of the hearts of this picture was used. */
