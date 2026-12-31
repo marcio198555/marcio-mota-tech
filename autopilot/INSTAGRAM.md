@@ -11,6 +11,18 @@ et `isAiGenerated` de l'entrée) → `vidiq_social_post_publish` (postId, revisi
 `completed` (postUrl = permalink). L'avis « pacing too_close » n'est qu'un conseil. Accord de publication sans demander :
 Marcio, 21.11.2026 (« Oui, publie tout seul »).
 
+**Vidéos plus courtes (31.12.2026)** — Marcio : « Tes Reels d'essai ne marchent pas très bien ». Relevé vidIQ du 31.12
+(à vie) : les Reels de la recette 4 durent 63 s mais sont regardés en moyenne 9 à 23 s (Swatch 23,4 s sur 63 ; On 22,0 ;
+Pixel 22,5 ; Birkenstock 8,7), donc 14 à 37 % de la vidéo. Médiane des 8 Reels de la recette 4 : environ 512 vues
+(LEGO Titanic 1 523, Swatch 1 223, Garmin 1 031, iPad 581, On 443, Pixel 335, Nespresso 308, Birkenstock 108). Changement,
+qui remplace le point 3 de la recette ci-dessous : **30 à 40 s**, **8 à 9 phrases, 90 à 110 mots** (`TGT=38`, tempo 1,1 au
+plus) ; garder le duel s01, « Qui paie le moins ? J'ai fait le calcul. » en s02, les deux prix, le résultat, le piège de la
+douane s'il existe, la fin « Envoie-la… » et la boucle ; retirer la phrase du cours BNS (écrire le cours à l'écran pendant
+le calcul), la phrase « Mes sources » (les sources restent dans la légende et en petit à l'écran) et les phrases d'ambiance.
+Le 31.12, day148 et day149 (voix déjà faites) ont été raccourcies à 48–49 s en retirant des phrases ; les suivantes sont
+à écrire directement courtes. **Jugement le lundi 11.01.2027** : on compare la médiane des vues et la part regardée des
+Reels courts à celles des Reels de 63 s.
+
 **Pourquoi** (11.12.2026, Marcio : « Ta stratégie pour les Reels ne fonctionne pas, essaie de changer… aide-toi de tes
 agents, va regarder sur le web s'il y a des skills… fais vraiment un effort de réflexion pour réussir »).
 
