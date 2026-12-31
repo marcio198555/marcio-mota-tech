@@ -1,0 +1,4 @@
+# model  pictures
+mage bee,rabbit
+klein bee,rabbit
+qwen bee,rabbit

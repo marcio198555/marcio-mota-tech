@@ -1,0 +1,90 @@
+name: fletch-paint
+# Free, open picture models (MIT / Apache 2.0) redraw Marcio's own toys, cars and landscapes in the look of an animated film, here, without a graphics chip.
+# paint.txt: one line per machine: model picture[,picture...]   (names of prompts/NAME.txt; its first line: address of the picture, width, height, seed)
+on:
+  push:
+    branches: [fletch-art-in]
+    paths: [paint.txt]
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      items: ${{ steps.l.outputs.items }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "items=$(grep -v '^#' paint.txt | awk 'NF>=2' | jq -R -s -c 'split("\n") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  paint:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        item: ${{ fromJson(needs.list.outputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Room
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/share/swift /opt/hostedtoolcache/CodeQL || true
+          sudo swapoff -a; sudo fallocate -l 16G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 > /dev/null && sudo swapon /swap2
+          nproc; free -g; df -h / | tail -1; lscpu | grep -E "Model name|Flags" | cut -c1-1200 | grep -oE "Model name.*|avx512_vnni|avx2|avx_vnni" | sort -u
+          pip install -q pillow
+      - name: Build
+        run: |
+          git clone -q --depth 1 https://github.com/leejet/stable-diffusion.cpp s && cd s && git submodule update -q --init --depth 1 --recursive
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON > /tmp/cmake.log 2>&1 || (tail -30 /tmp/cmake.log; exit 1)
+          cmake --build build --target sd-cli -j 4 > /tmp/build.log 2>&1 || (tail -40 /tmp/build.log; exit 1)
+          ls -la build/bin/sd-cli
+      - name: Weights
+        run: |
+          set -- ${{ matrix.item }}; H=https://huggingface.co; mkdir -p m; cd m
+          case $1 in
+            mage) cat > l <<E
+          d.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/diffusion_models/mage_flow_edit_turbo_bf16.safetensors
+          v.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/vae/mage_flow_vae_bf16.safetensors
+          t.gguf $H/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q8_0.gguf
+          p.gguf $H/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-4B-Instruct-F16.gguf
+          E
+            ;;
+            klein) cat > l <<E
+          d.gguf $H/leejet/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q8_0.gguf
+          v.safetensors $H/Comfy-Org/flux2-klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors
+          t.gguf $H/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf
+          E
+            ;;
+            qwen) cat > l <<E
+          d.gguf $H/unsloth/Qwen-Image-Edit-2511-GGUF/resolve/main/qwen-image-edit-2511-Q4_0.gguf
+          v.safetensors $H/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors
+          t.gguf $H/mradermacher/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct.Q4_K_M.gguf
+          p.gguf $H/mradermacher/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct.mmproj-f16.gguf
+          light.safetensors $H/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors
+          E
+            ;;
+          esac
+          sed -i 's/^ *//' l; time xargs -P 5 -L 1 sh -c 'curl -sSL --fail --retry 4 -o $0 $1' < l; ls -la; df -h / | tail -1
+      - name: Paint
+        run: |
+          set -- ${{ matrix.item }}; M=$1; mkdir -p out in
+          for N in ${2//,/ }; do
+            F=prompts/$N.txt; read -r URL W HH SEED < $F; curl -sSL --fail --retry 3 -o in/$N.raw "$URL"
+            python3 -c "
+          from PIL import Image; import sys; im=Image.open('in/$N.raw').convert('RGBA'); b=Image.new('RGBA',im.size,'white'); b.alpha_composite(im); b.convert('RGB').save('in/$N.png'); print(im.size)"
+            P="$(tail -n +2 $F)"
+            case $M in
+              mage) A="--diffusion-model m/d.safetensors --type q8_0 --llm m/t.gguf --llm_vision m/p.gguf --vae m/v.safetensors --steps 4 --cfg-scale 1";;
+              klein) A="--diffusion-model m/d.gguf --llm m/t.gguf --vae m/v.safetensors --steps 4 --cfg-scale 1";;
+              qwen) A="--diffusion-model m/d.gguf --llm m/t.gguf --llm_vision m/p.gguf --vae m/v.safetensors --steps 4 --cfg-scale 1 --flow-shift 3 --model-args qwen_image_zero_cond_t=true --lora-model-dir m"; P="$P <lora:light:1>";;
+            esac
+            (time s/build/bin/sd-cli $A -r in/$N.png -p "$P" --sampling-method euler -W $W -H $HH --seed $SEED --vae-tiling -t 4 -v -o out/$N-$M.png) > out/$N-$M.log 2>&1 || true
+            tail -5 out/$N-$M.log | cut -c1-200; ls -la out
+          done
+      - name: Keep
+        if: always()
+        run: |
+          set -- ${{ matrix.item }}; mkdir /tmp/k && cd /tmp/k && git init -q && cp $GITHUB_WORKSPACE/out/* . ; for f in *.log; do tail -c 60000 $f > x && mv x $f; done; git add -A
+          git -c user.name=fletch -c user.email=fletch@users.noreply.github.com commit -qm "Painted: ${{ matrix.item }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/fletch-paint-$1-${{ strategy.job-index }}
