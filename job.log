@@ -1,0 +1,53 @@
+ 
+4096 .
+4096 ..
+376655 autumn-q-day-eyes-ref.png
+1751 autumn-q-day-eyes.dgl
+365730 autumn-q-eyes-ref.png
+1747 autumn-q-eyes.dgl
+2150 candy-d-day.dgl
+647583 candy-d-m1-ref.png
+12 candy-d-m1.box
+1694 candy-d-m1.dgl
+187 candy-d-m1.txt
+1158406 candy-d.png
+2172 crystal-d-day.dgl
+451199 crystal-d-m1-ref.png
+11 crystal-d-m1.box
+1674 crystal-d-m1.dgl
+165 crystal-d-m1.txt
+1351726 crystal-d.png
+99060839 depth.onnx
+196611 desert-m-day-eyes-ref.png
+1758 desert-m-day-eyes.dgl
+177515 desert-m-eyes-ref.png
+1754 desert-m-eyes.dgl
+355966 forest-f-eyes-ref.png
+1728 forest-f-eyes.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+308560 meadow-d-eyes-ref.png
+1758 meadow-d-eyes.dgl
+263127 neon-d-m1-ref.png
+10 neon-d-m1.box
+1638 neon-d-m1.dgl
+132 neon-d-m1.txt
+358300 neon-d-m2-ref.png
+12 neon-d-m2.box
+1649 neon-d-m2.dgl
+143 neon-d-m2.txt
+1130995 neon-d.png
+2280 ocean-c-day2.dgl
+672518 ref-eye.png
+1351726 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+2984011 up-in.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[I] vae_encode completed in 332.90 s --- executor.cpp:22
+[I] sample completed in 1810.78 s --- executor.cpp:22
+[I] vae_decode completed in 759.33 s --- executor.cpp:22
+[I] DGL execution completed in 2904.60 s --- executor.cpp:22
+real	48m24.623s
+(1536, 3072)
