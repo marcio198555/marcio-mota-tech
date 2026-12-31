@@ -27,4 +27,10 @@ for n,(what,how) in W.items():
     face='' if n=='castle' else ' Gentle closed-mouth smile, soft rosy cheeks.' if n not in('dino','bat') else ' Soft rosy cheeks.' if n=='dino' else ''
     open(f'prompts/who/{n}.txt','w').write(f'Turn this clay figure into a high-end 3D animated feature film character of the same {what}: {how}.{face} Same pose, same view, same accessories, same colours, round soft shapes, rich fine detail, real materials, soft warm studio light. It stands alone on a plain pure white background: remove everything else from the picture, no floor, no shadow, no text.\n')
     open(f'prompts/who/{n}-shut.txt','w').write(f'The {what.split(" that ")[0]} has closed both eyes now: soft eyelids are gently shut, with soft curved lash lines, relaxed and happy. Everything else stays exactly the same: same head, same pose, same light, same plain white background.\n')
+for n,what in {'fox':'fox','crab':'crab','penguin':'little penguin','koala':'koala','frog':'frog','unicorn':'baby unicorn','panda':'panda','turtle':'turtle','dogface':'puppy'}.items():
+    open(f'prompts/who/{n}-shut.txt','w').write(f'The {what} has closed both eyes now: soft eyelids are gently shut, with soft curved lash lines, relaxed and happy. Everything else in the picture stays exactly the same: same head, same pose, same light, same background.\n')
+for n in list(W):
+    if n in('castle',): continue
+    what=W[n][0].split(' that ')[0]; open(f'prompts/who/{n}-shut.txt','w').write(f'The {what} has closed both eyes now: soft eyelids are gently shut, with soft curved lash lines, relaxed and happy. Everything else in the picture stays exactly the same: same head, same pose, same light, same background.\n')
+for n,what in {'sheep':'sheep','camel':'camel'}.items(): open(f'prompts/who/{n}-open.txt','w').write(f'The {what} is awake now and looks at us: both eyes are open, large friendly expressive eyes with detailed brown irises and bright reflections. Everything else in the picture stays exactly the same: same head, same pose, same light, same background.\n')
 print(len(W))

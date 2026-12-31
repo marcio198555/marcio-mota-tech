@@ -54,5 +54,4 @@ jobs:
       - name: Work
         run: |
           pip install -q pillow numpy opencv-python-headless 2>&1 | tail -1
-          mkdir -p out m; . ./lib.sh; . jobs/$JOB.sh 2>&1 | tee -a out/job.log
-          keep "the end"
+          mkdir -p out m; if [ -f jobs/$JOB.sh ]; then . ./lib.sh; . jobs/$JOB.sh 2>&1 | tee -a out/job.log; keep "the end"; else bash worker.sh; fi

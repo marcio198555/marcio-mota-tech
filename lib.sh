@@ -45,7 +45,7 @@ esr() { # IN OUT : Real-ESRGAN, four times
   ( time sdbin/sd-cli -M upscale --upscale-model m/esrgan.pth -i $1 -o m/up-out.png -t 4 -v ) > out/$2.log 2>&1; grep -aE "error|\[E\]|completed in|real" out/$2.log | tail -8; [ -s m/up-out.png ] && shot $2; mv m/up-out.png keepraw/$2.png 2>/dev/null; keep "$2"; }
 mage() { # OUT W H SEED PROMPTFILE REF [HOLD] : one picture with Mage-Flow edit turbo, through a script; HOLD 0.94 to 0.98: starts from the sketch under that much noise
   local O=$1 W=$2 HH=$3 S=$4 P=$5 R=$6; mkdir -p keepraw
-  if [ ! -s "$R" ]; then echo "== $O: reference $R is missing"; return 1; fi
+  if [ ! -s "$R" ]; then echo "== $O: reference $R is missing"; return 1; fi; cp $P out/$O-prompt.txt 2>/dev/null
   python3 dgl/mage.py m/$O.dgl $R m/$O.png $W $HH $S $P ${7:-1} && sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -3
   echo "== $O mage ${W}x$HH seed $S $(date -u +%T)"
   ( time sdbin/sd-cli -M dgl --script m/$O.dgl -t 4 -v ) > out/$O.log 2>&1
@@ -70,3 +70,9 @@ kedit() { # OUT W H SEED PROMPTFILE REF [REFWIDTH] : klein looks at a reference
   python3 dgl/klein.py edit m/$1.dgl $6 m/$1.png $2 $3 $4 $5 $7 && run $1; }
 kfree() { # OUT W H SEED PROMPTFILE START MASK|- SIGMAS : klein starts from a noisy picture
   python3 dgl/klein.py free m/$1.dgl $6 $7 m/$1.png $2 $3 $4 $5 $8 && run $1; }
+dist() { # NAME... : distances of finished pictures (keepraw/NAME.png or ref/acc/NAME.webp), 18 s each -> out/NAME-z.png
+  [ -s m/depth.onnx ] || need depth; for n in "$@"; do f=keepraw/$n.png; [ -s $f ] || f=ref/acc/$n.webp; [ -s $f ] && python3 depth.py $f out/$n-z.png; done; keep "distances"; }
+large() { # NAME W H : an accepted picture (ref/acc/NAME.webp) enlarged by SeedVR2 -> out/NAME-big.webp
+  [ -s m/seedvr2.safetensors ] || need seedvr2; seed2 ref/acc/$1.webp $1-big ${2:-1536} ${3:-3072}; }
+films() { # NAME... : opening films of finished pictures (ref/fin)
+  command -v ffmpeg > /dev/null || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg) > /dev/null 2>&1; for n in "$@"; do python3 film/run.py $n; keep "film $n"; done; }
