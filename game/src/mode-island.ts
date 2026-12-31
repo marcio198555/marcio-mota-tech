@@ -28,7 +28,7 @@ import { Orbit } from './orbit';
 import { sign } from './signs';
 import type { Store } from './store';
 import type { ToyData } from './toy-data';
-import { ToyShow, fetchToyData, filmLevel, stageDrew, toyStage } from './toy-show';
+import { ToyShow, fetchToyData, filmLevel, skinFor, stageDrew, toyStage } from './toy-show';
 import type { ShownToy } from './toy-show';
 import { lin } from './toy3d';
 import type { Camera } from './toy3d';
@@ -1124,7 +1124,7 @@ ${card('little', 'little.title', t('little.short'), '')}`;
     if (!s || !show) return;
     const d = s.d;
     if (!s.toy && s.data && d.px > 60) {
-      s.toy = show.add(s.data, { x: d.x, z: d.z, y: d.y - d.size, scale: d.size, bare: true });
+      s.toy = show.add(s.data, { x: d.x, z: d.z, y: d.y - d.size, scale: d.size, bare: true, most: skinFor(true) });
       s.toy.life.step(0.02);
       d.on = 0;
     }

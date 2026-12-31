@@ -43,6 +43,8 @@ export interface HomeInfo {
   isle?: number;
   /** 5.0: the game for the littlest ones works on this phone. */
   little?: boolean;
+  /** 5.0: the pages of what keeps the game long. */
+  long?: boolean;
   /** 5.0: the races are part of this version. */
   kart?: boolean;
   /** 4.0.1 (second round): back from a try-out of the 3D: its button glows, so that the player knows where it lives. */
@@ -156,17 +158,20 @@ export function homeHtml(info: HomeInfo): string {
     tile('a-clean', 'one', t('fan.clean'), F.clean.best ? mark(`${F.clean.best > 999 ? '999+' : F.clean.best}`) : ''),
     info.rush ? tile('a-rush', 'blitz', t('rush.name'), info.rush.open ? '' : mark(ICON.lock, ' shut'), info.rush.open ? '' : ' off') : '',
     info.duel ? tile('a-duel', 'duel', t('duel.name'), s.seen.duel ? '' : dot) : '',
+    info.long ? tile('a-long', 'medal', t('long.name')) : '',
   ].filter(Boolean);
   const tiles = pure ? fans : [
     info.duel ? tile('a-duel', 'duel', t('duel.name'), s.seen.duel ? '' : dot) : '',
     tile('a-daily', 'daily', t('home.daily'), info.dailyDone ? mark(ICON.check, ' ok') : fire ? mark(`${info.streak}`, ' fire') : '', info.dailyDone ? ' is-done' : ''),
     tile('a-pictures', 'images', t('pic.home'), n ? mark(`${n}/${PICTURE_COUNT}`, wait ? ' new' : '') : wait ? dot : ''),
     more ? tile('a-fans', 'tower', t('fan.name'), F.tower.best ? mark(`${F.tower.best}`) : '') : '',
+    info.long ? tile('a-long', 'medal', t('long.name')) : '',
   ].filter(Boolean);
   const done = finished(s);
   const got = claimable(s) > 0;
   const places = [
     place('a-levels', 'worlds', t('journey.btn.map')),
+    pure ? place('a-sets', 'hanger', t('set.title')) : '',
     info.kart && pure ? place('a-kart', 'flag', t('kart.title')) : '',
     info.isle && !pure ? place('a-isle', 'island', t('isle.name'), s.isle.here.length < info.isle ? dot : '') : '',
     info.missions && all ? place('a-missions', 'missions', t('journey.missions'), got ? dot : done ? mark(`${done}/3`) : '') : '',

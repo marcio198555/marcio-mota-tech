@@ -181,6 +181,8 @@ export interface Kart {
   /** For the picture: how the last step moved it. */
   ds: number;
   du: number;
+  /** Online: another phone drives it (kart-net.ts says where it is); nothing here may hit or push it. */
+  remote?: boolean;
 }
 
 export type ShotKind = 'arrow' | 'straight' | 'boomer' | 'paint' | 'whirl' | 'snow';
@@ -402,6 +404,7 @@ export class Race {
       }
     } else if (was < 0) this.events.push({ k: 'go' });
     for (const k of this.karts) {
+      if (k.remote) continue;
       const own = k.mind ? null : input(k.i);
       const q = k.done !== null || !own ? this.think(k) : own;
       if (this.t < 0) {
@@ -641,6 +644,14 @@ export class Race {
 
   // ---- things ---------------------------------------------------------------------------------------------------------------
 
+  /** Online: a surprise that was used on another phone starts here too, from where its kart was then. */
+  launch(k: Kart, item: Item, back: boolean, s: number, u: number, v: number): void {
+    const was = [k.s, k.u, k.v, k.item, k.uses] as const;
+    [k.s, k.u, k.v, k.item, k.uses] = [s, u, v, item, 1];
+    this.use(k, back);
+    [k.s, k.u, k.v, k.item, k.uses] = was;
+  }
+
   private use(k: Kart, back: boolean): void {
     const it = k.item as Item;
     this.events.push({ k: 'use', i: k.i, item: it });
@@ -675,7 +686,7 @@ export class Race {
       this.events.push({ k: 'jump', i: k.i });
     } else if (it === 'cloud')
       for (const o of this.karts)
-        if (o.i !== k.i && o.place < k.place && o.done === null) {
+        if (o.i !== k.i && o.place < k.place && o.done === null && !o.remote) {
           if (o.bubble > 0 || o.ride > 0) {
             o.bubble = 0;
             this.events.push({ k: 'saved', i: o.i });
@@ -688,7 +699,7 @@ export class Race {
 
   /** A kart is hit: it turns around itself and loses some golden arrows (paint only blinds, a snowball rolls it flat). */
   private strike(k: Kart, by: number, how: Exclude<Hit, 'cloud'>): void {
-    if (k.ride > 0 || k.safe > 0 || k.spin > 0 || k.done !== null) return;
+    if (k.remote || k.ride > 0 || k.safe > 0 || k.spin > 0 || k.done !== null) return;
     if (k.bubble > 0) {
       k.bubble = 0;
       k.safe = 0.7;
@@ -754,7 +765,8 @@ export class Race {
         // apart, the lighter one more
         const m = b.stats.weight * (b.ride > 0 ? 6 : 1);
         const n = a.stats.weight * (a.ride > 0 ? 6 : 1);
-        const [pa, pb] = [m / (m + n), n / (m + n)];
+        // online: only the own kart is pushed, and only half as hard by one that is far away
+        const [pa, pb] = a.remote ? [0, b.remote ? 0 : 0.5 * (n / (m + n))] : b.remote ? [0.5 * (m / (m + n)), 0] : [m / (m + n), n / (m + n)];
         const out = (1 - d) * 0.5;
         const l = Math.max(d, 0.05);
         const [ex, ey] = [x / l, y / l || (a.i % 2 ? 0.1 : -0.1)];
@@ -805,7 +817,7 @@ export class Race {
         if (Math.abs(d) > 1.0 || Math.abs(b.u - k.u) > 0.86) continue;
         b.gone = 3;
         this.events.push({ k: 'pop', i: k.i, n });
-        if (free && k.done === null) {
+        if (free && k.done === null && !k.remote) {
           k.next = this.draw(k);
           k.roll = 1.15;
         }
@@ -821,7 +833,7 @@ export class Race {
         k.gold++;
         this.events.push({ k: 'coin', i: k.i, n });
       }
-      if (!k.air) for (const [s, u] of this.o.pads) {
+      if (!k.air && !k.remote) for (const [s, u] of this.o.pads) {
         const d = road.gap(s, k.s);
         if (d > -0.3 && d < 2.6 && Math.abs(k.u - u) < 1.05 && !(k.push > 0.75)) this.shove(k, 0.95, 1.38, 'pad', 2);
       }
