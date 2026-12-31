@@ -65,7 +65,7 @@ def make():
     ar = R.rockarch(c='#CF6A42', dark='#A8432B', top='#EE9E68'); p, F_ = T.pose(K_[18] - 4); C.solid(ar, p[0], p[2], 4.7, R=F_, y=p[1] - .1, take=5); a, b = K_[9] + 4, K_[10] - 3; m = max(3, int((b - a) / 2.9)); ln = M.lantern()
     for i in range(m + 1):
         q = a + (b - a) * i / m; p, F_ = T.pose(q); C.solid(ar, p[0], p[2], 5.3 + .4 * (i % 2), R=F_ @ rotm((0, 180 * (i % 2), 0)), y=p[1] - .15, take=5.2)
-        if i < m: q += (b - a) / m / 2; p, F_ = T.pose(q); C.solid(M.brace(3.75, 4.3), p[0], p[2], 1, R=F_, y=p[1] - 1 + .95); d = S__[i % 2]; o = p + F_[:, 0] * d * 3.35 + (0, 3.2, 0); C.solid(ln, o[0], o[2], 1, y=o[1] - 1); C.lamp(o[0] - F_[0, 0] * d * .5, o[1] - .3, o[2] - F_[2, 0] * d * .5, 150, '#FFB45A', reach=8)
+        if i < m: q += (b - a) / m / 2; p, F_ = T.pose(q); C.solid(M.brace(3.3, 3.75), p[0], p[2], 1, R=F_, y=p[1] - 1 + .95); d = S__[i % 2]; o = p + F_[:, 0] * d * 3.0 + (0, 2.95, 0); C.solid(ln, o[0], o[2], 1, y=o[1] - 1); C.lamp(o[0] - F_[0, 0] * d * .5, o[1] - .3, o[2] - F_[2, 0] * d * .5, 150, '#FFB45A', reach=8)
     # towers of rock, stones, plants
     clear = lambda x, z, h, e: (h > .5) * 1.0; flat_ = lambda x, z: np.hypot(C.natural(x + .7, z) - C.natural(x - .7, z), C.natural(x, z + .7) - C.natural(x, z - .7)) / 1.4 < .55
     for i in range(40):

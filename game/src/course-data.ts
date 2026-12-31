@@ -66,6 +66,8 @@ export interface CourseInfo {
   paint?: string[];
   /** Water from the shore to the deep. */
   water?: string[];
+  /** Waterfalls: upper edge (x, y, z), width, height, which way they look (degrees), how far they leap. */
+  falls?: number[][];
   /** Walls of rock show their layers: how strongly. */
   strata?: number;
   /** Where the podium stands: along the road from the start, beside its middle, which way it looks (degrees to the right of ahead). */

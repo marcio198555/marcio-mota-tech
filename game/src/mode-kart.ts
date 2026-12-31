@@ -11,7 +11,7 @@ import { t } from './i18n';
 import { ICON } from './icons';
 import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
 import type { Item, KartEvent, KartInput } from './kart';
-import { CUPS, GARAGE, PRICES } from './kart-save';
+import { CUPS, GARAGE, PRICES, cupOpen } from './kart-save';
 import type { CourseId, KartSave } from './kart-save';
 import { CAR, KartShow, TOY } from './kart-show';
 import { KartSound } from './kart-sound';
@@ -708,14 +708,15 @@ ${
     const medal = (n: number | undefined) => (n && n <= 3 ? `<i class="kt-medal m${n}">${n}</i>` : n ? `<i class="kt-medal">${n}</i>` : '');
     const cups = CUPS.map((c) => {
       const key = `${c.id}.${S.speed}`;
+      const open = cupOpen(S, c.id);
       const on = this.tour && this.tour.cup === c.id && this.tour.speed === S.speed && this.tour.at > 0 && this.tour.at < c.courses.length ? this.tour : null;
       const cards = c.courses.map((id, i) => {
         const k = `${id}.${S.speed}`;
         const best = trial ? (S.best[k] ? `<em>${clock(S.best[k] / 1000)}</em>` : '') : medal(S.place[k]);
-        return `<button type="button" class="kt-course" data-course="${id}"><img src="assets/pics/k/c-${id}.webp" alt="" draggable="false"><u>${i + 1}</u><b>${esc(t('kart.course.' + id))}</b>${best}</button>`;
+        return `<button type="button" class="kt-course" data-course="${id}"${open ? '' : ' disabled'}><img src="assets/pics/k/c-${id}.webp" alt="" draggable="false"><u>${i + 1}</u><b>${esc(t('kart.course.' + id))}</b>${best}</button>`;
       });
-      return `<section class="kt-cup"><h3>${sign('trophy')}<b>${esc(t('kart.cup.' + c.id))}</b>${trial ? '' : medal(S.cups[key])}</h3><div class="kt-courses">${cards.join('')}</div>${
-        trial || c.courses.length < 4 ? '' : `<button type="button" class="cta" data-do="cup" data-cup="${c.id}">${ICON.flag}<b>${esc(on ? t('kart.cup.goon', { n: on.at + 1, of: c.courses.length }) : t('kart.cup.start'))}</b></button>`
+      return `<section class="kt-cup${open ? '' : ' locked'}"><h3>${sign(open ? 'trophy' : 'lock')}<b>${esc(t('kart.cup.' + c.id))}</b>${trial ? '' : medal(S.cups[key])}</h3><div class="kt-courses">${cards.join('')}</div>${
+        !open ? `<p class="kt-lock">${esc(t('kart.cup.locked'))}</p>` : trial ? '' : `<button type="button" class="cta" data-do="cup" data-cup="${c.id}">${ICON.flag}<b>${esc(on ? t('kart.cup.goon', { n: on.at + 1, of: c.courses.length }) : t('kart.cup.start'))}</b></button>`
       }</section>`;
     });
     ui.innerHTML = `<div class="kt-pick"><header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button><h2>${esc(trial ? t('kart.trial') : t('kart.pick'))}</h2><span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header><div class="kt-cups">${cups.join('')}</div></div>`;
@@ -731,7 +732,7 @@ ${
 
   private startCup(id: string): void {
     const cup = CUPS.find((c) => c.id === id);
-    if (!cup) return;
+    if (!cup || !cupOpen(this.save, id)) return;
     const T = this.tour;
     if (!T || T.cup !== id || T.speed !== this.save.speed || T.at < 1 || T.at >= cup.courses.length)
       this.tour = { cup: id, at: 0, speed: this.save.speed, grid: this.lineUp(false), points: {}, won: {} };
@@ -778,6 +779,8 @@ ${
     if (turn !== this.turn || !this.page) return;
     const S = this.save;
     const key = `${tour.cup}.${tour.speed}`;
+    const next = CUPS[CUPS.findIndex((c) => c.id === tour.cup) + 1];
+    const shut = !!next && !cupOpen(S, next.id);
     S.cups[key] = S.cups[key] ? Math.min(S.cups[key], place) : place;
     const won = CUP_PRIZE[place - 1] ?? 10;
     S.coins += won;
@@ -785,7 +788,7 @@ ${
     this.d.store.save();
     this.tour = null;
     ui.innerHTML = `<div class="kt-final"><small>${esc(t('kart.cup.' + tour.cup))}</small><h2 class="${place <= 3 ? 'p' + place : ''}">${esc(place <= 3 ? t('kart.place.' + place) : t('kart.place.n', { n: place }))}</h2></div>
-<div class="kt-res kt-prize"><div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div><div class="kt-go"><button type="button" class="cta" data-do="garage">${ICON.home}<b>${esc(t('kart.done'))}</b></button></div></div>`;
+<div class="kt-res kt-prize">${shut ? `<p class="kt-opened">${sign('trophy')}<span><b>${esc(t('kart.cup.opened'))}</b>${esc(t('kart.cup.' + next.id))}</span></p>` : ''}<div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div><div class="kt-go"><button type="button" class="cta" data-do="garage">${ICON.home}<b>${esc(t('kart.done'))}</b></button></div></div>`;
     cast.apart = true;
     this.measure();
     this.ended = true;

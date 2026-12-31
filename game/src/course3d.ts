@@ -346,6 +346,43 @@ void main() {
   o = vec4(c + dith(), 1.0);
 }`;
 
+const FALL_VERT = `${HEAD}
+layout(location=0) in vec4 aPos;    // -1 to 1 across, 0 to 1 down
+uniform vec4 uFall;                 // middle of the upper edge, height
+uniform vec4 uWay;                  // sine and cosine of where it looks, half its width, how far it leaps
+out highp vec3 vP;
+out highp vec3 vT;
+void main() {
+  float t = aPos.y;
+  vP = uFall.xyz + vec3(uWay.y, 0.0, -uWay.x) * aPos.x * uWay.z * (1.0 + 0.10 * t) + vec3(uWay.x, 0.0, uWay.y) * (uWay.w * sqrt(t) - 0.5 * (1.0 - t)) - vec3(0.0, uFall.w * t, 0.0);
+  vT = vec3(aPos.x, t * uFall.w, aPos.x * uWay.z);
+  put(vP);
+}`;
+
+const FALL_FRAG = `#version 300 es
+precision highp float;
+in highp vec3 vP;
+in highp vec3 vT;
+uniform sampler2D uGrain;
+uniform vec4 uFall;
+uniform vec3 uSunC;
+uniform vec3 uWater[3];
+out vec4 o;
+${COMMON}
+void main() {
+  highp float t = uFar.w, y = vT.y - t * 5.2, z = vT.y - t * 8.4;
+  float a = texture(uGrain, vec2(vT.z * 0.110, y * 0.016)).w, b = texture(uGrain, vec2(vT.z * 0.290 + 0.4, z * 0.030)).w, c1 = texture(uGrain, vec2(vT.z * 0.710 + 0.1, z * 0.085)).w;
+  float n = 0.46 * a + 0.34 * b + 0.20 * c1, low = smoothstep(uFall.w * 0.72, uFall.w, vT.y + 1.6 * (b - 0.5)), lip = smoothstep(1.1, 0.1, vT.y);
+  vec3 c = mix(uWater[1] * 0.85, uWater[0], smoothstep(0.36, 0.56, n));
+  c = mix(c, vec3(0.96, 0.99, 1.0), clamp(smoothstep(0.47, 0.66, n) + low * 0.85 + lip * 0.35, 0.0, 1.0));
+  c *= 0.42 * uSunC + vec3(0.30, 0.34, 0.38);
+  float al = smoothstep(1.0, 0.80, abs(vT.x) + 0.42 * (b - 0.5)) * mix(0.90, 0.72 + 0.6 * (n - 0.4), 0.6);
+  al *= smoothstep(0.0, 0.12, vT.y + 0.05);
+  highp vec3 way = vP - uEye;
+  c = tone(haze(c, way));
+  o = vec4(c + dith(), 1.0) * clamp(al, 0.0, 1.0);
+}`;
+
 const SOLO_VERT = `${HEAD}
 layout(location=0) in vec3 aPos;
 layout(location=1) in vec2 aNrm;
@@ -809,6 +846,11 @@ export class Course3D {
     this.buffer(new Float32Array(q.flatMap((z) => q.flatMap((y) => q.flatMap((x) => [x * 9, y * 9, z * 9, 1])))));
     attr(0, 4, gl.FLOAT, false);
     this.buffer(new Uint16Array([0, 1, 3, 0, 3, 2, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 3, 7, 1, 7, 5]), gl.ELEMENT_ARRAY_BUFFER);
+    if (info.falls?.length) {
+      vao('fall');
+      this.buffer(new Float32Array(Array.from({ length: 13 }, (_, i) => [-1, i / 12, 0, 1, 1, i / 12, 0, 1]).flat()));
+      attr(0, 4, gl.FLOAT, false);
+    }
     vao('square');
     this.buffer(new Float32Array([-1, -1, 0, 1, 1, -1, 0, 1, -1, 1, 0, 1, 1, 1, 0, 1]));
     attr(0, 4, gl.FLOAT, false);
@@ -1247,6 +1289,7 @@ export class Course3D {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       stats.calls++;
     }
+    this.pour(view, shift, eye, time);
     gl.depthMask(false);
     this.light(view, shift, eye, time);
     gl.depthMask(true);
@@ -1255,6 +1298,25 @@ export class Course3D {
   }
 
   /** Trees, flowers, boats: those that are seen, near ones with all their triangles. */
+  /** Water that falls. */
+  private pour(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl, info, stats } = this;
+    if (!info.falls?.length) return;
+    const q = this.prog('fall', FALL_VERT, FALL_FRAG);
+    gl.useProgram(q.p);
+    this.common(q.u, view, shift, eye, time);
+    this.bind(q.u, 'uGrain', 1, this.tex.grain);
+    gl.uniform3fv(q.u.uWater, (info.water ?? ['#6FE6D6', '#22B4CF', '#1273BE']).flatMap((c) => lin(c)));
+    gl.bindVertexArray(this.vaos.fall);
+    for (const [x, y, z, w, h, yaw, leap] of info.falls) {
+      if (!this.sees(x, y - h / 2, z, h / 2 + w)) continue;
+      gl.uniform4f(q.u.uFall, x, y, z, h);
+      gl.uniform4f(q.u.uWay, Math.sin((yaw * Math.PI) / 180), Math.cos((yaw * Math.PI) / 180), w / 2, leap);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 26);
+      stats.calls++;
+    }
+  }
+
   /** The planets, the farthest first. */
   private worlds(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
     const list = this.info.planets;

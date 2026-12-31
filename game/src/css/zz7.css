@@ -1044,6 +1044,40 @@ html[data-theme='light'] .kt-stats i {
 .kt-cup h3 b {
   flex: 1;
 }
+.kt-cup.locked .kt-course {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+.kt-lock {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(10, 16, 60, 0.55);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.kt-opened {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: start;
+}
+.kt-opened .cs {
+  width: 46px;
+  height: 46px;
+}
+.kt-opened b {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffd35a;
+}
 .kt-courses {
   display: grid;
   grid-template-columns: 1fr 1fr;

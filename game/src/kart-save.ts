@@ -5,13 +5,21 @@ import { CARS } from './kart';
 import { TOYS } from './cards';
 
 /** Circuits in their order, cups of four. */
-export const COURSES = ['beach', 'mill', 'snow', 'city'] as const;
+export const COURSES = ['beach', 'mill', 'snow', 'city', 'canyon', 'sweet', 'jungle', 'space'] as const;
 export type CourseId = (typeof COURSES)[number];
 export interface Cup {
   id: string;
   courses: readonly CourseId[];
 }
-export const CUPS: readonly Cup[] = [{ id: 'sun', courses: ['beach', 'mill', 'snow', 'city'] }];
+export const CUPS: readonly Cup[] = [
+  { id: 'sun', courses: ['beach', 'mill', 'snow', 'city'] },
+  { id: 'comet', courses: ['canyon', 'sweet', 'jungle', 'space'] },
+];
+/** A cup opens when the one before it has been driven to its end, in any class and on any place. */
+export function cupOpen(s: KartSave, id: string): boolean {
+  const i = CUPS.findIndex((c) => c.id === id);
+  return i <= 0 || [0, 1, 2].some((n) => s.cups[`${CUPS[i - 1].id}.${n}`] > 0);
+}
 
 /** What a car costs in golden arrows (0: open from the start), in the order of the garage. */
 export const PRICES: Record<string, number> = { kart: 0, duck: 0, buggy: 0, formula: 60, gt: 90, retro: 130, shark: 170, monster: 220, rocketcar: 280, golden: 400 };
