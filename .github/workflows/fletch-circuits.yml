@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v7
       - id: p
         run: |
-          W="$(cat tools/lands/circuits.todo 2>/dev/null)"; [ -n "$W" ] || W="beach mill snow city canyon sweet jungle space"
+          W="$(cat tools/lands/circuits.todo 2>/dev/null || true)"; [ -n "$W" ] || W="beach mill snow city canyon sweet jungle space"
           echo "ids=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' $W)" >> "$GITHUB_OUTPUT"
   bake:
     needs: plan

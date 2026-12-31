@@ -122,7 +122,7 @@ export function fitWords(root: ParentNode, sel: string): void {
       return false;
     };
     if (fit(10.7)) return;
-    if (/\S[\s\u00a0]\S/.test(e.textContent ?? '')) e.classList.add('two');
+    if (/\S[\s\u00a0]\S|[\u3040-\u30ff\u4e00-\u9fff]{4}/.test(e.textContent ?? '')) e.classList.add('two');
     if (!fit(9)) e.style.fontSize = '9px';
   });
 }

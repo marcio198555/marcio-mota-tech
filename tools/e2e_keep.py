@@ -628,7 +628,7 @@ box = g.js("() => { const r = document.querySelector('.mode-page .mode-go').getB
 under = g.js("(p) => { const page = document.querySelector('.mode-page'); page.style.display = 'none'; const e = document.elementFromPoint(p[0], p[1]); page.style.display = ''; const b = e && e.closest('button'); return b ? b.id : ''; }", box)
 g.page.touchscreen.tap(box[0], box[1]); g.wait(60); g.page.touchscreen.tap(box[0], box[1])
 g.wait(1200)
-st = g.js("() => ({ cur: window.__g.ui.current, modal: window.__g.ui.modalOpen, play: !!window.__g.play, egg: !!document.querySelector('.box-page'), page: !!document.querySelector('.mode-page') })")
+st = g.js("() => ({ cur: window.__g.ui.current, modal: window.__g.ui.modalOpen && document.querySelector('#sheet').textContent, play: !!window.__g.play, egg: !!document.querySelector('.box-page'), page: !!document.querySelector('.mode-page') })")
 check(f'double tap on OK (over « {under} »): home, nothing else opened', st == {'cur': 'home', 'modal': False, 'play': False, 'egg': False, 'page': False}, st)
 check('no errors', not g.errors, g.errors[:3]); g.close()
 
