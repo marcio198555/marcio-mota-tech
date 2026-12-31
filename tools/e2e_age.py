@@ -20,6 +20,7 @@ def keys(p, year):
 def there(p): return p.ev("() => !!document.querySelector('.age-veil:not(.off)')")
 
 
+ONLY = sys.argv[2] if len(sys.argv) > 2 else ''
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--no-sandbox'])
 
@@ -81,7 +82,7 @@ with sync_playwright() as pw:
 
     print('the settings, and every size and language')
     p = Phone(b, {**SAVE, 'age': {'g': 1, 'at': 1.8e12}})
-    p.ev("() => __g.showSettings ? __g.showSettings() : __g.openScreen('settings')"); p.page.wait_for_timeout(300)
+    p.ev('() => __g.openSettings()'); p.page.wait_for_timeout(300)
     r = p.page.query_selector('#s-age'); r.scroll_into_view_if_needed(); bb = r.bounding_box()
     p.page.mouse.move(bb['x'] + 60, bb['y'] + bb['height'] / 2); p.page.mouse.down(); p.page.wait_for_timeout(900); p.page.mouse.up(); p.page.wait_for_timeout(200)
     check(not there(p), 'a short touch of the row does nothing')
