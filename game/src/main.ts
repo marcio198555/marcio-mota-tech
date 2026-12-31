@@ -28,6 +28,7 @@ import { trail } from './trail'; // 3.0.2
 import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex } from './levels';
+import { FIRST_MONTH, MONTH_GIFT, claimMonths, monthFull, monthKey, monthOf, wonDay } from './year';
 import { dailyLevel, journeyLevel, weekOfDay } from './long';
 import { spread } from './kinds';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
@@ -302,6 +303,12 @@ class Game {
       pickStep: (game, step) => this.pickStep(game, step),
       askStep: (game) => this.click(() => this.chooseStep(game)),
       openDaily: () => this.click(() => this.openDaily()),
+      showMonth: (key) => this.click(() => {
+        const at = document.querySelector('#scr-daily .scroll')?.scrollTop ?? 0;
+        this.openDaily(key);
+        const box = document.querySelector('#scr-daily .scroll');
+        if (box) box.scrollTop = at;
+      }),
       openLevels: () => this.click(() => this.openLevels()),
       openTrophies: () => this.click(() => this.openTrophies()),
       openSettings: () => this.click(() => this.openSettings()),
@@ -1643,26 +1650,33 @@ class Game {
     this.reminderRow(); // 2.0.1 NATIVE
   }
 
-  private openDaily(): void {
+  /** `shown`: the month of the calendar (year.ts), else this one. */
+  private openDaily(shown?: number): void {
     this.play = null; // 2.1: a reminder or a shortcut may come during a finale or an ad: that board is over
     this.stopAttract();
     const now = new Date();
     const today = this.today();
     const d = this.store.data.daily;
-    const first = new Date(now.getFullYear(), now.getMonth(), 1);
-    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const firstIdx = dayIndex(now.getFullYear(), now.getMonth() + 1, 1);
+    const here = monthKey(now.getFullYear(), now.getMonth());
+    const key = Math.max(FIRST_MONTH, Math.min(here, shown ?? here));
+    const M = monthOf(key);
     const doneDays: number[] = [];
-    for (let k = 1; k <= days; k++) if ((d.done[String(firstIdx + k - 1)] ?? 0) > 0) doneDays.push(k);
+    for (let k = 1; k <= M.days; k++) if (wonDay(d, M.first + k - 1)) doneDays.push(k);
+    const fresh = claimMonths(d, here);
+    if (fresh.length) {
+      const save = this.store.data;
+      save.hints = Math.max(save.hints, Math.min(MAX_STOCK, save.hints + MONTH_GIFT * fresh.length));
+      this.store.save();
+    }
     const loc = language();
     let dateLabel: string;
     let monthLabel: string;
     try {
       dateLabel = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
-      monthLabel = now.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+      monthLabel = new Date(M.year, M.month, 1).toLocaleDateString(loc, { month: 'long', year: 'numeric' });
     } catch {
       dateLabel = now.toDateString();
-      monthLabel = String(now.getFullYear());
+      monthLabel = `${M.month + 1}/${M.year}`;
     }
     this.ui.show('daily');
     this.screenFx(); // 2.0: journey
@@ -1674,14 +1688,32 @@ class Game {
       total: Object.keys(d.done).length,
       step: stepOf(this.store.data, 'daily'),
       month: {
+        key,
+        here,
         label: monthLabel,
-        firstWeekday: (first.getDay() + 6) % 7,
-        days,
+        firstWeekday: (new Date(M.year, M.month, 1).getDay() + 6) % 7,
+        days: M.days,
         doneDays,
-        today: now.getDate(),
-        firstIdx,
+        today: key === here ? now.getDate() : 0,
+        firstIdx: M.first,
       },
+      year: Array.from({ length: 12 }, (_, i) => {
+        const k = monthKey(M.year, i);
+        const m = monthOf(k);
+        let name = String(i + 1);
+        try {
+          name = new Date(M.year, i, 1).toLocaleDateString(loc, { month: 'short' });
+        } catch {
+          /* the number does */
+        }
+        return { key: k, name, full: monthFull(d, k), open: k >= FIRST_MONTH && k <= here, days: Array.from({ length: m.days }, (_, j) => (wonDay(d, m.first + j) ? 1 : d.kept.includes(m.first + j) ? 2 : 0)) };
+      }),
+      seals: d.months?.length ?? 0,
     });
+    if (fresh.length) {
+      this.sfx.win();
+      this.ui.toast(t('cal.full', { n: MONTH_GIFT * fresh.length }), 3600);
+    }
   }
 
   private change(patch: Partial<Settings>): void {

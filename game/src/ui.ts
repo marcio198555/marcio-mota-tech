@@ -55,6 +55,7 @@ export interface Handlers {
   sound?(what: 'open' | 'shut' | 'tap', stars?: number): void;
   play(): void;
   openDaily(): void;
+  showMonth(key: number): void;
   openLevels(): void;
   /** 5.0: the pages of what keeps the game long. */
   openLong(): void;
@@ -428,7 +429,9 @@ export class UI {
     best: number;
     total: number;
     step: Step;
-    month: { label: string; firstWeekday: number; days: number; doneDays: number[]; today: number; firstIdx: number };
+    month: { key: number; here: number; label: string; firstWeekday: number; days: number; doneDays: number[]; today: number; firstIdx: number };
+    year: { key: number; name: string; full: boolean; open: boolean; days: number[] }[];
+    seals: number;
   }): void {
     const el = $(this.root, '#scr-daily');
     let cells = '';
@@ -436,7 +439,7 @@ export class UI {
     for (let d = 1; d <= info.month.days; d++) {
       const cls = [info.month.doneDays.indexOf(d) >= 0 ? 'on' : '', d === info.month.today ? 'today' : ''].join(' ');
       cells +=
-        d < info.month.today
+        info.month.key < info.month.here || d < info.month.today
           ? `<button class="${cls} past" data-day="${info.month.firstIdx + d - 1}">${d}</button>`
           : `<i class="${cls}">${d}</i>`;
     }
@@ -452,13 +455,20 @@ export class UI {
     <div><b>${info.best}</b><span>${esc(t('daily.best'))}</span></div>
     <div><b>${info.total}</b><span>${esc(t('daily.total'))}</span></div>
   </div>
-  <div class="cal"><h3>${esc(info.month.label)}</h3><div class="cal-grid" id="d-cal">${cells}</div>${
-    info.month.today > 1 ? `<p class="cal-note">${esc(t('daily.archive'))}</p>` : ''
+  <div class="cal"><div class="cal-head"><button type="button" data-month="${info.month.key - 1}" aria-label="‹" ${info.year.length && info.month.key - 1 >= 2026 * 12 ? '' : 'disabled'}>‹</button><h3>${esc(info.month.label)}</h3><button type="button" data-month="${info.month.key + 1}" aria-label="›" ${info.month.key < info.month.here ? '' : 'disabled'}>›</button></div><div class="cal-grid" id="d-cal" data-base="${info.month.firstIdx}">${cells}</div>${
+    info.month.today !== 1 ? `<p class="cal-note">${esc(t('daily.archive'))}</p>` : ''
   }</div>
+  <div class="cal cal-year"><h3>${Math.floor(info.month.key / 12)}</h3><div class="cal-months">${info.year
+    .map(
+      (m) =>
+        `<button type="button" data-month="${m.key}" class="${m.key === info.month.key ? 'on' : ''}${m.full ? ' full' : ''}" ${m.open ? '' : 'disabled'}><b>${esc(m.name)}${m.full ? ICON.star : ''}</b><span>${m.days.map((v) => `<i class="${v === 1 ? 'w' : v === 2 ? 'k' : ''}"></i>`).join('')}</span></button>`,
+    )
+    .join('')}</div><p class="cal-note">${esc(t('cal.about', { n: 3 }))}${info.seals ? ` · ${esc(t('cal.seals', { n: info.seals }))}` : ''}</p></div>
 </div></div>`;
     this.bindBack(el);
     $(el, '#d-play').addEventListener('click', () => this.h.playDaily());
     bindChooser(el, (step) => this.h.pickStep('daily', step), aboutRules);
+    el.querySelectorAll<HTMLElement>('[data-month]').forEach((b) => b.addEventListener('click', () => this.h.showMonth(Number(b.dataset.month))));
     $(el, '#d-cal').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-day]') as HTMLElement | null;
       if (b) this.h.playPastDay(Number(b.dataset.day));

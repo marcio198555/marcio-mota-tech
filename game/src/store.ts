@@ -137,6 +137,8 @@ export interface Save {
     lost: number[];
     /** Day index -> [hearts left, seconds] of the best win, for the share card. */
     score: Record<string, number[]>;
+    /** 5.0: months (year.ts) whose seal was given. */
+    months?: number[];
   };
   seen: {
     blocked: boolean;
