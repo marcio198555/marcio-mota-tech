@@ -1,0 +1,98 @@
+  houses: 58
+  beside the road: 38 toys
+  egg in city: at (-20, 1.07, 40), 0 plants gone
+  egg in city: at (-55, 1.57, 45), 0 plants gone
+  fan_ghost.0: 69764 -> 758 triangles, 475 vertices
+  fan_heart.0: 73116 -> 755 triangles, 460 vertices
+  fan_panda.0: 98020 -> 759 triangles, 502 vertices
+  fan_teddy.0: 107576 -> 759 triangles, 514 vertices
+  fan_dogface.0: 110732 -> 758 triangles, 489 vertices
+  fan_robot.0: 124216 -> 758 triangles, 495 vertices
+  fan_catface.0: 95392 -> 758 triangles, 494 vertices
+  fan_donut.0: 86872 -> 755 triangles, 521 vertices
+  pennant0.0: 364 -> 340 triangles, 228 vertices
+  pennant1.0: 364 -> 340 triangles, 228 vertices
+  tree.0: 64072 -> 1900 triangles, 1001 vertices
+  tree2.0: 64072 -> 1899 triangles, 1000 vertices
+  lamp.0: 24044 -> 1100 triangles, 626 vertices
+  boat.0: 3732 -> 3200 triangles, 1850 vertices
+  buoy.0: 28228 -> 500 triangles, 254 vertices
+  balloon0.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon1.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon2.0: 2280 -> 1888 triangles, 1410 vertices
+  bigwheel.0: 4956 -> 4380 triangles, 2904 vertices
+  gondola0.0: 1092 -> 1001 triangles, 814 vertices
+  gondola1.0: 1092 -> 1000 triangles, 814 vertices
+  gondola2.0: 1092 -> 1001 triangles, 814 vertices
+  gondola3.0: 1092 -> 1000 triangles, 814 vertices
+  mono.0: 888 -> 801 triangles, 471 vertices
+  mono2.0: 888 -> 801 triangles, 471 vertices
+  blimp.0: 2842 -> 2748 triangles, 2466 vertices
+city: 590 long, ground 353 x 317, 281 copies, 187 single things, 574167 points, 893764 triangles, 8 s
+  light on all points 15 s
+  city-ground.webp: 2048 x 1840, 96 KB
+  city-mask.webp: 1024 x 920, 48 KB
+  ground 2048 x 1840: 37 s
+  city-road.webp: 4096 x 128, 42 KB
+  road 4096 x 64: 9 s
+  ground: 31639 points, 49385 triangles in 110 tiles
+  single things: 230270 points, 287033 triangles (157744 from afar) in 46 tiles
+  balloon0.1: 2280 -> 900 triangles, 748 vertices
+  balloon0.2: 2280 -> 259 triangles, 266 vertices
+  balloon1.1: 2280 -> 900 triangles, 748 vertices
+  balloon1.2: 2280 -> 259 triangles, 266 vertices
+  balloon2.1: 2280 -> 900 triangles, 748 vertices
+  balloon2.2: 2280 -> 259 triangles, 266 vertices
+  blimp.1: 2842 -> 1491 triangles, 1366 vertices
+  blimp.2: 2842 -> 599 triangles, 678 vertices
+  boat.1: 3732 -> 1000 triangles, 645 vertices
+  boat.2: 3732 -> 299 triangles, 241 vertices
+  buoy.1: 28228 -> 170 triangles, 89 vertices
+  buoy.2: 28228 -> 70 triangles, 39 vertices
+  fan_catface.1: 95392 -> 439 triangles, 297 vertices
+  fan_catface.2: 95392 -> 249 triangles, 174 vertices
+  fan_dogface.1: 110732 -> 439 triangles, 289 vertices
+  fan_dogface.2: 110732 -> 247 triangles, 166 vertices
+  fan_donut.1: 86872 -> 436 triangles, 322 vertices
+  fan_donut.2: 86872 -> 250 triangles, 173 vertices
+  fan_ghost.1: 69764 -> 438 triangles, 282 vertices
+  fan_ghost.2: 69764 -> 249 triangles, 167 vertices
+  fan_heart.1: 73116 -> 440 triangles, 277 vertices
+  fan_heart.2: 73116 -> 250 triangles, 159 vertices
+  fan_panda.1: 98020 -> 439 triangles, 304 vertices
+  fan_panda.2: 98020 -> 249 triangles, 180 vertices
+  fan_robot.1: 124216 -> 440 triangles, 297 vertices
+  fan_robot.2: 124216 -> 248 triangles, 169 vertices
+  fan_teddy.1: 107576 -> 439 triangles, 306 vertices
+  fan_teddy.2: 107576 -> 250 triangles, 183 vertices
+  gondola0.1: 1092 -> 418 triangles, 424 vertices
+  gondola0.2: 1092 -> 115 triangles, 123 vertices
+  gondola1.1: 1092 -> 416 triangles, 422 vertices
+  gondola1.2: 1092 -> 115 triangles, 123 vertices
+  gondola2.1: 1092 -> 418 triangles, 424 vertices
+  gondola2.2: 1092 -> 115 triangles, 123 vertices
+  gondola3.1: 1092 -> 416 triangles, 422 vertices
+  gondola3.2: 1092 -> 115 triangles, 123 vertices
+  lamp.1: 24044 -> 379 triangles, 224 vertices
+  lamp.2: 24044 -> 129 triangles, 86 vertices
+  mono.1: 888 -> 519 triangles, 335 vertices
+  mono.2: 888 -> 189 triangles, 156 vertices
+  mono2.1: 888 -> 519 triangles, 335 vertices
+  mono2.2: 888 -> 189 triangles, 156 vertices
+  tree.1: 64072 -> 619 triangles, 351 vertices
+  tree.2: 64072 -> 185 triangles, 99 vertices
+  tree2.1: 64072 -> 619 triangles, 351 vertices
+  tree2.2: 64072 -> 180 triangles, 97 vertices
+  281 copies of 26 things
+city: 3440 KB + pictures 187 KB, 104 s in all
+  houses: 58
+  beside the road: 38 toys
+  egg in city: at (-20, 1.07, 40), 0 plants gone
+  egg in city: at (-55, 1.57, 45), 0 plants gone
+city: 187 single things, 5 hang
+   wheelstand    +0.34 … -0.21   at (-33.0, 60.5) size 5.60
+   gantry        +0.23 … -0.33   at (-18.0, 46.2) size 1.00
+   tower         +0.21 … +0.00   at (-50.7, 16.8) size 1.00
+   tower         +0.21 … +0.00   at (-50.6, 32.1) size 1.00
+   tower         +0.17 … +0.00   at (-19.8, -34.5) size 1.00
+   copies: {'fan_ghost': (5, 'worst +0.94 at (-5, 39)'), 'fan_heart': (6, 'worst +0.90 at (-5, 39)'), 'fan_panda': (5, 'worst +0.90 at (-4, 39)'), 'fan_teddy': (5, 'worst +0.90 at (-4, 39)'), 'fan_dogface': (2, 'worst +0.44 at (-26, 39)'), 'fan_robot': (5, 'worst +0.89 at (-7, 39)'), 'fan_catface': (4, 'worst +0.90 at (-27, 38)'), 'fan_donut': (2, 'worst +0.91 at (-8, 39)'), 'tree2': (1, 'worst +0.15 at (49, -61)'), 'tree': (2, 'worst +0.24 at (55, -57)'), 'boat': (1, 'worst +2.87 at (81, 18)')}

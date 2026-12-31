@@ -1,0 +1,159 @@
+  cleared: 14
+  beside the road: 30 toys
+  egg in beach: at (40, 1.06, 35), 6 plants gone
+  egg in beach: at (40, 1.06, 35), 9 plants gone
+  fan_turtle.0: 136036 -> 758 triangles, 574 vertices
+  fan_catface.0: 95392 -> 757 triangles, 494 vertices
+  fan_penguin.0: 118320 -> 759 triangles, 509 vertices
+  fan_heart.0: 73116 -> 755 triangles, 460 vertices
+  fan_strawberry.0: 81440 -> 755 triangles, 517 vertices
+  fan_crab.0: 119148 -> 758 triangles, 503 vertices
+  fan_teddy.0: 107576 -> 758 triangles, 515 vertices
+  fan_panda.0: 98020 -> 759 triangles, 502 vertices
+  pennant0.0: 364 -> 340 triangles, 228 vertices
+  pennant1.0: 364 -> 340 triangles, 228 vertices
+  pennant2.0: 364 -> 340 triangles, 228 vertices
+  pennant3.0: 364 -> 340 triangles, 228 vertices
+  flag0.0: 472 -> 472 triangles, 354 vertices
+  flag1.0: 472 -> 472 triangles, 354 vertices
+  flag2.0: 472 -> 472 triangles, 354 vertices
+  flag3.0: 472 -> 472 triangles, 354 vertices
+  parasol.0: 25084 -> 1100 triangles, 562 vertices
+  towel.0: 13900 -> 199 triangles, 106 vertices
+  castle.0: 66028 -> 1692 triangles, 924 vertices
+  boat2.0: 3732 -> 3199 triangles, 1851 vertices
+  boat.0: 3732 -> 3200 triangles, 1850 vertices
+  buoy.0: 28228 -> 500 triangles, 254 vertices
+  lamp.0: 24044 -> 1100 triangles, 626 vertices
+  palm.0: 67788 -> 2800 triangles, 1623 vertices
+  pine.0: 32000 -> 1499 triangles, 758 vertices
+  roundtree.0: 29892 -> 2000 triangles, 1014 vertices
+  berry.0: 50084 -> 999 triangles, 547 vertices
+  bush.0: 21648 -> 800 triangles, 402 vertices
+  rock.0: 18224 -> 460 triangles, 232 vertices
+  rock2.0: 17944 -> 460 triangles, 232 vertices
+  daisy.0: 17312 -> 291 triangles, 168 vertices
+  poppy.0: 20288 -> 280 triangles, 158 vertices
+  buttercup.0: 20288 -> 259 triangles, 147 vertices
+  pinkdaisy.0: 17412 -> 281 triangles, 169 vertices
+  tuft.0: 15808 -> 72 triangles, 50 vertices
+  reeds.0: 16360 -> 416 triangles, 233 vertices
+  balloon.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon2.0: 2280 -> 1888 triangles, 1410 vertices
+  balloon3.0: 2280 -> 1888 triangles, 1410 vertices
+  gull.0: 348 -> 150 triangles, 138 vertices
+  bigwheel.0: 4956 -> 4380 triangles, 2904 vertices
+  gondola0.0: 1092 -> 1001 triangles, 814 vertices
+  gondola1.0: 1092 -> 1000 triangles, 814 vertices
+  gondola2.0: 1092 -> 1001 triangles, 814 vertices
+  gondola3.0: 1092 -> 1000 triangles, 814 vertices
+  sail.0: 3732 -> 3199 triangles, 1860 vertices
+  sail2.0: 3732 -> 3200 triangles, 1853 vertices
+  plane.0: 1544 -> 1118 triangles, 874 vertices
+  propeller.0: 148 -> 128 triangles, 104 vertices
+  banner.0: 1742 -> 1741 triangles, 1372 vertices
+  bfly1.0: 76 -> 76 triangles, 85 vertices
+  bfly2.0: 76 -> 76 triangles, 85 vertices
+  bfly0.0: 76 -> 76 triangles, 85 vertices
+beach: 443 long, ground 337 x 273, 4615 copies, 154 single things, 1297795 points, 2103036 triangles, 10 s
+  light on all points 22 s
+  beach-ground.webp: 2048 x 1656, 225 KB
+  beach-mask.webp: 1024 x 828, 85 KB
+  ground 2048 x 1656: 13 s
+  beach-road.webp: 4096 x 128, 18 KB
+  road 4096 x 64: 4 s
+  ground: 29989 points, 50474 triangles in 77 tiles
+  single things: 250542 points, 306546 triangles (66772 from afar) in 37 tiles
+  balloon.1: 2280 -> 900 triangles, 748 vertices
+  balloon.2: 2280 -> 259 triangles, 266 vertices
+  balloon2.1: 2280 -> 900 triangles, 748 vertices
+  balloon2.2: 2280 -> 259 triangles, 266 vertices
+  balloon3.1: 2280 -> 900 triangles, 748 vertices
+  balloon3.2: 2280 -> 259 triangles, 266 vertices
+  berry.1: 50084 -> 339 triangles, 198 vertices
+  berry.2: 50084 -> 107 triangles, 68 vertices
+  bfly0.1: 76 -> 40 triangles, 35 vertices
+  bfly1.1: 76 -> 40 triangles, 35 vertices
+  bfly2.1: 76 -> 40 triangles, 35 vertices
+  boat.1: 3732 -> 1000 triangles, 645 vertices
+  boat.2: 3732 -> 299 triangles, 241 vertices
+  boat2.1: 3732 -> 999 triangles, 644 vertices
+  boat2.2: 3732 -> 299 triangles, 246 vertices
+  buoy.1: 28228 -> 170 triangles, 89 vertices
+  buoy.2: 28228 -> 70 triangles, 39 vertices
+  bush.1: 21648 -> 270 triangles, 137 vertices
+  bush.2: 21648 -> 90 triangles, 47 vertices
+  buttercup.1: 20288 -> 94 triangles, 57 vertices
+  buttercup.2: 20288 -> 35 triangles, 25 vertices
+  castle.1: 66028 -> 557 triangles, 338 vertices
+  castle.2: 66028 -> 158 triangles, 95 vertices
+  daisy.1: 17312 -> 108 triangles, 68 vertices
+  daisy.2: 17312 -> 39 triangles, 28 vertices
+  fan_catface.1: 95392 -> 438 triangles, 296 vertices
+  fan_catface.2: 95392 -> 248 triangles, 172 vertices
+  fan_crab.1: 119148 -> 440 triangles, 307 vertices
+  fan_crab.2: 119148 -> 243 triangles, 181 vertices
+  fan_heart.1: 73116 -> 440 triangles, 277 vertices
+  fan_heart.2: 73116 -> 250 triangles, 159 vertices
+  fan_panda.1: 98020 -> 438 triangles, 300 vertices
+  fan_panda.2: 98020 -> 249 triangles, 178 vertices
+  fan_penguin.1: 118320 -> 437 triangles, 308 vertices
+  fan_penguin.2: 118320 -> 247 triangles, 182 vertices
+  fan_strawberry.1: 81440 -> 439 triangles, 313 vertices
+  fan_strawberry.2: 81440 -> 250 triangles, 175 vertices
+  fan_teddy.1: 107576 -> 439 triangles, 304 vertices
+  fan_teddy.2: 107576 -> 249 triangles, 184 vertices
+  fan_turtle.1: 136036 -> 439 triangles, 348 vertices
+  fan_turtle.2: 136036 -> 248 triangles, 201 vertices
+  gondola0.1: 1092 -> 418 triangles, 424 vertices
+  gondola0.2: 1092 -> 115 triangles, 123 vertices
+  gondola1.1: 1092 -> 416 triangles, 422 vertices
+  gondola1.2: 1092 -> 115 triangles, 123 vertices
+  gondola2.1: 1092 -> 418 triangles, 424 vertices
+  gondola2.2: 1092 -> 115 triangles, 123 vertices
+  gondola3.1: 1092 -> 416 triangles, 422 vertices
+  gondola3.2: 1092 -> 115 triangles, 123 vertices
+  gull.1: 348 -> 64 triangles, 42 vertices
+  lamp.1: 24044 -> 379 triangles, 224 vertices
+  lamp.2: 24044 -> 129 triangles, 86 vertices
+  palm.1: 67788 -> 900 triangles, 554 vertices
+  palm.2: 67788 -> 239 triangles, 166 vertices
+  parasol.1: 25084 -> 380 triangles, 198 vertices
+  parasol.2: 25084 -> 128 triangles, 71 vertices
+  pine.1: 32000 -> 479 triangles, 246 vertices
+  pine.2: 32000 -> 150 triangles, 80 vertices
+  pinkdaisy.1: 17412 -> 107 triangles, 69 vertices
+  pinkdaisy.2: 17412 -> 39 triangles, 31 vertices
+  plane.1: 1544 -> 700 triangles, 624 vertices
+  plane.2: 1544 -> 253 triangles, 256 vertices
+  poppy.1: 20288 -> 98 triangles, 59 vertices
+  poppy.2: 20288 -> 35 triangles, 25 vertices
+  propeller.1: 148 -> 60 triangles, 56 vertices
+  reeds.1: 16360 -> 138 triangles, 89 vertices
+  reeds.2: 16360 -> 44 triangles, 40 vertices
+  rock.1: 18224 -> 160 triangles, 82 vertices
+  rock.2: 18224 -> 60 triangles, 32 vertices
+  rock2.1: 17944 -> 160 triangles, 82 vertices
+  rock2.2: 17944 -> 60 triangles, 32 vertices
+  roundtree.1: 29892 -> 639 triangles, 329 vertices
+  roundtree.2: 29892 -> 189 triangles, 100 vertices
+  sail.1: 3732 -> 1000 triangles, 648 vertices
+  sail.2: 3732 -> 299 triangles, 243 vertices
+  sail2.1: 3732 -> 999 triangles, 646 vertices
+  sail2.2: 3732 -> 300 triangles, 243 vertices
+  towel.1: 13900 -> 59 triangles, 34 vertices
+  tuft.1: 15808 -> 28 triangles, 28 vertices
+  4615 copies of 53 things
+beach: 3922 KB + pictures 328 KB, 75 s in all
+  cleared: 14
+  beside the road: 30 toys
+  egg in beach: at (40, 1.06, 35), 6 plants gone
+  egg in beach: at (40, 1.06, 35), 9 plants gone
+beach: 154 single things, 6 hang
+   tyres         +0.24 … -0.03   at (-40.3, -2.5) size 0.95
+   hut           +0.20 … -0.19   at (6.7, 43.7) size 1.05
+   gantry        +0.17 … -0.36   at (-14.0, 34.1) size 1.00
+   tyres         +0.14 … -0.06   at (-64.9, 25.4) size 0.95
+   tyres         +0.13 … -0.09   at (38.8, -1.7) size 0.95
+   cottage       +0.12 … -0.08   at (-33.0, 17.0) size 2.00
+   copies: {'fan_turtle': (9, 'worst +0.90 at (-5, 27)'), 'fan_catface': (10, 'worst +0.90 at (-6, 27)'), 'fan_penguin': (9, 'worst +1.17 at (41, 38)'), 'fan_heart': (8, 'worst +0.90 at (-5, 27)'), 'fan_strawberry': (7, 'worst +1.07 at (42, 38)'), 'fan_crab': (10, 'worst +1.11 at (42, 37)'), 'fan_teddy': (6, 'worst +0.90 at (-28, 27)'), 'fan_panda': (7, 'worst +1.18 at (43, 37)'), 'towel': (2, 'worst +0.20 at (-47, -51)'), 'buoy': (7, 'worst +1.30 at (-32, -66)'), 'tuft': (5, 'worst +0.26 at (40, 33)'), 'poppy': (1, 'worst +0.20 at (42, 32)'), 'bfly2': (3, 'worst +1.17 at (17, 27)'), 'bfly0': (3, 'worst +1.28 at (-45, -15)'), 'bfly1': (3, 'worst +1.38 at (-41, -8)')}

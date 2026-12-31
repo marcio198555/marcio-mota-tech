@@ -1,0 +1,69 @@
+  egg in space: at (-14, -2.00, -6), 0 plants gone
+  egg in space: at (-6, -2.00, 18), 0 plants gone
+  fan_ghost.0: 69764 -> 758 triangles, 475 vertices
+  fan_penguin.0: 118320 -> 759 triangles, 509 vertices
+  fan_heart.0: 73116 -> 755 triangles, 460 vertices
+  fan_donut.0: 86872 -> 755 triangles, 521 vertices
+  fan_teddy.0: 107576 -> 759 triangles, 514 vertices
+  fan_robot.0: 124216 -> 758 triangles, 495 vertices
+  fan_unicorn.0: 133292 -> 759 triangles, 547 vertices
+  fan_owl.0: 86548 -> 756 triangles, 514 vertices
+  pennant0.0: 364 -> 340 triangles, 228 vertices
+  pennant1.0: 364 -> 340 triangles, 228 vertices
+  roundtree.0: 29892 -> 1499 triangles, 765 vertices
+  crystalp.0: 22792 -> 420 triangles, 247 vertices
+  crystalc.0: 22792 -> 420 triangles, 246 vertices
+  rock4.0: 57348 -> 999 triangles, 536 vertices
+  rock1.0: 33236 -> 900 triangles, 452 vertices
+  rock2.0: 32256 -> 900 triangles, 452 vertices
+  rock3.0: 53640 -> 1000 triangles, 538 vertices
+  satellite.0: 1924 -> 1499 triangles, 1002 vertices
+  saucer.0: 175340 -> 1700 triangles, 1091 vertices
+space: 628 long, ground 13 x 12, 361 copies, 33 single things, 353000 points, 608345 triangles, 13 s
+  light on all points 10 s
+  space-ground.webp: 64 x 60, 0 KB
+  space-mask.webp: 32 x 30, 0 KB
+  ground 64 x 60: 0 s
+  space-road.webp: 4096 x 128, 36 KB
+  road 4096 x 64: 9 s
+  ground: 3 points, 1 triangles in 0 tiles
+  single things: 145982 points, 244894 triangles (98220 from afar) in 38 tiles
+  crystalc.1: 22792 -> 150 triangles, 95 vertices
+  crystalc.2: 22792 -> 60 triangles, 44 vertices
+  crystalp.1: 22792 -> 150 triangles, 95 vertices
+  crystalp.2: 22792 -> 60 triangles, 44 vertices
+  fan_donut.1: 86872 -> 436 triangles, 322 vertices
+  fan_donut.2: 86872 -> 250 triangles, 173 vertices
+  fan_ghost.1: 69764 -> 438 triangles, 282 vertices
+  fan_ghost.2: 69764 -> 249 triangles, 167 vertices
+  fan_heart.1: 73116 -> 440 triangles, 277 vertices
+  fan_heart.2: 73116 -> 250 triangles, 159 vertices
+  fan_owl.1: 86548 -> 440 triangles, 314 vertices
+  fan_owl.2: 86548 -> 242 triangles, 168 vertices
+  fan_penguin.1: 118320 -> 438 triangles, 307 vertices
+  fan_penguin.2: 118320 -> 247 triangles, 182 vertices
+  fan_robot.1: 124216 -> 440 triangles, 297 vertices
+  fan_robot.2: 124216 -> 248 triangles, 169 vertices
+  fan_teddy.1: 107576 -> 439 triangles, 306 vertices
+  fan_teddy.2: 107576 -> 250 triangles, 183 vertices
+  fan_unicorn.1: 133292 -> 439 triangles, 324 vertices
+  fan_unicorn.2: 133292 -> 250 triangles, 192 vertices
+  rock1.1: 33236 -> 280 triangles, 142 vertices
+  rock1.2: 33236 -> 90 triangles, 47 vertices
+  rock2.1: 32256 -> 280 triangles, 142 vertices
+  rock2.2: 32256 -> 90 triangles, 47 vertices
+  rock3.1: 53640 -> 320 triangles, 182 vertices
+  rock3.2: 53640 -> 98 triangles, 62 vertices
+  rock4.1: 57348 -> 318 triangles, 181 vertices
+  rock4.2: 57348 -> 98 triangles, 58 vertices
+  roundtree.1: 29892 -> 479 triangles, 248 vertices
+  roundtree.2: 29892 -> 149 triangles, 79 vertices
+  satellite.1: 1924 -> 519 triangles, 452 vertices
+  satellite.2: 1924 -> 170 triangles, 164 vertices
+  saucer.1: 175340 -> 620 triangles, 441 vertices
+  saucer.2: 175340 -> 236 triangles, 166 vertices
+  361 copies of 19 things
+space: 2598 KB + pictures 36 KB, 56 s in all
+  egg in space: at (-14, -2.00, -6), 0 plants gone
+  egg in space: at (-6, -2.00, 18), 0 plants gone
+space in space
