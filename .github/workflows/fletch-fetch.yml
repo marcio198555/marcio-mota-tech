@@ -1,0 +1,26 @@
+name: fletch-fetch
+on:
+  push:
+    branches: [fletch-art-in]
+    paths: [fetch.txt]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        run: |
+          mkdir -p /tmp/out
+          while read -r url name; do
+            [ -z "$url" ] && continue
+            curl -sSL --fail --retry 3 -o "/tmp/out/$name" "$url" && ls -la "/tmp/out/$name" || echo "$name failed" >> /tmp/out/failed.txt
+          done < fetch.txt
+          ls -la /tmp/out
+      - name: Keep
+        run: |
+          mkdir /tmp/k && cd /tmp/k && git init -q && cp /tmp/out/* . && git add -A
+          git -c user.name=fletch -c user.email=fletch@users.noreply.github.com commit -qm "Fetched files"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/fletch-art-out-${{ github.run_number }}

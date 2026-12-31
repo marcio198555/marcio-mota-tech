@@ -1,0 +1,1 @@
+https://hugging-apps-trellis-2-turbo.hf.space/--replicas/r6bqn/gradio_api/file=/tmp/gradio/5efae0f78c951ca92d0a9ef730fe5668f4618912916b1490bb233ce2c925da40/trellis2_turbo_20261231T083758723446_7.glb fox.glb
