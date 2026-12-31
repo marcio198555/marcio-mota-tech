@@ -368,6 +368,14 @@ export class KartSound {
     this.rush(400, 6000, 0.7, 0.2, 0.7);
   }
 
+  /** Online: another driver's horn, or the own one: two friendly notes. */
+  honk(loud = 1): void {
+    for (const d of [0, 0.19]) {
+      this.tone('square', 392, 392, 0.14, 0.035 * loud, d);
+      this.tone('square', 494, 494, 0.14, 0.03 * loud, d);
+    }
+  }
+
   /** Somebody else's arrow is on its way: a beep that gets quicker. */
   warn(k: number): void {
     this.tone('square', 1480, 1480, 0.05, 0.03 + 0.03 * k);

@@ -8,6 +8,8 @@ import { spot, turn } from './kart-road';
 import type { Road } from './kart-road';
 
 export const SEATS = 8;
+/** What travels and how it is read; phones with another number do not meet (raise it when the format changes). */
+export const PROTO = 1;
 /** So long without a word, and the computer takes the seat (s). */
 export const SILENT = 3;
 /** An event travels again in every packet for so long (s): a lost or late packet loses nothing. */

@@ -52,6 +52,17 @@ export function isleLink(code: string, lang = language()): string {
   return PORTAL ? '' : `${PLAY_URL.replace(/play\/$/, 'island/')}${lang}/#${code}`;
 }
 
+/** 5.0: link to a race over the net with a friend: opens the web version, which takes him into the room. The code stands behind the #. */
+export function kartLink(code: string): string {
+  return PORTAL ? '' : `${PLAY_URL}#kart=${code}`;
+}
+
+/** The code of a friend's race that an address or a link asks for (ten arrows as digits), or null. */
+export function kartInUrl(url: string): string | null {
+  const m = /[?&#]kart=([0-3]{10})(?![0-9])/.exec(url);
+  return m ? m[1] : null;
+}
+
 /** Google Play link that tells Play Console where the install came from (UTM words in the referrer). */
 export function storeLink(source: string, extra: Record<string, string | number> = {}): string {
   const ref = new URLSearchParams({ utm_source: source, utm_medium: 'game' });

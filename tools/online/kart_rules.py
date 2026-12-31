@@ -50,7 +50,7 @@ k = {'$r': {
     # only making a room (or using an old one again) and clearing it; everything else is allowed place by place below
     '.write': f"{A} && (newData.exists() ? ((!data.exists() || data.child('at').val() < now - 3600000) && newData.child('q/0/u').val() === auth.uid && {EMPTY} && !newData.child('r').exists() && !newData.child('p').exists() && !newData.child('f').exists()) : (data.child('at').val() < now - 3600000 || ({READ} && {ALONE})))",
     '.validate': "$r.matches(/^(0|[1-9][0-9]{0,2})$/) && newData.hasChildren(['k', 'c', 'at', 'q'])",
-    'k': {'.validate': KEY}, 'c': num(0, 3), 'o': num(0, 1), 'at': NOW,
+    'k': {'.validate': KEY}, 'c': num(0, 3), 'v': num(0, 999), 'o': num(0, 1), 'at': NOW,
     'q': seats(seat),
     'r': {'$n': {'.write': f"{A} && newData.exists() && !data.exists() && {MEMBER}",
                  '.validate': "$n.matches(/^[0-9]$/) && newData.hasChildren(['m', 'd', 'at'])",

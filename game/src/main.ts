@@ -69,7 +69,7 @@ import { winterEvent } from './season'; // 2.0: journey
 // 2.0.1 PROGRESS
 import { Progress } from './progress';
 import type { BoardKind, FriendCode } from './challenge';
-import { FIRST_TRANSFER, LAST_TRANSFER, STORE_URL } from './links'; // 2.1
+import { FIRST_TRANSFER, LAST_TRANSFER, STORE_URL, kartInUrl } from './links'; // 2.1
 import { MAX_PICTURE_ID, parseCode } from './challenge'; // 2.1
 import { rushShareText } from './share'; // 2.1
 import { Web, addressCode, cleanAddress, keepLanguage } from './web'; // 2.1
@@ -657,9 +657,11 @@ class Game {
     const card = this.native.bridge ? null : cardInUrl(location.search); // 3.0: a musical card
     const race = this.native.bridge ? null : raceInUrl(location.search); // 5.0: a friend's race
     const isle = this.native.bridge ? null : isleInUrl(location.search); // 5.0: a friend's island
+    const kart = this.native.bridge ? null : kartInUrl(location.href); // 5.0: a friend's kart race (behind the #)
     if (card !== null) this.cards.open(card);
     else if (race !== null) this.meet(race);
     else if (isle !== null) this.sail(isle);
+    else if (kart !== null) this.joinRace(kart);
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
       // 4.0.1: a brand-new player plays first (the heart, with the hand that shows the way) and chooses his style and
@@ -996,6 +998,8 @@ class Game {
     if (race !== null) return this.meet(race);
     const isle = isleInUrl('?' + code); // 5.0: "isle=..."
     if (isle !== null) return this.sail(isle);
+    const race5 = kartInUrl('?' + code); // 5.0: "kart=..."
+    if (race5 !== null) return this.joinRace(race5);
     const f = parseCode(code);
     const known = f && !(f.kind === 'picture' && f.n > MAX_PICTURE_ID);
     if (!f || !known || (f.kind === 'daily' && f.n > this.today() + 1)) {
@@ -1016,6 +1020,16 @@ class Game {
     this.trace('link: no race');
     this.ui.toast(t('links.bad'), TOAST_START_MS);
     return false;
+  }
+
+  /** 5.0: a friend's kart race over the net: the garage, then their waiting room. */
+  private joinRace(code: string): boolean {
+    this.showHome();
+    this.under();
+    void this.kart.open().then((ok) => {
+      if (ok) this.kart.online.open(code);
+    });
+    return true;
   }
 
   /** 5.0: the island of a friend. A damaged link says so. */
