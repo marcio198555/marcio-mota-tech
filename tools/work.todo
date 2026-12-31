@@ -1,3 +1,16 @@
-# lead: does the Android part compile, the question of the age, the 3D eggs
-java | mkdir -p android/app/src/main/assets && cp game/dist/index.html android/app/src/main/assets/ && cp -r game/dist/assets android/app/src/main/assets/assets && cd android && (JAVA_HOME=$JAVA_HOME_17_X64 ./gradlew --no-daemon assembleDebug > $OUT/gradle.log 2>&1; echo "exit $?" >> $OUT/gradle.log; grep -nE "error:|warning:|BUILD|exit" $OUT/gradle.log | tail -40; ls -la app/build/outputs/apk/debug/)
-age | cd tools && python3 e2e_age.py $OUT/age
+# menus: two new signs, pictures of the races, the tests, every screen in every situation (with the check of words and buttons)
+signs | pip install -q bpy==5.3.1 && mkdir -p $OUT/signs && for s in 0 1; do python3 -W ignore tools/toys/props.py $OUT/signs wind thread size=384 spp=128 sober=$s | grep " s$"; done
+race | python3 tools/view/menupics.py $OUT/race parts=race; python3 tools/view/menupics.py $OUT/race parts=load course=beach,mill
+tests-b | for t in e2e_duel e2e_modes e2e_flow; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done
+tests-c | python3 tools/site.py > /dev/null 2>&1; for t in e2e e2e_back e2e_keep e2e_fans e2e_links; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done
+tests-a | (cd game && npm test 2>&1 | tail -60); for t in e2e_journey e2e_progress e2e_pictures; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -60; done
+tablet | python3 tools/view/screens.py $OUT tag=tablet w=800 h=1280 dsf=1 check=1 keep=0 cols=6
+de | python3 tools/view/screens.py $OUT tag=de lang=de-DE check=1 keep=0 parts=home,menus,play,modes,long,kart
+ja | python3 tools/view/screens.py $OUT tag=ja lang=ja check=1 keep=0 parts=home,menus,play,modes,long,kart
+tests-d | python3 tools/qa.py 2>&1 | tail -60; python3 tools/qa_new.py de pl ar ja 2>&1 | grep -v "  ok" | tail -40; python3 tools/e2e_kart.py 2>&1 | grep -v "  ok" | tail -30
+site | (cd game && bash build.sh site 2>&1 | tail -2); python3 tools/view/screens.py $OUT tag=web dist=game/dist/site w=1280 h=800 dsf=1 check=1 keep=0 parts=first,home,menus,modes
+lying | python3 tools/view/screens.py $OUT tag=lying w=860 h=412 check=1 keep=0
+small | python3 tools/view/screens.py $OUT tag=small w=360 h=640 check=1 keep=0
+day | python3 tools/view/screens.py $OUT tag=day theme=light check=1 keep=0
+pure | python3 tools/view/screens.py $OUT tag=pure style=pure check=1 keep=0 parts=first,home,menus,play,modes,long; python3 tools/view/screens.py $OUT tag=pureday style=pure theme=light check=1 keep=0 parts=home,menus,modes,long
+eggs | python3 tools/view/menupics.py $OUT/cards parts=egg,ball
