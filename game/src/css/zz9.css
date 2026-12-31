@@ -565,9 +565,11 @@ html[data-theme='light'] .h5:not(.pure) .h5-tile {
   padding: 9px 20px 9px 18px;
 }
 .rowi .hint {
+  color: var(--v-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
+  opacity: 0.86;
 }
 .set-h {
   gap: 9px;
@@ -791,25 +793,49 @@ html[data-theme='light']:not([data-style='pure']) .st i.on {
   font-size: 32px;
   letter-spacing: -0.02em;
 }
+.cal-grid {
+  gap: 0;
+}
 .cal-grid i,
 .cal-grid button,
-.cal-grid button.past {
+.cal-grid button.past,
+.cal-grid button.on,
+.cal-grid i.on,
+.cal-grid i.today {
+  position: relative;
+  z-index: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  font-size: var(--t-more);
+}
+.cal-grid button::before,
+.cal-grid i.on::before,
+.cal-grid i.today::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
   border-radius: 50%;
 }
-.cal-grid button.past {
+.cal-grid button.past::before {
   background: rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-html[data-theme='light'] .cal-grid button.past {
+html[data-theme='light'] .cal-grid button.past::before {
   background: rgba(104, 67, 47, 0.08);
 }
 .cal-grid i.on,
 .cal-grid button.on {
   color: var(--v-ink);
+}
+.cal-grid i.on::before,
+.cal-grid button.on::before,
+html[data-theme='light'] .cal-grid button.on::before {
   background: var(--g-honey);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 7px rgba(238, 134, 8, 0.28);
 }
-.cal-grid i.today {
+.cal-grid i.today::before {
   box-shadow: inset 0 0 0 2.5px var(--v-gold1), 0 0 12px rgba(255, 190, 60, 0.36);
 }
 
@@ -1176,8 +1202,8 @@ html[data-theme='light'] .wcard.locked .w-scene {
   height: min(58vh, 128vw);
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent);
-  mask-image: linear-gradient(180deg, #000 58%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 83%);
+  mask-image: linear-gradient(180deg, #000 52%, transparent 83%);
 }
 .w-sky img {
   display: block;
@@ -1185,6 +1211,7 @@ html[data-theme='light'] .wcard.locked .w-scene {
   height: 100%;
   object-fit: cover;
   object-position: 50% 92%;
+  transform: translateY(-16%);
 }
 html[data-style='pure'] .w-sky img {
   filter: saturate(0.42) brightness(0.84) contrast(1.05);
@@ -1229,11 +1256,11 @@ html[data-style='pure'] .w-sky img {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -34px 6% -40px;
-  background: radial-gradient(closest-side, rgba(var(--v-tint), 0.72), rgba(var(--v-tint), 0.5) 46%, rgba(var(--v-tint), 0));
+  inset: -14px 14% -24px;
+  background: radial-gradient(closest-side, rgba(var(--v-tint), 0.44), rgba(var(--v-tint), 0));
 }
 html[data-theme='light']:not([data-style='pure']) .whead .w-txt::before {
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66) 46%, rgba(255, 255, 255, 0));
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
 }
 .whead .w-txt small,
 html[data-theme] .whead .w-txt small,
@@ -1269,6 +1296,9 @@ html[data-theme='light']:not([data-style='pure']) .whead .w-txt > * {
     height: 100%;
     -webkit-mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.2) 70%);
     mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.2) 70%);
+  }
+  .w-sky img {
+    transform: none;
   }
   .whead {
     height: auto;
@@ -2140,7 +2170,7 @@ html[data-calm='1'] .z-tube i {
 /* ================================================================ the album ================================================================ */
 .pc-shape {
   display: block;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.17));
+  background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0.62));
   -webkit-mask: var(--p) center / contain no-repeat;
   mask: var(--p) center / contain no-repeat;
 }
@@ -3421,7 +3451,6 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 .h5-tiles.n7 .h5-tile:nth-child(n + 5) {
   grid-column: span 4;
 }
-.cal-grid button,
 .tune-line,
 .show-x {
   position: relative;
@@ -3429,17 +3458,33 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 .show-x {
   position: absolute;
 }
-.cal-grid button::after,
 .tune-line::after {
   content: '';
   position: absolute;
-  inset: -4px;
-}
-.tune-line::after {
   inset: -7px 0;
 }
-.sheet .mbtn {
+.sheet .mbtn.mbtn {
   min-height: 48px;
+}
+.c-back.c-back,
+.c-listen.c-listen {
+  width: 48px;
+  height: 48px;
+}
+/* what erases: red that can still be read on glass */
+.rowi.danger,
+.rowi.danger span {
+  color: #ffa9b3;
+}
+html[data-theme='light'] .rowi.danger,
+html[data-theme='light'] .rowi.danger span {
+  color: #b3142b;
+}
+.star-total.star-total {
+  color: #ffdf94;
+}
+html[data-theme='light'] .star-total.star-total {
+  color: #8a4b00;
 }
 
 /* a phone that has to save its strength (lite.ts): the same pictures and forms, fewer things that are drawn again and again */
