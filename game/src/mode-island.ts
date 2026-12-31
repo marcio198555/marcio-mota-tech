@@ -370,7 +370,7 @@ export class IslandMode {
     this.d.store.save();
     s.toy?.life.laugh();
     this.life?.jump(s.d, 0.4, Math.PI * 2);
-    this.d.sfx.isle('giggle', s.d.size);
+    this.d.sfx.isle('giggle', s.d.size, s.d.key);
     this.burst(s.d.x, s.d.y + 0.3, s.d.z, 40, 0.5);
     this.hint(t('isle.be.done', { toy: t('pic.name.' + s.d.key) }));
     this.card();
@@ -1020,7 +1020,7 @@ ${card('little', 'little.title', t('little.short'), '')}`;
           const [sx, sy, , px] = this.cam.spot(d.x, d.y, d.z);
           s.toy.life.poke((x - sx) / (px * d.size), (sy - y) / (px * d.size));
         } else this.life?.jump(d, 0.3);
-        this.d.sfx.isle('giggle', d.size);
+        this.d.sfx.isle('giggle', d.size, d.key);
         return;
       }
       return this.visit(d.key);
@@ -1071,7 +1071,7 @@ ${card('little', 'little.title', t('little.short'), '')}`;
     window.setTimeout(() => this.star === star && (this.cam.rate = 7), 1200);
     this.card();
     this.page?.classList.add('star');
-    this.d.sfx.isle('meet', d.size);
+    this.d.sfx.isle('meet', d.size, d.key);
     if (d.up < 0.05) this.life?.jump(d, 0.22);
     void fetchToyData(key).then((data) => {
       if (this.star !== star || !data || !this.show) return;
@@ -1180,7 +1180,7 @@ ${card('little', 'little.title', t('little.short'), '')}`;
       const e = this.cam.eye();
       const turned = Math.atan2(e[0] - d.x, e[2] - d.z) - d.yaw;
       y.life.look(Math.sin(turned) * 0.7, 0.15, 0.4);
-      y.life.sing(this.singing > 0 ? this.d.sfx.box.mouth() : 0);
+      y.life.sing(this.singing > 0 || !this.d.sfx.box.performing ? this.d.sfx.box.mouth() : 0, this.d.sfx.box.lips()[1]);
     }
     if (this.singing > 0) {
       this.singing -= dt;

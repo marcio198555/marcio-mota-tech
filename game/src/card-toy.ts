@@ -5,7 +5,7 @@
 
 import { sceneryUrl } from './scenery';
 import { calm } from './motion';
-import { mouth } from './musicbox';
+import { lips, mouth } from './musicbox';
 import type { ToyData } from './toy-data';
 import { FEET, STRIP, loadScene } from './toy-scene';
 import type { Scene } from './toy-scene';
@@ -165,7 +165,8 @@ export const showReal: ShowToy = (box, key, onSing) => {
       show.open = true;
       onSing();
     }
-    life.sing(sang ? mouth() : 0);
+    if (sang) life.sing(...lips());
+    else life.sing(0);
   };
   const c = stage.canvas;
   c.style.opacity = '0';

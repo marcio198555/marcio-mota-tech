@@ -22,8 +22,11 @@ export const COMES: Record<Later, readonly [number, number, number, number]> = {
   vane: [181, 181, 141, 111],
 };
 
-/** Whether the journey hands the later kinds out. Off until the pictures are approved. */
-export const spread = { on: false };
+/** Whether the journey hands the later kinds out (tests switch it off to compare with the boards without them). */
+export const spread = { on: true };
+
+/** Kinds whose film pictures are in (assets/ui/kind-*.webp for the card, assets/pics/i/m/*.webp for the map); else the drawing. */
+export const FILM_ART: readonly Later[] = ['ice', 'ribbon', 'vane'];
 
 /** Before this level a board never has more than two kinds of trouble. */
 export const MANY_FROM = 250;

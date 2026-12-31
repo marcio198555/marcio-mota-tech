@@ -25,5 +25,8 @@ for key in sys.argv[1:]:
     if 'mouth' in A:
         P = [at(*q) for q in A['mouth']]; a, b = P[0], P[-1]; md = P[len(P) // 2]; corner = (a[1] + b[1]) / 2; low = (P[1][1] + P[3][1]) / 2 if len(P) == 5 else None
         out['mouth'] = (round(float((a[0] + b[0]) / 2), 3), round(float(md[1]), 3), round(float(np.linalg.norm(a - b) / 2), 3), .1, round(float(max(md[1] - low, 0)), 3) if low is not None else 0, round(float(max(corner - md[1], .02)), 3))
+    if 'beak' in A:   # corner, middle, corner of its closed line
+        P = [at(*q) for q in A['beak']]; a, md, b = P
+        out['beak'] = (round(float((a[0] + b[0]) / 2), 3), round(float(md[1]), 3), round(float(np.linalg.norm(a - b) / 2), 3), .2, 24, round(float((a[1] + b[1]) / 2 - md[1]), 3))
     out['limbs'] = {n: [f(at(*q, deep=L['deep'])) for q in L['line']] for n, L in A.get('limbs', {}).items()}
     print(key, json.dumps(out))

@@ -270,7 +270,7 @@ export class LittleGame implements Game {
   touch(px: number, py: number): void {
     const { cam, sfx, native } = this.f.h;
     if (this.asleep >= 0) {
-      sfx.isle('giggle', 0.5);
+      sfx.isle('giggle', 0.5, this.f.h.hero);
       return;
     }
     const top = this.ground.y;
@@ -296,7 +296,7 @@ export class LittleGame implements Game {
       if (friend && !this.treat.over) {
         this.friendHop = 0;
         this.f.toy?.life.laugh();
-        sfx.isle('giggle', 0.45);
+        sfx.isle('giggle', 0.45, this.f.h.hero);
       } else this.treat.touch(px, py, x, z);
       return;
     }
@@ -309,14 +309,14 @@ export class LittleGame implements Game {
     if (who) {
       who.poke = 0;
       native.haptic('tap');
-      sfx.isle('giggle', who.body.size * 1.2);
+      sfx.isle('giggle', who.body.size * 1.2, who.key);
       this.f.confetti(who.body.x, who.body.y + 0.3, who.body.z, 9, 0.2, 0.55);
       return;
     }
     if (friend) {
       this.friendHop = 0;
       this.f.toy?.life.laugh();
-      sfx.isle('giggle', 0.45);
+      sfx.isle('giggle', 0.45, this.f.h.hero);
       return;
     }
     if (this.done > 1.6) return this.onward();
@@ -350,7 +350,7 @@ export class LittleGame implements Game {
         h.sfx.isle('land', 0.4);
         break;
       case 'go':
-        h.sfx.isle('giggle', 0.34);
+        h.sfx.isle('giggle', 0.34, h.hero);
         f.toy?.life.laugh();
         this.hand.classList.remove('on');
         break;

@@ -8,6 +8,8 @@ import { Soundtrack } from './soundtrack';
 import { MusicBox } from './musicbox'; // 3.0
 import type { Instrument } from './bank';
 import { SoundBank } from './soundbank'; // 5.0
+import { throatOf } from './clayvoice'; // 5.0
+import type { SoundOptions } from './soundbank'; // 5.0
 
 const SCALE = [0, 2, 4, 7, 9];
 const MINOR = [0, 3, 5, 7, 10];
@@ -16,6 +18,16 @@ const LN = 12 / Math.log(2);
 
 /** Semitones above C, as a number from 0 to 12 (not rounded). */
 const pitch = (f: number): number => (((Math.log(f / 261.63) * LN) % 12) + 12) % 12;
+
+/** What the thing that was touched is made of. */
+function material(): 'honey' | 'wood' | 'glass' {
+  const e = typeof window === 'undefined' ? undefined : window.event;
+  const b = e && e.target instanceof Element ? e.target.closest('button, a, label, input, [role="button"], .btn, .mbtn') : null;
+  if (!b) return 'glass';
+  if (b.matches('.primary, .cta, .play, .honey, .go') || b.closest('.cta')) return 'honey';
+  if (b.matches('label, input, [role="switch"], .seg, .tab, .chip') || b.closest('.seg, .switch, .tabs')) return 'wood';
+  return 'glass';
+}
 
 export class Sfx {
   enabled = true;
@@ -160,6 +172,24 @@ export class Sfx {
     return f * this.key(f) * Math.pow(2, (scale[i - 5 * o] + 12 * o) / 12);
   }
 
+  /**
+   * 5.0: one of the small sounds of the family in glass, honey and wood (soundbank.ts); what has a pitch is recorded in C and goes
+   * into the key of the music, `up` half tones above it (null: it has none). False: it is not there (yet), the old way.
+   */
+  private small(name: string, o: SoundOptions & { up?: number | null } = {}): boolean {
+    this.bank.ready('small');
+    const { up = 0, rate = 1, ...rest } = o;
+    return this.bank.play('small', name, { ...rest, rate: up === null ? rate : rate * 2 ** ((this.turn() + up) / 12) });
+  }
+
+  /** How far the key of the music lies from C: -5 to 6 half tones. (A tune in minor stands in the same notes as the major key above it.) */
+  private turn(): number {
+    const b = this.band;
+    let k = b?.live && b.home !== null ? b.home : (this.box.home ?? pitch(this.home));
+    if (!(b?.live && b.home !== null) && (this.box.home === null ? this.minor : this.box.minor)) k += 3;
+    return (((Math.round(k) % 12) + 17) % 12) - 5;
+  }
+
   /** 5.0: collections: what an arrow sounds like when it goes, on top of its note. Without a set: a soft breath of air. */
   touch(voice: string): void {
     const k = this.key(523);
@@ -220,6 +250,7 @@ export class Sfx {
 
   /** 5.0: the last arrow of a board is out: a chord that opens. */
   finale(): void {
+    if (this.small('finale')) return;
     this.noise(0.6, 0.09, 400, 5000);
     const third = this.third();
     [0, third, 3, 5].forEach((k, i) => this.tone(this.step(BASE * 0.5, k), 0.9, 'sine', 0.22, 0.02 + i * 0.03));
@@ -236,12 +267,14 @@ export class Sfx {
   }
 
   bump(): void {
+    if (this.small('knock', { vol: 1.1 })) return;
     const k = this.key(147);
     this.tone(147 * k, 0.2, 'triangle', 0.6, 0, 73.5 * k);
     this.tone(110 * k, 0.16, 'square', 0.1, 0.02);
   }
 
   win(): void {
+    if (this.small('win')) return;
     // tonic, third, fifth, and again above (in minor the third of the scale is its second step)
     const third = this.third();
     [0, third, 3, 5, 5 + third].forEach((k, i) => {
@@ -252,6 +285,7 @@ export class Sfx {
   }
 
   fail(): void {
+    if (this.small('fail')) return;
     const k = this.key(147);
     this.tone(294 * k, 0.3, 'triangle', 0.45, 0, 220 * k);
     this.tone(220 * k, 0.45, 'triangle', 0.4, 0.2, 147 * k);
@@ -262,11 +296,18 @@ export class Sfx {
     return (this.box.home === null ? this.minor : this.box.minor) ? 1 : 2;
   }
 
+  private clicked = -1000;
+  /** A button: the drops of honey sound round, switches and cards of wood dry, everything else is a touch on glass. */
   click(): void {
+    const now = performance.now();
+    if (now - this.clicked < 70) return; // (a dialog's button and what it starts: one touch)
+    this.clicked = now;
+    if (this.small(material())) return;
     this.tone(880 * this.key(880), 0.05, 'sine', 0.22);
   }
 
   hint(): void {
+    if (this.small('hint')) return;
     const k = this.key(784);
     this.tone(784 * k, 0.14, 'sine', 0.3);
     this.tone(1175 * k, 0.2, 'sine', 0.3, 0.09);
@@ -276,6 +317,7 @@ export class Sfx {
 
   /** 3.0: a blocked arrow on a board with a tune: a dull knock on wood under the muted string. */
   knock(): void {
+    if (this.small('knock', { rate: 0.97 + 0.06 * Math.random() })) return;
     const k = this.key(98);
     this.noise(0.05, 0.3, 900, 180);
     this.tone(98 * k, 0.12, 'triangle', 0.55, 0, 49 * k);
@@ -283,6 +325,7 @@ export class Sfx {
 
   /** Tap on a padlocked arrow: a dull metallic clunk. */
   lock(): void {
+    if (this.small('lock', { up: null })) return;
     const k = this.key(140);
     this.tone(210 * k, 0.1, 'square', 0.18, 0, 140 * k);
     this.tone(1120 * k, 0.05, 'triangle', 0.12, 0.03);
@@ -290,6 +333,7 @@ export class Sfx {
 
   /** The padlock opens: a click and a bright little rise. */
   opened(): void {
+    if (this.small('opened')) return;
     // 2.0.1 DYNAMIC: a crisper click, then a little shimmer.
     this.noise(0.03, 0.3, 7000, 3000);
     const k = this.key(660);
@@ -302,17 +346,20 @@ export class Sfx {
 
   /** A mystery arrow shows its direction. */
   reveal(): void {
+    if (this.small('reveal')) return;
     const k = this.key(520);
     this.tone(520 * k, 0.1, 'triangle', 0.22, 0, 780 * k);
   }
 
   /** One bomb tick, higher and more urgent the closer to zero. */
   tick(left: number): void {
+    if (this.small('tock', { up: left <= 1 ? 7 : left <= 2 ? 4 : 0, vol: left <= 1 ? 1.4 : 1.1 })) return;
     this.tone(this.step(1000, left <= 1 ? 3 : left <= 2 ? this.third() : 0), 0.05, 'square', 0.16);
   }
 
   /** The bomb left in time. */
   defuse(): void {
+    if (this.small('defuse')) return;
     const k = this.key(500);
     this.tone(500 * k, 0.08, 'sine', 0.3);
     this.tone(750 * k, 0.1, 'sine', 0.3, 0.07);
@@ -324,10 +371,11 @@ export class Sfx {
     this.blast(); // 2.0.1 DYNAMIC: noise-based blast
   }
 
-  // ---- ice, ribbon, weathercock (hooks: plain sounds until the composer's are in) ----
+  // ---- ice, ribbon, weathercock (from the set « small »; the plain ones only until it is there) ----
 
   /** A touch on a block of ice: it only rings. */
   iceRing(): void {
+    if (this.small('icering')) return;
     const k = this.key(1320);
     this.tone(1320 * k, 0.35, 'sine', 0.18);
     this.tone(1990 * k, 0.25, 'sine', 0.08, 0.01);
@@ -335,22 +383,26 @@ export class Sfx {
 
   /** An arrow left beside a block of ice: one crack. */
   iceCrack(): void {
+    if (this.small('icecrack', { up: [0, 2, 4, 7][Math.floor(Math.random() * 4)] - 3 })) return;
     this.noise(0.05, 0.22, 6000, 2200);
   }
 
   /** The ice bursts. */
   iceBurst(): void {
+    if (this.small('iceburst', { up: null })) return;
     this.noise(0.18, 0.3, 8000, 1500);
     this.tone(2400 * this.key(2400), 0.12, 'triangle', 0.08, 0.02);
   }
 
   /** The bow opens: both arrows are leaving. */
   ribbon(): void {
+    if (this.small('ribbon')) return;
     this.noise(0.14, 0.12, 2500, 5000);
   }
 
   /** The weathercocks turn a quarter. */
   vaneTurn(): void {
+    if (this.small('vane')) return;
     const k = this.key(900);
     this.tone(900 * k, 0.04, 'triangle', 0.1, 0.06);
     this.tone(1350 * k, 0.09, 'sine', 0.08, 0.1);
@@ -392,6 +444,7 @@ export class Sfx {
 
   /** The bomb goes off: a thump, a crack and a rumble that fades. */
   blast(): void {
+    if (this.small('blast', { up: null })) return;
     this.noise(0.7, 0.75, 2400, 90);
     this.tone(110, 0.55, 'sine', 0.7, 0, 34);
     this.tone(64, 0.7, 'triangle', 0.4, 0.03, 28);
@@ -401,6 +454,7 @@ export class Sfx {
   /** A combo reaches ×5, ×10, ×15...: a bright little arpeggio, higher at each step. */
   combo(tier: number): void {
     const k = Math.min(3, Math.max(1, tier));
+    if (this.small('combo', { up: [0, 2, 4, 7][k] })) return;
     [0, 2, 3, 5].forEach((up, i) => {
       const f = this.step(BASE * 2, k + up); // 3.0: up the scale, so it never leaves the key
       this.tone(f, 0.22, 'sine', 0.26, 0.05 + i * 0.05);
@@ -410,6 +464,7 @@ export class Sfx {
 
   /** Blitz start: 3, 2, 1 (and a higher note for "go"). */
   count(go: boolean): void {
+    if (this.small(go ? 'go' : 'count')) return;
     if (go) {
       this.tone(this.step(784, 0), 0.32, 'sine', 0.4);
       this.tone(this.step(784, 3), 0.24, 'triangle', 0.12);
@@ -418,16 +473,19 @@ export class Sfx {
 
   /** Blitz: a board is cleared (time back). */
   cleared(): void {
+    if (this.small('cleared')) return;
     [3, 5, 8].forEach((k, i) => this.tone(this.step(BASE, k), 0.2, 'sine', 0.3, i * 0.06));
   }
 
   /** Blitz, last ten seconds: one quiet tick per second, a little stronger in the last three. */
   clockTick(urgent = false): void {
+    if (this.small('tock', { up: urgent ? 7 : 0, vol: urgent ? 1 : 0.7 })) return;
     this.tone(this.step(1175, urgent ? 3 : 0), 0.05, 'sine', urgent ? 0.16 : 0.1);
   }
 
   /** Blitz: time is up (no record). */
   timeUp(): void {
+    if (this.small('timeup')) return;
     this.tone(this.step(BASE, 3), 0.18, 'sine', 0.35);
     this.tone(this.step(BASE, 0), 0.4, 'sine', 0.35, 0.16);
   }
@@ -449,22 +507,26 @@ export class Sfx {
 
   /** 3.0: only the stroke of the brush: the note belongs to the tune of the board. */
   brush(): void {
+    if (this.small('brush' + (1 + Math.floor(Math.random() * 3)), { up: null, vol: 1.2 })) return;
     this.noise(0.17, 0.03, 1100, 4200);
   }
 
   /** 3.0: the tiles close up into one image, without notes: the closing phrase is on. */
   sweep(): void {
+    if (this.small('sweep', { up: null })) return;
     this.noise(0.36, 0.05, 500, 5200);
   }
 
   /** The tiles close up into one image. */
   gather(): void {
+    if (this.small('gather')) return;
     this.noise(0.36, 0.06, 500, 5200);
     [0, 1, 2, 3, 4].forEach((k, i) => this.tone(this.step(BASE, k), 0.16, 'sine', 0.12, i * 0.055));
   }
 
   /** The picture is finished: a warm chord that opens, then a shimmer with the light. */
   picture(): void {
+    if (this.small('chord')) return;
     const third = this.third();
     [0, 3, 5, 5 + third].forEach((k, i) => {
       const f = this.step(BASE * 0.5, k);
@@ -494,12 +556,14 @@ export class Sfx {
 
   /** A snowball flies. */
   whoosh(): void {
+    if (this.small('whoosh', { up: null })) return;
     this.noise(0.42, 0.2, 700, 3600);
     this.tone(260, 0.38, 'sine', 0.07, 0, 620);
   }
 
   /** ... and lands: a soft wet thud. */
   splat(): void {
+    if (this.small('splat', { up: null })) return;
     this.noise(0.16, 0.5, 1500, 180);
     this.noise(0.3, 0.12, 5200, 900, 0.03);
     this.tone(150, 0.2, 'sine', 0.5, 0, 58);
@@ -516,13 +580,18 @@ export class Sfx {
 
   /** A lump is wiped away. */
   pop(): void {
+    if (this.small('pop', { up: null, rate: 0.92 + 0.16 * Math.random() })) return;
     this.tone(340, 0.07, 'sine', 0.3, 0, 760);
     this.noise(0.05, 0.12, 4200, 1800);
   }
 
-  /** 5.0: what one hears on the island; `size` of the toy (0.3 to 1): small ones sound higher. */
-  isle(what: 'land' | 'splash' | 'honk' | 'meet' | 'giggle' | 'take' | 'photo' | 'bang', size = 0.4): void {
+  /** 5.0: what one hears on the island; `size` of the toy (0.3 to 1): small ones sound higher; `key`: who it is. */
+  isle(what: 'land' | 'splash' | 'honk' | 'meet' | 'giggle' | 'take' | 'photo' | 'bang', size = 0.4, key = ''): void {
+    // 5.0: whoever is known laughs and says hello with a voice of its own
+    if (key && (what === 'giggle' || what === 'meet') && this.box.react(what === 'meet' ? 'hello' : 'laugh', throatOf(key), 0.75 + 0.5 * Math.min(1, size))) return;
     const high = Math.max(0.6, Math.min(1.5, 0.4 / Math.max(0.2, size)));
+    const file = what === 'land' ? 'land' + (size < 0.33 ? 1 : size < 0.55 ? 2 : 3) : what;
+    if (this.small(file, { up: null, rate: what === 'land' ? 0.93 + 0.14 * Math.random() : what === 'splash' || what === 'photo' || what === 'bang' ? 1 : Math.sqrt(high) })) return;
     switch (what) {
       case 'land':
         this.tone(150 * high, 0.07, 'sine', 0.2, 0, 78 * high);
@@ -572,8 +641,34 @@ export class Sfx {
     return this.ctx && this.master ? { ctx: this.ctx, out: this.master } : null;
   }
 
+  /** 5.0: star number `i` (0 to 2) lands in its place. */
+  star(i: number): void {
+    this.small('star', { up: [0, 4, 7][Math.min(2, i)] });
+  }
+
+  /** 5.0: a lid of old wood opens, light comes out. False: only the old sounds are there. */
+  chest(): boolean {
+    return this.small('chest');
+  }
+
+  /** 5.0: a dialog comes, or goes. */
+  sheet(open: boolean): void {
+    this.small(open ? 'open' : 'shut');
+  }
+
+  /** 5.0: drops of honey, small coins: number `i` of a row that climbs. */
+  drop(i: number): void {
+    this.small('drop', { up: [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.min(8, i)] });
+  }
+
+  /** 5.0: a foot of clay, quietly. */
+  foot(size = 0.4): void {
+    this.small('step', { up: null, rate: Math.max(0.7, Math.min(1.5, 0.4 / Math.max(0.2, size))) * (0.95 + 0.1 * Math.random()) });
+  }
+
   /** A round is won. */
   round(): void {
+    if (this.small('round')) return;
     const third = this.third();
     [0, third, 3, 5].forEach((k, i) => {
       const f = this.step(BASE, k);

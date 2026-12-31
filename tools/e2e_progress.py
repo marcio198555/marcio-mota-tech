@@ -208,6 +208,7 @@ def main():
         # (pressed inside the page: on a slow machine the 3.2 seconds are over before Playwright has seen two still frames)
         page.wait_for_function("""__g.play.n === 4 && document.querySelector('.hud-row.stripped') && (() => { const b = document.querySelector('#strip [data-do="share"]');
           if (!b || getComputedStyle(b).visibility !== 'visible') return false; b.click(); return true; })()""", timeout=8000)
+        ev("(() => { const s = document.querySelector('.show'); s.querySelector('[data-b=\"0\"]').click(); s.querySelector('.show-x').click(); })()")  # 5.0: the film of the board first, its button sends the link
         sh = ev("window.__shared || ''")
         check(sh.startswith('Fletch level 3 cleared in 0:') and '/play/?c=L3-' in sh and 'Code' not in sh, 'level share text has the time and the link with the score')
         ev("__g.ui.closeModal(false)")

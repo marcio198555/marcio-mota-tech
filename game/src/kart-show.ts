@@ -124,6 +124,14 @@ const unit = (a: V3): V3 => {
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dist = (a: V3, b: V3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
+/** How far a view of the flight glides: three numbers, or one (metres to its side; the circuits of 5.0's second half). */
+const glideOf = (v: readonly number[]): V3 => {
+  if (v.length > 8) return [v[6], v[7], v[8]];
+  const [x, z] = [v[3] - v[0], v[5] - v[2]];
+  const k = (v[6] ?? 0) / (Math.hypot(x, z) || 1);
+  return [-z * k, 0, x * k];
+};
+
 export type CameraMode = 'fly' | 'grid' | 'race' | 'end' | 'back' | 'podium';
 
 export class KartShow {
@@ -169,6 +177,7 @@ export class KartShow {
   ) {
     this.fx = new KartFx(show.stage.gl);
     this.fx.much = calm() ? 0.25 : lite() ? 0.45 : 1;
+    this.fx.wet = land.info.air === 'deep';
     this.air = new KartAir(land.info, this.fx, () => land.heads);
     this.dirt = dirt(land.info.id);
     this.wild = WILD[land.info.id] ?? 1;
@@ -1133,7 +1142,8 @@ export class KartShow {
       } else {
         const v = tour[i - 1];
         const e = t * (1.25 - 0.25 * t); // it slows down a little
-        put([v[0] + v[6] * e, v[1] + v[7] * e, v[2] + v[8] * e], [v[3] + v[6] * e * 0.35, v[4], v[5] + v[8] * e * 0.35], tall ? 0.72 : 1.05);
+        const g = glideOf(v);
+        put([v[0] + g[0] * e, v[1] + g[1] * e, v[2] + g[2] * e], [v[3] + g[0] * e * 0.35, v[4], v[5] + g[2] * e * 0.35], tall ? 0.72 : 1.05);
       }
       this.rush = 0;
       this.axes();
