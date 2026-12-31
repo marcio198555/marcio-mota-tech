@@ -1,6 +1,7 @@
 // Everything that is not the board: screens, bars, dialogs. Plain DOM.
 
 import { BRAND, LANGS, t } from './i18n';
+import { numbered } from './online';
 import { ICON } from './icons';
 import type { Save, Settings } from './store';
 import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
@@ -96,6 +97,8 @@ export interface Handlers {
   space(): boolean;
   howTo(): void;
   privacy(e: Event): void;
+  /** Erase the number this phone has for the games over the net (online.ts). */
+  forget(): void;
   /** 5.0: the question about the year of birth once more (a grown-up has asked for it). */
   age(): void;
   reset(): void;
@@ -513,6 +516,7 @@ export class UI {
   <div class="group">
     <button class="rowi link" id="s-howto"><span>${esc(t('settings.howto'))}</span></button>
     ${privacyUrl ? `<a class="rowi link" id="s-privacy" href="${esc(privacyUrl)}" target="_blank" rel="noopener"><span>${esc(t('settings.privacy'))}</span></a>` : ''}
+    ${numbered() ? `<button class="rowi link" id="s-forget"><span>${esc(t('kn.forget'))}</span></button>` : ''}
     ${adChoices ? `<button class="rowi link" id="s-adchoices"><span>${esc(t('settings.adchoices'))}</span></button>` : ''}
     <button class="rowi link" id="s-age"><span>${esc(t('age.row'))}<small class="hint">${esc(t('little.hold'))}</small></span></button>
     <button class="rowi link danger" id="s-reset"><span>${esc(t('settings.reset'))}</span></button>
@@ -594,6 +598,7 @@ export class UI {
     $(el, '#s-rate').addEventListener('click', () => this.h.rate());
     const pr = el.querySelector('#s-privacy');
     if (pr) pr.addEventListener('click', (e) => this.h.privacy(e));
+    el.querySelector('#s-forget')?.addEventListener('click', () => this.h.forget());
     const ac = el.querySelector('#s-adchoices');
     if (ac) ac.addEventListener('click', () => this.h.adChoices());
     $(el, '#s-reset').addEventListener('click', () => this.h.reset());
