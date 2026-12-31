@@ -7,8 +7,8 @@ const where=i=>{const k=W(i).__g.kart,l=k.online.link,r=k.race;if(!r||!l)return 
 const agree=(tag)=>{const s=[where(0),where(1)];if(!s[0]||!s[1]){log(at(),tag,'no race',on(0),on(1));return}let worst=0,who=-1;for(let k=0;k<8;k++){const d=Math.abs(s[0].way[k]-(s[1].way[k]+s[1].v[k]*(s[0].t-s[1].t)));if(d>worst){worst=d;who=k}}log(at(),tag,'clocks',s[0].t.toFixed(2),s[1].t.toFixed(2),'worst',worst.toFixed(2),'m, seat',who)};
 const q=new URLSearchParams(location.search),live=q.has('draw');
 (async()=>{try{
-for(const i of[0,1])F[i].src='index.html?debug&ads=off&as='+(i+1);
-for(const i of[0,1]){await until('game '+i,()=>W(i).__g&&W(i).__g.store&&W(i).__g.kart,90);const g=W(i).__g;g.store.flush=()=>{};g.store.save=()=>{};g.store.data.age={g:3,at:4e12};g.store.data.duel=Object.assign(g.store.data.duel||{},{toy:i?'penguin':'fox',net:{}});}
+for(const i of[0,1])F[i].src='deux-jeu.html?debug&ads=off&as='+(i+1)+(q.get('net')?'&net='+q.get('net'):'');
+for(const i of[0,1]){await until('game '+i,()=>W(i).__g&&W(i).__g.store&&W(i).__g.kart,90);const g=W(i).__g;g.store.flush=()=>{};g.store.save=()=>{};g.store.data.age={g:3,at:4e12};g.store.data.duel=Object.assign(g.store.data.duel||{},{toy:i?'penguin':'fox',net:{ok:true,name:i?204:103,stars:4+i,played:0,won:0,ms:0,kept:[],met:[]}});}
 log(at(),'both games are there');
 for(const i of[0,1]){W(i).__g.openScreen('kart');await until('garage '+i,()=>{const w=W(i);return w.__g.kart.show&&w.__g.kart.car&&!w.document.querySelector('.kt-veil.on')},400);if(!live){const w=W(i);const still=()=>{const s=w.__g.kart.show;if(!s||s.__still)return;s.__still=true;w.__step=s.step.bind(s);s.stop();s.step=()=>{};s.play=()=>{}};still();w.__st=w.setInterval(still,20)}log(at(),'garage',i)}
 for(const i of[0,1]){press(i,'open');await wait(300);try{press(i,'yes')}catch(e){log('no yes',i)}await wait(400)}
