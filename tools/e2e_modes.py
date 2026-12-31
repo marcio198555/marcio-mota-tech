@@ -44,7 +44,7 @@ def set_hard(pg, h):
     pg.tap('#a-tune')
     pg.wait_for_selector('.mode-page.two.panel', timeout=10000)
     pg.wait_for_timeout(250)
-    pg.tap(f'.mode-hard [data-v="{h}"]')
+    pg.tap(f'.mode-page .df [data-df="{h}"]')
     pg.wait_for_timeout(150)
     pg.tap('.mode-page.two .mode-go')
     pg.wait_for_timeout(700)
@@ -73,7 +73,11 @@ def to_lone_page(pg):
 def play3(pg, style, n):
     """Plays the 3D level that is open to its end; returns what the end says."""
     pg.wait_for_function('(() => { const a = [...document.querySelectorAll(".box-level")].pop(); return a && /%d/.test(a.textContent); })()' % n, timeout=90000)
-    pg.wait_for_function(f'{PAGE} && {PAGE}.play && {PAGE}.play.open', timeout=90000)
+    try:
+        pg.wait_for_function(f'{PAGE} && {PAGE}.play && {PAGE}.play.open', timeout=90000)
+    except Exception:  # what it looked like, for whoever reads the log
+        print('  state', style, n, pg.evaluate(f"() => ({{ cur: __g.ui.current, on: __g.mode3.active, page: !!{PAGE}, play: !!({PAGE} && {PAGE}.play), text: document.body.innerText.slice(0, 300) }})"), errors[-3:], flush=True)
+        raise
     if style == 'pure':
         for _ in range(200):
             left = pg.evaluate(f"() => {{ const p = {PAGE}.play; const f = p.board.frees(); if (f.length) p.tap(f[0]); return p.board.left; }}")
@@ -276,7 +280,7 @@ with sync_playwright() as p:
     #    style, and the note for the fresh page names the next 3D level.
     b, pg = fresh(p)
     pg.add_init_script(BRIDGE)
-    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 3, wins: 2, born: 40, consent: 'no', settings: { style: 'pure', view: '3d' }, ads: { since: 2, lastAt: 0 }, d3: { pure: { level: 7, stars: {} }, family: { level: 1, stars: {} } } }))")
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 3, wins: 2, born: 40, age: { g: 3, at: 4e12 }, consent: 'no', settings: { style: 'pure', view: '3d' }, ads: { since: 2, lastAt: 0 }, d3: { pure: { level: 7, stars: {} }, family: { level: 1, stars: {} } } }))")
     pg.goto(URL.replace('ads=off&', '').replace('?debug&ads=off', '?debug'))
     pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
     pg.wait_for_timeout(1500)

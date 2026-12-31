@@ -1,0 +1,87 @@
+// The rules of the kart races, asked the way a phone asks (and the way a cheat would): node test_kart_rules.mjs
+import { spawn } from 'node:child_process';
+
+const srv = spawn('node', [new URL('./server.mjs', import.meta.url).pathname, '0', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
+const port = await new Promise((r) => srv.stdout.once('data', (d) => r(JSON.parse(String(d).split('\n')[0]).port)));
+const base = `http://127.0.0.1:${port}`;
+const NOW = { '.sv': 'timestamp' };
+let bad = 0;
+const sign = async () => (await (await fetch(`${base}/id/v1/accounts:signUp`, { method: 'POST', body: '{}' })).json()).idToken;
+const ask = async (who, what, path, body) => (await fetch(`${base}/db/${path}.json?auth=${who}${what === 'GET' ? '' : '&x-http-method-override=' + what}`, what === 'GET' ? {} : { method: 'POST', body: what === 'DELETE' ? '' : JSON.stringify(body) })).status;
+const say = async (allowed, text, who, what, path, body) => {
+  const code = await ask(who, what, path, body);
+  if ((code === 200 || code === 204) !== allowed) {
+    bad++;
+    console.log(`  FAIL ${allowed ? 'should be allowed' : 'should be refused'}: ${text} (${code})`);
+  }
+};
+const later = (ms) => fetch(`${base}/_clock?add=${ms}`, { method: 'POST' });
+
+const [a, b, c, x] = [await sign(), await sign(), await sign(), await sign()];
+const uid = (t) => t.slice(3);
+const seat = (who, key = 'abcdefghij') => ({ u: uid(who), k: key, n: 5, y: 3, z: 0, l: 1, at: NOW, h: NOW });
+const room = (who, more = {}) => ({ k: 'abcdefghij', c: 1, at: NOW, q: { 0: seat(who) }, ...more });
+const ticket = (who, s = '17') => ({ u: uid(who), s, k: 'abcdefghij', at: NOW });
+
+await say(false, 'a room with somebody else in seat 0', a, 'PUT', 'v1/k/17', room(b));
+await say(false, 'a room that is born with a second seat', a, 'PUT', 'v1/k/17', room(a, { q: { 0: seat(a), 1: seat(a) } }));
+await say(false, 'a room number that does not exist', a, 'PUT', 'v1/k/4000', room(a));
+await say(false, 'a room with words in it', a, 'PUT', 'v1/k/17', room(a, { hello: 'x' }));
+await say(false, 'a ticket for a room that is not there', a, 'PUT', 'v1/kw/1', ticket(a));
+await say(true, 'a new room', a, 'PUT', 'v1/k/17', room(a));
+await say(false, 'the same room taken by another', b, 'PUT', 'v1/k/17', room(b));
+await say(false, 'reading a room from outside', x, 'GET', 'v1/k/17');
+await say(false, 'listing all rooms', x, 'GET', 'v1/k');
+await say(true, 'its ticket', a, 'PUT', 'v1/kw/1', ticket(a));
+await say(true, 'the ticket is read by anybody', b, 'GET', 'v1/kw/1');
+await say(false, 'a fresh ticket overwritten', b, 'PUT', 'v1/kw/1', ticket(b));
+await say(false, 'a fifth class', a, 'PUT', 'v1/kw/4', ticket(a));
+await say(false, 'a seat without the key', b, 'PUT', 'v1/k/17/q/1', seat(b, 'zzzzzzzzzz'));
+await say(false, 'a seat for somebody else', b, 'PUT', 'v1/k/17/q/1', seat(c));
+await say(false, 'the seat of the opener', b, 'PUT', 'v1/k/17/q/0', seat(b));
+await say(false, 'a ninth seat', b, 'PUT', 'v1/k/17/q/8', seat(b));
+await say(false, 'a seat with a name typed by hand', b, 'PUT', 'v1/k/17/q/1', { ...seat(b), n: 'Peter' });
+await say(true, 'the second seat', b, 'PUT', 'v1/k/17/q/1', seat(b));
+await say(false, 'a second seat for the same phone', b, 'PUT', 'v1/k/17/q/2', seat(b));
+await say(true, 'a third', c, 'PUT', 'v1/k/17/q/2', seat(c));
+await say(true, 'now he reads the room', b, 'GET', 'v1/k/17');
+await say(false, 'changing the class later', a, 'PUT', 'v1/k/17/c', 3);
+await say(true, 'a sign of life', b, 'PUT', 'v1/k/17/q/1/h', NOW);
+await say(false, 'a sign of life for another', b, 'PUT', 'v1/k/17/q/0/h', NOW);
+await say(true, 'a gesture', b, 'PUT', 'v1/k/17/q/1/e', 12);
+await say(false, 'a word as gesture', b, 'PUT', 'v1/k/17/q/1/e', 'hi');
+await say(false, 'a round from outside', x, 'PUT', 'v1/k/17/r/0', { m: 2, d: 99, at: NOW });
+await say(false, 'go before the round', a, 'PUT', 'v1/k/17/r/0/go', NOW);
+await say(true, 'the round', a, 'PUT', 'v1/k/17/r/0', { m: 2, d: 99, at: NOW });
+await say(false, 'the round changed', b, 'PUT', 'v1/k/17/r/0', { m: 3, d: 99, at: NOW });
+await say(false, 'a time before « go »', a, 'PUT', 'v1/k/17/f/0/0', 60000);
+await say(true, 'go', a, 'PUT', 'v1/k/17/r/0/go', NOW);
+await say(false, 'go a second time', b, 'PUT', 'v1/k/17/r/0/go', NOW);
+await say(true, 'a line', b, 'PUT', 'v1/k/17/p/1', 'AbC.defgh~u12');
+await say(false, 'a line for another seat', b, 'PUT', 'v1/k/17/p/0', 'AbC.def');
+await say(false, 'words in a line', b, 'PUT', 'v1/k/17/p/1', 'hello you');
+await say(false, 'a line too long', b, 'PUT', 'v1/k/17/p/1', 'A'.repeat(601));
+await say(false, 'a time that the clock does not allow', a, 'PUT', 'v1/k/17/f/0/0', 30000);
+await later(100000);
+await say(true, 'the others are still there (b)', b, 'PUT', 'v1/k/17/q/1/h', NOW);
+await say(true, 'the others are still there (c)', c, 'PUT', 'v1/k/17/q/2/h', NOW);
+await say(true, 'a finish time that fits', a, 'PUT', 'v1/k/17/f/0/0', 94000);
+await say(false, 'a better time afterwards', a, 'PUT', 'v1/k/17/f/0/0', 80000);
+await say(false, 'a time for another', a, 'PUT', 'v1/k/17/f/0/1', 94000);
+await say(false, 'far too fast', b, 'PUT', 'v1/k/17/f/0/1', 21000);
+await say(false, 'clearing a room in which others are', a, 'DELETE', 'v1/k/17');
+await say(false, 'clearing it from outside', x, 'DELETE', 'v1/k/17');
+await say(true, 'the duel still knows its ticket', x, 'GET', 'v1/w');
+await say(true, 'one leaves', b, 'PUT', 'v1/k/17/q/1/x', true);
+await say(true, 'his free seat is taken with the key', x, 'PUT', 'v1/k/17/q/1', seat(x));
+await say(true, 'the newcomer leaves', x, 'PUT', 'v1/k/17/q/1/x', true);
+await say(true, 'the third leaves', c, 'PUT', 'v1/k/17/q/2/x', true);
+await say(true, 'the last one clears the room', a, 'DELETE', 'v1/k/17');
+await say(true, 'and it can be used again', b, 'PUT', 'v1/k/17', room(b));
+await say(false, 'not by another so soon', c, 'PUT', 'v1/k/17', room(c));
+await later(3700000);
+await say(true, 'after an hour anybody uses it again', c, 'PUT', 'v1/k/17', room(c));
+await say(true, 'an old ticket is taken over', c, 'PUT', 'v1/kw/1', ticket(c));
+srv.kill();
+console.log(bad ? `${bad} FAILED` : 'rules of the races: all ok');
+process.exit(bad ? 1 : 0);

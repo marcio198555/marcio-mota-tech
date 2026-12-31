@@ -2,8 +2,11 @@
 // the invitation of a friend, what is kept, and what comes after the last arrow. The duel itself is duel-ui.ts, the page of
 // the online duel mode-online.ts.
 
+import { doorOpens, grown, small } from './age';
 import type { Sfx } from './audio';
 import { TOYS } from './cards';
+import { bindChooser, chooserHtml, setStep, stepOf } from './difficulty';
+import type { Step } from './difficulty';
 import { CUP, beaten, decodeRace, encodeRace, guestKey, guestOf, paceOf, raceMs } from './duel';
 import type { DuelSave, Race, Rival, Size } from './duel';
 import { Arena, STAR, esc, time } from './duel-ui';
@@ -21,6 +24,8 @@ import { picture } from './pictures';
 import type { Save, Store } from './store';
 import { trail } from './trail';
 
+const duelAbout = (s: Step): string => t('long.about.duel.' + s);
+
 /** Levels of the player from which the duel stands on his home screen. */
 export const DUEL_FROM = 3;
 
@@ -35,6 +40,7 @@ export interface DuelDeps {
   rest(on: boolean): void;
   adBreak(n: number): Promise<void>;
   home(): void;
+  toast(text: string, ms?: number): void;
 }
 
 /** Toys everybody has from the start. */
@@ -131,6 +137,17 @@ export class DuelMode {
 
   /** The online duel. */
   private online(): void {
+    const { store, sfx, toast } = this.d;
+    if (!grown(store.data)) {
+      // strangers only from 13 on (age.ts)
+      void doorOpens(store.data, () => store.flush(), () => sfx.click()).then((ok) => {
+        if (ok) return this.online();
+        if (!small(store.data) || !this.page) return;
+        this.draw(); // without the door to the net
+        toast(t('age.here'), 3200);
+      });
+      return;
+    }
     this.leaveArena();
     this.page?.remove();
     this.page = null;
@@ -152,7 +169,7 @@ export class DuelMode {
 <div class="du-scroll">${inner}</div>`;
     p.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('button');
-      if (!b || !p.contains(b)) return;
+      if (!b || !p.contains(b) || b.dataset.df !== undefined) return; // (the chooser of difficulty has its own)
       this.d.sfx.unlock();
       this.d.sfx.click();
       if (b.dataset.do === 'toy') return this.chooseToy(p, () => (cls === 'cup' ? this.drawCup() : this.draw()));
@@ -178,12 +195,13 @@ export class DuelMode {
     const got = this.save.guests[guestKey(now)] ?? 0;
     const pic = (key: string): string => `<img src="assets/pics/t/${key}.webp" alt="" draggable="false">`;
     const goal = n < CUP.length ? CUP[n] : null;
+    const net = ONLINE && !small(this.d.store.data);
     const row = (what: string, art: string, title: string, sub: string, more = '', cls = ''): string =>
       `<button type="button" class="du-card ${what}${cls}" data-do="${what}"><span class="du-pict">${art}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${more}</button>`;
     this.show(
       t('duel.name'),
-      `${ONLINE ? row('net', sign('online'), t('net.name'), t('net.sub'), '', ' first') : ''}
-  ${row('pair', pairArt(pure, this.toy), t('duel.pair'), t('duel.pair.sub'), '', ONLINE ? '' : ' first')}
+      `${net ? row('net', sign('online'), t('net.name'), t('net.sub'), '', ' first') : ''}
+  ${row('pair', pairArt(pure, this.toy), t('duel.pair'), t('duel.pair.sub'), '', net ? '' : ' first')}
   ${row('far', sign('send'), t('duel.far'), t('duel.far.sub'))}
   ${row('cup', sign('trophy'), t('duel.cup'), goal ? t('duel.foe', { name: this.nameOf(goal, n) }) : t('duel.cup.won'), `<em>${n}/${CUP.length}</em>`)}
   ${pure ? '' : row('guest', pic(guest.key), guest.name, t('duel.guest'), got ? this.stars(got) : '')}
@@ -225,6 +243,7 @@ export class DuelMode {
       `<section class="du-cup">
     <h2>${sign('trophy')}${esc(t('duel.cup'))}<small>${n}/${CUP.length}</small></h2>
     <p>${esc(goal ? t('duel.cup.sub') : t('duel.cup.won'))}</p>
+    ${chooserHtml(stepOf(this.d.store.data, 'duel'), duelAbout)}
     <div class="du-road">${road}</div>
     ${goal ? `<button type="button" class="du-btn main" data-do="next">${ICON.play}<span>${esc(t('duel.foe', { name: this.nameOf(goal, n) }))}</span></button>` : ''}
   </section>`,
@@ -236,6 +255,10 @@ export class DuelMode {
         this.draw();
       },
     );
+    bindChooser(this.page as HTMLElement, (step) => {
+      setStep(this.d.store.data, 'duel', step);
+      this.d.store.save();
+    }, duelAbout);
   }
 
   private nameOf(r: Rival, i: number): string {
@@ -379,7 +402,7 @@ export class DuelMode {
     this.last = () => this.against(i);
     const r = guest ? guestOf(new Date(), n) : CUP[i];
     const s = this.d.store.data;
-    const pace = paceOf(r, s.settings.hard ?? 1, this.save.lost[r.key] ?? 0);
+    const pace = paceOf(r, stepOf(s, 'duel'), this.save.lost[r.key] ?? 0);
     this.begin(
       { foe: { kind: 'toy', rival: r, pace }, seed: this.seed(), toys: [this.toy, r.key], names: [t('duel.you'), this.nameOf(r, i)], sizes: [1, 1], land: r.land },
       (o) => {

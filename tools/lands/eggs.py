@@ -30,5 +30,6 @@ def clear(C):
                 p = np.array((k['p'][0] - x, k['p'][2] - z)); t = -(p @ d); s = abs(p @ np.array((-d[1], d[0]))); w = C.props[k['name']].foot() * k['q'] * .8
                 if np.hypot(*p) < r * .95 + w or (0 < t < 8.2 * q and s < .9 * q + w and t > 3.6 * q): gone += 1; continue      # (in the clearing, or right before the eye)
             keep.append(k)
+        if getattr(C, 'bare', None) is not None: C.bare.append((x, z, r * .95)); C.bare += [(x - d[0] * k, z - d[1] * k, .9 * q) for k in np.arange(3.6 * q, 8.2 * q, .5)]      # (no high grass there)
         C.copies[:] = keep; out.append([round(float(v), 3) for v in (x, y, z, yaw, q)]); print(f'  egg in {C.id}: at ({x}, {y:.2f}, {z}), {gone} plants gone')
     C.info['eggs'] = out; return C

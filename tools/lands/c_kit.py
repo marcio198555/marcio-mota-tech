@@ -117,16 +117,23 @@ def bends(C, colours=('#EE3E42', '#2263C8'), tyres=('#EE3E42', 'white'), skip=No
 def rails(C, a, b, side, thing=None, u=.85, every=1.84, q=.92):
     """A rail (or a fence) along the road."""
     r = thing or R.rail(); C.along(a, b, every, lambda p, F_, x, d: C.solid(r, p[0], p[2], q, R=np.stack([F_[:, 2] * -1, F_[:, 1], F_[:, 0] * -1], 1) if side > 0 else np.stack([F_[:, 2], F_[:, 1], F_[:, 0]], 1), y=p[1] - .02 if u < 1.2 else None), side=side, u=u)
+def spots(C, places): C.taken += [(x, z, 2.6 * q / 1.9) for _, x, z, q, _ in places]
+def homes(C, places, y=None, glow=False, green=('rosebush', 'bush', 'snowbush')):
+    """Cottages (t_props_home.py): (look, x, z, size, yaw). Their boxes at the windows are full of real flowers. (To keep their place free before the plants are there: spots(C, places).)"""
+    import t_props_home as H
+    for i, (n, x, z, q, yaw) in enumerate(places):
+        t = H.home(**H.LOOKS[n], seed=i, glow=glow); g = C.solid(t, x, z, q, yaw, y=y, sink=.02); R = turn(yaw); names = [k for k in green if k in C.props]
+        for j, (_, p) in enumerate(t.green): o = R @ p * q; names and C.put(names[(i + j // 3) % len(names)], x + o[0], z + o[2], .062 * q, y=g + q + o[1])
 def pier(C, a, b, foot=-4.6, every=3.0, posts=('#C98B52', '#9A6236'), rope='#F3E3C0', head='white'):
     """A road of boards on posts, ropes at its sides."""
     T, th = C.t, C.things; W_, D_ = posts
     def post(p, F_, q, d):
-        f = V3((p[0], 0, p[2])); g = foot(p[0], p[2]) if callable(foot) else foot; th.rev([(g, .17), (p[1] + .52, .15), (p[1] + .56, .17), (p[1] + .72, .17), (p[1] + .80, .10), (p[1] + .80, .0001)], f + F_[:, 0] * d * .16, UPV, D_, DULL, 9); th.rev([(p[1] + .50, .175), (p[1] + .70, .178)], f + F_[:, 0] * d * .16, UPV, head, PAINT, 9)
+        f = V3((p[0], 0, p[2])); g = foot(p[0], p[2]) if callable(foot) else foot; th.rev([(g, .17), (p[1] + .52, .15), (p[1] + .56, .17), (p[1] + .72, .17), (p[1] + .80, .10), (p[1] + .80, .0001)], f + F_[:, 0] * d * .16, UPV, D_, DULL, 14); th.rev([(p[1] + .50, .175), (p[1] + .70, .178)], f + F_[:, 0] * d * .16, UPV, head, PAINT, 14)
         o, _ = T.pose(q + every, d * (float(T.hw[T.i(q + every)]) + .16)); a_ = p + F_[:, 0] * d * .16; [th.tube([a_ + (0, y, 0), a_ * .75 + o * .25 + (0, y - .09, 0), (a_ + o) / 2 + (0, y - .12, 0), a_ * .25 + o * .75 + (0, y - .09, 0), o + (0, y, 0)], .032, rope, DULL, 6) for y in (.60, .30)]
     C.along(a, b, every, post, both=True); [th.box(p - F_[:, 1] * .20, (float(T.hw[T.i(q)]) + .22, .07, .11), .02, F_, D_, DULL) for q in np.arange(a - 1.5, b + 1, 1.5) for p, F_ in [T.pose(q, 0)]]
 def stonebridge(C, a, b, piers, stone='#C9BFAF', dark='#A89C8B', ground=-1.6, rail=.62):
     """The road goes over something: walls of stone with arches, a parapet. piers: where its feet stand (along the road), from a to b."""
-    T, th = C.t, C.things
+    import stuffs; stuffs.COLOURS.update({stone.upper(): 'masonry', dark.upper(): 'masonry'}); T, th = C.t, C.things
     for q in np.arange(a, b, .98):                       # parapet, stone by stone
         for d in (1, -1): p, F_ = T.pose(q, d * (float(T.hw[T.i(q)]) + .20)); i = int(round((q - a) / .98)); th.box(p + F_[:, 1] * (rail / 2 - .20), (.20, rail / 2 + .20, .475), .04, F_, stone if i % 2 else '#D6CCBC', DULL); th.box(p + F_[:, 1] * (rail + .04), (.27, .07, .49), .03, F_, dark, DULL)
     for q in np.arange(a, b, 1.0): p, F_ = T.pose(q); th.box(p - F_[:, 1] * .36, (float(T.hw[T.i(q)]) + .30, .20, .53), .02, F_, dark, DULL)
@@ -137,6 +144,9 @@ def stonebridge(C, a, b, piers, stone='#C9BFAF', dark='#A89C8B', ground=-1.6, ra
             low, up, N_ = [], [], []
             for t in h: p, F_ = T.pose(x0 + (x1 - x0) * t, d * (float(T.hw[T.i(x0 + (x1 - x0) * t)]) + .24)); rise = max(0.0, 1 - (2 * abs(t - .5)) ** 2.4) ** .5; top = p[1] - .18; g = ground(p[0], p[2]) if callable(ground) else ground; bot = g + (top - .62 - g) * rise if 0 < t < 1 else g; up.append((p[0], top, p[2])); low.append((p[0], bot, p[2])); N_.append(F_[:, 0] * d)
             V = np.array(up + low, float); N_ = np.array(N_ * 2); m = n + 1; t_ = np.vstack([[(i, i + 1, m + i + 1), (i, m + i + 1, m + i)] for i in range(n)]); th.add((V, N_, oriented(V, N_, t_)), c=stone, m=DULL); L_[d] = V[m:]
+            for i in range(1, n - 1):                    # the ring of stones round the arch
+                e0, e1 = V[m + i], V[m + i + 1]; along = nrm(e1 - e0); o_ = N_[i]; r_ = nrm(np.cross(along, o_)); r_ = r_ if r_[1] > 0 else -r_; k_ = max(1, int(round(np.linalg.norm(e1 - e0) / .62)))
+                for j in range(k_): c0 = e0 + (e1 - e0) * (j + .5) / k_; th.box(c0 + r_ * .17 + o_ * .03, (np.linalg.norm(e1 - e0) / k_ / 2 - .012, .19 if (i + j) % 2 else .16, .06), .025, np.stack([along, np.cross(o_, along), o_], 1), '#D6CCBC' if (i + j) % 2 else '#BDB2A1', DULL)
         A, B = L_[1], L_[-1]; E = np.vstack([A, (A + B) / 2, B]); m = n + 1; along_ = np.gradient(A, axis=0); en = np.cross(along_, B - A); en = nrm(np.where((en[:, 1] > 0)[:, None], -en, en)); t_ = np.vstack([[(k * m + i, k * m + i + 1, (k + 1) * m + i + 1), (k * m + i, (k + 1) * m + i + 1, (k + 1) * m + i)] for i in range(n) for k in (0, 1)]); en = np.vstack([en] * 3); th.add((E, en, oriented(E, en, t_)), c=dark, m=DULL)
     for q in (a + .35, *piers, b - .35):                 # feet, and where it leaves the hill
         p, F_ = T.pose(q); hw = float(T.hw[T.i(q)]); g = ground(p[0], p[2]) if callable(ground) else ground; h = p[1] - .4 - g; th.box((p[0], g + h / 2, p[2]), (hw + .46, h / 2, .55), .05, F_, stone, DULL); th.box((p[0], g + .3, p[2]), (hw + .62, .5, .75), .06, F_, dark, DULL); th.box((p[0], p[1] - .95, p[2]), (hw + .56, .09, .66), .03, F_, '#D6CCBC', DULL)

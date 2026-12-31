@@ -2,6 +2,7 @@
 // about on it and jumps onto an arrow: off it crawls, over the edge and into the water, if nothing lies in its way.
 // Rules and movement only (no drawing, no page), so that a robot can play every raft in a test.
 
+import type { Step } from './difficulty';
 import { Board } from './board';
 import { Crawler, LIE, Line, dive, rounded } from './crawl';
 import type { P3 } from './crawl';
@@ -30,11 +31,15 @@ const SIZES: readonly (readonly [number, number, number])[] = [
 ];
 const SHAPES: readonly ShapeName[] = ['rect', 'plus', 'rect', 'round', 'ring', 'hexagon', 'rect', 'diamond', 'heart', 'frame', 'round', 'hourglass'];
 
-export function raftParams(n: number, seed = 0): GenParams {
+/** Which raft of the medium row this one is built like: easy grows half as fast, hard and expert start further on. */
+const AHEAD: readonly number[] = [0, 0, 16, 36];
+
+export function raftParams(n: number, seed = 0, step: Step = 1): GenParams {
+  const m = step === 0 ? Math.ceil(n / 2) : n + AHEAD[step];
   let k = 0;
-  while (k + 1 < SIZES.length && n >= SIZES[k + 1][0]) k++;
+  while (k + 1 < SIZES.length && m >= SIZES[k + 1][0]) k++;
   const [, w, h] = SIZES[k];
-  const shape = n < 6 ? 'rect' : SHAPES[n % SHAPES.length];
+  const shape = m < 6 ? 'rect' : SHAPES[n % SHAPES.length];
   const big = shape === 'rect' ? 0 : 1; // other shapes have fewer cells
   return {
     n,
@@ -43,16 +48,16 @@ export function raftParams(n: number, seed = 0): GenParams {
     shape,
     difficulty: 'normal',
     lenMin: 2,
-    lenMax: n < 3 ? 2 : n < 12 ? 3 : n < 30 ? 4 : 5,
-    freeTarget: Math.max(0.3, 0.62 - n * 0.008),
+    lenMax: m < 3 ? 2 : m < 12 ? 3 : m < 30 ? 4 : 5,
+    freeTarget: Math.max(step === 3 ? 0.2 : 0.3, 0.62 - m * 0.008),
     straight: 0.6,
-    seed: hash32(seed, n, 0x5af7),
+    seed: step === 1 ? hash32(seed, n, 0x5af7) : hash32(seed, n, 0x5af7, step),
   };
 }
 
 /** The raft with this number; the same on every phone (never change this once it is out). */
-export function raftLevel(n: number, seed = 0): Level {
-  const p = raftParams(n, seed);
+export function raftLevel(n: number, seed = 0, step: Step = 1): Level {
+  const p = raftParams(n, seed, step);
   let best: Level | null = null;
   let least = Infinity;
   for (let i = 0; i < 12; i++) {

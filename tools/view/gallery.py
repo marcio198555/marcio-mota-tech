@@ -12,7 +12,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         try: super().copyfile(s, o)
         except (BrokenPipeError, ConnectionResetError): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=DIST)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&ads=off'
+BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&nolite&ads=off'
 SEEN = {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True, 'pic': True, 'isle': True, 'duel': True}
 SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '8': 3}, 'stars': {str(i): 3 if i % 3 else 2 for i in range(1, 24)}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'}, 'seen': SEEN}
 class G:

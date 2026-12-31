@@ -368,7 +368,36 @@ export class KartSound {
     this.rush(400, 6000, 0.7, 0.2, 0.7);
   }
 
+  /** Online: another driver's horn, or the own one: two friendly notes. */
+  honk(loud = 1): void {
+    for (const d of [0, 0.19]) {
+      this.tone('square', 392, 392, 0.14, 0.035 * loud, d);
+      this.tone('square', 494, 494, 0.14, 0.03 * loud, d);
+    }
+  }
+
   /** Somebody else's arrow is on its way: a beep that gets quicker. */
+  /** The boomerang leaves the hand: it hums round and round. */
+  boomer(): void {
+    for (let i = 0; i < 5; i++) this.tone('triangle', 520 + i * 40, 300 + i * 40, 0.09, 0.09 - i * 0.012, i * 0.11);
+  }
+
+  /** A balloon full of paint is thrown: a wobbly whistle. */
+  lob(): void {
+    this.tone('sine', 240, 620, 0.22, 0.11);
+    this.tone('sine', 660, 380, 0.24, 0.08, 0.2);
+  }
+
+  whirl(): void {
+    this.tone('sawtooth', 160, 520, 0.5, 0.035);
+    this.tone('sawtooth', 240, 760, 0.6, 0.03, 0.14);
+  }
+
+  /** A ball of snow starts to roll. */
+  roll(): void {
+    for (let i = 0; i < 6; i++) this.tone('triangle', 130 - i * 9, 70, 0.11, 0.11, i * 0.09);
+  }
+
   warn(k: number): void {
     this.tone('square', 1480, 1480, 0.05, 0.03 + 0.03 * k);
   }

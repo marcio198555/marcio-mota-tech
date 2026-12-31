@@ -2,9 +2,12 @@
 // things, things that stand there many times) and three pictures: the ground from above in finished light, what it is made of,
 // the light on the road unrolled along the line.
 
+import { lite } from './lite';
 import type { V3 } from './toy3d';
 
 import type { Planet } from './course-planets';
+import type { GreenInfo } from './foliage';
+import type { Beam, CloudInfo, Ridge } from './course-sky';
 
 export interface CourseLight {
   sun: V3;
@@ -31,6 +34,9 @@ export interface CopyKind {
   n: number;
   high: number;
   wide: number;
+  /** 1: a plant whose leaves are pictures (foliage.ts); how large on the screen it is when its sizes change. */
+  leaf?: number;
+  see?: [number, number];
 }
 
 /** Trains, cabins of a cable car, boats: some copies of a prop on their way. */
@@ -103,6 +109,32 @@ export interface CourseInfo {
   podium?: [number, number, number];
   /** Places for an egg of the way in 3D (egg-land.ts): x, the ground, z, the way its camera looks, units for one of the egg. */
   eggs?: [number, number, number, number, number][];
+  /** Grass, flowers and the sheet with the pictures of all leaves. */
+  green?: GreenInfo;
+  /** Heaps of clouds (by day they are there without being asked for; many: 0 = none). */
+  clouds?: CloudInfo;
+  /** Hills behind hills at the end of the world, the farthest first. */
+  ridges?: Ridge[];
+  /** Rays of the sun in the haze. */
+  beams?: Beam[];
+  /** The green between blossoms and of needles under snow. */
+  stem?: string;
+  /** Snow and sugar glitter: how much. */
+  glint?: number;
+  /** Bare ground from near: ripples of sand, stones, tiles of a pavement, puddles (each 0 to 1). */
+  soil?: [number, number, number, number];
+  /** Rays of the sun in the lens (0.85 by day, 0 by night, when nothing is said). */
+  rays?: number;
+  /** Rows of lit houses at the end of the world: how high (tangent), how many round, how much haze, which ones. */
+  town?: [number, number, number, number];
+  /** Among the stars: how bright gas and dust behind everything are (0.8 when nothing is said). */
+  deep?: number;
+  /** Steep ground is grown rock: how much of it shows, how much moss or snow lies on its ledges. */
+  rock?: [number, number];
+  /** Moss (or snow) on stones and roofs: colour, how much. */
+  moss?: [string, number];
+  /** Dust at the edges of the road: its colour. */
+  dust?: string;
   /** Views of the flight before the race: the eye, what it looks at, how far it glides. */
   tour?: [number, number, number, number, number, number, number, number, number][];
 }
@@ -115,14 +147,25 @@ export interface Course {
   ground: ImageBitmap | HTMLImageElement;
   mask: ImageBitmap | HTMLImageElement;
   road: ImageBitmap | HTMLImageElement;
+  /** The sheet of the leaves. */
+  leaves?: ImageBitmap | HTMLImageElement;
+  /** The clouds. */
+  clouds?: ImageBitmap | HTMLImageElement;
+  /** The sky among the stars. */
+  deep?: ImageBitmap | HTMLImageElement;
 }
 
-async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
+/** `half`: a weak phone gets it half as large (a quarter of the memory). */
+async function picture(url: string, half = false): Promise<ImageBitmap | HTMLImageElement> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + ' ' + r.status);
   const blob = await r.blob();
   try {
-    return await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    const whole = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    if (!half) return whole;
+    const small = await createImageBitmap(whole, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: whole.width >> 1, resizeHeight: whole.height >> 1, resizeQuality: 'medium' }).catch(() => whole);
+    if (small !== whole) whole.close();
+    return small;
   } catch {
     const img = new Image();
     img.src = URL.createObjectURL(blob);
@@ -144,6 +187,8 @@ export async function loadCourse(id: string): Promise<Course> {
   const [raw, ground, mask, road] = await Promise.all([bin(), picture(`${RACE}${id}-ground.webp`), picture(`${RACE}${id}-mask.webp`), picture(`${RACE}${id}-road.webp`)]);
   const head = new DataView(raw).getUint32(0, true);
   const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
+  const cloudy = info.clouds ? info.clouds.many !== 0 : !info.night && !info.space;
+  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`) : undefined, cloudy ? picture(`${RACE}clouds.webp`).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`, lite()).catch(() => undefined) : undefined]);
   const base = 4 + head;
   const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
   return {
@@ -151,6 +196,9 @@ export async function loadCourse(id: string): Promise<Course> {
     ground,
     mask,
     road,
+    leaves,
+    clouds,
+    deep,
     get(name) {
       const p = info.parts[name];
       if (!p) throw new Error('circuit ' + id + ': no ' + name);

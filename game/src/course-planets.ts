@@ -27,7 +27,7 @@ uniform float uWide;      // half the picture, in radii
 out highp vec3 vP;
 void main() {
   vec3 w = uBody.xyz - uEye, z = normalize(w), x = normalize(cross(z, vec3(0.0, 1.0, 0.01))), y = cross(x, z);
-  float d = length(w), k = uBody.w * uWide * d / sqrt(max(d * d - uBody.w * uBody.w, 1.0));
+  float d = length(w), R = uBody.w * uWide, k = R * d / sqrt(max(d * d - R * R, R * R * 0.01));   // (all of the ring, also where it comes near)
   vP = uBody.xyz + (x * aPos.x + y * aPos.y) * k;
   gl_Position = uView * vec4(vP, 1.0);
   gl_Position.xy += uShift * gl_Position.w;
@@ -87,10 +87,14 @@ void main() {
     float sun = dot(n, uSunTo), day = smoothstep(-0.10, 0.45, sun), gloss = 0.0;
     vec3 g, lamp = vec3(0.0);
     if (uKind.x < 0.5) {
-      float w = (tri(m * vec3(1.0, 2.2, 1.0), 0.42) - 0.5) * 0.20 + (tri(m * vec3(1.0, 3.0, 1.0), 1.5) - 0.5) * 0.06, y = lat + w * (1.0 - lat * lat);
-      float k = 0.5 + 0.5 * sin(y * 17.0 + 1.6 * sin(y * 7.0)), k2 = 0.5 + 0.5 * sin(y * 43.0 + 2.0);
-      g = mix(uC[0], uC[1], smoothstep(0.15, 0.85, k));
-      g = mix(g, uC[2], 0.45 * smoothstep(0.55, 0.95, k2) + 0.35 * smoothstep(0.6, 0.95, abs(lat)));
+      // bands that stream past each other and curl where they touch
+      float w = tri(m * vec3(1.0, 2.2, 1.0), 0.42) - 0.5, w2 = tri(m * vec3(1.0, 3.6, 1.0) + w * 0.5, 1.7) - 0.5, w3 = tri(m * vec3(1.0, 5.0, 1.0) + w2 * 0.35, 5.3) - 0.5;
+      float y = lat + (w * 0.13 + w2 * 0.055 + w3 * 0.018) * (1.0 - lat * lat);
+      float k = texture(uGrain, vec2(y * 0.93, 0.13)).w, k2 = texture(uGrain, vec2(y * 2.9 + 0.3, 0.57)).w, k3 = 0.5 + 0.5 * sin(y * 61.0 + w2 * 9.0);
+      g = mix(uC[0], uC[1], smoothstep(0.36, 0.60, k + 0.10 * w2));
+      g = mix(g, uC[2], 0.70 * smoothstep(0.52, 0.72, k2 + 0.16 * w3) + 0.35 * smoothstep(0.6, 0.95, abs(lat)));
+      g = mix(g, uC[0] * 0.62, 0.55 * smoothstep(0.44, 0.30, k2 - 0.12 * w2));
+      g *= 0.90 + 0.16 * k3 + 0.5 * w3;
       vec2 e = vec2(atan(m.z, m.x) - 0.6, (lat + 0.30) * 2.6);   // the storm
       e.y += 0.06 * sin(e.x * 9.0);
       float st = length(e * vec2(1.0, 1.35));
@@ -137,7 +141,7 @@ void main() {
     vec3 q = (O + D * t) / r;
     float R = length(q);
     if (t > 0.0 && R > uKind.y && R < uKind.z && (h <= 0.0 || t < near)) {
-      float k = (R - uKind.y) / (uKind.z - uKind.y), l = texture(uGrain, vec2(R * 0.85, 0.37)).w * 0.6 + texture(uGrain, vec2(R * 3.1, 0.71)).w * 0.4;
+      float k = (R - uKind.y) / (uKind.z - uKind.y), fine = smoothstep(0.05, 0.008, fwidth(R)), l = texture(uGrain, vec2(R * 0.85, 0.37)).w * 0.52 + texture(uGrain, vec2(R * 3.1, 0.71)).w * 0.34 + mix(0.5, texture(uGrain, vec2(R * 13.0, 0.19)).w, fine) * 0.26 - 0.06;
       float a = smoothstep(0.0, 0.05, k) * smoothstep(1.0, 0.92, k) * (0.25 + 0.95 * smoothstep(0.34, 0.66, l)) * (1.0 - 0.85 * smoothstep(0.03, 0.0, abs(k - 0.62)));
       // the shadow of the planet on it
       float s = dot(q, uSunTo), w2 = dot(q, q) - s * s, dark = s < 0.0 ? smoothstep(1.03, 0.97, w2) : 0.0;

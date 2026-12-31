@@ -1,6 +1,7 @@
 // 5.0: hide and seek as a game: the camera that walks behind the toy, the faces of those who hide, their calls (rules:
 // seek.ts, everything around it: island-play.ts).
 
+import { stepOf } from './difficulty';
 import { emit } from './events';
 import { around } from './hero';
 import { t } from './i18n';
@@ -88,7 +89,7 @@ export class SeekGame implements Game {
     }
     const v = h.life.info.village ?? [0, 0];
     const start: [number, number] = [v[0], -v[1] + 1.75];
-    const s = (this.seek = new Seek(h.life, this.ground, who, start, seed));
+    const s = (this.seek = new Seek(h.life, this.ground, who, start, seed, stepOf(h.store.data, 'isle')));
     s.hero.glide = GLIDE.test(h.hero);
     s.hero.on = (what, force) => f.felt(what, force, s.hero.x, s.hero.z, s.hero.level);
     s.on = (e) => this.happened(e);

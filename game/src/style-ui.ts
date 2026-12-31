@@ -5,6 +5,7 @@
 // plays. The 3D is shown to him two levels later, as an invitation (main.ts: offer3d). Who comes from an older version
 // gets the whole page once (style and view): he knows the game, and the views are what is new for him.
 
+import { chooserHtml, toStep } from './difficulty';
 import { t } from './i18n';
 
 export type Style = 'pure' | 'family';
@@ -56,7 +57,6 @@ export function chooseStyle(
       for (let k = 0.5; k > 0.25 && over(); k -= 0.05) root.style.setProperty('--k', k.toFixed(2));
       return;
     }
-    if (!panel) return;
     const words = [...root.querySelectorAll<HTMLElement>('.mode-hard button')];
     for (const b of words) b.style.fontSize = '';
     let size = words.length ? parseFloat(getComputedStyle(words[0]).fontSize) || 14 : 0;
@@ -68,12 +68,12 @@ export function chooseStyle(
     root.removeAttribute('data-brief');
     const pic = root.querySelector<HTMLElement>('.mode-card i');
     let high = pic ? parseFloat(getComputedStyle(pic).height) || 0 : 0;
-    // 5.0: on a very small screen the line under each name goes before its picture gets too low to show anything
-    if (high && high - (root.scrollHeight - root.clientHeight) / 2 < 62) root.setAttribute('data-brief', '');
-    for (let i = 0; i < 4 && high > 20; i++) {
+    // 5.0: on a very small screen the line under each name goes before its poster gets too low to show anything
+    if (high && high - (root.scrollHeight - root.clientHeight) / 2 < 116) root.setAttribute('data-brief', '');
+    for (let i = 0; i < 4 && high > 64; i++) {
       const over = root.scrollHeight - root.clientHeight;
       if (over <= 0) break;
-      high = Math.max(20, Math.floor(high - over / 2 - 1));
+      high = Math.max(64, Math.floor(high - over / 2 - 1));
       root.style.setProperty('--pic', high + 'px');
       root.setAttribute('data-trim', '');
     }
@@ -102,9 +102,7 @@ export function chooseStyle(
       `<h2>${t('mode.view')}</h2>` +
       `<div class="mode-row">${card('view', 'v2d', t('mode.2d'), t('mode.2d.sub'), pick.view === '2d')}${card('view', 'v3d', t('mode.3d'), t('mode.3d.sub'), pick.view === '3d')}</div>` +
       (panel
-        ? `<h2>${t('hard.pick')}</h2><div class="mode-hard" role="group" aria-label="${t('hard.pick')}">${[0, 1, 2, 3]
-            .map((h) => `<button type="button" data-g="hard" data-v="${h}" class="${h === pick.hard ? 'on' : ''}" aria-pressed="${h === pick.hard}">${t('hard.' + h)}</button>`)
-            .join('')}</div><button type="button" class="mode-go">${t('common.ok')}</button>`
+        ? `<h2>${t('hard.pick')}</h2>${chooserHtml(toStep(pick.hard))}<button type="button" class="mode-go">${t('common.ok')}</button>`
         : `<button type="button" class="mode-go">${t('mode.go')}</button><p>${t('mode.note')}</p>`);
   };
   draw();
@@ -129,7 +127,7 @@ export function chooseStyle(
       done(pick.style, pick.view, pick.hard);
       return;
     }
-    if (b.dataset.g === 'hard') pick.hard = Number(b.dataset.v);
+    if (b.dataset.df !== undefined) pick.hard = Number(b.dataset.df);
     else if (b.dataset.g === 'style') pick.style = b.dataset.v as Style;
     else if (b.dataset.g === 'view') pick.view = b.dataset.v === 'v3d' ? '3d' : '2d';
     draw();

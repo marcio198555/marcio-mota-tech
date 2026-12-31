@@ -132,7 +132,7 @@ class Player:
 
     def level(self, n, **more):
         """A player who stands at level `n` and has painted every picture that is open."""
-        base = {'v': 1, 'level': n, 'born': 30, 'wins': n - 1, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN}
+        base = {'v': 1, 'level': n, 'born': 30, 'wins': n - 1, 'age': {'g': 3, 'at': 4e12}, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN}
         base.update(more)
         self.ev('(s) => __g.setSave(s)', base)
         self.step(100)
@@ -343,7 +343,7 @@ def main():
         check(all(b[2] - a[2] >= 3 for a, b in zip(ads, ads[1:])), 'at least three levels between two ads (%s)' % [c[2] for c in ads])
         check(not any(c[0] == 'question' for c in calls[calls.index(q) + 1:]), 'the question comes once')
         p.close()
-        p = Player(browser, {'v': 1, 'level': 40, 'born': 21, 'wins': 39, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN, 'ads': {'lastAt': 0, 'since': 9}}, shell=True)
+        p = Player(browser, {'v': 1, 'level': 40, 'born': 21, 'wins': 39, 'age': {'g': 3, 'at': 4e12}, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN, 'ads': {'lastAt': 0, 'since': 9}}, shell=True)
         p.ev("() => __g.begin('level', 40, 0)")
         p.until(LISTENS)
         p.clear()

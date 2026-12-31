@@ -388,6 +388,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         // 3.0: a musical card (game/src/cards.ts): the page reads "card=<code>" like the address of the browser.
         String card = uri.getQueryParameter("card");
         if (card != null && card.matches("[A-Za-z0-9_-]{8,180}")) return "card=" + card;
+        // 5.0: a board of the workshop (game/src/workshop.ts) stands behind the #, never sent to a server.
+        String frag = uri.getFragment();
+        if (frag != null && frag.matches("w=[A-Za-z0-9_-]{8,900}")) return frag;
         String code = uri.getQueryParameter("c");
         if (code == null) return null;
         Matcher m = LINK_CODE.matcher(code);
@@ -734,7 +737,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             }
             return;
         }
-        if ("bump".equals(kind)) {
+        if (kind != null && kind.startsWith("feel:")) {
+            // 5.0: the collections: a tap of its own for what lies under the finger.
+            String feel = kind.substring(5);
+            if ("glass".equals(feel) || "chalk".equals(feel) || "thread".equals(feel) || "neon".equals(feel)) c = HapticFeedbackConstants.CLOCK_TICK;
+            else if ("stone".equals(feel) || "metal".equals(feel)) c = HapticFeedbackConstants.CONTEXT_CLICK;
+            else if ("leather".equals(feel) || "stars".equals(feel)) c = HapticFeedbackConstants.VIRTUAL_KEY;
+            else c = HapticFeedbackConstants.KEYBOARD_TAP;
+        } else if ("bump".equals(kind)) {
             c = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS;
         } else if ("win".equals(kind)) {
             c = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY;
@@ -1289,7 +1299,15 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         @JavascriptInterface
         public void startAds() {
             main.post(() -> {
-                if (!isFinishing() && !isDestroyed()) ads.begin();
+                if (!isFinishing() && !isDestroyed()) ads.begin(false);
+            });
+        }
+
+        /** 5.0: the same for a player of 13 to 15 (game/src/age.ts). Nobody younger, and nobody of unknown age, wakes them up. */
+        @JavascriptInterface
+        public void startAdsYoung() {
+            main.post(() -> {
+                if (!isFinishing() && !isDestroyed()) ads.begin(true);
             });
         }
 

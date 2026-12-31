@@ -2,21 +2,25 @@
 // dust, sparks, flames, marks of the tyres, shadows, the camera behind the kart. What happens there is worked out in kart.ts;
 // the circuit is drawn by course3d.ts, the cars by cars3d.ts, the drivers by the stage of the toys.
 
+import { crew } from './car-crew';
+import { lookAround } from './car-light';
 import { Fleet, carShown } from './cars3d';
 import type { Air, CarShown } from './cars3d';
 import type { Course3D } from './course3d';
 import { KartAir, dirt } from './kart-air';
+import { BURST, NEW_THINGS, dizzy, newCar, newHit, newShot, paintSpot } from './kart-new';
 import { ghostAt } from './kart-ghost';
 import type { Ghost, Place } from './kart-ghost';
 import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
 import type { Kart, KartEvent, Race, Shot } from './kart';
-import { spot, turn } from './kart-road';
+import { Ride, SWAY, WILD, bumps } from './kart-ride';
+import { ROW, spot, turn } from './kart-road';
 import type { Spot } from './kart-road';
 import { lite } from './lite';
 import { calm } from './motion';
 import { loadFew } from './toy-data';
 import { TURNED } from './toy-moves';
-import { skinFor } from './toy-show';
+import { filmLevel, skinFor } from './toy-show';
 import type { ShownToy, ToyShow } from './toy-show';
 import type { Camera, V3 } from './toy3d';
 
@@ -41,7 +45,7 @@ const PAPERS = ['#FF4D6B', '#FFC832', '#3FB2FF', '#4FD67A', '#B07CFF', '#FF8FD0'
 const BALLS = ['i_ball', 'i_ball2', 'i_ball3', 'i_ball4'];
 const BALL_C = ['#FF3D4E', '#1E8CF0', '#FFB400', '#22B45A'].map(c3);
 /** Everything besides the cars that is loaded for a race. */
-export const THINGS = ['i_coin', ...BALLS, 'i_arrow', 'i_blue', 'i_honey', 'i_magnet', 'i_spring', 'i_cloud', 'i_gold'];
+export const THINGS = ['i_coin', ...BALLS, 'i_arrow', 'i_blue', 'i_honey', 'i_magnet', 'i_spring', 'i_cloud', 'i_gold', ...NEW_THINGS];
 
 /** A number that swings to where it should be. */
 class Swing {
@@ -78,6 +82,12 @@ export interface Body {
   h0: number;
   psi0: number;
   skew0: number;
+  /** How it rides on its springs. */
+  ride4: Ride;
+  T0: V3 | null;
+  /** What pushes it: to its right, ahead (smooth). */
+  pushed: number;
+  pull: number;
   roll: Swing;
   nod: Swing;
   bob: Swing;
@@ -85,6 +95,8 @@ export interface Body {
   /** How much of its golden ride, of its bubble is there. */
   ride: number;
   shell: number;
+  /** How flat it is, 0 to 1. */
+  flat: number;
   /** Turn around itself: a hit, a trick. */
   round: number;
   flip: number;
@@ -159,15 +171,18 @@ export class KartShow {
     this.fx.much = calm() ? 0.25 : lite() ? 0.45 : 1;
     this.air = new KartAir(land.info, this.fx, () => land.heads);
     this.dirt = dirt(land.info.id);
+    this.wild = WILD[land.info.id] ?? 1;
     land.solid = (view, shift, eye, time) => {
       const o = { grain: land.grain, time, tall: show.stage.canvas.height, shade: (u: Record<string, WebGLUniformLocation | null>) => land.shadows(u) };
       this.fleet.stats.triangles = this.fleet.stats.calls = 0;
+      this.fleet.fine = filmLevel() > 0;
       this.fleet.draw([...this.bodies, ...(this.phantom ? [this.phantom] : [])].map((b) => b.car), land.air, view, shift, [1e9, 0], eye, o);
       this.fleet.draw(this.things, this.mode === 'podium' && this.spot ? this.spot : land.air, view, shift, [1e9, 0], eye, this.mode === 'podium' ? { ...o, shade: (u) => (land.shadows(u), show.stage.gl.uniform4f(u.uCast, 0.4, 0.47, 0.62, 0)) } : o);
       show.stage.gl.disable(show.stage.gl.CULL_FACE);
     };
     land.light = (view, shift, eye, time) => {
       this.fx.marks(view, shift, time);
+      this.fleet.ground(this.bodies.filter((b) => b.car.on && b.far < 55), view, shift, eye);
       const o = { grain: land.grain, time, tall: show.stage.canvas.height, glass: true, shade: (u: Record<string, WebGLUniformLocation | null>) => land.shadows(u) };
       this.fleet.draw(this.bodies.filter((b) => b.far < 16).map((b) => b.car), land.air, view, shift, [1e9, 0], eye, o);
       const { gl } = show.stage;
@@ -202,7 +217,35 @@ export class KartShow {
     await Promise.all([...cars, ...THINGS].map((k) => one(this.fleet.load(k))));
     // one after the other: unpacking them takes the phone's breath
     for (const t of toys) data.set(t, await one(loadFew(t)));
+    this.lookRound();
     this.take(race, (t) => data.get(t) ?? null);
+  }
+
+  private looked = false;
+
+  /** What the cars mirror: the land, seen once all round from a place on the road. */
+  private lookRound(): void {
+    const { land } = this;
+    const { gl } = land;
+    if (this.looked || !land.ready) return;
+    this.looked = true;
+    const [solid, light, cast] = [land.solid, land.light, land.cast];
+    land.solid = land.light = () => {};
+    land.cast = null;
+    const eye: V3 = [0, 0, 0];
+    land.road.place(land.info.start + 11, 0, 0.75, eye);
+    try {
+      const a = lookAround(gl, eye, (view) => land.draw(view, [0, 0], eye, 0, 0), lite() ? 64 : 128);
+      if (a) {
+        // as bright as this land lights its cars
+        const m = (v: ArrayLike<number>) => v[0] + v[1] + v[2];
+        const k = clamp((m(land.air.top) + m(land.air.low)) / 2 / Math.max(0.05, m(a.soft)), 0.7, 3);
+        for (let i = 0; i < 27; i++) a.soft[i] *= k;
+      }
+      land.air.around = a;
+    } finally {
+      [land.solid, land.light, land.cast] = [solid, light, cast];
+    }
   }
 
   private body(kart: Kart, d: Awaited<ReturnType<typeof loadFew>> | null): Body {
@@ -210,8 +253,8 @@ export class KartShow {
     if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0 };
     const fresh = (): V3 => [0, 0, 0];
     return {
-      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6 }), p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
-      roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
+      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6, ...crew(kart.toy) }), ride4: new Ride(), T0: null, pushed: 0, pull: 0, p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
+      roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, flat: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
     };
   }
 
@@ -262,6 +305,9 @@ export class KartShow {
     }
   }
 
+  /** Online there are several people: which kart is the one of this phone (-1: the only one without a mind). */
+  self = -1;
+
   /** A race begins with these karts. */
   private take(race: Race, data: (toy: string) => Awaited<ReturnType<typeof loadFew>> | null): void {
     const old = new Map(this.bodies.map((b) => [b.kart.toy + b.kart.i, b.toy]));
@@ -269,7 +315,7 @@ export class KartShow {
     for (const b of this.bodies) if (b.toy) this.away(b.toy);
     this.layGhost();
     this.bodies = race.karts.map((kart) => this.body(kart, data(kart.toy)));
-    this.me = this.bodies.find((b) => !b.kart.mind) ?? this.bodies[0];
+    this.me = this.bodies[this.self] ?? this.bodies.find((b) => !b.kart.mind) ?? this.bodies[0];
     this.fx.clear();
     this.first = true;
     this.shotCars.clear();
@@ -334,6 +380,7 @@ export class KartShow {
     this.since += dt;
     this.fx.step(dt);
     const now = this.show.clock;
+    this.lookRound();
     this.cheer(dt);
     if (this.mode === 'podium') return this.ceremony(dt, now);
     for (const b of this.bodies) this.place(b, dt, race, now);
@@ -418,19 +465,40 @@ export class KartShow {
     const skew = mix(b.skew0, k.skew, a);
     const w = road.at(b.s, b.w);
     const still = calm();
-    // how it rests on its wheels
-    const pull = dt > 0 ? clamp((k.v - b.v0) / dt, -30, 30) : 0;
+    // how it rests on its wheels: the slope of the ground first, then its springs (kart-ride.ts)
+    // (the rules go on in steps of their own: what pushes it is the mean of the last tenth of a second)
+    if (dt > 0) b.pull += (clamp((k.v - b.v0) / dt, -30, 30) - b.pull) * (1 - Math.exp(-dt * 13));
+    const { pull } = b;
     b.v0 = k.v;
     const speed = clamp(k.v / 12, 0, 1.4);
-    const lean = still ? 0 : clamp((k.steer * 0.055 + skew * 0.24) * speed, -0.16, 0.16);
-    const roll = b.roll.to(-lean, Math.min(dt, 0.03));
     const [, slope] = k.air ? [0, 0] : road.ramp(b.s, b.u);
     const dive = k.air ? clamp(-Math.atan2(k.vh, Math.max(5, k.v)) * 0.75, -0.42, 0.5) : -Math.atan(slope);
-    const nod = b.nod.to(dive - clamp(pull * 0.0042, -0.09, 0.10) * (still ? 0 : 1), Math.min(dt, 0.03));
-    const rough = k.rough ? 0.022 * Math.min(1, k.v / 5) : 0;
-    const buzz = still ? 0 : (race.t < 0 ? 0.0045 : 0.0025) * Math.sin(now * 61 + k.i) + rough * Math.sin(now * 23 + k.i * 2) + rough * 0.7 * Math.sin(now * 37);
-    const bob = b.bob.to(0, Math.min(dt, 0.03)) + buzz;
-    const sq = clamp(b.squash.to(1, Math.min(dt, 0.03)), 0.72, 1.24);
+    const base = b.nod.to(dive, Math.min(dt, 0.03));
+    const m = this.fleet.models.get(k.car);
+    const [sq0, cq0] = [Math.sin(psi + skew), Math.cos(psi + skew)];
+    const flat = road.ramp(b.s, b.u)[0];
+    const kerbs = Math.floor(b.s / road.ds) % road.n;
+    let right = 0;
+    if (b.T0 && dt > 0.001) right = clamp(((b.T[0] - b.T0[0]) * b.R[0] + (b.T[1] - b.T0[1]) * b.R[1] + (b.T[2] - b.T0[2]) * b.R[2]) / dt, -2.4, 2.4) * k.v;
+    b.T0 = [b.T[0], b.T[1], b.T[2]];
+    if (k.spin > 0) right *= 0.25;
+    b.pushed += (right - b.pushed) * (1 - Math.exp(-dt * 11));
+    const ride = b.ride4;
+    ride.kick(b.bob.v * 0.5, b.roll.v * 0.6);
+    b.bob.v = b.roll.v = 0;
+    if (dt > 0 && m) ride.step(dt, CAR, {
+      wheels: m.wheels, air: k.air, right: clamp(b.pushed, -15, 15), ahead: pull, idle: k.v < 0.6 && !k.air && race.t < 1 ? 1 : 0, time: now, much: still ? 0.25 : 1, steer: b.car.steer, sway: SWAY[k.car],
+      ground: (x, z) => {
+        const [s1, u1] = [b.s + z * cq0 + x * sq0, b.u + z * sq0 - x * cq0];
+        const rough = Math.abs(u1) > w.hw + 0.05 && k.h - flat < 0.3;
+        const kerb = clamp((Math.abs(u1) - w.hw + 0.38) / 0.3, 0, 1) * Math.min(1, 2 * (road.row[kerbs * ROW + (u1 < 0 ? 9 : 10)] ?? 0));
+        return road.ramp(road.wrap(s1), u1)[0] - flat + z * Math.tan(base) + (k.ride > 0 ? 0 : bumps(s1, u1, rough, rough ? 0 : kerb) * (rough ? this.wild : 1) * clamp(k.v / 5, 0.15, 1));
+      },
+    });
+    const roll = ride.shown[1] - (still ? 0 : clamp(skew * 0.075 * speed, -0.06, 0.06));
+    const nod = base + ride.shown[2];
+    const bob = ride.shown[0];
+    const sq = clamp(1 + 0.55 * (b.squash.to(1, Math.min(dt, 0.03)) - 1), 0.8, 1.16);
     // round itself: a hit (twice around), a trick
     let round = 0;
     if (k.spin > 0) {
@@ -463,10 +531,16 @@ export class KartShow {
     c.x = b.p[0] + b.N[0] * bob;
     c.y = b.p[1] + b.N[1] * bob;
     c.z = b.p[2] + b.N[2] * bob;
-    c.squash = sq;
+    // rolled flat by a snowball, and it puffs up again with a wobble
+    b.flat += ((k.flat > 0 ? 1 : 0) - b.flat) * (1 - Math.exp(-dt * (k.flat > 0 ? 18 : 7)));
+    c.squash = sq * (1 - 0.46 * b.flat);
     c.spin += (k.v * dt) / CAR;
     c.fast = clamp((k.v - 5) / 7, 0, 1);
     c.steer = clamp(-k.steer * 0.42 + skew * 0.95, -0.62, 0.62);
+    c.drop = ride.drop;
+    c.load = ride.load;
+    c.upright = -0.8 * roll;
+    c.helm = clamp(ride.helm, -2.3, 2.3);
     // a slide: the front wheels look the other way
     if (k.slide) c.steer = clamp(c.steer, -0.6, 0.6);
     const sun = this.land.sunOn(b.s, b.u, w.hw);
@@ -684,6 +758,10 @@ export class KartShow {
     for (const q of race.puddles) {
       let car = this.puddles.get(q.id);
       const w = land.road.at(q.s, this.w);
+      if (q.kind === 'paint') {
+        if (land.sees(w.p[0], w.p[1], w.p[2], 4)) paintSpot(q, w, fx, now);
+        continue;
+      }
       if (!car) {
         car = carShown('i_honey', 0.86, { turn: new Float32Array([-w.R[0], w.N[0], w.T[0], -w.R[1], w.N[1], w.T[1], -w.R[2], w.N[2], w.T[2]]) });
         this.puddles.set(q.id, car);
@@ -728,6 +806,7 @@ export class KartShow {
         const p = add(add(b.w.p, b.w.R, b.u), b.w.N, 0.02);
         T.push(carShown('i_spring', 0.42, { x: p[0], y: p[1], z: p[2], squash: 1.1, level: 1 }));
       }
+      if (b.far < 30) dizzy(k, b.p, b.R, b.T, b.N, fx, now, dt);
       if (b.shell > 0.02) {
         const s = 1.18 * (0.9 + 0.1 * b.shell) * (1 + 0.02 * Math.sin(now * 6 + k.i));
         fx.face(BUBBLE, over(0.52), s, c3('#BFEBFF'), 0.9 * b.shell);
@@ -740,10 +819,17 @@ export class KartShow {
   private readonly air: KartAir;
   /** What the wheels throw up beside the road. */
   private readonly dirt: V3[];
+  /** How much the ground beside the road shakes a car here. */
+  private readonly wild: number;
 
   private shot(s: Shot, dt: number, now: number, T: CarShown[]): void {
     const { road } = this.land;
     let car = this.shotCars.get(s.id);
+    if (s.kind !== 'arrow' && s.kind !== 'straight') {
+      if (!car) this.shotCars.set(s.id, (car = newCar(s.kind)));
+      newShot(s, car, road.at(s.s, this.w), this.fx, now, dt, T);
+      return;
+    }
     if (!car) {
       car = carShown(s.kind === 'arrow' ? 'i_arrow' : 'i_blue', 0.52, { turn: new Float32Array(9) });
       this.shotCars.set(s.id, car);
@@ -809,7 +895,7 @@ export class KartShow {
     } else b.rear = null;
     // fire from the pipes
     const hot = k.push > 0 || k.ride > 0;
-    if (hot || (race.t < 0 && race.t > -3 && Math.sin(now * 11 + k.i * 3) > 0.86)) {
+    if (hot || (race.t < 0 && race.t > -4 && k.v < 0.6 && b.ride4.revs > 0.62)) {
       const s = hot ? 0.75 + 0.35 * Math.min(1, k.push * 2) : 0.4;
       const col = k.push > 0 && k.pushK > 1.36 ? BLUEFIRE : FIRE;
       for (const f of m.fire) {
@@ -842,6 +928,12 @@ export class KartShow {
       const f = m.fire[Math.floor(Math.random() * m.fire.length)];
       if (f) fx.bit(GLOW, at(f[0], f[1], f[2] - 0.2), [way[0] * 0.45 + rnd(0.4), 0.3 + rnd(0.3), way[2] * 0.45 + rnd(0.4)], { life: 0.35, a: 0.13, b: 0.02, c: k.pushK > 1.36 ? BLUEFIRE : FIRE, alpha: 0.9, add: 1 });
     }
+    // it waits with its engine running: a little smoke, more whenever its driver plays with the gas
+    if (race.t < 0.1 && k.v < 0.8 && m.fire.length && b.far < 18 && Math.random() < 0.10 + 0.55 * b.ride4.revs) {
+      const f = m.fire[Math.floor(Math.random() * m.fire.length)];
+      const g = 0.5 + 1.1 * b.ride4.revs;
+      fx.bit(PUFF, at(f[0], f[1], f[2] - 0.05), [-b.T[0] * g + rnd(0.15), 0.16 + Math.random() * 0.25, -b.T[2] * g + rnd(0.15)], { drag: 1.9, life: 0.7 + Math.random() * 0.4, a: 0.05, b: 0.30, c: SMOKE, alpha: 0.30, spin: rnd(2) });
+    }
     if (k.ride > 0) fx.bit(STAR, add(add(b.p, b.R, rnd(0.9)), b.N, Math.random() * 0.8), [way[0] * 0.3, 0.6, way[2] * 0.3], { life: 0.5, a: 0.02, b: 0.24, c: GOLD, alpha: 1, add: 1, spin: 3 });
     if (k.tow > 0.25 && k === this.me.kart) {
       const r = Math.random() * 6.28;
@@ -873,7 +965,8 @@ export class KartShow {
     const way: V3 = [b.w.T[0] * k.v, b.w.T[1] * k.v, b.w.T[2] * k.v];
     const over = (h: number): V3 => add(b.p, b.N, h);
     if (e.k === 'hop') {
-      b.squash.v += 2.4;
+      b.squash.v += 1.6;
+      b.ride4.kick(0.45);
       life?.jolt(-16);
     } else if (e.k === 'level') {
       const c = HEAT[e.n];
@@ -890,6 +983,7 @@ export class KartShow {
       if (own) this.shake = Math.max(this.shake, 0.14);
     } else if (e.k === 'jump') {
       life?.jolt(-34);
+      b.ride4.kick(0.35, rnd(0.25), -0.3);
       if (race.karts[e.i].vh > 6) this.springs.add(e.i);
       else this.springs.delete(e.i);
     } else if (e.k === 'trick') {
@@ -897,8 +991,8 @@ export class KartShow {
       for (let i = 0; i < 12; i++) fx.bit(STAR, over(0.5), [way[0] * 0.9 + rnd(2.4), rnd(2.4), way[2] * 0.9 + rnd(2.4)], { drag: 1.5, life: 0.55, a: 0.05, b: 0.2, c: PAPERS[i % 6], alpha: 1, add: 0.9, spin: 4 });
     } else if (e.k === 'land') {
       const h = clamp(e.hard / 9, 0.2, 1);
-      b.squash.v -= 5.2 * h;
-      b.bob.v -= 1.4 * h;
+      b.squash.v -= 4.2 * h;
+      b.ride4.land(0.95 * h);
       life?.jolt(30 * h);
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * 6.283;
@@ -945,12 +1039,15 @@ export class KartShow {
       life?.jolt(-18);
       if (e.item === 'cloud') for (let i = 0; i < 3; i++) fx.bit(RING, over(0.6 + i * 0.1), [0, 0, 0], { life: 0.6 + i * 0.12, a: 0.4, b: 6 + i * 2, c: c3('#9CC8FF'), alpha: 0.8, add: 1, q: 0.1 });
       if (e.item === 'gold' || e.item === 'bubble') fx.bit(SHINE, over(0.5), [way[0], 0, way[2]], { life: 0.6, a: 0.8, b: 3.2, c: e.item === 'gold' ? GOLD : c3('#BFEBFF'), alpha: 0.8, add: 1, spin: 2 });
+    } else if (e.k === 'catch') {
+      this.burst(over(0.6), way, BURST.boomer, 10);
     } else if (e.k === 'hit') {
-      this.burst(over(0.5), way, e.how === 'honey' ? c3('#FFB12E') : c3('#FF8A3C'), 22);
-      if (e.how === 'honey') for (let i = 0; i < 16; i++) fx.bit(DROP, over(0.15), [way[0] * 0.4 + rnd(2.6), 1.6 + Math.random() * 2.6, way[2] * 0.4 + rnd(2.6)], { g: 9, life: 0.7, a: 0.09, b: 0.05, c: c3('#F6A01C'), alpha: 1, hold: 0.7 });
+      this.burst(over(0.5), way, BURST[e.how] ?? (e.how === 'honey' ? c3('#FFB12E') : c3('#FF8A3C')), 22);
+      if (e.how === 'paint' || e.how === 'snow' || e.how === 'whirl' || e.how === 'boomer') newHit(e.how, over(0.45), way, fx);
+      else if (e.how === 'honey') for (let i = 0; i < 16; i++) fx.bit(DROP, over(0.15), [way[0] * 0.4 + rnd(2.6), 1.6 + Math.random() * 2.6, way[2] * 0.4 + rnd(2.6)], { g: 9, life: 0.7, a: 0.09, b: 0.05, c: c3('#F6A01C'), alpha: 1, hold: 0.7 });
       else for (let i = 0; i < 10; i++) fx.bit(PUFF, over(0.4), [way[0] * 0.4 + rnd(2), 0.6 + rnd(1.4), way[2] * 0.4 + rnd(2)], { drag: 2.4, life: 0.7, a: 0.2, b: 0.85, c: c3('#DCE2EE'), alpha: 0.6, spin: rnd(2) });
-      life?.stagger(1.1);
-      life?.jolt(40, rnd(20));
+      life?.stagger(e.how === 'paint' ? 0.6 : 1.1);
+      life?.jolt(e.how === 'paint' ? 18 : 40, rnd(20));
       if (own) this.shake = Math.max(this.shake, 0.5);
     } else if (e.k === 'saved') {
       for (let i = 0; i < 18; i++) {
@@ -1154,11 +1251,16 @@ export class KartShow {
   /** The chip has come back: cars and things go there again (the toys are the business of the stage). */
   renew(): void {
     this.fx.forget();
+    this.land.air.around = null;
+    this.looked = false;
     for (const k of [...this.bodies.map((b) => b.kart.car), ...(this.ghost ? [this.ghost.car] : []), ...THINGS]) void this.fleet.load(k);
   }
 
   free(): void {
     this.fx.free();
+    const { air, gl } = this.land;
+    if (air.around) gl.deleteTexture(air.around.tex);
+    air.around = null;
     this.layGhost();
     for (const b of this.bodies) if (b.toy) this.away(b.toy);
     this.bodies = [];
