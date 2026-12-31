@@ -5,7 +5,7 @@
 import type { CourseId, KartDriver } from './kart-save';
 import { Follower, Inbox, Judge, Outbox, SEATS, SILENT, computers, fastest, gridOf, hostOf, readPacket, sampleOf, sendEvery, writePacket } from './kart-net';
 import type { NetEvent, Sample } from './kart-net';
-import type { Item, Kart, KartEvent, Race } from './kart';
+import type { Hit, Item, Kart, KartEvent, Race } from './kart';
 
 /** The race clock starts so long after the « go » of the room (s): the grid, the three lamps. */
 export const START_AFTER = 5;
@@ -217,21 +217,31 @@ export class Link {
     if (e.k === 'use') {
       const n = race.shots.length;
       const age = Math.max(0, Math.min(1.5, race.t - e.t));
-      race.launch(k, e.item, e.back, race.road.wrap(e.s), e.u, e.v);
+      race.launch(k, e.item, e.back, race.road.wrap(e.s), e.u, e.v, e.again);
       for (const s of race.shots.slice(n)) {
-        s.s = race.road.wrap(s.s + s.v * age);
+        // as far on its way as it is on the thrower's phone (a boomerang counts from who threw it)
+        if (s.kind === 'boomer') s.rel += s.dir * (30 * age - 12 * age * age);
+        else s.s = race.road.wrap(s.s + s.v * age);
         s.t += age;
         s.to = e.to >= 0 && e.to < SEATS ? this.kartOf[e.to] : -1;
       }
     } else if (e.k === 'hit') {
-      const near = (s: number): boolean => Math.abs(race.road.gap(k.s, s)) < 8;
-      // what has hit it is used up
-      const list: { s: number; dead: boolean }[] = e.how === 'honey' ? race.puddles : e.how === 'arrow' ? race.shots : [];
-      const used = list.find((x) => !x.dead && near(x.s));
-      if (used) used.dead = true;
-      k.spinT = e.how === 'honey' ? 0.95 : 1.2;
+      this.usedUp(k, e.how);
+      this.followers[e.seat].spinFor = e.how === 'honey' ? 0.95 : e.how === 'snow' ? 0.7 : e.how === 'whirl' ? 1.35 : 1.2;
       race.events.push({ k: 'hit', i: k.i, by: this.kartOf[e.by] ?? 0, how: e.how });
     } else race.events.push({ k: 'saved', i: k.i });
+  }
+
+  /** What has hit a kart is gone here too (a whirlwind, a boomerang and a big ball of snow go on). */
+  private usedUp(k: Kart, how: Hit): void {
+    const race = this.race as Race;
+    const near = (s: number): boolean => Math.abs(race.road.gap(k.s, s)) < 8;
+    if (how === 'honey' || how === 'paint') {
+      const p = race.puddles.find((x) => !x.dead && x.kind === how && near(x.s));
+      if (p) return void (p.dead = true);
+    }
+    const q = race.shots.find((x) => !x.dead && near(x.s) && (how === 'arrow' ? x.kind === 'arrow' || x.kind === 'straight' : how === 'paint' ? x.kind === 'paint' : how === 'snow' && x.kind === 'snow' && x.r < 1.1));
+    if (q) q.dead = true;
   }
 
   /** After a step: what my karts have done, for the others. */
@@ -247,7 +257,7 @@ export class Link {
       else if (e.k === 'hit') this.outbox.add({ k: 'hit', seat, t: race.t, by: this.seatOf[e.by] ?? 0, how: e.how });
       else {
         const shot = race.shots.find((s) => s.by === e.i && s.t < 0.05);
-        this.outbox.add({ k: 'use', seat, t: race.t, item: e.item as Item, back: !!shot && shot.v < 0 || e.item === 'honey', s: k.s, u: k.u, v: k.v, to: shot && shot.to >= 0 ? this.seatOf[shot.to] : -1 });
+        this.outbox.add({ k: 'use', seat, t: race.t, item: e.item as Item, back: (!!shot && shot.dir < 0) || e.item === 'honey', again: !!shot && shot.kind === 'boomer' && shot.once, s: k.s, u: k.u, v: k.v, to: shot && shot.to >= 0 ? this.seatOf[shot.to] : -1 });
       }
       this.sentAt = -1e9; // it goes at once
     }

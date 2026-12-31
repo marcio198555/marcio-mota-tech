@@ -4,6 +4,7 @@
 // where the car is, and two gestures. One switch turns all of it off: ONLINE in online.ts.
 
 import { TOYS } from './cards';
+import { chooserHtml, stepBadge, toStep } from './difficulty';
 import { rankOf } from './duel';
 import { esc, rankBadge } from './duel-ui';
 import { t } from './i18n';
@@ -41,6 +42,8 @@ export interface OnlineHost {
   garage(): void;
   /** The results stand on the page. */
   settled(): void;
+  /** Makes the chooser of the class on the page work. */
+  classes(ui: HTMLElement): void;
   /** Loads the circuit and starts (with `this` as long as `racing`). */
   race(course: CourseId): void;
   sound: KartSound;
@@ -228,14 +231,15 @@ export class KartOnline {
     const S = this.h.save();
     const me = this.me;
     this.code = this.typed = '';
-    this.show(
+    const page = this.show(
       'hub',
       `${this.head(t('kn.online'))}<div class="kt-sheet"><p class="kn-me"><img src="assets/pics/t/${this.h.driver()}.webp" alt=""><b>${esc(nameAt(me.name))}</b>${rankBadge(me.rank)}</p>
-<div class="kt-speed">${[0, 1, 2].map((n) => `<button type="button" class="${S.speed === n ? 'on' : ''}" data-speed="${n}">${esc(t('kart.speed.' + n))}</button>`).join('')}</div>
+<div class="kt-class">${chooserHtml(toStep(S.speed, 0), (s) => t('kart.class.' + s))}</div>
 <button type="button" class="cta" data-net="anybody">${ICON.flag}<b>${esc(t('kn.anybody'))}</b></button>
 <h2>${esc(t('kn.friend'))}</h2>
 <div class="kt-pair"><button type="button" class="kt-second" data-net="make">${ICON.share}<span>${esc(t('kn.make'))}</span></button><button type="button" class="kt-second" data-net="enter">${ARROW(0)}<span>${esc(t('kn.enter'))}</span></button></div></div>`,
     );
+    if (page) this.h.classes(page);
   }
 
   private type(code: string): void {
@@ -271,7 +275,12 @@ export class KartOnline {
     try {
       const room = await findRace(this.way, this.me, this.h.save().speed, on);
       if (!on()) return room?.leave();
-      if (!room) return this.offline();
+      if (room) await room.until(() => room.loaded, 6000);
+      if (!on()) return room?.leave();
+      if (!room?.loaded) {
+        room?.leave();
+        return this.offline();
+      }
       this.enterRoom(room);
     } catch (e) {
       if (!(e instanceof NoLine)) throw e;
@@ -292,8 +301,12 @@ export class KartOnline {
         room = await KartRoom.open(this.way, this.me, this.h.save().speed, { slot: roomOfCode(code), code });
         if (room) this.code = code;
       }
+      if (room) await room.until(() => room.loaded, 6000);
       if (turn !== this.turn) return room?.leave();
-      if (!room) return this.offline();
+      if (!room?.loaded) {
+        room?.leave();
+        return this.offline();
+      }
       this.enterRoom(room);
     } catch (e) {
       if (!(e instanceof NoLine)) throw e;
@@ -308,9 +321,13 @@ export class KartOnline {
     try {
       await this.way.sign();
       const room = roomOfCode(code) < 0 ? null : await KartRoom.join(this.way, this.me, roomOfCode(code), code);
-      if (room) await room.until(() => room.born > 0 && room.person(room.seat) !== null, 4000);
+      if (room) await room.until(() => room.loaded, 6000);
       if (turn !== this.turn) return room?.leave();
-      if (!room || room.closed || !room.same) {
+      if (room && !room.loaded) {
+        room.leave();
+        return this.offline();
+      }
+      if (!room || !room.same) {
         room?.leave();
         this.hub();
         return this.h.d.toast(t('kn.notfound'), 3200);
@@ -353,7 +370,8 @@ export class KartOnline {
       ? `<p>${esc(t('kn.code.tell'))}</p><p class="kn-code" dir="ltr">${arrows(this.code)}</p><button type="button" class="kt-second kn-share" data-net="share">${ICON.share}<span>${esc(t('kn.share'))}</span></button>`
       : '';
     const go = room.friend ? (room.host === room.seat ? `<button type="button" class="cta" data-net="start">${ICON.flag}<b>${esc(t('kn.start'))}</b></button>` : `<p class="kn-note">${esc(t('kn.waithost', { name: nameAt(room.person(room.host)?.n) }))}</p>`) : `<p class="kn-note" data-count></p>`;
-    this.show('wait', `${this.head(t('kn.wait'))}<div class="kt-sheet">${code}<ul class="kn-seats">${chips}</ul>${this.gestures()}${go}</div>`);
+    // the class is that of whoever opened the room
+    this.show('wait', `${this.head(t('kn.wait'))}<div class="kt-sheet"><p class="kn-class">${stepBadge(toStep(room.cls, 0))}</p>${code}<ul class="kn-seats">${chips}</ul>${this.gestures()}${go}</div>`);
     this.count();
     this.drawBubbles();
   }

@@ -109,21 +109,23 @@ class Net:
 
 
 def meet(n, players):
-    """Against anybody: everybody comes into the same room."""
+    """Against anybody: everybody comes into the same room. (The garages are loaded first: the waiting room is short.)"""
     for i in range(players):
         n.garage(i)
-        if i == 0:
-            n.shot(0, 'garage')
+    n.shot(0, 'garage')
+    for i in range(players):
         n.press(i, 'open')
-        n.p[i].wait_for_timeout(300)
         if i == 0:
+            n.p[i].wait_for_timeout(300)
             n.shot(0, 'ask')
         n.press(i, 'yes')
-        n.p[i].wait_for_timeout(300)
         if i == 0:
+            n.p[i].wait_for_timeout(300)
             n.shot(0, 'hub')
+    for i in range(players):
         n.press(i, 'anybody')
-        n.wait(i, 'wait', 20) if i < players - 1 else None
+        n.wait(i, 'wait', 20)
+    print('     in the room:', [n.online(i) for i in range(players)], flush=True)
 
 
 def agree(n, phones, tag, most):
@@ -277,6 +279,19 @@ def full():
     n.shot(0, 'full')
     check(n.online(0)['screen'] == 'off', 'the server is full: a race against computers at once')
     n.errs[:] = [e for e in n.errs if '503' not in e]
+    # the hundred listeners of the free plan are taken: writing works, listening does not
+    n.post('_full?on=0')
+    n.p[0].evaluate("() => __g.kart.goBack()")
+    n.p[0].evaluate("() => __g.kart.goBack()")
+    n.p[0].wait_for_timeout(1500)
+    n.p[0].evaluate("() => __g.openScreen('kart')")
+    n.p[0].wait_for_function("() => __g.kart.view === 'garage' && !document.querySelector('.kt-veil.on')", timeout=90000)
+    n.post('_most?n=0')
+    n.press(0, 'open')
+    n.press(0, 'anybody')
+    n.p[0].wait_for_function("() => __g.kart.online.screen === 'off' && (__g.kart.view === 'race' || __g.kart.view === 'load')", timeout=60000)
+    check(True, 'no listener free: a race against computers, no dead screen')
+    n.errs[:] = [e for e in n.errs if '503' not in e and 'EventSource' not in e]
     n.end()
 
 

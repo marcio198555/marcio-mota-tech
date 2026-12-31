@@ -140,7 +140,7 @@ export class KartMode {
     this.sound = new KartSound(d.sfx);
     this.online = new KartOnline({
       d, sound: this.sound, rivals: RIVALS, ui: () => this.$('.kt-ui'), save: () => this.save, driver: () => this.driver,
-      enter: () => this.netPage(), garage: () => this.toGarage(), race: (course) => void this.begin({ course, trial: false }), settled: () => this.measure(),
+      enter: () => this.netPage(), garage: () => this.toGarage(), race: (course) => void this.begin({ course, trial: false }), settled: () => this.measure(), classes: (ui) => this.classes(ui, (s) => t('kart.class.' + s)),
     });
   }
 

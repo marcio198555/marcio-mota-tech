@@ -216,6 +216,11 @@ export class KartRoom {
     return Number(this.t.at) || this.line.time;
   }
 
+  /** The room has come in (listening works; a full server lets me write and not listen). */
+  get loaded(): boolean {
+    return !this.closed && !!this.t.q?.[this.seat];
+  }
+
   person(s: number): Seat | null {
     return this.t.q?.[s] ?? null;
   }
@@ -340,8 +345,8 @@ export async function findRace(line: Line, me: Me, cls: number, on: () => boolea
       const room = await KartRoom.join(line, me, Number(t.s), String(t.k));
       if (room) {
         // is it still waiting, and is anybody at home?
-        await room.until(() => room.born > 0 && room.person(room.seat) !== null, 4000);
-        if (on() && !room.closed && room.same && !room.round(0) && room.seats.length > 1) return room;
+        await room.until(() => room.loaded, 5000);
+        if (on() && room.loaded && room.same && !room.round(0) && room.seats.length > 1) return room;
         room.leave();
       }
       continue;
