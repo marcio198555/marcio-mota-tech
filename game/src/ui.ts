@@ -698,6 +698,7 @@ export class UI {
   setUndo(left: number | null, on = false, look?: { turn: number; color: string; label: string; call: boolean }): void {
     const b = $<HTMLButtonElement>(this.root, '#b-undo');
     b.classList.toggle('hidden', left === null);
+    $(this.root, '#hud-bottom').classList.toggle('has-undo', left !== null); // 3.17: the bar makes room (css/fans.css)
     b.classList.toggle('call', !!look?.call);
     b.disabled = !on || left === 0;
     b.setAttribute('aria-label', look ? look.label : t('fan.undo'));

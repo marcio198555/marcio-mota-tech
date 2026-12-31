@@ -107,6 +107,8 @@ export interface FanHost {
   home(): void;
   /** The board as it stands is kept (to go on with it later). */
   keep(): void;
+  /** 3.17: the button on a board that is not one of these. */
+  stepBack(): void;
   /** Where an ad may come. */
   pause(): Promise<void>;
   /** Hearts for a video (null: there is none now). */
@@ -155,7 +157,8 @@ export class FanMode {
       h.click(() => {
         const p = h.current();
         if (p?.fan?.kind === 'wind') this.blow(p);
-        else this.undo();
+        else if (p?.fan) this.undo();
+        else h.stepBack(); // 3.17
       });
   }
 

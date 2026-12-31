@@ -196,6 +196,9 @@ interface Play {
   long?: LongRun;
   /** 5.0: free play, the arrow of gold, one heart, the tower (mode-fans.ts). */
   fan?: FanRun;
+  /** 3.17: one step back a board on Easy and Medium: how often it was used here, and what the last move took away. */
+  backs?: number;
+  out?: { ids: number[]; bombs: Int16Array };
   /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
   tune?: Score | null;
   /** 3.0: the pause button was pressed at this moment: its clock stands still. */
@@ -559,6 +562,7 @@ class Game {
       current: () => this.play,
       page: () => this.underPage(),
       home: () => this.showHome(),
+      stepBack: () => this.stepBack(),
       keep: () => {
         if (this.play) this.keep(this.play);
       },
@@ -2106,6 +2110,7 @@ class Game {
     } else if (kind === 'level' && worldOf(n + 1) !== w && hasFilm(themeOf(worldOf(n + 1)).id, mode)) void readyFilm(themeOf(worldOf(n + 1)).id, mode);
     this.resumePicture(this.play); // 2.1
     if (kept) this.resumeBoard(this.play, kept); // 3.0
+    this.backButton(this.play); // 3.17
     // 3.0: the music of the board; a picture left halfway goes on with the next note.
     const gone = this.play.total - board.remaining;
     this.sfx.box.start(this.play.tune ?? null, gone, flow);
@@ -2243,6 +2248,7 @@ class Game {
     this.strip.hide();
     this.last = null;
     this.ui.setSkip(false);
+    this.backButton(p); // 3.17
     this.ui.banner(null);
     this.bubble = 0;
     this.layout();
@@ -2336,6 +2342,20 @@ class Game {
     if (!kind) return;
     seen[kind] = true;
     this.store.save();
+    this.card(p, kind);
+  }
+
+  /** 3.4: the card of ice or of the weathercock once more, a moment after the first touch that went wrong on it. */
+  private again(p: Play, kind: 'ice' | 'vane', wait: number): void {
+    this.store.data.seen[kind === 'ice' ? 'iceTap' : 'vaneTap'] = true;
+    this.store.save();
+    window.setTimeout(() => {
+      // (not over a win, a lost board, a pause or another page)
+      if (this.play === p && !p.done && !p.over && !p.held && this.ui.current === 'game') this.card(p, kind);
+    }, wait);
+  }
+
+  private card(p: Play, kind: 'lock' | 'fog' | 'bomb' | 'ice' | 'ribbon' | 'vane'): void {
     const played = Date.now() - p.start; // 2.1: reading the card does not count, what was played before does
     const go = () => {
       p.start = Date.now() - played;
@@ -2458,7 +2478,7 @@ class Game {
     const rest = s.runs.filter((r) => r.key !== p.key);
     const bombs: [number, number][] = [];
     for (const a of p.board.arrows) if (a && p.board.bombLeft[a.id] >= 0) bombs.push([a.id, p.board.bombLeft[a.id]]);
-    const run = { key: p.key, total: p.total, gone: p.gone.slice(), hearts: p.hearts, mistakes: p.mistakes, secs: Math.round((Date.now() - p.start) / 1000), bombs };
+    const run = { key: p.key, total: p.total, gone: p.gone.slice(), hearts: p.hearts, mistakes: p.mistakes, secs: Math.round((Date.now() - p.start) / 1000), bombs, back: p.backs };
     s.runs = p.gone.length && !p.over && p.hearts > 0 && p.board.remaining ? [run, ...rest].slice(0, 5) : rest;
     this.store.save();
   }
@@ -2478,9 +2498,11 @@ class Game {
     for (const [id, left] of run.bombs) if (p.board.get(id) && left > 0) p.board.bombLeft[id] = left;
     p.hearts = Math.max(1, Math.min(p.most ?? HEARTS, run.hearts));
     p.mistakes = run.mistakes;
+    p.backs = run.back; // 3.17: not a second one by leaving and coming back
     p.start = Date.now() - run.secs * 1000;
     this.ui.setHearts(p.hearts, false, p.most);
     this.ui.setProgress(1 - p.board.remaining / p.total);
+    this.backButton(p);
     this.trace(`${p.key} goes on at ${p.total - p.board.remaining}/${p.total}`);
   }
 
@@ -2561,6 +2583,8 @@ class Game {
       this.view.iceRing(a);
       this.view.why(id, p.board.crackers(id)); // 3.18: these crack it
       this.sfx.iceRing();
+      // 3.4: the first time, the card comes once more, after the ones that crack it have flashed
+      if (!this.store.data.seen.iceTap) this.again(p, 'ice', 1250);
       return;
     }
     const pr = p.board.probe(id);
@@ -2569,6 +2593,7 @@ class Game {
     const tied = p.board.partner(id);
     if (p.board.canLeave(id)) {
       if (p.fan && !this.fans.allow(p, id)) return; // 5.0: wind and thread
+      p.out = p.fan || p.rush ? undefined : { ids: tied >= 0 ? [id, tied] : [id], bombs: p.board.bombLeft.slice() }; // 3.17
       const res = p.board.remove(id);
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
@@ -2628,6 +2653,7 @@ class Game {
         if (tied >= 0) p.gone.push(id);
         this.keep(p, tied >= 0 ? tied : id); // 2.1
       }
+      this.backButton(p); // 3.17
       // 3.0: who plays on wants to see this level and its hearts. 4.0.2: from his first arrow on (it was the second:
       // a reviewer who played: « the old result still sits on the board I am playing »)
       if (p.gone.length >= 1) this.strip.hide();
@@ -2643,6 +2669,15 @@ class Game {
         this.banner(p.friend ? this.progress.friendBanner(p.friend, false) : null);
         this.specialCard(p);
       }
+      return;
+    }
+    // 3.4: the first touch on a weathercock that looks at a wall costs nothing: see where it can turn, read the card again
+    if (a.vane && !pr.free && !p.rush && !this.store.data.seen.vaneTap) {
+      this.view.bump(flying, pr.steps, pr.blocker);
+      this.view.why(id);
+      this.sfx.bump();
+      this.native.haptic('bump');
+      this.again(p, 'vane', 1250);
       return;
     }
     p.mistakes++;
@@ -2719,6 +2754,38 @@ class Game {
     }
   }
 
+  /** 3.17: the button that takes the last arrow back: levels, boards of the day and the long journeys, Easy and Medium. */
+  private backButton(p: Play): void {
+    if (p.fan) return; // the gold riddles have their own, the wind its own button (mode-fans.ts)
+    const step = p.long ? p.long.step : (p.step ?? p.hard ?? 1);
+    const has = !p.rush && p.kind !== 'picture' && step <= 1 && !p.guide && !p.coach;
+    this.ui.setUndo(has ? (p.backs ? 0 : 1) : null, !!p.out && !p.done && !p.over);
+  }
+
+  /** 3.17: the last move comes back (both arrows of a ribbon), its bombs get their tick back; the third star is gone. */
+  private stepBack(): void {
+    const p = this.play;
+    if (!p || p.fan || !p.out || p.backs || p.done || p.over || this.ui.current !== 'game') return;
+    if (p.held) this.goAhead(p);
+    const { ids, bombs } = p.out;
+    p.out = undefined;
+    p.backs = 1;
+    p.combo = 0;
+    for (const id of ids) {
+      const a = p.level.arrows.find((x) => x.id === id);
+      if (!a) continue;
+      p.board.restore(a);
+      this.view.restore(id);
+    }
+    p.gone = p.gone.filter((id) => ids.indexOf(id) < 0);
+    p.board.bombLeft.set(bombs);
+    this.sfx.click();
+    this.ui.note(t('fan.undone'), 2600);
+    this.ui.setProgress(1 - p.board.remaining / p.total);
+    this.keep(p);
+    this.backButton(p);
+  }
+
   /** All flying arrows have left the screen. */
   private settled(): void {
     const p = this.play;
@@ -2741,7 +2808,7 @@ class Game {
       this.focus(false);
       this.store.data.ads.since++;
       this.trace(`won ${p.key}`);
-      emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars: Math.max(1, 3 - p.mistakes), mistakes: p.mistakes, ms: Date.now() - p.start, first: false, live: false });
+      emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars: Math.max(1, Math.min(p.backs ? 2 : 3, 3 - p.mistakes)), mistakes: p.mistakes || (p.backs ? 1 : 0), ms: Date.now() - p.start, first: false, live: false });
       return this.long.won(p, quiet);
     }
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
@@ -2749,7 +2816,7 @@ class Game {
     this.forget(p); // 3.0
     const s = this.store.data;
     const levelBefore = s.level; // 2.1
-    const stars = Math.max(1, 3 - p.mistakes);
+    const stars = Math.max(1, Math.min(p.backs ? 2 : 3, 3 - p.mistakes)); // 3.17: a step back costs the third star
     this.trace(`won ${p.kind} ${p.kind === 'level' ? p.n : p.day} stars=${stars}`);
     const secs = Math.max(1, Math.round((Date.now() - p.start) / 1000));
     const starsBefore = this.stars();
@@ -2789,7 +2856,7 @@ class Game {
       n: p.n,
       day: p.day,
       stars,
-      mistakes: p.mistakes,
+      mistakes: p.mistakes || (p.backs ? 1 : 0), // 3.17: not a flawless board
       ms: Date.now() - p.start,
       first: firstWin,
       live: p.live,
@@ -2825,7 +2892,7 @@ class Game {
     }
     // 3.0: next to a chest only what is new: the dialog must fit a small phone.
     const lines = chest && !p.friend ? [] : [
-      p.mistakes ? t('win.mistakes', { n: p.mistakes }) : t('win.perfect'),
+      p.mistakes ? t('win.mistakes', { n: p.mistakes }) : p.backs ? t('fan.undone') : t('win.perfect'),
       t('win.time', { t: clock(secs) }),
     ];
     if (bonus) lines.push(t('win.bonus'));
@@ -2898,7 +2965,7 @@ class Game {
 
   /** An ordinary level is won: its stars for a moment, then the next board comes by itself, its result in the top bar. */
   private flowOn(p: Play, r: Result, coming: number): void {
-    this.winStars.show(r.stars, p.mistakes ? t('win.title') : t('win.perfect'), this.pure() ? '' : heroOf(this.store.data)); // 4.0.1: with a word; 5.0: with his toy
+    this.winStars.show(r.stars, p.mistakes || r.stars < 3 ? t('win.title') : t('win.perfect'), this.pure() ? '' : heroOf(this.store.data)); // 4.0.1: with a word; 5.0: with his toy
     for (let i = 0; i < r.stars && !calm(); i++) window.setTimeout(() => this.play === p && this.sfx.star(i), 390 + 130 * i); // 5.0: as they fall into place (css: z9-fall)
     window.setTimeout(() => {
       if (this.play === p) void this.comeNext(p, r, coming);
@@ -3088,6 +3155,7 @@ class Game {
               if (reason === 'bomb') {
                 // 2.0 PLAY: five more moves for every bomb still on the board.
                 for (const b of p.board.arrows) if (b && p.board.bombLeft[b.id] >= 0) p.board.bombLeft[b.id] += 5;
+                p.out = undefined; // 3.17: not back to the counts of before
                 this.view.endBlast();
               } else {
                 // One video gives all the hearts back, not a single one.
@@ -3243,6 +3311,7 @@ class Game {
     this.play = p;
     this.strip.hide(); // 3.0
     this.ui.setSkip(false);
+    this.ui.setUndo(null); // 3.17: none in Blitz
     this.view.brisk = false;
     this.friend = null; // 2.0.1 PROGRESS: a Blitz run ends any friend challenge
     this.trace(`begin rush: seed ${seed}`);
