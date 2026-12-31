@@ -6,6 +6,7 @@ need() { # MODEL : its files, all at once
   case $1 in
     mage) get mage.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/diffusion_models/mage_flow_edit_turbo_bf16.safetensors & get mage-vae.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/vae/mage_flow_vae_bf16.safetensors &
           get vl4.gguf $H/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q8_0.gguf & get vl4-eye.gguf $H/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-4B-Instruct-F16.gguf & ;;
+    free) get mage-free.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/diffusion_models/mage_flow_turbo_bf16.safetensors & get mage-vae.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/vae/mage_flow_vae_bf16.safetensors & get vl4.gguf $H/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q8_0.gguf & ;;
     klein) get klein.gguf $H/leejet/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q8_0.gguf & get klein-vae.safetensors $H/Comfy-Org/flux2-klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors & get q4.gguf $H/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf & ;;
     qwen) get qwen.gguf $H/unsloth/Qwen-Image-Edit-2511-GGUF/resolve/main/qwen-image-edit-2511-Q4_0.gguf & get qwen-vae.safetensors $H/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors &
           get vl7.gguf $H/mradermacher/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct.Q4_K_M.gguf & get vl7-eye.gguf $H/mradermacher/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct.mmproj-f16.gguf &
@@ -56,3 +57,16 @@ close() { # OUT PICTURE x y side SIZE SEED PROMPTFILE : a square of a finished p
   python3 -c "
 from PIL import Image; im=Image.open('$2').convert('RGB'); W,H=im.size; s=$5*W; x=max(0,min(W-s,$3*W-s/2)); y=max(0,min(H-s,$4*H-s/2)); im.crop((round(x),round(y),round(x+s),round(y+s))).resize(($6,$6),Image.LANCZOS).save('m/$1-ref.png'); open('out/$1.txt','w').write('%.6f %.6f %.6f %.6f'%(x/W,y/H,s/W,s/H))"
   mage $1 $6 $6 $7 $8 m/$1-ref.png 384; }
+run() { # OUT : runs m/OUT.dgl, which writes m/OUT.png, and keeps the result
+  local O=$1; sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -2; echo "== $O $(date -u +%T)"
+  ( time sdbin/sd-cli -M dgl --script m/$O.dgl -t 4 -v ) > out/$O.log 2>&1
+  tr '\r' '\n' < out/$O.log | grep -aoE "[0-9.]+s/it|(sample|vae_encode|vae_decode|encode_prompt|execution) completed in [0-9.]+ s|^real.*|^\[E\].{0,300}" | awk '!a[$0]++' | tail -14
+  if [ -s m/$O.png ]; then python3 -c "
+from PIL import Image; im=Image.open('m/$O.png').convert('RGB'); im.save('out/$O.webp',lossless=True,method=4); im.resize((im.width//2,im.height//2),Image.LANCZOS).save('out/$O.jpg',quality=88)"; mkdir -p keepraw; mv m/$O.png keepraw/; fi
+  keep "$O"; }
+free() { # OUT W H SEED PROMPTFILE START MASK|- SIGMAS
+  python3 dgl/free.py m/$1.dgl $6 $7 m/$1.png $2 $3 $4 $5 $8 && run $1; }
+kedit() { # OUT W H SEED PROMPTFILE REF [REFWIDTH] : klein looks at a reference
+  python3 dgl/klein.py edit m/$1.dgl $6 m/$1.png $2 $3 $4 $5 $7 && run $1; }
+kfree() { # OUT W H SEED PROMPTFILE START MASK|- SIGMAS : klein starts from a noisy picture
+  python3 dgl/klein.py free m/$1.dgl $6 $7 m/$1.png $2 $3 $4 $5 $8 && run $1; }
