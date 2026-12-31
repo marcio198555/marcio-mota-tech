@@ -5,6 +5,8 @@
 
 import { TONE } from './cars3d';
 import { PLANET_VERT, planetFrag } from './course-planets';
+import { TURF_REACH, Turf, fuse, leafFrag, leafVert, turfFrag, turfVert } from './foliage';
+import { calm } from './motion';
 import type { Air } from './cars3d';
 import type { Course, CourseInfo } from './course-data';
 import { ROW, Road, spot } from './kart-road';
@@ -672,6 +674,8 @@ interface Kind {
   reach: number;
   high: number;
   fades: number;
+  /** Its leaves are pictures: how large on the screen it is when its sizes change. */
+  leaf: [number, number] | null;
 }
 
 const COPY = 32;
@@ -708,6 +712,14 @@ export class Course3D {
   private solosFar: Tile[] = [];
   private roadTiles: Tile[] = [];
   private kinds: Kind[] = [];
+  /** The grass, where a land has some. */
+  private turf: Turf | null = null;
+  /** How strongly the wind blows. */
+  wind = 1;
+  /** Plants: which of their sizes is shown, and since when (a new one comes in while the old one goes, a quarter of a second long). */
+  private shownAs = new Uint8Array(0);
+  private since = new Float32Array(0);
+  private seenAt = new Float32Array(0);
   private copyRaw = new Uint32Array(0);
   private copyAt = new Float32Array(0);
   private copyYaw = new Int16Array(0);
@@ -844,6 +856,7 @@ export class Course3D {
     this.picture('road', course.road, true);
     this.picture('detail', { w: 512, h: 512, data: detail() }, true);
     this.picture('grain', { w: 128, h: 128, data: grain() }, true);
+    if (info.green && course.leaves) this.tex.leaves = fuse(gl, (n, v, f) => this.prog(n, v, f), course.leaves, info.green.sheet);
     if (info.sea !== null) this.picture('depth', { w: 256, h: 256, data: course.get('depth') as Uint8Array, one: true }, false, false);
     const vao = (name: string): WebGLVertexArrayObject => {
       const v = gl.createVertexArray() as WebGLVertexArrayObject;
@@ -882,6 +895,10 @@ export class Course3D {
     }
     this.pave();
     this.copies();
+    if (info.green && this.tex.leaves) {
+      this.turf ??= new Turf(info.green, info.box, course.get('green') as Uint8Array, course.get('rise') as Uint16Array);
+      this.turf.build(gl, (b) => this.bufs.push(b));
+    }
     // sky (a cube around the eye) and sea (a square)
     vao('cube');
     const q = [-1, 1];
@@ -1043,6 +1060,9 @@ export class Course3D {
       if (k) for (let i = 0; i < r.n; i++) b[(k.from_ + r.first + i) * COPY + 29] = 127; // level
     }
     this.sizes = Float32Array.from({ length: n }, (_, i) => at[i * 4 + 3]);
+    this.shownAs = new Uint8Array(n).fill(255);
+    this.since = new Float32Array(n).fill(-9);
+    this.seenAt = new Float32Array(n).fill(-9);
     this.heads = new Float32Array((info.rides?.length ?? 0) * 5);
     const small = /daisy|poppy|buttercup|tuft|bluebell|towel|castle|cone|clover/;
     this.kinds = info.props.map((p) => {
@@ -1060,7 +1080,7 @@ export class Course3D {
         this.buffer(course.get(k + '.p'));
         put('p', 0, 3, gl.UNSIGNED_SHORT, true);
         this.buffer(course.get(k + '.n'));
-        put('n', 1, 2, gl.BYTE, true);
+        put('n', 1, p.leaf ? 4 : 2, gl.BYTE, true);
         this.buffer(course.get(k + '.c'));
         put('c', 2, 4, gl.UNSIGNED_BYTE, true);
         // five numbers: rows of 5 bytes would not stand at multiples of 4
@@ -1073,6 +1093,10 @@ export class Course3D {
         put('w', 4, 1, gl.BYTE, true, 8, 4);
         this.buffer(course.get(k + '.s'));
         put('s', 5, 4, gl.UNSIGNED_BYTE, true);
+        if (p.leaf) {
+          this.buffer(course.get(k + '.u'));
+          put('u', 10, 2, gl.UNSIGNED_SHORT, true);
+        }
         this.buffer(course.get(k + '.i'), gl.ELEMENT_ARRAY_BUFFER);
         const buf = this.buffer(new Uint8Array(p.n * COPY), gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
         [[6, 4, gl.FLOAT, 0], [7, 4, gl.SHORT, 16], [8, 4, gl.UNSIGNED_BYTE, 24], [9, 4, gl.UNSIGNED_BYTE, 28]].forEach(([loc, size, type, off]) => {
@@ -1083,7 +1107,7 @@ export class Course3D {
         return { vao: v, n: tris * 3, buf, room: p.n };
       });
       const reach = Math.hypot(p.wide, p.high / 2);
-      return { name: p.name, lods, lo: [...p.lo, p.size], band: p.band, move, from: p.from_, n: p.n, reach, high: p.high, fades: small.test(p.name) ? 34 : /bush|berry|rock|reeds/.test(p.name) ? 85 : 0 };
+      return { name: p.name, lods, lo: [...p.lo, p.size], band: p.band, move, from: p.from_, n: p.n, reach, high: p.high, fades: small.test(p.name) ? 34 : /bush|berry|rock|reeds|fern/.test(p.name) ? 85 : 0, leaf: p.leaf ? p.see ?? [0.42, 0.13] : null };
     });
     this.staging = new Uint32Array(Math.max(...info.props.map((p) => p.n)) * 8 * 3);
     gl.bindVertexArray(null);
@@ -1313,6 +1337,12 @@ export class Course3D {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
+    if (this.tex.leaves) { // nothing of the page shines through the edges of the leaves
+      gl.colorMask(false, false, false, true);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.colorMask(true, true, true, true);
+    }
     this.solid(view, shift, eye, time);
     // the road
     let q = this.prog('road', ROAD_VERT, ROAD_FRAG);
@@ -1338,6 +1368,7 @@ export class Course3D {
       } else this.strip(this.solos);
     }
     this.many(view, shift, eye, time);
+    this.leaves(view, shift, eye, time);
     // the ground
     q = this.prog('ground', GROUND_VERT, GROUND_FRAG);
     gl.useProgram(q.p);
@@ -1463,6 +1494,7 @@ export class Course3D {
     const near = [1, 0.62, 0.34][this.thin];
     const [far1, far2] = [[0.46, 0.17], [0.62, 0.24], [1.0, 0.4]][this.thin];
     for (const k of this.kinds) {
+      if (k.leaf) continue; // (their turn comes)
       const sizes = k.lods.length;
       count[0] = count[1] = count[2] = 0;
       const mover = k.move[2] ? 1 + 15 * k.move[2] : k.move[1] ? 16 : 0;
@@ -1503,6 +1535,118 @@ export class Course3D {
         stats.triangles += (m.n / 3) * n;
       }
     }
+  }
+
+  /** Trees, bushes and ferns with real leaves, then the grass: all that comes from the sheet. */
+  private leaves(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl, info, stats, copyRaw, copyAt, staging, tex } = this;
+    if (!tex.leaves) return;
+    const l = info.light;
+    const samples = (gl.getParameter(gl.SAMPLES) as number) > 1;
+    const wind = this.wind * (calm() ? 0.25 : 1);
+    if (samples) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    gl.colorMask(true, true, true, false);
+    const plants = this.kinds.filter((k) => k.leaf);
+    if (plants.length) {
+      const q = this.prog('leaf', leafVert(HEAD), leafFrag(COMMON));
+      const u = q.u;
+      gl.useProgram(q.p);
+      this.common(u, view, shift, eye, time);
+      this.bind(u, 'uLeaf', 1, tex.leaves);
+      this.bind(u, 'uGust', 2, tex.grain);
+      gl.uniform1f(u.uSoft, samples ? 1 : 0);
+      gl.uniform4f(u.uWind, 0.864, -0.503, wind, time);
+      gl.uniform1f(u.uYaw, (l.yaw * Math.PI) / 180);
+      gl.uniform3fv(u.uTop, l.top);
+      gl.uniform3fv(u.uLow, l.low);
+      const px = Math.hypot(view[1], view[5], view[9]);
+      const third = staging.length / 3;
+      const count = [0, 0, 0];
+      const near = [1, 0.62, 0.34][this.thin];
+      const less = [1, 1.35, 2.1][this.thin];
+      for (const k of plants) {
+        const sizes = k.lods.length;
+        const [see0, see1] = [(k.leaf as [number, number])[0] * less, (k.leaf as [number, number])[1] * less];
+        count[0] = count[1] = count[2] = 0;
+        const put = (o: number, lod: number, here: number) => {
+          const at = lod * third + count[lod]++ * 8;
+          for (let c = 0; c < 8; c++) staging[at + c] = copyRaw[o + c];
+          staging[at + 7] = ((staging[at + 7] & 0xffffff) | (Math.max(0, Math.min(255, Math.round(here * 255))) << 24)) >>> 0;
+        };
+        for (let i = k.from; i < k.from + k.n; i++) {
+          const o = i * 8;
+          const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
+          const d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]);
+          const fades = k.fades * near;
+          if (fades && d > fades) continue;
+          if (!this.sees(x, y - s + k.high * s * 0.5, z, k.reach * s)) continue;
+          const big = (s * px) / Math.max(0.5, d);
+          if (big < 0.004) continue;
+          // small ones come and go in dots
+          const all = fades ? Math.min(1, (fades - d) / (fades * 0.22)) : 1;
+          // which size: a little later back than there, so that it does not go to and fro
+          const now = this.shownAs[i] & 3;
+          let want = big > see0 * (now === 0 ? 0.92 : 1.08) ? 0 : big > see1 * (now <= 1 ? 0.92 : 1.08) ? 1 : 2;
+          want = Math.min(want, sizes - 1);
+          if (this.shownAs[i] === 255 || time - this.seenAt[i] > 0.4 || time < this.seenAt[i]) {
+            this.shownAs[i] = want | (want << 2);
+            this.since[i] = -9;
+          } else if (want !== now && time - this.since[i] > 0.3) {
+            this.shownAs[i] = want | (now << 2);
+            this.since[i] = time;
+          }
+          this.seenAt[i] = time;
+          const t = (time - this.since[i]) / 0.28;
+          if (this.shownAs[i] >> 2 === (this.shownAs[i] & 3) || t >= 1 || t < 0) put(o, this.shownAs[i] & 3, all < 1 ? all * 0.5 : 1);
+          else { // both are there, each in the dots that the other one leaves
+            put(o, this.shownAs[i] & 3, t * 0.5 * all);
+            put(o, this.shownAs[i] >> 2, 1 - t * 0.5);
+          }
+        }
+        if (!count[0] && !count[1] && !count[2]) continue;
+        gl.uniform4fv(u.uLo, k.lo);
+        gl.uniform2fv(u.uBand, k.band);
+        gl.uniform1f(u.uStiff, k.move[0]);
+        for (let lod = 0; lod < sizes; lod++) {
+          const n = count[lod];
+          if (!n) continue;
+          const m = k.lods[lod];
+          gl.bindVertexArray(m.vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, staging, lod * third, n * 8);
+          gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0, n);
+          stats.calls++;
+          stats.copies += n;
+          stats.triangles += (m.n / 3) * n;
+        }
+      }
+    }
+    if (this.turf) {
+      const q = this.prog('turf', turfVert(HEAD), turfFrag(COMMON));
+      const u = q.u;
+      gl.useProgram(q.p);
+      this.common(u, view, shift, eye, time);
+      this.bind(u, 'uLeaf', 1, tex.leaves);
+      this.bind(u, 'uGust', 2, tex.grain);
+      this.bind(u, 'uPic', 3, tex.ground);
+      this.bind(u, 'uMask', 4, tex.mask);
+      gl.uniform1f(u.uSoft, samples ? 1 : 0);
+      gl.uniform4f(u.uWind, 0.864, -0.503, wind, time);
+      gl.uniform3fv(u.uTop, l.top);
+      gl.uniform3fv(u.uLow, l.low);
+      gl.uniform4fv(u.uBox, info.box);
+      const reach = TURF_REACH * [1, 0.72, 0.5][this.thin];
+      const much = [1, 0.6, 0.34][this.thin];
+      gl.uniform4f(u.uRise, this.turf.info.rise[0], this.turf.info.rise[1], reach, this.turf.info.size);
+      gl.uniform1f(u.uMuch, much);
+      this.turf.dress(gl, u);
+      const r = this.turf.draw(gl, eye, (x, y, z, w) => this.sees(x, y, z, w), much, reach);
+      if (r.copies) stats.calls++;
+      stats.copies += r.copies;
+      stats.triangles += r.triangles;
+    }
+    gl.colorMask(true, true, true, true);
+    if (samples) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
 }
 

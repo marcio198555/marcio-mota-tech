@@ -5,6 +5,7 @@
 import type { V3 } from './toy3d';
 
 import type { Planet } from './course-planets';
+import type { GreenInfo } from './foliage';
 
 export interface CourseLight {
   sun: V3;
@@ -31,6 +32,9 @@ export interface CopyKind {
   n: number;
   high: number;
   wide: number;
+  /** 1: a plant whose leaves are pictures (foliage.ts); how large on the screen it is when its sizes change. */
+  leaf?: number;
+  see?: [number, number];
 }
 
 /** Trains, cabins of a cable car, boats: some copies of a prop on their way. */
@@ -103,6 +107,8 @@ export interface CourseInfo {
   podium?: [number, number, number];
   /** Places for an egg of the way in 3D (egg-land.ts): x, the ground, z, the way its camera looks, units for one of the egg. */
   eggs?: [number, number, number, number, number][];
+  /** Grass, flowers and the sheet with the pictures of all leaves. */
+  green?: GreenInfo;
   /** Views of the flight before the race: the eye, what it looks at, how far it glides. */
   tour?: [number, number, number, number, number, number, number, number, number][];
 }
@@ -115,6 +121,8 @@ export interface Course {
   ground: ImageBitmap | HTMLImageElement;
   mask: ImageBitmap | HTMLImageElement;
   road: ImageBitmap | HTMLImageElement;
+  /** The sheet of the leaves. */
+  leaves?: ImageBitmap | HTMLImageElement;
 }
 
 async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
@@ -144,6 +152,7 @@ export async function loadCourse(id: string): Promise<Course> {
   const [raw, ground, mask, road] = await Promise.all([bin(), picture(`${RACE}${id}-ground.webp`), picture(`${RACE}${id}-mask.webp`), picture(`${RACE}${id}-road.webp`)]);
   const head = new DataView(raw).getUint32(0, true);
   const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
+  const leaves = info.green ? await picture(`${RACE}leaf-${info.green.sheet.name}.webp`) : undefined;
   const base = 4 + head;
   const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
   return {
@@ -151,6 +160,7 @@ export async function loadCourse(id: string): Promise<Course> {
     ground,
     mask,
     road,
+    leaves,
     get(name) {
       const p = info.parts[name];
       if (!p) throw new Error('circuit ' + id + ': no ' + name);
