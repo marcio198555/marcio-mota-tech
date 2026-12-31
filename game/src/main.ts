@@ -2559,6 +2559,7 @@ class Game {
     if (p.board.iceLeft(id) > 0) {
       // Ice only rings: a touch on it is never a mistake.
       this.view.iceRing(a);
+      this.view.why(id, p.board.crackers(id)); // 3.18: these crack it
       this.sfx.iceRing();
       return;
     }
@@ -2661,7 +2662,11 @@ class Game {
         const other = p.board.probe(tied);
         this.view.bump(p.board.get(tied) as Arrow, other.steps, other.blocker);
         this.view.doubt([id]);
-      } else this.view.bump(flying, pr.steps, pr.blocker);
+        this.view.why(tied, [tied, ...(p.board.iceLeft(tied) > 0 ? p.board.crackers(tied) : [])]); // 3.18
+      } else {
+        this.view.bump(flying, pr.steps, pr.blocker);
+        this.view.why(id, tied >= 0 ? [tied] : []); // 3.18: the line to what is in the way
+      }
       if (p.tune) {
         this.sfx.box.dull(); // 3.0: a dull pluck; the tune waits
         this.sfx.knock();

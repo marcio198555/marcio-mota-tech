@@ -105,6 +105,11 @@ export class Board {
     return Math.max(0, n);
   }
 
+  /** 3.18: the arrows beside a frozen one that can still crack it by leaving. */
+  crackers(id: number): number[] {
+    return (this.beside.get(id) ?? []).filter((k) => this.arrows[k]);
+  }
+
   /** The arrow still tied to this one by a ribbon, or -1. */
   partner(id: number): number {
     const a = this.arrows[id];
@@ -171,13 +176,13 @@ export class Board {
   }
 
   /** Looks along the head's line of travel. */
-  probe(id: number): Probe {
+  probe(id: number, way?: Dir): Probe {
     const a = this.arrows[id];
     if (!a) return { free: false, steps: 0, blocker: -1 };
     const head = a.cells[a.cells.length - 1];
     let x = head % this.w;
     let y = (head - x) / this.w;
-    const dir = this.dirOf(id);
+    const dir = way ?? this.dirOf(id);
     const dx = DX[dir];
     const dy = DY[dir];
     let steps = 0;
