@@ -2,6 +2,7 @@
 // sounds and the ad bridge.
 
 import { PURE_DIRS, PURE_WORLD } from './pure-look';
+import { worldOfEgg } from './egg-way';
 import { FROM_ALL } from './home-ui';
 import { PURE_TUNE } from './pure-tune';
 import { flatten } from './deep';
@@ -60,7 +61,7 @@ import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
 import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
-import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldOf } from './worlds'; // 2.0: journey
+import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldById, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
 import { dailyShareText } from './share'; // 2.0: journey
@@ -792,7 +793,9 @@ class Game {
       this.backdropFx.want(true);
     } else if (scr === 'home') {
       // 2.1: the home screen stands in the world the player is in.
-      const th = themeOf(worldOf(this.store.data.level));
+      // 5.0: in 3D the one of the next egg
+      const s = this.store.data;
+      const th = (s.settings.view === '3d' && worldById(worldOfEgg(s.d3.family.level))) || themeOf(worldOf(s.level));
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'home');

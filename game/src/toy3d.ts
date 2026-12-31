@@ -882,7 +882,7 @@ export class ToyStage {
   private bitVao!: WebGLVertexArrayObject;
   private bitBuf!: WebGLBuffer;
   private bitN = 0;
-  private look: Look = STUDIO;
+  look: Look = STUDIO;
   private readonly off = new Float32Array(MAX_BONES * 2);
   private readonly view = new Float32Array(16);
   private readonly leaned = new Float32Array(16);

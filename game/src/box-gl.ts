@@ -399,7 +399,7 @@ export class BoxGL implements Guest {
   /** 5.0: the darkest its shadow gets. */
   dim: V3 = [0, 0, 0];
   /** 5.0: what its pieces are made of (box-skin.ts). */
-  private readonly skin: (typeof SKINS)[SkinName];
+  private skin: (typeof SKINS)[SkinName];
   /** 4.0: plain and noble, for the players who love the puzzle itself: polished stone, arrows of gold, a crystal inside. */
   pure = false;
   /** 4.0: the crystal inside: how strongly it shines (0: none), how high it floats, how far it has turned. */
@@ -465,6 +465,13 @@ export class BoxGL implements Guest {
     this.heaps = [c.slabs, c.rods, c.vanes, c.shade].map((h) => ({ v: new Float32Array(h.v), i: new Uint32Array(h.i), wide: h.v.length / h.points, parts: h.parts }));
     for (let i = 0; i < board.pieces.length; i++) this.parts.push({ m: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]), white: 0, red: 0, air: 0, hidden: false });
     this.build();
+  }
+
+  /** 5.0 (tests): the same egg made of something else. */
+  wear(skin: SkinName): void {
+    this.skin = SKINS[skin];
+    this.clay = this.stage.add3d(vert(this.skin.n), frag(this.skin.n));
+    this.stage.setLook(this.stage.look);
   }
 
   /** Everything the chip needs (again, after it was taken away). */
@@ -847,7 +854,13 @@ export class BoxGL implements Guest {
     gl.uniform3fv(u.uDim ?? null, this.dim);
     gl.uniform1f(u.uFloorY, this.floorY);
     gl.bindVertexArray(this.empty);
+    if (this.dim[0]) {
+      // 5.0: the ground of a land is not as level as a floor: the shadow comes a hand's breadth towards the eye
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(0, -7000);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 864);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
   }
 
   free(): void {

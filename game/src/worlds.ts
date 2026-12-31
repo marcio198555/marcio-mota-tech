@@ -99,6 +99,9 @@ export function themeOf(w: number): World {
   return WORLDS[(((w - 1) % WORLDS.length) + WORLDS.length) % WORLDS.length];
 }
 
+/** 5.0: a theme by its name. */
+export const worldById = (id: string): World | undefined => WORLDS.find((w) => w.id === id);
+
 export function firstLevel(w: number): number {
   return (w - 1) * WORLD_SIZE + 1;
 }

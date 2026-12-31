@@ -380,6 +380,7 @@ export class BoxPlay {
     if (this.slow < 16) return;
     this.slow = 0;
     if (this.stage.filmed && filmDown(this.sharp)) return; // 5.0
+    if (this.o.land3?.thinner?.()) return;
     if (this.sharp > 1) {
       this.sharp = Math.max(1, this.sharp * 0.8);
       hold(this.sharp);
@@ -765,6 +766,7 @@ export class BoxPlay {
     if (!rush) this.used++;
     this.fxOff(i, rush);
     this.o.onOff(this.nth++, i, rush);
+    this.o.land3?.cheer?.(rush ? 0.08 : 0.16 + 0.05 * Math.min(6, this.run)); // 5.0: the toys on the stands
   }
 
   /**

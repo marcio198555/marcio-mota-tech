@@ -1717,3 +1717,38 @@ html[data-theme='light'] .h5-race {
 .h5.fit4 .h5-race {
   height: 50px;
 }
+
+/* ---- 5.0: an egg is on its way: the painted land out of focus, until the real one is there (box-ui.ts) ---- */
+.box-far {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.box-far > i {
+  position: absolute;
+  inset: -24px;
+  background: 50% 60% / cover no-repeat;
+  filter: blur(9px) saturate(1.05);
+}
+.box-far .cs {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  animation: box-far 0.9s cubic-bezier(0.4, 0, 0.6, 1) infinite alternate;
+}
+@keyframes box-far {
+  from {
+    transform: translateY(10px) scale(1.05, 0.95);
+  }
+  to {
+    transform: translateY(-20px) scale(0.98, 1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box-far .cs {
+    animation: none;
+  }
+}

@@ -14,6 +14,7 @@ import { painted, waiting } from './album';
 import { BRAND, t } from './i18n';
 import { ICON } from './icons';
 import { cardsFirst, occasionsOn } from './cards'; // 3.0
+import { eggLandName } from './egg-way'; // 5.0
 import { CARDS } from './links'; // 3.0
 import { worldName } from './journey-ui';
 import { level3 } from './journey3';
@@ -64,7 +65,7 @@ function way(small: string, name: string, n: number, of: number, end: string): s
 function wayHtml(s: Save, pure: boolean): string {
   if (s.settings.view === '3d') {
     const n = s.d3[pure ? 'pure' : 'family'].level - 1;
-    return pure ? way(t('mode.3d'), t('mode.pure'), n, 32, sign('star')) : way(t('mode.3d'), t('mode.family'), n, 61, sign('egg'));
+    return pure ? way(t('mode.3d'), t('mode.pure'), n, 32, sign('star')) : way(t('mode.3d'), eggLandName(n + 1), n, 61, sign('egg'));
   }
   const w = worldOf(s.level);
   const p = progressOf(w, s);

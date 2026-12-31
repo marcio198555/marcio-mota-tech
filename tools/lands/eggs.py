@@ -5,13 +5,13 @@ import numpy as np, math
 from circuit import V3, S_
 EGGS = {
     'beach': [(40, 35, 240, .7), (40, 35, 105, .7)],            # surfboards and a palm by the sea; before the stands
-    'snow': [(-48, 20, 135, .7), (-28, 22.5, 165, .7)],         # on the frozen lake; a chalet between pines
+    'snow': [(-50, 18.5, 128, .7), (-28, 22.5, 170, .7)],       # in the middle of the toys that skate on the lake; a chalet between pines
     'mill': [(-39.5, 32, 0, .7), (-17, -33, 225, .7)],          # in the tulips; on the field with the bales
     'sweet': [(87, 66, 315, .7), (17, 31, 120, .7)],            # the cupcake; the carousel
     'jungle': [(-3, 41, 20, .7), (-24, 4, 70, .7)],             # the stairs of the temple; its gate
-    'canyon': [(10, 38, 168, .7), (-17.5, -8.5, 45, .7)],       # the saloon; the oasis
+    'canyon': [(-17.5, -8.5, 45, .7), (40, -28.5, 285, .7)],    # the oasis; the arch of rock
     'city': [(-20, 40, 205, .7), (-55, 45, 130, .7)],           # the big wheel, twice
-    'space': [(-58, 30, 58, .7, 9.0), (60, 40, 300, .7, 16.0)], # the planet with its ring; the earth and the station
+    'space': [(-14, -6, 292, .7, -2.0), (-6, 18, 54, .7, -2.0)], # below the earth; below the planet with its ring
 }
 def clear(C):
     """After make(), before bake(): the places are made level and empty."""
@@ -23,7 +23,7 @@ def clear(C):
             y = at[4]; C.solid(M.platform(4.6 * q), x, z, 1, yaw, y=y - 1); C.lamp(x - 1.2, y + 4.2, z + 2.0, 230, '#FFE6C8', reach=10)      # (its upper side is at 0 of the model)
         else:
             a = np.arange(0, 6.28, .4); g = C.height(np.concatenate([[x], x + r * .5 * np.cos(a), x + r * np.cos(a)]), np.concatenate([[z], z + r * .5 * np.sin(a), z + r * np.sin(a)])); y = float(np.median(g))
-            C.pads.append((x, z, np.array((1., 0.)), np.array((0., 1.)), r * .72, r * .72, y, 2.6 * q)); y = C.gr(x, z)
+            C.pads.append((x, z, np.array((1., 0.)), np.array((0., 1.)), 2.7 * q, 2.7 * q, y, 3.4 * q)); y = C.gr(x, z)
         d = np.array((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)))); keep = []; gone = 0
         for k in C.copies:
             if not k.get('ride'):

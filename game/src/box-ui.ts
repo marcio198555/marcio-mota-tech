@@ -13,7 +13,7 @@ import { PALETTES } from './palettes';
 import { sign } from './signs';
 import { loadScene } from './toy-scene';
 import { fetchToyData, toyStage } from './toy-show';
-import { skinOf } from './egg-land';
+import { skinOf } from './egg-way';
 import { land3Of } from './land-of';
 import { PURE_TUNE } from './pure-tune';
 import { arrange, tuneOfPicture } from './tunes';
@@ -30,6 +30,8 @@ export interface Riddle {
   /** Address of the landscape. */
   land: string;
   night: boolean;
+  /** 5.0: a picture for the moment before the land is there. */
+  far?: string;
   /** 4.0: the same land in real 3D ('meadow'), where it exists. */
   land3?: string;
   /** 4.0: how round the box is (0 = a box, 1 = an egg). */
@@ -144,6 +146,13 @@ export class BoxScreen {
     private readonly first: boolean,
   ) {
     this.root = el('div', riddle.pure ? 'box-page pure' : 'box-page');
+    if (riddle.far && !riddle.pure) {
+      // 5.0: the painted land that looks like the one that is coming, with the egg on its way
+      const far = el('div', 'box-far', `<i></i>${sign('egg')}`);
+      (far.firstChild as HTMLElement).style.backgroundImage = `url(${riddle.far})`;
+      far.setAttribute('aria-hidden', 'true');
+      this.root.append(far);
+    }
     const top = el('div', 'box-top');
     this.ask = el('div', 'box-ask', t(riddle.what && this.egg === 'egg' ? 'egg.what' : this.egg + '.who'));
     this.ask.setAttribute('role', 'status');

@@ -101,6 +101,8 @@ export interface CourseInfo {
   strata?: number;
   /** Where the podium stands: along the road from the start, beside its middle, which way it looks (degrees to the right of ahead). */
   podium?: [number, number, number];
+  /** Places for an egg of the way in 3D (egg-land.ts): x, the ground, z, the way its camera looks, units for one of the egg. */
+  eggs?: [number, number, number, number, number][];
   /** Views of the flight before the race: the eye, what it looks at, how far it glides. */
   tour?: [number, number, number, number, number, number, number, number, number][];
 }

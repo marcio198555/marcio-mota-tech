@@ -6,6 +6,7 @@ import { BoxScreen } from './box-ui';
 import { adsMayWake } from './flow';
 import type { Riddle } from './box-ui';
 import { t } from './i18n';
+import { landOfEgg, nightIn, placeOf, worldOfEgg } from './egg-way';
 import { GEMS, STONES, keepAt, keptOf, level3, gemCutOf } from './journey3';
 import type { Style3 } from './journey3';
 import type { Native } from './native';
@@ -31,9 +32,6 @@ export interface Mode3Host {
   /** 4.0.2: this egg is a try-out from the flat game: its end also offers the way back. */
   trial?(): boolean;
 }
-
-/** 5.0: the land of a level (tests: ?debug&eggland=snow:1). */
-const eggLandOf = (_n: number): string => /[?&]debug/.test(location.search) ? (/[?&]eggland=([a-z]+:?\d?)/.exec(location.search)?.[1] ?? 'meadow') : 'meadow';
 
 export class Mode3 {
   private page: BoxScreen | null = null;
@@ -65,7 +63,8 @@ export class Mode3 {
       seed: l.seed,
       land: land.picture,
       night: style === 'pure' ? true : land.night,
-      land3: style === 'family' ? eggLandOf(l.n) : undefined,
+      land3: style === 'family' ? placeOf(l.n) : undefined,
+      far: `assets/worlds/c/${worldOfEgg(l.n)}${nightIn(landOfEgg(l.n), land.night) ? '' : '-day'}.webp`,
       round: 1,
       pure: style === 'pure',
       stones: STONES[l.stones],
