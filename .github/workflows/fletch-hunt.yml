@@ -1,0 +1,53 @@
+name: fletch-hunt
+# Many small robots play the whole game at random (tools/hunt5.py). Started by a push to the branch "fletch-hunt";
+# what they found comes back as one commit on the branch "fletch-hunt-results". The file tools/hunt5.seeds says where the seeds start.
+on:
+  push:
+    branches: [fletch-hunt]
+permissions:
+  contents: write
+concurrency:
+  group: fletch-hunt
+  cancel-in-progress: true
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji brotli >/dev/null
+          pip install -q playwright pillow numpy fonttools brotli
+          python -m playwright install --with-deps chromium >/dev/null
+          cd game && npm ci --no-audit --no-fund 2>&1 | tail -1 && npm run build 2>&1 | tail -1
+      - name: Hunt
+        run: |
+          set +e
+          mkdir -p out
+          read FROM EACH STEPS < tools/hunt5.seeds
+          A=$((FROM + ${{ matrix.part }} * EACH)); B=$((A + EACH))
+          timeout 2500 python3 tools/hunt5.py $A $B $STEPS > "out/hunt-${{ matrix.part }}.log" 2>&1
+          echo "exit $?  seeds $A-$B  $(date -u +%T)" >> "out/hunt-${{ matrix.part }}.log"
+          tail -30 "out/hunt-${{ matrix.part }}.log"
+      - uses: actions/upload-artifact@v7
+        with: { name: "log-${{ matrix.part }}", path: out, retention-days: 3 }
+  collect:
+    needs: hunt
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got, merge-multiple: true }
+      - run: |
+          cd got && (echo "commit ${GITHUB_SHA::7}  run ${GITHUB_RUN_ID}"; for f in *.log; do tail -1 "$f"; done; grep -h -A1 '^!!' *.log) > SUMMARY.txt; head -200 SUMMARY.txt
+          git init -q -b fletch-hunt-results . && git config user.name tests && git config user.email tests@users.noreply.github.com && git add -A && git commit -q -m "Hunt in ${GITHUB_SHA::7}" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fletch-hunt-results

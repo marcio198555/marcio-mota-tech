@@ -55,6 +55,7 @@ export interface Handlers {
   openIsle(): void; // 5.0
   openKart(): void;
   openLittle(): void;
+  uncover(): void;
   /** 5.0: free play, the arrow of gold, one heart, the tower, or the page with all of them. */
   openFans(page: string): void;
   /** 5.0: his toy on the home screen was touched. */
@@ -189,6 +190,7 @@ export class UI {
   }
 
   show(screen: Screen): void {
+    this.h.uncover(); // 5.0: what lies over the screens goes: a screen that is shown is seen
     this.screen = screen;
     for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album', 'card', 'fans']) { // 2.0.1 PROGRESS: stats; 2.1: album
       $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);

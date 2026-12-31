@@ -279,6 +279,7 @@ class Game {
       openIsle: () => this.click(() => this.openIsle()),
       openKart: () => this.click(() => this.openKart()),
       openLittle: () => this.click(() => this.openLittle()),
+      uncover: () => this.uncover(),
       openFans: (page) => this.click(() => this.fans.open(page as FanPage)),
       hero: () => this.homeToy.touch(),
       openAlbum: () => this.click(() => this.pics.album()), // 2.1
@@ -461,17 +462,7 @@ class Game {
       sfx: this.sfx,
       native: this.native,
       look: () => ({ ...this.inks, clay: !lite(), keep: DEBUG && !location.search.includes('live'), pure: this.pure(), night: this.pure() || this.store.data.settings.theme === 'dark' }),
-      rest: (on) => {
-        this.rushStop();
-        this.play = null;
-        this.stopAttract();
-        this.ui.closeModal(false);
-        this.music.stepBack(on);
-        this.view.rest(on);
-        this.backdropFx.rest(on);
-        this.snowFx.rest(on);
-        restDeep(on);
-      },
+      rest: (on) => this.behind(on),
       adBreak: (n) => this.adBreak({ kind: 'duel', n, day: 0 }),
       home: () => this.showHome(),
     });
@@ -511,20 +502,15 @@ class Game {
       store: this.store,
       sfx: this.sfx,
       native: this.native,
-      rest: (on) => {
-        this.rushStop();
-        this.play = null;
-        this.stopAttract();
-        this.ui.closeModal(false);
-        this.music.stepBack(on);
-        this.view.rest(on);
-        this.backdropFx.rest(on);
-        this.snowFx.rest(on);
-        restDeep(on);
-      },
+      rest: (on) => this.behind(on),
       home: () => this.showHome(),
       toast: (text, ms) => this.ui.toast(text, ms),
       kart: () => this.openKart(),
+      freed: () => {
+        const w = this.waiting;
+        this.waiting = '';
+        if (w) window.setTimeout(() => this.openFromOutside(w), 60);
+      },
     });
     // 5.0: the races
     this.kart = new KartMode({
@@ -532,17 +518,7 @@ class Game {
       store: this.store,
       sfx: this.sfx,
       native: this.native,
-      rest: (on) => {
-        this.rushStop();
-        this.play = null;
-        this.stopAttract();
-        this.ui.closeModal(false);
-        this.music.stepBack(on);
-        this.view.rest(on);
-        this.backdropFx.rest(on);
-        this.snowFx.rest(on);
-        restDeep(on);
-      },
+      rest: (on) => this.behind(on),
       home: () => this.showHome(),
       toast: (text, ms) => this.ui.toast(text, ms),
       slow: DEBUG,
@@ -899,8 +875,9 @@ class Game {
     daily: () => this.openDaily(),
     continue: () => {
       const p = this.play;
-      if (this.ui.current === 'game' && p && !p.done) return; // already playing: keep the board
-      this.begin('level', this.store.data.level, 0);
+      if (this.mode3.active || (this.ui.current === 'game' && p && !p.done)) return; // already playing: keep the board (5.0: or the egg)
+      if (this.in3d()) this.showHome(); // 5.0: it lies under the egg
+      this.goOn();
     },
     duel: () => this.openDuel(), // 5.0
     isle: () => this.openIsle(),
@@ -919,10 +896,17 @@ class Game {
     },
   };
 
+  /** 5.0: what was asked for while the littlest ones played. */
+  private waiting = '';
+
   private openFromOutside(screen: string): void {
     const run = Object.prototype.hasOwnProperty.call(this.opens, screen) ? this.opens[screen] : null;
     if (!run) return;
     this.trace('open from outside: ' + screen);
+    if (this.isle.locked) {
+      this.waiting = screen; // 5.0: it opens when a grown-up has opened the lock
+      return;
+    }
     this.ui.closeModal(false);
     if (screen !== 'continue' && screen !== 'blitz') this.rushStop(); // leaving a Blitz run stops its clock
     run();
@@ -1325,10 +1309,7 @@ class Game {
   // ---- screens ------------------------------------------------------------
 
   private showHome(): void {
-    if (this.mode3.active) this.mode3.close(true); // 4.0
-    this.duel.close(); // 5.0
-    this.isle.close();
-    this.kart.close();
+    this.uncover(); // 5.0
     // 4.0.1: the last arrow is still in the air: the board is won all the same
     const last = this.play;
     if (last && last.done && !last.won && !last.over && !last.rush && last.kind !== 'picture' && !this.cards.active) {
@@ -2627,19 +2608,50 @@ class Game {
 
   /** 5.0: the page of the duel. */
   private openDuel(): void {
-    if (this.ui.current !== 'home') this.showHome(); // it lies under it
+    this.under();
     this.duel.open();
+  }
+
+  /** 5.0: closes what lies over the screens (an egg, a duel, the island, a race). */
+  private uncover(): void {
+    if (!this.mode3?.active && !this.duel?.active && !this.isle?.active && !this.kart?.active) return;
+    this.ui.closeModal(false);
+    this.mode3.close(true); // 4.0
+    this.duel.close();
+    this.isle.close();
+    this.kart.close();
+  }
+
+  /** 5.0: a duel, the island or the races come or go: the game behind them rests meanwhile. */
+  private behind(on: boolean): void {
+    if (on) {
+      // (not when they go: the board that comes instead may have begun already)
+      this.rushStop();
+      this.play = null;
+      this.stopAttract();
+      this.ui.closeModal(false);
+    }
+    this.music.stepBack(on);
+    this.view.rest(on);
+    this.backdropFx.rest(on);
+    this.snowFx.rest(on);
+    restDeep(on);
+  }
+
+  /** 5.0: a page of its own comes: the home screen lies under it, and no other page. */
+  private under(): void {
+    if (this.ui.current !== 'home' || this.mode3.active || this.duel.active || this.isle.active || this.kart.active) this.showHome();
   }
 
   /** 5.0: the island of the toys. */
   private openIsle(): void {
-    if (this.ui.current !== 'home') this.showHome();
+    this.under();
     void this.isle.open();
   }
 
   /** 5.0: the races. */
   private openKart(): void {
-    if (this.ui.current !== 'home') this.showHome();
+    this.under();
     void this.kart.open();
   }
 
@@ -2651,7 +2663,7 @@ class Game {
       S.on = v;
       this.store.save();
     };
-    if (this.ui.current !== 'home') this.showHome();
+    this.under();
     on(true);
     void this.isle.open(null, 'little', () => on(false)).then((ok) => ok || on(false));
   }

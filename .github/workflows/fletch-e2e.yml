@@ -21,6 +21,10 @@ jobs:
           - e2e.py
           - e2e_back.py
           - e2e_cards.py
+          - e2e_corner.py home egg duel guest fans fanboard board blitz daily trophies missions
+          - e2e_corner.py isle raft
+          - e2e_corner.py little garage
+          - e2e_corner.py race
           - e2e_duel.py
           - e2e_fans.py
           - e2e_flow.py

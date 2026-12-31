@@ -38,6 +38,8 @@ import { tuneOfPicture } from './tunes';
 export interface IslandDeps {
   /** The way to the races. */
   kart?(): void;
+  /** A grown-up has opened the lock of the littlest ones. */
+  freed?(): void;
   host: HTMLElement;
   store: Store;
   sfx: Sfx;
@@ -316,7 +318,14 @@ export class IslandMode {
   close(): void {
     const was = this.active;
     this.shut();
-    if (was) this.d.rest(false);
+    if (!was) return;
+    this.small(false);
+    this.d.rest(false);
+  }
+
+  /** The littlest ones play here, behind the lock of the grown-ups. */
+  get locked(): boolean {
+    return this.active && this.save.little.on;
   }
 
   /** « Back »: first the toy, then the page. */
@@ -478,6 +487,7 @@ ${card('little', 'little.title', t('little.short'), '')}`;
   private stopGame(): void {
     this.game?.free();
     this.game = null;
+    if (this.locked) this.d.freed?.();
     this.small(false);
     this.forced = null;
     this.up = 0;
