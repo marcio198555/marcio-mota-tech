@@ -1,8 +1,8 @@
 """How much memory of the graphics chip the game holds, place by place, and whether it gives it back: python3 tools/view/mem.py [dist=…] [w=412 h=892 dpr=2.6] [lite=1] [places=home,level,egg,race:mill,race:reef,isle,duel,home]
-wait:60 as a place: nothing happens for so many seconds. by=12: after every place the twelve largest owners (who made it: useful with a page that was not minified), big=20: the twenty largest textures at the end of every place.
+rounds=4: all places so often; gb=2: a phone with so much memory. wait:60 as a place: nothing happens for so many seconds. by=12: after every place the twelve largest owners (who made it: useful with a page that was not minified), big=20: the twenty largest textures at the end of every place.
 Counts every texture, buffer and renderbuffer that is made and taken away (bytes as the formats say; a phone may pack them differently)."""
 import sys, json, threading, http.server, functools; from playwright.sync_api import sync_playwright
-K = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); DIST = K.get('dist', '/tmp/distM'); P = K.get('places', 'home,level,egg,home,race:mill,home,race:reef,home,isle,home,duel,home').split(',')
+K = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); DIST = K.get('dist', '/tmp/distM'); P = K.get('places', 'home,level,egg,home,race:mill,home,race:reef,home,isle,home,duel,home').split(',') * int(K.get('rounds', 1))
 class S(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=DIST)); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -38,7 +38,7 @@ def calm(p, was=None):
         p.wait_for_timeout(1000)
 mb = lambda v: f'{v / 1e6:7.1f}'
 with sync_playwright() as pw:
-    b = pw.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); c = b.new_context(viewport={'width': int(K.get('w', 412)), 'height': int(K.get('h', 892))}, device_scale_factor=float(K.get('dpr', 2.6)), has_touch=True, is_mobile=True, locale='fr'); c.add_init_script(('window.__by = 1;' if K.get('by') or K.get('big') else '') + HOOK); p = c.new_page(); E = []
+    b = pw.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); c = b.new_context(viewport={'width': int(K.get('w', 412)), 'height': int(K.get('h', 892))}, device_scale_factor=float(K.get('dpr', 2.6)), has_touch=True, is_mobile=True, locale='fr'); c.add_init_script((f"Object.defineProperty(navigator, 'deviceMemory', {{ value: {K['gb']}, configurable: true }});" if K.get('gb') else '') + ('window.__by = 1;' if K.get('by') or K.get('big') else '') + HOOK); p = c.new_page(); E = []
     p.on('pageerror', lambda e: E.append(str(e)[:300])); u = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&ads=off' + ('' if K.get('lite') else '&nolite'); p.goto(u); p.evaluate("s => { __g.store.flush = () => {}; __g.store.save = () => {}; localStorage.setItem('fletch.save.v1', s) }", json.dumps(SAVE)); p.goto(u); p.wait_for_timeout(2500)
     print('place            textures  buffers  renderb.  all MB   contexts   (js heap)')
     for x in P:

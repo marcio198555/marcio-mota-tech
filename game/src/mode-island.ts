@@ -245,6 +245,7 @@ export class IslandMode {
     if (calm()) this.cam.set({ yaw: HOME.yaw, pitch: HOME.pitch, far });
     show.camera = () => this.shoot();
     show.onFrame = (dt) => this.frame(dt);
+    show.restful = () => !this.game && !this.straight;
     show.onBack = () => {
       // the chip was taken away and has come back: the land loads itself again, the toys have to be asked for
       const s = this.star;
