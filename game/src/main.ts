@@ -89,8 +89,8 @@ import { cardInUrl } from './cards'; // 3.0
 import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { partyDay, winterDay, winterWins } from './season';
-import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
-import type { Score } from './tunes'; // 3.0
+import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
+import type { Score, Tune } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
 import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
@@ -100,6 +100,7 @@ import { ICON_PICTURE } from './picture-mode'; // 3.0
 import { setWinterOpen } from './palettes';
 import { mendGaps } from './old-web'; // 3.0
 import { Music, moodOf } from './music'; // 2.0.1 DYNAMIC:
+import { WorldMusic } from './worldmusic'; // 5.0
 import { newRush, rushCleared, rushExit, rushLevel, rushMistake, rushMult, rushTick, RUSH_CHAIN_MS, RUSH_LOW_MS, RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
 import type { RushState } from './rush'; // 2.0.1 DYNAMIC:
 import { RUSH_THEME, rushBonus, rushCount, rushHit, rushHud, rushHudOff, rushResultHtml } from './rush-ui'; // 2.0.1 DYNAMIC:
@@ -219,7 +220,7 @@ interface Solved {
 
 class Game {
   private readonly sfx = new Sfx();
-  private readonly music = new Music(); // 2.0.1 DYNAMIC:
+  private readonly music = new WorldMusic(this.sfx); // 2.0.1 DYNAMIC: (5.0: a piece for every world)
   /** 4.0: the game in 3D, and the page where the player chooses his style and view. */
   private mode3!: Mode3;
   private duel!: DuelMode; // 5.0
@@ -848,7 +849,7 @@ class Game {
     bd.classList.toggle('plain', pure && scr !== 'card');
     // 4.0: the music of the plain style plays on under the flat game too; the family's 3D music belongs to its eggs
     if (!this.mode3.active && !this.duel.active && !this.isle.active && !this.kart.active) {
-      if (pure && scr !== 'card') this.sfx.music.play({ 'pur-theme': 0.55 });
+      if (pure && scr !== 'card' && !this.music.has('pure')) this.sfx.music.play({ 'pur-theme': 0.55 });
       else this.sfx.music.stop();
     }
 
@@ -927,12 +928,30 @@ class Game {
     // 3.0: a board that plays its tune needs silence around it; away from the board, the tune fades out.
     const tuned = scr === 'card' || (scr === 'game' && !!p && !!p.tune); // a card too
     if (!tuned) this.sfx.box.hush();
-    this.music.stepBack(tuned);
+    this.music.stepBack(scr === 'card'); // 5.0: under a board the band of its world plays, the arrows play along
     const mood = scr === 'game' && p ? (p.fan ? 'w' + p.fan.land : p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
-    this.music.setMood(mood); // 2.0.1 DYNAMIC:
+    this.music.place(this.pieceOf(), mood, scr === 'game' && p ? (!p.tune ? '' : p.tune.tune.id.startsWith('w-') ? 'own' : 'song') : null); // 5.0
     const m = moodOf(mood);
-    this.sfx.setKey(m.root, m.minor); // 3.0: one key for the music and for every other sound
-    if (pure) this.sfx.setKey(261.63, false); // 4.0: the music of the plain style is in C
+    const home = this.music.home; // 5.0
+    if (home !== null) this.sfx.setKey(261.63 * 2 ** (home / 12), false);
+    else this.sfx.setKey(m.root, m.minor); // 3.0: one key for the music and for every other sound
+    if (pure && home === null) this.sfx.setKey(261.63, false); // 4.0: the music of the plain style is in C
+  }
+
+  /** 5.0: the piece of music that belongs to the screen: that of the land one sees. */
+  private pieceOf(kind?: BoardKind | 'rush', n = 0, day = 0, land = 0): string {
+    const scr = this.ui.current;
+    const p = kind ? null : scr === 'game' ? this.play : null;
+    if (this.pure()) return 'pure';
+    const l = land || p?.fan?.land || p?.long?.land;
+    if (l) return themeOf(l).id;
+    const what = kind ?? (p ? (p.rush ? 'rush' : p.kind) : '');
+    if (what === 'rush') return RUSH_THEME.id;
+    if (what === 'daily' || (!what && scr === 'daily')) return dailyTheme(p ? p.day : kind ? day : this.today()).id;
+    if (what === 'picture' || (!what && scr === 'album')) return p?.firstEver ? themeOf(1).id : PICTURE_THEME.id;
+    if (what === 'level') return themeOf(worldOf(p ? p.n : n)).id;
+    const s = this.store.data;
+    return ((s.settings.view === '3d' && scr === 'home' && worldById(worldOfEgg(s.d3.family.level))) || themeOf(worldOf(s.level))).id;
   }
 
   private homeInfo() {
@@ -1398,9 +1417,10 @@ class Game {
     this.dress(this.ground);
     this.sfx.enabled = s.sound;
     this.sfx.box.enabled = s.sound; // 3.0
+    this.sfx.box.company = this.sfx.band = this.music; // 5.0
     this.sfx.box.strings = s.music !== false;
     this.sfx.box.setPhones(this.space() && (this.phones || !this.native.bridge));
-    this.music.setWanted(s.sound && s.music !== false && !pure); // 2.0.1 DYNAMIC: (4.0: the plain style has its own music)
+    this.music.setWanted(s.sound && s.music !== false && (!pure || this.music.has('pure'))); // 2.0.1 DYNAMIC: (4.0: the plain style has its own music; 5.0: a band, too)
     setCalm(!s.effects);
     this.native.hapticsOn = s.haptics;
     this.native.setTheme(s.theme === 'dark');
@@ -1443,12 +1463,14 @@ class Game {
   }
 
   /** 3.0: the tune of a board, shared out among its arrows. Null when Melodies are off. */
-  private tuneOf(kind: BoardKind, n: number, day: number, level: Level): Score | null {
+  private tuneOf(kind: BoardKind, n: number, day: number, level: Level, land = 0): Score | null {
     if (this.store.data.settings.melodies === false) return null;
     const arrows = level.arrows.length;
-    if (this.pure()) return arrange(PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them
-    if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, language());
-    return arrange(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape), arrows);
+    const band = this.music.pieceFor(this.pieceOf(kind, n, day, land)); // 5.0: in its key and its tempo
+    const join = (t: Tune): Tune => (band ? joinIn(t, band.key, band.bpm, band.voice) : t);
+    if (this.pure()) return arrange(band ? join(PURE_TUNE) : PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them
+    if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, language(), join);
+    return arrange(join(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape)), arrows);
   }
 
   // ---- screens ------------------------------------------------------------
@@ -1964,6 +1986,7 @@ class Game {
     // 3.0: the music of the board; a picture left halfway goes on with the next note.
     const gone = this.play.total - board.remaining;
     this.sfx.box.start(this.play.tune ?? null, gone, flow);
+    this.music.board(flow); // 5.0
     if (gone) this.ui.setFresh(false);
     if (this.play.guide || this.play.coach) {
       this.view.pointer = !!this.play.coach || !(this.store.data.stars['1'] > 0); // 2.1: a new player sees where to tap
@@ -2007,7 +2030,7 @@ class Game {
       over: false,
       guide: false,
       fan: run,
-      tune: this.tuneOf('fan', run.n, run.n, level),
+      tune: this.tuneOf('fan', run.n, run.n, level, run.land),
     };
     this.play = p;
     const kept = this.runOf(p);
@@ -2039,6 +2062,7 @@ class Game {
     this.makeRoom();
     if (kept) this.resumeBoard(p, kept);
     this.sfx.box.start(p.tune ?? null, p.total - board.remaining, run.slide);
+    this.music.board(run.slide); // 5.0
     this.fans.begun(p);
     emit({ type: 'start', kind: 'fan', n: run.n, day: 0 });
     this.specialCard(p);
@@ -2072,7 +2096,7 @@ class Game {
       kind: 'fan', n: run.i + 1, day: 0, level, board, hearts: rules.hearts, most: rules.hearts, step: run.step,
       mistakes: 0, combo: 0, lastOk: 0, start: Date.now(), live: false, freeHint: rules.freeHint,
       total: level.arrows.length, gone: [], key: run.key, done: false, won: false, over: false, guide: false,
-      long: run, tune: this.tuneOf('fan', run.i + 1, run.at, level),
+      long: run, tune: this.tuneOf('fan', run.i + 1, run.at, level, run.land),
     };
     this.play = p;
     const kept = this.runOf(p);
@@ -2104,6 +2128,7 @@ class Game {
     this.makeRoom();
     if (kept) this.resumeBoard(p, kept);
     this.sfx.box.start(p.tune ?? null, p.total - board.remaining, false);
+    this.music.board(false); // 5.0
     emit({ type: 'start', kind: 'fan', n: p.n, day: 0 });
     this.specialCard(p);
   }
@@ -2148,6 +2173,7 @@ class Game {
       begun: () => {
         this.trace(`film ${id}: runs after ${Date.now() - asked} ms`);
         this.sfx.world(id);
+        this.music.hush(FILM_S - 0.3, 0); // 5.0: then its band comes in
       },
       still: () => {
         this.trace(`film ${id}: still after ${Date.now() - asked} ms`);
@@ -2403,6 +2429,7 @@ class Game {
       const now = performance.now();
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
+      this.music.good(p.combo, 1 - p.board.remaining / p.total); // 5.0
       const paint = this.view.paint; // 2.1: on a picture the melody climbs with the painted share
       if (plan) {
         if (paint) this.sfx.brush(); // 3.0: the note is already on its way
@@ -2449,6 +2476,7 @@ class Game {
       return;
     }
     p.mistakes++;
+    this.music.slip(); // 5.0
     if ((!this.store.data.settings.zen || (p.fan && p.fan.kind !== 'free')) && !p.rush) p.hearts--; // 2.0.1 DYNAMIC: (5.0: a tower without hearts would be none)
     p.combo = 0;
     this.ui.setFresh(false); // 3.0
@@ -2525,6 +2553,7 @@ class Game {
   /** `quiet` (4.0.1): the player is leaving while the last arrow still flies: the win is counted, nothing is shown. */
   private won(p: Play, quiet = false): void {
     this.afterPicture = p.kind === 'picture'; // 2.1: see adBreak
+    if (!quiet && p.kind !== 'picture') this.music.win(); // 5.0: the band turns round (a picture sings its tune first)
     if (p.fan) return this.fanWon(p, quiet); // 5.0
     if (p.long) {
       this.strip.hide();
@@ -2589,7 +2618,7 @@ class Game {
     if (!quiet) {
       this.view.celebrate();
       if (p.tune) this.sfx.box.cheer(0.04); // 3.0: in the key of the tune
-      else this.sfx.win();
+      else if (!this.music.live) this.sfx.win();
       this.native.haptic('win');
     }
     const streakNow = this.streak(); // 2.0: journey
@@ -3018,6 +3047,7 @@ class Game {
     this.ui.note(null);
     this.ui.banner(null);
     this.screenFx();
+    this.music.board(true); // 5.0
     this.ui.setHud('', null);
     this.ui.setProgress(0);
     rushHud(this.appRoot, run.left, 0, 1);
@@ -3112,8 +3142,9 @@ class Game {
     const sec = Math.ceil(r.left / 1000);
     if (r.left <= RUSH_LOW_MS && sec !== this.rushSec) {
       this.rushSec = sec;
+      this.music.tempo(1.07); // 5.0: the last ten seconds run
       this.sfx.clockTick(sec <= 3);
-    }
+    } else if (r.left > RUSH_LOW_MS) this.music.tempo(1); // 5.0
   }
 
   /** Starts (or restarts) the clock loop; it stops whenever the app is hidden. */
@@ -3135,6 +3166,7 @@ class Game {
     window.clearTimeout(this.rushCountTimer);
     this.rushRunning = false;
     this.rushSec = 0;
+    this.music.tempo(1); // 5.0
     rushHudOff(this.appRoot);
   }
 
