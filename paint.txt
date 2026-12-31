@@ -1,2 +1,2 @@
 # model  pictures
-mage donut,tree,ghost,apple,strawberry,palm
+mage donut,palm

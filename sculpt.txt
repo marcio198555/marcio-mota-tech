@@ -1,2 +1,5 @@
 # picture, name, resolution of the shape, of the colours, seed, steps of the structure, of the colours (shape: Turbo, 4)
-pics/koala.png koala 512 512 8 6 6
+pics/apple.png apple 512 512 7 6 6
+pics/ghost.png ghost 512 512 7 6 6
+pics/strawberry.png strawberry 512 512 7 6 6
+pics/tree.png tree 512 512 7 6 6
