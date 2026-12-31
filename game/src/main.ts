@@ -2544,7 +2544,7 @@ class Game {
       if (plan) this.native.beat(plan.wait.map((x) => x * 1000)); // 3.0: the phone taps along with the song
       else if (last) this.native.beat([0, 90, 210]);
       else if (p.combo > 0 && (p.combo + 1) % 5 === 0) this.native.beat([0, 70]);
-      else this.native.haptic('tap');
+      else this.native.haptic('tap', set ? set.voice : '');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
       const tier = Math.min(4, Math.floor(chain / 5) + 1);
