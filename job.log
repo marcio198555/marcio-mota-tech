@@ -1,0 +1,51 @@
+39 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== meadow-d-m1 mage 768x768 seed 11 15:10:15
+3.81s/it
+vae_encode completed in 3.84 s
+encode_prompt completed in 21.82 s
+100.41s/it
+87.59s/it
+87.52s/it
+sample completed in 275.61 s
+3.58s/it
+vae_decode completed in 3.62 s
+execution completed in 306.38 s
+real	5m6.466s
+changed 0.09 of the square (15, 1160, 300)
+23 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== meadow-d-m2 mage 768x768 seed 11 15:15:23
+3.00s/it
+vae_encode completed in 3.03 s
+encode_prompt completed in 24.82 s
+101.05s/it
+87.63s/it
+87.77s/it
+sample completed in 276.49 s
+3.61s/it
+vae_decode completed in 3.66 s
+execution completed in 308.99 s
+real	5m9.026s
+changed 0.071 of the square (142, 815, 230)
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+688887 meadow-d-m1-ref.png
+11 meadow-d-m1.box
+1714 meadow-d-m1.dgl
+206 meadow-d-m1.txt
+241128 meadow-d-m2-ref.png
+11 meadow-d-m2.box
+1633 meadow-d-m2.dgl
+125 meadow-d-m2.txt
+1246938 meadow-d.png
+150029 ref-eye.png
+241128 ref-full.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[0;93m2026-12-31 15:20:36.586022280 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) 0.0 6.6328483
