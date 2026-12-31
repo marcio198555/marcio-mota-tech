@@ -148,7 +148,8 @@ export class BoxScreen {
     this.root = el('div', riddle.pure ? 'box-page pure' : 'box-page');
     if (riddle.far && !riddle.pure) {
       // 5.0: the painted land that looks like the one that is coming, with the egg on its way
-      const far = el('div', 'box-far', `<i></i>${sign('egg')}`);
+      const far = el('div', 'box-far');
+      far.innerHTML = `<i></i>${sign('egg')}`;
       (far.firstChild as HTMLElement).style.backgroundImage = `url(${riddle.far})`;
       far.setAttribute('aria-hidden', 'true');
       this.root.append(far);

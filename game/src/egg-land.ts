@@ -50,7 +50,7 @@ export class EggLand implements EggScene {
     this.hour = night ? 1 : 0;
     this.dim = night ? [0.03, 0.03, 0.07] : [0.22, 0.27, 0.36];
     // the lamps of the land turn with it; they are weaker than on the cars, which are small and far away
-    this.seen = { ...course.look, sky: course.look.sky * 0.94, lamps: course.look.lamps.map((l, i) => ({ ...l, watts: l.watts * (i ? 0.66 : 0.84), at: [l.at[0] * c + l.at[2] * s, l.at[1], -l.at[0] * s + l.at[2] * c] as V3 })) };
+    this.seen = { ...course.look, sky: course.look.sky * (night ? 0.7 : 0.94), lamps: course.look.lamps.map((l, i) => ({ ...l, watts: l.watts * (i ? 0.66 : 0.84) * (night ? 0.66 : 1), at: [l.at[0] * c + l.at[2] * s, l.at[1], -l.at[0] * s + l.at[2] * c] as V3 })) };
   }
 
   get ready(): boolean {

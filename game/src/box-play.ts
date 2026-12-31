@@ -427,7 +427,7 @@ export class BoxPlay {
       if (level) {
         const q = this.stage.glass();
         q.level = level;
-        Object.assign(q.focus, { at: Math.hypot(cam.eye[0] - cam.look[0], cam.eye[1] - cam.look[1], cam.eye[2] - cam.look[2]), zone: 1.9, blur: 1.15, wide: 12, glow: this.o.land3.far ? [0.26, 0.6] : [0.2, 0.8] });
+        Object.assign(q.focus, { at: Math.hypot(cam.eye[0] - cam.look[0], cam.eye[1] - cam.look[1], cam.eye[2] - cam.look[2]), zone: 1.9, blur: 1.15, wide: 12, glow: this.o.land3.far ? [0.24, 0.4] : [0.2, 0.52] });
       }
     }
     this.stage.draw(cam, this.o.pure ? [] : [this.toy], this.clock);
