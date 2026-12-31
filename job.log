@@ -1,0 +1,14 @@
+38 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== reef-d-eyes mage 512x512 seed 11 22:10:58
+1.74s/it
+vae_encode completed in 1.75 s
+encode_prompt completed in 35.79 s
+71.57s/it
+54.70s/it
+54.50s/it
+sample completed in 180.79 s
+2.04s/it
+vae_decode completed in 2.07 s
+execution completed in 221.61 s
+real	3m41.652s
