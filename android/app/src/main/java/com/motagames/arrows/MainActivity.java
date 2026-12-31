@@ -737,7 +737,14 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
             }
             return;
         }
-        if ("bump".equals(kind)) {
+        if (kind != null && kind.startsWith("feel:")) {
+            // 5.0: the collections: a tap of its own for what lies under the finger.
+            String feel = kind.substring(5);
+            if ("glass".equals(feel) || "chalk".equals(feel) || "thread".equals(feel) || "neon".equals(feel)) c = HapticFeedbackConstants.CLOCK_TICK;
+            else if ("stone".equals(feel) || "metal".equals(feel)) c = HapticFeedbackConstants.CONTEXT_CLICK;
+            else if ("leather".equals(feel) || "stars".equals(feel)) c = HapticFeedbackConstants.VIRTUAL_KEY;
+            else c = HapticFeedbackConstants.KEYBOARD_TAP;
+        } else if ("bump".equals(kind)) {
             c = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS;
         } else if ("win".equals(kind)) {
             c = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY;

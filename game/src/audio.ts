@@ -180,14 +180,14 @@ export class Sfx {
         this.tone(up(784) * 2.41, 0.09, 'sine', 0.1);
         break;
       case 'chalk':
-        this.noise(0.1, 0.16, 7000, 2600);
-        this.noise(0.03, 0.2, 3000, 900, 0.07);
+        this.noise(0.1, 0.36, 3600, 1500);
+        this.noise(0.03, 0.4, 2200, 700, 0.07);
         break;
       case 'metal':
         this.tone(up(1568), 0.34, 'sine', 0.13);
         this.tone(up(1568) * 2.76, 0.18, 'sine', 0.07);
         this.tone(up(1568) * 5.4, 0.07, 'sine', 0.04);
-        this.noise(0.015, 0.18, 8000, 4000);
+        this.noise(0.015, 0.15, 6500, 3500);
         break;
       case 'thread':
         this.tone(up(392), 0.22, 'triangle', 0.3);
