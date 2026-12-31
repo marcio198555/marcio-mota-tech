@@ -227,6 +227,7 @@ export class KartMode {
       if (!ok[0] || !room.ready) return this.fail();
       show.camera = () => this.shoot();
       show.onFrame = (dt) => this.frame(dt);
+      show.restful = () => this.view !== 'race' && this.view !== 'end' && this.view !== 'load';
       show.onBack = () => this.renew();
       show.onSlow = () => {
         // fewer flowers first, then fewer pixels
@@ -368,6 +369,7 @@ export class KartMode {
     show.stage.land3 = room;
     show.stage.setLook(GARAGE_LOOK);
     show.stage.alpha = 1;
+    show.play();
     this.cam.focal = 1.25;
     this.cam.set({ x: 0, y: -0.5, z: 0, yaw: -36 * RAD, pitch: 13 * RAD, far: 6.6 });
     if (first) this.cam.set({ yaw: -68 * RAD, far: 5.6 });
@@ -698,6 +700,7 @@ ${
       this.standUp();
       this.cast?.free();
       this.cast = null;
+      show.stop(); // (the picture of the circuit covers everything: the phone only loads)
       room.rest();
       const { gl } = show.stage;
       if (!this.land || this.land.freed || this.land.gl !== gl || this.landId !== plan.course) {
@@ -938,6 +941,7 @@ ${
     const { cast, race, page, show, land } = this;
     if (!cast || !race || !page || !show || !land) return;
     this.view = 'race';
+    show.play();
     page.dataset.view = 'race';
     this.left = calm() ? 4.3 : 10.2; // seconds until « Go! »: the flight, the look round the kart, three lamps
     if (this.online.racing) this.left = Math.max(0.01, -this.online.time()); // the same clock for everybody

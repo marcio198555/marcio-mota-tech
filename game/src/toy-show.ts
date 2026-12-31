@@ -34,6 +34,13 @@ const TAP_MS = 380;
 const STAGES = ['#6A57E6', '#F0689F', '#EE9B32', '#2F9FE0', '#2FB287', '#8A6BF0'];
 
 let shared: ToyStage | null = null;
+/** 5.0: thirty pictures a second (a little less than 1/30: the clock of a screen is not exact). */
+export const THIRTY = 30;
+let touched = 0;
+/** 5.0: nobody has touched the screen for some seconds. */
+export const idle = (now: number, ms = 9000): boolean => now - touched > ms;
+if (typeof window !== 'undefined' && window.addEventListener) for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) window.addEventListener(e, () => void (touched = performance.now()), { capture: true, passive: true });
+
 /** 5.0: whose show it is right now. */
 let onStage: ToyShow | null = null;
 let refused = false;
@@ -178,6 +185,8 @@ export class ToyShow {
   clock = 0;
   /** 5.0: a race never becomes the light version of the game: told that the phone is slow, it leaves things out itself. */
   onSlow: (() => boolean) | null = null;
+  /** 5.0: nothing here needs every picture of the screen while nobody touches it (the garage, the island without a game). */
+  restful: () => boolean = () => false;
   /** 5.0: something is being loaded: a late picture says nothing about the phone. */
   quiet = false;
   private readonly pace = new Pace();
@@ -201,7 +210,6 @@ export class ToyShow {
   open = true;
   private raf = 0;
   private last = 0;
-  private skip = false;
   private w = 1;
   private h = 1;
   private sharp = 1;
@@ -338,15 +346,14 @@ export class ToyShow {
     const now = performance.now();
     const dt = now - this.last;
     const lazy = this.toys.length > 0 && this.toys.every((t) => t.life.lazy) && !this.finger && Math.abs(this.tilt - this.tiltTo) < 0.002;
-    // Standing about needs half the pictures.
-    if (lazy && !this.skip && dt < 26) {
-      this.skip = true;
+    // Standing about needs thirty pictures a second, whatever the screen can show (60, 90, 120).
+    const slow = lazy || (this.restful() && idle(now));
+    if (slow && dt < THIRTY) {
       this.raf = requestAnimationFrame(this.tick);
       return;
     }
-    this.skip = false;
     this.last = now;
-    if (!lazy && !keep) this.measure(dt);
+    if (!slow && !keep) this.measure(dt);
     this.step(Math.min(dt, 80) / 1000);
     if (this.gone) return;
     if (this.toys.length && this.toys.every((t) => t.life.still) && !this.finger) {
