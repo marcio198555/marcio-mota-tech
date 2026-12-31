@@ -4250,6 +4250,12 @@ html[dir='rtl'] #c-back svg {
     font-size: 34px;
   }
 }
+/* the word of the victory beside the podium, as wide as its half */
+@media (orientation: landscape) {
+  .kt-final h2 {
+    font-size: clamp(38px, 8.2vw, 62px);
+  }
+}
 /* a small phone on its side: the card takes a little more than half, the name of the races stays, the place stands beside the list */
 @media (orientation: landscape) and (max-height: 350px) {
   .kt-dock {
@@ -4302,7 +4308,8 @@ html[dir='rtl'] #c-back svg {
 }
 /* my own row is honey: its points are ink like everything on it */
 .kt-rows li.me strong,
-.kt-rows li.me em {
+.kt-rows li.me em,
+.kt-table .kt-rows li.me em {
   color: var(--v-ink);
 }
 .kn-page .kt-head .kt-round {
@@ -4325,7 +4332,12 @@ html[dir='rtl'] #c-back svg {
     font-size: 17px;
   }
   .kt-cup h3 {
-    font-size: 20px;
+    gap: 6px;
+    font-size: 19px;
+  }
+  .kt-cup h3 .cs {
+    width: 44px;
+    height: 44px;
   }
   .kt-won4 {
     gap: 3px;
@@ -4482,7 +4494,31 @@ html[dir='rtl'] #c-back svg {
     height: 48px;
   }
   .kt-res.kn-end {
-    width: 58%;
+    width: 60%;
+  }
+  .kn-end .kn-gestures {
+    gap: 6px;
+  }
+  .kn-end .kt-go {
+    gap: 6px;
+    min-width: 0;
+  }
+  .kn-end .kt-go .cta {
+    min-width: 0;
+    gap: 5px;
+  }
+  .kn-end .kt-go .cta b {
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.05;
+  }
+  .kn-end .kt-go .cta svg {
+    width: 21px;
+    height: 21px;
+  }
+  .kn-ask ul:not(.kn-seats) {
+    gap: 3px;
+    font-size: 14px;
   }
   .kn-rows img.car {
     display: none;
