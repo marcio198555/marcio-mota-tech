@@ -158,8 +158,8 @@ export function homeHtml(info: HomeInfo): string {
   const goldStars = Object.keys(F.gold.stars).length;
   // 5.0: the plain style has every way to play right here; in the family's they are behind one tile
   const fans = [
-    tile('a-wind', 'wave', t('wind.name'), ''),
-    tile('a-thread', 'arrow', t('thread.name'), ''),
+    tile('a-wind', 'wind', t('wind.name'), ''),
+    tile('a-thread', 'thread', t('thread.name'), ''),
     tile('a-shop', 'board', t('shop.title'), ''),
     tile('a-free', 'dice', t('fan.free'), F.free.won ? mark(`${F.free.won > 999 ? '999+' : F.free.won}`) : ''),
     tile('a-gold', 'gold', t('fan.gold'), goldStars ? mark(`${goldStars}`) : ''),
