@@ -376,8 +376,11 @@ export class Progress {
     const still = calm();
     this.h.sfx.unlock();
     this.h.native.haptic('win');
-    if (!still) window.setTimeout(() => this.h.sfx.opened(), 620);
-    window.setTimeout(() => this.h.sfx.win(), still ? 0 : 900);
+    if (!still && this.h.sfx.bank.has('small')) window.setTimeout(() => this.h.sfx.chest(), 560); // 5.0: the lid, the hinge, the light
+    else {
+      if (!still) window.setTimeout(() => this.h.sfx.opened(), 620);
+      window.setTimeout(() => this.h.sfx.win(), still ? 0 : 900);
+    }
   }
 
   /** The chest of world `w` opens (a touch on the map): a short moment of its own. */

@@ -22,7 +22,7 @@ import type { Ghost } from './kart-ghost';
 import { CUPS, GARAGE, PRICES, cupOpen } from './kart-save';
 import type { CourseId, KartDriver as Driver, KartSave, KartTour as Tour } from './kart-save';
 import { CAR, KartShow, TOY } from './kart-show';
-import { KartSound } from './kart-sound';
+import { KartSound, roadKind } from './kart-sound';
 import { KartOnline } from './mode-kart-online';
 import { small } from './age';
 import { ONLINE } from './online';
@@ -274,7 +274,7 @@ export class KartMode {
     this.online.leave();
     this.turn++;
     this.leaving = false;
-    this.sound.stop();
+    this.sound.leave();
     for (const f of this.undo) f();
     this.undo = [];
     this.cast?.free();
@@ -358,6 +358,7 @@ export class KartMode {
     this.swing = 0;
     this.sitDown();
     this.paint();
+    this.sound.ready();
     this.d.sfx.music.solo('race-garage', 0.62);
     window.requestAnimationFrame(() => this.veil(false));
   }
@@ -671,6 +672,7 @@ ${
     if (turn !== this.turn || !this.page) return;
     page.dataset.view = 'load';
     this.loading(plan.course);
+    this.sound.ride(this.save.car, plan.course);
     this.d.sfx.music.ready('race-' + plan.course);
     this.veil(false);
     try {
@@ -933,6 +935,7 @@ ${
     cast.look(calm() ? 'grid' : 'fly');
     this.hud();
     this.d.sfx.music.tempo(1);
+    this.sound.ride(cast.me.kart.car, this.plan.course);
     this.d.sfx.music.solo(this.song, 0.5, 1.4, true); // softly over the circuit; at « Go! » from its first bar
     this.say(`${t('kart.course.' + this.plan.course)} · ${stepName(toStep(race.o.speed, 0))}`, 2600, 'title');
     window.requestAnimationFrame(() => this.veil(false));
@@ -1405,13 +1408,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const top = SPEEDS[race.o.speed] * 1.05;
     let near = 0;
     let side = 0;
+    let who = '';
     for (const o of race.karts) {
       if (o === me) continue;
       const d = Math.hypot(race.road.gap(me.s, o.s), o.u - me.u);
       const n = clamp(1 - d / 7, 0, 1);
-      if (n > near) [near, side] = [n, clamp((o.u - me.u) / 2, -1, 1)];
+      if (n > near) [near, side, who] = [n, clamp((o.u - me.u) / 2, -1, 1), o.car];
     }
-    this.sound.drive({ v: me.v / top, slide: me.slide && !me.air ? 0.55 + 0.45 * Math.abs(me.steer) : me.spin > 0 ? 0.8 : 0, push: me.push > 0 || me.ride > 0, air: me.air, ready: race.t < 0 ? (this.holds.size || keysDown(this.keys) ? 0.9 : 0.10) : 0, near: race.t > 0 ? near : 0.3, side, rough: me.rough });
+    this.sound.drive({ v: me.v / top, slide: me.slide && !me.air ? 0.55 + 0.45 * Math.abs(me.steer) : me.spin > 0 ? 0.8 : 0, push: me.push > 0 || me.ride > 0, air: me.air, ready: race.t < 0 ? (this.holds.size || keysDown(this.keys) ? 0.9 : 0.10) : 0, near: race.t > 0 ? near : 0.3, side, rough: me.rough, who, kind: roadKind(race.road, me.s) });
     this.sound.crowd(cast.stands * (race.t < 0 ? 0.8 : 1), -0.4);
     // hints for the first races
     if (this.hint) {
@@ -1444,14 +1448,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const me = cast.me.kart.i;
     if (e.k === 'count') {
       this.say(String(e.n), 820, 'count n' + e.n);
-      sfx.count(false);
+      sound.light(false);
       if (e.n === 3) sfx.music.solo(this.song, 0.16, 0.8);
       native.haptic('tap');
       return;
     }
     if (e.k === 'go') {
       this.say(t('kart.start'), 900, 'go');
-      sfx.count(true);
+      sound.light(true);
       sfx.music.solo(this.song, 0.88, 0.06, true);
       native.haptic('bump');
       if (this.hint === 'start') this.dropHint();
@@ -1462,7 +1466,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const near = !own && cast.bodies[e.i].far < 13;
     if (e.k === 'hit') {
       if (own) {
-        if (e.how === 'paint') sfx.splat();
+        if (e.how === 'paint') sound.splat();
         else sound.hit(e.how === 'honey');
         native.haptic('bump');
       } else if (e.by === me) {
@@ -1509,7 +1513,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     else if (e.k === 'saved') sound.burst();
     else if (e.k === 'use') {
       if (e.item === 'arrow' || e.item === 'arrow3') sound.fire();
-      else if (e.item === 'honey') sfx.splat();
+      else if (e.item === 'honey') sound.splat();
       else if (e.item === 'boomer') sound.boomer();
       else if (e.item === 'paint') sound.lob();
       else if (e.item === 'whirl') sound.whirl();
@@ -1520,9 +1524,9 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       else if (e.item === 'gold') sound.golden();
     } else if (e.k === 'lap') {
       const last = e.n === race.o.laps;
-      sfx.count(true);
+      sound.lap(last);
       this.say(last ? t('kart.last') : t('kart.lap', { n: e.n }), last ? 1600 : 1100, last ? 'last' : 'small');
-      if (last) sfx.music.tempo(1.1);
+      if (last) window.setTimeout(() => this.race === race && this.view === 'race' && sfx.music.tempo(1.1), 1550); // after the roll of the drum
     } else if (e.k === 'done') this.finish(e.place);
   }
 
@@ -1532,6 +1536,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { sfx, native } = this.d;
     sfx.music.stop(0.4);
     sfx.music.once(place <= 3 || this.plan.trial ? 'race-win' : 'race-lose', 0.95);
+    if (place <= 3) this.sound.cheer();
     const turn = this.turn;
     window.setTimeout(() => turn === this.turn && this.view === 'end' && !this.ended && sfx.music.solo('race-garage', 0.5, 2), 3300);
     this.ended = false;

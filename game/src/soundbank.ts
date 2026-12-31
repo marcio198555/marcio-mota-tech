@@ -70,6 +70,11 @@ export class SoundBank {
       });
   }
 
+  /** They are there. */
+  has(set: SoundSet): boolean {
+    return !!this.sheets.get(set)?.buf;
+  }
+
   /** Its sounds are not needed for a while: it leaves the memory. */
   forget(set: SoundSet): void {
     this.sheets.delete(set);

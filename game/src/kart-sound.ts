@@ -1,7 +1,11 @@
-// 5.0: the sounds of the kart races, all of them made here: an engine that climbs through its gears, tyres that sing in a slide,
-// the wind, a neighbour that drives past, balloons, arrows, honey, thunder. Nothing is loaded.
+// 5.0: the sounds of the kart races: an engine that climbs through its gears, tyres that sing in a slide, the wind, a neighbour
+// that drives past, balloons, arrows, honey, thunder. They lie in two files, built in layers (soundbank.ts: « race » what happens,
+// « wheels » what goes on, see kart-motor.ts); until those are there, or without them, simpler ones are made here.
 
 import type { Sfx } from './audio';
+import { KartMotor } from './kart-motor';
+import type { Ride } from './kart-motor';
+import type { SoundOptions } from './soundbank';
 
 interface Loop {
   src: AudioBufferSourceNode;
@@ -11,6 +15,12 @@ interface Loop {
 }
 
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
+
+/** What the road is made of at `s` (kart-road.ts, ROW): 1 wood, -1 ice, -3 glass and light, else 0. */
+export function roadKind(road: { n: number; ds: number; row: Float32Array }, s: number): number {
+  const i = Math.floor(s / road.ds) % road.n;
+  return road.row[(i < 0 ? i + road.n : i) * 11 + 5];
+}
 
 export class KartSound {
   private engine: Loop | null = null;
@@ -24,7 +34,37 @@ export class KartSound {
   private chain = 0;
   private chainAt = 0;
 
-  constructor(private readonly sfx: Sfx) {}
+  private readonly motor: KartMotor;
+  private nearWas = 0;
+  private passed = 0;
+
+  constructor(private readonly sfx: Sfx) {
+    this.motor = new KartMotor(sfx.bank, () => sfx.desk?.ctx.currentTime ?? 0);
+  }
+
+  /** The files are read now (the garage opens). */
+  ready(): void {
+    this.sfx.bank.ready('race');
+  }
+
+  /** Who drives, and where: before a race. */
+  ride(car: string, course: string): void {
+    this.sfx.bank.ready('race');
+    this.sfx.bank.ready('wheels');
+    this.motor.ride(car, course);
+  }
+
+  /** The races are over for now: their sounds leave the memory. */
+  leave(): void {
+    this.stop();
+    this.sfx.bank.forget('race');
+    this.sfx.bank.forget('wheels');
+  }
+
+  /** One of the sounds from the file. */
+  private fx(name: string, o?: SoundOptions): boolean {
+    return this.sfx.bank.play('race', name, o);
+  }
 
   /** One turn of a small engine after the other, noise, and the song of rubber. */
   private buffers(ctx: AudioContext): NonNullable<KartSound['bufs']> {
@@ -147,6 +187,7 @@ export class KartSound {
   }
 
   stop(): void {
+    this.motor.stop();
     this.engine = this.end(this.engine);
     this.other = this.end(this.other);
     this.tyres = this.end(this.tyres);
@@ -158,6 +199,10 @@ export class KartSound {
   crowd(loud: number, side = 0): void {
     const desk = this.sfx.desk;
     if (!desk) return;
+    if (this.motor.crowd(loud, side)) {
+      this.folk = this.end(this.folk);
+      return;
+    }
     if (!this.folk) {
       if (loud < 0.02) return;
       this.folk = this.start('crowd', 'lowpass', 3600, 0.5, true);
@@ -174,11 +219,26 @@ export class KartSound {
    * Every picture: `v` speed (1 = the top of this class), `slide` 0 to 1, `push` a push is on, `air` it flies, `ready` before the start:
    * the engine is teased; `near`: how near the next kart is (0 to 1) and on which side (-1 to 1); `rough`: beside the road.
    */
-  drive(o: { v: number; slide: number; push: boolean; air: boolean; ready: number; near: number; side: number; rough: boolean }): void {
+  drive(o: Ride): void {
     const desk = this.sfx.desk;
     if (!desk) {
+      this.motor.stop();
       if (this.engine) this.stop();
       this.engine = this.other = this.tyres = this.air = this.folk = null;
+      return;
+    }
+    // somebody comes close, or falls behind: the air between two cars
+    const t = performance.now();
+    if (o.near > 0.6 && this.nearWas <= 0.6 && o.v > 0.45 && t - this.passed > 1600) {
+      this.passed = t;
+      this.passing(o.side);
+    }
+    this.nearWas = o.near;
+    if (this.motor.drive(o)) {
+      this.engine = this.end(this.engine);
+      this.other = this.end(this.other);
+      this.tyres = this.end(this.tyres);
+      this.air = this.end(this.air);
       return;
     }
     const now = desk.ctx.currentTime;
@@ -267,6 +327,7 @@ export class KartSound {
     const now = performance.now();
     this.chain = now - this.chainAt < 900 ? Math.min(11, this.chain + 1) : 0;
     this.chainAt = now;
+    if (this.fx('coin', { rate: 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19][this.chain] / 12 - 0.6), vol: 0.9 })) return;
     const f = 988 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19][this.chain] / 12);
     this.tone('triangle', f, f, 0.09, 0.10);
     this.tone('triangle', f * 1.335, f * 1.335, 0.32, 0.10, 0.055);
@@ -274,64 +335,77 @@ export class KartSound {
   }
 
   pop(): void {
+    if (this.fx('pop', { rate: 0.94 + 0.12 * Math.random() })) return;
     this.rush(2600, 500, 0.09, 0.5, 0.6);
     this.tone('sine', 620, 170, 0.12, 0.22);
     this.tone('triangle', 1319, 1319, 0.12, 0.05, 0.06);
   }
 
   tick(k: number): void {
+    if (this.fx('tick', { rate: 0.8 + 0.5 * k })) return;
     this.tone('square', 900 + 500 * k, 900 + 500 * k, 0.03, 0.028);
   }
 
   got(): void {
+    if (this.fx('got')) return;
     [0, 4, 7, 12].forEach((s, i) => this.tone('triangle', 784 * 2 ** (s / 12), 784 * 2 ** (s / 12), 0.16, 0.085, i * 0.055));
   }
 
   push(n: number): void {
+    if (this.fx('push' + clamp(Math.round(n), 1, 3))) return;
     this.rush(300, 2600 + 500 * n, 0.55, 0.24 + 0.05 * n, 0.7);
     this.tone('sawtooth', 110 + 20 * n, 330 + 60 * n, 0.42, 0.05);
     this.tone('triangle', 520, 1040 + 130 * n, 0.3, 0.06);
   }
 
   level(n: number): void {
+    if (this.fx('level' + clamp(Math.round(n), 1, 3))) return;
     this.tone('triangle', 700 * 1.25 ** n, 1400 * 1.25 ** n, 0.12, 0.07);
     this.rush(3000, 7000, 0.12, 0.1, 1.2);
   }
 
   hop(): void {
+    if (this.fx('hop', { rate: 0.96 + 0.08 * Math.random() })) return;
     this.tone('sine', 260, 520, 0.12, 0.10);
   }
 
   land(k: number): void {
+    if (this.fx('land', { vol: 0.35 + 0.75 * k, rate: 1.12 - 0.2 * k })) return;
     this.tone('sine', 150, 52, 0.16, 0.26 * k);
     this.rush(900, 200, 0.14, 0.18 * k, 0.6);
   }
 
   wall(k: number): void {
+    if (this.fx('wall', { vol: 0.35 + 0.75 * k, rate: 1.08 - 0.12 * k })) return;
     this.tone('square', 190, 60, 0.13, 0.08 * k);
     this.rush(1800, 300, 0.18, 0.4 * k, 0.6);
   }
 
   bump(): void {
+    if (this.fx('bump', { rate: 0.94 + 0.12 * Math.random() })) return;
     this.tone('sine', 230, 110, 0.10, 0.20);
     this.rush(1200, 500, 0.06, 0.16, 0.7);
   }
 
   jump(): void {
+    if (this.fx('jump')) return;
     this.rush(500, 1900, 0.4, 0.12, 0.8);
     this.tone('triangle', 392, 784, 0.25, 0.05);
   }
 
   trick(): void {
+    if (this.fx('trick')) return;
     [0, 5, 9, 12, 17].forEach((s, i) => this.tone('triangle', 659 * 2 ** (s / 12), 659 * 2 ** (s / 12), 0.12, 0.07, i * 0.045));
   }
 
   fire(): void {
+    if (this.fx('fire', { rate: 0.97 + 0.06 * Math.random() })) return;
     this.rush(900, 5200, 0.28, 0.24, 1.2);
     this.tone('sawtooth', 880, 220, 0.24, 0.05);
   }
 
   hit(honey: boolean): void {
+    if (this.fx(honey ? 'honey' : 'hit')) return;
     if (honey) {
       this.tone('sine', 300, 90, 0.26, 0.2);
       this.rush(500, 180, 0.3, 0.3, 1.4);
@@ -344,61 +418,100 @@ export class KartSound {
   }
 
   bubble(): void {
+    if (this.fx('bubble')) return;
     this.tone('sine', 340, 900, 0.16, 0.12);
     this.tone('sine', 520, 1300, 0.2, 0.08, 0.08);
   }
 
   burst(): void {
+    if (this.fx('burst')) return;
     this.tone('sine', 1300, 500, 0.12, 0.14);
     this.rush(5000, 1600, 0.12, 0.2, 1);
   }
 
   thunder(): void {
+    if (this.fx('thunder')) return;
     this.rush(2400, 90, 1.1, 0.55, 0.4, 0, 'lowpass');
     this.tone('sawtooth', 1200, 60, 0.18, 0.10);
   }
 
   magnet(): void {
+    if (this.fx('magnet')) return;
     this.tone('sine', 180, 360, 0.35, 0.12);
     this.tone('sine', 183, 366, 0.35, 0.12);
   }
 
   golden(): void {
+    if (this.fx('golden')) return;
     [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => this.tone('triangle', 523 * 2 ** (s / 12), 523 * 2 ** (s / 12), 0.35, 0.08, i * 0.06));
     this.rush(400, 6000, 0.7, 0.2, 0.7);
   }
 
   /** Online: another driver's horn, or the own one: two friendly notes. */
-  honk(loud = 1): void {
+  honk(loud = 1, car?: string): void {
+    if (this.fx(car ? this.motor.hornOf(car) : this.motor.horn, { vol: loud })) return;
     for (const d of [0, 0.19]) {
       this.tone('square', 392, 392, 0.14, 0.035 * loud, d);
       this.tone('square', 494, 494, 0.14, 0.03 * loud, d);
     }
   }
 
-  /** Somebody else's arrow is on its way: a beep that gets quicker. */
   /** The boomerang leaves the hand: it hums round and round. */
   boomer(): void {
+    if (this.fx('boomer')) return;
     for (let i = 0; i < 5; i++) this.tone('triangle', 520 + i * 40, 300 + i * 40, 0.09, 0.09 - i * 0.012, i * 0.11);
   }
 
   /** A balloon full of paint is thrown: a wobbly whistle. */
   lob(): void {
+    if (this.fx('paint')) return;
     this.tone('sine', 240, 620, 0.22, 0.11);
     this.tone('sine', 660, 380, 0.24, 0.08, 0.2);
   }
 
   whirl(): void {
+    if (this.fx('whirl')) return;
     this.tone('sawtooth', 160, 520, 0.5, 0.035);
     this.tone('sawtooth', 240, 760, 0.6, 0.03, 0.14);
   }
 
   /** A ball of snow starts to roll. */
   roll(): void {
+    if (this.fx('snowball')) return;
     for (let i = 0; i < 6; i++) this.tone('triangle', 130 - i * 9, 70, 0.11, 0.11, i * 0.09);
   }
 
+  /** Somebody else's arrow is on its way: a beep that gets quicker. */
   warn(k: number): void {
+    if (this.fx('warn', { vol: 0.5 + 0.6 * k, rate: 1 + 0.12 * k })) return;
     this.tone('square', 1480, 1480, 0.05, 0.03 + 0.03 * k);
+  }
+
+  /** Paint lands on the glass, or honey on the road. */
+  splat(): void {
+    if (!this.fx('splat')) this.sfx.splat();
+  }
+
+  /** One of the lamps before the start (3, 2, 1), and « Go! ». */
+  light(go: boolean): void {
+    if (!this.fx(go ? 'go' : 'light')) this.sfx.count(go);
+  }
+
+  /** Over the line, into the next lap; the last one is announced. */
+  lap(last: boolean): void {
+    if (last) {
+      this.sfx.music.duck();
+      this.sfx.music.once('race-last', 0.9);
+    } else if (!this.fx('lap')) this.sfx.count(true);
+  }
+
+  /** The stands jump up. */
+  cheer(): void {
+    this.fx('cheer', { vol: 1.2 });
+  }
+
+  /** Somebody is overtaken, or overtakes: the air between two cars. */
+  passing(side: number): void {
+    this.fx('passing', { vol: 0.6, pan: clamp(side, -0.8, 0.8), rate: 0.94 + 0.12 * Math.random() });
   }
 }
