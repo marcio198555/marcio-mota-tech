@@ -1,0 +1,18 @@
+seed 160 done
+!! seed 161 ja-JP (280, 653) app=False save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 109, 'nan': '', 'level': 1, 'wins': 0, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock|大人の方：3秒長押し', 'btn ip-lock on|大人の方：3秒長押し', 'good isle', 'touch 18,115', 'btn ip-lock|大人の方：3秒長押し', 'open nothing', 'open nothing', 'touch 164,86', 'drag']
+seed 161 done
+seed 162 done
+seed 163 done
+seed 164 done
+seed 165 done
+seed 166 done
+seed 167 done
+!! seed 168 zh-TW (740, 360) app=True save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 65, 'nan': '', 'level': 2, 'wins': 1, 'hints': 2, 'stars': 3, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['good isle', 'good isle', 'touch 315,223', 'pause', 'good isle', 'clock 24 h', 'pause', 'btn ip-lock|大人請按住3秒', 'touch 616,309']
+seed 168 done
+seed 169 done
+FOUND 2
+ - seed 161 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 109, 'nan': '', 'level': 1, 'wins': 0, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+ - seed 168 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 65, 'nan': '', 'level': 2, 'wins': 1, 'hints': 2, 'stars': 3, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+exit 1  seeds 160-170  05:41:55

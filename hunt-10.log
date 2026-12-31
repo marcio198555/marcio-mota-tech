@@ -1,0 +1,18 @@
+seed 100 done
+seed 101 done
+seed 102 done
+seed 103 done
+seed 104 done
+!! seed 105 en-US (280, 653) app=True save=0: no play button on the home page: ['mode-card pure on|PureFor puzzle lovers: s', 'mode-card family|FamilyThe meadow, the eg', 'mode-card v2d|2DFlat boards, as always', 'mode-card v3d on|3DShapes you turn with y', 'on|Easy', 'BUTTON|Medium', 'BUTTON|Hard', 'BUTTON|Expert', 'mode-go|OK']
+     after ['open nothing', 'back True', 'btn a-tune|Family · Easy', 'drag', 'drag', 'btn   past|7', 'back True', 'btn on|3D', 'btn a-tune|Family · Easy']
+seed 105 done
+seed 106 done
+!! seed 107 pt-PT (832, 384) app=False save=2: no play button on the home page: ['mode-card pure on|PuroPara quem adora puzz', 'mode-card family|FamíliaO prado, os ovos ', 'mode-card v2d on|2DTabuleiros planos, com', 'mode-card v3d|3DFormas que rodas com o', 'BUTTON|Fácil', 'BUTTON|Médio', 'BUTTON|Difícil', 'on|Perito', 'mode-go|OK']
+     after ['reload', 'good ', 'good ', 'btn on|2D', 'good ', 'btn a-tune|Família · Perito', 'good ', 'drag', 'btn mode-card pure|PuroPara quem adora puzz']
+seed 107 done
+seed 108 done
+seed 109 done
+FOUND 2
+ - seed 105 no play button on the home page: ['mode-card pure on|PureFor puzzle lovers: s', 'mode-card family|FamilyThe meadow, the eg', 'mode-card v2d|2DFlat boards, as always', 'mode-card v3d on|3DShapes you turn with y', 'on|Easy', 'BUTTON|Medium', 'BUTTON|Hard', 'BUTTON|Expert', 'mode-go|OK']
+ - seed 107 no play button on the home page: ['mode-card pure on|PuroPara quem adora puzz', 'mode-card family|FamíliaO prado, os ovos ', 'mode-card v2d on|2DTabuleiros planos, com', 'mode-card v3d|3DFormas que rodas com o', 'BUTTON|Fácil', 'BUTTON|Médio', 'BUTTON|Difícil', 'on|Perito', 'mode-go|OK']
+exit 1  seeds 100-110  05:26:00

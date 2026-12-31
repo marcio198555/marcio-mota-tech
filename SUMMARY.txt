@@ -1,0 +1,93 @@
+commit 7c14e98  run 52905431800
+exit 0  seeds 0-10  05:16:33
+exit 1  seeds 10-20  05:31:53
+exit 1  seeds 100-110  05:26:00
+exit 1  seeds 110-120  05:24:39
+exit 1  seeds 120-130  05:30:32
+exit 1  seeds 130-140  05:22:29
+exit 1  seeds 140-150  05:28:03
+exit 1  seeds 150-160  05:31:53
+exit 1  seeds 160-170  05:41:55
+exit 1  seeds 170-180  05:27:29
+exit 1  seeds 20-30  05:32:34
+exit 0  seeds 30-40  05:24:00
+exit 1  seeds 40-50  05:23:13
+exit 0  seeds 50-60  05:31:48
+exit 1  seeds 60-70  05:40:56
+exit 1  seeds 70-80  05:32:18
+exit 0  seeds 80-90  05:30:54
+exit 1  seeds 90-100  05:34:02
+!! seed 10 uk-UA (1280, 800) app=True save=3: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 214, 'nan': '', 'level': 24, 'wins': 23, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['link R3-1', 'btn ip-lock|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'back True', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'good isle', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу']
+--
+!! seed 14 en-US (740, 360) app=False save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 134, 'nan': '', 'level': 2, 'wins': 1, 'hints': 2, 'stars': 3, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn a-play|PlayLevel 1', 'btn box-bulb|Hint', 'good box?', 'back True', 'btn a-tune|Family · Medium', 'back True', 'good ', 'btn a-little|Little ones', 'reload']
+--
+!! seed 105 en-US (280, 653) app=True save=0: no play button on the home page: ['mode-card pure on|PureFor puzzle lovers: s', 'mode-card family|FamilyThe meadow, the eg', 'mode-card v2d|2DFlat boards, as always', 'mode-card v3d on|3DShapes you turn with y', 'on|Easy', 'BUTTON|Medium', 'BUTTON|Hard', 'BUTTON|Expert', 'mode-go|OK']
+     after ['open nothing', 'back True', 'btn a-tune|Family · Easy', 'drag', 'drag', 'btn   past|7', 'back True', 'btn on|3D', 'btn a-tune|Family · Easy']
+--
+!! seed 107 pt-PT (832, 384) app=False save=2: no play button on the home page: ['mode-card pure on|PuroPara quem adora puzz', 'mode-card family|FamíliaO prado, os ovos ', 'mode-card v2d on|2DTabuleiros planos, com', 'mode-card v3d|3DFormas que rodas com o', 'BUTTON|Fácil', 'BUTTON|Médio', 'BUTTON|Difícil', 'on|Perito', 'mode-go|OK']
+     after ['reload', 'good ', 'good ', 'btn on|2D', 'good ', 'btn a-tune|Família · Perito', 'good ', 'drag', 'btn mode-card pure|PuroPara quem adora puzz']
+--
+!! seed 114 uk-UA (412, 915) app=True save=2: does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 184, 'nan': '', 'level': 60, 'wins': 59, 'hints': 3, 'stars': 119, 'coins': 300, 'all': 300, 'cars': 3, 'kart': 'race', 'isle': ''}
+     after ['turn', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'good race race t=1.19 place=1 lap=1 v=10.2 u=-1.99 item=null gold', 'btn pause|Пауза', 'good race race t=4.36 place=1 lap=1 v=12.0 u=-2.32 item=null gold', 'btn restart|Почати спочатку', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'touch 122,349']
+--
+!! seed 115 vi-VN (412, 915) app=True save=3: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 214, 'nan': '', 'level': 24, 'wins': 23, 'hints': 0, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['back True', 'open kart', 'open isle', 'btn photo|Chụp ảnh', 'btn photo|Chụp ảnh', 'back True', 'good isle', 'open little', 'btn ip-lock|Người lớn: giữ 3 giây']
+--
+!! seed 119 de-DE (653, 280) app=False save=0: does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 155, 'nan': '', 'level': 1, 'wins': 0, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': 'race', 'isle': ''}
+     after ['drag', 'pause', 'pause', 'btn b-pause|Pause', 'open kart', 'btn trial|Gegen die Uhr', 'touch 566,190', 'touch 262,98', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold']
+--
+!! seed 128 vi-VN (412, 915) app=False save=2: no play button on the home page: ['mode-card pure on|Tinh giảnDành cho người ', 'mode-card family|Gia đìnhĐồng cỏ, những q', 'mode-card v2d|2DBàn phẳng, như mọi khi', 'mode-card v3d on|3DNhững khối hình bạn xo', 'on|Dễ', 'BUTTON|Vừa', 'BUTTON|Khó', 'BUTTON|Cao thủ', 'mode-go|OK']
+     after ['good flat', 'drag', 'touch 175,631', 'back True', 'btn a-tune|Gia đình · Cao thủ', 'twice', 'btn mode-card v3d on|3DNhững khối hình bạn xo', 'pause', 'btn BUTTON|Dễ']
+--
+!! seed 137 hi-IN (1280, 800) app=False save=4: does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 172, 'nan': '', 'level': 399, 'wins': 398, 'hints': 2, 'stars': 1194, 'coins': 0, 'all': 0, 'cars': 3, 'kart': 'race', 'isle': ''}
+     after ['btn kt-course|2पवनचक्की घाटी', 'good garage', 'touch 40,488', 'good garage', 'good garage', 'good race race t=-4.20 place=6 lap=0 v=0.0 u=1.35 item=null gold=', 'good race race t=-4.20 place=6 lap=0 v=0.0 u=1.35 item=null gold=', 'drag', 'clock 24 h']
+--
+!! seed 141 vi-VN (360, 740) app=True save=1: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 195, 'nan': '', 'level': 9, 'wins': 8, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock on|Người lớn: giữ 3 giây', 'clock -24 h', 'back True', 'btn ip-lock on|Người lớn: giữ 3 giây', 'btn ip-lock on|Người lớn: giữ 3 giây', 'good isle', 'good isle', 'good isle', 'good isle']
+--
+!! seed 147 ar (653, 280) app=True save=0: does not come home by itself: {'scr': 'fans', 'over': [], 'many': [], 'modal': False, 'lock': False, 'choose': True, 'words': 569, 'nan': '', 'level': 1, 'wins': 0, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': ''}
+     after ['btn a-pictures|الصور', 'btn al-next|?صورة بانتظارككشف الصورة', 'back True', 'drag', 'touch 364,185', 'btn box-back|رجوع', 'btn a-tune|عائلي · متوسط', 'open tower', 'btn BUTTON|صعب']
+--
+!! seed 150 hi-IN (800, 1280) app=True save=3: no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'BUTTON|आसान', 'BUTTON|मध्यम', 'on|कठिन', 'BUTTON|एक्सपर्ट', 'mode-go|ठीक है']
+     after ['touch 173,237', 'good ', 'drag', 'btn ibtn|वापस', 'pause', 'turn', 'drag', 'good ', 'btn a-tune|सादा · कठिन']
+--
+!! seed 158 de-DE (320, 568) app=False save=4: no play button on the home page: ['mode-card pure on|PurFür Rätselfans: Stein', 'mode-card family|FamilieDie Wiese, die Ei', 'mode-card v2d|2DFlache Felder, wie imm', 'mode-card v3d on|3DFormen, die du mit dem', 'BUTTON|Leicht', 'BUTTON|Mittel', 'BUTTON|Schwer', 'on|Experte', 'mode-go|OK']
+     after ['good ', 'btn ibtn|Zurück', 'btn a-tune|Pur · Mittel', 'touch 505,75', 'btn mode-card family|FamilieDie Wiese, die Ei', 'turn', 'btn BUTTON|Experte', 'clock 24 h', 'btn mode-card v3d on|3DFormen, die du mit dem']
+--
+!! seed 161 ja-JP (280, 653) app=False save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 109, 'nan': '', 'level': 1, 'wins': 0, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock|大人の方：3秒長押し', 'btn ip-lock on|大人の方：3秒長押し', 'good isle', 'touch 18,115', 'btn ip-lock|大人の方：3秒長押し', 'open nothing', 'open nothing', 'touch 164,86', 'drag']
+--
+!! seed 168 zh-TW (740, 360) app=True save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 65, 'nan': '', 'level': 2, 'wins': 1, 'hints': 2, 'stars': 3, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['good isle', 'good isle', 'touch 315,223', 'pause', 'good isle', 'clock 24 h', 'pause', 'btn ip-lock|大人請按住3秒', 'touch 616,309']
+--
+!! seed 170 en-US (915, 412) app=False save=2: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 208, 'nan': '', 'level': 60, 'wins': 59, 'hints': 3, 'stars': 119, 'coins': 300, 'all': 300, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['back True', 'btn ip-lock on|Grown-ups: hold for 3 se', 'good isle', 'btn ip-lock on|Grown-ups: hold for 3 se', 'pause', 'drag', 'good isle', 'btn ip-lock|Grown-ups: hold for 3 se', 'pause']
+--
+!! seed 176 hi-IN (384, 832) app=False save=1: no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'on|आसान', 'BUTTON|मध्यम', 'BUTTON|कठिन', 'BUTTON|एक्सपर्ट', 'mode-go|ठीक है']
+     after ['touch 148,327', 'btn on|मध्यम', 'btn mode-card family on|परिवारघास का मैदान, अंडे', 'good ', 'touch 142,346', 'btn mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'btn BUTTON|एक्सपर्ट', 'touch 69,379', 'btn BUTTON|आसान']
+--
+!! seed 22 th-TH (384, 832) app=True save=1: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 202, 'nan': '', 'level': 9, 'wins': 8, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['pause', 'good isle', 'good isle', 'btn ip-lock on|ผู้ใหญ่: กดค้าง 3 วิ', 'twice', 'turn', 'good isle', 'btn ip-lock on|ผู้ใหญ่: กดค้าง 3 วิ', 'btn ip-lock|ผู้ใหญ่: กดค้าง 3 วิ']
+--
+!! seed 42 pt-PT (740, 360) app=True save=0: twice on the page: ['.kt-stop']
+     after ['pause', 'btn trial|Contra o relógio', 'btn kt-course|2Vale dos Moinhos', 'drag', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'pause', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'btn leave|Sair da corrida', 'back True']
+--
+!! seed 62 uk-UA (280, 653) app=False save=6: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 185, 'nan': '', 'level': 80, 'wins': 79, 'hints': 2, 'stars': 0, 'coins': 900, 'all': 900, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'drag', 'back True', 'good isle', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'touch 237,223', 'back True']
+--
+!! seed 69 ar (740, 360) app=True save=6: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 184, 'nan': '', 'level': 80, 'wins': 79, 'hints': 2, 'stars': 0, 'coins': 220, 'all': 900, 'cars': 5, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock on|للكبار: ضغط 3 ثوانٍ', 'drag', 'drag', 'good isle', 'good isle', 'back True', 'good isle', 'turn', 'btn ip-lock on|للكبار: ضغط 3 ثوانٍ']
+--
+!! seed 71 ru-RU (360, 740) app=False save=1: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 212, 'nan': '', 'level': 9, 'wins': 8, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['twice', 'good isle', 'good isle', 'good isle', 'btn ip-lock on|Взрослые: держите 3 секу', 'good isle', 'drag', 'btn ip-lock|Взрослые: держите 3 секу', 'touch 263,655']
+--
+!! seed 72 hi-IN (412, 915) app=True save=2: no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'BUTTON|आसान', 'BUTTON|मध्यम', 'BUTTON|कठिन', 'on|एक्सपर्ट', 'mode-go|ठीक है']
+     after ['btn on|मध्यम', 'twice', 'btn play|खेलें', 'good flat', 'open free', 'pause', 'btn BUTTON|कठिन', 'reload', 'btn a-tune|परिवार · एक्सपर्ट']
+--
+!! seed 75 uk-UA (568, 320) app=True save=5: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 176, 'nan': '', 'level': 130, 'wins': 129, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn BUTTON|3D', 'touch 308,176', 'touch 177,128', 'btn a-pictures|Картинки', 'good ', 'open little', 'btn ip-lock|Дорослі: тримайте 3 секу', 'turn', 'turn']
+--
+!! seed 91 fr-CH (653, 280) app=True save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 150, 'nan': '', 'level': 1, 'wins': 0, 'hints': 0, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['good isle', 'good isle', 'open free', 'touch 208,239', 'drag', 'drag', 'back True', 'open little', 'btn ip-lock|Les grands\xa0: garde le do']

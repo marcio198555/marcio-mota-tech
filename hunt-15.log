@@ -1,0 +1,18 @@
+!! seed 150 hi-IN (800, 1280) app=True save=3: no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'BUTTON|आसान', 'BUTTON|मध्यम', 'on|कठिन', 'BUTTON|एक्सपर्ट', 'mode-go|ठीक है']
+     after ['touch 173,237', 'good ', 'drag', 'btn ibtn|वापस', 'pause', 'turn', 'drag', 'good ', 'btn a-tune|सादा · कठिन']
+seed 150 done
+seed 151 done
+seed 152 done
+seed 153 done
+seed 154 done
+seed 155 done
+seed 156 done
+seed 157 done
+!! seed 158 de-DE (320, 568) app=False save=4: no play button on the home page: ['mode-card pure on|PurFür Rätselfans: Stein', 'mode-card family|FamilieDie Wiese, die Ei', 'mode-card v2d|2DFlache Felder, wie imm', 'mode-card v3d on|3DFormen, die du mit dem', 'BUTTON|Leicht', 'BUTTON|Mittel', 'BUTTON|Schwer', 'on|Experte', 'mode-go|OK']
+     after ['good ', 'btn ibtn|Zurück', 'btn a-tune|Pur · Mittel', 'touch 505,75', 'btn mode-card family|FamilieDie Wiese, die Ei', 'turn', 'btn BUTTON|Experte', 'clock 24 h', 'btn mode-card v3d on|3DFormen, die du mit dem']
+seed 158 done
+seed 159 done
+FOUND 2
+ - seed 150 no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'BUTTON|आसान', 'BUTTON|मध्यम', 'on|कठिन', 'BUTTON|एक्सपर्ट', 'mode-go|ठीक है']
+ - seed 158 no play button on the home page: ['mode-card pure on|PurFür Rätselfans: Stein', 'mode-card family|FamilieDie Wiese, die Ei', 'mode-card v2d|2DFlache Felder, wie imm', 'mode-card v3d on|3DFormen, die du mit dem', 'BUTTON|Leicht', 'BUTTON|Mittel', 'BUTTON|Schwer', 'on|Experte', 'mode-go|OK']
+exit 1  seeds 150-160  05:31:53

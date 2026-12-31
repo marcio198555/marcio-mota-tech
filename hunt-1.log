@@ -1,0 +1,18 @@
+!! seed 10 uk-UA (1280, 800) app=True save=3: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 214, 'nan': '', 'level': 24, 'wins': 23, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['link R3-1', 'btn ip-lock|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'back True', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'good isle', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу']
+seed 10 done
+seed 11 done
+seed 12 done
+seed 13 done
+!! seed 14 en-US (740, 360) app=False save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 134, 'nan': '', 'level': 2, 'wins': 1, 'hints': 2, 'stars': 3, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn a-play|PlayLevel 1', 'btn box-bulb|Hint', 'good box?', 'back True', 'btn a-tune|Family · Medium', 'back True', 'good ', 'btn a-little|Little ones', 'reload']
+seed 14 done
+seed 15 done
+seed 16 done
+seed 17 done
+seed 18 done
+seed 19 done
+FOUND 2
+ - seed 10 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 214, 'nan': '', 'level': 24, 'wins': 23, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+ - seed 14 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 134, 'nan': '', 'level': 2, 'wins': 1, 'hints': 2, 'stars': 3, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+exit 1  seeds 10-20  05:31:53

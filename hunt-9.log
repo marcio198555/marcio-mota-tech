@@ -1,0 +1,15 @@
+seed 90 done
+!! seed 91 fr-CH (653, 280) app=True save=0: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 150, 'nan': '', 'level': 1, 'wins': 0, 'hints': 0, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['good isle', 'good isle', 'open free', 'touch 208,239', 'drag', 'drag', 'back True', 'open little', 'btn ip-lock|Les grands\xa0: garde le do']
+seed 91 done
+seed 92 done
+seed 93 done
+seed 94 done
+seed 95 done
+seed 96 done
+seed 97 done
+seed 98 done
+seed 99 done
+FOUND 1
+ - seed 91 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 150, 'nan': '', 'level': 1, 'wins': 0, 'hints': 0, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+exit 1  seeds 90-100  05:34:02

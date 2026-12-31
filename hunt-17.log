@@ -1,0 +1,18 @@
+!! seed 170 en-US (915, 412) app=False save=2: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 208, 'nan': '', 'level': 60, 'wins': 59, 'hints': 3, 'stars': 119, 'coins': 300, 'all': 300, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['back True', 'btn ip-lock on|Grown-ups: hold for 3 se', 'good isle', 'btn ip-lock on|Grown-ups: hold for 3 se', 'pause', 'drag', 'good isle', 'btn ip-lock|Grown-ups: hold for 3 se', 'pause']
+seed 170 done
+seed 171 done
+seed 172 done
+seed 173 done
+seed 174 done
+seed 175 done
+!! seed 176 hi-IN (384, 832) app=False save=1: no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'on|आसान', 'BUTTON|मध्यम', 'BUTTON|कठिन', 'BUTTON|एक्सपर्ट', 'mode-go|ठीक है']
+     after ['touch 148,327', 'btn on|मध्यम', 'btn mode-card family on|परिवारघास का मैदान, अंडे', 'good ', 'touch 142,346', 'btn mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'btn BUTTON|एक्सपर्ट', 'touch 69,379', 'btn BUTTON|आसान']
+seed 176 done
+seed 177 done
+seed 178 done
+seed 179 done
+FOUND 2
+ - seed 170 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 208, 'nan': '', 'level': 60, 'wins': 59, 'hints': 3, 'stars': 119, 'coins': 300, 'all': 300, 'cars': 3, 'kart': '', 'isle': 'game'}
+ - seed 176 no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'on|आसान', 'BUTTON|मध्यम', 'BUTTON|कठिन', 'BUTTON|एक्सपर्ट', 'mode-go|ठीक है']
+exit 1  seeds 170-180  05:27:29

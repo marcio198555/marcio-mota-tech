@@ -1,0 +1,21 @@
+seed 70 done
+!! seed 71 ru-RU (360, 740) app=False save=1: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 212, 'nan': '', 'level': 9, 'wins': 8, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['twice', 'good isle', 'good isle', 'good isle', 'btn ip-lock on|Взрослые: держите 3 секу', 'good isle', 'drag', 'btn ip-lock|Взрослые: держите 3 секу', 'touch 263,655']
+seed 71 done
+!! seed 72 hi-IN (412, 915) app=True save=2: no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'BUTTON|आसान', 'BUTTON|मध्यम', 'BUTTON|कठिन', 'on|एक्सपर्ट', 'mode-go|ठीक है']
+     after ['btn on|मध्यम', 'twice', 'btn play|खेलें', 'good flat', 'open free', 'pause', 'btn BUTTON|कठिन', 'reload', 'btn a-tune|परिवार · एक्सपर्ट']
+seed 72 done
+seed 73 done
+seed 74 done
+!! seed 75 uk-UA (568, 320) app=True save=5: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 176, 'nan': '', 'level': 130, 'wins': 129, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn BUTTON|3D', 'touch 308,176', 'touch 177,128', 'btn a-pictures|Картинки', 'good ', 'open little', 'btn ip-lock|Дорослі: тримайте 3 секу', 'turn', 'turn']
+seed 75 done
+seed 76 done
+seed 77 done
+seed 78 done
+seed 79 done
+FOUND 3
+ - seed 71 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 212, 'nan': '', 'level': 9, 'wins': 8, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+ - seed 72 no play button on the home page: ['mode-card pure on|सादापहेली प्रेमियों के ल', 'mode-card family|परिवारघास का मैदान, अंडे', 'mode-card v2d on|2Dहमेशा की तरह सपाट बोर्', 'mode-card v3d|3Dआकृतियाँ जिन्हें आप उँ', 'BUTTON|आसान', 'BUTTON|मध्यम', 'BUTTON|कठिन', 'on|एक्सपर्ट', 'mode-go|ठीक है']
+ - seed 75 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 176, 'nan': '', 'level': 130, 'wins': 129, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+exit 1  seeds 70-80  05:32:18

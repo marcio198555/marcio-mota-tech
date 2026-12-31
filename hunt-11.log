@@ -1,0 +1,21 @@
+seed 110 done
+seed 111 done
+seed 112 done
+seed 113 done
+!! seed 114 uk-UA (412, 915) app=True save=2: does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 184, 'nan': '', 'level': 60, 'wins': 59, 'hints': 3, 'stars': 119, 'coins': 300, 'all': 300, 'cars': 3, 'kart': 'race', 'isle': ''}
+     after ['turn', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'good race race t=1.19 place=1 lap=1 v=10.2 u=-1.99 item=null gold', 'btn pause|Пауза', 'good race race t=4.36 place=1 lap=1 v=12.0 u=-2.32 item=null gold', 'btn restart|Почати спочатку', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'touch 122,349']
+seed 114 done
+!! seed 115 vi-VN (412, 915) app=True save=3: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 214, 'nan': '', 'level': 24, 'wins': 23, 'hints': 0, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['back True', 'open kart', 'open isle', 'btn photo|Chụp ảnh', 'btn photo|Chụp ảnh', 'back True', 'good isle', 'open little', 'btn ip-lock|Người lớn: giữ 3 giây']
+seed 115 done
+seed 116 done
+seed 117 done
+seed 118 done
+!! seed 119 de-DE (653, 280) app=False save=0: does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 155, 'nan': '', 'level': 1, 'wins': 0, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': 'race', 'isle': ''}
+     after ['drag', 'pause', 'pause', 'btn b-pause|Pause', 'open kart', 'btn trial|Gegen die Uhr', 'touch 566,190', 'touch 262,98', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold']
+seed 119 done
+FOUND 3
+ - seed 114 does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 184, 'nan': '', 'level': 60, 'wins': 59, 'hints': 3, 'stars': 119, 'coins': 300, 'all': 300, 'cars': 3, 'kart': 'race', 'isle': ''}
+ - seed 115 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 214, 'nan': '', 'level': 24, 'wins': 23, 'hints': 0, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+ - seed 119 does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 155, 'nan': '', 'level': 1, 'wins': 0, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': 'race', 'isle': ''}
+exit 1  seeds 110-120  05:24:39

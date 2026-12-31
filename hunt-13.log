@@ -1,0 +1,15 @@
+seed 130 done
+seed 131 done
+seed 132 done
+seed 133 done
+seed 134 done
+seed 135 done
+seed 136 done
+!! seed 137 hi-IN (1280, 800) app=False save=4: does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 172, 'nan': '', 'level': 399, 'wins': 398, 'hints': 2, 'stars': 1194, 'coins': 0, 'all': 0, 'cars': 3, 'kart': 'race', 'isle': ''}
+     after ['btn kt-course|2पवनचक्की घाटी', 'good garage', 'touch 40,488', 'good garage', 'good garage', 'good race race t=-4.20 place=6 lap=0 v=0.0 u=1.35 item=null gold=', 'good race race t=-4.20 place=6 lap=0 v=0.0 u=1.35 item=null gold=', 'drag', 'clock 24 h']
+seed 137 done
+seed 138 done
+seed 139 done
+FOUND 1
+ - seed 137 does not come home by itself: {'scr': 'home', 'over': ['.kt-page'], 'many': [], 'modal': False, 'lock': False, 'choose': False, 'words': 172, 'nan': '', 'level': 399, 'wins': 398, 'hints': 2, 'stars': 1194, 'coins': 0, 'all': 0, 'cars': 3, 'kart': 'race', 'isle': ''}
+exit 1  seeds 130-140  05:22:29

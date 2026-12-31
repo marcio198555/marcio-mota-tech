@@ -1,0 +1,18 @@
+seed 60 done
+seed 61 done
+!! seed 62 uk-UA (280, 653) app=False save=6: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 185, 'nan': '', 'level': 80, 'wins': 79, 'hints': 2, 'stars': 0, 'coins': 900, 'all': 900, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'drag', 'back True', 'good isle', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'btn ip-lock on|Дорослі: тримайте 3 секу', 'touch 237,223', 'back True']
+seed 62 done
+seed 63 done
+seed 64 done
+seed 65 done
+seed 66 done
+seed 67 done
+seed 68 done
+!! seed 69 ar (740, 360) app=True save=6: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 184, 'nan': '', 'level': 80, 'wins': 79, 'hints': 2, 'stars': 0, 'coins': 220, 'all': 900, 'cars': 5, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock on|للكبار: ضغط 3 ثوانٍ', 'drag', 'drag', 'good isle', 'good isle', 'back True', 'good isle', 'turn', 'btn ip-lock on|للكبار: ضغط 3 ثوانٍ']
+seed 69 done
+FOUND 2
+ - seed 62 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 185, 'nan': '', 'level': 80, 'wins': 79, 'hints': 2, 'stars': 0, 'coins': 900, 'all': 900, 'cars': 3, 'kart': '', 'isle': 'game'}
+ - seed 69 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 184, 'nan': '', 'level': 80, 'wins': 79, 'hints': 2, 'stars': 0, 'coins': 220, 'all': 900, 'cars': 5, 'kart': '', 'isle': 'game'}
+exit 1  seeds 60-70  05:40:56

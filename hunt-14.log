@@ -1,0 +1,18 @@
+seed 140 done
+!! seed 141 vi-VN (360, 740) app=True save=1: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 195, 'nan': '', 'level': 9, 'wins': 8, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['btn ip-lock on|Người lớn: giữ 3 giây', 'clock -24 h', 'back True', 'btn ip-lock on|Người lớn: giữ 3 giây', 'btn ip-lock on|Người lớn: giữ 3 giây', 'good isle', 'good isle', 'good isle', 'good isle']
+seed 141 done
+seed 142 done
+seed 143 done
+seed 144 done
+seed 145 done
+seed 146 done
+!! seed 147 ar (653, 280) app=True save=0: does not come home by itself: {'scr': 'fans', 'over': [], 'many': [], 'modal': False, 'lock': False, 'choose': True, 'words': 569, 'nan': '', 'level': 1, 'wins': 0, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': ''}
+     after ['btn a-pictures|الصور', 'btn al-next|?صورة بانتظارككشف الصورة', 'back True', 'drag', 'touch 364,185', 'btn box-back|رجوع', 'btn a-tune|عائلي · متوسط', 'open tower', 'btn BUTTON|صعب']
+seed 147 done
+seed 148 done
+seed 149 done
+FOUND 2
+ - seed 141 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 195, 'nan': '', 'level': 9, 'wins': 8, 'hints': 1, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+ - seed 147 does not come home by itself: {'scr': 'fans', 'over': [], 'many': [], 'modal': False, 'lock': False, 'choose': True, 'words': 569, 'nan': '', 'level': 1, 'wins': 0, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': ''}
+exit 1  seeds 140-150  05:28:03

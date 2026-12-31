@@ -1,0 +1,15 @@
+seed 20 done
+seed 21 done
+!! seed 22 th-TH (384, 832) app=True save=1: does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 202, 'nan': '', 'level': 9, 'wins': 8, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+     after ['pause', 'good isle', 'good isle', 'btn ip-lock on|ผู้ใหญ่: กดค้าง 3 วิ', 'twice', 'turn', 'good isle', 'btn ip-lock on|ผู้ใหญ่: กดค้าง 3 วิ', 'btn ip-lock|ผู้ใหญ่: กดค้าง 3 วิ']
+seed 22 done
+seed 23 done
+seed 24 done
+seed 25 done
+seed 26 done
+seed 27 done
+seed 28 done
+seed 29 done
+FOUND 1
+ - seed 22 does not come home by itself: {'scr': 'home', 'over': ['.is-page'], 'many': [], 'modal': False, 'lock': True, 'choose': False, 'words': 202, 'nan': '', 'level': 9, 'wins': 8, 'hints': 2, 'stars': 0, 'coins': 0, 'all': 0, 'cars': 3, 'kart': '', 'isle': 'game'}
+exit 1  seeds 20-30  05:32:34

@@ -1,0 +1,15 @@
+seed 40 done
+seed 41 done
+!! seed 42 pt-PT (740, 360) app=True save=0: twice on the page: ['.kt-stop']
+     after ['pause', 'btn trial|Contra o relógio', 'btn kt-course|2Vale dos Moinhos', 'drag', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'pause', 'good race race t=-4.20 place=1 lap=0 v=0.0 u=-1.35 item=null gold', 'btn leave|Sair da corrida', 'back True']
+seed 42 done
+seed 43 done
+seed 44 done
+seed 45 done
+seed 46 done
+seed 47 done
+seed 48 done
+seed 49 done
+FOUND 1
+ - seed 42 twice on the page: ['.kt-stop']
+exit 1  seeds 40-50  05:23:13

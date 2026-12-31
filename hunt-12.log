@@ -1,0 +1,15 @@
+seed 120 done
+seed 121 done
+seed 122 done
+seed 123 done
+seed 124 done
+seed 125 done
+seed 126 done
+seed 127 done
+!! seed 128 vi-VN (412, 915) app=False save=2: no play button on the home page: ['mode-card pure on|Tinh giảnDành cho người ', 'mode-card family|Gia đìnhĐồng cỏ, những q', 'mode-card v2d|2DBàn phẳng, như mọi khi', 'mode-card v3d on|3DNhững khối hình bạn xo', 'on|Dễ', 'BUTTON|Vừa', 'BUTTON|Khó', 'BUTTON|Cao thủ', 'mode-go|OK']
+     after ['good flat', 'drag', 'touch 175,631', 'back True', 'btn a-tune|Gia đình · Cao thủ', 'twice', 'btn mode-card v3d on|3DNhững khối hình bạn xo', 'pause', 'btn BUTTON|Dễ']
+seed 128 done
+seed 129 done
+FOUND 1
+ - seed 128 no play button on the home page: ['mode-card pure on|Tinh giảnDành cho người ', 'mode-card family|Gia đìnhĐồng cỏ, những q', 'mode-card v2d|2DBàn phẳng, như mọi khi', 'mode-card v3d on|3DNhững khối hình bạn xo', 'on|Dễ', 'BUTTON|Vừa', 'BUTTON|Khó', 'BUTTON|Cao thủ', 'mode-go|OK']
+exit 1  seeds 120-130  05:30:32
