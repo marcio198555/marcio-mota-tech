@@ -326,3 +326,120 @@ VCSL: https://github.com/sgossner/VCSL    VSCO-2-CE: https://github.com/sgossner
 Synthesised in code (synth.py, engine.py), no recording: steel-pan-like lead, solo fiddle, brass, the synth bass, plucked arpeggio,
 pads and lead of race-city, electronic kick, small snare, gated snare, electronic hi-hats, sleigh bells, finger snaps, rising swells,
 the sine under the upright bass, the low body of the cajon kick, the room reverb.
+
+The second cup of the races:
+Recordings used by the four loops of the second cup (render.py), all CC0 1.0 (public domain):
+VCSL: Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr1.wav
+VCSL: Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr2.wav
+VCSL: Idiophones/Struck Idiophones/Claps/Clap_rr1.wav
+VCSL: Idiophones/Struck Idiophones/Claps/Clap_rr2.wav
+VCSL: Idiophones/Struck Idiophones/Claps/Clap_rr3.wav
+VCSL: Idiophones/Struck Idiophones/Claps/Clap_rr4.wav
+VCSL: Idiophones/Struck Idiophones/Claps/Clap_rr5.wav
+VCSL: Idiophones/Struck Idiophones/Claps/Clap_rr6.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C5_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C6_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G4_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G5_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C5_02.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G4_01.wav
+VCSL: Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G5_01.wav
+VCSL: Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v1_rr1_Mid.wav
+VCSL: Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v1_rr2_Mid.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_med_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_loud_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B4_med_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_med_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_loud_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C6_med_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_med_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_loud_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F5_med_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_loud_01.wav
+VCSL: Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_G4_med_01.wav
+VCSL: Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_asc1.wav
+VCSL: Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_fastAsc1.wav
+VCSL: Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav
+VCSL: Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr2.wav
+VCSL: Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav
+VCSL: Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav
+VCSL: Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_1.5s.wav
+VCSL: Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_2s.wav
+VCSL: Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v1_rr1_Mid.wav
+VCSL: Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v2_rr1_Mid.wav
+VCSL: Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav
+VCSL: Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav
+VCSL: Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav
+VCSL: Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v2_rr1_Sum.wav
+VCSL: Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v2_rr2_Sum.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v1_rr1_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v1_rr2_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr2_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v1_rr1_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v1_rr2_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr2_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr1_Sum.wav
+VCSL: Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr2_Sum.wav
+VCSL: Membranophones/Struck Membranophones/Conga/Tumba_HitN_v1_rr1_Sum.wav
+VCSL: Membranophones/Struck Membranophones/Conga/Tumba_HitN_v1_rr2_Sum.wav
+VCSL: Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v3_rr1_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v3_rr2_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_stick_v1_rr1_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_stick_v1_rr2_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_taps_v4_rr1_Mid.wav
+VCSL: Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_taps_v4_rr2_Mid.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_A2_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_A2_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_C3_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_C3_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_E3_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_E3_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_F2_v1_RR1.wav
+VSCO-2-CE: Strings/Cello Section/pizzT/pizzT_F2_v1_RR2.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_C3_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_D2_v1_1.wav
+VSCO-2-CE: Strings/Cello Section/susvib/susvib_F2_v1_1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr2.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C#2_v1_rr1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C#2_v1_rr2.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr2.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr2.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E2_v1_rr1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E2_v1_rr2.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr2.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G#1_v1_rr1.wav
+VSCO-2-CE: Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G#1_v1_rr2.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav
+VSCO-2-CE: Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_B4_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav
+VSCO-2-CE: Strings/Violin Section/susVib/VlnEns_susVib_G4_v1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_A5_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_2.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_E5_v1_1.wav
+VSCO-2-CE: Woodwinds/Flute/susvib/LDFlute_susvib_E5_v1_2.wav
+
+VCSL: https://github.com/sgossner/VCSL    VSCO-2-CE: https://github.com/sgossner/VSCO-2-CE
+
+Synthesised in code (synth.py, engine.py), no recording: the steel-string guitar (lead and strumming), the whistle, the toy piano,
+the kalimba, the round synth bass, and for race-space the synth bass, arpeggio, pads, lead, brass, electronic kick, snares and hi-hats;
+rising swells, the sine under the upright bass, the low body of the cajon kick, the room reverb.

@@ -18,7 +18,7 @@ export const CUPS: readonly Cup[] = [
 /** A cup opens when the one before it has been driven to its end, in any class and on any place. */
 export function cupOpen(s: KartSave, id: string): boolean {
   const i = CUPS.findIndex((c) => c.id === id);
-  return i <= 0 || [0, 1, 2].some((n) => s.cups[`${CUPS[i - 1].id}.${n}`] > 0);
+  return i <= 0 || s.seen.includes('cups') || [0, 1, 2].some((n) => s.cups[`${CUPS[i - 1].id}.${n}`] > 0);
 }
 
 /** What a car costs in golden arrows (0: open from the start), in the order of the garage. */

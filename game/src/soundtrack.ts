@@ -15,6 +15,10 @@ const LOOPS: Readonly<Record<string, number>> = {
   'race-mill': 66.666666667,
   'race-snow': 71.351360544,
   'race-city': 75,
+  'race-canyon': 64,
+  'race-sweet': 68.571428571,
+  'race-jungle': 72.727278912,
+  'race-space': 72,
   'race-garage': 68.571428571,
   'race-podium': 43.636371882,
 };
