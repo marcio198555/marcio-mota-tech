@@ -7,7 +7,7 @@ export GIT_INDEX_FILE=$(mktemp -u)
 trap 'rm -f "$GIT_INDEX_FILE"' EXIT
 git read-tree HEAD
 todo=$(for i in 0 1 2 3 4 5 6 7; do a=$((1000+i*25))
-  echo "h$i | python3 -u tools/fake.py tools/hunt5.py $a $((a+12)) 150 > \$OUT/h$i-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py $((a+13)) $((a+24)) 150 > \$OUT/h$i-b.txt 2>&1 ; wait"
+  echo "h$i | python3 -u tools/fake.py tools/hunt5.py $a $((a+13)) 150 > \$OUT/h$i-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py $((a+13)) $((a+25)) 150 > \$OUT/h$i-b.txt 2>&1 ; wait"
 done)
 git update-index --add --cacheinfo 100644,$(echo "$todo" | git hash-object -w --stdin),tools/work.todo
 c=$(git commit-tree "$(git write-tree)" -p HEAD -m "robots: 200 seeds")
