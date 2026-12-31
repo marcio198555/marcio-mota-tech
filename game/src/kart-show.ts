@@ -261,6 +261,9 @@ export class KartShow {
     }
   }
 
+  /** Online there are several people: which kart is the one of this phone (-1: the only one without a mind). */
+  self = -1;
+
   /** A race begins with these karts. */
   private take(race: Race, data: (toy: string) => Awaited<ReturnType<typeof loadFew>> | null): void {
     const old = new Map(this.bodies.map((b) => [b.kart.toy + b.kart.i, b.toy]));
@@ -268,7 +271,7 @@ export class KartShow {
     for (const b of this.bodies) if (b.toy) this.away(b.toy);
     this.layGhost();
     this.bodies = race.karts.map((kart) => this.body(kart, data(kart.toy)));
-    this.me = this.bodies.find((b) => !b.kart.mind) ?? this.bodies[0];
+    this.me = this.bodies[this.self] ?? this.bodies.find((b) => !b.kart.mind) ?? this.bodies[0];
     this.fx.clear();
     this.first = true;
     this.shotCars.clear();
