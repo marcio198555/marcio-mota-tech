@@ -122,7 +122,7 @@ def chest(open_=0.):
         if open_:
             ball((.72, .30, .42), S('gold'), (0, -.24, 0)); coins([(-.42, .02, .16, 28, 18), (.34, .04, .20, 58, -16), (.02, .10, .18, 72, 6), (-.18, .12, -.10, 24, -24), (.52, .0, -.04, 34, 34), (-.58, -.04, -.02, 40, 40), (.16, .14, -.16, 12, 10)])
             lamp((0, .28, .0), 14 * min(1, open_ / 40), '#FFC65A', .2)
-            star5(.36, .0, (0, .52), t=.3); ball((.13, .16, .13), S('jelly', '#FF4D68') if not SOBER else en('#F6EFDF'), (-.44, .20, .06), (20, 10, 20)); ball((.12, .14, .12), S('jelly', '#48B4FF') if not SOBER else en('#9FA8C2'), (.50, .20, .10), (10, 0, -20))
+            star5(.36, .0, (0, -.18 + .70 * min(1, max(0, (open_ - 5) / 50)) ** .8), t=.3); ball((.13, .16, .13), S('jelly', '#FF4D68') if not SOBER else en('#F6EFDF'), (-.44, .20, .06), (20, 10, 20)); ball((.12, .14, .12), S('jelly', '#48B4FF') if not SOBER else en('#9FA8C2'), (.50, .20, .10), (10, 0, -20))
 def p_chest(): chest()
 def p_open(): chest(74)
 def p_key():
@@ -285,8 +285,11 @@ VIEW = dict(worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stat
 def film(out, size, spp, n=14):
     """The chest opens: n pictures side by side (chest-film.webp): it jumps a little, the lid flies up, swings past its place and settles."""
     from PIL import Image
-    A = [0, 5, 16, 32, 50, 66, 77, 83, 84, 81, 77, 74.5, 73.5, 74][:n]; F = []
-    for i, a in enumerate(A): studio(size, spp=spp, span=2.86, look=(0, .20, 0), eye=(0, .95, 8.6)); chest(a); f = os.path.join(out, f'film-{i:02d}.png'); shoot(f); F.append(f); print('film', i, flush=True)
+    A = [0, 5, 16, 32, 50, 66, 77, 83, 84, 81, 77, 74.5, 73.5, 74][:n]; F = []; only = [int(x) for x in K['frames'].split(',')] if 'frames' in K else None   # frames=1,2 strip=FILE: only these pictures of a strip that exists
+    for i, a in enumerate(A):
+        if only and i not in only: continue
+        studio(size, spp=spp, span=2.86, look=(0, .20, 0), eye=(0, .95, 8.6)); chest(a); f = os.path.join(out, f'film-{i:02d}.png'); shoot(f); F.append(f); print('film', i, flush=True)
+    if only: Z = Image.open(K['strip']).convert('RGBA'); [Z.paste(Image.open(f).convert('RGBA').resize((320, 320), Image.LANCZOS), (i * 320, 0)) for i, f in zip(only, F)]; Z.save(os.path.join(out, 'chest-film.webp'), quality=86, alpha_quality=92, method=6); return
     Z = Image.new('RGBA', (320 * len(F), 320)); [Z.paste(Image.open(f).convert('RGBA').resize((320, 320), Image.LANCZOS), (i * 320, 0)) for i, f in enumerate(F)]; Z.save(os.path.join(out, 'chest-film.webp'), quality=86, alpha_quality=92, method=6); [os.remove(f) for f in F]
 if __name__ == '__main__':
     A = sys.argv[1:]; OUT = A[0]; K = dict(a.split('=') for a in A[1:] if '=' in a); names = [a for a in A[1:] if '=' not in a] or list(PROPS); SOBER = K.get('sober') == '1'
