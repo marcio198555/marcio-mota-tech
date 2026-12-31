@@ -15,7 +15,10 @@ if sys.argv[1] == 'put':
         n, k = a.split('='); f, (w, h), q = PUT[n]
         if n.startswith('car-'): Image.open(D / f'{n}-{k}.png').convert('RGBA').resize((w, h), Image.LANCZOS).save(AS / f, quality=q, alpha_quality=92, method=6); print(f, (AS / f).stat().st_size); continue
         i = Image.open(D / f'{n}-{k}.png').convert('RGB'); s = max(w / i.width, h / i.height); i = i.resize((round(i.width * s), round(i.height * s)), Image.LANCZOS); x, y = (i.width - w) // 2, (i.height - h) // 2
-        i.crop((x, y, x + w, y + h)).filter(ImageFilter.UnsharpMask(.7, 40, 1)).save(AS / f, quality=q, method=6); print(f, (AS / f).stat().st_size)
+        i = i.crop((x, y, x + w, y + h)).filter(ImageFilter.UnsharpMask(.7, 40, 1))
+        if n.startswith('load-'):                                                   # the name of the circuit is written over the lower third: the start line stands above it (the road below is its own mirror, under the dark of the card)
+            up = round(h * float(os.environ.get('LOAD_UP', .12))); j = Image.new('RGB', (w, h)); j.paste(i.crop((0, up, w, h)), (0, 0)); j.paste(i.crop((0, h - up, w, h)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur(3)), (0, h - up)); i = j
+        i.save(AS / f, quality=q, method=6); print(f, (AS / f).stat().st_size)
     sys.exit()
 from playwright.sync_api import sync_playwright
 OUT = pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True); K = dict(a.split('=', 1) for a in sys.argv[2:] if '=' in a); DIST = K.get('dist', str(R / 'game/dist'))
