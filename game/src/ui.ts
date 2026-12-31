@@ -330,9 +330,11 @@ export class UI {
     const sheet = home?.querySelector('.h5-sheet') as HTMLElement | null;
     if (!home || !stage || !sheet || !home.clientHeight) return;
     const steps = ['fit1', 'fit2', 'fit3', 'fit4'];
+    // 5.0: where the last thing ends without its movement: what still slides in must not count as « too low »
+    const end = (e: HTMLElement): number => Math.max(0, ...Array.from(e.children as HTMLCollectionOf<HTMLElement>, (c) => (getComputedStyle(c).position === 'absolute' ? 0 : c.offsetTop + c.offsetHeight)));
     home.classList.remove(...steps);
     for (const step of steps) {
-      if (stage.clientHeight >= 138 && home.scrollHeight <= home.clientHeight + 1 && sheet.scrollHeight <= sheet.clientHeight + 1) break;
+      if (stage.clientHeight >= 138 && end(home) <= home.clientHeight + 1 && end(sheet) <= sheet.clientHeight + 1) break;
       home.classList.add(step);
     }
     fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b, .h5-pic b');

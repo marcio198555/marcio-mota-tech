@@ -1,11 +1,11 @@
 """The pictures of the menus that are taken out of the game itself, so that they always show the game as it is:
-python3 menupics.py OUTDIR [parts=race,isle,raft,seek,little] [dist=…]   → OUTDIR/<name>-<n>.png (some to choose from) and OUTDIR/_<name>.jpg
+python3 menupics.py OUTDIR [parts=race,isle,raft,seek,little,egg,ball] [dist=…]   → OUTDIR/<name>-<n>.png (some to choose from) and OUTDIR/_<name>.jpg
 python3 menupics.py put OUTDIR race=2 isle=0 …                           → the chosen ones into game/assets (sizes and names in PUT)
 Run it again whenever toys, cars or lands look different."""
 import sys, io, json, os, threading, http.server, functools, pathlib, traceback, time
 from PIL import Image, ImageDraw, ImageFilter
 R = pathlib.Path(__file__).resolve().parents[2]; AS = R / 'game/assets'
-PUT = dict(race=('pics/k/home.webp', (1080, 480), 84), isle=('ui/isle.webp', (690, 600), 82), night=('ui/isle-night.webp', (690, 600), 82), raft=('ui/game-raft.webp', (960, 460), 82), seek=('ui/game-seek.webp', (960, 460), 82), little=('ui/game-little.webp', (960, 460), 82))
+PUT = dict(race=('pics/k/home.webp', (1080, 480), 84), isle=('ui/isle.webp', (690, 600), 82), night=('ui/isle-night.webp', (690, 600), 82), raft=('ui/game-raft.webp', (960, 460), 82), seek=('ui/game-seek.webp', (960, 460), 82), little=('ui/game-little.webp', (960, 460), 82), egg=('ui/mode-3d-family.webp', (640, 720), 84), ball=('ui/mode-3d-pure.webp', (640, 720), 84))
 if sys.argv[1] == 'put':
     D = pathlib.Path(sys.argv[2])
     for a in sys.argv[3:]:
@@ -59,7 +59,17 @@ def game(kind, secs):
         for s in secs: p.evaluate("(s) => { __g.isle.show.stop(); ff(s); }", s); I.append(snap(p, 400))
         print(kind, p.errs[:2]); p.context.close(); sheet(kind, I)
     return f
-P = dict(race=race, isle=isle, raft=game('raft', (1.2, 2, 3)), seek=game('seek', (1.2, 2, 3)), little=game('little', (1.2, 2, 3)))
+def egg(style, level):
+    def f(b):                                                                      # an egg (or a ball of stone) that opens arrow by arrow: the picture is chosen from its moments
+        name = 'egg' if style == 'family' else 'ball'; sv = json.loads(json.dumps(SV)); sv['settings'].update(style=style, view='3d'); sv['d3'] = {style: {'level': level, 'stars': {}}}; p = page(b, 400, 640, 2, '?debug&ads=off', sv); p.wait_for_function('() => window.__g', timeout=60000); p.evaluate("() => { __g.store.data.settings.hard = 1; __g.mode3.start(); }")
+        p.wait_for_function("() => { const q = __g.mode3.page && __g.mode3.page.play; return !!(q && q.open); }", timeout=120000); p.wait_for_timeout(1500); p.add_style_tag(content='.box-page > *:not(canvas):not(:has(canvas)) { opacity: 0 !important } .box-top, .box-names, .box-foot, .box-bar, .box-hint, .box-fx { opacity: 0 !important }'); I = []
+        for k in range(16):
+            n = p.evaluate("() => { const q = __g.mode3.page && __g.mode3.page.play; if (!q) return 0; const f = q.board.frees(); if (f.length) q.tap(f[0]); return f.length; }"); p.wait_for_timeout(420)
+            if k >= 3 and k % 2: I.append(snap(p, 900))
+            if not n: break
+        print(name, p.errs[:2]); p.context.close(); sheet(name, I)
+    return f
+P = dict(race=race, isle=isle, raft=game('raft', (1.2, 2, 3)), seek=game('seek', (1.2, 2, 3)), little=game('little', (1.2, 2, 3)), egg=egg('family', 6), ball=egg('pure', 5))
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=GL)
     for k in K.get('parts', ','.join(P)).split(','):
