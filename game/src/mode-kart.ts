@@ -1193,7 +1193,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
         cast.look('race');
         this.$('.kt-hud')?.classList.remove('off');
       }
-      for (let n = 0; race.t + STEP <= now && n < 10; n++) {
+      for (let n = 0; race.t + STEP <= now && n < 90; n++) {
         cast.before();
         net.before();
         race.step(input);
