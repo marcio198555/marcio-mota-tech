@@ -446,7 +446,7 @@ for (w, h, lang, style) in ((390, 844, 'fr', 'family'), (390, 844, 'fr', 'pure')
     check(f'{tag}: everything ends inside the screen', r['last'][3] <= h + 1, (r['last'], r['fit']))
     # the page opened from the row
     g.page.tap('#a-tune'); g.wait(500)
-    q = g.js("""() => { const p = document.querySelector('.mode-page.two.panel'); if (!p) return null; const go = p.querySelector('.mode-go').getBoundingClientRect(); const hd = [...p.querySelectorAll('.df [data-df]')]; return { more: p.scrollHeight - p.clientHeight, goBottom: Math.round(go.bottom), goText: p.querySelector('.mode-go').textContent, hard: hd.map((b) => b.textContent), cut: hd.some((b) => b.scrollWidth > b.clientWidth + 1), on: p.querySelector('.mode-hard .on')?.dataset.v }; }""")
+    q = g.js("""() => { const p = document.querySelector('.mode-page.two.panel'); if (!p) return null; const go = p.querySelector('.mode-go').getBoundingClientRect(); const hd = [...p.querySelectorAll('.df [data-df]')]; return { more: p.scrollHeight - p.clientHeight, goBottom: Math.round(go.bottom), goText: p.querySelector('.mode-go').textContent, hard: hd.map((b) => b.textContent), cut: hd.some((b) => b.scrollWidth > b.clientWidth + 1), on: p.querySelector('.df .on')?.dataset.df }; }""")
     check(f'{tag}: the page opens with the difficulty', bool(q) and len(q['hard']) == 4 and q['on'] == '1', q)
     if q:
         check(f'{tag}: the page fits, button in sight', q['more'] <= 1 and q['goBottom'] <= h, q)
