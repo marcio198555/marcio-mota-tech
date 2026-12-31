@@ -26,6 +26,8 @@ export interface Settings {
   lang: string;
   /** Zen mode: a blocked arrow costs no heart (it still costs a star). */
   zen: boolean;
+  /** 5.0: on big boards, a mark at the edge says where a way is free (not for experts). */
+  guide?: boolean;
   /** Background music (separate from the sound effects). */
   music: boolean;
   /** 3.0: every arrow plays the next note of a tune. Off: the sounds of 2.1. */
@@ -63,6 +65,10 @@ export interface Mission {
 
 /** Lifetime numbers shown on the statistics screen. */
 export interface Stats {
+  /** 5.0: the last two weeks in which something was played: [week, arrows, slips, boards, ms, longest combo]. */
+  weeks?: number[][];
+  /** 5.0: by difficulty step, from the day this was counted first: [boards, arrows, slips, longest combo]. */
+  steps?: number[][];
   arrows: number;
   levels: number;
   perfect: number;
