@@ -1,0 +1,28 @@
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+2152 meadow-d-day.dgl
+688887 meadow-d-m1-ref.png
+11 meadow-d-m1.box
+1714 meadow-d-m1.dgl
+206 meadow-d-m1.txt
+241128 meadow-d-m2-ref.png
+11 meadow-d-m2.box
+1633 meadow-d-m2.dgl
+125 meadow-d-m2.txt
+1246938 meadow-d.png
+605718 ref-eye.png
+1246938 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[I] vae_encode completed in 281.59 s --- executor.cpp:22
+[I] sample completed in 953.90 s --- executor.cpp:22
+[I] vae_decode completed in 650.27 s --- executor.cpp:22
+[I] DGL execution completed in 1887.02 s --- executor.cpp:22
+real	31m27.044s
+(1536, 3072)
