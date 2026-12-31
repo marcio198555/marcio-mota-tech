@@ -1,0 +1,21 @@
+ 
+4096 .
+4096 ..
+336211292 klein-vae.safetensors
+4300629440 klein.gguf
+4280405792 q4.gguf
+== meadow-4 klein 768x1536 seed 11 10:23:39
+351.28s/it
+354.67s/it
+348.12s/it
+sample completed in 1404.72 s
+compute buffer size: 1664.50 MB
+10.24s/it
+9.66s/it
+9.59s/it
+9.70s/it
+9.79s/it
+9.74s/it
+vae_decode completed in 78.11 s
+execution completed in 1530.80 s
+real	25m31.021s
