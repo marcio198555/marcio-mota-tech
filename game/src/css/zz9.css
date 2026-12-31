@@ -4256,6 +4256,10 @@ html[dir='rtl'] #c-back svg {
     padding: 8px 12px;
     gap: 7px;
   }
+  .kt-toys {
+    margin: 0 -12px;
+    padding: 3px 12px;
+  }
   .kt-head {
     right: calc(56% + 6px);
     left: 8px;
@@ -4812,8 +4816,8 @@ html[dir='rtl'] #c-back svg {
 }
 
 /* ================================================================ the last small things of the check (31 Dec, evening) ================================================================ */
-/* every button of a dialog and of the musical card is as high as a finger */
-#sheet .actions .mbtn,
+/* every button of a dialog and of the musical card is as high as a finger (also in a dialog the toy stands on: css/toys.css makes its small buttons 46 px) */
+#app #sheet .actions .mbtn:not(.primary),
 .sheet .actions .mbtn,
 .al-txt .mbtn,
 .mbtn.m-claim {
