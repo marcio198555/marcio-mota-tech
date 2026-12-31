@@ -2,6 +2,7 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
+import { crew } from './car-crew';
 import { carShown } from './cars3d';
 import type { CarShown, Fleet } from './cars3d';
 import { loadCourse } from './course-data';
@@ -29,7 +30,7 @@ import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
 import type { Native } from './native';
 import { Orbit } from './orbit';
-import { GARAGE_LOOK, Showroom, stack, wallPaper } from './showroom';
+import { GARAGE_LOOK, Showroom, TABLE_Y } from './showroom';
 import { sign } from './signs';
 import type { Store } from './store';
 import { fitWords } from './ui';
@@ -205,10 +206,11 @@ export class KartMode {
       this.show = show;
       if (!this.room || this.room.freed) {
         this.room = new Showroom(stage.gl);
-        await document.fonts?.load('900 100px Nunito').catch(() => undefined);
       }
       const room = this.room;
-      if (!room.ready) room.build(wallPaper('Nunito, sans-serif'));
+      await room.load();
+      if (turn !== this.turn || !this.page) return false;
+      if (!room.ready) room.build();
       this.at = Math.max(0, GARAGE.indexOf(this.save.car));
       this.tour = this.save.tour; // a cup may wait for its next race
       const ok = await Promise.all([room.fleet.load(GARAGE[this.at]), room.fleet.load('kart'), room.fleet.load('formula')]);
@@ -251,7 +253,7 @@ export class KartMode {
   private renew(): void {
     const { room } = this;
     if (!room) return;
-    room.build(wallPaper('Nunito, sans-serif'));
+    room.build();
     void Promise.all(GARAGE.map((k) => (k === GARAGE[this.at] || this.race?.karts.some((q) => q.car === k) ? room.fleet.load(k) : null)));
     if (this.land && !this.land.freed) {
       this.land.build();
@@ -348,7 +350,7 @@ export class KartMode {
     show.stage.alpha = 1;
     this.cam.focal = 1.25;
     this.cam.set({ x: 0, y: -0.5, z: 0, yaw: -36 * RAD, pitch: 13 * RAD, far: 6.6 });
-    if (first) this.cam.set({ yaw: -120 * RAD, far: 9 });
+    if (first) this.cam.set({ yaw: -68 * RAD, far: 5.6 });
     this.cam.rate = 2.2;
     this.spin = 0;
     this.swing = 0;
@@ -364,9 +366,9 @@ export class KartMode {
     if (!show || !room) return;
     const key = GARAGE[this.at];
     const old = this.car;
-    this.car = carShown(key, CAR, { y: -0.94, level: 0, steer: 0.3, yaw: old?.yaw ?? 0 });
-    room.cars = [this.car, ...stack('w_slick', -4.4, -5.6, 0.62, 4), ...stack('w_kart', -5.7, -4.2, 0.55, 3), ...stack('w_slick', 5.0, -5.2, 0.62, 3)];
-    void Promise.all([room.fleet.load(key), room.fleet.load('w_slick'), room.fleet.load('w_kart')]);
+    this.car = carShown(key, CAR, { y: TABLE_Y, level: lite() ? 1 : 0, steer: 0.3, yaw: old?.yaw ?? 0, load: new Float32Array(4).fill(0.035), ...crew(this.driver) });
+    room.cars = [this.car];
+    void room.fleet.load(key);
     for (const n of [1, -1]) void room.fleet.load(GARAGE[(this.at + n + GARAGE.length) % GARAGE.length]);
     const who = this.driver;
     if (this.toyAsked === who) return;
@@ -1099,10 +1101,12 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
       toy.x = s * seat[1] * CAR;
       toy.z = c * seat[1] * CAR;
-      toy.y = -0.94 + seat[0] * CAR;
+      toy.y = TABLE_Y + seat[0] * CAR;
       toy.pose.yaw += car.yaw - (TURNED[toy.key] ?? 0) * RAD;
     }
-    return this.cam.camera();
+    const cam = this.cam.camera();
+    if (room) [room.camera, room.shift] = [cam, stage.shift];
+    return cam;
   }
 
   private frame(dt: number): void {
@@ -1116,6 +1120,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       const { room, car } = this;
       if (!room || !car) return;
       room.tall = stage.canvas.height;
+      room.rich = lite() ? 0 : filmLevel();
       this.spin *= Math.exp(-dt * 2.6);
       car.yaw += (this.spin + (this.grab ? 0 : calm() ? 0 : 0.22)) * dt + this.swing;
       this.swing = 0;
