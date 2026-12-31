@@ -56,10 +56,11 @@ export const FROM_ALL = 6;
 const esc = (s: string): string =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
-/** The way he has come: a name, how far, and what waits at the end of it. */
-function way(small: string, name: string, n: number, of: number, end: string): string {
+/** The way he has come: a name, how far, and what waits at the end of it. `map`: a touch opens the map of the journey. */
+function way(small: string, name: string, n: number, of: number, end: string, map = false): string {
   const pct = Math.max(n > 0 ? 4 : 0, Math.round((100 * Math.min(n, of)) / Math.max(1, of)));
-  return `<div class="h5-way"><span class="h5-name"><small>${esc(small)}</small><b>${esc(name)}</b></span><span class="h5-count">${n}/${of}</span><span class="h5-end">${end}</span><span class="h5-bar"><i style="width:${pct}%"></i></span></div>`;
+  const tag = map ? 'button' : 'div';
+  return `<${tag}${map ? ' id="a-way" type="button"' : ''} class="h5-way"><span class="h5-name"><small>${esc(small)}</small><b>${esc(name)}</b></span><span class="h5-count">${n}/${of}</span><span class="h5-end">${end}</span><span class="h5-bar"><i style="width:${pct}%"></i></span></${tag}>`;
 }
 
 function wayHtml(s: Save, pure: boolean): string {
@@ -72,7 +73,7 @@ function wayHtml(s: Save, pure: boolean): string {
   if (pure) return way(t('mode.2d'), t('mode.pure'), p.done, WORLD_SIZE, sign('star'));
   const after = progressOf(w + 1, s).theme;
   const face = sceneryFace(after.id, s.settings.theme);
-  return way(t('journey.world.num', { n: w }), worldName(w), p.done, WORLD_SIZE, face ? `${face}<i class="h5-lock">${ICON.lock}</i>` : sign('chest'));
+  return way(t('journey.world.num', { n: w }), worldName(w), p.done, WORLD_SIZE, face ? `${face}<i class="h5-lock">${ICON.lock}</i>` : sign('chest'), true);
 }
 
 /** The one gold button. */
@@ -91,7 +92,12 @@ function tile(id: string, name: Sign, label: string, mark = '', cls = ''): strin
 /** 5.0: the races: a wide picture out of the game itself. */
 function raceHtml(s: Save): string {
   const wins = s.kart.wins;
-  return `<button id="a-kart" class="h5-race"><img src="assets/pics/k/home.webp" alt="" draggable="false" decoding="async"><span><b>${esc(t('kart.title'))}</b><small>${esc(t('kart.sub'))}</small></span>${wins ? mark(`${sign('cup')}${wins}`, ' wins') : s.kart.races ? '' : `<i class="h5-new">${esc(t('kart.new'))}</i>`}</button>`;
+  return `<button id="a-kart" class="h5-pic h5-race"><img src="assets/pics/k/home.webp" alt="" draggable="false" decoding="async"><span><b>${esc(t('kart.title'))}</b><small>${esc(t('kart.sub'))}</small></span>${wins ? mark(`${sign('cup')}${wins}`, ' wins') : s.kart.races ? '' : `<i class="h5-new">${esc(t('kart.new'))}</i>`}</button>`;
+}
+
+/** 5.0: his island, as it looks from the air at this hour. */
+function isleHtml(s: Save, news: boolean): string {
+  return `<button id="a-isle" class="h5-pic"><img src="assets/ui/isle${s.settings.theme === 'light' ? '' : '-night'}.webp" alt="" draggable="false" decoding="async"><span><b>${esc(t('isle.name'))}</b></span>${news ? dot : ''}</button>`;
 }
 
 /** A place of the game, in the bar at the bottom. */
@@ -163,12 +169,13 @@ export function homeHtml(info: HomeInfo): string {
     tile('a-pictures', 'images', t('pic.home'), n ? mark(`${n}/${PICTURE_COUNT}`, wait ? ' new' : '') : wait ? dot : ''),
     more ? tile('a-fans', 'tower', t('fan.name'), F.tower.best ? mark(`${F.tower.best}`) : '') : '',
   ].filter(Boolean);
+  // the two big games beside the boards, as pictures
+  const big = pure ? [] : [info.kart && more ? raceHtml(s) : '', info.isle ? isleHtml(s, s.isle.here.length < info.isle) : ''].filter(Boolean);
   const done = finished(s);
   const got = claimable(s) > 0;
   const places = [
     place('a-levels', 'worlds', t('journey.btn.map')),
     info.kart && pure ? place('a-kart', 'flag', t('kart.title')) : '',
-    info.isle && !pure ? place('a-isle', 'island', t('isle.name'), s.isle.here.length < info.isle ? dot : '') : '',
     info.missions && all ? place('a-missions', 'missions', t('journey.missions'), got ? dot : done ? mark(`${done}/3`) : '') : '',
     place('a-trophies', 'trophy', t('home.trophies')),
     place('a-stats', 'stats', t('social.btn.stats')),
@@ -187,7 +194,7 @@ export function homeHtml(info: HomeInfo): string {
     ${wayHtml(s, pure)}
     ${playHtml(s, pure)}
     ${modeBar(s, !!info.nudge3d)}
-    ${info.kart && more && !pure ? raceHtml(s) : ''}
+    ${big.length ? `<div class="h5-big n${big.length}">${big.join('')}</div>` : ''}
     <div class="h5-tiles n${tiles.length}">${tiles.join('')}</div>
   </div>
   ${more ? `<nav class="h5-nav">${places.join('')}</nav>` : ''}

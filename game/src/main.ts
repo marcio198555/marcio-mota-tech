@@ -60,7 +60,8 @@ import type { RemoveResult } from './board'; // 2.0 PLAY
 import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
-import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
+import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery } from './scenery'; // 2.1 // 2.0: journey
+import { lightMenus } from './land-look'; // 5.0
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldById, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
@@ -769,7 +770,6 @@ class Game {
     const snow = this.ui.snowEl;
     const p = this.play;
     let key = '';
-    let soft = false;
     if (pure && scr !== 'card') {
       // 4.0: no land: a dark quiet room behind everything
       key = 'pure';
@@ -779,12 +779,14 @@ class Game {
       this.backdropFx.want(false);
       if (scr === 'home') this.ui.placeLand();
       this.dress('pure');
+      lightMenus('', 'dark', true);
     } else if (scr === 'game' && p) {
       // (second round) the very first board of a new player stands in the meadow of the first world, like the levels
       // that follow it (the painter's room with its rainbow and its pots looked crowded and made for small children)
       const th = p.fan ? themeOf(p.fan.land) : p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       this.dress(th.id); // 5.0
+      lightMenus(th.id, mode, false);
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'game'); // 2.1
@@ -799,7 +801,7 @@ class Game {
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'home');
-      softScenery(bd, th.id, mode); // 3.0: the colour of the ground under the picture
+      lightMenus(th.id, mode, false); // 5.0
       this.ui.placeLand();
       this.backdropFx.want(false);
     } else if (scr === 'card') {
@@ -810,19 +812,17 @@ class Game {
       bd.classList.remove('hidden');
       bd.classList.toggle('at-card', this.cards.onGround);
       showScenery(bd, this.cards.scene, mode, 'game');
+      lightMenus(this.cards.scene, mode, false); // 5.0
       if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint.dark, 18); // 3.0: bright by day too: the lands are painted with light
       this.backdropFx.want(true);
     } else {
       // 3.0: map, album, daily challenge, settings, statistics: over the landscape, out of focus.
       const th = scr === 'daily' ? dailyTheme(this.today()) : scr === 'album' ? PICTURE_THEME : themeOf(worldOf(this.store.data.level));
-      soft = softScenery(bd, th.id, mode);
-      bd.style.background = soft ? `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})` : '';
-      bd.classList.toggle('hidden', !soft);
+      lightMenus(th.id, mode, false); // 5.0: (the pages lie on it: css/zz9.css)
+      bd.classList.add('hidden');
       this.backdropFx.want(false);
     }
-    bd.classList.toggle('at-soft', soft);
     if (scr !== 'game') this.focus(false); // 4.0.2
-    document.documentElement.classList.toggle('soft-land', soft);
     if (scr !== 'card') bd.classList.remove('at-card'); // 3.0
     if (scr !== 'game') { // 3.0: the way from board to board ends here
       this.strip.hide();
