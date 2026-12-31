@@ -51,7 +51,7 @@ flat out vec4 halo;
 flat out vec3 far; // how wide shadow or glow is, how strong; how high the piece is
 void main() {
   float h = col.a;
-  bool shade = P.x < 0.5 || P.x > 3.5;
+  bool shade = P.x < 0.5 || (P.x > 3.5 && P.x < 5.5);
   vec4 p = ab;
   vec2 off = P.zw;
   float r0 = m.x;
@@ -133,7 +133,7 @@ float tri(vec2 p, vec2 q) {
 }
 // Distance to the outline of the piece (negative inside).
 float dist(vec2 p) {
-  if (mat.y > 2.5) { // 5.0: the feathers: a band bent back on both sides, seg from its lowest to its highest point
+  if (mat.y > 2.5 && mat.y < 3.5) { // 5.0: the feathers: a band bent back on both sides, seg from its lowest to its highest point
     vec2 f = normalize(seg.zw - seg.xy);
     float w = mat.x, g = w * 0.20;
     vec2 e = p - seg.xy;
@@ -141,12 +141,12 @@ float dist(vec2 p) {
     vec2 q = vec2(l.x - w + g, (abs(l.y + 0.92 * l.x - w * 0.36) - w * 0.66) * 0.736 + g);
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - g;
   }
-  if (mat.y > 1.5) { // a cushion
+  if (mat.y > 1.5 && mat.y < 3.5) { // a cushion
     vec2 c = abs(p - seg.xy) - (mat.x - mat.w);
     return length(max(c, 0.0)) + min(max(c.x, c.y), 0.0) - mat.w;
   }
   vec2 ba = seg.zw - seg.xy;
-  if (mat.y < 0.5) {
+  if (mat.y < 0.5 || mat.y > 3.5) {
     float h = clamp(dot(p - seg.xy, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
     return length(p - seg.xy - ba * h) - mat.x;
   }
@@ -157,8 +157,79 @@ float dist(vec2 p) {
   float w = mat.x, g = w * 0.27, s = w / sqrt(w * w + H * H), t = g / s, h = H - g - t;
   return tri(l - vec2(0.0, t), vec2(h * w / H, h)) - g;
 }
+/** A star of jagged cracks round c, this long: how much of a line is at p. */
+float crack(vec2 p, vec2 c, float reach0, float w) {
+  vec2 d = p - c;
+  float l = length(d);
+  if (reach0 <= 0.0 || l > reach0) return 0.0;
+  float a = atan(d.y, d.x) + (noise(vec2(l * 9.0 / w, c.x)) - 0.5) * 0.75 + (noise(vec2(l * 31.0 / w, c.y)) - 0.5) * 0.3;
+  float n = floor(a * 1.114 + 0.5); // seven rays
+  float reach = reach0 * (0.45 + 0.55 * hash(vec2(n, c.x)));
+  float q = abs(a * 1.114 - n) * 0.8976 * l;
+  float ray = smoothstep(w * 0.075 * (1.0 - l / reach) + 0.7, 0.2, q) * step(l, reach);
+  float ring = smoothstep(1.2, 0.2, abs(l - reach0 * 0.34 - (noise(vec2(a * 2.6, c.y)) - 0.5) * w * 0.3)) * step(0.45, noise(vec2(a * 1.7, c.x)));
+  return max(ray, ring * 0.8);
+}
+/** A block of clear ice (mat.y 4): tint = a crack (x, y, how reach0), halo = another one, and where the glint passes. */
+vec4 ice(float e) {
+  float w = mat.x;
+  vec2 g = vec2(dist(at + vec2(1.0, 0.0)) - dist(at - vec2(1.0, 0.0)), dist(at + vec2(0.0, 1.0)) - dist(at - vec2(0.0, 1.0)));
+  g /= max(length(g), 0.0001);
+  float face = dot(g, vec2(-0.56, -0.83)); // 1: this edge looks at the lamp
+  float t = clamp(1.0 - e / (w * 0.6), 0.0, 1.0);
+  bool plain = P.y > 0.5;
+  vec3 pale = plain ? vec3(0.76, 0.84, 0.94) : vec3(0.55, 0.84, 1.0);
+  vec3 deep = plain ? vec3(0.28, 0.40, 0.58) : vec3(0.10, 0.46, 0.95);
+  // the clear inside: hardly a veil over the arrow; towards the edges the depth of the block
+  float a = 0.33 + 0.55 * t * t;
+  vec3 c = mix(pale, deep, smoothstep(0.15, 0.75, t) * (0.62 - 0.38 * face));
+  float clouds = cloud(at / (w * 0.55));
+  c = mix(c, vec3(1.0), 0.5 * smoothstep(0.48, 0.78, clouds));
+  a += 0.07 * smoothstep(0.52, 0.8, clouds);
+  // the glassy lip: a bright line just inside the edge, strong towards the lamp, a softer one opposite
+  float lip = smoothstep(w * 0.12, 0.0, abs(e - w * 0.2));
+  float shine = lip * (smoothstep(0.1, 0.95, face) + 0.45 * smoothstep(0.55, 1.0, -face));
+  // frost on the outer edge, grainy
+  float frost = smoothstep(w * 0.23, 0.0, e) * (0.6 + 0.4 * smoothstep(0.3, 0.75, noise(at * 0.45)));
+  float bevel = smoothstep(w * 0.30, w * 0.06, e) * clamp(face, 0.0, 1.0);
+  c = mix(c, vec3(1.0), clamp(shine + frost * 0.9 + bevel * 0.55, 0.0, 1.0));
+  a = max(a, max(shine * 0.95, max(frost * 0.92, bevel * 0.6)));
+  // bubbles
+  vec2 q = at / (w * 0.5);
+  vec2 i = floor(q), f = fract(q) - 0.5;
+  if (hash(i + 4.0) > 0.62 && e > w * 0.2) {
+    vec2 o2 = vec2(hash(i), hash(i + 9.0)) * 0.5 - 0.25;
+    float rr = 0.07 + 0.09 * hash(i + 2.0);
+    float d = length(f - o2);
+    float b = smoothstep(0.035, 0.0, abs(d - rr)) * 0.75 + smoothstep(rr * 0.45, 0.0, length(f - o2 + rr * 0.35));
+    c = mix(c, vec3(1.0), clamp(b, 0.0, 1.0));
+    a = max(a, b * 0.85);
+  }
+  // cracks: white, with a dark edge below, so that they read on pale and on dark
+  float k = max(crack(at, tint.xy, tint.z, w), crack(at, halo.xy, halo.z, w));
+  float under = max(crack(at - vec2(1.2, 1.8), tint.xy, tint.z, w), crack(at - vec2(1.2, 1.8), halo.xy, halo.z, w));
+  c = mix(c, deep * 0.6, under * 0.7);
+  a = max(a, under * 0.6);
+  c = mix(c, vec3(1.0), k);
+  a = max(a, k * 0.97);
+  // the light that wanders over it
+  if (halo.w > -90000.0) {
+    float band = smoothstep(w * 0.8, 0.0, abs(dot(at, vec2(0.83, 0.56)) - halo.w));
+    c = mix(c, vec3(1.0), band * 0.75);
+    a = max(a, band * 0.45);
+  }
+  a *= mat.z * smoothstep(-0.8, 0.8, e);
+  return vec4(c * a, a);
+}
 void main() {
   float sd = dist(at);
+  if (P.x > 5.5) { // ice over the arrows: first which piece is nearest (6), then its colour (7)
+    float e = -sd;
+    if (e < -0.8) discard;
+    gl_FragDepth = clamp(0.1 + e * 0.002 + mat.w, 0.0, 1.0);
+    o = P.x < 6.5 ? vec4(0.0) : ice(e);
+    return;
+  }
   if (P.x < 0.5 || P.x > 3.5) { // shadow (4, 5: of an arrow in flight: first where it is strongest, then its colour)
     float f = clamp(1.0 - (sd + R * 0.55) / (far.x + R * 0.55), 0.0, 1.0);
     float a = D.a * mat.z * f * f * (3.0 - 2.0 * f) * (mat.y > 1.5 && mat.y < 2.5 ? 0.6 : 1.0) * far.y;
@@ -725,6 +796,7 @@ export class ClayArrows {
 
   begin(): void {
     this.n = 0;
+    this.cold.length = 0;
     this.lift = 0;
     this.raised = MAX;
   }
@@ -763,6 +835,17 @@ export class ClayArrows {
     d[i + 13] = g[1];
     d[i + 14] = g[2];
     d[i + 15] = glow;
+  }
+
+  /** Pieces of ice: drawn over the arrows (but under those in flight). */
+  private readonly cold: number[] = [];
+  /** 1: the plain style (quieter ice). */
+  plain = 0;
+
+  /** A straight run of a block of ice, in device pixels. `cracks`: x, y, length of one and of another; `glint`: where the light is. */
+  ice(ax: number, ay: number, bx: number, by: number, r: number, alpha: number, cracks: readonly number[], glint: number): void {
+    const k = this.cold.length / FLOATS;
+    this.cold.push(ax, ay, bx, by, r, 4, alpha, k * 0.000004, cracks[0] ?? 0, cracks[1] ?? 0, cracks[2] ?? 0, 0, cracks[3] ?? 0, cracks[4] ?? 0, cracks[5] ?? 0, glint);
   }
 
   /** 5.0: the feathers at the tail of an arrow: the end of its shaft, the way it points (length 1), half their width, in device pixels. */
@@ -807,8 +890,10 @@ export class ClayArrows {
     if (mine && mine !== this.prog) this.use(gl, mine);
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const len = this.n * FLOATS;
-    const key = `${w},${h},${cs},${r},${drop},${ox},${oy},${this.n},${this.raised},${ex},${ey},${this.stuff}`;
+    const frozen = Math.min(this.cold.length / FLOATS, MAX - this.n);
+    for (let i = 0; i < frozen * FLOATS; i++) this.data[this.n * FLOATS + i] = this.cold[i];
+    const len = (this.n + frozen) * FLOATS;
+    const key = `${w},${h},${cs},${r},${drop},${ox},${oy},${this.n},${this.raised},${ex},${ey},${this.stuff},${frozen},${this.plain}`;
     if (key === this.lastKey) {
       let same = true;
       for (let i = 0; i < len; i++) {
@@ -869,6 +954,18 @@ export class ClayArrows {
     pass(0, cs * 0.1, cs * 0.01, cs * 0.03);
     pass(1, cs * 0.42, 0, 0);
     solid();
+    if (frozen) {
+      this.from(this.n);
+      count = frozen;
+      gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.BLEND);
+      gl.colorMask(false, false, false, false);
+      gl.depthFunc(gl.GREATER);
+      pass(6, this.plain, 0, 0);
+      paint();
+      pass(7, this.plain, 0, 0);
+    }
     if (this.n > low) {
       // 3.0: the arrows in flight: their shadow on everything below (the strongest piece wins here too), then themselves.
       this.from(low);
