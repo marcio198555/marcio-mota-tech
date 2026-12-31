@@ -565,6 +565,11 @@ class Game {
       },
       click: (run) => this.click(run),
       blitz: { open: () => this.store.data.level >= RUSH_UNLOCK, go: () => this.beginRush() },
+      forget: (key) => {
+        this.store.data.runs = this.store.data.runs.filter((r) => r.key !== key);
+        this.store.save();
+      },
+      daily: { done: () => (this.store.data.daily.done[String(this.today())] ?? 0) > 0, streak: () => this.streak(), go: () => this.openDaily() },
     });
     // 5.0: the island of the toys
     this.isle = new IslandMode({
@@ -2888,7 +2893,7 @@ class Game {
     const { fan } = p; // 5.0
     const own = p.long;
     if (!ms && own) actions.push({ id: 'page', icon: ICON.grid, label: t('long.name'), run: () => this.click(() => this.long.pageOf(own)) });
-    if (!ms && fan) actions.push({ id: 'page', icon: ICON.grid, label: t('fan.' + fan.kind), run: () => this.click(() => this.fans.open(fan.kind)) });
+    if (!ms && fan) actions.push({ id: 'page', icon: ICON.grid, label: t(fan.kind === 'shop' ? 'shop.title' : fan.kind === 'wind' || fan.kind === 'thread' ? fan.kind + '.name' : 'fan.' + fan.kind), run: () => this.click(() => this.fans.open(fan.kind)) });
     if (!ms && !p.friend && !p.trial) actions.push({ id: 'settings', icon: ICON.gear, label: t('settings.title'), run: () => this.click(() => this.stepAside(p)) });
     actions.push({ id: 'home', icon: ICON.home, label: t('win.home'), run: () => this.click(() => this.leave()) });
     const name = r ? t('home.level', { n: r.n }) : (document.getElementById('h-name') as HTMLElement).textContent;

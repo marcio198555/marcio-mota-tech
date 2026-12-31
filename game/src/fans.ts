@@ -256,6 +256,8 @@ export interface FanSave {
   on: Record<Shelved, Step>;
   /** wind and thread (modes.ts): stars by board number, for each way and step ("wind 2"). */
   ways?: Record<string, Record<string, number>>;
+  /** A way left halfway, by the key of its board: breaths or cuts paid, the wind, the last arrow. */
+  wayAt?: Record<string, [number, number, number]>;
   shelf: Record<string, unknown>;
   /** Collections (sets.ts): the set that is worn ('': as the world is), and those the player has been told of. */
   worn: string;

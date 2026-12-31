@@ -342,3 +342,6 @@ html[data-calm='1'] #b-undo.call { animation: none; outline: 3px solid #ffc53d; 
 .fan-hub .fan-group:first-child {
   margin-top: 0;
 }
+.fan-hub { grid-auto-rows: max-content; }
+.fan-hub .fan-group { grid-column: 1 / -1; }
+.fan-hub .fan-card em img { width: 17px; height: 17px; }
