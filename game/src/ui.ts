@@ -51,6 +51,8 @@ export interface ModalOptions {
 }
 
 export interface Handlers {
+  /** 5.0: a dialog comes (with so many stars), goes, one of its buttons is pressed: what one hears. */
+  sound?(what: 'open' | 'shut' | 'tap', stars?: number): void;
   play(): void;
   openDaily(): void;
   openLevels(): void;
@@ -836,11 +838,13 @@ export class UI {
     sheet.querySelectorAll('[data-i]').forEach((b) =>
       b.addEventListener('click', () => {
         const a = o.actions[Number((b as HTMLElement).dataset.i)];
+        this.h.sound?.('tap'); // 5.0
         if (!a.keepOpen) this.closeModal(false);
         a.run();
       }),
     );
     this.dismiss = o.onDismiss ?? null;
+    this.h.sound?.('open', o.stars ?? 0); // 5.0
     $(this.root, '#modal').classList.remove('hidden');
     fitWords(sheet, '.actions .tile span');
     this.fitSheet();
@@ -877,6 +881,7 @@ export class UI {
     const d = this.dismiss;
     this.dismiss = null;
     $(this.root, '#modal').classList.add('hidden');
+    if (byUser) this.h.sound?.('shut'); // 5.0
     if (byUser && d) d();
     return true;
   }

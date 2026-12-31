@@ -291,6 +291,12 @@ class Game {
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
     this.ui = new UI(root, {
+      sound: (what, stars = 0) => {
+        // 5.0: a dialog in glass, its buttons, its stars
+        if (what === 'tap') this.sfx.click();
+        else this.sfx.sheet(what === 'open');
+        for (let i = 0; i < stars && !calm(); i++) window.setTimeout(() => this.ui.modalOpen && this.sfx.star(i), 230 + 110 * i);
+      },
       play: () => this.click(() => this.startJourney()), // 4.0: or the next egg
       openLong: () => this.click(() => this.long.open()),
       pickStep: (game, step) => this.pickStep(game, step),
@@ -2839,6 +2845,7 @@ class Game {
   /** An ordinary level is won: its stars for a moment, then the next board comes by itself, its result in the top bar. */
   private flowOn(p: Play, r: Result, coming: number): void {
     this.winStars.show(r.stars, p.mistakes ? t('win.title') : t('win.perfect'), this.pure() ? '' : heroOf(this.store.data)); // 4.0.1: with a word; 5.0: with his toy
+    for (let i = 0; i < r.stars && !calm(); i++) window.setTimeout(() => this.play === p && this.sfx.star(i), 390 + 130 * i); // 5.0: as they fall into place (css: z9-fall)
     window.setTimeout(() => {
       if (this.play === p) void this.comeNext(p, r, coming);
     }, calm() ? 700 : STARS_MS);
