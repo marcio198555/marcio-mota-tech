@@ -120,13 +120,37 @@ def isle():
     g.p.click('[data-do=play]'); g.shot('games', ms=1000); g.ev("document.querySelector('.is-games [data-do=no], .is-sheet [data-do=no], [data-do=shut]')?.click()"); g.end()
 
 
+def long():
+    w = {f'{k}.1': '3332231' for k in range(0, 90)}; m = {'1.1': '3' * 20, '2.1': '33323323332333233323', '3.1': '3332132', '1.2': '331'}
+    g = G('long', save={'long': {'master': m, 'week': w, 'road': {'1': 14}, 'arrows': 1240}, 'steps': {'master': 1}})
+    g.shot('hub', "__g.openLong ? __g.openLong() : __g.long.open()", 1000)
+    for n in ('master', 'week', 'road', 'tour'): g.shot(n, f"__g.long.open('{n}')", 900)
+    g.shot('world', "__g.long.open('master'); document.querySelector('#scr-fans [data-go=world][data-n=\"3\"]').click()", 900)
+    g.shot('steps', "__g.openLevels(); document.querySelector('.lg-step').click()", 1100)
+    g.shot('sets', CLOSE + "__g.openScreen('sets')", 6000); g.shot('set-shown', "document.querySelectorAll('#scr-fans [data-set]')[2].click()", 3000); g.end()
+
+
 def kart():
-    g = G('kart', save={'kart': {'coins': 140, 'cars': ['kart', 'formula', 'duck'], 'cups': {'sun.1': 2}, 'seen': ['steer', 'slide', 'item', 'start']}})
+    K_ = "__g.kart."; g = G('kart', save={'kart': {'coins': 140, 'cars': ['kart', 'formula', 'duck'], 'cups': {'sun.1': 2}, 'seen': ['steer', 'slide', 'item', 'start']}})
     g.ev("__g.openScreen('kart')"); g.wait(500); g.shot('loading', ms=10); g.until("() => __g.kart.show && __g.kart.car && !document.querySelector('.kt-veil.on')", 120000); g.shot('garage', ms=2500)
-    g.shot('races', "__g.kart.pick('race')", 1500); g.ev("(() => { const s = document.querySelector('.kt-pick .scroll, .kt-pick, .kt-list'); if (s) s.scrollTop = 9999; })()"); g.shot('races-b', ms=500); g.shot('trial', "__g.kart.unpick(); __g.kart.pick('trial')", 1300); g.end()
+    g.ev("() => { const s = __g.kart.show; s.stop(); s.play = () => {}; }")                                    # (the car stands still from here on: the pages are what is looked at)
+    g.shot('races', "__g.kart.pick('race')", 1500); g.ev("(() => { const s = document.querySelector('.kt-cups'); if (s) s.scrollTop = 9999; })()"); g.shot('races-b', ms=500); g.shot('trial', "__g.kart.unpick(); __g.kart.pick('trial')", 1300)
+    for n, js in (('ask', "ask('')"), ('hub', 'hub()'), ('type', "type('0312')"), ('seek', "busy('…')")): g.shot('net-' + n, f"(() => {{ const o = {K_}online; o.{js}; }})()", 700)
+    for n, f in (('friend', 'true'), ('anybody', 'false')):
+        g.shot('net-' + n, "(() => { const o = __g.kart.online, P = [{ y: 1, n: 7 }, { y: 12, n: 31 }, { y: 20, n: 64 }]; o.code = '0312213012'; o.room = { friend: " + f + ", host: 0, seat: 0, cls: 1, seats: [0, 1, 2], person: (i) => P[i] ?? null }; try { o.waiting(); } finally { o.room = null; } })()", 700)
+    try:
+        g.ev("() => { void __g.kart.begin({ course: 'beach', trial: false, cup: 'sun' }); }"); g.shot('load', ms=700); g.until("() => __g.kart.view === 'race' && !document.querySelector('.kt-veil.on')", 180000); g.ev("() => __g.kart.show.stop()")
+        g.ev("() => { __g.kart.ff(11); const k = __g.kart.race.karts.find((k) => !k.mind); k.item = 'arrow3'; k.uses = 3; __g.kart.ff(0.1); }"); g.shot('race', ms=900); g.shot('stop', "__g.kart.pause()", 700); g.ev("document.querySelector('.kt-stop [data-do=goon]').click()"); g.ev("() => __g.kart.show.stop()")
+        for _ in range(60):
+            if g.ev("() => __g.kart.view === 'end' && !!document.querySelector('.kt-res')"): break
+            g.ev("() => { __g.kart.ff(__g.kart.view === 'end' ? 1.2 : 8, true); }")
+        g.shot('results', ms=1500); g.shot('table', "document.querySelector('.kt-res [data-do=table]')?.click()", 1600)
+        g.ev("() => { const K = __g.kart; K.tour = K.tour ?? { cup: 'sun', at: 4, grid: [], points: {}, won: {} }; K.tour.at = 4; K.tour.points[K.tour.grid.find((q) => q.person).toy] = 40; void K.finale(); }"); g.until("() => document.querySelector('.kt-prize') && !document.querySelector('.kt-veil.on')", 120000); g.shot('prize', ms=2500)
+    except Exception as e: print('  !! race', str(e).split('\n')[0][:200], flush=True)
+    g.end()
 
 
-P = dict(first=first, home=home, menus=menus, play=play, modes=modes, isle=isle, kart=kart)
+P = dict(first=first, home=home, menus=menus, play=play, modes=modes, long=long, isle=isle, kart=kart)
 if __name__ == '__main__':
     for k in K.get('parts', ','.join(P)).split(','):
         t = time.time()

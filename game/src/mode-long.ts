@@ -20,6 +20,7 @@ import type { Level } from './types';
 import type { UI } from './ui';
 import type { BoardView } from './view';
 import { worldName } from './journey-ui';
+import { themeOf } from './worlds';
 
 export interface LongRun {
   kind: 'master' | 'week' | 'road';
@@ -66,6 +67,12 @@ const stars3 = (k: number): string => `<span class="st">${[1, 2, 3].map((q) => `
 /** The Monday of a week, as the player writes dates. */
 const weekDate = (week: number): string =>
   new Date(Date.UTC(2026, 0, 1) + (WEEK0 + week * 7) * 86400000).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** The land of a world behind its number (the plain style has no pictures). */
+const landPic = (w: number): string => {
+  const { style, theme } = document.documentElement.dataset;
+  return style === 'pure' ? '' : ` style="background-image:url(assets/worlds/t/${themeOf(w).id}${theme === 'light' ? '-day' : ''}.webp)"`;
+};
 
 export class LongMode {
   private page: LongPage = 'hub';
@@ -170,7 +177,7 @@ export class LongMode {
       const l = laurel(S, w, step);
       const here = open && cur && n < PER_WORLD;
       if (here) cur = false;
-      rows += `<button type="button" class="lg-world${here ? ' cur' : ''}${open ? '' : ' shut'}" data-go="world" data-n="${w}" ${open ? '' : 'disabled'}><b class="lg-num">${w}</b><span><b>${esc(worldName(w))}</b>${
+      rows += `<button type="button" class="lg-world${here ? ' cur' : ''}${open ? '' : ' shut'}" data-go="world" data-n="${w}" ${open ? '' : 'disabled'}><b class="lg-num"${landPic(w)}>${w}</b><span><b>${esc(worldName(w))}</b>${
         open ? this.bar(n, PER_WORLD) : `<small>${esc(t('long.locked', { n: OPEN_NEXT }))}</small>`
       }</span><em>${l ? `<i class="lg-laurel l${l}">${sign('trophy')}</i>` : open ? `${worldStars(S, w, step)}/${PER_WORLD * 3}` : sign('lock')}</em></button>`;
     }
