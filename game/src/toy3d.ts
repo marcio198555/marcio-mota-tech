@@ -13,6 +13,7 @@
 import { Lens } from './lens';
 import { glLost } from './trail'; // 3.0.2
 import { STRIDE } from './toy-data';
+import { hairs, skinFrag, skinVert } from './toy-skin'; // 5.0
 import type { ToyData } from './toy-data';
 
 export type Uniforms = Record<string, WebGLUniformLocation | null>;
@@ -685,6 +686,8 @@ export interface ToyMesh {
   clay: WebGLTexture;
   /** 5.0: first index and number of indices: all, in the middle, far away. */
   lists: [number, number][];
+  /** 5.0: a sculpted character: its picture, how rough it is. */
+  skin?: { colour: WebGLTexture; marks: WebGLTexture };
 }
 
 /** How a toy stands at this moment: matrices of its bones and the shape of the whole body. */
@@ -860,6 +863,12 @@ export class ToyStage {
   /** 4.0: more programs that need the lamps and the sky (setLook). */
   readonly lit: { p: WebGLProgram; u: Uniforms }[] = [];
   private inside: { p: WebGLProgram; u: Uniforms } | null = null;
+  private insideSkin: { p: WebGLProgram; u: Uniforms } | null = null; // 5.0
+  private hide!: WebGLProgram;
+  private uH: Uniforms = {};
+  private hairs!: WebGLTexture;
+  /** 5.0: how many shells of fur a toy near the camera gets (0: none, for slow phones). */
+  fur = 14;
   private dark: { p: WebGLProgram; u: Uniforms } | null = null;
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGL2RenderingContext;
@@ -916,7 +925,7 @@ export class ToyStage {
       this.onLost(false);
     });
     canvas.addEventListener('webglcontextrestored', () => {
-      this.inside = this.dark = null; // 4.0
+      this.inside = this.insideSkin = this.dark = null; // 4.0
       this.lit.length = 0;
       this.lens?.forget(); // 5.0
       glLost(canvas, false); // 3.0.2
@@ -933,6 +942,7 @@ export class ToyStage {
     const gl = this.gl;
     this.parallel = !!gl.getExtension('KHR_parallel_shader_compile');
     this.toy = program(gl, VERT, FRAG);
+    this.hide = program(gl, skinVert(VERT), skinFrag(FRAG)); // 5.0
     this.room = program(gl, ROOM_VERT, ROOM_FRAG);
     this.shade = program(gl, SHADE_VERT, SHADE_FRAG);
     this.bits = program(gl, BIT_VERT, BIT_FRAG);
@@ -946,7 +956,7 @@ export class ToyStage {
     if (this.state === 'new') this.build();
     if (this.state !== 'building') return this.state === 'ready';
     const gl = this.gl;
-    const all = [this.toy, this.room, this.shade, this.bits, this.land];
+    const all = [this.toy, this.hide, this.room, this.shade, this.bits, this.land];
     if (this.parallel && !wait && !all.every((p) => gl.getProgramParameter(p, 0x91b1))) return false;
     for (const p of all) {
       if (gl.getProgramParameter(p, gl.LINK_STATUS)) continue;
@@ -956,6 +966,15 @@ export class ToyStage {
       throw new Error('toy shader: ' + gl.getProgramInfoLog(p) + '\n' + logs);
     }
     this.uT = places(gl, this.toy);
+    this.uH = places(gl, this.hide); // 5.0
+    this.hairs = gl.createTexture() as WebGLTexture;
+    gl.bindTexture(gl.TEXTURE_2D, this.hairs);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 256, 256, 0, gl.RG, gl.UNSIGNED_BYTE, hairs());
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.vertexAttribI4ui(15, 0, 0, 0, 0);
     this.uR = places(gl, this.room);
     this.uS = places(gl, this.shade);
     this.uB = places(gl, this.bits);
@@ -1044,6 +1063,28 @@ export class ToyStage {
     at(4, 4, gl.UNSIGNED_BYTE, true, 16);
     for (let k = 0; k < 4; k++) at(5 + k, 4, gl.BYTE, true, 20 + 4 * k);
     for (let k = 0; k < 6; k++) at(9 + k, 4, gl.UNSIGNED_BYTE, true, 36 + 4 * k);
+    const more: WebGLBuffer[] = [];
+    let skin: ToyMesh['skin'];
+    if (data.skin) { // 5.0
+      const sb = gl.createBuffer() as WebGLBuffer;
+      more.push(sb);
+      gl.bindBuffer(gl.ARRAY_BUFFER, sb);
+      gl.bufferData(gl.ARRAY_BUFFER, data.skin.at, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(15);
+      gl.vertexAttribIPointer(15, 4, gl.UNSIGNED_SHORT, 0, 0);
+      const up = (i: HTMLImageElement, form: number): WebGLTexture => {
+        const t = gl.createTexture() as WebGLTexture;
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, form, gl.RGBA, gl.UNSIGNED_BYTE, i);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        const af = gl.getExtension('EXT_texture_filter_anisotropic');
+        if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+        return t;
+      };
+      skin = { colour: up(data.skin.colour, gl.SRGB8_ALPHA8), marks: up(data.skin.marks, gl.RGBA8) };
+    }
     const ib = gl.createBuffer() as WebGLBuffer;
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     const lists: [number, number][] = [[0, data.indices.length]];
@@ -1083,7 +1124,7 @@ export class ToyStage {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 5, rows.length, 0, gl.RGBA, gl.FLOAT, px);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    return { data, vao, bufs: [vb, ib], ground, clay, lists };
+    return { data, vao, bufs: [vb, ib, ...more], ground, clay, lists, skin };
   }
 
   free(m: ToyMesh): void {
@@ -1092,6 +1133,7 @@ export class ToyStage {
     m.bufs.forEach((b) => gl.deleteBuffer(b));
     gl.deleteTexture(m.ground);
     gl.deleteTexture(m.clay);
+    if (m.skin) [m.skin.colour, m.skin.marks].forEach((t) => gl.deleteTexture(t));
   }
 
   /** 4.0: a program that is lit like the toys. */
@@ -1114,6 +1156,7 @@ export class ToyStage {
   boxed(): void {
     if (this.inside || !this.ready(true)) return;
     this.inside = this.add3d(VERT, inABox(FRAG));
+    this.insideSkin = this.add3d(skinVert(VERT), inABox(skinFrag(FRAG))); // 5.0
     this.setLook(this.look);
   }
 
@@ -1149,6 +1192,7 @@ export class ToyStage {
     const { up, back } = this.surroundings();
     for (const [p, u] of [
       [this.toy, this.uT],
+      [this.hide, this.uH],
       [this.room, this.uR],
       [this.shade, this.uS],
       [this.bits, this.uB],
@@ -1289,10 +1333,19 @@ export class ToyStage {
     gl.enable(gl.CULL_FACE);
     const guest = this.guest; // 4.0
     guest?.solid(this.view, this.shift, cam.eye);
-    const box = guest ? this.inside : null;
-    const U = box ? box.u : this.uT;
-    gl.useProgram(box ? box.p : this.toy);
+    for (const skinned of [false, true]) { // 5.0: the toys of clay, then the sculpted characters
+      if (!actors.some((a) => !a.hidden && !!a.mesh.skin === skinned)) continue;
+    const box = guest ? (skinned ? this.insideSkin : this.inside) : null;
+    const U = box ? box.u : skinned ? this.uH : this.uT;
+    gl.useProgram(box ? box.p : skinned ? this.hide : this.toy);
     if (box) guest?.light(U);
+    if (skinned) {
+      gl.uniform1i(U.uSkin, 6);
+      gl.uniform1i(U.uMarks, 7);
+      gl.uniform1i(U.uHairs, 8);
+      gl.activeTexture(gl.TEXTURE8);
+      gl.bindTexture(gl.TEXTURE_2D, this.hairs);
+    }
     gl.uniformMatrix4fv(U.uView, false, this.view);
     gl.uniform2fv(U.uShift, this.shift);
     gl.activeTexture(gl.TEXTURE1);
@@ -1303,7 +1356,7 @@ export class ToyStage {
     gl.uniform1f(U.uBump, this.bump);
     gl.uniform4fv(U.uDebug, this.debug);
     for (const a of actors) {
-      if (a.hidden) continue; // 5.0
+      if (a.hidden || !!a.mesh.skin !== skinned) continue; // 5.0
       const I = a.mesh.data.info;
       const y = a.y ?? -1;
       gl.uniform4fv(U.uBone, a.pose.bones);
@@ -1338,8 +1391,18 @@ export class ToyStage {
       if (U.uShady) gl.uniform1f(U.uShady, a.shady ?? 0); // 5.0
       if (U.uVanish) gl.uniform1f(U.uVanish, a.gone ?? 0);
       const [from, n] = a.mesh.lists[Math.min(a.level ?? 0, a.mesh.lists.length - 1)];
-      gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2);
+      if (a.mesh.skin && I.hd) {
+        const shells = I.hd.fur && !P ? Math.round(this.fur * ([1, 0.7, 0][Math.min(a.level ?? 0, 2)] ?? 0)) : 0;
+        gl.uniform4f(U.uFur, shells ? I.hd.fur : 0, Math.max(shells, 1), 5, 0);
+        gl.uniform3fv(U.uComb, I.hd.comb);
+        gl.activeTexture(gl.TEXTURE6);
+        gl.bindTexture(gl.TEXTURE_2D, a.mesh.skin.colour);
+        gl.activeTexture(gl.TEXTURE7);
+        gl.bindTexture(gl.TEXTURE_2D, a.mesh.skin.marks);
+        gl.drawElementsInstanced(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2, 1 + shells);
+      } else gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2);
       if (a.tilt) gl.uniformMatrix4fv(U.uView, false, this.view);
+    }
     }
     gl.disable(gl.CULL_FACE);
     if (this.alpha > 0) {
@@ -1469,7 +1532,8 @@ const RAD = Math.PI / 180;
 export function setBones(d: ToyData, moves: Moves, out: Float32Array): void {
   const { bones, pivots, up } = d.info;
   for (let i = 0; i < bones.length; i++) {
-    const q = moves[bones[i]];
+    let q = moves[bones[i]];
+    if (d.info.hd && (bones[i] === 'eyeL' || bones[i] === 'eyeR')) q = lid(q); // 5.0
     const o = i * 12;
     const p = pivots[i];
     let m: number[];
@@ -1498,6 +1562,12 @@ export function setBones(d: ToyData, moves: Moves, out: Float32Array): void {
     }
     out.set(m, o);
   }
+}
+
+/** 5.0: the eyes of a sculpted character are painted: its bones are the lids, which come down when an eye of clay would get flat. */
+function lid(q: number[] | undefined): number[] {
+  const shut = q ? Math.min(1, Math.max(0, (1 - (q[4] ?? 1)) / 0.85)) : 0;
+  return shut > 0.05 ? [0, 0, 0, 1, shut, 1] : [0, 0, 0, 0.001, 0.001, 0.001];
 }
 
 /** Bones of a singing mouth (0 to 1) and closing eyes (0 to 1), like face() in toykit.py. */

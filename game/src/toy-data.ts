@@ -25,6 +25,8 @@ export interface ToyInfo {
   /** Number of the bone each bone hangs on, or -1. */
   up: number[];
   pivots: number[][];
+  /** 5.0: a sculpted character (tools/toys/hd.py): a picture on its skin (`<key>.webp`, `<key>-m.webp`), how long its fur is at most (0: none), which way it is combed. */
+  hd?: { fur: number; skin: number; comb: number[] };
 }
 
 export interface ToyData {
@@ -36,6 +38,8 @@ export interface ToyData {
   ground: Uint8Array;
   /** 5.0: shorter lists over the same points, for a toy further away (loadFew). */
   few?: Uint16Array[];
+  /** 5.0: a sculpted character: per point its place on the picture (2), its second bone + 256 x the share of it, the length of its fur; the pictures. */
+  skin?: { at: Uint16Array; colour: HTMLImageElement; marks: HTMLImageElement };
 }
 
 /**
@@ -80,7 +84,20 @@ async function fetchToy(key: string): Promise<ToyData> {
   const r = await fetch(`assets/toys/${key}.bin`);
   if (!r.ok) throw new Error('toy ' + key + ' ' + r.status);
   const packed = new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return unpack(key, info, new Uint8Array(await new Response(packed).arrayBuffer()));
+  const raw = new Uint8Array(await new Response(packed).arrayBuffer());
+  if (!info.hd) return unpack(key, info, raw);
+  const [colour, marks] = await Promise.all([picture(`assets/toys/${key}.webp`), picture(`assets/toys/${key}-m.webp`)]);
+  const d = unpack(key, info, raw);
+  if (d.skin) Object.assign(d.skin, { colour, marks });
+  return d;
+}
+
+/** 5.0: a picture that is ready to be used. */
+async function picture(url: string): Promise<HTMLImageElement> {
+  const i = new Image();
+  i.src = url;
+  await i.decode();
+  return i;
 }
 
 /** 5.0: a toy with its shorter lists of triangles (tools/toys/few.py). Without them it is drawn with all of them. */
@@ -138,6 +155,15 @@ export function unpack(key: string, info: ToyInfo, raw: Uint8Array): ToyData {
   const points = turns * side * side;
   const ground = new Uint8Array(points * 4);
   for (let k = 0; k < 4; k++) column(points, false, (i, v) => (ground[i * 4 + k] = v));
+  const out: ToyData = { key, info, vertices, indices, ground };
+  if (info.hd) { // 5.0
+    const skin = new Uint16Array(n * 4);
+    for (let k = 0; k < 2; k++) column(n, true, (i, v) => (skin[i * 4 + k] = v));
+    column(n, false, (i, v) => (skin[i * 4 + 2] = v));
+    column(n, false, (i, v) => (skin[i * 4 + 2] |= v << 8));
+    column(n, false, (i, v) => (skin[i * 4 + 3] = v));
+    out.skin = { at: skin, colour: null as unknown as HTMLImageElement, marks: null as unknown as HTMLImageElement };
+  }
   if (at !== raw.length) throw new Error('toy ' + key + ': wrong length');
-  return { key, info, vertices, indices, ground };
+  return out;
 }
