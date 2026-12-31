@@ -23,14 +23,41 @@ if sys.argv[1] == 'put':
     i = Image.open(sys.argv[2]).convert('RGBA'); b = i.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox(); i = i.crop(b); w = 960; i = i.resize((w, round(i.height * w / i.width)), Image.LANCZOS); f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'assets', 'ui', 'logo.webp'); i.save(f, quality=90, alpha_quality=95, method=6); print(i.size, os.path.getsize(f)); sys.exit()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from film import *
-D = json.load(open(K['shape'])); k = float(K.get('k', 1)); studio(int(1500 * k), int(640 * k), spp=int(K.get('spp', 192)), eye=(-.5, 1.6, 12), look=(0, .13, 0), span=2.86, key=.52, world=.74, rim=.55, warm='#FFEBD2', cool='#B4C8FF')
-por = N('porcelain'); q = por.noise(1.6, 3, .5); por.link(por.ramp(q, [(.3, '#FFEFD8'), (.7, '#FFF9EE')]), por.b.inputs['Base Color']); por.set(Roughness=.34, Subsurface_Weight=.30, Subsurface_Radius=(.10, .06, .04), Subsurface_Scale=.5, Coat_Weight=.9, Coat_Roughness=.09, Coat_IOR=1.5); por = por.m
-base = N('base'); q = base.noise(1.1, 3, .5); base.link(base.mix(base.ramp(q, [(.3, 0.), (.75, 1.)]), '#27309A', '#171C5E'), base.b.inputs['Base Color']); base.set(Roughness=.36, Coat_Weight=1., Coat_Roughness=.05, Coat_IOR=1.55); base = base.m; gold = stuff('gold')
+def balloon(rings, R0, thick, m, loc, res=.0125):
+    """Letters blown up like balloons: round over their whole width, holes stay holes."""
+    E = [(np.array(r['pts'], float), np.roll(np.array(r['pts'], float), -1, 0)) for r in rings]; A, B = np.concatenate([e[0] for e in E]), np.concatenate([e[1] for e in E]); lo, hi = A.min(0) - 2 * res, A.max(0) + 2 * res
+    nx, ny = (int(math.ceil((hi[i] - lo[i]) / res)) + 1 for i in (0, 1)); X, Y = np.meshgrid(lo[0] + np.arange(nx) * res, lo[1] + np.arange(ny) * res); d = np.full(X.shape, 9.); ins = np.zeros(X.shape, bool)
+    for a, b in zip(A, B):
+        e = b - a; t = np.clip(((X - a[0]) * e[0] + (Y - a[1]) * e[1]) / (e @ e + 1e-12), 0, 1); d = np.minimum(d, np.hypot(X - a[0] - t * e[0], Y - a[1] - t * e[1])); c = (a[1] > Y) != (b[1] > Y)
+        if c.any(): ins ^= c & (X < (b[0] - a[0]) * (Y - a[1]) / (b[1] - a[1] + 1e-12) + a[0])
+    k = np.where(ins, np.sqrt(np.clip(1 - (1 - np.minimum(d / R0, 1)) ** 2, 0, 1)), 0.)
+    for _ in range(10): v = k.copy(); v[1:-1, 1:-1] = .4 * k[1:-1, 1:-1] + .15 * (k[2:, 1:-1] + k[:-2, 1:-1] + k[1:-1, 2:] + k[1:-1, :-2]); k = np.where(ins & (d > res * 1.6), v, k)
+    def f(bm):
+        V = {}; S = B - A; L2 = (S * S).sum(1) + 1e-12
+        def at(i, j, sg):
+            key = (i, j, sg if ins[j, i] else 0)
+            if key not in V:
+                x, y, h = X[j, i], Y[j, i], thick * k[j, i]
+                if not ins[j, i]: q = np.array([x, y]); t = np.clip(((q - A) * S).sum(1) / L2, 0, 1); H = A + S * t[:, None]; n = np.argmin(((H - q) ** 2).sum(1)); x, y = H[n]; h = 0
+                V[key] = bm.verts.new((x, -sg * h, y))
+            return V[key]
+        for sg in (1, -1):
+            for j in range(ny - 1):
+                for i in range(nx - 1):
+                    c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                    if not any(ins[y, x] for x, y in c): continue
+                    v = [at(x, y, sg) for x, y in c]; v = [x for n_, x in enumerate(v) if x not in v[:n_]]
+                    if len(v) > 2:
+                        try: bm.faces.new(v if sg > 0 else v[::-1])
+                        except ValueError: pass
+    o = obj(bm_mesh(f), m, mat4(loc)); o.modifiers.clear(); sm = o.modifiers.new('s', 'SMOOTH'); sm.factor = .5; sm.iterations = 3; sb = o.modifiers.new('u', 'SUBSURF'); sb.levels = sb.render_levels = 1; return o
+D = json.load(open(K['shape'])); k = float(K.get('k', 1)); studio(int(1500 * k), int(640 * k), spp=int(K.get('spp', 192)), eye=(-.5, 1.6, 12), look=(0, .13, 0), span=2.86, key=.98, world=.95, rim=.6, warm='#FFF3E2', cool='#C4D4FF')
+por = N('porcelain'); q = por.noise(1.6, 3, .5); por.link(por.ramp(q, [(.3, '#FFF8EC'), (.7, '#FFFFFF')]), por.b.inputs['Base Color']); por.set(Roughness=.30, Subsurface_Weight=.22, Subsurface_Radius=(.05, .035, .025), Subsurface_Scale=.4, Coat_Weight=.9, Coat_Roughness=.07, Coat_IOR=1.5, Emission_Color='#FFF3E0', Emission_Strength=.10); por = por.m
+base = N('base'); q = base.noise(1.1, 3, .5); base.link(base.mix(base.ramp(q, [(.3, 0.), (.75, 1.)]), '#3846C4', '#232C93'), base.b.inputs['Base Color']); base.set(Roughness=.34, Coat_Weight=.9, Coat_Roughness=.10, Coat_IOR=1.45); base = base.m; gold = stuff('gold')
 for r in D['base']:
     if r['hole']: continue
     plate(r['pts'], .34, base, (0, 0, -.13), r=.11, seg=9, holes=[h['pts'] for h in D['base'] if h['hole'] and h['of'] == r['me'] and len(h['pts']) > 14]); tube([(x * .9965, y * .992, .012) for x, y in r['pts']], .011, gold, smooth=False, closed=True)
 for r in D['letters']:
-    if r['hole']: continue
-    plate(r['pts'], .40, por, (0, 0, .14), r=.115, seg=12, holes=[h['pts'] for h in D['letters'] if h['hole'] and h['of'] == r['me']])
+    if not r['hole']: balloon([r] + [h for h in D['letters'] if h['hole'] and h['of'] == r['me']], .150, .20, por, (0, 0, .12), res=.0125 if k > .7 else .02)
 X = lambda px: (px - W / 2) / U; y = (H / 2 - 1240) / U; tube([(X(330), y, .10), (X(2640), y, .10)], .112, gold, smooth=False); ball(.182, gold, (X(330), y, .11)); puff(fillet([(0, .30), (.262, -.115), (-.262, -.115)], .055), .20, gold, (X(2700) - .035, y, .11), (0, 0, -90), res=.012, ridge=.30)
 shoot(os.path.join(sys.argv[1], 'logo.png')); print('logo done', flush=True)

@@ -176,7 +176,7 @@ html[data-style='pure'] .screen.solid.screen {
 }
 .mbtn.danger {
   color: #fff;
-  background: radial-gradient(120% 92% at 50% -14%, rgba(255, 236, 236, 0.75) 0%, rgba(255, 200, 200, 0.3) 36%, rgba(255, 200, 200, 0) 66%), linear-gradient(180deg, #ff6478, #e62a48);
+  background: radial-gradient(120% 92% at 50% -30%, rgba(255, 236, 236, 0.62) 0%, rgba(255, 200, 200, 0.2) 36%, rgba(255, 200, 200, 0) 60%), linear-gradient(180deg, #ea4058, #b8142f);
   box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.6), inset 0 -8px 12px rgba(120, 0, 30, 0.35), 0 9px 20px rgba(226, 40, 70, 0.3);
 }
 
@@ -565,9 +565,11 @@ html[data-theme='light'] .h5:not(.pure) .h5-tile {
   padding: 9px 20px 9px 18px;
 }
 .rowi .hint {
+  color: var(--v-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
+  opacity: 0.86;
 }
 .set-h {
   gap: 9px;
@@ -711,7 +713,7 @@ html[data-style='pure'] .prog i {
   box-shadow: var(--g-honey-edge), var(--g-honey-cast), 0 0 0 5px rgba(255, 190, 60, 0.26);
 }
 .tile.lock {
-  opacity: 0.5;
+  opacity: 0.64;
   box-shadow: var(--g-edge);
 }
 .st i {
@@ -791,25 +793,49 @@ html[data-theme='light']:not([data-style='pure']) .st i.on {
   font-size: 32px;
   letter-spacing: -0.02em;
 }
+.cal-grid {
+  gap: 0;
+}
 .cal-grid i,
 .cal-grid button,
-.cal-grid button.past {
+.cal-grid button.past,
+.cal-grid button.on,
+.cal-grid i.on,
+.cal-grid i.today {
+  position: relative;
+  z-index: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  font-size: var(--t-more);
+}
+.cal-grid button::before,
+.cal-grid i.on::before,
+.cal-grid i.today::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
   border-radius: 50%;
 }
-.cal-grid button.past {
+.cal-grid button.past::before {
   background: rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-html[data-theme='light'] .cal-grid button.past {
+html[data-theme='light'] .cal-grid button.past::before {
   background: rgba(104, 67, 47, 0.08);
 }
 .cal-grid i.on,
 .cal-grid button.on {
   color: var(--v-ink);
+}
+.cal-grid i.on::before,
+.cal-grid button.on::before,
+html[data-theme='light'] .cal-grid button.on::before {
   background: var(--g-honey);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 7px rgba(238, 134, 8, 0.28);
 }
-.cal-grid i.today {
+.cal-grid i.today::before {
   box-shadow: inset 0 0 0 2.5px var(--v-gold1), 0 0 12px rgba(255, 190, 60, 0.36);
 }
 
@@ -1176,8 +1202,8 @@ html[data-theme='light'] .wcard.locked .w-scene {
   height: min(58vh, 128vw);
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent);
-  mask-image: linear-gradient(180deg, #000 58%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 83%);
+  mask-image: linear-gradient(180deg, #000 52%, transparent 83%);
 }
 .w-sky img {
   display: block;
@@ -1185,6 +1211,7 @@ html[data-theme='light'] .wcard.locked .w-scene {
   height: 100%;
   object-fit: cover;
   object-position: 50% 92%;
+  transform: translateY(-16%);
 }
 html[data-style='pure'] .w-sky img {
   filter: saturate(0.42) brightness(0.84) contrast(1.05);
@@ -1229,11 +1256,11 @@ html[data-style='pure'] .w-sky img {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -34px 6% -40px;
-  background: radial-gradient(closest-side, rgba(var(--v-tint), 0.72), rgba(var(--v-tint), 0.5) 46%, rgba(var(--v-tint), 0));
+  inset: -14px 14% -24px;
+  background: radial-gradient(closest-side, rgba(var(--v-tint), 0.44), rgba(var(--v-tint), 0));
 }
 html[data-theme='light']:not([data-style='pure']) .whead .w-txt::before {
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66) 46%, rgba(255, 255, 255, 0));
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
 }
 .whead .w-txt small,
 html[data-theme] .whead .w-txt small,
@@ -1269,6 +1296,9 @@ html[data-theme='light']:not([data-style='pure']) .whead .w-txt > * {
     height: 100%;
     -webkit-mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.2) 70%);
     mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.2) 70%);
+  }
+  .w-sky img {
+    transform: none;
   }
   .whead {
     height: auto;
@@ -1732,7 +1762,7 @@ html[data-style='pure'] .du-card.first {
 .du-card.pair:not(.first) small,
 .du-cup p {
   color: var(--v-text);
-  opacity: 0.94;
+  opacity: 1;
 }
 .du-pict {
   width: 86px;
@@ -1775,7 +1805,7 @@ html[data-theme='light']:not([data-style='pure']) .dn-bar {
 /* the challenges: every card has the light of its prop */
 .fan-card {
   --a: rgba(255, 255, 255, 0.3);
-  min-height: 104px;
+  min-height: 92px;
   gap: 12px;
   background: radial-gradient(150px 120px at 58px 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
   box-shadow: var(--g-edge), var(--g-cast);
@@ -1790,7 +1820,7 @@ html[data-theme='light']:not([data-style='pure']) .dn-bar {
 }
 .fan-card small {
   color: var(--v-text);
-  opacity: 0.94;
+  opacity: 1;
 }
 .fan-card em,
 .fan-stars {
@@ -1818,6 +1848,8 @@ html[data-theme='light']:not([data-style='pure']) .dn-bar {
   transition: transform 0.42s var(--spring);
 }
 .is-games .x {
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: var(--g-glass);
   box-shadow: var(--g-edge);
@@ -2140,7 +2172,7 @@ html[data-calm='1'] .z-tube i {
 /* ================================================================ the album ================================================================ */
 .pc-shape {
   display: block;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.17));
+  background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0.62));
   -webkit-mask: var(--p) center / contain no-repeat;
   mask: var(--p) center / contain no-repeat;
 }
@@ -2737,7 +2769,7 @@ html[data-style='pure'] .lg-card.lg-card {
   color: var(--v-text);
   font-size: var(--t-more);
   line-height: 1.25;
-  opacity: 0.94;
+  opacity: 1;
 }
 .lg .lg-card em {
   padding: 5px 11px;
@@ -3324,11 +3356,11 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 /* the pages of cards use the height of the phone: on a tall one the cards are taller, their props larger */
 @media (orientation: portrait) {
   .fan-hub {
-    grid-auto-rows: clamp(100px, 14.4vh, 142px);
+    grid-auto-rows: clamp(92px, 12.7vh, 134px);
   }
   .fan-hub .fan-pic {
-    width: clamp(88px, 12.4vh, 118px);
-    height: clamp(88px, 12.4vh, 118px);
+    width: clamp(82px, 11.3vh, 112px);
+    height: clamp(82px, 11.3vh, 112px);
   }
   .lg-p-hub .lg-card {
     min-height: clamp(100px, 14.4vh, 142px);
@@ -3421,7 +3453,6 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 .h5-tiles.n7 .h5-tile:nth-child(n + 5) {
   grid-column: span 4;
 }
-.cal-grid button,
 .tune-line,
 .show-x {
   position: relative;
@@ -3429,15 +3460,111 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 .show-x {
   position: absolute;
 }
-.cal-grid button::after,
 .tune-line::after {
   content: '';
   position: absolute;
-  inset: -4px;
-}
-.tune-line::after {
   inset: -7px 0;
 }
-.sheet .mbtn {
+.sheet .mbtn.mbtn {
   min-height: 48px;
+}
+.c-back.c-back,
+.c-listen.c-listen {
+  width: 48px;
+  height: 48px;
+}
+/* what erases: red that can still be read on glass */
+.rowi.danger,
+.rowi.danger span {
+  color: #ffa9b3;
+}
+html[data-theme='light'] .rowi.danger,
+html[data-theme='light'] .rowi.danger span {
+  color: #b3142b;
+}
+.star-total.star-total {
+  color: #ffdf94;
+}
+html[data-theme='light'] .star-total.star-total {
+  color: #8a4b00;
+}
+
+/* a phone that has to save its strength (lite.ts): the same pictures and forms, fewer things that are drawn again and again */
+html[data-lite='1'] .screen.leave {
+  display: none;
+}
+html[data-lite='1'] .wstars .ws-rays,
+html[data-lite='1'] .wstars.on .ws-rays {
+  animation: z5-rays 0.3s ease forwards;
+}
+html[data-lite='1'] .h5-ic,
+html[data-lite='1'] .df-card .cs,
+html[data-lite='1'] .fan-pic,
+html[data-lite='1'] .lg-card > .cs,
+html[data-lite='1'] .du-pict img,
+html[data-lite='1'] .ws-hero img,
+html[data-lite='1'] .wstars .ws-row i {
+  filter: none;
+}
+
+/* the line under the name of the game: on a quiet pill, like the news of the season */
+.h5:not(.pure) .h5-brand > p {
+  align-self: center;
+  width: max-content;
+  max-width: calc(100% - 40px);
+  margin: 4px auto 0;
+  padding: 5px 16px 6px;
+  border-radius: 999px;
+  background: rgba(var(--v-tint), 0.42);
+}
+html[data-theme='light'] .h5:not(.pure) .h5-brand > p {
+  color: var(--v-text);
+  text-shadow: none;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+/* the light behind the open chest: soft, like that of the win */
+.chest-stage .ch-rays {
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  background: conic-gradient(rgba(255, 240, 196, 0) 0deg, rgba(255, 240, 196, 0.44) 11deg, rgba(255, 240, 196, 0) 26deg, rgba(255, 240, 196, 0.5) 36deg, rgba(255, 240, 196, 0) 44deg, rgba(255, 240, 196, 0.58) 60deg, rgba(255, 240, 196, 0) 74deg, rgba(255, 240, 196, 0.44) 80deg, rgba(255, 240, 196, 0) 90deg, rgba(255, 240, 196, 0.28) 104deg, rgba(255, 240, 196, 0) 114deg, rgba(255, 240, 196, 0.36) 132deg, rgba(255, 240, 196, 0) 148deg, rgba(255, 240, 196, 0.36) 155deg, rgba(255, 240, 196, 0) 166deg, rgba(255, 240, 196, 0.28) 182deg, rgba(255, 240, 196, 0) 194deg, rgba(255, 240, 196, 0.28) 204deg, rgba(255, 240, 196, 0) 214deg, rgba(255, 240, 196, 0.44) 228deg, rgba(255, 240, 196, 0) 246deg, rgba(255, 240, 196, 0.58) 256deg, rgba(255, 240, 196, 0) 268deg, rgba(255, 240, 196, 0.5) 279deg, rgba(255, 240, 196, 0) 294deg, rgba(255, 240, 196, 0.28) 302deg, rgba(255, 240, 196, 0) 312deg, rgba(255, 240, 196, 0.62) 322deg, rgba(255, 240, 196, 0) 336deg, rgba(255, 240, 196, 0.44) 348deg, rgba(255, 240, 196, 0) 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.5) 46%, transparent 82%);
+  mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.5) 46%, transparent 82%);
+  animation: z5-rays 0.6s ease 0.5s forwards, z5-turn 46s linear infinite;
+}
+.strip .ibtn.told,
+.strip [data-do='picture'],
+.strip [data-do='colors'] {
+  border-radius: 999px;
+  background: var(--g-honey);
+  box-shadow: var(--g-honey-edge);
+}
+.is-games [data-game]::after {
+  background: linear-gradient(180deg, rgba(14, 10, 40, 0) 22%, rgba(14, 10, 40, 0.6) 62%, rgba(14, 10, 40, 0.88));
+  box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.is-games [data-game] b {
+  text-shadow: 0 2px 9px rgba(8, 4, 30, 0.7);
+}
+.tw-f .tw-p {
+  color: #ffffff;
+  opacity: 1;
+}
+.fan-step {
+  position: relative;
+}
+.fan-step::after {
+  content: '';
+  position: absolute;
+  inset: -11px -6px;
+}
+.du-foe.shut b {
+  opacity: 0.82;
+}
+.clock.low {
+  color: #ffa3ad;
+}
+html[data-theme='light'] .clock.low {
+  color: #b3142b;
 }

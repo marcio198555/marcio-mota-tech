@@ -280,8 +280,9 @@ def p_laugh():
     with put((0, -.10, .90), (9, 0, 0)): M = [(.44 * math.cos(a), .46 * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 30)]; plate(fillet(M, .05), .10, en('#6A1430', '#4A0C22'), (0, 0, .07), r=.04); plate(fillet([(-.36, 0), (-.33, -.10), (.33, -.10), (.36, 0)], .03), .06, en('#FFFFFF'), (0, -.012, .115), r=.02); ball((.21, .12, .05), en('#FF6F86'), (0, -.33, .12))
 def p_wow():
     face(); k = en('#4A2214', rough=.1); [(ball((.17, .20, .08), en('#FFFFFF', rough=.05), (s * .32, .16, .84)), ball((.085, .10, .05), k, (s * .31, .15, .91)), ball(.026, S('glow', '#FFFFFF', power=2.), (s * .31 + .03, .20, .955)), tube([(s * .32 - .15, .50, .80), (s * .32, .58, .77), (s * .32 + .15, .50, .80)], .042, k)) for s in (-1, 1)]; ball((.16, .21, .08), en('#6A1430', '#4A0C22'), (0, -.38, .84)); ball((.10, .08, .05), en('#FF6F86'), (0, -.49, .885))
-PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}
-VIEW = dict(worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stats=dict(eye=(-2.4, 1.9, 8.0)), tower=dict(eye=(-2.6, 1.7, 8.0), span=2.95, look=(0, .20, 0)), two=dict(eye=(0, 1.4, 8.6)), online=dict(eye=(0, .9, 8.6)), trophy=dict(eye=(0, 1.0, 8.6)), cup=dict(eye=(0, 1.6, 8.6)), hanger=dict(eye=(0, .6, 8.6)), dial=dict(look=(0, .10, 0)), party=dict(look=(.08, .06, 0)), open=dict(look=(0, .10, 0), span=2.55), chest=dict(look=(0, -.08, 0)), gift=dict(look=(0, .02, 0)), key=dict(span=2.4), unlock=dict(look=(0, .04, 0), span=2.45), lock=dict(look=(0, .06, 0)), day=dict(look=(0, .06, 0)), daily=dict(look=(0, .06, 0)), wave=dict(look=(-.04, .0, 0), span=2.4), clap=dict(look=(0, .04, 0), span=2.35), medal=dict(look=(0, .02, 0)), album=dict(span=2.35), clock=dict(look=(0, .04, 0), span=2.35), bomb=dict(look=(.02, .02, 0), span=2.35))
+def x_slim(): arrow(S('wood', '#C98B4C', dark='#8A5226', along='y'), S('gold'), S('vane', '#FFF1D6'), rot=(0, 0, -45), l=1.42, s=.74)      # long and slim: the arrow on the fox's back (start_fox.py)
+PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}; EXTRA = dict(slim=x_slim)
+VIEW = dict(slim=dict(span=2.9), worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stats=dict(eye=(-2.4, 1.9, 8.0)), tower=dict(eye=(-2.6, 1.7, 8.0), span=2.95, look=(0, .20, 0)), two=dict(eye=(0, 1.4, 8.6)), online=dict(eye=(0, .9, 8.6)), trophy=dict(eye=(0, 1.0, 8.6)), cup=dict(eye=(0, 1.6, 8.6)), hanger=dict(eye=(0, .6, 8.6)), dial=dict(look=(0, .10, 0)), party=dict(look=(.08, .06, 0)), open=dict(look=(0, .10, 0), span=2.55), chest=dict(look=(0, -.08, 0)), gift=dict(look=(0, .02, 0)), key=dict(span=2.4), unlock=dict(look=(0, .04, 0), span=2.45), lock=dict(look=(0, .06, 0)), day=dict(look=(0, .06, 0)), daily=dict(look=(0, .06, 0)), wave=dict(look=(-.04, .0, 0), span=2.4), clap=dict(look=(0, .04, 0), span=2.35), medal=dict(look=(0, .02, 0)), album=dict(span=2.35), clock=dict(look=(0, .04, 0), span=2.35), bomb=dict(look=(.02, .02, 0), span=2.35))
 def film(out, size, spp, n=14):
     """The chest opens: n pictures side by side (chest-film.webp): it jumps a little, the lid flies up, swings past its place and settles."""
     from PIL import Image
@@ -296,6 +297,6 @@ if __name__ == '__main__':
     for n in names:
         if n == 'film': film(OUT, int(K.get('size', 384)), int(K.get('spp', 96))); continue
         t = time.time(); v = dict(span=2.3, eye=(0, .8, 8.6)); v.update(VIEW.get(n, {})); studio(int(K.get('size', 384)), spp=int(K.get('spp', 96)), **v)
-        try: PROPS[n]()
+        try: (PROPS.get(n) or EXTRA[n])()
         except Exception as e: import traceback; traceback.print_exc(); print('!!', n, e, flush=True); continue
         shoot(os.path.join(OUT, ('p-' if SOBER else '') + n + '.png')); print(n, round(time.time() - t, 1), 's', flush=True)

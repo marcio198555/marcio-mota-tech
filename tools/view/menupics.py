@@ -38,11 +38,11 @@ WEDGE = """([s0, C]) => { const R = window.__race, o = window.__course.o, road =
   R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], h: 0 })); const e = [0, 0, 0], l = [0, 0, 0], [ahead, side, high, back, aim, focal] = C; road.place(s0 + ahead, side, high, e); road.place(s0 - back, 0, aim, l); o.eye = e; o.look = l; o.focal = focal; R.ff(0); }"""
 def race(b):
     I = []
-    for course, spots in (('beach', (8, 60)), ('mill', (30,))):
-        p = page(b, 720, 320, 1.5, f'?ads=off&course={course}&race=1&me=0&toys=fox,panda,lion,rabbit,frog,penguin,teddy,koala&cars=formula,kart,gt,retro,buggy,duck,monster,shark'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=240000); p.evaluate("() => window.__race.ff(4.2)")
+    for course, spots in ((K.get('course', 'beach'), (8, 60)),):
+        p = page(b, 720, 320, 1.5, f'?ads=off&course={course}&race=1&me=0&toys=fox,panda,lion,rabbit,frog,penguin,teddy,koala&cars=formula,kart,gt,retro,buggy,duck,monster,shark'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=900000); print('land there', flush=True); p.evaluate("() => window.__race.ff(4.2)")
         for s in spots:
             for cam in ((5.4, -1.1, .95, 3.0, 1.15, 1.0), (4.6, 1.5, .75, 3.4, 1.25, .92)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [s, list(cam), WEDGE]); I.append(snap(p, 500))
-        print(course, p.errs[:2], flush=True); p.context.close()
+        print(course, p.errs[:2], flush=True)
     sheet('race', I)
 SV = {'v': 1, 'level': 60, 'wins': 59, 'born': 40, 'pics': {str(i): 3 for i in range(1, 30)}, 'settings': {'style': 'family', 'view': '2d', 'theme': 'light', 'clock': False}, 'seen': {'offer3d': True, 'isle': True}, 'isle': {'told': 3}}
 CLEAN = ".is-ui, .is-page > *:not(canvas):not(.is-view), .is-hud, .is-tip, .is-bar { opacity: 0 !important }"
@@ -52,12 +52,14 @@ def island(p):
 def isle(b):
     p = page(b, 460, 400, 1.5, '?debug&ads=off', SV); island(p); p.add_style_tag(content=CLEAN)
     for name, hour, dark in (('isle', 'day', 0), ('night', 'night', 1)): p.evaluate("([h, d]) => { __g.isle.hour = h; __g.isle.dark = d; ff(3); }", [hour, dark]); sheet(name, [snap(p, 500)])
-    print(p.errs[:2]); p.context.close()
-def game(kind, secs):
+    print(p.errs[:2])
+def game(kind, n, secs, cams):
+    """cams: how the camera stands for the picture: (distance as a part of the usual one, degrees from above, degrees to the side, how much higher it looks)."""
     def f(b):
-        p = page(b, 640, 307, 1.5, '?debug&ads=off', SV); island(p); p.evaluate(f"async () => {{ __g.isle.hour = 'day'; __g.isle.dark = 0; ff(1); __g.isle.show.play(); await __g.isle.play('{kind}'); }}"); p.wait_for_timeout(2500); p.add_style_tag(content=CLEAN); I = []
-        for s in secs: p.evaluate("(s) => { __g.isle.show.stop(); ff(s); }", s); I.append(snap(p, 400))
-        print(kind, p.errs[:2]); p.context.close(); sheet(kind, I)
+        p = page(b, 640, 307, 1.5, '?debug&ads=off', SV); island(p); p.evaluate(f"async () => {{ __g.isle.hour = 'day'; __g.isle.dark = 0; ff(1); __g.isle.show.play(); await __g.isle.play('{kind}', {n}); }}"); p.wait_for_timeout(2500); p.add_style_tag(content=CLEAN); I = []
+        p.evaluate("(s) => { __g.isle.show.stop(); ff(s); const c = __g.isle.cam; window.__cam = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, far: c.far }; }", secs)
+        for far, pitch, side, up in cams: p.evaluate("([f, a, s, u]) => { const c = __g.isle.cam, o = window.__cam, r = Math.PI / 180; ff(.6); c.set({ x: o.x, z: o.z, y: o.y + u, yaw: o.yaw + s * r, pitch: a * r, far: o.far * f }); __g.isle.show.step(.0001); __g.isle.show.stop(); }", [far, pitch, side, up]); I.append(snap(p, 400))
+        print(kind, p.errs[:2]); sheet(kind, I)
     return f
 def egg(style, level):
     def f(b):                                                                      # an egg (or a ball of stone) that opens arrow by arrow: the picture is chosen from its moments
@@ -67,14 +69,21 @@ def egg(style, level):
             n = p.evaluate("() => { const q = __g.mode3.page && __g.mode3.page.play; if (!q) return 0; const f = q.board.frees(); if (f.length) q.tap(f[0]); return f.length; }"); p.wait_for_timeout(420)
             if k >= 3 and k % 2: I.append(snap(p, 900))
             if not n: break
-        print(name, p.errs[:2]); p.context.close(); sheet(name, I)
+        print(name, p.errs[:2]); sheet(name, I)
     return f
-P = dict(race=race, isle=isle, raft=game('raft', (1.2, 2, 3)), seek=game('seek', (1.2, 2, 3)), little=game('little', (1.2, 2, 3)), egg=egg('family', 6), ball=egg('pure', 5))
+P = dict(race=race, isle=isle, raft=game('raft', 6, 4, ((.62, 26, 24, .5), (.52, 20, -22, .7), (.7, 32, 0, .4))), seek=game('seek', 1, 9, ((1, 22, 0, 0), (.8, 16, 24, .3), (.8, 14, -30, .4))), little=game('little', 4, 3, ((.72, 26, 18, .3), (.62, 20, -16, .5), (.8, 30, 0, .3))), egg=egg('family', 6), ball=egg('pure', 5))
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=GL)
     for k in K.get('parts', ','.join(P)).split(','):
         t = time.time()
         try: P[k](b)
-        except Exception: traceback.print_exc()
+        except Exception as e:
+            print('!!', k, str(e).split('\n')[0][:200], flush=True)
+            for c in b.contexts:
+                for q in c.pages:
+                    print('   errors of the page:', getattr(q, 'errs', [])[:3])
+                    try: q.screenshot(path=str(OUT / f'failed-{k}.png'), timeout=30000)
+                    except Exception: pass
+        for c in list(b.contexts): c.close()
         print(k, round(time.time() - t), 's', flush=True)
     b.close()
