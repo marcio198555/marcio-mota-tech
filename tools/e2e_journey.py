@@ -169,8 +169,15 @@ def main():
         ev("__g.begin('daily', 0, __g.today())")
         page.wait_for_timeout(300)
         win_current()
+        try:  # 5.0: first the stars and the toy that jumps for joy, then the dialog
+            page.wait_for_selector('#modal:not(.hidden) #sheet h2', timeout=9000)
+        except Exception:
+            pass
         check(page.is_visible('#modal'), 'the daily win dialog shows')
         page.click('#sheet .mbtn:has(svg)')
+        page.wait_for_timeout(300)
+        # 5.0: the film of the board first (show.ts), its button « challenge a friend » sends the link
+        ev("(() => { const s = document.querySelector('.show'); if (!s) return; s.querySelector('[data-b=\"0\"]').click(); s.querySelector('.show-x').click(); })()")
         page.wait_for_timeout(150)
         sh = ev("window.__shared || ''")
         print('       ' + sh.replace('\n', ' | '))
