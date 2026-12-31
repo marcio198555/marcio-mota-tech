@@ -43,10 +43,10 @@ from PIL import Image; Image.open('$1').convert('RGB').resize(($3,$4),Image.BICU
   ( time sdbin/sd-cli -M dgl --script dgl/seedvr2.dgl -t 4 -v ) > out/$2.log 2>&1; grep -aE "error|\[E\]|completed in|real" out/$2.log | tail -12; [ -s m/up-out.png ] && shot $2; mv m/up-out.png keepraw/$2.png 2>/dev/null; keep "$2"; }
 esr() { # IN OUT : Real-ESRGAN, four times
   ( time sdbin/sd-cli -M upscale --upscale-model m/esrgan.pth -i $1 -o m/up-out.png -t 4 -v ) > out/$2.log 2>&1; grep -aE "error|\[E\]|completed in|real" out/$2.log | tail -8; [ -s m/up-out.png ] && shot $2; mv m/up-out.png keepraw/$2.png 2>/dev/null; keep "$2"; }
-mage() { # OUT W H SEED PROMPTFILE REF [EYE] : one picture with Mage-Flow edit turbo, through a script (small copy of the reference for the text model)
+mage() { # OUT W H SEED PROMPTFILE REF [HOLD] : one picture with Mage-Flow edit turbo, through a script; HOLD 0.94 to 0.98: starts from the sketch under that much noise
   local O=$1 W=$2 HH=$3 S=$4 P=$5 R=$6; mkdir -p keepraw
   if [ ! -s "$R" ]; then echo "== $O: reference $R is missing"; return 1; fi
-  python3 dgl/mage.py m/$O.dgl $R m/$O.png $W $HH $S $P ${7:-512} && sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -3
+  python3 dgl/mage.py m/$O.dgl $R m/$O.png $W $HH $S $P ${7:-1} && sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -3
   echo "== $O mage ${W}x$HH seed $S $(date -u +%T)"
   ( time sdbin/sd-cli -M dgl --script m/$O.dgl -t 4 -v ) > out/$O.log 2>&1
   tr '\r' '\n' < out/$O.log | grep -aoE "[0-9.]+s/it|(sample|vae_encode|vae_decode|encode_prompt|execution) completed in [0-9.]+ s|^real.*|^\[E\].{0,200}" | awk '!a[$0]++' | tail -14
@@ -56,7 +56,7 @@ from PIL import Image; im=Image.open('m/$O.png').convert('RGB'); im.save('out/$O
 close() { # OUT PICTURE x y side SIZE SEED PROMPTFILE : a square of a finished picture (parts of its width / height; side = part of the width) is repainted large
   python3 -c "
 from PIL import Image; im=Image.open('$2').convert('RGB'); W,H=im.size; s=$5*W; x=max(0,min(W-s,$3*W-s/2)); y=max(0,min(H-s,$4*H-s/2)); im.crop((round(x),round(y),round(x+s),round(y+s))).resize(($6,$6),Image.LANCZOS).save('m/$1-ref.png'); open('out/$1.txt','w').write('%.6f %.6f %.6f %.6f'%(x/W,y/H,s/W,s/H))"
-  mage $1 $6 $6 $7 $8 m/$1-ref.png 384; }
+  mage $1 $6 $6 $7 $8 m/$1-ref.png ${9:-1}; }
 run() { # OUT : runs m/OUT.dgl, which writes m/OUT.png, and keeps the result
   local O=$1; sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -2; echo "== $O $(date -u +%T)"
   ( time sdbin/sd-cli -M dgl --script m/$O.dgl -t 4 -v ) > out/$O.log 2>&1
