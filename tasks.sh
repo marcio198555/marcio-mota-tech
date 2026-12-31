@@ -25,3 +25,5 @@ from PIL import Image; im=Image.open('m/$ID.png').convert('RGB'); W,H=im.size; s
     mage $f 768 768 $seed m/$f.txt m/$f-ref.png 1 old; [ -s keepraw/$f.png ] && python3 mend.py m/$ID.png keepraw/$f.png $(cat m/$f.box); rm -f out/$f.jpg out/$f-prompt.txt; done
   cp m/$ID.png keepraw/$ID.png; python3 -c "
 from PIL import Image; Image.open('m/$ID.png').save('out/$ID.webp',lossless=True,method=4)"; dist $ID; }
+again() { # WORLD PICTURE SEED [r] : a corrected picture serves as the sketch; everything is painted once more in one light
+  local p=$1 k=-; [ "$4" = r ] && p=$1-r; [ -s ref/$1-sky.png ] && k=ref/$1-sky.png; raw $2 && mage $ID 768 1536 $3 prompts/$p.txt keepraw/$2.png 1 old $k; dist $ID; }

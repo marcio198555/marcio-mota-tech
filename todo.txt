@@ -14,8 +14,8 @@ lagoon-g-eyes after=lagoon-g ROW=old eyes lagoon-g crab-shut 0.5667 0.8935 0.188
 lagoon-g-day-eyes after=lagoon-g-day ROW=old eyes lagoon-g-day crab-shut 0.5667 0.8935 0.1889 11
 meadow-d-big after=meadow-d big meadow-d
 meadow-d-day-big after=meadow-d-day big meadow-d-day
-desert-f mend desert-p "wipe 482,1396,538,1456 553,1384,582,1420" "0.78 0.79 0.56|11|Turn the two roughly painted palm trees into real ones: slender warm brown trunks and natural crowns of long green feathery leaves that bend down softly to all sides, at a small clear turquoise pool in the fine rippled sand. The big dune slopes down softly to the right. Everything else stays exactly the same." "0.28 0.955 0.42|11|Smooth fine rippled golden sand lies in front of the camel. The camel stays exactly the same. Everything else stays exactly the same."
-desert-f-day after=desert-f ROW=old day desert desert-f 11
+desert-h again desert desert-q 11 r
+desert-h-day after=desert-h ROW=old day desert desert-h 11
 winter-f mend winter-e "wipe 660,1336,800,1404" "0.90 0.892 0.26|11|The blurred place at the right edge becomes smooth soft snow. Everything else stays exactly the same."
 winter-f-day after=winter-f ROW=old day winter winter-f 11
 autumn-f mend autumn-d "0.72 0.735 0.56|11|The round trees have natural airy crowns of hundreds of small red, orange and golden maple leaves, with thin dark branches between them. Everything else stays exactly the same." "0.20 0.70 0.42|11|The bush behind the hedgehog is a natural maple bush of hundreds of small red, orange and golden leaves. The hedgehog stays exactly the same. Everything else stays exactly the same."
@@ -24,8 +24,8 @@ candy-d-big after=candy-d big candy-d
 candy-d-day-big after=candy-d-day big candy-d-day
 candy-d-eyes after=candy-d ROW=old eyes candy-d frog-shut 0.1741 0.7620 0.3967 11
 candy-d-day-eyes after=candy-d-day ROW=old eyes candy-d-day frog-shut 0.1741 0.7620 0.3967 11
-desert-f-big after=desert-f big desert-f
-desert-f-day-big after=desert-f-day big desert-f-day
+desert-h-big after=desert-h big desert-h
+desert-h-day-big after=desert-h-day big desert-h-day
 winter-f-big after=winter-f big winter-f
 winter-f-day-big after=winter-f-day big winter-f-day
 autumn-f-big after=autumn-f big autumn-f
