@@ -98,7 +98,7 @@ export function rushCount(root: HTMLElement, text: string | null): void {
     el.setAttribute('role', 'status');
     root.appendChild(el);
   }
-  el.innerHTML = `<b>${esc(text)}</b>`;
+  el.innerHTML = `<b${text.length > 1 ? ' class="word"' : ''}>${esc(text)}</b>`;
 }
 
 export interface RushResult {

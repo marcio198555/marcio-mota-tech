@@ -3627,3 +3627,144 @@ html[data-theme='light'] .clock.low {
 .st-table tbody tr + tr {
   border-top-color: var(--v-line);
 }
+
+/* ------------------------------------------------------------- 3, 2, 1: a drop of honey for every number, light runs away from it */
+.rush-count b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 176px;
+  height: 176px;
+  padding: 0 34px;
+  border-radius: 88px;
+  font-size: 104px;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--v-ink);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+  background: var(--g-honey);
+  box-shadow: var(--g-honey-edge), 0 22px 44px rgba(var(--v-tint), 0.34), 0 6px 14px rgba(var(--v-tint), 0.2);
+  animation: z9-count 0.56s cubic-bezier(0.22, 1.5, 0.42, 1) both;
+}
+.rush-count b::before,
+.rush-count b::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 5px solid rgba(255, 196, 64, 0.85);
+  opacity: 0;
+  animation: z9-ring 0.6s 0.06s ease-out both;
+}
+.rush-count b::after {
+  border-width: 2px;
+  animation-delay: 0.15s;
+}
+.rush-count b.word {
+  height: 128px;
+  border-radius: 64px;
+  font-size: 58px;
+}
+@keyframes z9-count {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes z9-ring {
+  from {
+    transform: scale(0.94);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+html[data-style='pure'] .rush-count b {
+  color: var(--text);
+  text-shadow: none;
+  font-weight: 700;
+  background: var(--g-solid);
+  box-shadow: inset 0 0 0 2px var(--accent, #ddb768), 0 14px 34px rgba(0, 0, 0, 0.28);
+}
+html[data-style='pure'] .rush-count b::after,
+html[data-calm='1'] .rush-count b::before,
+html[data-calm='1'] .rush-count b::after {
+  display: none;
+}
+html[data-calm='1'] .rush-count b {
+  animation: fadein 0.2s ease;
+}
+
+/* the end of a lightning round: one large figure, what it is worth, two quiet facts */
+.rush-res {
+  gap: 4px;
+  margin: 0 0 14px;
+}
+.rush-big {
+  gap: 4px;
+  font-size: 82px;
+  letter-spacing: -0.03em;
+}
+.rush-big span {
+  font-size: 54px;
+}
+.rush-res.rec .rush-big b {
+  background: none;
+  color: inherit;
+}
+.rush-pts {
+  margin-top: 0;
+  font-size: var(--t-more);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--v-muted);
+}
+.rush-rec {
+  margin-top: 10px;
+  padding: 9px 20px;
+  color: var(--v-ink);
+  font-size: var(--t-row);
+  background: var(--g-honey);
+  box-shadow: var(--g-honey-edge), var(--g-honey-cast);
+}
+.rush-rec small {
+  color: inherit;
+  opacity: 0.86;
+}
+.rush-prev {
+  margin-top: 8px;
+  font-size: var(--t-more);
+  color: var(--v-muted);
+}
+.rush-stats {
+  margin-top: 14px;
+}
+.rush-stats div {
+  gap: 2px;
+  padding: 14px 8px;
+  border: 0;
+  border-radius: var(--r-tile);
+  background: var(--g-well);
+  box-shadow: var(--g-well-in);
+}
+.rush-stats b {
+  font-size: var(--t-main);
+  line-height: 1.1;
+}
+.rush-stats small {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--v-muted);
+}
