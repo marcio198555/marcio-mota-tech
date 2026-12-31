@@ -1,4 +1,4 @@
-// Not a test: thousands of races, to balance the surprises and the classes. npx tsx test/kart-sim.ts [races] [class]
+// Not a test: thousands of races, to balance the surprises and the classes. npx tsx test/kart-sim.ts [races] [class] [courses,by,comma]
 // The eighth driver stands for a person: a hand of a given skill (0 a small child, 1 very good).
 import { Race, coinRows, racingLine, still } from '../src/kart';
 import { Road } from '../src/kart-road';
@@ -16,7 +16,7 @@ const load = (id: string) => {
 const CARS = ['kart', 'formula', 'gt', 'duck', 'buggy', 'retro', 'shark', 'monster'];
 const many = Number(process.argv[2] ?? 100);
 const classes = process.argv[3] === undefined ? [0, 1, 2, 3] : [Number(process.argv[3])];
-const tracks = ['beach', 'mill', 'snow', 'city', 'canyon', 'sweet', 'jungle', 'space'].map((id) => ({ id, ...load(id) })).map((t) => ({ ...t, coins: coinRows(t.road, racingLine(t.road), t.info.start, t.info.items) }));
+const tracks = (process.argv[4]?.split(',') ?? ['beach', 'mill', 'snow', 'city', 'canyon', 'sweet', 'jungle', 'space']).map((id) => ({ id, ...load(id) })).map((t) => ({ ...t, coins: coinRows(t.road, racingLine(t.road), t.info.start, t.info.items) }));
 const SKILL = [0.28, 0.6, 0.92, 1];
 const HELP = [0.86, 0.7, 0.6, 0.5];
 for (const speed of classes) {
