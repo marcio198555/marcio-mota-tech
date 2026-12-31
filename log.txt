@@ -1,0 +1,13 @@
+trellis-ubuntu-24.04-arm-4-k1 aarch64 Neoverse-V3
+wall 280 s
+[1/6] preprocess in.png (512)
+[2/6] DINOv3 conditioning
+      cond tokens=1029
+[3/6] sparse-structure flow + decode
+[trellis:dbg] dit.forward                  done in 135438.7 ms
+[trellis:dbg] dit.forward                  done in 135187.3 ms
+[trellis:dbg] dit.forward                  done in 135187.3 ms
+[trellis:dbg] dit.readback                        0.0 ms
+      [dit-fwd  1] t=1000.000 mean=0.0330 std=1.0380 min=-4.163 max=4.051 nan/inf=0  out=0xff9eab13c040 buf=CPU
+      [flow] [#...................]  1/12  270.6s  ~2977s left 
+[trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
