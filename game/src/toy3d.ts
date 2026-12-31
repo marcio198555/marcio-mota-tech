@@ -1440,7 +1440,7 @@ export class ToyStage {
         const B = I.hd.mouth;
         const W = a.pose.mouth;
         if (B) {
-          gl.uniform4fv(U.uLips, [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], B[8], B[9], B[10], B[11], B[12], B[14] ?? 0, 0, 0]);
+          gl.uniform4fv(U.uLips, [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], B[8], B[9], B[10], B[11], B[12], B[14] ?? 0, ((B[13] ?? 0) * Math.PI) / 180, B[15] ?? 0.42]);
           gl.uniform4f(U.uMouth, W?.[0] ?? 0, W?.[1] ?? 0, W?.[2] ?? 0, 0);
         }
         gl.uniform4f(U.uGaze, L?.[0] ?? 0, L?.[1] ?? 0, a.pose.shut ?? 0, a.pose.glad ?? 0);

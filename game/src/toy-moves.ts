@@ -721,7 +721,7 @@ export class Life {
       }
       if (this.yawn > 0.02) {
         open = Math.max(open, 1.05 * this.yawn);
-        wide = -0.25 * this.yawn;
+        wide = -0.8 * this.yawn;
         smile = 0;
       }
     }
