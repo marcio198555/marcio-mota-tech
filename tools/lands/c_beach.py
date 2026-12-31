@@ -1,8 +1,5 @@
 """The beach (5.0), first circuit: along the shore, over a long pier with a big wheel, up the hill of the lighthouse, through a gate of rock and a village."""
-from circuit import *
-import t_props_race as R
-from t_props_island import PROPS as ISLE
-from t_props_meadow import PROPS as MEADOW
+from c_kit import *
 PTS = [(-20, 34, 1.0, 3.5), (0, 35, 1.0, 3.5), (22, 34, 1.0, 3.3), (40, 28, 1.1), (50, 14, 1.3), (47, -2, 1.5), (37, -12, 1.5), (38, -25, 1.4), (50, -34, 1.5, 2.8), (59, -46, 1.7, 2.7), (47, -57, 1.7, 2.7), (30, -50, 1.7, 2.7), (15, -43, 1.6, 2.7), (0, -44, 1.8, 2.7), (-15, -50, 3.2, 2.9), (-32, -47, 5.2, 2.9), (-43, -33, 6.4, 2.9), (-35, -18, 6.0, 2.9), (-18, -15, 5.0, 3.0), (-8, -4, 3.8), (-15, 9, 2.6), (-32, 9, 2.3), (-47, 2, 2.2), (-60, 12, 1.6), (-57, 27, 1.2), (-40, 35, 1.0, 3.3)]
 COAST = [(-72, 36), (-52, 45), (-20, 47), (10, 47.5), (36, 43), (56, 33), (65, 15), (62, -4), (52, -14), (54, -26), (51, -36), (38, -35), (25, -33), (14, -28), (4, -27), (-4, -32), (-7, -44), (-12, -58), (-28, -62), (-46, -58), (-58, -43), (-59, -24), (-57, -10), (-68, -1), (-78, 12), (-79, 26)]
 def make():
@@ -35,10 +32,9 @@ def make():
     # start: gantry, stands, flags, huts, boards
     p, F_ = T.pose(K_[0] + 6); C.solid(R.gantry(4.1), p[0], p[2], 1, R=F_, y=p[1] - .02); C.info['start'] = round(K_[0] + 6, 2)
     def look(q, u, side): p, F_ = T.pose(q, u); t_, n_, r_ = -F_[:, 2], UPV, F_[:, 0]; r_ = nrm(r_ - n_ * (r_ @ n_)); z = r_ * -side; return p, np.stack([np.cross(n_, z), n_, z], 1)      # looks at the road from its side
-    for i, (q, c) in enumerate(((K_[0] - 7, 'royal'), (K_[0] + 13, '#EE3E42'), (K_[1] + 2, '#FFB400'))): u = -(3.5 + 4.3); p, F_ = look(q, u, -1); C.solid(R.stand(c, 9, 4, i * 40), p[0], p[2], 1.05, R=F_, take=4.6)
-    p, F_ = look(K_[3] - 2, 9.0, 1); C.solid(R.stand('#2F9A45', 7, 3, 150), p[0], p[2], 1.0, R=F_, take=4.0)
-    fl = [R.flag(c) for c in ('#EE3E42', '#FFC928', '#2EA0F2', '#2FB45C')]
-    for i, q in enumerate(np.arange(K_[0] - 18, K_[2] - 4, 6.0)): p, F_ = look(q, 5.6, 1); C.solid(fl[i % 4], p[0], p[2], .95, R=F_ @ rotm((0, 90, 0)), take=.5)
+    for i, (q, c) in enumerate(((K_[0] - 7, 'royal'), (K_[0] + 13, '#EE3E42'), (K_[1] + 2, '#FFB400'))): u = -(3.5 + 4.3); p, F_ = look(q, u, -1); C.solid(R.stand(c, 9, 4, i * 40), p[0], p[2], 1.05, R=F_, take=4.6); seats(C, p, F_, 1.05, 9, 4, i * 40)
+    p, F_ = look(K_[3] - 2, 9.0, 1); C.solid(R.stand('#2F9A45', 7, 3, 150), p[0], p[2], 1.0, R=F_, take=4.0); seats(C, p, F_, 1.0, 7, 3, 150)
+    flagline(C, [look(q, 5.6, 1) for q in np.arange(K_[0] - 18, K_[2] - 4, 6.0)])
     hu = [R.hut(c) for c in ('#2EA0F2', '#EE3E42', '#2FB45C', '#FFB400', '#FF7FB0')]
     for i in range(9): x = -22 + 4.1 * i; z = 43.4 + .4 * math.sin(i); C.solid(hu[i % 5], x, z, 1.05, 180 + rnd.uniform(-7, 7), take=1.4)
     # bends: boards and tyres outside
@@ -58,7 +54,7 @@ def make():
     def guard(p, F_, q, d): C.solid(rl, p[0], p[2], .92, R=np.stack([F_[:, 2] * -1, F_[:, 1], F_[:, 0] * -1], 1), y=p[1] - .02)
     C.along(K_[14] - 3, K_[18] + 4, 1.84, guard, side=1, u=.85)
     # the big wheel beside the pier, the lighthouse on its hill, a gate of rock, the village
-    p, F_ = look(K_[9] + 7, 8.6, 1); C.solid(R.wheelhouse(), p[0], p[2], 5.2, R=F_, y=1.45, take=6); [th.rev([(-4.6, .24), (1.4, .24)], p + F_ @ V3((x, -p[1], z)), UPV, D_, DULL, 9) for x in (-3.4, 0, 3.4) for z in (-1.8, 1.8)]; th.box((p[0], 1.36, p[2]), (4.3, .12, 2.6), .03, F_, W_, DULL)
+    p, F_ = look(K_[9] + 7, 8.6, 1); C.solid(Z.wheelstand(), p[0], p[2], 5.2, R=F_, y=1.45, take=6); axle = (p, F_); [th.rev([(-4.6, .24), (1.4, .24)], p + F_ @ V3((x, -p[1], z)), UPV, D_, DULL, 9) for x in (-3.4, 0, 3.4) for z in (-1.8, 1.8)]; th.box((p[0], 1.36, p[2]), (4.3, .12, 2.6), .03, F_, W_, DULL)
     a, F_ = T.pose(K_[9] + 7, float(T.hw[T.i(K_[9] + 7)]) + 3.2); th.box((a[0], 1.36, a[2]), (3.4, .10, 1.1), .03, F_, W_, DULL)
     C.solid(ISLE['lighthouse'](), -29.5, -33, 4.4, 200, sink=.05, take=4.2); C.solid(R.rockarch(), *T.pose(K_[18] + 5)[0][[0, 2]], 4.1, R=T.pose(K_[18] + 5)[1], y=T.pose(K_[18] + 5)[0][1] - .1, take=6.5)
     for n, x, z, q, yaw in (('cottage', -24, 16.5, 1.9, 190), ('cottage2', -33, 17.0, 2.0, 172), ('cottage3', -42, 13.5, 1.9, 150), ('cottage', -28, .5, 1.9, 10), ('cottage2', -39, -4.5, 1.9, 20), ('cottage3', -4, 13.5, 1.8, 250)): C.solid(ISLE[n](), x, z, q, yaw, sink=.02, take=2.6 * q / 1.9)
@@ -90,5 +86,10 @@ def make():
     C.prop('balloon', R.balloon, tris=(2800, 900, 260), thin=0, grounded=False, move='hover'); C.prop('balloon2', lambda: R.balloon('#2EA0F2', 'white', '#FFC928'), tris=(2800, 900, 260), thin=0, grounded=False, move='hover'); C.prop('balloon3', lambda: R.balloon('#62C746', '#FFC928', '#FF7F72'), tris=(2800, 900, 260), thin=0, grounded=False, move='hover'); C.prop('gull', R.gull, tris=(150, 70), thin=0, grounded=False, move='wings')
     for i, (x, y, z, q) in enumerate(((-6, 17, 6, 3.4), (28, 21, -34, 3.8), (-58, 19, -2, 3.6), (52, 16, 40, 3.2), (-20, 24, -70, 4.0), (72, 22, -24, 4.0), (-74, 17, 44, 3.4))): C.put(('balloon', 'balloon2', 'balloon3')[i % 3], x, z, q, y=y)
     for i in range(26): a = rnd.uniform(0, 6.28); r_ = rnd.uniform(20, 62); C.put('gull', r_ * math.sin(a), r_ * .8 * math.cos(a) - 8, .34, y=rnd.uniform(6, 13))
+    # what moves: the big wheel, boats under sail, a plane with its banner, toys beside the road
+    ferris(C, *axle, 5.2, 1.45); C.prop('sail', lambda: R.boat('#8A4FE0', 'white'), tris=(3200, 1000, 300), thin=0, grounded=False); C.prop('sail2', lambda: R.boat('#EE3E42', '#FFC928'), tris=(3200, 1000, 300), thin=0, grounded=False)
+    sea_ = [(76, -20), (73, 12), (64, 40), (36, 53), (0, 56), (-38, 55), (-74, 47), (-86, 16), (-79, -16), (-71, -50), (-36, -72), (0, -71), (34, -73), (66, -72), (79, -50)]; W_ = lambda q: [(x, -.28 * q, z) for x, z in sea_]; weed(C, W_(1), 2.2); [C.ride(n, W_(q), 2, 2.3, q=q, at=a) for n, q, a in (('sail', 2.3, 0), ('sail2', 2.0, 118))]
+    flight(C, [(62, 17, -10), (40, 18.5, 30), (-6, 17, 40), (-56, 18, 26), (-68, 19, -14), (-40, 18, -48), (10, 17, -52), (50, 18, -44)]); butterflies(C, 26)
+    bunting(C, (K_[0] - 14, K_[0] + 21, K_[2] - 8, K_[21] + 2, K_[24] + 14)); watchers(C, ((K_[3] + 6, -1, 5), (K_[4] + 12, 1, 4), (K_[7] - 3, 1, 5), (K_[17] + 6, -1, 4), (K_[19] + 4, 1, 5), (K_[21] + 4, 1, 5), (K_[23], -1, 4), (K_[25] - 2, -1, 5)))
     # what one drives over and collects
     C.info.update(air='sea', ramps=[[round(K_[22] - 6, 1), 4.6, 1.15, 2.2, 0], [round(K_[4] + 4, 1), 4.2, 1.0, 1.35, 1.4]], items=[round(q, 1) for q in (K_[2] + 6, K_[7] + 4, K_[12] + 4, K_[17] + 2, K_[21] + 5)], pads=[[round(K_[5] + 9, 1), 1.1], [round(K_[10] + 8, 1), -1.0], [round(K_[14] + 4, 1), 0], [round(K_[19] + 8, 1), 1.2], [round(K_[24] + 8, 1), -1.3]], laps=3, podium=[9, -1.2, 138], tour=[[20, 11, -24, -8, 3, -46, -4.5, -0.8, -2], [-52, 11, 20, -22, 3, 2, 4, -1, -1.5]]); return C

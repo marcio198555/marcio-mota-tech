@@ -4,6 +4,91 @@ import t_props_race as R
 from t_props_island import PROPS as ISLE
 from t_props_meadow import PROPS as MEADOW
 FLAGS = ('#EE3E42', '#FFC928', '#2EA0F2', '#2FB45C')
+import t_props_life as Z
+UPV_ = V3((0, 1, 0))
+CASTS = dict(beach=('crab', 'turtle', 'teddy', 'penguin', 'panda', 'catface', 'strawberry', 'heart'), mill=('teddy', 'rabbit', 'dogface', 'owl', 'mushroom', 'ladybug', 'bee', 'frog'), snow=('penguin', 'snowman', 'santa', 'panda', 'owl', 'teddy', 'koala', 'rabbit'), city=('robot', 'ghost', 'catface', 'panda', 'donut', 'heart', 'dogface', 'teddy'),
+             canyon=('cactus', 'turtle', 'owl', 'teddy', 'koala', 'crab', 'dogface', 'heart'), sweet=('cupcake', 'strawberry', 'donut', 'unicorn', 'heart', 'rabbit', 'catface', 'bee'), jungle=('frog', 'turtle', 'panda', 'koala', 'ladybug', 'owl', 'mushroom', 'teddy'), space=('robot', 'ghost', 'unicorn', 'heart', 'owl', 'penguin', 'teddy', 'donut'))
+class own:
+    """A random sequence of its own: what was there before stays where it is."""
+    def __init__(s, C, seed): s.C, s.seed = C, seed
+    def __enter__(s): s.old, s.C.rnd = s.C.rnd, np.random.RandomState(s.seed); return s.C.rnd
+    def __exit__(s, *_): s.C.rnd = s.old
+yaw_of = lambda F_: math.degrees(math.atan2(F_[0, 2], F_[2, 2]))
+def cast(C):
+    """The toys that cheer on this circuit."""
+    for n in CASTS[C.id]:
+        if 'fan_' + n not in C.props: C.prop('fan_' + n, Z.fan(n), tris=(760, 440, 250), thin=0, move='cheer', lit=.85)
+    return ['fan_' + n for n in CASTS[C.id]]
+def seats(C, p, F_, q, n=9, rows=4, seed=0, y=None):
+    """Toys on a stand that stands at p with the frame F_ (as given to C.solid), and two flags on its roof."""
+    F = cast(C); g = float(C.height(np.array([p[0]]), np.array([p[2]]))[0]) if y is None else y; P = V3((p[0], g + q, p[2])); yaw = yaw_of(F_)
+    with own(C, seed + 71) as r:
+        for k in range(rows):
+            for i in range(n):
+                if r.uniform() < .05: continue
+                w = P + F_ @ (V3(((i - (n - 1) / 2) * .54 + (.1 if k % 2 else -.1), -.62 + .42 * k + .035, .85 - .62 * k - .02)) * q); C.put(F[(i * 5 + k * 3 + seed + r.randint(2)) % 8], w[0], w[2], .25 * q * r.uniform(.92, 1.10), yaw + r.uniform(-15, 15), y=w[1], sink=0)
+        flags(C, small=True); [C.put(f'pennant{(j + seed) % 4}', *(P + F_ @ (V3((x * (n * .27 - .1), 0, -.9)) * q))[[0, 2]], .62, yaw, y=P[1] + 2.32 * q, sink=0) for j, x in enumerate((1, -1))]
+def flags(C, small=False):
+    for i, c in enumerate(FLAGS):
+        if small and f'pennant{i}' not in C.props: C.prop(f'pennant{i}', Z.pennant(c), tris=(900,), thin=0, grounded=False, move='flag', lit=.95)
+        if not small and f'flag{i}' not in C.props: C.prop(f'flag{i}', Z.flag(c, 'white' if c != '#FFC928' else '#1E2F78'), tris=(1600,), thin=0, move='flag', lit=.95)
+def flagline(C, places, q=.95, seed=5):
+    """Tall flags: (place, frame that looks at the road)."""
+    flags(C)
+    with own(C, seed): [C.put(f'flag{i % 4}', p[0], p[2], q, yaw_of(F_ @ rotm((0, 90, 0))), take=.5) for i, (p, F_) in enumerate(places)]
+def watchers(C, spots, seed=0):
+    """Small groups beside the road: (along it, side, how many)."""
+    F = cast(C); T = C.t; look = looker(T); done = 0
+    with own(C, seed + 17) as r:
+        for q0, side, n in spots:
+            for i in range(n):
+                q = q0 + (i - (n - 1) / 2) * r.uniform(.95, 1.2); k = T.i(q % T.L); room = float((T.right if side > 0 else T.left)[k]); u = float(T.hw[k]) + 1.9 + r.uniform(0, .7) * (i % 2)
+                if room < 1.7: continue
+                p, F_ = look(q, side * u, side); h = r.uniform(.30, .40)
+                if C.free(p[0], p[2], .34, 1.3): C.put(F[(i * 3 + int(q0)) % 8], p[0], p[2], h, yaw_of(F_) + r.uniform(-20, 20), take=.36); done += 1
+    print('  beside the road:', done, 'toys')
+def weed(C, way, r=1.2, closed=True):
+    """Plants and stones that stand in the way go."""
+    W = np.array(way, float)[:, [0, -1]]; W = np.vstack([W, W[:1]]) if closed else W; D = np.vstack([a + (b - a) * np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / .4)))[:, None] for a, b in zip(W, W[1:])]); t = cKDTree(D); n = len(C.copies)
+    C.copies = [k for k in C.copies if k.get('ride') or C.props[k['name']].move in ('wings', 'hover', 'cheer', 'flag', 'flutter', 'spin') or t.query(k['p'][[0, 2]])[0] > r + min(1.2, C.props[k['name']].wide * k['q'] * .5)]; print('  cleared:', n - len(C.copies))
+def ferris(C, p, F_, q, y, c='#EE3E42', cabins=FLAGS, glow=None):
+    """The big wheel turns, its cabins hang upright. p, F_, q, y: as given to C.solid for what carries it (Z.wheelstand)."""
+    hub = V3((p[0], y + q * 1.30, p[2])); r = 1.02 * q; yaw = yaw_of(F_); g = .112 * q; C.prop('bigwheel', Z.bigwheel(c, glow=glow), tris=(9000,), thin=0, grounded=False, move='wheel'); C.put('bigwheel', hub[0], hub[2], r, yaw, y=hub[1] - r, sink=0)
+    for i, k in enumerate(cabins):
+        C.prop(f'gondola{i}', Z.gondola(k, i), tris=(1100, 420, 150), thin=0, grounded=False); a = i * math.tau / 12 + np.arange(48) * math.tau / 48; C.ride(f'gondola{i}', [hub + F_[:, 0] * r * math.cos(x) + UPV_ * (r * math.sin(x) - 2 * g) for x in a], 3, .22 * r, q=g, yaw=None, face=yaw, smooth=False, every=math.tau * r / 48)
+def flight(C, way, c='#EE3E42', d='white', q=1.5, speed=8.0, text='FLETCH', edge=None):
+    """A small plane that pulls a banner."""
+    C.prop('plane', Z.plane(c, d), tris=(1500, 700, 260), thin=0, grounded=False); C.prop('propeller', Z.propeller(), tris=(150, 60), thin=0, grounded=False, move='propeller'); C.prop('banner', Z.banner(text, edge=edge or c), tris=(9000,), thin=0, grounded=False, move='flag', lit=.95)
+    C.ride('plane', way, 1, speed, q=q); C.ride('propeller', way, 1, speed, q=q, at=1.06 * q); C.ride('banner', way, 1, speed, q=q * .9, yaw=90, at=-2.3 * q)
+def train(C, way, q=1.5, speed=8.0, cars=('sit', 'open', 'sit', 'end'), colours=('#D8402F', '#2B3F8C'), cs=('#2F9A8C', '#C98B52', '#E0A030', '#D8402F'), closed=True, rest=0, smooth=True, load=(GOLD, '#FFE27A', '#FFB400'), smoke=1.0, name=''):
+    """A locomotive and its wagons on their way."""
+    C.prop('loco' + name, Z.loco(*colours), tris=(3000, 1100, 380), thin=0, grounded=False); C.ride('loco' + name, way, 1, speed, q=q, closed=closed, rest=rest, smooth=smooth, smoke=(.68, .98, smoke))
+    for i, k in enumerate(cars): n = f'wagon{name}{i}'; C.prop(n, Z.wagon(k, cs[i % len(cs)], load=load), tris=(2200, 700, 240), thin=0, grounded=False); C.ride(n, way, 1, speed, q=q, closed=closed, rest=rest, smooth=smooth, at=-(2.45 + 2.42 * i) * q)
+def rails_(C, way, w=.52, closed=True, every=.92, wood='#7C4A2A', steel='#B9BED0', bed=None):
+    """Sleepers and two rails. way: points on the ground."""
+    P = np.array(way, float); P = np.vstack([P, P[:1]]) if closed else P; l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); x = np.arange(0, l[-1], every); Q_ = np.stack([np.interp(x, l, P[:, i]) for i in range(3)], 1); d = np.gradient(np.stack([np.interp(x, l, P[:, i]) for i in range(3)], 1), axis=0); d = nrm(d * (1, 0, 1)); s = np.stack([d[:, 2], 0 * d[:, 0], -d[:, 0]], 1); th = C.things
+    for p, a, b in zip(Q_, d, s): th.box(p + (0, .03, 0), (w * 1.55, .06, .14), .02, np.stack([b, UPV_, a], 1), wood, DULL)
+    for q in (1, -1): R_ = Q_ + s * w * q + (0, .14, 0); th.tube(np.vstack([R_, R_[:1]]) if closed else R_, .052, steel, PAINT, 5)
+def bunting(C, spots, cs=FLAGS, h=5.3, lamps=False):
+    """Strings of little flags (or lamps) over the road, from pole to pole."""
+    T, th = C.t, C.things
+    for j, q in enumerate(spots):
+        E_ = []
+        for d in (1, -1):
+            hw = float(T.hw[T.i(q)]); p, F_ = T.pose(q, d * (hw + 1.0)); g = float(C.height(np.array([p[0]]), np.array([p[2]]))[0]); top = V3((p[0], T.pose(q)[0][1] + h, p[2])); th.rod((p[0], g - .3, p[2]), tuple(top + (0, .12, 0)), .055, c='white', m=PAINT, n=7); th.ball(top + (0, .20, 0), .11, GOLD, CHROME, n=7); E_.append(top)
+        a, b = E_; L_ = [a * (1 - t) + b * t - (0, .62 * math.sin(math.pi * t), 0) for t in np.linspace(0, 1, 23)]; th.tube(L_, .016, 'white', DULL, 4); z = nrm(np.cross(b - a, UPV_)); x = nrm(b - a)
+        for i in range(1, 22):
+            o = L_[i]; c = cs[(i + j) % len(cs)]
+            if lamps: th.ball(o - (0, .09, 0), .085, c, LAMP, n=6); continue
+            V = np.array([o - x * .15, o + x * .15, o - (0, .40, 0)]); [th.add((V + z * s * .004, np.tile(z * s, (3, 1)), oriented(V, np.tile(z * s, (3, 1)), np.array([(0, 1, 2)]))), c=c, m=DULL) for s in (1, -1)]
+def butterflies(C, n=40, near=9, seed=3, cs=(('#FF8629', '#FFC928'), ('#6FA8FF', '#C8E0FF'), ('#FF7FC0', '#FFD0E8'))):
+    """Butterflies over the flowers."""
+    for i, c in enumerate(cs): C.prop(f'bfly{i}', Z.bfly(*c), tris=(80, 40), thin=0, grounded=False, move='flutter', lit=.9)
+    F = [k for k in C.copies if C.props[k['name']].move == 'sway' and k['name'] not in ('tuft', 'reeds')]
+    if not F: return
+    with own(C, seed) as r:
+        P = np.array([k['p'] for k in F]); u, f = C.t.near(P[:, 0], P[:, 2], False); ok = np.where(np.abs(u) - C.t.lin_(C.t.hw, f) < near)[0]
+        for i in r.choice(ok, min(n, len(ok)), replace=False): C.put(f'bfly{r.randint(len(cs))}', P[i, 0], P[i, 2], r.uniform(.15, .21), y=P[i, 1] + r.uniform(.5, 1.2), sink=0)
 def looker(T):
     def look(q, u, side):
         """A place beside the road, and a frame that looks at the road from there."""
@@ -12,10 +97,9 @@ def looker(T):
 def start(C, q, stands=(), flags=None, w=4.1, title='FLETCH', c='#EE3E42', board=None):
     """q: where the line is. stands: (how far from it, colour, seats, rows, side, how far beside). flags: from, to, beside, side, every."""
     T = C.t; look = looker(T); p, F_ = T.pose(q); C.solid((board or R.gantry)(w, title, c), p[0], p[2], 1, R=F_, y=p[1] - .02); C.info['start'] = round(q % T.L, 2)
-    for i, (d, k, n, rows, side, u) in enumerate(stands): p, F_ = look(q + d, side * u, side); C.solid(R.stand(k, n, rows, i * 40), p[0], p[2], 1.05, R=F_, take=n * .52)
+    for i, (d, k, n, rows, side, u) in enumerate(stands): p, F_ = look(q + d, side * u, side); C.solid(R.stand(k, n, rows, i * 40), p[0], p[2], 1.05, R=F_, take=n * .52); seats(C, p, F_, 1.05, n, rows, i * 40)
     if flags:
-        a, b, u, side, every = flags; fl = [R.flag(k) for k in FLAGS]
-        for i, x in enumerate(np.arange(q + a, q + b, every)): p, F_ = look(x, side * u, side); C.solid(fl[i % 4], p[0], p[2], .95, R=F_ @ rotm((0, 90, 0)), take=.5)
+        a, b, u, side, every = flags; flagline(C, [look(x, side * u, side) for x in np.arange(q + a, q + b, every)])
 def bends(C, colours=('#EE3E42', '#2263C8'), tyres=('#EE3E42', 'white'), skip=None, tight=21):
     """Boards and tyres outside every bend. skip(sample) true: none there."""
     T = C.t; k = np.abs(T.k); peaks = [i for i in range(T.n) if k[i] > 1 / tight and k[i] == k[np.arange(i - 16, i + 17) % T.n].max()]; tb = {(q, c): R.board(q, c) for q in (1, -1) for c in colours}; ty = R.tyres(*tyres, n=4)

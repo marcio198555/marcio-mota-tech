@@ -18,7 +18,7 @@ def make():
         for d, c in ((1, '#FFC87A'), (-1, '#7ADFFF')): p, F_ = T.pose(q, d * 2.6, 1.7); C.lamp(p[0], p[1], p[2], 95, c, reach=9)
     # start: a gantry, two floors with people, a rocket
     p, F_ = T.pose(K_[0] + 8); C.solid(R.gantry(4.4, 'FLETCH', '#7A3FE0'), p[0], p[2], 1, R=F_, y=p[1] - .02); C.info['start'] = round(K_[0] + 8, 2); look = looker(T); pf = M.platform(5.6)
-    for i, (d, k, m, side) in enumerate(((-9, PINK, 9, -1), (13, '#2263C8', 9, -1), (3, '#FFB400', 9, 1))): p, F2 = look(K_[0] + 8 + d, side * 9.6, side); C.solid(pf, p[0], p[2], 1, y=p[1] - 1.35, R=F2); C.solid(R.stand(k, m, 4, i * 40), p[0], p[2], 1.05, R=F2, y=p[1] - .40)
+    for i, (d, k, m, side) in enumerate(((-9, PINK, 9, -1), (13, '#2263C8', 9, -1), (3, '#FFB400', 9, 1))): p, F2 = look(K_[0] + 8 + d, side * 9.6, side); C.solid(pf, p[0], p[2], 1, y=p[1] - 1.35, R=F2); C.solid(R.stand(k, m, 4, i * 40), p[0], p[2], 1.05, R=F2, y=p[1] - .40); seats(C, p, F2, 1.05, m, 4, i * 40, y=p[1] - .40)
     for q in (-1.2, 1.2):
         for d in S__: p, _ = T.pose(K_[0] + 8 + q, d * 2.6); C.lamp(p[0], p[1] + 3.6, p[2], 300, '#DDE6FF', reach=12)
     rk = t_things.rocket(); C.solid(M.platform(3.4, '#4C55B4', GOLD), 24, 56, 1, y=-3.0); C.solid(rk, 24, 56, 3.6, 30, y=-2.2); C.lamp(28, 3, 52, 600, '#FFE0B0', reach=18); C.solid(rk, -40, 24, 1.7, 120, y=13, R=turn(40) @ rotm((62, 0, 20)))
@@ -41,6 +41,9 @@ def make():
     while sat < 9:
         x, y, z = rnd.uniform(-80, 80), rnd.uniform(4, 26), rnd.uniform(-70, 70)
         if 8 < near.query((x, y, z))[0] < 22: C.put('satellite', x, z, 1.7, y=y - 1.7, tilt=(.3, .2)); sat += 1
+    # what moves: saucers on their rounds
+    C.prop('saucer', Z.everybody()['ufo'](), tris=(1700, 620, 240), thin=0, grounded=False)
+    for w, n, v, q in (([(40, 14, -44), (-10, 17, -70), (-66, 14, -52), (-74, 16, -20), (-30, 20, -24), (16, 22, -30)], 3, 8.0, 1.5), ([(74, 16, 26), (52, 13, 54), (4, 10, 62), (-50, 11, 58), (-82, 14, 26), (-40, 16, 30), (20, 18, 28)], 3, 9.0, 1.4)): C.ride('saucer', w, n, v, q=q)
     balls = lambda at, r, kind, axis, spin, c, ring=None: dict(at=at, r=r, kind=kind, axis=axis, spin=spin, c=c, **(dict(ring=ring) if ring else {}))
     C.info.update(air='stars', night=1, space=1, planets=[balls([150, 46, -96], 46, 0, [.35, .90, .25], .22, ['#E8935A', '#FFD79A', '#FFF0D2', '#FFB37A'], [1.32, 2.15]), balls([-150, 24, -60], 30, 2, [.2, .95, -.2], .30, ['#1158C8', '#3FA65A', '#B8A066', '#7FC4FF']), balls([-70, -34, 120], 26, 1, [0, 1, .1], .12, ['#8E88B8', '#C9C2E6', '#5C558E', '#B9B0FF']), balls([40, 62, 190], 22, 3, [.4, .9, 0], .15, ['#5FD0E8', '#C8F6FF', '#FFFFFF', '#9FF0FF']), balls([34, -46, -30], 20, 0, [-.3, .9, .3], .35, ['#7A4FD0', '#C79BFF', '#FFD0F0', '#C9A0FF'], [1.45, 1.9])],
         ramps=[[round(K_[25] + 4, 1), 4.6, 1.2, 2.3, 0], [round(K_[16] + 2, 1), 4.4, 1.1, 2.2, 0]], items=[round(q, 1) for q in (K_[2] - 4, K_[5] + 6, K_[9] + 6, K_[12] + 8, K_[17] + 6, K_[23] - 4)], pads=[[round(K_[7] - 26, 1), 0], [round(K_[13] - 10, 1), 0], [round(K_[20] - 1, 1), 0], [round(K_[4], 1), 1.0], [round(K_[23] + 8, 1), -1.0]], laps=2, podium=[9, -1.2, 138], tour=[[46, 30, 8, 0, 20, -10, -7, -3, 2], [-60, 34, 70, 0, 6, 0, 8, -4, -5]]); return C

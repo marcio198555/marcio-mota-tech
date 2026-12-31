@@ -1103,6 +1103,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (this.left > 3.2) {
         cast.step(dt, race, 1);
         this.sound.drive({ v: 0, slide: 0, push: false, air: false, ready: 0.02, near: 0, side: 0, rough: false });
+        this.sound.crowd(0.7);
         this.dots();
         return;
       }
@@ -1305,6 +1306,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (n > near) [near, side] = [n, clamp((o.u - me.u) / 2, -1, 1)];
     }
     this.sound.drive({ v: me.v / top, slide: me.slide && !me.air ? 0.55 + 0.45 * Math.abs(me.steer) : me.spin > 0 ? 0.8 : 0, push: me.push > 0 || me.ride > 0, air: me.air, ready: race.t < 0 ? (this.holds.size || keysDown(this.keys) ? 0.9 : 0.10) : 0, near: race.t > 0 ? near : 0.3, side, rough: me.rough });
+    this.sound.crowd(cast.stands * (race.t < 0 ? 0.8 : 1), -0.4);
     // hints for the first races
     if (this.hint) {
       this.hintAt -= dt;

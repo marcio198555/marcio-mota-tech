@@ -33,6 +33,29 @@ export interface CopyKind {
   wide: number;
 }
 
+/** Trains, cabins of a cable car, boats: some copies of a prop on their way. */
+export interface Ride {
+  /** The prop; the first of its copies that rides, and how many. */
+  of: string;
+  first: number;
+  n: number;
+  /** Points of the way (x, y, z, ...), `every` units from each other. */
+  way: number[];
+  every: number;
+  closed: boolean;
+  speed: number;
+  /** From one to the next. */
+  gap: number;
+  /** Where the first one begins. */
+  at?: number;
+  /** Degrees added to the way it goes; null: it does not turn. */
+  yaw: number | null;
+  /** An open way: how many seconds it stays away. */
+  rest?: number;
+  /** Smoke: how far ahead and how high over its middle, how much. */
+  smoke?: [number, number, number];
+}
+
 export interface CourseInfo {
   id: string;
   /** Length of a lap, samples of the line. */
@@ -72,6 +95,8 @@ export interface CourseInfo {
   air?: string;
   /** Flames: their foot (x, y, z), size. */
   fires?: number[][];
+  /** What goes along a way of its own. */
+  rides?: Ride[];
   /** Walls of rock show their layers: how strongly. */
   strata?: number;
   /** Where the podium stands: along the road from the start, beside its middle, which way it looks (degrees to the right of ahead). */

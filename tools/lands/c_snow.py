@@ -44,9 +44,9 @@ def make():
             if C.free(p[0], p[2], .8, 1.2): py.append(p); break
     tops = []; yaw = math.degrees(math.atan2(*(ends[1] - ends[0])[[0, 2]]))
     for p, h in zip(py, hs): g = g_(p[0], p[2]); C.solid(N_.pylon(), p[0], p[2], h / 2, yaw, take=1.0); tops.append(V3((p[0], g + h * .97, p[2])))
-    C.prop('cabin', N_.cabin(), tris=(900, 320, 110), thin=0, grounded=False, move='float'); C.prop('cabin2', N_.cabin('#FFB400'), tris=(900, 320, 110), thin=0, grounded=False, move='float'); side_ = turn(yaw) @ V3((1, 0, 0))
+    side_ = turn(yaw) @ V3((1, 0, 0)); ropes = {1: [], -1: []}
     for a, b in zip(tops, tops[1:]):
-        for s_ in S__: L_ = [a * (1 - t) + b * t + side_ * s_ * .29 * 3.2 - (0, 1.5 * math.sin(math.pi * t), 0) for t in np.linspace(0, 1, 9)]; th.tube(L_, .028, '#39415E', DULL, 4); [C.put(('cabin', 'cabin2')[(k + (s_ > 0)) % 2], *(lambda c: (c[0], c[2], 1.05, yaw))(L_[k]), y=L_[k][1] - 2 * 1.05 + .06, sink=0) for k in ((2, 6) if s_ > 0 else (4,))]
+        for s_ in S__: L_ = [a * (1 - t) + b * t + side_ * s_ * .29 * 3.2 - (0, 1.5 * math.sin(math.pi * t), 0) for t in np.linspace(0, 1, 9)]; th.tube(L_, .028, '#39415E', DULL, 4); ropes[s_] += L_[:-1] if s_ > 0 else L_[:-1]; keep_rnd = [rnd.uniform() for k in ((2, 6) if s_ > 0 else (4,))]
     for x, z, yaw in ((-20, 28, 20), (14, 29, -10), (40, 47, 70), (-30, -18, 40), (26, -4, 10)): C.free(x, z, 1.2, .6) and C.solid(N_.logs(), x, z, 1.0, yaw, sink=.02, take=1.2)
     # forest, bushes, stones, ice, stakes at the road
     C.prop('pine', N_.pine(), tris=(2100, 680, 210), move='tree', thin=0); C.prop('bush', N_.bush(), tris=(620, 210, 70), thin=0); C.prop('rock', N_.rock(1), tris=(460, 160, 60), thin=0); C.prop('rock2', N_.rock(5), tris=(460, 160, 60), thin=0); C.prop('ice', N_.ice(), tris=(620, 220, 80), thin=.3); C.prop('stake', N_.stake(), tris=(150, 60, 24), thin=0); C.prop('lamp', ISLE['lamp'], tris=(1100, 380, 130), thin=0)
@@ -57,5 +57,11 @@ def make():
         for d in S__: p, F_ = T.pose(q, d * (float(T.hw[T.i(q)]) + .62)); C.put('stake', p[0], p[2], .62, 0, y=p[1] - .10, sink=0) if C.free(p[0], p[2], .05, .4) else None
     for i, q in enumerate(np.arange(K_[23] + 6, K_[24] + 60, 9.0)): p, F_ = T.pose(q, -(float(T.hw[T.i(q)]) + 1.5)); C.free(p[0], p[2], .4, .6) and C.put('lamp', p[0], p[2], 1.35, 0, take=.4)
     balloons(C, ((-14, 24, 12, 3.4), (34, 30, -34, 3.6), (-52, 22, -20, 3.4), (58, 24, 20, 3.2)), birds=False)
+    # what moves: the cable car, toys that skate on the lake, toys beside the road
+    up_ = [V3(p) for p in ropes[1]]; down_ = [V3(p) for p in ropes[-1]][::-1]; W_ = [p - (0, 2 * 1.05 - .06, 0) for p in up_ + down_]
+    for i, c in enumerate(('#E8343F', '#FFB400', '#2EA0F2')): C.prop(f'cabin{i}', N_.cabin(c), tris=(900, 320, 110), thin=0, grounded=False); C.ride(f'cabin{i}', W_, 4, 3.0, q=1.05, yaw=None, face=yaw, smooth=False, at=i * 21.0)
+    skate = [(-50 + 5.2 * math.cos(a), .90, 18.5 + 6.2 * math.sin(a)) for a in np.arange(10) * math.tau / 10]; weed(C, skate, .8)
+    for i, n in enumerate(('penguin', 'rabbit', 'teddy')): C.prop('skate_' + n, Z.fan(n), tris=(900, 440, 250), thin=0, lit=.85); C.ride('skate_' + n, skate, 1, 2.6, q=.52, at=i * 9.4)
+    bunting(C, (K_[0] - 14, K_[0] + 20, K_[1] + 14, K_[2] - 4, K_[24] - 6)); watchers(C, ((K_[2] + 6, 1, 5), (K_[4], 1, 4), (K_[6] + 2, -1, 5), (K_[8] + 4, 1, 4), (K_[11] - 2, -1, 5), (K_[16] + 2, -1, 4), (K_[18], -1, 5), (K_[20] + 4, -1, 5), (K_[23] + 2, -1, 4)))
     C.info.update(air='snow', ramps=[[round(K_[19] + 4, 1), 4.6, 1.2, 2.3, 0], [round(K_[2] + 8, 1), 4.2, 1.0, 1.4, 1.3]], items=[round(q, 1) for q in (K_[2] - 6, K_[6] + 1, K_[10] + 1, K_[16] + 4, K_[21] + 4)], pads=[[round(K_[3] + 6, 1), -1.1], [round(K_[8] + 2, 1), 0], [round(K_[12] + 6, 1), 1.0], [round(K_[15] + 3, 1), 0], [round(K_[22] + 6, 1), -1.4]], laps=3, podium=[9, -1.2, 138], tour=[[-50, 8, 12, -58, 2, 30, 2, -0.8, 3], [-34, 9, 48, -10, 7, 24, 4, -0.6, -2]]); return C
 S__ = (1, -1)

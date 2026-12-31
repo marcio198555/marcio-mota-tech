@@ -116,6 +116,20 @@ class Course:
         for i in range(n + (l < s.t.L - 1)):
             q = (a + l * i / n) % s.t.L; hw = float(s.t.lin_(s.t.hw, np.array([q / s.t.ds]))[0])
             for d in ((1, -1) if both else (side,)): p, R = s.t.pose(q, d * (hw + u)); f(p, R, q, d)
+    def ride(s, name, way, n=1, speed=2.0, gap=None, q=1.0, yaw=0, closed=True, every=1.0, rest=0, smoke=None, smooth=True, tilt=(0, 0), face=0, at=0):
+        """n copies of a prop go along a way of their own: points (x, y of the foot, z). gap: from one to the next (None: evenly spread). yaw: degrees added to where it goes; None: it always looks to `face`.
+        An open way: at its end they stay away for `rest` seconds. smoke: (how far ahead, how high, how much), in sizes of the prop."""
+        W = np.array(way, float)
+        if smooth: W = np.array(curve([(*p, 0) for p in (np.vstack([W[-1:], W, W[:2]]) if closed else W)], 14))[:, :3]
+        if smooth and closed: a = int(np.argmin(np.linalg.norm(W - np.array(way[0]), axis=1))); b = a + 14 * len(way); W = W[a:b + 1]
+        elif closed: W = np.vstack([W, W[:1]])
+        l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(W, axis=0), axis=1))]); m = max(3, int(round(l[-1] / every))); d = l[-1] / m; x = np.arange(m if closed else m + 1) * d; P = np.stack([np.interp(x, l, W[:, i]) for i in range(3)], 1); P[:, 1] += q; first = sum(k['name'] == name for k in s.copies); g = l[-1] / n if gap is None else gap
+        for i in range(n): p = P[int(round((at + i * g) % l[-1] / d)) % len(P)]; s.copies.append(dict(name=name, p=p.copy(), q=q, yaw=face, tilt=tilt, tint=0, phase=0.0, sway=1.0, ride=True))
+        r = dict(of=name, first=first, n=n, way=[round(float(v), 2) for v in P.ravel()], every=round(float(d), 5), closed=closed, speed=speed, gap=round(float(g), 4), yaw=yaw); r.update({'rest': rest} if rest else {}); r.update({'at': round(float(at), 3)} if at else {}); r.update({'smoke': list(smoke)} if smoke else {}); s.info.setdefault('rides', []).append(r); return l[-1]
+    def keep(s, way, r=1.2, every=1.6, closed=True):
+        """Nothing else shall grow along this way."""
+        W = np.array(way, float); W = np.vstack([W, W[:1]]) if closed else W
+        for a, b in zip(W, W[1:]): L = np.linalg.norm(b - a); [s.taken.append((*(a + (b - a) * t)[[0, -1]], r)) for t in np.arange(0, 1, every / max(L, every))]
     def lamp(s, x, y, z, power, color, r=.12, reach=13):
         """A point of light (in the finished light only: what shines is a model of its own)."""
         s.lamps.append((V3((x, y, z)), power / (4 * math.pi), hexlin(color), r, reach))
@@ -143,7 +157,7 @@ class Course:
         own = []
         for m, p, w, R in single: v = m['v'].astype(float) @ R.T * w + p; V.append(v); N.append(m['n'] @ R.T); A.append(m['c']); Tr.append(m['t'] + base); E.append((m['m'] == 2) * 1.0); own.append((base, len(v), m)); base += len(v)
         stat = base; groups = {}
-        for k in s.copies: k['m'] = s.props[k['name']].lod(0); v, nn = place(k['m'], k['p'], k['q'], k['yaw'], k['tilt']); k['at'] = base; V.append(v); N.append(nn); A.append(k['m']['c'] * (1 + k['tint'])); Tr.append(k['m']['t'] + base); E.append((k['m']['m'] == 2) * 1.0); base += len(v); groups.setdefault(k['name'], []).append(k)
+        for k in s.copies: k['m'] = s.props[k['name']].lod(0); v, nn = place(k['m'], k['p'], k['q'], k['yaw'], k['tilt']); k['at'] = base; V.append(v); N.append(nn); A.append(k['m']['c'] * (1 + k['tint'])); Tr.append(k['m']['t'] + base if not k.get('ride') else np.zeros((0, 3), 'i4')); E.append((k['m']['m'] == 2) * 1.0); base += len(v); groups.setdefault(k['name'], []).append(k)
         V, N, A, Tr, E = np.vstack(V), np.vstack(N), np.clip(np.vstack(A), 0, 1), np.vstack(Tr), np.concatenate(E)[:, None]; rays = Rays(V, Tr); eps = .012; t1 = time.time(); print(f'{s.id}: {T.L:.0f} long, ground {nx} x {nz}, {len(s.copies)} copies, {len(s.solids)} single things, {len(V)} points, {len(Tr)} triangles, {t1 - t0:.0f} s', flush=True)
         sunD = disc(L.dir, L.soft, 10 if FAST else 24); D = rays.sun(V, N, sunD, eps, .14); dirs = ball_dirs(80 if FAST else 200); Q_ = s.pools(rays, V, N, eps); R0 = A * (D[:, None] * L.sun + Q_) + A * E * L.shine; q = rays.gather(V, N, dirs, eps, R0); sky = L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2]; R1 = A * (D[:, None] * L.sun + sky + q[:, 2:5] + Q_) + A * E * L.shine; t2 = time.time(); print(f'  light on all points {t2 - t1:.0f} s', flush=True)
         def light(p, m, k=None, sky_every=1):            # finished light at any points: (colour, share of the sun)
@@ -194,6 +208,9 @@ class Course:
                 for k in ks: a = slice(k['at'], k['at'] + len(k['m']['v'])); qs.append((a, k['m']))
             sk_all = q_sky(rays, V, N, dirs, eps, R1, [a for a, _ in qs])
             for r, (a, m), (sk, bo) in zip(R_, qs, sk_all): hh = np.clip((m['v'][:, 1] + 1) / 2, 0, 1); r[10:12] = fit(sk, m['sky'], hh); w = np.maximum(1 - m['sky'], .03); b = np.clip((bo * w[:, None]).sum(0) / (w * w).sum(), 0, 2); r[14:16] = 0; r_ = np.sqrt(b / 2); r[14] = r_.mean()
+            fan_ = np.array([p['move'] == 'cheer' for p in plist for _ in range(p['n'])]); R_[fan_, 8:10] = np.maximum(R_[fan_, 8:10], .42); R_[fan_, 10:12] = np.maximum(R_[fan_, 10:12], .80); R_[fan_, 14] = np.maximum(R_[fan_, 14], .42)      # never dark under their roof
+            go = np.array([bool(k.get('ride')) for ks in [groups[p['name']] for p in plist] for k in ks])      # what moves stands in the open
+            if go.any(): R_[go, 8:10] = 1.0; R_[go, 10:12] = .92; R_[go, 14] = float(np.median(R_[~go, 14])) if (~go).any() else .35
             f = np.zeros((len(R_), 8), 'f4'); f[:, :4] = R_[:, :4]; add('copyAt', f[:, :4], '<f4'); add('copyTurn', np.round(np.stack([((R_[:, 4] + .5) % 1 - .5) * 2, R_[:, 5], R_[:, 6], R_[:, 7]], 1).clip(-1, 1) * 32767).astype(int), '<i2'); add('copySee', np.round(np.clip(R_[:, [8, 9, 10, 11, 12, 13, 14, 15]], 0, 1) * 255).astype(int), 'u1'); print(f'  {len(R_)} copies of {len(plist)} things', flush=True)
         if s.halos: add('halos', np.array(s.halos), '<f4')
         # the sea: how far the shore is

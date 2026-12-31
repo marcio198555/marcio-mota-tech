@@ -151,7 +151,7 @@ export class KartShow {
   ) {
     this.fx = new KartFx(show.stage.gl);
     this.fx.much = calm() ? 0.25 : lite() ? 0.45 : 1;
-    this.air = new KartAir(land.info, this.fx);
+    this.air = new KartAir(land.info, this.fx, () => land.heads);
     this.dirt = dirt(land.info.id);
     land.solid = (view, shift, eye, time) => {
       const o = { grain: land.grain, time, tall: show.stage.canvas.height, shade: (u: Record<string, WebGLUniformLocation | null>) => land.shadows(u) };
@@ -294,6 +294,21 @@ export class KartShow {
     this.show.stage.free(t.mesh);
   }
 
+  /** How near the stands at the start are (0 to 1). */
+  stands = 0;
+
+  /** They cheer while the karts stand on the grid, whenever the player comes by, and for the podium. */
+  private cheer(dt: number): void {
+    const { land } = this;
+    const L = land.road.L;
+    let d = (this.me.kart.s - land.info.start) % L;
+    d -= Math.round(d / L) * L;
+    this.stands = this.mode === 'race' ? clamp(1 - Math.abs(d) / 36, 0, 1) : 1;
+    const k = Math.min(1, this.stands / 0.75);
+    const want = 0.12 + 0.88 * k * k * (3 - 2 * k);
+    land.loud += (want - land.loud) * (1 - Math.exp(-dt * 2.2));
+  }
+
   /** Before a step of the rules: where everybody is now. */
   before(): void {
     for (const b of this.bodies) {
@@ -313,6 +328,7 @@ export class KartShow {
     this.since += dt;
     this.fx.step(dt);
     const now = this.show.clock;
+    this.cheer(dt);
     if (this.mode === 'podium') return this.ceremony(dt, now);
     for (const b of this.bodies) this.place(b, dt, race, now);
     this.follow(dt, race);

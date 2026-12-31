@@ -50,6 +50,8 @@ export class KartAir {
   constructor(
     private readonly info: CourseInfo,
     private readonly fx: KartFx,
+    /** The first of every ride, five numbers each (course3d.ts). */
+    private readonly heads: () => Float32Array = () => new Float32Array(0),
   ) {}
 
   /** The next picture. `few`: 0 to 2, how much a slow phone leaves out. */
@@ -88,6 +90,7 @@ export class KartAir {
         this.shoot();
       }
     }
+    if (info.rides) this.steam(dt, cam, much);
     if (info.falls) this.mist(t, cam, much);
     if (info.fires) this.fires(now, dt, cam, much);
   }
@@ -235,6 +238,23 @@ export class KartAir {
         const p: V3 = [x + c * across + s * out, y - h + 0.1 + 2.1 * f * big * (0.5 + H[o + 4]), z - s * across + c * out];
         fx.face(PUFF, p, (0.55 + 1.5 * f) * big, [0.92, 0.97, 1], 0.42 * Math.min(1, f * 7) * (1 - f), H[o + 5], 0, H[o + 5] * 6 + now * 0.2);
       }
+    }
+  }
+
+  /** What comes out of a chimney on the way. */
+  private steam(dt: number, cam: Camera, much: number): void {
+    const { fx, info } = this;
+    const heads = this.heads();
+    for (const [j, r] of (info.rides ?? []).entries()) {
+      if (!r.smoke) continue;
+      const [x, y, z, yaw, size] = heads.subarray(j * 5, j * 5 + 5);
+      if (!size) continue;
+      const far = Math.hypot(x - cam.eye[0], y - cam.eye[1], z - cam.eye[2]);
+      if (far > 95 || Math.random() > dt * 11 * much * r.smoke[2]) continue;
+      const [ahead, high] = r.smoke;
+      const at: V3 = [x + Math.sin(yaw) * ahead * size + rnd(0.05), y + high * size, z + Math.cos(yaw) * ahead * size + rnd(0.05)];
+      const v = r.speed * 0.35;
+      fx.bit(PUFF, at, [Math.sin(yaw) * v + rnd(0.25), 1.7 + Math.random() * 0.7, Math.cos(yaw) * v + rnd(0.25)], { life: 2.4, a: 0.16 * size, b: 0.95 * size, c: [0.95, 0.96, 1], alpha: 0.72, hold: 0.25, drag: 0.8, q: Math.random(), turn: Math.random() * 6, spin: rnd(0.5) });
     }
   }
 

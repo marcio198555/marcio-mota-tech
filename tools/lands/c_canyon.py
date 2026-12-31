@@ -6,6 +6,7 @@ PTS = [(-26, 46, 8, 3.6), (0, 46.5, 8, 3.6), (24, 44, 8, 3.5), (44, 37, 8.2), (5
 RX, RZ = [-140, -95, -62, -36, -18, 0, 18, 36, 54, 72, 140], [-20, -22, -27, -27, -21, -14, -9, -8, -8, -5, 2]
 river = lambda x: np.interp(np.asarray(x, float), np.linspace(-140, 140, 281), gaussian_filter1d(np.interp(np.linspace(-140, 140, 281), RX, RZ), 7))
 SOUTH = ([-95, -64, -50, -34, -16, 0, 18, 34, 44, 52, 64, 95], [9, 12, 21, 24, 26, 25, 25, 24, 20, 12, 10, 9])
+RAIL = lambda x: 57.6 + 3.4 * S_(-10, 5, np.asarray(x, float))      # where the railway runs, from one tunnel to the other
 def make():
     T = Track(PTS); K_ = T.knots; sky = [(-1, '#FFE3BC'), (0, '#FFE0B8'), (.04, '#FFCF9C'), (.12, '#F2C4A8'), (.28, '#93BDE6'), (.58, '#3F86D2'), (1, '#1F5AAE')]
     L = Light((58, 25, 5.4, '#FFD09A'), ('#A8C4F2', '#F2B48A', .92), sky, [('#FFE2A0', 18, .46), ('#FFB870', 3.0, .20)], '#F6D2B0', 1.0); C = Course('canyon', T, L, (-98, -84, 98, 82), sea=0.0, fog=(210, 1.6), seed=12); rnd = C.rnd
@@ -16,6 +17,7 @@ def make():
         m = n1 + .22 * (n2 - .5) + .55 * S_(.80, .98, rim(x, z)); far = S_(4.5, 10, away); top = top + far * (4.6 * S_(.575, .605, m) + 4.4 * S_(.660, .685, m) + 4.8 * S_(.76, .79, m) + 5.0 * S_(.93, .97, m))
         floor = 1.25 + (n2 - .5) * .8 + .035 * np.maximum(np.abs(d) - 6, 0) * 1.0
         up = np.where(d < 0, S_(8.5, 13.0, -d), S_(south, south + 5.0, d)); h = floor * (1 - up) + top * up; ledge = 4.6 + (n3 - .5) * 1.4; on = S_(.30, .42, up) * S_(.70, .58, up); h = h * (1 - on) + ledge * on      # a ledge half way up
+        way = S_(5.4, 3.0, np.abs(z - RAIL(x))) * S_(-79.5, -75.5, x) * S_(66.5, 62.5, x); h = h * (1 - way) + 8.45 * way      # a cutting for the railway
         r = np.abs(d); return h * S_(3.4, 6.4, r) + -1.9 * (1 - S_(3.4, 6.4, r)) + (n3 - .5) * .35
     C.natural = natural
     def colour(x, z, h, slope, e, f):
@@ -50,11 +52,7 @@ def make():
     for q, side, u, yaw in ((K_[28] + 2, -1, 10, 150), (K_[24], -1, 8.0, 200), (K_[9] - 6, 1, 9, 20)): p, F_ = look(q, side * u, side); y = float(C.height(np.array([p[0]]), np.array([p[2]]))[0]); C.solid(M.pumptower(), p[0], p[2], 1.0, yaw, take=1.4); d = turn(yaw) @ V3((0, 0, .38)); C.put('fan', p[0] + d[0], p[2] + d[2], 1.35, yaw, y=y + 6.2 - 1.35 + .04)
     for q, side, u, yaw in ((K_[26] + 3, 1, 6.6, 30), (K_[11], 1, 6.4, 100), (K_[29] + 4, 1, 7.2, 70)): p, F_ = look(q, side * u, side); C.solid(M.wagon(), p[0], p[2], 1.0, yaw, take=1.8)
     for q, side, u in ((K_[1] + 9.4, 1, 5.6), (K_[1] + 9.9, 1, 6.2), (K_[2] + 6.2, -1, 5.7), (K_[27] + 8, 1, 5.2), (K_[10] - 1, 1, 5.0), (K_[10] - .2, 1, 5.5), (K_[20] + 5, -1, 5.0)): p, F_ = look(q, side * u, side); C.solid(M.barrel(), p[0], p[2], .52, rnd.uniform(0, 90), take=.5)
-    # rails, sleepers and a train beside the start
-    z0 = 57.5; X_ = np.arange(-88, -2, 1.0); ty = float(np.median([g_(x, z0) for x in X_ if x > -70])) + .1
-    rail_y = lambda x: float(C.height(np.array([x]), np.array([z0]))[0]) + .10
-    ys = gaussian_filter1d(np.array([rail_y(x) for x in X_]), 4); [th.box((x, y + .02, z0), (.13, .05, .95), .02, None, '#7C4A2A', DULL) for x, y in zip(X_, ys)]; [th.tube([(x, y + .14, z0 + q * .62) for x, y in zip(X_, ys)], .05, '#B9BED0', PAINT, 5) for q in S__]
-    tr = t_things.TOYS['train'] if hasattr(t_things, 'TOYS') and 'train' in t_things.TOYS else t_things.train; C.solid(tr(), -28, z0, 1.75, 90, y=float(np.interp(-28, X_, ys)) + .12, take=2.4)
+    # (the railway: at the end)
     # telegraph poles along the high road, with their wires
     for a, b, side, u in ((K_[3] + 4, K_[5] - 4, 1, 5.6), (K_[7] + 6, K_[9] - 8, 1, 5.8), (K_[24] - 8, K_[27] - 8, 1, 5.4)):
         n = max(2, int(round((b - a) / 8.5))); tops = []
@@ -77,4 +75,10 @@ def make():
     C.prop('reeds', ISLE['reeds'], tris=(420, 150, 50), move='sway'); C.scatter('reeds', 110, lambda x, z, h, e: ((h > .05) & (h < .8) & (np.abs(z - river(x)) < 9)) * 1.0, (.55, 1.0), .45, 1.0); C.prop('palm', ISLE['palm'], tris=(1900, 620, 190), move='tree', thin=0); C.scatter('palm', 16, lambda x, z, h, e: ((h > .5) & (h < 1.9) & (np.abs(z - river(x)) < 11)) * 1.0, (1.5, 2.2), .55, 2.0)
     C.prop('tuft', MEADOW['tuft'], tris=(72, 30), move='sway'); C.scatter('tuft', 700, lambda x, z, h, e: ((h > .4) & (h < 2.2) & (np.abs(z - river(x)) < 10)) * 1.0, (.24, .44), .2, .3, take=False); C.prop('poppy', MEADOW['poppy'], tris=(280, 100, 36), move='sway', stalk=True); C.scatter('poppy', 120, lambda x, z, h, e: ok(1.0)(x, z, h, e) * S_(.6, .75, noise(x, z, 1 / 9, 61)), (.26, .40), .2, .4, take=False)
     balloons(C, ((-10, 24, 8, 3.4), (30, 27, -30, 3.8), (-50, 25, 6, 3.6), (66, 24, 34, 3.4), (-30, 30, -62, 4.0)), birds=False); C.prop('gull', R.gull, tris=(150, 70), thin=0, grounded=False, move='wings'); [C.put('gull', rnd.uniform(-40, 50), rnd.uniform(-30, 10), .40, y=rnd.uniform(12, 20)) for _ in range(14)]
+    # what moves: the train out of its tunnel, balls of dry brush, toys beside the road
+    X_ = np.arange(-84, 71, 1.0); W_ = [(float(x), 8.52, float(RAIL(x))) for x in X_]; weed(C, W_, 1.7, closed=False); C.solids = [q for q in C.solids if not (q[1][2] > 51 and abs(q[1][2] - RAIL(q[1][0])) < 1.5 + .5 * q[2] and not -76 > q[1][0])]; rails_(C, [w for w in W_ if -76.5 < w[0] < 64], closed=False)
+    for x, s_ in ((-75.6, 1), (62.9, -1)): z = float(RAIL(x)); th.box((x - s_ * .3, 10.6, z), (.12, 2.2, 1.55), .02, None, '#1A1016', DULL); [th.box((x, 10.5, z + q * 1.75), (.24, 2.35, .24), .05, None, '#8A5230', DULL) for q in S__]; th.box((x, 13.0, z), (.28, .26, 2.35), .05, None, '#A5653A', DULL); [th.box((x, 12.2, z + q * 1.25), (.16, .14, .85), .04, (q * 45, 0, 0), '#8A5230', DULL) for q in S__]; th.box((x + s_ * .30, 13.0, z), (.02, .17, .62), .01, None, '#F3E3C0', DULL); C.solid(M.lantern(), x + s_ * .5, z + 1.95, 1, y=11.2)
+    train(C, W_, 1.5, 8.5, closed=False, rest=9, smooth=False); C.prop('roller', M.tumble(), tris=(756, 420), thin=0, grounded=False, move='roll')
+    for i, (x0, z0, x1, z1) in enumerate(((-54, 33, 24, 36), (-40, 52.5, 6, 51.5), (-30, -36, 34, -30), (-84, 32, -70, -10), (70, -30, 74, 22))): n = 40; P = [(x0 + (x1 - x0) * t, float(C.height(np.array([x0 + (x1 - x0) * t]), np.array([z0 + (z1 - z0) * t]))[0]), z0 + (z1 - z0) * t) for t in np.linspace(0, 1, n)]; C.ride('roller', P, 1, 1.35, q=.52, yaw=-90, closed=False, rest=4 + i, smooth=False, at=i * 7)
+    bunting(C, (K_[0] - 12, K_[0] + 20, K_[1] + 16, K_[2] - 2, K_[28] + 2)); watchers(C, ((K_[3] - 2, -1, 4), (K_[9] - 2, -1, 4), (K_[11] + 2, 1, 5), (K_[16] - 4, 1, 5), (K_[17] + 6, -1, 4), (K_[19] - 4, 1, 4), (K_[23], 1, 5), (K_[25] + 4, -1, 5), (K_[27] - 2, 1, 5)))
     C.info.update(air='dust', paint=['#6A5049', '#A07C6A', '#FBEBCB', '#D8472C'], strata=1.0, water=['#8FE3C4', '#36B3AE', '#1F7F94'], ramps=[[round(K_[11] + 8, 1), 4.6, 1.2, 2.2, 0], [round(K_[24] + 6, 1), 4.4, 1.05, 1.5, -1.2]], items=[round(q, 1) for q in (K_[2] + 8, K_[8] - 4, K_[12] + 8, K_[16] + 8, K_[22] + 6, K_[26] + 6)], pads=[[round(K_[4] - 2, 1), 1.0], [round(K_[7] + 5, 1), 0], [round(K_[14] - 12, 1), -1.0], [round(K_[19], 1), 0], [round(K_[25] + 4, 1), 1.1]], laps=3, podium=[9, -1.2, 138], tour=[[30, 15, -26, 56, 7, -4, 4, -1, 3], [-34, 6, -20, 0, 3, 4, 5, -.5, 2]]); return C

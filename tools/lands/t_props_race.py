@@ -31,10 +31,10 @@ def crowd(t, x, y, z, i, q=.20, look=0):
     elif k == 2: t.add(m_ball((q * .95, q * .45, q * .84), 10), at(0, 1.72, 0), R, ('#EE3E42', '#2EA0F2', '#FFC928')[i % 3], DULL); t.add(m_ball((q * .5, q * .08, q * .5), 8), at(0, 1.62, .9), R, ('#EE3E42', '#2EA0F2', '#FFC928')[i % 3], DULL)
     if i % 3 == 0: [t.rod(at(s * .7, .4, 0), at(s * 1.05, 1.5, .1), q * .20, c=c, m=DULL, n=6) for s in S]
     elif i % 7 == 1: t.rod(at(.7, .4, .1), at(1.0, 1.9, .2), q * .20, c=c, m=DULL, n=6); t.rod(at(1.0, 1.7, .25), at(1.0, 3.1, .25), q * .06, c='white', m=PAINT, n=5); t.plate(np.array([(0, 0), (.9, .1), (.9, -.6), (0, -.6)]) * q, .006, at(1.0, 3.0, .25), R, .002, ('#EE3E42', '#2EA0F2', '#FFC928')[i % 3], PAINT)
-def stand(c='#2263C8', n=9, rows=4, seed=0):
-    """A stand of wood and tubes, full of toys that cheer, with a striped roof."""
+def stand(c='#2263C8', n=9, rows=4, seed=0, full=False):
+    """A stand of wood and tubes with a striped roof. Those who cheer on it are copies that hop (c_kit.seats)."""
     t = Racer('stand'); w = n * .27
-    for r in range(rows): y, z = -.62 + .42 * r, .85 - .62 * r; t.box((0, y - .19 + (-.62 + .42 * r + 1) * 0, z), (w, .19, .30), .02, None, WOOD if r % 2 else '#D9A066', DULL); t.box((0, y + .012, z + .20), (w, .018, .10), .008, None, 'white', PAINT); [crowd(t, (i - (n - 1) / 2) * .54 + (.1 if r % 2 else -.1), y + .17, z - .02, seed + i * 3 + r * 11) for i in range(n)]
+    for r in range(rows): y, z = -.62 + .42 * r, .85 - .62 * r; t.box((0, y - .19 + (-.62 + .42 * r + 1) * 0, z), (w, .19, .30), .02, None, WOOD if r % 2 else '#D9A066', DULL); t.box((0, y + .012, z + .20), (w, .018, .10), .008, None, 'white', PAINT); [crowd(t, (i - (n - 1) / 2) * .54 + (.1 if r % 2 else -.1), y + .17, z - .02, seed + i * 3 + r * 11) for i in range(n) if full]
     t.box((0, .0, -1.32), (w, 1.0, .05), .02, None, c, PAINT); [t.rod((q * (w - .08), -1, z), (q * (w - .08), 2.05 if z < 0 else 2.35, z), .045, c='white', m=PAINT, n=9) for q in S for z in (-1.25, 1.05)]; m = max(3, n)
     for i in range(m): x0, x1 = -w - .1 + (2 * w + .2) * i / m, -w - .1 + (2 * w + .2) * (i + 1) / m; t.box(((x0 + x1) / 2, 2.24, -.08), ((x1 - x0) / 2, .035, 1.42), .01, (-7.5, 0, 0), 'white' if i % 2 else c, PAINT); a = np.linspace(0, math.pi, 7); mid = (x0 + x1) / 2; t.plate([(mid + (x1 - x0) / 2 * math.cos(x), -.20 * math.sin(x)) for x in a], .012, (0, 2.42, 1.33), None, .004, 'white' if i % 2 else c, PAINT)
     t.box((0, -.86, 1.20), (w, .14, .03), .015, None, c, PAINT); t.word(None, 'FLETCH', (0, -.86, 1.235), FRONT, .15, lift=.004); return t

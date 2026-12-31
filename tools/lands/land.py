@@ -40,8 +40,8 @@ def place(m, p, q, yaw, tilt):                         # turn, lean over (the fo
 SUNS = 8
 class Prop:
     """A thing that stands in the land many times. tris: triangles near, in the middle, far away. grounded: it stands on something (light comes up from below its feet)."""
-    def __init__(s, name, toy, tris=(600, 200, 60), h=.024, grounded=True, height=36, move='still', thin=.12, pose_=None, stalk=False):
-        s.name, s.tris, s.move, s.height, s.grounded, s.stalk = name, tris, move, height, grounded, stalk; toy = toy() if callable(toy) else toy; cache = f'/tmp/landprops'; os.makedirs(cache, exist_ok=True)
+    def __init__(s, name, toy, tris=(600, 200, 60), h=.024, grounded=True, height=36, move='still', thin=.12, pose_=None, stalk=False, lit=0):
+        s.name, s.tris, s.move, s.height, s.grounded, s.stalk, s.lit = name, tris, move, height, grounded, stalk, lit; toy = toy() if callable(toy) else toy; cache = f'/tmp/landprops'; os.makedirs(cache, exist_ok=True)
         r = toy if isinstance(toy, dict) else toy.mesh(h=h)
         if pose_: v, n = pose(r, face(**pose_.get('face', {}), more=pose_.get('bones', {}))); r = dict(r, v=v, n=n)
         s.v, s.n, s.c, s.t, s.m = f4(r['v']), f4(r['n']), f4(r['c']), i4(r['t']), r['m']; s.lods = {}; s.thin = thin
@@ -75,7 +75,10 @@ class Prop:
         else: err = 0
         S = np.stack([r.sun(v, n, disc(sun_dir(360 * k / SUNS, s.height), .12, 8 if FAST else 20), .012, .22) for k in range(SUNS)], 1); th = np.clip(1 - r.thick(v, n, .004, 1) / max(s.thin, 1e-6), 0, 1) * .45 * (s.thin > 0)
         if s.thin and (th > .02).any(): S += th[:, None] * np.stack([r.sun(v, n, disc(sun_dir(360 * k / SUNS, s.height), .12, 8 if FAST else 20), .012, .22, s.thin * 1.1) for k in range(SUNS)], 1)
-        q = r.gather(v, n, ball_dirs(256 if FAST else 700), .012, s.isfloor); a = 2 * np.pi * np.arange(SUNS) / SUNS; co = np.stack([S.mean(1), 2 * (S * np.cos(a)).mean(1), 2 * (S * np.sin(a)).mean(1), 2 * (S * np.cos(2 * a)).mean(1), 2 * (S * np.sin(2 * a)).mean(1)], 1)
+        q = r.gather(v, n, ball_dirs(256 if FAST else 700), .012, s.isfloor)
+        if s.lit:                                        # few triangles: a crease (eyes, a mouth) would throw its shade over the whole face
+            k = s.lit; S = S * (1 - k) + k * np.stack([np.clip(n @ sun_dir(360 * i / SUNS, s.height), 0, None) for i in range(SUNS)], 1); up = .5 + .5 * n[:, 1]; q[:, 0] = np.maximum(q[:, 0], k * up); q[:, 1] = np.maximum(q[:, 1], k * up ** 2)
+        a = 2 * np.pi * np.arange(SUNS) / SUNS; co = np.stack([S.mean(1), 2 * (S * np.cos(a)).mean(1), 2 * (S * np.sin(a)).mean(1), 2 * (S * np.cos(2 * a)).mean(1), 2 * (S * np.sin(2 * a)).mean(1)], 1)
         s.lods[i] = dict(v=v, n=n, c=c, t=t.astype('i4'), m=m, co=co, sky=q[:, 0], high=q[:, 1], floor=q[:, 2], err=err); print(f'  {s.name}.{i}: {len(s.t)} -> {len(t)} triangles, {len(v)} vertices', flush=True); return s.lods[i]
 def shares(co, a): return np.clip(co[:, 0] + co[:, 1] * np.cos(a) + co[:, 2] * np.sin(a) + co[:, 3] * np.cos(2 * a) + co[:, 4] * np.sin(2 * a), 0, None)
 class Light:

@@ -17,7 +17,8 @@ export class KartSound {
   private other: Loop | null = null;
   private tyres: Loop | null = null;
   private air: Loop | null = null;
-  private bufs: { ctx: AudioContext; motor: AudioBuffer; hiss: AudioBuffer; squeal: AudioBuffer } | null = null;
+  private folk: Loop | null = null;
+  private bufs: { ctx: AudioContext; motor: AudioBuffer; hiss: AudioBuffer; squeal: AudioBuffer; crowd: AudioBuffer } | null = null;
   private gear = 0;
   private rev = 0;
   private chain = 0;
@@ -69,10 +70,44 @@ export class KartSound {
         d[i] = (Math.sin(6.2832 * 880 * t + 1.3 * Math.sin(6.2832 * 12 * t)) + 0.6 * Math.sin(6.2832 * 1246 * t + 0.9 * Math.sin(6.2832 * 18 * t)) + 0.3 * Math.sin(6.2832 * 1764 * t) + rnd() * 1.1) * w * 0.3;
       }
     });
-    return (this.bufs = { ctx, motor, hiss, squeal });
+    // the stands: seventy little voices that call « yay » one over the other, hands that clap
+    const crowd = loop(3.7, (d) => {
+      const n = d.length;
+      const wrap = (i: number, v: number) => (d[((i % n) + n) % n] += v); // the end runs into the beginning
+      for (let k = 0; k < 70; k++) {
+        const at = Math.floor((rnd() + 0.5) * n);
+        const f0 = 330 * 2 ** (rnd() * 1.5);
+        const secs = 0.22 + 0.36 * (rnd() + 0.5);
+        const rise = 1 + 0.25 * (rnd() + 0.1);
+        const [f1, f2] = rnd() > 0 ? [780, 1500] : [560, 2100];
+        const m = Math.floor(secs * R);
+        const loud = 0.5 + rnd() * 0.5;
+        let a = 0;
+        for (let i = 0; i < m; i++) {
+          const t = i / m;
+          a += (6.2832 * f0 * (1 + (rise - 1) * Math.sin(t * 2.4))) / R;
+          let v = 0;
+          for (let h = 1; h < 8; h++) {
+            const f = h * f0;
+            v += (Math.sin(a * h) * (Math.exp(-(((f - f1) / 260) ** 2)) + 0.6 * Math.exp(-(((f - f2) / 420) ** 2)) + 0.10)) / Math.sqrt(h);
+          }
+          wrap(at + i, v * loud * Math.min(1, t * 9) * (1 - t) * 0.16);
+        }
+      }
+      for (let k = 0; k < 90; k++) {
+        const at = Math.floor((rnd() + 0.5) * n);
+        for (let i = 0; i < R * 0.03; i++) wrap(at + i, rnd() * 0.55 * Math.exp(-i / (R * 0.006)));
+      }
+      let q = 0;
+      for (let i = 0; i < n; i++) {
+        q += (rnd() - q) * 0.22;
+        d[i] = Math.tanh((d[i] + q * 0.12) * 1.1);
+      }
+    });
+    return (this.bufs = { ctx, motor, hiss, squeal, crowd });
   }
 
-  private start(which: 'motor' | 'hiss' | 'squeal', type: BiquadFilterType, freq: number, q = 0.7, pan = false): Loop | null {
+  private start(which: 'motor' | 'hiss' | 'squeal' | 'crowd', type: BiquadFilterType, freq: number, q = 0.7, pan = false): Loop | null {
     const desk = this.sfx.desk;
     if (!desk) return null;
     const { ctx } = desk;
@@ -116,6 +151,23 @@ export class KartSound {
     this.other = this.end(this.other);
     this.tyres = this.end(this.tyres);
     this.air = this.end(this.air);
+    this.folk = this.end(this.folk);
+  }
+
+  /** Those on the stands: how loud (0 to 1), on which side (-1 to 1). */
+  crowd(loud: number, side = 0): void {
+    const desk = this.sfx.desk;
+    if (!desk) return;
+    if (!this.folk) {
+      if (loud < 0.02) return;
+      this.folk = this.start('crowd', 'lowpass', 3600, 0.5, true);
+    }
+    const f = this.folk;
+    if (!f) return;
+    const now = desk.ctx.currentTime;
+    f.out.gain.setTargetAtTime(0.15 * loud * loud, now, 0.25);
+    f.soft.frequency.setTargetAtTime(900 + 3600 * loud, now, 0.2);
+    f.pan?.pan.setTargetAtTime(clamp(side, -0.7, 0.7), now, 0.2);
   }
 
   /**
@@ -126,7 +178,7 @@ export class KartSound {
     const desk = this.sfx.desk;
     if (!desk) {
       if (this.engine) this.stop();
-      this.engine = this.other = this.tyres = this.air = null;
+      this.engine = this.other = this.tyres = this.air = this.folk = null;
       return;
     }
     const now = desk.ctx.currentTime;

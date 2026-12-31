@@ -1,0 +1,17 @@
+{
+  "music": "race-city", "bpm": 128, "size": [1080, 1920],
+  "shots": [
+    {"scene": "start:beach:10.5", "from": "go-3.75", "bars": 3.5},
+    {"scene": "race:beach:62:3:slide+item=arrow3@1.2", "from": 0.1, "bars": 1.5},
+    {"scene": "race:canyon:30:3.2", "from": 0.1, "bars": 1.5, "clock": 6.5, "words": {"fr": "8 circuits", "en": "8 circuits", "pt": "8 circuitos"}},
+    {"scene": "race:snow:70:2.4", "from": 0.1, "bars": 1},
+    {"scene": "race:sweet:44:2.4", "from": 0.1, "bars": 1},
+    {"scene": "race:mill:250:2.4:slide", "from": 0.1, "bars": 1},
+    {"scene": "race:city:14:3.2:item=turbo3@0.8", "from": 0.1, "bars": 1.5},
+    {"scene": "race:jungle:300:2.4", "from": 0.1, "bars": 1},
+    {"scene": "race:space:150:4", "from": 0.1, "bars": 2},
+    {"scene": "garage", "from": 0, "bars": 2, "words": {"fr": "10 voitures", "en": "10 cars", "pt": "10 carros"}},
+    {"scene": "podium", "from": 1.2, "bars": 2},
+    {"scene": "end", "from": 0, "bars": 2.5}
+  ]
+}

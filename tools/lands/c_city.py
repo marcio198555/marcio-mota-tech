@@ -32,8 +32,10 @@ def make():
         for d in S__: p, _ = T.pose(q, d * 2.6); C.lamp(p[0], p[1] + 3.6, p[2], 300, '#DDE6FF', reach=12)
     # square with the arrow, a screen, the big wheel at the harbour
     C.solid(M.pillar(), 38, 27, 1.35, 200, sink=0, take=3.4); C.lamp(38, 6.5, 31.5, 420, '#FFC94A', reach=17); C.lamp(38, 6.5, 22.5, 420, '#FFC94A', reach=17)
-    C.solid(R.wheelhouse(), -33, 60.5, 5.6, 180, y=.95, take=7.0); [C.lamp(-33 + a, b, 56.5, 160, k, reach=15) for a, b, k in ((-4, 8, PINK), (4, 8, CYAN), (0, 3.5, GOLD))]
+    C.solid(Z.wheelstand('#7A3FE0'), -33, 60.5, 5.6, 180, y=.95, take=7.0); [C.lamp(-33 + a, b, 56.5, 160, k, reach=15) for a, b, k in ((-4, 8, PINK), (4, 8, CYAN), (0, 3.5, GOLD))]
     p, F_ = look(K_[2] + 6, 10.5, -1); C.solid(M.screen(), p[0], p[2], 1.25, R=F_, y=p[1] + 3.6, take=4.2); C.lamp(p[0] + F_[0, 2] * 2.4, p[1] + 4.6, p[2] + F_[2, 2] * 2.4, 300, '#6F8CFF', reach=15)
+    # the monorail round the town: its way stays free
+    mono = [(-72, -40), (-71, -60), (-52, -66), (0, -66.5), (52, -66), (69, -58), (70, -20), (70, 20), (68.5, 44), (56, 55.5), (20, 56), (-14, 55.5), (-48, 55.5), (-66, 53), (-72.5, 34), (-73, 0)]; mw = np.array(curve([(x, 7.4, z, 0) for x, z in mono[-1:] + mono + mono[:2]], 14))[14:14 * (len(mono) + 1) + 1, :3]; C.keep(mw, 1.5, closed=False)
     # houses: every lot that is free; tall ones at the edge, shops along the streets
     walls = ('#2C3266', '#3A2F6E', '#24406E', '#46305F', '#2B4A66', '#333A78'); trims = (CYAN, PINK, GOLD, VIOLET, LIME, ORANGE); n = 0; tops = ('flat', 'mast', 'steps', 'tank'); W_ = ('HOTEL', 'ARCADE', 'PIZZA', 'JAZZ', 'CINEMA', 'FLETCH', 'SUSHI', 'TOYS', 'DISCO', 'MUSIC')
     lots = [(x + rnd.uniform(-1.2, 1.2), z + rnd.uniform(-1.2, 1.2)) for x in np.arange(-74, 77, 7.6) for z in np.arange(-66, 62, 7.6)]; rnd.shuffle(lots); far_ = lambda x, z: max(abs(x) / 78, abs(z + 3) / 68)
@@ -63,5 +65,13 @@ def make():
     for k_ in C.copies:
         if k_['name'] in ('boat', 'buoy'): k_['p'][1] = -.2 + k_['q'] * (.72 if k_['name'] == 'boat' else .55)
     balloons(C, ((-8, 21, 8, 3.2), (40, 24, -40, 3.6), (-58, 20, 30, 3.2), (70, 19, 40, 3.4)), birds=False)
+    # what moves: the monorail with its lit windows, the big wheel, an airship, toys beside the road
+    ferris(C, V3((-33, 0, 60.5)), turn(180), 5.6, .95, '#7A3FE0', (PINK, CYAN, GOLD, LIME), glow=(PINK, CYAN)); l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(mw, axis=0), axis=1))]); at_ = lambda x: V3([np.interp(x % l[-1], l, mw[:, i]) for i in range(3)])
+    for x in np.arange(0, l[-1], 1.5):
+        a, b = at_(x), at_(x + 1.5); d = nrm((b - a) * (1, 0, 1)); F_ = np.stack([V3((d[2], 0, -d[0])), UPV, d], 1); m_ = (a + b) / 2; th.box(m_ - (0, .20, 0), (.24, .26, .78), .03, F_, '#5A62A8', DULL); th.box(m_ - (0, .46, 0), (.30, .04, .78), .01, F_, (PINK, CYAN)[int(x / 24) % 2], LAMP)
+        if int(x / 1.5) % 9 == 0: th.box((a[0], (a[1] + .5) / 2 - .1, a[2]), (.26, (a[1] - .5) / 2, .26), .05, F_, '#474E8C', DULL); th.box((a[0], a[1] - .62, a[2]), (.62, .14, .34), .05, F_, '#474E8C', DULL)
+    C.prop('mono', Z.mono('#F4F6FF', PINK), tris=(1500, 520, 190), thin=0, grounded=False); C.prop('mono2', Z.mono('#F4F6FF', CYAN), tris=(1500, 520, 190), thin=0, grounded=False); W_ = [(p[0], p[1] - .02, p[2]) for p in mw[:-1:7]]; [C.ride(n, W_, 5, 9.0, gap=-2.18 * 1.15, q=1.15, at=a) for n, a in (('mono', 0), ('mono2', l[-1] / 2))]
+    C.prop('blimp', Z.blimp('#EDE8FF', PINK), tris=(3600, 1500, 600), thin=0, grounded=False); C.ride('blimp', [(46, 24, 12), (14, 25, 34), (-36, 24, 26), (-56, 25, -12), (-30, 24, -46), (22, 25, -48), (54, 24, -26)], 1, 3.2, q=4.6)
+    bunting(C, (K_[0] - 14, K_[0] + 21, K_[2] - 4, K_[17] - 4, K_[19] + 2, K_[26]), (PINK, CYAN, GOLD, LIME, VIOLET), lamps=True); watchers(C, ((K_[2] + 14, 1, 5), (K_[16] - 4, -1, 5), (K_[18] + 4, 1, 5), (K_[20] - 3, 1, 4), (K_[24] + 6, -1, 5), (K_[27], 1, 5), (K_[29] - 3, -1, 5), (K_[31] - 6, 1, 5)))
     C.info.update(air='neon', ramps=[[round(K_[2] + 2, 1), 4.8, 1.2, 2.2, 0], [round(K_[17] + 2, 1), 4.6, 1.15, 2.2, 0]], items=[round(q, 1) for q in (K_[3] - 4, K_[8] - 2, K_[12] + 4, K_[18] + 3, K_[23] + 2, K_[27] + 4)], pads=[[round(K_[5] + 3, 1), 0], [round(K_[10] + 4, 1), 1.0], [round(K_[15] + 2, 1), -1.0], [round(K_[20] + 7, 1), 0], [round(K_[26], 1), 1.2], [round(K_[30] + 6, 1), -1.3]], laps=3, night=1, podium=[9, -1.2, 138], tour=[[39, 16, -40, 13, 5, -18, -3, -1.5, 4], [-44, 16, -40, -18, 5, -18, 2, -2, 4]]); return C
 S__ = (1, -1)

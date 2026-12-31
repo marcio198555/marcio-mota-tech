@@ -447,9 +447,9 @@ layout(location=8) in vec4 iSee;    // sun (foot, head), sky (foot, head)
 layout(location=9) in vec4 iMore;   // shade of its colour, strength of the wind, light from around, how much of it is there
 uniform vec4 uLo;
 uniform vec2 uBand;
-uniform vec4 uMove;       // wind, hovering, wings, floating
+uniform vec4 uMove;       // wind (-1: it goes along a way), hovering, wings, what else (floats, spins, turns, cheers, waves)
 uniform float uYaw;       // turn of the sun
-uniform vec4 uTime;       // clock, where the wind blows to (x, z), 0
+uniform vec4 uTime;       // clock, where the wind blows to (x, z), how loud it is on the stands
 uniform vec3 uSunC;
 uniform vec3 uTop;
 uniform vec3 uLow;
@@ -461,11 +461,12 @@ out vec3 vG;
 void main() {
   vec3 q = uLo.xyz + aPos * uLo.w, n = unoct(aNrm), at = iAt.xyz;
   float h = clamp(q.y * 0.5 + 0.5, 0.0, 1.0), yaw = iTurn.x * 3.14159265, size = iAt.w * iMore.w, ph = iTurn.w * 6.2831853, t = uTime.x;
-  if (uMove.z != 0.0) { // birds: their wings, and a round in the air
-    float a = 0.75 * (0.25 + 0.75 * sin(t * 7.0 + ph)) * smoothstep(-0.2, 0.5, sin(t * 0.6 + ph)), s = sin(a), c = cos(a), k = smoothstep(0.05, 0.12, abs(q.x));
+  float dye = 1.0;
+  if (uMove.z != 0.0) { // birds: their wings, and a round in the air; butterflies: small rounds, quick wings
+    float a = 0.75 * (0.25 + 0.75 * sin(t * mix(15.0, 7.0, uMove.z) + ph)) * smoothstep(-0.2, 0.5, sin(t * 0.6 + ph) + (1.0 - uMove.z) * 2.0), s = sin(a), c = cos(a), k = smoothstep(0.05, 0.12, abs(q.x));
     q = mix(q, vec3(q.x * c, q.y + abs(q.x) * s, q.z), k);
-    float b = t * 0.11 * (1.0 + 0.4 * sin(ph * 3.0)) + ph, r = 9.0 + 5.0 * sin(ph * 2.0);
-    at += vec3(sin(b) * r, 1.2 * sin(t * 0.4 + ph), cos(b) * r);
+    float b = t * 0.11 / uMove.z * (1.0 + 0.4 * sin(ph * 3.0)) + ph, r = (9.0 + 5.0 * sin(ph * 2.0)) * uMove.z;
+    at += vec3(sin(b) * r, (uMove.z < 1.0 ? 0.35 * sin(t * 2.3 + ph) + 0.25 * sin(t * 3.7 + ph * 3.0) : 1.2 * sin(t * 0.4 + ph)), cos(b) * r);
     yaw = b + 1.5708;
   }
   if (uMove.y != 0.0) at += vec3(1.6 * sin(t * 0.05 + ph), 0.9 * sin(t * 0.21 + ph), 1.6 * cos(t * 0.043 + ph));
@@ -474,19 +475,39 @@ void main() {
     q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
     n.xy = vec2(n.x * c - n.y * s, n.y * c + n.x * s);
   } else if (uMove.w == 3.0) yaw += t * 0.5 + ph; // it turns where it stands
-  else if (uMove.w != 0.0) {
+  else if (uMove.w == 4.0) { // those who watch: they hop, lean and look about; a wave runs through the rows; louder when somebody comes in
+    float loud = uTime.w, wave = pow(max(sin(dot(at.xz, vec2(0.62, 0.41)) - t * 1.9), 0.0), 9.0), beat = abs(sin(t * (3.1 + 0.9 * sin(ph * 5.0)) + ph));
+    float hop = beat * beat * (0.10 + 0.42 * loud) * (0.35 + 0.65 * step(0.0, sin(t * 0.7 + ph * 3.0) + loud * 1.5)) + wave * 0.55, f = q.y + 1.0, k = 1.0 + 0.10 * hop - 0.12 * (1.0 - beat) * loud;
+    q = vec3(q.x / sqrt(k) + f * 0.10 * sin(t * 2.2 + ph * 2.0), f * k - 1.0, q.z / sqrt(k));
+    at.y += hop * size;
+    yaw += 0.30 * sin(t * 0.55 + ph * 5.0);
+  } else if (uMove.w == 5.0) { // cloth on its pole: waves run from the pole to the free edge
+    float far = smoothstep(0.03, 0.62, q.x), w = q.x * 6.5 + (q.y - 1.0) * 1.3 - t * 5.2 + ph, a = 0.115 * far, slope = a * 6.5 * cos(w);
+    q.z += a * sin(w) + 0.05 * far * sin(t * 1.3 + ph);
+    n = normalize(vec3(n.x - slope * n.z, n.y, n.z));
+    dye = 1.0 + 0.30 * slope * sign(n.z);
+  } else if (uMove.w == 6.0) { // a big wheel: slowly
+    float a = t * 0.22, c = cos(a), s = sin(a);
+    q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
+    n.xy = vec2(n.x * c - n.y * s, n.y * c + n.x * s);
+  } else if (uMove.w >= 7.0) { // rolls over the plain; a propeller
+    float a = uMove.w == 7.0 ? -t * 2.6 : t * 31.0, c = cos(a), s = sin(a);
+    q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
+    n.xy = vec2(n.x * c - n.y * s, n.y * c + n.x * s);
+  } else if (uMove.w != 0.0) {
     at.y += 0.10 * sin(t * 1.1 + ph) * size;
     float a = 0.07 * sin(t * 0.9 + ph * 2.0), c = cos(a), s = sin(a);
     q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
   }
+  if (uMove.x < 0.0) q.y += (iMore.y * 2.0 - 1.0) * q.z; // on its way up or down
   float c = cos(yaw), s = sin(yaw), up = q.y + 1.0;
   q.xz = vec2(q.x * c + q.z * s, q.z * c - q.x * s);
   n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
   q.xz += iTurn.yz * up;
-  float gust = sin(dot(at.xz, uTime.yz) * 0.35 - t * 1.25), sway = uMove.x * iMore.y * up * up;
+  float gust = sin(dot(at.xz, uTime.yz) * 0.35 - t * 1.25), sway = max(uMove.x, 0.0) * iMore.y * up * up;
   q.xz += sway * (uTime.yz * (0.55 + 0.45 * gust) * (0.7 + 0.3 * sin(t * 2.3 + ph)) + 0.35 * vec2(sin(t * 1.7 + ph), cos(t * 1.9 + ph * 1.7)));
   vP = at + q * size;
-  vec3 alb = aCol.rgb * aCol.rgb * (0.5 + iMore.x);
+  vec3 alb = aCol.rgb * aCol.rgb * (0.5 + iMore.x) * dye;
   float a = uYaw - yaw, ca = cos(a), sa = sin(a);
   float sun = max(uBand.x * aWave.x + uBand.y * (aWave.y * ca + aWave.z * sa + aWave.w * (ca * ca - sa * sa) + aWave5 * 2.0 * sa * ca), 0.0) * 1.25 * mix(iSee.x, iSee.y, h);
   float sky = 1.25 * mix(iSee.z, iSee.w, h), hid = 1.0 - aSky.x;
@@ -654,6 +675,8 @@ interface Kind {
 }
 
 const COPY = 32;
+/** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
+const WAYS: Record<string, number> = { float: 1, spin: 2, turn: 3, cheer: 4, flag: 5, wheel: 6, roll: 7, propeller: 8 };
 
 export class Course3D {
   alpha = 1;
@@ -687,6 +710,14 @@ export class Course3D {
   private kinds: Kind[] = [];
   private copyRaw = new Uint32Array(0);
   private copyAt = new Float32Array(0);
+  private copyYaw = new Int16Array(0);
+  private copyByte = new Uint8Array(0);
+  /** How large the copies are when they are there. */
+  private sizes = new Float32Array(0);
+  /** The first of every ride: where it is, which way it looks, its size (0: away). */
+  heads = new Float32Array(0);
+  /** How much those on the stands cheer (0 to 1). */
+  loud = 0;
   private staging = new Uint32Array(0);
   private shade: { fb: WebGLFramebuffer; tex: WebGLTexture } | null = null;
   private built = false;
@@ -1005,9 +1036,17 @@ export class Course3D {
     }
     this.copyRaw = new Uint32Array(raw);
     this.copyAt = f;
+    this.copyYaw = h;
+    this.copyByte = b;
+    for (const r of info.rides ?? []) {
+      const k = info.props.find((q) => q.name === r.of);
+      if (k) for (let i = 0; i < r.n; i++) b[(k.from_ + r.first + i) * COPY + 29] = 127; // level
+    }
+    this.sizes = Float32Array.from({ length: n }, (_, i) => at[i * 4 + 3]);
+    this.heads = new Float32Array((info.rides?.length ?? 0) * 5);
     const small = /daisy|poppy|buttercup|tuft|bluebell|towel|castle|cone|clover/;
     this.kinds = info.props.map((p) => {
-      const move: [number, number, number, number] = [p.move === 'sway' ? 0.075 : p.move === 'tree' ? 0.014 : 0, p.move === 'hover' ? 1 : 0, p.move === 'wings' ? 1 : 0, p.move === 'float' ? 1 : p.move === 'spin' ? 2 : p.move === 'turn' ? 3 : 0];
+      const move: [number, number, number, number] = [p.move === 'sway' ? 0.075 : p.move === 'tree' ? 0.014 : info.rides?.some((r) => r.of === p.name) ? -1 : 0, p.move === 'hover' ? 1 : 0, p.move === 'wings' ? 1 : p.move === 'flutter' ? 0.12 : 0, WAYS[p.move] ?? 0];
       const lods = p.lods.map(([, tris], i) => {
         const v = gl.createVertexArray() as WebGLVertexArrayObject;
         gl.bindVertexArray(v);
@@ -1170,6 +1209,53 @@ export class Course3D {
     }
   }
 
+  /** Trains, cabins, boats, a plane: everything that goes along a way of its own. */
+  private go(time: number): void {
+    const rides = this.info.rides;
+    if (!rides || !this.built) return;
+    rides.forEach((r, j) => {
+      const k = this.kinds.find((q) => q.name === r.of);
+      if (!k) return;
+      const m = r.way.length / 3;
+      const long = (r.closed ? m : m - 1) * r.every;
+      const round = long + (r.rest ?? 0) * Math.abs(r.speed);
+      for (let i = 0; i < r.n; i++) {
+        const o = (k.from + r.first + i) * 8;
+        const s = (((time * r.speed + (r.at ?? 0) + i * r.gap) % round) + round) % round;
+        const size = this.sizes[k.from + r.first + i];
+        const f = Math.min(s / r.every, (r.closed ? m : m - 1) - 1e-4);
+        const a = Math.floor(f);
+        const b = (a + 1) % m;
+        const t = f - a;
+        const at = this.copyAt;
+        for (let q = 0; q < 3; q++) at[o + q] = r.way[a * 3 + q] * (1 - t) + r.way[b * 3 + q] * t;
+        // an open way ends in the rock or in the haze: there it comes and goes
+        at[o + 3] = s > long ? 0 : size;
+        if (r.yaw !== null) {
+          // between two pieces it turns little by little
+          const dir = (p: number, n: number): number => Math.atan2(r.way[n * 3] - r.way[p * 3], r.way[n * 3 + 2] - r.way[p * 3 + 2]);
+          const [p, c] = [r.closed ? (a + m - 1) % m : Math.max(0, a - 1), r.closed ? (b + 1) % m : Math.min(m - 1, b + 1)];
+          const now = dir(a, b);
+          const other = t < 0.5 ? (p === a ? now : dir(p, a)) : c === b ? now : dir(b, c);
+          let turn = other - now;
+          turn -= Math.round(turn / 6.2831853) * 6.2831853;
+          let yaw = now + turn * Math.abs(t - 0.5) + (r.yaw * Math.PI) / 180;
+          yaw -= Math.round(yaw / 6.2831853) * 6.2831853;
+          this.copyYaw[o * 2 + 8] = Math.round((yaw / Math.PI) * 32767);
+          const flat = Math.hypot(r.way[b * 3] - r.way[a * 3], r.way[b * 3 + 2] - r.way[a * 3 + 2]) || 1;
+          const rise = ((r.way[b * 3 + 1] - r.way[a * 3 + 1]) / flat) * Math.cos((r.yaw * Math.PI) / 180);
+          const old = this.copyByte[o * 4 + 29] / 127.5 - 1;
+          this.copyByte[o * 4 + 29] = Math.round((Math.max(-1, Math.min(1, old + (rise - old) * 0.25)) + 1) * 127.5);
+          if (!i) this.heads[j * 5 + 3] = yaw;
+        }
+        if (!i) {
+          this.heads.set(at.subarray(o, o + 3), j * 5);
+          this.heads[j * 5 + 4] = s > long ? 0 : size;
+        }
+      }
+    });
+  }
+
   /** What the next picture will see (for `sees`, before it is drawn). */
   aim(cam: Camera, asp: number): void {
     viewOf(cam, asp, this.next);
@@ -1220,6 +1306,7 @@ export class Course3D {
     const { gl, info, stats } = this;
     const l = info.light;
     stats.triangles = stats.calls = stats.copies = 0;
+    this.go(time);
     this.frustum(view, shift);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -1366,7 +1453,7 @@ export class Course3D {
     gl.useProgram(q.p);
     this.common(u, view, shift, eye, time);
     gl.uniform1f(u.uYaw, (l.yaw * Math.PI) / 180);
-    gl.uniform4f(u.uTime, time, 0.86, -0.5, 0);
+    gl.uniform4f(u.uTime, time, 0.86, -0.5, this.loud);
     gl.uniform3fv(u.uTop, l.top);
     gl.uniform3fv(u.uLow, l.low);
     const px = Math.hypot(view[1], view[5], view[9]); // how large one unit is one unit away
@@ -1378,7 +1465,7 @@ export class Course3D {
     for (const k of this.kinds) {
       const sizes = k.lods.length;
       count[0] = count[1] = count[2] = 0;
-      const mover = k.move[2] || k.move[1] ? 16 : 0;
+      const mover = k.move[2] ? 1 + 15 * k.move[2] : k.move[1] ? 16 : 0;
       for (let i = k.from; i < k.from + k.n; i++) {
         const o = i * 8;
         const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
