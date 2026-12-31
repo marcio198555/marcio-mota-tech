@@ -1,0 +1,5 @@
+4
+t1-mage-big
+t2-mage-mid
+t3-klein-big
+t4-klein-mid
