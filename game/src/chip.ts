@@ -67,6 +67,8 @@ export function more(c: Chip, top: Chip): Chip {
 }
 
 let now: Chip = { ...BEST };
+/** The class of this phone as it is kept for the next days: without the steps of the first seconds, which are only lent. */
+let own: Chip = { ...BEST };
 let name = '';
 let fixed = false;
 
@@ -107,10 +109,15 @@ export function watchStart(): void {
     if (!steps) return;
     trail(`the first pictures are slow: ${steps} steps less`);
     if (steps > 8) goLite();
-    if (name) slower(steps);
+    if (name) lend(steps);
     else early = steps;
   };
   requestAnimationFrame(look);
+}
+
+/** Steps for this start of the app only: a phone that was busy for a moment has its whole quality again the next time. */
+function lend(steps: number): void {
+  for (let i = 0; i < steps; i++) now = less(now) ?? now;
 }
 
 /** The stage has started on a chip with this name. */
@@ -127,9 +134,10 @@ export function meetChip(renderer: string): void {
   } catch {
     /* no storage, or a note that cannot be read: the guess from the name */
   } finally {
+    own = now;
     const n = early;
     early = 0;
-    if (n) slower(n);
+    lend(n);
   }
 }
 
@@ -144,10 +152,11 @@ export function slower(steps: number): boolean {
       break;
     }
     now = c;
+    own = less(own) ?? own;
     some = true;
   }
   try {
-    localStorage.setItem(KEY, JSON.stringify({ n: name, s: Math.round(now.sharp * 100) / 100, f: now.film, h: now.fur, at: Date.now() }));
+    localStorage.setItem(KEY, JSON.stringify({ n: name, s: Math.round(own.sharp * 100) / 100, f: own.film, h: own.fur, at: Date.now() }));
   } catch {
     /* kept for this visit only */
   }
