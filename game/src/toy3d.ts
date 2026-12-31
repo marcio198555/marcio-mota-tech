@@ -180,6 +180,7 @@ uniform vec3 uLo;
 uniform float uSize;
 uniform float uBand[6];   // sizes of the baked numbers, by group
 uniform vec4 uBody;       // squash, lean, twist per height, turn
+uniform vec4 uLife;       // 5.0: how much its chest swells, bends to the front, hips to the side, height of the chest
 uniform vec4 uPlace;      // where the toy stands, its size
 uniform float uLift;
 uniform vec4 uFit;        // the painted picture on the toy: left, bottom, width, height
@@ -238,12 +239,14 @@ void main() {
     p.z = 0.2 * uWake.y + p.z * thin;
     n.z /= max(thin, 0.05);
   }
-  // the whole body: turn (with a twist), lean, squash
-  float h = p.y + 1.0, a = uBody.w + uBody.z * h, c = cos(a), s = sin(a);
+  // the whole body: its chest swells, it bends to the side and to the front, its hips go to the side; then turn (with a twist), squash
+  float h = p.y + 1.0, a = uBody.w + uBody.z * h, c = cos(a), s = sin(a), ch = h - uLife.w;
+  p.xz *= 1.0 + uLife.x * exp(-9.0 * ch * ch);
+  p.xz += vec2(uBody.y * h * h * 0.25 + uLife.z * h * (2.0 - h), uLife.y * h * h * 0.25);
+  n.y -= n.x * (uBody.y * h * 0.5 + uLife.z * (2.0 - 2.0 * h)) + n.z * uLife.y * h * 0.5;
+  h += uLife.x * 0.4 * smoothstep(-0.4, 0.4, ch);
   p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s);
   n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
-  p.x += uBody.y * h * h * 0.25;
-  n.y -= n.x * uBody.y * h * 0.5;
   float w = inversesqrt(uBody.x);
   p = vec3(p.x * w, h * uBody.x - 1.0, p.z * w);
   n = normalize(vec3(n.x / w, n.y / uBody.x, n.z / w));
@@ -702,6 +705,17 @@ export interface Pose {
   lift: number;
   /** Strength of the thin shadow around the eyes, 1 when left out. */
   seam?: number;
+  /** 5.0: how much its chest swells and how high that is (0: its feet, 2: its head); it bends to the front; its hips go to the side. */
+  breath?: number;
+  chest?: number;
+  bow?: number;
+  hips?: number;
+  /** 5.0: where the eyes of a sculpted character look (to the side, up), how far they are shut, how far a smile lifts the lower lids. */
+  look?: number[];
+  shut?: number;
+  glad?: number;
+  /** 5.0: what blows its fur about: to the side, up, to the front (1: flat). */
+  gust?: number[];
 }
 
 /** 5.0: what stands around the toys in real 3D: a land (land3d.ts), the garage (showroom.ts). */
@@ -802,6 +816,7 @@ uniform mat4 uView;
 uniform vec3 uLo;
 uniform float uSize;
 uniform vec4 uBody;
+uniform vec4 uLife;
 uniform vec4 uFoot;       // where it stands, its size
 uniform float uLift;
 uniform vec3 uTilt[3];
@@ -810,8 +825,8 @@ void main() {
   int b = (int(aPart) & 31) * 3;
   vec3 p = vec3(dot(uBone[b], q), dot(uBone[b + 1], q), dot(uBone[b + 2], q));
   float h = p.y + 1.0, a = uBody.w + uBody.z * h, c = cos(a), s = sin(a), w = inversesqrt(uBody.x);
+  p.xz += vec2(uBody.y * h * h * 0.25 + uLife.z * h * (2.0 - h), uLife.y * h * h * 0.25);
   p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s);
-  p.x += uBody.y * h * h * 0.25;
   p = vec3(p.x * w, h * uBody.x + uLift, p.z * w) * uFoot.w;
   gl_Position = uView * vec4(uFoot.xyz + vec3(dot(uTilt[0], p), dot(uTilt[1], p), dot(uTilt[2], p)), 1.0);
 }`;
@@ -1365,6 +1380,7 @@ export class ToyStage {
       gl.uniform1fv(U.uBand, I.band);
       gl.uniform2fv(U.uOff, this.offsets(a.pose));
       gl.uniform4f(U.uBody, a.pose.squash, a.pose.lean, a.pose.twist, a.pose.yaw);
+      gl.uniform4f(U.uLife, a.pose.breath ?? 0, a.pose.bow ?? 0, a.pose.hips ?? 0, a.pose.chest ?? 0.8);
       gl.uniform4f(U.uPlace, a.x, a.scale + y, a.z, a.scale);
       gl.uniform1f(U.uLift, a.pose.lift);
       gl.uniform1f(U.uSeam, a.pose.seam ?? 1);
@@ -1395,6 +1411,10 @@ export class ToyStage {
         const shells = I.hd.fur && !P ? Math.round(this.fur * ([1, 0.7, 0][Math.min(a.level ?? 0, 2)] ?? 0)) : 0;
         gl.uniform4f(U.uFur, shells ? I.hd.fur : 0, Math.max(shells, 1), 5, 0);
         gl.uniform3fv(U.uComb, I.hd.comb);
+        const G = a.pose.gust;
+        const L = a.pose.look;
+        gl.uniform4f(U.uGaze, L?.[0] ?? 0, L?.[1] ?? 0, a.pose.shut ?? 0, a.pose.glad ?? 0);
+        gl.uniform4f(U.uWind, G?.[0] ?? 0, G?.[1] ?? 0, G?.[2] ?? 0, now * 5);
         gl.activeTexture(gl.TEXTURE6);
         gl.bindTexture(gl.TEXTURE_2D, a.mesh.skin.colour);
         gl.activeTexture(gl.TEXTURE7);
@@ -1479,6 +1499,7 @@ export class ToyStage {
       gl.uniform3fv(u.uLo, I.lo);
       gl.uniform1f(u.uSize, (I.size * 65535) / 65532);
       gl.uniform4f(u.uBody, a.pose.squash, a.pose.lean, a.pose.twist, a.pose.yaw);
+      gl.uniform4f(u.uLife, 0, a.pose.bow ?? 0, a.pose.hips ?? 0, 0);
       gl.uniform4f(u.uFoot, a.x, a.y ?? -1, a.z, a.scale);
       gl.uniform1f(u.uLift, a.pose.lift);
       gl.uniform3fv(u.uTilt, a.tilt ?? UPRIGHT);
@@ -1533,7 +1554,7 @@ export function setBones(d: ToyData, moves: Moves, out: Float32Array): void {
   const { bones, pivots, up } = d.info;
   for (let i = 0; i < bones.length; i++) {
     let q = moves[bones[i]];
-    if (d.info.hd && (bones[i] === 'eyeL' || bones[i] === 'eyeR')) q = lid(q); // 5.0
+    if (d.info.hd && (bones[i] === 'eyeL' || bones[i] === 'eyeR')) q = undefined; // 5.0: they look about and blink in the shader (toy-skin.ts)
     const o = i * 12;
     const p = pivots[i];
     let m: number[];
@@ -1562,12 +1583,6 @@ export function setBones(d: ToyData, moves: Moves, out: Float32Array): void {
     }
     out.set(m, o);
   }
-}
-
-/** 5.0: the eyes of a sculpted character are painted: its bones are the lids, which come down when an eye of clay would get flat. */
-function lid(q: number[] | undefined): number[] {
-  const shut = q ? Math.min(1, Math.max(0, (1 - (q[4] ?? 1)) / 0.85)) : 0;
-  return shut > 0.05 ? [0, 0, 0, 1, shut, 1] : [0, 0, 0, 0.001, 0.001, 0.001];
 }
 
 /** Bones of a singing mouth (0 to 1) and closing eyes (0 to 1), like face() in toykit.py. */

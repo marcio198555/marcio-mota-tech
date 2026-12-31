@@ -19,6 +19,8 @@ import { TURNED } from './toy-moves';
 import type { ShownToy, ToyShow } from './toy-show';
 import type { Camera, V3 } from './toy3d';
 
+/** How much of a push to the side, up and ahead the drivers feel. */
+const FEEL = [0.3, 0.42, 0.22];
 /** Half height of a unit of the cars, and of the toys that drive them. */
 export const CAR = 0.6;
 export const TOY = 0.4;
@@ -91,6 +93,9 @@ export interface Body {
   next: number;
   v0: number;
   sun: number;
+  /** Where its driver sits, and how fast that place moves: whoever sits there feels every change of it. */
+  seatP: V3 | null;
+  seatV: V3;
   /** Distance to the camera. */
   far: number;
   tilt: Float32Array;
@@ -201,11 +206,11 @@ export class KartShow {
 
   private body(kart: Kart, d: Awaited<ReturnType<typeof loadFew>> | null): Body {
     const toy = d ? this.show.add(d, { scale: TOY, bare: true, tilt: new Float32Array(9) }) : null;
-    if (toy) toy.life.drive = { steer: 0, push: 0 };
+    if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0 };
     const fresh = (): V3 => [0, 0, 0];
     return {
       kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6 }), p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
-      roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, look: Math.random() * 3,
+      roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
     };
   }
 
@@ -499,8 +504,21 @@ export class KartShow {
     b.yaw = yaw - (TURNED[k.toy] ?? 0) * RAD;
     toy.shady = (1 - b.sun) * 0.85;
     const life = toy.life;
-    const d = life.drive as { steer: number; push: number };
+    const d = life.drive as { steer: number; push: number; wind: number };
     const e = 1 - Math.exp(-dt * 12);
+    // it feels the car: curves, bumps, brakes, in its own directions
+    const now: V3 = [toy.x, toy.y, toy.z];
+    if (b.seatP && dt > 0.001) {
+      const v = [0, 1, 2].map((i) => (now[i] - (b.seatP as V3)[i]) / dt) as V3;
+      const a = [0, 1, 2].map((i) => v[i] - b.seatV[i]) as V3;
+      if (Math.hypot(...a) < 9) {
+        const f = [0, 1, 2].map((i) => ((M[i] * a[0] + M[3 + i] * a[1] + M[6 + i] * a[2]) / toy.scale) * FEEL[i]);
+        life.shove(f[0], f[1], f[2]);
+      }
+      b.seatV = v;
+    }
+    b.seatP = now;
+    d.wind += (clamp(k.v / 14, 0, 1.25) - d.wind) * (1 - Math.exp(-dt * 4));
     d.steer += (clamp(-k.steer - k.slide * 0.25, -1, 1) - d.steer) * e;
     d.push += ((k.push > 0 || k.ride > 0 ? 1 : 0) - d.push) * e;
     // now and then it looks about; it never falls asleep

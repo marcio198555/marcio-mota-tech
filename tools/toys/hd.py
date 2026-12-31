@@ -10,7 +10,7 @@ import export as E; from land import simplify as few_tris
 A = [a for a in sys.argv[1:] if '=' not in a and a[:2] != '--']; K = dict(a.split('=') for a in sys.argv[1:] if '=' in a); FAST = '--fast' in sys.argv; WORK = K.get('work', '/home/claude/art3d/work'); OUT = HERE + '/../../game/assets/toys'
 f4 = lambda a: np.ascontiguousarray(a, 'f4'); unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9); step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055); linear = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
-SKIN = 5                                                 # the material of the sculpted skin (the others are those of the clay)
+SKIN, EYE = 5, 6                                         # the materials of the sculpted skin and of its eyes (the others are those of the clay)
 def vertex_normals(v, t):
     f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); n = np.zeros_like(v)
     for k in range(3): np.add.at(n, t[:, k], f)
@@ -68,8 +68,9 @@ def picture(v, n, t, uv, cloud, size):
         w1 = ((X - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (Y - A[1])) / D; w2 = ((B[0] - A[0]) * (Y - A[1]) - (X - A[0]) * (B[1] - A[1])) / D; w0 = 1 - w1 - w2; m = (w0 > -.02) & (w1 > -.02) & (w2 > -.02) & ~on[Y, X]
         if not m.any(): continue
         y, x, a0, a1, a2 = Y[m], X[m], w0[m][:, None], w1[m][:, None], w2[m][:, None]; P[y, x] = v[a] * a0 + v[b] * a1 + v[c] * a2; N[y, x] = n[a] * a0 + n[b] * a1 + n[c] * a2; on[y, x] = True
-    p, m = P[on], unit(N[on]); d, k = T.query(p, k=12, workers=-1); w = np.exp(-(d / .0045) ** 2) * np.clip((nrm[k] * m[:, None]).sum(2) + .15, 1e-4, 1); w = w / np.maximum(w.sum(1, keepdims=True), 1e-9)
-    im = np.zeros((size, size, 5), 'f4'); im[on] = np.concatenate([(col[k] * w[..., None]).sum(1), (rough[k] * w).sum(1, keepdims=True), (metal[k] * w).sum(1, keepdims=True)], 1); i, j = ndimage.distance_transform_edt(~on, return_distances=False, return_indices=True); return im[i, j], on
+    p, m = P[on], unit(N[on]); d, k = T.query(p, k=8, workers=-1); w = np.exp(-(d / .0045) ** 2) * np.clip((nrm[k] * m[:, None]).sum(2) + .15, 1e-4, 1); w = w / np.maximum(w.sum(1, keepdims=True), 1e-9)
+    im = np.zeros((size, size, 5), 'f4'); im[on] = np.concatenate([(col[k] * w[..., None]).sum(1), (rough[k] * w).sum(1, keepdims=True), (metal[k] * w).sum(1, keepdims=True)], 1); return im, on, P, N
+def spread(im, on): i, j = ndimage.distance_transform_edt(~on, return_distances=False, return_indices=True); return im[i, j]
 def patch(R, cx, cy, rx, ry, lift, rings=5, around=20, z0=3):
     """A small shield that lies on the skin, seen from the front: its points, triangles, and how far from its border each one is (1 in the middle)."""
     P = [(0, 0)] + [(np.cos(a) * r, np.sin(a) * r) for r in np.arange(1, rings + 1) / rings for a in 2 * np.pi * np.arange(around) / around]; P = np.array(P); x, y = cx + P[:, 0] * rx, cy + P[:, 1] * ry; o = np.stack([x, y, np.full(len(x), z0)], 1); r = R.hit(o, np.tile([0, 0, -1.], (len(x), 1)), 9.); z = z0 - r['tfar']; z = np.where(r['primID'] >= 0, z, np.median(z[r['primID'] >= 0]))
@@ -77,6 +78,15 @@ def patch(R, cx, cy, rx, ry, lift, rings=5, around=20, z0=3):
     for g in range(rings - 1):
         a, b = 1 + g * around, 1 + (g + 1) * around; t += [q for i in range(around) for q in ((a + i, b + i, b + (i + 1) % around), (a + i, b + (i + 1) % around, a + (i + 1) % around))]
     v = np.stack([x, y, z + lift], 1); return f4(v), np.array(t, 'i4'), f4(1 - np.linalg.norm(P, axis=1)), f4(P)
+def eyeball(R, cx, cy, rx, ry, bulge, out=1.12, rings=6, around=32):
+    """A smooth dome over the painted eye: its middle is `bulge` radii further out than the skin; places from -1 to 1 (its rim), a little beyond."""
+    P = np.array([(0, 0)] + [(np.cos(a) * r, np.sin(a) * r) for r in out * np.arange(1, rings + 1) / rings for a in 2 * np.pi * np.arange(around) / around]); x, y = cx + P[:, 0] * rx, cy + P[:, 1] * ry; o = np.stack([x, y, np.full(len(P), 3.)], 1); z = 3 - R.hit(o, np.tile([0, 0, -1.], (len(P), 1)), 9.)['tfar']
+    M = np.stack([np.ones(len(P)), P[:, 0], P[:, 1], P[:, 0] ** 2, P[:, 1] ** 2], 1); w = np.ones(len(P))
+    for _ in range(6): c = np.linalg.lstsq(M * w[:, None], z * w, rcond=None)[0]; w = 1 / (1 + (np.abs(z - M @ c) / .008) ** 2)
+    r2 = (P ** 2).sum(1) / out ** 2; flat = M @ c; z = np.maximum(flat, z - .01) + .004 + bulge * min(rx, ry) * (1 - r2)
+    t = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)]
+    for g in range(rings - 1): a, b = 1 + g * around, 1 + (g + 1) * around; t += [q for i in range(around) for q in ((a + i, b + i, b + (i + 1) % around), (a + i, b + (i + 1) % around, a + (i + 1) % around))]
+    return f4(np.stack([x, y, z], 1)), np.array(t, 'i4'), f4(1 - np.sqrt(r2)), f4(P)
 def make(key, D):
     t0 = time.time(); Z = np.load(f'{WORK}/{key}.npz'); mv = np.array([D['mid'][0], 0, D['mid'][1]], 'f4'); v, t, pos, nrm, col, rough, metal = Z['hv'] - mv, Z['ht'], Z['pos'] - mv, Z['nrm'], Z['col'], Z['rough'], Z['metal']; at = lambda q: tuple(np.array(q, 'f4') - (mv if len(q) == 3 else mv[[0, 1]])); T = cKDTree(pos)
     # the skin lies on the model again, a little smoothed
@@ -87,17 +97,20 @@ def make(key, D):
     o, q, err = reduce(v, t, np.hstack([n * .03, c * .035]), int(K.get('verts', D.get('verts', 9500)))); v, n, t = v[o], n[o], q; print(f'  {key}: {len(Z["hv"])} -> {len(v)} points, {len(t)} triangles, away {err:.4f}, {time.time() - t0:.0f} s', flush=True)
     at_ = xatlas.Atlas(); at_.add_mesh(f4(v), t.astype('u4'), f4(n)); co, po = xatlas.ChartOptions(), xatlas.PackOptions(); co.max_iterations = 3; po.padding = 5; po.resolution = int(K.get('size', D.get('size', 1024))); po.bruteForce = True; at_.generate(co, po); vm, t, uv = at_[0]; t = t.astype('i4'); size = po.resolution; v, n = f4(v[vm]), f4(n[vm]); scale = max(at_.width, at_.height) / size
     if at_.atlas_count > 1 or scale > 1: print('  the picture is too small:', at_.atlas_count, at_.width, at_.height)
-    im, on = picture(v, n, t, uv, (pos, nrm, col, rough, metal, T), size); print(f'  picture {size}, {on.mean() * 100:.0f} % used, {len(v)} points, {time.time() - t0:.0f} s', flush=True)
+    im, on, PP, NN = picture(v, n, t, uv, (pos, nrm, col, rough, metal, T), size); film = K.get('in', '/home/claude/art3d/in') + f'/{key}.png'; mid_ = float(D.get('mirror', D['mid'][0]) - mv[0])
+    if os.path.exists(film) and '--plain' not in sys.argv: import detail; im = detail.film(Rays(v, t), (pos, col, T), np.array(Image.open(film).convert('RGB')), im, on, PP, NN, mid_, float(K.get('flat', D.get('flat', .25))), [(*at(q[:2]), max(q[2:4]) * 1.5) for q in D.get('eyes', [])] + ([(*at(D['mouth'][:2]), .16)] if 'mouth' in D else []), show=K.get('show'))
+    im = spread(im, on); print(f'  picture {size}, {on.mean() * 100:.0f} % used, {len(v)} points, {time.time() - t0:.0f} s', flush=True)
     # bones: name -> where; every point hangs on two at most
     bones, up, piv = ['body'], [-1], [(0, -1, 0)]; W = {}
     def bone(name, on_, p): bones.append(name); up.append(bones.index(on_)); piv.append(tuple(float(x) for x in p)); return len(bones) - 1
     b1, b2, w2 = np.zeros(len(v), 'i4'), np.zeros(len(v), 'i4'), np.zeros(len(v), 'f4'); tail = np.zeros(len(v))
     def hang(i, w): nonlocal b1, b2, w2; parent = up[i]; k = w > w2 * 0 + 1e-3; b2[k] = i; b1[k] = parent; w2[k] = w[k]
-    limb = D.get('limbs', {}); mask = {}
+    limb = D.get('limbs', {}); mask = {}; way = {}
     for name, L in limb.items():
-        P = [np.array(at(p)) for p in L['line']]; r = np.full(len(v), 9.); 
-        for a, b in zip(P, P[1:]): r = np.minimum(r, along(v, a, b)[0])
-        _, u = along(v, P[0], P[1]); mask[name] = (r < L['r']) * step(*L.get('soft', (-.1, .35)), u) * (step(*L['keep'][1:], v[:, 'xyz'.index(L['keep'][0])] - (mv['xyz'.index(L['keep'][0])] * -1 if 0 else -mv['xyz'.index(L['keep'][0])])) if 'keep' in L else 1)
+        P = [np.array(at(p), 'f4') for p in L['line']]; r = np.full(len(v), 9.); far = np.zeros(len(v)); long_ = np.cumsum([0] + [np.linalg.norm(q - p) for p, q in zip(P, P[1:])])
+        for k, (p, q) in enumerate(zip(P, P[1:])): d_, u = along(v, p, q); near = d_ < r; far = np.where(near, (long_[k] + np.clip(u, 0, 1) * (long_[k + 1] - long_[k])) / long_[-1], far); r = np.minimum(r, d_)
+        way[name] = far; _, u = along(v, P[0], P[1]); ax = 'xyz'.index(L['keep'][0]) if 'keep' in L else 0
+        mask[name] = (r < L['r']) * step(*L.get('soft', (-.1, .35)), u) * (step(*L['keep'][1:], v[:, ax] + mv[ax]) if 'keep' in L else 1)
     head = None
     if 'neck' in D:
         y, soft = D['neck'][:2]; hb = bone('head', 'body', (0, y, D['neck'][2] - mv[2] if len(D['neck']) > 2 else 0)); w = step(y - soft, y + soft, v[:, 1])
@@ -105,8 +118,14 @@ def make(key, D):
             if L.get('on', 'body') == 'body': w = w * (1 - np.minimum(mask[name] * 4, 1))
         head = w; hang(hb, w)
     top = 'head' if head is not None else 'body'
+    LINKS = dict(tail=3, scarf=2, ear=2, trunk=3)
     for name, L in limb.items():
         i = bone(name, L.get('on', 'body'), at(L.get('pivot', L['line'][0]))); w = mask[name] * (head if L.get('on') == 'head' and head is not None else 1); hang(i, w)
+        # further links: every one hangs on the one before, half of the skin between two joints follows the one, half the other
+        links = L.get('links', next((c for k, c in LINKS.items() if name.startswith(k)), 1)); P = [np.array(at(p), 'f4') for p in L['line']]; long_ = np.cumsum([0] + [np.linalg.norm(q - p) for p, q in zip(P, P[1:])]); long_ = long_ / long_[-1]
+        for k in range(1, links):
+            u0 = k / links * L.get('to', .92); g = max(j for j in range(len(P) - 1) if long_[j] <= u0); q = P[g] + (P[g + 1] - P[g]) * (u0 - long_[g]) / (long_[g + 1] - long_[g]); j = bone(name[:len(name) - (name[-1] in 'LR')] + (name[-1] if name[-1] in 'LR' else '') + str(k + 1), name if k == 1 else bones[-1], q)
+            half = .5 / links; c = step(u0 - half, u0 + half, way[name]); on_ = (w > .985) & (c > 1e-3) & ((b2 == i) | (b2 == j - 1)); b1[on_], b2[on_], w2[on_] = j - 1, j, c[on_]
     # fur: how long it is at every point (0 = none)
     F = D.get('fur'); hair = np.zeros(len(v), 'f4')
     if F:
@@ -122,9 +141,12 @@ def make(key, D):
         """Places on the picture for a patch: the fur around the point (x, y) of the face, a little of it."""
         q = np.array([[x, y, 3.], [x + .03, y, 3.], [x, y + .03, 3.]], 'f4'); r = R0.hit(q, np.tile([0, 0, -1.], (3, 1)), 9.); o = q + np.array([0, 0, -1.]) * r['tfar'][:, None]; f = t[r['primID'][0]]; A_, B_, C_ = v[f]; e1, e2 = B_ - A_, C_ - A_; M_ = np.stack([e1, e2], 1); w_ = np.linalg.lstsq(M_, (o - A_).T, rcond=None)[0]; u0 = uv[f[0]][:, None] + np.stack([uv[f[1]] - uv[f[0]], uv[f[2]] - uv[f[0]]], 1) @ w_
         return (u0[:, :1] + (u0[:, 1:2] - u0[:, :1]) / .03 * dx * k + (u0[:, 2:3] - u0[:, :1]) / .03 * dy * k).T
+    # eyes of their own: a shield like a watch glass over the painted one; iris, lids and lashes are drawn by the game (toy-skin.ts), sharp from any distance
     for name, q in zip(('eyeL', 'eyeR'), D.get('eyes', [])):
-        cx, cy = at(q[:2]); rx, ry = q[2:4]; pv, pt, edge, pp = patch(R0, cx, cy, rx, ry, .012); i = bone(name, top, (cx, cy + ry, float(pv[:, 2].mean()))); rows.append(['#FFFFFF', [D.get('lash', '#3A1D12'), .01]]); m = len(pv); pn = vertex_normals(pv, pt); dist = np.full((m, 4), -.1, 'f4'); dist[:, 0] = np.where(pp[:, 1] < 0, .016 - edge * ry, -.1); fx, fy = q[4:6] if len(q) > 5 else (0, ry * 2.1)
-        lumps.append(dict(v=pv, n=pn, t=pt, b1=np.full(m, i), b2=np.full(m, i), w=np.zeros(m), mat=SKIN, row=len(rows) - 1, dist=dist, uv=beside(cx + fx, cy + fy, pp[:, 0] * rx, pp[:, 1] * ry), hair=np.where(edge > .15, .012, 0) if F else np.zeros(m)))
+        cx, cy = at(q[:2]); rx, ry = q[2:4]; pv, pt, edge, pp = eyeball(R0, cx, cy, rx, ry, D.get('bulge', .2)); i = bone(name, top, (cx, cy, float(pv[:, 2].mean()))); m = len(pv); dist = np.full((m, 4), -.1, 'f4'); dist[:, 1] = np.clip((rx / ry - 1) * .1, -.1, .1); dist[:, 2] = .05 if q[0] > D['mid'][0] else -.05
+        rows.append([D.get('iris', '#7A3E1C'), [D.get('lid') or pick(cx, cy + ry * 1.75), .01], [D.get('lash', '#1E100B'), .01], [D.get('white', '#F4EFEA'), .01]])
+        n0 = vertex_normals(pv, pt); X_ = unit(np.cross([0, 1, 0], n0)); n0 = unit(n0 + X_ * pp[:, :1] * .85 + np.cross(n0, X_) * pp[:, 1:] * .85) # round like a ball, however flat it lies
+        lumps.append(dict(v=pv, n=n0, t=pt, b1=np.full(m, i), b2=np.full(m, i), w=np.zeros(m), mat=EYE, row=len(rows) - 1, dist=dist, uv=(pp + 1.3) / 2.6, hair=np.zeros(m)))
     if 'mouth' in D:
         cx, cy = at(D['mouth'][:2]); rx, ry = D['mouth'][2:4]; pv, pt, edge, pp = patch(R0, cx, cy, rx, ry, .01, 6, 28); i = bone('mouth', top, (cx, cy + ry * .8, float(pv[:, 2].mean()))); rows.append(['#5A1026', ['#FF7F72', .02], ['#2A0A12', .02]]); m = len(pv); pn = vertex_normals(pv, pt); dist = np.full((m, 4), -.1, 'f4'); dist[:, 0] = np.clip((.62 - np.hypot(pp[:, 0] / 1.05, (pp[:, 1] + .62) / .8)) * ry, -.1, .1); dist[:, 1] = np.clip(.012 - edge * ry, -.1, .1)
         lumps.append(dict(v=pv, n=pn, t=pt, b1=np.full(m, i), b2=np.full(m, i), w=np.zeros(m), mat=0, row=len(rows) - 1, dist=dist, uv=np.zeros((m, 2)), hair=np.zeros(m)))
@@ -143,7 +165,7 @@ def make(key, D):
     c = np.clip(srgb(im[..., :3]), 0, 1); Image.fromarray((c * 255 + .5).astype('u1')).save(f'{OUT}/{key}.webp', quality=int(K.get('q', 86)), method=6); m = Image.fromarray((np.clip(np.stack([im[..., 3], im[..., 4], 0 * im[..., 3]], 2), 0, 1) * 255 + .5).astype('u1')).resize((size // 4, size // 4), Image.BOX); m.save(f'{OUT}/{key}-m.webp', quality=80, method=6)
     info = dict(v=len(nv), t=len(tt), lo=r(lo, 5), size=round(sz, 5), hi=r(hi), band=r(band + hb, 5), ground=[E.YAWS, E.GN, E.GS], glow=r(glow), paint=rows, boxes=[r(np.hstack([nv[k].min(0), nv[k].max(0)]), 3) if (k := (b1 == i) & (w < .5) | (b2 == i) & (w >= .5)).any() else [] for i in range(len(bones))], bones=bones, up=up, pivots=[r(q) for q in piv], hd=dict(fur=round(long, 4) if F else 0, skin=len(t) * 3, comb=D.get('comb', [0, -1, -.35])))
     # shorter lists of triangles over the same points
-    att = np.hstack([nn * .05, np.where(mt[:, None] == SKIN, 0, .4) + 0 * nn[:, :1], uvs * .06]); L = []
+    att = np.hstack([nn * .05, np.where(mt[:, None] >= SKIN, 0, .4) + 0 * nn[:, :1], uvs * .06]); L = []
     for want in (5200, 1500): o, q, e = few_tris(nv, tt.astype('u4'), att, want); L.append(o[q].astype('u2')); print(f'  few: {len(q)} (away {e:.4f})')
     os.makedirs(OUT + '/few', exist_ok=True); open(f'{OUT}/few/{key}.bin', 'wb').write(gzip.compress(np.array([x.size for x in L], '<u4').tobytes() + b''.join(x.tobytes() for x in L), 9, mtime=0))
     J_ = OUT + '/toys.json'; I = json.load(open(J_)); I[key] = info; json.dump({k: I[k] for k in sorted(I)}, open(J_ + '.new', 'w'), separators=(',', ':')); os.replace(J_ + '.new', J_)
