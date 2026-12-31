@@ -80,6 +80,13 @@ export class Ride {
     this.vn += front;
   }
 
+  /** Its driver steps on the gas once while it stands. */
+  blip(): void {
+    this.rev = 1.6;
+    this.vr += 0.42;
+    this.vn -= 0.30;
+  }
+
   /** It lands: so fast it came down. */
   land(speed: number): void {
     this.vh -= speed;

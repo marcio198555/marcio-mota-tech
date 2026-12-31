@@ -113,11 +113,15 @@ ARROW = [(-.17, -.5), (.17, -.5), (.17, .02), (.44, .02), (0, .52), (-.44, .02),
 def round_(n=40, r=.5): a = np.arange(n) * math.tau / n; return np.stack([r * np.cos(a), r * np.sin(a)], 1)
 def star_(n=5, r=.5, q=.47): return np.array([((r if i % 2 == 0 else r * q) * math.sin(i * math.pi / n), (r if i % 2 == 0 else r * q) * math.cos(i * math.pi / n)) for i in range(2 * n)])
 def finer(v, t, e):
-    """Splits triangles until no side is longer than e."""
-    for _ in range(6):
-        L = np.linalg.norm(v[t[:, [1, 2, 0]]] - v[t], axis=2).max(1); k = L > e
-        if not k.any(): break
-        a = t[k]; ed = np.sort(np.vstack([a[:, [0, 1]], a[:, [1, 2]], a[:, [2, 0]]]), 1); u, i = np.unique(ed, axis=0, return_inverse=True); i = i.ravel(); m = len(v) + i.reshape(3, -1); v = np.vstack([v, v[u].mean(1)]); t = np.vstack([t[~k], np.stack([a[:, 0], m[0], m[2]], 1), np.stack([m[0], a[:, 1], m[1]], 1), np.stack([m[2], m[1], a[:, 2]], 1), np.stack([m[0], m[1], m[2]], 1)])
+    """Splits every side that is longer than e in its middle, until there is none (thin triangles stay few, neighbours always fit)."""
+    for _ in range(9):
+        E = np.sort(t[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1); u, i = np.unique(E, axis=0, return_inverse=True); i = i.reshape(-1, 3); long_ = np.linalg.norm(v[u[:, 0]] - v[u[:, 1]], axis=1) > e
+        if not long_.any(): break
+        at = np.full(len(u), -1); at[long_] = len(v) + np.arange(long_.sum()); v = np.vstack([v, v[u[long_]].mean(1)]); m = at[i]; n = (m >= 0).sum(1); out = [t[n == 0]]; q = n == 3; a, x = t[q], m[q]; out += [np.stack(k, 1) for k in ((a[:, 0], x[:, 0], x[:, 2]), (x[:, 0], a[:, 1], x[:, 1]), (x[:, 2], x[:, 1], a[:, 2]), (x[:, 0], x[:, 1], x[:, 2]))]
+        for r in range(3):
+            q = (n == 1) & (m[:, r] >= 0); a, b, c, x = t[q, r], t[q, (r + 1) % 3], t[q, (r + 2) % 3], m[q, r]; out += [np.stack([a, x, c], 1), np.stack([x, b, c], 1)]
+            q = (n == 2) & (m[:, r] < 0); a, b, c, y, z = t[q, r], t[q, (r + 1) % 3], t[q, (r + 2) % 3], m[q, (r + 1) % 3], m[q, (r + 2) % 3]; k = np.linalg.norm(v[a] - v[y], axis=1) < np.linalg.norm(v[b] - v[z], axis=1); out += [np.stack([z, y, c], 1), np.where(k[:, None], np.stack([a, b, y], 1), np.stack([a, b, z], 1)), np.where(k[:, None], np.stack([a, y, z], 1), np.stack([b, y, z], 1))]
+        t = np.vstack(out)
     return v, t
 
 FRONT_ = (0, 0, 1)
@@ -247,7 +251,7 @@ def build(car, h=.0105, sizes=(9000, 2800, 900), hard=(1e9, 4200, 600), ground=T
         laid = []; cast = {}
         for g in car.signs:
             if g['lod'] < k: continue
-            q_ = car.shells[g['on']]; sv, _, st = soft[g['on']][:3]; R_ = cast.setdefault(g['on'], Rays(sv, st)) if False else Rays(sv, st); v_, t_ = finer(g['v'], g['t'], min(g['e'], .024) if k == 0 else g['e'] * (1, 1.7, 3)[k]); z = g['F'][:, 2]; w = v_ @ g['F'].T + g['p'] + z * g['reach']; d = R_.thick(w, np.tile(z, (len(w), 1)), 0, 2 * g['reach']); hit = d < 1.98 * g['reach']; w = w - z * d[:, None]; n_ = nrm(np.stack([ev(q_['ops'], q_['P'], w + x) - ev(q_['ops'], q_['P'], w - x) for x in np.eye(3) * .004], 1)); hit &= (n_ @ z) > .10; w = w + n_ * g['lift'] * (1, 1.8, 3)[k]
+            q_ = car.shells[g['on']]; sv, _, st = soft[g['on']][:3]; R_ = cast.setdefault(g['on'], Rays(sv, st)) if False else Rays(sv, st); v_, t_ = finer(g['v'], g['t'], 9. if 'tilt' in g else (min(g['e'], .024) if g['e'] < .06 else g['e'] * .75) if k == 0 else g['e'] * (1, 1.7, 3)[k]); z = g['F'][:, 2]; w = v_ @ g['F'].T + g['p'] + z * g['reach']; d = R_.thick(w, np.tile(z, (len(w), 1)), 0, 2 * g['reach']); hit = d < 1.98 * g['reach']; w = w - z * d[:, None]; n_ = nrm(np.stack([ev(q_['ops'], q_['P'], w + x) - ev(q_['ops'], q_['P'], w - x) for x in np.eye(3) * .004], 1)); hit &= (n_ @ z) > .10; w = w + n_ * g['lift'] * (1, 1.8, 3)[k]
             L0, L1 = (np.linalg.norm(a[t_[:, [1, 2, 0]]] - a[t_], axis=2).max(1) for a in (v_, w)); t_ = t_[hit[t_].all(1) & (L1 < 3.2 * L0 + .004)]
             if len(t_) and 'tilt' in g:                      # a gap: the paint of the body on its lips
                 col = np.tile(lin(q_['c']), (len(w), 1)); n0 = n_
@@ -320,7 +324,8 @@ class Racer(Car):
         for p in pts:
             w, n = s.hit(on, p, out, reach)
             if w is not None: s.ball(w, r, c, CHROME, n=8, lod=0)
-    def headlamp(s, on, p, out, r, c='#F4FBFF', sink=.35, look=None, both=False, deep=.5, **k):
-        """A lamp that sits in the body: p is looked for on its surface."""
+    def headlamp(s, on, p, out, r, c='#F4FBFF', sink=.35, look=None, both=False, deep=.5, ring=.22, **k):
+        """A lamp that sits in the body, in a round socket that is cut out for it: p is looked for on its surface."""
         for q in ((1, -1) if both else (1,)):
-            m = V3((q, 1, 1)); w, n = s.hit(on, V3(p) * m, V3(out) * m); s.lamp(w - n * r * sink, r, n if look is None else V3(look) * m, c, deep, **k)
+            m = V3((q, 1, 1)); w, n = s.hit(on, V3(p) * m, V3(out) * m); z = nrm(n if look is None else V3(look) * m); o = w - n * r * sink; s.lamp(o, r, z, c, deep, ring=ring, **k)
+            if sink > -.15: F_ = turnto(z); on['ops'] = np.concatenate([on['ops'], pack([cut(cyl(tuple(o + z * r * 1.75), r * (1 + ring) * 1.07, r * 1.9, .01, np.stack([F_[:, 0], F_[:, 2], -F_[:, 1]], 1)), .016)], .1)[0]])

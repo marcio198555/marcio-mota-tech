@@ -85,7 +85,9 @@ export interface Body {
   /** How it rides on its springs. */
   ride4: Ride;
   T0: V3 | null;
+  /** What pushes it: to its right, ahead (smooth). */
   pushed: number;
+  pull: number;
   roll: Swing;
   nod: Swing;
   bob: Swing;
@@ -250,7 +252,7 @@ export class KartShow {
     if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0 };
     const fresh = (): V3 => [0, 0, 0];
     return {
-      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6, ...crew(kart.toy) }), ride4: new Ride(), T0: null, pushed: 0, p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
+      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6, ...crew(kart.toy) }), ride4: new Ride(), T0: null, pushed: 0, pull: 0, p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
       roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, flat: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
     };
   }
@@ -463,7 +465,9 @@ export class KartShow {
     const w = road.at(b.s, b.w);
     const still = calm();
     // how it rests on its wheels: the slope of the ground first, then its springs (kart-ride.ts)
-    const pull = dt > 0 ? clamp((k.v - b.v0) / dt, -30, 30) : 0;
+    // (the rules go on in steps of their own: what pushes it is the mean of the last tenth of a second)
+    if (dt > 0) b.pull += (clamp((k.v - b.v0) / dt, -30, 30) - b.pull) * (1 - Math.exp(-dt * 13));
+    const { pull } = b;
     b.v0 = k.v;
     const speed = clamp(k.v / 12, 0, 1.4);
     const [, slope] = k.air ? [0, 0] : road.ramp(b.s, b.u);

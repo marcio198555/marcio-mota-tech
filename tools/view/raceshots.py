@@ -10,7 +10,13 @@ def tell(x):
     if x not in said and 'ERR_' not in x: said.add(x); print('!!', x, flush=True)
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D); p = c.new_page(); p.on('pageerror', lambda e: tell(str(e))); p.on('console', lambda m: tell(m.text) if m.type in ('error', 'warning') else None)
-    p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off&{A[0]}'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=1000 * int(O.get('wait', 600))); print(f'ready after {time.time() - t0:.0f} s', flush=True)
+    p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off&{A[0]}'); 
+    while True:                                          # (says how far it is, so that one sees where it stands still)
+        try: p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=30000); break
+        except Exception:
+            print(f'  {time.time() - t0:.0f} s: loaded', p.evaluate("() => document.documentElement.dataset.at || 'nothing'"), flush=True)
+            if time.time() - t0 > int(O.get('wait', 600)): raise
+    print(f'ready after {time.time() - t0:.0f} s', flush=True)
     for a in A[1:]:
         q = dict(x.split('=', 1) for x in a.split(';'))
         r = p.evaluate("""(q) => { const R = window.__race, o = window.__course.o; if (q.jump) R.jump(Number(q.jump)); if (q.view) R.cast.look(q.view); if (q.me) { R.cast.me = R.cast.bodies[+q.me]; R.cast.first = true; } if (q.js) new Function('R', q.js.replace(/~/g, '=').replace(/\\|/g, ';'))(R);
