@@ -104,9 +104,9 @@ def whirl():
     for k, (c, ph, r) in enumerate((('#BDEBFF', 0, .115), ('#FFFFFF', 2.1, .085), ('#6FC3F5', 4.2, .095))):
         rad = .10 + .74 * q ** 1.25; a = q * 3.1 * math.tau + ph
         t.tube(np.stack([rad * np.cos(a) + .10 * np.sin(q * 7) * (1 - q), -.95 + 1.68 * q, rad * np.sin(a)], 1), list(r * (.25 + .9 * np.sin(np.pi * np.clip(q * .9 + .06, 0, 1)) ** .5)) if False else r * .8, c, PAINT, 9, lod=2)
-    t.shell('#9AD8FA', cap((0, -.80, 0), (0, .46, 0), .07, .40), k=.05, share=1.4)
+    t.shell('#9AD8FA', cap((0, -.80, 0), (0, .30, 0), .05, .22), k=.05, share=1.4)
     for s in S:
-        p, n = V3((s * .15, .34, .40)), nrm(V3((s * .2, .1, 1))); F_ = turnto(n); t.add(m_ball((.105, .125, .06), 16), p, F_, 'white', PAINT, 2); t.add(m_ball((.052, .065, .034), 12), p + n * .044, F_, INK, PAINT, 2); t.add(m_ball((.018, .018, .012), 8), p + n * .080 + V3((0, .024, 0)), F_, 'white', PAINT, 1)
+        p, n = V3((s * .15, .30, .46)), nrm(V3((s * .2, .1, 1))); F_ = turnto(n); t.add(m_ball((.105, .125, .06), 16), p, F_, 'white', PAINT, 2); t.add(m_ball((.052, .065, .034), 12), p + n * .044, F_, INK, PAINT, 2); t.add(m_ball((.018, .018, .012), 8), p + n * .080 + V3((0, .024, 0)), F_, 'white', PAINT, 1)
     for i, (c, a, y, rr) in enumerate((('#FFB400', 1.0, .55, .80), ('#FF5A6E', 3.3, .15, .66), ('#3DD06A', 5.0, -.30, .52))): t.plate(rounded(sc(ARROW, .32), .03, 3), .035, (rr * math.cos(a), y, rr * math.sin(a)), rotm((25 * (i - 1), -a * 57.3, 18)), .016, c, PAINT, lod=1)
     return t
 def snow():
