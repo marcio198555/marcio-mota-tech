@@ -178,11 +178,11 @@ def clam(c='#8FD8FF', inner='#FFD6EC'):
     t.lump('#FFF8FF', ball((0, -.55, .14), .20), mat='light', rough=0); return t
 
 def fish(c='#FF8A24', d='#FFF2C8', fin='#FF4F6D'):
-    """A round fish that looks along +z."""
-    t = Toy('fishy'); t.lump(c, ell((0, 0, .06), (.30, .44, .66)), cap((0, 0, -.45), (0, 0, -.70), .16, .08), k=.14, rough=0, paint=[(d, [ell((0, -.34, .2), (.4, .2, .7))], .08), (d, [box((0, 0, -.10), (.5, .7, .09), .04)], .02)])
-    for y in (.30, -.30): t.lump(fin, ell((0, y * .9, -.90), (.045, .20, .24), (52 * np.sign(y), 0, 0)), rough=0, solid=False)
-    t.lump(fin, ell((0, .42, -.02), (.04, .22, .34), (-24, 0, 0)), rough=0, solid=False)
-    for q in S: t.lump('white', ball((q * .22, .10, .48), .13), mat='gloss', rough=0, solid=False); t.lump('#16163C', ball((q * .28, .10, .56), .072), mat='gloss', rough=0, solid=False); t.lump(fin, ell((q * .34, -.14, .08), (.20, .035, .14), (0, q * 30, -q * 30)), rough=0, solid=False)
+    """A round friendly fish with great eyes, one colour melting into the other; it looks along +z."""
+    t = Toy('fishy'); t.lump(c, ell((0, 0, .08), (.36, .50, .62)), ell((0, 0, -.34), (.17, .25, .34)), k=.22, rough=0, paint=[(d, [ell((0, -.42, .26), (.5, .34, .8))], .30), (fin, [ell((0, .46, -.10), (.5, .24, .7))], .28)])
+    for y in (.24, -.24): t.lump(fin, ell((0, y, -.80), (.05, .26, .22), (50 * np.sign(y), 0, 0)), rough=0, solid=False)
+    t.lump(fin, ell((0, .48, -.04), (.045, .24, .34), (-28, 0, 0)), rough=0, solid=False)
+    for q in S: t.lump('white', ball((q * .245, .12, .48), .19), mat='gloss', rough=0, solid=False); t.lump('#16163C', ball((q * .31, .12, .60), .11), mat='gloss', rough=0, solid=False); t.lump('white', ball((q * .345, .18, .68), .034), mat='light', rough=0, solid=False); t.lump(fin, ell((q * .40, -.16, .04), (.22, .04, .15), (0, q * 30, -q * 30)), rough=0, solid=False)
     return t
 
 def whale(c='#4C7BD9', belly='#CFE6FF'):
@@ -249,3 +249,55 @@ def sunstone(c='#FFD24A'):
 def skyhouse(wall='#FFE3C2', roof='#5BC0FF'):
     """A house with a tall round roof, on its island."""
     t = Racer('skyhouse'); t.rev([(0, 1.05), (1.7, .95), (1.75, .0001)], (0, 0, 0), UP, wall, DULL, 20); _cone_roof(t, (0, 1.8, 0), .95, 1.9, roof); _window(t, (0, 1.1, .98), .22, .30); t.plate([(-.26, -.45), (.26, -.45), (.26, .25), (0, .45), (-.26, .25)], .03, (0, .45, 1.04), None, .008, '#C4602F', PAINT); return t
+
+# ---- under the sea, the grown things -----------------------------------------------------------------------------------------------------
+BOW = lambda a: (1.34 * math.cos(a) + .06 * math.sin(3 * a), -1.0 + math.sin(a) * (1.72 + .30 * math.cos(a)))     # its middle line: one side higher
+def reef_bow(c='#5A6E9C', seed=3):
+    """A bow of rock that grew over the way: broad uneven feet, thin on top, in layers, with holes. In a box of 2.7 by 2.3."""
+    t = Toy('reefbow'); r = np.random.RandomState(seed); P = []
+    for i, a in enumerate(np.linspace(0, math.pi, 27)):
+        x, y = BOW(a); w = .14 + .26 * (1 - math.sin(a)) ** 1.6 + r.uniform(-.015, .06); P.append(ell((x, y + r.uniform(-.03, .03), r.uniform(-.05, .05)), (w * r.uniform(.9, 1.2), w * r.uniform(.75, 1.0), w * r.uniform(.9, 1.35)), (r.uniform(-14, 14), r.uniform(0, 90), r.uniform(-14, 14))))
+    for q in (1, -1):
+        for j in range(5): P.append(ell((q * r.uniform(1.30, 1.62), -.96 + r.uniform(0, .22), r.uniform(-.34, .34)), (r.uniform(.16, .28), r.uniform(.13, .30), r.uniform(.16, .28))))
+    holes = [cut(ball((*BOW(a), 0), h), .05) for a, h in ((.55, .11), (2.25, .09), (2.75, .13))]
+    bands = [(col, [box((0, y, 0), (3, .05, 2), .02, (0, 0, tilt))], .06) for col, y, tilt in (('#7A8CBE', -.72, 4), ('#43527E', -.30, -5), ('#8F86B8', .08, 3), ('#48608C', .46, -3), ('#9CA8CC', .80, 2))]
+    t.lump(c, *P, *holes, k=.11, rough=.038, freq=6, paint=bands); return t
+
+def seafan(c='#FF5E8A', seed=1):
+    """A flat fan of fine twigs, 2 high."""
+    t = Racer('seafan'); t.most = 3000; r = np.random.RandomState(seed)
+    def grow(p, a, l, w, depth):
+        q = p + V3((math.sin(a), math.cos(a), r.uniform(-.03, .03))) * l; t.tube([tuple(p), tuple(q)], w, c, DULL, 5)
+        if depth: [grow(q, a + s * r.uniform(.28, .55), l * .76, w * .72, depth - 1) for s in (-1, 1)]
+    for a in (-.6, 0, .6): grow(V3((0, -1.0, 0)), a, .62, .055, 3)
+    return t
+
+def anemone(c='#2FBF9A', tip='#FFF2A0', seed=2):
+    t = Racer('anemone'); t.most = 2600; r = np.random.RandomState(seed); t.rev([(0, .55), (.25, .42), (.45, .30), (.55, .0001)], (0, -1.0, 0), UP, c, DULL, 12)
+    for i in range(16):
+        a = i * 2.4; u = .12 + .025 * i; p = V3((u * math.cos(a), -.55, u * math.sin(a))); e = V3((2.1 * u * math.cos(a), r.uniform(-.1, .5), 2.1 * u * math.sin(a))); t.tube([tuple(p), tuple((p + e) / 2 + V3((0, .25, 0))), tuple(e)], .065, c, DULL, 5); t.ball(tuple(e), .10, tip, LAMP, n=6)
+    return t
+
+def reef_tower(seed=0, c='#4A6496', d='#8A9AC8'):
+    """A tower of rock that stands in the deep, layers and knobs."""
+    t = Toy('reeftower'); r = np.random.RandomState(seed + 90); y = -1.0; L = []; w = .48
+    for i in range(6): h = r.uniform(.13, .21); L.append(ell((r.uniform(-.09, .09), y + h, r.uniform(-.09, .09)), (w * r.uniform(.8, 1.12), h * 1.4, w * r.uniform(.8, 1.12)), (r.uniform(-9, 9), r.uniform(0, 90), r.uniform(-9, 9)))); y += h * 1.6; w *= r.uniform(.76, .93)
+    t.lump(c, *L, ball((0, y + .05, 0), w * 1.35), k=.10, rough=.035, freq=6, paint=[(d, [box((0, a, 0), (3, .05, 3), .02, (3, 0, 2))], .05) for a in (-.62, -.12, .38)]); return t
+
+def shoal(c='#FFC928', d='#FF8A24', seed=4):
+    """Fifty small fish that turn together; they look along +z."""
+    t = Racer('shoal'); t.most = 16000; r = np.random.RandomState(seed)
+    for i in range(50):
+        p = V3((r.normal(0, .75), r.normal(0, .42), r.normal(0, .85))); s = r.uniform(.75, 1.15); col = (c, d)[int(r.uniform() < .3)]
+        t.rev([(-.20, .0001), (-.11, .045), (.0, .075), (.10, .062), (.17, .0001)] if s < 0 else [(-.20 * s, .012), (-.11 * s, .045 * s), (.0, .078 * s), (.10 * s, .062 * s), (.17 * s, .0001)], tuple(p), FRONT, col, PAINT, 7)
+        t.plate([(0, 0), (-.10 * s, .075 * s), (-.07 * s, 0), (-.10 * s, -.075 * s)], .006, tuple(p + V3((0, 0, -.18 * s))), (0, 90, 0), .002, col, PAINT)
+    return t
+
+def turtle(c='#4FB58A', shell='#8A6A3A', d='#D8F2B0'):
+    """A turtle that glides; it looks along +z."""
+    t = Toy('turtle'); t.lump(shell, ell((0, .05, -.05), (.62, .30, .72)), k=.05, rough=.004, paint=[('#C79A55', [ball((x, .38, z), .17) for x, z in ((0, -.05), (.3, .2), (-.3, .2), (.3, -.34), (-.3, -.34), (0, .38), (0, -.5))], .05)])
+    t.lump(c, ell((0, -.08, -.02), (.55, .17, .66)), ell((0, .04, .80), (.24, .22, .27)), k=.10, rough=.003, paint=[(d, [box((0, -.45, 0), (2, .3, 2), .05)], .2)])
+    for q in S:
+        t.lump(c, ell((q * .80, -.10, .30), (.46, .050, .17), (0, q * 24, -q * 14)), rough=.003, solid=False); t.lump(c, ell((q * .52, -.10, -.66), (.24, .045, .12), (0, -q * 40, 0)), rough=.003, solid=False)
+        t.lump('white', ball((q * .15, .12, .99), .075), mat='gloss', rough=0, solid=False); t.lump('#10204A', ball((q * .17, .12, 1.045), .045), mat='gloss', rough=0, solid=False)
+    return t

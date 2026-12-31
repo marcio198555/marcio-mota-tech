@@ -72,6 +72,15 @@ void main() {
   put(vP);
 }`;
 
+/** Under the sea: the net of light that the waves above throw on the floor, two sheets of noise that run against each other. */
+const NET = `uniform vec2 uNet;   // how bright, clock
+float netlight(highp vec2 p, float d) {
+  if (uNet.x <= 0.0 || d > 55.0) return 0.0;
+  float t = uNet.y, a = texture(uDetail, p * 0.043 + t * vec2(0.011, 0.007), 1.0).g, b = texture(uDetail, p.yx * 0.034 + vec2(0.31, 0.0) - t * vec2(0.009, -0.012), 1.0).g;
+  float n = 1.0 - smoothstep(0.0, 0.050, abs(a - b));
+  return n * n * uNet.x * smoothstep(55.0, 12.0, d);
+}`;
+
 const GROUND_FRAG = `#version 300 es
 precision highp float;
 in highp vec3 vP;
@@ -87,6 +96,7 @@ vec3 layer(float id) {
   float h = fract(sin(id * 127.1) * 43758.5453);
   return h < 0.28 ? vec3(0.74, 0.60, 0.56) : h < 0.52 ? vec3(1.03, 0.92, 0.84) : h < 0.76 ? vec3(1.34, 1.26, 1.10) : vec3(1.12, 0.80, 0.64);
 }
+${NET}
 void main() {
   highp vec2 at = (vP.xz - uBox.xy) / (uBox.zw - uBox.xy);
   vec3 c = texture(uPic, at).rgb, m = texture(uMask, at).rgb;
@@ -114,6 +124,8 @@ void main() {
   }
   float lit = sunny(vS);
   c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.02, 0.5, m.r));
+  float ripple = netlight(vP.xz, d);
+  c = c * (1.0 + 0.45 * ripple) + vec3(0.02, 0.05, 0.06) * ripple;
   if (m.b > 0.02) { // wet sand mirrors the sky
     vec3 V = -way / d;
     float f = pow(1.0 - max(V.y, 0.0), 4.0);
@@ -156,6 +168,7 @@ uniform vec3 uSunC;
 uniform vec3 uPaint[4];    // asphalt dark and light, edge lines, kerb
 out vec4 o;
 ${COMMON}
+${NET}
 float hash(float x) { return fract(sin(x * 127.1) * 43758.5453); }
 void main() {
   highp float s = vA.x, u = vA.y, hw = vA.z;
@@ -355,6 +368,8 @@ void main() {
   vec3 V = -way / d, N = normalize(vN + (texture(uDetail, vec2(s, u) * 0.9).rgb - 0.5) * 0.10 * near);
   float f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
   c += uSunC * sun * lit * gloss * (0.55 * pow(r, 18.0) + 0.9 * pow(r, 90.0)) + uHaze * f * gloss * 1.1 + lamp;
+  float ripple = netlight(vP.xz, d);
+  c = c * (1.0 + 0.24 * ripple) + vec3(0.01, 0.03, 0.035) * ripple;
   c = tone(haze(c, way));
   o = vec4(c + dith(), 1.0);
 }`;
@@ -1350,6 +1365,7 @@ export class Course3D {
     this.common(q.u, view, shift, eye, time);
     this.bind(q.u, 'uLight', 1, this.tex.road);
     this.bind(q.u, 'uDetail', 2, this.tex.detail);
+    gl.uniform2f(q.u.uNet, info.air === 'deep' && !calm() && this.thin < 2 ? 1 : 0, time % 1000);
     gl.uniform4f(q.u.uLap, info.L, info.start, 0, 0);
     gl.uniform3fv(q.u.uPaint, (info.paint ?? ['#535969', '#7C8293', '#F6F4EC', '#E8323C']).flatMap((c) => lin(c)));
     gl.bindVertexArray(this.vaos.road);
@@ -1379,6 +1395,8 @@ export class Course3D {
     gl.uniform4fv(q.u.uLo, info.ground);
     gl.uniform4fv(q.u.uBox, info.box);
     gl.uniform1f(q.u.uStrata, info.strata ?? 0);
+    const ripples = info.air === 'deep' && !calm() && this.thin < 2;
+    gl.uniform2f(q.u.uNet, ripples ? 1 : 0, time % 1000);
     gl.bindVertexArray(this.vaos.ground);
     this.strip(this.tiles);
     // the air
