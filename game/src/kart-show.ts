@@ -6,6 +6,7 @@ import { Fleet, carShown } from './cars3d';
 import type { Air, CarShown } from './cars3d';
 import type { Course3D } from './course3d';
 import { KartAir, dirt } from './kart-air';
+import { BURST, NEW_THINGS, dizzy, newCar, newHit, newShot, paintSpot } from './kart-new';
 import { ghostAt } from './kart-ghost';
 import type { Ghost, Place } from './kart-ghost';
 import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
@@ -41,7 +42,7 @@ const PAPERS = ['#FF4D6B', '#FFC832', '#3FB2FF', '#4FD67A', '#B07CFF', '#FF8FD0'
 const BALLS = ['i_ball', 'i_ball2', 'i_ball3', 'i_ball4'];
 const BALL_C = ['#FF3D4E', '#1E8CF0', '#FFB400', '#22B45A'].map(c3);
 /** Everything besides the cars that is loaded for a race. */
-export const THINGS = ['i_coin', ...BALLS, 'i_arrow', 'i_blue', 'i_honey', 'i_magnet', 'i_spring', 'i_cloud', 'i_gold'];
+export const THINGS = ['i_coin', ...BALLS, 'i_arrow', 'i_blue', 'i_honey', 'i_magnet', 'i_spring', 'i_cloud', 'i_gold', ...NEW_THINGS];
 
 /** A number that swings to where it should be. */
 class Swing {
@@ -85,6 +86,8 @@ export interface Body {
   /** How much of its golden ride, of its bubble is there. */
   ride: number;
   shell: number;
+  /** How flat it is, 0 to 1. */
+  flat: number;
   /** Turn around itself: a hit, a trick. */
   round: number;
   flip: number;
@@ -211,7 +214,7 @@ export class KartShow {
     const fresh = (): V3 => [0, 0, 0];
     return {
       kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6 }), p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
-      roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
+      roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, flat: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
     };
   }
 
@@ -463,7 +466,9 @@ export class KartShow {
     c.x = b.p[0] + b.N[0] * bob;
     c.y = b.p[1] + b.N[1] * bob;
     c.z = b.p[2] + b.N[2] * bob;
-    c.squash = sq;
+    // rolled flat by a snowball, and it puffs up again with a wobble
+    b.flat += ((k.flat > 0 ? 1 : 0) - b.flat) * (1 - Math.exp(-dt * (k.flat > 0 ? 18 : 7)));
+    c.squash = sq * (1 - 0.46 * b.flat);
     c.spin += (k.v * dt) / CAR;
     c.fast = clamp((k.v - 5) / 7, 0, 1);
     c.steer = clamp(-k.steer * 0.42 + skew * 0.95, -0.62, 0.62);
@@ -684,6 +689,10 @@ export class KartShow {
     for (const q of race.puddles) {
       let car = this.puddles.get(q.id);
       const w = land.road.at(q.s, this.w);
+      if (q.kind === 'paint') {
+        if (land.sees(w.p[0], w.p[1], w.p[2], 4)) paintSpot(q, w, fx, now);
+        continue;
+      }
       if (!car) {
         car = carShown('i_honey', 0.86, { turn: new Float32Array([-w.R[0], w.N[0], w.T[0], -w.R[1], w.N[1], w.T[1], -w.R[2], w.N[2], w.T[2]]) });
         this.puddles.set(q.id, car);
@@ -728,6 +737,7 @@ export class KartShow {
         const p = add(add(b.w.p, b.w.R, b.u), b.w.N, 0.02);
         T.push(carShown('i_spring', 0.42, { x: p[0], y: p[1], z: p[2], squash: 1.1, level: 1 }));
       }
+      if (b.far < 30) dizzy(k, b.p, b.R, b.T, b.N, fx, now, dt);
       if (b.shell > 0.02) {
         const s = 1.18 * (0.9 + 0.1 * b.shell) * (1 + 0.02 * Math.sin(now * 6 + k.i));
         fx.face(BUBBLE, over(0.52), s, c3('#BFEBFF'), 0.9 * b.shell);
@@ -744,6 +754,11 @@ export class KartShow {
   private shot(s: Shot, dt: number, now: number, T: CarShown[]): void {
     const { road } = this.land;
     let car = this.shotCars.get(s.id);
+    if (s.kind !== 'arrow' && s.kind !== 'straight') {
+      if (!car) this.shotCars.set(s.id, (car = newCar(s.kind)));
+      newShot(s, car, road.at(s.s, this.w), this.fx, now, dt, T);
+      return;
+    }
     if (!car) {
       car = carShown(s.kind === 'arrow' ? 'i_arrow' : 'i_blue', 0.52, { turn: new Float32Array(9) });
       this.shotCars.set(s.id, car);
@@ -945,12 +960,15 @@ export class KartShow {
       life?.jolt(-18);
       if (e.item === 'cloud') for (let i = 0; i < 3; i++) fx.bit(RING, over(0.6 + i * 0.1), [0, 0, 0], { life: 0.6 + i * 0.12, a: 0.4, b: 6 + i * 2, c: c3('#9CC8FF'), alpha: 0.8, add: 1, q: 0.1 });
       if (e.item === 'gold' || e.item === 'bubble') fx.bit(SHINE, over(0.5), [way[0], 0, way[2]], { life: 0.6, a: 0.8, b: 3.2, c: e.item === 'gold' ? GOLD : c3('#BFEBFF'), alpha: 0.8, add: 1, spin: 2 });
+    } else if (e.k === 'catch') {
+      this.burst(over(0.6), way, BURST.boomer, 10);
     } else if (e.k === 'hit') {
-      this.burst(over(0.5), way, e.how === 'honey' ? c3('#FFB12E') : c3('#FF8A3C'), 22);
-      if (e.how === 'honey') for (let i = 0; i < 16; i++) fx.bit(DROP, over(0.15), [way[0] * 0.4 + rnd(2.6), 1.6 + Math.random() * 2.6, way[2] * 0.4 + rnd(2.6)], { g: 9, life: 0.7, a: 0.09, b: 0.05, c: c3('#F6A01C'), alpha: 1, hold: 0.7 });
+      this.burst(over(0.5), way, BURST[e.how] ?? (e.how === 'honey' ? c3('#FFB12E') : c3('#FF8A3C')), 22);
+      if (e.how === 'paint' || e.how === 'snow' || e.how === 'whirl' || e.how === 'boomer') newHit(e.how, over(0.45), way, fx);
+      else if (e.how === 'honey') for (let i = 0; i < 16; i++) fx.bit(DROP, over(0.15), [way[0] * 0.4 + rnd(2.6), 1.6 + Math.random() * 2.6, way[2] * 0.4 + rnd(2.6)], { g: 9, life: 0.7, a: 0.09, b: 0.05, c: c3('#F6A01C'), alpha: 1, hold: 0.7 });
       else for (let i = 0; i < 10; i++) fx.bit(PUFF, over(0.4), [way[0] * 0.4 + rnd(2), 0.6 + rnd(1.4), way[2] * 0.4 + rnd(2)], { drag: 2.4, life: 0.7, a: 0.2, b: 0.85, c: c3('#DCE2EE'), alpha: 0.6, spin: rnd(2) });
-      life?.stagger(1.1);
-      life?.jolt(40, rnd(20));
+      life?.stagger(e.how === 'paint' ? 0.6 : 1.1);
+      life?.jolt(e.how === 'paint' ? 18 : 40, rnd(20));
       if (own) this.shake = Math.max(this.shake, 0.5);
     } else if (e.k === 'saved') {
       for (let i = 0; i < 18; i++) {

@@ -9,7 +9,10 @@ import { Course3D } from './course3d';
 import { esc } from './duel-ui';
 import { t } from './i18n';
 import { ICON } from './icons';
-import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
+import { CARS, CLASSES, ITEMS, Race, SPEEDS, STEP, coinRows, still } from './kart';
+import { KartAlert } from './kart-alert';
+import { ALL_STEPS, LOOK, bindChooser, chooserHtml, setStep, stepName, toStep } from './difficulty';
+import type { Step } from './difficulty';
 import type { Item, KartEvent, KartInput } from './kart';
 import { MEDAL_PRIZE, champion, goal, medalOf, rivalFor } from './kart-champ';
 import type { Medal } from './kart-champ';
@@ -84,6 +87,7 @@ export class KartMode {
   private turn = 0;
   private readonly cam = new Orbit();
   private readonly sound: KartSound;
+  private readonly alert = new KartAlert();
   // the garage
   private at = 0;
   private car: CarShown | null = null;
@@ -359,6 +363,17 @@ export class KartMode {
     this.toyAsked = '';
   }
 
+  /** The four classes: what is chosen counts for every race from now on. */
+  private classes(ui: HTMLElement, about?: (s: Step) => string, then?: () => void): void {
+    bindChooser(ui, (s) => {
+      this.save.speed = s;
+      setStep(this.d.store.data, 'race', s);
+      this.d.store.save();
+      this.d.sfx.click();
+      then?.();
+    }, about);
+  }
+
   private paint(): void {
     const ui = this.$('.kt-ui');
     if (!ui) return;
@@ -378,14 +393,15 @@ export class KartMode {
 <div class="kt-name"><b>${esc(t('kart.car.' + key))}</b><span class="kt-dots">${GARAGE.map((k, i) => `<i class="${i === this.at ? 'on' : S.cars.includes(k) ? 'ok' : ''}"></i>`).join('')}</span></div>
 <div class="kt-stats">${bar('speed', 0.97, 1.035)}${bar('pull', 0.86, 1.12)}${bar('turn', 0.93, 1.05)}${bar('slide', 0.92, 1.06)}</div>
 <div class="kt-toys" role="listbox" aria-label="${esc(t('kart.driver'))}">${this.drivers().map((k) => `<button type="button" role="option" class="${k === who ? 'on' : ''}" data-toy="${k}"><img src="assets/pics/t/${k}.webp" alt="" loading="lazy" draggable="false"></button>`).join('')}</div>
-<div class="kt-speed">${[0, 1, 2].map((n) => `<button type="button" class="${S.speed === n ? 'on' : ''}" data-speed="${n}">${esc(t('kart.speed.' + n))}</button>`).join('')}</div>
+<div class="kt-class">${chooserHtml(toStep(S.speed, 0))}</div>
 ${
   mine
     ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button></div>`
     : `<div class="kt-go"><button type="button" class="cta${S.coins >= price ? '' : ' off'}" data-do="buy"><img src="assets/pics/k/coin.webp" alt=""><b>${esc(S.coins >= price ? t('kart.open', { n: price }) : t('kart.need', { n: price - S.coins }))}</b></button></div>`
 }
 </section>`;
-    fitWords(ui, '.kt-stats span, .kt-speed button, .kt-name > b, .kt-second span');
+    this.classes(ui);
+    fitWords(ui, '.kt-stats span, .kt-name > b, .kt-second span');
     this.page?.style.setProperty('--dock', `${(ui.querySelector('.kt-dock') as HTMLElement | null)?.offsetHeight ?? 0}px`);
     const on = ui.querySelector('.kt-toys .on') as HTMLElement | null;
     const row = ui.querySelector('.kt-toys') as HTMLElement | null;
@@ -454,7 +470,7 @@ ${
   }
 
   private click(e: MouseEvent): void {
-    const el = (e.target as HTMLElement).closest('[data-do],[data-toy],[data-speed],[data-course]') as HTMLElement | null;
+    const el = (e.target as HTMLElement).closest('[data-do],[data-toy],[data-course]') as HTMLElement | null;
     if (!el) return;
     if (el.dataset.toy) {
       this.save.toy = el.dataset.toy;
@@ -462,13 +478,6 @@ ${
       this.d.sfx.click();
       this.page?.querySelectorAll('.kt-toys button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.toy === this.save.toy));
       this.sitDown();
-      return;
-    }
-    if (el.dataset.speed) {
-      this.save.speed = Number(el.dataset.speed);
-      this.d.store.save();
-      this.d.sfx.click();
-      this.page?.querySelectorAll('.kt-speed button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.speed === el.dataset.speed));
       return;
     }
     if (el.dataset.course) {
@@ -651,7 +660,7 @@ ${
       const grid = tour ? tour.grid : this.lineUp(plan.trial);
       const race = new Race({
         road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed: S.speed,
-        skill: [0.28, 0.6, 0.92][S.speed], help: S.help ? [0.86, 0.7, 0.6][S.speed] : 0.3, drivers: grid, seed, plain: plan.trial,
+        skill: CLASSES[S.speed].skill, help: S.help ? CLASSES[S.speed].help : CLASSES[S.speed].bare, drivers: grid, seed, plain: plan.trial,
       });
       if (!plan.trial) race.coins.push(...coinRows(road, race.line, info.start, info.items, seed + 1).map(([s, u]) => ({ s, u, gone: 0 })));
       land.line = race.line;
@@ -720,8 +729,14 @@ ${
     const S = this.save;
     const trial = what === 'trial';
     const medal = (n: number | undefined) => (n && n <= 3 ? `<i class="kt-medal m${n}">${n}</i>` : n ? `<i class="kt-medal">${n}</i>` : '');
+    const about = (s: Step): string => t('kart.class.' + s);
+    // the cups won in each class
+    const won = (id: string): string =>
+      `<span class="kt-won4">${ALL_STEPS.map((n) => {
+        const place = S.cups[`${id}.${n}`];
+        return `<i class="df-${n}${place && place <= 3 ? ' on m' + place : ''}">${sign(LOOK[n].sign)}</i>`;
+      }).join('')}</span>`;
     const cups = CUPS.map((c) => {
-      const key = `${c.id}.${S.speed}`;
       const open = cupOpen(S, c.id);
       const on = this.tour && this.tour.cup === c.id && this.tour.speed === S.speed && this.tour.at > 0 && this.tour.at < c.courses.length ? this.tour : null;
       const cards = c.courses.map((id, i) => {
@@ -729,11 +744,13 @@ ${
         const best = trial ? `${S.medal[k] ? medal(S.medal[k]) : ''}${S.best[k] ? `<em>${clock(S.best[k] / 1000)}</em>` : ''}` : medal(S.place[k]);
         return `<button type="button" class="kt-course" data-course="${id}"${open ? '' : ' disabled'}><img src="assets/pics/k/c-${id}.webp" alt="" draggable="false"><u>${i + 1}</u><b>${esc(t('kart.course.' + id))}</b>${best}</button>`;
       });
-      return `<section class="kt-cup${open ? '' : ' locked'}"><h3>${sign(open ? 'trophy' : 'lock')}<b>${esc(t('kart.cup.' + c.id))}</b>${trial ? '' : medal(S.cups[key])}</h3><div class="kt-courses">${cards.join('')}</div>${
+      return `<section class="kt-cup${open ? '' : ' locked'}"><h3>${sign(open ? 'trophy' : 'lock')}<b>${esc(t('kart.cup.' + c.id))}</b>${trial ? '' : won(c.id)}</h3><div class="kt-courses">${cards.join('')}</div>${
         !open ? `<p class="kt-lock">${esc(t('kart.cup.locked'))}</p>` : trial ? '' : `<button type="button" class="cta" data-do="cup" data-cup="${c.id}">${ICON.flag}<b>${esc(on ? t('kart.cup.goon', { n: on.at + 1, of: c.courses.length }) : t('kart.cup.start'))}</b></button>`
       }</section>`;
     });
-    ui.innerHTML = `<div class="kt-pick"><header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button><h2>${esc(trial ? t('kart.trial') : t('kart.pick'))}</h2><span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header><div class="kt-cups">${cups.join('')}</div></div>`;
+    ui.innerHTML = `<div class="kt-pick"><header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button><h2>${esc(trial ? t('kart.trial') : t('kart.pick'))}</h2><span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header><div class="kt-cups"><div class="kt-class">${chooserHtml(toStep(S.speed, 0), about)}</div>${cups.join('')}</div></div>`;
+    // another class: other medals, other times
+    this.classes(ui, about, () => this.pick(what));
     fitWords(ui, '.kt-course b, .kt-cup h3 b');
     window.setTimeout(() => this.view === 'pick' && this.show?.stop(), 260);
   }
@@ -876,7 +893,7 @@ ${
     this.hud();
     this.d.sfx.music.tempo(1);
     this.d.sfx.music.solo(this.song, 0.5, 1.4, true); // softly over the circuit; at « Go! » from its first bar
-    this.say(t('kart.course.' + this.plan.course), 2600, 'title');
+    this.say(`${t('kart.course.' + this.plan.course)} · ${stepName(toStep(race.o.speed, 0))}`, 2600, 'title');
     window.requestAnimationFrame(() => this.veil(false));
   }
 
@@ -899,6 +916,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
 <button type="button" class="kt-slide" data-do="slide" aria-label="${esc(t('kart.stat.slide'))}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 53c0-14 1-22 11-27 6-3 10-2 13-2" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M40 11l17 13-17 13z" fill="currentColor"/><path d="M9 54c0-6 0-10 2-15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".55"/></svg><u></u></button>
 </div>
 <div class="kt-say"></div><div class="kt-hint"></div>`;
+    this.alert.mount(ui);
     if (!solo) (ui.querySelector('.kt-order') as HTMLElement).innerHTML = race.karts.map((k) => `<img src="assets/pics/t/${k.toy}.webp" alt="" class="${k.mind ? '' : 'me'}">`).join('');
     this.drawMap();
   }
@@ -1123,7 +1141,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       cast.step(dt, race, 1);
       this.acc = 0;
     } else {
-      this.acc += Math.min(dt, 0.1);
+      this.acc += Math.min(dt, 0.1) * this.alert.speed(dt);
       let n = 0;
       while (this.acc >= STEP && n++ < 7) {
         cast.before();
@@ -1150,6 +1168,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       const list = race.events.splice(0);
       for (const e of list) {
         cast.happened(e, race);
+        this.alert.happened(e, cast.me.kart.i);
         this.hear(e);
       }
     }
@@ -1297,6 +1316,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (b.dataset.n !== l) b.dataset.n = l;
     }
     this.dots();
+    this.alert.tell(dt, race, me, (k) => this.sound.warn(k));
     // sound
     const top = SPEEDS[race.o.speed] * 1.05;
     let near = 0;
@@ -1358,7 +1378,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const near = !own && cast.bodies[e.i].far < 13;
     if (e.k === 'hit') {
       if (own) {
-        sound.hit(e.how === 'honey');
+        if (e.how === 'paint') sfx.splat();
+        else sound.hit(e.how === 'honey');
         native.haptic('bump');
       } else if (e.by === me) {
         sound.burst();
@@ -1370,7 +1391,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (e.k === 'pop' && (own || near)) sound.pop();
     if (e.k === 'use' && !own) {
       if (e.item === 'cloud') sound.thunder();
-      else if (near && (e.item === 'arrow' || e.item === 'arrow3')) sound.fire();
+      else if (near && (e.item === 'arrow' || e.item === 'arrow3' || e.item === 'boomer')) sound.fire();
+      else if (near && e.item === 'whirl') sound.whirl();
       return;
     }
     if (e.k === 'push' && near && e.from === 'item') sound.push(1);
@@ -1399,10 +1421,15 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       sound.bump();
       native.haptic('tap');
     } else if (e.k === 'got') sound.got();
+    else if (e.k === 'catch') sound.got();
     else if (e.k === 'saved') sound.burst();
     else if (e.k === 'use') {
       if (e.item === 'arrow' || e.item === 'arrow3') sound.fire();
       else if (e.item === 'honey') sfx.splat();
+      else if (e.item === 'boomer') sound.boomer();
+      else if (e.item === 'paint') sound.lob();
+      else if (e.item === 'whirl') sound.whirl();
+      else if (e.item === 'snow') sound.roll();
       else if (e.item === 'bubble') sound.bubble();
       else if (e.item === 'magnet') sound.magnet();
       else if (e.item === 'cloud') sound.thunder();
@@ -1604,4 +1631,4 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
 }
 
 const keysDown = (k: Set<string>): boolean => k.has('arrowup') || k.has('w');
-const ITEM_ROW: readonly Item[] = ['turbo', 'turbo3', 'arrow', 'arrow3', 'honey', 'bubble', 'spring', 'magnet', 'cloud', 'gold'];
+const ITEM_ROW: readonly Item[] = ITEMS;

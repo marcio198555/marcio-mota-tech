@@ -1054,3 +1054,20 @@ html[dir='rtl'] #b-home svg,
 html[dir='rtl'] [data-back] svg {
   transform: scaleX(-1);
 }
+/* 5.0: what comes from behind, and paint over the eyes */
+.kt-warn { position: absolute; left: 50%; bottom: calc(132px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 6px; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(calc(-50% + var(--x, 0px)), 14px) scale(0.7); transition: opacity 0.16s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), visibility 0.16s; }
+.kt-warn.on { opacity: 1; visibility: visible; transform: translate(calc(-50% + var(--x, 0px)), 0) scale(var(--s, 1)); }
+.kt-warn span { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #ff8a6a, #e01f3d); border: 3px solid #fff; box-shadow: 0 6px 16px rgba(20, 0, 30, 0.45); transition: transform 0.12s; }
+.kt-warn.flash span { transform: scale(1.12); background: radial-gradient(circle at 50% 30%, #ffe27a, #ff8a1e); }
+.kt-warn img { width: 44px; height: 44px; object-fit: contain; }
+.kt-warn i { width: 0; height: 0; border: 9px solid transparent; border-top: 0; border-bottom: 13px solid #fff; filter: drop-shadow(0 2px 3px rgba(20, 0, 30, 0.5)); }
+.kt-paint { position: absolute; inset: 0; overflow: hidden; pointer-events: none; display: none; }
+.kt-paint.on { display: block; }
+.kt-paint i { position: absolute; border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%; background: radial-gradient(circle at 36% 30%, hsl(var(--h), 100%, 74%), hsl(var(--h), 92%, 56%) 52%, hsl(var(--h), 85%, 45%)); transform: translateY(var(--run, 0)); animation: kt-splat 0.34s cubic-bezier(0.2, 1.7, 0.4, 1) var(--d) both; }
+.kt-paint b { position: absolute; border-radius: 50%; background: inherit; }
+.kt-paint b:nth-child(1) { width: 26%; height: 26%; right: -10%; top: 6%; }
+.kt-paint b:nth-child(2) { width: 16%; height: 16%; left: -9%; bottom: 14%; }
+/* a drop that runs down */
+.kt-paint b:nth-child(3) { width: 13%; height: calc(38% + var(--run, 0px) * 2); left: 46%; top: 78%; border-radius: 0 0 40px 40px; background: hsl(var(--h), 92%, 54%); }
+@keyframes kt-splat { from { transform: scale(0.2); opacity: 0; } }
+@media (orientation: landscape) { .kt-warn { bottom: 34px; } }
