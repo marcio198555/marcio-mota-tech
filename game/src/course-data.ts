@@ -120,6 +120,8 @@ export interface CourseInfo {
   stem?: string;
   /** Snow and sugar glitter: how much. */
   glint?: number;
+  /** Rows of lit houses at the end of the world: how high (tangent), how many round, how much haze, which ones. */
+  town?: [number, number, number, number];
   /** Among the stars: how bright gas and dust behind everything are (0.8 when nothing is said). */
   deep?: number;
   /** Steep ground is grown rock: how much of it shows, how much moss or snow lies on its ledges. */

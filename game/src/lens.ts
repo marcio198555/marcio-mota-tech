@@ -85,6 +85,9 @@ void main() {
   o = vec4(s / n, c.a);
 }`;
 
+/** How many samples the picture has that is being drawn just now (0: it goes straight to the screen). To ask the chip would make it wait. */
+export const drawn = { samples: 0 };
+
 /** The bright places (first step), and smaller and smaller pictures of them. */
 const DOWN = `#version 300 es
 precision mediump float;
@@ -179,6 +182,7 @@ export class Lens {
   private passes: Record<string, Pass> | null = null;
   private w = 0;
   private h = 0;
+  private samples = 0;
   private many: { fb: WebGLFramebuffer; color: WebGLRenderbuffer; deep: WebGLRenderbuffer } | null = null;
   private one: (Target & { deep: WebGLTexture }) | null = null;
   private half: Target | null = null;
@@ -221,7 +225,7 @@ export class Lens {
     this.w = w;
     this.h = h;
     gl.activeTexture(gl.TEXTURE0);
-    const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
+    const samples = (this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number));
     const color = gl.createRenderbuffer() as WebGLRenderbuffer;
     gl.bindRenderbuffer(gl.RENDERBUFFER, color);
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, w, h);
@@ -270,12 +274,14 @@ export class Lens {
       return false;
     }
     this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this.many.fb);
+    drawn.samples = this.samples;
     return true;
   }
 
   /** ... and shown on the screen (`to`: another buffer of the same size). */
   end(night: number): void {
     const { gl, many, one, half, soft, glows, passes, w, h } = this;
+    drawn.samples = 0;
     if (!many || !one || !half || !soft || !passes) return;
     const F = this.focus;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many.fb);

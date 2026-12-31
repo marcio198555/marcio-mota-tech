@@ -64,7 +64,7 @@ def make():
         elif F[5] == 'lavender': tot += rows(F, .75, 1.22, lambda v: 'lavender', (.19, .23), 30)
     print('  in rows:', tot); C.scatter('sunflower', 70, lambda x, z, h, e: lea(1.0, .6, 7)(x, z, h, e) * S_(.6, .72, noise(x, z, 1 / 11, 44)), (.65, .95), .35, 1.4)
     # woods on the hills, poplars along the canal and the road, blossoming trees round the houses, hedges, bushes, stones, reeds
-    OAKS = dict(oak=G.oak(1), oak2=G.oak(4, '#35602E', '#B2C24E', wide=1.10, high=.92), oak3=G.oak(7, '#28522E', '#8FAE46', wide=.94, high=1.06)); FIRS = dict(fir=G.fir(1), fir2=G.fir(2, slim=.82, rows=17), fir3=G.fir(5, '#1C4232', '#93B24C', slim=1.08, egg=.55))
+    OAKS = dict(oak=G.oak(1), oak2=G.oak(4, '#35602E', '#B2C24E', wide=1.10, high=.92), oak3=G.oak(7, '#28522E', '#8FAE46', wide=.94, high=1.06)); FIRS = dict(fir=G.fir(1), fir2=G.fir(2, slim=.82, rows=17), fir3=G.fir(5, '#1C4232', '#86A850', slim=1.08, egg=.55))
     [C.plant(n, f) for n, f in {**OAKS, **FIRS, 'birch': G.birch(1), 'birch3': G.birch(2, stems=3), 'poplar': G.poplar(1), 'poplar2': G.poplar(3, '#36682F', '#B2C850'), 'cherry': G.cherry(1), 'cherry2': G.cherry(3, '#FFE1EA', '#EFA9C2')}.items()]
     C.plant('bush', G.bush(1), move='tree'); C.plant('bush2', G.bush(4, '#335F2C', '#B0BE4C'), move='tree'); C.plant('rosebush', G.bush(2, bloom='#FF86B4'), move='tree'); C.plant('snowbush', G.bush(6, bloom='#FFF4F6'), move='tree'); C.plant('berry', G.bush(3, berry='#E2362F'), move='tree'); C.plant('fern', G.fernery(1), move='sway'); C.plant('reeds', G.clump('grass3', ('#7FA044', '#93AE50'), 5, 2.0, 1.35, .30, tails=4), move='sway', see=(.12, .05)); C.prop('rock', ISLE['rock'], tris=(460, 160, 60), thin=0)
     hill_ = lambda x, z, h, e: S_(3.0, 4.6, h) * lea()(x, z, h, e); rim_ = lambda x, z: S_(.42, .16, edge(x, z)); wood = lambda x, z: S_(.46, .66, noise(x, z, 1 / 21, 9))
@@ -79,5 +79,5 @@ def make():
     flight(C, [(58, 19, -8), (36, 20, 34), (-8, 18.5, 46), (-54, 19, 30), (-66, 20, -12), (-40, 19.5, -52), (8, 19, -58), (46, 20, -46)], '#2EA0F2', '#FFF3D9', edge='#FFC928'); butterflies(C, 60)
     bunting(C, (K_[0] - 14, K_[0] + 21, K_[2] - 6, K_[11] + 8, K_[21] + 4)); watchers(C, ((K_[3] + 4, 1, 5), (K_[5], -1, 5), (K_[10] + 2, 1, 5), (K_[14], -1, 5), (K_[17], 1, 4), (K_[19] + 4, 1, 5), (K_[22], -1, 5), (K_[24], 1, 5)))
     C.beams(26, strong=(.08, .20))
-    C.ridge(310, -2, 62, '#7E9A70', .80, 1, 1.2, .3); C.ridge(245, -2, 40, '#6F9450', .66, 2, 1.0, .8); C.ridge(185, -2, 21, '#7FA048', .46, 5, .8, 1.0)
+    C.ridge(310, -2, 62, '#6E9A70', .74, 1, 1.2, .3); C.ridge(245, -2, 40, '#5F9450', .56, 2, 1.0, .8); C.ridge(185, -2, 21, '#7FA048', .34, 5, .8, 1.0)
     C.info.update(air='petals', ramps=[[round(K_[12] + 6, 1), 4.6, 1.15, 2.2, 0], [round(K_[23] - 4, 1), 4.4, 1.05, 1.5, 1.2]], items=[round(q, 1) for q in (K_[2] + 12, K_[6] - 3, K_[11] + 2, K_[15] + 6, K_[20] + 9)], pads=[[round(K_[4] + 6, 1), -1.1], [round(K_[7] - 3, 1), 0], [round(K_[13] + 8, 1), 1.2], [round(K_[17] + 6, 1), 0], [round(K_[24] + 5, 1), 1.2]], laps=3, podium=[9, -1.2, 138], tour=[[37, 13, 31, 12, 2, 11, -4, -1, -1.5], [-42, 13, -32, -17, 2, -12, 3, -1.2, 3.5]]); return C
