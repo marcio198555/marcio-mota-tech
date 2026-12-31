@@ -1,0 +1,13 @@
+37 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== zen-c-eyes mage 512x512 seed 11 20:51:43
+1.68s/it
+vae_encode completed in 1.69 s
+encode_prompt completed in 31.39 s
+52.69s/it
+36.69s/it
+sample completed in 126.09 s
+1.71s/it
+vae_decode completed in 1.73 s
+execution completed in 161.98 s
+real	2m42.019s
