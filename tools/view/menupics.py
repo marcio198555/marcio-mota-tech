@@ -41,8 +41,9 @@ def snap(p, ms=350): p.wait_for_timeout(ms); return Image.open(io.BytesIO(p.scre
 WEDGE = """([s0, C]) => { const R = window.__race, D = window.__course, o = D.o, road = D.land.road, W = [[0, 0], [-2.0, -2.1], [-2.3, 2.1], [-4.3, -.4], [-5.0, -3.4], [-5.2, 3.3], [-7.0, 1.5], [-7.6, -2.0]];
   R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], v: 11, psi: (i % 2 ? 1 : -1) * .05 * (i > 0), air: false, h: 0, vh: 0 })); R.cast.look('race'); R.ff(.12);
   R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], h: 0 })); const e = [0, 0, 0], l = [0, 0, 0], [ahead, side, high, back, aim, focal] = C; road.place(s0 + ahead, side, high, e); road.place(s0 - back, 0, aim, l); o.eye = e; o.look = l; o.focal = focal;
-  R.cast.mode = 'end'; Object.assign(R.cast.cam, { eye: e, look: l, focal }); D.land.sees = () => true;       // nobody is left out: the scene is seen from here, not from behind the first of them
+  const own = () => { Object.assign(R.cast.cam, { eye: e, look: l, focal }); D.land.aim(R.cast.cam, innerWidth / innerHeight); }; R.cast.mode = 'end'; own(); D.land.sees = () => true; R.ff(1 / 60); own();   // the scene is seen from here, not from behind the first of them
   for (const b of R.cast.bodies) { const L = b.toy && b.toy.life; if (!L) continue; for (let i = 0; i < 90; i++) L.step(1 / 60); Object.assign(L, { blinkT: -1, nextBlink: 99, giggleT: -1 }); L.look && L.look(0, .1, .2); L.step(1 / 60); }
+  for (const b of R.cast.bodies) { Object.assign(b.car, { on: true, gone: 0, level: 0 }); b.toy && Object.assign(b.toy, { hidden: false, gone: 0, level: 0 }); }       // (without this only those are drawn whom the camera of the race had seen)
   R.ff(0); }"""
 def race(b):
     I = []

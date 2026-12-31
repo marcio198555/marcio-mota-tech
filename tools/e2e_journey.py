@@ -117,6 +117,9 @@ def main():
         page.set_viewport_size({'width': 390, 'height': 844})
         page.wait_for_timeout(600)
         page.tap('#a-play')
+        page.wait_for_timeout(500)
+        if ev("__g.ui.modalOpen"):  # 5.0: the first time the game asks how difficult it may be
+            ev("[...document.querySelectorAll('#sheet .cta, #sheet .mbtn.primary')].pop().click()")
         page.wait_for_function("__g.play && __g.ui.current === 'game'", timeout=8000)
         check(ev("__g.play.n") == 57, 'Play starts the current level')
         ev("__g.showHome()")
