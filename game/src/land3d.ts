@@ -735,7 +735,7 @@ export class Land3D {
     const [x, y] = [(at(0) / w + shift[0]) * 0.5 + 0.5, (at(1) / w + shift[1]) * 0.5 + 0.5];
     const k = Math.max(0, 1 - Math.max(0, Math.abs(x - 0.5) - 0.5, Math.abs(y - 0.5) - 0.5) / 0.45); // it fades when the sun is well outside of the picture
     const mix = (a: number, b: number) => a + (b - a) * night;
-    return { at: [x, y], strong: mix(0.8, 0.4) * k * k * (1 - 0.6 * this.calm), colour: [mix(1, 0.52), mix(0.88, 0.7), mix(0.62, 1)] };
+    return { at: [x, y], strong: mix(0.42, 0.26) * k * k * (1 - 0.6 * this.calm), colour: [mix(1, 0.52), mix(0.88, 0.7), mix(0.62, 1)] };
   }
 
   /**
