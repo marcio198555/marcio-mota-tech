@@ -4,6 +4,7 @@ import { BRAND, LANGS, t } from './i18n';
 import { ICON } from './icons';
 import type { Save, Settings } from './store';
 import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
+import { layRoad } from './road-map'; // 5.0
 import type { Difficulty } from './types';
 import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
 import { drawThumbs } from './album-ui'; // 2.1
@@ -277,6 +278,7 @@ export class UI {
     bind('#a-card', () => this.h.openCards()); // 3.0
     bind('#a-levels', () => this.h.openLevels());
     bind('#a-long', () => this.h.openLong());
+    bind('#a-way', () => this.h.openLevels()); // 5.0
     bind('#a-trophies', () => this.h.openTrophies());
     bind('#a-settings', () => this.h.openSettings());
     bind('#a-stats', () => this.h.openStats());
@@ -308,7 +310,7 @@ export class UI {
       if (stage.clientHeight >= 138 && home.scrollHeight <= home.clientHeight + 1 && sheet.scrollHeight <= sheet.clientHeight + 1) break;
       home.classList.add(step);
     }
-    fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b');
+    fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b, .h5-pic b');
   }
 
   /** 3.0: the land of the world is a stage above the cards: its figure stands right on top of them (css/journey.css). */
@@ -320,7 +322,8 @@ export class UI {
     const y = cards.getBoundingClientRect().top - this.root.getBoundingClientRect().top;
     const s = this.backdropEl.style;
     s.setProperty('--cut', `${Math.round(y)}px`);
-    s.setProperty('--ground', `${Math.round(H - y - 14)}px`);
+    // 5.0: its ground runs on behind the first things of the sheet and is lost in the haze there (css/zz9.css)
+    s.setProperty('--ground', `${Math.round(H - y - (cards.closest('.pure') ? 14 : H * 0.085))}px`);
   }
 
   private header(title: string): string {
@@ -350,6 +353,7 @@ export class UI {
         const b = (e.target as HTMLElement).closest('[data-w]') as HTMLElement | null;
         if (b) this.renderLevels(save, Number(b.dataset.w));
       });
+      layRoad($(el, '.wmap'), save); // 5.0
       const cur = el.querySelector('.wcard.cur') as HTMLElement | null;
       if (cur) cur.scrollIntoView({ block: 'center' });
       return;
