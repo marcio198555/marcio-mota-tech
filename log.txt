@@ -1,0 +1,13 @@
+trellis-ubuntu-latest-4-k0 x86_64 Intel(R) Xeon(R) 6975P-C
+wall 206 s
+[1/6] preprocess in.png (512)
+[2/6] DINOv3 conditioning
+      cond tokens=1029
+[3/6] sparse-structure flow + decode
+[trellis:dbg] dit.forward                  done in 97589.0 ms
+[trellis:dbg] dit.forward                  done in 96777.3 ms
+[trellis:dbg] dit.forward                  done in 96777.3 ms
+[trellis:dbg] dit.readback                        0.0 ms
+      [dit-fwd  1] t=1000.000 mean=0.0330 std=1.0381 min=-4.165 max=4.049 nan/inf=0  out=0x7f4e2b13c040 buf=CPU
+      [flow] [#...................]  1/12  194.4s  ~2138s left 
+[trellis:dbg] dit.forward                  -> CPU, 3973 nodes ...
