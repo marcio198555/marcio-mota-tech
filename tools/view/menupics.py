@@ -53,10 +53,12 @@ def isle(b):
     p = page(b, 460, 400, 1.5, '?debug&ads=off', SV); island(p); p.add_style_tag(content=CLEAN)
     for name, hour, dark in (('isle', 'day', 0), ('night', 'night', 1)): p.evaluate("([h, d]) => { __g.isle.hour = h; __g.isle.dark = d; ff(3); }", [hour, dark]); sheet(name, [snap(p, 500)])
     print(p.errs[:2])
-def game(kind, n, secs, cams):
-    """cams: how the camera stands for the picture: (distance as a part of the usual one, degrees from above, degrees to the side, how much higher it looks)."""
+def game(kind, n, secs, cams, before='', pose=''):
+    """cams: how the camera stands for the picture: (distance as a part of the usual one, degrees from above, degrees to the side, how much higher it looks);
+    before: what the save says before the game begins; pose: what has happened in it (G: the game)."""
     def f(b):
-        p = page(b, 640, 307, 1.5, '?debug&ads=off', SV); island(p); p.evaluate(f"async () => {{ __g.isle.hour = 'day'; __g.isle.dark = 0; ff(1); __g.isle.show.play(); await __g.isle.play('{kind}', {n}); }}"); p.wait_for_timeout(2500); p.add_style_tag(content=CLEAN); I = []
+        p = page(b, 640, 307, 1.5, '?debug&ads=off', SV); island(p); p.evaluate(f"async () => {{ __g.isle.hour = 'day'; __g.isle.dark = 0; ff(1); __g.isle.show.play(); {before} await __g.isle.play('{kind}', {n}); }}"); p.wait_for_timeout(2500); p.add_style_tag(content=CLEAN); I = []
+        if pose: p.evaluate("() => { __g.isle.show.stop(); ff(1); const G = __g.isle.game.game; " + pose + " }")
         p.evaluate("(s) => { __g.isle.show.stop(); ff(s); const c = __g.isle.cam; window.__cam = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, far: c.far }; }", secs)
         for far, pitch, side, up in cams: p.evaluate("([f, a, s, u]) => { const c = __g.isle.cam, o = window.__cam, r = Math.PI / 180; ff(.6); c.set({ x: o.x, z: o.z, y: o.y + u, yaw: o.yaw + s * r, pitch: a * r, far: o.far * f }); __g.isle.show.step(.0001); __g.isle.show.stop(); }", [far, pitch, side, up]); I.append(snap(p, 400))
         print(kind, p.errs[:2]); sheet(kind, I)
@@ -71,7 +73,9 @@ def egg(style, level):
             if not n: break
         print(name, p.errs[:2]); sheet(name, I)
     return f
-P = dict(race=race, isle=isle, raft=game('raft', 6, 4, ((.62, 26, 24, .5), (.52, 20, -22, .7), (.7, 32, 0, .4))), seek=game('seek', 1, 9, ((1, 22, 0, 0), (.8, 16, 24, .3), (.8, 14, -30, .4))), little=game('little', 4, 3, ((.72, 26, 18, .3), (.62, 20, -16, .5), (.8, 30, 0, .3))), egg=egg('family', 6), ball=egg('pure', 5))
+P = dict(race=race, isle=isle, raft=game('raft', 6, 4, ((.52, 20, -22, .7), (.44, 19, -26, .5), (.46, 22, 24, .45))),
+         seek=game('seek', 1, 3, ((.46, 13, 158, .12), (.42, 11, 200, .14), (.55, 17, 172, .2)), pose="const H = G.seek.hero, Y = __g.isle.cam.yaw, at = (r, a) => [H.x + Math.sin(Y + a) * r, H.z + Math.cos(Y + a) * r]; G.seek.hiders.slice(0, 4).forEach((h, i) => { [h.x, h.z] = at([1.15, 1.35, 1.9, 2.2][i], [.75, -.7, .2, -.35][i]); h.yaw = Y + Math.PI; });"),
+         little=game('little', 4, 4, ((.72, 26, 18, .3), (.60, 20, -14, .4), (.66, 24, 12, .2)), before="__g.store.data.isle.little = { boards: 12, step: 4, calm: 0, toys: 30, on: false };", pose="G.bag = ['rabbit', 'panda', 'teddy', 'penguin']; [0, 1, 3].forEach((n) => G.happened({ what: 'pop', x: 0, z: 0, n }));"), egg=egg('family', 6), ball=egg('pure', 5))
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=GL)
     for k in K.get('parts', ','.join(P)).split(','):

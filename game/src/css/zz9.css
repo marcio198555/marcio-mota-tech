@@ -176,7 +176,7 @@ html[data-style='pure'] .screen.solid.screen {
 }
 .mbtn.danger {
   color: #fff;
-  background: radial-gradient(120% 92% at 50% -30%, rgba(255, 236, 236, 0.62) 0%, rgba(255, 200, 200, 0.2) 36%, rgba(255, 200, 200, 0) 60%), linear-gradient(180deg, #ea4058, #b8142f);
+  background: radial-gradient(120% 92% at 50% -36%, rgba(255, 236, 236, 0.5) 0%, rgba(255, 200, 200, 0.12) 36%, rgba(255, 200, 200, 0) 56%), linear-gradient(180deg, #d5304a, #a8102a);
   box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.6), inset 0 -8px 12px rgba(120, 0, 30, 0.35), 0 9px 20px rgba(226, 40, 70, 0.3);
 }
 
@@ -606,6 +606,10 @@ html[data-theme='light'] .sw {
 }
 .rowi input:checked + .sw::after {
   transform: translateX(24px);
+}
+html[data-style='pure'] .rowi input:checked + .sw {
+  background: linear-gradient(180deg, #b98c38, #dcb96a);
+  box-shadow: inset 0 2px 4px rgba(70, 44, 0, 0.42);
 }
 .seg,
 html[data-theme='light']:not([data-style='pure']) .seg,
