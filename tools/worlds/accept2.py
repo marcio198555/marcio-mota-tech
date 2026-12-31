@@ -17,16 +17,20 @@ def depths(world,files,img=None):
 def daylight(a,k=.30):
     """by day the dark places of the painted night open up: shadows become lighter and a little warmer, lights stay"""
     lab=cv2.cvtColor((a.clip(0,255)/255).astype(np.float32),cv2.COLOR_RGB2LAB); L=lab[...,0]; near=cv2.GaussianBlur(L,(0,0),a.shape[1]/60); w=np.clip((58-near)/58,0,1)**1.1; g=1+k*w*1.25; lab[...,0]=np.where(L>0,100*(L/100)**(1/g),0); lab[...,1:]*=(1+.10*k*w[...,None]*3); lab[...,2]+=3*k*w; return cv2.cvtColor(lab,cv2.COLOR_LAB2RGB).clip(0,1)*255
-HEAL={'lagoon':[(606,823,16,30),(728,1163,16,12)],'meadow':[(200,1340,11,10)]}   # specks in the sky (middle, half width, half height in a picture 768 wide)
+HEAL={'lagoon':[(606,823,16,30),(728,1163,16,12)],'meadow':[(200,1340,11,10),(479,403,10,10)],'candy':[(186,805,10,10)],'crystal':[(245,1050,32,30)]}   # specks in the sky (middle, half width, half height in a picture 768 wide)
 def heal(a,world):
     k=np.zeros(a.shape[:2],np.uint8); q=a.shape[1]/768
     for x,y,w,h in HEAL.get(world,[]): cv2.ellipse(k,(int(x*q),int(y*q)),(int(w*q),int(h*q)),0,0,360,255,-1)
     if not k.any(): return a
     f=cv2.inpaint(a,k,5,cv2.INPAINT_TELEA); m=cv2.GaussianBlur(k,(0,0),2*q).astype(np.float32)[...,None]/255; return (a*(1-m)+f*m).round().astype(np.uint8)
+SPECK={'ocean-day':(560,790)}   # rows (of 1536) of empty sky where small specks are taken out
+def despeckle(a,name):
+    if name not in SPECK: return a
+    q=a.shape[0]/1536; y0,y1=(int(v*q) for v in SPECK[name]); g=cv2.cvtColor(a,cv2.COLOR_RGB2GRAY).astype(np.float32); k=int(15*q)|1; m=(np.abs(g-cv2.medianBlur(a,min(k,255) if a.dtype==np.uint8 else 5).astype(np.float32)[...,1])>4).astype(np.uint8); m[:y0]=0; m[y1:]=0; m=cv2.dilate(m,np.ones((int(3*q)|1,)*2,np.uint8)); f=cv2.inpaint(a,m*255,int(4*q),cv2.INPAINT_TELEA); return f
 def one(world,day,raw,big,depth,P,grade,dst,film_size,lift=0):
-    name=world+('-day' if day else ''); out={}; a=heal(build.rgb(raw),world); k=a.shape[1]/1024; old=build.rgb(f'{build.OLD}/{name}.webp'); g=finish.grade(a,old,grade[0],grade[1],k=k) if grade else a.astype(np.float32); g=daylight(g,lift) if day and lift else g; g,la,lo,want=finish.tone(g,old,day); out['middle']=(round(la),round(lo),round(want)); g8=g.clip(0,255).round().astype(np.uint8); B=None
+    name=world+('-day' if day else ''); out={}; a=despeckle(heal(build.rgb(raw),world),name); k=a.shape[1]/1024; old=build.rgb(f'{build.OLD}/{name}.webp'); g=finish.grade(a,old,grade[0],grade[1],k=k) if grade else a.astype(np.float32); g=daylight(g,lift) if day and lift else g; g,la,lo,want=finish.tone(g,old,day); out['middle']=(round(la),round(lo),round(want)); g8=g.clip(0,255).round().astype(np.uint8); B=None
     if big is not None:
-        b=heal(build.rgb(big),world); d=cv2.GaussianBlur(cv2.resize(g,(540,1080),interpolation=cv2.INTER_AREA)-cv2.resize(b,(540,1080),interpolation=cv2.INTER_AREA).astype(np.float32),(0,0),2.5); B=(b.astype(np.float32)+cv2.resize(d,(b.shape[1],b.shape[0]),interpolation=cv2.INTER_CUBIC)).clip(0,255).astype(np.uint8)
+        b=despeckle(heal(build.rgb(big),world),name); d=cv2.GaussianBlur(cv2.resize(g,(540,1080),interpolation=cv2.INTER_AREA)-cv2.resize(b,(540,1080),interpolation=cv2.INTER_AREA).astype(np.float32),(0,0),2.5); B=(b.astype(np.float32)+cv2.resize(d,(b.shape[1],b.shape[0]),interpolation=cv2.INTER_CUBIC)).clip(0,255).astype(np.uint8)
     a4=build.big4(g8,B); im1=np.array(Image.fromarray(a4.clip(0,255).astype(np.uint8)).resize((1080,2160),Image.LANCZOS))
     if not day and world in finish.STARS:
         m=finish.smooth_mask(im1,1080/1024)*((cv2.GaussianBlur(depth,(0,0),2)<.02) if depth is not None else 1); a4,pts=finish.stars(a4,cv2.resize(m.astype(np.float32),(2160,4320),interpolation=cv2.INTER_LINEAR),world); out['stars']=len(pts)

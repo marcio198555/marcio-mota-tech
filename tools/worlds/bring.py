@@ -5,13 +5,20 @@ sys.path[:0]=['/home/claude/team/worlds','/home/claude/team/worlds/film']
 import accept2, build
 O='/home/claude/team/worlds/out'; F='/home/claude/team/worlds/paint/ref/fin'
 def find(n,ext='.webp'):
+    a=f'/home/claude/team/worlds/paint/ref/acc/{n}.webp'
+    if ext=='.webp' and os.path.exists(a): return a
     for p in (f'{O}/{n}/{n}{ext}',*glob.glob(f'{O}/*/{n}{ext}')):
         if os.path.exists(p): return p
 def main(world,n,d,**K):
     big=lambda i: find(i+'-big'); z=[p for p in (find(n,'-z-b.png'),find(d,'-z-b.png')) if p]; assert z,'no distances'
     print('raw',find(n),find(d),'big',big(n),big(d),'distances',len(z)); R=accept2.main(world,night=find(n),day=find(d),nbig=big(n),dbig=big(d),dep=','.join(z),**K); os.makedirs(F,exist_ok=True)
     for s in ('','-day'): shutil.copy(f'{build.G}/4k/{world}{s}.webp',f'{F}/{world}{s}.webp'); import numpy as np; from PIL import Image; Image.fromarray((accept2.depths(world,z,build.rgb(find(n)))*255).astype(np.uint8)).resize((540,1080),Image.LANCZOS).save(f'{F}/{world}{s}-z.png')
-    build.lists(); return R
+    face(world); build.lists(); return R
+FACE={'forest':(.193,.50,.27),'lagoon':(.57,.66,.17),'meadow':(.305,.385,.20),'winter':(.30,.50,.36)}   # by hand; all others from the place of the head (life.py)
+def face(world):
+    import subprocess, life
+    h=life.L[world].get('head'); f=FACE.get(world) or (h and (round(h[0]/540,3),round(min(.82,max(.2,(2*h[1]-1587.6)/540)),3),round(max(.17,h[2]*2.7/540),3)))
+    if f: subprocess.run(['python3','/home/claude/team/worlds/faces.py',f'{world}={f[0]},{f[1]},{f[2]}'],stdout=subprocess.DEVNULL)
 def lids(world,ids):
     """the closed eyes: only what the lids change, for the blink (e/NAME.webp, tools/worlds/eyes.json). ids: tasks of night and day"""
     import json, numpy as np, cv2
