@@ -11,7 +11,7 @@ def make():
     L = Light((48, 34, 2.6, '#FFCBA0'), ('#8A7AE0', '#FF7A3C', .80), sky, [('#FFE0A0', 90, .5), ('#FF8A5A', 8, .2)], '#A4507E', 1.6); C = Course('castle', T, L, (-95, -84, 95, 82), sea=LAVA, fog=(165, 1.5), seed=43); C.share = .50; rnd = C.rnd; th = C.things
     C.green('mill', grass=('grass3', 'grass2'), flowers=(('bell', '#FFB060'), ('daisy', '#FFD890'), ('poppy', '#FF5A3A')), many=5.0, size=.5)
     C.ridge(310, -4, 70, '#7A3A78', .66, 1, 1.5, 0); C.ridge(245, -4, 42, '#5A2C62', .46, 2, 1.3, 0); C.ridge(190, -4, 22, '#3C2050', .26, 5, 1.0, 0)
-    C.info.update(glint=0, clouds=dict(many=.7, size=1.1, low=5, sun='#FFB48A', shade='#4A2468', show=.9))
+    C.info.update(glint=0, clouds=dict(many=.7, size=1.1, low=5, sun=[.82, .56, .52], shade=[.8, .55, .9], show=.9))
     def natural(x, z):
         wob = 3.0 * (noise(x, z, 1 / 9, 2) - .5); h = np.full(np.shape(x), -6.0)
         for a, b, r in ROCKS: h = np.maximum(h, -6.0 + 7.0 * S_(r + 1.8, r - 2.2, np.hypot(x - a, z - b) + wob))
@@ -78,6 +78,17 @@ def make():
     for i in range(26):
         x, z, y, q = rnd.uniform(-85, 85), rnd.uniform(-75, 70), rnd.uniform(9, 20), rnd.uniform(.8, 2.0)
         if np.hypot(T.p[:, 0] - x, T.p[:, 2] - z).min() > 9: C.put('floatrock', x, z, q, y=y)
+    # towers of toy blocks that float beside the high road, little flags and lamps on its walls
+    for i in range(3): C.prop(f'blocks{i}', W.blocktower(2 + i % 2, i + 7), tris=(1400, 500, 180), thin=0, grounded=False, move='hover', lit=.45)
+    for j, q in enumerate(np.arange(8, T.L, 17.0)):
+        k = T.i(q); d = (1, -1)[j % 2]
+        if not up[k]: continue
+        p, _ = T.pose(q, d * (float(T.hw[k]) + 4.5 + 2.5 * (j % 3)))
+        if C.free(p[0], p[2], 1.6, 2.5): C.put(f'blocks{j % 3}', p[0], p[2], rnd.uniform(.9, 1.4), y=p[1] - rnd.uniform(1.5, 3.5)); C.lamp(p[0], p[1] + 2.5, p[2], 120, ('#FF9A60', '#B08AFF', '#60C8FF')[j % 3], reach=10)
+    lp = W.lantern_post()
+    for j, q in enumerate(np.arange(5, T.L, 9.0)):
+        k = T.i(q); d = (1, -1)[j % 2]
+        if up[k]: p, F_ = T.pose(q, d * (float(T.hw[k]) + .35)); C.solid(lp, p[0], p[2], 1.15, R=F_, y=p[1] - .9); C.lamp(p[0], p[1] + 1.8, p[2], 90, '#FFC070', reach=8)
     # the dragons of the castle
     C.prop('dragonet', W.dragon(), tris=(2400, 800, 280), thin=0, grounded=False); C.prop('dragonet2', W.dragon('#B07CFF', '#FFD6EC', '#2EA0F2'), tris=(2000, 700, 240), thin=0, grounded=False)
     C.ride('dragonet', [(KX + 13, 15, KZ), (KX, 17, KZ + 14), (KX - 16, 13, KZ), (KX, 18, KZ - 15)], 1, 7.0, q=2.6)

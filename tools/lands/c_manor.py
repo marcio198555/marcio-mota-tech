@@ -12,7 +12,7 @@ def make():
     L = Light((-42, 40, 2.4, '#C4D8FF'), ('#8FB0F4', '#7A70C8', 1.0), sky, [('#EAF2FF', 700, .9), ('#B0C4FF', 14, .30)], '#6C86D0', 1.9); C = Course('manor', T, L, (-90, -82, 90, 78), fog=(150, 1.5), seed=41); C.share = .50; rnd = C.rnd
     C.green('mill', flowers=(('bell', '#A8B4FF'), ('daisy', '#E8F0FF'), ('clover', '#C9A0FF'), ('bell', '#7FE0FF')), many=6.0, size=.58)
     C.ridge(310, -2, 58, '#4A5A94', .72, 1, 1.2, .5); C.ridge(245, -2, 36, '#38648A', .52, 2, 1.0, .8); C.ridge(185, -2, 19, '#2E6660', .32, 5, .8, 1.0)
-    C.info.update(moss=('#3E7A66', .5), clouds=dict(many=1.0, size=1.25, low=3, sun='#C4D4FF', shade='#2A3470', show=.95))
+    C.info.update(moss=('#3E7A66', .5), clouds=dict(many=1.0, size=1.25, low=3, sun=[.34, .36, .42], shade=[.75, .8, 1.0], show=.95))
     hill = lambda x, z, a, b, r, h: h * np.exp(-(((x - a) ** 2 + (z - b) ** 2) / r ** 2) ** 1.25)
     C.natural = lambda x, z: .9 + 1.1 * (noise(x, z, 1 / 24, 3) - .5) + hill(x, z, -66, -52, 20, 6) + hill(x, z, 70, -58, 22, 7.5) + hill(x, z, 6, -66, 24, 5) + hill(x, z, -76, 20, 16, 5) + hill(x, z, BX + 4, BZ, 17, 8.5)
     court = lambda x, z: np.maximum(np.abs(x - HX) - 13, np.abs(z - (HZ + 9)) - 13)        # < 0: the gravel court
@@ -29,7 +29,7 @@ def make():
     # the house on the hill before the great moon
     C.solid(W.manor(), BX, BZ, 1.45, -90, take=14.0); big = C.solids[-1]; [C.lamp(BX - 9, 12, BZ + d, 520, '#FFC87A', reach=20) for d in (-8, 0, 8)]
     # the hall that the way goes through
-    hq = straight(T, 20, taken=(K_[0] + 8, K_[0] + 48, K_[0] + 80), high=2.5); p, F_ = T.pose(hq); C.solid(W.hall(), p[0], p[2], 1.0, R=F_, y=p[1] - .06)
+    hq = straight(T, 20, taken=(K_[0] + 8, K_[0] + 24, K_[0] + 48, K_[0] + 80), high=2.5); p, F_ = T.pose(hq); C.solid(W.hall(), p[0], p[2], 1.0, R=F_, y=p[1] - .06)
     for d in (-9, -3.6, 3.6, 9): pp, _ = T.pose(hq + d); C.lamp(pp[0], pp[1] + 4.4, pp[2], 330, '#FFD08A', reach=10); C.taken.append((pp[0], pp[2], 6.6))
     C.prop('book', W.book, tris=(120, 60), thin=0, grounded=False, move='wings', lit=.5)
     for i in range(14): pp, _ = T.pose(hq + rnd.uniform(-8, 8), rnd.choice((-1, 1)) * rnd.uniform(1.5, 4.2)); C.put('book', pp[0], pp[2], rnd.uniform(.22, .34), y=pp[1] + rnd.uniform(2.4, 4.4), sink=0)
@@ -54,6 +54,14 @@ def make():
     # ivy up the towers and the wings of the crooked house (it looks along -x), and on the fronts of the old garden house
     for dz, q, out in ((-11, 3.6, 1.9), (11, 3.0, 1.9), (-8.6, 2.0, 1.75), (6.8, 2.2, 1.75)): g = float(C.height(np.array([BX - out]), np.array([BZ + dz]))[0]); V.ivy(C, 'ivy', (BX - out - .1, max(g, C.gr(BX, BZ)) + .3, BZ + dz), q, (-1, 0))
     for dx, q in ((-7.6, 2.6), (-5.6, 1.6), (6.0, 1.9), (7.6, 2.2)): V.ivy(C, 'ivy', (HX + dx, C.gr(HX + dx, HZ) + .2, HZ + (1.3 if abs(dx) > 7 else 1.3)), q, (0, 1))
+    # cottages with warm windows along the way
+    import t_props_block as TB, t_props_home as H
+    k = 0
+    for j, a in enumerate((.16, .24, .33, .45, .57, .66, .88, .94)):
+        p, F_ = T.pose(T.L * a, (1, -1)[j % 2] * 11.5)
+        if C.free(p[0], p[2], 2.6, 2.0) and np.hypot(p[0] - BX, p[2] - BZ) > 16:
+            yaw = math.degrees(math.atan2(F_[0, 0] * -(1, -1)[j % 2], F_[2, 0] * -(1, -1)[j % 2])); C.solid(H.home(**{**H.LOOKS['stone'], 'wall': '#8A8794', 'tiles': '#3E3A52'}, seed=j, glow=True), p[0], p[2], 1.9, yaw, sink=.02, take=2.9); fx, fz = p[0] - F_[0, 0] * (1, -1)[j % 2] * 3.2, p[2] - F_[2, 0] * (1, -1)[j % 2] * 3.2; C.lamp(fx, C.gr(fx, fz) + 1.6, fz, 200, '#FFB860', reach=9); k += 1
+    print('  cottages', k)
     # pumpkins and candles all along, the graves of the toys on the far lawn, bats before the moon, ghosts that peek
     C.prop('candles', W.candles, tris=(420, 160, 60), thin=0, lit=1.0)
     for i in range(3): C.prop(f'grave{i}', W.toygrave(i), tris=(500, 200, 80), thin=0)
