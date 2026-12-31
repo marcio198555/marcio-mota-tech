@@ -196,7 +196,7 @@ export class KartMode {
     trail('kart');
     const page = document.createElement('div');
     page.className = 'kt-page';
-    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil on"><i></i></div>';
+    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil door on"><i></i></div>';
     this.d.host.append(page);
     this.page = page;
     const stage = toyStage();
@@ -337,7 +337,16 @@ export class KartMode {
   }
 
   private veil(on: boolean): void {
-    this.$('.kt-veil')?.classList.toggle('on', on);
+    const v = this.$('.kt-veil');
+    if (!v) return;
+    if (on && v.classList.contains('door')) {
+      // the door hangs above, out of sight; from now on there is a curtain
+      v.style.transition = 'none';
+      v.classList.remove('door');
+      void v.offsetWidth;
+      v.style.transition = '';
+    }
+    v.classList.toggle('on', on);
   }
 
   // ---- the garage -----------------------------------------------------------------------------------------------------------
