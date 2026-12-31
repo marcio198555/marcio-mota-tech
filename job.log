@@ -1,0 +1,32 @@
+19 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== rush-d-m1 mage 768x768 seed 11 17:10:12
+2.01s/it
+vae_encode completed in 2.03 s
+encode_prompt completed in 23.04 s
+80.97s/it
+65.48s/it
+64.85s/it
+sample completed in 211.34 s
+2.41s/it
+vae_decode completed in 2.46 s
+execution completed in 239.96 s
+real	3m59.999s
+changed 0.039 of the square (0, 995, 230)
+19 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== rush-d-m2 mage 768x768 seed 11 17:14:14
+2.03s/it
+vae_encode completed in 2.05 s
+encode_prompt completed in 23.23 s
+81.62s/it
+70.92s/it
+70.97s/it
+sample completed in 223.56 s
+2.52s/it
+vae_decode completed in 2.57 s
+execution completed in 252.50 s
+real	4m12.547s
+changed 0.1 of the square (538, 995, 230)
+[0;93m2026-12-31 17:18:28.436578412 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) -0.0017849368 5.900262
