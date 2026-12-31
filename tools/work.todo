@@ -6,3 +6,4 @@ sim0 | cd game && npx tsx test/kart-sim.ts 320 0 > $OUT/sim0.txt
 sim1 | cd game && npx tsx test/kart-sim.ts 320 1 > $OUT/sim1.txt
 sim2 | cd game && npx tsx test/kart-sim.ts 320 2 > $OUT/sim2.txt
 sim3 | cd game && npx tsx test/kart-sim.ts 320 3 > $OUT/sim3.txt
+sim3b | cd game && sed -i 's/wait: 0.072, hurry: 0.098/wait: 0.1, hurry: 0.115/' src/kart.ts && npx tsx test/kart-sim.ts 320 3 > $OUT/sim3b.txt
