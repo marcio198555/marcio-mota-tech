@@ -28,6 +28,7 @@ import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex } from './levels';
 import { dailyLevel, journeyLevel, weekOfDay } from './long';
+import { spread } from './kinds';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
@@ -3420,6 +3421,8 @@ class Game {
       /** Plays one arrow every `ms` like a good player. */
       solveSlow: (ms = 450) => this.pics.solveSlow(ms, tap),
       album: () => this.pics.album(),
+      /** Hands out ice, ribbon and weathercock on the journey (they are not yet spread). */
+      kinds: (on = true) => (spread.on = on),
       /** Changes the save (settings and seen are merged) and goes home. */
       setSave: (patch: Partial<Save>) => {
         const d = this.store.data;
