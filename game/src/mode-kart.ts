@@ -203,6 +203,7 @@ export class KartMode {
     page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil door on"><i></i></div>';
     this.d.host.append(page);
     this.page = page;
+    page.classList.toggle('lefty', this.save.left);
     const stage = toyStage();
     if (!stage) return this.fail();
     try {
@@ -535,6 +536,9 @@ ${
     on(window, 'keyup', (e: KeyboardEvent) => this.key(e, false));
     on(document, 'visibilitychange', () => (document.hidden ? this.hide() : this.online.away(false)));
     on(window, 'resize', () => this.view === 'race' && this.drawMap());
+    // the graphics chip is gone for a moment (another app took it): a race alone waits instead of driving on blind
+    const chip = this.show?.stage.gl.canvas as HTMLCanvasElement | undefined;
+    if (chip) on(chip, 'webglcontextlost', () => !this.online.racing && this.view === 'race' && this.pause());
   }
 
   private click(e: MouseEvent): void {
@@ -571,10 +575,11 @@ ${
       this.at = Math.max(0, GARAGE.indexOf(el.dataset.car as string));
       this.toGarage();
     }
-    else if (what === 'auto' || what === 'help') {
+    else if (what === 'auto' || what === 'help' || what === 'left') {
       this.save[what] = !this.save[what];
       this.d.store.save();
       el.classList.toggle('on', this.save[what]);
+      this.page?.classList.toggle('lefty', this.save.left);
     }
   }
 
@@ -1726,6 +1731,7 @@ ${this.nextCar()}
     box.innerHTML = `<div class="kt-sheet"><h2>${esc(t('kart.pause'))}</h2>
 <button type="button" class="kt-switch${S.auto ? ' on' : ''}" data-do="auto"><span>${esc(t('kart.auto'))}</span><i></i></button>
 <button type="button" class="kt-switch${S.help ? ' on' : ''}" data-do="help"><span>${esc(t('kart.help'))}</span><i></i></button>
+<button type="button" class="kt-switch${S.left ? ' on' : ''}" data-do="left"><span>${esc(t('kart.lefty'))}</span><i></i></button>
 <button type="button" class="cta" data-do="goon">${ICON.play}<b>${esc(t('kart.goon'))}</b></button>
 <div class="kt-pair">${net ? '' : `<button type="button" class="kt-second" data-do="restart">${ICON.restart}<span>${esc(t('kart.restart'))}</span></button>`}<button type="button" class="kt-second" data-do="leave">${ICON.home}<span>${esc(t('kart.leave'))}</span></button></div></div>`;
     this.$('.kt-ui')?.append(box);

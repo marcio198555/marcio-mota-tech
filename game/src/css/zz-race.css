@@ -26,3 +26,16 @@
 .tight .kt-next img { height: 30px; width: 44px; }
 .tighter .kt-next { padding: 3px 10px; margin: 3px 0 0; }
 .tighter .kt-next i { display: none; }
+
+/* the race with the buttons on the left (mode-kart: « Buttons on the left ») */
+.kt-page.lefty .kt-slide { right: auto; left: 16px; }
+.kt-page.lefty .kt-item { right: auto; left: 16px; }
+@media (orientation: landscape) {
+  .kt-page.lefty .kt-item { left: 132px; }
+  .kt-page.lefty .kt-place { left: auto; right: 22px; }
+}
+
+/* the three stages of a slide: silver, gold, all colours */
+.kt-slide[data-n='1'] u { border-color: #dbe9ff; }
+.kt-slide[data-n='2'] u { border-color: #ffc01e; }
+.kt-slide[data-n='3'] u { border-color: #ff4f7a #ffc832 #4fd67a #3fb2ff; }
