@@ -1,0 +1,27 @@
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+2983 desert-e23.dgl
+2287 forest-f-day.dgl
+573634 forest-f-m2-ref.png
+12 forest-f-m2.box
+1784 forest-f-m2.dgl
+276 forest-f-m2.txt
+1830869 forest-f.png
+3131 lagoon-e37.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+879208 ref-eye.png
+1830869 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+354 sky-mask.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[I] vae_encode completed in 155.99 s --- executor.cpp:22
+[I] sample completed in 678.39 s --- executor.cpp:22
+[I] vae_decode completed in 354.86 s --- executor.cpp:22
+[I] DGL execution completed in 1190.55 s --- executor.cpp:22
+real	19m50.583s
+(1536, 3072)
