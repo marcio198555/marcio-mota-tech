@@ -207,11 +207,8 @@ export function weekSpec(week: number, i: number, step: Step): Spec {
 }
 export const weekLevel = (week: number, i: number, step: Step): Level => buildBoard(weekSpec(week, i, step));
 
-/** The season of a week: the quarter of the year its Monday is in, as "2027-1". */
-export function seasonOf(week: number): string {
-  const d = new Date(Date.UTC(2026, 0, 1) + (WEEK0 + week * 7) * 86400000 + 3 * 86400000); // its Thursday
-  return `${d.getUTCFullYear()}-${1 + Math.floor(d.getUTCMonth() / 3)}`;
-}
+/** The season of a week: thirteen weeks, counted from week 0, so that every season can be won. */
+export const seasonOf = (week: number): number => 1 + Math.floor(week / 13);
 /** A season's emblem is won with so many of its weeks done. */
 export const SEASON_WEEKS = 8;
 
@@ -302,8 +299,8 @@ export function weekBadges(s: LongSave): number[] {
   return [...new Set(Object.keys(s.week).map((k) => Number(k.split('.')[0])))].filter((w) => weekBadge(s, w) >= 0).sort((a, b) => a - b);
 }
 /** Seasons whose emblem is won. */
-export function seasonsWon(s: LongSave): string[] {
-  const per = new Map<string, number>();
+export function seasonsWon(s: LongSave): number[] {
+  const per = new Map<number, number>();
   for (const w of weekBadges(s)) per.set(seasonOf(w), (per.get(seasonOf(w)) ?? 0) + 1);
   return [...per].filter(([, n]) => n >= SEASON_WEEKS).map(([k]) => k);
 }
