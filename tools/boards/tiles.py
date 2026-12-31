@@ -155,6 +155,31 @@ def leather():                                          # the plain style: fine 
 @tile
 def linen():                                            # the hidden pictures: a painter's canvas
     k = 64; a, b = np.sin(X * k * TAU), np.sin(Y * k * TAU); o = (np.floor(X * k * 2) + np.floor(Y * k * 2)) % 2 == 0; H = np.where(o, np.abs(np.sin(X * k * TAU)) * 1.0, np.abs(np.sin(Y * k * TAU)) * 1.0) * (1 + noise(3, 60, 5, 1, 10) * .3) + noise(3, 90, 6, 16, 1.0) * .35 + noise(3, 90, 8, 1.0, 16) * .35; return light(H * 1.5, .8, .1, .5)
+@tile
+def veins():                                            # the set of marble: polished, with fine veins
+    w = noise(2, 7, 31) * .55 + noise(9, 26, 32) * .16
+    v = lambda a, k, p: np.clip(1 - np.abs(np.sin((a + w) * np.pi * k)), 0, 1) ** p
+    big = v(X + Y, 2, 14) * step(-.4, .5, noise(1, 4, 33)); small = v(2 * X - Y, 2, 26) * step(-.2, .6, noise(2, 5, 34))
+    return -big * .34 - small * .22 + noise(1, 6, 35) * .07 + blur(noise(60, 200, 36), 1.0) * .012
+@tile
+def paper():                                            # the set of ink: hand-made paper with its fibres
+    H = noise(30, 120, 41) * .8 + noise(80, 230, 42) * .5 + noise(6, 120, 43, 9, 1) * .35 + noise(6, 120, 44, 1, 9) * .35
+    return light(H * 1.2, .8, .1, .6) + noise(1, 7, 45) * .06 - step(.75, 1.25, noise(40, 160, 46, 6, 1)) * .10
+@tile
+def shale():                                            # the set of slate: one cleft stone, wiped
+    F = noise(3, 14, 51, 3, 1); H = np.floor(F * 3) * .9 + noise(20, 110, 52) * 1.1 + noise(90, 220, 53) * .5
+    return light(blur(H, 1.2) * 2.2, .7, .25) + noise(2, 8, 54, 4, 1) * .08
+@tile
+def sky():                                              # the set of the night: clouds of stars in deep velvet
+    return noise(1, 6, 61) * .13 + noise(5, 20, 62) * .05 + noise(100, 240, 63) * .02
+@tile
+def sky_l():
+    r = np.random.RandomState(64); g = np.zeros((N, N)); px, py = X * N, Y * N
+    for n, a, b in ((150, .5, .9), (26, 1.6, 2.6), (6, 2.6, 3.6)):
+        for _ in range(n):
+            x, y, s = r.uniform(8, N - 8), r.uniform(8, N - 8), r.uniform(a, b); d = np.hypot(px - x, py - y); g = np.maximum(g, np.exp(-(d / s) ** 2) * r.uniform(.35, .95))
+            if s > 2.6: g = np.maximum(g, np.exp(-np.minimum(np.abs(px - x), np.abs(py - y)) ** 2 / .5) * np.exp(-d / 6) * .8)
+    return g
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); A = sys.argv[1:] or list(T); S = []; tot = 0
     for n in A:

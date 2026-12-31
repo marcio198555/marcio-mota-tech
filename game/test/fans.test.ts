@@ -1,6 +1,6 @@
 // 5.0: the four ways to play for the fans: every board can be solved, the number of the arrow of gold is the smallest one.
 import { Board, isSolvable, levelStats, validateLevel } from '../src/board';
-import { BLOCK, FLOORS, SIZES, cleanLevel, clearing, fanSave, findGold, floorBoard, freeLevel, freshFans, goldBoard, goldStars, landingOf, parOf, ruleOf } from '../src/fans';
+import { BLOCK, allSteps, fitStep, FLOORS, SIZES, cleanLevel, clearing, fanSave, findGold, floorBoard, freeLevel, freshFans, goldBoard, goldStars, landingOf, parOf, ruleOf } from '../src/fans';
 
 declare const process: { exit(code: number): never };
 let bad = 0;
@@ -96,3 +96,25 @@ ok(JSON.stringify(fanSave(null)) === JSON.stringify(s) && JSON.stringify(fanSave
 
 console.log(bad ? `${bad} FAILED` : 'ALL OK');
 if (bad) process.exit(1);
+
+// the four steps of difficulty: medium is the plain board, the others differ, every one can be solved, and no progress is lost
+{
+  ok(JSON.stringify(goldBoard(9, 1)) === JSON.stringify(goldBoard(9)) && JSON.stringify(cleanLevel(3, 77, 1)) === JSON.stringify(cleanLevel(3, 77)) && JSON.stringify(floorBoard(5, 0, 1)) === JSON.stringify(floorBoard(5, 0)), 'medium: as without a step');
+  const size = [0, 0, 0, 0];
+  for (const step of [0, 1, 2, 3] as const) {
+    for (const l of [goldBoard(30, step).level, cleanLevel(10, 5, step), floorBoard(25, 0, step).level, floorBoard(30, 0, step).level]) {
+      ok(clearing(new Board(l)).length === l.arrows.length, `step ${step}: every board can be solved`);
+      size[step] += l.arrows.length;
+    }
+  }
+  console.log('arrows by step:', size.join(' '));
+  ok(size[0] < size[1] && size[1] < size[2] && size[2] < size[3], 'harder steps, more arrows');
+  const S = freshFans();
+  S.gold.at = 12;
+  fitStep(S, 'gold', 3);
+  ok(S.gold.at === 1, 'a step that was never played starts at the beginning');
+  S.gold.at = 4;
+  ok(fanSave(JSON.parse(JSON.stringify(S))).gold.at === 4 && allSteps(S, 'gold').length === 2, 'kept and read again');
+  fitStep(S, 'gold', 1);
+  ok(S.gold.at === 12 && (S.shelf.gold3 as { at: number }).at === 4, 'nothing is lost');
+}

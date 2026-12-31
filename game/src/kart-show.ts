@@ -16,6 +16,7 @@ import { lite } from './lite';
 import { calm } from './motion';
 import { loadFew } from './toy-data';
 import { TURNED } from './toy-moves';
+import { skinFor } from './toy-show';
 import type { ShownToy, ToyShow } from './toy-show';
 import type { Camera, V3 } from './toy3d';
 
@@ -205,7 +206,7 @@ export class KartShow {
   }
 
   private body(kart: Kart, d: Awaited<ReturnType<typeof loadFew>> | null): Body {
-    const toy = d ? this.show.add(d, { scale: TOY, bare: true, tilt: new Float32Array(9) }) : null;
+    const toy = d ? this.show.add(d, { scale: TOY, bare: true, tilt: new Float32Array(9), most: skinFor(true) }) : null;
     if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0 };
     const fresh = (): V3 => [0, 0, 0];
     return {

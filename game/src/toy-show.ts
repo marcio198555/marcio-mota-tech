@@ -29,6 +29,8 @@ export function filmDown(sharp: number): boolean {
   return true;
 }
 export const filmLevel = (): number => (lite() ? 0 : modest() && !keep ? Math.min(1, film) : film);
+/** 5.0: how large the picture of a figure may be on this phone (its longest side); `many`: several figures at once. */
+export const skinFor = (many = false): number => (lite() ? 512 : modest() ? (many ? 512 : 1024) : many ? 1024 : 4096);
 const modest = (): boolean => (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
 const TAP_PX = 9;
 const TAP_MS = 380;
@@ -232,7 +234,7 @@ export class ToyShow {
     stage.onLost = (back) => {
       if (!back) return this.stop();
       // the chip has come back: everything goes there again
-      for (const t of [...this.props, ...this.toys]) t.mesh = stage.add(t.mesh.data);
+      for (const t of [...this.props, ...this.toys]) t.mesh = stage.add(t.mesh.data, t.mesh.most);
       this.onBack();
       this.play();
     };
@@ -265,7 +267,7 @@ export class ToyShow {
 
   add(data: ToyData, o: Partial<Actor> = {}): ShownToy {
     const life = new Life(data, this.toys.length * 13 + data.key.length + data.info.v);
-    const toy: ShownToy = { key: data.key, life, pose: life.pose, mesh: this.stage.add(data), x: 0, z: 0, scale: 1, ...o };
+    const toy: ShownToy = { key: data.key, life, pose: life.pose, mesh: this.stage.add(data, o.most ?? skinFor()), x: 0, z: 0, scale: 1, ...o };
     this.toys.push(toy);
     this.play();
     return toy;

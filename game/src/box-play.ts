@@ -9,7 +9,7 @@ import { BoxBoard, makeBox } from './box';
 import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
 import { BoxFx } from './box-fx';
-import { filmDown, filmLevel, stageDrew } from './toy-show';
+import { filmDown, filmLevel, skinFor, stageDrew } from './toy-show';
 import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
@@ -216,7 +216,7 @@ export class BoxPlay {
     const room = (Math.min(shape.w, shape.d) / 2 - 0.42) * this.cell;
     // (an egg is narrow at the top: the toy is a little smaller in it)
     const scale = Math.min(room / round, ((shape.h - 0.75) * this.cell) / (hi[1] + 1)) * (1 - 0.14 * (o.round ?? 0));
-    this.toy = { mesh: stage.add(o.data), pose: this.pose, x: 0, z: 0, scale };
+    this.toy = { mesh: stage.add(o.data, skinFor()), pose: this.pose, x: 0, z: 0, scale };
     this.away = this.awayTo = Math.PI * (0.75 + 0.5 * ((o.seed * 0.618) % 1));
     this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : held);
     const c = stage.canvas;
@@ -234,7 +234,7 @@ export class BoxPlay {
     on(document, 'visibilitychange', () => (document.hidden ? this.stop() : this.play()));
     stage.onLost = (back) => {
       if (!back) return this.stop();
-      this.toy.mesh = stage.add(o.data);
+      this.toy.mesh = stage.add(o.data, skinFor());
       this.box.build();
       this.look();
       this.play();
