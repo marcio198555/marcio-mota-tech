@@ -3,6 +3,7 @@ that crosses over the lower one twice, round the keep while a little dragon keep
 from w_kit import *
 import t_props_worlds as W
 import t_foliage as G, w_plants as V
+import math
 from w_pts import CASTLE as PTS
 ROCKS = [(-22, 46, 13), (6, 48, 14), (32, 45, 12), (50, 30, 9), (43, 10, 15), (32, -2, 9), (28, -50, 10), (6, -48, 9), (-22, 24, 10), (-33, 23, 9), (-48, 44, 10), (-62, -24, 8), (-8, -30, 6), (-30, -60, 11), (70, -30, 14), (-78, 8, 12), (20, 66, 9), (-56, 66, 10), (66, 56, 12), (4, 6, 6), (-40, -2, 7), (76, 40, 17)]
 LAVA = -2.2
@@ -67,6 +68,17 @@ def make():
     for a, b, r in ROCKS[::2]: C.lamp(a + r, LAVA + 1.0, b, 260, '#FF6020', reach=16)
     # rocks in the lava, rocks that float, towers of toy bricks
     for i in range(3): C.prop(f'pillar{i}', W.rock_pillar(i + 2), tris=(900, 300, 90), thin=0, grounded=False)
+    # lava that pours from rocks which float beside the high way
+    pours = []
+    for j, q in enumerate(np.arange(14, T.L, 34.0)):
+        k = T.i(q); d = (-1, 1)[j % 2]
+        if not up[k]: continue
+        p, _ = T.pose(q, d * (float(T.hw[k]) + 7.0)); x, z = float(p[0]), float(p[2])
+        if not C.free(x, z, 2.2, 3.0) or natural(x, z) > -1: continue
+        top = float(p[1]) + 1.6; C.put(f'pillar{j % 3}', x, z, 1.8, y=top - 3.4); C.lamp(x, top, z, 300, '#FF7A20', reach=14)
+        o = T.pose(q)[0] - p; yaw = math.degrees(math.atan2(o[0], o[2])); ox, oz = x + math.sin(math.radians(yaw)) * 1.0, z + math.cos(math.radians(yaw)) * 1.0
+        pours.append([round(ox, 1), round(top - .2, 1), round(oz, 1), 1.7, round(top - LAVA, 1), round(yaw, 1), 1.0]); C.taken.append((x, z, 2.2))
+    print('  falls of lava:', len(pours)); C.info['falls'] = pours
     done = tries = 0
     while done < 110 and tries < 3000:
         tries += 1; x, z = rnd.uniform(-90, 90), rnd.uniform(-80, 78); q = rnd.uniform(1.2, 3.6)
@@ -93,5 +105,5 @@ def make():
     C.prop('dragonet', W.dragon(), tris=(2400, 800, 280), thin=0, grounded=False); C.prop('dragonet2', W.dragon('#B07CFF', '#FFD6EC', '#2EA0F2'), tris=(2000, 700, 240), thin=0, grounded=False)
     C.ride('dragonet', [(KX + 13, 15, KZ), (KX, 17, KZ + 14), (KX - 16, 13, KZ), (KX, 18, KZ - 15)], 1, 7.0, q=2.6)
     C.ride('dragonet2', [(-20, 12, 34), (0, 14, -4), (-34, 16, -44), (-62, 12, -10), (-44, 14, 24)], 2, 6.0, q=1.6)
-    C.info.update(air='embers', fires=fires, water=['#FFE24A', '#FF6A14', '#C4180A'], paint=['#6A5A86', '#8D7CAA', '#FFF0D0', '#FF4F6D'], podium=[9, -1.2, 138], tour=tour(T), laps=2,
+    C.info.update(air='embers', fires=fires, water=['#FFE24A', '#FF6A14', '#C4180A'], paint=['#6A5A86', '#8D7CAA', '#FFF0D0', '#FF4F6D'], podium=[9, -1.2, 138], tour=[view((22, 9, 45), (73, 9, 40), (12, 1, -1)), along_(T, float(T.L * .55) if not up.any() else float(np.flatnonzero(up)[len(np.flatnonzero(up)) // 3] * T.ds), 22, 5, 5.0), view((14, 25, 36), (43, 8, 9), (8, -3, -7))], laps=2,
         **marks(T, ramps=(straight(T, 10, taken=(K_[0] + 8,), high=1.6), K_[9] + 4), items=(K_[2] - 2, K_[5] + 4, K_[9] - 3, K_[13] + 2, K_[17] + 2, K_[21] + 2), pads=((K_[3] + 4, 0), (K_[7], 0), (K_[11] + 3, -1.0), (K_[18] + 2, 1.0), (K_[23], 0)))); return C
