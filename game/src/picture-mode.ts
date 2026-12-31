@@ -2,6 +2,7 @@
 // module knows the rest: what a win brings, the finale and its dialog, the album screen, the
 // share, and the board that paints itself behind the home screen.
 
+import { aboutRules, bindChooser, chooserHtml, setStep, stepOf } from './difficulty';
 import { PAGE_HINTS, pageDone, painted, picStars, upcoming, waiting } from './album';
 import { albumHtml, bigPicture, drawThumbs, shadowPicture, winHtml } from './album-ui';
 import type { Sfx } from './audio';
@@ -355,7 +356,12 @@ export class PictureMode {
   album(): void {
     const s = this.h.store.data;
     this.h.showAlbum();
-    const el = this.h.ui.renderPage('album', t('pic.album'), albumHtml(s));
+    const el = this.h.ui.renderPage('album', t('pic.album'), chooserHtml(stepOf(s, 'pictures'), aboutRules) + albumHtml(s));
+    bindChooser(el, (step) => {
+      setStep(s, 'pictures', step);
+      this.h.store.save();
+      this.h.sfx.click();
+    }, aboutRules);
     drawThumbs(el);
     el.querySelector('.album')?.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-id]') as HTMLElement | null;

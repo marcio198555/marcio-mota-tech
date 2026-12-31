@@ -13,6 +13,10 @@ import { decodeIsle, isleInUrl } from './isle-code'; // 5.0
 import { IslandMode } from './mode-island'; // 5.0
 import { KartMode } from './mode-kart'; // 5.0
 import { FanMode } from './mode-fans'; // 5.0
+import { RULES, aboutRules, aboutSized, askStep, setStep, stepOf, toStep } from './difficulty'; // 5.0
+import type { Step } from './difficulty';
+import { LongMode } from './mode-long';
+import type { LongRun } from './mode-long';
 import { paintMini } from './mini'; // 5.0
 import type { FanPage, FanRun } from './mode-fans';
 import { chooseStyle } from './style-ui';
@@ -21,7 +25,8 @@ import type { After } from './after';
 import { trail } from './trail'; // 3.0.2
 import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
-import { dayIndex, makeDaily, makeLevel } from './levels';
+import { dayIndex, makeDaily } from './levels';
+import { journeyLevel } from './long';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
@@ -44,6 +49,10 @@ import type { BoardRun, Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
 import { STUFFS } from './stuffs'; // 5.0
+import { news as newSet, setTheme, worn as wornSet } from './sets';
+import { closeShow, openShow } from './show';
+import { clearing } from './fans';
+import type { SetLook } from './sets'; // 5.0: collections
 import { ARRIVE_MS, UI, fitWords } from './ui';
 import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
@@ -60,16 +69,17 @@ import type { RemoveResult } from './board'; // 2.0 PLAY
 import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
-import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery, softScenery } from './scenery'; // 2.1 // 2.0: journey
+import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery } from './scenery'; // 2.1 // 2.0: journey
+import { lightMenus } from './land-look'; // 5.0
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldById, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
-import { dailyShareText } from './share'; // 2.0: journey
+import { dailyShareText, fanShareText } from './share'; // 2.0: journey
 import { winterEvent } from './season'; // 2.0: journey
 // 2.0.1 PROGRESS
 import { Progress } from './progress';
 import type { BoardKind, FriendCode } from './challenge';
-import { FIRST_TRANSFER, LAST_TRANSFER, STORE_URL } from './links'; // 2.1
+import { FIRST_TRANSFER, LAST_TRANSFER, STORE_URL, kartInUrl } from './links'; // 2.1
 import { MAX_PICTURE_ID, parseCode } from './challenge'; // 2.1
 import { rushShareText } from './share'; // 2.1
 import { Web, addressCode, cleanAddress, keepLanguage } from './web'; // 2.1
@@ -99,14 +109,14 @@ declare const __PRIVACY_URL__: string;
 /** Where "Send feedback" writes to (the developer's public contact address). */
 const FEEDBACK_EMAIL = 'marcio.m1985@gmail.com';
 
-const HEARTS = 3;
+const HEARTS = 3; // (Blitz; every other board takes its hearts from its difficulty, difficulty.ts)
 /** 4.0.1 (last round): the result card of a board that is won comes within this time, or the buttons work as ever. */
 const CARD_MS = 12000;
 /** 4.0.1: kept so that the pictures of the style page stay in memory until the page shows them. */
 const STYLE_PICS: HTMLImageElement[] = [];
 const HINTS_PER_VIDEO = 2;
 /** 5.0: the pages of the challenges, by number (for the note that brings the player back after an ad). */
-const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower'];
+const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower', 'sets'];
 /** Portals: the button of a video says that it is an ad; from this many wins on, the site may show one between two boards. */
 const AD = BRIDGE ? 'AD · ' : '';
 const KIT_AFTER_WINS = 3;
@@ -171,6 +181,11 @@ interface Play {
   card?: number;
   /** 2.0.1: a Blitz run (the board changes after each clear, the clock replaces the hearts). */
   rush?: RushState;
+  /** 5.0: how hard it is played, and the hearts it has when full. */
+  step?: Step;
+  most?: number;
+  /** 5.0: a board of the master journey, of the week or of the endless road (mode-long.ts). */
+  long?: LongRun;
   /** 5.0: free play, the arrow of gold, one heart, the tower (mode-fans.ts). */
   fan?: FanRun;
   /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
@@ -190,6 +205,16 @@ interface Result {
   gain: string;
   picture: number;
   palette: string;
+  /** 5.0: enough to show how it was solved (film). */
+  solved: Solved;
+}
+
+/** 5.0: a board that was solved, and how. */
+interface Solved {
+  level: Level;
+  order: readonly number[];
+  theme: Theme;
+  mono: boolean;
 }
 
 class Game {
@@ -202,6 +227,7 @@ class Game {
   private isle!: IslandMode; // 5.0
   private kart!: KartMode; // 5.0
   private fans!: FanMode; // 5.0
+  private long!: LongMode; // 5.0: master journey, week, endless road
   /** 5.0: the colours of the arrows, as the board has them. */
   private inks: { theme: Theme; mono: boolean } = { theme: THEMES.dark, mono: false };
   private chooser: { close(): void } | null = null;
@@ -259,7 +285,10 @@ class Game {
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
     this.ui = new UI(root, {
-      play: () => this.click(() => (this.in3d() ? this.mode3.start() : this.begin('level', this.store.data.level, 0))), // 4.0: or the next egg
+      play: () => this.click(() => (this.in3d() ? this.mode3.start() : this.startJourney())), // 4.0: or the next egg
+      openLong: () => this.click(() => this.long.open()),
+      pickStep: (game, step) => this.pickStep(game, step),
+      askStep: (game) => this.click(() => this.chooseStep(game)),
       openDaily: () => this.click(() => this.openDaily()),
       openLevels: () => this.click(() => this.openLevels()),
       openTrophies: () => this.click(() => this.openTrophies()),
@@ -469,6 +498,20 @@ class Game {
       home: () => this.showHome(),
     });
     // 5.0: free play, the arrow of gold, one heart, the tower
+    this.long = new LongMode({
+      store: this.store,
+      ui: this.ui,
+      view: this.view,
+      sfx: this.sfx,
+      native: this.native,
+      begin: (run, level) => this.beginLong(run, level),
+      current: () => this.play,
+      page: () => this.underPage(),
+      home: () => this.showHome(),
+      pause: () => this.adBreak({ kind: 'home', n: 0, day: 0 }),
+      click: (run) => this.click(run),
+      today: () => this.today(),
+    });
     this.fans = new FanMode({
       root,
       store: this.store,
@@ -482,19 +525,20 @@ class Game {
       tint: (one) => this.view.setTheme(this.inks.theme, this.inks.mono || one),
       begin: (run) => this.beginFan(run),
       current: () => this.play,
-      page: () => {
-        this.rushStop();
-        this.fans.leave();
-        this.play = null;
-        this.aside = null;
-        this.stopAttract();
-        this.view.setInteractive(false);
-        this.screenFx();
-      },
+      page: () => this.underPage(),
       home: () => this.showHome(),
       pause: () => this.adBreak({ kind: 'fan', n: FAN_PAGES.indexOf(this.play?.fan?.kind ?? 'hub'), day: 0 }),
       video: () => (this.native.rewardedReady('heart') ? () => this.ad(() => this.native.rewarded('heart')) : null),
       hero: () => heroOf(this.store.data),
+      film: (p, title, secs, stars) => this.victoryFilm({ level: p.level, order: p.gone.slice(), ...this.inks }, title, secs, stars, fanShareText(title, secs)),
+      sets: {
+        themeOf: (set) => ({ theme: this.wear(this.pure() ? 'pure' : themeOf(worldOf(this.store.data.level)).id, set), mono: this.inks.mono }),
+        wear: (id) => {
+          this.store.data.fan.worn = id;
+          this.store.save();
+          this.dress(this.ground);
+        },
+      },
       click: (run) => this.click(run),
       blitz: { open: () => this.store.data.level >= RUSH_UNLOCK, go: () => this.beginRush() },
     });
@@ -657,9 +701,11 @@ class Game {
     const card = this.native.bridge ? null : cardInUrl(location.search); // 3.0: a musical card
     const race = this.native.bridge ? null : raceInUrl(location.search); // 5.0: a friend's race
     const isle = this.native.bridge ? null : isleInUrl(location.search); // 5.0: a friend's island
+    const kart = this.native.bridge ? null : kartInUrl(location.href); // 5.0: a friend's kart race (behind the #)
     if (card !== null) this.cards.open(card);
     else if (race !== null) this.meet(race);
     else if (isle !== null) this.sail(isle);
+    else if (kart !== null) this.joinRace(kart);
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
       // 4.0.1: a brand-new player plays first (the heart, with the hand that shows the way) and chooses his style and
@@ -729,15 +775,52 @@ class Game {
   private dress(id: string): void {
     this.ground = id;
     const own = this.store.data.settings;
-    const sign = [own.style, id, this.cards.atNight, own.theme, own.palette, own.colors].join();
+    const sign = [own.style, id, this.cards.atNight, own.theme, own.palette, own.colors, this.store.data.fan.worn].join();
     if (sign === this.wears) return;
     this.wears = sign;
     this.inks = { ...this.inks, theme: this.wear(id) };
     this.view.setTheme(this.inks.theme, this.inks.mono);
   }
 
+  private solved(p: Play): Solved {
+    return { level: p.level, order: p.gone.slice(), ...this.inks };
+  }
+
+  /** 5.0: the board that was just solved, solving itself once more, with its time: to be sent (show.ts). */
+  private victoryFilm(v: Solved, title: string, secs: number, stars: number, text: string): void {
+    const b = new Board(v.level);
+    for (const id of v.order) b.remove(id);
+    // the board under the card waits meanwhile
+    const under = this.play;
+    const from = Date.now();
+    openShow({
+      closed: () => {
+        if (under && this.play === under && !under.done) under.start += Date.now() - from;
+      },
+      root: document.getElementById('app') as HTMLElement,
+      sfx: this.sfx,
+      native: this.native,
+      level: v.level,
+      theme: v.theme,
+      mono: v.mono,
+      order: [...v.order, ...clearing(b)],
+      title,
+      foot: `${clock(secs)}  ${'★'.repeat(stars)}`,
+      film: { text },
+      buttons: [{ label: t('film.challenge'), icon: ICON.share, run: () => this.native.share(text) }],
+    });
+  }
+
+  /** A set of the collections that has just opened is said once. */
+  private tellSet(): void {
+    const set = newSet(this.store.data);
+    if (!set) return;
+    this.store.save();
+    this.ui.note(t('set.new', { name: t('set.name.' + set.id) }), 3400, 'mission');
+  }
+
   /** 5.0: the colours of a board in the stuff of a world. */
-  private wear(id: string): Theme {
+  private wear(id: string, chosen?: SetLook | null): Theme {
     const own = this.store.data.settings;
     const pure = own.style === 'pure';
     const night = pure || this.cards.atNight || own.theme === 'dark';
@@ -748,6 +831,9 @@ class Game {
       const dirs = pals ? pals[mode] : PURE_DIRS;
       return { ...base, dirs, spark: [...dirs, base.hint] };
     };
+    // 5.0: a set of the collections over it (not on a picture, whose tiles are the point)
+    const set = chosen !== undefined ? chosen : id === 'picture' ? null : wornSet(this.store.data);
+    if (set) return setTheme(look(set.pale ? 'light' : 'dark'), set);
     return dressed(STUFFS[name], look('dark'), night ? null : look('light'));
   }
 
@@ -769,7 +855,6 @@ class Game {
     const snow = this.ui.snowEl;
     const p = this.play;
     let key = '';
-    let soft = false;
     if (pure && scr !== 'card') {
       // 4.0: no land: a dark quiet room behind everything
       key = 'pure';
@@ -779,12 +864,14 @@ class Game {
       this.backdropFx.want(false);
       if (scr === 'home') this.ui.placeLand();
       this.dress('pure');
+      lightMenus('', 'dark', true);
     } else if (scr === 'game' && p) {
       // (second round) the very first board of a new player stands in the meadow of the first world, like the levels
       // that follow it (the painter's room with its rainbow and its pots looked crowded and made for small children)
       const th = p.fan ? themeOf(p.fan.land) : p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       this.dress(th.id); // 5.0
+      lightMenus(th.id, mode, false);
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'game'); // 2.1
@@ -799,7 +886,7 @@ class Game {
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'home');
-      softScenery(bd, th.id, mode); // 3.0: the colour of the ground under the picture
+      lightMenus(th.id, mode, false); // 5.0
       this.ui.placeLand();
       this.backdropFx.want(false);
     } else if (scr === 'card') {
@@ -810,19 +897,17 @@ class Game {
       bd.classList.remove('hidden');
       bd.classList.toggle('at-card', this.cards.onGround);
       showScenery(bd, this.cards.scene, mode, 'game');
+      lightMenus(this.cards.scene, mode, false); // 5.0
       if (key !== this.fxKey) this.backdropFx.setMotif(th.motif, th.tint.dark, 18); // 3.0: bright by day too: the lands are painted with light
       this.backdropFx.want(true);
     } else {
       // 3.0: map, album, daily challenge, settings, statistics: over the landscape, out of focus.
       const th = scr === 'daily' ? dailyTheme(this.today()) : scr === 'album' ? PICTURE_THEME : themeOf(worldOf(this.store.data.level));
-      soft = softScenery(bd, th.id, mode);
-      bd.style.background = soft ? `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})` : '';
-      bd.classList.toggle('hidden', !soft);
+      lightMenus(th.id, mode, false); // 5.0: (the pages lie on it: css/zz9.css)
+      bd.classList.add('hidden');
       this.backdropFx.want(false);
     }
-    bd.classList.toggle('at-soft', soft);
     if (scr !== 'game') this.focus(false); // 4.0.2
-    document.documentElement.classList.toggle('soft-land', soft);
     if (scr !== 'card') bd.classList.remove('at-card'); // 3.0
     if (scr !== 'game') { // 3.0: the way from board to board ends here
       this.strip.hide();
@@ -866,6 +951,7 @@ class Game {
       isle: (!this.store.data.born || this.store.data.level >= DUEL_FROM) && !lite() ? ownToys(this.store.data).length : 0, // 5.0
       little: !lite() && !BRIDGE,
       kart: !BRIDGE,
+      long: !this.store.data.born || this.store.data.level >= FROM_ALL,
     };
   }
 
@@ -881,7 +967,7 @@ class Game {
     this.newMissionDay();
     const s = this.store.data;
     this.ui.modal({
-      title: t('journey.missions'),
+      title: t('journey.missions'), sign: 'missions',
       html: missionsPanelHtml(s),
       actions: [{ label: t('common.close'), kind: 'primary', run: () => this.refreshHome() }],
       onDismiss: () => this.refreshHome(),
@@ -930,6 +1016,7 @@ class Game {
     gold: () => this.fans.open('gold'),
     clean: () => this.fans.open('clean'),
     tower: () => this.fans.open('tower'),
+    sets: () => this.fans.open('sets'),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -950,6 +1037,7 @@ class Game {
       return;
     }
     this.ui.closeModal(false);
+    closeShow(); // 5.0: a film or a set card does not stay over the screen that comes
     if (screen !== 'continue' && screen !== 'blitz') this.rushStop(); // leaving a Blitz run stops its clock
     run();
   }
@@ -987,6 +1075,7 @@ class Game {
    * and whatever is on screen stays. A day that has begun further east (tomorrow here) can be played.
    */
   private openLink(code: string): boolean {
+    closeShow(); // 5.0: nor over the board of a link
     const card = cardInUrl('?' + code); // 3.0: Android hands over "card=..." like the address of the browser
     if (card !== null) {
       this.cards.open(card);
@@ -996,6 +1085,8 @@ class Game {
     if (race !== null) return this.meet(race);
     const isle = isleInUrl('?' + code); // 5.0: "isle=..."
     if (isle !== null) return this.sail(isle);
+    const race5 = kartInUrl('?' + code); // 5.0: "kart=..."
+    if (race5 !== null) return this.joinRace(race5);
     const f = parseCode(code);
     const known = f && !(f.kind === 'picture' && f.n > MAX_PICTURE_ID);
     if (!f || !known || (f.kind === 'daily' && f.n > this.today() + 1)) {
@@ -1016,6 +1107,16 @@ class Game {
     this.trace('link: no race');
     this.ui.toast(t('links.bad'), TOAST_START_MS);
     return false;
+  }
+
+  /** 5.0: a friend's kart race over the net: the garage, then their waiting room. */
+  private joinRace(code: string): boolean {
+    this.showHome();
+    this.under();
+    void this.kart.open().then((ok) => {
+      if (ok) this.kart.online.open(code);
+    });
+    return true;
   }
 
   /** 5.0: the island of a friend. A damaged link says so. */
@@ -1194,6 +1295,7 @@ class Game {
     else if (!p) keepAfter({ kind: 'home', n: 0, day: 0 });
     else if (p.rush) keepAfter({ kind: 'rush', n: 0, day: 0 });
     else if (p.fan) keepAfter({ kind: 'fan', n: FAN_PAGES.indexOf(p.fan.kind), day: 0 }); // 5.0
+    else if (p.long) keepAfter({ kind: 'home', n: 0, day: 0 });
     else keepAfter({ kind: p.kind, n: p.n, day: p.day });
     this.store.flush();
   }
@@ -1396,6 +1498,41 @@ class Game {
     this.pics.demo.stop();
   }
 
+  // ---- 5.0: the difficulty ----------------------------------------------------
+
+  /** « Play » on the home screen: once, after the first boards, the player is asked how hard he wants it. */
+  private startJourney(): void {
+    const s = this.store.data;
+    const go = (): void => this.begin('level', s.level, 0);
+    if (s.level < 4 || s.steps.asked !== undefined) return go();
+    s.steps.asked = 1;
+    this.store.save();
+    askStep(this.ui, { title: t('hard.pick'), step: stepOf(s, 'journey'), about: aboutSized, onPick: (step) => this.pickStep('journey', step), onGo: go });
+  }
+
+  private pickStep(game: string, step: Step): void {
+    setStep(this.store.data, game, step);
+    this.store.save();
+    this.sfx.click();
+  }
+
+  /** The dialog of the difficulty on a page (the map): no board starts. */
+  private chooseStep(game: string): void {
+    askStep(this.ui, {
+      title: t('hard.pick'),
+      step: stepOf(this.store.data, game),
+      about: game === 'journey' ? aboutSized : aboutRules,
+      go: t('common.ok'),
+      onPick: (step) => this.pickStep(game, step),
+      onGo: () => {
+        if (this.ui.current === 'levels') this.ui.renderLevels(this.store.data, null);
+      },
+      onDismiss: () => {
+        if (this.ui.current === 'levels') this.ui.renderLevels(this.store.data, null);
+      },
+    });
+  }
+
   private openLevels(): void {
     this.stopAttract();
     this.ui.show('levels');
@@ -1459,6 +1596,7 @@ class Game {
       streak: this.streak(),
       best: d.best,
       total: Object.keys(d.done).length,
+      step: stepOf(this.store.data, 'daily'),
       month: {
         label: monthLabel,
         firstWeekday: (first.getDay() + 6) % 7,
@@ -1520,6 +1658,7 @@ class Game {
 
   /** Back button. Returns false when the app itself should close. */
   private back(): boolean {
+    if (closeShow()) return true; // 5.0: a film or a set over the page
     if (this.ui.modalOpen) {
       this.ui.closeModal(true);
       return true;
@@ -1545,7 +1684,8 @@ class Game {
       return true;
     }
     if (this.ui.current === 'fans') {
-      this.fans.back(); // 5.0
+      if (document.getElementById('scr-fans')?.dataset.page === 'long') this.long.back();
+      else this.fans.back(); // 5.0
       return true;
     }
     if (this.kart.active) {
@@ -1703,8 +1843,11 @@ class Game {
     const fr = this.friend;
     const friendly = !!fr && fr.kind === kind && fr.n === n;
     const hard = kind === 'level' && !friendly ? this.hard() : 1;
-    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? makeLevel(n, special, hard) : makeDaily(day, special);
+    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? journeyLevel(n, special, toStep(hard), friendly ? 1 : this.store.data.newFrom) : makeDaily(day, special);
     const board = new Board(level);
+    // 5.0: what the difficulty changes on the board itself; a friend's board is played as he played it
+    const step: Step = friendly ? 1 : kind === 'level' ? toStep(hard) : stepOf(this.store.data, kind === 'daily' ? 'daily' : 'pictures');
+    const rules = RULES[step];
     board.zen = this.store.data.settings.zen; // 2.0 PLAY
     const seen = this.store.data.seen;
     this.play = {
@@ -1713,13 +1856,15 @@ class Game {
       day,
       level,
       board,
-      hearts: HEARTS,
+      hearts: rules.hearts,
+      step,
+      most: rules.hearts,
       mistakes: 0,
       combo: 0,
       lastOk: 0,
       start: Date.now(),
       live: kind === 'daily' && day === this.today(),
-      freeHint: true,
+      freeHint: rules.freeHint,
       total: level.arrows.length,
       gone: [],
       key: kind === 'picture' ? '' : `${kind} ${kind === 'level' ? n : day} ${special ? 1 : 0}${hard === 1 ? '' : ' h' + hard}`, // 3.0; 4.0: a board of another hardness is another board
@@ -1760,7 +1905,8 @@ class Game {
       this.store.save();
       this.ui.note(t('flame.tip'), 3600, 'mission');
     }
-    this.ui.setHearts(HEARTS);
+    this.ui.setHearts(rules.hearts, false, rules.hearts);
+    this.view.noPeek = !rules.peek;
     this.ui.setProgress(0);
     this.ui.setFresh(true); // 3.0
     this.refreshHints();
@@ -1777,7 +1923,7 @@ class Game {
       tip = t('tut.3');
       seen.zoom = true;
       this.store.save();
-    } else if (kind === 'level' && !seen.peek && (n === 3 || (n > 3 && n % 4 === 0)) && (seen.peekTold ?? 0) < 3) {
+    } else if (kind === 'level' && rules.peek && !seen.peek && (n === 3 || (n > 3 && n % 4 === 0)) && (seen.peekTold ?? 0) < 3) {
       // Shown now and then until the player has tried it once. 4.0.1: three times at most: after that it only was in the way.
       tip = t('tut.4');
       if (!same) {
@@ -1846,6 +1992,7 @@ class Game {
       level,
       board,
       hearts: run.hearts,
+      most: run.most,
       mistakes: 0,
       combo: 0,
       lastOk: 0,
@@ -1886,6 +2033,7 @@ class Game {
     this.ui.arrived();
     this.film?.stop();
     this.view.brisk = true;
+    this.view.noPeek = false;
     this.view.setTheme(this.inks.theme, this.inks.mono || run.mono);
     this.view.load(level, board, { keep: same, slide: run.slide && !kept, flow: run.slide });
     this.makeRoom();
@@ -1893,6 +2041,70 @@ class Game {
     this.sfx.box.start(p.tune ?? null, p.total - board.remaining, run.slide);
     this.fans.begun(p);
     emit({ type: 'start', kind: 'fan', n: run.n, day: 0 });
+    this.specialCard(p);
+  }
+
+  /** 5.0: a page of challenges is on the screen: the land behind it, no board. */
+  private underPage(): void {
+    this.rushStop();
+    this.fans.leave();
+    this.play = null;
+    this.aside = null;
+    this.stopAttract();
+    this.view.setInteractive(false);
+    this.screenFx();
+  }
+
+  /** 5.0: a board of the master journey, of the week or of the endless road (mode-long.ts). */
+  private beginLong(run: LongRun, level: Level): void {
+    const prev = this.play;
+    const same = prev?.long?.key === run.key;
+    this.rushStop();
+    this.fans.leave();
+    this.stopAttract();
+    this.ui.closeModal(false);
+    this.winStars.off();
+    this.friend = null;
+    const rules = RULES[run.step];
+    const board = new Board(level);
+    board.zen = this.store.data.settings.zen;
+    const p: Play = {
+      kind: 'fan', n: run.i + 1, day: 0, level, board, hearts: rules.hearts, most: rules.hearts, step: run.step,
+      mistakes: 0, combo: 0, lastOk: 0, start: Date.now(), live: false, freeHint: rules.freeHint,
+      total: level.arrows.length, gone: [], key: run.key, done: false, won: false, over: false, guide: false,
+      long: run, tune: this.tuneOf('fan', run.i + 1, run.at, level),
+    };
+    this.play = p;
+    const kept = this.runOf(p);
+    this.pics.begun(0);
+    this.trace(`begin ${run.key}: ${level.w}x${level.h}, ${level.arrows.length} arrows${kept ? ', goes on' : ''}`);
+    this.ui.show('game');
+    this.ui.note(null);
+    this.screenFx();
+    this.focus(true);
+    this.ui.setHud(run.title, null);
+    this.ui.endless = board.zen;
+    this.ui.setHearts(rules.hearts, false, rules.hearts);
+    this.ui.setProgress(0);
+    this.ui.setFresh(!kept);
+    this.refreshHints();
+    this.view.setDim(1);
+    this.view.setInteractive(true);
+    this.view.noPeek = !rules.peek;
+    this.strip.hide();
+    this.last = null;
+    this.ui.setSkip(false);
+    this.ui.banner(null);
+    this.bubble = 0;
+    this.layout();
+    this.ui.arrived();
+    this.film?.stop();
+    this.view.brisk = true;
+    this.view.load(level, board, { keep: same });
+    this.makeRoom();
+    if (kept) this.resumeBoard(p, kept);
+    this.sfx.box.start(p.tune ?? null, p.total - board.remaining, false);
+    emit({ type: 'start', kind: 'fan', n: p.n, day: 0 });
     this.specialCard(p);
   }
 
@@ -2092,10 +2304,10 @@ class Game {
       p.gone.push(id);
     }
     for (const [id, left] of run.bombs) if (p.board.get(id) && left > 0) p.board.bombLeft[id] = left;
-    p.hearts = Math.max(1, Math.min(HEARTS, run.hearts));
+    p.hearts = Math.max(1, Math.min(p.most ?? HEARTS, run.hearts));
     p.mistakes = run.mistakes;
     p.start = Date.now() - run.secs * 1000;
-    this.ui.setHearts(p.hearts);
+    this.ui.setHearts(p.hearts, false, p.most);
     this.ui.setProgress(1 - p.board.remaining / p.total);
     this.trace(`${p.key} goes on at ${p.total - p.board.remaining}/${p.total}`);
   }
@@ -2112,11 +2324,11 @@ class Game {
       p.gone.push(id); // 3.0
       this.view.paint?.fill(a.cells);
     }
-    p.hearts = Math.max(1, Math.min(HEARTS, run.hearts));
+    p.hearts = Math.max(1, Math.min(p.most ?? HEARTS, run.hearts));
     p.mistakes = run.mistakes;
     p.helped = run.helped;
     p.start = Date.now() - run.secs * 1000;
-    this.ui.setHearts(p.hearts);
+    this.ui.setHearts(p.hearts, false, p.most);
     this.ui.setProgress(1 - p.board.remaining / p.total);
     this.trace(`picture ${p.n} goes on at ${p.total - p.board.remaining}/${p.total}`);
   }
@@ -2131,6 +2343,7 @@ class Game {
     if (p && p.kind === 'picture') this.store.data.picRun = null; // 2.1: from the beginning
     else if (p) this.forget(p); // 3.0
     if (p && p.fan) this.fans.again(p); // 5.0
+    else if (p && p.long) this.long.again(p);
     else if (p && p.rush) this.beginRush(); // 2.0.1 DYNAMIC:
     else if (p) this.begin(p.kind, p.n, p.day);
   }
@@ -2142,7 +2355,10 @@ class Game {
     this.ui.callHint(false);
     const p = this.play;
     this.callT = window.setTimeout(() => {
-      if (p && this.play === p && !p.done && !p.over && !p.rush && this.ui.current === 'game' && (p.freeHint || this.store.data.hints > 0)) this.ui.callHint(true);
+      if (!p || this.play !== p || p.done || p.over || p.rush || this.ui.current !== 'game') return;
+      // 5.0: on « easy » the game shows an arrow that can go: nobody stays stuck, and one sees why it is that one
+      if (p.step !== undefined && RULES[p.step].teach && !p.held) this.view.setHint(p.board.bestHint());
+      else if (p.freeHint || this.store.data.hints > 0) this.ui.callHint(true);
     }, 9000);
   }
 
@@ -2174,12 +2390,16 @@ class Game {
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
       this.sfx.box.spot([0, 1, 0, -1][a.dir], [1, 0, -1, 0][a.dir]); // 3.0: heard from where it flies out
+      const last = p.board.remaining === 0 && !p.rush; // 5.0
       const plan = p.tune ? this.sfx.box.tap(nth) : null;
       if (p.tune && plan) {
         const own = p.tune.from[nth];
         const color = this.view.noteColor(a);
-        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 });
-      } else this.view.exit(a, pr.steps);
+        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 }, last);
+      } else this.view.exit(a, pr.steps, undefined, last);
+      const set = this.view.worn; // 5.0: its sound
+      if (!this.view.paint) this.sfx.touch(set ? set.voice : '');
+      if (last && !this.view.paint) this.sfx.finale();
       const now = performance.now();
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
@@ -2189,6 +2409,8 @@ class Game {
       } else if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
       else this.sfx.note(p.combo);
       if (plan) this.native.beat(plan.wait.map((x) => x * 1000)); // 3.0: the phone taps along with the song
+      else if (last) this.native.beat([0, 90, 210]);
+      else if (p.combo > 0 && (p.combo + 1) % 5 === 0) this.native.beat([0, 70]);
       else this.native.haptic('tap');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
@@ -2198,6 +2420,7 @@ class Game {
         const step = chain % 5 === 0 && chain >= 5;
         this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey
       }
+      if (chain >= 5 && chain % 5 === 0 && !last) this.view.wave(a.cells[0] % p.level.w, Math.floor(a.cells[0] / p.level.w)); // 5.0
       if (p.rush) this.rushScore(p); // 2.0.1 DYNAMIC:
       if (p.fan) this.fanExit(p, id); // 5.0
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
@@ -2250,7 +2473,7 @@ class Game {
     }
     this.strip.hide(); // 3.0: the hearts are what counts now
     if (p.fan) this.fans.slip(p); // 5.0
-    else this.ui.setHearts(p.hearts, true);
+    else this.ui.setHearts(p.hearts, true, p.most);
     const seen = this.store.data.seen;
     if (pr.free && !p.lockTip) {
       p.lockTip = true;
@@ -2303,6 +2526,15 @@ class Game {
   private won(p: Play, quiet = false): void {
     this.afterPicture = p.kind === 'picture'; // 2.1: see adBreak
     if (p.fan) return this.fanWon(p, quiet); // 5.0
+    if (p.long) {
+      this.strip.hide();
+      this.forget(p);
+      this.focus(false);
+      this.store.data.ads.since++;
+      this.trace(`won ${p.key}`);
+      emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars: Math.max(1, 3 - p.mistakes), mistakes: p.mistakes, ms: Date.now() - p.start, first: false, live: false });
+      return this.long.won(p, quiet);
+    }
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
     this.strip.hide(); // 3.0
     this.forget(p); // 3.0
@@ -2374,7 +2606,7 @@ class Game {
     if (quiet) return; // 4.0.1
     // 3.0: an ordinary level: no dialog. (The trophy of the very first level only goes on its shelf.)
     if (p.kind === 'level' && !p.friend && !chest && !trophies.some((tr) => tr.id !== 'first')) {
-      this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '', usual: (p.hard ?? 1) === 1 }, coming);
+      this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '', usual: (p.hard ?? 1) === 1, solved: this.solved(p) }, coming);
       return;
     }
     // 3.0: next to a chest only what is new: the dialog must fit a small phone.
@@ -2419,7 +2651,7 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(this.progress.levelShare(p.n, stars, secs, (p.hard ?? 1) === 1)), // 2.0.1 PROGRESS: with a friend code
+              run: () => this.victoryFilm(this.solved(p), t('home.level', { n: p.n }), secs, stars, this.progress.levelShare(p.n, stars, secs, (p.hard ?? 1) === 1)), // 2.0.1 PROGRESS: with a friend code
             },
             { label: t('win.home'), run: () => this.showHome() },
           ],
@@ -2438,7 +2670,7 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(dailyShareText({ day: p.day, stars, hearts: p.hearts, secs, streak: p.live ? streakNow : 0 })), // 2.0: journey
+              run: () => this.victoryFilm(this.solved(p), t('home.daily'), secs, stars, dailyShareText({ day: p.day, stars, hearts: p.hearts, secs, streak: p.live ? streakNow : 0 })), // 2.0: journey
             },
             { label: t('win.replay'), run: () => this.restart() },
           ],
@@ -2475,6 +2707,7 @@ class Game {
     else if (r.palette) this.ui.note(t('win.unlock', { name: t('palette.' + r.palette) }), 3200, 'mission');
     else if (tune && tune !== this.toldTune && tuneTitle(tune)) this.ui.note('♪ ' + tuneTitle(tune), 2600); // (4.0.2: a tune without a title says nothing)
     this.toldTune = tune;
+    if (!coming && !r.picture && !r.palette) window.setTimeout(() => this.play && this.tellSet(), 3300);
   }
 
   /** The result of the last level in the top bar. `ms` 0: the pause button asked for the bar: it speaks of this board, and stays. */
@@ -2487,11 +2720,13 @@ class Game {
       if (r.picture) actions.push({ id: 'picture', icon: ICON_PICTURE, label: t('pic.reveal'), told: true, run: () => this.click(() => this.pics.open(r.picture)) });
       else if (r.palette) actions.push({ id: 'colors', icon: ICON.colors, label: t('win.try'), told: true, run: () => this.change({ palette: r.palette }) });
       actions.push({ id: 'replay', icon: ICON.restart, label: t('win.replay'), run: () => this.click(() => this.begin('level', r.n, 0)) });
-      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs, r.usual !== false))) });
+      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.victoryFilm(r.solved, t('home.level', { n: r.n }), r.secs, r.stars, this.progress.levelShare(r.n, r.stars, r.secs, r.usual !== false))) });
     } else if (p.kind === 'picture' && !p.friend) {
       actions.push({ id: 'next', icon: ICON.skip, label: t('home.level', { n: this.store.data.level }), run: () => this.click(() => this.begin('level', this.store.data.level, 0)) });
     }
     const { fan } = p; // 5.0
+    const own = p.long;
+    if (!ms && own) actions.push({ id: 'page', icon: ICON.grid, label: t('long.name'), run: () => this.click(() => this.long.pageOf(own)) });
     if (!ms && fan) actions.push({ id: 'page', icon: ICON.grid, label: t('fan.' + fan.kind), run: () => this.click(() => this.fans.open(fan.kind)) });
     if (!ms && !p.friend && !p.trial) actions.push({ id: 'settings', icon: ICON.gear, label: t('settings.title'), run: () => this.click(() => this.stepAside(p)) });
     actions.push({ id: 'home', icon: ICON.home, label: t('win.home'), run: () => this.click(() => this.leave()) });
@@ -2534,6 +2769,7 @@ class Game {
     if (!p || this.ui.current !== 'settings') return false;
     this.play = p; // the same board: no film of a new world, and its zoom stays
     if (p.fan) this.fans.again(p); // 5.0
+    else if (p.long) this.long.again(p);
     else this.begin(p.kind, p.n, p.day);
     return true;
   }
@@ -2593,6 +2829,7 @@ class Game {
     emit({ type: 'fail', kind: p.kind, reason });
     this.sfx.box.rest(); // 3.0: the tune waits
     if (p.fan) return this.fans.failed(p, reason); // 5.0
+    if (p.long) return this.long.failed(p, reason, () => this.restart()); // (no video here: no more ads than before)
     if (reason === 'hearts') this.sfx.fail();
     const actions = [];
     const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
@@ -2601,9 +2838,9 @@ class Game {
     const refill = () => {
       if (this.play !== p) return;
       p.helped = true;
-      p.hearts = HEARTS;
+      p.hearts = p.most ?? HEARTS;
       p.over = false;
-      this.ui.setHearts(HEARTS);
+      this.ui.setHearts(p.hearts, false, p.most);
       this.keep(p);
     };
     if (gift) actions.push({ label: t('links.free.hearts'), kind: 'primary' as const, run: refill });
@@ -2622,8 +2859,8 @@ class Game {
                 this.view.endBlast();
               } else {
                 // One video gives all the hearts back, not a single one.
-                p.hearts = HEARTS;
-                this.ui.setHearts(HEARTS);
+                p.hearts = p.most ?? HEARTS;
+                this.ui.setHearts(p.hearts, false, p.most);
               }
               p.saved = true;
               p.over = false;

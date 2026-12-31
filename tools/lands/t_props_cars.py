@@ -1,7 +1,7 @@
 """The garage of the race (5.0): ten racing cars, all invented here, with everything a real one has. See carkit.py (parts) and t_wheels.py (wheels)."""
 from carkit import *
 S = (1, -1); UP, LEFT, FRONT, BACK = (0, 1, 0), (1, 0, 0), (0, 0, 1), (0, 0, -1)
-GREY, DARK = '#59638A', '#2B2F4A'
+GREY, DARK = '#5D636F', '#272930'
 
 def kart():
     """A real racing kart: a frame of tubes, a shell of a seat, an engine with fins beside the driver, a number on its nose."""

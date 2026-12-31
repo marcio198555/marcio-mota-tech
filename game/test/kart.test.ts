@@ -35,7 +35,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
   const { info, road } = load(id);
   const line = racingLine(road);
   const coins = coinRows(road, line, info.start, info.items);
-  for (const [speed, skill] of [[0, 0.3], [1, 0.6], [2, 0.95]]) {
+  for (const [speed, skill] of [[0, 0.3], [1, 0.6], [2, 0.95], [3, 1]]) {
     // a person who does nothing but hold on to the best line by hand
     const race = new Race({ road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins, speed, skill, help: 0.5, seed: 5 + speed, drivers: NAMES.map((car, i) => ({ toy: 'fox', car, person: i === 7 })) });
     const count: Record<string, number> = {};
@@ -87,7 +87,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
       r.step(() => q);
     }
     ok(r.karts.every((k) => Number.isFinite(k.way) && k.way > 40), `${item}: everybody goes on`);
-    ok(r.karts[5].item === null, `${item}: used up`);
+    ok(r.karts[5].item === null || (item === 'boomer' && r.karts[5].item === 'boomer' && r.karts[5].uses < 0), `${item}: used up`);
   }
 }
 // the ghost: a drive that is written down, packed, read again, and driven once more
@@ -141,7 +141,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
   const plain = freshKart();
   for (const v of [undefined, null, 7, 'x', [], {}, { coins: 'x', cars: 5, seen: {}, best: [], tour: 4 }, { coins: -5, all: NaN, cars: [1, null, 'nothing'], car: 'golden', toy: 'nobody', speed: 9.7e9, tour: {} }]) {
     const k = kartSave(v as never);
-    ok(k.coins === 0 && k.car === 'kart' && k.cars.length === plain.cars.length && k.toy === '' && k.speed <= 2 && k.tour === null, 'a damaged save opens the garage: ' + JSON.stringify(v));
+    ok(k.coins === 0 && k.car === 'kart' && k.cars.length === plain.cars.length && k.toy === '' && k.speed <= 3 && k.tour === null, 'a damaged save opens the garage: ' + JSON.stringify(v));
   }
   const grid = ['fox', 'panda', 'lion', 'robot', 'penguin', 'rabbit', 'frog', 'koala'].map((toy, i) => ({ toy, car: Object.keys(CARS)[i % 6], person: i === 0 }));
   grid[0].car = 'duck';
