@@ -1,0 +1,14 @@
+40 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== peaks-c-day-eyes mage 512x512 seed 11 22:45:07
+1.63s/it
+vae_encode completed in 1.64 s
+encode_prompt completed in 31.05 s
+56.32s/it
+36.61s/it
+36.82s/it
+sample completed in 129.76 s
+1.69s/it
+vae_decode completed in 1.71 s
+execution completed in 165.21 s
+real	2m45.247s
