@@ -95,7 +95,7 @@ jobs:
           from PIL import Image; import sys; im=Image.open('in/$N.raw').convert('RGBA'); b=Image.new('RGBA',im.size,'white'); b.alpha_composite(im); b.convert('RGB').save('in/$N.png'); print(im.size)"
             P="$(tail -n +2 $F)"
             case $M in
-              mage) A="--diffusion-model m/d.safetensors --type q8_0 --llm m/t.gguf --llm_vision m/p.gguf --vae m/v.safetensors --steps 4 --cfg-scale 1";;
+              mage) A="--diffusion-model m/d.safetensors --type q8_0 --llm m/t.gguf --llm_vision m/p.gguf --vae m/v.safetensors --steps 4 --cfg-scale 1 --scheduler simple";;
               klein) A="--diffusion-model m/d.gguf --llm m/t.gguf --vae m/v.safetensors --steps 4 --cfg-scale 1";;
               qwen) A="--diffusion-model m/d.gguf --llm m/t.gguf --llm_vision m/p.gguf --vae m/v.safetensors --steps 4 --cfg-scale 1 --flow-shift 3 --model-args qwen_image_zero_cond_t=true --lora-model-dir m"; P="$P <lora:light:1>";;
             esac

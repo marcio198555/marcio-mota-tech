@@ -1,9 +1,2 @@
 # model  pictures
-mage fish,octopus,santa,snowman,robot,ghost,ufo
-mage apple,cherries,strawberry,watermelon,pineapple,avocado,pumpkin
-mage cake,cupcake,donut,icecream,burger,cactus
-mage sunflower,mushroom,palm,tree,rose,tulip
-mage clover,leaf,gift,heart,crown,trophy
-mage bell,teapot,mug,camera,house,castle
-mage soccer,sock,shell,gem,car,bus
-mage train,tractor,plane,rocket,ship,sailboat
+mage donut,tree,ghost,apple,strawberry,palm
