@@ -1,0 +1,14 @@
+39 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== autumn-q-eyes mage 512x512 seed 11 16:33:17
+1.73s/it
+vae_encode completed in 1.75 s
+encode_prompt completed in 37.69 s
+69.11s/it
+54.02s/it
+54.13s/it
+sample completed in 177.28 s
+1.95s/it
+vae_decode completed in 1.97 s
+execution completed in 219.83 s
+real	3m39.872s
