@@ -13,6 +13,7 @@ SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'settings': {'style': 'fami
         'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
 TOYS = ['fox', 'penguin', 'panda', 'robot']
 bad = []
+LIVE = []
 
 
 def check(ok, what):
@@ -42,9 +43,11 @@ class Net:
         s.pw = sync_playwright().start()
         s.br = s.pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
         s.p, s.errs = [], []
+        LIVE.append(s)
         for i in range(players):
             c = s.br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, locale=lang)
             p = c.new_page()
+            p.set_default_timeout(180000)  # two cores, several phones
             s.p.append(p)
             p.on('pageerror', lambda e, i=i: s.errs.append(f'page {i}: ' + str(e)[:500]))
             p.on('console', lambda m, i=i: s.errs.append(f'{i}: ' + m.text[:300]) if m.type == 'error' and 'vibrate' not in m.text and not any(c in m.text for c in ('401', '503', 'ERR_')) else None)
@@ -102,10 +105,16 @@ class Net:
 
     def end(s):
         check(not s.errs, 'no console errors' if not s.errs else f'console errors: {s.errs[:6]}')
-        s.br.close()
-        s.pw.stop()
-        s.child.kill()
-        s.srv.shutdown()
+        s.close()
+
+    def close(s):
+        if s in LIVE:
+            LIVE.remove(s)
+        for f in (s.br.close, s.pw.stop, s.child.kill, s.srv.shutdown):
+            try:
+                f()
+            except Exception:
+                pass
 
 
 def meet(n, players):
@@ -309,5 +318,9 @@ if __name__ == '__main__':
             {'two': two, 'friends': friends, 'four': four, 'full': full}[name]()
         except Exception as e:
             check(False, f'{name}: {type(e).__name__}: {str(e)[:700]}')
+        finally:
+            # a scene that broke off must not leave its browser and its server behind
+            while LIVE:
+                LIVE.pop().close()
     print('FAILED' if bad else 'all ok', bad)
     sys.exit(1 if bad else 0)
