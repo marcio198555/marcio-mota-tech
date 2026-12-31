@@ -2,7 +2,7 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
-import { crew, fit, grips, measure } from './car-crew';
+import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { carShown } from './cars3d';
 import type { CarShown, Fleet } from './cars3d';
 import { loadCourse } from './course-data';
@@ -394,7 +394,7 @@ export class KartMode {
       this.standUp();
       measure(data);
       const toy = this.show.add(data, { scale: TOY, bare: true });
-      toy.life.drive = { steer: 0.3, push: 0, hands: [0, 0, 0, 0, 0, 0] };
+      toy.life.drive = { steer: 0.3, push: 0, hands: [0, 0, 0, 0, 0, 0], rest: !handy(who) };
       toy.life.laugh();
       this.toy = toy;
       this.toyAsked = who;
@@ -1116,7 +1116,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     stage.shift = tall ? [0, 0.30] : [-0.46, -0.03];
     const { toy, car, room } = this;
     if (toy && car && room) {
-      const seat = room.fleet.models.get(car.key)?.seat ?? [0.25, 0];
+      const m = room.fleet.models.get(car.key);
+      const seat = m ? seatOf(toy.key, m) : [0.25, 0];
       const [s, c, sr, cr, sn, cn] = [Math.sin(car.yaw), Math.cos(car.yaw), Math.sin(car.roll), Math.cos(car.roll), Math.sin(car.nod), Math.cos(car.nod)];
       const [px, pz] = [-sr * seat[0], cr * sn * seat[0] + cn * seat[1]];
       toy.x = (c * px + s * pz) * CAR;
@@ -1185,7 +1186,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     [car.y, car.roll, car.nod, car.helm, car.drop, car.load] = [TABLE_Y + ride.shown[0], ride.shown[1], ride.shown[2], clamp(ride.helm, -0.8, 0.8), ride.drop, ride.load];
     car.reach = fit(this.driver, m);
     const hands = this.toy?.life.drive?.hands;
-    if (hands) grips(m, car, hands);
+    if (hands) grips(this.driver, m, car, hands);
   }
 
   /** The race goes on by `dt` seconds. */

@@ -2,7 +2,7 @@
 // dust, sparks, flames, marks of the tyres, shadows, the camera behind the kart. What happens there is worked out in kart.ts;
 // the circuit is drawn by course3d.ts, the cars by cars3d.ts, the drivers by the stage of the toys.
 
-import { crew, fit, grips, measure } from './car-crew';
+import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { lookAround } from './car-light';
 import { Fleet, carShown } from './cars3d';
 import type { Air, CarShown } from './cars3d';
@@ -259,7 +259,7 @@ export class KartShow {
 
   private body(kart: Kart, d: Awaited<ReturnType<typeof loadFew>> | null): Body {
     const toy = d ? this.show.add(d, { scale: TOY, bare: true, tilt: new Float32Array(9), most: skinFor(true) }) : null;
-    if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0, hands: [0, 0, 0, 0, 0, 0] };
+    if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0, hands: [0, 0, 0, 0, 0, 0], rest: !handy(kart.toy) };
     if (d) measure(d);
     const m = this.fleet.models.get(kart.car);
     const fresh = (): V3 => [0, 0, 0];
@@ -572,7 +572,7 @@ export class KartShow {
     const { toy, kart: k } = b;
     if (!toy) return;
     const m = this.fleet.models.get(k.car);
-    const [high, back] = m?.seat ?? [0.25, 0];
+    const [high, back] = m ? seatOf(k.toy, m) : [0.25, 0];
     const at = (r: number) => (M[r * 3 + 1] * high * sq + M[r * 3 + 2] * back) * CAR;
     toy.x = b.p[0] + b.N[0] * bob + at(0);
     toy.y = b.p[1] + b.N[1] * bob + at(1);
@@ -591,7 +591,7 @@ export class KartShow {
     toy.shady = (1 - b.sun) * 0.85;
     const life = toy.life;
     const d = life.drive as { steer: number; push: number; wind: number; hands: number[] };
-    if (m) grips(m, b.car, d.hands);
+    if (m) grips(k.toy, m, b.car, d.hands);
     const e = 1 - Math.exp(-dt * 12);
     // it feels the car: curves, bumps, brakes, in its own directions
     const now: V3 = [toy.x, toy.y, toy.z];
