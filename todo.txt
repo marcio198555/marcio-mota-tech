@@ -4,6 +4,10 @@ forest-d-day after=forest-d ROW=old day forest forest-d 11
 lagoon-e11 ROW=old night lagoon 11 1
 lagoon-e23 ROW=old night lagoon 23 1
 lagoon-e37 ROW=old night lagoon 37 1
+forest-d-big after=forest-d big forest-d
+forest-d-day-big after=forest-d-day big forest-d-day
+forest-d-eyes after=forest-d ROW=old eyes forest-d fox-shut 0.2148 0.8287 0.3904 11
+forest-d-day-eyes after=forest-d-day ROW=old eyes forest-d-day fox-shut 0.2148 0.8287 0.3904 11
 meadow-d mend meadow-c "0.215 0.853 0.39|11|The sleepy sheep has exactly two ears, both at its head. Remove the loose red ear on its shoulder and the red dot on its chest; there is only soft fluffy white wool. Everything else stays exactly the same." "0.335 0.6055 0.30|11|Remove the small red tower on the far hill; there are only soft green hills in haze. Everything else stays exactly the same."
 meadow-d-day after=meadow-d ROW=old day meadow meadow-d 11
 autumn-d mend autumn-c "0.833 0.898 0.42|11|Two whole round orange pumpkins with ribbed waxy skin and dry stems stand in the grass, without faces and without holes. Beside them stands one small lantern with a warm candle. Remove the pale hand. Everything else stays exactly the same." "0.65 0.195 0.40|11|The moon is a smooth pale full moon with faint soft grey seas. Remove the small dots on it. Everything else stays exactly the same."
