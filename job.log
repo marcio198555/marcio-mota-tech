@@ -1,0 +1,18 @@
+97 words; small copy (512, 1024) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== newyear-d-day mage 768x1536 seed 11 17:19:13
+5.46s/it
+4.50s/it
+vae_encode completed in 10.00 s
+encode_prompt completed in 52.63 s
+358.30s/it
+341.32s/it
+340.74s/it
+sample completed in 1040.44 s
+5.63s/it
+5.38s/it
+vae_decode completed in 11.09 s
+execution completed in 1115.55 s
+real	18m35.593s
+[0;93m2026-12-31 17:37:49.991303273 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) -0.0073172157 5.691614
