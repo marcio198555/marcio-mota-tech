@@ -254,3 +254,10 @@
   color: inherit;
   cursor: pointer;
 }
+
+/* the plain style has one place more in its bar: the words stay whole */
+.h5.pure .h5-place {
+  font-size: 11px;
+  letter-spacing: -0.2px;
+  padding: 3px 0;
+}
