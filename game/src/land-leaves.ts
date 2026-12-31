@@ -214,7 +214,7 @@ void main() {
   vec3 dim = toysShade(at, sun);
   ground *= dim;
   vec3 hue = vec3(1.0 + 0.55 * shade, 1.0 + 0.10 * shade, 1.0 - 0.9 * shade);
-  vRoot = ground * 0.62;
+  vRoot = ground * 0.74;
   vTip = ground * hue * 1.55 + vec3(0.010, 0.012, 0.0) * sun * (1.0 - uNight);
   float flower = step(0.0, D.z), gr = floor(D.z / 256.0);
   vPet = vec4((D.z - gr * 256.0) / 255.0, gr / 255.0, D.w / 255.0, flower);
@@ -515,7 +515,7 @@ export class LandLeaves {
         this.bytes += (s.w * s.h * 4 * 4) / 3;
         if ('close' in cloud) cloud.close();
       };
-      yield () => this.flock(heaps(data.info.id, data.info.day.dir as V3, { low: data.info.round ? 1.5 : 4 }));
+      yield () => this.flock(heaps(data.info.id, data.info.day.dir as V3, data.info.clouds ?? {}));
     }
     for (const p of data.parts) {
       if (p.lods) yield () => this.plant(p);
