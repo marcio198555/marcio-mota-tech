@@ -4,6 +4,7 @@
 // Houses, bridges and walls get what they are made of: grain, shingles, joints, rooms behind their windows (STUFF, PANE in course3d.ts).
 
 import { TONE } from './cars3d';
+import { chip } from './chip';
 import { CLOUDS, CLOUD_VERT, cloudFrag, heaps } from './course-sky';
 import { PANE, STUFF, detailSteps } from './course3d';
 import { picture } from './course-data';
@@ -403,7 +404,7 @@ export class LandLeaves {
   calls = 0;
   bytes = 0;
   /** 0: all of it, 1 and 2: less of it for a slow phone (it stays slow: the next land begins with that). */
-  static thin = lite() ? 1 : 0;
+  static thin = -1;
   private kinds: Kind[] = [];
   private sheet: WebGLTexture | null = null;
   private pics: WebGLTexture[] = [];
@@ -420,13 +421,15 @@ export class LandLeaves {
   private staging = new Uint32Array(0);
   private floats = new Float32Array(0);
 
-  constructor(private readonly gl: WebGL2RenderingContext) {}
+  constructor(private readonly gl: WebGL2RenderingContext) {
+    if (LandLeaves.thin < 0) LandLeaves.thin = lite() || chip().film === 0 ? 1 : 0;
+  }
 
   /** The pictures of its leaves and of the clouds, unpacked beside the game; half as large for a weak phone. Null: not to be had. */
   static async pictures(sheet: SheetInfo): Promise<Pictures | null> {
     try {
       const half = lite();
-      const [leaf, cloud] = await Promise.all([picture(`assets/lands/leaf-${sheet.name}.webp`, half), picture('assets/race/clouds.webp', half).catch(() => null)]);
+      const [leaf, cloud] = await Promise.all([picture(`assets/lands/leaf-${sheet.name}.webp`, half), picture('assets/race/cloud-sheet.webp', half).catch(() => null)]);
       return { leaf, cloud, half: leaf.width < sheet.w };
     } catch {
       return null;

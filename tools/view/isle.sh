@@ -1,7 +1,7 @@
 #!/bin/bash
 # isle.sh island|meadow ... : bakes the island (or the meadow of the eggs) into $OUT and takes pictures of it (meant for tools/work.todo; at home: OUT=/tmp/x tools/view/isle.sh island)
 cd "$(git rev-parse --show-toplevel)"; D=game/dist/assets/lands; mkdir -p "$OUT"
-[ -f game/dist/assets/race/clouds.webp ] || cp game/assets/race/clouds.webp game/dist/assets/race/ 2>/dev/null || python3 tools/lands/clouds.py game/dist/assets/race
+[ -f game/dist/assets/race/cloud-sheet.webp ] || cp game/assets/race/cloud-sheet.webp game/dist/assets/race/ 2>/dev/null || python3 tools/lands/clouds.py game/dist/assets/race
 for ID in "$@"; do
   python3 tools/lands/export_land.py $ID --out "$OUT" > "$OUT/$ID.log" 2>&1 || { tail -30 "$OUT/$ID.log"; exit 1; }
   grep -v "triangles, .* points$" "$OUT/$ID.log" | tail -20; cp "$OUT/$ID.bin" "$OUT/leaf-$ID.webp" $D/
