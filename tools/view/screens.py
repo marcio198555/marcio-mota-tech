@@ -83,7 +83,7 @@ def home():
 
 def menus():
     g = G('menus'); g.shot('worlds', "__g.openLevels()", 1300); g.shot('world', "__g.ui.renderLevels(__g.store.data, 7)", 900); g.shot('daily', "__g.openDaily()", 1200)
-    g.shot('stats', "__g.store.data.stats.playMs = 4e7; __g.store.data.stats.arrows = 12345; __g.openStats()", 900); g.shot('missions', CLOSE + "__g.openMissions()", 900)
+    g.shot('stats', "(() => { const s = __g.store.data.stats, w = Math.floor((Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) + 3) / 7); Object.assign(s, { playMs: 4e7, arrows: 12345, weeks: [[w, 812, 31, 24, 54e5, 14], [w - 1, 640, 40, 19, 42e5, 11]], steps: [[12, 300, 4, 9], [80, 2400, 60, 14], [22, 900, 51, 12], [3, 140, 20, 8]] }); __g.openStats(); })()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 300"); g.shot('stats-b', ms=300); g.shot('missions', CLOSE + "__g.openMissions()", 900)
     g.shot('trophies', CLOSE + "__g.openTrophies()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 1100"); g.shot('trophies-b', ms=300)
     g.shot('settings', "__g.openSettings()", 900)
     for k, y in (('b', 640), ('c', 1300), ('d', 9999)): g.ev(f"document.querySelector('#scr-settings .scroll').scrollTop = {y}"); g.shot('settings-' + k, ms=300)
@@ -115,6 +115,8 @@ def modes():
     for n in ('free', 'gold', 'clean', 'tower'): g.shot(n, f"__g.openScreen('{n}')", 1000)
     g.shot('blitz-ready', "__g.showHome(); __g.openScreen('blitz')", 1300); g.shot('blitz', ms=4500)
     g.shot('blitz-end', "(() => { for (let i = 0; i < 9; i++) { const p = __g.play; if (p && p.board.remaining) __g.tap(p.board.bestHint()); } const r = __g.play && __g.play.rush; if (r) { r.left = 0.2; } })()", 5000)
+    try: g.ev("() => { const r = __g.play && __g.play.rush; if (r) r.left = 1; }"); g.until("document.querySelector('#modal:not(.hidden) .rush-res')", 30000); g.shot('blitz-res', ms=1100)
+    except Exception as e: print('blitz-res', str(e)[:80])
     g.shot('duel', CLOSE + "__g.showHome(); __g.openScreen('duel')", 1200); g.shot('who', "document.querySelector('.du-hub .du-mine')?.click()", 900); g.ev("(document.querySelector('.du-box [data-do=no], .du-box .x, .du-box [data-do=shut]') || document.querySelector('.du-box')?.parentElement)?.click()"); g.wait(400); g.shot('duel-cup', "document.querySelector('.du-hub [data-do=cup]')?.click()", 1200); g.shot('duel-two', "__g.duel.open(); document.querySelector('.du-hub [data-do=two]')?.click()", 1200)
     g.shot('duel-start', "__g.duel.against(0)", 3600); g.shot('age', "__g.duel.leaveArena && __g.duel.leaveArena(); __g.duel.close(); __g.openScreen('duel'); __g.duel.online && __g.duel.online()", 1800)
     g.shot('online', "document.querySelector('.age-x')?.click(); __g.store.data.age = { g: 3, at: Date.now() }; __g.duel.online && __g.duel.online()", 1800); g.end()
