@@ -3,6 +3,7 @@ props-a | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OU
 props-b | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props island duel tower gift lock cup blitz snow hanger bomb repair two clap size=384 spp=128 | grep -v "^Fra\|Saved\|Time:"; python3 -W ignore tools/toys/props.py $OUT/props island duel tower gift lock cup blitz snow hanger bomb repair two clap size=384 spp=96 sober=1 > /dev/null
 props-c | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props missions daily star chest unlock gold arrow music board egg party send laugh size=384 spp=128 | grep -v "^Fra\|Saved\|Time:"; python3 -W ignore tools/toys/props.py $OUT/props missions daily star chest unlock gold arrow music board egg party send laugh size=384 spp=96 sober=1 > /dev/null
 props-d | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props trophy day heart open medal flame hint sound again little flag dice wow size=384 spp=128 | grep -v "^Fra\|Saved\|Time:"; python3 -W ignore tools/toys/props.py $OUT/props trophy day heart open medal flame hint sound again little flag dice wow size=384 spp=96 sober=1 > /dev/null
+props-e | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props film size=384 spp=96 | grep -v "^Fra\|Saved\|Time:"
 n-night | python3 tools/view/screens.py $OUT tag=night
 n-day | python3 tools/view/screens.py $OUT tag=day theme=light
 n-pure | python3 tools/view/screens.py $OUT tag=pure style=pure keep=0

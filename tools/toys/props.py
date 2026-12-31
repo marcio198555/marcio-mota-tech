@@ -121,7 +121,7 @@ def chest(open_=0.):
                 plate(rounded(.17, .19, .06), .10, g, (0, -.02, .575), r=.03); cyl(.052, .03, en('#3A1B10'), (0, .0, .635), (90, 0, 0), e=.01); box((.045, .12, .02), en('#3A1B10'), (0, -.07, .635), r=.01)
         if open_:
             ball((.72, .30, .42), S('gold'), (0, -.24, 0)); coins([(-.42, .02, .16, 28, 18), (.34, .04, .20, 58, -16), (.02, .10, .18, 72, 6), (-.18, .12, -.10, 24, -24), (.52, .0, -.04, 34, 34), (-.58, -.04, -.02, 40, 40), (.16, .14, -.16, 12, 10)])
-            lamp((0, .28, .0), 14, '#FFC65A', .2)
+            lamp((0, .28, .0), 14 * min(1, open_ / 40), '#FFC65A', .2)
             star5(.36, .0, (0, .52), t=.3); ball((.13, .16, .13), S('jelly', '#FF4D68') if not SOBER else en('#F6EFDF'), (-.44, .20, .06), (20, 10, 20)); ball((.12, .14, .12), S('jelly', '#48B4FF') if not SOBER else en('#9FA8C2'), (.50, .20, .10), (10, 0, -20))
 def p_chest(): chest()
 def p_open(): chest(74)
@@ -282,9 +282,16 @@ def p_wow():
     face(); k = en('#4A2214', rough=.1); [(ball((.17, .20, .08), en('#FFFFFF', rough=.05), (s * .32, .16, .84)), ball((.085, .10, .05), k, (s * .31, .15, .91)), ball(.026, S('glow', '#FFFFFF', power=2.), (s * .31 + .03, .20, .955)), tube([(s * .32 - .15, .50, .80), (s * .32, .58, .77), (s * .32 + .15, .50, .80)], .042, k)) for s in (-1, 1)]; ball((.16, .21, .08), en('#6A1430', '#4A0C22'), (0, -.38, .84)); ball((.10, .08, .05), en('#FF6F86'), (0, -.49, .885))
 PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}
 VIEW = dict(worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stats=dict(eye=(-2.4, 1.9, 8.0)), tower=dict(eye=(-2.6, 1.7, 8.0), span=2.95, look=(0, .20, 0)), two=dict(eye=(0, 1.4, 8.6)), online=dict(eye=(0, .9, 8.6)), trophy=dict(eye=(0, 1.0, 8.6)), cup=dict(eye=(0, 1.6, 8.6)), hanger=dict(eye=(0, .6, 8.6)), dial=dict(look=(0, .10, 0)), party=dict(look=(.08, .06, 0)), open=dict(look=(0, .10, 0), span=2.55), chest=dict(look=(0, -.08, 0)), gift=dict(look=(0, .02, 0)), key=dict(span=2.4), unlock=dict(look=(0, .04, 0), span=2.45), lock=dict(look=(0, .06, 0)), day=dict(look=(0, .06, 0)), daily=dict(look=(0, .06, 0)), wave=dict(look=(-.04, .0, 0), span=2.4), clap=dict(look=(0, .04, 0), span=2.35), medal=dict(look=(0, .02, 0)), album=dict(span=2.35), clock=dict(look=(0, .04, 0), span=2.35), bomb=dict(look=(.02, .02, 0), span=2.35))
+def film(out, size, spp, n=14):
+    """The chest opens: n pictures side by side (chest-film.webp): it jumps a little, the lid flies up, swings past its place and settles."""
+    from PIL import Image
+    A = [0, 5, 16, 32, 50, 66, 77, 83, 84, 81, 77, 74.5, 73.5, 74][:n]; F = []
+    for i, a in enumerate(A): studio(size, spp=spp, span=2.86, look=(0, .20, 0), eye=(0, .95, 8.6)); chest(a); f = os.path.join(out, f'film-{i:02d}.png'); shoot(f); F.append(f); print('film', i, flush=True)
+    Z = Image.new('RGBA', (320 * len(F), 320)); [Z.paste(Image.open(f).convert('RGBA').resize((320, 320), Image.LANCZOS), (i * 320, 0)) for i, f in enumerate(F)]; Z.save(os.path.join(out, 'chest-film.webp'), quality=86, alpha_quality=92, method=6); [os.remove(f) for f in F]
 if __name__ == '__main__':
     A = sys.argv[1:]; OUT = A[0]; K = dict(a.split('=') for a in A[1:] if '=' in a); names = [a for a in A[1:] if '=' not in a] or list(PROPS); SOBER = K.get('sober') == '1'
     for n in names:
+        if n == 'film': film(OUT, int(K.get('size', 384)), int(K.get('spp', 96))); continue
         t = time.time(); v = dict(span=2.3, eye=(0, .8, 8.6)); v.update(VIEW.get(n, {})); studio(int(K.get('size', 384)), spp=int(K.get('spp', 96)), **v)
         try: PROPS[n]()
         except Exception as e: import traceback; traceback.print_exc(); print('!!', n, e, flush=True); continue

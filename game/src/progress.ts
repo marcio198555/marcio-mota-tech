@@ -358,7 +358,11 @@ export class Progress {
   }
 
   private chestArt(c: { hints: number }): string {
-    return `<div class="chest-stage${calm() ? ' still' : ''}"><i class="ch-rays"></i>${sign('chest', 'ch-a')}${sign('open', 'ch-b')}<span class="chest-gain" dir="ltr">${sign('hint')}+${c.hints}</span></div>`;
+    // 5.0: the family's chest really opens: fourteen pictures of it, one beside the other (tools/toys/props.py film)
+    const pure = this.save.settings.style === 'pure';
+    const chest = pure ? sign('chest', 'ch-a') + sign('open', 'ch-b') : '<span class="ch-film"><img src="assets/ui/chest-film.webp" alt="" draggable="false"></span>';
+    const sparks = pure ? '' : [[-96, -92], [-58, -132], [4, -148], [62, -128], [98, -86], [-122, -40], [124, -34]].map(([x, y], i) => `<i class="ch-spark" style="--x:${x}px;--y:${y}px;--d:${i % 3}">${sign('star')}</i>`).join('');
+    return `<div class="chest-stage${calm() ? ' still' : ''}"><i class="ch-rays"></i>${chest}${sparks}<span class="chest-gain" dir="ltr">${sign('hint')}+${c.hints}</span></div>`;
   }
 
   private chestText(c: { w: number; hints: number }): string {
