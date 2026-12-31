@@ -22,10 +22,21 @@ function dyed(c: readonly number[]): V3 {
   return c.map((v) => Math.max(0.012, (v - 0.55 * least) * k)) as V3;
 }
 
-const handy = (toy: string): boolean => !!toyInfo(toy)?.bones.some((b) => /^(arm|wing)[LR]$/.test(b) || /^arm\d$/.test(b)) && !NO_HANDS.test(toy);
+/** Can it hold the wheel with hands of its own? Both arms must be there to be moved (a sculpted figure may have one that is part of its body). */
+export const handy = (toy: string): boolean => {
+  const b = toyInfo(toy)?.bones ?? [];
+  return !NO_HANDS.test(toy) && ((b.includes('armL') && b.includes('armR')) || (b.includes('wingL') && b.includes('wingR')) || b.includes('arm0'));
+};
 const RAD = Math.PI / 180;
 /** A unit of the car in units of the toy that sits in it (kart-show.ts: CAR / TOY). */
 const UNIT = 1.5;
+
+/** Where a toy sits in this car: whoever has a big head and a short neck gets a cushion, so that he looks over the edge and the windscreen. */
+export function seatOf(toy: string, m: Model): [number, number] {
+  const I = toyInfo(toy);
+  const neck = I?.pivots[I.bones.indexOf('head')]?.[1] ?? -0.2;
+  return [m.seat[0] + Math.min(0.14, Math.max(0, -0.2 - neck) / UNIT), m.seat[1]];
+}
 
 /** How far a toy sticks out in front, for so many heights from its foot to the top (only its body counts). */
 const BANDS = 24;
@@ -42,7 +53,8 @@ export function measure(d: ToyData): void {
   const skip = info.bones.map((b) => /^(arm|wing|tail|bamboo|ear|eye|mouth|smile)/.test(b) || (!whole && /^(head|jaw)/.test(b)));
   const at = (i: number, k: number): number => info.lo[k] + (u16[(i * STRIDE) / 2 + k] / 65535) * info.size;
   for (let i = 0; i < info.v; i++) {
-    if (skip[u8[i * STRIDE + 6] & 31] || Math.abs(at(i, 0)) > 0.34) continue;
+    const two = d.skin ? d.skin.at[i * 4 + 2] : 0; // (a sculpted figure: the bone that has the larger share of this point)
+    if (skip[two >> 8 > 127 ? two & 255 : u8[i * STRIDE + 6] & 31] || Math.abs(at(i, 0)) > 0.34) continue;
     const k = Math.floor(((at(i, 1) + 1) / 2) * BANDS);
     if (k >= 0 && k < BANDS) out[k] = Math.max(out[k], at(i, 2));
   }
@@ -54,6 +66,7 @@ export function fit(toy: string, m: Model): number {
   const I = toyInfo(toy);
   const h = m.helm;
   if (!I || !h) return 0;
+  const seat = seatOf(toy, m);
   const box = I.boxes[I.bones.indexOf('body')];
   const belly = bellies.get(toy);
   const deep = box?.length === 6 ? box[5] : I.hi[2];
@@ -62,8 +75,8 @@ export function fit(toy: string, m: Model): number {
   let room = 9;
   for (let i = 0; i <= 6; i++) {
     const s = -Math.sin((i * Math.PI) / 12) * h.r;
-    const y = (h.at[1] + s * st - m.seat[0] + 1) * UNIT - 1;
-    const z = (h.at[2] + s * ct - m.seat[1]) * UNIT;
+    const y = (h.at[1] + s * st - seat[0] + 1) * UNIT - 1;
+    const z = (h.at[2] + s * ct - seat[1]) * UNIT;
     const k = Math.floor(((y + 1) / 2) * BANDS);
     room = Math.min(room, z - (belly ? Math.max(belly[k] ?? -1, belly[k + 1] ?? -1) : deep));
   }
@@ -71,9 +84,10 @@ export function fit(toy: string, m: Model): number {
 }
 
 /** Where the hands hold the wheel, in the measures of the toy: its left hand (x, y, z), its right hand. */
-export function grips(m: Model, c: Pick<CarShown, 'helm' | 'reach'>, out: number[]): number[] {
+export function grips(toy: string, m: Model, c: Pick<CarShown, 'helm' | 'reach'>, out: number[]): number[] {
   const h = m.helm;
   if (!h) return out;
+  const seat = seatOf(toy, m);
   const [st, ct] = [Math.sin(h.tilt * RAD), Math.cos(h.tilt * RAD)];
   const near = c.reach ?? 0;
   for (const side of [-1, 1]) {
@@ -81,8 +95,8 @@ export function grips(m: Model, c: Pick<CarShown, 'helm' | 'reach'>, out: number
     const [s, q] = [Math.sin(b) * side * h.r, Math.cos(b) * side * h.r];
     const o = side < 0 ? 0 : 3;
     out[o] = (h.at[0] - q) * UNIT;
-    out[o + 1] = (h.at[1] + s * st + near * ct - m.seat[0] + 1) * UNIT - 1;
-    out[o + 2] = (h.at[2] + s * ct - near * st - m.seat[1]) * UNIT;
+    out[o + 1] = (h.at[1] + s * st + near * ct - seat[0] + 1) * UNIT - 1;
+    out[o + 2] = (h.at[2] + s * ct - near * st - seat[1]) * UNIT;
   }
   return out;
 }

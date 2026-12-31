@@ -5,6 +5,7 @@
 // from the name of its bone (tools/toys). step(dt) moves the clock, so films and tests can go picture by picture.
 
 import { calm } from './motion';
+import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
 import { MAX_BONES, setBones } from './toy3d';
 import type { Moves, Pose } from './toy3d';
@@ -83,6 +84,8 @@ interface Part {
   /** Where it hangs, which way its weight lies from there (divided by its length); from there to its hand. */
   at: Three;
   pull: Three;
+  /** An arm: its shoulder (a sculpted one may turn round another place), and from there to its hand. */
+  root: Three;
   tip: Three;
   /** Swings per second, how fast that dies away, how heavy it is, how far it lets itself be thrown (degrees). */
   f: number;
@@ -141,11 +144,33 @@ const KIND = /^(head|eye|mouth|smile|jaw|arm|wing|tail|ear|ant|fin|scarf|leaf|fr
 /** A part that is not to be seen. */
 const AWAY = [0, 0, 0, 0.001, 0.001, 0.001];
 
+/** The arm of a sculpted figure: where its shoulder is, and from there to its hand (measured on the points that go with this bone). */
+function limb(d: ToyData, bone: number): { root: Three; tip: Three } | null {
+  const { info } = d;
+  const [u16, at] = [new Uint16Array(d.vertices), d.skin?.at];
+  if (!at) return null;
+  const [low, u8] = [new Uint8Array(d.vertices), [] as number[][]];
+  for (let i = 0; i < info.v; i++) {
+    const w = at[i * 4 + 2];
+    const mine = (w & 255) === bone ? w >> 8 : (low[i * STRIDE + 6] & 31) === bone ? 255 - (w >> 8) : 0;
+    if (mine > 150) u8.push([0, 1, 2].map((k) => info.lo[k] + (u16[(i * STRIDE) / 2 + k] / 65535) * info.size));
+  }
+  if (u8.length < 40) return null;
+  const some = Math.max(8, Math.round(u8.length * 0.07));
+  const mean = (score: (p: number[]) => number): Three => {
+    const best = u8.map((p) => [score(p), p] as const).sort((a, b) => a[0] - b[0]).slice(0, some);
+    return [0, 1, 2].map((k) => best.reduce((s, [, p]) => s + p[k], 0) / some) as Three;
+  };
+  const root = mean((p) => Math.abs(p[0]) - 0.9 * p[1]);
+  const hand = mean((p) => -Math.hypot(p[0] - root[0], p[1] - root[1], p[2] - root[2]));
+  return { root, tip: [hand[0] - root[0], hand[1] - root[1], hand[2] - root[2]] };
+}
+
 /** An arm whose hand is at a certain place (`G` from `o` on): the shortest way there. */
 function hold(q: Part, m: number[], G: readonly number[], o: number): void {
   const v = q.tip;
   const long = Math.hypot(v[0], v[1], v[2]) || 1;
-  const g = [G[o] - q.at[0], G[o + 1] - q.at[1], G[o + 2] - q.at[2]];
+  const g = [G[o] - q.root[0], G[o + 1] - q.root[1], G[o + 2] - q.root[2]];
   const far = Math.hypot(g[0], g[1], g[2]) || 1;
   // first the shoulder comes forward, then the arm grows, mostly along itself
   const rho = clamp((far - clamp(far - long, 0, 0.16)) / long, 0.8, 1.5);
@@ -165,7 +190,9 @@ function hold(q: Part, m: number[], G: readonly number[], o: number): void {
   m[1] = Math.asin(clamp(-R(2, 0), -1, 1)) * 57.29578;
   m[2] = Math.atan2(R(1, 0), R(0, 0)) * 57.29578;
   const rest = clamp(far - now, -0.1, 0.22);
-  for (let i = 0; i < 3; i++) m[6 + i] = b[i] * rest;
+  // (turned round its shoulder, not round the place where its clay was cut off)
+  const e = [0, 1, 2].map((i) => q.root[i] - q.at[i]);
+  for (let i = 0; i < 3; i++) m[6 + i] = b[i] * rest + e[i] - (R(i, 0) * m[3] * e[0] + R(i, 1) * m[4] * e[1] + R(i, 2) * m[5] * e[2]);
 }
 
 /** 5.0: what a toy does for itself when nobody asks anything of it. */
@@ -184,7 +211,7 @@ export class Life {
   /** No eyes yet. */
   blind = false;
   /** 5.0: it sits in a racing car: hands at the wheel, tail tucked in. How far it steers (-1 to 1, 1 = to its left), how hard it is pushed back, the wind in its face (1: at full speed). */
-  drive: { steer: number; push: number; wind?: number; /** Where its hands hold the steering wheel, in its own measures: the left one (x, y, z), the right one. */ hands?: number[] } | null = null;
+  drive: { steer: number; push: number; wind?: number; /** Where its hands hold the steering wheel, in its own measures: the left one (x, y, z), the right one. */ hands?: number[]; /** Gloves hold it: its own arms stay down. */ rest?: boolean } | null = null;
   /** Asleep and still: nothing needs to be drawn. */
   still = false;
   /** Called when it lands: how hard, 0 to 1. */
@@ -299,7 +326,7 @@ export class Life {
       const k = 1.5 / (long * Math.max(0.02, Math.hypot(...mid)));
       const [f, d, heavy, most] = SOFT[kind] ?? [2.6, 0.3, 0.5, 20];
       return {
-        name, kind, i, side: at[0] < -0.001 ? -1 : 1, high: at[1] > 0, aside: Math.abs(at[0]) > 0.1, up: carrier, link: 0, at, pull: [mid[0] * k, mid[1] * k, mid[2] * k], tip: [mid[0] * 1.75, mid[1] * 1.75, mid[2] * 1.75],
+        name, kind, i, side: at[0] < -0.001 ? -1 : 1, high: at[1] > 0, aside: Math.abs(at[0]) > 0.1, up: carrier, link: 0, at, pull: [mid[0] * k, mid[1] * k, mid[2] * k], root: at, tip: [mid[0] * 1.75, mid[1] * 1.75, mid[2] * 1.75],
         f: f * (0.94 + 0.12 * rnd()), d, heavy, most, x: [0, 0, 0], v: [0, 0, 0], to: [0, 0, 0], w: [0, 0, 0], p: [0, 0, 0], cw: [0, 0, 0],
         a: new Drift(rnd, 1.9), b: new Drift(rnd, 2.6), beat: rnd() * TAU, flick: 2 + 6 * rnd(), out: [0, 0, 0, 1, 1, 1, 0, 0, 0],
       };
@@ -313,6 +340,7 @@ export class Life {
       if (carrier >= 0 && this.parts[carrier].kind === kind) q.link = this.parts[carrier].link + 1;
       // the tip of a tail is lighter and quicker than its root
       if (q.link) q.f *= 1 + 0.22 * q.link;
+      if ((kind === 'arm' || kind === 'wing') && data.skin) Object.assign(q, limb(data, b) ?? {});
       this.moves[name] = q.out;
       where.set(b, this.parts.length);
       this.parts.push(q);
@@ -885,7 +913,7 @@ export class Life {
           } else {
             T[2] = s * (up * 26 + 4 * k * a + 1.6 * this.breath + happy * 12 * Math.sin(q.beat * 2 + (s > 0 ? 0 : 1.7)));
             T[0] = 5 * k * b - 10 * happy;
-            if (drive && !(s < 0 && bamboo)) {
+            if (drive && !drive.rest && !(s < 0 && bamboo)) {
               T[0] = -66 - s * 15 * drive.steer;
               T[1] = -s * 14;
               T[2] = s * 6;
@@ -895,7 +923,7 @@ export class Life {
         case 'wing':
           if (!q.high) {
             T[2] = s * (up * 44 + 4 * k * a + 1.6 * this.breath + happy * 14 * Math.sin(q.beat * 2.2 + (s > 0 ? 0 : 0.5)));
-            if (drive) {
+            if (drive && !drive.rest) {
               T[0] = -48 - s * 15 * drive.steer;
               T[2] = s * 16;
             }
@@ -1112,11 +1140,11 @@ export class Life {
           m[1] = m[2] = 0;
           break;
         case 'arm':
-          if (drive?.hands && !/\d$/.test(q.name)) hold(q, m, drive.hands, s > 0 ? 0 : 3);
+          if (drive?.hands && !drive.rest && !/\d$/.test(q.name)) hold(q, m, drive.hands, s > 0 ? 0 : 3);
           break;
         case 'wing':
           if (!q.high) {
-            if (drive?.hands) hold(q, m, drive.hands, s > 0 ? 0 : 3);
+            if (drive?.hands && !drive.rest) hold(q, m, drive.hands, s > 0 ? 0 : 3);
           } else {
             // wings on the back: they whirr, sometimes faster, sometimes slower
             m[1] = s * (wave(9.5 + 0.001 * i, 0, (9 + 10 * happy) * (0.8 + 0.3 * q.a.x)) + q.x[1]);

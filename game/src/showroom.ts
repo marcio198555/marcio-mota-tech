@@ -300,8 +300,8 @@ void main() {
 
 /** The light in the garage. */
 export const GARAGE: Air = {
-  sunTo: [-0.44, 0.66, 0.61],
-  sun: [0.34, 0.31, 0.27],
+  sunTo: [-0.30, 0.58, 0.757],
+  sun: [0.50, 0.44, 0.36],
   sky: [lin('#FFF1D6'), lin('#7E92D6'), lin('#46589E')],
   ground: lin('#6E7686'),
   cloud: lin('#2E5BE6'),
@@ -314,12 +314,12 @@ export const GARAGE: Air = {
 export const GARAGE_LOOK: Look = {
   lamps: [
     { at: [-3.0, 4.2, 4.2], side: 3.4, watts: 380, color: lin('#FFF3E2') },
-    { at: [4.6, 2.2, 2.8], side: 3.5, watts: 120, color: lin('#DCE8FF') },
+    { at: [3.4, 2.0, 4.8], side: 3.5, watts: 250, color: lin('#FFE3C0') }, // from the front: no face lies in the shade
     { at: [-2.8, 3.0, -3.6], side: 2.4, watts: 330, color: lin('#FFD9A8') },
   ],
   skyTop: lin('#F4F2F0'),
-  skyLow: lin('#B9A892'),
-  sky: 0.66,
+  skyLow: lin('#C9B294'),
+  sky: 0.72,
   floor: lin('#6E6E78'),
   wall: 12,
 };
