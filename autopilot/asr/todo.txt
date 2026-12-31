@@ -523,3 +523,5 @@ autopilot/vo/day149_s10.wav
 autopilot/vo/day149_s11.wav
 autopilot/vo/day149_s12.wav
 autopilot/vo/day149_s13.wav
+autopilot/vo/day149b_s09.wav
+autopilot/vo/day149c_s09.wav
