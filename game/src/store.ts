@@ -6,6 +6,8 @@ import { fanSave, freshFans } from './fans'; // 5.0
 import type { FanSave } from './fans';
 import type { IsleSave } from './isle-code';
 import { freshKart, kartSave } from './kart-save'; // 5.0
+import { freshTour, tourSave } from './goals'; // 5.0
+import type { TourSave } from './goals';
 import { freshLong, longSave } from './long'; // 5.0
 import type { LongSave } from './long';
 import type { KartSave } from './kart-save';
@@ -193,6 +195,8 @@ export interface Save {
   steps: Record<string, number>;
   /** 5.0: the master journey, the weeks and the endless road (long.ts). */
   long: LongSave;
+  /** 5.0: the grand tour through all games (goals.ts). */
+  tour: TourSave;
   /** First journey level with the boards of 5.0. */
   newFrom: number;
 }
@@ -231,6 +235,7 @@ function defaults(): Save {
     kart: freshKart(),
     steps: {},
     long: freshLong(),
+    tour: freshTour(),
     newFrom: 1,
   };
 }
@@ -294,6 +299,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     kart: kartSave(parsed.kart),
     steps: stepsSave(parsed.steps),
     long: longSave(parsed.long),
+    tour: tourSave(parsed.tour),
     newFrom: newFrom(parsed),
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;

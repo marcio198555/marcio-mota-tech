@@ -4,6 +4,8 @@
 //
 // island-life.ts: what the toys do. island3d.ts: how it is drawn. orbit.ts: the camera. isle-code.ts: what is kept and sent.
 
+import { bindChooser, chooserHtml, setStep, stepOf } from './difficulty';
+import type { Step } from './difficulty';
 import type { Sfx } from './audio';
 import { throatOf } from './clayvoice';
 import { esc } from './duel-ui';
@@ -34,6 +36,8 @@ import { lin } from './toy3d';
 import type { Camera } from './toy3d';
 import { trail } from './trail';
 import { tuneOfPicture } from './tunes';
+
+const isleAbout = (s: Step): string => t('long.about.isle.' + s);
 
 export interface IslandDeps {
   /** The way to the races. */
@@ -437,10 +441,16 @@ export class IslandMode {
     const s = document.createElement('section');
     s.className = 'is-games';
     s.innerHTML = `<header><h2>${esc(t('isle.play'))}</h2><button type="button" class="x" data-do="play" aria-label="${esc(t('common.close'))}">${ICON.close}</button></header>
+${chooserHtml(stepOf(this.d.store.data, 'isle'), isleAbout)}
 ${this.d.kart ? `<button type="button" data-game="kart"><img src="assets/pics/k/home.webp" alt="" draggable="false"><span><b>${esc(t('kart.title'))}</b><small>${esc(t('kart.sub'))}</small></span><i aria-hidden="true">${ICON.play}</i></button>` : ''}
 ${card('raft', 'raft.title', t('raft.name', { n: Math.min(RAFTS, S.raft.at) }), `${sum(S.raft.stars)}/${RAFTS * 3}`)}
 ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best / 1000) }) : t('seek.short'), '')}
 ${card('little', 'little.title', t('little.short'), '')}`;
+    bindChooser(s, (step) => {
+      setStep(this.d.store.data, 'isle', step);
+      this.d.store.save();
+      this.d.sfx.click();
+    }, isleAbout);
     p.append(s);
     p.classList.add('choose');
   }

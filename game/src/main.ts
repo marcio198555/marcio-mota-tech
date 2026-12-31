@@ -4,6 +4,7 @@
 import { PURE_DIRS, PURE_WORLD } from './pure-look';
 import { worldOfEgg } from './egg-way';
 import { FROM_ALL } from './home-ui';
+import { tourTick } from './goals';
 import { PURE_TUNE } from './pure-tune';
 import { flatten } from './deep';
 import { Mode3 } from './mode3';
@@ -25,8 +26,8 @@ import type { After } from './after';
 import { trail } from './trail'; // 3.0.2
 import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
-import { dayIndex, makeDaily } from './levels';
-import { journeyLevel } from './long';
+import { dayIndex } from './levels';
+import { dailyLevel, journeyLevel, weekOfDay } from './long';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
@@ -285,7 +286,7 @@ class Game {
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
     this.ui = new UI(root, {
-      play: () => this.click(() => (this.in3d() ? this.mode3.start() : this.startJourney())), // 4.0: or the next egg
+      play: () => this.click(() => this.startJourney()), // 4.0: or the next egg
       openLong: () => this.click(() => this.long.open()),
       pickStep: (game, step) => this.pickStep(game, step),
       askStep: (game) => this.click(() => this.chooseStep(game)),
@@ -498,6 +499,9 @@ class Game {
       home: () => this.showHome(),
     });
     // 5.0: free play, the arrow of gold, one heart, the tower
+    on((e) => {
+      if (e.type === 'duel' && e.won && e.foe !== 'pair') this.store.data.tour.duels++;
+    });
     this.long = new LongMode({
       store: this.store,
       ui: this.ui,
@@ -936,6 +940,8 @@ class Game {
   }
 
   private homeInfo() {
+    // (the records of the grand tour, and a new week of it, before anything is played)
+    if (tourTick(this.store.data, weekOfDay(this.today()))) this.store.save();
     return {
       nudge3d: this.nudge3d,
       level: this.store.data.level,
@@ -1485,7 +1491,8 @@ class Game {
     if (c) {
       // 5.0: the plain style shows the board of the day as it is
       const day = this.today();
-      if (this.dayLevel?.day !== day) this.dayLevel = { day, level: makeDaily(day, false) };
+      const how = stepOf(this.store.data, 'daily');
+      if (this.dayLevel?.day !== day || this.dayLevel.step !== how) this.dayLevel = { day, step: how, level: dailyLevel(day, false, how) };
       const { theme } = this.inks;
       paintMini(c, this.dayLevel.level, { dirs: theme.dirs, plate: theme.plate[0], edge: theme.rim });
       const n = c.parentElement?.querySelector('[data-arrows]');
@@ -1503,7 +1510,7 @@ class Game {
   /** « Play » on the home screen: once, after the first boards, the player is asked how hard he wants it. */
   private startJourney(): void {
     const s = this.store.data;
-    const go = (): void => this.begin('level', s.level, 0);
+    const go = (): void => (this.in3d() ? this.mode3.start() : this.begin('level', s.level, 0)); // (or the next egg)
     if (s.level < 4 || s.steps.asked !== undefined) return go();
     s.steps.asked = 1;
     this.store.save();
@@ -1843,7 +1850,7 @@ class Game {
     const fr = this.friend;
     const friendly = !!fr && fr.kind === kind && fr.n === n;
     const hard = kind === 'level' && !friendly ? this.hard() : 1;
-    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? journeyLevel(n, special, toStep(hard), friendly ? 1 : this.store.data.newFrom) : makeDaily(day, special);
+    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? journeyLevel(n, special, toStep(hard), friendly ? 1 : this.store.data.newFrom) : dailyLevel(day, special, friendly ? 1 : stepOf(this.store.data, 'daily'));
     const board = new Board(level);
     // 5.0: what the difficulty changes on the board itself; a friend's board is played as he played it
     const step: Step = friendly ? 1 : kind === 'level' ? toStep(hard) : stepOf(this.store.data, kind === 'daily' ? 'daily' : 'pictures');
@@ -1867,7 +1874,7 @@ class Game {
       freeHint: rules.freeHint,
       total: level.arrows.length,
       gone: [],
-      key: kind === 'picture' ? '' : `${kind} ${kind === 'level' ? n : day} ${special ? 1 : 0}${hard === 1 ? '' : ' h' + hard}`, // 3.0; 4.0: a board of another hardness is another board
+      key: kind === 'picture' ? '' : `${kind} ${kind === 'level' ? n : day} ${special ? 1 : 0}${hard === 1 ? '' : ' h' + hard}${kind === 'daily' && step !== 1 ? ' s' + step : ''}`, // 3.0; 4.0: a board of another hardness is another board
       hard,
       done: false,
       won: false,
@@ -2760,7 +2767,7 @@ class Game {
   }
 
   private aside: Play | null = null;
-  private dayLevel: { day: number; level: Level } | null = null; // 5.0
+  private dayLevel: { day: number; step: Step; level: Level } | null = null; // 5.0
 
   /** Back from the settings to the board, in its new language and colours. True: there was one. */
   private comeBack(): boolean {
