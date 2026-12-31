@@ -1,0 +1,66 @@
+[V] version: stable-diffusion.cpp version master-1352-400a530, commit 400a530 --- main.cpp:620
+[V] System Info: 
+   SSE3 = 1 |    SSSE3 = 1 |    AVX = 1 |    AVX2 = 1 |    F16C = 1 |    FMA = 1 |    BMI2 = 1 |    AVX512 = 1 |    AVX512_VBMI = 1 |    AVX512_VNNI = 1 |    AVX512_BF16 = 1 |    OPENMP = 1 |    REPACK = 1 |  --- main.cpp:621
+[V] parse 'm/d.gguf' using gguf format, prefix = '' --- model_loader.cpp:234
+[V] GGUF v3, tensor_count=149, metadata_kv_count=0 --- gguf_reader_ext.h:224
+[I] Detected model family: Flux.2 klein (d.gguf) --- generation.cpp:141
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/d.gguf' using gguf format, prefix = '' --- model_loader.cpp:234
+[V] GGUF v3, tensor_count=149, metadata_kv_count=0 --- gguf_reader_ext.h:224
+[V] Initializing backend: CPU --- ggml_extend_backend.cpp:562
+[V] flux: depth = 5, depth_single_blocks = 20, guidance_embed = false, context_in_dim = 7680, hidden_size = 3072, num_heads = 24 --- flux.hpp:186
+[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:74
+[I] conv2d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:95
+[I] conv3d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:95
+[I] Diffusion model weights: 4101.40 MiB --- model_runtime.cpp:513
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/t.gguf' using gguf format, prefix = '' --- model_loader.cpp:234
+[V] GGUF v3, tensor_count=398, metadata_kv_count=32 --- gguf_reader_ext.h:224
+[V] llm: num_layers = 36, vocab_size = 151936, hidden_size = 2560, intermediate_size = 9728 --- llm.hpp:460
+[I] Conditioner model weights: 4076.43 MiB --- model_runtime.cpp:513
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/v.safetensors' using safetensors format, prefix = '' --- model_loader.cpp:240
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[V] vae decoder: ch = 128 --- auto_encoder_kl.hpp:529
+[I] VAE weights: 160.43 MiB --- model_runtime.cpp:513
+[V] auto-fit plan: 3 models, 4 phases, 13849.39 MiB RAM for weights --- run_plan.cpp:83
+[V]   load_dit: 4101.40 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 2048.00 MiB reserved --- run_plan.cpp:83
+[V]   load_text_encoder: 4076.43 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 2048.00 MiB reserved --- run_plan.cpp:83
+[V]   load_vae: 160.43 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 1024.00 MiB reserved --- run_plan.cpp:83
+[V]   phase vae_to_dit_latents: load_vae --- run_plan.cpp:114
+[V]   phase encode_prompt: load_text_encoder --- run_plan.cpp:114
+[V]   phase sample: load_dit --- run_plan.cpp:114
+[V]   phase vae_decode: load_vae --- run_plan.cpp:114
+[V] VAE encode tile size: 256x256 pixels (16x16 latent) --- vae.hpp:300
+[V] num tiles : 7, 7  --- tiling.cpp:180
+[V] processing 49 tiles --- tiling.cpp:181
+[V] vae build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:716
+[I] loading 108/251 tensors from /home/runner/work/marcio-mota-tech/marcio-mota-tech/m/v.safetensors --- model_loader.cpp:1329
+  |##                                                |   4/108 -   0.00MB/s[K  |######################################            |  80/108 - 321.36MB/s[K  |##################################################| 108/108 - 327.49MB/s[K
+[I] loading tensors completed, taking 0.40s (read: 0.26s, memcpy: 0.00s, convert: 0.03s, copy_to_backend: 0.00s) --- model_loader.cpp:1602
+[V] weight residency prepared params backend buffers ( 65.72 MB, 108 tensors, 1 blocks, RAM) on CPU --- residency.cpp:397
+[V] model prefetch: queued 4076.43 MiB in 8 batches for phase 2 (6867.46 MiB budget) --- prefetcher.cpp:219
+[V] vae compute buffer size: 244.13 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+  |=>                                                |  1/49 -   5.49s/it - ETA 04:23[K  |==>                                               |  2/49 -   4.38s/it - ETA 03:51[K  |===>                                              |  3/49 -   4.48s/it - ETA 03:40[K  |====>                                             |  4/49 -   4.47s/it - ETA 03:31[K  |=====>                                            |  5/49 -   4.44s/it - ETA 03:24[K  |======>                                           |  6/49 -   4.51s/it - ETA 03:18[K  |=======>                                          |  7/49 -   4.58s/it - ETA 03:14[K  |========>                                         |  8/49 -   4.66s/it - ETA 03:09[K  |=========>                                        |  9/49 -   4.62s/it - ETA 03:05[K  |==========>                                       | 10/49 -   4.60s/it - ETA 03:00[K  |===========>                                      | 11/49 -   4.61s/it - ETA 02:55[K  |============>                                     | 12/49 -   4.63s/it - ETA 02:51[K  |=============>                                    | 13/49 -   4.63s/it - ETA 02:46[K  |==============>                                   | 14/49 -   4.51s/it - ETA 02:41[K  |===============>                                  | 15/49 -   4.56s/it - ETA 02:36[K  |================>                                 | 16/49 -   4.55s/it - ETA 02:32[K  |=================>                                | 17/49 -   4.59s/it - ETA 02:27[K  |==================>                               | 18/49 -   4.72s/it - ETA 02:23[K  |===================>                              | 19/49 -   4.69s/it - ETA 02:18[K  |====================>                             | 20/49 -   4.58s/it - ETA 02:13[K  |=====================>                            | 21/49 -   4.51s/it - ETA 02:09[K  |======================>                           | 22/49 -   4.49s/it - ETA 02:04[K  |=======================>                          | 23/49 -   4.48s/it - ETA 01:59[K  |========================>                         | 24/49 -   4.49s/it - ETA 01:54[K  |=========================>                        | 25/49 -   4.66s/it - ETA 01:50[K  |==========================>                       | 26/49 -   4.49s/it - ETA 01:45[K  |===========================>                      | 27/49 -   4.43s/it - ETA 01:40[K  |============================>                     | 28/49 -   4.52s/it - ETA 01:36[K  |=============================>                    | 29/49 -   4.47s/it - ETA 01:31[K  |==============================>                   | 30/49 -   4.50s/it - ETA 01:26[K  |===============================>                  | 31/49 -   4.60s/it - ETA 01:22[K  |================================>                 | 32/49 -   4.51s/it - ETA 01:17[K  |=================================>                | 33/49 -   4.70s/it - ETA 01:13[K  |==================================>               | 34/49 -   4.71s/it - ETA 01:08[K  |===================================>              | 35/49 -   4.70s/it - ETA 01:04[K  |====================================>             | 36/49 -   4.55s/it - ETA 00:59[K  |=====================================>            | 37/49 -   4.52s/it - ETA 00:55[K  |======================================>           | 38/49 -   4.63s/it - ETA 00:50[K  |=======================================>          | 39/49 -   4.62s/it - ETA 00:45[K  |========================================>         | 40/49 -   4.51s/it - ETA 00:41[K  |=========================================>        | 41/49 -   4.36s/it - ETA 00:36[K  |==========================================>       | 42/49 -   4.48s/it - ETA 00:32[K  |===========================================>      | 43/49 -   4.48s/it - ETA 00:27[K  |============================================>     | 44/49 -   4.61s/it - ETA 00:22[K  |=============================================>    | 45/49 -   4.49s/it - ETA 00:18[K  |==============================================>   | 46/49 -   4.47s/it - ETA 00:13[K  |===============================================>  | 47/49 -   4.70s/it - ETA 00:09[K  |================================================> | 48/49 -   4.67s/it - ETA 00:04[K  |==================================================| 49/49 -   4.66s/it[K
+[V] free compute buffer: 244.13 MB(RAM) on CPU --- compute_workspace.cpp:420
+[I] vae_encode completed in 224.42 s --- executor.cpp:22
+[V] parse '<|im_start|>user\nTurn this toy into a high-end 3D animated feature film character of the same rabbit: round chubby shapes, dense soft fur with fine visible hair detail, long soft ears, small shiny nose, large expressive friendly eyes, gentle closed-mouth smile. Everything round and soft, no hard edges, no flat facets. Keep the same colors and the same accessories. Full body, three-quarter front view, centered, plain white background, soft studio light, extremely detailed render.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n' to [['<|im_start|>user\n', 1], ['Turn this toy into a high-end 3D animated feature film character of the same rabbit: round chubby shapes, dense soft fur with fine visible hair detail, long soft ears, small shiny nose, large expressive friendly eyes, gentle closed-mouth smile. Everything round and soft, no hard edges, no flat facets. Keep the same colors and the same accessories. Full body, three-quarter front view, centered, plain white background, soft studio light, extremely detailed render.', 1], ['<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n', 1], ] --- llm_conditioner.cpp:344
+[V] split prompt "<|im_start|>user\n" to 3 tokens ["<|im_start|>", "user", "Ċ", ] --- bpe_tokenizer.cpp:245
+[V] split prompt "Turn this toy into a high-end 3D animated feature film character of the same rabbit: round chubby shapes, dense soft fur with fine visible hair detail, long soft ears, small shiny nose, large expressive friendly eyes, gentle closed-mouth smile. Everything round and soft, no hard edges, no flat facets. Keep the same colors and the same accessories. Full body, three-quarter front view, centered, plain white background, soft studio light, extremely detailed render." to 94 tokens ["Turn", "Ġthis", "Ġtoy", "Ġinto", "Ġa", "Ġhigh", "-end", "Ġ", "3", "D", "Ġanimated", "Ġfeature", "Ġfilm", "Ġcharacter", "Ġof", "Ġthe", "Ġsame", "Ġrabbit", ":", "Ġround", "Ġchubby", "Ġshapes", ",", "Ġdense", "Ġsoft", "Ġfur", "Ġwith", "Ġfine", "Ġvisible", "Ġhair", "Ġdetail", ",", "Ġlong", "Ġsoft", "Ġears", ",", "Ġsmall", "Ġshiny", "Ġnose", ",", "Ġlarge", "Ġexpressive", "Ġfriendly", "Ġeyes", ",", "Ġgentle", "Ġclosed", "-mouth", "Ġsmile", ".", "ĠEverything", "Ġround", "Ġand", "Ġsoft", ",", "Ġno", "Ġhard", "Ġedges", ",", "Ġno", "Ġflat", "Ġfacets", ".", "ĠKeep", "Ġthe", "Ġsame", "Ġcolors", "Ġand", "Ġthe", "Ġsame", "Ġaccessories", ".", "ĠFull", "Ġbody", ",", "Ġthree", "-quarter", "Ġfront", "Ġview", ",", "Ġcentered", ",", "Ġplain", "Ġwhite", "Ġbackground", ",", "Ġsoft", "Ġstudio", "Ġlight", ",", "Ġextremely", "Ġdetailed", "Ġrender", ".", ] --- bpe_tokenizer.cpp:245
+[V] split prompt "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n" to 9 tokens ["<|im_end|>", "Ċ", "<|im_start|>", "assistant", "Ċ", "<think>", "ĊĊ", "</think>", "ĊĊ", ] --- bpe_tokenizer.cpp:245
+[V] qwen3 build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:716
+[V] model prefetch: phase 2 summary: queued 4076.43 MiB, completed 4076.43 MiB, incomplete 0.00 MiB --- prefetcher.cpp:244
+[V] model prefetch: queued 4101.40 MiB in 9 batches for phase 3 (4814.42 MiB budget) --- prefetcher.cpp:219
+[V] qwen3 compute buffer size: 59.00 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] conditioning cache stored (1/4) --- conditioning_cache.h:133
+[V] free compute buffer: 59.00 MB(RAM) on CPU --- compute_workspace.cpp:420
+[I] encode_prompt completed in 28.96 s --- executor.cpp:22
+[I] running in Flux FLOW mode --- denoising_parameterization.cpp:72
+[I] get_sigmas with Flux2 scheduler --- denoiser.hpp:1195
+[V] Flux2 scheduler: image_seq_len=4096, steps=4, mu=2.291 --- denoiser.hpp:892
+[I] sampling started: method=euler, steps=4 --- sampling.cpp:59
+[V] flux build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:716
+[V] model prefetch: phase 3 summary: queued 4101.40 MiB, completed 4101.40 MiB, incomplete 0.00 MiB --- prefetcher.cpp:244
+[V] model prefetch: queued 94.72 MiB in 1 batch for phase 4 (4793.25 MiB budget) --- prefetcher.cpp:219
+[V] flux compute buffer size: 1728.50 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+  |============>                                     | 1/4 - 721.70s/it - ETA 36:05[K
