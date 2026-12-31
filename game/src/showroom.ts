@@ -557,18 +557,27 @@ export class Showroom {
     this.fleet.forget();
   }
 
-  free(): void {
-    if (this.freed) return;
-    this.freed = true;
-    this.undo();
+  /** A race begins: the set and its light go (the cars and the programs stay); build() brings them back. */
+  rest(): void {
     const { gl } = this;
     for (const t of Object.values(this.tex)) gl.deleteTexture(t);
     for (const s of [...Object.values(this.shapes ?? {}).map((q) => ({ vao: q.vao, bufs: [q.buf] })), ...this.pieces.map((q) => ({ vao: q.vao, bufs: [...q.bufs, q.few] }))]) {
       gl.deleteVertexArray(s.vao);
       s.bufs.forEach((b) => gl.deleteBuffer(b));
     }
-    for (const x of Object.values(this.progs)) gl.deleteProgram(x.p);
+    for (const k of Object.keys(this.tex)) delete this.tex[k];
     this.dropSeen();
+    this.shapes = null;
+    this.pieces = [];
+    GARAGE.around = null;
+  }
+
+  free(): void {
+    if (this.freed) return;
+    this.rest();
+    this.freed = true;
+    this.undo();
+    for (const x of Object.values(this.progs)) this.gl.deleteProgram(x.p);
     this.fleet.free();
     this.forget();
     Showroom.files = null;

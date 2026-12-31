@@ -1,3 +1,4 @@
-eggs | mkdir -p /home/claude/review/v5; cd tools/view; for n in 1 2 3 5; do DIST5=/tmp/distM timeout 900 python3 three5.py F$n style=family n=$n parts=play,win; done; cp /home/claude/review/v5/*.jpg $OUT/ 2>/dev/null; ls $OUT | head -40
+mem-best | python3 tools/view/mem.py dist=/tmp/distM rounds=4 places=home,egg,home,race:mill,home,isle,home,duel,home,wait:15
+mem-weak | python3 tools/view/mem.py dist=/tmp/distM lite=1 gb=2 w=360 h=740 dpr=2 rounds=4 places=home,egg,home,race:mill,home,isle,home,duel,home,wait:5
+mem-owners | python3 tools/view/mem.py dist=/tmp/distM big=24 places=egg,race:reef,isle,duel
 unit | (cd game && npm test 2>&1 | tail -70)
-play | for t in e2e_play e2e_toys e2e_modes; do echo "== $t"; timeout 1500 python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done

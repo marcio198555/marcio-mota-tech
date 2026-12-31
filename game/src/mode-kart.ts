@@ -26,7 +26,7 @@ import { KartSound, roadKind } from './kart-sound';
 import { KartOnline } from './mode-kart-online';
 import { small } from './age';
 import { ONLINE } from './online';
-import { entered, left } from './kept';
+import { entered, left, roomy } from './kept';
 import { lite } from './lite';
 import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
@@ -258,7 +258,7 @@ export class KartMode {
   private renew(): void {
     const { room } = this;
     if (!room) return;
-    room.build();
+    if (this.view !== 'load' && this.view !== 'race' && this.view !== 'end') room.build();
     void Promise.all(GARAGE.map((k) => (k === GARAGE[this.at] || this.race?.karts.some((q) => q.car === k) ? room.fleet.load(k) : null)));
     if (this.land && !this.land.freed) {
       this.land.build();
@@ -301,9 +301,7 @@ export class KartMode {
     // the memory of the circuit goes a little later: who comes right back finds it there
     if (this.land || this.room) left('kart', () => {
       if (this.page) return;
-      this.land?.free();
-      this.land = null;
-      this.landId = '';
+      this.dropLand();
       this.room?.fleet.free();
       this.room?.free();
       this.room = null;
@@ -338,6 +336,13 @@ export class KartMode {
     return (this.page?.querySelector(q) as HTMLElement | null) ?? null;
   }
 
+  /** The circuit leaves the graphics chip. */
+  private dropLand(): void {
+    this.land?.free();
+    this.land = null;
+    this.landId = '';
+  }
+
   private veil(on: boolean): void {
     const v = this.$('.kt-veil');
     if (!v) return;
@@ -358,6 +363,8 @@ export class KartMode {
     if (!show || !room || !this.page) return;
     this.view = 'garage';
     this.page.dataset.view = 'garage';
+    if (!room.ready) room.build(); // (it made room for the race)
+    if (roomy() < 2) this.dropLand();
     show.stage.land3 = room;
     show.stage.setLook(GARAGE_LOOK);
     show.stage.alpha = 1;
@@ -691,6 +698,7 @@ ${
       this.standUp();
       this.cast?.free();
       this.cast = null;
+      room.rest();
       const { gl } = show.stage;
       if (!this.land || this.land.freed || this.land.gl !== gl || this.landId !== plan.course) {
         this.land?.free();
