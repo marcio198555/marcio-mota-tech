@@ -100,11 +100,13 @@ void main() {
     highp vec3 n = cross(dFdx(vP), dFdy(vP));
     float st = smoothstep(0.90, 0.66, abs(n.y) / max(length(n), 1e-6)) * uStrata;
     if (st > 0.0) {
-      highp float y = vP.y + 0.30 * sin(vP.x * 0.19 + vP.z * 0.13) + (b.b - 0.5) * 0.45, t = y / 1.06, id = floor(t), f = t - id;
-      vec3 q = mix(layer(id), layer(id + 1.0), smoothstep(0.84, 1.0, f));
-      float fine = texture(uDetail, vec2((vP.x + vP.z) * 0.06, y * 0.42)).g - 0.5;
-      q *= 1.0 + 0.55 * fine;
-      q *= 1.0 - 0.34 * smoothstep(0.10, 0.0, abs(f - 0.03)) * smoothstep(120.0, 20.0, d);
+      highp float y = vP.y + 0.30 * sin(vP.x * 0.19 + vP.z * 0.13) + (b.b - 0.5) * 0.7;
+      y += 0.62 * sin(y * 0.83) + 0.16 * sin(y * 2.3 + 1.0); // layers of different thickness
+      highp float t = y / 1.32, id = floor(t), f = t - id;
+      float hard = fract(sin(id * 91.7) * 43758.5453), fine = texture(uDetail, vec2((vP.x + vP.z) * 0.06, y * 0.42)).g - 0.5, run = texture(uDetail, vec2((vP.x - vP.z) * 0.21 + 0.1 * fine, y * 0.021)).b - 0.5;
+      vec3 q = mix(layer(id), layer(id + 1.0), smoothstep(0.62, 1.0, f + 0.35 * fine));
+      q *= (1.0 + 0.60 * fine) * (1.0 + 0.55 * run);                 // bands, and what rain has washed out from top to bottom
+      q *= 1.0 - (0.04 + 0.40 * hard * hard) * smoothstep(0.05 + 0.16 * hard, 0.0, abs(f - 0.05)) * clamp(0.7 + 1.6 * run, 0.0, 1.0) * smoothstep(110.0, 18.0, d);
       c *= mix(vec3(1.0), q, st);
     }
   }

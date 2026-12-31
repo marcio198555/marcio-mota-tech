@@ -138,6 +138,8 @@ export class KartShow {
   private cback = 3.4;
   private cfocal = 0.7;
   private first = true;
+  /** How much higher it is, to look over a ramp. */
+  private over = 0;
   private alpha = 1;
 
   constructor(
@@ -996,11 +998,19 @@ export class KartShow {
     this.cback += ((tall ? 3.35 : 3.05) + 0.35 * speed + 0.55 * fast - this.cback) * g;
     const wide = tall ? 0.70 : 0.98;
     this.cfocal += (wide * (1 - (still ? 0 : 0.05 * speed + 0.115 * fast)) - this.cfocal) * g;
-    this.first = false;
     // in the air the camera stays lower than the kart
     const air = me.h * 0.35;
     const foot = add(this.cp, N, -air);
-    const eye = add(add(foot, T, -this.cback), N, (tall ? 1.62 : 1.34) + 0.06 * fast);
+    // a ramp between the camera and the kart would hide it: the camera looks over it
+    let over = 0;
+    const high = (tall ? 1.62 : 1.34) + 0.06 * fast + me.h * 0.65;
+    for (const d of [0.7, 1.6, 2.6, this.cback]) {
+      const r = road.ramp(road.wrap(me.s - d * flip), me.u)[0];
+      if (r > me.h + 0.05) over = Math.max(over, me.h + 0.25 + ((r - me.h - 0.05) * this.cback) / d - high);
+    }
+    this.over += (clamp(over, 0, 1.5) - this.over) * (this.first ? 1 : 1 - Math.exp(-dt * 9));
+    const eye = add(add(foot, T, -this.cback), N, (tall ? 1.62 : 1.34) + 0.06 * fast + this.over);
+    this.first = false;
     // it looks along the road: a little into the bend that comes
     const ahead: V3 = [0, 0, 0];
     road.place(me.s + 7.5 * flip, me.u * 0.45, 0, ahead);
