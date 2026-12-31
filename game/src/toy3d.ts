@@ -1582,39 +1582,52 @@ export type Moves = Record<string, number[] | undefined>;
 
 const RAD = Math.PI / 180;
 
-/** Matrices of the bones, like pose() in toykit.py. */
+const BONE = new Float64Array(12);
+const PLAIN = Float64Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
+
+/** Matrices of the bones, like pose() in toykit.py. (Runs for every toy in every picture: it makes nothing that has to be cleared away.) */
 export function setBones(d: ToyData, moves: Moves, out: Float32Array): void {
   const { bones, pivots, up } = d.info;
+  const m = BONE;
   for (let i = 0; i < bones.length; i++) {
-    let q = moves[bones[i]];
-    if (d.info.hd && (bones[i] === 'eyeL' || bones[i] === 'eyeR' || bones[i] === 'mouth')) q = undefined; // 5.0: they look about and blink in the shader (toy-skin.ts)
+    const name = bones[i];
+    let q = moves[name];
+    if (d.info.hd && (name === 'eyeL' || name === 'eyeR' || name === 'mouth')) q = undefined; // 5.0: they look about and blink in the shader (toy-skin.ts)
     const o = i * 12;
-    const p = pivots[i];
-    let m: number[];
-    if (!q) m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+    if (!q) m.set(PLAIN);
     else {
-      const [ca, sa, cb, sb, cc, sc] = [Math.cos(q[0] * RAD), Math.sin(q[0] * RAD), Math.cos(q[1] * RAD), Math.sin(q[1] * RAD), Math.cos(q[2] * RAD), Math.sin(q[2] * RAD)];
+      const p = pivots[i];
+      const ca = Math.cos(q[0] * RAD);
+      const sa = Math.sin(q[0] * RAD);
+      const cb = Math.cos(q[1] * RAD);
+      const sb = Math.sin(q[1] * RAD);
+      const cc = Math.cos(q[2] * RAD);
+      const sc = Math.sin(q[2] * RAD);
       const sx = q[3] ?? 1;
       const sy = q[4] ?? 1;
       const sz = q[5] ?? 1;
       // Rz * Ry * Rx * size
-      const a = [
-        cc * cb * sx, (cc * sb * sa - sc * ca) * sy, (cc * sb * ca + sc * sa) * sz,
-        sc * cb * sx, (sc * sb * sa + cc * ca) * sy, (sc * sb * ca - cc * sa) * sz,
-        -sb * sx, cb * sa * sy, cb * ca * sz,
-      ];
-      const t = [0, 1, 2].map((r) => p[r] + (q[6 + r] ?? 0) - (a[3 * r] * p[0] + a[3 * r + 1] * p[1] + a[3 * r + 2] * p[2]));
-      m = [a[0], a[1], a[2], t[0], a[3], a[4], a[5], t[1], a[6], a[7], a[8], t[2]];
+      m[0] = cc * cb * sx;
+      m[1] = (cc * sb * sa - sc * ca) * sy;
+      m[2] = (cc * sb * ca + sc * sa) * sz;
+      m[4] = sc * cb * sx;
+      m[5] = (sc * sb * sa + cc * ca) * sy;
+      m[6] = (sc * sb * ca - cc * sa) * sz;
+      m[8] = -sb * sx;
+      m[9] = cb * sa * sy;
+      m[10] = cb * ca * sz;
+      for (let r = 0; r < 3; r++) m[4 * r + 3] = p[r] + (q[6 + r] ?? 0) - (m[4 * r] * p[0] + m[4 * r + 1] * p[1] + m[4 * r + 2] * p[2]);
     }
     const j = up[i];
     if (j >= 0 && j < i) {
-      const P = out.subarray(j * 12, j * 12 + 12);
-      const c = new Array(12);
-      for (let r = 0; r < 3; r++)
-        for (let k = 0; k < 4; k++) c[4 * r + k] = P[4 * r] * m[k] + P[4 * r + 1] * m[4 + k] + P[4 * r + 2] * m[8 + k] + (k === 3 ? P[4 * r + 3] : 0);
-      m = c;
-    }
-    out.set(m, o);
+      const P = j * 12;
+      for (let r = 0; r < 12; r += 4) {
+        const a = out[P + r];
+        const b = out[P + r + 1];
+        const c = out[P + r + 2];
+        for (let k = 0; k < 4; k++) out[o + r + k] = a * m[k] + b * m[4 + k] + c * m[8 + k] + (k === 3 ? out[P + r + 3] : 0);
+      }
+    } else for (let k = 0; k < 12; k++) out[o + k] = m[k];
   }
 }
 
