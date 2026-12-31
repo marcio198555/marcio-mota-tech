@@ -13,6 +13,7 @@ import { PALETTES } from './palettes';
 import { sign } from './signs';
 import { loadScene } from './toy-scene';
 import { fetchToyData, toyStage } from './toy-show';
+import { skinOf } from './egg-land';
 import { land3Of } from './land-of';
 import { PURE_TUNE } from './pure-tune';
 import { arrange, tuneOfPicture } from './tunes';
@@ -194,6 +195,7 @@ export class BoxScreen {
       data,
       scene,
       land3,
+      skin: land3 && this.riddle.land3 ? skinOf(this.riddle.land3) : 'clay',
       night: this.riddle.night ? 1 : 0,
       colors: this.riddle.pure ? this.riddle.stones ?? STONES : PALETTES[0].dark,
       round: this.riddle.round ?? 0,

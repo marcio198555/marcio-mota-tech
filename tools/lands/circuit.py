@@ -274,4 +274,5 @@ def locked(v, t, att, want, err):
 def webp(path, a, q): a = np.round(np.clip(a, 0, 1) * 255).astype('u1'); cv2.imwrite(path, a[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, q]); print(f'  {os.path.basename(path)}: {a.shape[1]} x {a.shape[0]}, {os.path.getsize(path) // 1024} KB', flush=True)
 if __name__ == '__main__':
     import importlib; A = [a for a in sys.argv[1:] if not a.startswith('--')]; o = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else OUT; A = [a for a in A if a != o]
-    for id in A: importlib.import_module('c_' + id).make().bake(o)
+    from eggs import clear
+    for id in A: clear(importlib.import_module('c_' + id).make()).bake(o)

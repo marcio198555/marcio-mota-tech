@@ -18,7 +18,8 @@ import type { ToyData } from './toy-data';
 import { Life } from './toy-moves';
 import { STRIP } from './toy-scene';
 import { BALL, eggOf } from './egg';
-import type { Land3D } from './land3d';
+import type { SkinName } from './box-skin';
+import type { EggScene } from './egg-land';
 import type { Scene } from './toy-scene';
 import { STUDIO, lin } from './toy3d';
 import type { Look } from './toy3d';
@@ -67,7 +68,9 @@ export interface BoxOptions {
   gem?: string;
   gemCut?: number;
   /** 4.0: the land in real 3D around the box (then no picture), and how much it is night there (0 to 1). */
-  land3?: Land3D | null;
+  land3?: EggScene | null;
+  /** 5.0: what its pieces are made of. */
+  skin?: SkinName;
   night?: number;
   /** An arrow leaves (its number in the order of leaving). `rush`: at the end, when all fly off. */
   onOff: (nth: number, piece: number, rush: boolean) => void;
@@ -190,7 +193,7 @@ export class BoxPlay {
     const { shape } = o;
     this.board = makeBox(shape, o.seed);
     this.cell = Math.min(2.75 / Math.max(shape.w, shape.d), 3.15 / shape.h);
-    this.box = new BoxGL(stage, this.board, this.cell, o.colors);
+    this.box = new BoxGL(stage, this.board, this.cell, o.colors, o.pure ? 'clay' : o.skin);
     this.box.round = o.round ?? 0;
     if (o.pure) {
       this.box.pure = true;
@@ -244,8 +247,9 @@ export class BoxPlay {
     const { stage, o } = this;
     stage.land3 = o.land3 ?? null;
     if (o.land3) {
-      stage.night = o.night ?? 0;
+      stage.night = o.land3.hour ?? o.night ?? 0;
       stage.setLook(o.land3.look(stage.night));
+      this.box.dim = o.land3.dim ?? [0, 0, 0];
       // flowers and grass make room where the box stands
       const { w, d } = this.board.shape;
       o.land3.room = [0, 0, 0.74 * Math.max(w, d) * this.cell + 0.25, 0.9];
@@ -414,6 +418,7 @@ export class BoxPlay {
     if (!this.stage.ready()) return;
     this.heart(dt);
     const cam = this.camera();
+    if (this.o.land3?.far) cam.far = this.o.land3.far;
     if (this.o.land3) {
       // 5.0: the egg is sharp, the land around it soft, as in a photograph from near
       const level = filmLevel();
@@ -421,7 +426,7 @@ export class BoxPlay {
       if (level) {
         const q = this.stage.glass();
         q.level = level;
-        Object.assign(q.focus, { at: Math.hypot(cam.eye[0] - cam.look[0], cam.eye[1] - cam.look[1], cam.eye[2] - cam.look[2]), zone: 1.9, blur: 1.15, wide: 12, glow: [0.2, 0.8] });
+        Object.assign(q.focus, { at: Math.hypot(cam.eye[0] - cam.look[0], cam.eye[1] - cam.look[1], cam.eye[2] - cam.look[2]), zone: 1.9, blur: 1.15, wide: 12, glow: this.o.land3.far ? [0.26, 0.6] : [0.2, 0.8] });
       }
     }
     this.stage.draw(cam, this.o.pure ? [] : [this.toy], this.clock);

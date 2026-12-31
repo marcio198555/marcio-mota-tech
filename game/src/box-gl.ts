@@ -5,6 +5,8 @@ import type { BoxBoard } from './box';
 import { EGG, GLSL_EGG } from './egg';
 import { THICK, boxClay, sideOf } from './box-shape';
 import type { Heap, P3 } from './box-shape';
+import { SKINS, skinHelp, skinMain } from './box-skin';
+import type { SkinName } from './box-skin';
 import { GLSL_BOX, GLSL_ROOM, GLSL_SHINE, lin } from './toy3d';
 import type { Guest, ToyStage, Uniforms, V3 } from './toy3d';
 
@@ -12,7 +14,7 @@ import type { Guest, ToyStage, Uniforms, V3 } from './toy3d';
 const FINE = 4;
 const LEVELS = 6;
 
-const VERT = `#version 300 es
+const vert = (skin: number): string => `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos;      // in cells, from the middle of the box
 layout(location=1) in vec3 aNrm;
@@ -26,6 +28,7 @@ ${GLSL_EGG}
 out vec3 vP;
 out vec3 vN;
 out vec3 vRest;
+${skin ? 'out vec3 vEgg;' : ''}
 out vec3 vQ;              // its place in the box as it was before it became an egg: for the light through the holes
 out float vDeep;
 flat out vec2 vNext;      // the cell on the other side of the gap
@@ -39,13 +42,14 @@ void main() {
   vP = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s) + uBoxAt.xyz;
   vN = vec3(n.x * c + n.z * s, n.y, n.z * c - n.x * s);
   vRest = aPos;
+  ${skin ? 'vEgg = q.xyz;' : ''}
   vDeep = aGap.x;
   vNext = aGap.yz;
   gl_Position = uView * vec4(vP, 1.0);
   gl_Position.xy += uShift * gl_Position.w;
 }`;
 
-const FRAG = `#version 300 es
+const frag = (skin: number): string => `#version 300 es
 precision highp float;
 precision highp int;
 precision mediump sampler3D;
@@ -65,6 +69,7 @@ uniform sampler3D uDents;
 ${GLSL_ROOM}
 ${GLSL_SHINE}
 ${GLSL_BOX}
+${skinHelp(skin)}
 out vec4 o;
 // The cool light in the shade makes yellow clay olive: here it is nearly white.
 vec3 plain(vec3 c) { return mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.4); }
@@ -74,26 +79,29 @@ void main() {
   float in1 = inBox(q) * (1.0 - uNow.z), room1 = roomIn(q, n, in1);
   vec3 g = (texture(uDents, vRest * 0.86).xyz - 0.5) * 0.8 + (texture(uDents, vRest * 0.21 + 0.37).xyz - 0.5);
   n = normalize(n - (g - n * dot(g, n)) * uNow.w);
+  vec3 alb = uColor, own = vec3(0.0);
+  vec4 M = uClayM;
+  float metal = uStuff.x;
+${skinMain(skin)}
   float nv = clamp(dot(n, v), 0.02, 1.0);
   // dark in the gap to a neighbour that is still there
   float shut = 1.0 - textureLod(uHoles, vNext, 0.0).r;
   float gap = 1.0 - vDeep * shut * (1.0 - uNow.z) * uGap;
-  vec3 alb = uColor;
   if (uStuff.y > 0.0) {
     // veins of marble: thin darker lines that wander through the stone, and soft clouds
     vec3 w = vRest * 0.16 + (texture(uDents, vRest * 0.05 + 0.11).xyz - 0.5) * 0.5;
     float line = abs(texture(uDents, w).x - 0.5), cloud = texture(uDents, vRest * 0.07 + 0.6).y;
     alb *= mix(1.0, mix(0.58, 1.0, smoothstep(0.0, 0.05, line)) * (0.86 + 0.28 * cloud), uStuff.y);
   }
-  float f0 = mix(uClayM.y, 0.9, uStuff.x);
-  float a1 = uClayM.x * uClayM.x, a2 = uClayM.z * uClayM.z;
-  vec2 k1 = mirror(uClayM.x, nv), k2 = mirror(uClayM.z, nv);
+  float f0 = mix(M.y, 0.9, metal);
+  float a1 = M.x * M.x, a2 = M.z * M.z;
+  vec2 k1 = mirror(M.x, nv), k2 = mirror(M.z, nv);
   vec3 r = 2.0 * nv * n - v, across = normalize(cross(v, n) + 1e-5);
   float gv = 2.0 / (nv + sqrt(a1 * a1 + (1.0 - a1 * a1) * nv * nv));
   float full = f0 * k1.x + k1.y;
   seeRoom(r);
   float occ = room1 * gap;
-  vec3 s1 = room(r.y, uClayM.x) * occ * full, s2 = room(r.y, uClayM.z) * occ;
+  vec3 s1 = room(r.y, M.x) * occ * full, s2 = room(r.y, M.z) * occ;
   // the room: sky above, the bright floor below
   vec3 low = uFloor * (skyOn(vec3(0.0, 1.0, 0.0)) + lampOn(0, vec3(vP.x, -1.0, vP.z), vec3(0.0, 1.0, 0.0))) / PI;
   float up = 0.5 + 0.5 * n.y, far = 1.0 / (1.0 + 0.55 * (vP.y + 1.0) * (vP.y + 1.0));
@@ -111,10 +119,11 @@ void main() {
     s2 += uLampL[i] * (window(i, r, across, nv, 2.0 * a2) * open);
   }
   E /= PI;
-  float coat = (0.04 * k2.x + k2.y) * uClayM.w;
+  float coat = (0.04 * k2.x + k2.y) * M.w;
   s1 += full * alb * E * (0.6 * (1.0 - occ));
-  vec3 c = alb * E * (1.0 - full) * (1.0 - uStuff.x) + s1 * mix(vec3(1.0), alb, uStuff.x);
+  vec3 c = alb * E * (1.0 - full) * (1.0 - metal) + s1 * mix(vec3(1.0), alb, metal);
   c = c * (1.0 - coat) + coat * s2;
+  c += own * (0.35 + 0.65 * occ);
   float rim = pow(1.0 - nv, 2.0);
   // (second round) « no »: the piece itself turns red, whatever its colour (red light alone made a yellow one a soft orange)
   c = mix(c, vec3(0.86, 0.09, 0.11) * (0.55 + 0.6 * dot(c, vec3(0.3, 0.5, 0.2)) + 0.5 * rim), clamp(uNow.y * 0.45, 0.0, 0.82));
@@ -179,6 +188,7 @@ uniform vec4 uBoxTurn;
 uniform vec4 uFoot;       // half width, half depth, height of the box, how high it is in the air
 uniform float uThere;     // 1 = the box is there, 0 = it is gone
 uniform float uRound;     // 1 = it is an egg: its foot is round
+uniform vec3 uDim;        // 5.0: how dark it may get: by day the open sky lights every shadow
 ${GLSL_ROOM}
 out vec4 o;
 float side(vec2 p) {
@@ -208,6 +218,7 @@ void main() {
   vec3 lit = vSky * sky + vL0 * (1.0 - shut(0, 0.24) * solid) + vL1 * (1.0 - shut(1, 0.27) * solid) + vL2 * (1.0 - shut(2, 0.2) * solid);
   lit *= mix(1.0, 0.35, solid * solid * smoothstep(0.03, -0.3, d) / (1.0 + 2.5 * air)); // (not while it is high in the air)
   vec3 k = min(show(uFloor * lit * (1.0 - 0.45 * touch) / PI) / max(vShown, 0.004), 1.0);
+  k = uDim + (1.0 - uDim) * k;
   // fades out before the patch ends
   vec2 e = abs(at.xz - uBoxAt.xz) / 5.2;
   o = vec4(mix(k, vec3(1.0), smoothstep(0.7, 0.98, max(e.x, e.y))), 1.0);
@@ -385,6 +396,10 @@ export class BoxGL implements Guest {
   round = 0;
   /** 4.0: its shape when it is round: an egg, or a ball (egg.ts). */
   form: readonly [number, number] = EGG;
+  /** 5.0: the darkest its shadow gets. */
+  dim: V3 = [0, 0, 0];
+  /** 5.0: what its pieces are made of (box-skin.ts). */
+  private readonly skin: (typeof SKINS)[SkinName];
   /** 4.0: plain and noble, for the players who love the puzzle itself: polished stone, arrows of gold, a crystal inside. */
   pure = false;
   /** 4.0: the crystal inside: how strongly it shines (0: none), how high it floats, how far it has turned. */
@@ -432,7 +447,9 @@ export class BoxGL implements Guest {
     private readonly board: BoxBoard,
     readonly cell: number,
     colors: readonly string[],
+    skin: SkinName = 'clay',
   ) {
+    this.skin = SKINS[skin];
     const { w, h, d } = board.shape;
     const c = boxClay(board);
     this.mid = c.mid;
@@ -454,8 +471,8 @@ export class BoxGL implements Guest {
   build(): void {
     const gl = this.stage.gl;
     this.stage.boxed();
-    this.clay = this.stage.add3d(VERT, FRAG);
-    this.tint = this.stage.add3d(VERT, TINT_FRAG);
+    this.clay = this.stage.add3d(vert(this.skin.n), frag(this.skin.n));
+    this.tint = this.stage.add3d(vert(0), TINT_FRAG);
     this.ground = this.stage.add3d(FLOOR_VERT, FLOOR_FRAG);
     this.gem = this.stage.add3d(GEM_VERT, GEM_FRAG);
     this.shine = this.stage.add3d(GLOW_VERT, GLOW_FRAG);
@@ -686,15 +703,17 @@ export class BoxGL implements Guest {
     // stones are a little darker (0.86 → 0.93): the gold arrows are what shines on a sculpture, and each stone reads as
     // one piece (a reviewer: « reflective pieces compete with the directions »)
     if (pure) gl.uniform4f(u.uClayM, 0.36, 0.045, 0.16, 0.25);
-    else gl.uniform4f(u.uClayM, 0.5, 0.0336, 0.3, 0.1);
+    else gl.uniform4fv(u.uClayM, this.skin.clay);
+    gl.uniform1f(u.uSkin ?? null, 1);
     gl.uniform1f(u.uGap ?? null, pure ? 0.93 : 0.86);
     gl.uniform2f(u.uStuff ?? null, 0, pure ? 1 : 0);
     each(this.slabs, (i, q) => {
       gl.uniform4fv(u.uPart, q.m);
       gl.uniform3fv(u.uColor, this.colors[i]);
-      gl.uniform4f(u.uNow, q.white, q.red, q.air, pure ? 0.008 : 0.05);
+      gl.uniform4f(u.uNow, q.white, q.red, q.air, pure ? 0.008 : this.skin.n ? 0.012 : 0.05);
     });
     // the arrows: cream clay; or gold
+    gl.uniform1f(u.uSkin ?? null, 0);
     if (pure) gl.uniform4f(u.uClayM, 0.3, 0.04, 0.2, 0);
     else gl.uniform4f(u.uClayM, 0.4, 0.04, 0.22, 0.2);
     // 4.0.1: (was 1) not a pure mirror any more: a third of the gold is its own colour, so that an arrow stays bright
@@ -825,6 +844,7 @@ export class BoxGL implements Guest {
     gl.uniform4f(u.uFoot, (w / 2) * this.cell * fat, (d / 2) * this.cell * fat, h * this.cell, this.lift);
     gl.uniform1f(u.uRound ?? null, this.round);
     gl.uniform1f(u.uThere, this.there);
+    gl.uniform3fv(u.uDim ?? null, this.dim);
     gl.uniform1f(u.uFloorY, this.floorY);
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 864);

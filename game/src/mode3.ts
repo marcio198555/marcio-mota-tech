@@ -32,6 +32,9 @@ export interface Mode3Host {
   trial?(): boolean;
 }
 
+/** 5.0: the land of a level (tests: ?debug&eggland=snow:1). */
+const eggLandOf = (_n: number): string => /[?&]debug/.test(location.search) ? (/[?&]eggland=([a-z]+:?\d?)/.exec(location.search)?.[1] ?? 'meadow') : 'meadow';
+
 export class Mode3 {
   private page: BoxScreen | null = null;
   private busy = false;
@@ -62,7 +65,7 @@ export class Mode3 {
       seed: l.seed,
       land: land.picture,
       night: style === 'pure' ? true : land.night,
-      land3: style === 'family' ? 'meadow' : undefined,
+      land3: style === 'family' ? eggLandOf(l.n) : undefined,
       round: 1,
       pure: style === 'pure',
       stones: STONES[l.stones],

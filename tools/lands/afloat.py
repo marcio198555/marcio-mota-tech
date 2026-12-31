@@ -9,7 +9,7 @@ def feet(v, h=.10):
 if __name__ == '__main__':
     MOST = float(os.environ.get('MOST', '.12'))
     for id in sys.argv[1:]:
-        C = importlib.import_module('c_' + id).make(); cache = {}; rows = []
+        C = __import__('eggs').clear(importlib.import_module('c_' + id).make()); cache = {}; rows = []
         if C.void: print(id, 'in space'); continue
         for r, p, w, R in C.solids:
             if key(r) not in cache: cache[key(r)] = plain(r) if isinstance(r, Car) else r if isinstance(r, dict) else r.mesh(h=.06)

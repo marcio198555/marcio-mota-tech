@@ -5,7 +5,7 @@ import type { Sfx } from './audio';
 import { throatOf } from './clayvoice';
 import { t } from './i18n';
 import { land3Of } from './land-of';
-import type { Land3D } from './land3d';
+import type { EggScene } from './egg-land';
 import { calm } from './motion';
 import { mouth } from './musicbox';
 import { STRIP, loadScene } from './toy-scene';
@@ -24,7 +24,7 @@ export class BoxHome {
   readonly root: HTMLElement;
   show: ToyShow | null = null;
   private gone = false;
-  private far: Land3D | null = null;
+  private far: EggScene | null = null;
   private t = 0;
   private next = 4;
 
