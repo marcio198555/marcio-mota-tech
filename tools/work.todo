@@ -1,3 +1,4 @@
-# name | command      (see .github/workflows/fletch-work.yml)
-eggs1 | cd tools/view && python3 lands5.py $OUT/eggs-a.jpg places=meadow:0,beach:0,mill:0,snow:0,sweet:0,canyon:0,city:0,jungle:0,space:0 theme=light cols=9 w=360 h=740 dsf=1
-eggs2 | cd tools/view && python3 lands5.py $OUT/eggs-b.jpg places=meadow:1,beach:1,mill:1,snow:1,sweet:1,canyon:1,city:1,jungle:1,space:1 theme=light cols=9 w=360 h=740 dsf=1
+phone-new | bash tools/view/phone.sh
+phone-old | bash tools/view/phone.sh 78bdf95f027033cfdc6c8854b8acb5b075633299
+backup | bash tools/view/backup.sh
+start | cd tools/view && python3 start.py n=5
