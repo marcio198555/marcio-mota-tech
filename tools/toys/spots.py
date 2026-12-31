@@ -20,7 +20,7 @@ for key in sys.argv[1:]:
     size = lambda p, px: float(px / 1024 / (c[3] * max(c[2], 1.6) / 2 / -((p - mid - e) @ back)))
     f = lambda p: tuple(round(float(x), 3) for x in p); eyes = []
     for x, y, w, h in A['eyes']: p = at(x, y); eyes.append((round(float(p[0]), 3), round(float(p[1]), 3), round(size(p, w) * 1.3, 3), round(size(p, h) * 1.25, 3)))
-    out = dict(mid=(round(float(np.mean([q[0] for q in eyes])), 3), round(float(mid[2]), 3)), eyes=eyes)
+    out = dict(mid=(round(float(np.mean([q[0] for q in eyes]) if eyes else mid[0]), 3), round(float(mid[2]), 3)), eyes=eyes)
     if 'neck' in A: p = at(*A['neck']); out['neck'] = (round(float(p[1]), 3), .06, round(float(mid[2]), 3))
     if 'mouth' in A:
         P = [at(*q) for q in A['mouth']]; a, b = P[0], P[-1]; md = P[len(P) // 2]; corner = (a[1] + b[1]) / 2; low = (P[1][1] + P[3][1]) / 2 if len(P) == 5 else None
