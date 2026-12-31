@@ -3589,10 +3589,10 @@ if (root) {
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
   if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');
   // 3.0: a page to check the clay toys (never in the app, nor on the web site)
-  if (!SITE && !DEBUG && new URLSearchParams(location.search).has('toys')) void toyDemo(document.getElementById('app') as HTMLElement);
+  if (!SITE && !DEBUG && new URLSearchParams(location.search).has('toys') && !new URLSearchParams(location.search).has('course')) void toyDemo(document.getElementById('app') as HTMLElement);
   if (!SITE && !DEBUG && new URLSearchParams(location.search).has('land')) void landDemo(document.getElementById('app') as HTMLElement); // 4.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('island')) void islandDemo(document.getElementById('app') as HTMLElement); // 5.0
-  else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('cars')) void carDemo(document.getElementById('app') as HTMLElement); // 5.0
+  else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('cars') && !new URLSearchParams(location.search).has('course')) void carDemo(document.getElementById('app') as HTMLElement); // 5.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('shot')) void shotDemo(document.getElementById('app') as HTMLElement); // 5.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('course')) void courseDemo(document.getElementById('app') as HTMLElement); // 5.0
   // Test hooks, only with ?debug in the address: automated tests drive the game,
