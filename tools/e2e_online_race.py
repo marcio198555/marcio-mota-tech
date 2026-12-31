@@ -133,11 +133,13 @@ def agree(n, phones, tag, most):
     seen = [n.where(i) for i in phones]
     if not all(seen):
         return
-    worst = 0
+    worst, who = 0, -1
     for seat in range(8):
         # brought to the same moment with the speed of each
         ways = [w['way'][seat] + w['v'][seat] * (seen[0]['t'] - w['t']) for w in seen]
-        worst = max(worst, max(ways) - min(ways))
+        if max(ways) - min(ways) > worst:
+            worst, who = max(ways) - min(ways), seat
+    print('     clocks', [round(w['t'], 2) for w in seen], 'seat', who, 'ways', [round(w['way'][who]) for w in seen], 'speeds', [round(w['v'][who], 1) for w in seen], flush=True)
     check(worst < most, f'{tag}: the screens differ by {worst:.1f} m at most (allowed {most})')
 
 

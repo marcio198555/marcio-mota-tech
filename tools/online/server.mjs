@@ -153,7 +153,8 @@ const server = http.createServer(async (req, res) => {
       l.write('put', { path: '/', data: valueAt(path) });
       listeners.add(l);
       const beat = setInterval(() => l.write('keep-alive', null), 30000);
-      req.on('close', () => {
+      // (the answer closes when the phone stops listening; the request has closed long before)
+      res.on('close', () => {
         listeners.delete(l);
         clearInterval(beat);
       });
