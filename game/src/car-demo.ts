@@ -1,6 +1,6 @@
 // 5.0: a page to look at the racing cars (index.html?cars=formula, never in the app or on the web site): ?yaw=-36&pitch=12&far=5&toy=fox&bare
 
-import { crew } from './car-crew';
+import { crew, fit, grips, measure } from './car-crew';
 import { carShown } from './cars3d';
 import { GARAGE_LOOK, Showroom, TABLE_Y } from './showroom';
 import { ToyShow, allowAnyChip, fetchToyData, filmLevel, toyStage } from './toy-show';
@@ -45,9 +45,18 @@ export async function carDemo(host: HTMLElement): Promise<void> {
     const data = await fetchToyData(q.get('toy') || 'fox');
     const seat = room.fleet.models.get(key)?.seat ?? [0.25, 0];
     const toy = data && show.add(data, { scale: 0.4, x: 0, z: seat[1] * size, y: TABLE_Y + seat[0] * size });
+    if (data) measure(data);
     if (toy) {
       toy.bare = true;
-      toy.life.drive = { steer: n('steer', 0.32) * 1.6, push: 0 };
+      const hands = [0, 0, 0, 0, 0, 0];
+      const m = room.fleet.models.get(key);
+      toy.life.drive = { steer: n('steer', 0.32) * 1.6, push: 0, hands };
+      car.helm = n('helm', car.steer * 1.55);
+      if (m) {
+        car.reach = fit(q.get('toy') || 'fox', m);
+        grips(m, car, hands);
+      }
+      if (q.has('look')) window.setInterval(() => toy.life.look(n('look', 0), n('looky', 0), 0.6), 500);
     }
   }
   show.camera = () => {
@@ -59,7 +68,7 @@ export async function carDemo(host: HTMLElement): Promise<void> {
     cam.h = show.height;
     room.tall = stage.canvas.height;
     stage.filmed = filmLevel() > 0 && !q.has('plain');
-    if (stage.filmed) Object.assign(stage.glass().focus, { at: cam.far, zone: 1.6, blur: 0.9, wide: 9, glow: [0.34, 0.6] });
+    if (stage.filmed) Object.assign(stage.glass().focus, { at: n('at', cam.far), zone: n('zone', 1.6), blur: n('blur', 0.9), wide: n('wide', 9), glow: [0.34, 0.6] });
   };
   show.play();
   Object.assign(window, { __cars: { room, cam, show, car } });

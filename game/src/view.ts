@@ -1923,7 +1923,7 @@ export class BoardView {
     }
     const hx = (a.cells[n - 1] % w) + 0.5;
     const hy = Math.floor(a.cells[n - 1] / w) + 0.5;
-    const back = a.vane ? 0.24 : 0; // a weathercock: its tail this far behind the middle of its cell
+    const back = a.vane ? 0.34 : 0; // a weathercock: its tail this far behind the middle of its cell
     const nodeX = (i: number) => (i < n && !a.vane ? (a.cells[i] % w) + 0.5 : hx + (i - (n - 1) - back) * dx);
     const nodeY = (i: number) => (i < n && !a.vane ? Math.floor(a.cells[i] / w) + 0.5 : hy + (i - (n - 1) - back) * dy);
 

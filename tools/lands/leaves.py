@@ -245,6 +245,8 @@ SHEETS = dict(
     snow=('firsnow', 'fir', 'clumpsnow', 'birch', 'bark_fir', 'bark_birch', 'grass0', 'grass2', 'bell', 'daisy', 'plain'),
     canyon=('birch', 'broad', 'clump', 'tufts', 'agave', 'palm', 'petals', 'bark_oak', 'bark_palm', 'bark_fir', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'butter', 'plain'),
     sweet=('fluff', 'petals', 'broad', 'clump', 'bark_birch', 'bark_oak', 'grass0', 'grass1', 'grass3', 'daisy', 'tulip', 'corn', 'clover', 'butter', 'poppy', 'plain'),
+    island=('broad', 'clump', 'fir', 'palm', 'petals', 'fern', 'vine', 'bark_oak', 'bark_palm', 'bark_fir', 'plain', 'grass0', 'grass1', 'grass2', 'grass3', 'daisy', 'poppy', 'bell', 'butter', 'clover', 'corn', 'tulip'),
+    meadow=('broad', 'clump', 'petals', 'birch', 'bark_oak', 'bark_birch', 'plain', 'grass0', 'grass1', 'grass2', 'grass3', 'daisy', 'poppy', 'bell', 'butter', 'clover', 'corn'),
     city=('broad', 'clump', 'palm', 'petals', 'bark_oak', 'bark_palm', 'grass0', 'grass1', 'spike', 'daisy', 'tulip', 'butter', 'plain'))
 WIDE, GAP = 2048, 8
 def pack(names, W, H):

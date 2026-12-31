@@ -382,7 +382,8 @@ export class ToyShow {
     const steps = this.pace.add(dt);
     if (!steps) return;
     for (let n = steps; n > 0; n--) {
-      if (this.onSlow && chip().sharp <= 1.65 && this.onSlow()) continue;
+      // the scene leaves something out itself: fewer flowers, fewer leaves, before everything gets coarse
+      if (chip().sharp <= 1.65 && (this.onSlow?.() || (!this.onSlow && this.stage.land3?.thinner?.()))) continue;
       if (less(chip())) slower(1);
       else if (this.onSlow && this.coarse > 0.76) this.coarse = Math.max(0.75, this.coarse * 0.86);
       else {

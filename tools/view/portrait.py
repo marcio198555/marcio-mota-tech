@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         c = b.new_context(viewport={'width': 510, 'height': 620}, device_scale_factor=float(K.get('dsf', 2.4)), has_touch=True); p = c.new_page(); p.on('pageerror', lambda e: E.append(str(e)[:300]))
         p.route('**/assets/worlds/t/*', lambda r: r.fulfill(body=ROOM, content_type='image/webp'))
         sv = dict(v=1, level=60, wins=59, born=30, pics={str(i): 3 for i in range(1, 61)}, duel=dict(toy=key), seen=dict(duel=True, isle=True, offer3d=True), settings=dict(style='family', view='2d', theme='light', clock=False))
-        p.add_init_script("localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(sv))); p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&ads=off'); p.wait_for_function('() => window.__g', timeout=60000); p.add_style_tag(content=CSS)
+        p.add_init_script("localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(sv))); p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&nolite&ads=off'); p.wait_for_function('() => window.__g', timeout=60000); p.add_style_tag(content=CSS)
         try: p.wait_for_function("() => __g.homeToy.show && document.querySelector('#a-hero.live')", timeout=90000)
         except Exception: print('!!', key, 'did not wake up', E[:2]); c.close(); continue
         who = p.evaluate("() => __g.homeToy.key"); p.wait_for_timeout(300)
