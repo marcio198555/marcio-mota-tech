@@ -21,7 +21,8 @@ WHERE = {
     'ui/isle.webp': (['fox', 'panda', 'lion', 'rabbit', 'teddy', 'penguin'], [], None, 'isle', 'isle', 0),
     'ui/isle-night.webp': (['fox', 'panda', 'lion', 'rabbit', 'teddy', 'penguin'], [], None, 'isle', 'night', 0),
     'pics/k/home.webp': (GRID, CARS[:8], 'beach', 'race', 'race', 1),
-    **{f'race/{c}.webp': (GRID, CARS[:8], c, 'load', 'load-' + c, 0) for c in LANDS},
+    **{f'race/{c}.webp': (['fox'], ['kart'], c, 'load', 'load-' + c, 2) for c in LANDS},
+    **{f'pics/k/c-{c}.webp': ([], [], c, 'load', 'small-' + c, 0) for c in LANDS},
     **{f'pics/k/car-{c}.webp': ([], [c], None, 'cars', 'car-' + c, 0) for c in CARS},
 }
 # the portraits pics/KEY.webp (900) and pics/t/KEY.webp (264) stand here: home, album, page and card of a picture, win, map (the pin), garage (the row of drivers), lists and seats of the
@@ -29,7 +30,6 @@ WHERE = {
 BY_HAND = {
     'android/app/src/main/res/drawable-nodpi/start_fox.webp': 'fox: python3 tools/toys/start_fox.py OUT fox=PORTRAIT.png arrow=ARROW.png, then … put OUT',
     'game/assets/worlds/*.webp': 'painted lands with their own clay animals (duck, dinosaur, robot …): the painters of the lands; then tools/land_light.py',
-    'game/assets/pics/k/c-*.webp': 'the circuits from the air, nobody on them: the builders of the lands',
     'store/': 'icon and pictures of the shop: a decision of the owner',
 }
 def when(*files):
@@ -59,7 +59,7 @@ def main():
     if K.get('build') != '0': subprocess.run('npm run build', shell=True, cwd=R / 'game', stdout=subprocess.DEVNULL, check=True)
     if faces: sh(T / 'portrait.py', OUT, *faces)
     parts = list(dict.fromkeys(WHERE[f][3] for f in files))
-    for p in parts: more = [f"course={','.join(WHERE[f][2] for f in files if WHERE[f][3] == p)}"] if p == 'load' else [f"cars={','.join(WHERE[f][1][0] for f in files if WHERE[f][3] == p)}"] if p == 'cars' else []; sh(T / 'menupics.py', OUT, 'parts=' + p, *more)
+    for p in parts: more = [f"course={','.join(dict.fromkeys(WHERE[f][2] for f in files if WHERE[f][3] == p))}"] if p == 'load' else [f"cars={','.join(WHERE[f][1][0] for f in files if WHERE[f][3] == p)}"] if p == 'cars' else []; sh(T / 'menupics.py', OUT, 'parts=' + p, *more)
     if K.get('put') != '0': put(OUT)
     else:                                                                           # (a job of the free machines: only the frames that are needed go home)
         need = {f'{WHERE[f][4]}-{WHERE[f][5]}.png' for f in files} | {f'{k}-{tallest(OUT, k)}.png' for k in faces}
