@@ -115,8 +115,9 @@ def modes():
     for n in ('free', 'gold', 'clean', 'tower'): g.shot(n, f"__g.openScreen('{n}')", 1000)
     g.shot('blitz-ready', "__g.showHome(); __g.openScreen('blitz')", 1300); g.shot('blitz', ms=4500)
     g.shot('blitz-end', "(() => { for (let i = 0; i < 9; i++) { const p = __g.play; if (p && p.board.remaining) __g.tap(p.board.bestHint()); } const r = __g.play && __g.play.rush; if (r) { r.left = 0.2; } })()", 5000)
-    g.shot('duel', CLOSE + "__g.showHome(); __g.openScreen('duel')", 1200); g.shot('duel-cup', "document.querySelector('.du-hub [data-do=cup]')?.click()", 1200); g.shot('duel-two', "__g.duel.open(); document.querySelector('.du-hub [data-do=two]')?.click()", 1200)
-    g.shot('duel-start', "__g.duel.against(0)", 3600); g.shot('online', "__g.duel.leaveArena && __g.duel.leaveArena(); __g.duel.close(); __g.openScreen('duel'); __g.duel.online && __g.duel.online()", 1800); g.end()
+    g.shot('duel', CLOSE + "__g.showHome(); __g.openScreen('duel')", 1200); g.shot('who', "document.querySelector('.du-hub .du-mine')?.click()", 900); g.ev("(document.querySelector('.du-box [data-do=no], .du-box .x, .du-box [data-do=shut]') || document.querySelector('.du-box')?.parentElement)?.click()"); g.wait(400); g.shot('duel-cup', "document.querySelector('.du-hub [data-do=cup]')?.click()", 1200); g.shot('duel-two', "__g.duel.open(); document.querySelector('.du-hub [data-do=two]')?.click()", 1200)
+    g.shot('duel-start', "__g.duel.against(0)", 3600); g.shot('age', "__g.duel.leaveArena && __g.duel.leaveArena(); __g.duel.close(); __g.openScreen('duel'); __g.duel.online && __g.duel.online()", 1800)
+    g.shot('online', "document.querySelector('.age-x')?.click(); __g.store.data.age = { g: 3, at: Date.now() }; __g.duel.online && __g.duel.online()", 1800); g.end()
 
 
 def isle():

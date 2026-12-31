@@ -3441,3 +3441,37 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 .sheet .mbtn {
   min-height: 48px;
 }
+
+/* a phone that has to save its strength (lite.ts): the same pictures and forms, fewer things that are drawn again and again */
+html[data-lite='1'] .screen.leave {
+  display: none;
+}
+html[data-lite='1'] .wstars .ws-rays,
+html[data-lite='1'] .wstars.on .ws-rays {
+  animation: z5-rays 0.3s ease forwards;
+}
+html[data-lite='1'] .h5-ic,
+html[data-lite='1'] .df-card .cs,
+html[data-lite='1'] .fan-pic,
+html[data-lite='1'] .lg-card > .cs,
+html[data-lite='1'] .du-pict img,
+html[data-lite='1'] .ws-hero img,
+html[data-lite='1'] .wstars .ws-row i {
+  filter: none;
+}
+
+/* the line under the name of the game: on a quiet pill, like the news of the season */
+.h5:not(.pure) .h5-brand > p {
+  align-self: center;
+  width: max-content;
+  max-width: calc(100% - 40px);
+  margin: 4px auto 0;
+  padding: 5px 16px 6px;
+  border-radius: 999px;
+  background: rgba(var(--v-tint), 0.42);
+}
+html[data-theme='light'] .h5:not(.pure) .h5-brand > p {
+  color: var(--v-text);
+  text-shadow: none;
+  background: rgba(255, 255, 255, 0.74);
+}
