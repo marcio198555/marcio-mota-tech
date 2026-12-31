@@ -1,0 +1,30 @@
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+2983 desert-e11.dgl
+376083 forest-d-eyes-ref.png
+1728 forest-d-eyes.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+2070 newyear-d-day.dgl
+533483 ref-eye.png
+1099469 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+354 sky-mask.png
+394228 space-d-m1-ref.png
+12 space-d-m1.box
+1656 space-d-m1.dgl
+149 space-d-m1.txt
+948292 space-d.png
+2525398 up-in.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+2132 volcano-d-day.dgl
+[I] vae_encode completed in 332.25 s --- executor.cpp:22
+[I] sample completed in 1823.47 s --- executor.cpp:22
+[I] vae_decode completed in 759.82 s --- executor.cpp:22
+[I] DGL execution completed in 2917.03 s --- executor.cpp:22
+real	48m37.053s
+(1536, 3072)
