@@ -89,7 +89,7 @@ import { cardInUrl } from './cards'; // 3.0
 import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { partyDay, winterDay, winterWins } from './season';
-import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
+import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture, tuneOfWorld } from './tunes'; // 3.0: every board plays a tune
 import type { Score, Tune } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
 import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
@@ -363,7 +363,6 @@ class Game {
     this.view.onHurry = () => {
       this.ui.arrived();
       this.film?.stop(); // 3.0
-      this.sfx.worldOff();
     };
     this.strip = new Strip(document.querySelector('.hud-row') as HTMLElement);
     this.winStars = new WinStars(document.getElementById('wstars') as HTMLElement);
@@ -928,7 +927,7 @@ class Game {
     // 3.0: a board that plays its tune needs silence around it; away from the board, the tune fades out.
     const tuned = scr === 'card' || (scr === 'game' && !!p && !!p.tune); // a card too
     if (!tuned) this.sfx.box.hush();
-    this.music.stepBack(scr === 'card'); // 5.0: under a board the band of its world plays, the arrows play along
+    this.music.stepBack(scr === 'card' || this.mode3.active || this.duel.active || this.isle.active || this.kart.active); // 5.0: under a board the band of its world plays, the arrows play along
     const mood = scr === 'game' && p ? (p.fan ? 'w' + p.fan.land : p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
     this.music.place(this.pieceOf(), mood, scr === 'game' && p ? (!p.tune ? '' : p.tune.tune.id.startsWith('w-') ? 'own' : 'song') : null); // 5.0
     const m = moodOf(mood);
@@ -1468,7 +1467,7 @@ class Game {
     const arrows = level.arrows.length;
     const band = this.music.pieceFor(this.pieceOf(kind, n, day, land)); // 5.0: in its key and its tempo
     const join = (t: Tune): Tune => (band ? joinIn(t, band.key, band.bpm, band.voice) : t);
-    if (this.pure()) return arrange(band ? join(PURE_TUNE) : PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them
+    if (this.pure()) return arrange(band ? join(tuneOfWorld('pure')) : PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them (5.0: the tune of its band)
     if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, language(), join);
     return arrange(join(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape)), arrows);
   }
@@ -2169,15 +2168,22 @@ class Game {
   /** 3.0: the film of a new world, behind its name. The board comes in when the camera stands still, or at once when it cannot be shown. */
   private openWorld(id: string, mode: 'dark' | 'light', then: () => void): void {
     const asked = Date.now();
+    let from = 0;
     this.film = playFilm(this.ui.backdropEl, id, mode, {
       begun: () => {
+        from = Date.now();
         this.trace(`film ${id}: runs after ${Date.now() - asked} ms`);
         this.sfx.world(id);
-        this.music.hush(FILM_S - 0.3, 0); // 5.0: then its band comes in
+        this.music.film(FILM_S - 0.1); // 5.0: where it lands, its band comes in
       },
       still: () => {
         this.trace(`film ${id}: still after ${Date.now() - asked} ms`);
         this.film = null;
+        if (from && Date.now() - from < FILM_S * 1000 - 120) {
+          // 5.0: tapped away: its sound goes with it, the band begins now (else its last chord rings on under the first bar)
+          this.sfx.worldOff();
+          this.music.film(0.12);
+        }
         this.ui.arrived();
         this.view.hurry();
         window.setTimeout(then, 450);
