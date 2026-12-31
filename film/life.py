@@ -4,7 +4,7 @@ python3 life.py  -> masks; used by build.py"""
 import numpy as np, cv2
 def box(x0,y0,x1,y1): return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
 L={
-'forest':dict(sway=[([(0,0),(190,0),(120,80),(66,140),(0,140)],1),([(365,0),(540,0),(540,215),(490,195),(470,95),(400,15)],1),(box(25,915,95,990),.8),(box(300,1030,412,1080),.8),(box(0,900,540,1080),.32),([(30,640),(270,800),(270,920),(30,920)],.28),([(270,860),(420,600),(490,590),(490,900),(270,920)],.28)],light=[box(0,780,540,1080)],head=(104, 925, 54),chest=(112, 984, 34, 30)),
+'forest':dict(sway=[([(0,0),(190,0),(120,80),(66,140),(0,140)],1),([(365,0),(540,0),(540,215),(490,195),(470,95),(400,15)],1),(box(25,915,95,990),.8),(box(300,1030,412,1080),.8),(box(0,900,540,1080),.32),([(30,640),(270,800),(270,920),(30,920)],.28),([(270,860),(420,600),(490,590),(490,900),(270,920)],.28)],water=[([(235,628),(345,628),(352,700),(300,760),(345,880),(255,888),(270,780),(215,720)],.8)],light=[box(0,780,540,1080)],head=(104, 925, 54),chest=(112, 984, 34, 30)),
 'meadow':dict(sway=[(box(0,835,540,1080),.8),(box(0,690,172,830),.35),(box(305,715,355,785),.35),(box(368,50,498,212),.7),(box(0,105,140,220),.2)],light=[box(395,745,470,830),box(0,800,540,1080)],head=(165, 894, 38),chest=(106, 945, 60, 45)),
 'lagoon':dict(sway=[([(0,50),(70,60),(130,200),(118,290),(60,312),(0,235)],1),([(500,130),(540,110),(540,285),(505,275)],1),(box(450,595,540,705),.8),(box(114,795,166,845),1),(box(370,40,540,160),.2)],water=[([(235,850),(440,850),(420,925),(540,925),(540,955),(235,965)],1),([(0,850),(82,850),(82,895),(20,895),(0,960)],1)],light=[box(15,840,235,1050)],head=(306, 965, 30),chest=(310, 990, 34, 18)),
 'autumn':dict(sway=[([(0,20),(110,20),(210,100),(200,175),(100,268),(0,272)],1),([(332,60),(420,8),(540,8),(540,272),(438,268),(428,172),(360,172)],1),(box(240,745,330,835),.4),([(385,730),(515,730),(515,905),(385,870)],.45),(box(0,900,540,1080),.15)],light=[box(385,885,540,1050)],head=(125, 894, 66),chest=(125, 957, 55, 35)),
@@ -30,8 +30,9 @@ L={
 'volcano':dict(sway=[(box(0,738,96,852),.9),(box(494,745,540,832),.9),(box(242,550,318,672),.6),(box(0,0,225,142),.22),(box(320,0,540,162),.22)],water=[([(262,682),(322,682),(332,945),(484,1080),(372,1080),(190,980),(268,942)],.6)],light=[([(255,675),(330,675),(340,940),(500,1080),(360,1080),(180,985),(262,942)])],head=(122, 920, 42),chest=(125, 996, 32, 36)),
 'zen':dict(sway=[([(20,0),(198,0),(198,62),(112,112),(92,185),(20,185)],1),(box(424,658,486,718),.9),(box(0,0,100,1000),.18),(box(440,0,540,1000),.18),(box(30,900,92,985),.3)],light=[box(405,892,508,975)],head=(132, 937, 52),chest=(132, 1012, 36, 32)),
 }
-def masks(w, img, day, size=(270,540)):
-    """img: the new picture (RGB). -> RGB mask: red wind, green water, blue light"""
+COLD={'neon','crystal','aurora','reef','newyear','space'}   # here also cold lights live; everywhere else only warm lamps, candles, fireflies
+def masks(w, img, day, size=(270,540), still=None):
+    """img: the new picture (RGB), still: mask of the figures (they do not bend in the wind, they breathe). -> RGB mask: red wind, green water, blue light"""
     W,H=540,1080; r=L[w]; a=cv2.resize(img,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32); g=a[...,0]*.299+a[...,1]*.587+a[...,2]*.114
     def layer(items,blur):
         m=np.zeros((H,W),np.float32)
@@ -39,5 +40,8 @@ def masks(w, img, day, size=(270,540)):
             pts,s=(it if isinstance(it,tuple) and len(it)==2 and isinstance(it[1],(int,float)) and isinstance(it[0],list) else (it,1.0)); q=np.zeros((H,W),np.float32); cv2.fillPoly(q,[np.array(pts,np.int32)],float(s)); m=np.maximum(m,cv2.GaussianBlur(q,(0,0),blur))
         return m
     sway=layer(r.get('sway',[]),9); water=layer(r.get('water',[]),4)
-    lit=layer(r.get('light',[]),6); around=cv2.GaussianBlur(g,(0,0),26); hot=np.clip((g-around-14)/46,0,1)*np.clip((g-70)/70,0,1); light=cv2.GaussianBlur(hot*lit,(0,0),2.2)*(.35 if day else 1)
+    lit=layer(r.get('light',[]),6); around=cv2.GaussianBlur(g,(0,0),26); hot=np.clip((g-around-26)/46,0,1)*np.clip((g-96)/60,0,1)
+    if w not in COLD: warm=np.clip((np.minimum(a[...,0],a[...,1])-a[...,2]-34)/44,0,1)*np.clip((a[...,1]-90)/60,0,1); hot=hot*warm
+    if still is not None: q=cv2.resize(still.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA); f=1-cv2.GaussianBlur(cv2.dilate(q,np.ones((5,5),np.uint8)),(0,0),4).clip(0,1); sway=sway*f; hot=hot*(1-q)
+    light=cv2.GaussianBlur(hot*lit,(0,0),2.2)*(.35 if day else 1)
     return cv2.resize((np.dstack([sway,water,light]).clip(0,1)*255).astype(np.uint8),size,interpolation=cv2.INTER_AREA)
