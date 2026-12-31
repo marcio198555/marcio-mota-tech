@@ -1,0 +1,188 @@
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/seedvr2.safetensors' using safetensors format, prefix = '' --- model_loader.cpp:240
+[I] Detected model family: SeedVR2 (seedvr2.safetensors) --- component_sources.cpp:66
+[V] Initializing backend: CPU --- ggml_extend_backend.cpp:562
+[V] seedvr2: dim = 2560, layers = 32, mm_layers = 10, hidden = 6912, rope_freqs = 21 --- seedvr2.hpp:43
+[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:74
+[I] Diffusion model weights: 3299.40 MiB --- model_runtime.cpp:513
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/seedvr2-vae.safetensors' using safetensors format, prefix = '' --- model_loader.cpp:240
+[I] Detected model family: SeedVR2 (seedvr2-vae.safetensors) --- component_sources.cpp:66
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[V] seedvr2 vae: latent_channels = 16, layers = 2, spatial factor = 8, temporal factor = 4 --- seedvr2_vae.hpp:28
+[I] conv2d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:95
+[I] conv3d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:95
+[I] VAE weights: 478.22 MiB --- model_runtime.cpp:513
+[V] auto-fit plan: 2 models, 4 phases, 13905.76 MiB RAM for weights --- run_plan.cpp:83
+[V]   load_dit: 3299.40 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 2048.00 MiB reserved --- run_plan.cpp:83
+[V]   load_vae: 478.22 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 1024.00 MiB reserved --- run_plan.cpp:83
+[V]   phase seedvr2::positive_embedding: load_dit --- run_plan.cpp:114
+[V]   phase vae_encode: load_vae --- run_plan.cpp:114
+[V]   phase sample: load_dit --- run_plan.cpp:114
+[V]   phase vae_decode: load_vae --- run_plan.cpp:114
+[I] loading 1/847 tensors from /home/runner/work/marcio-mota-tech/marcio-mota-tech/m/seedvr2.safetensors --- model_loader.cpp:1329
+  |##################################################| 1/1 -  56.64MB/s[K
+[I] loading tensors completed, taking 0.01s (read: 0.00s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1602
+[V] VAE encode tile size: 512x512 pixels (64x64 latent) --- vae.hpp:300
+[V] num tiles : 4, 8  --- tiling.cpp:180
+[V] processing 32 tiles --- tiling.cpp:181
+[V] SeedVR2 VAE build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:716
+[I] loading 106/250 tensors from /home/runner/work/marcio-mota-tech/marcio-mota-tech/m/seedvr2-vae.safetensors --- model_loader.cpp:1329
+  |#                                                 |   2/106 -   0.00MB/s[K  |##################################################| 106/106 - 954.12MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.02s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1602
+[V] weight residency prepared params backend buffers (190.88 MB, 106 tensors, 1 blocks, RAM) on CPU --- residency.cpp:397
+[V] model prefetch: queued 3299.40 MiB in 7 batches for phase 3 (6792.60 MiB budget) --- prefetcher.cpp:219
+[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=>                                                |  1/32 -   5.46s/it - ETA 02:49[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===>                                              |  2/32 -   4.84s/it - ETA 02:34[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |====>                                             |  3/32 -   4.92s/it - ETA 02:27[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |======>                                           |  4/32 -   4.78s/it - ETA 02:20[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=======>                                          |  5/32 -   4.96s/it - ETA 02:14[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=========>                                        |  6/32 -   4.83s/it - ETA 02:09[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==========>                                       |  7/32 -   4.86s/it - ETA 02:03[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |============>                                     |  8/32 -   4.84s/it - ETA 01:58[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==============>                                   |  9/32 -   4.80s/it - ETA 01:53[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===============>                                  | 10/32 -   4.84s/it - ETA 01:48[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=================>                                | 11/32 -   4.82s/it - ETA 01:43[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==================>                               | 12/32 -   4.86s/it - ETA 01:38[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |====================>                             | 13/32 -   4.91s/it - ETA 01:33[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=====================>                            | 14/32 -   4.83s/it - ETA 01:28[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=======================>                          | 15/32 -   4.83s/it - ETA 01:23[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=========================>                        | 16/32 -   4.80s/it - ETA 01:18[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==========================>                       | 17/32 -   4.94s/it - ETA 01:13[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |============================>                     | 18/32 -   4.83s/it - ETA 01:08[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=============================>                    | 19/32 -   4.82s/it - ETA 01:03[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===============================>                  | 20/32 -   4.79s/it - ETA 00:58[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |================================>                 | 21/32 -   4.84s/it - ETA 00:53[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==================================>               | 22/32 -   4.82s/it - ETA 00:48[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===================================>              | 23/32 -   4.82s/it - ETA 00:43[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=====================================>            | 24/32 -   4.80s/it - ETA 00:38[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=======================================>          | 25/32 -   4.77s/it - ETA 00:34[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |========================================>         | 26/32 -   4.93s/it - ETA 00:29[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==========================================>       | 27/32 -   4.84s/it - ETA 00:24[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===========================================>      | 28/32 -   4.87s/it - ETA 00:19[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=============================================>    | 29/32 -   4.79s/it - ETA 00:14[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==============================================>   | 30/32 -   4.85s/it - ETA 00:09[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |================================================> | 31/32 -   4.89s/it - ETA 00:04[K[V] SeedVR2 VAE compute buffer size: 1040.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1040.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==================================================| 32/32 -   4.78s/it[K
+[I] vae_encode completed in 155.61 s --- executor.cpp:22
+[I] running in FLOW mode --- denoising_parameterization.cpp:67
+[I] sampling started: method=euler, steps=1 --- sampling.cpp:59
+[V] SeedVR2 DiT build cached graph cut plan done (taking 40 ms) --- ggml_graph_cut.cpp:716
+[V] model prefetch: phase 3 summary: queued 3299.40 MiB, completed 3299.40 MiB, incomplete 0.00 MiB --- prefetcher.cpp:244
+[V] model prefetch: queued 287.34 MiB in 1 batch for phase 4 (5031.51 MiB budget) --- prefetcher.cpp:219
+[V] SeedVR2 DiT compute buffer size: 2573.92 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 2573.92 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==================================================| 1/1 - 673.35s/it[K
+[I] sample completed in 673.35 s --- executor.cpp:22
+[V] VAE decode tile size: 512x512 pixels (64x64 latent) --- vae.hpp:398
+[V] num tiles : 4, 8  --- tiling.cpp:180
+[V] processing 32 tiles --- tiling.cpp:181
+[V] SeedVR2 VAE build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:716
+[V] model prefetch: phase 4 summary: queued 287.34 MiB, completed 287.34 MiB, incomplete 0.00 MiB --- prefetcher.cpp:244
+[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=>                                                |  1/32 -  10.61s/it - ETA 05:28[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===>                                              |  2/32 -  10.48s/it - ETA 05:16[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |====>                                             |  3/32 -  10.54s/it - ETA 05:05[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |======>                                           |  4/32 -  10.62s/it - ETA 04:55[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=======>                                          |  5/32 -  10.79s/it - ETA 04:46[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=========>                                        |  6/32 -  10.71s/it - ETA 04:36[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==========>                                       |  7/32 -  10.95s/it - ETA 04:26[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |============>                                     |  8/32 -  10.91s/it - ETA 04:16[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==============>                                   |  9/32 -  10.93s/it - ETA 04:06[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===============>                                  | 10/32 -  10.92s/it - ETA 03:56[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=================>                                | 11/32 -  10.89s/it - ETA 03:45[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==================>                               | 12/32 -  10.85s/it - ETA 03:35[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |====================>                             | 13/32 -  10.98s/it - ETA 03:24[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=====================>                            | 14/32 -  10.93s/it - ETA 03:14[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=======================>                          | 15/32 -  10.87s/it - ETA 03:03[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=========================>                        | 16/32 -  11.01s/it - ETA 02:52[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==========================>                       | 17/32 -  10.88s/it - ETA 02:42[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |============================>                     | 18/32 -  10.90s/it - ETA 02:31[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=============================>                    | 19/32 -  10.95s/it - ETA 02:20[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===============================>                  | 20/32 -  10.90s/it - ETA 02:09[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |================================>                 | 21/32 -  10.88s/it - ETA 01:59[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==================================>               | 22/32 -  11.05s/it - ETA 01:48[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===================================>              | 23/32 -  10.92s/it - ETA 01:37[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=====================================>            | 24/32 -  10.77s/it - ETA 01:26[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=======================================>          | 25/32 -  10.55s/it - ETA 01:15[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |========================================>         | 26/32 -  10.53s/it - ETA 01:04[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==========================================>       | 27/32 -  10.54s/it - ETA 00:54[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |===========================================>      | 28/32 -  10.47s/it - ETA 00:43[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |=============================================>    | 29/32 -  10.46s/it - ETA 00:32[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==============================================>   | 30/32 -  10.52s/it - ETA 00:21[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |================================================> | 31/32 -  10.40s/it - ETA 00:10[K[V] SeedVR2 VAE compute buffer size: 1667.35 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] free compute buffer: 1667.35 MB(RAM) on CPU --- compute_workspace.cpp:420
+  |==================================================| 32/32 -  10.48s/it[K
+[I] vae_decode completed in 344.20 s --- executor.cpp:22
+[I] DGL execution completed in 1174.23 s --- executor.cpp:22
+[I] output_path: m/up-out.png --- dgl.cpp:388
+[V] Result: dict, tensors: 1 --- dgl.cpp:392
+[V]   output_path --- dgl.cpp:394
+
+real	19m34.249s
+user	73m38.344s
+sys	1m37.434s
