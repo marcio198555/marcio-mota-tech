@@ -1,2 +1,4 @@
-phone-new | bash tools/view/phone.sh
-phone-notoys | Q='&toys=off' bash tools/view/phone.sh
+cut1 | bash tools/view/bisect.sh none stars anim filter mask
+cut2 | bash tools/view/bisect.sh board celebrate finale wake all
+cut3 | bash tools/view/bisect.sh next sound plate none stars
+cut4 | bash tools/view/bisect.sh rays hero word row shadow
