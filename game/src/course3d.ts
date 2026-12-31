@@ -107,6 +107,8 @@ uniform sampler2D uPic;
 uniform sampler2D uMask;
 uniform sampler2D uDetail;
 uniform vec4 uBox;
+uniform vec4 uMist;       // mist that lies in the hollows by moonlight: colour, how thick
+uniform float uCrack;      // cracks with fire in them
 uniform float uStrata;     // walls of rock show their layers
 uniform sampler2D uShape;  // which way the ground looks (x, z), how much it stands out
 uniform vec4 uRock;        // walls of grown rock: how much, moss on their ledges, 0, 1 = there is a map of the heights
@@ -215,7 +217,13 @@ void main() {
   float lit = sunny(vS);
   c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.02, 0.5, m.r));
   float ripple = netlight(vP.xz, d);
-  c = c * (1.0 + 0.55 * ripple) + vec3(0.04, 0.09, 0.09) * ripple;
+  if (uCrack > 0.0) c += vec3(1.5, 0.42, 0.06) * ripple * uCrack * smoothstep(0.90, 0.98, N.y) * smoothstep(0.35, 0.85, sin(vP.x * 0.31 + sin(vP.z * 0.23) * 2.0) * sin(vP.z * 0.27 - 1.3));
+  else c = c * (1.0 + 0.55 * ripple) + vec3(0.04, 0.09, 0.09) * ripple;
+  if (uMist.a > 0.0) {   // banks of mist, thicker low down and farther away
+    highp vec2 q = vP.xz * 0.11;
+    float bank = 0.5 + 0.5 * sin(q.x * 1.7 + 2.0 * sin(q.y * 1.3)) * sin(q.y * 1.9 - sin(q.x * 2.3));
+    c = mix(c, uMist.rgb, uMist.a * smoothstep(3.2, 0.2, vP.y) * smoothstep(5.0, 30.0, d) * smoothstep(0.25, 0.9, bank));
+  }
   if (uGlint > 0.0 && d < 34.0) { // every crystal is a small mirror that looks somewhere else
     highp vec2 g = vP.xz * 21.0, id = floor(g);
     vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5453);
@@ -1089,7 +1097,7 @@ const ROCK: Record<string, [number, number]> = { jungle: [1, 0.9], mill: [0.9, 0
 const DUST: Record<string, string> = { beach: '#DCC596', mill: '#A08A5E', snow: '#EEF4FC', canyon: '#C47C4E', sweet: '#F2C4A0', jungle: '#7E6E46', city: '#3A3C50', garden: '#A08A5E' };
 
 /** Bare ground from near: ripples, stones, tiles, puddles. */
-const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1, 0, 0], beach: [1, 0.45, 0, 0], mill: [0, 0.7, 0, 0], jungle: [0, 0.9, 0, 0], snow: [0.55, 0, 0, 0], city: [0, 0, 1, 1], garden: [0, 0.7, 0, 0] };
+const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1, 0, 0], beach: [1, 0.45, 0, 0], mill: [0, 0.7, 0, 0], jungle: [0, 0.9, 0, 0], manor: [0, 0.8, 1, 0.6], castle: [0, 0.7, 1, 0], clouds: [0, 0.4, 0, 0], snow: [0.55, 0, 0, 0], city: [0, 0, 1, 1], garden: [0, 0.7, 0, 0] };
 
 const COPY = 32;
 /** Plants in the order of their distance (number, distance, ...), used again for every picture. */
@@ -1871,8 +1879,11 @@ export class Course3D {
     gl.uniform4fv(q.u.uLo, info.ground);
     gl.uniform4fv(q.u.uBox, info.box);
     gl.uniform1f(q.u.uStrata, info.strata ?? 0);
-    const ripples = info.air === 'deep' && !calm() && this.thin < 2;
-    gl.uniform2f(q.u.uNet, ripples ? 1 : 0, time % 1000);
+    const cracks = info.air === 'embers' && this.thin < 2;
+    const ripples = (info.air === 'deep' && !calm() && this.thin < 2) || cracks;
+    gl.uniform2f(q.u.uNet, ripples ? 1 : 0, calm() ? 0 : time % 1000);
+    gl.uniform1f(q.u.uCrack, cracks ? 1 : 0);
+    gl.uniform4f(q.u.uMist, 0.34, 0.44, 0.68, info.moon ? 0.55 : 0);
     gl.uniform1f(q.u.uGlint, this.thin < 2 ? info.glint ?? 0 : 0);
     const rock = info.rock ?? ROCK[info.id] ?? [0, 0];
     gl.uniform4f(q.u.uRock, rock[0], rock[1], 0, this.tex.shape ? 1 : 0);
