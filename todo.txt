@@ -14,6 +14,8 @@ autumn-d mend autumn-c "0.833 0.898 0.42|11|Two whole round orange pumpkins with
 autumn-d-day after=autumn-d ROW=old day autumn autumn-d 11
 winter-d mend winter-c "0.78 0.84 0.62|11|There is only one little giraffe: it stands in the snow on its own four long legs, with one body with brown patches and its knitted scarf around its neck. Remove the small headless yellow body in front of it and the coloured rolls at its legs. Everything else stays exactly the same."
 winter-d-day after=winter-d ROW=old day winter winter-d 11
+winter-e mend winter-d "0.833 0.845 0.42|11|A high soft drift of deep snow lies in front of the little giraffe and hides its legs completely; only its body with brown patches, its scarf, its neck and its head look out of the snow. Remove the coloured rolls. Everything else stays exactly the same."
+winter-e-day after=winter-e ROW=old day winter winter-e 11
 candy-d mend candy-c "0.846 0.805 0.45|11|The patchwork ball is a round clear glass gumball machine full of round shiny gumballs in many colours, with a red metal cap and a red metal foot. Everything else stays exactly the same."
 candy-d-day after=candy-d ROW=old day candy candy-d 11
 desert-e11 ROW=old night desert 11 1 r
