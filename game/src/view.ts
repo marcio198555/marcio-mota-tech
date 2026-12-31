@@ -249,8 +249,11 @@ const BLAST_MS = 420;
 // The later kinds (kinds-draw.ts): a weathercock's quarter turn, a crack, the burst, the bow coming undone.
 const TURN_MS = 420;
 const CRACK_MS = 360;
-const BURST_MS = 620;
-const UNTIE_MS = 520;
+const BURST_MS = 760;
+const UNTIE_MS = 1500;
+/** The cold glint on the ice: how often, how long. */
+const GLINT_EVERY = 3800;
+const GLINT_MS = 700;
 
 interface Jolt {
   id: number;
@@ -335,6 +338,8 @@ export class BoardView {
   private cracks: { id: number; t0: number }[] = [];
   private bursts: { cells: number[]; id: number; t0: number }[] = [];
   private unties: { a: number; b: number; t0: number }[] = [];
+  private glinting = false;
+  private glintT = 0;
   // 2.0.1 DYNAMIC: Blitz slide, blast shake, doubtful-tap glow, opened-padlock glow.
   private slideT0 = 0;
   /** 3.0: the plate of the board before, on its way out. */
@@ -521,6 +526,7 @@ export class BoardView {
     this.cracks = [];
     this.bursts = [];
     this.unties = [];
+    this.glinting = false;
     this.boom = null;
     this.tints.clear();
     let pair = 0;
@@ -1439,8 +1445,11 @@ export class BoardView {
     for (const id of ids) {
       const a = this.level?.arrows.find((q) => q.id === id);
       if (!a || calm()) continue;
-      if (thawed.indexOf(id) >= 0) this.bursts.push({ cells: a.cells, id, t0 });
-      else this.cracks.push({ id, t0 });
+      if (thawed.indexOf(id) >= 0) {
+        this.bursts.push({ cells: a.cells, id, t0 });
+        this.wobble(a); // free: it shakes the cold off
+        this.glows.push({ id, t0 });
+      } else this.cracks.push({ id, t0 });
     }
     this.invalidate();
   }
@@ -1459,6 +1468,15 @@ export class BoardView {
   untie(a: Arrow, b: Arrow): void {
     if (!calm()) this.unties.push({ a: a.id, b: b.id, t0: performance.now() });
     this.invalidate();
+  }
+
+  /** One timer until the next glint: the board does not redraw for the ice in between. */
+  private glintLater(ms: number): void {
+    if (this.glintT) return;
+    this.glintT = window.setTimeout(() => {
+      this.glintT = 0;
+      if (this.board && !this.asleep) this.invalidate();
+    }, ms);
   }
 
   private cellAt(c: number): Pt {
@@ -1492,6 +1510,7 @@ export class BoardView {
     const lvl = this.level as Level;
     const ctx = this.ctx;
     const cs = this.cell * this.zoom;
+    this.glinting = false;
     for (const a of board.arrows) {
       if (!a || !this.inside(a.id)) continue;
       const alpha = this.alphas[a.id] ?? 1;
@@ -1506,7 +1525,10 @@ export class BoardView {
           const p = this.cellAt(c);
           return [p[0] + dx, p[1]];
         });
-        drawIce(ctx, pts, cs, ice, (a.ice as number) - ice, a.id + lvl.seed % 97, pop);
+        const since = (now + a.id * 530) % GLINT_EVERY;
+        if (!calm() && since >= GLINT_MS) this.glintLater(GLINT_EVERY - since);
+        else if (!calm()) this.glinting = true;
+        drawIce(ctx, pts, cs, ice, (a.ice as number) - ice, a.id + (lvl.seed % 97), pop, calm() || since >= GLINT_MS ? -1 : since / GLINT_MS);
       }
       if (a.vane) {
         const [x, y] = this.cellAt(a.cells[0]);
@@ -2787,7 +2809,7 @@ export class BoardView {
       this.dips.length > 0 || // 3.0
       this.reveals.length > 0 ||
       this.opens.length > 0 ||
-      this.turns.length + this.cracks.length + this.bursts.length + this.unties.length > 0 ||
+      this.turns.length + this.cracks.length + this.bursts.length + this.unties.length > 0 || this.glinting ||
       hotBomb ||
       (this.boom !== null && now - this.boom.t0 < BLAST_MS) ||
       shAge < SHAKE_MS || // 2.0.1 DYNAMIC:
