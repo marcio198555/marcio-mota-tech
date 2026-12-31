@@ -16,7 +16,7 @@ meadow-d-big after=meadow-d big meadow-d
 meadow-d-day-big after=meadow-d-day big meadow-d-day
 meadow-d-eyes after=meadow-d ROW=old eyes meadow-d sheep-open 0.3056 0.8278 0.2393 11
 meadow-d-day-eyes after=meadow-d-day ROW=old eyes meadow-d-day sheep-open 0.3056 0.8278 0.2393 11
-desert-f mend desert-p "0.80 0.80 0.52|11|Turn the two roughly painted palm trees into real ones: slender warm brown trunks and natural crowns of long green feathery leaves that bend down softly to all sides, at a small clear turquoise pool in the fine rippled sand. Everything else stays exactly the same." "0.28 0.955 0.42|11|Smooth fine rippled golden sand lies in front of the camel. The camel stays exactly the same. Everything else stays exactly the same."
+desert-f mend desert-p "wipe 482,1396,538,1456 553,1384,582,1420" "0.78 0.79 0.56|11|Turn the two roughly painted palm trees into real ones: slender warm brown trunks and natural crowns of long green feathery leaves that bend down softly to all sides, at a small clear turquoise pool in the fine rippled sand. The big dune slopes down softly to the right. Everything else stays exactly the same." "0.28 0.955 0.42|11|Smooth fine rippled golden sand lies in front of the camel. The camel stays exactly the same. Everything else stays exactly the same."
 desert-f-day after=desert-f ROW=old day desert desert-f 11
 desert-f-big after=desert-f big desert-f
 desert-f-day-big after=desert-f-day big desert-f-day
