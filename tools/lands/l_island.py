@@ -62,7 +62,7 @@ def make():
     # plants of real leaves; which of them stands somewhere is told by the place, so that the map of the island stays what it was
     FIRS, OAKS, PALMS, BUSHES = ('fir', 'fir2', 'fir3'), ('oak', 'oak2', 'oak3', 'cherry', 'oak', 'oak2'), ('palm', 'palm2', 'palm3'), ('bush', 'rosebush', 'bush2', 'snowbush', 'bush')
     which = lambda names, x, d: names[int(abs(math.sin(x * 12.9898 + d * 78.233) * 43758.5453)) % len(names)]
-    for n, f in dict(fir=G.fir(1), fir2=G.fir(2, slim=.88, rows=17), fir3=G.fir(5, '#1C4232', '#86A850', slim=1.08, egg=.55), oak=G.oak(1), oak2=G.oak(4, '#35602E', '#B2C24E', wide=1.10, high=.92), oak3=G.oak(7, '#28522E', '#8FAE46', wide=.94, high=1.06), cherry=G.cherry(1), palm=G.palm(1), palm2=G.palm(4, '#2A6A40', '#B0CC50', lean=.36), palm3=G.palm(7, '#27643A', '#98BE4A', lean=.14, n=19),
+    for n, f in dict(fir=G.fir(1, rows=12, egg=.80, hang=.92), fir2=G.fir(2, slim=.90, rows=13, egg=.86, hang=.95), fir3=G.fir(5, '#1C4232', '#86A850', rows=12, slim=1.06, egg=.76, hang=.90), oak=G.oak(1), oak2=G.oak(4, '#35602E', '#B2C24E', wide=1.10, high=.92), oak3=G.oak(7, '#28522E', '#8FAE46', wide=.94, high=1.06), cherry=G.cherry(1), palm=G.palm(1), palm2=G.palm(4, '#2A6A40', '#B0CC50', lean=.36), palm3=G.palm(7, '#27643A', '#98BE4A', lean=.14, n=19),
                      bush=G.bush(1), bush2=G.bush(4, '#335F2C', '#B0BE4C'), rosebush=G.bush(2, bloom='#FF86B4'), snowbush=G.bush(6, bloom='#FFF4F6'), berry=G.bush(3, berry='#E2362F')).items(): L.plant(n, f, move='tree')
     L.plant('fern', G.fernery(1), move='sway', see=(.16, .06)); L.plant('reeds', G.clump('grass3', ('#7FA044', '#93AE50'), 5, 2.0, 1.35, .30, tails=4), move='sway', see=(.12, .05)); L.plant('vines', G.vines(1), move='sway'); L.plant('tulips', G.clump('tulip', ('#F0506E', '#FFC428', '#F58AC0'), 5, 1.9, 1.2, .5), move='sway', see=(.12, .05))
     L.prop('farisle', ISLE['farisle'], tris=(420,), thin=0, grounded=False); L.prop('farisle2', ISLE['farisle2'], tris=(420,), thin=0, grounded=False)
@@ -76,7 +76,7 @@ def make():
     vx, vd = VILLAGE; L.solid('plaza', vx, vd, 2.26, sink=-.004); L.solid('drum', vx, vd, .90, y=-.99, sink=0); block(vx, vd, .98)
     for i in range(6): a = math.radians(30 + 60 * i); R = 2.02 * math.cos(math.radians(30)); L.put('garland', vx + R * math.sin(a), vd + R * math.cos(a), 1.0, 180 - math.degrees(a), check=False, lod=0, sink=.02); b = a + math.radians(30); block(vx + 2.02 * math.sin(b), vd + 2.02 * math.cos(b), .09); L.halo(vx + R * math.sin(a), -.80, vd + R * math.cos(a), 1.0, '#FFC58A', .22)
     for i in range(6): a = math.radians(60 * i); L.lamp(vx + 1.6 * math.sin(a), .05, vd + 1.6 * math.cos(a), 6.5, '#FFC27A', .12)
-    for a, u in ((12, 4.35), (74, 4.45), (128, 4.5), (196, 4.1), (248, 4.35), (322, 4.2)):
+    for a, u in ((25, 4.35), (74, 4.45), (128, 4.5), (196, 4.1), (248, 4.35), (322, 4.2)):
         a = math.radians(a); x, d = vx + u * 1.04 * math.sin(a), vd + u * .93 * math.cos(a); L.put('lamp', x, d, .78, 0, check=False, lod=0); block(x, d, .13); L.lamp(x, .22, d, 9, '#FFC87E', .08); L.halo(x, .33, d, .62, '#FFC878', .62)
     for x, d in ((3.55, -8.0), (7.55, 5.35), (-3.9, -.55)): L.put('lamp', x, d, .72, 0, check=False, lod=0); block(x, d, .13); y = float(L.height(x, d)) - 1; L.lamp(x, y + 1.16, d, 8, '#FFC87E', .08); L.halo(x, y + 1.25, d, .58, '#FFC878', .60)
     for x, d in ((vx - 2.75, vd - .2), (vx + 2.72, vd + .3), (-4.55, 1.15)): L.put('bench', x, d, .62, face_(x, d, vx, vd), check=False, lod=0); block(x, d, .36)
@@ -105,6 +105,7 @@ def make():
             if got >= n: break
             x, d = r.uniform(box_[0], box_[1]), r.uniform(box_[2], box_[3]); q = r.uniform(*size)
             if near and not near(x, d): continue
+            if clear(x, d, w * q) and names[0] != 'bush' and math.hypot(x - LIGHT[0], d - LIGHT[1]) < 2.2: r.randint(len(names)), r.uniform(), r.uniform(), r.uniform(); got += 1; continue      # (nothing hides the lighthouse; the dice fall as if a tree stood there)
             if clear(x, d, w * q): n_ = names[r.randint(len(names))]; L.put(which(dict(pine=FIRS, roundtree=OAKS, bush=BUSHES).get(n_, (n_,)), x, d), x, d, q, check=False, lod=0, tint=r.uniform(-.08, .08)); block(x, d, w * q); got += 1
         return got
     print('trees', grow(('pine', 'pine', 'pine', 'roundtree'), 30, (3.6, 9.4, .6, 7.6), (.72, 1.15)), grow(('pine', 'roundtree'), 9, (-3.2, 3.6, 5.8, 9.4), (.70, 1.05)), grow(('roundtree', 'roundtree', 'pine'), 9, (-9.6, -4.4, -7.2, -3.2), (.72, 1.0)), grow(('roundtree',), 5, (-9, -5.2, .8, 3.4), (.62, .9)), grow(('roundtree',), 5, (-2.5, 2.8, -7.8, -4.6), (.62, .85)), 'bushes', grow(('bush', 'bush', 'berry'), 26, (-9, 9, -8, 9), (.30, .52), w=.62))
