@@ -8,6 +8,7 @@ import { Soundtrack } from './soundtrack';
 import { MusicBox } from './musicbox'; // 3.0
 import type { Instrument } from './bank';
 import { SoundBank } from './soundbank'; // 5.0
+import { throatOf } from './clayvoice'; // 5.0
 import type { SoundOptions } from './soundbank'; // 5.0
 
 const SCALE = [0, 2, 4, 7, 9];
@@ -584,8 +585,10 @@ export class Sfx {
     this.noise(0.05, 0.12, 4200, 1800);
   }
 
-  /** 5.0: what one hears on the island; `size` of the toy (0.3 to 1): small ones sound higher. */
-  isle(what: 'land' | 'splash' | 'honk' | 'meet' | 'giggle' | 'take' | 'photo' | 'bang', size = 0.4): void {
+  /** 5.0: what one hears on the island; `size` of the toy (0.3 to 1): small ones sound higher; `key`: who it is. */
+  isle(what: 'land' | 'splash' | 'honk' | 'meet' | 'giggle' | 'take' | 'photo' | 'bang', size = 0.4, key = ''): void {
+    // 5.0: whoever is known laughs and says hello with a voice of its own
+    if (key && (what === 'giggle' || what === 'meet') && this.box.react(what === 'meet' ? 'hello' : 'laugh', throatOf(key), 0.75 + 0.5 * Math.min(1, size))) return;
     const high = Math.max(0.6, Math.min(1.5, 0.4 / Math.max(0.2, size)));
     const file = what === 'land' ? 'land' + (size < 0.33 ? 1 : size < 0.55 ? 2 : 3) : what;
     if (this.small(file, { up: null, rate: what === 'land' ? 0.93 + 0.14 * Math.random() : what === 'splash' || what === 'photo' || what === 'bang' ? 1 : Math.sqrt(high) })) return;

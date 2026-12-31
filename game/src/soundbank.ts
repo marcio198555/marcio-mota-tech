@@ -7,7 +7,7 @@ import { shiftOf } from './samples';
 import { unpack } from './unpack';
 
 type Desk = { ctx: AudioContext; out: AudioNode };
-export type SoundSet = 'race' | 'wheels' | 'small';
+export type SoundSet = 'race' | 'wheels' | 'small' | `air-${string}`;
 type Row = readonly [number, number, number?];
 
 interface Sheet {
