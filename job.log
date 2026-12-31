@@ -1,0 +1,14 @@
+43 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== daily-c-day2-eyes mage 512x512 seed 11 21:17:22
+1.79s/it
+vae_encode completed in 1.79 s
+encode_prompt completed in 36.04 s
+71.54s/it
+55.24s/it
+54.81s/it
+sample completed in 181.61 s
+1.96s/it
+vae_decode completed in 1.99 s
+execution completed in 222.59 s
+real	3m42.632s
