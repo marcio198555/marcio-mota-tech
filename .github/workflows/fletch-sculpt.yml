@@ -21,12 +21,13 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 8
       matrix:
         item: ${{ fromJson(needs.list.outputs.items) }}
     env:
       REV: 6b9d57f
     steps:
+      - uses: actions/checkout@v4
       - name: Processor
         run: |
           nproc; free -g; lscpu | grep "Model name"
@@ -75,7 +76,7 @@ jobs:
       - name: Weights
         run: |
           mkdir -p models && cd models
-          set -- ${{ matrix.item }}; RES=${3:-1024}
+          set -- ${{ matrix.item }}; RES=${3:-512}
           H=https://huggingface.co
           F="dinov3 ss_flow ss_dec shape_dec tex_dec birefnet tex_flow_512"; S="shape_flow_512"
           if [ "$RES" != 512 ]; then F="$F tex_flow_1024"; S="$S shape_flow_1024"; fi
@@ -93,15 +94,15 @@ jobs:
           rm -rf src; ls -la; free -g; df -h / | tail -1
       - name: Sculpt
         run: |
-          set -- ${{ matrix.item }}; URL=$1; NAME=$2; RES=${3:-1024}; TEX=${4:-512}; SEED=${5:-7}
-          export SS_STEPS=${6:-12} TEX_STEPS=${7:-12} SHAPE_STEPS=4 SHAPE_CFG=1
-          curl -sSL --fail --retry 3 -o in.png "$URL"; file in.png
+          set -- ${{ matrix.item }}; URL=$1; NAME=$2; RES=${3:-512}; TEX=${4:-512}; SEED=${5:-7}
+          export SS_STEPS=${6:-6} TEX_STEPS=${7:-6} SHAPE_STEPS=4 SHAPE_CFG=1
+          if [ -f "$URL" ]; then cp "$URL" in.png; else curl -sSL --fail --retry 3 -o in.png "$URL"; fi; file in.png
           mkdir -p out; cp in.png "out/$NAME-in.png"
           echo "$KIND $(lscpu | grep 'Model name') res $RES tex $TEX seed $SEED steps ss $SS_STEPS shape $SHAPE_STEPS tex $TEX_STEPS" > "out/$NAME.log"
           # the log so far, every five minutes, on the branch fletch-sculpt-NAME-live
           ( while true; do sleep 300; rm -rf /tmp/l; mkdir /tmp/l; cd /tmp/l; git init -q; tail -c 60000 "$GITHUB_WORKSPACE/out/$NAME.log" > log.txt; free -m >> log.txt; git add -A; git -c user.name=fletch -c user.email=fletch@users.noreply.github.com commit -qm live; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/fletch-sculpt-$NAME-live; cd /; done ) > /dev/null 2>&1 & W=$!
           s=$(date +%s)
-          LD_LIBRARY_PATH=$PWD/tbin stdbuf -oL -eL ./tbin/trellis-cli in.png "out/$NAME.glb" --models models --backend CPU --threads 4 --res $RES --tex-res $TEX --seed $SEED --faces 120000 --atlas 2048 --verbose 2>&1 | while IFS= read -r l; do echo "$(( $(date +%s) - s ))s $l"; done >> "out/$NAME.log" || true
+          LD_LIBRARY_PATH=$PWD/tbin stdbuf -oL -eL ./tbin/trellis-cli in.png "out/$NAME.glb" --models models --backend CPU --threads 4 --res $RES --tex-res $TEX --seed $SEED --faces 120000 --atlas 2048 --no-fa --verbose 2>&1 | while IFS= read -r l; do echo "$(( $(date +%s) - s ))s $l"; done >> "out/$NAME.log" || true
           echo "total $(( $(date +%s) - s )) s" >> "out/$NAME.log"
           kill $W; tail -60 "out/$NAME.log" | cut -c1-200; ls -la out
       - name: Keep
