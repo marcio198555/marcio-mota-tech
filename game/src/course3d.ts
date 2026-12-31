@@ -283,7 +283,7 @@ void main() {
     for (int i = 0; i < 2; i++) {   // stars in the glass, at two depths
       vec2 q = (vec2(s, u) - E0.xz * (i == 0 ? 0.5 : 1.7)) * (i == 0 ? 3.4 : 2.3) + float(i) * 7.7, id = floor(q), f = fract(q) - 0.5;
       float h = hash(id.x * 1.9 + id.y * 23.3), r = dot(f, f);
-      lamp += vec3(0.75, 0.88, 1.0) * step(0.84, h) * (smoothstep(0.0035 + 0.006 * fract(h * 77.0), 0.0, r) * 1.6 + smoothstep(0.05, 0.0, r) * 0.10) * (0.7 + 0.5 * sin(uFar.w * (1.0 + 4.0 * fract(h * 31.0)) + h * 60.0)) * smoothstep(26.0, 3.0, d);
+      lamp += vec3(0.75, 0.88, 1.0) * step(0.84, h) * (smoothstep(0.0010 + 0.0020 * fract(h * 77.0), 0.0, r) * 1.9 + smoothstep(0.022, 0.0, r) * 0.09) * (0.7 + 0.5 * sin(uFar.w * (1.0 + 4.0 * fract(h * 31.0)) + h * 60.0)) * smoothstep(26.0, 3.0, d);
     }
     float x = abs(u) - hw + 0.30, core = smoothstep(w, -w, abs(x) - 0.06), halo = exp(-abs(x) * 2.6) * step(e, 0.05), run = 0.72 + 0.55 * smoothstep(0.55, 1.0, sin((s - uFar.w * 9.0) * 0.42));
     vec3 neon = u < 0.0 ? vec3(0.10, 0.72, 1.0) : vec3(1.0, 0.58, 0.10);
