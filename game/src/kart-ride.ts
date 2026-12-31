@@ -78,6 +78,11 @@ export class Ride {
   private revAt = 0.4;
   private fresh = true;
 
+  /** How much gas its driver gives right now while it stands (0 to 1.6). */
+  get revs(): number {
+    return this.rev;
+  }
+
   /** A push from outside: up, to the side, to the front (speeds). */
   kick(up: number, side = 0, front = 0): void {
     this.vh += up;
