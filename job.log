@@ -1,0 +1,14 @@
+37 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== forest-f-eyes mage 512x512 seed 11 15:37:13
+1.76s/it
+vae_encode completed in 1.77 s
+encode_prompt completed in 36.85 s
+69.37s/it
+54.59s/it
+54.17s/it
+sample completed in 178.14 s
+1.92s/it
+vae_decode completed in 1.95 s
+execution completed in 219.94 s
+real	3m39.976s
