@@ -1,0 +1,21 @@
+ 
+4096 .
+4096 ..
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+226016 ocean-c-day2-eyes-ref.png
+1757 ocean-c-day2-eyes.dgl
+226016 ref-eye.png
+226016 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+280429 volcano-d-day-eyes-ref.png
+1756 volcano-d-day-eyes.dgl
+[I] vae_encode completed in 334.32 s --- executor.cpp:22
+[I] sample completed in 1848.37 s --- executor.cpp:22
+[I] vae_decode completed in 758.05 s --- executor.cpp:22
+[I] DGL execution completed in 2942.25 s --- executor.cpp:22
+real	49m2.275s
+(1536, 3072)
