@@ -1,4 +1,1 @@
-rays1 | SECS=80 bash tools/view/bisect.sh none oldrays none
-rays2 | SECS=80 bash tools/view/bisect.sh oldrays none oldrays
-rays3 | SECS=80 bash tools/view/bisect.sh none oldrays none
-rays4 | SECS=80 bash tools/view/bisect.sh oldrays none oldrays
+win | SECS=80 bash tools/view/bisect.sh none none

@@ -3583,12 +3583,12 @@ html[data-theme='light'] .h5:not(.pure) .h5-brand > p {
 
 /* the light behind the open chest: soft, like that of the win */
 .chest-stage .ch-rays {
-  width: 420px;
-  height: 420px;
-  margin: -210px 0 0 -210px;
-  background: conic-gradient(rgba(255, 240, 196, 0) 0deg, rgba(255, 240, 196, 0.44) 11deg, rgba(255, 240, 196, 0) 26deg, rgba(255, 240, 196, 0.5) 36deg, rgba(255, 240, 196, 0) 44deg, rgba(255, 240, 196, 0.58) 60deg, rgba(255, 240, 196, 0) 74deg, rgba(255, 240, 196, 0.44) 80deg, rgba(255, 240, 196, 0) 90deg, rgba(255, 240, 196, 0.28) 104deg, rgba(255, 240, 196, 0) 114deg, rgba(255, 240, 196, 0.36) 132deg, rgba(255, 240, 196, 0) 148deg, rgba(255, 240, 196, 0.36) 155deg, rgba(255, 240, 196, 0) 166deg, rgba(255, 240, 196, 0.28) 182deg, rgba(255, 240, 196, 0) 194deg, rgba(255, 240, 196, 0.28) 204deg, rgba(255, 240, 196, 0) 214deg, rgba(255, 240, 196, 0.44) 228deg, rgba(255, 240, 196, 0) 246deg, rgba(255, 240, 196, 0.58) 256deg, rgba(255, 240, 196, 0) 268deg, rgba(255, 240, 196, 0.5) 279deg, rgba(255, 240, 196, 0) 294deg, rgba(255, 240, 196, 0.28) 302deg, rgba(255, 240, 196, 0) 312deg, rgba(255, 240, 196, 0.62) 322deg, rgba(255, 240, 196, 0) 336deg, rgba(255, 240, 196, 0.44) 348deg, rgba(255, 240, 196, 0) 360deg);
-  -webkit-mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.5) 46%, transparent 82%);
-  mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.5) 46%, transparent 82%);
+  width: 442px;
+  height: 442px;
+  margin: -221px 0 0 -221px;
+  background: url(assets/ui/rays.webp) center / 100% 100% no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
   animation: z5-rays 0.6s ease 0.5s forwards, z5-turn 46s linear infinite;
 }
 .strip .ibtn.told,
