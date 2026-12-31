@@ -80,9 +80,8 @@ interface Plan {
   cup?: string;
 }
 
-/** The four newest circuits drive to the music of an older one that suits them. */
-const BORROWED: Record<string, string> = { manor: 'city', castle: 'canyon', reef: 'beach', clouds: 'space' };
-const raceMusic = (course: string): string => 'race-' + (BORROWED[course] ?? course);
+/** Every circuit has its own music. */
+const raceMusic = (course: string): string => 'race-' + course;
 
 export class KartMode {
   private page: HTMLElement | null = null;

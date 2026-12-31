@@ -16,6 +16,9 @@ interface Loop {
 
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 
+/** Never dull, not even under water. */
+const CLEAR = ['warn', 'light', 'go', 'lap', 'coin', 'got', 'level1', 'level2', 'level3', 'tick'];
+
 /** What the road is made of at `s` (kart-road.ts, ROW): 1 wood, -1 ice, -3 glass and light, else 0. */
 export function roadKind(road: { n: number; ds: number; row: Float32Array }, s: number): number {
   const i = Math.floor(s / road.ds) % road.n;
@@ -57,13 +60,15 @@ export class KartSound {
   /** The races are over for now: their sounds leave the memory. */
   leave(): void {
     this.stop();
+    this.motor.leave();
     this.sfx.bank.forget('race');
     this.sfx.bank.forget('wheels');
   }
 
-  /** One of the sounds from the file. */
-  private fx(name: string, o?: SoundOptions): boolean {
-    return this.sfx.bank.play('race', name, o);
+  /** One of the sounds from the file. Under water they are dull, but not those that tell something. */
+  private fx(name: string, o: SoundOptions = {}): boolean {
+    const dull = this.motor.wet && CLEAR.indexOf(name) < 0;
+    return this.sfx.bank.play('race', name, dull ? { ...o, cut: 2300, vol: (o.vol ?? 1) * 1.15 } : o);
   }
 
   /** One turn of a small engine after the other, noise, and the song of rubber. */
@@ -234,6 +239,7 @@ export class KartSound {
       this.passing(o.side);
     }
     this.nearWas = o.near;
+    this.motor.around(o, this.sfx.music.speed);
     if (this.motor.drive(o)) {
       this.engine = this.end(this.engine);
       this.other = this.end(this.other);
@@ -352,7 +358,10 @@ export class KartSound {
   }
 
   push(n: number): void {
-    if (this.fx('push' + clamp(Math.round(n), 1, 3))) return;
+    if (this.fx('push' + clamp(Math.round(n), 1, 3))) {
+      if (this.motor.wet) this.fx('bubble', { vol: 0.6, rate: 0.8 });
+      return;
+    }
     this.rush(300, 2600 + 500 * n, 0.55, 0.24 + 0.05 * n, 0.7);
     this.tone('sawtooth', 110 + 20 * n, 330 + 60 * n, 0.42, 0.05);
     this.tone('triangle', 520, 1040 + 130 * n, 0.3, 0.06);
