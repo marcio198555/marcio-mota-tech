@@ -126,6 +126,7 @@ export function fitWords(root: ParentNode, sel: string): void {
     e.style.fontSize = '';
     e.classList.remove('two');
     if (!e.clientWidth) return;
+    e.style.textOverflow = 'clip'; // (a third of a pixel too wide is no reason for three dots; whole pixels are seen below)
     const over = (): boolean => e.scrollWidth > e.clientWidth;
     const fit = (least: number): boolean => {
       if (!over()) return true;

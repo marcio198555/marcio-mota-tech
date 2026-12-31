@@ -295,8 +295,63 @@ def p_thread():
     with put((.40, .0, .44), (0, 0, -31)):                                         # the needle, its eye above
         tube([(0, -1.02, 0), (0, -.62, 0), (0, .30, 0), (0, .70, 0)], .062, g, smooth=False, taper=[.06, .72, 1, 1.05]); tube([(.088 * math.cos(t), .85 + .185 * math.sin(t), 0) for t in np.linspace(0, 2 * math.pi, 25)[:-1]], .038, g, closed=True)
     tube([(.05, .30, .30), (.20, .62, .44), (.46, .98, .44), (.78, 1.04, .30), (.86, .80, .36), (.84, .66, .62), (1.00, .40, .58), (.90, .10, .50), (1.02, -.18, .46), (.90, -.44, .44)], .036, c)
+# ---------------------------------------------------------------- the later kinds of arrow (game/src/kinds.ts): a wide picture for the card that explains each of them (kind-*) and a mark for the tiles of the map
+def dye(c):
+    """Shaft and feathers of an arrow of the boards (the four colours of stills.py)."""
+    if SOBER: return (S('gold') if c == 'honey' else en('#9FA8C2', '#828BA8', rough=.3)), S('paper', '#F6EFDF')
+    a, b, v = dict(honey=('#FFC23E', '#E68A0E', '#FFF0C2'), mint=('#45C98D', '#1C8F5E', '#D3F7E4'))[c]; return stuff('enamel', a, deep=b, rough=.24), stuff('clay', v)
+def worm(x0, x1, y, m, z=0.):
+    """A straight arrow of a board from x0 to x1."""
+    d = 1 if x1 > x0 else -1; tube([(x0, y, 0), (x1, y, 0)], .185, m[0], (0, 0, z), smooth=False); puff(fillet([(0, .54), (.42, -.02), (.44, -.21), (.18, -.16), (-.18, -.16), (-.44, -.21), (-.42, -.02)], .10), .25, m[0], (x1, y, z), (0, 0, -90 * d), res=.024, ridge=.12)
+    puff(fillet([(0, .30), (.25, .06), (.38, -.48), (.10, -.24), (0, -.06), (-.10, -.24), (-.38, -.48), (-.25, .06)], .045), .16, m[1], (x0, y, z + .06), (0, 0, -90 * d), res=.022, ridge=.35)
+def winter():
+    """What ice mirrors: a clear sky over snow."""
+    r = next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == 'VALTORGB').color_ramp
+    for e, c in zip(r.elements, ('#2B66AE', '#5C9CDB', '#9BCCF2', '#CDE9FC', '#EAF7FF', '#FFFFFF')): e.color = lin(c, 1)
+def iceblock(): return N('iceblock').set(Base_Color='#C9EBFF' if not SOBER else '#D9E0EE', Transmission_Weight=1., Roughness=.03, IOR=1.17, Coat_Weight=1., Coat_Roughness=.02, Coat_IOR=1.6).m
+def crack(x, y, z, k=1.):
+    w = stuff('glow', '#FFFFFF', power=1.25); q = random.Random(5)
+    for a in (12, 78, 150, 214, 292): t = math.radians(a); l = k * (.34 + .22 * q.random()); b = t + (q.random() - .5); m = (x + .55 * l * math.cos(t), y + .55 * l * math.sin(t)); tube([(x, y, z), (*m, z), (m[0] + .5 * l * math.cos(b), m[1] + .5 * l * math.sin(b), z)], .017 * k, w, smooth=False, taper=[1, .8, .15])
+def bubbles(P_):
+    m = N('bubble').set(Base_Color='#FFFFFF', Roughness=.06, Coat_Weight=1., Coat_Roughness=.02, Alpha=.62, Emission_Color='#FFFFFF', Emission_Strength=.35).m; [ball(r, m, (x, y, z)) for x, y, z, r in P_]
+def crumbs(P_):
+    i = S('ice', '#D6F1FF')
+    for x, y, z, r, a in P_: box((r, r * .8, r * .9), i, (x, y, z), (a, a * 1.7, a * .6), r=r * .16)
+def k_ice():
+    winter(); worm(-1.42, 1.32, -.02, dye('honey')); box((4.30, 1.58, 1.20), iceblock(), (0, 0, 0), r=.20, seg=8); g = stuff('glow', '#FFFFFF', power=1.5)
+    tube([(-2.05, -.46, .54), (-2.05, .44, .54), (-2.01, .60, .54), (-1.86, .69, .54), (-.4, .70, .54), (1.75, .69, .54)], .030, g, taper=[.1, 1, 1.1, 1.1, .9, .1]); tube([(-1.80, .30, .60), (-1.80, .46, .60), (-1.62, .48, .60)], .034, g, taper=[.2, 1, .2]); crack(.46, .12, .605, 1.25)
+    bubbles([(-1.02, -.50, .44, .060), (-.84, -.40, .46, .036), (-.92, -.28, .46, .024), (1.58, .42, .44, .050), (1.72, .28, .46, .030), (1.46, .54, .46, .022), (-.30, .46, .44, .034), (-.18, .56, .44, .020), (1.86, -.40, .44, .042)]); crumbs([(-2.20, -.92, .62, .34, 20), (-1.78, -1.02, .74, .20, 50), (1.96, -.98, .70, .30, 35), (2.36, -.88, .40, .22, 10)])
+def bow(k=1., at=(0, 0, 0)):
+    """A bow of red satin: two full loops with their hollow, a knot with folds, two ends cut like a swallow's tail."""
+    r, d = (S('satin', '#F5324E', dark='#C9143A'), en('#8E0E2C', '#5E061C')) if not SOBER else (S('gold'), en('#8A6A2C', '#6B4E1C'))
+    with put(at, (0, 0, 0), k):
+        for s in (-1, 1):
+            sheet(1, 1, lambda u, v, s=s: (s * (.10 + .30 * u + .10 * math.sin(u * 5.2)) + (v - .5) * .30 * (.55 + .6 * u) * .95, -.12 - (.86 - .20 * (1 - abs(2 * v - 1))) * u - .02 * s, .06 * math.sin(u * 7)), r, 36, 10, .035)
+            with put((s * .10, .05, .06), (0, 0, s * 14)): puff(fillet([(0, .10), (s * .34, .36), (s * .74, .42), (s * .90, .10), (s * .78, -.26), (s * .36, -.24), (0, -.10)][::s], .16), .24, r, res=.022, ridge=.10); puff(fillet([(s * .30, .06), (s * .52, .18), (s * .70, .08), (s * .60, -.08), (s * .40, -.06)][::s], .06), .05, d, (0, 0, .195), res=.016); [tube([(s * .05, y * .3, .15), (s * .30, y, .215)], .012, d, smooth=False, taper=[1, .1]) for y in (.16, -.10)]
+        ball((.17, .20, .17), r, (0, .04, .16)); [tube([(x, -.10, .315), (x * .6, .04, .335), (x, .19, .315)], .011, d, taper=[.2, 1, .2]) for x in (-.06, .06)]
+def k_ribbon():
+    worm(-1.72, 1.56, .54, dye('honey')); worm(1.72, -1.56, -.54, dye('mint')); r = S('satin', '#F5324E', dark='#C9143A') if not SOBER else S('gold'); w = lambda c: math.copysign(abs(c) ** .5, c)
+    sheet(1, 1, lambda u, v: ((v - .5) * .40, .80 * w(math.cos(2 * math.pi * u)), .245 * w(math.sin(2 * math.pi * u))), r, 90, 6, .04); bow(1.02, (0, .02, .30))
+def vane(k=1., at=(0, 0, 0)):
+    """A short arrow with the tail of a cock on a pivot of brass; an arc beside it says that it turns."""
+    g, n = S('gold', '#E8B04A') if not SOBER else S('gold'), en(NIGHT, '#1B2050'); c = [('#F2485E', '#A81C3C'), ('#FF9A2E', '#D86A0C'), ('#36C08A', '#167A54'), ('#3F9BEE', '#1A5FC0'), ('#8B62F0', '#5A34C2')] if not SOBER else [('#F6EFDF', '#E0D3B8'), ('#9FA8C2', '#828BA8')] * 2 + [('#F6EFDF', '#E0D3B8')]
+    with put(at, (0, 0, 0), k):
+        tube([(0, -1.18, -.16), (0, .10, -.16)], .072, g, smooth=False); lathe(soft([(0, -.14), (.44, -.14), (.46, -.04), (.20, .06), (.10, .16), (0, .16)], 2), g, (0, -1.10, -.16)); cyl(.40, .15, n, (0, .10, -.10), (90, 0, 0), e=.04); torus(.40, .045, g, (0, .10, -.06), (90, 0, 0))
+        for i, (a, l) in enumerate(((98, .86), (122, 1.02), (146, 1.08), (170, .98), (194, .80))):    # the sickles of the tail fall over
+            t = math.radians(a); x, y, z = -.72 + l * .62 * math.cos(t), .10 + l * .62 * math.sin(t), .04 * i - .1; tube([(-.62, .10, z), (-.68 + .3 * l * math.cos(t), .10 + .34 * l * math.sin(t), z), (x, y, z), (x - .34 * l, y + .02 - .10 * i * l, z), (x - .46 * l, y - .26 * l, z)], .150, en(*c[i]), flat=.55, taper=[.55, .95, 1.05, .75, .08])
+        worm(-.62, .62, .10, dye('honey'), .16); ball((.135, .135, .10), g, (0, .10, .37))
+        A = [(1.46 * math.cos(math.radians(a)), .10 + 1.46 * math.sin(math.radians(a)), 0) for a in range(40, -47, -6)]; w = S('gold') if SOBER else en('#FFF6E4', '#E9D9B6'); tube(A, .062, w, taper=[.15] + [min(1, .3 + i * .16) for i in range(1, len(A))]); puff(fillet([(0, .26), (.23, -.12), (-.23, -.12)], .06), .13, w, (A[-1][0] - .05, A[-1][1] - .08, 0), (0, 0, -137), res=.02, ridge=.2)
+def k_vane(): vane(1.06, (.18, .06, 0))
+def p_ice():
+    winter()
+    with put((0, .04, 0), (17, -30, 0)):
+        with put((0, 0, 0), (0, 0, 45), .82): worm(-.44, .40, 0, dye('honey'))
+        box((1.46, 1.46, 1.46), iceblock(), r=.20, seg=8); g = stuff('glow', '#FFFFFF', power=1.5); tube([(-.66, -.52, .70), (-.66, .48, .70), (-.63, .60, .70), (-.50, .65, .70), (.50, .65, .70)], .036, g, taper=[.1, 1, 1.1, 1.1, .1]); crack(.26, -.18, .735, 1.15); bubbles([(-.44, -.40, .60, .062), (-.28, -.50, .60, .036), (.48, .42, .60, .044)])
+    crumbs([(-.86, -.92, .70, .26, 20), (.84, -.96, .62, .22, 40)])
+def p_ribbon(): bow(1.22, (0, .20, 0))
+def p_vane(): vane(.80, (.02, .10, 0))
 def x_slim(): arrow(S('wood', '#C98B4C', dark='#8A5226', along='y'), S('gold'), S('vane', '#FFF1D6'), rot=(0, 0, -45), l=1.42, s=.74)      # long and slim: the arrow on the fox's back (start_fox.py)
-PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}; EXTRA = dict(slim=x_slim)
+PROPS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('p_') and k != 'p_trail'}; EXTRA = dict(slim=x_slim, **{'kind-ice': k_ice, 'kind-ribbon': k_ribbon, 'kind-vane': k_vane}); WIDE = {'kind-ice': dict(h=.5625, span=2.76, eye=(0, 1.1, 8.6)), 'kind-ribbon': dict(h=.5625, span=2.76, look=(0, -.02, 0)), 'kind-vane': dict(h=.5625, span=2.86, look=(0, -.02, 0))}
 VIEW = dict(slim=dict(span=2.9), worlds=dict(eye=(0, 1.6, 8.6)), island=dict(eye=(0, 2.4, 8.3)), stats=dict(eye=(-2.4, 1.9, 8.0)), tower=dict(eye=(-2.6, 1.7, 8.0), span=2.95, look=(0, .20, 0)), two=dict(eye=(0, 1.4, 8.6)), online=dict(eye=(0, .9, 8.6)), trophy=dict(eye=(0, 1.0, 8.6)), cup=dict(eye=(0, 1.6, 8.6)), hanger=dict(eye=(0, .6, 8.6)), dial=dict(look=(0, .10, 0)), party=dict(look=(.08, .06, 0)), open=dict(look=(0, .10, 0), span=2.55), chest=dict(look=(0, -.08, 0)), gift=dict(look=(0, .02, 0)), key=dict(span=2.4), unlock=dict(look=(0, .04, 0), span=2.45), lock=dict(look=(0, .06, 0)), day=dict(look=(0, .06, 0)), daily=dict(look=(0, .06, 0)), wave=dict(look=(-.04, .0, 0), span=2.4), clap=dict(look=(0, .04, 0), span=2.35), medal=dict(look=(0, .02, 0)), album=dict(span=2.35), clock=dict(look=(0, .04, 0), span=2.35), bomb=dict(look=(.02, .02, 0), span=2.35))
 def film(out, size, spp, n=14):
     """The chest opens: n pictures side by side (chest-film.webp): it jumps a little, the lid flies up, swings past its place and settles."""
@@ -311,7 +366,9 @@ if __name__ == '__main__':
     A = sys.argv[1:]; OUT = A[0]; K = dict(a.split('=') for a in A[1:] if '=' in a); names = [a for a in A[1:] if '=' not in a] or list(PROPS); SOBER = K.get('sober') == '1'
     for n in names:
         if n == 'film': film(OUT, int(K.get('size', 384)), int(K.get('spp', 96))); continue
-        t = time.time(); v = dict(span=2.3, eye=(0, .8, 8.6)); v.update(VIEW.get(n, {})); studio(int(K.get('size', 384)), spp=int(K.get('spp', 96)), **v)
+        t = time.time(); v = dict(span=2.3, eye=(0, .8, 8.6)); v.update(VIEW.get(n, {})); v.update(WIDE.get(n, {})); z = int(K.get('size', 384))
+        if 'h' in v: v['h'] = round(z * v['h'])
+        studio(z, spp=int(K.get('spp', 96)), **v)
         try: (PROPS.get(n) or EXTRA[n])()
         except Exception as e: import traceback; traceback.print_exc(); print('!!', n, e, flush=True); continue
         shoot(os.path.join(OUT, ('p-' if SOBER else '') + n + '.png')); print(n, round(time.time() - t, 1), 's', flush=True)

@@ -112,7 +112,7 @@ def play():
 
 def modes():
     g = G('modes'); g.shot('fans', "__g.openScreen('fans')", 1000)
-    for n in ('free', 'gold', 'clean', 'tower', 'wind', 'thread', 'shop'): g.shot(n, f"__g.openScreen('{n}')", 1000)
+    for n in ('free', 'gold', 'clean', 'tower', 'wind', 'thread', 'shop'): g.shot(n, f"__g.fans ? __g.fans.open('{n}') : __g.openScreen('{n}')", 1000)
     g.shot('shop-b', "document.querySelector('.shop [data-act=arrow]')?.click(); document.querySelector('.shop [data-act=propose]')?.click(); document.querySelector('.shop [data-act=keep]')?.click()", 900); g.shot('shop-c', "(() => { const s = document.querySelector('#scr-fans .scroll'); if (s) s.scrollTop = 9999; })()", 500)
     g.shot('blitz-ready', "__g.showHome(); __g.openScreen('blitz')", 1300); g.shot('blitz', ms=4500)
     g.shot('blitz-end', "(() => { for (let i = 0; i < 9; i++) { const p = __g.play; if (p && p.board.remaining) __g.tap(p.board.bestHint()); } const r = __g.play && __g.play.rush; if (r) { r.left = 0.2; } })()", 5000)
