@@ -1,0 +1,36 @@
+  retro.0: 53210 triangles (24000 soft), 33082 points
+  retro.1: 12852 triangles (5200 soft), 9332 points
+  retro.2: 2061 triangles (1300 soft), 1597 points
+  retro.helm.0: 4046 triangles (0 soft), 3482 points
+  retro.helm.1: 843 triangles (0 soft), 1192 points
+retro: 472 KB
+  8 s
+  shark.0: 44034 triangles (23994 soft), 27772 points
+  shark.1: 12013 triangles (5238 soft), 8534 points
+  shark.2: 2025 triangles (1488 soft), 1313 points
+  shark.helm.0: 3711 triangles (0 soft), 3037 points
+  shark.helm.1: 640 triangles (0 soft), 895 points
+shark: 437 KB
+  11 s
+  rocketcar.0: 45793 triangles (23992 soft), 31149 points
+  rocketcar.1: 11421 triangles (5214 soft), 9022 points
+  rocketcar.2: 2153 triangles (1438 soft), 1757 points
+  rocketcar.helm.0: 3967 triangles (0 soft), 3234 points
+  rocketcar.helm.1: 627 triangles (0 soft), 878 points
+rocketcar: 454 KB
+  11 s
+  golden.0: 45011 triangles (23998 soft), 29944 points
+  golden.1: 12210 triangles (5426 soft), 8901 points
+  golden.2: 2223 triangles (1580 soft), 1562 points
+  golden.helm.0: 3960 triangles (0 soft), 3228 points
+  golden.helm.1: 616 triangles (0 soft), 868 points
+golden: 438 KB
+  10 s
+ready 7 s
+retro/rabbit:36:7:2.52:-.52 True 76 s
+shark/fox:-40:5:2.55:-.52 True 245 s
+monster/panda:31:5:3.05:-.24 True 427 s
+rocketcar/teddy:-38:6:2.55:-.50 True 579 s
+golden/penguin:36:9:2.50:-.58 True 718 s
+(2400, 2550)
+exit 0  16:08:53

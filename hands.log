@@ -1,0 +1,18 @@
+ready 4 s
+kart/panda:-30:14:2.1:-.36 True 31 s
+kart/rabbit:-30:14:2.1:-.36 True 68 s
+kart/teddy:-30:14:2.1:-.36 True 101 s
+kart/penguin:-30:14:2.1:-.36 True 138 s
+kart/robot:-30:14:2.1:-.36 True 173 s
+kart/panda:35:14:2.1:-.36 True 197 s
+kart/rabbit:35:14:2.1:-.36 True 226 s
+kart/teddy:35:14:2.1:-.36 True 257 s
+kart/penguin:35:14:2.1:-.36 True 281 s
+kart/robot:35:14:2.1:-.36 True 306 s
+duck/teddy:-60:14:2.3:-.3 True 345 s
+duck/rabbit:-60:14:2.3:-.3 True 366 s
+gt/robot:-30:14:2.1:-.36 True 403 s
+gt/rabbit:-30:14:2.1:-.36 True 430 s
+gt/penguin:-30:14:2.1:-.36 True 460 s
+(2400, 1260)
+exit 0  16:04:19

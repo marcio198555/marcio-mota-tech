@@ -1,0 +1,40 @@
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+cc1: warning: ‘-mavx10.1’ is aliased to 512 bit since GCC14.3 and GCC15.1 while ‘-mavx10.1-256’ and ‘-mavx10.1-512’ will be deprecated in GCC 16 due to all machines 512 bit vector size supported
+  kart.0: 41028 triangles (23994 soft), 25523 points
+  kart.1: 12953 triangles (5192 soft), 9461 points
+  kart.2: 2147 triangles (1326 soft), 1762 points
+  kart.helm.0: 3711 triangles (0 soft), 3037 points
+  kart.helm.1: 644 triangles (0 soft), 901 points
+kart: 412 KB
+  6 s
+  formula.0: 47605 triangles (23997 soft), 33782 points
+  formula.1: 12136 triangles (5193 soft), 10524 points
+  formula.2: 2098 triangles (1321 soft), 1908 points
+  formula.helm.0: 3944 triangles (0 soft), 3220 points
+  formula.helm.1: 607 triangles (0 soft), 870 points
+formula: 457 KB
+  9 s
+  gt.0: 50156 triangles (24000 soft), 33547 points
+  gt.1: 12227 triangles (5200 soft), 8991 points
+  gt.2: 2065 triangles (1298 soft), 1630 points
+  gt.helm.0: 3708 triangles (0 soft), 3034 points
+  gt.helm.1: 641 triangles (0 soft), 896 points
+gt: 465 KB
+  10 s
+  duck.0: 34087 triangles (23994 soft), 21424 points
+  duck.1: 10871 triangles (5242 soft), 8037 points
+  duck.2: 2055 triangles (1444 soft), 1386 points
+  duck.helm.0: 3484 triangles (0 soft), 2299 points
+  duck.helm.1: 342 triangles (0 soft), 366 points
+duck: 365 KB
+  10 s
+ready 10 s
+kart/fox:-33:6:2.42:-.54 True 66 s
+formula/panda:35:7:2.55:-.60 True 178 s
+gt/teddy:-33:6:2.50:-.54 True 286 s
+duck/penguin:50:7:2.50:-.44 True 376 s
+buggy/rabbit:-31:6:2.95:-.28 True 472 s
+(2400, 2550)
+exit 0  16:04:41
