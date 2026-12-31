@@ -1,0 +1,14 @@
+40 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== crystal-d-eyes mage 512x512 seed 11 22:40:10
+1.63s/it
+vae_encode completed in 1.64 s
+encode_prompt completed in 29.38 s
+51.10s/it
+35.94s/it
+35.96s/it
+sample completed in 123.02 s
+1.64s/it
+vae_decode completed in 1.67 s
+execution completed in 156.66 s
+real	2m36.689s
