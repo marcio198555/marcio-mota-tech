@@ -77,6 +77,15 @@ class Phone:
         b = el.bounding_box()
         self.page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
 
+    def grown(self, right=True):
+        """Answers the sum that only a grown-up is meant to know."""
+        self.page.wait_for_selector('#grown-t', timeout=20000)
+        a, b = self.ev("document.querySelector('#grown-t').dataset.sum").split()
+        for k in str(int(a) * int(b) + (0 if right else 1)):
+            self.page.click(f'.grown [data-k="{k}"]')
+        self.page.click('.grown [data-k="ok"]')
+        self.wait(300)
+
     def back(self):
         self.page.keyboard.press('Escape')
         self.wait(350)

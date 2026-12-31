@@ -96,7 +96,7 @@ def corner(br, a):
             check(s['over'] == 'little' and s['little'], f"{a[0]} -> {name}: the lock of the grown-ups holds {'' if s['over'] == 'little' else s}")
             if name in ('home', 'little', 'isle'):
                 continue
-            p.ev("() => document.querySelector('.ip-lock').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 }))")  # a grown-up holds the lock
+            p.ev("() => document.querySelector('.ip-lock').click()"); p.grown()  # a grown-up opens the lock
             p.until("!document.querySelector('.ip-lock')", None, 60000)
         want = 'egg' if a[0] == 'egg' and name == 'continue' else over
         p.until(f"(() => {{ const s = ({NOW})(); return s.over === '{want}'; }})()", None, 15000)
