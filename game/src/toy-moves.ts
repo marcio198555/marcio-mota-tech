@@ -80,9 +80,10 @@ interface Part {
   /** The part that carries it (-1: the body), its place in a chain (0: the first). */
   up: number;
   link: number;
-  /** Where it hangs, which way its weight lies from there (divided by its length). */
+  /** Where it hangs, which way its weight lies from there (divided by its length); from there to its hand. */
   at: Three;
   pull: Three;
+  tip: Three;
   /** Swings per second, how fast that dies away, how heavy it is, how far it lets itself be thrown (degrees). */
   f: number;
   d: number;
@@ -137,6 +138,36 @@ const SWIM = /^(fish|dolphin|whale)$/;
 
 const KIND = /^(head|eye|mouth|smile|jaw|arm|wing|tail|ear|ant|fin|scarf|leaf|frond|wheel|prop|flame|smoke|lamp|flag|sail|lid|hat|star|clapper|beam|spray|mane|meat|cherry|button|roof|leg)/;
 
+/** A part that is not to be seen. */
+const AWAY = [0, 0, 0, 0.001, 0.001, 0.001];
+
+/** An arm whose hand is at a certain place (`G` from `o` on): the shortest way there. */
+function hold(q: Part, m: number[], G: readonly number[], o: number): void {
+  const v = q.tip;
+  const long = Math.hypot(v[0], v[1], v[2]) || 1;
+  const g = [G[o] - q.at[0], G[o + 1] - q.at[1], G[o + 2] - q.at[2]];
+  const far = Math.hypot(g[0], g[1], g[2]) || 1;
+  // first the shoulder comes forward, then the arm grows, mostly along itself
+  const rho = clamp((far - clamp(far - long, 0, 0.16)) / long, 0.8, 1.5);
+  const d = v.map((x) => Math.abs(x) / long);
+  const [A, B] = [d[0] ** 4 + d[1] ** 4 + d[2] ** 4, d[0] ** 3 + d[1] ** 3 + d[2] ** 3];
+  const t = rho > 1 ? (Math.sqrt(B * B - A * (1 - rho * rho)) - B) / A : 0;
+  for (let i = 0; i < 3; i++) m[3 + i] = rho > 1 ? 1 + t * d[i] : rho;
+  const w = v.map((x, i) => x * m[3 + i]);
+  const now = Math.hypot(w[0], w[1], w[2]);
+  const [a, b] = [w.map((x) => x / now), g.map((x) => x / far)];
+  // the turn from a to b, then as three angles (first x, then y, then z)
+  const c = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const x = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const k = 1 / Math.max(0.05, 1 + c);
+  const R = (r: number, s: number): number => (r === s ? c : 0) + x[r] * x[s] * k + (r === s ? 0 : (r + 1) % 3 === s ? -x[(s + 1) % 3] : x[(r + 1) % 3]);
+  m[0] = Math.atan2(R(2, 1), R(2, 2)) * 57.29578;
+  m[1] = Math.asin(clamp(-R(2, 0), -1, 1)) * 57.29578;
+  m[2] = Math.atan2(R(1, 0), R(0, 0)) * 57.29578;
+  const rest = clamp(far - now, -0.1, 0.22);
+  for (let i = 0; i < 3; i++) m[6 + i] = b[i] * rest;
+}
+
 /** 5.0: what a toy does for itself when nobody asks anything of it. */
 type Fidget = '' | 'tilt' | 'shake' | 'stretch' | 'sniff' | 'around' | 'bounce';
 
@@ -153,7 +184,7 @@ export class Life {
   /** No eyes yet. */
   blind = false;
   /** 5.0: it sits in a racing car: hands at the wheel, tail tucked in. How far it steers (-1 to 1, 1 = to its left), how hard it is pushed back, the wind in its face (1: at full speed). */
-  drive: { steer: number; push: number; wind?: number } | null = null;
+  drive: { steer: number; push: number; wind?: number; /** Where its hands hold the steering wheel, in its own measures: the left one (x, y, z), the right one. */ hands?: number[] } | null = null;
   /** Asleep and still: nothing needs to be drawn. */
   still = false;
   /** Called when it lands: how hard, 0 to 1. */
@@ -267,7 +298,7 @@ export class Life {
       const k = 1.5 / (long * Math.max(0.02, Math.hypot(...mid)));
       const [f, d, heavy, most] = SOFT[kind] ?? [2.6, 0.3, 0.5, 20];
       return {
-        name, kind, i, side: at[0] < -0.001 ? -1 : 1, high: at[1] > 0, aside: Math.abs(at[0]) > 0.1, up: carrier, link: 0, at, pull: [mid[0] * k, mid[1] * k, mid[2] * k],
+        name, kind, i, side: at[0] < -0.001 ? -1 : 1, high: at[1] > 0, aside: Math.abs(at[0]) > 0.1, up: carrier, link: 0, at, pull: [mid[0] * k, mid[1] * k, mid[2] * k], tip: [mid[0] * 1.75, mid[1] * 1.75, mid[2] * 1.75],
         f: f * (0.94 + 0.12 * rnd()), d, heavy, most, x: [0, 0, 0], v: [0, 0, 0], to: [0, 0, 0], w: [0, 0, 0], p: [0, 0, 0], cw: [0, 0, 0],
         a: new Drift(rnd, 1.9), b: new Drift(rnd, 2.6), beat: rnd() * TAU, flick: 2 + 6 * rnd(), out: [0, 0, 0, 1, 1, 1, 0, 0, 0],
       };
@@ -831,7 +862,7 @@ export class Life {
     if (drive) {
       // it looks into the curve before the car does, and holds its head upright in it
       H[0] = clamp(H[0], -8, 8) - 5 * drive.push + 3 * wind;
-      H[1] = bamboo ? 0 : clamp(H[1], -26, 26) + 21 * drive.steer;
+      H[1] = bamboo && !drive.hands ? 0 : clamp(H[1], -26, 26) + 21 * drive.steer;
       H[2] = clamp(H[2], -6, 6) + 7 * drive.steer;
     }
     // ---- the others
@@ -1044,6 +1075,7 @@ export class Life {
       o.lean -= H[2] * 0.006;
       o.bow += H[0] * 0.004;
     }
+    if (this.data.info.bones.includes('bamboo')) this.moves.bamboo = drive?.hands ? AWAY : undefined;
     for (const q of this.parts) {
       const m = q.out;
       const s = q.side;
@@ -1077,8 +1109,13 @@ export class Life {
           m[0] = (face ? face[13] : this.data.info.hd?.beak ?? 24) * sing;
           m[1] = m[2] = 0;
           break;
+        case 'arm':
+          if (drive?.hands && !/\d$/.test(q.name)) hold(q, m, drive.hands, s > 0 ? 0 : 3);
+          break;
         case 'wing':
-          if (q.high) {
+          if (!q.high) {
+            if (drive?.hands) hold(q, m, drive.hands, s > 0 ? 0 : 3);
+          } else {
             // wings on the back: they whirr, sometimes faster, sometimes slower
             m[1] = s * (wave(9.5 + 0.001 * i, 0, (9 + 10 * happy) * (0.8 + 0.3 * q.a.x)) + q.x[1]);
             m[2] = q.x[2] + s * up * 8;

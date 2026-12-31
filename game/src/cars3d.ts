@@ -232,7 +232,7 @@ void main() {
     // threads of carbon, over two and under two, each shines along its own way; lacquer
     vec3 t = abs(vN0);
     bool x = t.x > t.y && t.x > t.z, y = t.y >= t.z;
-    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 58.0, w = fwidth(g);
+    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 110.0, w = fwidth(g);
     float sharp = clamp(1.5 - 1.8 * max(w.x, w.y), 0.0, 1.0), over = step(mod(floor(g.x) + floor(g.y), 4.0), 1.5);
     vec2 e = fract(g) - 0.5;
     vec3 A = axis(x ? 2 : 0), B = axis(!x && y ? 2 : 1), T = over > 0.5 ? B : A, S = over > 0.5 ? A : B;
@@ -445,9 +445,11 @@ export interface CarShown {
   drop?: Float32Array;
   load?: Float32Array;
   upright?: number;
-  /** Turn of the steering wheel (radians, to the left); colour of the gloves that hold it. */
+  /** Turn of the steering wheel (radians, to the left; the hands stay on it, so it never turns further than one can hold it); colour of the gloves that hold it. */
   helm?: number;
   gloves?: V3 | null;
+  /** How much nearer to the driver the steering wheel is than in the drawing of the car. */
+  reach?: number;
   /** The driver as the car sees him: a ball over the seat (height of its middle, radius, colour). */
   who?: [number, number, V3] | null;
   /** How much sun and sky gets there. */
@@ -547,8 +549,8 @@ export function toChip(gl: WebGL2RenderingContext, points: ArrayBuffer, index: U
 }
 
 const RAD = Math.PI / 180;
-/** Where the hands hold the wheel: so many degrees over its middle; size of a glove. */
-const GRIP = 24;
+/** Where the hands hold the wheel (ten to two): so many degrees over its middle; size of a glove. */
+export const GRIP = 27;
 const GLOVE = 1;
 
 /** All cars and wheels that are on the chip. */
@@ -893,15 +895,16 @@ export class Fleet {
     const h = m.helm as NonNullable<Model['helm']>;
     const s2 = c.size * c.size;
     const [st, ct] = [Math.sin(h.tilt * RAD), Math.cos(h.tilt * RAD)];
-    const a = c.helm ?? c.steer * 2.4;
+    const a = c.helm ?? c.steer * 1.55;
     const [sa, ca] = [Math.sin(a), Math.cos(a)];
     // seen by the driver: x to his right, y up in the wheel, z towards him
     const X = [-1, 0, 0];
     const Y = [0, st, ct];
     const Z = [0, ct, -st];
+    const at = h.at.map((v, i) => v + Z[i] * (c.reach ?? 0));
     const turn = (s: number, q: number, k: number, flip = 1): number[] => [...X.map((v, i) => (v * q + Y[i] * s) * k * flip), ...X.map((v, i) => (Y[i] * q - v * s) * k), ...Z.map((v) => v * k)];
     gl.uniform4f(u.uSpin, 0, 0, 0, 0);
-    part(h.sizes[Math.min(level, h.sizes.length - 1)], this.times(M, turn(sa, ca, 1), h.at[0], h.at[1], h.at[2], this.H), 1 / s2, 1 / s2, 1 / s2);
+    part(h.sizes[Math.min(level, h.sizes.length - 1)], this.times(M, turn(sa, ca, 1), at[0], at[1], at[2], this.H), 1 / s2, 1 / s2, 1 / s2);
     const glove = c.gloves ? this.models.get('i_glove') : null;
     if (!glove || !c.gloves) return;
     gl.uniform3fv(u.uTint, c.gloves);
@@ -909,7 +912,7 @@ export class Fleet {
       // the left one is a mirror picture; a hand gives a little where the wheel turns far
       const b = a + side * GRIP * RAD;
       const [s, q] = [Math.sin(b), Math.cos(b)];
-      const p = X.map((v, i) => h.at[i] + (v * q + Y[i] * s) * side * h.r);
+      const p = X.map((v, i) => at[i] + (v * q + Y[i] * s) * side * h.r);
       const k = GLOVE;
       part(glove.sizes[Math.min(level, glove.sizes.length - 1)], this.times(M, turn(s, q, k, side), p[0], p[1], p[2], this.H), 1 / (s2 * k * k), 1 / (s2 * k * k), 1 / (s2 * k * k));
     }

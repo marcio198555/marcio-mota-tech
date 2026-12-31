@@ -181,7 +181,7 @@ export class Ride {
       this.drop[i] = (y[i] - this.shown[0]) / size - (x / size) * Math.sin(this.shown[1]) + (z / size) * Math.sin(this.shown[2]);
     }
     // hands that never hold quite still
-    const goal = o.steer * 2.5 + 0.10 * o.much * noise(t * 1.7, 11.5) * (1 - o.idle) + 0.03 * noise(t * 5.1, 2.5) * o.much;
+    const goal = o.steer * 1.55 + 0.07 * o.much * noise(t * 1.7, 11.5) * (1 - o.idle) + 0.03 * noise(t * 5.1, 2.5) * o.much;
     const om = 6.2832 * 3.4;
     this.vs += ((goal - this.helm) * om * om - 2 * 0.62 * om * this.vs) * Math.min(dt, 0.03);
     this.helm += this.vs * Math.min(dt, 0.03);
