@@ -31,6 +31,7 @@ import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
 import type { Native } from './native';
 import { Orbit } from './orbit';
+import { Ride } from './kart-ride';
 import { GARAGE_LOOK, Showroom, TABLE_Y } from './showroom';
 import { sign } from './signs';
 import type { Store } from './store';
@@ -476,6 +477,7 @@ ${
     this.d.native.haptic('win');
     this.spin += 14;
     this.toy?.life.laugh();
+    this.ride?.blip();
     this.show?.confetti(['#FF6B8B', '#FFD166', '#58C4FF', '#5FE3A1', '#B79CFF'], 0, 0.4, 90, 1);
     this.d.toast(t('kart.opened'), 1800);
     this.paint();
@@ -1099,10 +1101,11 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { toy, car, room } = this;
     if (toy && car && room) {
       const seat = room.fleet.models.get(car.key)?.seat ?? [0.25, 0];
-      const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
-      toy.x = s * seat[1] * CAR;
-      toy.z = c * seat[1] * CAR;
-      toy.y = TABLE_Y + seat[0] * CAR;
+      const [s, c, sr, cr, sn, cn] = [Math.sin(car.yaw), Math.cos(car.yaw), Math.sin(car.roll), Math.cos(car.roll), Math.sin(car.nod), Math.cos(car.nod)];
+      const [px, pz] = [-sr * seat[0], cr * sn * seat[0] + cn * seat[1]];
+      toy.x = (c * px + s * pz) * CAR;
+      toy.z = (c * pz - s * px) * CAR;
+      toy.y = car.y + (cr * cn * seat[0] - sn * seat[1]) * CAR;
       toy.pose.yaw += car.yaw - (TURNED[toy.key] ?? 0) * RAD;
     }
     const cam = this.cam.camera();
@@ -1131,6 +1134,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       const tall = this.cam.h > this.cam.w;
       Object.assign(g, tall ? { yaw: -34 * RAD, pitch: 13 * RAD, y: -0.48, far: Math.max(4.6, this.cam.fit(1.02, 0.8)) } : { yaw: 36 * RAD, pitch: 17 * RAD, y: -0.36, far: 3.75 });
       this.cam.step(dt);
+      this.rest(dt, room, car);
       if (stage.filmed) {
         Object.assign(stage.glass().focus, { at: this.cam.far, zone: 1.8, blur: 0.9, wide: 9, glow: [0.34, 0.6] });
         stage.glass().rush = [0, 0.5, 0.5];
@@ -1145,6 +1149,23 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       Object.assign(stage.glass().focus, near ? { at: 3.4, zone: 2.6, blur: 0.8, wide: 8, glow: [0.34, 0.6] } : { at: 6, zone: 80, blur: 0.5, wide: 4, glow: [0.34, 0.6] });
       stage.glass().rush = [cast.rush, 0.5, 0.52];
     }
+  }
+
+  private ride: Ride | null = null;
+  private onSprings: CarShown | null = null;
+
+  /** The car on the table stands on its springs: it comes down on them when it is new, its engine shakes it a little, it leans while the table turns fast. */
+  private rest(dt: number, room: Showroom, car: CarShown): void {
+    const m = room.fleet.models.get(car.key);
+    if (!m) return;
+    if (this.onSprings !== car || !this.ride) {
+      this.onSprings = car;
+      this.ride = new Ride();
+      if (!calm()) this.ride.kick(-1.15, 0.12, 0.35);
+    }
+    const { ride } = this;
+    ride.step(dt, CAR, { wheels: m.wheels, ground: () => 0, air: false, right: clamp(this.spin * 1.5, -8, 8), ahead: 0, idle: 0.4, time: this.show?.clock ?? 0, much: calm() ? 0.2 : 1, steer: car.steer });
+    [car.y, car.roll, car.nod, car.helm, car.drop, car.load] = [TABLE_Y + ride.shown[0], ride.shown[1], ride.shown[2], clamp(ride.helm, -2.3, 2.3), ride.drop, ride.load];
   }
 
   /** The race goes on by `dt` seconds. */
