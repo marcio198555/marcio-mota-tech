@@ -889,6 +889,13 @@ export class Land3D {
     this.leaves = null;
   }
 
+  /** 5.0: fewer leaves for a slow phone (see toy-show.ts, measure). */
+  thinner(): boolean {
+    if (!this.leaves?.ready || LandLeaves.thin >= 2) return false;
+    LandLeaves.thin++;
+    return true;
+  }
+
   /** Gives everything back. */
   free(): void {
     this.gone = true;

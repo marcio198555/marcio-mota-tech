@@ -400,8 +400,8 @@ export class LandLeaves {
   triangles = 0;
   calls = 0;
   bytes = 0;
-  /** 0: all of it, 1 and 2: less of it for a slow phone. */
-  thin = lite() ? 1 : 0;
+  /** 0: all of it, 1 and 2: less of it for a slow phone (it stays slow: the next land begins with that). */
+  static thin = lite() ? 1 : 0;
   private kinds: Kind[] = [];
   private sheet: WebGLTexture | null = null;
   private pics: WebGLTexture[] = [];
@@ -742,7 +742,7 @@ export class LandLeaves {
       gl.uniform3fv(u.uHaze, m.rim);
       gl.uniform4f(u.uFar, 0, 1, 0, m.time);
       gl.uniform4f(u.uMoss, 0.212, 0.352, 0.045, 0.42);
-      gl.uniform1f(u.uFew, this.thin);
+      gl.uniform1f(u.uFew, LandLeaves.thin);
       for (const q of this.things) {
         gl.uniform4fv(u.uLo, q.lo);
         gl.bindVertexArray(q.vao);
@@ -757,8 +757,8 @@ export class LandLeaves {
       gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.colorMask(true, true, true, false);
     }
-    const less = [1, 1.35, 2.1][this.thin];
-    const near = [1, 0.72, 0.5][this.thin];
+    const less = [1, 1.35, 2.1][LandLeaves.thin];
+    const near = [1, 0.72, 0.5][LandLeaves.thin];
     if (this.kinds.length) {
       const { u } = this.use('landLeaf');
       this.common(u, info, m, samples);
@@ -829,7 +829,7 @@ export class LandLeaves {
       gl.uniform1i(u.uDark, 4);
       gl.uniform4fv(u.uBox, i.box as number[]);
       const reach = (i.reach ?? 14) * near;
-      const much = [1, 0.6, 0.34][this.thin];
+      const much = [1, 0.6, 0.34][LandLeaves.thin];
       gl.uniform4f(u.uRise, i.rise?.[0] ?? 0, i.rise?.[1] ?? 1, reach, i.size);
       gl.uniform1f(u.uMuch, much);
       this.turf.dress(gl, u);

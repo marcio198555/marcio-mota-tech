@@ -392,6 +392,7 @@ export class ToyShow {
       }
       return;
     }
+    if (this.sharp <= 1.6 && this.stage.land3?.thinner?.()) return; // 5.0: fewer leaves before everything gets coarse
     if (this.sharp > 1) {
       this.sharp = sharpest = Math.max(1, this.sharp * 0.78);
       this.resize();

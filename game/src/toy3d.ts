@@ -728,6 +728,8 @@ export interface Scenery {
   alpha: number;
   before(night: number): void;
   draw(view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): void;
+  /** 5.0: leaves something out for a slow phone; false: there is nothing left to leave out. */
+  thinner?(): boolean;
 }
 
 export interface Camera {
