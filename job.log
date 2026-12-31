@@ -1,0 +1,17 @@
+186 words; small copy (512, 1024) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== rainbow-c mage 768x1536 seed 11 13:06:22
+4.09s/it
+3.88s/it
+vae_encode completed in 8.01 s
+encode_prompt completed in 41.07 s
+242.25s/it
+230.44s/it
+229.79s/it
+sample completed in 702.51 s
+4.88s/it
+4.71s/it
+vae_decode completed in 9.63 s
+execution completed in 762.08 s
+real	12m42.109s
+time ok (1536, 768) 0.94794965 4.973422
