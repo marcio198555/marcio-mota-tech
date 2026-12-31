@@ -3,12 +3,13 @@ The figures that are finished already are named without their things (a pair of 
 import os
 HEAD='Turn this rough colour sketch into a finished frame of a high-end 3D animated feature film. Keep the composition, the camera and the light; every rough shape becomes the real thing it stands for, with rich fine detail.\n'
 END=' Light wraps softly around all edges, without outlines. Soft global light, delicate haze between near and far, clear calm air. No text.'
-DAY='Change the time of day in this film frame. Every character, plant, stone and cloud stays exactly in its place with the same shape, same camera. Only light and colours change.\n'
+DAY='Change the time of day in this film frame from night to day. Every character, plant, stone and cloud stays exactly in its place with the same shape, same camera. Only light and colours change: bright soft daylight lies on everything, also on the ground, the plants and the figures in front; the glow of the night is gone.\n'
+EVE='Change the time of day in this film frame from night to early evening. Every character, house and object stays exactly in its place with the same shape, same camera. Only light and colours change: bright soft evening light lies on everything, also on the ground and the figures in front.\n'
 MOON='a big pale moon with faint soft craters and a wide gentle halo'
 P={}
 def world(name,scene,who,sky,day,daysky):
     done=('' if not who else f'\n{who} {"are" if " and " in who else "is"} finished already: {"they stay" if " and " in who else "it stays"} exactly the same.')
-    P[name]=(HEAD+scene+done+f'\nThe wide middle stays {sky}.'+END, DAY+day+f'\nThe wide middle stays {daysky}. No text.')
+    P[name]=(HEAD+scene+done+f'\nThe wide middle stays {sky}.'+END, (EVE if name in ('neon','newyear') else DAY)+day+f'\nThe wide middle stays {daysky}. No text.')
 world('forest',f'A fairy-tale forest clearing on a moonlit night. Left edge: a mighty old tree with deeply furrowed bark, green moss and a crown of thousands of soft leaves. Right edge: a slender birch with white peeling bark. Behind: dense fir trees with thousands of fine needles in blue-green mist, a small quiet pond. Soft grass, clover, small flowers, ferns. In front toadstools with soft velvety blue and pink caps, white spots, fine gills and tiny dew drops, thick green moss at their feet; they glow gently. A few fireflies, {MOON}, faint wide moonbeams.',
  'The fox, the bear cub and the owl','an empty, smooth, dark teal sky',
  'A bright friendly summer morning in the forest. Pale mint sky, a little warmer at the horizon, no moon, no stars. Soft wide sunbeams from the upper left through light mist. Leaves, needles, grass and moss glow in fresh warm greens, sunlight shines through them. The toadstools are red and orange with white spots and do not glow. No fireflies. Sunlight lies on the fur and the feathers.','a smooth, light, empty mint sky')
@@ -84,7 +85,16 @@ world('volcano','A funny volcano that throws popcorn, on a warm evening. Thick s
 world('zen',f'A quiet bamboo garden at night. Thick bamboo stems with rings and a soft waxy bloom and thin pointed leaves on both sides; {MOON} rises low over soft rolling hills in blue mist. A garden of fine raked white gravel with calm curved lines, smooth grey stones with moss, a small tower of balanced pebbles, clipped round bushes, soft grass. On the right an old stone lantern with moss on its roof, warm light shines out of its windows.',
  'The panda','an empty, smooth, blue night sky',
  'A soft quiet morning. Smooth sky from pale blue green to cream, no stars; where the moon was there is a big soft pale orange sun. Pale green hills in light mist, fresh light green bamboo with sunlight shining through, warm cream gravel. The stone lantern is dark.','a smooth, light, empty sky')
+# WORLD-r.txt: the same when the figure is still a rough shape in the sketch
+EYE=lambda c: f'large friendly expressive eyes with detailed {c} irises and bright reflections'
+ROUGH={
+'meadow':('The sleepy sheep in the flowers and the little sheep that jumps through the sky','At the lower left stands a sleepy sheep with dense curly cream wool of fine tight curls, a velvety beige face, pink ears, rosy cheeks and closed eyes, chewing on a daisy. At the top right a little woolly sheep jumps happily through the air, eyes closed.'),
+'desert':('The big camel','In front at the lower left lies a big friendly camel with two humps, dense soft sandy orange fur, a tuft of curly brown hair, long soft neck, sleepy closed eyes with long lashes, rosy cheeks and a contented smile; a small smiling cactus in a clay pot stands between its humps.'),
+'volcano':('The baby dinosaur','At the lower left stands a little green baby dinosaur with soft fine-scaled skin, light belly, small orange spikes, rosy cheeks, a surprised little open mouth and '+EYE('amber')+'; a piece of popcorn lies on its head, one hand holds a red and white striped paper bucket full of popcorn.'),
+'ocean':('The duckling','In front on the right swims a big friendly yellow duckling with dense soft downy feathers, orange beak, rosy cheeks and '+EYE('dark brown')+', wearing a white sailor cap with a blue band; a tiny wooden sailing boat with white and red striped sails sits on its back.'),
+}
 os.makedirs('prompts',exist_ok=True)
+for w,(who,text) in ROUGH.items(): a=f'\n{who} {"are" if " and " in who else "is"} finished already: {"they stay" if " and " in who else "it stays"} exactly the same.'; assert a in P[w][0],w; open(f'prompts/{w}-r.txt','w').write(P[w][0].replace(a,'\n'+text)+'\n')
 for w,(n,d) in P.items(): open(f'prompts/{w}.txt','w').write(n+'\n'); open(f'prompts/{w}-day.txt','w').write(d+'\n')
 if __name__=='__main__':
     n=sorted((len(a.split()),w+('' if i==0 else '-day')) for w,v in P.items() for i,a in enumerate(v)); print(len(P),'worlds; shortest',n[:3],'longest',n[-8:])
