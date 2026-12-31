@@ -75,6 +75,10 @@ interface Plan {
   cup?: string;
 }
 
+/** The four newest circuits drive to the music of an older one that suits them. */
+const BORROWED: Record<string, string> = { manor: 'city', castle: 'canyon', reef: 'beach', clouds: 'space' };
+const raceMusic = (course: string): string => 'race-' + (BORROWED[course] ?? course);
+
 export class KartMode {
   private page: HTMLElement | null = null;
   private show: ToyShow | null = null;
@@ -636,7 +640,7 @@ ${
     if (turn !== this.turn || !this.page) return;
     page.dataset.view = 'load';
     this.loading(plan.course);
-    this.d.sfx.music.ready('race-' + plan.course);
+    this.d.sfx.music.ready(raceMusic(plan.course));
     this.veil(false);
     try {
       this.standUp();
@@ -1348,7 +1352,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   private ended = false;
 
   private get song(): string {
-    return 'race-' + this.plan.course;
+    return raceMusic(this.plan.course);
   }
 
   // ---- what happens ---------------------------------------------------------------------------------------------------------

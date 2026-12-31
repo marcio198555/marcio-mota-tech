@@ -1,4 +1,7 @@
-# name | command
+manor | cd tools/lands && python3 circuit.py manor --out $OUT
+castle | cd tools/lands && python3 circuit.py castle --out $OUT
+reef | cd tools/lands && python3 circuit.py reef --out $OUT
+clouds | cd tools/lands && python3 circuit.py clouds --out $OUT
 sim0 | cd game && npx tsx test/kart-sim.ts 320 0 > $OUT/sim0.txt
 sim1 | cd game && npx tsx test/kart-sim.ts 320 1 > $OUT/sim1.txt
 sim2 | cd game && npx tsx test/kart-sim.ts 320 2 > $OUT/sim2.txt
