@@ -1,7 +1,3 @@
-# address of the picture, name, resolution of the shape, of the colours, seed
-https://res.cloudinary.com/qvn2mlgf/image/upload/v1798704051/fletch/hd/panda.png panda-512 512 512 7
-https://res.cloudinary.com/qvn2mlgf/image/upload/v1798704051/fletch/hd/panda.png panda 1024 512 7
-https://res.cloudinary.com/qvn2mlgf/image/upload/c_crop,w_1024,h_1024,x_0,y_0/v1798704117/fletch/hd/sheet-1.png lion 1024 512 7
-https://res.cloudinary.com/qvn2mlgf/image/upload/c_crop,w_1024,h_1024,x_1024,y_0/v1798704117/fletch/hd/sheet-1.png penguin 1024 512 7
-https://res.cloudinary.com/qvn2mlgf/image/upload/c_crop,w_1024,h_1024,x_0,y_1024/v1798704117/fletch/hd/sheet-1.png catface 1024 512 7
-https://res.cloudinary.com/qvn2mlgf/image/upload/c_crop,w_1024,h_1024,x_1024,y_1024/v1798704117/fletch/hd/sheet-1.png teddy 1024 512 7
+# address of the picture, name, resolution of the shape, of the colours, seed, steps of the structure, of the colours (shape: Turbo, 4)
+https://res.cloudinary.com/qvn2mlgf/image/upload/v1798704051/fletch/hd/panda.png panda-fast 1024 512 7 12 12
+https://res.cloudinary.com/qvn2mlgf/image/upload/v1798704051/fletch/hd/panda.png panda-fast6 1024 512 7 6 6
