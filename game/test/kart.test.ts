@@ -1,5 +1,5 @@
 // The rules of the kart races: a whole race of drivers without a person on the real circuit, laws of the road, items.
-import { CARS, Race, STEP, coinRows, racingLine, still, ITEMS } from '../src/kart';
+import { CARS, Race, STEP, coinRows, helpOf, racingLine, still, ITEMS } from '../src/kart';
 import type { KartInput } from '../src/kart';
 import { Road } from '../src/kart-road';
 import { champion, goal, medalOf, rivalFor } from '../src/kart-champ';
@@ -158,6 +158,26 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
   ok(cupOpen(S, 'sun') && !cupOpen(S, 'comet'), 'the second cup is closed at first');
   S.cups['sun.2'] = 8;
   ok(cupOpen(S, 'comet'), '... and opens when the first one was driven, on any place');
+}
+// pause, « again », pause, « go on » with a finger still down: the help comes back as a number in every class, and even a
+// wrong number never reaches a kart
+{
+  ok([0, 1, 2, 3].every((n) => Number.isFinite(helpOf(n, true)) && Number.isFinite(helpOf(n, false))), 'every class has its help, switch on or off');
+  const { info, road } = load('beach');
+  const go = () => new Race({ road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed: 3, skill: 1, help: helpOf(3, true), seed: 9, drivers: NAMES.map((car, i) => ({ toy: 'fox', car, person: i === 7 })) });
+  go();
+  const race = go();
+  const finger: KartInput = Object.assign(still(), { steer: 0.8, drift: true });
+  const run = (n: number) => { for (let i = 0; i < n; i++) race.step(() => finger); };
+  run(600);
+  race.o.help = helpOf(race.o.speed, true); // « go on »
+  run(120);
+  const sound = () => race.karts.every((k) => [k.s, k.u, k.v, k.psi, k.way, k.h].every(Number.isFinite));
+  ok(sound(), 'go on in the fourth class: every kart is still somewhere');
+  race.o.help = Number.NaN;
+  finger.steer = Number.NaN;
+  run(240);
+  ok(sound(), 'a number that is none never stays in a kart');
 }
 void STEP;
 console.log(bad ? `kart: ${bad} FAILED` : 'kart: ok');
