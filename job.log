@@ -1,0 +1,24 @@
+ 
+4096 .
+4096 ..
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+198 words; small copy (192, 384) ; noise [0.97, 0.9117, 0.814, 0.6159, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== r-meadow mage 768x1536 seed 11 11:37:54
+6.74s/it
+4.21s/it
+vae_encode completed in 11.00 s
+encode_prompt completed in 27.75 s
+342.20s/it
+323.86s/it
+324.07s/it
+323.45s/it
+sample completed in 1313.66 s
+5.64s/it
+5.38s/it
+vae_decode completed in 11.09 s
+execution completed in 1364.97 s
+real	22m45.017s
