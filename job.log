@@ -1,0 +1,71 @@
+ 
+4096 .
+4096 ..
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+110 words; small copy (384, 384) ; noise [1.0, 0.9474, 0.8571, 0.6667, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== v-sheep mage 768x768 seed 11 11:26:31
+2.77s/it
+vae_encode completed in 2.78 s
+encode_prompt completed in 14.07 s
+67.12s/it
+58.04s/it
+58.74s/it
+58.61s/it
+sample completed in 242.54 s
+2.21s/it
+vae_decode completed in 2.25 s
+execution completed in 262.85 s
+real	4m22.887s
+remote: 
+remote: Create a pull request for 'fletch-worlds-out/f1' on GitHub by visiting:        
+remote:      https://github.com/marcio198555/marcio-mota-tech/pull/new/fletch-worlds-out/f1        
+remote: 
+120 words; small copy (384, 384) ; noise [1.0, 0.9474, 0.8571, 0.6667, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== v-camel mage 768x768 seed 11 11:30:56
+1.95s/it
+vae_encode completed in 1.97 s
+encode_prompt completed in 18.99 s
+71.12s/it
+58.82s/it
+60.93s/it
+58.16s/it
+sample completed in 249.07 s
+2.21s/it
+vae_decode completed in 2.25 s
+execution completed in 273.21 s
+real	4m33.252s
+114 words; small copy (384, 384) ; noise [1.0, 0.9474, 0.8571, 0.6667, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== v-dino mage 768x768 seed 11 11:35:31
+2.70s/it
+vae_encode completed in 2.72 s
+encode_prompt completed in 11.44 s
+68.40s/it
+58.10s/it
+57.89s/it
+57.64s/it
+sample completed in 242.06 s
+2.16s/it
+vae_decode completed in 2.21 s
+execution completed in 259.37 s
+real	4m19.404s
+117 words; small copy (384, 384) ; noise [1.0, 0.9474, 0.8571, 0.6667, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== v-duck mage 768x768 seed 11 11:39:53
+1.69s/it
+vae_encode completed in 1.70 s
+encode_prompt completed in 18.22 s
+69.69s/it
+57.44s/it
+57.61s/it
+57.31s/it
+sample completed in 242.09 s
+2.19s/it
+vae_decode completed in 2.23 s
+execution completed in 265.19 s
+real	4m25.228s
