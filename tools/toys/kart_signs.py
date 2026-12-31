@@ -63,7 +63,7 @@ def k_boomer():
         eyes((0, -.24, .24), 1.0)
 def k_bubble():
     ball((.98, .98, .60), en('#7FD4FF', '#2F9BE8', rough=.04, sss=.7), (0, 0, -.10))
-    puff(flat(ARR, .60, .09), .16, en('#FFFFFF', '#DCEFFF'), (0, -.04, 0), res=.02); torus(.98, .03, en('#7FD0FF', '#4AA8E8'), (0, 0, 0), (90, 0, 0))
+    puff(flat(ARR, .60, .09), .16, en('#FFFFFF', '#DCEFFF'), (0, -.04, .50), res=.02); torus(.98, .03, en('#7FD0FF', '#4AA8E8'), (0, 0, 0), (90, 0, 0))
     for x, y, q in ((-.48, .52, .15), (-.64, .24, .07), (.52, -.55, .08)): ball((q, q * .8, .05), S('glow', '#FFFFFF', power=1.6), (x, y, .82))
 def k_cloud():
     g, l = en('#6E7DAA', '#4A5680', rough=.45), en('#93A4D0', '#6E7DAA', rough=.45)
