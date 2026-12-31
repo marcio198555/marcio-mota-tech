@@ -1,0 +1,17 @@
+192 words; small copy (512, 1024) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== forest-c mage 768x1536 seed 11 12:14:37
+3.93s/it
+3.62s/it
+vae_encode completed in 7.61 s
+encode_prompt completed in 42.48 s
+241.15s/it
+231.07s/it
+232.43s/it
+sample completed in 704.68 s
+4.82s/it
+4.65s/it
+vae_decode completed in 9.51 s
+execution completed in 765.13 s
+real	12m45.155s
+time ok (1536, 768) -4.246662e-06 4.7806835
