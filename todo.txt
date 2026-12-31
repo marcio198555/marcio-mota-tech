@@ -1,53 +1,49 @@
 # ID [after=ID,ID] command (worker.sh)
-t-meadow-own ROW=own night meadow 11 1 r
-meadow-b ROW=old night meadow 11 0.95 r
-meadow-c ROW=old night meadow 11 1 r
-meadow-c-day after=meadow-c ROW=old day meadow meadow-c 11
-lagoon-c ROW=old night lagoon 11 1
-lagoon-c-day after=lagoon-c ROW=old day lagoon lagoon-c 11
-desert-c ROW=old night desert 11 1 r
-desert-c-day after=desert-c ROW=old day desert desert-c 11
-forest-c ROW=old night forest 11 1
-forest-c-day after=forest-c ROW=old day forest forest-c 11
-glacier-c ROW=old night glacier 11 1
-glacier-c-day after=glacier-c ROW=old day glacier glacier-c 11
-volcano-c ROW=old night volcano 11 1 r
-volcano-c-day after=volcano-c ROW=old day volcano volcano-c 11
-ocean-c ROW=old night ocean 11 1 r
-ocean-c-day after=ocean-c ROW=old day ocean ocean-c 11
-autumn-c ROW=old night autumn 11 1 r
-autumn-c-day after=autumn-c ROW=old day autumn autumn-c 11
-winter-c ROW=old night winter 11 1 r
-winter-c-day after=winter-c ROW=old day winter winter-c 11
-candy-c ROW=old night candy 11 1
-candy-c-day after=candy-c ROW=old day candy candy-c 11
-space-c ROW=old night space 11 1 r
-space-c-day after=space-c ROW=old day space space-c 11
-blossom-c ROW=old night blossom 11 1
-blossom-c-day after=blossom-c ROW=old day blossom blossom-c 11
-rainbow-c ROW=old night rainbow 11 1
-rainbow-c-day after=rainbow-c ROW=old day rainbow rainbow-c 11
-zen-c ROW=old night zen 11 1
-zen-c-day after=zen-c ROW=old day zen zen-c 11
-neon-c ROW=old night neon 11 1 r
-neon-c-day after=neon-c ROW=old day neon neon-c 11
-picture-c ROW=old night picture 11 1
-picture-c-day after=picture-c ROW=old day picture picture-c 11
-daily-c ROW=old night daily 11 1 r
-daily-c-day after=daily-c ROW=old day daily daily-c 11
-newyear-c ROW=old night newyear 11 1
-newyear-c-day after=newyear-c ROW=old day newyear newyear-c 11
-rush-c ROW=old night rush 11 1 r
-rush-c-day after=rush-c ROW=old day rush rush-c 11
-aurora-c ROW=old night aurora 11 1 r
-aurora-c-day after=aurora-c ROW=old day aurora aurora-c 11
-jungle-c ROW=old night jungle 11 1 r
-jungle-c-day after=jungle-c ROW=old day jungle jungle-c 11
-reef-c ROW=old night reef 11 1 r
-reef-c-day after=reef-c ROW=old day reef reef-c 11
-crystal-c ROW=old night crystal 11 1 r
-crystal-c-day after=crystal-c ROW=old day crystal crystal-c 11
-peaks-c ROW=old night peaks 11 1 r
-peaks-c-day after=peaks-c ROW=old day peaks peaks-c 11
-storm-c ROW=old night storm 11 1 r
-storm-c-day after=storm-c ROW=old day storm storm-c 11
+forest-d mend forest-c "0.723 0.8216 0.36|11|Remove the small brown bear cub in the ferns, the small white animal in the grass and the broken blue toadstool at the water. Only soft grass, ferns, moss and small flowers grow there. The big bear in front stays exactly the same. Everything else stays exactly the same." "0.163 0.703 0.30|11|Remove the white paper cup at the foot of the tree; there is only bark and green moss. Everything else stays exactly the same." "0.65 0.9375 0.50|11|The pink toadstools have soft matte velvety caps with small white spots, fine gills and tiny dew drops, without gloss. Everything else stays exactly the same."
+forest-d-day after=forest-d ROW=old day forest forest-d 11
+lagoon-e11 ROW=old night lagoon 11 1
+lagoon-e23 ROW=old night lagoon 23 1
+lagoon-e37 ROW=old night lagoon 37 1
+meadow-d mend meadow-c "0.215 0.853 0.39|11|The sleepy sheep has exactly two ears, both at its head. Remove the loose red ear on its shoulder and the red dot on its chest; there is only soft fluffy white wool. Everything else stays exactly the same." "0.335 0.6055 0.30|11|Remove the small red tower on the far hill; there are only soft green hills in haze. Everything else stays exactly the same."
+meadow-d-day after=meadow-d ROW=old day meadow meadow-d 11
+autumn-d mend autumn-c "0.833 0.898 0.42|11|Two whole round orange pumpkins with ribbed waxy skin and dry stems stand in the grass, without faces and without holes. Beside them stands one small lantern with a warm candle. Remove the pale hand. Everything else stays exactly the same." "0.65 0.195 0.40|11|The moon is a smooth pale full moon with faint soft grey seas. Remove the small dots on it. Everything else stays exactly the same."
+autumn-d-day after=autumn-d ROW=old day autumn autumn-d 11
+winter-d mend winter-c "0.78 0.84 0.62|11|There is only one little giraffe: it stands in the snow on its own four long legs, with one body with brown patches and its knitted scarf around its neck. Remove the small headless yellow body in front of it and the coloured rolls at its legs. Everything else stays exactly the same."
+winter-d-day after=winter-d ROW=old day winter winter-d 11
+candy-d mend candy-c "0.846 0.805 0.45|11|The patchwork ball is a round clear glass gumball machine full of round shiny gumballs in many colours, with a red metal cap and a red metal foot. Everything else stays exactly the same."
+candy-d-day after=candy-d ROW=old day candy candy-d 11
+desert-e11 ROW=old night desert 11 1 r
+desert-e23 ROW=old night desert 23 1 r
+ocean-c-day2 after=ocean-c ROW=old day ocean ocean-c 23
+daily-c-day2 after=daily-c ROW=old day daily daily-c 11
+rainbow-c-day2 after=rainbow-c ROW=old day rainbow rainbow-c 23
+blossom-c-big after=blossom-c big blossom-c
+blossom-c-day-big after=blossom-c-day big blossom-c-day
+zen-c-big after=zen-c big zen-c
+zen-c-day-big after=zen-c-day big zen-c-day
+peaks-c-big after=peaks-c big peaks-c
+peaks-c-day-big after=peaks-c-day big peaks-c-day
+picture-c-big after=picture-c big picture-c
+picture-c-day-big after=picture-c-day big picture-c-day
+neon-d mend neon-c "0.3815 0.114 0.30|11|The sign is one simple arrow of thin glowing turquoise neon tubes that points to the right. Everything else stays exactly the same." "0.39 0.944 0.30|11|Remove the dark blue box with the orange drop; there is only the wet street with reflections of light. Everything else stays exactly the same."
+neon-d-day after=neon-d ROW=old day neon neon-d 11
+newyear-d mend newyear-c "0.22 0.807 0.36|11|Remove the second snowman behind the street lamp and the small white figure at the house; there is only the snowy village with fir trees and the lit house. The koala, the snowman with the red scarf and the cat in front stay exactly the same. Everything else stays exactly the same." "0.5 0.25 1.0|11|The fireworks are fine bursts of thousands of thin glowing sparks with a soft glow, in pink, gold, turquoise and violet. The garland of lamps stays. Everything else stays exactly the same."
+newyear-d-day after=newyear-d ROW=old day newyear newyear-d 11
+jungle-d mend jungle-c "0.26 0.794 0.30|11|The chameleon has exactly two big round eyes, one at each side of its head. Remove the third eye in the middle of its forehead; there is only smooth pink skin with fine scales. Everything else stays exactly the same."
+jungle-d-day after=jungle-d ROW=old day jungle jungle-d 11
+reef-d mend reef-c "0.215 0.80 0.48|11|A friendly orange hermit crab looks out of the teapot: two round eyes on short stalks with large friendly irises, a gentle closed smile, soft rosy cheeks, the lid of the pot like a little hat on its head. Its two big smooth claws hold the pot. Everything else stays exactly the same."
+reef-d-day after=reef-d ROW=old day reef reef-d 11
+crystal-d mend crystal-c "0.247 0.749 0.30|11|Remove the loose lamp above the helmet and the loose hammer head at the upper left. The mole wears one helmet with one lamp. Everything else stays exactly the same."
+crystal-d-day after=crystal-d ROW=old day crystal crystal-d 11
+glacier-d mend glacier-c "0.747 0.924 0.26|11|Remove the glowing stone; there is only smooth sparkling snow. Everything else stays exactly the same."
+glacier-d-day after=glacier-d ROW=old day glacier glacier-d 11
+storm-d mend storm-c "0.5 0.25 1.0|11|Remove the thick white lines. Only very fine thin soft rain falls from the dark clouds. Everything else stays exactly the same."
+storm-d-day after=storm-d ROW=old day storm storm-d 11
+volcano-d mend volcano-c "0.234 0.794 0.26|11|On the head of the baby dinosaur lies one piece of crisp white popcorn between its small orange spikes. Remove the round fried egg. Everything else stays exactly the same."
+volcano-d-day after=volcano-d ROW=old day volcano volcano-d 11
+rush-d mend rush-c "0.078 0.7227 0.30|11|A chequered flag of thin waving black and white cloth on a pole. Everything else stays exactly the same." "0.911 0.7227 0.30|11|A chequered flag of thin waving black and white cloth on a pole. Everything else stays exactly the same."
+rush-d-day after=rush-d ROW=old day rush rush-d 11
+aurora-d mend aurora-c "0.195 0.905 0.36|11|Remove the red box with the lamp at the shore; there is only the frozen lake with a soft reflection of warm light, and snow. Everything else stays exactly the same."
+aurora-d-day after=aurora-d ROW=old day aurora aurora-d 11
+space-d mend space-c "0.39 0.9245 0.50|11|Remove the small cup and the brown patch on the ground; there is only smooth yellow cheese with round holes. Everything else stays exactly the same."
+space-d-day after=space-d ROW=old day space space-d 11
