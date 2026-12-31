@@ -234,7 +234,7 @@ export class BoxScreen {
       },
       onTurn: () => this.first && this.play?.used === 0 && this.say(t('box.tap')),
       onFree: () => this.freed(),
-      onPoke: () => this.sfx.click(),
+      onPoke: () => (this.won ? this.sfx.isle('giggle', 0.5, this.riddle.key) : this.sfx.click()), // 5.0: found, it laughs with its own voice
       onPeek: () => this.hooks.haptic('tap'),
       mouth,
     });
