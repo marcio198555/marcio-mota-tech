@@ -2,7 +2,7 @@
 // whether the board can be cleared, plays it and sends it. Nothing typed ever travels: a board is its arrows, the number
 // of a name from our list (names.ts) and the number of a collection. Nothing here touches the page (test/workshop.test.ts).
 
-import { Board } from './board';
+import { Board, isSolvable, neighbours, vanesSafe } from './board';
 import { GRADES } from './fans';
 import { generate } from './gen';
 import { NAMES } from './names';
@@ -19,30 +19,81 @@ export const MAX_LEN = 32;
 /** A board with fewer arrows is not a board. */
 export const MIN_ARROWS = 3;
 
+/** An arrow of the workshop, with the pieces of the journey it may be: in ice (cracks needed), tied to another one
+ *  (its number in the list), or a weathercock (one cell, `dir` is where it points at the start). */
+export interface Piece {
+  cells: number[];
+  dir: Dir;
+  ice?: number;
+  ribbon?: number;
+  vane?: boolean;
+}
+
 export interface Made {
   w: number;
   h: number;
   /** Tail to head, as everywhere. */
-  arrows: { cells: number[]; dir: Dir }[];
+  arrows: Piece[];
   /** Number in NAMES. */
   name: number;
   /** 0: the colours of the world; i + 1: the collection SETS[i]. */
   set: number;
 }
 
-export const levelOf = (m: Made): Level => ({
-  n: 0, w: m.w, h: m.h, shape: 'rect', difficulty: 'normal', seed: 0,
-  arrows: m.arrows.map((a, id): Arrow => ({ id, cells: a.cells.slice(), dir: a.dir })),
-  cellCount: m.arrows.reduce((n, a) => n + a.cells.length, 0),
-});
+export const levelOf = (m: Made): Level => {
+  const special = (['vane', 'ribbon', 'ice'] as const).filter((k) => m.arrows.some((a) => a[k]));
+  return {
+    n: 0, w: m.w, h: m.h, shape: 'rect', difficulty: 'normal', seed: 0,
+    arrows: m.arrows.map((a, id): Arrow => ({ ...a, id, cells: a.cells.slice() })),
+    cellCount: m.arrows.reduce((n, a) => n + a.cells.length, 0),
+    ...(special.length ? { special: [...special] } : {}),
+  };
+};
+
+/** Takes an arrow away; a ribbon it had is untied, and the numbers of the others stay right. */
+export function without(arrows: Piece[], i: number): Piece[] {
+  return arrows.filter((_, k) => k !== i).map((a) => {
+    if (a.ribbon === undefined) return a;
+    const { ribbon, ...rest } = a;
+    return ribbon === i ? rest : { ...rest, ribbon: ribbon > i ? ribbon - 1 : ribbon };
+  });
+}
+
+/** May these two be tied? Plain neighbours, neither in the way of the other. */
+export function tieable(m: Made, i: number, k: number): boolean {
+  const [a, c] = [m.arrows[i], m.arrows[k]];
+  if (i === k || !a || !c || a.ice || a.vane || c.ice || c.vane || a.ribbon !== undefined || c.ribbon !== undefined) return false;
+  const b = new Board(levelOf(m));
+  const me = b.get(i) as Arrow;
+  return neighbours(b.owner, m.w, m.h, me).includes(k) && !b.blockersOf(i).includes(k) && !b.blockersOf(k).includes(i);
+}
+
+/** Arrows beside this one: the ice on it can have no more cracks than that. */
+export function besideCount(m: Made, i: number): number {
+  const b = new Board(levelOf(m));
+  return neighbours(b.owner, m.w, m.h, b.get(i) as Arrow).length;
+}
 
 /** The arrows that can never leave, whatever is played (none: the board can be cleared). Taking a free arrow never
  *  shuts the way of another, so taking them all, round after round, finds the answer. */
 export function stuck(m: Made): number[] {
   const b = new Board(levelOf(m));
-  for (let free = b.freeArrows(); free.length; free = b.freeArrows()) for (const id of free) b.remove(id);
+  for (let moved = true; moved; ) {
+    moved = false;
+    for (const id of b.freeArrows()) {
+      if (!b.get(id) || !b.canLeave(id)) continue; // (a weathercock has turned in the meantime)
+      b.remove(id);
+      moved = true;
+    }
+  }
   return m.arrows.map((_, id) => id).filter((id) => b.get(id));
 }
+
+/** Weathercocks turn with every arrow that leaves: can some order of play shut a board for good? */
+export const vaneRisk = (m: Made): boolean => !vanesSafe(levelOf(m));
+
+/** May this board be sent and played: it has arrows, and however it is played it can still be cleared. */
+export const sound = (m: Made): boolean => m.arrows.length >= MIN_ARROWS && !vaneRisk(m) && isSolvable(levelOf(m));
 
 /** The same board without the empty rows and columns around it. */
 export function cropped(m: Made): Made {
@@ -52,7 +103,7 @@ export function cropped(m: Made): Made {
   const ys = all.map((c) => Math.floor(c / m.w));
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const w = x1 - x0 + 1;
-  return { ...m, w, h: y1 - y0 + 1, arrows: m.arrows.map((a) => ({ cells: a.cells.map((c) => (Math.floor(c / m.w) - y0) * w + (c % m.w) - x0), dir: a.dir })) };
+  return { ...m, w, h: y1 - y0 + 1, arrows: m.arrows.map((a) => ({ ...a, cells: a.cells.map((c) => (Math.floor(c / m.w) - y0) * w + (c % m.w) - x0) })) };
 }
 
 /** Fills the painted cells with arrows (the generator of the whole game: what it lays can always be cleared). */
@@ -84,7 +135,8 @@ export function encode(m: Made): string {
   const put = (v: number, n: number) => {
     for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1);
   };
-  put(VERSION, 3);
+  const extras = m.arrows.some((a) => a.ice || a.vane || a.ribbon !== undefined);
+  put(extras ? 2 : VERSION, 3); // (a plain board keeps the short first form)
   put(m.w, 5);
   put(m.h, 5);
   put(m.name, 8);
@@ -95,6 +147,9 @@ export function encode(m: Made): string {
     put(a.cells.length - 1, 5);
     if (a.cells.length === 1) put(a.dir, 2);
     for (let i = 1; i < a.cells.length; i++) put(stepDir(m.w, a.cells[i - 1], a.cells[i]), 2);
+    if (!extras) continue;
+    put(a.ice ? a.ice : a.ribbon !== undefined ? 3 : a.vane ? 4 : 0, 3);
+    if (a.ribbon !== undefined) put(a.ribbon, 8);
   }
   put(sum(bits), 12);
   while (bits.length % 6) bits.push(0);
@@ -121,7 +176,8 @@ export function decode(code: string): Made | null {
     }
     return v;
   };
-  if (get(3) !== VERSION) return null;
+  const version = get(3);
+  if (version !== VERSION && version !== 2) return null;
   const [w, h, name, set, count] = [get(5), get(5), get(8), get(4), get(8)];
   if (w < 1 || h < 1 || w > MAX_W || h > MAX_H || name >= NAMES.length || set > SETS.length) return null;
   const taken = new Uint8Array(w * h);
@@ -143,11 +199,18 @@ export function decode(code: string): Made | null {
       taken[c] = 1;
       cells.push(c);
     }
-    arrows.push({ cells, dir: dir as Dir });
+    const piece: Piece = { cells, dir: dir as Dir };
+    const kind = version === 2 ? get(3) : 0;
+    if (kind === 1 || kind === 2) piece.ice = kind;
+    else if (kind === 3) piece.ribbon = get(8);
+    else if (kind === 4 && len === 1) piece.vane = true;
+    else if (kind) return null;
+    arrows.push(piece);
   }
   const end = at;
   const check = get(12);
   if (short || check !== sum(bits.slice(0, end))) return null;
+  if (arrows.some((a, i) => a.ribbon !== undefined && (a.ribbon === i || arrows[a.ribbon]?.ribbon !== i))) return null;
   return { w, h, name, set, arrows };
 }
 

@@ -1,4 +1,4 @@
-import { MIN_ARROWS, decode, shopInUrl, stuck } from './workshop';
+import { decode, shopInUrl, sound } from './workshop';
 // Game controller: connects the board rules, the canvas, the screens, the
 // sounds and the ad bridge.
 
@@ -1176,7 +1176,7 @@ class Game {
   private visit(code: string): boolean {
     this.showHome();
     const made = decode(code);
-    if (!made || made.arrows.length < MIN_ARROWS || stuck(made).length) {
+    if (!made || !sound(made)) {
       this.trace('link: no board of the workshop');
       this.ui.toast(t('links.bad'), TOAST_START_MS);
       return false;
