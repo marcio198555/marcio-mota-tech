@@ -1,0 +1,14 @@
+land there
+beach []
+race 4
+race 63 s
+beach there 11 s
+load-beach 3
+beach 2 views [] 76 s
+small-beach 2
+mill there 11 s
+load-mill 3
+mill 2 views [] 83 s
+small-mill 2
+load 160 s
+exit 0  23:10:31

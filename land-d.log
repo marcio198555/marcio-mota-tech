@@ -1,0 +1,18 @@
+reef there 8 s
+load-reef 3
+reef 3 views [] 66 s
+small-reef 3
+manor there 10 s
+load-manor 3
+manor 3 views [] 61 s
+small-manor 3
+castle there 11 s
+load-castle 3
+castle 3 views [] 60 s
+small-castle 3
+clouds there 10 s
+load-clouds 3
+clouds 3 views [] 60 s
+small-clouds 3
+load 250 s
+exit 0  23:24:52

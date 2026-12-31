@@ -1,0 +1,14 @@
+snow there 14 s
+load-snow 3
+snow 2 views [] 92 s
+small-snow 2
+city there 15 s
+load-city 3
+city 2 views [] 92 s
+small-city 2
+canyon there 16 s
+load-canyon 3
+canyon 2 views [] 98 s
+small-canyon 2
+load 284 s
+exit 0  23:16:59
