@@ -15,6 +15,9 @@ import { WINTER_SHAPES, buildMask } from '../src/shapes';
 import { RNG } from '../src/rng';
 import { moodOf } from '../src/music';
 import { makeMissions, track } from '../src/missions';
+import { freshDuel } from '../src/duel';
+import { freshIsle } from '../src/isle-code';
+import { freshFans } from '../src/fans';
 import { TROPHIES, earned } from '../src/trophies';
 import { solvesInTime } from '../src/special';
 import { STRINGS_NEXT } from '../src/strings-next';
@@ -137,6 +140,7 @@ check(moodOf('rush').bpm > moodOf('home').bpm + 20, 'Blitz music is livelier');
     settings: { special: true },
     missions: { day: 0, list: [{ kind: 'rush', goal: 25, have: 0, claimed: false }], bonus: false },
     stars: {}, daily: { done: {}, streak: 0, best: 0, last: 0 }, rush: { best: 0, runs: 0 },
+    duel: freshDuel(), isle: freshIsle(), fan: freshFans(), // 5.0: the trophies read these too; a stored game always has them
   } as unknown as Parameters<typeof track>[0];
   track(save, { type: 'rush', score: 12, boards: 2, combo: 4, record: true });
   check(save.missions.list[0].have === 12, 'Blitz mission follows the best score of a run');
