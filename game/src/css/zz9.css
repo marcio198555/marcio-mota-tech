@@ -395,7 +395,7 @@ html[data-theme='light'] .h5-race {
   z-index: 1;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(8, 14, 48, 0) 34%, rgba(8, 14, 48, 0.74) 100%);
+  background: linear-gradient(180deg, rgba(8, 14, 48, 0) 26%, rgba(8, 14, 48, 0.58) 66%, rgba(8, 14, 48, 0.8) 100%);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 .h5-pic > span,
@@ -2411,15 +2411,34 @@ html[data-theme='light']:not([data-style='pure']) .c-toys button {
   [dir='rtl'] .backdrop.at-home .bd-veil {
     background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(90deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
   }
+  .h5-hero {
+    bottom: 8px;
+    height: min(92%, max(270px, 35vh));
+  }
   .h5-sheet {
     padding: 12px max(22px, env(safe-area-inset-right, 0px)) 12px 22px;
     gap: 10px;
     border-radius: 0;
   }
+  .h5.fit1 .h5-sheet {
+    padding-top: 9px;
+    padding-bottom: 8px;
+  }
   .h5-nav {
     padding: 4px 8px;
     background: none;
     box-shadow: none;
+  }
+  /* here the places stand on the bare land: their names on the same quiet pill as that of the little ones */
+  .h5:not(.pure) .h5-place > span:last-child {
+    padding: 2px 9px 3px;
+    border-radius: 999px;
+    color: #ffffff;
+    background: rgba(var(--v-tint), 0.62);
+  }
+  html[data-theme='light'] .h5:not(.pure) .h5-place > span:last-child {
+    color: var(--v-text);
+    background: rgba(255, 252, 244, 0.9);
   }
 }
 /* pages in two columns where there is room for them */
@@ -2554,7 +2573,7 @@ html[data-calm='1'] .stars i.on {
 }
 .df-card {
   --c: 63, 202, 132;
-  --d: #14764a;
+  --d: #0d6a40;
   position: relative;
   gap: 3px;
   min-height: 92px;
@@ -2568,7 +2587,7 @@ html[data-calm='1'] .stars i.on {
 }
 .df-card.df-1 {
   --c: 70, 166, 255;
-  --d: #1b62bd;
+  --d: #1656aa;
 }
 .df-card.df-2 {
   --c: 255, 148, 54;
@@ -2856,7 +2875,7 @@ html[data-style='pure'] .lg-card.lg-card {
   background-color: rgba(var(--v-tint), 0.5);
   background-position: 50% 62%;
   background-size: cover;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 0 0 60px rgba(9, 7, 31, 0.46);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 0 0 60px rgba(9, 7, 31, 0.6);
   font-size: 25px;
   font-weight: 900;
   text-shadow: 0 2px 6px rgba(4, 6, 30, 0.75);
@@ -3212,8 +3231,17 @@ html[data-theme='light'] .kt-pick .kt-head {
   background: var(--g-solid);
   box-shadow: var(--g-edge), var(--g-cast);
 }
+.kt-pick .kt-head {
+  grid-template-columns: minmax(88px, 1fr) minmax(0, auto) minmax(88px, 1fr);
+  gap: 10px;
+}
 .kt-pick h2 {
-  font-size: var(--t-main);
+  font-size: var(--t-card);
+  text-wrap: balance;
+}
+.kt-pair > :only-child {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
 }
 .kt-cup {
   gap: 13px;
@@ -3466,6 +3494,17 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 }
 .h5-tiles.n7 .h5-tile:nth-child(n + 5) {
   grid-column: span 4;
+}
+/* ... and ten: two rows of five */
+.h5-tiles.n9,
+.h5-tiles.n10 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 6px;
+}
+.h5-tiles.n9 .h5-tile b,
+.h5-tiles.n10 .h5-tile b {
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
 }
 .tune-line,
 .show-x {
@@ -3786,4 +3825,362 @@ html[data-calm='1'] .rush-count b {
   font-size: var(--t-small);
   font-weight: 700;
   color: var(--v-muted);
+}
+
+/* ================================================================ dialogs on small phones ================================================================ */
+/* the frame of a dialog is as large as the screen, never as large as what is in it: only so « at most as high as the screen » means something, and what does not
+   fit gets smaller first and scrolls last (ui.ts fitSheet) */
+.modal {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .modal {
+    padding: 12px 16px;
+  }
+}
+.sheet.low .pic-hero {
+  min-height: 0;
+  margin-bottom: 2px;
+  padding: 2px;
+}
+.sheet.low .pic-hero > * {
+  width: 118px !important;
+  height: 118px !important;
+}
+.sheet.low .pic-facts,
+.sheet.low .pic-album {
+  margin-bottom: 6px;
+}
+.sheet.low .pic-shadow {
+  height: 100px;
+  margin-block: 0 4px;
+}
+/* a chest and a picture beside each other share the width there is */
+.arts {
+  gap: 0;
+}
+.arts > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.arts .chest-stage {
+  width: 160px;
+  height: 150px;
+  margin: 30px 0 4px;
+}
+.arts .pic-shadow canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+@media (max-width: 379px) {
+  .arts .chest-stage {
+    width: 126px;
+    height: 118px;
+  }
+  .al-next,
+  html[data-theme='light'] .al-next {
+    gap: 8px;
+    padding: 12px;
+  }
+  .al-art {
+    width: 88px;
+    height: 88px;
+  }
+  .al-txt {
+    min-width: 0;
+  }
+  .al-txt .mbtn {
+    max-width: 100%;
+    padding: 6px 12px;
+    font-size: var(--t-row);
+  }
+}
+
+/* ================================================================ the workshop: a table, tools beside it ================================================================ */
+.shop {
+  gap: 14px;
+}
+.shop h3 {
+  margin: 8px 6px -4px;
+  font-size: var(--t-row);
+  font-weight: 850;
+}
+.shop button {
+  min-height: 48px;
+  border-radius: 24px;
+  font-size: var(--t-more);
+  font-weight: 800;
+  color: var(--v-text);
+  background: var(--g-glass);
+  box-shadow: var(--g-edge), var(--g-cast);
+  transition: transform 0.2s var(--spring);
+}
+.shop button:active {
+  transform: scale(0.96);
+}
+.shop button.on {
+  outline: 0;
+}
+.shop button svg {
+  margin-inline-end: 7px;
+  margin-right: 0;
+}
+/* one of two, one of a few: a well in which the chosen one lies bright */
+.shop-tools,
+.shop-sizes {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--g-well);
+  box-shadow: var(--g-well-in);
+}
+.shop .shop-tools button,
+.shop .shop-sizes button {
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+}
+.shop .shop-tools button.on,
+.shop .shop-sizes button.on {
+  color: #2a1f4a;
+  background: var(--g-picked);
+  box-shadow: 0 3px 8px rgba(var(--v-tint), 0.36);
+}
+.shop-grid {
+  border-radius: var(--r-card);
+}
+.shop-state {
+  min-height: 0;
+  margin: -4px 8px 0;
+  font-size: var(--t-more);
+  line-height: 1.35;
+}
+.shop-state.ok {
+  color: #7ff0b2;
+}
+.shop-state.bad {
+  color: #ffa9b3;
+}
+html[data-theme='light'] .shop-state.ok {
+  color: #0a6b3c;
+}
+html[data-theme='light'] .shop-state.bad {
+  color: #b3142b;
+}
+.shop-shapes {
+  margin-inline: -16px;
+  padding: 4px 16px 12px;
+  scrollbar-width: none;
+}
+.shop .shop-shapes button {
+  width: 60px;
+  padding: 9px 11px;
+  border-radius: 20px;
+}
+.shop .shop-row button.shop-go {
+  min-height: 66px;
+  border-radius: 999px;
+  color: var(--v-ink);
+  font-size: var(--t-main);
+  font-weight: 900;
+  background: var(--g-honey);
+  box-shadow: var(--g-honey-edge), var(--g-honey-cast);
+}
+.shop-name {
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--g-well);
+  box-shadow: var(--g-well-in);
+}
+.shop-name b {
+  min-width: 0;
+  font-size: var(--t-card);
+  font-weight: 900;
+}
+.shop .shop-name button {
+  flex: none;
+  width: 48px;
+  padding: 0 0 3px;
+  border-radius: 50%;
+}
+.shop .shop-looks button,
+.shop .shop-kept button[data-load] {
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border-radius: var(--r-tile);
+  font-size: var(--t-small);
+}
+.shop-looks i {
+  height: 44px;
+  border-radius: 15px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+}
+.shop .shop-looks button.on {
+  box-shadow: 0 0 0 3px var(--v-gold1), var(--g-cast);
+}
+.shop .shop-kept .x {
+  top: -8px;
+  inset-inline-end: -8px;
+  right: auto;
+  width: 34px;
+  min-height: 34px;
+  border-radius: 50%;
+  background: var(--g-solid);
+}
+.shop .shop-kept .x::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+/* the words of the small tiles under a dialog: smaller letters, never a word in two pieces (ui.ts modal) */
+.actions.has-tiles > .tile span {
+  width: 100%;
+  overflow-wrap: normal;
+}
+
+/* ================================================================ the door of the garage ================================================================ */
+/* it hangs there while everything behind it is put in its place (tools/toys/door.py), then it rolls up (mode-kart.ts veil) */
+.kt-veil.door,
+html[data-theme='light'] .kt-veil.door {
+  opacity: 1;
+  background: #a32536 url(assets/ui/garage-door.webp) 50% 50% / cover no-repeat;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.6);
+  transition: transform 0.78s cubic-bezier(0.62, 0.02, 0.28, 1);
+  will-change: transform;
+}
+.kt-veil.door:not(.on) {
+  transform: translateY(-104%);
+}
+/* light moves under it as long as somebody is busy behind it */
+.kt-veil.door i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 26%;
+  background: radial-gradient(70% 100% at 50% 100%, rgba(255, 196, 104, 0.55), rgba(255, 170, 70, 0));
+  animation: z9-busy 1.5s ease-in-out infinite alternate;
+}
+.kt-veil.door:not(.on) i {
+  animation-play-state: paused;
+}
+@keyframes z9-busy {
+  from {
+    opacity: 0.35;
+  }
+}
+html[data-calm='1'] .kt-veil.door {
+  transition: opacity 0.3s ease;
+}
+html[data-calm='1'] .kt-veil.door:not(.on) {
+  transform: none;
+  opacity: 0;
+}
+html[data-calm='1'] .kt-veil.door i {
+  animation: none;
+}
+
+/* ================================================================ words that were too pale, too small or on too lively a ground (tools/view/screens.py check=1) ================================================================ */
+/* the floors of the tower: their numbers stand in the open sky */
+.tw-f > em {
+  opacity: 1;
+  text-shadow: 0 1px 3px rgba(6, 8, 36, 0.75);
+}
+.tw-f.lit > em {
+  opacity: 0.86;
+}
+html[data-theme='light']:not([data-style='pure']) .tw-f > em {
+  color: #2b2140;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.85);
+}
+/* between two boards: the result and the new thing stand on the land too */
+.strip .st-res {
+  border-radius: 999px;
+  background: rgba(var(--v-tint), 0.5);
+}
+.strip .st-res small {
+  color: #ffffff;
+  font-size: 13px;
+}
+html[data-theme='light']:not([data-style='pure']) .strip .st-res {
+  background: rgba(255, 252, 244, 0.9);
+}
+html[data-theme='light']:not([data-style='pure']) .strip .st-res small {
+  color: var(--v-text);
+}
+.strip .ibtn.told,
+.strip .ibtn.told > span {
+  color: var(--v-ink);
+}
+/* races: the purse on the same solid glass as the round buttons, names on the cards, a free seat */
+.kt-pick .kt-head .kt-purse,
+.kn-page .kt-head .kt-purse {
+  color: var(--v-text);
+  background: var(--g-solid);
+  box-shadow: var(--g-edge), var(--g-cast);
+}
+.kt-course::after {
+  background: linear-gradient(180deg, rgba(8, 14, 56, 0) 30%, rgba(8, 14, 56, 0.66) 70%, rgba(8, 14, 56, 0.88));
+}
+.kn-seats li.free {
+  opacity: 1;
+}
+.kn-seats li.free img,
+.kn-seats li.free .cs {
+  opacity: 0.6;
+}
+.kn-seats li.free small {
+  color: var(--v-text);
+}
+/* the card of the races is low where the screen is low: its shade begins at the top edge */
+.h5.fit1 .h5-race::after,
+.h5.fit2 .h5-race::after {
+  background: linear-gradient(180deg, rgba(8, 14, 48, 0.12), rgba(8, 14, 48, 0.6) 46%, rgba(8, 14, 48, 0.84));
+}
+.h5-race b {
+  text-shadow: 0 1px 3px rgba(4, 8, 40, 0.9), 0 2px 9px rgba(4, 8, 40, 0.7);
+}
+/* rows and numbers */
+.h5-way small,
+.st-tile.big > span:last-child,
+.st-table th {
+  color: var(--v-text);
+}
+.du-foe.shut b {
+  opacity: 0.92;
+}
+.du-card small {
+  color: #ffffff;
+  text-shadow: 0 1px 5px rgba(4, 8, 40, 0.85);
+}
+html[data-theme='light']:not([data-style='pure']) .fan-clean b {
+  color: var(--v-gold2);
+}
+/* no label under eleven and a half pixels */
+.c-occ span,
+:lang(ja) .c-occ span {
+  font-size: 11.5px;
+}
+/* fingers: nothing round or long under 48 px */
+.mbtn.ghost,
+.kt-second,
+.kt-foot .cta {
+  min-height: 48px;
+}
+.du-pause,
+.du-mid .du-pause,
+.kt-head .kt-round,
+.is-b {
+  width: 48px;
+  height: 48px;
+}
+.is-bar .is-b {
+  width: 54px;
+  height: 54px;
+}
+.du-mid .du-pause {
+  margin: -24px 0 0 -24px;
+}
+/* right to left: the arrow back of the musical card points to where one came from */
+html[dir='rtl'] #c-back svg {
+  transform: scaleX(-1);
 }

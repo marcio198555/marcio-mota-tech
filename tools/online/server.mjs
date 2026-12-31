@@ -4,11 +4,13 @@
 //
 //   node server.mjs [port] [lag in ms] [jitter in ms] [lost writes in percent]
 //   GET  /_dump            everything that is stored
+//   GET  /_listening       how many listeners are open
 //   GET  /_numbers         the phones that have a number (accounts:delete takes one away)
 //   POST /_reset           empties it
 //   POST /_clock?add=MS    the server's clock goes forward (to try what is too old)
 //   POST /_down?on=1       every request fails (to try a lost connection)
 //   POST /_full?on=1       the free month is used up: everything is turned away (to try « server full »)
+//   POST /_fail?code=429   every request is answered with this code and the listening is cut (0: all is well again)
 //   POST /_most?n=N        at most N listeners at once (the free plan: 100)
 //   GET  /_bytes           about what the server has sent to every phone (bodies, headers, encryption), and how many messages
 
@@ -24,6 +26,8 @@ const LOSS = Number(process.argv[5] ?? 0) / 100;
 /** One way, this time. */
 const way = () => LAG / 2 + Math.random() * Math.max(10, JITTER);
 let full = false;
+/** Every request is turned away with this code (0: none). */
+let fail = 0;
 let most = 100;
 /** What leaves the server, per phone: the real one counts headers and encryption too. */
 const bytes = {};
@@ -93,6 +97,7 @@ const server = http.createServer(async (req, res) => {
   for await (const c of req) raw += c;
   if (url.pathname === '/_dump') return send(res, 200, db.root.$value() ?? null);
   if (url.pathname === '/_log') return send(res, 200, log);
+  if (url.pathname === '/_listening') return send(res, 200, listeners.size);
   if (url.pathname === '/_numbers') return send(res, 200, [...fresh.values()]);
   if (url.pathname === '/_reset') {
     db = targaryen.database(rules, null, now());
@@ -103,11 +108,17 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/_clock') return send(res, 200, (clock += Number(url.searchParams.get('add') ?? 0)));
   if (url.pathname === '/_down') return send(res, 200, (down = url.searchParams.get('on') === '1'));
   if (url.pathname === '/_full') return send(res, 200, (full = url.searchParams.get('on') === '1'));
+  if (url.pathname === '/_fail') {
+    fail = Number(url.searchParams.get('code') ?? 0);
+    if (fail) for (const l of [...listeners]) l.cut();
+    return send(res, 200, fail);
+  }
   if (url.pathname === '/_most') return send(res, 200, (most = Number(url.searchParams.get('n') ?? 100)));
   if (url.pathname === '/_bytes') return send(res, 200, bytes);
   await wait(way());
   if (down) return req.socket.destroy();
   if (full) return send(res, 503, { error: 'Quota exceeded' });
+  if (fail) return send(res, fail, { error: 'turned away' });
   if (LOSS && req.method === 'POST' && url.pathname.startsWith('/db/') && Math.random() < LOSS) return req.socket.destroy();
   if (raw.length > 4000) return send(res, 413, { error: 'Payload too large' });
   if (url.pathname.endsWith('accounts:signUp')) {
@@ -158,6 +169,10 @@ const server = http.createServer(async (req, res) => {
       const l = {
         path,
         uid: auth?.uid,
+        cut: () => {
+          listeners.delete(l);
+          res.end();
+        },
         // late and unevenly, but never one before another (as on one connection)
         due: 0,
         write: (event, data) => {

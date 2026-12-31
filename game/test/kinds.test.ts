@@ -89,8 +89,9 @@ const level = (w: number, h: number, arrows: Arrow[]): Level => ({ n: 1, w, h, s
 }
 
 // ---- which boards ------------------------------------------------------------------------------
-check(!spread.on, 'the kinds are not handed out until the pictures are approved');
-for (const n of [81, 121, 181, 400]) check(same(journeyLevel(n, true, 1, 1).arrows, makeLevel(n, true, 1).arrows) || n > 200, `level ${n}: nothing changes while the switch is off`);
+check(spread.on, 'the journey hands the kinds out');
+spread.on = false;
+for (const n of [81, 121, 181, 400]) check(same(journeyLevel(n, true, 1, 1).arrows, makeLevel(n, true, 1).arrows) || n > 200, `level ${n}: without the kinds, the board as before`);
 spread.on = true;
 for (const step of [0, 1, 2, 3] as const) {
   for (const k of LATER) {
@@ -181,7 +182,6 @@ for (const step of [0, 1, 2, 3] as const) {
   check(tooMany === 0, `step ${step}: ${tooMany} boards with more than two kinds of trouble before level ${MANY_FROM}`);
   check(have.ice > PER / 20 && have.ribbon > PER / 30 && have.vane > PER / 40, `step ${step}: each kind really comes`);
 }
-spread.on = false;
 
 // ---- words -------------------------------------------------------------------------------------
 for (const lang of Object.keys(LANGS)) {

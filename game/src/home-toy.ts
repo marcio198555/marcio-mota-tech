@@ -7,7 +7,7 @@ import type { Sfx } from './audio';
 import { throatOf } from './clayvoice';
 import { lite } from './lite';
 import { calm } from './motion';
-import { mouth } from './musicbox';
+import { lips } from './musicbox';
 import { STRIDE } from './toy-data';
 import type { ToyData } from './toy-data';
 import { sceneLight } from './toy-scene';
@@ -103,7 +103,7 @@ export class HomeToy {
     toy.life.home = turned ? 0 : YAW;
     toy.life.face(toy.life.home);
     show.onTouch = (_, tap) => tap && this.touch();
-    show.onFrame = () => toy.life.sing(mouth());
+    show.onFrame = () => toy.life.sing(...lips());
     show.onStolen = () => this.leave();
     this.stand(false);
     show.step(0);
@@ -111,7 +111,8 @@ export class HomeToy {
     window.setTimeout(() => {
       if (mine !== this.turn) return;
       this.hide();
-      toy.life.hop(0.2);
+      // (it hops when its picture is gone: while one fades out before the other nothing may move)
+      window.setTimeout(() => mine === this.turn && toy.life.hop(0.2), 320);
     }, 190);
   }
 
@@ -142,7 +143,7 @@ export class HomeToy {
   /** It giggles; at the third touch it sings the tune of the land. */
   touch(): void {
     this.haptic();
-    if (++this.touched % 3 || !this.toy) return this.sfx.isle('giggle', 0.5);
+    if (++this.touched % 3 || !this.toy) return this.sfx.isle('giggle', 0.5, this.key);
     this.sfx.music.stop(1);
     this.sfx.box.perform(tuneOfWorld(this.world), throatOf(this.key));
   }

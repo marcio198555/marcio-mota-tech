@@ -158,7 +158,9 @@ check(openedBetween(2, 3) === 0 && openedBetween(3, 4) === 0 && openedBetween(11
   // 3.0: and day and night by the clock, unless the day had been chosen.
   check((s.settings as Record<string, unknown>).clock === (old.settings.theme !== 'light'), '2.0.1 save: day and night by the clock');
   delete (s.settings as Record<string, unknown>).clock;
-  for (const k of Object.keys(old) as (keyof typeof old)[]) check(JSON.stringify(s[k]) === JSON.stringify(old[k]), `2.0.1 save: ${k} is kept as it was`);
+  // (a later version may add marks of its own to `seen`; what stood there stays)
+  const same = (now: unknown, was: unknown): boolean => (was && typeof was === 'object' && !Array.isArray(was) ? Object.entries(was).every(([q, v]) => JSON.stringify((now as Record<string, unknown>)[q]) === JSON.stringify(v)) : JSON.stringify(now) === JSON.stringify(was));
+  for (const k of Object.keys(old) as (keyof typeof old)[]) check(same(s[k], old[k]), `2.0.1 save: ${k} is kept as it was`);
   check(JSON.stringify([s.pics, s.picBest, s.picPages, s.picSeen, s.born]) === '[{},{},{},0,0]', '2.0.1 save: an empty album, and the whole home screen');
 }
 

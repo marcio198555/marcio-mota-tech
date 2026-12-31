@@ -60,3 +60,4 @@
 .hw-brass { fill: none; stroke: #f2c45a; stroke-width: 0.1; stroke-linecap: round; }
 .hw-brass.tip { fill: #f2c45a; stroke-width: 0.04; }
 .hw-pin { fill: #f2c45a; stroke: #6e4a10; stroke-width: 0.04; }
+.kind-film { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }

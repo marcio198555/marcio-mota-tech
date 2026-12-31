@@ -2,7 +2,7 @@
 // dust, sparks, flames, marks of the tyres, shadows, the camera behind the kart. What happens there is worked out in kart.ts;
 // the circuit is drawn by course3d.ts, the cars by cars3d.ts, the drivers by the stage of the toys.
 
-import { crew } from './car-crew';
+import { crew, fit, grips, measure } from './car-crew';
 import { lookAround } from './car-light';
 import { Fleet, carShown } from './cars3d';
 import type { Air, CarShown } from './cars3d';
@@ -124,6 +124,14 @@ const unit = (a: V3): V3 => {
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dist = (a: V3, b: V3): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
+/** How far a view of the flight glides: three numbers, or one (metres to its side; the circuits of 5.0's second half). */
+const glideOf = (v: readonly number[]): V3 => {
+  if (v.length > 8) return [v[6], v[7], v[8]];
+  const [x, z] = [v[3] - v[0], v[5] - v[2]];
+  const k = (v[6] ?? 0) / (Math.hypot(x, z) || 1);
+  return [-z * k, 0, x * k];
+};
+
 export type CameraMode = 'fly' | 'grid' | 'race' | 'end' | 'back' | 'podium';
 
 export class KartShow {
@@ -169,6 +177,7 @@ export class KartShow {
   ) {
     this.fx = new KartFx(show.stage.gl);
     this.fx.much = calm() ? 0.25 : lite() ? 0.45 : 1;
+    this.fx.wet = land.info.air === 'deep';
     this.air = new KartAir(land.info, this.fx, () => land.heads);
     this.dirt = dirt(land.info.id);
     this.wild = WILD[land.info.id] ?? 1;
@@ -250,10 +259,12 @@ export class KartShow {
 
   private body(kart: Kart, d: Awaited<ReturnType<typeof loadFew>> | null): Body {
     const toy = d ? this.show.add(d, { scale: TOY, bare: true, tilt: new Float32Array(9), most: skinFor(true) }) : null;
-    if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0 };
+    if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0, hands: [0, 0, 0, 0, 0, 0] };
+    if (d) measure(d);
+    const m = this.fleet.models.get(kart.car);
     const fresh = (): V3 => [0, 0, 0];
     return {
-      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6, ...crew(kart.toy) }), ride4: new Ride(), T0: null, pushed: 0, pull: 0, p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
+      kart, toy, car: carShown(kart.car, CAR, { turn: new Float32Array(9), lamps: 1.6, ...crew(kart.toy), reach: m ? fit(kart.toy, m) : 0 }), ride4: new Ride(), T0: null, pushed: 0, pull: 0, p: fresh(), R: fresh(), N: fresh(), T: fresh(), w: spot(), s: kart.s, u: kart.u, h: 0, s0: kart.s, u0: kart.u, h0: 0, psi0: 0, skew0: 0,
       roll: new Swing(2.4, 0.42), nod: new Swing(2.6, 0.4), bob: new Swing(3.2, 0.32), squash: new Swing(3.6, 0.3, 1), ride: 0, shell: 0, flat: 0, round: 0, flip: 0, rear: null, mark: 0, next: 0, v0: 0, sun: 1, far: 9, tilt: toy ? (toy.tilt as Float32Array) : new Float32Array(9), yaw: 0, seatP: null, seatV: [0, 0, 0], look: Math.random() * 3,
     };
   }
@@ -540,7 +551,7 @@ export class KartShow {
     c.drop = ride.drop;
     c.load = ride.load;
     c.upright = -0.8 * roll;
-    c.helm = clamp(ride.helm, -2.3, 2.3);
+    c.helm = clamp(ride.helm, -0.8, 0.8);
     // a slide: the front wheels look the other way
     if (k.slide) c.steer = clamp(c.steer, -0.6, 0.6);
     const sun = this.land.sunOn(b.s, b.u, w.hw);
@@ -579,7 +590,8 @@ export class KartShow {
     b.yaw = yaw - (TURNED[k.toy] ?? 0) * RAD;
     toy.shady = (1 - b.sun) * 0.85;
     const life = toy.life;
-    const d = life.drive as { steer: number; push: number; wind: number };
+    const d = life.drive as { steer: number; push: number; wind: number; hands: number[] };
+    if (m) grips(m, b.car, d.hands);
     const e = 1 - Math.exp(-dt * 12);
     // it feels the car: curves, bumps, brakes, in its own directions
     const now: V3 = [toy.x, toy.y, toy.z];
@@ -1130,7 +1142,8 @@ export class KartShow {
       } else {
         const v = tour[i - 1];
         const e = t * (1.25 - 0.25 * t); // it slows down a little
-        put([v[0] + v[6] * e, v[1] + v[7] * e, v[2] + v[8] * e], [v[3] + v[6] * e * 0.35, v[4], v[5] + v[8] * e * 0.35], tall ? 0.72 : 1.05);
+        const g = glideOf(v);
+        put([v[0] + g[0] * e, v[1] + g[1] * e, v[2] + g[2] * e], [v[3] + g[0] * e * 0.35, v[4], v[5] + g[2] * e * 0.35], tall ? 0.72 : 1.05);
       }
       this.rush = 0;
       this.axes();

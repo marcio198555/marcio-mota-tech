@@ -10,6 +10,9 @@
 
 import { COPY, FIXED, SHARED, breathe, fetchLand, unpackLand } from './land-data';
 import type { LandData, LandInfo, LandLight, LandMap, PartInfo } from './land-data';
+import { LandLeaves } from './land-leaves';
+import { drawn } from './lens';
+import type { Sunny } from './lens';
 import { STUDIO, lin } from './toy3d';
 import type { Look, V3 } from './toy3d';
 
@@ -147,7 +150,7 @@ void main() {
     vG.zw = vec2(mix(sun.x, sun.y, uNight), aSee.x * sky) * (1.0 - iSky.z);
     vK.x = aSee.w;
   } else if (uMode == 2) {
-    p = uEye + aPos.xyz;
+    p = uEye + uLo.xyz + aPos.xyz * uLo.w;
     vC = mix(aDay.rgb, aNight.rgb, uNight);
     vN = vE = vec3(0.0, 0.0, 1.0);
     far = 1.0;
@@ -336,8 +339,13 @@ export class Land3D {
     gl.uniform4f(U.uCast, 0.47 + 0.10 * night, 0.52 + 0.10 * night, 0.68 + 0.06 * night, this.casting);
   }
   /** 5.0: a sky with a program of its own. False: it is painted on the ball. */
-  protected heaven(_p: Drawn, _view: Float32Array, _shift: [number, number], _eye: V3, _time: number, _night: number): boolean {
-    return false;
+  protected heaven(p: Drawn, view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): boolean {
+    const { info, leaves } = this;
+    if (!info || !leaves?.ready) return false;
+    leaves.air(info, { view, shift, eye, time: time % 3600, night, ball: this.axes(info)[0], alpha: this.alpha }, this.noise, p.vao, p.count);
+    this.stats.calls++;
+    this.stats.triangles += p.count / 3;
+    return true;
   }
   protected between(_view: Float32Array, _shift: [number, number], _eye: V3, _time: number, _night: number): void {}
   protected crowd(_view: Float32Array, _shift: [number, number], _eye: V3): void {}
@@ -347,6 +355,8 @@ export class Land3D {
   protected noise: WebGLTexture | null = null;
   protected parts: Drawn[] = [];
   private packed: ArrayBuffer | null = null;
+  /** 5.0: trees, bushes and grass of real leaves. */
+  protected leaves: LandLeaves | null = null;
   private turn = 0;
   private gone = false;
   private readonly undo: () => void;
@@ -405,6 +415,24 @@ export class Land3D {
     if (stale() || !(await compiled) || stale()) return false;
     const old = this.parts;
     const parts: Drawn[] = [];
+    let leaves: LandLeaves | null = null;
+    if (data.info.sheet) { // 5.0
+      const picture = await LandLeaves.pictures(data.info.sheet);
+      if (stale()) return false;
+      if (picture) {
+        leaves = new LandLeaves(gl);
+        for (const job of leaves.jobs(data, picture)) {
+          const t0 = performance.now();
+          job();
+          spent(performance.now() - t0);
+          await breathe();
+          if (stale()) {
+            if (!gl.isContextLost()) leaves.free();
+            return false;
+          }
+        }
+      }
+    }
     for (const job of this.uploads(data)) {
       const t0 = performance.now();
       parts.push(job());
@@ -412,13 +440,16 @@ export class Land3D {
       await breathe();
       if (stale()) {
         parts.forEach((p) => this.drop(p));
+        leaves?.free();
         return false;
       }
     }
     this.parts = parts;
+    this.leaves?.free();
+    this.leaves = leaves;
     this.info = data.info;
     this.map = data.map ?? null;
-    this.stats.bytes = parts.reduce((s, p) => s + p.bytes, 0) + (GRAIN * GRAIN * 4 * 4) / 3;
+    this.stats.bytes = parts.reduce((s, p) => s + p.bytes, 0) + (GRAIN * GRAIN * 4 * 4) / 3 + (leaves?.bytes ?? 0);
     old.forEach((p) => this.drop(p));
     this.lights();
     return true;
@@ -458,6 +489,7 @@ export class Land3D {
   /** What goes to the chip, piece by piece. */
   protected *uploads(d: LandData): Generator<() => Drawn> {
     for (const p of d.parts) {
+      if (p.lods || p.lawn || p.info.stuff) continue; // 5.0: land-leaves.ts
       if (p.info.kind === 'halos') yield () => this.halos(p.info, new Float32Array(p.copies as ArrayBuffer), 11);
       else yield () => this.mesh(p.info, p.vertices as ArrayBuffer, p.indices as Uint16Array, p.copies);
     }
@@ -613,7 +645,7 @@ export class Land3D {
   }
 
   /** The sun, which is the moon by night: a ball of clay with a light of its own. */
-  protected sunBall(info: LandInfo, power = 1): Drawn {
+  protected sunBall(info: LandInfo, power = info.sheet ? 2.6 : 1): Drawn {
     const [z, x, y] = this.axes(info);
     const B = info.ball as NonNullable<LandInfo['ball']>;
     const r = Math.tan((B.size * Math.PI) / 180) * 30;
@@ -694,6 +726,18 @@ export class Land3D {
     return a < 0 ? [0, 0] : [a, b];
   }
 
+  /** 5.0: for the lens: where sun or moon stand in the picture, and how much of their rays one sees from here. */
+  private shafts(info: LandInfo, v: Float32Array, shift: readonly number[], eye: V3, night: number): Sunny | null {
+    const p = this.axes(info)[0].map((c, i) => eye[i] + c * 400);
+    const at = (r: number) => v[r] * p[0] + v[4 + r] * p[1] + v[8 + r] * p[2] + v[12 + r];
+    const w = at(3);
+    if (w <= 1) return null;
+    const [x, y] = [(at(0) / w + shift[0]) * 0.5 + 0.5, (at(1) / w + shift[1]) * 0.5 + 0.5];
+    const k = Math.max(0, 1 - Math.max(0, Math.abs(x - 0.5) - 0.5, Math.abs(y - 0.5) - 0.5) / 0.45); // it fades when the sun is well outside of the picture
+    const mix = (a: number, b: number) => a + (b - a) * night;
+    return { at: [x, y], strong: mix(0.8, 0.4) * k * k * (1 - 0.6 * this.calm), colour: [mix(1, 0.52), mix(0.88, 0.7), mix(0.62, 1)] };
+  }
+
   /**
    * Draws the land behind what is there already (toys first: then the land under them costs nothing). `view`: projection x view of the
    * toys, column by column; `shift`: as in ToyStage; `time` in seconds; `night` 0 to 1. Leaves depth test on, blending and culling off.
@@ -704,6 +748,7 @@ export class Land3D {
     S.triangles = S.calls = 0;
     if (!this.ready || !info || !this.program) return;
     const l = (a: readonly number[], b: readonly number[]): V3 => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * night) as V3;
+    if (this.leaves?.ready && this.alpha >= 1) drawn.sun = this.shafts(info, view, shift, eye, night); // 5.0
     gl.useProgram(this.program);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.noise);
@@ -744,6 +789,11 @@ export class Land3D {
         const i = p.info;
         gl.uniform4f(U.uLo, i.lo[0], i.lo[1], i.lo[2], p.mode ? (i.size * 65535) / 65520 : i.bits === 16 ? i.size : (i.size * 65535) / 65532);
       }
+      if (p.mode === 2) { // 5.0: by day the sun is a small disc in its glow, by night the moon is large
+        const k = p.info.name === 'ball' && info.sheet && !info.round ? 0.45 + 0.55 * night : 1;
+        const z = k < 1 ? this.axes(info)[0] : [0, 0, 0];
+        gl.uniform4f(U.uLo, z[0] * 30 * (1 - k), z[1] * 30 * (1 - k), z[2] * 30 * (1 - k), k);
+      }
       if (p.mode === 1) {
         gl.uniform2fv(U.uBand, p.info.band ?? [1, 1]);
         gl.uniform4fv(U.uMove, MOVES[p.info.move ?? 'still']);
@@ -765,6 +815,15 @@ export class Land3D {
       this.crowd(view, shift, eye);
     }
     for (const p of this.parts) if (p.mode === 0) pass(p);
+    if (this.leaves?.ready) { // 5.0
+      const to_ = l(info.day.dir, info.night.dir);
+      this.leaves.draw(info, { view, shift, eye, time: time % 3600, night, depth: [this.depth[0], this.depth[1], info.round ?? 0], room: this.room, sight: this.sight, to: to_.map((v) => v / len) as V3, shine: l(info.day.sun, info.night.sun), wind: this.wind * info.sway, alpha: this.alpha, calm: this.calm, rim: l(info.day.low, info.night.low), cast: (u) => this.sunFor(u, night) }, this.noise);
+      S.calls += this.leaves.calls;
+      S.triangles += this.leaves.triangles;
+      gl.useProgram(this.program);
+      gl.bindTexture(gl.TEXTURE_2D, this.noise);
+      gl.disable(gl.BLEND);
+    }
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -775,6 +834,12 @@ export class Land3D {
       }
     for (const p of this.parts) if (p.mode === 3 && p.info.name === 'stars') pass(p);
     for (const p of this.parts) if (p.mode === 2 && p.info.name !== 'sky') pass(p);
+    if (this.leaves?.ready) { // 5.0: clouds, in front of the sun
+      S.calls += this.leaves.clouds(info, { view, shift, eye, time: time % 3600, night, ball: this.axes(info)[0], alpha: this.alpha * (1 - 0.3 * this.calm) });
+      gl.useProgram(this.program);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.noise);
+    }
     if (info.round) { // 5.0
       gl.bindVertexArray(null);
       this.between(view, shift, eye, time, night);
@@ -787,6 +852,13 @@ export class Land3D {
     }
     for (const p of this.parts) if (p.mode === 3 && p.info.name !== 'stars') pass(p);
     gl.disable(gl.BLEND);
+    if (this.leaves?.ready && this.alpha >= 1) { // 5.0: leaves cover only a part of their pixels; the land fills the whole picture, nothing shines through it
+      gl.colorMask(false, false, false, true);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clearColor(0, 0, 0, 0);
+      gl.colorMask(true, true, true, true);
+    }
     gl.depthMask(true);
     gl.bindVertexArray(null);
   }
@@ -833,6 +905,15 @@ export class Land3D {
     this.casting = 0;
     this.U = {};
     this.stats.bytes = 0;
+    this.leaves?.forget(); // 5.0
+    this.leaves = null;
+  }
+
+  /** 5.0: fewer leaves for a slow phone (see toy-show.ts, measure). */
+  thinner(): boolean {
+    if (!this.leaves?.ready || LandLeaves.thin >= 2) return false;
+    LandLeaves.thin++;
+    return true;
   }
 
   /** Gives everything back. */
@@ -842,6 +923,7 @@ export class Land3D {
     this.undo();
     const gl = this.gl;
     this.parts.forEach((p) => this.drop(p));
+    this.leaves?.free();
     if (this.noise) gl.deleteTexture(this.noise);
     if (this.noSun) gl.deleteTexture(this.noSun);
     if (this.program) gl.deleteProgram(this.program);

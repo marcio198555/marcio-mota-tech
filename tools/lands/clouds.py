@@ -1,4 +1,4 @@
-"""Heaps of clouds as one picture for all lands (5.0): python3 tools/lands/clouds.py   ->  game/assets/race/clouds.webp
+"""Heaps of clouds as one picture for all lands (5.0): python3 tools/lands/clouds.py   ->  game/assets/race/cloud-sheet.webp
 Every cloud is balls on balls on balls (clouds.c). Two halves below each other: above red = light of a sun high on the left behind us, green = light of a sun that
 stands behind the cloud, blue = light of the sky; below: how much of the sky it covers. CELLS: where each of them lies (x, y, w, h), in game/src/clouds.ts the same."""
 import ctypes, math, os, subprocess, sys, time, numpy as np
@@ -37,5 +37,5 @@ def make(out=OUT):
     for i, ((x, y, w, h), (seed, n0, tw)) in enumerate(zip(CELLS, spec)): t = time.time(); g = 6; A[y + g:y + h - g, x + g:x + w - g] = cloud(i, w - 2 * g, h - 2 * g, seed, n0, towers=tw); print(f'  cloud {i}: {w} x {h}, covers {A[y:y + h, x:x + w, 3].mean():.2f}, {time.time() - t:.0f} s', flush=True)
     c, a = A[..., :3].copy(), A[..., 3]
     for k in range(5): m = cv2.GaussianBlur(a, (0, 0), 4 * 2 ** k); b = cv2.GaussianBlur(A[..., :3] * a[..., None], (0, 0), 4 * 2 ** k) / np.maximum(m, 1e-5)[..., None]; c = np.where((a < .02)[..., None] & (m > 1e-4)[..., None] & (c.sum(-1, keepdims=True) == 0), b, c)
-    P = np.vstack([np.sqrt(np.clip(c, 0, 1)), np.repeat(a[..., None], 3, 2)]); p = f'{out}/clouds.webp'; cv2.imwrite(p, np.round(np.clip(P, 0, 1) * 255).astype('u1')[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 88]); print(f'clouds: {os.path.getsize(p) // 1024} KB', flush=True); return A
+    P = np.vstack([np.sqrt(np.clip(c, 0, 1)), np.repeat(a[..., None], 3, 2)]); p = f'{out}/cloud-sheet.webp'; cv2.imwrite(p, np.round(np.clip(P, 0, 1) * 255).astype('u1')[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 88]); print(f'clouds: {os.path.getsize(p) // 1024} KB', flush=True); return A
 if __name__ == '__main__': make(sys.argv[1] if len(sys.argv) > 1 else OUT)

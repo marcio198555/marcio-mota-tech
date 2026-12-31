@@ -329,3 +329,16 @@
 @keyframes wind-call { 50% { transform: scale(1.12); box-shadow: 0 0 0 4px #ffc53d; } }
 html[data-calm='1'] #b-undo.call { animation: none; outline: 3px solid #ffc53d; }
 .fan-rule { text-align: center; margin: 4px 8px; }
+
+/* the list of the challenges, in three small groups */
+.fan-hub .fan-group {
+  margin: 10px 6px -3px;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-align: start;
+  opacity: 0.85;
+}
+.fan-hub .fan-group:first-child {
+  margin-top: 0;
+}

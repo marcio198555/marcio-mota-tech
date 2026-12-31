@@ -58,6 +58,8 @@ export interface OnlineHost {
 const WAIT_S = 10;
 /** A race starts at the latest so long after its round was set, ready or not (ms). */
 const PATIENCE_MS = 15000;
+/** Nothing has got through for so long: the line is given up (ms). */
+const DEAD_MS = 8000;
 /** A room of strangers that should have begun so long ago is given up (s). */
 const STUCK_S = 15;
 /** So long the results wait for those who are still driving (ms). */
@@ -202,7 +204,10 @@ export class KartOnline {
     } else if (what === 'erase') this.type(this.typed.slice(0, -1));
     else if (what === 'share') this.h.d.native.share(`${t('kn.share.text', { code: [...this.code].map((c) => ARROWS[Number(c)]).join('') })}\n${kartLink(this.code)}`);
     else if (what === 'start') this.startRound(0);
-    else if (what === 'next') this.startRound(this.round + 1);
+    else if (what === 'next') {
+      if ((this.room?.dead ?? 0) > DEAD_MS) this.offline();
+      else this.startRound(this.round + 1);
+    }
     else if (what === 'again') {
       this.leave();
       this.h.enter();
@@ -398,7 +403,7 @@ export class KartOnline {
     const { room } = this;
     if (!el || !room) return;
     const left = Math.max(0, Math.ceil(WAIT_S - (this.way.time - room.born) / 1000));
-    el.textContent = t('kn.soon', { n: left });
+    el.textContent = Number.isFinite(left) ? t('kn.soon', { n: left }) : ''; // (the hour of the room is not known in the first moment)
   }
 
   private seatsShown = '';
@@ -425,6 +430,11 @@ export class KartOnline {
       // the room is gone under our feet: a race that runs goes on against computers
       if (this.screen === 'wait' || this.screen === 'load') return this.offline();
     }
+    // the server has stopped answering or turns us away before the start: the race against computers instead
+    if ((this.screen === 'wait' || this.screen === 'load') && room.dead > DEAD_MS) return this.offline();
+    // ... and a phone that is ready and never hears « go » does not sit there either
+    const set = this.screen === 'load' && this.waitGo ? room.round(this.round) : null;
+    if (set && !set.go && this.way.time - set.at > PATIENCE_MS + (STUCK_S + 10) * 1000) return this.offline();
     const iDecide = room.host === room.seat;
     if (this.screen === 'wait') {
       this.seatsShown = '';
@@ -550,7 +560,7 @@ export class KartOnline {
       this.reported = true;
       room.report(this.round, me.done * 1000);
     }
-    if (room.dead > 8000 && !this.lostSaid && link.people > 1) {
+    if (room.dead > DEAD_MS && !this.lostSaid && link.people > 1) {
       this.lostSaid = true;
       this.h.d.toast(t('kn.lost'), 3600);
     }
@@ -665,6 +675,11 @@ export class KartOnline {
     if (!link || !race || !room || !ui) return;
     if (!this.endAt) this.endAt = performance.now();
     this.screen = 'end';
+    // the same list on every phone: what each one has driven is in the room
+    for (let s = 0; s < 8; s++) {
+      const ms = room.finish(this.round, s);
+      if (ms !== null && s !== room.seat) link.finished(s, ms);
+    }
     const persons = race.karts.filter((k) => !link.face(k.i).computer);
     const open = persons.some((k) => k.done === null && !link.face(k.i).away);
     const over = !open || performance.now() - this.endAt > LAST_MS;

@@ -72,7 +72,7 @@ export const CLASSES: readonly RaceClass[] = [
   { speed: 12.2, skill: 0.2, help: 0.9, bare: 0.35, ease: 0.072, wait: 0.16, hurry: 0.04, from: 18 },
   { speed: 14.2, skill: 0.58, help: 0.7, bare: 0.3, ease: 0.036, wait: 0.12, hurry: 0.058, from: 10 },
   { speed: 16.2, skill: 0.88, help: 0.6, bare: 0.3, ease: 0.008, wait: 0.085, hurry: 0.07, from: 8 },
-  { speed: 17.8, skill: 1, help: 0.52, bare: 0.2, ease: -0.008, wait: 0.045, hurry: 0.085, from: 6 },
+  { speed: 17.8, skill: 1, help: 0.52, bare: 0.2, ease: -0.012, wait: 0.1, hurry: 0.115, from: 4 },
 ];
 
 /** How a car differs from the others: 1 = as all. */
@@ -332,6 +332,22 @@ export function coinRows(road: Road, line: Float32Array, start: number, items: r
       }
     }
     s += n * 1.9 + 11 + rnd() * 15;
+  }
+  // a secret: where a wide lawn lets one cut a bend, three arrows wait out on the grass, on the inner side
+  const wide: number[] = [];
+  const w = spot();
+  for (let at = 0; at < road.L; at += 1) {
+    road.at(at, w);
+    if (Math.min(w.left, w.right) >= 5) wide.push(at);
+  }
+  if (wide.length) {
+    const mid = wide[wide.length >> 1];
+    const side = line[Math.floor(mid / road.ds) % road.n] < 0 ? -1 : 1;
+    for (let i = -1; i <= 1; i++) {
+      const at = road.wrap(mid + i * 2.2);
+      road.at(at, w);
+      out.push([at, side * (w.hw + 2.8)]);
+    }
   }
   return out;
 }

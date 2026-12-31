@@ -232,7 +232,7 @@ void main() {
     // threads of carbon, over two and under two, each shines along its own way; lacquer
     vec3 t = abs(vN0);
     bool x = t.x > t.y && t.x > t.z, y = t.y >= t.z;
-    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 58.0, w = fwidth(g);
+    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 110.0, w = fwidth(g);
     float sharp = clamp(1.5 - 1.8 * max(w.x, w.y), 0.0, 1.0), over = step(mod(floor(g.x) + floor(g.y), 4.0), 1.5);
     vec2 e = fract(g) - 0.5;
     vec3 A = axis(x ? 2 : 0), B = axis(!x && y ? 2 : 1), T = over > 0.5 ? B : A, S = over > 0.5 ? A : B;
@@ -246,14 +246,15 @@ void main() {
     c = c * (1.0 - F) + (mirror(R, 0.25, 0.12) * sky + uSunC * lit * (14.0 * pow(s, 1200.0) + 0.9 * pow(s, 120.0))) * F;
   } else if (stuff == ${CHROME} || stuff == ${BRUSH} || stuff == ${DISC}) {
     vec3 m;
-    if (stuff == ${CHROME}) m = mirror(R, 0.55, 0.16) + uSunC * lit * (6.0 * pow(s, 460.0) + 0.6 * pow(s, 44.0));
+    // (gold is softer than chrome: like silk)
+    float most = max(alb.r, max(alb.g, alb.b)), hue = 1.0 - min(alb.r, min(alb.g, alb.b)) / max(most, 0.02);
+    if (stuff == ${CHROME}) m = mirror(R, 0.55 + 1.25 * hue, 0.16) + uSunC * lit * (6.0 * pow(s, 460.0) + 0.6 * pow(s, 44.0));
     else {
       vec3 S = stuff == ${DISC} ? radial : abs(vN0.z) < 0.7 ? normalize(cross(axis(2), N) + 1e-4) : axis(1);
       float h = dot(S, H), scratch = stuff == ${DISC} ? texture(uGrain, vec2(r * 9.0, 0.21)).x : texture(uGrain, vec2(dot(vL.xyz, vec3(0.8, 0.9, 0.7)) * 0.4, (abs(vN0.z) < 0.7 ? vL.x + vL.y : vL.y) * 9.0)).x;
       m = streaks(S, 0.34, 2.0) * (0.72 + 0.56 * scratch) + uSunC * lit * 1.3 * pow(max(0.0, nh * nh + h * h * 0.93), 40.0);
     }
     // gold keeps its colour under a blue sky: it mirrors how bright the sky is, not how blue
-    float most = max(alb.r, max(alb.g, alb.b)), hue = 1.0 - min(alb.r, min(alb.g, alb.b)) / max(most, 0.02);
     m = mix(m, dot(m, vec3(0.32, 0.50, 0.18)) * vec3(1.26, 1.14, 0.98), 0.80 * hue);
     c = mix(alb, vec3(1.0), 0.55 * f) * m * sky * (0.90 + 0.25 * hue) + alb * E * (0.10 + 0.22 * hue);
   } else if (stuff == ${GLASS}) {
@@ -445,9 +446,11 @@ export interface CarShown {
   drop?: Float32Array;
   load?: Float32Array;
   upright?: number;
-  /** Turn of the steering wheel (radians, to the left); colour of the gloves that hold it. */
+  /** Turn of the steering wheel (radians, to the left; the hands stay on it, so it never turns further than one can hold it); colour of the gloves that hold it. */
   helm?: number;
   gloves?: V3 | null;
+  /** How much nearer to the driver the steering wheel is than in the drawing of the car. */
+  reach?: number;
   /** The driver as the car sees him: a ball over the seat (height of its middle, radius, colour). */
   who?: [number, number, V3] | null;
   /** How much sun and sky gets there. */
@@ -547,8 +550,8 @@ export function toChip(gl: WebGL2RenderingContext, points: ArrayBuffer, index: U
 }
 
 const RAD = Math.PI / 180;
-/** Where the hands hold the wheel: so many degrees over its middle; size of a glove. */
-const GRIP = 24;
+/** Where the hands hold the wheel (ten to two): so many degrees over its middle; size of a glove. */
+export const GRIP = 27;
 const GLOVE = 1;
 
 /** All cars and wheels that are on the chip. */
@@ -893,15 +896,16 @@ export class Fleet {
     const h = m.helm as NonNullable<Model['helm']>;
     const s2 = c.size * c.size;
     const [st, ct] = [Math.sin(h.tilt * RAD), Math.cos(h.tilt * RAD)];
-    const a = c.helm ?? c.steer * 2.4;
+    const a = c.helm ?? c.steer * 1.55;
     const [sa, ca] = [Math.sin(a), Math.cos(a)];
     // seen by the driver: x to his right, y up in the wheel, z towards him
     const X = [-1, 0, 0];
     const Y = [0, st, ct];
     const Z = [0, ct, -st];
+    const at = h.at.map((v, i) => v + Z[i] * (c.reach ?? 0));
     const turn = (s: number, q: number, k: number, flip = 1): number[] => [...X.map((v, i) => (v * q + Y[i] * s) * k * flip), ...X.map((v, i) => (Y[i] * q - v * s) * k), ...Z.map((v) => v * k)];
     gl.uniform4f(u.uSpin, 0, 0, 0, 0);
-    part(h.sizes[Math.min(level, h.sizes.length - 1)], this.times(M, turn(sa, ca, 1), h.at[0], h.at[1], h.at[2], this.H), 1 / s2, 1 / s2, 1 / s2);
+    part(h.sizes[Math.min(level, h.sizes.length - 1)], this.times(M, turn(sa, ca, 1), at[0], at[1], at[2], this.H), 1 / s2, 1 / s2, 1 / s2);
     const glove = c.gloves ? this.models.get('i_glove') : null;
     if (!glove || !c.gloves) return;
     gl.uniform3fv(u.uTint, c.gloves);
@@ -909,7 +913,7 @@ export class Fleet {
       // the left one is a mirror picture; a hand gives a little where the wheel turns far
       const b = a + side * GRIP * RAD;
       const [s, q] = [Math.sin(b), Math.cos(b)];
-      const p = X.map((v, i) => h.at[i] + (v * q + Y[i] * s) * side * h.r);
+      const p = X.map((v, i) => at[i] + (v * q + Y[i] * s) * side * h.r);
       const k = GLOVE;
       part(glove.sizes[Math.min(level, glove.sizes.length - 1)], this.times(M, turn(s, q, k, side), p[0], p[1], p[2], this.H), 1 / (s2 * k * k), 1 / (s2 * k * k), 1 / (s2 * k * k));
     }

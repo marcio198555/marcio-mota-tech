@@ -92,7 +92,7 @@ import { cardInUrl } from './cards'; // 3.0
 import { PICTURE_THEME, makePicture, picture } from './pictures'; // 2.1
 import { streakInfo } from './streak';
 import { partyDay, winterDay, winterWins } from './season';
-import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
+import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture, tuneOfWorld } from './tunes'; // 3.0: every board plays a tune
 import type { Score, Tune } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
 import { ageAsks, ageGroup, askAge, closeAge, small } from './age'; // 5.0
@@ -291,6 +291,12 @@ class Game {
   constructor(root: HTMLElement) {
     this.appRoot = root; // 2.0.1 DYNAMIC:
     this.ui = new UI(root, {
+      sound: (what, stars = 0) => {
+        // 5.0: a dialog in glass, its buttons, its stars
+        if (what === 'tap') this.sfx.click();
+        else this.sfx.sheet(what === 'open');
+        for (let i = 0; i < stars && !calm(); i++) window.setTimeout(() => this.ui.modalOpen && this.sfx.star(i), 230 + 110 * i);
+      },
       play: () => this.click(() => this.startJourney()), // 4.0: or the next egg
       openLong: () => this.click(() => this.long.open()),
       pickStep: (game, step) => this.pickStep(game, step),
@@ -373,7 +379,6 @@ class Game {
     this.view.onHurry = () => {
       this.ui.arrived();
       this.film?.stop(); // 3.0
-      this.sfx.worldOff();
     };
     this.strip = new Strip(document.querySelector('.hud-row') as HTMLElement);
     this.winStars = new WinStars(document.getElementById('wstars') as HTMLElement);
@@ -950,7 +955,7 @@ class Game {
     // 3.0: a board that plays its tune needs silence around it; away from the board, the tune fades out.
     const tuned = scr === 'card' || (scr === 'game' && !!p && !!p.tune); // a card too
     if (!tuned) this.sfx.box.hush();
-    this.music.stepBack(scr === 'card'); // 5.0: under a board the band of its world plays, the arrows play along
+    this.music.stepBack(scr === 'card' || this.mode3.active || this.duel.active || this.isle.active || this.kart.active); // 5.0: under a board the band of its world plays, the arrows play along
     const mood = scr === 'game' && p ? (p.fan ? 'w' + p.fan.land : p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
     this.music.place(this.pieceOf(), mood, scr === 'game' && p ? (!p.tune ? '' : p.tune.tune.id.startsWith('w-') ? 'own' : 'song') : null); // 5.0
     const m = moodOf(mood);
@@ -1060,6 +1065,9 @@ class Game {
     clean: () => this.fans.open('clean'),
     tower: () => this.fans.open('tower'),
     sets: () => this.fans.open('sets'),
+    shop: () => this.fans.open('shop'),
+    wind: () => this.fans.open('wind'),
+    thread: () => this.fans.open('thread'),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -1508,7 +1516,7 @@ class Game {
     const arrows = level.arrows.length;
     const band = this.music.pieceFor(this.pieceOf(kind, n, day, land)); // 5.0: in its key and its tempo
     const join = (t: Tune): Tune => (band ? joinIn(t, band.key, band.bpm, band.voice) : t);
-    if (this.pure()) return arrange(band ? join(PURE_TUNE) : PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them
+    if (this.pure()) return arrange(band ? join(tuneOfWorld('pure')) : PURE_TUNE, arrows); // 4.0: five bright notes that fit the music under them (5.0: the tune of its band)
     if (kind === 'level') return scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, language(), join);
     return arrange(join(kind === 'picture' ? tuneOfPicture(picture(n)?.key ?? '') : tuneOfDay(day, level.shape)), arrows);
   }
@@ -2246,15 +2254,22 @@ class Game {
   /** 3.0: the film of a new world, behind its name. The board comes in when the camera stands still, or at once when it cannot be shown. */
   private openWorld(id: string, mode: 'dark' | 'light', then: () => void): void {
     const asked = Date.now();
+    let from = 0;
     this.film = playFilm(this.ui.backdropEl, id, mode, {
       begun: () => {
+        from = Date.now();
         this.trace(`film ${id}: runs after ${Date.now() - asked} ms`);
         this.sfx.world(id);
-        this.music.hush(FILM_S - 0.3, 0); // 5.0: then its band comes in
+        this.music.film(FILM_S - 0.1); // 5.0: where it lands, its band comes in
       },
       still: () => {
         this.trace(`film ${id}: still after ${Date.now() - asked} ms`);
         this.film = null;
+        if (from && Date.now() - from < FILM_S * 1000 - 120) {
+          // 5.0: tapped away: its sound goes with it, the band begins now (else its last chord rings on under the first bar)
+          this.sfx.worldOff();
+          this.music.film(0.12);
+        }
         this.ui.arrived();
         this.view.hurry();
         window.setTimeout(then, 450);
@@ -2830,6 +2845,7 @@ class Game {
   /** An ordinary level is won: its stars for a moment, then the next board comes by itself, its result in the top bar. */
   private flowOn(p: Play, r: Result, coming: number): void {
     this.winStars.show(r.stars, p.mistakes ? t('win.title') : t('win.perfect'), this.pure() ? '' : heroOf(this.store.data)); // 4.0.1: with a word; 5.0: with his toy
+    for (let i = 0; i < r.stars && !calm(); i++) window.setTimeout(() => this.play === p && this.sfx.star(i), 390 + 130 * i); // 5.0: as they fall into place (css: z9-fall)
     window.setTimeout(() => {
       if (this.play === p) void this.comeNext(p, r, coming);
     }, calm() ? 700 : STARS_MS);
@@ -3573,10 +3589,10 @@ if (root) {
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
   if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');
   // 3.0: a page to check the clay toys (never in the app, nor on the web site)
-  if (!SITE && !DEBUG && new URLSearchParams(location.search).has('toys')) void toyDemo(document.getElementById('app') as HTMLElement);
+  if (!SITE && !DEBUG && new URLSearchParams(location.search).has('toys') && !new URLSearchParams(location.search).has('course')) void toyDemo(document.getElementById('app') as HTMLElement);
   if (!SITE && !DEBUG && new URLSearchParams(location.search).has('land')) void landDemo(document.getElementById('app') as HTMLElement); // 4.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('island')) void islandDemo(document.getElementById('app') as HTMLElement); // 5.0
-  else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('cars')) void carDemo(document.getElementById('app') as HTMLElement); // 5.0
+  else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('cars') && !new URLSearchParams(location.search).has('course')) void carDemo(document.getElementById('app') as HTMLElement); // 5.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('shot')) void shotDemo(document.getElementById('app') as HTMLElement); // 5.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('course')) void courseDemo(document.getElementById('app') as HTMLElement); // 5.0
   // Test hooks, only with ?debug in the address: automated tests drive the game,

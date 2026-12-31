@@ -5,7 +5,8 @@ import { t } from './i18n';
 import { INTRO } from './mechanics';
 import { sign } from './signs';
 import type { Sign } from './signs';
-import { COMES, LATER, spread } from './kinds';
+import { COMES, FILM_ART, LATER, spread } from './kinds';
+import type { Later } from './kinds';
 import type { SpecialKind } from './types';
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -53,5 +54,6 @@ export function specialArt(kind: SpecialKind, c: readonly string[]): string {
       : kind === 'fog'
         ? `<g class="hw-veil">${fletched([[0.5, 0.5], [1.5, 0.5], [1.5, 1.5]], S, '#8C95B8')}</g>${at('mystery', 1.05, 0.52, 0.8)}<path d="M2.3 1H2.9" class="hw-link"/>${fletched([[3.5, 1.5], [3.5, 0.5], [4.5, 0.5]], E, c[1])}`
         : `${fletched([[0.5, 1.5], [1.5, 1.5], [2.5, 1.5]], E, c[1])}${at('bomb', 1.35, 1.36, 1.05)}<text x="1.31" y="1.63" class="hw-n">3</text>${fletched([[3.5, 1.5], [3.5, 0.5]], N, c[0])}${fletched([[4.5, 0.5], [4.5, 1.5]], S, c[2])}`;
+  if (FILM_ART.indexOf(kind as Later) >= 0) return `<img class="kind-film" src="assets/ui/kind-${kind}.webp" alt="" draggable="false">`;
   return board(5, 2, inner, 'k').replace('class="hw"', 'class="hw wide"');
 }

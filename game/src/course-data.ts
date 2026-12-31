@@ -86,6 +86,8 @@ export interface CourseInfo {
   pads: number[][];
   coins?: number[][];
   laps: number;
+  /** A great moon in the sky: yaw, height, radius (degrees). */
+  moon?: [number, number, number];
   /** 1: it is night. */
   night?: number;
   /** 1: no land, the road hangs among the stars. */
@@ -135,8 +137,8 @@ export interface CourseInfo {
   moss?: [string, number];
   /** Dust at the edges of the road: its colour. */
   dust?: string;
-  /** Views of the flight before the race: the eye, what it looks at, how far it glides. */
-  tour?: [number, number, number, number, number, number, number, number, number][];
+  /** Views of the flight before the race: the eye, what it looks at, how far it glides (three numbers, or one: to its side). */
+  tour?: number[][];
 }
 
 type Numbers = Float32Array | Uint16Array | Int16Array | Uint8Array | Int8Array;
@@ -156,7 +158,7 @@ export interface Course {
 }
 
 /** `half`: a weak phone gets it half as large (a quarter of the memory). */
-async function picture(url: string, half = false): Promise<ImageBitmap | HTMLImageElement> {
+export async function picture(url: string, half = false): Promise<ImageBitmap | HTMLImageElement> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + ' ' + r.status);
   const blob = await r.blob();
@@ -188,7 +190,7 @@ export async function loadCourse(id: string): Promise<Course> {
   const head = new DataView(raw).getUint32(0, true);
   const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
   const cloudy = info.clouds ? info.clouds.many !== 0 : !info.night && !info.space;
-  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`) : undefined, cloudy ? picture(`${RACE}clouds.webp`).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`, lite()).catch(() => undefined) : undefined]);
+  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`, lite()) : undefined, cloudy ? picture(`${RACE}cloud-sheet.webp`, lite()).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`, lite()).catch(() => undefined) : undefined]);
   const base = 4 + head;
   const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
   return {
