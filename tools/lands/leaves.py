@@ -1,6 +1,6 @@
 """The pictures of leaves for the plants of the lands (5.0): python3 tools/lands/leaves.py [sheet ...]   ->  game/assets/race/leaf-<sheet>.webp
 Every picture is a small bunch of real leaves, needles, blades or blossoms, built here point by point and looked at with rays (leaves.c).
-A sheet is 2048 x 1024, two halves below each other in the file: above red = light on the leaf (0.5 = as bright as its colour), green and blue =
+A sheet is 2048 wide, two halves below each other in the file: above red = light on the leaf (0.5 = as bright as its colour), green and blue =
 which way it faces (x, y); for blossoms instead: how much petal, how much heart. Below: what is covered. CELLS says where a picture lies in its sheet."""
 import ctypes, math, os, subprocess, sys, time, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../game/assets/race'); STORE = os.environ.get('LEAFSTORE', '/tmp/leafstore')
@@ -57,13 +57,15 @@ def needles(b, P, l, every, w, side, up, a=1.0, flat=.35, ang=.95, taper=lambda 
         for g in (1, -1):
             e = nrm(d * math.cos(ang) + sd * g * math.sin(ang) + up * r.uniform(-.1, lift)); m = np.linspace(0, 1, 4); b.strip(p + e * (k * m)[:, None] + d * (.22 * k * m ** 2)[:, None], np.cross(e, up), w * np.array([.8, 1, .75, .12]), (a * r.uniform(.82, 1.18), 0, 0), flat, 1, lambda T, X: .82 + .36 * T)
         if i % 2: e = nrm(d * .75 + up * .66 + sd * r.uniform(-.4, .4)); b.strip(p + e * (k * .8 * np.linspace(0, 1, 4))[:, None], sd, w * np.array([.8, 1, .75, .12]), (a * r.uniform(.95, 1.25), 0, 0), flat, 1, lambda T, X: .85 + .36 * T)
-def bough(seed=1, n=15, l=.105, every=.0135, w=.0058, wide=.46, tip=.10):
-    """A bough of a fir: base at (0, 0), tip at (0, 1), side twigs like a feather, all of them full of needles."""
-    b = Bunch(seed); r = b.r; up = np.array((0, 0, 1.)); t = np.linspace(0, 1, 12); S = np.stack([.020 * np.sin(t * 5 + seed), t, .10 * np.sin(math.pi * t)], 1); b.rod(S, .011 * (1.15 - t), (.42, 0, 0)); needles(b, S, l * .9, every, w, np.array((1., 0, 0)), up, 1.02, taper=lambda q: 1 - .35 * q)
+def bough(seed=1, n=11, l=.062, every=.0105, w=.0050, wide=.385, tip=.10):
+    """A bough of a fir: base at (0, 0), tip at (0, 1), side twigs like the fingers of a feather, all of them full of needles."""
+    b = Bunch(seed); r = b.r; up = np.array((0, 0, 1.)); t = np.linspace(0, 1, 12); S = np.stack([.020 * np.sin(t * 5 + seed), t, .10 * np.sin(math.pi * t)], 1); b.rod(S, .011 * (1.15 - t), (.42, 0, 0)); needles(b, S, l * 1.05, every, w, np.array((1., 0, 0)), up, 1.02, taper=lambda q: 1 - .25 * q)
     for i in range(n):
         for g in (1, -1):
-            u = (i + .35 + .25 * g + r.uniform(-.12, .12)) / n * .93; p = np.array([np.interp(u, t, S[:, k]) for k in range(3)]); L = wide * (math.sin(math.pi * min(1, (u * .86 + .16)) ** .80) ** .75) * r.uniform(.88, 1.10) + tip * .3; m = np.linspace(0, 1, 6); a = .82 - .22 * u; e = np.array((g * math.sin(a), math.cos(a), 0)); Q = p + e * (L * m)[:, None] + np.array((0, .16 * L, 0)) * (m ** 2)[:, None] - up * ((.05 + .16 * abs(g * L)) * m ** 2)[:, None] * .6 + up * r.uniform(-.02, .05)
-            b.rod(Q, .0065 * (1.2 - m), (.45, 0, 0), 4); needles(b, Q, l, every, w, nrm(np.cross(up, e)), up, r.uniform(.88, 1.10), taper=lambda q: 1 - .30 * q)
+            u = (i + .35 + .25 * g + r.uniform(-.14, .14)) / n * .90; p = np.array([np.interp(u, t, S[:, k]) for k in range(3)]); L = wide * (math.sin(math.pi * min(1, (u * .84 + .17)) ** .80) ** .72) * r.uniform(.80, 1.14) + tip * .3; m = np.linspace(0, 1, 7); a = .98 - .36 * u + r.uniform(-.06, .06); e = np.array((g * math.sin(a), math.cos(a), 0)); lift = r.uniform(-.05, .06); Q = p + e * (L * m)[:, None] + np.array((0, .20 * L, 0)) * (m ** 2)[:, None] - up * ((.05 + .22 * L) * m ** 2)[:, None] * .6 + up * lift
+            b.rod(Q, .0060 * (1.2 - m), (.45, 0, 0), 4); needles(b, Q, l * r.uniform(.9, 1.1), every, w, nrm(np.cross(up, e)), up, r.uniform(.82, 1.14), taper=lambda q: 1 - .28 * q)
+            if L > .20:                                  # and small ones on those
+                for k in range(3): v = .30 + .22 * k; o = np.array([np.interp(v, m, Q[:, j]) for j in range(3)]); h = 1 if (k + i) % 2 else -1; c = nrm(e * .80 + np.cross(up, e) * h * .62); q = np.linspace(0, 1, 4); needles(b, o + c * (L * .30 * (1 - .35 * v) * q)[:, None] - up * (.02 * q)[:, None], l * .85, every * 1.1, w, nrm(np.cross(up, c)), up, r.uniform(.85, 1.12))
     return b
 def frond(seed=1, pairs=34, l=.42, w=.020, droop=.35, prof=LANCE, ang=1.15, fold=.35, wide=lambda t: np.sin(math.pi * np.clip(.10 + .88 * t, 0, 1)) ** .62, rib=.013):
     """A leaf of a palm: base at (0, 0), tip at (0, 1), narrow leaflets on both sides."""
@@ -135,12 +137,14 @@ def vine(seed=1, strands=6):
         x = -.36 + .72 * (i + r.uniform(.2, .8)) / strands; H = r.uniform(.55, .97) if i % 2 else r.uniform(.35, .75); t = np.linspace(0, 1, 14); ph = r.uniform(0, 6); P = np.stack([x + .035 * np.sin(5 * t + ph), 1.02 - H * t, .05 * np.sin(4 * t + ph * 2)], 1); b.rod(P, .006, (.6, 0, 0), 4); n = int(H * 26)
         for j in range(n): q = (j + .5) / n; o = np.array([np.interp(q, t, P[:, k]) for k in range(3)]); g = 1 if j % 2 else -1; z = r.uniform(.075, .115) * (1.05 - .45 * q); b.leaf(o, nrm((g * .85, -.62, r.uniform(.0, .5))), nrm((g * .15, .35, 1)), z, z * .40, .25, .25, OVAL, 7, 1, (r.uniform(.78, 1.18), 0, 0))
     return b
-def petals(seed=1, twigs=8, per=5):
-    """A branch in blossom (cherry), seen from outside the crown."""
+def petals(seed=1, twigs=9, per=6, size=.128):
+    """Twigs in blossom (cherry), seen from outside the crown: bunches with air between them, a few young leaves."""
     b = Bunch(seed); r = b.r
-    for i in range(twigs * per):
-        a = i * 2.399963; q = .80 * math.sqrt((i + .3) / (twigs * per)); at = np.array([q * math.cos(a) + r.uniform(-.05, .05), q * math.sin(a) + r.uniform(-.05, .05), .40 * (1 - q * q) + r.uniform(-.08, .08)]); d = nrm((at[0] * .9 + r.uniform(-.4, .4), at[1] * .9 + .2 + r.uniform(-.4, .4), .9)); flower(b, at, d, .165 * r.uniform(.8, 1.1), 5, .46, .15, .22, 1, r.uniform(.92, 1.10))
-        if i % 3 == 0: b.leaf(at - d * .05, nrm((math.cos(a + 1), math.sin(a + 1) - .2, .1)), (0, 0, 1), .24, .062, .2, .2, OVAL, 7, 1, (r.uniform(.8, 1.0), 0, 0))
+    for i in range(twigs):
+        a = i * 2.399963 + r.uniform(-.3, .3); q = .60 * math.sqrt((i + .25) / twigs) * r.uniform(.9, 1.1); at = np.array([q * math.cos(a), q * math.sin(a), .40 * (1 - q * q) + r.uniform(-.08, .08)]); d = nrm((math.cos(a) * (.35 + q) + r.uniform(-.4, .4), math.sin(a) * (.35 + q) + r.uniform(-.3, .3), .35 - .4 * q)); L = r.uniform(.30, .42); b.rod([at + d * L * t for t in (-.8, -.2, .4, 1)], .010, (.34, 0, 0)); side = nrm(np.cross(d, (0, 0, 1.)))
+        for k in range(per):
+            t = k / (per - 1); p = at + d * L * (t * 1.25 - .25) + side * r.uniform(-.095, .095) * (1.2 - .7 * t) + (0, 0, r.uniform(.02, .10)); flower(b, p, nrm((p[0] * .8 + r.uniform(-.5, .5), p[1] * .8 + .25 + r.uniform(-.5, .5), .9)), size * r.uniform(.80, 1.12), 5, .46, .15, .22, 1, r.uniform(.84, 1.14))
+        for g in (1, -1): b.leaf(at + d * L * r.uniform(.2, .9), nrm(d + side * g * .9), (0, 0, 1), .17 * r.uniform(.8, 1.2), .040, .2, .2, OVAL, 7, 1, (r.uniform(.95, 1.25), 0, 0))
     return b
 def show(p, dark, light, bg=(.62, .80, .92), petal=None, heart=(1, .75, .1)):
     """How it looks in the game, roughly (for the eye that judges it)."""
@@ -177,34 +181,45 @@ TALL = (-.55, 0, .55, 1.1); FACE = (.10, .30, .95)
 CELLS = dict(
     broad=(512, 512, lambda W, H: broad(1).picture(W, H, (-1.12, -1.17, 1.12, 1.07), 4)),
     clump=(512, 512, lambda W, H: broad(12, 58, 6, .165, .064, spread=.84, long=.22).picture(W, H, (-1.12, -1.15, 1.12, 1.09), 4)),
-    birch=(384, 384, lambda W, H: broad(5, 26, 8, .185, .060, spread=.74, long=.34, droop=.30).picture(W, H, (-1.12, -1.22, 1.12, 1.02), 4)),
+    birch=(384, 384, lambda W, H: broad(5, 40, 8, .165, .058, spread=.74, long=.28, droop=.30).picture(W, H, (-1.10, -1.20, 1.10, 1.00), 4)),
     willow=(384, 384, lambda W, H: broad(4, 24, 9, .26, .046, prof=LANCE, spread=.60, long=.40, droop=.42).picture(W, H, (-1.12, -1.22, 1.12, 1.02), 4)),
-    fir=(320, 640, lambda W, H: bough(1).picture(W, H, (-.40, -.02, .40, 1.13), 4, FACE)),
+    fir=(320, 640, lambda W, H: bough(1).picture(W, H, (-.41, -.02, .41, 1.12), 4, FACE)),
     palm=(320, 768, lambda W, H: frond(1).picture(W, H, (-.40, -.01, .40, 1.13), 4, FACE)),
-    fern=(320, 512, lambda W, H: fern(1).picture(W, H, (-.38, -.01, .38, 1.04), 4, FACE)),
+    fern=(256, 448, lambda W, H: fern(1).picture(W, H, (-.38, -.01, .38, 1.04), 4, FACE)),
     banana=(320, 640, lambda W, H: banana(1).picture(W, H, (-.27, -.01, .27, 1.09), 4, FACE)),
     vine=(256, 512, lambda W, H: vine(1).picture(W, H, (-.50, .02, .50, 1.03), 4)),
-    petals=(384, 384, lambda W, H: petals(1).picture(W, H, (-1.03, -1.03, 1.03, 1.03), 4, flora=True, gain=1.1)),
+    petals=(384, 384, lambda W, H: petals(1).picture(W, H, (-1.02, -1.02, 1.02, 1.02), 4, flora=True, gain=1.1)),
     grass0=(320, 320, lambda W, H: tuft(1).picture(W, H, TALL, 5, gain=1.12)), grass1=(320, 256, lambda W, H: tuft(2, 64, (.36, .74), .0155, .3, .44).picture(W, H, (-.55, 0, .55, .88), 5, gain=1.12)),
     grass2=(320, 320, lambda W, H: tuft(3, 42, (.6, 1.0), .012, ears=9).picture(W, H, TALL, 5, gain=1.12)), grass3=(320, 320, lambda W, H: tuft(4, 78, (.5, 1.0), .0125, .25, .44).picture(W, H, TALL, 5, gain=1.12)),
-    **{k: (256, 256, lambda W, H, k=k: plant(k).picture(W, H, TALL, 5, flora=True, gain=1.15)) for k in ('daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')},
+    **{k: (240, 240, lambda W, H, k=k: plant(k).picture(W, H, TALL, 5, flora=True, gain=1.15)) for k in ('daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')},
     **{'bark_' + k: (128, 384, lambda W, H, k=k: bark(k, W, H)) for k in ('oak', 'birch', 'fir', 'palm')},
     plain=(16, 16, lambda W, H: np.tile((.5, .5, .5, 1.0), (H, W, 1))))
 SHEETS = dict(
     mill=('broad', 'clump', 'fir', 'fern', 'birch', 'petals', 'bark_oak', 'bark_birch', 'bark_fir', 'plain', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip', 'vine'))
-SIZE = (2048, 1024); GAP = 8
-def layout(sheet):
-    """Where the pictures lie: {name: (x, y, w, h)} in pixels; high ones first, row by row, short ones into the free ends."""
-    names = sorted(SHEETS[sheet], key=lambda n: (-CELLS[n][1], -CELLS[n][0], n)); W, H = SIZE; spots = [(0, 0, W, H)]; out = {}
+WIDE, GAP = 2048, 8
+def pack(names, W, H):
+    """Best place for every picture, the large ones first (free rectangles that may overlap); None: too much for W x H."""
+    spots = [(0, 0, W, H)]; out = {}
     for n in names:
-        w, h = CELLS[n][0] + GAP, CELLS[n][1] + GAP; ok = [q for q in spots if q[2] >= w and q[3] >= h] or [q for q in spots if q[2] >= w - GAP and q[3] >= h - GAP]
-        if not ok: raise SystemExit(f'sheet {sheet}: no place for {n}')
-        x, y, a, b = min(ok, key=lambda q: (min(q[2] - w, q[3] - h), q[1], q[0])); spots.remove((x, y, a, b)); out[n] = (x + GAP // 2, y + GAP // 2, w - GAP, h - GAP)
-        right, below = (x + w, y, a - w, h if a - w < b - h else b), (x, y + h, w if a - w >= b - h else a, b - h); spots += [q for q in (right, below) if q[2] > 8 and q[3] > 8]
+        w, h = CELLS[n][0] + GAP, CELLS[n][1] + GAP; ok = [(min(a - w, b - h), y, x) for x, y, a, b in spots if a >= w and b >= h]
+        if not ok: return None
+        _, y, x = min(ok); out[n] = (x + GAP // 2, y + GAP // 2, w - GAP, h - GAP); new = []
+        for X, Y, a, b in spots:
+            if x >= X + a or x + w <= X or y >= Y + b or y + h <= Y: new.append((X, Y, a, b)); continue
+            new += [q for q in ((X, Y, x - X, b), (x + w, Y, X + a - x - w, b), (X, Y, a, y - Y), (X, y + h, a, Y + b - y - h)) if q[2] > 8 and q[3] > 8]
+        spots = [q for i, q in enumerate(new) if not any(j != i and p[0] <= q[0] and p[1] <= q[1] and p[0] + p[2] >= q[0] + q[2] and p[1] + p[3] >= q[1] + q[3] and (p != q or j < i) for j, p in enumerate(new))]
     return out
+def layout(sheet):
+    """Where the pictures lie: {name: (x, y, w, h)} in pixels, and the size of the sheet."""
+    best = None
+    for H in range(512, 2049, 64):
+        for key in (lambda n: (-CELLS[n][1], -CELLS[n][0], n), lambda n: (-CELLS[n][0] * CELLS[n][1], n), lambda n: (-max(CELLS[n][:2]), -min(CELLS[n][:2]), n)):
+            best = pack(sorted(SHEETS[sheet], key=key), WIDE, H)
+            if best: return best, (WIDE, H)
+    raise SystemExit(f'sheet {sheet}: too much')
 def uv(sheet):
     """{name: (u0, v0, u1, v1)}: v0 = the upper edge of the picture."""
-    return {n: ((x + 1) / SIZE[0], (y + 1) / SIZE[1], (x + w - 1) / SIZE[0], (y + h - 1) / SIZE[1]) for n, (x, y, w, h) in layout(sheet).items()}
+    L, (W, H) = layout(sheet); return {n: ((x + 1) / W, (y + 1) / H, (x + w - 1) / W, (y + h - 1) / H) for n, (x, y, w, h) in L.items()}
 def cell(name):
     import hashlib, inspect
     W, H, f = CELLS[name]; src = open(os.path.abspath(__file__)).read(); code = src[src.index('class Bunch'):src.index('# ---- bark')] if not name.startswith('bark') else src[src.index('# ---- bark'):src.index('# ---- the sheets')]; line = inspect.getsource(f); key = hashlib.md5((name + str((W, H)) + code + line).encode()).hexdigest()[:10]; os.makedirs(STORE, exist_ok=True); p = f'{STORE}/{name}-{key}.npy'
@@ -218,10 +233,25 @@ def grown(a, n=10):
     return np.concatenate([out, a[..., 3:]], -1)
 def sheet(name, out=OUT):
     import cv2
-    W, H = SIZE; A = np.zeros((H, W, 4), 'f4'); A[..., :3] = .5
-    for n, (x, y, w, h) in layout(name).items():
+    L, (W, H) = layout(name); A = np.zeros((H, W, 4), 'f4'); A[..., :3] = .5
+    for n, (x, y, w, h) in L.items():
         a = grown(cell(n)); g = GAP // 2; pad = cv2.copyMakeBorder(a, g, g, g, g, cv2.BORDER_REPLICATE)
         if n not in ('plain',) and not n.startswith('bark'): pad[:g, :, 3] = pad[:, :g, 3] = pad[:, -g:, 3] = 0; pad[-g:, :, 3] = pad[-g:, :, 3] if a[-1, :, 3].max() > .2 and n not in ('broad', 'clump') else 0
         A[y - g:y + h + g, x - g:x + w + g] = pad[:, :]
     P = np.vstack([A[..., :3], np.repeat(A[..., 3:], 3, 2)]); p = f'{out}/leaf-{name}.webp'; os.makedirs(out, exist_ok=True); cv2.imwrite(p, np.round(np.clip(P, 0, 1) * 255).astype('u1')[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90]); print(f'{name}: {os.path.getsize(p) // 1024} KB', flush=True); return A
+FLORA = ('petals', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')          # red = light, green = petal, blue = heart
+def lifted(name, out=OUT, sizes=6):
+    """For the game (foliage.ts, fuse): size of the sheet and [x, y, w, h, factors ...] of every picture: thin leaves would vanish from far away."""
+    import cv2
+    p = f'{out}/leaf-{name}.webp'
+    if not os.path.exists(p): sheet(name, out)
+    L, (W, H) = layout(name); a = cv2.imread(p)[H:, :, 1].astype('f4') / 255; R = {n: [x, y, w, h] for n, (x, y, w, h) in L.items()}; want = {n: float((a[y:y + h, x:x + w] > .5).mean()) for n, (x, y, w, h) in L.items()}
+    for k in range(1, sizes):
+        b = a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).mean((1, 3)); o = b.copy()
+        for n, (x, y, w, h) in L.items():
+            q = b[y >> k:max((y + h) >> k, (y >> k) + 1), x >> k:max((x + w) >> k, (x >> k) + 1)]; f = 1.0
+            if want[n] < .98: v = np.sort(q.ravel())[::-1]; t = v[min(len(v) - 1, int(want[n] * len(v)))]; f = float(np.clip(.5 / max(t, .05), 1.0, 2.6))
+            R[n].append(round(f, 3)); X, Y = slice((x - 4) >> k, (x + w + 4) >> k), slice((y - 4) >> k, (y + h + 4) >> k); o[Y, X] = np.minimum(1, b[Y, X] * f)
+        a = o
+    return dict(name=name, w=W, h=H, cells=list(R.values()))
 if __name__ == '__main__': [sheet(n) for n in (sys.argv[1:] or SHEETS)]
