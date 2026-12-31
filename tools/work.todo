@@ -1,2 +1,8 @@
-# name | command      (see .github/workflows/fletch-work.yml)
-mouth | python3 tools/view/toyfilm.py $OUT/mouth.mp4 fox secs=11.5 fps=25 w=420 h=420 dsf=2 fur=14 zoom=2.4 drop=.34 sheet=$OUT/mouth.jpg every=.12 tw=150 cols=16 "do=0.4:sing_(1);;4.2:sing_(0);;5.2:l.laugh();;7.2:l.lonely=9;l.fidget='stretch';l.fidgetT=0"
+h105 | python3 tools/hunt5.py 105 106 150
+h114 | python3 tools/hunt5.py 114 115 150
+h119 | python3 tools/hunt5.py 119 120 150
+h147 | python3 tools/hunt5.py 147 148 150
+h10 | python3 tools/hunt5.py 10 11 150; python3 tools/hunt5.py 42 43 150
+h137 | python3 tools/hunt5.py 137 138 150; python3 tools/hunt5.py 141 142 150
+keep | python3 tools/e2e_keep.py
+way | python3 tools/e2e_kart.py way
