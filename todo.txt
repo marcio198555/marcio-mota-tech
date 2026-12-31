@@ -1,23 +1,36 @@
 # ID [after=ID,ID] command (worker.sh)
-forest-d mend forest-c "0.723 0.8216 0.36|11|Remove the small brown bear cub in the ferns, the small white animal in the grass and the broken blue toadstool at the water. Only soft grass, ferns, moss and small flowers grow there. The big bear in front stays exactly the same. Everything else stays exactly the same." "0.163 0.703 0.30|11|Remove the white paper cup at the foot of the tree; there is only bark and green moss. Everything else stays exactly the same." "0.65 0.9375 0.50|11|The pink toadstools have soft matte velvety caps with small white spots, fine gills and tiny dew drops, without gloss. Everything else stays exactly the same."
-forest-d-day after=forest-d ROW=old day forest forest-d 11
-lagoon-e11 ROW=old night lagoon 11 1
-lagoon-e23 ROW=old night lagoon 23 1
-lagoon-e37 ROW=old night lagoon 37 1
-forest-d-big after=forest-d big forest-d
-forest-d-day-big after=forest-d-day big forest-d-day
-forest-d-eyes after=forest-d ROW=old eyes forest-d fox-shut 0.2148 0.8287 0.3904 11
-forest-d-day-eyes after=forest-d-day ROW=old eyes forest-d-day fox-shut 0.2148 0.8287 0.3904 11
-meadow-d mend meadow-c "0.215 0.853 0.39|11|The sleepy sheep has exactly two ears, both at its head. Remove the loose red ear on its shoulder and the red dot on its chest; there is only soft fluffy white wool. Everything else stays exactly the same." "0.335 0.6055 0.30|11|Remove the small red tower on the far hill; there are only soft green hills in haze. Everything else stays exactly the same."
-meadow-d-day after=meadow-d ROW=old day meadow meadow-d 11
-autumn-d mend autumn-c "0.833 0.898 0.42|11|Two whole round orange pumpkins with ribbed waxy skin and dry stems stand in the grass, without faces and without holes. Beside them stands one small lantern with a warm candle. Remove the pale hand. Everything else stays exactly the same." "0.65 0.195 0.40|11|The moon is a smooth pale full moon with faint soft grey seas. Remove the small dots on it. Everything else stays exactly the same."
-autumn-d-day after=autumn-d ROW=old day autumn autumn-d 11
-winter-d mend winter-c "0.78 0.84 0.62|11|There is only one little giraffe: it stands in the snow on its own four long legs, with one body with brown patches and its knitted scarf around its neck. Remove the small headless yellow body in front of it and the coloured rolls at its legs. Everything else stays exactly the same."
-winter-d-day after=winter-d ROW=old day winter winter-d 11
-winter-e mend winter-d "0.833 0.845 0.42|11|A high soft drift of deep snow lies in front of the little giraffe and hides its legs completely; only its body with brown patches, its scarf, its neck and its head look out of the snow. Remove the coloured rolls. Everything else stays exactly the same."
-winter-e-day after=winter-e ROW=old day winter winter-e 11
-candy-d mend candy-c "0.846 0.805 0.45|11|The patchwork ball is a round clear glass gumball machine full of round shiny gumballs in many colours, with a red metal cap and a red metal foot. Everything else stays exactly the same."
-candy-d-day after=candy-d ROW=old day candy candy-d 11
+forest-f mend forest-d "wipe 553,1200,642,1304 466,1126,554,1266 508,1316,556,1348" "0.729 0.800 0.36|11|The blurred places in the middle become dense green ferns with fine leaves, soft moss, grass and small white flowers at the edge of the dark quiet water. No animals and no toadstools there. The big bear in front stays exactly the same. Everything else stays exactly the same."
+lagoon-f mend lagoon-p "0.72 0.66 0.62|11|Turn the roughly painted palm tree on the right into a real one: a plain smooth warm brown trunk without rings and without spikes, and a natural full crown of long green leaves with hundreds of fine feathery leaflets that bend down softly to all sides. Everything else stays exactly the same."
+forest-f-day after=forest-f ROW=old day forest forest-f 11
+lagoon-f-day after=lagoon-f ROW=old day lagoon lagoon-f 11
+forest-f-big after=forest-f big forest-f
+forest-f-day-big after=forest-f-day big forest-f-day
+forest-f-eyes after=forest-f ROW=old eyes forest-f fox-shut 0.2148 0.8287 0.3904 11
+forest-f-day-eyes after=forest-f-day ROW=old eyes forest-f-day fox-shut 0.2148 0.8287 0.3904 11
+lagoon-f-big after=lagoon-f big lagoon-f
+lagoon-f-day-big after=lagoon-f-day big lagoon-f-day
+lagoon-f-eyes after=lagoon-f ROW=old eyes lagoon-f crab-shut 0.5667 0.9120 0.2015 11
+lagoon-f-day-eyes after=lagoon-f-day ROW=old eyes lagoon-f-day crab-shut 0.5667 0.9120 0.2015 11
+meadow-d-big after=meadow-d big meadow-d
+meadow-d-day-big after=meadow-d-day big meadow-d-day
+meadow-d-eyes after=meadow-d ROW=old eyes meadow-d sheep-open 0.2778 0.8611 0.3148 11
+meadow-d-day-eyes after=meadow-d-day ROW=old eyes meadow-d-day sheep-open 0.2778 0.8611 0.3148 11
+winter-f mend winter-e "wipe 660,1336,800,1404" "0.90 0.892 0.26|11|The blurred place at the right edge becomes smooth soft snow. Everything else stays exactly the same."
+winter-f-day after=winter-f ROW=old day winter winter-f 11
+autumn-f mend autumn-d "0.72 0.735 0.56|11|The round trees have natural airy crowns of hundreds of small red, orange and golden maple leaves, with thin dark branches between them. Everything else stays exactly the same." "0.20 0.70 0.42|11|The bush behind the hedgehog is a natural maple bush of hundreds of small red, orange and golden leaves. The hedgehog stays exactly the same. Everything else stays exactly the same."
+autumn-f-day after=autumn-f ROW=old day autumn autumn-f 11
+candy-d-big after=candy-d big candy-d
+candy-d-day-big after=candy-d-day big candy-d-day
+candy-d-eyes after=candy-d ROW=old eyes candy-d frog-shut 0.1852 0.7870 0.4156 11
+candy-d-day-eyes after=candy-d-day ROW=old eyes candy-d-day frog-shut 0.1852 0.7870 0.4156 11
+winter-f-big after=winter-f big winter-f
+winter-f-day-big after=winter-f-day big winter-f-day
+winter-f-eyes after=winter-f ROW=old eyes winter-f giraffe-open 0.7296 0.7824 0.1889 11
+winter-f-day-eyes after=winter-f-day ROW=old eyes winter-f-day giraffe-open 0.7296 0.7824 0.1889 11
+autumn-f-big after=autumn-f big autumn-f
+autumn-f-day-big after=autumn-f-day big autumn-f-day
+autumn-f-eyes after=autumn-f ROW=old eyes autumn-f hedgehog-shut 0.2259 0.8287 0.3778 11
+autumn-f-day-eyes after=autumn-f-day ROW=old eyes autumn-f-day hedgehog-shut 0.2259 0.8287 0.3778 11
 desert-e11 ROW=old night desert 11 1 r
 desert-e23 ROW=old night desert 23 1 r
 ocean-c-day2 after=ocean-c ROW=old day ocean ocean-c 23
