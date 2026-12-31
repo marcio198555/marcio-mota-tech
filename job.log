@@ -1,0 +1,14 @@
+37 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== lagoon-g-eyes mage 512x512 seed 11 15:45:24
+1.02s/it
+vae_encode completed in 1.02 s
+encode_prompt completed in 19.81 s
+35.32s/it
+23.71s/it
+23.93s/it
+sample completed in 82.97 s
+1.12s/it
+vae_decode completed in 1.14 s
+execution completed in 105.85 s
+real	1m45.880s
