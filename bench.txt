@@ -1,0 +1,8 @@
+# program machine bits kleidiai
+trellis ubuntu-latest 8 0
+trellis ubuntu-latest 4 0
+trellis ubuntu-24.04-arm 8 0
+trellis ubuntu-24.04-arm 4 1
+sd ubuntu-latest 8 0
+sd ubuntu-24.04-arm 8 0
+sd ubuntu-24.04-arm 4 1

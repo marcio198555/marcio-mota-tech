@@ -1,0 +1,82 @@
+name: fletch-bench
+# Which processor, file size and switches are fastest for the sculpting and painting programs. bench.txt: "program machine bits kleidi" per line.
+on:
+  push:
+    branches: [fletch-art-in]
+    paths: [bench.txt]
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      items: ${{ steps.l.outputs.items }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "items=$(grep -v '^#' bench.txt | awk 'NF>=4' | jq -R -s -c 'split("\n") | map(select(length>0))|map(split(" ")|{prog:.[0],os:.[1],bits:.[2],kai:.[3]})')" >> "$GITHUB_OUTPUT"
+  bench:
+    needs: list
+    runs-on: ${{ matrix.item.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJson(needs.list.outputs.items) }}
+    env:
+      PROG: ${{ matrix.item.prog }}
+      BITS: ${{ matrix.item.bits }}
+      KAI: ${{ matrix.item.kai }}
+      NAME: ${{ matrix.item.prog }}-${{ matrix.item.os }}-${{ matrix.item.bits }}-k${{ matrix.item.kai }}
+    steps:
+      - name: Build
+        run: |
+          nproc; free -g; lscpu | grep -E "Model name|Flags" | cut -c1-900
+          if [ $(uname -m) = aarch64 ]; then F="-DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON"; else
+            F="-DGGML_NATIVE=OFF -DGGML_SSE42=ON -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DGGML_LLAMAFILE=ON"
+            grep -q avx512_vnni /proc/cpuinfo && F="$F -DGGML_AVX512=ON -DGGML_AVX512_VBMI=ON -DGGML_AVX512_VNNI=ON"; fi
+          [ $KAI = 1 ] && F="$F -DGGML_CPU_KLEIDIAI=ON"
+          if [ $PROG = trellis ]; then U=https://github.com/pwilkin/trellis.cpp REV=6b9d57f T=trellis-cli; else U=https://github.com/leejet/stable-diffusion.cpp REV=400a530 T=sd-cli; F="$F -DSD_WEBM=OFF"; fi
+          git clone -q --filter=blob:none $U s && cd s && git checkout -q $REV && git submodule update -q --init --depth 1 --recursive
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release $F > /tmp/cmake.log 2>&1 || (tail -30 /tmp/cmake.log; exit 1)
+          cmake --build build --target $T -j 4 > /tmp/build.log 2>&1 || (tail -40 /tmp/build.log; exit 1)
+          cd ..; pip install -q pillow 2>&1 | tail -1 || true
+      - name: Weights and picture
+        run: |
+          H=https://huggingface.co; mkdir -p m
+          curl -sSL --fail --retry 3 -o raw.png https://res.cloudinary.com/qvn2mlgf/image/upload/v1798704051/fletch/hd/panda.png
+          # white ground made see-through from the borders, so that no matting network has to run
+          python3 -c "
+          from PIL import Image, ImageDraw
+          im=Image.open('raw.png').convert('RGB'); k=(255,0,255); w,h=im.size
+          for p in [(0,0),(w-1,0),(0,h-1),(w-1,h-1),(w//2,0),(w//2,h-1)]: ImageDraw.floodfill(im,p,k,thresh=30)
+          a=im.convert('RGBA'); a.putdata([(255,255,255,0) if q[:3]==k else q for q in a.getdata()]); a.save('in.png')"
+          if [ $PROG = trellis ]; then
+            for f in dinov3 ss_flow ss_dec shape_flow_512 shape_dec tex_dec tex_flow_512; do echo $f; done | xargs -P 4 -I{} curl -sSL --fail --retry 4 -o m/{}.gguf $H/ilintar/trellis2-gguf/resolve/main/q$BITS/{}.gguf
+          else
+            curl -sSL --fail -o m/d.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/diffusion_models/mage_flow_edit_turbo_bf16.safetensors
+            curl -sSL --fail -o m/v.safetensors $H/Comfy-Org/Mage-Flow/resolve/main/vae/mage_flow_vae_bf16.safetensors
+            curl -sSL --fail -o m/t.gguf $H/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q8_0.gguf
+            curl -sSL --fail -o m/p.gguf $H/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-4B-Instruct-F16.gguf
+          fi
+          ls -la m
+      - name: Measure
+        run: |
+          s=$(date +%s); L=log.txt
+          echo "$NAME $(uname -m) $(lscpu | grep 'Model name' | cut -d: -f2 | xargs)" > $L
+          if [ $PROG = trellis ]; then
+            C="./s/build/trellis-cli in.png o.glb --models m --backend CPU --threads 4 --res 512 --tex-res 512 --seed 7 --no-fa --verbose"
+          else
+            C="./s/build/bin/sd-cli --diffusion-model m/d.safetensors --type q${BITS}_0 --llm m/t.gguf --llm_vision m/p.gguf --vae m/v.safetensors --steps 1 --cfg-scale 1 -r raw.png -p a_toy_panda --sampling-method euler -W 512 -H 512 --seed 7 --vae-tiling -t 4 -v -o o.png"
+          fi
+          stdbuf -oL -eL $C > run.log 2>&1 & P=$!
+          while kill -0 $P 2>/dev/null; do
+            sleep 5
+            if [ $PROG = trellis ] && [ $(grep -c 'dit.forward.*done in' run.log) -ge 2 ]; then kill $P; break; fi
+            if [ $(( $(date +%s) - s )) -gt 3000 ]; then kill $P; break; fi
+          done
+          echo "wall $(( $(date +%s) - s )) s" >> $L
+          if [ $PROG = trellis ]; then grep -E "dit.forward.*done|cond tokens|\[[0-9]/|FAIL|rror" run.log | head -30 >> $L
+          else grep -iE "sampling|taking|generate|step|backend|rror" run.log | tail -30 >> $L; fi
+          tail -5 run.log >> $L; cat $L | cut -c1-300
+          mkdir /tmp/k && cp $L /tmp/k/ && cd /tmp/k && git init -q && git add -A && git -c user.name=fletch -c user.email=fletch@users.noreply.github.com commit -qm "Measured: $NAME" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/fletch-bench-$NAME
