@@ -1,0 +1,28 @@
+ 
+4096 .
+4096 ..
+2150 candy-d-day.dgl
+647583 candy-d-m1-ref.png
+12 candy-d-m1.box
+1694 candy-d-m1.dgl
+187 candy-d-m1.txt
+1158406 candy-d.png
+99060839 depth.onnx
+355966 forest-f-eyes-ref.png
+1728 forest-f-eyes.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+308560 meadow-d-eyes-ref.png
+1758 meadow-d-eyes.dgl
+308560 ref-eye.png
+308560 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[I] vae_encode completed in 333.88 s --- executor.cpp:22
+[I] sample completed in 1805.54 s --- executor.cpp:22
+[I] vae_decode completed in 754.68 s --- executor.cpp:22
+[I] DGL execution completed in 2895.58 s --- executor.cpp:22
+real	48m15.603s
+(1536, 3072)
