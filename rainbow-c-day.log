@@ -1,0 +1,91 @@
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/mage.safetensors' using safetensors format, prefix = '' --- model_loader.cpp:240
+[V] Initializing backend: CPU --- ggml_extend_backend.cpp:562
+[I] flash attention auto: CPU -> on (CPU) --- flash_attn.cpp:74
+[I] conv2d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:95
+[I] conv3d direct auto: CPU -> off (no implicit GEMM path) --- conv_direct.cpp:95
+[I] Diffusion model weights: 4180.96 MiB --- model_runtime.cpp:513
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/vl4.gguf' using gguf format, prefix = '' --- model_loader.cpp:234
+[V] GGUF v3, tensor_count=398, metadata_kv_count=32 --- gguf_reader_ext.h:224
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/vl4-eye.gguf' using gguf format, prefix = '' --- model_loader.cpp:234
+[V] GGUF v3, tensor_count=316, metadata_kv_count=25 --- gguf_reader_ext.h:224
+[V] llm: num_layers = 36, vocab_size = 151936, hidden_size = 2560, intermediate_size = 9728 --- llm.hpp:460
+[V] enable llm vision --- llm.hpp:2475
+[I] Conditioner model weights: 4873.86 MiB --- model_runtime.cpp:513
+[V] parse '/home/runner/work/marcio-mota-tech/marcio-mota-tech/m/mage-vae.safetensors' using safetensors format, prefix = '' --- model_loader.cpp:240
+[I] using VAE for encoding / decoding --- component_builders.cpp:187
+[I] VAE weights: 263.88 MiB --- model_runtime.cpp:513
+[V] auto-fit plan: 3 models, 4 phases, 13560.07 MiB RAM for weights --- run_plan.cpp:83
+[V]   load_dit: 4180.96 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 2048.00 MiB reserved --- run_plan.cpp:83
+[V]   load_text_encoder: 4873.86 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 2048.00 MiB reserved --- run_plan.cpp:83
+[V]   load_vae: 263.88 MiB params, compute CPU, params CPU --- run_plan.cpp:83
+[V]     not measured, 1024.00 MiB reserved --- run_plan.cpp:83
+[V]   phase vae_to_dit_latents: load_vae --- run_plan.cpp:114
+[V]   phase encode_prompt: load_text_encoder --- run_plan.cpp:114
+[V]   phase sample: load_dit --- run_plan.cpp:114
+[V]   phase vae_decode: load_vae --- run_plan.cpp:114
+[V] VAE encode tile size: 768x1024 pixels (48x64 latent) --- vae.hpp:300
+[V] num tiles : 1, 2  --- tiling.cpp:180
+[V] processing 2 tiles --- tiling.cpp:181
+[V] mage_vae build cached graph cut plan done (taking 0 ms) --- ggml_graph_cut.cpp:716
+[I] loading 342/839 tensors from /home/runner/work/marcio-mota-tech/marcio-mota-tech/m/mage-vae.safetensors --- model_loader.cpp:1329
+  |##################################################| 342/342 - 642.98MB/s[K
+[I] loading tensors completed, taking 0.20s (read: 0.03s, memcpy: 0.00s, convert: 0.05s, copy_to_backend: 0.00s) --- model_loader.cpp:1602
+[V] weight residency prepared params backend buffers (128.87 MB, 342 tensors, 1 blocks, RAM) on CPU --- residency.cpp:397
+[V] model prefetch: queued 4873.86 MiB in 10 batches for phase 2 (6680.07 MiB budget) --- prefetcher.cpp:219
+[V] mage_vae compute buffer size: 94.50 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+  |=========================>                        | 1/2 -   3.96s/it[K  |==================================================| 2/2 -   3.69s/it[K
+[V] free compute buffer: 94.50 MB(RAM) on CPU --- compute_workspace.cpp:420
+[I] vae_encode completed in 7.71 s --- executor.cpp:22
+[I] MageFlowEditPipeline --- llm_conditioner.cpp:972
+[V] resize conditioner ref image 0 from 1024x512 to 1024x512 --- llm_conditioner.cpp:994
+[V] qwen3vl build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:716
+[V] model prefetch: phase 2 summary: queued 4873.86 MiB, completed 4091.36 MiB, incomplete 782.50 MiB --- prefetcher.cpp:244
+[I] loading 11/316 tensors from /home/runner/work/marcio-mota-tech/marcio-mota-tech/m/vl4-eye.gguf --- model_loader.cpp:1329
+  |##############                                    |  3/11 -   0.00MB/s[K  |##################################################| 11/11 - 456.18MB/s[K
+[I] loading tensors completed, taking 0.25s (read: 0.21s, memcpy: 0.00s, convert: 0.00s, copy_to_backend: 0.00s) --- model_loader.cpp:1602
+[V] weight residency prepared params backend buffers (114.50 MB, 11 tensors, 1 blocks, RAM) on CPU --- residency.cpp:397
+[V] model prefetch: queued 642.83 MiB in 7 batches for phase 3 (4281.29 MiB budget) --- prefetcher.cpp:219
+[V] qwen3vl compute buffer size: 62.06 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] split prompt "<|im_start|>system\nDescribe the key features of the input image (color, shape, size, texture, objects, background), then explain how the user's text instruction should alter or modify the image. Generate a new image that meets the user's requirements while maintaining consistency with the original input where appropriate.<|im_end|>\n<|im_start|>user\nImage 1: <|vision_start|>" to 70 tokens ["<|im_start|>", "system", "Ċ", "Describe", "Ġthe", "Ġkey", "Ġfeatures", "Ġof", "Ġthe", "Ġinput", "Ġimage", "Ġ(", "color", ",", "Ġshape", ",", "Ġsize", ",", "Ġtexture", ",", "Ġobjects", ",", "Ġbackground", "),", "Ġthen", "Ġexplain", "Ġhow", "Ġthe", "Ġuser", "'s", "Ġtext", "Ġinstruction", "Ġshould", "Ġalter", "Ġor", "Ġmodify", "Ġthe", "Ġimage", ".", "ĠGenerate", "Ġa", "Ġnew", "Ġimage", "Ġthat", "Ġmeets", "Ġthe", "Ġuser", "'s", "Ġrequirements", "Ġwhile", "Ġmaintaining", "Ġconsistency", "Ġwith", "Ġthe", "Ġoriginal", "Ġinput", "Ġwhere", "Ġappropriate", ".", "<|im_end|>", "Ċ", "<|im_start|>", "user", "Ċ", "Image", "Ġ", "1", ":", "Ġ", "<|vision_start|>", ] --- bpe_tokenizer.cpp:245
+[V] parse '<|im_start|>system\nDescribe the key features of the input image (color, shape, size, texture, objects, background), then explain how the user's text instruction should alter or modify the image. Generate a new image that meets the user's requirements while maintaining consistency with the original input where appropriate.<|im_end|>\n<|im_start|>user\nImage 1: <|vision_start|><|image_pad|><|vision_end|>Change the time of day in this film frame from night to day. Every character, plant, stone and cloud stays exactly in its place with the same shape, same camera. Only light and colours change: bright soft daylight lies on everything, also on the ground, the plants and the figures in front; the glow of the night is gone. A bright sunny day above the clouds. Smooth light blue sky, almost white at the horizon, no moon. Bright white clouds with soft light blue shadows. The rainbow shines in fresh clear colours, the gold sparkles in the sun. The small stars are pale gold. The wide middle stays a smooth, light, empty sky. No text.<|im_end|>\n<|im_start|>assistant\n' to [['<|im_start|>system\nDescribe the key features of the input image (color, shape, size, texture, objects, background), then explain how the user's text instruction should alter or modify the image. Generate a new image that meets the user's requirements while maintaining consistency with the original input where appropriate.<|im_end|>\n<|im_start|>user\nImage 1: <|vision_start|><|image_pad|><|vision_end|>', 1], ['Change the time of day in this film frame from night to day. Every character, plant, stone and cloud stays exactly in its place with the same shape, same camera. Only light and colours change: bright soft daylight lies on everything, also on the ground, the plants and the figures in front; the glow of the night is gone. A bright sunny day above the clouds. Smooth light blue sky, almost white at the horizon, no moon. Bright white clouds with soft light blue shadows. The rainbow shines in fresh clear colours, the gold sparkles in the sun. The small stars are pale gold. The wide middle stays a smooth, light, empty sky. No text.', 1], ['<|im_end|>\n<|im_start|>assistant\n', 1], ] --- llm_conditioner.cpp:344
+[V] split prompt "<|im_start|>system\nDescribe the key features of the input image (color, shape, size, texture, objects, background), then explain how the user's text instruction should alter or modify the image. Generate a new image that meets the user's requirements while maintaining consistency with the original input where appropriate.<|im_end|>\n<|im_start|>user\nImage 1: <|vision_start|><|image_pad|><|vision_end|>" to 72 tokens ["<|im_start|>", "system", "Ċ", "Describe", "Ġthe", "Ġkey", "Ġfeatures", "Ġof", "Ġthe", "Ġinput", "Ġimage", "Ġ(", "color", ",", "Ġshape", ",", "Ġsize", ",", "Ġtexture", ",", "Ġobjects", ",", "Ġbackground", "),", "Ġthen", "Ġexplain", "Ġhow", "Ġthe", "Ġuser", "'s", "Ġtext", "Ġinstruction", "Ġshould", "Ġalter", "Ġor", "Ġmodify", "Ġthe", "Ġimage", ".", "ĠGenerate", "Ġa", "Ġnew", "Ġimage", "Ġthat", "Ġmeets", "Ġthe", "Ġuser", "'s", "Ġrequirements", "Ġwhile", "Ġmaintaining", "Ġconsistency", "Ġwith", "Ġthe", "Ġoriginal", "Ġinput", "Ġwhere", "Ġappropriate", ".", "<|im_end|>", "Ċ", "<|im_start|>", "user", "Ċ", "Image", "Ġ", "1", ":", "Ġ", "<|vision_start|>", "<|image_pad|>", "<|vision_end|>", ] --- bpe_tokenizer.cpp:245
+[V] split prompt "Change the time of day in this film frame from night to day. Every character, plant, stone and cloud stays exactly in its place with the same shape, same camera. Only light and colours change: bright soft daylight lies on everything, also on the ground, the plants and the figures in front; the glow of the night is gone. A bright sunny day above the clouds. Smooth light blue sky, almost white at the horizon, no moon. Bright white clouds with soft light blue shadows. The rainbow shines in fresh clear colours, the gold sparkles in the sun. The small stars are pale gold. The wide middle stays a smooth, light, empty sky. No text." to 138 tokens ["Change", "Ġthe", "Ġtime", "Ġof", "Ġday", "Ġin", "Ġthis", "Ġfilm", "Ġframe", "Ġfrom", "Ġnight", "Ġto", "Ġday", ".", "ĠEvery", "Ġcharacter", ",", "Ġplant", ",", "Ġstone", "Ġand", "Ġcloud", "Ġstays", "Ġexactly", "Ġin", "Ġits", "Ġplace", "Ġwith", "Ġthe", "Ġsame", "Ġshape", ",", "Ġsame", "Ġcamera", ".", "ĠOnly", "Ġlight", "Ġand", "Ġcolours", "Ġchange", ":", "Ġbright", "Ġsoft", "Ġdaylight", "Ġlies", "Ġon", "Ġeverything", ",", "Ġalso", "Ġon", "Ġthe", "Ġground", ",", "Ġthe", "Ġplants", "Ġand", "Ġthe", "Ġfigures", "Ġin", "Ġfront", ";", "Ġthe", "Ġglow", "Ġof", "Ġthe", "Ġnight", "Ġis", "Ġgone", ".", "ĠA", "Ġbright", "Ġsunny", "Ġday", "Ġabove", "Ġthe", "Ġclouds", ".", "ĠSmooth", "Ġlight", "Ġblue", "Ġsky", ",", "Ġalmost", "Ġwhite", "Ġat", "Ġthe", "Ġhorizon", ",", "Ġno", "Ġmoon", ".", "ĠBright", "Ġwhite", "Ġclouds", "Ġwith", "Ġsoft", "Ġlight", "Ġblue", "Ġshadows", ".", "ĠThe", "Ġrainbow", "Ġshines", "Ġin", "Ġfresh", "Ġclear", "Ġcolours", ",", "Ġthe", "Ġgold", "Ġspark", "les", "Ġin", "Ġthe", "Ġsun", ".", "ĠThe", "Ġsmall", "Ġstars", "Ġare", "Ġpale", "Ġgold", ".", "ĠThe", "Ġwide", "Ġmiddle", "Ġstays", "Ġa", "Ġsmooth", ",", "Ġlight", ",", "Ġempty", "Ġsky", ".", "ĠNo", "Ġtext", ".", ] --- bpe_tokenizer.cpp:245
+[V] split prompt "<|im_end|>\n<|im_start|>assistant\n" to 5 tokens ["<|im_end|>", "Ċ", "<|im_start|>", "assistant", "Ċ", ] --- bpe_tokenizer.cpp:245
+[V] qwen3vl build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:716
+[V] free compute buffer: 62.06 MB(RAM) on CPU --- compute_workspace.cpp:420
+[V] qwen3vl compute buffer size: 75.09 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+[V] conditioning cache stored (1/4) --- conditioning_cache.h:133
+[V] free compute buffer: 75.09 MB(RAM) on CPU --- compute_workspace.cpp:420
+[I] encode_prompt completed in 37.27 s --- executor.cpp:22
+[I] running in FLOW mode --- denoising_parameterization.cpp:67
+[I] sampling started: method=euler, steps=3 --- sampling.cpp:59
+[V] mage_flow build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:716
+[V] model prefetch: phase 3 summary: queued 642.83 MiB, completed 642.83 MiB, incomplete 0.00 MiB --- prefetcher.cpp:244
+[I] loading 115/397 tensors from /home/runner/work/marcio-mota-tech/marcio-mota-tech/m/mage.safetensors --- model_loader.cpp:1329
+  |#                                                 |   2/115 -   0.00MB/s[K  |##                                                |   4/115 -   0.00MB/s[K  |###                                               |   5/115 - 179.55MB/s[K  |####                                              |   8/115 - 539.10MB/s[K  |#####                                             |  10/115 - 584.27MB/s[K  |######                                            |  12/115 - 647.35MB/s[K  |#######                                           |  14/115 - 658.35MB/s[K  |#######                                           |  15/115 - 641.48MB/s[K  |########                                          |  17/115 - 673.74MB/s[K  |########                                          |  18/115 - 638.94MB/s[K  |########                                          |  18/115 - 575.14MB/s[K  |#########                                         |  19/115 - 555.35MB/s[K  |##########                                        |  21/115 - 584.03MB/s[K  |##########                                        |  22/115 - 580.65MB/s[K  |##########                                        |  22/115 - 539.23MB/s[K  |###########                                       |  24/115 - 563.25MB/s[K  |###########                                       |  25/115 - 550.56MB/s[K  |############                                      |  26/115 - 549.94MB/s[K  |############                                      |  27/115 - 539.40MB/s[K  |#############                                     |  28/115 - 529.97MB/s[K  |#############                                     |  29/115 - 521.48MB/s[K  |##############                                    |  31/115 - 539.36MB/s[K  |##############                                    |  31/115 - 514.87MB/s[K  |##############                                    |  32/115 - 515.96MB/s[K  |################                                  |  36/115 - 531.84MB/s[K  |###################                               |  42/115 - 532.16MB/s[K  |###################                               |  43/115 - 532.46MB/s[K  |#####################                             |  47/115 - 572.70MB/s[K  |########################                          |  55/115 - 587.58MB/s[K  |#########################                         |  57/115 - 589.05MB/s[K  |###########################                       |  60/115 - 605.39MB/s[K  |#############################                     |  66/115 - 626.49MB/s[K  |###############################                   |  71/115 - 635.03MB/s[K  |################################                  |  72/115 - 626.61MB/s[K  |##################################                |  77/115 - 650.51MB/s[K  |#####################################             |  84/115 - 657.63MB/s[K  |#####################################             |  85/115 - 654.09MB/s[K  |#######################################           |  88/115 - 665.59MB/s[K  |##########################################        |  95/115 - 683.57MB/s[K  |############################################      |  99/115 - 686.81MB/s[K  |############################################      | 100/115 - 678.65MB/s[K  |##############################################    | 104/115 - 695.01MB/s[K  |################################################# | 112/115 - 702.02MB/s[K  |##################################################| 113/115 - 698.26MB/s[K  |##################################################| 115/115 - 686.11MB/s[K
+[I] loading tensors completed, taking 9.50s (read: 3.03s, memcpy: 0.00s, convert: 6.05s, copy_to_backend: 0.00s) --- model_loader.cpp:1602
+[V] weight residency prepared params backend buffers (3461.62 MB, 115 tensors, 1 blocks, RAM) on CPU --- residency.cpp:397
+[V] model prefetch: queued 135.01 MiB in 1 batch for phase 4 (4412.98 MiB budget) --- prefetcher.cpp:219
+[V] mage_flow compute buffer size: 970.26 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+  |================>                                 | 1/3 - 236.17s/it - ETA 07:52[K  |=================================>                | 2/3 - 226.48s/it - ETA 03:51[K  |==================================================| 3/3 - 226.60s/it[K
+[V] free compute buffer: 970.26 MB(RAM) on CPU --- compute_workspace.cpp:420
+[I] sample completed in 689.29 s --- executor.cpp:22
+[V] VAE decode tile size: 768x1024 pixels (48x64 latent) --- vae.hpp:398
+[V] num tiles : 1, 2  --- tiling.cpp:180
+[V] processing 2 tiles --- tiling.cpp:181
+[V] mage_vae build cached graph cut plan done (taking 1 ms) --- ggml_graph_cut.cpp:716
+[V] model prefetch: phase 4 summary: queued 135.01 MiB, completed 135.01 MiB, incomplete 0.00 MiB --- prefetcher.cpp:244
+[V] mage_vae compute buffer size: 787.56 MB(RAM) on CPU (peak across 1 segment) --- execution_engine.cpp:1303
+  |=========================>                        | 1/2 -   5.03s/it[K  |==================================================| 2/2 -   4.83s/it[K
+[V] free compute buffer: 787.56 MB(RAM) on CPU --- compute_workspace.cpp:420
+[I] vae_decode completed in 9.90 s --- executor.cpp:22
+[I] DGL execution completed in 745.00 s --- executor.cpp:22
+[I] output_path: m/rainbow-c-day.png --- dgl.cpp:388
+[V] Result: dict, tensors: 1 --- dgl.cpp:392
+[V]   output_path --- dgl.cpp:394
+
+real	12m25.024s
+user	48m0.113s
+sys	0m16.377s
