@@ -1,0 +1,21 @@
+it 320x568 [the 3D is shown (plain)] cut off: Famiglia · Medio
+it 320x568 [the 3D is shown (plain)] cut off by its box: Medio
+it 320x568 [the 3D is shown (plain)] cut off: Immagini
+it 320x568 [the 3D is shown (plain)] cut off: Statistiche
+nl 320x568 [the 3D is shown (plain)] cut off: Uitdagingen
+nl 320x568 [the 3D is shown (plain)] cut off: Statistieken
+nl 360x740 [the 3D is shown (plain)] cut off: Statistieken
+pl 320x568 [page of style and view] below screen: Możesz to zmienić w ustawieniach w każde
+pl 320x568 [the 3D is shown (plain)] cut off: Moja wyspa
+pl 320x568 [the 3D is shown (plain)] cut off: Statystyki
+ru 320x568 [page of style and view] below screen: Это можно изменить в настройках в любой 
+ru 320x568 [the 3D is shown (plain)] cut off: Испытания
+ru 320x568 [the 3D is shown (plain)] cut off: Статистика
+ru 360x740 [the 3D is shown (plain)] cut off: Статистика
+uk 320x568 [page of style and view] below screen: Це можна змінити в налаштуваннях будь-ко
+uk 320x568 [the 3D is shown (plain)] cut off: Статистика
+uk 360x740 [the 3D is shown (plain)] cut off: Сімейний · Середньо
+uk 360x740 [the 3D is shown (plain)] cut off by its box: Середньо
+uk 360x740 [the 3D is shown (plain)] cut off: Статистика
+19 problem(s) in 15 language/size combinations
+exit 1  qa.py it nl pl ru uk  09:40:53

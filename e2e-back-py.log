@@ -1,0 +1,53 @@
+home screen: the memory comes back before the player
+  ok   the landscape has depth at first
+  ok   landscape and 3D view are back: {'ready': True, 'scale': 1, 'lite': '', 'deep': True}
+  ok   the home screen looks as before (0.074)
+board: the memory comes back before the player
+  ok   plate, dots and signs are back: {'under': 3870, 'board': 60}, before: {'under': 3870, 'board': 60}
+  ok   3D arrows, as sharp as before: {'ready': True, 'scale': 1, 'lite': '', 'deep': False}
+  ok   the board looks as before (0.029)
+   difference over time: 0.45 0.03 0.03 0.03 0.03 0.03 0.03 0.03
+  ok   and the game goes on: an arrow flies
+home screen: the memory comes back after the player
+  ok   the landscape has depth at first
+  ok   landscape and 3D view are back: {'ready': True, 'scale': 1, 'lite': '', 'deep': True}
+  ok   the home screen looks as before (0.061)
+board: the memory comes back after the player
+  ok   plate, dots and signs are back: {'under': 3870, 'board': 60}, before: {'under': 3870, 'board': 60}
+  ok   3D arrows, as sharp as before: {'ready': True, 'scale': 1, 'lite': '', 'deep': False}
+  ok   the board looks as before (0.029)
+   difference over time: 0.44 0.03 0.03 0.03 0.03 0.03 0.03 0.03
+  ok   and the game goes on: an arrow flies
+the ad between two boards, graphics memory lost: never
+  ok   the page is well
+  ok   during the ad the game keeps no picture in the graphics memory: [1, 1, 1, 1, 1]
+  ok   Android knows the landscape: lagoon
+  ok   it does not say that it is ready
+   everything is painted after 598 ms
+  ok   the next board is there, with its plate, in 3D: {'ready': True, 'scale': 1, 'lite': '', 'deep': False} {'under': 4284, 'board': 37}
+  ok   no white picture on the way: []
+  ok   the curtain is open
+  ok   and the game goes on
+the ad between two boards, graphics memory lost: during
+  ok   the page is well
+  ok   during the ad the game keeps no picture in the graphics memory: [1, 1, 1, 1, 1]
+  ok   Android knows the landscape: lagoon
+  ok   it does not say that it is ready
+   everything is painted after 2733 ms
+  ok   the next board is there, with its plate, in 3D: {'ready': True, 'scale': 1, 'lite': '', 'deep': False} {'under': 4284, 'board': 37}
+  ok   no white picture on the way: []
+  ok   the curtain is open
+  ok   and the game goes on
+the ad between two boards, graphics memory lost: after
+  ok   the page is well
+  ok   during the ad the game keeps no picture in the graphics memory: [1, 1, 1, 1, 1]
+  ok   Android knows the landscape: lagoon
+  ok   it does not say that it is ready
+   everything is painted after 2719 ms
+  ok   the next board is there, with its plate, in 3D: {'ready': True, 'scale': 1, 'lite': '', 'deep': False} {'under': 4284, 'board': 37}
+  ok   no white picture on the way: []
+  ok   the curtain is open
+  ok   and the game goes on
+  ok   no error: []
+ALL OK
+exit 0  e2e_back.py  09:04:13

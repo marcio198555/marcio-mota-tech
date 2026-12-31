@@ -1,0 +1,24 @@
+against a toy: the pages
+  ok   the page of the duel opens
+  ok   the cup
+  ok   twelve toys, the first one waits
+  ok   a later one cannot be played yet: it says who comes first
+  ok   back from the cup leads to the page of the duel
+against a toy: win
+  ok   the duel begins
+  ok   three, two, one, go
+  ok   arrows leave by touch: 20
+  ok   the card at the end
+  FAIL the toy is beaten, with its stars: []
+  FAIL counted as played and won
+against a toy: the next one, lose, once more
+  ok   "Next" brings the next toy
+Traceback (most recent call last):
+  File "/home/runner/work/marcio-mota-tech/marcio-mota-tech/tools/e2e_duel.py", line 228, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/marcio-mota-tech/marcio-mota-tech/tools/e2e_duel.py", line 94, in main
+    check(second != cup[0][0], f'another one: {second}')
+                    ~~~^^^
+IndexError: list index out of range
+exit 1  e2e_duel.py  09:00:54

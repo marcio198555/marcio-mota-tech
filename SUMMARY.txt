@@ -1,0 +1,33 @@
+commit 74d24b3  run 52935321013
+exit 0  e2e_back.py  09:04:13
+exit 0  e2e_cards.py  09:04:40
+exit 0  e2e_corner.py home egg duel guest fans fanboard board blitz daily trophies missions  09:22:15
+exit 0  e2e_corner.py isle raft  09:01:12
+exit 0  e2e_corner.py little garage  09:13:05
+exit 0  e2e_corner.py race  09:00:01
+exit 1  e2e_duel.py  09:00:54
+exit 0  e2e_fans.py  09:05:44
+exit 0  e2e_flow.py  09:01:46
+exit 0  e2e_gpu.py  08:58:04
+exit 1  e2e_isle.py  09:08:32
+exit 0  e2e_journey.py  09:05:25
+exit 0  e2e_kart.py cup  08:59:25
+exit 0  e2e_kart.py sizes  09:08:59
+exit 0  e2e_kart.py way  09:00:36
+exit 1  e2e_keep.py  09:05:07
+exit 0  e2e_links.py  09:08:01
+exit 1  e2e_modes.py  09:09:04
+exit 1  e2e_music.py  09:09:19
+exit 1  e2e_native.py  09:12:21
+exit 1  e2e_next.py  09:10:50
+exit 0  e2e_pictures.py  09:17:04
+exit 0  e2e_play.py  09:15:59
+exit 0  e2e_progress.py  09:16:17
+exit 1  e2e.py  09:00:29
+exit 124  e2e_toys.py  09:57:17
+exit 0  e2e_worlds.py  09:18:32
+exit 1  qa.py ar ko ja zh-CN zh-TW  09:41:56
+exit 1  qa.py en fr de es pt  09:25:53
+exit 1  qa.py it nl pl ru uk  09:40:53
+exit 1  qa.py tr id vi th hi  09:38:45
+exit 0  unit  09:32:11

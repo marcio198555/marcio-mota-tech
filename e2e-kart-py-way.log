@@ -1,0 +1,43 @@
+the garage
+  ok   the wide picture on the home page opens the garage
+  ok   ten cars, three of them open
+  ok   the arrow shows the next car, an open one is taken
+  ok   a closed car says how many arrows are missing
+  ok   ... and is not sold for nothing
+  ok   with enough arrows it is opened and taken
+  ok   another toy at the wheel
+  ok   the class is kept
+the circuits
+  ok   the page of the circuits
+  ok   eight circuits, the second cup is closed
+  ok   every circuit has its picture
+  ok   back: the garage
+a race
+  ok   a touch on a circuit begins the race
+  ok   eight karts
+  ok   after the flight and the lamps: go
+  ok   back in a race: the pause
+  ok   the switch for sliding is kept
+  ok   the race stands still
+  ok   back again: on it goes
+  ok   the app goes to the background: pause
+  ok   the race comes to its end
+  ok   it counts: place {'beach.0': 1}, 130 arrows, best lap {'beach.0': 27400}
+  ok   eight places in the list, one is mine
+  ok   and back to the garage
+against the clock
+  ok   a race alone
+  ok   nobody else, no surprises
+  ok   it comes to its end
+  ok   the time is kept ({'beach.0': 91275}), three laps
+leaving in the middle
+  ok   once more
+  ok   the pause leads back to the garage
+  ok   and the garage to the home page
+  ok   nothing is left behind but the clock of the music ({'canvas': 8, 'iv': 0, 'body': 3, 'page': 0} → {'canvas': 8, 'iv': 1, 'body': 3, 'page': 0})
+  ok   no picture loop of the races runs on (3.0 → 3.0)
+  ok   closed while it was opening: it stays closed
+  ok   no console error
+
+35 passed, 0 failed
+exit 0  e2e_kart.py way  09:00:36

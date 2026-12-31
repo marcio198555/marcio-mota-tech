@@ -1,0 +1,35 @@
+a cup of four races
+  ok   race 1 begins
+  ok   the right circuit
+  ok   it comes to its end
+  ok   the points are kept
+  ok   the table of the cup
+  ok   race 2 begins
+  ok   the right circuit
+  ok   it comes to its end
+  ok   the points are kept
+  ok   the table of the cup
+  the app is closed in the middle
+  ok   the button says that the third race comes now
+  ok   with the car that was chosen in between
+  ok   race 3 begins
+  ok   the right circuit
+  ok   it comes to its end
+  ok   the points are kept
+  ok   the table of the cup
+  ok   race 4 begins
+  ok   the right circuit
+  ok   it comes to its end
+  ok   the cup is over
+  ok   the table of the cup
+  ok   the place in the cup counts before the podium: {'sun.0': 1}
+  ok   the podium
+  ok   it says that a new cup is open
+  ok   back to the garage
+  ok   all eight circuits are open
+  ok   the loop of stars begins
+  ok   and comes to its end
+  ok   no console error
+
+30 passed, 0 failed
+exit 0  e2e_kart.py cup  08:59:25

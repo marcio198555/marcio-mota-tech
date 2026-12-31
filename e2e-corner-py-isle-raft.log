@@ -1,0 +1,52 @@
+isle
+  ok   isle -> home: only that is on the page
+  ok   isle -> home: back leads home
+  ok   isle -> daily: only that is on the page
+  ok   isle -> daily: back leads home
+  ok   isle -> continue: only that is on the page
+  ok   isle -> continue: back leads home
+  ok   isle -> blitz: only that is on the page
+  ok   isle -> blitz: back leads home
+  ok   isle -> duel: only that is on the page
+  ok   isle -> duel: back leads home
+  ok   isle -> isle: only that is on the page
+  ok   isle -> isle: back leads home
+  ok   isle -> kart: only that is on the page
+  ok   isle -> kart: back leads home
+  ok   isle -> little: only that is on the page
+  ok   isle -> tower: only that is on the page
+  ok   isle -> tower: back leads home
+  ok   isle -> level link: only that is on the page
+  ok   isle -> level link: back leads home
+  ok   isle -> day link: only that is on the page
+  ok   isle -> day link: back leads home
+  ok   isle -> picture link: only that is on the page
+  ok   isle -> picture link: back leads home
+raft
+  ok   raft -> home: only that is on the page
+  ok   raft -> home: back leads home
+  ok   raft -> daily: only that is on the page
+  ok   raft -> daily: back leads home
+  ok   raft -> continue: only that is on the page
+  ok   raft -> continue: back leads home
+  ok   raft -> blitz: only that is on the page
+  ok   raft -> blitz: back leads home
+  ok   raft -> duel: only that is on the page
+  ok   raft -> duel: back leads home
+  ok   raft -> isle: only that is on the page
+  ok   raft -> isle: back leads home
+  ok   raft -> kart: only that is on the page
+  ok   raft -> kart: back leads home
+  ok   raft -> little: only that is on the page
+  ok   raft -> tower: only that is on the page
+  ok   raft -> tower: back leads home
+  ok   raft -> level link: only that is on the page
+  ok   raft -> level link: back leads home
+  ok   raft -> day link: only that is on the page
+  ok   raft -> day link: back leads home
+  ok   raft -> picture link: only that is on the page
+  ok   raft -> picture link: back leads home
+  ok   no console error
+
+47 passed, 0 failed
+exit 0  e2e_corner.py isle raft  09:01:12

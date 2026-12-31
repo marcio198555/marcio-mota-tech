@@ -1,0 +1,112 @@
+home
+  ok   the very first launch opens level 1
+  ok   home screen shows the play button
+  ok   French is picked from the phone language
+  ok   play starts level 1
+  ok   level 1 shows the how-to tip
+  ok   level 1 highlights a free arrow
+level 1 by touch
+  ok   every touch on a free arrow removes it (head and tail)
+  ok   no dialog: level 2 comes by itself
+  ok   three stars without mistakes, in the top bar
+  ok   level 2 is unlocked
+blocked arrow
+  ok   level 2 has a blocked arrow
+  ok   touching a blocked arrow costs one heart
+  ok   the blocked arrow stays on the board
+  ok   the blocked tip is shown once
+path preview (press and hold)
+  ok   a short press shows no path yet
+  ok   holding a blocked arrow shows its path
+  ok   the game remembers the player knows the hold gesture
+  ok   sliding the held finger moves the preview to another arrow
+  ok   lifting the finger hides the path
+  ok   looking never fires an arrow and never costs a heart
+  ok   a finger that moves right away is not a hold
+  ok   a moving finger fires nothing
+forgiving touch
+  ok   a touch between a free and a blocked arrow picks the free one
+running out of hearts
+  ok   no hearts left opens the dialog
+  ok   dialog offers a video and a retry
+  ok   demo notice shows where the video ad plays
+  ok   video gives all the hearts back
+hints
+  ok   badge counts the free hint of the level
+  ok   hint points at an arrow that can leave
+  ok   free hint is used up
+  ok   no hints left opens the offer
+  ok   video gives two hints and uses one at once
+ad break between levels
+  ok   level 4 can be finished
+  ok   ad break notice shows between two levels
+  ok   level 5 starts after the break
+  ok   ad counter is reset
+  ok   level 3 can be finished
+  ok   no second ad break right after the first
+  ok   level 3 once more
+  ok   no ad in the first eight wins
+zoom
+  ok   wheel or pinch zooms the board
+  ok   touches still land on the right arrow when zoomed
+  ok   fit button resets the zoom
+back and persistence
+  ok   back returns to the home screen
+  ok   progress survives closing the game
+daily challenge
+  ok   daily screen opens
+  ok   daily board starts
+  ok   daily win is recorded with a streak of 1
+  ok   home shows the daily challenge as done
+settings
+Traceback (most recent call last):
+  File "/home/runner/work/marcio-mota-tech/marcio-mota-tech/tools/e2e.py", line 309, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/marcio-mota-tech/marcio-mota-tech/tools/e2e.py", line 256, in main
+    page.tap('#a-settings')
+    ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 20939, in tap
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.tap(
+        ^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+        )
+        ^
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/playwright/_impl/page.py", line 1210, in tap
+    return await self._main_frame.tap(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/playwright/_impl/frame.py", line 704, in tap
+    return await self._channel.tap(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Page.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("#a-settings")
+    - locator resolved to <button id="a-settings" aria-label="Réglages" class="h5-corner h5-gear">…</button>
+  - attempting tap action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+
+exit 1  e2e.py  09:00:29

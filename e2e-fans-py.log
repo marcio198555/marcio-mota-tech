@@ -1,0 +1,204 @@
+the page of the fans, and back
+  ok   tower, golden arrow, one heart and free play are offered
+  ok   the card opens its page: tower
+  ok   back from tower leads to the page of all of them
+  ok   the arrow at the top does the same: tower
+  ok   the card opens its page: gold
+  ok   back from gold leads to the page of all of them
+  ok   the arrow at the top does the same: gold
+  ok   the card opens its page: clean
+  ok   back from clean leads to the page of all of them
+  ok   the arrow at the top does the same: clean
+  ok   the card opens its page: free
+  ok   back from free leads to the page of all of them
+  ok   the arrow at the top does the same: free
+  ok   back from there leads home
+free play: every size opens
+  ok   size 0: a board of 8 x 12: 8 x 12, 20 arrows
+  ok   size 0: arrows leave by touch
+  ok   size 0: back leaves the board
+  ok   size 0: nothing of it stays on the home screen
+  ok   size 1: a board of 12 x 18: 12 x 18, 46 arrows
+  ok   size 1: arrows leave by touch
+  ok   size 1: back leaves the board
+  ok   size 1: nothing of it stays on the home screen
+  ok   size 2: a board of 16 x 24: 16 x 24, 54 arrows
+  ok   size 2: arrows leave by touch
+  ok   size 2: back leaves the board
+  ok   size 2: nothing of it stays on the home screen
+  ok   size 3: a board of 24 x 36: 24 x 36, 128 arrows
+  ok   size 3: arrows leave by touch
+  ok   size 3: back leaves the board
+  ok   size 3: nothing of it stays on the home screen
+  ok   size 4: a board of 32 x 48: 32 x 48, 349 arrows
+  ok   size 4: arrows leave by touch
+  ok   size 4: back leaves the board
+  ok   size 4: nothing of it stays on the home screen
+  ok   size 5: a board of 48 x 72: 48 x 72, 751 arrows
+  ok   size 5: arrows leave by touch
+  ok   the biggest board is looked at from near, with a little map
+  ok   size 5: back leaves the board
+  ok   size 5: nothing of it stays on the home screen
+free play: leave and come back
+  ok   six arrows leave
+  ok   a blocked arrow costs a heart
+  ok   the page says how many arrows are left on it
+  ok   the same board with its state: 6 gone, 2 hearts
+  ok   also after closing the game: 6 gone, 2 hearts
+free play: a board is won, the next one comes
+  ok   the small board is emptied by touch
+  ok   the dialog of the win
+  ok   counted, with its time, and another board is next
+  ok   "Next" brings a board
+  ok   another board of the same size
+  ok   back on the dialog of the win leads to the page of free play
+free play: no heart left
+  ok   no heart left: a dialog
+  ok   back on it: the same board once more, with all hearts
+the arrow of gold
+  ok   par counts what has to leave and the arrow of gold itself: 3
+  ok   the bar counts the taps
+  ok   the arrow of gold is out: the others follow, then the dialog
+  ok   with as few as possible: three stars, riddle 2 is open: {'at': 2, 'stars': {'1': 3}}
+  ok   "Riddle 2" opens the next one
+  ok   arrows that did not have to leave can be taken: 3
+  ok   the bar shows that it is one too many
+  ok   it costs no heart here
+  ok   three too many: one star, the next riddle opens all the same: {'at': 3, 'stars': {'1': 3, '2': 1}}
+  ok   back on the dialog leads to the riddles
+  ok   three riddles are open
+  ok   a solved riddle can be played again
+  ok   a worse second try takes no stars away
+the arrow of gold: leaving while the others still fly out
+  ok   the arrow of gold is out, the others are on their way
+  ok   the riddle counts all the same: {'at': 4, 'stars': {'1': 3, '2': 1, '3': 3}}
+  ok   and nothing pops up later
+one heart
+  ok   one single heart
+  ok   the first board is emptied by touch
+  ok   the next board comes by itself, without a dialog
+  ok   no dialog between the boards
+  ok   four more arrows
+  ok   the arrows are counted over the boards: 14
+  ok   leave and come back: the run goes on where it was
+  ok   one mistake
+  ok   ends the run at once
+  ok   the record is kept: {'best': 14, 'seed': 0, 'i': 0, 'arrows': 0, 'from': 0}
+  ok   "Once more" starts a new run
+  ok   a short second run
+  ok   a shorter run takes nothing from the record
+  ok   back on the dialog leads to the page
+  ok   the record stands on the page
+the tower: eight kinds of floors
+  ok   floor 1 asks for: plain (plain)
+  ok   floor 1: arrows leave by touch
+  ok   floor 1 is won, floor 2 follows
+  ok   floor 1 is kept
+  ok   floor 3 asks for: gold (gold)
+  ok   floor 3: arrows leave by touch
+  ok   floor 3 is won, floor 4 follows
+  ok   floor 3 is kept
+  ok   floor 5 asks for: clock (clock)
+  ok   floor 5: arrows leave by touch
+  ok   the clock runs
+  ok   floor 5 is won, floor 6 follows
+  ok   floor 5 is kept
+  ok   floor 8 asks for: mono (mono)
+  ok   floor 8: arrows leave by touch
+  ok   floor 8 is won, floor 9 follows
+  ok   floor 8 is kept
+  ok   floor 10 asks for: boss (boss)
+  ok   floor 10: arrows leave by touch
+  ok   floor 10: the landing
+  ok   floor 10 is kept
+  ok   floor 13 asks for: lock (lock)
+  ok   floor 13: arrows leave by touch
+  ok   floor 13 has its lock
+  ok   floor 13 is won, floor 14 follows
+  ok   floor 13 is kept
+  ok   floor 22 asks for: fog (fog)
+  ok   floor 22: arrows leave by touch
+  ok   floor 22 has its fog
+  ok   floor 22 is won, floor 23 follows
+  ok   floor 22 is kept
+  ok   floor 32 asks for: bomb (bomb)
+  ok   floor 32: arrows leave by touch
+  ok   floor 32 has its bomb
+  ok   floor 32 is won, floor 33 follows
+  ok   floor 32 is kept
+  ok   all eight kinds were played: ['plain', 'gold', 'clock', 'mono', 'boss', 'lock', 'fog', 'bomb']
+the tower: hearts, the landing, the fall
+  ok   a blocked arrow costs a heart in the tower
+  ok   two hearts are kept
+  ok   they go up with him to the next floor
+  ok   the landing fills the hearts: {'floor': 10, 'best': 10, 'hearts': 3, 'turn': 0, 'saved': False}
+  ok   from the landing to floor 11
+  ok   three mistakes: he falls
+  ok   back to the landing below, best floor kept, the block has new boards: {'floor': 10, 'best': 11, 'hearts': 3, 'turn': 1, 'saved': False}
+  ok   back on the dialog of the fall leads to the tower
+the tower: the clock runs out
+  ok   too late costs a heart
+  ok   and the same floor begins again
+  ok   the pause button opens the strip
+  ok   the clock stands still during the pause
+  ok   and runs again after it
+the tower: closed in the middle of a floor
+  ok   three arrows and a mistake
+  ok   the same floor, its arrows and hearts: 3 gone, 2 hearts
+  ok   back from a floor leads home
+the tower: floor 100
+  ok   floor 100 is a big board
+  ok   the top of the tower
+  ok   floor 100 is kept
+  ok   back leads to the tower
+  ok   it goes on above floor 100
+pause and settings from within a board
+  ok   free: two arrows
+  ok   free: pause
+  ok   free: go on, its page, settings, home: ['resume', 'page', 'settings', 'home']
+  ok   free: go on
+  ok   free: settings
+  ok   free: back returns to the board
+  ok   free: the same board with its state (2 of 2 gone)
+  ok   free: from the pause to its page
+  ok   gold: two arrows
+  ok   gold: pause
+  ok   gold: go on, its page, settings, home: ['resume', 'page', 'settings', 'home']
+  ok   gold: go on
+  ok   gold: settings
+  ok   gold: back returns to the board
+  ok   gold: the same board with its state (2 of 2 gone)
+  ok   gold: from the pause to its page
+  ok   clean: two arrows
+  ok   clean: pause
+  ok   clean: go on, its page, settings, home: ['resume', 'page', 'settings', 'home']
+  ok   clean: go on
+  ok   clean: settings
+  ok   clean: back returns to the board
+  ok   clean: the same board with its state (2 of 2 gone)
+  ok   clean: from the pause to its page
+  ok   tower: two arrows
+  ok   tower: pause
+  ok   tower: go on, its page, settings, home: ['resume', 'page', 'settings', 'home']
+  ok   tower: go on
+  ok   tower: settings
+  ok   tower: back returns to the board
+  ok   tower: the same board with its state (2 of 2 gone)
+  ok   tower: from the pause to its page
+on a narrow phone, and in the plain style
+  ok   plain style: tower opens
+  ok   tower: nothing sticks out to the side
+  ok   plain style: back from tower leads home
+  ok   plain style: gold opens
+  ok   gold: nothing sticks out to the side
+  ok   plain style: back from gold leads home
+  ok   plain style: clean opens
+  ok   clean: nothing sticks out to the side
+  ok   plain style: back from clean leads home
+  ok   plain style: free opens
+  ok   free: nothing sticks out to the side
+  ok   plain style: back from free leads home
+  ok   no console error
+
+186 passed, 0 failed
+exit 0  e2e_fans.py  09:05:44

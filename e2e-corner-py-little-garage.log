@@ -1,0 +1,56 @@
+little
+  ok   little -> home: the lock of the grown-ups holds 
+  ok   little -> daily: the lock of the grown-ups holds 
+  ok   little -> daily: only that is on the page
+  ok   little -> daily: back leads home
+  ok   little -> continue: the lock of the grown-ups holds 
+  ok   little -> continue: only that is on the page
+  ok   little -> continue: back leads home
+  ok   little -> blitz: the lock of the grown-ups holds 
+  ok   little -> blitz: only that is on the page
+  ok   little -> blitz: back leads home
+  ok   little -> duel: the lock of the grown-ups holds 
+  ok   little -> duel: only that is on the page
+  ok   little -> duel: back leads home
+  ok   little -> isle: the lock of the grown-ups holds 
+  ok   little -> kart: the lock of the grown-ups holds 
+  ok   little -> kart: only that is on the page
+  ok   little -> kart: back leads home
+  ok   little -> little: the lock of the grown-ups holds 
+  ok   little -> tower: the lock of the grown-ups holds 
+  ok   little -> tower: only that is on the page
+  ok   little -> tower: back leads home
+  ok   little -> level link: only that is on the page
+  ok   little -> level link: back leads home
+  ok   little -> day link: only that is on the page
+  ok   little -> day link: back leads home
+  ok   little -> picture link: only that is on the page
+  ok   little -> picture link: back leads home
+garage
+  ok   garage -> home: only that is on the page
+  ok   garage -> home: back leads home
+  ok   garage -> daily: only that is on the page
+  ok   garage -> daily: back leads home
+  ok   garage -> continue: only that is on the page
+  ok   garage -> continue: back leads home
+  ok   garage -> blitz: only that is on the page
+  ok   garage -> blitz: back leads home
+  ok   garage -> duel: only that is on the page
+  ok   garage -> duel: back leads home
+  ok   garage -> isle: only that is on the page
+  ok   garage -> isle: back leads home
+  ok   garage -> kart: only that is on the page
+  ok   garage -> kart: back leads home
+  ok   garage -> little: only that is on the page
+  ok   garage -> tower: only that is on the page
+  ok   garage -> tower: back leads home
+  ok   garage -> level link: only that is on the page
+  ok   garage -> level link: back leads home
+  ok   garage -> day link: only that is on the page
+  ok   garage -> day link: back leads home
+  ok   garage -> picture link: only that is on the page
+  ok   garage -> picture link: back leads home
+  ok   no console error
+
+51 passed, 0 failed
+exit 0  e2e_corner.py little garage  09:13:05

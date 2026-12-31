@@ -1,0 +1,54 @@
+everything has its place
+  ok   320x568 de: garage 
+  ok   320x568 de: the sheet of the garage 
+  ok   320x568 de: no word is cut 
+  ok   320x568 de: circuits 
+  ok   320x568 de: race 
+  ok   320x568 de: pause 
+  ok   320x568 de: results 
+  ok   360x640 fr: garage 
+  ok   360x640 fr: the sheet of the garage 
+  ok   360x640 fr: no word is cut 
+  ok   360x640 fr: circuits 
+  ok   360x640 fr: race 
+  ok   360x640 fr: pause 
+  ok   360x640 fr: results 
+  ok   412x915 ru: garage 
+  ok   412x915 ru: the sheet of the garage 
+  ok   412x915 ru: no word is cut 
+  ok   412x915 ru: circuits 
+  ok   412x915 ru: race 
+  ok   412x915 ru: pause 
+  ok   412x915 ru: results 
+  ok   360x740 ar: garage 
+  ok   360x740 ar: the sheet of the garage 
+  ok   360x740 ar: no word is cut 
+  ok   360x740 ar: circuits 
+  ok   360x740 ar: race 
+  ok   360x740 ar: pause 
+  ok   360x740 ar: results 
+  ok   844x390 fr: garage 
+  ok   844x390 fr: the sheet of the garage 
+  ok   844x390 fr: no word is cut 
+  ok   844x390 fr: circuits 
+  ok   844x390 fr: race 
+  ok   844x390 fr: pause 
+  ok   844x390 fr: results 
+  ok   640x312 de: garage 
+  ok   640x312 de: the sheet of the garage 
+  ok   640x312 de: no word is cut 
+  ok   640x312 de: circuits 
+  ok   640x312 de: race 
+  ok   640x312 de: pause 
+  ok   640x312 de: results 
+  ok   820x1180 en: garage 
+  ok   820x1180 en: the sheet of the garage 
+  ok   820x1180 en: no word is cut 
+  ok   820x1180 en: circuits 
+  ok   820x1180 en: race 
+  ok   820x1180 en: pause 
+  ok   820x1180 en: results 
+  ok   no console error
+
+50 passed, 0 failed
+exit 0  e2e_kart.py sizes  09:08:59

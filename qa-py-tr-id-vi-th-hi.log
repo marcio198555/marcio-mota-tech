@@ -1,0 +1,8 @@
+id 320x568 [the 3D is shown (plain)] cut off: Tantangan
+id 360x740 [the 3D is shown (plain)] cut off: Puzzle harian
+id 360x740 [the 3D is shown (plain)] cut off: Tantangan
+id 412x915 [the 3D is shown (plain)] cut off: Puzzle harian
+vi 320x568 [page of style and view] below screen: Bạn có thể đổi bất cứ lúc nào trong phần
+vi 412x915 [the 3D is shown (plain)] cut off: Thử thách ngày
+6 problem(s) in 15 language/size combinations
+exit 1  qa.py tr id vi th hi  09:38:45

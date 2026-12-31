@@ -1,0 +1,268 @@
+home
+  ok   home -> home: only that is on the page
+  ok   home -> home: back leads home
+  ok   home -> daily: only that is on the page
+  ok   home -> daily: back leads home
+  ok   home -> continue: only that is on the page
+  ok   home -> continue: back leads home
+  ok   home -> blitz: only that is on the page
+  ok   home -> blitz: back leads home
+  ok   home -> duel: only that is on the page
+  ok   home -> duel: back leads home
+  ok   home -> isle: only that is on the page
+  ok   home -> isle: back leads home
+  ok   home -> kart: only that is on the page
+  ok   home -> kart: back leads home
+  ok   home -> little: only that is on the page
+  ok   home -> tower: only that is on the page
+  ok   home -> tower: back leads home
+  ok   home -> level link: only that is on the page
+  ok   home -> level link: back leads home
+  ok   home -> day link: only that is on the page
+  ok   home -> day link: back leads home
+  ok   home -> picture link: only that is on the page
+  ok   home -> picture link: back leads home
+egg
+  ok   egg -> home: only that is on the page
+  ok   egg -> home: back leads home
+  ok   egg -> daily: only that is on the page
+  ok   egg -> daily: back leads home
+  ok   egg -> continue: only that is on the page
+  ok   egg -> continue: back leads home
+  ok   egg -> blitz: only that is on the page
+  ok   egg -> blitz: back leads home
+  ok   egg -> duel: only that is on the page
+  ok   egg -> duel: back leads home
+  ok   egg -> isle: only that is on the page
+  ok   egg -> isle: back leads home
+  ok   egg -> kart: only that is on the page
+  ok   egg -> kart: back leads home
+  ok   egg -> little: only that is on the page
+  ok   egg -> tower: only that is on the page
+  ok   egg -> tower: back leads home
+  ok   egg -> level link: only that is on the page
+  ok   egg -> level link: back leads home
+  ok   egg -> day link: only that is on the page
+  ok   egg -> day link: back leads home
+  ok   egg -> picture link: only that is on the page
+  ok   egg -> picture link: back leads home
+duel
+  ok   duel -> home: only that is on the page
+  ok   duel -> home: back leads home
+  ok   duel -> daily: only that is on the page
+  ok   duel -> daily: back leads home
+  ok   duel -> continue: only that is on the page
+  ok   duel -> continue: back leads home
+  ok   duel -> blitz: only that is on the page
+  ok   duel -> blitz: back leads home
+  ok   duel -> duel: only that is on the page
+  ok   duel -> duel: back leads home
+  ok   duel -> isle: only that is on the page
+  ok   duel -> isle: back leads home
+  ok   duel -> kart: only that is on the page
+  ok   duel -> kart: back leads home
+  ok   duel -> little: only that is on the page
+  ok   duel -> tower: only that is on the page
+  ok   duel -> tower: back leads home
+  ok   duel -> level link: only that is on the page
+  ok   duel -> level link: back leads home
+  ok   duel -> day link: only that is on the page
+  ok   duel -> day link: back leads home
+  ok   duel -> picture link: only that is on the page
+  ok   duel -> picture link: back leads home
+guest
+  ok   guest -> home: only that is on the page
+  ok   guest -> home: back leads home
+  ok   guest -> daily: only that is on the page
+  ok   guest -> daily: back leads home
+  ok   guest -> continue: only that is on the page
+  ok   guest -> continue: back leads home
+  ok   guest -> blitz: only that is on the page
+  ok   guest -> blitz: back leads home
+  ok   guest -> duel: only that is on the page
+  ok   guest -> duel: back leads home
+  ok   guest -> isle: only that is on the page
+  ok   guest -> isle: back leads home
+  ok   guest -> kart: only that is on the page
+  ok   guest -> kart: back leads home
+  ok   guest -> little: only that is on the page
+  ok   guest -> tower: only that is on the page
+  ok   guest -> tower: back leads home
+  ok   guest -> level link: only that is on the page
+  ok   guest -> level link: back leads home
+  ok   guest -> day link: only that is on the page
+  ok   guest -> day link: back leads home
+  ok   guest -> picture link: only that is on the page
+  ok   guest -> picture link: back leads home
+fans
+  ok   fans -> home: only that is on the page
+  ok   fans -> home: back leads home
+  ok   fans -> daily: only that is on the page
+  ok   fans -> daily: back leads home
+  ok   fans -> continue: only that is on the page
+  ok   fans -> continue: back leads home
+  ok   fans -> blitz: only that is on the page
+  ok   fans -> blitz: back leads home
+  ok   fans -> duel: only that is on the page
+  ok   fans -> duel: back leads home
+  ok   fans -> isle: only that is on the page
+  ok   fans -> isle: back leads home
+  ok   fans -> kart: only that is on the page
+  ok   fans -> kart: back leads home
+  ok   fans -> little: only that is on the page
+  ok   fans -> tower: only that is on the page
+  ok   fans -> tower: back leads home
+  ok   fans -> level link: only that is on the page
+  ok   fans -> level link: back leads home
+  ok   fans -> day link: only that is on the page
+  ok   fans -> day link: back leads home
+  ok   fans -> picture link: only that is on the page
+  ok   fans -> picture link: back leads home
+fanboard
+  ok   fanboard -> home: only that is on the page
+  ok   fanboard -> home: back leads home
+  ok   fanboard -> daily: only that is on the page
+  ok   fanboard -> daily: back leads home
+  ok   fanboard -> continue: only that is on the page
+  ok   fanboard -> continue: back leads home
+  ok   fanboard -> blitz: only that is on the page
+  ok   fanboard -> blitz: back leads home
+  ok   fanboard -> duel: only that is on the page
+  ok   fanboard -> duel: back leads home
+  ok   fanboard -> isle: only that is on the page
+  ok   fanboard -> isle: back leads home
+  ok   fanboard -> kart: only that is on the page
+  ok   fanboard -> kart: back leads home
+  ok   fanboard -> little: only that is on the page
+  ok   fanboard -> tower: only that is on the page
+  ok   fanboard -> tower: back leads home
+  ok   fanboard -> level link: only that is on the page
+  ok   fanboard -> level link: back leads home
+  ok   fanboard -> day link: only that is on the page
+  ok   fanboard -> day link: back leads home
+  ok   fanboard -> picture link: only that is on the page
+  ok   fanboard -> picture link: back leads home
+board
+  ok   board -> home: only that is on the page
+  ok   board -> home: back leads home
+  ok   board -> daily: only that is on the page
+  ok   board -> daily: back leads home
+  ok   board -> continue: only that is on the page
+  ok   board -> continue: back leads home
+  ok   board -> blitz: only that is on the page
+  ok   board -> blitz: back leads home
+  ok   board -> duel: only that is on the page
+  ok   board -> duel: back leads home
+  ok   board -> isle: only that is on the page
+  ok   board -> isle: back leads home
+  ok   board -> kart: only that is on the page
+  ok   board -> kart: back leads home
+  ok   board -> little: only that is on the page
+  ok   board -> tower: only that is on the page
+  ok   board -> tower: back leads home
+  ok   board -> level link: only that is on the page
+  ok   board -> level link: back leads home
+  ok   board -> day link: only that is on the page
+  ok   board -> day link: back leads home
+  ok   board -> picture link: only that is on the page
+  ok   board -> picture link: back leads home
+blitz
+  ok   blitz -> home: only that is on the page
+  ok   blitz -> home: back leads home
+  ok   blitz -> daily: only that is on the page
+  ok   blitz -> daily: back leads home
+  ok   blitz -> continue: only that is on the page
+  ok   blitz -> continue: back leads home
+  ok   blitz -> blitz: only that is on the page
+  ok   blitz -> blitz: back leads home
+  ok   blitz -> duel: only that is on the page
+  ok   blitz -> duel: back leads home
+  ok   blitz -> isle: only that is on the page
+  ok   blitz -> isle: back leads home
+  ok   blitz -> kart: only that is on the page
+  ok   blitz -> kart: back leads home
+  ok   blitz -> little: only that is on the page
+  ok   blitz -> tower: only that is on the page
+  ok   blitz -> tower: back leads home
+  ok   blitz -> level link: only that is on the page
+  ok   blitz -> level link: back leads home
+  ok   blitz -> day link: only that is on the page
+  ok   blitz -> day link: back leads home
+  ok   blitz -> picture link: only that is on the page
+  ok   blitz -> picture link: back leads home
+daily
+  ok   daily -> home: only that is on the page
+  ok   daily -> home: back leads home
+  ok   daily -> daily: only that is on the page
+  ok   daily -> daily: back leads home
+  ok   daily -> continue: only that is on the page
+  ok   daily -> continue: back leads home
+  ok   daily -> blitz: only that is on the page
+  ok   daily -> blitz: back leads home
+  ok   daily -> duel: only that is on the page
+  ok   daily -> duel: back leads home
+  ok   daily -> isle: only that is on the page
+  ok   daily -> isle: back leads home
+  ok   daily -> kart: only that is on the page
+  ok   daily -> kart: back leads home
+  ok   daily -> little: only that is on the page
+  ok   daily -> tower: only that is on the page
+  ok   daily -> tower: back leads home
+  ok   daily -> level link: only that is on the page
+  ok   daily -> level link: back leads home
+  ok   daily -> day link: only that is on the page
+  ok   daily -> day link: back leads home
+  ok   daily -> picture link: only that is on the page
+  ok   daily -> picture link: back leads home
+trophies
+  ok   trophies -> home: only that is on the page
+  ok   trophies -> home: back leads home
+  ok   trophies -> daily: only that is on the page
+  ok   trophies -> daily: back leads home
+  ok   trophies -> continue: only that is on the page
+  ok   trophies -> continue: back leads home
+  ok   trophies -> blitz: only that is on the page
+  ok   trophies -> blitz: back leads home
+  ok   trophies -> duel: only that is on the page
+  ok   trophies -> duel: back leads home
+  ok   trophies -> isle: only that is on the page
+  ok   trophies -> isle: back leads home
+  ok   trophies -> kart: only that is on the page
+  ok   trophies -> kart: back leads home
+  ok   trophies -> little: only that is on the page
+  ok   trophies -> tower: only that is on the page
+  ok   trophies -> tower: back leads home
+  ok   trophies -> level link: only that is on the page
+  ok   trophies -> level link: back leads home
+  ok   trophies -> day link: only that is on the page
+  ok   trophies -> day link: back leads home
+  ok   trophies -> picture link: only that is on the page
+  ok   trophies -> picture link: back leads home
+missions
+  ok   missions -> home: only that is on the page
+  ok   missions -> home: back leads home
+  ok   missions -> daily: only that is on the page
+  ok   missions -> daily: back leads home
+  ok   missions -> continue: only that is on the page
+  ok   missions -> continue: back leads home
+  ok   missions -> blitz: only that is on the page
+  ok   missions -> blitz: back leads home
+  ok   missions -> duel: only that is on the page
+  ok   missions -> duel: back leads home
+  ok   missions -> isle: only that is on the page
+  ok   missions -> isle: back leads home
+  ok   missions -> kart: only that is on the page
+  ok   missions -> kart: back leads home
+  ok   missions -> little: only that is on the page
+  ok   missions -> tower: only that is on the page
+  ok   missions -> tower: back leads home
+  ok   missions -> level link: only that is on the page
+  ok   missions -> level link: back leads home
+  ok   missions -> day link: only that is on the page
+  ok   missions -> day link: back leads home
+  ok   missions -> picture link: only that is on the page
+  ok   missions -> picture link: back leads home
+  ok   no console error
+
+254 passed, 0 failed
+exit 0  e2e_corner.py home egg duel guest fans fanboard board blitz daily trophies missions  09:22:15
