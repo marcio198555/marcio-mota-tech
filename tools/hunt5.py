@@ -85,13 +85,11 @@ def one(br, base, seed):
         print(f'!! seed {seed} {lang} {size} app={app} save={seed % len(SAVES)}: {what}\n     after {log[-9:]}', flush=True)
 
     def unlock():
-        """The lock of the littlest ones: a grown-up holds it."""
-        p.evaluate("() => { const e = document.querySelector('.ip-lock'); e && e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5 })); }")
-        for _ in range(40):
-            p.wait_for_timeout(250)
-            if not p.evaluate("() => !!document.querySelector('.ip-lock')"):
-                return
-        p.evaluate("() => { const e = document.querySelector('.ip-lock'); e && e.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 5 })); }")
+        """The lock of the littlest ones: a grown-up answers the sum."""
+        p.evaluate("""() => { const e = document.querySelector('.ip-lock'); e && e.click(); const h = document.querySelector('#grown-t'); if (!h) return;
+          const [a, b] = h.dataset.sum.split(' ');
+          for (const k of [...String(a * b), 'ok']) document.querySelector(`.grown [data-k="${k}"]`)?.click(); }""")
+        p.wait_for_timeout(1500)
 
     try:
         if save:
