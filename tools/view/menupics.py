@@ -38,9 +38,9 @@ def page(b, w, h, dsf, url, save=None):
 def snap(p, ms=350): p.wait_for_timeout(ms); return Image.open(io.BytesIO(p.screenshot(timeout=240000))).convert('RGB')
 
 # the wedge: the fox in front, the others left and right behind him; the camera low before them, looking back at them
-WEDGE = """([s0, C]) => { const R = window.__race, D = window.__course, o = D.o, road = D.land.road, W = [[0, 0], [-2.0, -2.1], [-2.3, 2.1], [-4.3, -.4], [-5.0, -3.4], [-5.2, 3.3], [-7.0, 1.5], [-7.6, -2.0]];
-  R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], v: 11, psi: (i % 2 ? 1 : -1) * .05 * (i > 0), air: false, h: 0, vh: 0 })); R.cast.look('race'); R.ff(.12);
-  R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], h: 0 })); const e = [0, 0, 0], l = [0, 0, 0], [ahead, side, high, back, aim, focal] = C; road.place(s0 + ahead, side, high, e); road.place(s0 - back, 0, aim, l); o.eye = e; o.look = l; o.focal = focal;
+WEDGE = """([s0, C]) => { const R = window.__race, D = window.__course, o = D.o, road = D.land.road, F = R.cast.fx, W = [[0, 0], [-2.0, -2.1], [-2.3, 2.1], [-4.3, -.4], [-5.0, -3.4], [-5.2, 3.3], [-7.0, 1.5], [-7.6, -2.0]];
+  R.race.karts.forEach((k, i) => Object.assign(k, { s: road.wrap(s0 + W[i][0]), u: W[i][1], v: 11, psi: (i % 2 ? 1 : -1) * .05 * (i > 0), air: false, h: 0, vh: 0 })); R.cast.look('race'); R.ff(.1); F.clear(); R.ff(.13);       // they drive on from their places, so what flies about stays behind them
+  const me = R.race.karts[0], e = [0, 0, 0], l = [0, 0, 0], [ahead, side, high, back, aim, focal] = C; road.place(me.s + ahead, me.u + side, high, e); road.place(me.s - back, me.u, aim, l); o.eye = e; o.look = l; o.focal = focal;
   const own = () => { Object.assign(R.cast.cam, { eye: e, look: l, focal }); D.land.aim(R.cast.cam, innerWidth / innerHeight); }; R.cast.mode = 'end'; own(); D.land.sees = () => true; R.ff(1 / 60); own();   // the scene is seen from here, not from behind the first of them
   for (const b of R.cast.bodies) { const L = b.toy && b.toy.life; if (!L) continue; for (let i = 0; i < 90; i++) L.step(1 / 60); Object.assign(L, { blinkT: -1, nextBlink: 99, giggleT: -1 }); L.look && L.look(0, .1, .2); L.step(1 / 60); }
   for (const b of R.cast.bodies) { Object.assign(b.car, { on: true, gone: 0, level: 0 }); b.toy && Object.assign(b.toy, { hidden: false, gone: 0, level: 0 }); }       // (without this only those are drawn whom the camera of the race had seen)
@@ -50,7 +50,7 @@ def race(b):
     for course, spots in ((K.get('course', 'beach'), (8, 60)),):
         p = page(b, 720, 320, 1.5, f'?ads=off&course={course}&race=1&me=0&toys=fox,panda,lion,rabbit,frog,penguin,teddy,koala&cars=formula,kart,gt,retro,buggy,duck,monster,shark'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=900000); print('land there', flush=True); p.evaluate("() => window.__race.ff(4.2)")
         for s in spots:
-            for cam in ((5.4, -1.1, .95, 3.0, 1.15, 1.0), (4.6, 1.5, .75, 3.4, 1.25, .92)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [s, list(cam), WEDGE]); I.append(snap(p, 500))
+            for cam in ((3.9, -1.0, .85, 3.0, 1.0, 1.0), (3.4, 1.15, .72, 3.2, 1.05, .92)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [s, list(cam), WEDGE]); I.append(snap(p, 500))
         print(course, p.errs[:2], flush=True)
     sheet('race', I)
 def load(b):
@@ -58,7 +58,7 @@ def load(b):
     for course in K.get('course', 'beach').split(','):
         I = []; t = time.time(); p = page(b, 360, 640, 2, f'?ads=off&course={course}&race=1&me=0&toys=fox,panda,lion,rabbit,frog,penguin,teddy,koala&cars=kart,formula,gt,retro,buggy,duck,monster,shark'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=900000); print(course, 'there', round(time.time() - t), 's', flush=True)
         p.evaluate("() => window.__race.ff(4.2)")
-        for cam in ((6.2, -.5, 1.25, 6.0, 1.5, .98), (5.4, .7, 1.05, 5.0, 1.55, .92), (7.4, -.9, 1.7, 7.0, 1.5, 1.1)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [float(K.get('at', 4)), list(cam), WEDGE]); I.append(snap(p, 500))
+        for cam in ((4.8, -.5, 1.25, 6.0, 1.4, .98), (4.3, .75, 1.05, 5.0, 1.45, .92), (5.6, -.9, 1.7, 7.0, 1.35, 1.1)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [float(K.get('at', 4)), list(cam), WEDGE]); I.append(snap(p, 500))
         sheet('load-' + course, I); I = []; p.set_viewport_size({'width': 480, 'height': 300}); p.wait_for_timeout(700)
         V = p.evaluate("() => { for (const b of window.__race.cast.bodies) { b.car.on = false; b.toy && (b.toy.hidden = true); } window.__race.cast.mode = 'fly'; return (window.__course.land.info.tour || []).map((v) => [[v[0], v[1], v[2]], [v[3], v[4], v[5]]]); }")
         for eye, look in V[:5]: p.evaluate("([e, l]) => { const o = window.__course.o; o.eye = e; o.look = l; o.focal = 1.05; window.__race.ff(0); }", [eye, look]); I.append(snap(p, 500))

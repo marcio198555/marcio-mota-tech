@@ -2587,7 +2587,7 @@ html[data-calm='1'] .stars i.on {
 }
 .df-card.df-1 {
   --c: 70, 166, 255;
-  --d: #1b62bd;
+  --d: #1656aa;
 }
 .df-card.df-2 {
   --c: 255, 148, 54;
@@ -4130,6 +4130,14 @@ html[data-theme='light']:not([data-style='pure']) .strip .st-res small {
 }
 .kn-seats li.free small {
   color: var(--v-text);
+}
+/* the card of the races is low where the screen is low: its shade begins at the top edge */
+.h5.fit1 .h5-race::after,
+.h5.fit2 .h5-race::after {
+  background: linear-gradient(180deg, rgba(8, 14, 48, 0.12), rgba(8, 14, 48, 0.6) 46%, rgba(8, 14, 48, 0.84));
+}
+.h5-race b {
+  text-shadow: 0 1px 3px rgba(4, 8, 40, 0.9), 0 2px 9px rgba(4, 8, 40, 0.7);
 }
 /* rows and numbers */
 .h5-way small,
