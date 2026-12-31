@@ -1118,6 +1118,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (!show) return;
     const stage = show.stage;
     stage.filmed = filmLevel() > 0;
+    show.quiet = view === 'load' || view === 'net';
     if (view === 'garage' || view === 'net' || view === 'load' || view === 'pick') {
       this.cam.w = show.width;
       this.cam.h = show.height;

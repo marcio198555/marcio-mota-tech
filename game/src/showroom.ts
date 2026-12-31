@@ -185,11 +185,11 @@ void main() {
     vec2 q = vP.xz / 1.72 + 0.5, t = abs(fract(q) - 0.5), w = fwidth(q);
     float joint = max(smoothstep(0.5 - 0.0045 - w.x, 0.5 - 0.001, t.x), smoothstep(0.5 - 0.0045 - w.y, 0.5 - 0.001, t.y)), slab = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453);
     float cloud = 0.55 * g.w + 0.30 * g2.w + 0.15 * g3.w, oil = smoothstep(0.60, 0.72, texture(uGrain, vP.zx * 0.117 + 0.61).w) * smoothstep(5.2, 3.0, abs(vP.z + 3.2));
-    alb = mix(vec3(0.105, 0.115, 0.135), vec3(0.235, 0.245, 0.265), cloud) * (0.90 + 0.18 * slab);
+    alb = mix(vec3(0.150, 0.158, 0.172), vec3(0.200, 0.207, 0.220), cloud) * (0.95 + 0.09 * slab);
     // cracks as thin as hairs, stains of oil
     float crack = smoothstep(0.012, 0.0, abs(texture(uGrain, vP.xz * 0.31 + 0.17).y - 0.5)) * smoothstep(0.45, 0.62, g.x);
-    alb *= 1.0 - 0.45 * crack - 0.55 * oil;
-    rough = 0.42 + 0.40 * (cloud - 0.5) - 0.25 * oil;
+    alb *= 1.0 - 0.25 * crack - 0.35 * oil;
+    rough = 0.30 + 0.12 * (cloud - 0.5) - 0.15 * oil;
     // painted long ago: a ring of warning stripes, lanes, arrows that lead out of the gate
     float wear = smoothstep(0.30, 0.52, 0.5 * g2.w + 0.3 * g3.w + 0.2 * g.x + 0.06), wr = fwidth(r), an = atan(vP.x, vP.z);
     float ring = smoothstep(wr, -wr, abs(r - 2.42) - 0.115), st = abs(fract(an * 7.0028 + r * 0.9) - 0.5) * 2.0, sw = fwidth(an * 7.0028 + r * 0.9) * 2.0;
@@ -200,17 +200,16 @@ void main() {
     lane = max(lane, smoothstep(wx, -wx, arrow(ap)));
     alb = mix(alb, vec3(0.74, 0.72, 0.66), lane * wear * 0.85 * step(2.6, r));
     alb *= 1.0 - 0.55 * joint;
-    N = normalize(N + vec3(g2.x - 0.5, 0.0, g2.z - 0.5) * 0.010 + vec3(g3.x - 0.5, 0.0, g3.z - 0.5) * 0.005);
+    N = normalize(N + vec3(g2.x - 0.5, 0.0, g2.z - 0.5) * 0.004);
   } else {
     // dark glass, a scale round its edge, circles as fine as on a record
     float an = atan(vP.x, vP.z) - uKind.y, k = an * 57.29578, wr = fwidth(r);
-    alb = vec3(0.036, 0.040, 0.050) * (0.85 + 0.3 * g2.w);
+    alb = vec3(0.034, 0.038, 0.048);
     float circle = smoothstep(wr * 1.2, 0.0, abs(r - 1.30) - 0.004) + smoothstep(wr * 1.2, 0.0, abs(r - 0.62) - 0.003) + smoothstep(wr * 1.2, 0.0, abs(r - 1.90) - 0.006);
     float five = step(abs(fract(k / 15.0 + 0.5) - 0.5) * 15.0, 1.2), tick = smoothstep(wr * 1.5, 0.0, abs(fract(k / 3.0 + 0.5) - 0.5) * 3.0 * 0.0174533 * r - 0.0045) * smoothstep(wr, -wr, abs(r - 1.945) - mix(0.022, 0.040, five));
     lamp = 0.45 * tick * (0.5 + 0.8 * five) + 0.10 * circle;
-    rough = 0.16 + 0.10 * g2.x;
+    rough = 0.14;
     F0 = 0.10;
-    N = normalize(N + vec3(g3.x - 0.5, 0.0, g3.z - 0.5) * 0.0015);
   }
   float nv = max(dot(N, V), 0.0), f = pow(1.0 - nv, 5.0), F = F0 + (0.86 - 0.35 * rough) * f;
   vec3 E = light(vP.xz), R = reflect(-V, N);

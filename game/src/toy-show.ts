@@ -6,6 +6,7 @@
 // and the game shows its pictures as before.
 
 import { settling } from './back'; // 3.0.1
+import { Pace, chip, fullChip, less, meetChip, slower } from './chip'; // 5.0
 import { goLite, lite } from './lite';
 import { calm } from './motion';
 import { canUnpack, loadToy, toyInfo } from './toy-data';
@@ -18,17 +19,10 @@ const GUARD = 'fletch.toy';
 const NO_CHIP = /swiftshader|llvmpipe|softpipe|software|emulator|basic render/i;
 /** Distance of the camera: near enough for real depth. */
 const FAR = 7.4;
-/** Pixels of the screen for one of the page: all of them on a strong phone; a slow one finds its own number (measure). */
-let sharpest = 3;
-/** 5.0: the same for the lens and the shadows of the lands (lens.ts: 2 everything, 1 no blur, 0 none). */
-let film = 2;
-/** This phone cannot follow: rather no blur than a coarse picture. False: there is nothing left to leave out here. */
-export function filmDown(sharp: number): boolean {
-  if (!((film === 2 && sharp < 2.5) || (film === 1 && sharp < 1.9))) return false;
-  film--;
-  return true;
-}
-export const filmLevel = (): number => (lite() ? 0 : modest() && !keep ? Math.min(1, film) : film);
+/** 5.0: the lens and the shadows of the lands on this phone (lens.ts: 2 everything, 1 no blur, 0 none). */
+export const filmLevel = (): number => (lite() ? 0 : modest() && !keep ? Math.min(1, chip().film) : chip().film);
+/** 5.0: pixels of the screen for one of the page. */
+export const sharpNow = (): number => Math.min(window.devicePixelRatio || 1, lite() ? 1 : modest() ? Math.min(2, chip().sharp) : chip().sharp);
 /** 5.0: how large the picture of a figure may be on this phone (its longest side); `many`: several figures at once. */
 export const skinFor = (many = false): number => (lite() ? 512 : modest() ? (many ? 512 : 1024) : many ? 1024 : 4096);
 const modest = (): boolean => (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
@@ -50,8 +44,9 @@ export function noToys(): void {
   refused = true;
 }
 
-export function allowAnyChip(): void {
+export function allowAnyChip(full = true): void {
   keep = true;
+  if (full) fullChip(); // 5.0: whatever it costs
 }
 
 /**
@@ -86,6 +81,7 @@ export function toyStage(): ToyStage | null {
     const stage = new ToyStage(canvas, keep);
     const info = stage.gl.getExtension('WEBGL_debug_renderer_info');
     if (!keep && info && NO_CHIP.test(String(stage.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) throw new Error('no chip');
+    meetChip(info ? String(stage.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''); // 5.0
     shared = stage;
   } catch {
     refused = true;
@@ -180,6 +176,12 @@ export class ToyShow {
   clock = 0;
   /** 5.0: a race never becomes the light version of the game: told that the phone is slow, it leaves things out itself. */
   onSlow: (() => boolean) | null = null;
+  /** 5.0: something is being loaded: a late picture says nothing about the phone. */
+  quiet = false;
+  private readonly pace = new Pace();
+  private readonly born = performance.now();
+  /** Races and island on the weakest phones: fewer pixels than the page has. */
+  private coarse = 1;
   shot: Shot = { at: [0, 0, 0], far: FAR, pitch: 0.1, x: 0, y: 0, px: 100 };
   /** Called before every picture, `dt` seconds after the last one. */
   onFrame: (dt: number) => void = () => {};
@@ -201,7 +203,6 @@ export class ToyShow {
   private w = 1;
   private h = 1;
   private sharp = 1;
-  private slow = 0;
   private seen = 0;
   private gone = false;
   private finger: { id: number; x: number; y: number; t0: number; moved: boolean; toy: ShownToy | null; at: number } | null = null;
@@ -220,7 +221,7 @@ export class ToyShow {
     onStage = this;
     const c = stage.canvas;
     host.append(c);
-    this.sharp = Math.min(window.devicePixelRatio || 1, lite() ? 1 : modest() ? Math.min(2, sharpest) : sharpest);
+    this.sharp = sharpNow();
     const on = (el: EventTarget, name: string, f: (e: never) => void) => {
       el.addEventListener(name, f as EventListener);
       this.undo.push(() => el.removeEventListener(name, f as EventListener));
@@ -375,28 +376,23 @@ export class ToyShow {
     }
   }
 
-  /** A phone that cannot follow gets fewer pixels. */
+  /** A phone that cannot follow gets a simpler picture, in the order in which it is seen least (chip.ts). */
   private measure(dt: number): void {
-    if (this.seen < 8 || settling()) return; // 3.0.1
-    this.slow += dt > 25 ? 1 : -0.6;
-    if (this.slow < 0) this.slow = 0;
-    if (this.slow < 14) return;
-    this.slow = 0;
-    if (this.stage.filmed && filmDown(this.sharp)) return;
-    if (this.onSlow) {
-      if (this.sharp <= 1.6 && this.onSlow()) return;
-      if (this.sharp > 0.76) {
-        this.sharp = Math.max(0.75, this.sharp * 0.8);
-        if (this.sharp >= 1) sharpest = this.sharp;
-        this.resize();
+    if (this.quiet || settling() || this.seen < 3 || (this.seen < 8 && performance.now() - this.born < 1500)) return this.pace.wait(1); // 3.0.1
+    const steps = this.pace.add(dt);
+    if (!steps) return;
+    for (let n = steps; n > 0; n--) {
+      // the scene leaves something out itself: fewer flowers, fewer leaves, before everything gets coarse
+      if (chip().sharp <= 1.65 && (this.onSlow?.() || (!this.onSlow && this.stage.land3?.thinner?.()))) continue;
+      if (less(chip())) slower(1);
+      else if (this.onSlow && this.coarse > 0.76) this.coarse = Math.max(0.75, this.coarse * 0.86);
+      else {
+        if (!this.onSlow && !lite()) goLite();
+        break;
       }
-      return;
     }
-    if (this.sharp <= 1.6 && this.stage.land3?.thinner?.()) return; // 5.0: fewer leaves before everything gets coarse
-    if (this.sharp > 1) {
-      this.sharp = sharpest = Math.max(1, this.sharp * 0.78);
-      this.resize();
-    } else if (!lite()) goLite();
+    this.sharp = sharpNow() * this.coarse;
+    this.resize();
   }
 
   // ---- the finger ---------------------------------------------------------------------

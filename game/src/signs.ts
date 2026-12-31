@@ -5,7 +5,7 @@ export type Sign =
   | 'again' | 'album' | 'arrow' | 'blitz' | 'board' | 'bomb' | 'chest' | 'clap' | 'clock' | 'cup' | 'daily' | 'day' | 'dial'
   | 'dice' | 'duel' | 'egg' | 'flag' | 'flame' | 'gift' | 'gold' | 'hanger' | 'heart' | 'hint' | 'images' | 'island' | 'key' | 'laugh' | 'little'
   | 'lock' | 'medal' | 'missions' | 'open' | 'music' | 'mystery' | 'one' | 'online' | 'party' | 'perfect' | 'repair' | 'send' | 'shield' | 'snow'
-  | 'sound' | 'star' | 'stats' | 'tower' | 'trophy' | 'two' | 'unlock' | 'wave' | 'worlds' | 'wow';
+  | 'sound' | 'star' | 'stats' | 'thread' | 'tower' | 'trophy' | 'two' | 'unlock' | 'wave' | 'wind' | 'worlds' | 'wow';
 
 let sober = false;
 /** The signs of the plain style from now on (main.ts, with the settings). */

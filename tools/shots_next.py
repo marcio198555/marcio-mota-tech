@@ -7,7 +7,7 @@ import os
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html') + '?debug&ads=off'
+URL = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html') + '?debug&nolite&ads=off'
 OUT = os.path.join(ROOT, 'shots', 'next')
 os.makedirs(OUT, exist_ok=True)
 

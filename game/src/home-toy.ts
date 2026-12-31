@@ -111,7 +111,8 @@ export class HomeToy {
     window.setTimeout(() => {
       if (mine !== this.turn) return;
       this.hide();
-      toy.life.hop(0.2);
+      // (it hops when its picture is gone: while one fades out before the other nothing may move)
+      window.setTimeout(() => mine === this.turn && toy.life.hop(0.2), 320);
     }, 190);
   }
 

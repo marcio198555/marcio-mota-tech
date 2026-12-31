@@ -1,6 +1,6 @@
 """Kart races over the net on the stand-in server: several browsers, late, uneven and lost messages, somebody who leaves,
 a phone put aside, a full server. After `npm run build`:
-  python3 tools/e2e_online_race.py [pictures-folder] [scene ...]     scenes: two friends four full doors
+  python3 tools/e2e_online_race.py [pictures-folder] [scene ...]     scenes: two friends four full doors slow2 slow4 slow8 (LAG=300)
 The race is driven by the game itself (kart.ff), pictures are only drawn when one is taken. Bytes are those the stand-in
 server counts (bodies and headers, per browser)."""
 import functools, http.server, json, os, subprocess, sys, threading, time, urllib.request
@@ -11,7 +11,8 @@ DIST = os.environ.get('DIST5') or os.path.join(ROOT, 'game', 'dist')
 OUT = os.environ.get('OUT') or '/tmp/online-race'
 SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'age': {'g': 3, 'at': 4e12}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'},
         'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
-TOYS = ['fox', 'penguin', 'panda', 'robot']
+TOYS = ['fox', 'penguin', 'panda', 'robot', 'catface', 'frog', 'koala', 'owl']
+LAG = int(os.environ.get('LAG') or 300)
 bad = []
 LIVE = []
 
@@ -72,7 +73,7 @@ class Net:
         return s.p[i].evaluate("() => { const o = __g.kart.online, r = o.room, k = __g.kart; return { screen: o.screen, view: k.view, seat: r ? r.seat : -1, host: r ? r.host : -1, seats: r ? r.seats : [], t: k.race ? k.race.t : null, self: o.link ? o.link.self : -1 }; }")
 
     def drive(s, i):
-        s.p[i].evaluate("() => { clearInterval(window.__d); window.__d = setInterval(() => __g.kart.ff(1 / 60, true), 60); }")
+        s.p[i].evaluate("() => { clearInterval(window.__d); window.__d = setInterval(() => { window.__n = (window.__n || 0) + 1; __g.kart.ff(1 / 60, true); }, 60); }")
 
     def stand(s, i):
         s.p[i].evaluate("() => clearInterval(window.__d)")
@@ -328,7 +329,7 @@ def doors():
     p.evaluate("c => __g.openLink(`kart=${c}`)", code)
     p.wait_for_selector('.age-veil .age-box', timeout=90000)
     p.wait_for_timeout(900)
-    on_top = p.evaluate("() => { const b = document.querySelector('.age-veil [data-k=\'2\']'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; }")
+    on_top = p.evaluate("() => { const b = [...document.querySelectorAll('.age-veil button')].find((x) => x.textContent === '2'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; }")
     check(on_top, 'the link asks the year of birth first, and the keys can be touched')
     n.shot(1, 'door-age')
     for k in ('2', '0', '0', '0', 'ok'):
@@ -378,6 +379,78 @@ def doors():
     n.end()
 
 
+def freeze(n, phones, tag):
+    """What each phone shows at one and the same moment: all draw at the same time of day, then stand still to be looked at."""
+    at = max(n.p[i].evaluate('() => Date.now()') for i in phones) + 2500
+    for i in phones:
+        n.p[i].evaluate("t => { window.__frozen = false; setTimeout(() => { clearInterval(window.__d); if (window.__step) window.__step(0.016); const k = __g.kart; window.__run = k.run; k.run = () => {}; if (window.__step) for (let n = 0; n < 2; n++) window.__step(0.016); window.__frozen = Date.now(); }, t - Date.now()); }", at)
+    for i in phones:
+        n.p[i].wait_for_function('() => window.__frozen', timeout=120000)
+    agree(n, phones, tag, 25)
+    print(f'     frozen {max(n.p[i].evaluate("() => window.__frozen") for i in phones) - at} ms after the moment at most', flush=True)
+    os.makedirs(OUT, exist_ok=True)
+    for i in phones:
+        n.p[i].screenshot(path=f'{OUT}/{tag}-phone{i + 1}.png')
+    for i in phones:
+        n.p[i].evaluate('() => { __g.kart.run = window.__run; }')
+        n.drive(i)
+
+
+def slow(count):
+    """A code, so many friends, a slow line that loses messages; one phone goes away and comes back."""
+    n = Net(count, lag=LAG, jitter=100, loss=5)
+    for i in range(count):
+        n.garage(i)
+        n.press(i, 'open')
+        n.press(i, 'yes')
+    n.press(0, 'make')
+    n.wait(0, 'wait', 60)
+    code = n.p[0].evaluate("() => __g.kart.online.code")
+    for i in range(1, count):
+        n.p[i].evaluate("c => __g.openLink(`kart=${c}`)", code)
+    for i in range(1, count):
+        n.wait(i, 'wait', 90)
+    t = time.time()
+    while len(n.online(0)['seats']) < count and time.time() - t < 60:
+        n.p[0].wait_for_timeout(500)
+    check(len(n.online(0)['seats']) == count, f'{count} friends in one room: {n.online(0)["seats"]}')
+    n.p[count - 1].wait_for_timeout(1500)
+    n.shot(count - 1, f'{count}-wait')
+    n.press(0, 'start')
+    for i in range(count):
+        n.wait(i, 'race', 180)
+    for i in range(count):
+        n.drive(i)
+    everyone = list(range(count))
+    n.p[0].wait_for_timeout(10000)
+    freeze(n, everyone, f'{count}-early')
+    print('     pictures drawn per phone so far', [n.p[i].evaluate('() => window.__n') for i in everyone], flush=True)
+    away = count - 1
+    seat = n.online(away)['seat']
+    n.p[away].evaluate("() => __g.kart.hide()")
+    n.stand(away)
+    before = n.where(0)['way'][seat]
+    n.p[0].wait_for_timeout(12000)
+    during = n.where(0)['way'][seat]
+    check(during - before > 40, f'while phone {away + 1} is away its kart drives on: {during - before:.0f} m in 12 s')
+    freeze(n, everyone[:-1], f'{count}-away')
+    n.p[away].evaluate("() => __g.kart.online.away(false)")
+    n.drive(away)
+    n.p[0].wait_for_timeout(8000)
+    freeze(n, everyone, f'{count}-back')
+    for i in everyone:
+        n.wait(i, 'end', 300)
+    n.p[0].wait_for_timeout(5000)
+    n.shot(0, f'{count}-end')
+    seats = [n.online(i)['seat'] for i in everyone]
+    done = [[n.where(i)['done'][s] for s in seats] for i in everyone]
+    same = all(a is not None and b is not None and abs(a - b) < 0.05 for d in done[1:] for a, b in zip(done[0], d))
+    check(same, f'the same times of the {count} people on every phone: {done}')
+    b = n.bytes()
+    print(f'     bytes of the race ({count} phones)', b, 'together', sum(x['bytes'] for x in b.values()), flush=True)
+    n.end()
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
     if args and '/' in args[0]:
@@ -385,7 +458,7 @@ if __name__ == '__main__':
     for name in args or ['two', 'friends', 'four', 'full', 'doors']:
         print('--', name, flush=True)
         try:
-            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors}[name]()
+            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors, 'slow2': lambda: slow(2), 'slow4': lambda: slow(4), 'slow8': lambda: slow(8)}[name]()
         except Exception as e:
             check(False, f'{name}: {type(e).__name__}: {str(e)[:700]}')
         finally:

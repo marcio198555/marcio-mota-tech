@@ -398,7 +398,7 @@ export class KartOnline {
     const { room } = this;
     if (!el || !room) return;
     const left = Math.max(0, Math.ceil(WAIT_S - (this.way.time - room.born) / 1000));
-    el.textContent = t('kn.soon', { n: left });
+    el.textContent = Number.isFinite(left) ? t('kn.soon', { n: left }) : ''; // (the hour of the room is not known in the first moment)
   }
 
   private seatsShown = '';

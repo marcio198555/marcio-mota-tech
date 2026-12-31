@@ -188,7 +188,7 @@ export async function loadCourse(id: string): Promise<Course> {
   const head = new DataView(raw).getUint32(0, true);
   const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
   const cloudy = info.clouds ? info.clouds.many !== 0 : !info.night && !info.space;
-  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`, lite()) : undefined, cloudy ? picture(`${RACE}clouds.webp`, lite()).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`, lite()).catch(() => undefined) : undefined]);
+  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`, lite()) : undefined, cloudy ? picture(`${RACE}cloud-sheet.webp`, lite()).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`, lite()).catch(() => undefined) : undefined]);
   const base = 4 + head;
   const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
   return {

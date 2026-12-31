@@ -24,7 +24,7 @@ class S(http.server.SimpleHTTPRequestHandler):
 
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=DIST)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&ads=off'
+BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&nolite&ads=off'
 SEEN = {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True, 'pic': True, 'isle': True, 'duel': True}
 SAVE = {'v': 1, 'level': 137, 'wins': 136, 'born': 40, 'hints': 3, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '6': 1, '8': 3, '9': 3, '12': 2}, 'stars': {str(i): 3 if i % 3 else 2 for i in range(1, 137)}, 'chests': {str(i): True for i in range(1, 6)},
         'settings': {'clock': False}, 'seen': SEEN,
@@ -37,7 +37,7 @@ class G:
     def __init__(s, part, save=None, fresh=False, **settings):
         s.part = part; s.names = []; s.errs = []; s.bad = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
         s.c = s.br.new_context(viewport={'width': W, 'height': H}, device_scale_factor=DSF, has_touch=True, is_mobile=True, locale=LANG, timezone_id='Europe/Zurich'); s.p = p = s.c.new_page()
-        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
+        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('response', lambda r: s.errs.append(f'{r.status} ' + r.url.split('/', 3)[-1][:120]) if r.status >= 400 else None); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
         if not fresh:
             sv = json.loads(json.dumps(SAVE)); sv.update(save or {}); sv['settings'] = {**SAVE['settings'], 'style': STYLE, 'view': VIEW, 'theme': THEME, **settings}
             p.add_init_script("if (!sessionStorage.once) { sessionStorage.once = 1; localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(sv)) + '; }')
@@ -83,7 +83,7 @@ def home():
 
 def menus():
     g = G('menus'); g.shot('worlds', "__g.openLevels()", 1300); g.shot('world', "__g.ui.renderLevels(__g.store.data, 7)", 900); g.shot('daily', "__g.openDaily()", 1200)
-    g.shot('stats', "__g.store.data.stats.playMs = 4e7; __g.store.data.stats.arrows = 12345; __g.openStats()", 900); g.shot('missions', CLOSE + "__g.openMissions()", 900)
+    g.shot('stats', "(() => { const s = __g.store.data.stats, w = Math.floor((Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) + 3) / 7); Object.assign(s, { playMs: 4e7, arrows: 12345, weeks: [[w, 812, 31, 24, 54e5, 14], [w - 1, 640, 40, 19, 42e5, 11]], steps: [[12, 300, 4, 9], [80, 2400, 60, 14], [22, 900, 51, 12], [3, 140, 20, 8]] }); __g.openStats(); })()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 300"); g.shot('stats-b', ms=300); g.shot('missions', CLOSE + "__g.openMissions()", 900)
     g.shot('trophies', CLOSE + "__g.openTrophies()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 1100"); g.shot('trophies-b', ms=300)
     g.shot('settings', "__g.openSettings()", 900)
     for k, y in (('b', 640), ('c', 1300), ('d', 9999)): g.ev(f"document.querySelector('#scr-settings .scroll').scrollTop = {y}"); g.shot('settings-' + k, ms=300)
@@ -112,9 +112,12 @@ def play():
 
 def modes():
     g = G('modes'); g.shot('fans', "__g.openScreen('fans')", 1000)
-    for n in ('free', 'gold', 'clean', 'tower'): g.shot(n, f"__g.openScreen('{n}')", 1000)
+    for n in ('free', 'gold', 'clean', 'tower', 'wind', 'thread', 'shop'): g.shot(n, f"__g.openScreen('{n}')", 1000)
+    g.shot('shop-b', "document.querySelector('.shop [data-act=arrow]')?.click(); document.querySelector('.shop [data-act=propose]')?.click(); document.querySelector('.shop [data-act=keep]')?.click()", 900); g.shot('shop-c', "(() => { const s = document.querySelector('#scr-fans .scroll'); if (s) s.scrollTop = 9999; })()", 500)
     g.shot('blitz-ready', "__g.showHome(); __g.openScreen('blitz')", 1300); g.shot('blitz', ms=4500)
     g.shot('blitz-end', "(() => { for (let i = 0; i < 9; i++) { const p = __g.play; if (p && p.board.remaining) __g.tap(p.board.bestHint()); } const r = __g.play && __g.play.rush; if (r) { r.left = 0.2; } })()", 5000)
+    try: g.ev("() => { const r = __g.play && __g.play.rush; if (r) r.left = 1; }"); g.until("document.querySelector('#modal:not(.hidden) .rush-res')", 30000); g.shot('blitz-res', ms=1100)
+    except Exception as e: print('blitz-res', str(e)[:80])
     g.shot('duel', CLOSE + "__g.showHome(); __g.openScreen('duel')", 1200); g.shot('who', "document.querySelector('.du-hub .du-mine')?.click()", 900); g.ev("(document.querySelector('.du-box [data-do=no], .du-box .x, .du-box [data-do=shut]') || document.querySelector('.du-box')?.parentElement)?.click()"); g.wait(400); g.shot('duel-cup', "document.querySelector('.du-hub [data-do=cup]')?.click()", 1200); g.shot('duel-two', "__g.duel.open(); document.querySelector('.du-hub [data-do=two]')?.click()", 1200)
     g.shot('duel-start', "__g.duel.against(0)", 3600); g.shot('age', "__g.duel.leaveArena && __g.duel.leaveArena(); __g.duel.close(); __g.openScreen('duel'); __g.duel.online && __g.duel.online()", 1800)
     g.shot('online', "document.querySelector('.age-x')?.click(); __g.store.data.age = { g: 3, at: Date.now() }; __g.duel.online && __g.duel.online()", 1800); g.end()
