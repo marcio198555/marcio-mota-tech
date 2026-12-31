@@ -2,6 +2,7 @@
 import { masterSpec, buildBoard, MASTER_WORLDS, PER_WORLD } from '../../game/src/long';
 import { validateLevel } from '../../game/src/board';
 import { measure, play, PLAYERS } from './measure';
+import { RULES } from '../../game/src/difficulty';
 import type { Step } from '../../game/src/difficulty';
 const every = Number(process.argv[2] ?? 7);
 for (const step of [0, 1, 2, 3] as Step[]) {
@@ -17,7 +18,7 @@ for (const step of [0, 1, 2, 3] as Step[]) {
     if (validateLevel(l).length) sum.bad++;
     const m = measure(l, k + 1);
     sum.n++; sum.arrows += m.arrows; sum.free += m.free; sum.depth += m.depth; sum.narrow += m.narrow; sum.far += m.far;
-    PLAYERS.forEach((p, i) => { const r = play(l, p, [5, 3, 2, 1][step], k + i); secs[i] += r.secs; fails[i] += r.fails; });
+    PLAYERS.forEach((p, i) => { const r = play(l, p, RULES[step].hearts, k + i); secs[i] += r.secs; fails[i] += r.fails; });
   }
   const a = (x: number) => x / sum.n;
   console.log(`step ${step}: arrows ${a(sum.arrows).toFixed(0)} free ${a(sum.free).toFixed(2)} depth ${a(sum.depth).toFixed(1)} narrow ${a(sum.narrow).toFixed(2)} far ${a(sum.far).toFixed(2)} build ${a(sum.ms).toFixed(0)}ms worst ${worst}ms bad ${sum.bad} | ` +

@@ -2,6 +2,7 @@
 import { isSolvable, levelStats, validateLevel } from '../src/board';
 import { RULES, setStep, stepOf } from '../src/difficulty';
 import type { Step } from '../src/difficulty';
+import { makeLevel } from '../src/levels';
 import * as L from '../src/long';
 import { mergeSave } from '../src/store';
 import { STRINGS_LONG } from '../src/strings-long';
@@ -59,6 +60,20 @@ for (const step of [0, 1, 2, 3] as Step[]) {
 const FIXED: number[] = [3920404374, 2861559005, 3666643495, 97337635];
 ok(FIXED.join() === prints.join(), `the boards changed: ${prints.join(', ')}`);
 console.log('prints', prints.join(', '));
+
+// the journey: what was played stays, what comes is new and harder
+{
+  const same = (a: Level, b: Level): boolean => JSON.stringify(a) === JSON.stringify(b);
+  for (const step of [0, 1, 2, 3] as Step[]) {
+    ok(same(L.journeyLevel(50, true, step, 51), makeLevel(50, true, step)), 'a level played stays');
+    ok(same(L.journeyLevel(200, true, step, 1), makeLevel(200, true, step)) === step < 2, `level 200 at step ${step}`);
+    const set: Level[] = [1, 2, 3, 10, 27, 100, 201, 400, 777].map((n) => L.journeyLevel(n, true, step, 1));
+    set.forEach((l) => check(l, `journey ${l.n} step ${step}`));
+    console.log(`journey step ${step}: ${set.map((l) => levelStats(l).arrows).join(' ')} arrows`);
+  }
+  ok(mergeSave({ level: 57 } as never).newFrom === 57 && mergeSave({}).newFrom === 1 && mergeSave({ level: 57, newFrom: 9 } as never).newFrom === 9, 'where the new boards begin');
+  ok(mergeSave({ level: 57, runs: [{ key: 'level 57 1 h3' }] } as never).newFrom === 58, 'a begun board stays');
+}
 
 // what is collected
 {
