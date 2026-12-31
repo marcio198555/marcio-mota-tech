@@ -152,6 +152,9 @@ export interface Save {
     ice?: boolean;
     ribbon?: boolean;
     vane?: boolean;
+    /** 3.4: the first touch on ice, and on a weathercock that looks at a wall, brought its card back (no heart lost). */
+    iceTap?: boolean;
+    vaneTap?: boolean;
     /** 2.0.1 DYNAMIC: the "two arrows here, tap again" tip was shown. */
     tap?: boolean;
     /** 2.1: the card that explains the hidden pictures was shown. */

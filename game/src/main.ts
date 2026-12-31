@@ -2330,6 +2330,20 @@ class Game {
     if (!kind) return;
     seen[kind] = true;
     this.store.save();
+    this.card(p, kind);
+  }
+
+  /** 3.4: the card of ice or of the weathercock once more, a moment after the first touch that went wrong on it. */
+  private again(p: Play, kind: 'ice' | 'vane', wait: number): void {
+    this.store.data.seen[kind === 'ice' ? 'iceTap' : 'vaneTap'] = true;
+    this.store.save();
+    window.setTimeout(() => {
+      // (not over a win, a lost board, a pause or another page)
+      if (this.play === p && !p.done && !p.over && !p.held && this.ui.current === 'game') this.card(p, kind);
+    }, wait);
+  }
+
+  private card(p: Play, kind: 'lock' | 'fog' | 'bomb' | 'ice' | 'ribbon' | 'vane'): void {
     const played = Date.now() - p.start; // 2.1: reading the card does not count, what was played before does
     const go = () => {
       p.start = Date.now() - played;
@@ -2555,6 +2569,8 @@ class Game {
       this.view.iceRing(a);
       this.view.why(id, p.board.crackers(id)); // 3.18: these crack it
       this.sfx.iceRing();
+      // 3.4: the first time, the card comes once more, after the ones that crack it have flashed
+      if (!this.store.data.seen.iceTap) this.again(p, 'ice', 1250);
       return;
     }
     const pr = p.board.probe(id);
@@ -2637,6 +2653,15 @@ class Game {
         this.banner(p.friend ? this.progress.friendBanner(p.friend, false) : null);
         this.specialCard(p);
       }
+      return;
+    }
+    // 3.4: the first touch on a weathercock that looks at a wall costs nothing: see where it can turn, read the card again
+    if (a.vane && !pr.free && !p.rush && !this.store.data.seen.vaneTap) {
+      this.view.bump(flying, pr.steps, pr.blocker);
+      this.view.why(id);
+      this.sfx.bump();
+      this.native.haptic('bump');
+      this.again(p, 'vane', 1250);
       return;
     }
     p.mistakes++;
