@@ -260,4 +260,9 @@
   font-size: 11px;
   letter-spacing: -0.2px;
   padding: 3px 0;
+  flex: 1 1 auto; /* a long word takes the room a short one leaves */
+}
+/* (a name of two words may take two lines, ui.ts fitWords) */
+.h5-nav .h5-place > span.two:last-child {
+  white-space: normal;
 }
