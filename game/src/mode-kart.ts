@@ -191,7 +191,8 @@ export class KartMode {
 
   // ---- open and close -------------------------------------------------------------------------------------------------------
 
-  async open(): Promise<boolean> {
+  /** `go`: the player pressed Grand Prix; who has never raced is in a race at once. */
+  async open(go = false): Promise<boolean> {
     this.shut();
     entered('kart');
     const turn = ++this.turn;
@@ -240,6 +241,14 @@ export class KartMode {
       this.garage(true);
       show.play();
       stageDrew();
+      // the very first time: no choosing, straight onto the road, on the easiest step (the garage comes after)
+      const S = this.save;
+      if (go && !S.races && !S.tour && !S.seen.includes('first') && !Object.keys(S.best).length) {
+        S.seen.push('first');
+        S.speed = 0;
+        this.d.store.save();
+        void this.begin({ course: 'beach', trial: false });
+      }
       return true;
     } catch (e) {
       trail('kart ' + String(e).slice(0, 80));
@@ -558,6 +567,10 @@ ${
     else if (what === 'goon') this.resume();
     else if (what === 'restart' || what === 'again') void this.begin(this.plan);
     else if (what === 'leave' || what === 'garage') this.toGarage();
+    else if (what === 'see') {
+      this.at = Math.max(0, GARAGE.indexOf(el.dataset.car as string));
+      this.toGarage();
+    }
     else if (what === 'auto' || what === 'help') {
       this.save[what] = !this.save[what];
       this.d.store.save();
@@ -1652,6 +1665,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       : `<ol class="kt-rows">${order.map((o, i) => `<li class="${o.k === me ? 'me' : ''}" style="animation-delay:${i * 55}ms"><i>${i + 1}</i><img src="assets/pics/t/${o.k.toy}.webp" alt=""><img class="car" src="assets/pics/k/car-${o.k.car}.webp" alt=""><span>${clock(o.time)}</span><b>+${Race.points(i + 1)}</b></li>`).join('')}</ol>`;
     ui.innerHTML = `<div class="kt-res"><h2 class="${!this.plan.trial && me.place <= 3 ? 'p' + me.place : ''}">${esc(title)}</h2>${rows}
 <div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div>
+${this.nextCar()}
 <div class="kt-go">${
       cup
         ? `<button type="button" class="cta" data-do="table">${ICON.play}<b>${esc(t('kart.next'))}</b></button>`
@@ -1666,6 +1680,16 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       S.tour = over ? null : cup;
       this.d.store.save();
     }
+  }
+
+  /** The cheapest car that is not open yet and how far it is: a reason for one more race. A tap shows it on the table. */
+  private nextCar(): string {
+    const S = this.save;
+    const key = GARAGE.filter((c) => !S.cars.includes(c)).sort((a, b) => PRICES[a] - PRICES[b])[0];
+    if (!key || this.plan.cup) return '';
+    const price = PRICES[key];
+    const ready = S.coins >= price;
+    return `<button type="button" class="kt-next${ready ? ' ready' : ''}" data-do="see" data-car="${key}"><img src="assets/pics/k/car-${key}.webp" alt=""><span><b>${esc(t('kart.car.' + key))}</b><em>${esc(ready ? t('kart.open', { n: price }) : t('kart.need', { n: price - S.coins }))}</em><i><u style="width:${Math.round(clamp(S.coins / price, 0.03, 1) * 100)}%"></u></i></span></button>`;
   }
 
   /** How much of the page the sheet at the bottom covers. */

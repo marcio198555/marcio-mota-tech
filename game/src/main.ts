@@ -3232,7 +3232,7 @@ class Game {
   /** 5.0: the races. */
   private openKart(): void {
     this.under();
-    void this.kart.open();
+    void this.kart.open(true);
   }
 
   /** 5.0: the game for the littlest ones: straight there. The app comes back to it until a grown-up opens the lock. */
