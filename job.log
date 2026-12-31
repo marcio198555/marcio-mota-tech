@@ -1,0 +1,13 @@
+38 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== glacier-d-day-eyes mage 512x512 seed 11 20:19:09
+2.93s/it
+vae_encode completed in 3.00 s
+encode_prompt completed in 33.06 s
+65.35s/it
+48.30s/it
+sample completed in 161.97 s
+2.03s/it
+vae_decode completed in 2.05 s
+execution completed in 201.52 s
+real	3m21.567s
