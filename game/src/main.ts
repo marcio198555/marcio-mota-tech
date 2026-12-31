@@ -1862,7 +1862,7 @@ class Game {
     const fr = this.friend;
     const friendly = !!fr && fr.kind === kind && fr.n === n;
     const hard = kind === 'level' && !friendly ? this.hard() : 1;
-    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? journeyLevel(n, special, toStep(hard), friendly ? 1 : this.store.data.newFrom) : dailyLevel(day, special, friendly ? 1 : stepOf(this.store.data, 'daily'));
+    const level = kind === 'picture' ? makePicture(n) : kind === 'level' ? journeyLevel(n, special, toStep(hard), friendly ? (fr.grown ? 1 : Infinity) : this.store.data.newFrom) : dailyLevel(day, special, friendly ? 1 : stepOf(this.store.data, 'daily'));
     const board = new Board(level);
     // 5.0: what the difficulty changes on the board itself; a friend's board is played as he played it
     const step: Step = friendly ? 1 : kind === 'level' ? toStep(hard) : stepOf(this.store.data, kind === 'daily' ? 'daily' : 'pictures');
