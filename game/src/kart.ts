@@ -562,9 +562,11 @@ export class Race {
       n++;
     }
     if (!n) return 1;
-    const easy = 1 - this.o.skill;
-    if (gap > 0) return 1 - Math.min(0.09 + 0.05 * easy, (gap - 4) * 0.0022 * (gap > 4 ? 1 : 0)) - 0.035 * easy;
-    return 1 + Math.min(0.07 - 0.03 * easy, Math.max(0, -gap - 10) * 0.0016) - 0.035 * easy;
+    // calm, quick, wild: how much slower they are, how much more when they are ahead, when they begin to hurry
+    const c = this.o.speed;
+    const base = [0.075, 0.038, 0.008][c] ?? 0.04;
+    if (gap > 0) return 1 - base - Math.min([0.16, 0.12, 0.085][c] ?? 0.1, Math.max(0, gap - 4) * 0.0028);
+    return 1 - base + Math.min([0.045, 0.055, 0.065][c] ?? 0.05, Math.max(0, -gap - ([15, 11, 8][c] ?? 10)) * 0.0016);
   }
 
   // ---- things ---------------------------------------------------------------------------------------------------------------

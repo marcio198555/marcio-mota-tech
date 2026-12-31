@@ -49,11 +49,15 @@ class Prop:
     def scene(s):
         g = 40.0; y = -1.002; q = f4([(-g, y, -g), (g, y, -g), (g, y, g), (-g, y, g)]); v = np.vstack([s.v, q]) if s.grounded else s.v; b = len(s.v); t = np.vstack([s.t, [(b, b + 2, b + 1), (b, b + 3, b + 2)]]) if s.grounded else s.t
         s.rays = Rays(v, t); s.isfloor = np.zeros((len(v), 1), 'f4'); s.isfloor[b:] = 1; return s.rays
+    def whole(s, to, keep): return to[s.t[keep]]
     def flower(s, v, t, att, c, i):
         """A thin stalk costs so little that a simplifier throws it away first, and the blossom floats: the stalk is made of a few points of the old one, the blossom gets the rest."""
         green = np.abs(srgb(c) - srgb(c[v[:, 1].argmin()][None])).max(1) < .16; low = green[t].all(1); rest = t[~low]; sides, rings = ((4, 5), (3, 4), (3, 2))[min(i, 2)]; S = np.unique(t[low]); y0, y1 = v[S, 1].min(), v[S, 1].max(); ring = []
-        for y in np.linspace(y0 + .01, y1 - .02, rings):
-            near = S[np.abs(v[S, 1] - y) < .05]; mid = np.median(v[near][:, [0, 2]], 0); near = near[np.linalg.norm(v[near][:, [0, 2]] - mid, axis=1) < .09]; mid = v[near][:, [0, 2]].mean(0); d = v[near][:, [0, 2]] - mid; ring.append([near[(d @ np.array([math.cos(2 * math.pi * k / sides), math.sin(2 * math.pi * k / sides)]) - np.abs(v[near, 1] - y) * .5).argmax()] for k in range(sides)])
+        mid = None
+        for y in np.linspace(y1 - .03, y0 + .01, rings):  # from the blossom down: leaves at the foot do not lead astray
+            near = S[np.abs(v[S, 1] - y) < .07]; near = near if len(near) >= sides else S[np.argsort(np.abs(v[S, 1] - y))[:24]]; mid = np.median(v[near][:, [0, 2]], 0) if mid is None else mid; r_ = np.linalg.norm(v[near][:, [0, 2]] - mid, axis=1); near = near[r_ < max(.10, np.sort(r_)[min(len(r_) - 1, sides + 2)] + 1e-6)]; mid = v[near][:, [0, 2]].mean(0); d = v[near][:, [0, 2]] - mid
+            ring.append([near[(d @ np.array([math.cos(2 * math.pi * k / sides), math.sin(2 * math.pi * k / sides)]) - np.abs(v[near, 1] - y) * .5).argmax()] for k in range(sides)])
+        ring = ring[::-1]
         st = [q for a, b in zip(ring, ring[1:]) for k in range(sides) for q in ((a[k], b[k], b[(k + 1) % sides]), (a[k], b[(k + 1) % sides], a[(k + 1) % sides]))]; parts = [rest]; budget = [s.tris[i] - len(st)]
         if i == 0:                                       # near by it keeps its leaves too
             q = np.unique(t[low]); mid = np.array([np.interp(v[:, 1], [v[r, 1].mean() for r in ring], [v[r][:, a].mean() for r in ring]) for a in (0, 2)]).T; off = np.linalg.norm(v[:, [0, 2]] - mid, axis=1) > .07; leaf = t[low][off[t[low]].any(1)]
@@ -66,6 +70,7 @@ class Prop:
         r = s.scene(); d = ball_dirs(96); q = r.gather(s.v, s.n, d, .01, s.isfloor); op = q[:, 0] + q[:, 2]; keep = ~(op[s.t] < .012).all(1); t = s.t[keep]; used = np.unique(t); to = np.zeros(len(s.v), 'i4'); to[used] = range(len(used)); t = to[t]; v, n, c, m, op = s.v[used], s.n[used], s.c[used], s.m[used], op[used]
         if s.tris[i] < len(t):
             att = np.hstack([n * .035, srgb(c) * .10, op[:, None] * .05, (m == 2)[:, None] * .2]); order, t, err = s.flower(v, t, att, c, i) if s.stalk else simplify(v, t, att, s.tris[i], prune=i > 0)
+            if len(t) < s.tris[i] * .4 and not s.stalk: order, t, err = simplify(v, s.whole(to, keep), att, s.tris[i])      # the pruning has taken all of it
             v, n, c, m = v[order], n[order], c[order], m[order]
         else: err = 0
         S = np.stack([r.sun(v, n, disc(sun_dir(360 * k / SUNS, s.height), .12, 8 if FAST else 20), .012, .22) for k in range(SUNS)], 1); th = np.clip(1 - r.thick(v, n, .004, 1) / max(s.thin, 1e-6), 0, 1) * .45 * (s.thin > 0)

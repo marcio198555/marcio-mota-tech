@@ -31,6 +31,7 @@ uniform vec3 uBall;       // to the sun or the moon in the picture
 uniform vec3 uHalo;       // their light in the air
 uniform vec4 uHigh;       // the thin clouds: time, strength; how wide the glow is; how much of the picture shows
 uniform vec3 uCloud;      // their colour
+uniform vec2 uStars;      // how bright the stars and the moon are, clock (0: day)
 out vec4 o;
 ${tone}
 void main() {
@@ -42,6 +43,12 @@ void main() {
   c = mix(c, uAir[4], smoothstep(${(HEIGHTS[3] * 0.8).toFixed(3)}, ${HEIGHTS[4].toFixed(2)}, y));
   c = mix(c, uAir[5], smoothstep(${(HEIGHTS[4] * 0.8).toFixed(3)}, 1.0, y));
   float s = max(dot(d, uBall), 0.0), near = smoothstep(0.0, 0.04, y); // the haze at the end of the sea has one colour all round
+  if (uStars.x > 0.0) { // stars that twinkle, and the disc of the moon
+    vec3 g = d * 74.0, id = floor(g), f = fract(g) - 0.5;
+    float h = fract(sin(dot(id, vec3(12.989, 78.233, 37.719))) * 43758.5453), b = fract(h * 97.0);
+    c += uStars.x * step(0.965, h) * smoothstep(0.050 + 0.05 * b, 0.0, dot(f, f)) * (0.35 + 0.65 * b) * (0.75 + 0.25 * sin(uStars.y * (1.5 + 3.0 * b) + h * 90.0)) * smoothstep(0.04, 0.35, y) * vec3(0.86, 0.90, 1.0);
+    c = mix(c, vec3(1.5, 1.46, 1.32) * (0.92 + 0.08 * texture(uGrain, d.xy * 7.0).w), smoothstep(0.99905, 0.99935, s) * uStars.x);
+  }
   if (y > 0.02) {
     vec2 q = d.xz / (y + 0.17);
     q = vec2(0.86 * q.x + 0.5 * q.y, 0.86 * q.y - 0.5 * q.x) + uHigh.x * vec2(0.0045, 0.0016);

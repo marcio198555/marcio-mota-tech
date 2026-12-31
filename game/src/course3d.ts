@@ -148,7 +148,29 @@ void main() {
   float gloss = 0.10;
   vec3 lamp = vec3(0.0);
   float kerb = vK.x > 1.5 ? 0.0 : u < 0.0 ? vK.y : vK.z, side = vK.w;
-  if (vK.x < 0.5) {
+  if (vK.x < -1.5) {
+    // the city at night: wet asphalt, lines of light at both sides, arrows that run
+    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047);
+    alb = mix(uPaint[0], uPaint[1], clamp(0.5 + (a.b - 0.5) * 0.5 * near + (b.g - 0.5) * 0.7, 0.0, 1.0));
+    float x = abs(u) - hw + 0.40, core = smoothstep(w, -w, abs(x) - 0.05), halo = exp(-abs(x) * 3.2) * step(e, 0.0);
+    vec3 neon = u < 0.0 ? vec3(0.05, 0.75, 1.0) : vec3(1.0, 0.12, 0.62);
+    lamp = neon * (core * 2.6 + halo * 0.20) + vec3(0.9) * core * 0.6;
+    float dash = smoothstep(w, -w, abs(u) - 0.045) * smoothstep(ws, -ws, abs(fract(s / 4.0) - 0.5) * 4.0 - 0.9);
+    highp float z = mod(s - uLap.y - 7.0, 46.0) - 23.0;
+    vec2 p = vec2(u, z) * 0.62;
+    float ar = min(max(abs(p.x) * 0.72 + p.y - 0.52, -p.y - 0.02), max(abs(p.x) - 0.15, max(p.y - 0.02, -p.y - 0.62)));
+    lamp += vec3(1.0, 0.72, 0.10) * smoothstep(w, -w, abs(ar) - 0.05) * 1.6 + vec3(0.85, 0.9, 1.0) * dash * step(6.5, abs(z)) * 0.5;
+    gloss = 0.55;
+  } else if (vK.x < -0.5) {
+    // ice: deep blue below, cracks, scratches of blades, snow blown to the edges
+    vec4 a = texture(uDetail, vec2(s, u) * 0.093), b = texture(uDetail, vec2(u, s) * 0.31), c = texture(uDetail, vec2(s * 0.9, u * 0.06));
+    float deep = smoothstep(0.25, 0.75, a.g), crack = smoothstep(0.050, 0.0, abs(a.b - 0.5)) + 0.6 * smoothstep(0.045, 0.0, abs(b.g - 0.47));
+    alb = mix(vec3(0.42, 0.72, 0.86), vec3(0.14, 0.42, 0.66), deep);
+    alb = mix(alb, vec3(0.88, 0.96, 1.0), clamp(crack * 0.55 + (c.b - 0.5) * 0.10 * near, 0.0, 0.8));
+    alb = mix(alb, vec3(0.93, 0.96, 1.0), smoothstep(-0.9 + (b.b - 0.5) * 0.9, 0.1, e));
+    alb = mix(alb, vec3(0.86, 0.10, 0.14), smoothstep(w, -w, abs(abs(u) - hw + 0.42) - 0.05) * 0.8);
+    gloss = 0.7;
+  } else if (vK.x < 0.5) {
     // asphalt: grains of stone, patches, a darker track of rubber where all of them drive
     vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047), fine = texture(uDetail, vec2(u, s) * 1.93 + 0.31);
     float grit = (a.b - 0.5) * 0.55 * near + (fine.b - 0.5) * 0.75 * smoothstep(13.0, 2.0, d);
@@ -313,7 +335,12 @@ void main() {
     yaw = b + 1.5708;
   }
   if (uMove.y != 0.0) at += vec3(1.6 * sin(t * 0.05 + ph), 0.9 * sin(t * 0.21 + ph), 1.6 * cos(t * 0.043 + ph));
-  if (uMove.w != 0.0) {
+  if (uMove.w == 2.0) { // the sails of a mill, a wheel: round its own middle
+    float a = t * (0.55 + 0.35 * sin(ph * 5.0)) + ph, c = cos(a), s = sin(a);
+    q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
+    n.xy = vec2(n.x * c - n.y * s, n.y * c + n.x * s);
+  } else if (uMove.w == 3.0) yaw += t * 0.5 + ph; // it turns where it stands
+  else if (uMove.w != 0.0) {
     at.y += 0.10 * sin(t * 1.1 + ph) * size;
     float a = 0.07 * sin(t * 0.9 + ph * 2.0), c = cos(a), s = sin(a);
     q.xy = vec2(q.x * c - q.y * s, q.y * c + q.x * s);
@@ -546,6 +573,8 @@ export class Course3D {
     const times = (a: readonly number[], k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
     // the same light for the cars and for the toys that drive them
     this.air = { sunTo: l.dir, sun: l.sun, sky: [sky(1), sky(3), sky(5)], ground: [0.42, 0.40, 0.33], cloud: [0.96, 0.97, 1.0], top: times(l.top, 0.98), low: times(l.low, 0.86), room: [0, 0, 0] };
+    // by night the lamps and signs light up the cars from all sides
+    if (info.night) Object.assign(this.air, { sun: times([1, 0.92, 0.86], Math.max(...l.sun) * 4.2), top: times([0.62, 0.55, 1.0], 0.62), low: times([1.0, 0.42, 0.86], 0.34), sky: [times([1.0, 0.34, 0.78], 0.9), times([0.42, 0.34, 1.0], 0.7), times([0.12, 0.55, 1.0], 0.55)], ground: [0.10, 0.12, 0.26], cloud: [0.9, 0.5, 1.0] });
     const at = (d: V3, r: number): V3 => [d[0] * r, d[1] * r, d[2] * r];
     const back: V3 = [-l.dir[0] * 0.8, 0.5, -l.dir[2] * 0.8];
     const side: V3 = [l.dir[2], 0.45, -l.dir[0]];
@@ -837,7 +866,7 @@ export class Course3D {
     this.copyAt = f;
     const small = /daisy|poppy|buttercup|tuft|bluebell|towel|castle|cone|clover/;
     this.kinds = info.props.map((p) => {
-      const move: [number, number, number, number] = [p.move === 'sway' ? 0.075 : p.move === 'tree' ? 0.014 : 0, p.move === 'hover' ? 1 : 0, p.move === 'wings' ? 1 : 0, p.move === 'float' ? 1 : 0];
+      const move: [number, number, number, number] = [p.move === 'sway' ? 0.075 : p.move === 'tree' ? 0.014 : 0, p.move === 'hover' ? 1 : 0, p.move === 'wings' ? 1 : 0, p.move === 'float' ? 1 : p.move === 'spin' ? 2 : p.move === 'turn' ? 3 : 0];
       const lods = p.lods.map(([, tris], i) => {
         const v = gl.createVertexArray() as WebGLVertexArrayObject;
         gl.bindVertexArray(v);
@@ -1102,8 +1131,11 @@ export class Course3D {
     gl.uniform3fv(q.u.uBall, l.dir);
     const g = l.glow[0] ?? [1, 1, 0.8, 26, 0.2];
     gl.uniform3f(q.u.uHalo, g[0] * g[4] * 5, g[1] * g[4] * 5, g[2] * g[4] * 5);
-    gl.uniform4f(q.u.uHigh, time, 0.85, 1, 1);
-    gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
+    const { night } = info;
+    gl.uniform4f(q.u.uHigh, time, night ? 0.75 : 0.85, 1, 1);
+    if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
+    else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
+    gl.uniform2f(q.u.uStars, night ? 1 : 0, time % 1000);
     this.bind(q.u, 'uGrain', 1, this.tex.grain);
     gl.bindVertexArray(this.vaos.cube);
     gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);

@@ -55,7 +55,7 @@ def few(m, most):
 def lamp_m(m): return np.where(m == LAMP, 2, np.where(np.isin(m, (PAINT, CHROME, WEAVE)), 1, 0))      # stuff of the kit -> clay, glossy, light
 class Course:
     """name: for the file; light: a Light (one for this circuit); box: (x0, z0, x1, z1) of the map; sea: height of the water or None."""
-    def __init__(s, id, track, light, box, sea=None, fog=(150, 1.5), seed=5): s.id, s.t, s.light, s.box, s.sea, s.fog = id, track, light, box, sea, fog; s.props, s.copies, s.solids = {}, [], []; s.things = Racer('things'); s.rnd = np.random.RandomState(seed); s.info = {}; s.taken = []; s.halos = []
+    def __init__(s, id, track, light, box, sea=None, fog=(150, 1.5), seed=5): s.id, s.t, s.light, s.box, s.sea, s.fog = id, track, light, box, sea, fog; s.props, s.copies, s.solids = {}, [], []; s.things = Racer('things'); s.rnd = np.random.RandomState(seed); s.info = {}; s.taken = []; s.halos = []; s.lamps = []; s.share = .20
     # ---- the land
     def natural(s, x, z): return np.zeros(np.shape(x))
     def height(s, x, z, road=True):
@@ -94,6 +94,15 @@ class Course:
         for i in range(n + (l < s.t.L - 1)):
             q = (a + l * i / n) % s.t.L; hw = float(s.t.lin_(s.t.hw, np.array([q / s.t.ds]))[0])
             for d in ((1, -1) if both else (side,)): p, R = s.t.pose(q, d * (hw + u)); f(p, R, q, d)
+    def lamp(s, x, y, z, power, color, r=.12, reach=13):
+        """A point of light (in the finished light only: what shines is a model of its own)."""
+        s.lamps.append((V3((x, y, z)), power / (4 * math.pi), hexlin(color), r, reach))
+    def pools(s, rays, V, N, eps):
+        q = np.zeros((len(V), 3))
+        for at, e, c, r, reach in s.lamps:
+            near = np.where(((V - at) ** 2).sum(1) < reach * reach)[0]
+            if len(near): d = np.linalg.norm(V[near] - at, axis=1); q[near] += (rays.lamp(V[near], N[near], at, r, eps) * S_(reach, reach * .6, d))[:, None] * e / math.pi * c
+        return q
     # ---- light and file
     def bake(s, out=OUT, px=2048):
         t0 = time.time(); T, L = s.t, s.light; x0, z0, x1, z1 = s.box; g = .8 if FAST else .5; nx, nz = int(round((x1 - x0) / g)) + 1, int(round((z1 - z0) / g)) + 1; X, Z = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(z0, z1, nz)); H = s.height(X, Z); gv = np.stack([X, H, Z], -1).reshape(-1, 3); q = quads(nz, nx); gt = q[:, ::-1]
@@ -114,13 +123,13 @@ class Course:
         stat = base; groups = {}
         for k in s.copies: k['m'] = s.props[k['name']].lod(0); v, nn = place(k['m'], k['p'], k['q'], k['yaw'], k['tilt']); k['at'] = base; V.append(v); N.append(nn); A.append(k['m']['c'] * (1 + k['tint'])); Tr.append(k['m']['t'] + base); E.append((k['m']['m'] == 2) * 1.0); base += len(v); groups.setdefault(k['name'], []).append(k)
         V, N, A, Tr, E = np.vstack(V), np.vstack(N), np.clip(np.vstack(A), 0, 1), np.vstack(Tr), np.concatenate(E)[:, None]; rays = Rays(V, Tr); eps = .012; t1 = time.time(); print(f'{s.id}: {T.L:.0f} long, ground {nx} x {nz}, {len(s.copies)} copies, {len(s.solids)} single things, {len(V)} points, {len(Tr)} triangles, {t1 - t0:.0f} s', flush=True)
-        sunD = disc(L.dir, L.soft, 10 if FAST else 24); D = rays.sun(V, N, sunD, eps, .14); dirs = ball_dirs(80 if FAST else 200); R0 = A * D[:, None] * L.sun + A * E * L.shine; q = rays.gather(V, N, dirs, eps, R0); sky = L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2]; R1 = A * (D[:, None] * L.sun + sky + q[:, 2:5]) + A * E * L.shine; t2 = time.time(); print(f'  light on all points {t2 - t1:.0f} s', flush=True)
+        sunD = disc(L.dir, L.soft, 10 if FAST else 24); D = rays.sun(V, N, sunD, eps, .14); dirs = ball_dirs(80 if FAST else 200); Q_ = s.pools(rays, V, N, eps); R0 = A * (D[:, None] * L.sun + Q_) + A * E * L.shine; q = rays.gather(V, N, dirs, eps, R0); sky = L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2]; R1 = A * (D[:, None] * L.sun + sky + q[:, 2:5] + Q_) + A * E * L.shine; t2 = time.time(); print(f'  light on all points {t2 - t1:.0f} s', flush=True)
         def light(p, m, k=None, sky_every=1):            # finished light at any points: (colour, share of the sun)
-            d = rays.sun(p, m, sunD if k is None else disc(L.dir, L.soft, k), eps, .14); q = rays.gather(p, m, dirs, eps, R1); return d[:, None] * L.sun + L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2] + q[:, 2:5], d
+            d = rays.sun(p, m, sunD if k is None else disc(L.dir, L.soft, k), eps, .14); q = rays.gather(p, m, dirs, eps, R1); return d[:, None] * L.sun + L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2] + q[:, 2:5] + s.pools(rays, p, m, eps), d
         os.makedirs(out, exist_ok=True)
         # ---- the ground from above
         px = px // 2 if FAST else px; W = px; Hh = int(round(px * (z1 - z0) / (x1 - x0) / 4)) * 4; gx, gz = np.meshgrid((np.arange(W) + .5) / W * (x1 - x0) + x0, (np.arange(Hh) + .5) / Hh * (z1 - z0) + z0); h = s.height(gx, gz); ax, az = np.gradient(h, gx[0, 1] - gx[0, 0], axis=1), np.gradient(h, gz[1, 0] - gz[0, 0], axis=0); m = nrm(np.stack([-ax, np.ones_like(ax), -az], -1)); uu, ff = T.near(gx, gz); e = np.abs(uu) - T.lin_(T.hw, ff); alb, kind, wet = s.colour(gx, gz, h, np.hypot(ax, az), e, ff)
-        P = np.stack([gx, h + .02, gz], -1); sun = rays.sun(P.reshape(-1, 3), m.reshape(-1, 3), disc(L.dir, L.soft, 6 if FAST else 14), .03, .14).reshape(Hh, W); c4 = P[2::4, 2::4]; q = rays.gather(c4.reshape(-1, 3), m[2::4, 2::4].reshape(-1, 3), dirs, .03, R1); amb = (L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2] + q[:, 2:5]).reshape(*c4.shape[:2], 3).astype('f4'); amb = cv2.GaussianBlur(amb, (0, 0), .8); amb = cv2.resize(amb, (W, Hh), interpolation=cv2.INTER_CUBIC); lit = alb * (sun[..., None] * L.sun + amb)
+        P = np.stack([gx, h + .02, gz], -1); sun = rays.sun(P.reshape(-1, 3), m.reshape(-1, 3), disc(L.dir, L.soft, 6 if FAST else 14), .03, .14).reshape(Hh, W); c4 = P[2::4, 2::4]; q = rays.gather(c4.reshape(-1, 3), m[2::4, 2::4].reshape(-1, 3), dirs, .03, R1); amb = (L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2] + q[:, 2:5]).reshape(*c4.shape[:2], 3).astype('f4'); amb = cv2.GaussianBlur(amb, (0, 0), .8); amb = cv2.resize(amb, (W, Hh), interpolation=cv2.INTER_CUBIC); lit = alb * (sun[..., None] * L.sun + amb + (s.pools(rays, P.reshape(-1, 3), m.reshape(-1, 3), .03).reshape(Hh, W, 3) if s.lamps else 0))
         webp(f'{out}/{s.id}-ground.webp', np.sqrt(np.clip(lit / 2, 0, 1)), 84); mask = np.stack([np.clip(sun / max(1e-6, float(np.percentile(sun, 99.5))), 0, 1), kind, wet], -1); webp(f'{out}/{s.id}-mask.webp', cv2.resize(mask.astype('f4'), (W // 2, Hh // 2), interpolation=cv2.INTER_AREA), 78); t3 = time.time(); print(f'  ground {W} x {Hh}: {t3 - t2:.0f} s', flush=True)
         # ---- the road, unrolled
         ns, nu = (2048, 32) if FAST else (4096, 64); f = (np.arange(ns) + .5) / ns * T.n; u = ((np.arange(nu) + .5) / nu * 2 - 1); pp = T.lin_(T.p, f); rr, nn = nrm(T.lin_(T.R, f)), nrm(T.lin_(T.N, f)); hw = T.lin_(T.hw, f); P = pp[:, None] + rr[:, None] * (u[None, :, None] * hw[:, None, None]) + nn[:, None] * .02; M = np.repeat(nn[:, None], nu, 1); c, d = light(P.reshape(-1, 3), M.reshape(-1, 3)); c = c.reshape(ns, nu, 3); d = d.reshape(ns, nu); pic = np.concatenate([np.sqrt(np.clip(c / 2, 0, 1)), np.repeat((d / max(1e-6, float(np.percentile(d, 99))))[..., None], 3, 2)], 1); webp(f'{out}/{s.id}-road.webp', pic.transpose(1, 0, 2), 88); t4 = time.time(); print(f'  road {ns} x {nu}: {t4 - t3:.0f} s', flush=True)
@@ -143,7 +152,7 @@ class Course:
                 for j in range(0, len(t), 20000):
                     t_ = t[j:j + 20000]; u = np.unique(t_); to = np.zeros(len(sel), 'i4'); to[u] = range(len(u)); v = V[sel][u]; stiles.append([nv, len(u), ni, len(t_) * 3, *r5(v.min(0)), *r5(v.max(0))]); sv.append(v); sn.append(N[sel][u]); sc.append(col[u]); ss.append(np.stack([d[u] / max(1e-6, float(np.percentile(D, 99.5))), gl[u], lampy[u]], 1)); si.append(to[t_]); nv += len(u); ni += len(t_) * 3
                     if len(t_) > 400:                    # from far away: a fifth of the triangles over the same points
-                        o_, q_, _ = simplify(v, to[t_].astype('u4'), np.hstack([N[sel][u] * .10, np.sqrt(np.clip(col[u], 0, 2)) * .5, gl[u][:, None] * .2]), max(200, int(len(t_) * .20))); far_ = o_[q_]
+                        o_, q_, _ = simplify(v, to[t_].astype('u4'), np.hstack([N[sel][u] * .10, np.sqrt(np.clip(col[u], 0, 2)) * .5, gl[u][:, None] * .2]), max(200, int(len(t_) * s.share))); far_ = o_[q_]
                     else: far_ = to[t_]
                     stiles[-1] += [nf, len(far_) * 3]; sf.append(far_); nf += len(far_) * 3
             slo = np.vstack(sv).min(0) - .01; sext = float((np.vstack(sv).max(0) - slo).max()) + .02; add('soloPos', np.round((np.vstack(sv) - slo) / sext * 65535).astype(int), '<u2'); add('soloNrm', np.round(octa(np.vstack(sn)) * 127).astype(int), 'i1'); add('soloCol', np.round(np.sqrt(np.clip(np.vstack(sc) / 2, 0, 1)) * 255).astype(int), 'u1'); add('soloSee', np.round(np.clip(np.vstack(ss), 0, 1) * 255).astype(int), 'u1'); add('soloIdx', np.vstack(si), '<u2'); add('soloFar', np.vstack(sf), '<u2'); s.info['solo'] = [*r5(slo), round(sext, 4)]; print(f'  single things: {nv} points, {ni // 3} triangles ({nf // 3} from afar) in {len(stiles)} tiles', flush=True)

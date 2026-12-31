@@ -5,13 +5,13 @@ import { CARS } from './kart';
 import { TOYS } from './cards';
 
 /** Circuits in their order, cups of four. */
-export const COURSES = ['beach'] as const;
+export const COURSES = ['beach', 'mill', 'snow', 'city'] as const;
 export type CourseId = (typeof COURSES)[number];
 export interface Cup {
   id: string;
   courses: readonly CourseId[];
 }
-export const CUPS: readonly Cup[] = [{ id: 'sun', courses: ['beach'] }];
+export const CUPS: readonly Cup[] = [{ id: 'sun', courses: ['beach', 'mill', 'snow', 'city'] }];
 
 /** What a car costs in golden arrows (0: open from the start), in the order of the garage. */
 export const PRICES: Record<string, number> = { kart: 0, duck: 0, buggy: 0, formula: 60, gt: 90, retro: 130, shark: 170, monster: 220, rocketcar: 280, golden: 400 };

@@ -55,6 +55,8 @@ export interface CourseInfo {
   pads: number[][];
   coins?: number[][];
   laps: number;
+  /** 1: it is night. */
+  night?: number;
   /** Where the podium stands: along the road from the start, beside its middle, which way it looks (degrees to the right of ahead). */
   podium?: [number, number, number];
 }

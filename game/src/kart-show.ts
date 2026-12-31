@@ -282,6 +282,42 @@ export class KartShow {
     this.lay(dt, race, now);
     for (const b of this.bodies) this.trail(b, dt, race, now);
     this.signal();
+    if (this.land.info.night) this.dark(dt);
+  }
+
+  private rocketAt = 1.5;
+
+  /** By night: the light of the headlamps on the road, and fireworks over the city. */
+  private dark(dt: number): void {
+    const { fx } = this;
+    for (const b of this.bodies) {
+      if (b.far > 38 || !b.car.on || b.h > 0.5) continue;
+      const lie = (z: number, w: number, l: number, c: V3, alpha: number) => fx.quad(GLOW, add(add(b.p, b.T, z), b.N, 0.035), [b.R[0] * w, b.R[1] * w, b.R[2] * w], [b.T[0] * l, b.T[1] * l, b.T[2] * l], c, alpha, 0, 1);
+      lie(1.95, 0.72, 1.5, [1, 0.92, 0.72], 0.24);
+      lie(-0.9, 0.55, 0.5, [1, 0.08, 0.05], 0.26);
+    }
+    this.rocketAt -= dt;
+    if (this.rocketAt > 0 || calm()) return;
+    this.rocketAt = 0.7 + Math.random() * 1.9;
+    this.firework();
+  }
+
+  private firework(): void {
+    const { fx, cam } = this;
+    const a = Math.atan2(fx.away[0], fx.away[2]) + rnd(0.62);
+    const far = 52 + Math.random() * 26;
+    const p: V3 = [cam.eye[0] + Math.sin(a) * far, 24 + Math.random() * 13, cam.eye[2] + Math.cos(a) * far];
+    const c = [c3('#FF4FA8'), c3('#4FD8FF'), c3('#FFD257'), c3('#8DFF7A'), c3('#B07BFF')][Math.floor(Math.random() * 5)];
+    const n = lite() ? 24 : 54;
+    const v = 7.5 + Math.random() * 4;
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (2 * (i + 0.5)) / n;
+      const r = Math.sqrt(1 - y * y);
+      const f = i * 2.39996;
+      const q = v * (0.9 + Math.random() * 0.2);
+      fx.bit(SPARK, p, [Math.cos(f) * r * q, y * q + 1.4, Math.sin(f) * r * q], { g: 3.4, drag: 0.9, life: 1.5 + Math.random() * 0.7, a: 0.26, b: 0.05, long: 0.10, c: i % 4 ? c : [1, 1, 1], alpha: 1, hold: 0.5, add: 1 });
+    }
+    fx.bit(GLOW, p, [0, 0, 0], { life: 0.5, a: 5, b: 9, c, alpha: 0.55, add: 1, q: 1 });
   }
 
   // ---- a kart ---------------------------------------------------------------------------------------------------------------
