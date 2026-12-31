@@ -94,6 +94,7 @@ import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.
 import type { Score } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
 import { ageAsks, ageGroup, askAge, closeAge, small } from './age'; // 5.0
+import { forget } from './online';
 import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
@@ -349,6 +350,7 @@ class Game {
         }
       },
       reset: () => this.askReset(),
+      forget: () => this.askForget(),
       adChoices: () => this.native.showAdChoices(),
       feedback: () => this.feedback(),
       rate: () => this.native.openUrl(STORE_URL),
@@ -1650,6 +1652,32 @@ class Game {
       html: howToHtml(this.inks.theme.dirs, this.store.data.level), // 5.0: as moving pictures
       cls: 'long',
       actions: [{ label: t('common.ok'), kind: 'primary', run: () => {} }],
+      onDismiss: () => {},
+    });
+  }
+
+  /** The number for the games over the net: asked once, erased at the server and here; the « yes » for those games goes with it. */
+  private askForget(): void {
+    this.ui.modal({
+      title: t('kn.forget'),
+      body: t('kn.forget.ask'),
+      actions: [
+        {
+          label: t('common.erase'),
+          kind: 'danger',
+          run: () => void forget().then((ok) => {
+            if (!ok) return this.ui.toast(t('kn.forget.fail'), 3400);
+            const net = this.store.data.duel.net;
+            net.ok = false;
+            net.kept = [];
+            net.met = [];
+            this.store.flush();
+            if (this.ui.current === 'settings') this.openSettings();
+            this.ui.toast(t('kn.forget.done'), 2600);
+          }),
+        },
+        { label: t('common.cancel'), run: () => {} },
+      ],
       onDismiss: () => {},
     });
   }
