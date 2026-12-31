@@ -185,7 +185,6 @@ function roadSpec(salt: number, i: number, step: Step, up: number): Spec {
 export const MASTER_WORLDS = 20;
 export const PER_WORLD = 30;
 /** The journey opens with the second world; a master world opens when so many boards of the one before it are done (at any step). */
-export const MASTER_FROM = 21;
 export const OPEN_NEXT = 15;
 
 export function masterSpec(world: number, i: number, step: Step): Spec {

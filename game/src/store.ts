@@ -6,6 +6,8 @@ import { fanSave, freshFans } from './fans'; // 5.0
 import type { FanSave } from './fans';
 import type { IsleSave } from './isle-code';
 import { freshKart, kartSave } from './kart-save'; // 5.0
+import { freshLong, longSave } from './long'; // 5.0
+import type { LongSave } from './long';
 import type { KartSave } from './kart-save';
 import type { DuelSave } from './duel';
 import { fresh3, keepAt, kept3 } from './journey3';
@@ -189,6 +191,8 @@ export interface Save {
   kart: KartSave;
   /** 5.0: the difficulty chosen for each game that has its own (difficulty.ts). */
   steps: Record<string, number>;
+  /** 5.0: the master journey, the weeks and the endless road (long.ts). */
+  long: LongSave;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -224,6 +228,7 @@ function defaults(): Save {
     fan: freshFans(),
     kart: freshKart(),
     steps: {},
+    long: freshLong(),
   };
 }
 
@@ -274,6 +279,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     fan: fanSave(parsed.fan),
     kart: kartSave(parsed.kart),
     steps: stepsSave(parsed.steps),
+    long: longSave(parsed.long),
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;

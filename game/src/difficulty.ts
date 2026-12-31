@@ -25,7 +25,28 @@ export function toStep(v: unknown, or: Step = 1): Step {
   return v === 0 || v === 1 || v === 2 || v === 3 ? v : or;
 }
 
+/** What a step changes on every flat board, besides the board itself. */
+export interface Rules {
+  hearts: number;
+  /** One help for nothing on every board. */
+  freeHint: boolean;
+  /** Holding an arrow shows its way. */
+  peek: boolean;
+  /** An arrow that can go lights up by itself when the player is stuck (it teaches). */
+  teach: boolean;
+}
+export const RULES: readonly Rules[] = [
+  { hearts: 5, freeHint: true, peek: true, teach: true },
+  { hearts: 3, freeHint: true, peek: true, teach: false },
+  { hearts: 2, freeHint: false, peek: true, teach: false },
+  { hearts: 2, freeHint: false, peek: false, teach: false },
+];
+
 export const stepName = (s: Step): string => t('hard.' + s);
+/** What a step changes on the flat boards (hearts and help). */
+export const aboutRules = (s: Step): string => t('long.rules.' + s);
+/** The same for games whose boards also grow with the step. */
+export const aboutSized = (s: Step): string => `${t('long.size.' + s)} · ${t('long.rules.' + s)}`;
 
 /** The journey and its eggs keep their choice where version 4 put it (settings.hard). */
 const OLD = (game: string): boolean => game === 'journey' || game === 'eggs';
