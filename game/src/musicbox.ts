@@ -388,6 +388,7 @@ export class MusicBox {
   /** One note of the tune, and the harmony of its line. */
   private note(s: Score, i: number, when: number, quick: boolean, next: number): void {
     const n = s.notes[i];
+    if (!n) return; // never a sound without its note
     const own = s.from.indexOf(i) >= 0;
     this.play('lead', n.midi, when, (own ? 1 : 0.88) * (quick ? 0.82 : 1), n.len * s.beat, i);
     if (this.joined) {
