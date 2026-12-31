@@ -12,7 +12,7 @@ import { calm } from './motion';
 import type { Native } from './native';
 import type { Sfx } from './audio';
 import { SETS, opened, worn } from './sets';
-import { closeSetShow, setsBind, setsHtml } from './sets-ui';
+import { setsBind, setsHtml } from './sets-ui';
 import type { SetsHost } from './sets-ui';
 import { sign } from './signs';
 import type { Sign } from './signs';
@@ -100,6 +100,8 @@ export interface FanHost {
   blitz: { open(): boolean; go(): void };
   /** The collections: colours of a set, and putting it on. */
   sets: Pick<SetsHost, 'themeOf' | 'wear'>;
+  /** The film of a board that was solved, to be sent. */
+  film(p: FanPlay, title: string, secs: number, stars: number): void;
 }
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -142,7 +144,6 @@ export class FanMode {
 
   /** The way back: from a page to the one before it, else to the home screen. */
   back(): void {
-    if (closeSetShow()) return;
     if (this.page !== 'hub' && !this.h.pure()) this.open('hub');
     else this.h.home();
   }
@@ -657,6 +658,7 @@ export class FanMode {
         actions: [
           { label: t('fan.next'), kind: 'primary', icon: ICON.play, run: () => void this.after(() => this.playFree()) },
           { label: t('fan.free'), tile: true, icon: ICON.grid, run: () => this.open('free') },
+          { label: t('win.share'), tile: true, icon: ICON.share, keepOpen: true, run: () => this.h.film(p, f.title, secs, Math.max(1, 3 - p.mistakes)) },
           { label: t('win.home'), tile: true, icon: ICON.home, run: () => this.h.home() },
         ],
         onDismiss: () => this.open('free'),
@@ -673,6 +675,7 @@ export class FanMode {
       this.cheer();
       const actions: ModalAction[] = [{ label: t('fan.riddle', { n: f.n + 1 }), kind: 'primary', icon: ICON.play, run: () => void this.after(() => this.playGold(f.n + 1, true)) }];
       if (stars < 3) actions.push({ label: t('win.replay'), tile: true, icon: ICON.restart, run: () => this.playGold(f.n) });
+      actions.push({ label: t('win.share'), tile: true, icon: ICON.share, keepOpen: true, run: () => this.h.film(p, f.title, secs, stars) });
       actions.push({ label: t('fan.gold'), tile: true, icon: ICON.grid, run: () => this.open('gold') }, { label: t('win.home'), tile: true, icon: ICON.home, run: () => this.h.home() });
       this.h.ui.modal({
         title: f.spare ? t('fan.gold.free') : t('fan.gold.exact'),

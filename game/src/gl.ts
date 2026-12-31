@@ -382,9 +382,9 @@ void main() {
 #elif STUFF == 26 // veined stone set in gold
     float f = cloud(W * vec2(0.42, 0.62) + mark) * 3.4 + W.x * 0.18 + W.y * 0.27;
     float vein = pow(1.0 - abs(sin(f * 3.14)), 9.0), white = pow(1.0 - abs(sin(f * 3.14 * 0.57 + 1.9)), 6.0);
-    alb = mix(alb, vec3(0.92, 0.90, 0.86), white * 0.45 * k);
-    alb = mix(alb, vec3(1.0, 0.70, 0.22), vein * 0.85 * k);
-    float rimg = mat.y > 2.5 ? 0.0 : smoothstep(0.44, 0.54, t);
+    alb = mix(alb, vec3(0.92, 0.90, 0.86), white * 0.18 * k);
+    alb = mix(alb, vec3(1.0, 0.70, 0.22), vein * 0.60 * k);
+    float rimg = mat.y > 2.5 ? 0.0 : smoothstep(0.62, 0.70, t);
     alb = mix(alb, vec3(0.62, 0.38, 0.08), rimg);
     own = vec3(0.55, 0.36, 0.07) * rimg * (0.25 + 0.75 * max(dot(n, L), 0.0));
     sharp = 0.85; tight = 150.0; soft = 0.12; shine = 0.20 + 0.45 * rimg; coat = mix(vec3(1.0), vec3(1.25, 0.95, 0.45), rimg);

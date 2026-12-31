@@ -9,8 +9,7 @@ import { ICON } from './icons';
 import type { Native } from './native';
 import { SETS, done, opened, setById, worn } from './sets';
 import type { SetLook } from './sets';
-import { openShow } from './show';
-import type { Show } from './show';
+import { closeShow, openShow, showing } from './show';
 import { ready, scene, strike } from './stage';
 import type { Store } from './store';
 import type { Level } from './types';
@@ -34,16 +33,6 @@ let level: Level | null = null;
 const board = (): Level => (level ??= freeLevel(0, 1, 4711));
 /** Counts the visits: a page that was left stops painting. */
 let visit = 0;
-let show: Show | null = null;
-
-/** Closes the demo if one is open (the way back of the phone). */
-export function closeSetShow(): boolean {
-  if (!show) return false;
-  show.close();
-  show = null;
-  return true;
-}
-
 export function setsHtml(h: SetsHost): string {
   const s = h.store.data;
   const on = worn(s)?.id ?? '';
@@ -83,9 +72,9 @@ export function setsBind(h: SetsHost, el: HTMLElement, again: () => void): void 
       out.width = w;
       out.height = Math.round(w * 1.2);
       const g = out.getContext('2d') as CanvasRenderingContext2D;
-      if (!show) scene(board(), theme, mono, out.width, out.height).into(g, 0, 0);
-      window.setTimeout(next, show ? 400 : 16);
-      if (show) i--; // the demo has the stage: this one waits
+      if (!showing()) scene(board(), theme, mono, out.width, out.height).into(g, 0, 0);
+      window.setTimeout(next, showing() ? 400 : 16);
+      if (showing()) i--; // the demo has the stage: this one waits
     });
   };
   next();
@@ -98,8 +87,7 @@ function look(h: SetsHost, key: string, again: () => void): void {
   const on = (worn(s)?.id ?? '') === (set?.id ?? '');
   const { theme, mono } = h.themeOf(set);
   const lv = board();
-  closeSetShow();
-  show = openShow({
+  openShow({
     root: h.root,
     sfx: h.sfx,
     native: h.native,
@@ -116,7 +104,7 @@ function look(h: SetsHost, key: string, again: () => void): void {
               primary: true,
               icon: ICON.check,
               run: () => {
-                closeSetShow();
+                closeShow();
                 h.wear(set?.id ?? '');
                 again();
               },
@@ -124,6 +112,5 @@ function look(h: SetsHost, key: string, again: () => void): void {
           ]
         : [],
     note: open ? (on ? t('set.worn') : '') : t('set.need.' + (set as SetLook).need[0], { n: (set as SetLook).need[1] }),
-    closed: () => (show = null),
   });
 }

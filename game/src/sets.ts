@@ -56,7 +56,7 @@ export const SETS: readonly SetLook[] = [
     tile: 'linen', deep: 0.46, cells: 5, frame: ['#C98F5A', '#9A6434'], trim: { a: '#D2445A', b: '#A12D44', dash: true, w: 0.085 }, voice: 'thread', leave: 'thread', need: ['gold', 9] },
   { id: 'slate', arrows: 'chalk', dirs: ['#A9DCF5', '#FBE39A', '#F7A9B5', '#B7E8B0'], slab: slab('#313A42', '#232A31', '#101418', 'rgba(220,232,240,0.30)', 'rgba(230,240,250,0.18)'),
     tile: 'shale', deep: 0.40, cells: 8, frame: ['#B98451', '#82552F'], trim: { a: 'rgba(245,248,250,0.55)', b: 'rgba(245,248,250,0.30)', dash: false, w: 0.03 }, voice: 'chalk', leave: 'dust', need: ['clean', 40] },
-  { id: 'marble', arrows: 'gilt', dirs: ['#2F7FA6', '#C7902B', '#A93A55', '#2F8A68'], slab: slab('#F6F4F1', '#E2DEDA', '#ABA49B', '#FFFFFF', 'rgba(120,95,40,0.26)'), pale: true,
+  { id: 'marble', arrows: 'gilt', dirs: ['#1D5F8F', '#8E5BB0', '#B0243F', '#16734F'], slab: slab('#F6F4F1', '#E2DEDA', '#ABA49B', '#FFFFFF', 'rgba(120,95,40,0.26)'), pale: true,
     tile: 'veins', deep: 0.34, cells: 9, trim: { a: '#FFE9A8', b: '#B8862B', dash: false, w: 0.10 }, voice: 'stone', leave: 'flake', need: ['perfect', 20] },
   { id: 'ink', arrows: 'ink', dirs: ['#1F4E8C', '#B4590F', '#A32645', '#1E6B4C'], slab: slab('#FBF4E2', '#F0E3C4', '#BFA77A', '#FFFDF5', 'rgba(90,60,30,0.24)'), pale: true,
     tile: 'paper', deep: 0.30, cells: 8, frame: ['#3A2A20', '#241812'], trim: { a: '#C9372C', b: '#8F1F18', dash: false, w: 0.045 }, voice: 'ink', leave: 'blot', need: ['daily', 10] },

@@ -53,7 +53,20 @@ function filmType(): string {
   return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
 }
 
+let current: Show | null = null;
+
+/** Closes the card if one is open (the way back of the phone). */
+export function closeShow(): boolean {
+  if (!current) return false;
+  current.close();
+  return true;
+}
+
+/** Is a board on the card just now? (The stage is taken.) */
+export const showing = (): boolean => !!current;
+
 export function openShow(o: ShowOptions): Show {
+  closeShow();
   const small = lite();
   const W = small ? 540 : 720;
   // a film is tall like a phone (title, board, time); a demo is the board alone
@@ -68,7 +81,7 @@ export function openShow(o: ShowOptions): Show {
 ${o.film ? '' : `<h2>${esc(o.title)}</h2>`}
 <div class="show-screen"><canvas width="${W}" height="${H}"></canvas>${type ? `<span class="show-rec">${esc(t('film.making'))}</span>` : ''}</div>
 ${o.note ? `<p class="show-note">${esc(o.note)}</p>` : ''}
-<div class="show-btns">${o.buttons.map((b, i) => `<button type="button" class="${b.primary ? 'cta slim' : 'mbtn'}" data-b="${i}">${b.icon ?? ''}<span>${esc(b.label)}</span></button>`).join('')}${o.film ? `<button type="button" class="cta slim" data-send disabled>${ICON.share}<span>${esc(type ? t('film.send') : t('win.share'))}</span></button>` : ''}</div>
+<div class="show-btns">${o.buttons.map((b, i) => `<button type="button" class="${b.primary ? 'cta slim' : 'mbtn'}" data-b="${i}">${b.icon ?? ''}${b.primary ? `<b>${esc(b.label)}</b>` : `<span>${esc(b.label)}</span>`}</button>`).join('')}${o.film ? `<button type="button" class="cta slim" data-send disabled>${ICON.share}<b>${esc(type ? t('film.send') : t('win.share'))}</b></button>` : ''}</div>
 </div>`;
   o.root.append(el);
   const out = el.querySelector('canvas') as HTMLCanvasElement;
@@ -83,6 +96,7 @@ ${o.note ? `<p class="show-note">${esc(o.note)}</p>` : ''}
   const close = () => {
     if (closed) return;
     closed = true;
+    current = null;
     window.clearTimeout(timer);
     cancelAnimationFrame(raf);
     if (recorder && recorder.state !== 'inactive') recorder.stop();
@@ -206,5 +220,6 @@ ${o.note ? `<p class="show-note">${esc(o.note)}</p>` : ''}
       if (send) send.disabled = false;
     }
   });
-  return { close };
+  current = { close };
+  return current;
 }
