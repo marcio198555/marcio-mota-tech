@@ -79,14 +79,15 @@ def cup():
     for q in S: t.tube([(q * .54, .58, 0), (q * .80, .60, 0), (q * .94, .40, 0), (q * .84, .10, 0), (q * .58, -.06, 0), (q * .40, -.04, 0)], .045, G_, CHROME, 10, 6, lod=2)
     t.plate(rounded(sc(ARROW, .62), .035, 4), .10, (0, .30, .50), rotm((-7, 0, 0)), .03, '#FFF1B8', CHROME, lod=2); t.box((0, -.85, .43), (.20, .065, .012), .008, None, G_, CHROME, lod=1); return t
 def glove():
-    """A racing glove that holds the steering wheel, a right one: the rim of the wheel runs along y through the middle, x points out of the wheel, z to the driver."""
-    t = Car('i_glove'); W = nrm(V3((.50, -.62, .60))); w0 = V3((.054, -.026, .036)); at = lambda d: w0 + W * d
-    g = t.shell('white', ell((.047, .000, .008), (.050, .074, .046)), ell((.052, -.028, .030), (.040, .046, .040)), cap(tuple(at(.0)), tuple(at(.075)), .043, .045, k=.03),
+    """A racing glove that holds the steering wheel, a right one: the rim of the wheel runs along y through the middle, x points out of the wheel, z to the driver. It ends in a soft roll, closed."""
+    t = Car('i_glove'); W = nrm(V3((.12, -.84, .52))); w0 = V3((.052, -.030, .026)); at = lambda d: w0 + W * d; F_ = turnto(W); R = np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1)
+    g = t.shell('white', ell((.047, .000, .008), (.050, .074, .046)), ell((.052, -.028, .024), (.042, .046, .042)), cap(tuple(at(.0)), tuple(at(.055)), .044, .041, k=.03),
       *[q for y, r, a in ((.050, .0255, .06), (.002, .0270, 0), (-.045, .0245, -.05)) for q in (cap((.056, y * 1.02, -.014), (.018, y + a * .10, -.052), r, r * .98, k=.020), cap((.018, y + a * .10, -.052), (-.034, y + a * .16, -.037), r * .98, r * .92, k=.012), cap((-.034, y + a * .16, -.037), (-.042, y + a * .16, .004), r * .92, r * .80, k=.012))],
       cap((.050, -.004, .040), (.022, .042, .050), .0275, .0255, k=.022), cap((.022, .042, .050), (.002, .084, .044), .0255, .0215, k=.010), k=.018, m=CLOTH, share=3)
-    # the cuff: a soft roll, a strap with its patch, a seam round the thumb; pads on the knuckles
-    F_ = turnto(W); t.add(m_rev([(.058, .044), (.062, .052), (.076, .056), (.120, .064), (.134, .063), (.138, .057), (.130, .050), (.080, .040)], 34, 50), w0, np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1), 'white', CLOTH, 1); t.add(m_rev([(.120, .0650), (.126, .0675), (.134, .0660), (.139, .058), (.134, .0555)], 34, 60), w0, np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1), 'cream', HIDE, 1)
-    t.add(m_rev([(.066, .0535), (.067, .0565), (.084, .0590), (.086, .0570)], 34, 50), w0, np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1), INK, HIDE, 1); o = turnto(nrm(V3((.80, .05, -.60)) - W * (nrm(V3((.80, .05, -.60))) @ W)), W); t.add(m_box((.017, .013, .004), .003), w0 + W * .0755 + o[:, 2] * .0585, o, GOLD, CHROME, 0)
+    # the end: a strap with a golden arrow, a thick soft roll with its seam, closed
+    t.add(m_rev([(.040, .040), (.042, .0465), (.050, .0500), (.058, .0490), (.060, .044)], 34, 50), w0, R, INK, HIDE, 1); t.add(m_rev([(.056, .040), (.058, .050), (.064, .0585), (.074, .0640), (.086, .0650), (.097, .0605), (.106, .0510), (.111, .0370), (.113, .0200), (.1135, .0001)], 34, 60), w0, R, 'cream', HIDE, 2)
+    a = np.arange(26) * math.tau / 26; [t.tube([w0 + R @ V3((x, r * math.cos(b), r * math.sin(b))) for x, r in ((.1005, .0585), (.1055, .0525))], .0017, '#B9A88A', CLOTH, 4, ends=False, lod=0) for b in a]
+    o = turnto(nrm(V3((.86, .10, -.50)) - W * (nrm(V3((.86, .10, -.50))) @ W)), W); t.add(m_box((.015, .0095, .004), .003), at(.050) + o[:, 2] * .0500, o, GOLD, CHROME, 0)
     for y, a in ((.050, .06), (.002, 0), (-.045, -.05)): n = nrm(V3((.55, .12 * y / .05, -.83))); t.add(m_ball((.0195, .0200, .0085), 14), V3((.0445, y + a * .06, -.0405)) + n * .0195, turnto(n), INK, HIDE, 0)
     p = V3((.094, .004, .000)); [t.sign(g, [np.array(ARROW)], p, (1, .05, -.15), .046, c='cream', m=HIDE, lod=1, lift=.0022, e=.02, reach=.06)]
     t.line(g, [(-.030, .040), (-.012, .052), (.006, .046), (.018, .024)], (.05, -.006, .02), (.35, .0, 1), .0032, reach=.10, e=.008, up=UPV); return t

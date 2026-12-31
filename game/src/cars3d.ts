@@ -222,8 +222,8 @@ void main() {
       vec3 t = abs(vN0);
       vec4 k = texture(uFlake, (t.x > t.y && t.x > t.z ? vL.zy : t.y > t.z ? vL.xz : vL.xy) * 1.35);
       vec3 M = normalize(N + (k.xyz - 0.5) * 0.85);
-      float on = smoothstep(0.62, 0.95, k.w);
-      under += (col * 0.75 + most * 0.10) * on * (0.75 * env(vP, reflect(-V, M), 1.6) * open_ * sky + 3.0 * uSunC * lit * pow(max(dot(M, H), 0.0), 140.0));
+      float on = smoothstep(0.62, 0.95, k.w) * (1.0 - 0.8 * min(alb.r, min(alb.g, alb.b)));
+      under += (col * 0.60 + most * 0.05) * on * (0.55 * env(vP, reflect(-V, M), 1.6) * open_ * sky + 1.7 * uSunC * lit * pow(max(dot(M, H), 0.0), 140.0));
     }
     float F = 0.042 + 0.80 * f;
     vec3 m = mirror(R, 0.30, 0.12) * sky + uSunC * lit * (17.0 * pow(s, 1500.0) + 1.3 * pow(s, 170.0));
@@ -232,15 +232,15 @@ void main() {
     // threads of carbon, over two and under two, each shines along its own way; lacquer
     vec3 t = abs(vN0);
     bool x = t.x > t.y && t.x > t.z, y = t.y >= t.z;
-    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 27.0, w = fwidth(g);
+    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 58.0, w = fwidth(g);
     float sharp = clamp(1.5 - 1.8 * max(w.x, w.y), 0.0, 1.0), over = step(mod(floor(g.x) + floor(g.y), 4.0), 1.5);
     vec2 e = fract(g) - 0.5;
     vec3 A = axis(x ? 2 : 0), B = axis(!x && y ? 2 : 1), T = over > 0.5 ? B : A, S = over > 0.5 ? A : B;
     float q = over > 0.5 ? e.x : e.y;
-    vec3 M = normalize(N + S * q * 1.1 * sharp);
+    vec3 M = normalize(N + S * q * 0.7 * sharp);
     float along = dot(T, normalize(V + normalize(vB.xyz + 0.6 * uSunTo)));
     float shine = pow(max(0.0, 1.0 - along * along), 14.0);
-    vec3 thread = vec3(0.010, 0.011, 0.014) + vec3(0.105, 0.112, 0.130) * shine * (1.0 - 1.7 * q * q);
+    vec3 thread = vec3(0.013, 0.014, 0.017) + vec3(0.070, 0.074, 0.084) * shine * (1.0 - 1.7 * q * q);
     c = mix(vec3(0.022, 0.024, 0.029), thread, sharp) * (E * 1.6 + mirror(reflect(-V, M), 3.0, 0.3) * 1.2);
     float F = 0.045 + 0.78 * f;
     c = c * (1.0 - F) + (mirror(R, 0.25, 0.12) * sky + uSunC * lit * (14.0 * pow(s, 1200.0) + 0.9 * pow(s, 120.0))) * F;
