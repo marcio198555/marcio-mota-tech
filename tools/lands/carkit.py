@@ -183,8 +183,8 @@ class Car:
         for i in range(52): a0 = (i + .22) * math.tau / 52; s.tube(P(np.array([a0, a0 + .62 * math.tau / 52]), .62, 1.02), .0030, 'cream', CLOTH, 4, ends=False, lod=0)      # its seam
     def helm(s, y, z, tilt=55, r=.13, c=CARBON, hub='red', spokes=3, kind='round'):
         """The steering wheel: made flat (x to the driver's right, y up, z towards him), drawn by itself so that it turns. The column stays in the car."""
-        ax = V3((0, math.cos(math.radians(tilt)), -math.sin(math.radians(tilt)))); p = V3((0, y, z)); s.helm_ = [0, y, z, tilt, r]; s.rod(p - ax * .035, p - ax * .26, .018, c=CARBON, m=DULL, n=9); s.rev([(-.06, .030), (-.02, .036), (.0, .026), (.0, .0001)], p - ax * .02, ax, CARBON, DULL, 18)
-        keep, s.parts = s.parts, []; w = .0185
+        ax = V3((0, math.cos(math.radians(tilt)), -math.sin(math.radians(tilt)))); p = V3((0, y, z)); s.helm_ = [0, y, z, tilt, r]; s.rod(p - ax * .125, p - ax * .29, .0185, c=CARBON, m=DULL, n=10); s.rev([(-.012, .019), (-.008, .0235), (.006, .0235), (.010, .019)], p - ax * .125, ax, STEEL, CHROME, 18, lod=0)
+        keep, s.parts = s.parts, []; w = .0185; s.rod((0, 0, -.02), (0, 0, -.21), .0130, c=STEEL, n=9, lod=1); s.rev([(-.085, .020), (-.045, .031), (-.020, .034), (-.012, .026)], (0, 0, 0), FRONT_, CARBON, HIDE, 18, lod=1)     # (the column slides: every driver has the wheel where he needs it)
         if kind == 'race':                                   # flat below, open above, two grips, lamps and buttons in its middle
             a = np.radians(np.linspace(-52, 232, 44)); P = [(r * math.cos(x), r * .92 * math.sin(x), 0) for x in a]; s.tube([*P, (-r * .40, -r * .80, 0), (r * .40, -r * .80, 0)], w, c, HIDE, 12, close=True)
         elif kind == 'ship':                                 # of wood, with a handle at the end of every spoke
