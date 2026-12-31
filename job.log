@@ -1,0 +1,27 @@
+ 
+4096 .
+4096 ..
+2181 daily-c-day2.dgl
+99060839 depth.onnx
+2119 glacier-d-day.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+600379 ref-eye.png
+1250066 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+2575303 up-in.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+2170 winter-d-day.dgl
+681858 winter-d-m1-ref.png
+12 winter-d-m1.box
+1792 winter-d-m1.dgl
+284 winter-d-m1.txt
+1366059 winter-d.png
+[I] vae_encode completed in 333.59 s --- executor.cpp:22
+[I] sample completed in 1827.27 s --- executor.cpp:22
+[I] vae_decode completed in 759.64 s --- executor.cpp:22
+[I] DGL execution completed in 2922.04 s --- executor.cpp:22
+real	48m42.067s
+(1536, 3072)
