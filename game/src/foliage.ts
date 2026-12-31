@@ -113,15 +113,16 @@ void main() {
   vec3 n = normalize(N + (R * e.x + T * e.y) * 1.15);
   // leaf by leaf: those that face the sun are bright, the others let some of it through
   float nl = dot(n, uSunTo), lit = 0.40 + 1.10 * pow(clamp(nl * 0.55 + 0.5, 0.0, 1.0), 1.7);
-  vec3 alb = vC.rgb * (0.26 + 1.72 * s) * mix(vec3(0.84, 0.97, 1.14), vec3(1.10, 1.03, 0.80), smoothstep(0.12, 0.72, s));
+  vec3 alb = vC.rgb * (0.26 + 1.72 * s) * mix(vec3(0.84, 0.97, 1.14), vec3(1.05, 1.00, 0.88), smoothstep(0.12, 0.72, s));
   if (flower > 0.5) {
     vec3 green = uStem * (0.30 + 1.6 * s);
     alb = mix(green, vC.rgb * (0.38 + 1.35 * s), t.g);
-    alb = mix(alb, vec3(1.0, 0.56, 0.05) * (0.30 + 1.3 * s), t.b * t.g);
+    vec3 heart = vC.r > 0.6 && vC.b < 0.06 && vC.g > 0.25 ? vec3(0.155, 0.065, 0.022) : vec3(1.0, 0.56, 0.05); // (a sunflower's is dark)
+    alb = mix(alb, heart * (0.30 + 1.3 * s), t.b * t.g);
   }
   float towards = max(dot(-V, uSunTo), 0.0), thin = vL.y * vL.x * (0.20 + 1.5 * towards * towards * towards) * (0.35 + 1.1 * s);
   // (light that the leaves throw to each other: the inside of a crown glows green instead of turning black)
-  vec3 c = alb * (uSunC * (vL.x * lit + vec3(0.070, 0.100, 0.030) * (0.35 + 0.65 * vL.y)) + vE * 1.12) + vC.rgb * vec3(1.30, 1.18, 0.42) * uSunC * thin * 0.55;
+  vec3 c = alb * (uSunC * (vL.x * lit + vec3(0.070, 0.100, 0.030) * (0.35 + 0.65 * vL.y)) + vE * 1.12) + vC.rgb * vec3(1.14, 1.10, 0.46) * uSunC * thin * 0.50;
   c += uSunC * vL.x * 0.045 * pow(max(dot(reflect(-V, n), uSunTo), 0.0), 7.0) * (0.4 + s);
   c += vE * vC.rgb * 0.35 * pow(1.0 - abs(dot(N, V)), 3.0);
   c = tone(haze(c, way));

@@ -8,7 +8,7 @@ PTS = [(-26, 46, 2.4, 3.6), (0, 46.5, 2.4, 3.6), (24, 45, 2.6, 3.5), (44, 38, 3.
 TX, TZ = 7.0, -6.0
 def make():
     T = Track(PTS); K_ = T.knots; sky = [(-1, '#DDF2DC'), (0, '#E3F4DE'), (.04, '#F7EFC8'), (.11, '#BDE6DC'), (.26, '#74C2E2'), (.56, '#3A92D2'), (1, '#1E66B4')]
-    L = Light((48, 47, 4.9, '#FFEBBC'), ('#B4DCD6', '#CBE29C', .80), sky, [('#FFF0B8', 18, .42), ('#E8F0A0', 3.0, .18)], '#D8EED2', 1.25); C = Course('jungle', T, L, (-94, -84, 94, 80), sea=0.0, fog=(120, 1.25), seed=23); rnd = C.rnd; C.green('jungle', grass=('grass1', 'grass0', 'grass3'), flowers=(('daisy', '#FFFFFF'), ('butter', '#FF9A3A'), ('corn', '#FF5C9A'), ('bell', '#8A8CF8'), ('butter', '#FFE04A'), ('corn', '#B07CF6')), many=8.0, size=.62)
+    L = Light((48, 47, 4.9, '#FFEBBC'), ('#B4DCD6', '#CBE29C', .80), sky, [('#FFF0B8', 18, .42), ('#E8F0A0', 3.0, .18)], '#D8EED2', 1.25); C = Course('jungle', T, L, (-94, -84, 94, 80), sea=0.0, fog=(165, 1.3), seed=23); rnd = C.rnd; C.green('jungle', grass=('grass1', 'grass0', 'grass3'), flowers=(('daisy', '#FFFFFF'), ('butter', '#FF9A3A'), ('corn', '#FF5C9A'), ('bell', '#8A8CF8'), ('butter', '#FFE04A'), ('corn', '#B07CF6')), many=8.0, size=.62)
     from scipy.spatial import cKDTree as KD
     G = CubicSpline(np.arange(5), np.array([(0, -72), (1, -57), (-1, -46), (3, -36), (11, -32)], float))(np.linspace(0, 4, 160)); gk = KD(G); gorge = lambda x, z: gk.query(np.stack([np.ravel(x), np.ravel(z)], 1))[0].reshape(np.shape(x)); pond = lambda x, z: np.hypot((x - 2) / 15.0, (z - 34) / 4.6); rim = lambda x, z: ((np.abs(x) / 94) ** 4 + (np.abs(z + 2) / 82) ** 4) ** .25
     BASE = np.array([(-90, 15), (-62, 13.2), (-47, 9.4), (-30, 7.0), (-22, 5.4), (-6, 4.7), (12, 4.3), (21, 2.9), (46, 2.3), (62, 3.0), (90, 5)], float)
@@ -43,6 +43,7 @@ def make():
     # gates of roots, ruins, guardians at the road
     ar = R.rockarch(c='#7A5A3E', dark='#5A412C', top='#5FA83E')
     for q, k in ((K_[4] + 4, 4.9), (K_[8] - 2, 5.0), (K_[13] + 3, 4.8), (K_[26] - 6, 4.9)): p, F_ = T.pose(q); C.solid(ar, p[0], p[2], k, R=F_, y=p[1] - .1, take=5)
+    gates = C.solids[-4:]
     for q, side, u in ((K_[1] + 20, 1, 5.4), (K_[3] - 2, -1, 6.0), (K_[6] + 4, -1, 5.6), (K_[12] - 6, 1, 6.0), (K_[15] + 6, 1, 5.6), (K_[21] - 4, 1, 5.8), (K_[24] + 4, 1, 5.6), (K_[28] + 2, 1, 5.8)): p, F_ = look(q, side * (u), side); C.free(p[0], p[2], 1.0, 1.2) and C.solid(M.guardian(int(q) % 2), p[0], p[2], 1.35, R=F_, take=1.3, sink=.03)
     for i, (q, side, u) in enumerate(((K_[2] + 4, 1, 5.0), (K_[5] - 6, 1, 5.2), (K_[7] - 4, 1, 5.0), (K_[11] + 8, -1, 5.0), (K_[16] - 6, -1, 5.0), (K_[22] + 6, 1, 5.0), (K_[25] + 2, -1, 5.0), (K_[29] - 6, 1, 5.2), (K_[30] + 6, 1, 5.6))): p, F_ = look(q, side * u, side); C.free(p[0], p[2], 1.6, 1.0) and C.solid(M.wall(i), p[0], p[2], 1, R=F_, y=H_(p[0], p[2]) - 1 - .12, take=2.0)
     for i in range(34):
@@ -59,6 +60,7 @@ def make():
         p, F_ = T.pose(q)
         for x, y, w in ((-.62, 1.02, 1.0), (-.25, 1.16, 1.3), (.18, 1.16, .9), (.58, 1.04, 1.2), (-.95, .72, .9), (.96, .74, .8)):
             for z in (.42, -.42): o = p + F_ @ V3((x * k * .93, 0, z * k)); C.put('vine', o[0], o[2], w, yaw_of(F_) + (0 if z > 0 else 180), y=p[1] - .1 + y * k * .92 - 2 * w * .96, sink=0)
+    C.plant('tuft', FO.clump('grass1', ('#5E9A3C', '#93B84C'), 7, 1.2, 1.6, .55), move='sway', see=(.05, .02)); C.dress(gates, ['tuft', 'tuft', 'tuft', 'fern', 'fern2', 'leafy', 'blossom', 'tuft'], 46, (.32, .72)); C.dress([k for k in C.solids if getattr(k[0], 'name', '') in ('wall', 'column')], ['tuft', 'fern', 'tuft'], 3, (.20, .42), low=-.9)
     for _ in range(60):
         x, z = rnd.uniform(-13, 17), rnd.uniform(29.8, 38.2)
         if pond(x, z) < .92: C.put('lily', x, z, rnd.uniform(.35, .62), y=-.0)

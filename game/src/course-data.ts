@@ -121,6 +121,10 @@ export interface CourseInfo {
   stem?: string;
   /** Snow and sugar glitter: how much. */
   glint?: number;
+  /** Bare ground from near: ripples of sand, stones, tiles of a pavement, puddles (each 0 to 1). */
+  soil?: [number, number, number, number];
+  /** Rays of the sun in the lens (0.85 by day, 0 by night, when nothing is said). */
+  rays?: number;
   /** Rows of lit houses at the end of the world: how high (tangent), how many round, how much haze, which ones. */
   town?: [number, number, number, number];
   /** Among the stars: how bright gas and dust behind everything are (0.8 when nothing is said). */
