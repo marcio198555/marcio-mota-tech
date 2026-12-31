@@ -3451,7 +3451,7 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 .h5-chip::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
+  inset: -7px 0;
 }
 .h5.fit3 .h5-seg button::after {
   inset: -8px 0;
@@ -3479,13 +3479,18 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
   position: absolute;
   inset: -7px 0;
 }
-.sheet .mbtn.mbtn {
+.sheet .mbtn.mbtn,
+.sheet.quick .mbtn.mbtn.ghost {
   min-height: 48px;
 }
-.c-back.c-back,
-.c-listen.c-listen {
+#c-back,
+#c-listen {
+  flex: none;
   width: 48px;
   height: 48px;
+}
+.c-occ button {
+  min-width: 48px;
 }
 /* what erases: red that can still be read on glass */
 .rowi.danger,

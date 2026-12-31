@@ -74,7 +74,7 @@ def egg(style, level):
         print(name, p.errs[:2]); sheet(name, I)
     return f
 P = dict(race=race, isle=isle, raft=game('raft', 6, 4, ((.52, 20, -22, .7), (.44, 19, -26, .5), (.46, 22, 24, .45))),
-         seek=game('seek', 1, 3, ((.46, 13, 158, .12), (.42, 11, 200, .14), (.55, 17, 172, .2)), pose="const H = G.seek.hero, Y = __g.isle.cam.yaw, at = (r, a) => [H.x + Math.sin(Y + a) * r, H.z + Math.cos(Y + a) * r]; G.seek.hiders.slice(0, 4).forEach((h, i) => { [h.x, h.z] = at([1.15, 1.35, 1.9, 2.2][i], [.75, -.7, .2, -.35][i]); h.yaw = Y + Math.PI; });"),
+         seek=game('seek', 1, 3, ((.40, 12, -16, .12), (.36, 10, 14, .14), (.44, 15, -34, .1), (.40, 12, 30, .12)), pose="const H = G.seek.hero, Y = __g.isle.cam.yaw, at = (r, a) => [H.x + Math.sin(Y + a) * r, H.z + Math.cos(Y + a) * r]; H.yaw = Y + .25; G.seek.hiders.slice(0, 4).forEach((h, i) => { [h.x, h.z] = at([1.25, 1.5, 2.3, 2.1][i], [2.45, -2.5, 2.95, -3.0][i]); h.yaw = Y; });"),
          little=game('little', 4, 4, ((.72, 26, 18, .3), (.60, 20, -14, .4), (.66, 24, 12, .2)), before="__g.store.data.isle.little = { boards: 12, step: 4, calm: 0, toys: 30, on: false };", pose="G.bag = ['rabbit', 'panda', 'teddy', 'penguin']; [0, 1, 3].forEach((n) => G.happened({ what: 'pop', x: 0, z: 0, n }));"), egg=egg('family', 6), ball=egg('pure', 5))
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=GL)
