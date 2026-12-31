@@ -30,6 +30,7 @@ uniform vec3 uAir[6];     // colours at the six heights
 uniform vec3 uBall;       // to the sun or the moon in the picture
 uniform vec3 uHalo;       // their light in the air
 uniform vec4 uHigh;       // the thin clouds: time, strength; how wide the glow is; how much of the picture shows
+uniform vec4 uMoon;       // a great moon of one's own: where, and its radius (0: none)
 uniform vec3 uCloud;      // their colour
 uniform vec2 uStars;      // how bright the stars and the moon are, clock (0: day)
 out vec4 o;
@@ -92,7 +93,14 @@ void main() {
     vec3 g = d * 74.0, id = floor(g), f = fract(g) - 0.5;
     float h = fract(sin(dot(id, vec3(12.989, 78.233, 37.719))) * 43758.5453), b = fract(h * 97.0);
     c += uStars.x * step(0.965, h) * smoothstep(0.050 + 0.05 * b, 0.0, dot(f, f)) * (0.35 + 0.65 * b) * (0.75 + 0.25 * sin(uStars.y * (1.5 + 3.0 * b) + h * 90.0)) * smoothstep(0.04, 0.35, y) * vec3(0.86, 0.90, 1.0);
-    c = mix(c, vec3(1.5, 1.46, 1.32) * (0.92 + 0.08 * texture(uGrain, d.xy * 7.0).w), smoothstep(0.99905, 0.99935, s) * uStars.x);
+    c = mix(c, vec3(1.5, 1.46, 1.32) * (0.92 + 0.08 * texture(uGrain, d.xy * 7.0).w), smoothstep(0.99905, 0.99935, s) * uStars.x * step(uMoon.w, 0.0));
+  }
+  if (uMoon.w > 0.0) {
+    float a = acos(clamp(dot(d, uMoon.xyz), -1.0, 1.0)) / uMoon.w;
+    float seas = texture(uGrain, (d.xy - uMoon.xy) * 1.6 + 0.2).w, pits = texture(uGrain, (d.xy - uMoon.xy) * 5.0 + 0.6).w;
+    vec3 face = vec3(1.22, 1.20, 1.08) * (1.0 - 0.34 * smoothstep(0.46, 0.66, seas) - 0.10 * smoothstep(0.55, 0.72, pits)) * (1.0 - 0.14 * a * a);
+    c += vec3(0.20, 0.28, 0.50) * exp(-max(a - 1.0, 0.0) * 1.7) * step(0.0, a - 0.98);
+    c = mix(c, face, smoothstep(1.015, 0.975, a));
   }
   if (y > 0.02 && uHigh.y > 0.0) {
     vec2 q = d.xz / (y + 0.17);

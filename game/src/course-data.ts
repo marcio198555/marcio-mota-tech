@@ -86,6 +86,8 @@ export interface CourseInfo {
   pads: number[][];
   coins?: number[][];
   laps: number;
+  /** A great moon in the sky: yaw, height, radius (degrees). */
+  moon?: [number, number, number];
   /** 1: it is night. */
   night?: number;
   /** 1: no land, the road hangs among the stars. */

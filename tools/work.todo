@@ -1,9 +1,4 @@
-manor | cd tools/lands && python3 circuit.py manor --out $OUT
 castle | cd tools/lands && python3 circuit.py castle --out $OUT
-reef | cd tools/lands && python3 circuit.py reef --out $OUT
 clouds | cd tools/lands && python3 circuit.py clouds --out $OUT
-sim0 | cd game && npx tsx test/kart-sim.ts 320 0 > $OUT/sim0.txt
-sim1 | cd game && npx tsx test/kart-sim.ts 320 1 > $OUT/sim1.txt
-sim2 | cd game && npx tsx test/kart-sim.ts 320 2 > $OUT/sim2.txt
-sim3 | cd game && npx tsx test/kart-sim.ts 320 3 > $OUT/sim3.txt
-sim3b | cd game && sed -i 's/wait: 0.072, hurry: 0.098/wait: 0.1, hurry: 0.115/' src/kart.ts && npx tsx test/kart-sim.ts 320 3 > $OUT/sim3b.txt
+reefpic | cd tools/lands && python3 circuit.py reef --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/reef.jpg reef s12 s70 s140 s215 dist=$PWD/game/dist cols=4
+manorpic | cd tools/lands && python3 circuit.py manor --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/manor.jpg manor s12 s70 s140 s215 dist=$PWD/game/dist cols=4

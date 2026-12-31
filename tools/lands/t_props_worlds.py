@@ -32,13 +32,13 @@ def manor(wall='#8A7FC0', roof='#3B2F6E', trim='#E9E1FF'):
     t.box((0, 2.6, -.3), (3.2, 2.3, 2.2), .08, None, wall, DULL); _hip_roof(t, 0, 4.9, -.3, 3.2, 2.35, 2.1, roof)
     for q in S:
         t.box((q * 5.0, 2.0, -.55), (1.9, 1.7, 1.75), .08, None, '#7B72B4', DULL); _hip_roof(t, q * 5.0, 3.7, -.55, 1.9, 1.9, 1.45, roof)
-        t.rev([(0, 1.30), (6.0, 1.22), (6.05, .0001)], (q * 7.6, .35, -.1), UP, wall, DULL, 24); _cone_roof(t, (q * 7.6, 6.35, -.1), 1.30, 2.9, roof)
+        t.rev([(0, 1.30), (6.0, 1.22), (6.05, .0001)], (q * 7.6, .35, -.1), UP, wall, DULL, 24); _cone_roof(t, (q * 7.6, 6.35, -.1), 1.30, 2.9 + .9 * (q > 0), roof); t.tube([(q * 7.6, 8.6 + .9 * (q > 0), -.1), (q * 7.75, 10.0 + .9 * (q > 0), -.1), (q * 8.4, 10.5 + .9 * (q > 0), -.1)], .09, roof, DULL, 6); t.ball((q * 8.4, 10.5 + .9 * (q > 0), -.1), .18, '#FFC87A', LAMP, n=8)
         for y in (1.6, 3.4, 5.1): _window(t, (q * 7.6, y, 1.17), .26, .42)
         for x in (3.95, 5.0, 6.05):
             for y in (1.35, 2.85): _window(t, (q * x, y, 1.21), .30, .46, glow=WARM if (x, y) != (5.0, 2.85) else ICE)
         for x in (1.15, 2.35):
             for y in (1.55, 3.55): _window(t, (q * x, y, 1.91), .36, .60)
-        t.box((q * 2.0, 6.4, -.9), (.28, .7, .28), .04, None, '#6A5E98', DULL); t.box((q * 2.0, 7.15, -.9), (.36, .08, .36), .02, None, trim, PAINT)
+        t.box((q * 2.1, 6.5, -.9), (.28, .9, .28), .04, rotm((0, 0, -q * 13)), '#6A5E98', DULL); t.box((q * 2.3, 7.42, -.9), (.38, .09, .38), .02, rotm((0, 0, -q * 13)), trim, PAINT)
     # the porch, the door, the round window
     t.box((0, 1.35, 2.25), (.85, 1.05, .10), .05, None, '#2A2250', DULL); t.plate([(-.62, -.95), (.62, -.95)] + [(.62 * math.cos(a), .35 + .62 * math.sin(a)) for a in np.linspace(0, math.pi, 13)], .04, (0, 1.35, 2.36), None, .01, '#C4602F', PAINT)
     for q in S: t.rev([(0, .20), (2.1, .15), (2.2, .24), (2.3, .0001)], (q * 1.15, .35, 2.75), UP, trim, PAINT, 14); t.lamp((q * .86, 1.9, 2.42), .14, FRONT, WARM, chrome=GOLD)
@@ -300,4 +300,64 @@ def turtle(c='#4FB58A', shell='#8A6A3A', d='#D8F2B0'):
     for q in S:
         t.lump(c, ell((q * .80, -.10, .30), (.46, .050, .17), (0, q * 24, -q * 14)), rough=.003, solid=False); t.lump(c, ell((q * .52, -.10, -.66), (.24, .045, .12), (0, -q * 40, 0)), rough=.003, solid=False)
         t.lump('white', ball((q * .15, .12, .99), .075), mat='gloss', rough=0, solid=False); t.lump('#10204A', ball((q * .17, .12, 1.045), .045), mat='gloss', rough=0, solid=False)
+    return t
+
+# ---- through the house, and past the graves of the toys ---------------------------------------------------------------------------------
+def hall(half=5.4, deep=9.0):
+    """A hall of the old house that the way goes through: along z, its middle at 0, its floor at 0. Portraits, shelves of books, chandeliers."""
+    t = Racer('hall'); t.most = 30000; wall, wood, gold = '#7A5AA8', '#5A3458', '#FFC23A'; r = np.random.RandomState(5)
+    for q in S:
+        t.box((q * (half + .35), 2.4, 0), (.3, 2.8, deep), .06, None, wall, DULL); t.box((q * (half + .02), .55, 0), (.06, .65, deep), .02, None, wood, PAINT); t.box((q * (half + .02), 1.25, 0), (.10, .07, deep), .02, None, gold, PAINT)
+        for k, z in enumerate((-6.0, -2.0, 2.0, 6.0)):
+            x = q * (half - .02)
+            if (k + (q > 0)) % 2:                                                                       # a portrait with great eyes
+                t.box((x, 3.0, z), (.09, 1.15, .90), .05, None, gold, CHROME); t.box((q * (half - .09), 3.0, z), (.05, .98, .74), .02, None, '#2F4C78', DULL)
+                skin = ('#FFD0A8', '#BFF2FF', '#C8F0A8', '#FFC0DA')[(k + (q > 0) * 2) % 4]; t.ball((q * (half + .02), 2.95, z), .52, skin, DULL, n=14); t.ball((q * (half + .02), 2.15, z), .50, '#8A3A5A', DULL, n=10)
+                for s in S: t.ball((q * (half - .46), 3.08, z + s * .19), .15, '#FFFFFF', PAINT, n=10); t.ball((q * (half - .59), 3.08, z + s * .19), .075, '#1B1740', PAINT, n=8)
+                t.tube([(q * (half - .48), 2.76 - .09 * math.sin(a), z + .17 * math.cos(a)) for a in np.linspace(0, math.pi, 9)], .032, '#4A1E55', PAINT, 6)
+            else:                                                                                       # shelves full of books
+                for y in (1.55, 2.55, 3.55, 4.55):
+                    t.box((q * (half - .12), y, z), (.20, .05, 1.35), .01, None, wood, PAINT); b = z - 1.25
+                    while b < z + 1.2: w = r.uniform(.07, .15); h = r.uniform(.30, .42); t.box((q * (half - .14), y + .05 + h, b + w), (.14, h, w * .86), .02, None, ('#E8506A', '#3FA0E0', '#FFC23A', '#4FC28A', '#C86BFF')[r.randint(5)], PAINT); b += 2 * w
+        for z in (-deep, deep):                                                                          # the doorposts and their lanterns
+            t.box((q * (half + .35), 2.6, z), (.55, 3.0, .35), .08, None, '#9A8ACC', DULL); t.ball((q * (half - .15), 4.3, z + .5 * np.sign(z)), .24, WARM, LAMP, n=10)
+    for z in np.arange(-deep, deep + .1, deep / 3):                                                      # beams overhead, and the roof on them
+        t.box((0, 5.55, z), (half + .6, .16, .22), .03, None, wood, PAINT)
+    for q in S: t.box((q * half * .55, 6.35, 0), (half * .66, .14, deep + .3), .03, rotm((0, 0, -q * 24)), '#3B2F6E', DULL)
+    for z in (-deep - .12, deep + .12):
+        t.plate([(-half - .65, 0), (half + .65, 0), (.3, 2.55), (-.3, 2.35)], .10, (0, 5.6, z), None, .02, wall, DULL); _window(t, (0, 6.45, z + .14 * np.sign(z)), .55, .50) if z > 0 else t.box((0, 6.45, z - .14), (.55, .50, .03), .02, None, WARM, LAMP)
+    for z in (-3.6, 3.6):                                                                                # chandeliers
+        t.rod((0, 5.5, z), (0, 4.75, z), .04, c=gold, m=CHROME, n=6); t.ring((0, 4.6, z), .85, .06, UP, gold, CHROME, 24, 6)
+        for i in range(8): a = i * math.tau / 8; p = (.85 * math.cos(a), 4.72, z + .85 * math.sin(a)); t.rod((p[0], 4.6, p[2]), p, .045, c='#FFF6E0', m=PAINT, n=6); t.ball((p[0], 4.86, p[2]), .11, WARM, LAMP, n=8)
+        t.ball((0, 4.55, z), .20, '#8FE8FF', LAMP, n=10)
+    t.rev([(-.07, .0001), (-.05, .85), (.03, .95), (.08, .0001)], (0, 7.9, deep - .2), FRONT, '#E9E1FF', PAINT, 26)
+    return t
+
+def toygrave(kind=0):
+    """A funny stone for a toy that sleeps: round on top, an arrow or a face on it. 2 high."""
+    t = Racer('toygrave'); c = ('#A8A2CC', '#8C9AC8', '#B8A8C8')[kind % 3]; tilt = rotm((0, 0, (7, -10, 4)[kind % 3]))
+    t.plate([(-.52, -.8), (.52, -.8)] + [(.52 * math.cos(a), .25 + .52 * math.sin(a)) for a in np.linspace(0, math.pi, 13)], .13, (0, -.2, 0), tilt, .03, c, DULL); t.box((0, -.94, 0), (.72, .07, .32), .03, None, '#6C6A9E', DULL)
+    if kind % 3 == 0: t.plate([(-.3, -.07), (.04, -.07), (.04, -.2), (.34, .03), (.04, .26), (.04, .13), (-.3, .13)], .02, (0, -.05, .15), tilt, .005, '#FFC23A', PAINT)
+    else:
+        for q in S: t.ball((q * .18, .06, .14), .085, '#1B1740', PAINT, n=8)
+        t.tube([(.24 * math.cos(a), -.22 - .12 * math.sin(a) * (1 if kind % 3 == 1 else -.4), .16) for a in np.linspace(.1, math.pi - .1, 9)], .035, '#1B1740', PAINT, 6)
+    return t
+
+def candles():
+    """Three candles on their own wax, their flames alight. 2 high."""
+    t = Racer('candles')
+    for x, z, h in ((0, 0, 1.3), (.42, .16, .8), (-.38, .22, .55)): t.rev([(0, .20), (h, .16), (h + .03, .0001)], (x, -1.0, z), UP, '#FFF0D0', DULL, 10); t.rev([(0, .05), (.14, .12), (.42, .0001)], (x, -.95 + h, z), UP, '#FFB03A', LAMP, 8)
+    t.rev([(0, .72), (.08, .55), (.12, .0001)], (0, -1.0, .1), UP, '#FFF0D0', DULL, 14); return t
+
+def bat(c='#2A1E55'):
+    """A small round bat with wings spread; looks along +z."""
+    t = Racer('bat'); t.ball((0, 0, 0), .24, c, DULL, n=10)
+    for q in S:
+        t.plate([(0, .12), (q * .55, .36), (q * 1.0, .14), (q * .80, -.02), (q * .66, .06), (q * .50, -.12), (q * .34, -.02), (q * .14, -.18)], .012, (q * .12, 0, 0), None, .003, c, DULL); t.ball((q * .09, .06, .21), .065, '#FFE27A', LAMP, n=7); t.rev([(0, .085), (.22, .0001)], (q * .13, .18, 0), UP, c, DULL, 6)
+    return t
+
+def book(c='#E8506A'):
+    """An open book that flaps."""
+    t = Racer('book')
+    for q in S: t.box((q * .48, .06 * 1, 0), (.48, .06, .66), .02, rotm((0, 0, q * 14)), c, PAINT); t.box((q * .45, .16, 0), (.42, .035, .60), .02, rotm((0, 0, q * 14)), '#FFF6E0', DULL)
     return t
