@@ -3,9 +3,10 @@ among balloons, airships, windmills and a sun with a friendly face."""
 from w_kit import *
 import t_props_worlds as W, t_props_space as SP
 from w_pts import CLOUDS as PTS
+import math
 def make():
-    T = Track(PTS); K_ = T.knots; sky = [(-1, '#C9E4FF'), (0, '#FFF0DA'), (.05, '#FFDCC4'), (.14, '#BDE0FF'), (.34, '#6FBDFA'), (.65, '#3F93EC'), (1, '#2569CC')]
-    L = Light((-34, 46, 3.4, '#FFEBC0'), ('#BFE0FF', '#FFE4D8', .95), sky, [('#FFF4C8', 160, .5), ('#FFE0B0', 8, .2)], '#D8ECFF', 1.2); C = Course('clouds', T, L, (-100, -96, 100, 90), fog=(360, 1.6), seed=53); C.void = True; C.share = .45; rnd = C.rnd; th = C.things
+    T = Track(PTS); K_ = T.knots; sky = [(-1, '#B48AD8'), (0, '#FFC078'), (.05, '#FF9A82'), (.13, '#F084B0'), (.30, '#A87ADC'), (.6, '#5C6CD0'), (1, '#2C40A8')]
+    L = Light((78, 15, 3.6, '#FFC890'), ('#B0A8F0', '#FFB8A0', .90), sky, [('#FFF0C0', 300, .9), ('#FF9A70', 8, .34)], '#EBA8C0', 1.3); C = Course('clouds', T, L, (-100, -96, 100, 90), fog=(360, 1.6), seed=53); C.void = True; C.share = .45; rnd = C.rnd; th = C.things
     n = T.n; bridge = T.span(K_[5] - 4, K_[9] - 4) > 0; T.on = np.zeros(n); T.kind = np.where(bridge, -3.0, -2.0); T.left = T.right = np.full(n, -.12)
     walls(C, ~bridge, ('#FFFFFF', '#D6E6FF'), '#9FB8F0', ('#FFC23A', '#FF9DC2'), every=1.0)
     for d, c in ((1, '#FFE27A'), (-1, '#8FE8FF')):       # the bridge of light: two bright rails and their posts
@@ -29,6 +30,20 @@ def make():
     C.prop('roundtree', MEADOW['roundtree'], tris=(1500, 480, 150), move='tree', thin=0, grounded=False)
     for j, (x, y, z) in enumerate(C.info.pop('_t')): C.put('roundtree', x, z, rnd.uniform(.7, 1.3), y=y)
     C.solid(W.sunstone(), -16, -44, 2.6, 24, y=19)
+    # a rainbow far off where the first straight looks, a great road of colour across the whole sky
+    C.solid(W.rainbow(34.0), 92, 16, 1.0, 90, y=-12)
+    # whales of cloud, kites, water that falls off the islands into nothing
+    C.prop('cwhale', W.whale('#FFF4FA', '#FFD6EA'), tris=(3200, 1100, 360), thin=0, grounded=False, lit=.5)
+    C.ride('cwhale', [(70, 8, 0), (60, 12, 44), (30, 10, 76), (-30, 14, 70), (-20, 6, -10)], 2, 3.0, q=6.0)
+    for i, (c, d) in enumerate((('#FF4F6D', '#FFC928'), ('#2EA0F2', '#FFFFFF'), ('#2FB45C', '#FFE27A'))): C.prop(f'kite{i}', W.kite(c, d), tris=(500, 200, 90), thin=0, grounded=False, move='hover', lit=.5)
+    for i in range(18):
+        x, z, y = rnd.uniform(-60, 80), rnd.uniform(-60, 70), rnd.uniform(8, 17)
+        if np.hypot(T.p[:, 0] - x, T.p[:, 2] - z).min() > 6: C.put(f'kite{i % 3}', x, z, rnd.uniform(.9, 1.6), yaw=-90 + rnd.uniform(-30, 30), y=y)
+    falls = []
+    for x, y, z, r in spots_:
+        a = rnd.uniform(0, 6.28); fx, fz = x + .9 * r * math.cos(a), z + .9 * r * math.sin(a)
+        falls.append([round(float(fx), 1), round(float(y - 1.0), 1), round(float(fz), 1), 1.6, 8.0, round(90 - math.degrees(a), 1), .6])
+    C.info['falls'] = falls
     # the sea of clouds below, and clouds beside the road
     for i in range(3): C.prop(f'cloud{i}', W.cloudbank(i), tris=(900, 300, 100), thin=0, grounded=False, move='hover', lit=.55)
     done = 0

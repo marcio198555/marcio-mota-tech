@@ -3,7 +3,7 @@ that crosses over the lower one twice, round the keep while a little dragon keep
 from w_kit import *
 import t_props_worlds as W
 from w_pts import CASTLE as PTS
-ROCKS = [(-22, 46, 13), (6, 48, 14), (32, 45, 12), (50, 30, 9), (43, 10, 15), (32, -2, 9), (28, -50, 10), (6, -48, 9), (-22, 24, 10), (-33, 23, 9), (-48, 44, 10), (-62, -24, 8), (-8, -30, 6), (-30, -60, 11), (70, -30, 14), (-78, 8, 12), (20, 66, 9), (-56, 66, 10), (66, 56, 12), (4, 6, 6), (-40, -2, 7)]
+ROCKS = [(-22, 46, 13), (6, 48, 14), (32, 45, 12), (50, 30, 9), (43, 10, 15), (32, -2, 9), (28, -50, 10), (6, -48, 9), (-22, 24, 10), (-33, 23, 9), (-48, 44, 10), (-62, -24, 8), (-8, -30, 6), (-30, -60, 11), (70, -30, 14), (-78, 8, 12), (20, 66, 9), (-56, 66, 10), (66, 56, 12), (4, 6, 6), (-40, -2, 7), (76, 40, 17)]
 LAVA = -2.2
 def make():
     T = Track(PTS); K_ = T.knots; sky = [(-1, '#5A2058'), (0, '#FF8A4A'), (.04, '#F2607A'), (.12, '#A8469A'), (.3, '#5B3B9C'), (.6, '#33246E'), (1, '#1E1650')]
@@ -32,7 +32,12 @@ def make():
     C.solid(W.keep_tower(9.0, 2.6, '#7A3FE0', flag='#FFC928'), KX, KZ, 1.0, take=3.4)
     for i, (dx, dz) in enumerate(((-7, -7), (7, -7), (7, 8), (-7, 8))): C.solid(W.keep_tower(5.0 + (i % 2), 1.35, ('#FF4F6D', '#2EA0F2', '#FFB400', '#2FB45C')[i]), KX + dx, KZ + dz, 1.0, take=2.0)
     wl = W.castle_wall(); [C.solid(wl, KX + x, KZ + z, 1.0, yaw, take=1.6) for x, z, yaw in ((-3, -7, 0), (2, -7, 0), (7, -3, 90), (7, 3, 90), (-7, -3, 90), (-7, 3, 90), (-3, 8, 0), (3, 8, 0))]
-    for x, z, h, r, c in ((-30, -63, 6.0, 1.7, '#FF4F6D'), (-22, -60, 4.0, 1.2, '#2EA0F2'), (70, -30, 7.0, 2.0, '#2FB45C'), (-78, 8, 6.0, 1.8, '#FFB400'), (66, 56, 5.0, 1.6, '#7A3FE0'), (-56, 66, 4.5, 1.4, '#FF4F6D'), (4, 6, 4.0, 1.3, '#2EA0F2')): C.solid(W.keep_tower(h, r, c), x, z, 1.0, take=r * 1.4)
+    for x, z, h, r, c in ((-30, -63, 6.0, 1.7, '#FF4F6D'), (72, 29, 11.0, 2.6, '#FF4F6D'), (72, 51, 11.0, 2.6, '#2EA0F2'), (82, 40, 15.0, 3.6, '#7A3FE0'), (-22, -60, 4.0, 1.2, '#2EA0F2'), (70, -30, 7.0, 2.0, '#2FB45C'), (-78, 8, 6.0, 1.8, '#FFB400'), (66, 56, 5.0, 1.6, '#7A3FE0'), (-56, 66, 4.5, 1.4, '#FF4F6D'), (4, 6, 4.0, 1.3, '#2EA0F2')): C.solid(W.keep_tower(h, r, c), x, z, 1.0, take=r * 1.4)
+    # the great castle that the first straight looks at: its wall and door, towers of building blocks, gears
+    wl2 = W.castle_wall(); [C.solid(wl2, 73, 40 + d, 2.0, 90, y=.4) for d in (-6, 0, 6)]; C.solid(W.castle_gate(), 70.5, 40, 1.5, -90, y=.6); C.taken.append((74, 40, 15.0))
+    for x, z, y in ((66, 31, .3), (66, 49, .3)): C.lamp(x, 7, z, 520, '#FFB060', reach=18)
+    for i, (x, z, q, n) in enumerate(((66, 22, 1.5, 4), (66, 58, 1.5, 3), (-40, -2, 1.3, 3), (-62, -24, 1.4, 4), (20, 66, 1.3, 3), (-30, -60, 1.2, 2))): C.solid(W.blocktower(n, i), x, z, q, i * 37, take=q * 1.6)
+    for x, y, z, q, yaw, c in ((64, 7, 20, 4.0, -90, '#FFC23A'), (64, 3, 60, 3.0, -90, '#9FE8FF'), (8, 2, -56, 4.5, 20, '#FF9DC2'), (-52, 4, 16, 3.5, 70, '#FFC23A')): C.solid(W.gear(c), x, z, q, yaw, y=y - q)
     br = W.brazier(); fires = []
     for q in np.arange(6, T.L, 15.0):
         for d in S__:

@@ -361,3 +361,33 @@ def book(c='#E8506A'):
     t = Racer('book')
     for q in S: t.box((q * .48, .06 * 1, 0), (.48, .06, .66), .02, rotm((0, 0, q * 14)), c, PAINT); t.box((q * .45, .16, 0), (.42, .035, .60), .02, rotm((0, 0, q * 14)), '#FFF6E0', DULL)
     return t
+
+def blocktower(n=4, seed=0):
+    """A tower of a child's building blocks, askew, a letter on each face, a pointed hat on top. A block is 2 across."""
+    t = Racer('blocktower'); t.most = 9000; r = np.random.RandomState(seed + 7); cs = ('#FF4F6D', '#2EA0F2', '#FFB400', '#2FB45C', '#9B6BFF')
+    y = -1.0
+    for i in range(n):
+        yaw = r.uniform(-16, 16); R = rotm((0, yaw, 0)); c = cs[(i + seed) % 5]; t.box((0, y + 1.0, 0), (1.0, 1.0, 1.0), .16, R, c, PAINT)
+        for d in ((0, 0, 1), (1, 0, 0), (0, 0, -1), (-1, 0, 0)): a = R @ V3(d); t.box(tuple(V3((0, y + 1.0, 0)) + a * 1.0), (.68 if d[2] else .02, .68, .02 if d[2] else .68), .02, R, '#FFF6E0', DULL); t.ball(tuple(V3((0, y + 1.0, 0)) + a * 1.04), .30, cs[(i + seed + 2) % 5], PAINT, n=8)
+        y += 2.0
+    _cone_roof(t, (0, y, 0), 1.25, 2.0, cs[(seed + 3) % 5]); return t
+
+def gear(c='#FFC23A', teeth=12):
+    """A great toy gear that stands upright. 2 across the hub line, 2 high."""
+    t = Racer('gear'); t.ring((0, 0, 0), .72, .17, FRONT, c, PAINT, 36, 8)
+    for i in range(teeth): a = i * math.tau / teeth; d = V3((math.cos(a), math.sin(a), 0)); t.rod(tuple(d * .8), tuple(d * 1.02), .13, .10, c=c, m=PAINT, n=8)
+    for i in range(4): a = i * math.pi / 2 + .4; t.rod((0, 0, 0), (.7 * math.cos(a), .7 * math.sin(a), 0), .09, c=c, m=PAINT, n=8)
+    t.ball((0, 0, 0), .24, '#FF4F6D', PAINT, n=12); return t
+
+def rainbow(R=30.0):
+    """Seven bows of light, the line from foot to foot along x."""
+    t = Racer('rainbow'); t.most = 9000
+    for k, c in enumerate(('#FF5A5A', '#FF9A3C', '#FFE14A', '#5FD873', '#48C8F0', '#5A7CF0', '#A86BE8')):
+        r = R - k * .9; t.tube([(r * math.cos(a), r * math.sin(a), 0) for a in np.linspace(math.pi, 0, 49)], .48, c, LAMP, 6)
+    return t
+
+def kite(c='#FF4F6D', d='#FFC928'):
+    t = Racer('kite'); t.plate([(0, 1.0), (.62, .3), (0, -.6), (-.62, .3)], .02, (0, 0, 0), None, .004, c, PAINT); t.plate([(0, .7), (.34, .3), (0, -.2), (-.34, .3)], .02, (0, 0, .02), None, .004, d, PAINT)
+    t.tube([(.12 * math.sin(u * 9), -.6 - u * 2.4, .1 * math.sin(u * 5)) for u in np.linspace(0, 1, 20)], .02, '#FFFFFF', PAINT, 4)
+    for i in range(1, 5): y = -.6 - i * .55; x = .12 * math.sin(i * .23 * 9); [t.plate([(0, 0), (q * .16, .08), (q * .16, -.08)], .008, (x, y, 0), None, .002, d if i % 2 else c, PAINT) for q in S]
+    return t
