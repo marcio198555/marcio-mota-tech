@@ -656,8 +656,8 @@ export class LandLeaves {
     gl.uniform1f(u.uDrift, calm() ? 0 : m.time * 0.0011);
     gl.uniform3fv(u.uAir, air);
     gl.uniform3fv(u.uBall, m.ball);
-    gl.uniform3fv(u.uSunC, info.day.sun.map((v, i) => ((v * 0.35 + white * 0.65) * (1 - m.night) + info.night.sun[i] * m.night) * 0.76));
-    gl.uniform3fv(u.uShade, info.day.low.map((v, i) => ((v + (info.night.low[i] - v) * m.night) * 0.30 + air[6 + i] * 0.70) * 0.95));
+    gl.uniform3fv(u.uSunC, info.day.sun.map((v, i) => ((v * 0.35 + white * 0.65) * (1 - m.night) + info.night.sun[i] * m.night) * (info.clouds?.sun?.[i] ?? 0.76)));
+    gl.uniform3fv(u.uShade, info.day.low.map((v, i) => ((v + (info.night.low[i] - v) * m.night) * 0.30 + air[6 + i] * 0.70) * (info.clouds?.shade?.[i] ?? 0.95)));
     gl.uniform1f(u.uCloudy, 0.94 * m.alpha);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.cloudy);
@@ -685,7 +685,7 @@ export class LandLeaves {
       return t;
     });
     const info = { sheet: null as unknown as SheetInfo, map: i.map ?? [1, 1], rise: i.rise ?? [0, 1], grass: i.grass ?? [], flowers: i.flowers ?? [], many: i.many ?? 1, size: i.size } satisfies ConstructorParameters<typeof Turf>[0];
-    this.turf = new Turf(info, i.box ?? [0, 0, 1, 1], lawn.map, lawn.rise, i.side);
+    this.turf = new Turf(info, i.box ?? [0, 0, 1, 1], lawn.map, lawn.rise, i.side, 13000);
     this.turf.build(gl, (b) => this.bufs.push(b));
   }
 

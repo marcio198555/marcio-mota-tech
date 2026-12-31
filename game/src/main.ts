@@ -1065,6 +1065,9 @@ class Game {
     clean: () => this.fans.open('clean'),
     tower: () => this.fans.open('tower'),
     sets: () => this.fans.open('sets'),
+    shop: () => this.fans.open('shop'),
+    wind: () => this.fans.open('wind'),
+    thread: () => this.fans.open('thread'),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;

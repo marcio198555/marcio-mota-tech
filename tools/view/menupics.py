@@ -1,16 +1,19 @@
 """The pictures of the menus that are taken out of the game itself, so that they always show the game as it is:
-python3 menupics.py OUTDIR [parts=race,load,isle,raft,seek,little,egg,ball] [course=beach,mill,…] [dist=…]   → OUTDIR/<name>-<n>.png (some to choose from) and OUTDIR/_<name>.jpg
+python3 menupics.py OUTDIR [parts=race,load,cars,isle,raft,seek,little,egg,ball] [course=beach,mill,…] [cars=kart,gt,…] [dist=…]   → OUTDIR/<name>-<n>.png (some to choose from) and OUTDIR/_<name>.jpg
 python3 menupics.py put OUTDIR race=2 isle=0 …                           → the chosen ones into game/assets (sizes and names in PUT)
 Run it again whenever toys, cars or lands look different."""
 import sys, io, json, os, threading, http.server, functools, pathlib, traceback, time
 from PIL import Image, ImageDraw, ImageFilter
 R = pathlib.Path(__file__).resolve().parents[2]; AS = R / 'game/assets'
 PUT = dict(race=('pics/k/home.webp', (1080, 480), 84), isle=('ui/isle.webp', (690, 600), 82), night=('ui/isle-night.webp', (690, 600), 82), raft=('ui/game-raft.webp', (960, 460), 82), seek=('ui/game-seek.webp', (960, 460), 82), little=('ui/game-little.webp', (960, 460), 82), egg=('ui/mode-3d-family.webp', (640, 720), 84), ball=('ui/mode-3d-pure.webp', (640, 720), 84))
+for c in 'kart formula gt retro buggy duck monster shark rocketcar golden'.split(): PUT['car-' + c] = (f'pics/k/car-{c}.webp', (480, 320), 86)
 for c in ('beach', 'mill', 'snow', 'city', 'canyon', 'sweet', 'jungle', 'space'): PUT['load-' + c] = (f'race/{c}.webp', (720, 1280), 82)
 if sys.argv[1] == 'put':
     D = pathlib.Path(sys.argv[2])
     for a in sys.argv[3:]:
-        n, k = a.split('='); f, (w, h), q = PUT[n]; i = Image.open(D / f'{n}-{k}.png').convert('RGB'); s = max(w / i.width, h / i.height); i = i.resize((round(i.width * s), round(i.height * s)), Image.LANCZOS); x, y = (i.width - w) // 2, (i.height - h) // 2
+        n, k = a.split('='); f, (w, h), q = PUT[n]
+        if n.startswith('car-'): Image.open(D / f'{n}-{k}.png').convert('RGBA').resize((w, h), Image.LANCZOS).save(AS / f, quality=q, alpha_quality=92, method=6); print(f, (AS / f).stat().st_size); continue
+        i = Image.open(D / f'{n}-{k}.png').convert('RGB'); s = max(w / i.width, h / i.height); i = i.resize((round(i.width * s), round(i.height * s)), Image.LANCZOS); x, y = (i.width - w) // 2, (i.height - h) // 2
         i.crop((x, y, x + w, y + h)).filter(ImageFilter.UnsharpMask(.7, 40, 1)).save(AS / f, quality=q, method=6); print(f, (AS / f).stat().st_size)
     sys.exit()
 from playwright.sync_api import sync_playwright
@@ -52,6 +55,19 @@ def load(b):
         p.evaluate("() => window.__race.ff(4.2)")
         for cam in ((6.2, -.5, 1.25, 6.0, 1.5, .98), (5.4, .7, 1.05, 5.0, 1.55, .92), (7.4, -.9, 1.7, 7.0, 1.5, 1.1)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [float(K.get('at', 4)), list(cam), WEDGE]); I.append(snap(p, 500))
         print(course, p.errs[:2], flush=True); sheet('load-' + course, I); p.context.close()
+CARS = 'kart formula gt retro buggy duck monster shark rocketcar golden'.split()
+def cars(b):
+    """Every car alone, cut out (the lists of the results): taken twice, before black and before white; what differs is the ground → car-<name>-0.png"""
+    import numpy as np
+    from PIL import ImageChops
+    for name in (K['cars'].split(',') if 'cars' in K else CARS):
+        p = page(b, 480, 320, 2, f'?ads=off&cars={name}&bare=1&plain=1&steer=.26'); p.wait_for_function("() => document.documentElement.dataset.cars === 'on'", timeout=300000)
+        p.evaluate("""() => { const C = window.__cars, gl = C.room.gl, own = gl.clearColor.bind(gl), fly = C.room.draw.bind(C.room); window.__bg = 0; gl.clearColor = () => own(window.__bg, window.__bg, window.__bg, 1); C.room.set = () => {}; C.room.before = () => {}; C.room.seenNow = false;
+          C.cam.set({ yaw: -38 * Math.PI / 180, pitch: 13 * Math.PI / 180, far: 3.6, y: -.62, x: 0, z: 0 }); }"""); I = []
+        for g in (0, 1): p.evaluate('(g) => { window.__bg = g; }', g); I.append(np.asarray(snap(p, 900), float))
+        al = 1 - np.clip((I[1] - I[0]).mean(2) / 255., 0, 1); al = np.where(al > .985, 1, np.where(al < .02, 0, al)); rgb = np.where(al[..., None] > .02, I[0] / np.maximum(al[..., None], .02), 0).clip(0, 255); im = Image.fromarray(np.dstack([rgb, al * 255]).astype('uint8'), 'RGBA'); box = im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+        if not box or box[2] - box[0] > 950: print('!!', name, 'no clear ground', box, p.errs[:2], flush=True); p.context.close(); continue
+        im = im.crop(box); q = min(912 / im.width, 608 / im.height); im = im.resize((round(im.width * q), round(im.height * q)), Image.LANCZOS); Z = Image.new('RGBA', (960, 640)); Z.paste(im, ((960 - im.width) // 2, 620 - im.height)); Z.save(OUT / f'car-{name}-0.png'); print('car', name, box, p.errs[:1], flush=True); p.context.close()
 SV = {'v': 1, 'level': 60, 'wins': 59, 'born': 40, 'pics': {str(i): 3 for i in range(1, 30)}, 'settings': {'style': 'family', 'view': '2d', 'theme': 'light', 'clock': False}, 'seen': {'offer3d': True, 'isle': True}, 'isle': {'told': 3}}
 CLEAN = ".is-ui, .is-page > *:not(canvas):not(.is-view), .is-hud, .is-tip, .is-bar { opacity: 0 !important }"
 def island(p):
@@ -81,7 +97,7 @@ def egg(style, level):
             if not n: break
         print(name, p.errs[:2]); sheet(name, I)
     return f
-P = dict(race=race, load=load, isle=isle, raft=game('raft', 6, 4, ((.52, 20, -22, .7), (.44, 19, -26, .5), (.46, 22, 24, .45))),
+P = dict(race=race, load=load, cars=cars, isle=isle, raft=game('raft', 6, 4, ((.52, 20, -22, .7), (.44, 19, -26, .5), (.46, 22, 24, .45))),
          seek=game('seek', 1, 3, ((.40, 12, -16, .12), (.36, 10, 14, .14), (.44, 15, -34, .1), (.40, 12, 30, .12)), pose="const H = G.seek.hero, Y = __g.isle.cam.yaw, at = (r, a) => [H.x + Math.sin(Y + a) * r, H.z + Math.cos(Y + a) * r]; H.yaw = Y + .25; G.seek.hiders.slice(0, 4).forEach((h, i) => { [h.x, h.z] = at([1.25, 1.5, 2.3, 2.1][i], [2.45, -2.5, 2.95, -3.0][i]); h.yaw = Y; });"),
          little=game('little', 4, 4, ((.72, 26, 18, .3), (.60, 20, -14, .4), (.66, 24, 12, .2)), before="__g.store.data.isle.little = { boards: 12, step: 4, calm: 0, toys: 30, on: false };", pose="G.bag = ['rabbit', 'panda', 'teddy', 'penguin']; [0, 1, 3].forEach((n) => G.happened({ what: 'pop', x: 0, z: 0, n }));"), egg=egg('family', 6), ball=egg('pure', 5))
 with sync_playwright() as pw:

@@ -170,7 +170,7 @@ export class Line {
     if (this.renew) {
       const r = await this.raw(`${this.e.again}?key=${this.e.key}`, { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: this.renew }) });
       if (r.ok && r.data?.id_token) return this.known(r.data.user_id, r.data.id_token, r.data.refresh_token, r.data.expires_in);
-      if (r.code === 0 || r.code >= 500) throw new NoLine();
+      if (r.code !== 400) throw new NoLine(); // (no way, or turned away: the number stays for another day)
       this.renew = ''; // the server has forgotten this number (it does so after a month)
     }
     const r = await this.raw(`${this.e.sign}?key=${this.e.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
@@ -215,7 +215,9 @@ export class Line {
       this.url(path, (what === 'GET' ? '' : `&x-http-method-override=${what}`) + more),
       what === 'GET' ? {} : { method: 'POST', body: what === 'DELETE' ? '' : JSON.stringify(body), ...(last ? { keepalive: true } : {}) },
     );
-    if (r.code) this.failing = 0;
+    // nothing came back, or the server turns everybody away (its free month is used up, too many, broken)
+    const away = !r.code || r.code >= 500 || [402, 403, 423, 429].includes(r.code);
+    if (!away) this.failing = 0;
     else if (!this.failing) this.failing = from;
     const at = typeof r.data === 'number' ? r.data : r.data?.a?.at ?? r.data?.at;
     if (r.ok && what === 'PUT' && typeof at === 'number' && at > 1e12) this.set(from, clock(), at); // (a time, no other number)

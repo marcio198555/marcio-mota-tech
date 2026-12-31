@@ -80,6 +80,10 @@ interface Plan {
   cup?: string;
 }
 
+/** The four newest circuits drive to the music of an older one that suits them. */
+const BORROWED: Record<string, string> = { manor: 'city', castle: 'canyon', reef: 'beach', clouds: 'space' };
+const raceMusic = (course: string): string => 'race-' + (BORROWED[course] ?? course);
+
 export class KartMode {
   private page: HTMLElement | null = null;
   private show: ToyShow | null = null;
@@ -196,7 +200,7 @@ export class KartMode {
     trail('kart');
     const page = document.createElement('div');
     page.className = 'kt-page';
-    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil on"><i></i></div>';
+    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil door on"><i></i></div>';
     this.d.host.append(page);
     this.page = page;
     const stage = toyStage();
@@ -337,7 +341,16 @@ export class KartMode {
   }
 
   private veil(on: boolean): void {
-    this.$('.kt-veil')?.classList.toggle('on', on);
+    const v = this.$('.kt-veil');
+    if (!v) return;
+    if (on && v.classList.contains('door')) {
+      // the door hangs above, out of sight; from now on there is a curtain
+      v.style.transition = 'none';
+      v.classList.remove('door');
+      void v.offsetWidth;
+      v.style.transition = '';
+    }
+    v.classList.toggle('on', on);
   }
 
   // ---- the garage -----------------------------------------------------------------------------------------------------------
@@ -673,8 +686,8 @@ ${
     if (turn !== this.turn || !this.page) return;
     page.dataset.view = 'load';
     this.loading(plan.course);
-    this.sound.ride(this.save.car, plan.course);
-    this.d.sfx.music.ready('race-' + plan.course);
+      this.sound.ride(this.save.car, plan.course);
+      this.d.sfx.music.ready(raceMusic(plan.course));
     this.veil(false);
     try {
       this.standUp();
@@ -1440,7 +1453,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   private ended = false;
 
   private get song(): string {
-    return 'race-' + this.plan.course;
+    return raceMusic(this.plan.course);
   }
 
   // ---- what happens ---------------------------------------------------------------------------------------------------------

@@ -4,7 +4,7 @@
 import { TOYS } from './cards';
 
 /** Circuits in their order, cups of four. */
-export const COURSES = ['beach', 'mill', 'snow', 'city', 'canyon', 'sweet', 'jungle', 'space'] as const;
+export const COURSES = ['beach', 'mill', 'snow', 'city', 'canyon', 'sweet', 'jungle', 'space', 'manor', 'castle', 'reef', 'clouds'] as const;
 export type CourseId = (typeof COURSES)[number];
 export interface Cup {
   id: string;
@@ -13,6 +13,7 @@ export interface Cup {
 export const CUPS: readonly Cup[] = [
   { id: 'sun', courses: ['beach', 'mill', 'snow', 'city'] },
   { id: 'comet', courses: ['canyon', 'sweet', 'jungle', 'space'] },
+  { id: 'moon', courses: ['manor', 'castle', 'reef', 'clouds'] },
 ];
 /** A cup opens when the one before it has been driven to its end, in any class and on any place. */
 export function cupOpen(s: KartSave, id: string): boolean {

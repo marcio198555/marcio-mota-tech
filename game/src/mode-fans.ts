@@ -224,21 +224,34 @@ export class FanMode {
 
   private hub(): HTMLElement {
     const S = this.save;
+    // one mark for something new, on the first of these that was never tried
+    const tried = (w: string) => Object.keys(S.ways ?? {}).some((k) => k.startsWith(w));
+    const fresh = !tried('wind') ? 'wind' : !tried('thread') ? 'thread' : !this.h.store.data.shop ? 'shop' : '';
     const card = (kind: string, ic: Sign, name: string, sub: string, mark: string): string =>
-      `<button type="button" class="fan-card k-${kind}" data-go="${kind}"><span class="fan-pic">${sign(ic)}</span><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${mark ? `<em>${mark}</em>` : ''}</button>`;
+      `<button type="button" class="fan-card k-${kind}" data-go="${kind}"><span class="fan-pic">${sign(ic)}</span><span><b>${esc(name)}</b><small>${esc(sub)}</small></span>${kind === fresh ? `<em>${esc(t('fan.new'))}</em>` : mark ? `<em>${mark}</em>` : ''}</button>`;
+    const group = (name: string, cards: string): string => `<h2 class="fan-group">${esc(t('fan.group.' + name))}</h2>${cards}`;
     const stars = Object.values(S.gold.stars).reduce((a, b) => a + b, 0);
     const el = this.render(
       t('fan.name'),
       `<div class="fan-hub">
-  ${card('wind', 'wave', t('wind.name'), t('wind.sub'), '')}
-  ${card('thread', 'arrow', t('thread.name'), t('thread.sub'), '')}
-  ${card('shop', 'board', t('shop.title'), t('shop.sub'), this.h.store.data.shop?.boards.length ? `${this.h.store.data.shop.boards.length}` : '')}
-  ${card('sets', 'hanger', t('set.title'), worn(this.h.store.data) ? t('set.name.' + S.worn) : t('set.world'), `${SETS.filter((x) => opened(this.h.store.data, x)).length}/${SETS.length}`)}
-  ${card('tower', 'tower', t('fan.tower'), t('fan.tower.sub'), S.tower.best ? `${S.tower.best}` : '')}
-  ${card('gold', 'gold', t('fan.gold'), t('fan.gold.sub'), stars ? `${stars}${ICON.star}` : '')}
-  ${card('clean', 'one', t('fan.clean'), t('fan.clean.sub'), S.clean.best ? grouped(S.clean.best) : '')}
-  ${card('free', 'dice', t('fan.free'), t('fan.free.sub'), S.free.won ? grouped(S.free.won) : '')}
-  ${this.h.blitz.open() ? card('blitz', 'blitz', t('rush.name'), t('rush.sub'), this.h.store.data.rush.best ? grouped(this.h.store.data.rush.best) : '') : ''}
+  ${group(
+    'ways',
+    card('wind', 'wind', t('wind.name'), t('wind.sub'), '') +
+      card('thread', 'thread', t('thread.name'), t('thread.sub'), '') +
+      card('gold', 'gold', t('fan.gold'), t('fan.gold.sub'), stars ? `${stars}${ICON.star}` : '') +
+      card('free', 'dice', t('fan.free'), t('fan.free.sub'), S.free.won ? grouped(S.free.won) : ''),
+  )}
+  ${group(
+    'mine',
+    card('shop', 'board', t('shop.title'), t('shop.sub'), this.h.store.data.shop?.boards.length ? `${this.h.store.data.shop.boards.length}` : '') +
+      card('sets', 'hanger', t('set.title'), worn(this.h.store.data) ? t('set.name.' + S.worn) : t('set.world'), `${SETS.filter((x) => opened(this.h.store.data, x)).length}/${SETS.length}`),
+  )}
+  ${group(
+    'records',
+    card('tower', 'tower', t('fan.tower'), t('fan.tower.sub'), S.tower.best ? `${S.tower.best}` : '') +
+      card('clean', 'one', t('fan.clean'), t('fan.clean.sub'), S.clean.best ? grouped(S.clean.best) : '') +
+      (this.h.blitz.open() ? card('blitz', 'blitz', t('rush.name'), t('rush.sub'), this.h.store.data.rush.best ? grouped(this.h.store.data.rush.best) : '') : ''),
+  )}
 </div>`,
     );
     this.bind(el, '[data-go]', (b) => (b.dataset.go === 'blitz' ? this.h.blitz.go() : this.open(b.dataset.go as FanPage)));

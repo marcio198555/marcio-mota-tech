@@ -81,6 +81,8 @@ export class KartRoom {
   private wrote = clock();
   private ticketAt = -1e9;
   private flying = 0;
+  /** Since when the listening has been refused (0: it listens). */
+  private deafAt = 0;
   /** By seat: when I last saw something of it. */
   private readonly seen: number[] = [];
   private waiting: (() => void)[] = [];
@@ -135,6 +137,7 @@ export class KartRoom {
     this.stop = this.line.listen(this.path, this.news, () => {
       // the pass has run out or the line was cut: again in a moment
       this.stop = null;
+      this.deafAt ||= clock();
       this.again = window.setTimeout(async () => {
         try {
           await this.line.sign();
@@ -156,6 +159,7 @@ export class KartRoom {
   }
 
   private readonly news = (path: string, data: unknown, patch: boolean): void => {
+    this.deafAt = 0;
     const keys = path.split('/').filter(Boolean);
     if (patch) for (const [k, v] of Object.entries((data as Record<string, unknown>) ?? {})) this.put([...keys, ...k.split('/')], v);
     else this.put(keys, data);
@@ -250,9 +254,9 @@ export class KartRoom {
     return typeof v === 'number' ? v : null;
   }
 
-  /** For how long nothing has got through (ms). */
+  /** For how long nothing has got through, one way or the other (ms). */
   get dead(): number {
-    return this.line.dead;
+    return Math.max(this.line.dead, this.deafAt ? clock() - this.deafAt : 0);
   }
 
   // ---- what I say ------------------------------------------------------------------------------------------------------------
