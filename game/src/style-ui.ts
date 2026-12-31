@@ -57,7 +57,6 @@ export function chooseStyle(
       for (let k = 0.5; k > 0.25 && over(); k -= 0.05) root.style.setProperty('--k', k.toFixed(2));
       return;
     }
-    if (!panel) return;
     const words = [...root.querySelectorAll<HTMLElement>('.mode-hard button')];
     for (const b of words) b.style.fontSize = '';
     let size = words.length ? parseFloat(getComputedStyle(words[0]).fontSize) || 14 : 0;
