@@ -714,6 +714,8 @@ export interface Pose {
   look?: number[];
   shut?: number;
   glad?: number;
+  /** 5.0: its mouth: how far open (0 to 1), how wide (-1: round, 1: broad), how much it smiles. */
+  mouth?: number[];
   /** 5.0: what blows its fur about: to the side, up, to the front (1: flat). */
   gust?: number[];
 }
@@ -1413,6 +1415,12 @@ export class ToyStage {
         gl.uniform3fv(U.uComb, I.hd.comb);
         const G = a.pose.gust;
         const L = a.pose.look;
+        const B = I.hd.mouth;
+        const W = a.pose.mouth;
+        if (B) {
+          gl.uniform4fv(U.uLips, [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], B[8], B[9], B[10], B[11], B[12], B[14] ?? 0, 0, 0]);
+          gl.uniform4f(U.uMouth, W?.[0] ?? 0, W?.[1] ?? 0, W?.[2] ?? 0, 0);
+        }
         gl.uniform4f(U.uGaze, L?.[0] ?? 0, L?.[1] ?? 0, a.pose.shut ?? 0, a.pose.glad ?? 0);
         gl.uniform4f(U.uWind, G?.[0] ?? 0, G?.[1] ?? 0, G?.[2] ?? 0, now * 5);
         gl.activeTexture(gl.TEXTURE6);
@@ -1554,7 +1562,7 @@ export function setBones(d: ToyData, moves: Moves, out: Float32Array): void {
   const { bones, pivots, up } = d.info;
   for (let i = 0; i < bones.length; i++) {
     let q = moves[bones[i]];
-    if (d.info.hd && (bones[i] === 'eyeL' || bones[i] === 'eyeR')) q = undefined; // 5.0: they look about and blink in the shader (toy-skin.ts)
+    if (d.info.hd && (bones[i] === 'eyeL' || bones[i] === 'eyeR' || bones[i] === 'mouth')) q = undefined; // 5.0: they look about and blink in the shader (toy-skin.ts)
     const o = i * 12;
     const p = pivots[i];
     let m: number[];
