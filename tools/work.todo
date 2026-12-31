@@ -1,15 +1,10 @@
-# the props of the menus (family and sober), then every screen
-props-a | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props worlds stats images one key shield perfect clock album mystery dial online wave size=384 spp=128 | grep -v "^Fra\|Saved\|Time:"; python3 -W ignore tools/toys/props.py $OUT/props worlds stats images one key shield perfect clock album mystery dial online wave size=384 spp=96 sober=1 > /dev/null
-props-b | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props island duel tower gift lock cup blitz snow hanger bomb repair two clap size=384 spp=128 | grep -v "^Fra\|Saved\|Time:"; python3 -W ignore tools/toys/props.py $OUT/props island duel tower gift lock cup blitz snow hanger bomb repair two clap size=384 spp=96 sober=1 > /dev/null
-props-c | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props missions daily star chest unlock gold arrow music board egg party send laugh size=384 spp=128 | grep -v "^Fra\|Saved\|Time:"; python3 -W ignore tools/toys/props.py $OUT/props missions daily star chest unlock gold arrow music board egg party send laugh size=384 spp=96 sober=1 > /dev/null
-props-d | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props trophy day heart open medal flame hint sound again little flag dice wow size=384 spp=128 | grep -v "^Fra\|Saved\|Time:"; python3 -W ignore tools/toys/props.py $OUT/props trophy day heart open medal flame hint sound again little flag dice wow size=384 spp=96 sober=1 > /dev/null
-props-e | pip install -q bpy==5.3.1 && python3 -W ignore tools/toys/props.py $OUT/props film size=384 spp=96 | grep -v "^Fra\|Saved\|Time:"
-n-night | python3 tools/view/screens.py $OUT tag=night
-n-day | python3 tools/view/screens.py $OUT tag=day theme=light
-n-pure | python3 tools/view/screens.py $OUT tag=pure style=pure keep=0
-n-small | python3 tools/view/screens.py $OUT tag=small w=360 h=640 keep=0
-n-lying | python3 tools/view/screens.py $OUT tag=lying w=860 h=412 keep=0
-n-tablet | python3 tools/view/screens.py $OUT tag=tablet w=800 h=1280 dsf=1 keep=0 cols=6
-n-de | python3 tools/view/screens.py $OUT tag=de lang=de-DE keep=0 parts=home,menus,play,modes,kart
-n-ar | python3 tools/view/screens.py $OUT tag=ar lang=ar keep=0 parts=home,menus,play,modes,kart
-n-ja | python3 tools/view/screens.py $OUT tag=ja lang=ja keep=0 parts=home,menus,play,modes,kart
+# name | command      (see .github/workflows/fletch-work.yml)
+clouds | python3 tools/lands/clouds.py $OUT
+mill | bash tools/view/land.sh mill
+jungle | bash tools/view/land.sh jungle
+beach | bash tools/view/land.sh beach
+snow | bash tools/view/land.sh snow
+canyon | bash tools/view/land.sh canyon
+sweet | bash tools/view/land.sh sweet
+city | bash tools/view/land.sh city
+space | bash tools/view/land.sh space

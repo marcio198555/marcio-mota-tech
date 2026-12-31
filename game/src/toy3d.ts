@@ -691,6 +691,8 @@ export interface ToyMesh {
   lists: [number, number][];
   /** 5.0: a sculpted character: its picture, how rough it is. */
   skin?: { colour: WebGLTexture; marks: WebGLTexture };
+  /** 5.0: the longest side of its picture that was asked for. */
+  most?: number;
 }
 
 /** How a toy stands at this moment: matrices of its bones and the shape of the whole body. */
@@ -862,6 +864,8 @@ export interface Actor {
   gone?: number;
   /** 5.0: it is not in this picture (its shadow may be). */
   hidden?: boolean;
+  /** 5.0: when it is added: the longest side of its picture in pixels. */
+  most?: number;
 }
 
 /** 4.0: something else in the same picture as the toys (the box around one). */
@@ -872,6 +876,20 @@ export interface Guest {
   shade(view: Float32Array, shift: readonly number[]): void;
   /** The numbers of GLSL_BOX, for the program of the toys. */
   light(u: Uniforms): void;
+}
+
+/** 5.0: a picture, not larger than asked for. */
+function smaller(i: HTMLImageElement, most: number): TexImageSource {
+  const k = most / Math.max(i.width, i.height, 1);
+  if (k >= 1) return i;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(i.width * k));
+  c.height = Math.max(1, Math.round(i.height * k));
+  const x = c.getContext('2d');
+  if (!x) return i;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(i, 0, 0, c.width, c.height);
+  return c;
 }
 
 export class ToyStage {
@@ -1062,7 +1080,8 @@ export class ToyStage {
     return t;
   }
 
-  add(data: ToyData): ToyMesh {
+  /** `most`: the longest side of its picture (pixels): smaller where a figure is small on the screen or the phone has little memory. */
+  add(data: ToyData, most = 4096): ToyMesh {
     const gl = this.gl;
     const vao = gl.createVertexArray() as WebGLVertexArrayObject;
     gl.bindVertexArray(vao);
@@ -1093,7 +1112,7 @@ export class ToyStage {
         const t = gl.createTexture() as WebGLTexture;
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-        gl.texImage2D(gl.TEXTURE_2D, 0, form, gl.RGBA, gl.UNSIGNED_BYTE, i);
+        gl.texImage2D(gl.TEXTURE_2D, 0, form, gl.RGBA, gl.UNSIGNED_BYTE, smaller(i, most));
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         const af = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -1141,7 +1160,7 @@ export class ToyStage {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 5, rows.length, 0, gl.RGBA, gl.FLOAT, px);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    return { data, vao, bufs: [vb, ib, ...more], ground, clay, lists, skin };
+    return { data, vao, bufs: [vb, ib, ...more], ground, clay, lists, skin, most };
   }
 
   free(m: ToyMesh): void {
@@ -1410,7 +1429,10 @@ export class ToyStage {
       if (U.uVanish) gl.uniform1f(U.uVanish, a.gone ?? 0);
       const [from, n] = a.mesh.lists[Math.min(a.level ?? 0, a.mesh.lists.length - 1)];
       if (a.mesh.skin && I.hd) {
-        const shells = I.hd.fur && !P ? Math.round(this.fur * ([1, 0.7, 0][Math.min(a.level ?? 0, 2)] ?? 0)) : 0;
+        // as many layers of fur as its hairs are long on the screen (in pixels), not more
+        const far = Math.hypot(e[0] - a.x, e[1] - (a.y ?? -1) - a.scale, e[2] - a.z);
+        const hair = (I.hd.fur * a.scale * cam.focal * h) / Math.max(far, 0.1);
+        const shells = !P && hair > 0.7 ? Math.min(Math.round(1.5 + hair), Math.round(this.fur * ([1, 0.7, 0][Math.min(a.level ?? 0, 2)] ?? 0))) : 0;
         gl.uniform4f(U.uFur, shells ? I.hd.fur : 0, Math.max(shells, 1), 5, 0);
         gl.uniform3fv(U.uComb, I.hd.comb);
         const G = a.pose.gust;
@@ -1418,7 +1440,7 @@ export class ToyStage {
         const B = I.hd.mouth;
         const W = a.pose.mouth;
         if (B) {
-          gl.uniform4fv(U.uLips, [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], B[8], B[9], B[10], B[11], B[12], B[14] ?? 0, 0, 0]);
+          gl.uniform4fv(U.uLips, [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], B[8], B[9], B[10], B[11], B[12], B[14] ?? 0, ((B[13] ?? 0) * Math.PI) / 180, B[15] ?? 0.42]);
           gl.uniform4f(U.uMouth, W?.[0] ?? 0, W?.[1] ?? 0, W?.[2] ?? 0, 0);
         }
         gl.uniform4f(U.uGaze, L?.[0] ?? 0, L?.[1] ?? 0, a.pose.shut ?? 0, a.pose.glad ?? 0);

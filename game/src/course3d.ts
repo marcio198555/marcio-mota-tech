@@ -5,6 +5,9 @@
 
 import { TONE } from './cars3d';
 import { PLANET_VERT, planetFrag } from './course-planets';
+import { BEAM_FRAG, BEAM_VERT, CLOUDS, CLOUD_VERT, RIDGE_VERT, cloudFrag, heaps, ridgeFrag } from './course-sky';
+import { TURF_REACH, Turf, fuse, leafFrag, leafVert, turfFrag, turfVert } from './foliage';
+import { calm } from './motion';
 import type { Air } from './cars3d';
 import type { Course, CourseInfo } from './course-data';
 import { ROW, Road, spot } from './kart-road';
@@ -79,27 +82,47 @@ uniform sampler2D uMask;
 uniform sampler2D uDetail;
 uniform vec4 uBox;
 uniform float uStrata;     // walls of rock show their layers
+uniform sampler2D uShape;  // which way the ground looks (x, z), how much it stands out
+uniform vec4 uRock;        // walls of grown rock: how much, moss on their ledges, 0, 1 = there is a map of the heights
+uniform vec4 uMoss;
+uniform float uGlint;      // snow and sugar glitter
+uniform vec3 uSunC;
 out vec4 o;
 ${COMMON}
 vec3 layer(float id) {
   float h = fract(sin(id * 127.1) * 43758.5453);
   return h < 0.28 ? vec3(0.74, 0.60, 0.56) : h < 0.52 ? vec3(1.03, 0.92, 0.84) : h < 0.76 ? vec3(1.34, 1.26, 1.10) : vec3(1.12, 0.80, 0.64);
 }
+/** The same picture on a wall from the side it shows most of. */
+vec4 round_(highp vec3 p, vec3 w) { return texture(uDetail, p.zy) * w.x + texture(uDetail, p.xz) * w.y + texture(uDetail, p.xy) * w.z; }
 void main() {
   highp vec2 at = (vP.xz - uBox.xy) / (uBox.zw - uBox.xy);
-  vec3 c = texture(uPic, at).rgb, m = texture(uMask, at).rgb;
-  c *= c * 2.0;
   highp vec3 way = vP - uEye;
   float d = length(way), near = smoothstep(46.0, 3.0, d);
-  // from near: blades of grass, grains and ripples of sand
   vec4 a = texture(uDetail, vP.xz * 0.23), b = texture(uDetail, vP.zx * 0.071 + 0.37);
-  float k = mix(a.g * 0.65 + b.g * 0.35, a.r * 0.72 + b.r * 0.28, m.g) - 0.5;
-  c *= 1.0 + k * mix(0.75, 1.55, m.g) * near;
-  c = mix(c, c * vec3(1.06, 1.0, 0.86) + vec3(0.012, 0.010, 0.0) * m.r, m.g * near * smoothstep(0.55, 0.85, a.r));
-  if (uStrata > 0.0) {
+  // how steep it is: from the map of the heights (smooth), or from the triangles
+  vec3 N;
+  float hollow = 0.0;
+  if (uRock.w > 0.5) {
+    vec4 sh = texture(uShape, at);
+    N.xz = sh.xy * 2.0 - 1.0;
+    N.y = sqrt(max(0.0, 1.0 - dot(N.xz, N.xz)));
+    hollow = sh.z - 0.5;
+  } else {
     highp vec3 n = cross(dFdx(vP), dFdy(vP));
-    float st = smoothstep(0.90, 0.66, abs(n.y) / max(length(n), 1e-6)) * uStrata;
-    if (st > 0.0) {
+    N = n / max(length(n), 1e-6);
+    N.y = abs(N.y);
+  }
+  float wall = max(uStrata > 0.0 ? smoothstep(0.90, 0.66, N.y) * uStrata : 0.0, uRock.x * smoothstep(0.86, 0.68, N.y + (b.g - 0.5) * 0.14));
+  // (on a wall the picture from above is stretched: only its large colours are taken there)
+  vec3 c = texture(uPic, at, wall * 3.2).rgb, m = texture(uMask, at).rgb;
+  c *= c * 2.0;
+  // from near: blades of grass, grains and ripples of sand
+  float k = mix(a.g * 0.65 + b.g * 0.35, a.r * 0.72 + b.r * 0.28, m.g) - 0.5;
+  c *= 1.0 + k * mix(0.75, 1.55, m.g) * near * (1.0 - 0.7 * wall);
+  c = mix(c, c * vec3(1.06, 1.0, 0.86) + vec3(0.012, 0.010, 0.0) * m.r, m.g * near * smoothstep(0.55, 0.85, a.r));
+  if (wall > 0.0 && uStrata > 0.0) {
+      float st = wall;
       highp float y = vP.y + 0.30 * sin(vP.x * 0.19 + vP.z * 0.13) + (b.b - 0.5) * 0.7;
       y += 0.62 * sin(y * 0.83) + 0.16 * sin(y * 2.3 + 1.0); // layers of different thickness
       highp float t = y / 1.32, id = floor(t), f = t - id;
@@ -108,10 +131,31 @@ void main() {
       q *= (1.0 + 0.60 * fine) * (1.0 + 0.55 * run);                 // bands, and what rain has washed out from top to bottom
       q *= 1.0 - (0.04 + 0.40 * hard * hard) * smoothstep(0.05 + 0.16 * hard, 0.0, abs(f - 0.05)) * clamp(0.7 + 1.6 * run, 0.0, 1.0) * smoothstep(110.0, 18.0, d);
       c *= mix(vec3(1.0), q, st);
-    }
+  } else if (wall > 0.0) {
+    // grown rock: large blocks, layers, cracks; moss (or snow) lies on its ledges
+    vec3 w = N * N;
+    w *= w;
+    w /= w.x + w.y + w.z;
+    vec4 r1 = round_(vP * 0.085, w), r2 = round_(vP * 0.31 + 0.4, w), r3 = round_(vP * 1.13, w);
+    float lay = texture(uDetail, vec2((vP.x + vP.z) * 0.027 + 0.2 * r1.g, vP.y * 0.19 + 0.5 * r1.g)).g, big = r1.g * 0.6 + r2.g * 0.4;
+    float block = (0.42 + 1.16 * smoothstep(0.30, 0.70, big)) * (0.74 + 0.52 * lay) * (0.80 + 0.40 * mix(0.5, r3.b, smoothstep(40.0, 6.0, d)));
+    block *= 1.0 - 0.55 * smoothstep(0.035, 0.0, abs(r1.b - 0.5)) * smoothstep(0.4, 0.6, r2.b);
+    c *= mix(1.0, block * 1.08, wall);
+    float ledge = smoothstep(0.42, 0.72, big * 0.55 + N.y * 0.62 + (r2.r - 0.45) * 0.55) * uRock.y;
+    float l = dot(c, vec3(0.3, 0.55, 0.15));
+    c = mix(c, uMoss.rgb * l * 2.7 * (0.5 + r3.r), ledge * wall * 0.85);
   }
+  c *= 1.0 + clamp(hollow * 1.6, -0.45, 0.30) * uRock.w;
   float lit = sunny(vS);
   c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.02, 0.5, m.r));
+  if (uGlint > 0.0 && d < 34.0) { // every crystal is a small mirror that looks somewhere else
+    highp vec2 g = vP.xz * 21.0, id = floor(g);
+    vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5453);
+    vec2 f = fract(g) - 0.5 - (h.xy - 0.5) * 0.6;
+    vec3 look = normalize(vec3(h.x - 0.5, 0.75, h.y - 0.5));
+    float on = pow(max(dot(look, normalize(uSunTo - way / d)), 0.0), 60.0) * step(0.55, h.z) * smoothstep(0.10, 0.02, dot(f, f)) * smoothstep(34.0, 8.0, d) * smoothstep(0.25, 0.7, m.r) * lit;
+    c += uSunC * on * uGlint * 2.2;
+  }
   if (m.b > 0.02) { // wet sand mirrors the sky
     vec3 V = -way / d;
     float f = pow(1.0 - max(V.y, 0.0), 4.0);
@@ -152,6 +196,7 @@ uniform sampler2D uDetail;
 uniform highp vec4 uLap;   // length of the lap, start line, 0, 0
 uniform vec3 uSunC;
 uniform vec3 uPaint[4];    // asphalt dark and light, edge lines, kerb
+uniform vec4 uDust;        // what the wind has blown from the land to its edges: colour, how much
 out vec4 o;
 ${COMMON}
 float hash(float x) { return fract(sin(x * 127.1) * 43758.5453); }
@@ -275,6 +320,18 @@ void main() {
     float lane = (u - vA.w) / 0.95, seam = abs(fract(s / 23.0 + 0.37) - 0.5) * 23.0;
     alb *= 1.0 - 0.26 * exp(-lane * lane) * (0.75 + 0.5 * b.r);
     alb *= 1.0 - 0.35 * near * smoothstep(0.05, 0.02, abs(seam - 0.02));
+    // warm and cool places, mended holes with tar round them, the tracks of tyres where all of them drive
+    vec4 big = texture(uDetail, vec2(s, u) * 0.013);
+    alb *= mix(vec3(1.07, 1.0, 0.91), vec3(0.94, 0.99, 1.06), big.g);
+    float hole = floor(s / 13.0), hh = hash(hole * 1.37);
+    if (hh > 0.52) {
+      vec2 mid = vec2((hole + 0.3 + 0.4 * hash(hole + 5.0)) * 13.0, (hash(hole + 9.0) - 0.5) * hw * 1.3), hs = vec2(0.6 + 1.3 * hash(hole + 2.0), 0.35 + 0.6 * hash(hole + 3.0));
+      vec2 r2 = abs(vec2(s, u) - mid) - hs;
+      float q2 = length(max(r2, 0.0)) + min(max(r2.x, r2.y), 0.0) + 0.05 * (a.g - 0.5);
+      alb *= 1.0 - 0.17 * smoothstep(w, -w, q2) - 0.42 * smoothstep(0.045 + w, 0.012, abs(q2)) * smoothstep(60.0, 12.0, d);
+    }
+    float run = smoothstep(0.44, 0.62, texture(uDetail, vec2(s * 0.019, 0.31)).g), wheel = abs(abs(u - vA.w - 0.12 * sin(s * 0.31)) - 0.44);
+    alb *= 1.0 - 0.34 * run * smoothstep(0.19, 0.04, wheel) * (0.65 + 0.7 * a.b);
     // lines at the edges, a broken one in the middle, big arrows now and then
     float wear = 0.80 + 0.35 * (a.g - 0.5) + 0.3 * (b.b - 0.5);
     float line = smoothstep(w, -w, abs(abs(u) - hw + 0.42) - 0.055);
@@ -337,13 +394,27 @@ void main() {
     float k = mod(floor(c.x) + floor(c.y), 2.0);
     alb = mix(alb, mix(vec3(0.03, 0.03, 0.045), vec3(0.90), k), smoothstep(1.06, 1.02, abs(z0)) * 0.96);
   }
-  // kerbs: red and white, with a rim
+  // dust and small stones from the land at both edges
+  float blown = 0.0;
+  vec3 dirt = uDust.rgb;
+  if (uDust.a > 0.0 && vK.x < 1.5) {
+    vec4 f1 = texture(uDetail, vec2(s, u) * 0.105), f2 = texture(uDetail, vec2(u, s) * 0.87);
+    blown = smoothstep(-0.95, 0.05, e + (f1.g - 0.5) * 1.7) * uDust.a;
+    dirt *= 0.72 + 0.56 * f2.b;
+    alb = mix(alb, dirt, blown * (0.50 + 0.45 * f2.g));
+  }
+  // kerbs: red and white stones, round, worn; black from the tyres
   if (e > -0.40 && kerb > 0.02) {
-    float k = smoothstep(ws * 1.2, -ws * 1.2, (abs(fract(s / 1.8) - 0.5) - 0.25) * 1.8);
-    vec3 c = mix(vec3(0.90, 0.89, 0.88), uPaint[3], k) * (0.90 + 0.20 * texture(uDetail, vec2(s, u) * 0.5).b);
-    c *= 1.0 - 0.35 * smoothstep(0.05, 0.0, abs(e + 0.38));
+    float k = smoothstep(ws * 1.2, -ws * 1.2, (abs(fract(s / 1.8) - 0.5) - 0.25) * 1.8), t = clamp((e + 0.38) / 0.38, 0.0, 1.0), stone = floor(s / 0.9 + 0.5), gap = abs(fract(s / 0.9 + 0.5) - 0.5) * 0.9;
+    vec4 f1 = texture(uDetail, vec2(s, u) * 0.41), f2 = texture(uDetail, vec2(s * 0.083, u * 0.72));
+    vec3 c = mix(vec3(0.84, 0.82, 0.78), uPaint[3], k) * (0.88 + 0.18 * hash(stone * 3.1));
+    c = mix(c, vec3(0.40, 0.38, 0.35), smoothstep(0.56, 0.74, f1.g + 0.08 * (hash(stone) - 0.5)) * 0.60);
+    c *= 1.0 - 0.62 * smoothstep(0.47, 0.66, f2.g) * smoothstep(0.0, 0.5, t);
+    c *= 1.0 - 0.5 * smoothstep(0.45 - 0.032 - ws, 0.45 - 0.008, gap) * smoothstep(0.35, 0.05, ws);
+    c *= 0.74 + 0.36 * sin(0.35 + t * 2.3);
+    c = mix(c, dirt, blown * 0.42 * smoothstep(0.62, 0.40, f1.b));
     alb = mix(alb, c, smoothstep(-0.38 - w, -0.38 + w, e) * smoothstep(0.02, 0.2, kerb));
-    gloss = 0.2;
+    gloss = 0.16;
   }
   if (side > 0.5) alb *= 0.55;
   float lit = sunny(vS);
@@ -399,13 +470,18 @@ layout(location=0) in vec3 aPos;
 layout(location=1) in vec2 aNrm;
 layout(location=2) in vec3 aCol;
 layout(location=3) in vec3 aSee;    // share of the sun, gloss, own light
+layout(location=11) in vec4 aStuff; // what it is made of, which way its grain runs, a number of its own
 uniform vec4 uLo;
 out highp vec3 vP;
 out highp vec3 vS;
 out vec3 vC;
 out vec3 vN;
 out vec3 vG;
+out vec3 vR;
+flat out vec2 vM;
 void main() {
+  vR = unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
+  vM = vec2(floor(aStuff.x * 255.0 + 0.5), aStuff.w);
   vP = uLo.xyz + aPos * uLo.w;
   vC = aCol * aCol * 2.0;
   vN = unoct(aNrm);
@@ -414,6 +490,55 @@ void main() {
   put(vP);
 }`;
 
+/** Wood, stone, plaster, shingles, rock, straw, cloth: worked out over the finished light (tools/lands/stuffs.py says what is what). */
+const STUFF = `
+float own(float x) { return fract(sin(x * 91.7) * 43758.5453); }
+vec3 stuff(vec3 c, vec3 N, highp vec3 way) {
+  float d = length(way), near = smoothstep(75.0, 6.0, d), fine = smoothstep(26.0, 4.0, d), k = vM.x, r = vM.y;
+  vec3 g = normalize(vR), t = cross(N, g), a = abs(N);
+  float along_ = length(t);
+  t = along_ > 0.05 ? t / along_ : normalize(cross(N, vec3(0.31, 0.93, 0.17)));
+  highp vec2 q = a.y > max(a.x, a.z) ? vP.xz : a.x > a.z ? vP.zy : vP.xy;
+  float moss = 0.0;
+  if (k < 1.5) {            // wood: long grain, darker veins, every board a little different
+    highp vec2 w = along_ > 0.35 ? vec2(dot(vP, g) * 0.17 + r * 7.0, dot(vP, t) * 1.05 + r * 5.0) : vec2(dot(vP, t), dot(vP, cross(N, t))) * 0.9;
+    float a1 = texture(uDetail, w).a, a2 = texture(uDetail, w * vec2(2.7, 3.3) + 0.37).a, knot = texture(uDetail, w * vec2(0.9, 0.36) + 0.71).g;
+    c *= mix(vec3(1.0), vec3(0.60 + 0.80 * a1) * (0.80 + 0.40 * a2) * mix(vec3(1.10, 0.98, 0.86), vec3(0.92, 0.99, 1.04), knot), near) * (0.86 + 0.28 * r);
+    c *= 1.0 - 0.45 * fine * smoothstep(0.66, 0.78, knot);
+  } else if (k < 2.5) {     // hewn stone
+    vec4 s1 = texture(uDetail, q * 0.31 + r * 3.0), s2 = texture(uDetail, q * 1.17 + r);
+    c *= mix(1.0, (0.66 + 0.68 * s1.g) * (0.84 + 0.32 * s2.b), near) * (0.88 + 0.24 * r);
+    moss = smoothstep(0.35, 0.95, N.y * 0.8 + (s1.r - 0.45) * 1.1 + (s2.g - 0.5) * 0.4) * 0.75;
+  } else if (k < 3.5) {     // plaster, painted boards
+    vec4 s1 = texture(uDetail, q * 0.11 + r * 3.0), s2 = texture(uDetail, q * 0.83 + r);
+    c *= mix(1.0, (0.86 + 0.28 * s1.g) * (0.95 + 0.10 * s2.b), near);
+  } else if (k < 4.5) {     // shingles in rows, the lower edge of each a little lifted, no two alike
+    vec3 down = normalize(vec3(0.0, -1.0, 0.0) + N * N.y + 1e-4);
+    highp float v = dot(vP, down) / 0.23, row = floor(v), f = v - row, u = dot(vP, g) / 0.27 + 0.5 * mod(row, 2.0) + 0.3 * own(row);
+    highp float id = floor(u);
+    float e = u - id, h = own(id * 1.7 + row * 13.3), s1 = texture(uDetail, q * 0.77 + h).g, round_ = 1.0 - 0.5 * pow(abs(e * 2.0 - 1.0), 4.0) - 0.10 * h;
+    float wv = max(fwidth(v), 1e-3), edge = smoothstep(round_ + wv, round_ - wv, f), lip = smoothstep(0.26, 0.0, f) , gap = smoothstep(0.055 + fwidth(u), 0.0, min(e, 1.0 - e));
+    float soft_ = smoothstep(1.1, 0.35, wv);
+    c *= mix(1.0, (0.70 + 0.52 * h) * (0.78 + 0.44 * s1) * mix(0.48, 1.0, edge) * (1.0 - 0.34 * lip * edge) * (1.0 - 0.45 * gap * edge), soft_);
+    moss = smoothstep(0.52, 0.86, texture(uDetail, q * 0.09 + r).g * 0.8 + 0.25 * h) * 0.55 * step(0.2, N.y);
+  } else if (k < 5.5) {     // grown rock: layers, cracks, lichen
+    vec4 s1 = texture(uDetail, q * 0.17 + r), s2 = texture(uDetail, q * 0.61 + r * 2.0);
+    float lay = texture(uDetail, vec2(q.x * 0.05, vP.y * 0.55 + 0.4 * s1.g)).g;
+    c *= mix(1.0, (0.58 + 0.84 * s1.g) * (0.78 + 0.44 * s2.b) * (0.80 + 0.40 * lay), near);
+    c *= 1.0 - 0.40 * near * smoothstep(0.045, 0.0, abs(s1.b - 0.5)) ;
+    moss = smoothstep(0.30, 0.90, N.y * 0.85 + (s1.r - 0.45) * 1.2 + (s2.g - 0.5) * 0.5);
+  } else if (k < 6.5) {     // straw
+    highp vec2 w = vec2(dot(vP, t) * 0.5 + r, dot(vP, g) * 2.1);
+    c *= mix(1.0, 0.52 + 0.96 * texture(uDetail, w).a, near);
+  } else c *= mix(1.0, 0.90 + 0.20 * texture(uDetail, q * 1.7 + r).b, near); // cloth
+  if (moss > 0.0 && uMoss.a > 0.0) {
+    float l = dot(c, vec3(0.3, 0.55, 0.15)), m = moss * uMoss.a * (0.55 + 0.45 * near);
+    c = mix(c, uMoss.rgb * l * 2.6 * (0.55 + 0.9 * texture(uDetail, q * 0.93).r), clamp(m, 0.0, 0.92));
+  }
+  return c;
+}
+`;
+
 const SOLO_FRAG = `#version 300 es
 precision highp float;
 in highp vec3 vP;
@@ -421,14 +546,19 @@ in highp vec3 vS;
 in vec3 vC;
 in vec3 vN;
 in vec3 vG;
+in vec3 vR;
+flat in vec2 vM;
 uniform vec3 uSunC;
+uniform sampler2D uDetail;
+uniform vec4 uMoss;       // what grows (or lies) on stones and roofs: colour, how much
 out vec4 o;
 ${COMMON}
+${STUFF}
 void main() {
   highp vec3 way = vP - uEye;
   vec3 V = -normalize(way), N = normalize(vN);
   float lit = sunny(vS), f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
-  vec3 c = vC * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
+  vec3 c = (vM.x > 0.5 ? stuff(vC, N, way) : vC) * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
   c += uSunC * vG.x * lit * (0.02 * pow(r, 12.0) + vG.y * (0.10 * pow(r, 40.0) + 0.9 * pow(r, 260.0))) + uHaze * f * (0.05 + 0.40 * vG.y) * (0.4 + 0.6 * vG.x);
   c = tone(haze(c, way));
   o = vec4(c + dith(), 1.0);
@@ -445,6 +575,7 @@ layout(location=6) in vec4 iAt;     // place, size
 layout(location=7) in vec4 iTurn;   // turn (halves of a circle), lean, phase
 layout(location=8) in vec4 iSee;    // sun (foot, head), sky (foot, head)
 layout(location=9) in vec4 iMore;   // shade of its colour, strength of the wind, light from around, how much of it is there
+layout(location=11) in vec4 aStuff; // what it is made of, which way its grain runs, a number of its own
 uniform vec4 uLo;
 uniform vec2 uBand;
 uniform vec4 uMove;       // wind (-1: it goes along a way), hovering, wings, what else (floats, spins, turns, cheers, waves)
@@ -458,7 +589,11 @@ out highp vec3 vS;
 out vec3 vC;
 out vec3 vN;
 out vec3 vG;
+out vec3 vR;
+flat out vec2 vM;
 void main() {
+  vR = unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
+  vM = vec2(floor(aStuff.x * 255.0 + 0.5), fract(aStuff.w + iTurn.w * 7.0));
   vec3 q = uLo.xyz + aPos * uLo.w, n = unoct(aNrm), at = iAt.xyz;
   float h = clamp(q.y * 0.5 + 0.5, 0.0, 1.0), yaw = iTurn.x * 3.14159265, size = iAt.w * iMore.w, ph = iTurn.w * 6.2831853, t = uTime.x;
   float dye = 1.0;
@@ -503,6 +638,7 @@ void main() {
   float c = cos(yaw), s = sin(yaw), up = q.y + 1.0;
   q.xz = vec2(q.x * c + q.z * s, q.z * c - q.x * s);
   n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
+  vR.xz = vec2(vR.x * c + vR.z * s, vR.z * c - vR.x * s);
   q.xz += iTurn.yz * up;
   float gust = sin(dot(at.xz, uTime.yz) * 0.35 - t * 1.25), sway = max(uMove.x, 0.0) * iMore.y * up * up;
   q.xz += sway * (uTime.yz * (0.55 + 0.45 * gust) * (0.7 + 0.3 * sin(t * 2.3 + ph)) + 0.35 * vec2(sin(t * 1.7 + ph), cos(t * 1.9 + ph * 1.7)));
@@ -651,6 +787,27 @@ function grain(): Uint8Array {
   return px;
 }
 
+/** The heights of the ground as directions (x, z) and as how much a place stands out of what is round it. */
+function shape(rise: Uint16Array, green: { map: [number, number]; rise: [number, number] }, box: readonly number[]): Uint8Array {
+  const [w, h] = green.map;
+  const k = green.rise[1] / 65535;
+  const [dx, dz] = [(2 * (box[2] - box[0])) / (w - 1), (2 * (box[3] - box[1])) / (h - 1)];
+  const out = new Uint8Array(w * h * 4);
+  const at = (x: number, y: number) => rise[Math.max(0, Math.min(w - 1, x)) + w * Math.max(0, Math.min(h - 1, y))] * k;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const a = -(at(x + 1, y) - at(x - 1, y)) / dx;
+    const b = -(at(x, y + 1) - at(x, y - 1)) / dz;
+    const l = 1 / Math.sqrt(1 + a * a + b * b);
+    const mid = (at(x + 3, y) + at(x - 3, y) + at(x, y + 3) + at(x, y - 3)) / 4;
+    const o = (x + w * y) * 4;
+    out[o] = Math.round((a * l * 0.5 + 0.5) * 255);
+    out[o + 1] = Math.round((b * l * 0.5 + 0.5) * 255);
+    out[o + 2] = Math.max(0, Math.min(255, Math.round((0.5 + (at(x, y) - mid) * 0.45) * 255)));
+    out[o + 3] = 255;
+  }
+  return out;
+}
+
 interface Tile {
   from: number;
   n: number;
@@ -672,7 +829,18 @@ interface Kind {
   reach: number;
   high: number;
   fades: number;
+  /** Its leaves are pictures: how large on the screen it is when its sizes change. */
+  leaf: [number, number] | null;
 }
+
+/** The green between blossoms, and of the needles under the snow. */
+const STEM: Record<string, string> = { snow: '#1E4A3A', sweet: '#6CC592', city: '#2E6A4E', canyon: '#7C8E4C' };
+/** What grows or lies on stones and roofs, land by land, and how much of it. */
+const MOSS: Record<string, [string, number]> = { mill: ['#7FA03C', 0.55], jungle: ['#6E9A34', 1], beach: ['#8AA84A', 0.3], snow: ['#F4F8FF', 1], garden: ['#7FA03C', 0.55] };
+/** Steep ground is grown rock: how much of it one sees, how much lies on its ledges. */
+const ROCK: Record<string, [number, number]> = { jungle: [1, 0.9], mill: [0.9, 0.5], beach: [0.9, 0.35], snow: [1, 0.8], garden: [0.9, 0.5] };
+/** What lies at the edges of the road, land by land. */
+const DUST: Record<string, string> = { beach: '#DCC596', mill: '#A08A5E', snow: '#EEF4FC', canyon: '#C47C4E', sweet: '#F2C4A0', jungle: '#7E6E46', city: '#3A3C50', garden: '#A08A5E' };
 
 const COPY = 32;
 /** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
@@ -708,6 +876,16 @@ export class Course3D {
   private solosFar: Tile[] = [];
   private roadTiles: Tile[] = [];
   private kinds: Kind[] = [];
+  /** How many heaps of clouds there are. */
+  private heaps = 0;
+  /** The grass, where a land has some. */
+  private turf: Turf | null = null;
+  /** How strongly the wind blows. */
+  wind = 1;
+  /** Plants: which of their sizes is shown, and since when (a new one comes in while the old one goes, a quarter of a second long). */
+  private shownAs = new Uint8Array(0);
+  private since = new Float32Array(0);
+  private seenAt = new Float32Array(0);
   private copyRaw = new Uint32Array(0);
   private copyAt = new Float32Array(0);
   private copyYaw = new Int16Array(0);
@@ -844,6 +1022,15 @@ export class Course3D {
     this.picture('road', course.road, true);
     this.picture('detail', { w: 512, h: 512, data: detail() }, true);
     this.picture('grain', { w: 128, h: 128, data: grain() }, true);
+    if (info.green && course.leaves) this.tex.leaves = fuse(gl, (n, v, f) => this.prog(n, v, f), course.leaves, info.green.sheet);
+    if (info.green && info.parts.rise) this.picture('shape', { w: info.green.map[0], h: info.green.map[1], data: shape(course.get('rise') as Uint16Array, info.green, info.box) }, false);
+    if (course.clouds) {
+      this.tex.clouds = fuse(gl, (n, v, f) => this.prog(n, v, f), course.clouds, CLOUDS);
+      const h = heaps(info.id, info.light.dir, info.clouds ?? {});
+      this.heaps = h.n;
+      this.flock('clouds', h.data, [4, 4]);
+    }
+    if (info.beams?.length) this.flock('beams', new Float32Array(info.beams.flat()), [4, 2]);
     if (info.sea !== null) this.picture('depth', { w: 256, h: 256, data: course.get('depth') as Uint8Array, one: true }, false, false);
     const vao = (name: string): WebGLVertexArrayObject => {
       const v = gl.createVertexArray() as WebGLVertexArrayObject;
@@ -875,6 +1062,10 @@ export class Course3D {
       attr(2, 3, gl.UNSIGNED_BYTE, true);
       this.buffer(course.get('soloSee'));
       attr(3, 3, gl.UNSIGNED_BYTE, true);
+      if (info.parts.soloStuff) {
+        this.buffer(course.get('soloStuff'));
+        attr(11, 4, gl.UNSIGNED_BYTE, true);
+      }
       this.solos = info.soloTiles.map((t) => ({ base: t[0], from: t[2], n: t[3], lo: box(t, 4)[0], hi: box(t, 4)[1] }));
       const near = course.get('soloIdx') as Uint16Array;
       this.solosFar = info.parts.soloFar ? info.soloTiles.map((t, i) => ({ ...this.solos[i], from: near.length + t[10], n: t[11] })) : [];
@@ -882,12 +1073,21 @@ export class Course3D {
     }
     this.pave();
     this.copies();
+    if (info.green && this.tex.leaves) {
+      this.turf ??= new Turf(info.green, info.box, course.get('green') as Uint8Array, course.get('rise') as Uint16Array);
+      this.turf.build(gl, (b) => this.bufs.push(b));
+    }
     // sky (a cube around the eye) and sea (a square)
     vao('cube');
     const q = [-1, 1];
     this.buffer(new Float32Array(q.flatMap((z) => q.flatMap((y) => q.flatMap((x) => [x * 9, y * 9, z * 9, 1])))));
     attr(0, 4, gl.FLOAT, false);
     this.buffer(new Uint16Array([0, 1, 3, 0, 3, 2, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 3, 7, 1, 7, 5]), gl.ELEMENT_ARRAY_BUFFER);
+    if (info.ridges?.length) {
+      vao('ridge');
+      this.buffer(new Float32Array(Array.from({ length: 97 }, (_, i) => [i / 96, 0, i / 96, 1]).flat()));
+      attr(0, 2, gl.FLOAT, false);
+    }
     if (info.falls?.length) {
       vao('fall');
       this.buffer(new Float32Array(Array.from({ length: 13 }, (_, i) => [-1, i / 12, 0, 1, 1, i / 12, 0, 1]).flat()));
@@ -911,6 +1111,27 @@ export class Course3D {
     this.shade = { fb, tex: t };
     this.built = true;
     return true;
+  }
+
+  /** One flat thing, many times: `sizes` = how many numbers each of its attributes has. */
+  private flock(name: string, data: Float32Array, sizes: number[]): void {
+    const { gl } = this;
+    const v = gl.createVertexArray() as WebGLVertexArrayObject;
+    gl.bindVertexArray(v);
+    this.vaos[name] = v;
+    this.buffer(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1]));
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.buffer(data);
+    const wide = sizes.reduce((a, b) => a + b, 0) * 4;
+    let off = 0;
+    sizes.forEach((n, i) => {
+      gl.enableVertexAttribArray(i + 1);
+      gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, wide, off);
+      gl.vertexAttribDivisor(i + 1, 1);
+      off += n * 4;
+    });
+    gl.bindVertexArray(null);
   }
 
   /** Indices that count from the first point of all: 32 bits. */
@@ -1043,6 +1264,9 @@ export class Course3D {
       if (k) for (let i = 0; i < r.n; i++) b[(k.from_ + r.first + i) * COPY + 29] = 127; // level
     }
     this.sizes = Float32Array.from({ length: n }, (_, i) => at[i * 4 + 3]);
+    this.shownAs = new Uint8Array(n).fill(255);
+    this.since = new Float32Array(n).fill(-9);
+    this.seenAt = new Float32Array(n).fill(-9);
     this.heads = new Float32Array((info.rides?.length ?? 0) * 5);
     const small = /daisy|poppy|buttercup|tuft|bluebell|towel|castle|cone|clover/;
     this.kinds = info.props.map((p) => {
@@ -1060,7 +1284,7 @@ export class Course3D {
         this.buffer(course.get(k + '.p'));
         put('p', 0, 3, gl.UNSIGNED_SHORT, true);
         this.buffer(course.get(k + '.n'));
-        put('n', 1, 2, gl.BYTE, true);
+        put('n', 1, p.leaf ? 4 : 2, gl.BYTE, true);
         this.buffer(course.get(k + '.c'));
         put('c', 2, 4, gl.UNSIGNED_BYTE, true);
         // five numbers: rows of 5 bytes would not stand at multiples of 4
@@ -1073,6 +1297,13 @@ export class Course3D {
         put('w', 4, 1, gl.BYTE, true, 8, 4);
         this.buffer(course.get(k + '.s'));
         put('s', 5, 4, gl.UNSIGNED_BYTE, true);
+        if (p.leaf) {
+          this.buffer(course.get(k + '.u'));
+          put('u', 10, 2, gl.UNSIGNED_SHORT, true);
+        } else if (info.parts[k + '.m']) {
+          this.buffer(course.get(k + '.m'));
+          put('m', 11, 4, gl.UNSIGNED_BYTE, true);
+        }
         this.buffer(course.get(k + '.i'), gl.ELEMENT_ARRAY_BUFFER);
         const buf = this.buffer(new Uint8Array(p.n * COPY), gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
         [[6, 4, gl.FLOAT, 0], [7, 4, gl.SHORT, 16], [8, 4, gl.UNSIGNED_BYTE, 24], [9, 4, gl.UNSIGNED_BYTE, 28]].forEach(([loc, size, type, off]) => {
@@ -1083,7 +1314,7 @@ export class Course3D {
         return { vao: v, n: tris * 3, buf, room: p.n };
       });
       const reach = Math.hypot(p.wide, p.high / 2);
-      return { name: p.name, lods, lo: [...p.lo, p.size], band: p.band, move, from: p.from_, n: p.n, reach, high: p.high, fades: small.test(p.name) ? 34 : /bush|berry|rock|reeds/.test(p.name) ? 85 : 0 };
+      return { name: p.name, lods, lo: [...p.lo, p.size], band: p.band, move, from: p.from_, n: p.n, reach, high: p.high, fades: small.test(p.name) ? 34 : /bush|berry|rock|reeds|fern/.test(p.name) ? 85 : 0, leaf: p.leaf ? p.see ?? [0.42, 0.13] : null };
     });
     this.staging = new Uint32Array(Math.max(...info.props.map((p) => p.n)) * 8 * 3);
     gl.bindVertexArray(null);
@@ -1313,6 +1544,12 @@ export class Course3D {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
+    if (this.tex.leaves) { // nothing of the page shines through the edges of the leaves
+      gl.colorMask(false, false, false, true);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.colorMask(true, true, true, true);
+    }
     this.solid(view, shift, eye, time);
     // the road
     let q = this.prog('road', ROAD_VERT, ROAD_FRAG);
@@ -1321,6 +1558,8 @@ export class Course3D {
     this.bind(q.u, 'uLight', 1, this.tex.road);
     this.bind(q.u, 'uDetail', 2, this.tex.detail);
     gl.uniform4f(q.u.uLap, info.L, info.start, 0, 0);
+    const dust = info.dust ?? DUST[info.id];
+    gl.uniform4fv(q.u.uDust, dust ? [...lin(dust), info.night ? 0.4 : 1] : [0, 0, 0, 0]);
     gl.uniform3fv(q.u.uPaint, (info.paint ?? ['#535969', '#7C8293', '#F6F4EC', '#E8323C']).flatMap((c) => lin(c)));
     gl.bindVertexArray(this.vaos.road);
     this.strip(this.roadTiles);
@@ -1330,6 +1569,10 @@ export class Course3D {
       gl.useProgram(q.p);
       this.common(q.u, view, shift, eye, time);
       gl.uniform4fv(q.u.uLo, info.solo);
+      this.bind(q.u, 'uDetail', 1, this.tex.detail);
+      const moss = info.moss ?? MOSS[info.id];
+      gl.uniform4fv(q.u.uMoss, moss ? [...lin(moss[0]), moss[1]] : [0, 0, 0, 0]);
+      gl.vertexAttrib4f(11, 0, 0.5, 0.5, 0);
       gl.bindVertexArray(this.vaos.solo);
       if (this.solosFar.length) {
         // tiles that begin further away than so much: a fifth of the triangles
@@ -1338,6 +1581,7 @@ export class Course3D {
       } else this.strip(this.solos);
     }
     this.many(view, shift, eye, time);
+    this.leaves(view, shift, eye, time);
     // the ground
     q = this.prog('ground', GROUND_VERT, GROUND_FRAG);
     gl.useProgram(q.p);
@@ -1348,6 +1592,12 @@ export class Course3D {
     gl.uniform4fv(q.u.uLo, info.ground);
     gl.uniform4fv(q.u.uBox, info.box);
     gl.uniform1f(q.u.uStrata, info.strata ?? 0);
+    gl.uniform1f(q.u.uGlint, this.thin < 2 ? info.glint ?? 0 : 0);
+    const rock = info.rock ?? ROCK[info.id] ?? [0, 0];
+    gl.uniform4f(q.u.uRock, rock[0], rock[1], 0, this.tex.shape ? 1 : 0);
+    const lies = info.moss ?? MOSS[info.id];
+    gl.uniform4fv(q.u.uMoss, lies ? [...lin(lies[0]), lies[1]] : [0, 0, 0, 0]);
+    this.bind(q.u, 'uShape', 4, this.tex.shape ?? this.tex.mask);
     gl.bindVertexArray(this.vaos.ground);
     this.strip(this.tiles);
     // the air
@@ -1361,7 +1611,7 @@ export class Course3D {
     const g = l.glow[0] ?? [1, 1, 0.8, 26, 0.2];
     gl.uniform3f(q.u.uHalo, g[0] * g[4] * 5, g[1] * g[4] * 5, g[2] * g[4] * 5);
     const { night } = info;
-    gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : 0.85, 1, 1);
+    gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : this.heaps ? 0.42 : 0.85, 1, 1);
     if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
     else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
     gl.uniform2f(q.u.uStars, info.space ? 2 : night ? 1 : 0, time % 1000);
@@ -1369,9 +1619,10 @@ export class Course3D {
     gl.bindVertexArray(this.vaos.cube);
     gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
     stats.calls++;
-    // the sea lies over the ground
+    // clouds and hills at the end of the world; the sea lies over the ground
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.afar(view, shift, eye, time);
     this.worlds(view, shift, eye, time);
     if (info.sea !== null) {
       q = this.prog('sea', SEA_VERT, SEA_FRAG);
@@ -1389,13 +1640,78 @@ export class Course3D {
     }
     this.pour(view, shift, eye, time);
     gl.depthMask(false);
+    this.beams(view, shift, eye, time);
     this.light(view, shift, eye, time);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   }
 
-  /** Trees, flowers, boats: those that are seen, near ones with all their triangles. */
+  /** Heaps of clouds, and hills behind hills. */
+  private afar(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl, info, stats, tex } = this;
+    const l = info.light;
+    gl.depthMask(false);
+    if (tex.clouds && this.heaps) {
+      const q = this.prog('cloud', CLOUD_VERT, cloudFrag(TONE));
+      gl.useProgram(q.p);
+      gl.uniformMatrix4fv(q.u.uView, false, view);
+      gl.uniform2fv(q.u.uShift, shift);
+      gl.uniform3fv(q.u.uEye, eye);
+      gl.uniform1f(q.u.uDrift, calm() ? 0 : time * 0.0011);
+      gl.uniform3fv(q.u.uAir, this.airs);
+      gl.uniform3fv(q.u.uBall, l.dir);
+      const c = info.clouds ?? {};
+      gl.uniform3fv(q.u.uSunC, l.sun.map((v, i) => v * (c.sun?.[i] ?? 0.60)));
+      gl.uniform3fv(q.u.uShade, l.low.map((v, i) => (v * 0.55 + this.airs[6 + i] * 0.45) * (c.shade?.[i] ?? 0.80)));
+      gl.uniform1f(q.u.uCloudy, c.show ?? 0.94);
+      this.bind(q.u, 'uClouds', 1, tex.clouds);
+      gl.bindVertexArray(this.vaos.clouds);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.heaps);
+      stats.calls++;
+    }
+    if (info.ridges?.length) {
+      const q = this.prog('ridge', RIDGE_VERT, ridgeFrag(TONE));
+      gl.useProgram(q.p);
+      gl.uniformMatrix4fv(q.u.uView, false, view);
+      gl.uniform2fv(q.u.uShift, shift);
+      gl.uniform3fv(q.u.uEye, eye);
+      gl.uniform3fv(q.u.uAir, this.airs);
+      gl.uniform3fv(q.u.uBall, l.dir);
+      gl.uniform3fv(q.u.uSunC, l.sun);
+      this.bind(q.u, 'uGrain', 1, tex.grain);
+      gl.bindVertexArray(this.vaos.ridge);
+      for (const [far, foot, high, rough, seed, r, g, b, haze, trees] of info.ridges) {
+        gl.uniform4f(q.u.uRidge, far, foot, high, seed);
+        gl.uniform4f(q.u.uHill, r * r, g * g, b * b, haze);
+        gl.uniform4f(q.u.uRough, rough, trees, (far * 6.2831853) / 3.4, 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 194);
+        stats.calls++;
+      }
+    }
+    gl.depthMask(true);
+  }
+
+  /** Rays of the sun between the trees. */
+  private beams(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl, info, stats } = this;
+    if (!info.beams?.length || this.thin > 1) return;
+    const q = this.prog('beam', BEAM_VERT, BEAM_FRAG);
+    gl.useProgram(q.p);
+    gl.uniformMatrix4fv(q.u.uView, false, view);
+    gl.uniform2fv(q.u.uShift, shift);
+    gl.uniform3fv(q.u.uEye, eye);
+    gl.uniform3fv(q.u.uBall, info.light.dir);
+    gl.uniform3fv(q.u.uSunC, info.light.sun);
+    gl.uniform1f(q.u.uTime, calm() ? 0 : time);
+    this.bind(q.u, 'uGrain', 1, this.tex.grain);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+    gl.bindVertexArray(this.vaos.beams);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, info.beams.length);
+    stats.calls++;
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
   /** Water that falls. */
   private pour(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
     const { gl, info, stats } = this;
@@ -1452,6 +1768,10 @@ export class Course3D {
     const u = q.u;
     gl.useProgram(q.p);
     this.common(u, view, shift, eye, time);
+    this.bind(u, 'uDetail', 1, this.tex.detail);
+    const lies = info.moss ?? MOSS[info.id];
+    gl.uniform4fv(u.uMoss, lies ? [...lin(lies[0]), lies[1]] : [0, 0, 0, 0]);
+    gl.vertexAttrib4f(11, 0, 0.5, 0.5, 0);
     gl.uniform1f(u.uYaw, (l.yaw * Math.PI) / 180);
     gl.uniform4f(u.uTime, time, 0.86, -0.5, this.loud);
     gl.uniform3fv(u.uTop, l.top);
@@ -1463,6 +1783,7 @@ export class Course3D {
     const near = [1, 0.62, 0.34][this.thin];
     const [far1, far2] = [[0.46, 0.17], [0.62, 0.24], [1.0, 0.4]][this.thin];
     for (const k of this.kinds) {
+      if (k.leaf) continue; // (their turn comes)
       const sizes = k.lods.length;
       count[0] = count[1] = count[2] = 0;
       const mover = k.move[2] ? 1 + 15 * k.move[2] : k.move[1] ? 16 : 0;
@@ -1503,6 +1824,119 @@ export class Course3D {
         stats.triangles += (m.n / 3) * n;
       }
     }
+  }
+
+  /** Trees, bushes and ferns with real leaves, then the grass: all that comes from the sheet. */
+  private leaves(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl, info, stats, copyRaw, copyAt, staging, tex } = this;
+    if (!tex.leaves) return;
+    const l = info.light;
+    const samples = (gl.getParameter(gl.SAMPLES) as number) > 1;
+    const wind = this.wind * (calm() ? 0.25 : 1);
+    if (samples) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    gl.colorMask(true, true, true, false);
+    const plants = this.kinds.filter((k) => k.leaf);
+    if (plants.length) {
+      const q = this.prog('leaf', leafVert(HEAD), leafFrag(COMMON));
+      const u = q.u;
+      gl.useProgram(q.p);
+      this.common(u, view, shift, eye, time);
+      this.bind(u, 'uLeaf', 1, tex.leaves);
+      this.bind(u, 'uGust', 2, tex.grain);
+      gl.uniform1f(u.uSoft, samples ? 1 : 0);
+      gl.uniform3fv(u.uStem, lin(info.stem ?? STEM[info.id] ?? '#56843A'));
+      gl.uniform4f(u.uWind, 0.864, -0.503, wind, time);
+      gl.uniform1f(u.uYaw, (l.yaw * Math.PI) / 180);
+      gl.uniform3fv(u.uTop, l.top);
+      gl.uniform3fv(u.uLow, l.low);
+      const px = Math.hypot(view[1], view[5], view[9]);
+      const third = staging.length / 3;
+      const count = [0, 0, 0];
+      const near = [1, 0.62, 0.34][this.thin];
+      const less = [1, 1.35, 2.1][this.thin];
+      for (const k of plants) {
+        const sizes = k.lods.length;
+        const [see0, see1] = [(k.leaf as [number, number])[0] * less, (k.leaf as [number, number])[1] * less];
+        count[0] = count[1] = count[2] = 0;
+        const put = (o: number, lod: number, here: number) => {
+          const at = lod * third + count[lod]++ * 8;
+          for (let c = 0; c < 8; c++) staging[at + c] = copyRaw[o + c];
+          staging[at + 7] = ((staging[at + 7] & 0xffffff) | (Math.max(0, Math.min(255, Math.round(here * 255))) << 24)) >>> 0;
+        };
+        for (let i = k.from; i < k.from + k.n; i++) {
+          const o = i * 8;
+          const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
+          const d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]);
+          const fades = k.fades * near;
+          if (fades && d > fades) continue;
+          if (!this.sees(x, y - s + k.high * s * 0.5, z, k.reach * s)) continue;
+          const big = (s * px) / Math.max(0.5, d);
+          if (big < 0.004) continue;
+          // small ones come and go in dots
+          const all = fades ? Math.min(1, (fades - d) / (fades * 0.22)) : 1;
+          // which size: a little later back than there, so that it does not go to and fro
+          const now = this.shownAs[i] & 3;
+          let want = big > see0 * (now === 0 ? 0.92 : 1.08) ? 0 : big > see1 * (now <= 1 ? 0.92 : 1.08) ? 1 : 2;
+          want = Math.min(want, sizes - 1);
+          if (this.shownAs[i] === 255 || time - this.seenAt[i] > 0.4 || time < this.seenAt[i]) {
+            this.shownAs[i] = want | (want << 2);
+            this.since[i] = -9;
+          } else if (want !== now && time - this.since[i] > 0.3) {
+            this.shownAs[i] = want | (now << 2);
+            this.since[i] = time;
+          }
+          this.seenAt[i] = time;
+          const t = (time - this.since[i]) / 0.28;
+          if (this.shownAs[i] >> 2 === (this.shownAs[i] & 3) || t >= 1 || t < 0) put(o, this.shownAs[i] & 3, all < 1 ? all * 0.5 : 1);
+          else { // both are there, each in the dots that the other one leaves
+            put(o, this.shownAs[i] & 3, t * 0.5 * all);
+            put(o, this.shownAs[i] >> 2, 1 - t * 0.5);
+          }
+        }
+        if (!count[0] && !count[1] && !count[2]) continue;
+        gl.uniform4fv(u.uLo, k.lo);
+        gl.uniform2fv(u.uBand, k.band);
+        gl.uniform1f(u.uStiff, k.move[0]);
+        for (let lod = 0; lod < sizes; lod++) {
+          const n = count[lod];
+          if (!n) continue;
+          const m = k.lods[lod];
+          gl.bindVertexArray(m.vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, staging, lod * third, n * 8);
+          gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0, n);
+          stats.calls++;
+          stats.copies += n;
+          stats.triangles += (m.n / 3) * n;
+        }
+      }
+    }
+    if (this.turf) {
+      const q = this.prog('turf', turfVert(HEAD), turfFrag(COMMON));
+      const u = q.u;
+      gl.useProgram(q.p);
+      this.common(u, view, shift, eye, time);
+      this.bind(u, 'uLeaf', 1, tex.leaves);
+      this.bind(u, 'uGust', 2, tex.grain);
+      this.bind(u, 'uPic', 3, tex.ground);
+      this.bind(u, 'uMask', 4, tex.mask);
+      gl.uniform1f(u.uSoft, samples ? 1 : 0);
+      gl.uniform4f(u.uWind, 0.864, -0.503, wind, time);
+      gl.uniform3fv(u.uTop, l.top);
+      gl.uniform3fv(u.uLow, l.low);
+      gl.uniform4fv(u.uBox, info.box);
+      const reach = TURF_REACH * [1, 0.72, 0.5][this.thin];
+      const much = [1, 0.6, 0.34][this.thin];
+      gl.uniform4f(u.uRise, this.turf.info.rise[0], this.turf.info.rise[1], reach, this.turf.info.size);
+      gl.uniform1f(u.uMuch, much);
+      this.turf.dress(gl, u);
+      const r = this.turf.draw(gl, eye, (x, y, z, w) => this.sees(x, y, z, w), much, reach);
+      if (r.copies) stats.calls++;
+      stats.copies += r.copies;
+      stats.triangles += r.triangles;
+    }
+    gl.colorMask(true, true, true, true);
+    if (samples) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
 }
 

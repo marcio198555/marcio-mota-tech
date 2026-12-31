@@ -1,0 +1,311 @@
+"""Kart races over the net on the stand-in server: several browsers, late, uneven and lost messages, somebody who leaves,
+a phone put aside, a full server. After `npm run build`:
+  python3 tools/e2e_online_race.py [pictures-folder] [scene ...]     scenes: two friends four full
+The race is driven by the game itself (kart.ff), pictures are only drawn when one is taken. Bytes are those the stand-in
+server counts (bodies and headers, per browser)."""
+import functools, http.server, json, os, subprocess, sys, threading, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIST = os.environ.get('DIST5') or os.path.join(ROOT, 'game', 'dist')
+OUT = os.environ.get('OUT') or '/tmp/online-race'
+SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'},
+        'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
+TOYS = ['fox', 'penguin', 'panda', 'robot']
+bad = []
+
+
+def check(ok, what):
+    print(('ok   ' if ok else 'FAIL ') + what, flush=True)
+    if not ok:
+        bad.append(what)
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def copyfile(self, s, o):
+        try:
+            super().copyfile(s, o)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+class Net:
+    def __init__(s, players, lag=90, jitter=80, loss=3, w=412, h=860, lang='fr'):
+        s.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=DIST))
+        threading.Thread(target=s.srv.serve_forever, daemon=True).start()
+        s.base = f'http://127.0.0.1:{s.srv.server_address[1]}/index.html'
+        s.child = subprocess.Popen(['node', os.path.join(ROOT, 'tools/online/server.mjs'), '0', str(lag), str(jitter), str(loss)], stdout=subprocess.PIPE, text=True)
+        s.port = json.loads(s.child.stdout.readline())['port']
+        s.pw = sync_playwright().start()
+        s.br = s.pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
+        s.p, s.errs = [], []
+        for i in range(players):
+            c = s.br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, locale=lang)
+            p = c.new_page()
+            s.p.append(p)
+            p.on('pageerror', lambda e, i=i: s.errs.append(f'page {i}: ' + str(e)[:500]))
+            p.on('console', lambda m, i=i: s.errs.append(f'{i}: ' + m.text[:300]) if m.type == 'error' and 'vibrate' not in m.text and not any(c in m.text for c in ('401', '503', 'ERR_')) else None)
+            sv = dict(json.loads(json.dumps(SAVE)), duel={'toy': TOYS[i], 'net': {}})
+            q = f'?debug&ads=off&net={s.port}&as={i + 1}'
+            p.goto(s.base + q)
+            p.wait_for_timeout(200)
+            p.evaluate("s => { __g.store.flush = () => {}; __g.store.save = () => {}; localStorage.setItem('fletch.save.v1', s); }", json.dumps(sv))
+            p.goto(s.base + q)
+            p.wait_for_timeout(500)
+
+    def garage(s, i):
+        s.p[i].evaluate("() => __g.openScreen('kart')")
+        s.p[i].wait_for_function("() => __g.kart.show && __g.kart.car && !document.querySelector('.kt-veil.on')", timeout=90000)
+        # the pictures are drawn only when one is taken: two cores carry four phones like that
+        s.p[i].evaluate("() => { const s = __g.kart.show; window.__step = s.step.bind(s); s.stop(); s.step = () => {}; s.play = () => {}; }")
+
+    def press(s, i, what):
+        s.p[i].evaluate("w => { const b = document.querySelector(`[data-net='${w}']`); if (!b) throw new Error('no button ' + w); b.click(); }", what)
+
+    def online(s, i):
+        return s.p[i].evaluate("() => { const o = __g.kart.online, r = o.room, k = __g.kart; return { screen: o.screen, view: k.view, seat: r ? r.seat : -1, host: r ? r.host : -1, seats: r ? r.seats : [], t: k.race ? k.race.t : null, self: o.link ? o.link.self : -1 }; }")
+
+    def drive(s, i):
+        s.p[i].evaluate("() => { clearInterval(window.__d); window.__d = setInterval(() => __g.kart.ff(1 / 60, true), 60); }")
+
+    def stand(s, i):
+        s.p[i].evaluate("() => clearInterval(window.__d)")
+
+    def wait(s, i, screen, secs=60):
+        t = time.time()
+        while time.time() - t < secs:
+            if s.online(i)['screen'] == screen:
+                return True
+            s.p[i].wait_for_timeout(250)
+        check(False, f'phone {i} never reached « {screen} »: {s.online(i)}')
+        return False
+
+    def shot(s, i, name):
+        os.makedirs(OUT, exist_ok=True)
+        # as many pictures as the screen needs to settle
+        s.p[i].evaluate("() => { if (window.__step) for (let n = 0; n < 3; n++) window.__step(0.05); }")
+        s.p[i].wait_for_timeout(350)
+        s.p[i].screenshot(path=f'{OUT}/{name}.png')
+
+    def bytes(s):
+        return json.load(urllib.request.urlopen(f'http://127.0.0.1:{s.port}/_bytes'))
+
+    def post(s, what):
+        urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{s.port}/{what}', method='POST', data=b'')).read()
+
+    def where(s, i):
+        """Every kart as this phone has it: by seat, the way driven (m) and the race clock."""
+        return s.p[i].evaluate("() => { const k = __g.kart, l = k.online.link, r = k.race; return r && l ? { t: r.t, way: l.seatOf.reduce((a, seat, n) => (a[seat] = r.karts[n].way, a), []), done: l.seatOf.reduce((a, seat, n) => (a[seat] = r.karts[n].done, a), []), v: l.seatOf.reduce((a, seat, n) => (a[seat] = r.karts[n].v, a), []) } : null; }")
+
+    def end(s):
+        check(not s.errs, 'no console errors' if not s.errs else f'console errors: {s.errs[:6]}')
+        s.br.close()
+        s.pw.stop()
+        s.child.kill()
+        s.srv.shutdown()
+
+
+def meet(n, players):
+    """Against anybody: everybody comes into the same room. (The garages are loaded first: the waiting room is short.)"""
+    for i in range(players):
+        n.garage(i)
+    n.shot(0, 'garage')
+    for i in range(players):
+        n.press(i, 'open')
+        if i == 0:
+            n.p[i].wait_for_timeout(300)
+            n.shot(0, 'ask')
+        n.press(i, 'yes')
+        if i == 0:
+            n.p[i].wait_for_timeout(300)
+            n.shot(0, 'hub')
+    for i in range(players):
+        n.press(i, 'anybody')
+        n.wait(i, 'wait', 20)
+    print('     in the room:', [n.online(i) for i in range(players)], flush=True)
+
+
+def agree(n, phones, tag, most):
+    """The same karts at the same places on every screen (one after the other, so a little of it is time)."""
+    seen = [n.where(i) for i in phones]
+    if not all(seen):
+        return
+    worst, who = 0, -1
+    for seat in range(8):
+        # brought to the same moment with the speed of each
+        ways = [w['way'][seat] + w['v'][seat] * (seen[0]['t'] - w['t']) for w in seen]
+        if max(ways) - min(ways) > worst:
+            worst, who = max(ways) - min(ways), seat
+    print('     clocks', [round(w['t'], 2) for w in seen], 'seat', who, 'ways', [round(w['way'][who]) for w in seen], 'speeds', [round(w['v'][who], 1) for w in seen], flush=True)
+    check(worst < most, f'{tag}: the screens differ by {worst:.1f} m at most (allowed {most})')
+
+
+def two():
+    n = Net(2)
+    meet(n, 2)
+    a, b = n.online(0), n.online(1)
+    check(a['seats'] == b['seats'] and len(a['seats']) == 2, f'two strangers in one room: {a["seats"]} {b["seats"]}')
+    n.shot(0, 'wait')
+    n.press(1, 'wave')
+    n.p[0].wait_for_timeout(700)
+    n.shot(0, 'wait-wave')
+    for i in (0, 1):
+        n.wait(i, 'race', 90)
+    check(True, 'both started')
+    for i in (0, 1):
+        n.drive(i)
+    n.p[0].wait_for_timeout(6000)
+    n.shot(0, 'race-start')
+    agree(n, (0, 1), 'after some seconds', 8)
+    n.p[0].wait_for_timeout(12000)
+    n.shot(0, 'race')
+    n.shot(1, 'race-1')
+    agree(n, (0, 1), 'later', 8)
+    # a phone call: the second is away for a while, a computer drives for them, then they are back
+    before = n.where(0)['way'][b['seat']]
+    n.p[1].evaluate("() => __g.kart.hide()")
+    n.stand(1)
+    n.p[0].wait_for_timeout(14000)
+    during = n.where(0)['way'][b['seat']]
+    check(during - before > 60, f'while away their kart drives on: {during - before:.0f} m in 14 s')
+    n.p[1].evaluate("() => __g.kart.online.away(false)")
+    n.drive(1)
+    n.p[0].wait_for_timeout(6000)
+    agree(n, (0, 1), 'after the return', 10)
+    bytes0 = n.bytes()
+    print('     bytes so far', bytes0, flush=True)
+    for i in (0, 1):
+        n.wait(i, 'end', 200)
+    n.p[0].wait_for_timeout(3000)
+    n.shot(0, 'end')
+    n.shot(1, 'end-1')
+    w = [n.where(i) for i in (0, 1)]
+    done = [[w[k]['done'][s] for s in (a['seat'], b['seat'])] for k in (0, 1)]
+    check(all(d is not None for d in done[0]) and all(abs(x - y) < 0.05 for x, y in zip(*done)), f'the same times on both: {done}')
+    print('     bytes of the race', n.bytes(), flush=True)
+    n.press(0, 'home')
+    n.p[0].wait_for_timeout(1500)
+    check(n.online(0)['view'] == 'garage', 'home leads to the garage')
+    n.end()
+
+
+def friends():
+    n = Net(3, loss=2)
+    for i in range(3):
+        n.garage(i)
+        n.press(i, 'open')
+        n.press(i, 'yes')
+        n.p[i].wait_for_timeout(300)
+    n.press(0, 'make')
+    n.wait(0, 'wait', 20)
+    code = n.p[0].evaluate("() => __g.kart.online.code")
+    check(len(code) == 10, f'a code of ten arrows: {code}')
+    n.shot(0, 'friend-code')
+    n.press(1, 'enter')
+    for c in code[:4]:
+        n.p[1].evaluate("c => document.querySelector(`[data-net='arrow'][data-n='${c}']`).click()", c)
+    n.shot(1, 'friend-type')
+    for c in code[4:]:
+        n.p[1].evaluate("c => document.querySelector(`[data-net='arrow'][data-n='${c}']`).click()", c)
+    n.wait(1, 'wait', 20)
+    # the third comes by the link
+    n.p[2].evaluate("c => __g.openLink(`kart=${c}`)", code)
+    n.wait(2, 'wait', 30)
+    n.p[0].wait_for_timeout(1200)
+    check(len(n.online(0)['seats']) == 3, f'three friends together: {n.online(0)["seats"]}')
+    n.shot(0, 'friend-wait')
+    n.press(0, 'start')
+    for i in range(3):
+        n.wait(i, 'race', 90)
+    seats = [n.online(i)['seat'] for i in range(3)]
+    for i in range(3):
+        n.drive(i)
+    n.p[0].wait_for_timeout(15000)
+    n.shot(1, 'friend-race')
+    agree(n, (0, 1, 2), 'three phones', 10)
+    # the one who leads the room is gone without a word
+    before = n.where(1)['way']
+    n.p[0].close()
+    n.p[1].wait_for_timeout(12000)
+    after = n.where(1)['way']
+    moved = [after[s] - before[s] for s in range(8)]
+    check(min(moved) > 40, f'the leader left: every kart drives on ({min(moved):.0f} m at least in 12 s)')
+    agree(n, (1, 2), 'after the leader left', 10)
+    for i in (1, 2):
+        n.wait(i, 'end', 200)
+    n.p[1].wait_for_timeout(3000)
+    n.shot(1, 'friend-end')
+    check(n.online(1)['host'] == seats[1], 'the next one leads the room')
+    n.press(1, 'next')
+    for i in (1, 2):
+        n.wait(i, 'race', 90)
+    check(True, 'the second race of the round began')
+    n.p[1].evaluate("() => __g.kart.goBack()")
+    n.p[1].wait_for_timeout(200)
+    n.shot(1, 'friend-pause')
+    n.end()
+
+
+def four():
+    n = Net(4, lag=150, jitter=200, loss=8, w=860, h=412)
+    meet(n, 4)
+    n.p[0].wait_for_timeout(800)
+    n.shot(0, 'lying-wait')
+    for i in range(4):
+        n.wait(i, 'race', 120)
+    for i in range(4):
+        n.drive(i)
+    n.p[0].wait_for_timeout(20000)
+    n.shot(0, 'lying-race')
+    agree(n, (0, 1, 2, 3), 'four phones, bad line', 20)
+    for i in range(4):
+        n.wait(i, 'end', 240)
+    n.p[0].wait_for_timeout(4000)
+    n.shot(0, 'lying-end')
+    print('     bytes of the race (4, lying)', n.bytes(), flush=True)
+    n.end()
+
+
+def full():
+    n = Net(1)
+    n.garage(0)
+    n.press(0, 'open')
+    n.press(0, 'yes')
+    n.post('_full?on=1')
+    n.press(0, 'anybody')
+    n.p[0].wait_for_function("() => __g.kart.view === 'race' || __g.kart.view === 'load'", timeout=60000)
+    n.p[0].wait_for_timeout(500)
+    n.shot(0, 'full')
+    check(n.online(0)['screen'] == 'off', 'the server is full: a race against computers at once')
+    n.errs[:] = [e for e in n.errs if '503' not in e]
+    # the hundred listeners of the free plan are taken: writing works, listening does not
+    n.post('_full?on=0')
+    n.p[0].evaluate("() => __g.kart.goBack()")
+    n.p[0].evaluate("() => __g.kart.goBack()")
+    n.p[0].wait_for_timeout(1500)
+    n.p[0].evaluate("() => __g.openScreen('kart')")
+    n.p[0].wait_for_function("() => __g.kart.view === 'garage' && !document.querySelector('.kt-veil.on')", timeout=90000)
+    n.post('_most?n=0')
+    n.press(0, 'open')
+    n.press(0, 'anybody')
+    n.p[0].wait_for_function("() => __g.kart.online.screen === 'off' && (__g.kart.view === 'race' || __g.kart.view === 'load')", timeout=60000)
+    check(True, 'no listener free: a race against computers, no dead screen')
+    n.errs[:] = [e for e in n.errs if '503' not in e and 'EventSource' not in e]
+    n.end()
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if args and '/' in args[0]:
+        OUT = args.pop(0)
+    for name in args or ['two', 'friends', 'four', 'full']:
+        print('--', name, flush=True)
+        try:
+            {'two': two, 'friends': friends, 'four': four, 'full': full}[name]()
+        except Exception as e:
+            check(False, f'{name}: {type(e).__name__}: {str(e)[:700]}')
+    print('FAILED' if bad else 'all ok', bad)
+    sys.exit(1 if bad else 0)

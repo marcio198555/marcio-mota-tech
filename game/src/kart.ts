@@ -31,22 +31,49 @@ export interface KartInput {
 export const still = (): KartInput => ({ steer: 0, drift: false, hop: false, item: false, back: false, brake: 0 });
 
 /** What a balloon holds. */
-export type Item = 'turbo' | 'turbo3' | 'arrow' | 'arrow3' | 'honey' | 'bubble' | 'spring' | 'magnet' | 'cloud' | 'gold';
-export const ITEMS: readonly Item[] = ['turbo', 'turbo3', 'arrow', 'arrow3', 'honey', 'bubble', 'spring', 'magnet', 'cloud', 'gold'];
+export type Item = 'turbo' | 'turbo3' | 'arrow' | 'arrow3' | 'honey' | 'bubble' | 'spring' | 'magnet' | 'cloud' | 'gold' | 'boomer' | 'paint' | 'whirl' | 'snow';
+export const ITEMS: readonly Item[] = ['turbo', 'turbo3', 'arrow', 'arrow3', 'honey', 'bubble', 'spring', 'magnet', 'cloud', 'gold', 'boomer', 'paint', 'whirl', 'snow'];
 
 /** Chances by place: the leader, the field, the last ones. */
 const CHANCE: Record<Item, [number, number, number]> = {
-  turbo: [14, 26, 14],
-  turbo3: [0, 14, 26],
-  arrow: [8, 24, 12],
-  arrow3: [0, 10, 16],
-  honey: [34, 10, 0],
-  bubble: [30, 10, 6],
-  spring: [6, 10, 8],
-  magnet: [12, 8, 2],
-  cloud: [0, 2, 9],
-  gold: [0, 0, 22],
+  turbo: [12, 18, 10],
+  turbo3: [0, 11, 24],
+  arrow: [6, 16, 8],
+  arrow3: [0, 8, 12],
+  honey: [30, 7, 0],
+  bubble: [26, 8, 5],
+  spring: [5, 7, 5],
+  magnet: [10, 5, 1],
+  cloud: [0, 2, 7],
+  gold: [0, 0, 20],
+  // the arrow that comes back, the paint balloon, the whirlwind, the snowball
+  boomer: [10, 9, 3],
+  paint: [2, 13, 10],
+  whirl: [0, 6, 9],
+  snow: [4, 10, 8],
 };
+
+/** The four classes, from the smallest children to champions. */
+export interface RaceClass {
+  /** Top speed, units per second. */
+  speed: number;
+  /** How good and how cunning the others are, 0 to 1. */
+  skill: number;
+  /** Help with steering: with the switch on, and off. */
+  help: number;
+  bare: number;
+  /** How the others wait and hurry for a person: always so much slower; at most so much more when ahead; at most so much faster when behind, from so far. */
+  ease: number;
+  wait: number;
+  hurry: number;
+  from: number;
+}
+export const CLASSES: readonly RaceClass[] = [
+  { speed: 12.2, skill: 0.2, help: 0.9, bare: 0.35, ease: 0.072, wait: 0.16, hurry: 0.04, from: 18 },
+  { speed: 14.2, skill: 0.58, help: 0.7, bare: 0.3, ease: 0.036, wait: 0.12, hurry: 0.058, from: 10 },
+  { speed: 16.2, skill: 0.88, help: 0.6, bare: 0.3, ease: 0.008, wait: 0.085, hurry: 0.07, from: 8 },
+  { speed: 17.8, skill: 1, help: 0.52, bare: 0.2, ease: -0.008, wait: 0.045, hurry: 0.085, from: 6 },
+];
 
 /** How a car differs from the others: 1 = as all. */
 export interface CarStats {
@@ -82,6 +109,11 @@ export interface Mind {
   dodge: number;
   dodgeT: number;
   sliding: boolean;
+  /** How it drives: 0 daring, 1 careful, 2 tricky. */
+  style: number;
+  /** A mistake: seconds left of it, and to which side. */
+  slip: number;
+  slipSide: number;
 }
 
 export interface Kart {
@@ -131,6 +163,9 @@ export interface Kart {
   ride: number;
   magnet: number;
   rain: number;
+  /** Paint over the eyes; rolled flat by a snowball: seconds left. */
+  splash: number;
+  flat: number;
   /** Nothing can hit it for so long. */
   safe: number;
   trick: number;
@@ -146,11 +181,29 @@ export interface Kart {
   /** For the picture: how the last step moved it. */
   ds: number;
   du: number;
+  /** Online: another phone drives it (kart-net.ts says where it is); nothing here may hit or push it. */
+  remote?: boolean;
 }
+
+export type ShotKind = 'arrow' | 'straight' | 'boomer' | 'paint' | 'whirl' | 'snow';
+/** Why somebody is hit. */
+export type Hit = 'arrow' | 'honey' | 'ride' | 'cloud' | 'boomer' | 'paint' | 'whirl' | 'snow';
 
 export interface Shot {
   id: number;
-  kind: 'arrow' | 'straight';
+  kind: ShotKind;
+  /** Over the road (a paint balloon flies in an arc); how big a snowball has grown. */
+  h: number;
+  r: number;
+  /** A boomerang: how far it is from who threw it, along the road, which way it was thrown, and where across it started and swings. */
+  rel: number;
+  dir: number;
+  u0: number;
+  swing: number;
+  /** Who has been hit by it already (one bit each). */
+  met: number;
+  /** A boomerang thrown for the second time: it is not caught again. */
+  once: boolean;
   s: number;
   u: number;
   v: number;
@@ -168,6 +221,7 @@ export interface Puddle {
   by: number;
   t: number;
   dead: boolean;
+  kind: 'honey' | 'paint';
 }
 
 export interface Balloon {
@@ -195,7 +249,8 @@ export type KartEvent =
   | { k: 'pop'; i: number; n: number }
   | { k: 'got'; i: number; item: Item }
   | { k: 'use'; i: number; item: Item }
-  | { k: 'hit'; i: number; by: number; how: 'arrow' | 'honey' | 'ride' | 'cloud' }
+  | { k: 'hit'; i: number; by: number; how: Hit }
+  | { k: 'catch'; i: number }
   | { k: 'saved'; i: number }
   | { k: 'shotdead'; id: number; s: number; u: number }
   | { k: 'lap'; i: number; n: number; time: number }
@@ -220,8 +275,8 @@ export interface RaceSetup {
   plain?: boolean;
 }
 
-/** Top speeds of the three classes (units per second). */
-export const SPEEDS = [12.2, 14.2, 16.2];
+/** Top speeds of the four classes (units per second). */
+export const SPEEDS = CLASSES.map((c) => c.speed);
 const G = 17;
 const TURN = 1.95;
 const LEVELS = [0.7, 1.6, 2.7];
@@ -320,9 +375,9 @@ export class Race {
       const s = road.wrap(o.start - back);
       const pace = 1 - 0.012 * ((i * 5) % rest);
       this.karts.push({
-        i, toy: d.toy, car: d.car, stats: CARS[d.car] ?? CARS.kart, mind: d.person ? null : { skill: o.skill, pace, aside: (this.rnd() - 0.5) * 1.3, wait: 2, dodge: 0, dodgeT: 0, sliding: false },
+        i, toy: d.toy, car: d.car, stats: CARS[d.car] ?? CARS.kart, mind: d.person ? null : { skill: o.skill, pace, aside: (this.rnd() - 0.5) * 1.3, wait: 2, dodge: 0, dodgeT: 0, sliding: false, style: o.plain ? 0 : i % 3, slip: 0, slipSide: 1 },
         s, u: i % 2 ? 1.35 : -1.35, h: 0, vh: 0, air: false, airT: 0, v: 0, psi: 0, way: -back, lap: 0, place: i + 1, steer: 0, slide: 0, slideT: 0, charge: 0, level: 0, skew: 0, push: 0, pushK: 1, coins: 0, gold: 0,
-        item: null, uses: 0, roll: 0, next: null, spin: 0, spinT: 1, bubble: 0, ride: 0, magnet: 0, rain: 0, safe: 0, trick: 0, tricks: 0, tow: 0, rough: false, done: null, laps: [], bumpT: 0, ds: 0, du: 0,
+        item: null, uses: 0, roll: 0, next: null, spin: 0, spinT: 1, bubble: 0, ride: 0, magnet: 0, rain: 0, splash: 0, flat: 0, safe: 0, trick: 0, tricks: 0, tow: 0, rough: false, done: null, laps: [], bumpT: 0, ds: 0, du: 0,
       });
     });
   }
@@ -349,6 +404,7 @@ export class Race {
       }
     } else if (was < 0) this.events.push({ k: 'go' });
     for (const k of this.karts) {
+      if (k.remote) continue;
       const own = k.mind ? null : input(k.i);
       const q = k.done !== null || !own ? this.think(k) : own;
       if (this.t < 0) {
@@ -382,7 +438,7 @@ export class Race {
       k.trick = 0;
       this.events.push({ k: 'start', i: k.i });
     }
-    for (const n of ['push', 'spin', 'bubble', 'ride', 'magnet', 'rain', 'safe', 'bumpT'] as const) if (k[n] > 0) k[n] = Math.max(0, k[n] - dt);
+    for (const n of ['push', 'spin', 'bubble', 'ride', 'magnet', 'rain', 'splash', 'flat', 'safe', 'bumpT'] as const) if (k[n] > 0) k[n] = Math.max(0, k[n] - dt);
     const hit = k.spin > 0;
     const ride = k.ride > 0;
     // steering is carried out quickly, not at once
@@ -450,6 +506,8 @@ export class Race {
     else if (k.done !== null) top *= 0.86;
     if (k.rough && !ride && !(k.push > 0) && !(k.bubble > 0)) top *= k.car === 'monster' || k.car === 'buggy' ? 0.68 : 0.56;
     if (k.rain > 0) top *= 0.72;
+    if (k.flat > 0 && !ride) top *= 0.64;
+    if (k.splash > 0 && !ride) top *= 0.94;
     if (k.slide) top *= 0.985;
     if (q.brake > 0) top *= 1 - 0.75 * q.brake;
     if (k.push > 0) top *= k.pushK;
@@ -555,41 +613,65 @@ export class Race {
 
   private shove(k: Kart, secs: number, much: number, from: 'slide' | 'pad' | 'item' | 'trick' | 'start' | 'tow', n: number): void {
     if (k.push > 0 && k.pushK > much) secs *= 0.6;
+    // a push blows the paint away and puffs a flat kart up again
+    if (from !== 'tow') [k.splash, k.flat] = [k.splash * 0.4, 0];
     k.push = Math.max(k.push, secs);
     k.pushK = Math.max(k.push > secs ? k.pushK : 0, much);
     this.events.push({ k: 'push', i: k.i, n, from });
   }
 
-  /** The others wait a little for a person who is far behind, and hurry when he is far away. */
+  /** The others wait a little for a person who is far behind, and hurry when the person is far away; among themselves they stay
+   *  close; in the person's last lap the field draws together. */
   private band(k: Kart): number {
     let gap = 0;
     let n = 0;
-    for (const p of this.karts) if (!p.mind && p.done === null) {
+    let last = false;
+    let lead = 0;
+    for (const p of this.karts) {
+      lead = Math.max(lead, p.way - k.way);
+      if (p.mind || p.done !== null) continue;
       gap = k.way - p.way;
+      last ||= p.lap >= this.o.laps;
       n++;
     }
     if (!n) return 1;
-    // calm, quick, wild: how much slower they are, how much more when they are ahead, when they begin to hurry
-    const c = this.o.speed;
-    const base = [0.062, 0.036, 0.008][c] ?? 0.04;
-    if (gap > 0) return 1 - base - Math.min([0.16, 0.12, 0.085][c] ?? 0.1, Math.max(0, gap - 4) * 0.0028);
-    return 1 - base + Math.min([0.045, 0.055, 0.065][c] ?? 0.05, Math.max(0, -gap - ([15, 11, 8][c] ?? 10)) * 0.0016);
+    const c = CLASSES[this.o.speed] ?? CLASSES[1];
+    const tight = last ? 1.35 : 1;
+    const pack = 1 + Math.min(0.045, Math.max(0, lead - 10) * 0.001);
+    if (gap > 0) return pack * (1 - c.ease - Math.min(c.wait * tight, Math.max(0, gap - (last ? 2 : 4)) * 0.0028 * tight));
+    return pack * (1 - c.ease + Math.min(c.hurry * tight, Math.max(0, -gap - c.from / tight) * 0.0016 * tight));
   }
 
   // ---- things ---------------------------------------------------------------------------------------------------------------
 
+  /** Online: a surprise that was used on another phone starts here too, from where its kart was then. */
+  launch(k: Kart, item: Item, back: boolean, s: number, u: number, v: number, again = false): void {
+    const was = [k.s, k.u, k.v, k.item, k.uses] as const;
+    // (again: a boomerang that had come back; it is not caught a second time)
+    [k.s, k.u, k.v, k.item, k.uses] = [s, u, v, item, again ? -1 : 1];
+    this.use(k, back);
+    [k.s, k.u, k.v, k.item, k.uses] = was;
+  }
+
   private use(k: Kart, back: boolean): void {
     const it = k.item as Item;
     this.events.push({ k: 'use', i: k.i, item: it });
+    // (uses -1: a boomerang that came back; it does not come into the hand a second time)
+    const again = k.uses < 0;
     if (--k.uses <= 0) k.item = null;
-    const fire = (kind: Shot['kind']) => {
-      const ahead = kind === 'arrow' && !back ? this.karts.filter((o) => o.i !== k.i && o.done === null && o.place < k.place).sort((a, b) => b.place - a.place)[0] : undefined;
-      this.shots.push({ id: this.ids++, kind, s: this.road.wrap(k.s + (back ? -1.4 : 1.4)), u: k.u, v: back ? -14 : Math.max(k.v, this.top) + 12.5, by: k.i, to: ahead ? ahead.i : -1, t: 0, dead: false });
+    const fire = (kind: ShotKind) => {
+      const seeks = (kind === 'arrow' || kind === 'paint') && !back;
+      const ahead = seeks ? this.karts.filter((o) => o.i !== k.i && o.done === null && o.place < k.place).sort((a, b) => b.place - a.place)[0] : undefined;
+      const fast = Math.max(k.v, this.top);
+      const v = kind === 'whirl' ? (back ? 2 : fast + 2.5) : kind === 'snow' ? (back ? -6 : fast + 4) : kind === 'paint' ? (back ? -5 : fast + 10) : back ? -14 : fast + 12.5;
+      const from = back ? -1.4 : 1.4;
+      this.shots.push({ id: this.ids++, kind, h: 0, r: kind === 'snow' ? 0.45 : 0, rel: from, dir: back ? -1 : 1, u0: k.u, swing: (k.u > 0 ? -1 : 1) * 2.1, met: 0, once: again, s: this.road.wrap(k.s + from), u: k.u, v, by: k.i, to: ahead ? ahead.i : -1, t: 0, dead: false });
     };
     if (it === 'turbo' || it === 'turbo3') this.shove(k, 1.15, 1.42, 'item', 3);
     else if (it === 'arrow') fire('arrow');
     else if (it === 'arrow3') fire('straight');
-    else if (it === 'honey') this.puddles.push({ id: this.ids++, s: this.road.wrap(k.s + (back || k.v < 1 ? -1.7 : -1.7)), u: k.u, by: k.i, t: 0, dead: false });
+    else if (it === 'boomer' || it === 'paint' || it === 'whirl' || it === 'snow') fire(it);
+    else if (it === 'honey') this.puddles.push({ id: this.ids++, s: this.road.wrap(k.s - 1.7), u: k.u, by: k.i, t: 0, dead: false, kind: 'honey' });
     else if (it === 'bubble') k.bubble = 9;
     else if (it === 'magnet') k.magnet = 8;
     else if (it === 'gold') {
@@ -605,7 +687,7 @@ export class Race {
       this.events.push({ k: 'jump', i: k.i });
     } else if (it === 'cloud')
       for (const o of this.karts)
-        if (o.i !== k.i && o.place < k.place && o.done === null) {
+        if (o.i !== k.i && o.place < k.place && o.done === null && !o.remote) {
           if (o.bubble > 0 || o.ride > 0) {
             o.bubble = 0;
             this.events.push({ k: 'saved', i: o.i });
@@ -616,29 +698,54 @@ export class Race {
         }
   }
 
-  /** A kart is hit: it turns around itself and loses some golden arrows. */
-  private strike(k: Kart, by: number, how: 'arrow' | 'honey' | 'ride'): void {
-    if (k.ride > 0 || k.safe > 0 || k.spin > 0 || k.done !== null) return;
+  /** A kart is hit: it turns around itself and loses some golden arrows (paint only blinds, a snowball rolls it flat). */
+  private strike(k: Kart, by: number, how: Exclude<Hit, 'cloud'>): void {
+    if (k.remote || k.ride > 0 || k.safe > 0 || k.spin > 0 || k.done !== null) return;
     if (k.bubble > 0) {
       k.bubble = 0;
       k.safe = 0.7;
       this.events.push({ k: 'saved', i: k.i });
       return;
     }
-    k.spin = k.spinT = how === 'honey' ? 0.95 : 1.2;
+    if (how === 'paint') {
+      k.splash = 4.2;
+      k.safe = 1;
+      k.v *= 0.82;
+      this.events.push({ k: 'hit', i: k.i, by, how });
+      return;
+    }
+    k.spin = k.spinT = how === 'honey' ? 0.95 : how === 'snow' ? 0.7 : how === 'whirl' ? 1.35 : 1.2;
     k.safe = k.spin + 1.5;
+    if (how === 'snow') k.flat = 2.6;
     if (k.slide) this.unslide(k, false);
     k.push = 0;
-    if (how !== 'honey' && !k.air) {
+    if (how !== 'honey' && how !== 'snow' && !k.air) {
       k.air = true;
       k.airT = 0;
-      k.vh = 5;
+      k.vh = how === 'whirl' ? 8.2 : 5;
       k.tricks = 0;
     }
     const n = Math.min(3, k.coins);
     k.coins -= n;
     this.events.push({ k: 'hit', i: k.i, by, how });
     if (n) this.events.push({ k: 'lose', i: k.i, n });
+  }
+
+  /** What is coming at this kart from behind: the nearest thing, how far it still is, and on which side (-1 left, 1 right). */
+  threat(i: number): { kind: ShotKind | 'ride'; far: number; side: number } | null {
+    const k = this.karts[i];
+    let best: { kind: ShotKind | 'ride'; far: number; side: number } | null = null;
+    const see = (kind: ShotKind | 'ride', s: number, u: number, most: number) => {
+      const far = this.road.gap(s, k.s);
+      if (far > 0.3 && far < most && (!best || far < best.far)) best = { kind, far, side: clamp((u - k.u) / 1.6, -1, 1) };
+    };
+    for (const q of this.shots) {
+      if (q.by === i && !(q.kind === 'snow' || q.kind === 'whirl')) continue;
+      if (q.to === i) see(q.kind, q.s, q.u, 40);
+      else if (q.to < 0 && q.v > k.v + 0.5 && (q.kind !== 'paint') && Math.abs(q.u - k.u) < 2.6) see(q.kind, q.s, q.u, 17);
+    }
+    for (const o of this.karts) if (o.i !== i && o.ride > 0) see('ride', o.s, o.u, 18);
+    return best;
   }
 
   /** Karts that touch, and the air behind one that drives ahead. */
@@ -659,7 +766,8 @@ export class Race {
         // apart, the lighter one more
         const m = b.stats.weight * (b.ride > 0 ? 6 : 1);
         const n = a.stats.weight * (a.ride > 0 ? 6 : 1);
-        const [pa, pb] = [m / (m + n), n / (m + n)];
+        // online: only the own kart is pushed, and only half as hard by one that is far away
+        const [pa, pb] = a.remote ? [0, b.remote ? 0 : 0.5 * (n / (m + n))] : b.remote ? [0.5 * (m / (m + n)), 0] : [m / (m + n), n / (m + n)];
         const out = (1 - d) * 0.5;
         const l = Math.max(d, 0.05);
         const [ex, ey] = [x / l, y / l || (a.i % 2 ? 0.1 : -0.1)];
@@ -710,7 +818,7 @@ export class Race {
         if (Math.abs(d) > 1.0 || Math.abs(b.u - k.u) > 0.86) continue;
         b.gone = 3;
         this.events.push({ k: 'pop', i: k.i, n });
-        if (free && k.done === null) {
+        if (free && k.done === null && !k.remote) {
           k.next = this.draw(k);
           k.roll = 1.15;
         }
@@ -726,7 +834,7 @@ export class Race {
         k.gold++;
         this.events.push({ k: 'coin', i: k.i, n });
       }
-      if (!k.air) for (const [s, u] of this.o.pads) {
+      if (!k.air && !k.remote) for (const [s, u] of this.o.pads) {
         const d = road.gap(s, k.s);
         if (d > -0.3 && d < 2.6 && Math.abs(k.u - u) < 1.05 && !(k.push > 0.75)) this.shove(k, 0.95, 1.38, 'pad', 2);
       }
@@ -734,7 +842,7 @@ export class Race {
         if (p.dead || k.h > 0.45 || (p.by === k.i && p.t < 1)) continue;
         if (Math.abs(road.gap(k.s, p.s)) < 0.95 && Math.abs(p.u - k.u) < 0.86) {
           p.dead = true;
-          this.strike(k, p.by, 'honey');
+          this.strike(k, p.by, p.kind);
         }
       }
     }
@@ -743,34 +851,94 @@ export class Race {
       if (p.t > 45) p.dead = true;
     }
     for (const q of shots) {
-      q.t += dt;
-      const to = q.to >= 0 ? karts[q.to] : null;
-      road.at(q.s, this.at);
-      if (to) {
-        const d = road.gap(q.s, to.s);
-        const aim = d < 9 && d > -1 ? to.u : this.best(q.s + 5);
-        q.u += clamp(aim - q.u, -7 * dt, 7 * dt);
-        if (to.done !== null || (d < -2 && q.t > 1)) q.to = -1;
-      } else {
-        const aim = this.best(q.s + 5);
-        if (q.kind === 'arrow') q.u += clamp(aim - q.u, -4 * dt, 4 * dt);
-      }
-      q.s = road.wrap(q.s + (q.v * dt) / Math.max(0.4, 1 - this.at.k * q.u));
-      const most = this.at.hw + (q.u > 0 ? this.at.right : this.at.left) - 0.25;
-      if (Math.abs(q.u) > most) q.u = Math.sign(q.u) * most;
-      if (q.t > 6) q.dead = true;
-      if (!q.dead) for (const k of karts) {
-        if ((k.i === q.by && q.t < 0.6) || k.h > 1.1 || k.done !== null) continue;
-        if (Math.abs(road.gap(q.s, k.s)) < 1.05 && Math.abs(q.u - k.u) < 0.78) {
-          q.dead = true;
-          this.strike(k, q.by, 'arrow');
-          break;
-        }
-      }
-      if (!q.dead) for (const p of puddles) if (!p.dead && Math.abs(road.gap(q.s, p.s)) < 0.7 && Math.abs(q.u - p.u) < 0.7) q.dead = p.dead = true;
+      this.fly(q);
       if (q.dead) this.events.push({ k: 'shotdead', id: q.id, s: q.s, u: q.u });
     }
     for (const list of [shots, puddles] as { dead: boolean }[][]) for (let i = list.length - 1; i >= 0; i--) if (list[i].dead) list.splice(i, 1);
+  }
+
+  /** One step of a thing that flies or rolls. */
+  private fly(q: Shot): void {
+    const { karts, road, puddles } = this;
+    const dt = STEP;
+    q.t += dt;
+    const to = q.to >= 0 ? karts[q.to] : null;
+    road.at(q.s, this.at);
+    let along = q.v * dt;
+    if (q.kind === 'boomer') {
+      // away from who threw it, slower and slower, then back, in a long curve
+      const own = karts[q.by];
+      const vr = q.dir * (30 - 24 * q.t);
+      q.rel += vr * dt;
+      q.v = own.v + vr;
+      const u = q.u0 + q.swing * Math.sin(Math.PI * clamp(q.t / 2.5, 0, 1));
+      q.u += clamp((q.t > 1.7 ? own.u + (u - own.u) * clamp((2.5 - q.t) / 0.8, 0, 1) : u) - q.u, -8 * dt, 8 * dt);
+      along = road.gap(q.s, road.wrap(own.s + q.rel));
+      // back in the hand: it may be thrown once more
+      if (q.t > 1.4 && q.dir * q.rel <= 0.5) {
+        q.dead = true;
+        if (Math.abs(q.u - own.u) < 1.3 && own.spin <= 0) {
+          if (!own.item && own.roll <= 0 && own.done === null && !q.once) {
+            own.item = 'boomer';
+            own.uses = -1;
+          }
+          this.events.push({ k: 'catch', i: q.by });
+        }
+      }
+      if (q.t > 4) q.dead = true;
+    } else if (to) {
+      const d = road.gap(q.s, to.s);
+      const aim = d < 9 && d > -1 ? to.u : this.best(q.s + 5);
+      q.u += clamp(aim - q.u, -7 * dt, 7 * dt);
+      if (q.kind === 'paint') q.h += (clamp(d * 0.2, 0, 2.7) * smooth(0, 0.35, q.t) - q.h) * (1 - Math.exp(-dt * 9));
+      if (to.done !== null || (d < -2 && q.t > 1)) q.to = -1;
+    } else if (q.kind === 'whirl') {
+      q.u += clamp(q.u0 * Math.max(0, 1 - q.t) + 1.9 * Math.sin(q.t * 2.6 + q.id) - q.u, -5 * dt, 5 * dt);
+      if (q.t > 6) q.dead = true;
+    } else if (q.kind === 'snow') {
+      q.r = Math.min(1.45, 0.45 + 0.32 * q.t);
+      if (q.v > 0) q.u += clamp(this.best(q.s + 5) - q.u, -1.6 * dt, 1.6 * dt);
+      if (q.t > 5.5) q.dead = true;
+    } else {
+      if (q.kind === 'arrow') q.u += clamp(this.best(q.s + 5) - q.u, -4 * dt, 4 * dt);
+      if (q.kind === 'paint') {
+        // nobody to fly to: it falls and leaves a splash of paint on the road
+        q.h = Math.max(0, 1.5 * Math.sin((Math.PI * q.t) / 0.6));
+        if (q.t >= 0.6) {
+          q.dead = true;
+          puddles.push({ id: this.ids++, s: q.s, u: q.u, by: q.by, t: 0, dead: false, kind: 'paint' });
+          return;
+        }
+      }
+    }
+    q.s = road.wrap(q.s + along / Math.max(0.4, 1 - this.at.k * q.u));
+    const most = this.at.hw + (q.u > 0 ? this.at.right : this.at.left) - 0.25;
+    if (Math.abs(q.u) > most) q.u = Math.sign(q.u) * most;
+    if (q.t > 6) q.dead = true;
+    if (q.dead) return;
+    const wide = q.kind === 'snow' ? 0.3 + q.r * 0.75 : q.kind === 'whirl' ? 0.95 : 0.78;
+    for (const k of karts) {
+      if ((k.i === q.by && (q.kind === 'boomer' || q.t < 0.9)) || k.done !== null || q.met & (1 << k.i)) continue;
+      // one jumps over an arrow, a ball of snow the higher the bigger it is; a whirlwind reaches high; a paint balloon in the air flies over
+      if (q.kind === 'paint' ? q.h > 1.1 || (q.to >= 0 && q.to !== k.i) || k.h > 1.1 : k.h > (q.kind === 'whirl' ? 2 : q.kind === 'snow' ? q.r * 0.9 : 1.1)) continue;
+      if (Math.abs(road.gap(q.s, k.s)) < (q.kind === 'snow' ? 0.7 + q.r * 0.5 : 1.05) && Math.abs(q.u - k.u) < wide) {
+        q.met |= 1 << k.i;
+        this.strike(k, q.by, q.kind === 'straight' ? 'arrow' : q.kind);
+        // whirlwinds, boomerangs and big balls of snow go on; a boomerang strikes two at most on one flight
+        if (q.kind === 'boomer' && (q.met & (q.met - 1)) !== 0) q.met = -1;
+        if (q.kind === 'arrow' || q.kind === 'straight' || q.kind === 'paint' || (q.kind === 'snow' && q.r < 1.1)) q.dead = true;
+        break;
+      }
+    }
+    if (q.dead) return;
+    if (q.kind === 'arrow' || q.kind === 'straight') {
+      for (const p of puddles) if (!p.dead && Math.abs(road.gap(q.s, p.s)) < 0.7 && Math.abs(q.u - p.u) < 0.7) q.dead = p.dead = true;
+      // an arrow bursts a snowball and stops a boomerang
+      for (const o of this.shots) if (!o.dead && (o.kind === 'snow' || o.kind === 'boomer') && o.by !== q.by && Math.abs(road.gap(q.s, o.s)) < 0.9 + o.r && Math.abs(q.u - o.u) < 0.7 + o.r) {
+        q.dead = o.dead = true;
+        this.events.push({ k: 'shotdead', id: o.id, s: o.s, u: o.u });
+      }
+    }
   }
 
   /** What is in the balloon: who is behind gets more help. */
@@ -803,7 +971,7 @@ export class Race {
     const q = this.mindInput;
     q.drift = q.hop = q.item = q.back = false;
     q.brake = 0;
-    const m: Mind = k.mind ?? { skill: 0.8, pace: 1, aside: 0, wait: 9, dodge: 0, dodgeT: 0, sliding: false };
+    const m: Mind = k.mind ?? { skill: 0.8, pace: 1, aside: 0, wait: 9, dodge: 0, dodgeT: 0, sliding: false, style: 1, slip: 0, slipSide: 1 };
     const { road } = this;
     const look = 4.2 + k.v * 0.36;
     road.at(k.s + look, this.at);
@@ -827,6 +995,16 @@ export class Race {
           m.dodge = o.u > k.u ? -1.35 : 1.35;
           if (Math.abs(k.u + m.dodge) > room) m.dodge *= -1;
           m.dodgeT = 0.55;
+        }
+      }
+      // round a whirlwind or a ball of snow that lies ahead or comes from behind
+      for (const o of this.shots) {
+        if ((o.kind !== 'whirl' && o.kind !== 'snow') || o.by === k.i) continue;
+        const d = road.gap(k.s, o.s);
+        if (d > -9 * m.skill && d < seen && Math.abs(o.u - k.u) < 1.3 + o.r && this.rnd() < 0.02 + 0.1 * m.skill) {
+          m.dodge = o.u > k.u ? -1.7 : 1.7;
+          if (Math.abs(k.u + m.dodge) > room) m.dodge *= -1;
+          m.dodgeT = 0.6;
         }
       }
       // a balloon, when its hands are empty
@@ -853,22 +1031,50 @@ export class Race {
     const now = road.bend(k.s + 2.5);
     const later = road.bend(k.s + 9);
     if (!m.sliding) {
-      if (m.skill > 0.25 && Math.abs(now) > 0.052 && now * later > 0 && Math.abs(later) > 0.04 && k.v > this.top * 0.75 && !k.air && !k.rough && Math.abs(k.steer) > 0.3 && k.steer * now > 0 && !m.dodge) m.sliding = true;
+      if (m.skill > 0.25 && m.slip <= 0 && Math.abs(now) > (m.style === 1 ? 0.066 : 0.052) && now * later > 0 && Math.abs(later) > 0.04 && k.v > this.top * 0.75 && !k.air && !k.rough && Math.abs(k.steer) > 0.3 && k.steer * now > 0 && !m.dodge) m.sliding = true;
     } else if (Math.abs(now) < 0.03 || now * k.slide < 0 || k.slideT > 2.9 || Math.abs(k.u) > room + 0.5 || (k.slide && k.psi * k.slide > 0.55)) m.sliding = false;
     q.drift = m.sliding && m.skill > 0.25;
     if (q.drift && k.slide) q.steer = clamp(((want - k.psi) * 2.6 + (now * k.v) / c / 1.0 - k.slide * 1.22) * k.slide, -1, 1) * k.slide;
+    // human mistakes: a bend taken too wide, a moment of not looking
+    if (!this.o.plain && k.mind && this.t > 0) {
+      if (m.slip > 0) {
+        m.slip -= STEP;
+        q.steer = clamp(q.steer * 0.45 + m.slipSide * 0.34, -1, 1);
+      } else if (this.rnd() < STEP * (1.05 - m.skill) * [0.16, 0.05, 0.1][m.style]) {
+        m.slip = 0.35 + 0.6 * this.rnd();
+        m.slipSide = this.rnd() < 0.5 ? -1 : 1;
+      }
+    }
     // what it holds
     if (k.item && this.t > 0) {
-      m.wait -= STEP;
+      m.wait -= STEP * [1.7, 0.8, 1][m.style];
+      // the cunning one waits for somebody worth it
       if (m.wait <= 0) {
         const straight = Math.abs(road.bend(k.s + 6)) < 0.03;
         const it = k.item;
-        const near = this.karts.some((o) => o.i !== k.i && road.gap(k.s, o.s) > 0 && road.gap(k.s, o.s) < 16);
-        const behind = this.karts.some((o) => o.i !== k.i && road.gap(o.s, k.s) > 1.5 && road.gap(o.s, k.s) < 9);
-        if (it === 'turbo' || it === 'turbo3' || it === 'gold' || it === 'spring' ? straight : it === 'arrow' || it === 'arrow3' ? near && straight : it === 'honey' ? behind : true) {
+        let ahead = 99;
+        let behind = 99;
+        for (const o of this.karts) {
+          if (o.i === k.i || o.done !== null) continue;
+          const d = road.gap(k.s, o.s);
+          if (d > 0 && d < ahead && (Math.abs(o.u - k.u) < 1.7 || it === 'arrow' || it === 'paint')) ahead = d;
+          if (d < 0 && -d < behind && Math.abs(o.u - k.u) < 1.5) behind = -d;
+        }
+        const thrown = it === 'arrow' || it === 'arrow3' || it === 'boomer' || it === 'paint' || it === 'snow' || it === 'whirl';
+        // who is chased throws behind
+        const back = thrown && m.skill > 0.45 && m.style !== 1 && behind < 7 && behind > 1.5 && (ahead > 18 || (m.style === 2 && behind < ahead));
+        const careless = m.wait < -9 - 4 * m.skill;
+        const now =
+          it === 'turbo' || it === 'turbo3' || it === 'gold' || it === 'spring' ? straight && k.flat <= 0 || k.splash > 0 || k.flat > 0 :
+          thrown ? (back && it !== 'paint' && it !== 'whirl') || (ahead < (it === 'paint' || it === 'arrow' ? 26 : 16) && (straight || m.style === 0 || it === 'paint')) :
+          it === 'honey' ? behind < (m.style === 2 ? 6 : 10) && behind > 1 :
+          it === 'bubble' && m.style === 1 ? !!this.threat(k.i) || m.wait < -5 :
+          true;
+        if (now || careless) {
           q.item = true;
+          q.back = back && it !== 'paint' && it !== 'whirl';
           m.wait = it === 'turbo3' || it === 'arrow3' ? 1.2 + this.rnd() * 1.6 : 2;
-        } else if (m.wait < -9) q.item = true;
+        }
       }
     }
     return q;

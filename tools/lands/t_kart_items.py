@@ -78,4 +78,57 @@ def cup():
     t.rev([(-1.0, .0001), (-1.0, .46), (-.93, .47), (-.90, .44), (-.74, .40), (-.70, .37)], (0, 0, 0), UPV, '#1B2350', PAINT, 40, lod=2); t.rev([(-.70, .36), (-.67, .30), (-.62, .14), (-.44, .085), (-.36, .13), (-.32, .13), (-.29, .10), (-.22, .20), (-.08, .38), (.16, .50), (.50, .555), (.70, .565), (.745, .585), (.765, .56), (.75, .53), (.50, .50), (.16, .44), (-.05, .30), (-.14, .0001)], (0, 0, 0), UPV, G_, CHROME, 48, lod=2)
     for q in S: t.tube([(q * .54, .58, 0), (q * .80, .60, 0), (q * .94, .40, 0), (q * .84, .10, 0), (q * .58, -.06, 0), (q * .40, -.04, 0)], .045, G_, CHROME, 10, 6, lod=2)
     t.plate(rounded(sc(ARROW, .62), .035, 4), .10, (0, .30, .50), rotm((-7, 0, 0)), .03, '#FFF1B8', CHROME, lod=2); t.box((0, -.85, .43), (.20, .065, .012), .008, None, G_, CHROME, lod=1); return t
-ITEMS = dict(i_turbo=turbo, i_bubble=bubble, i_coin=coin, i_ball=ball, i_ball2=lambda: ball('#1E8CF0', 'white', 'i_ball2'), i_ball3=lambda: ball('#FFB400', 'white', 'i_ball3'), i_ball4=lambda: ball('#22B45A', 'white', 'i_ball4'), i_arrow=seeker, i_blue=lambda: seeker('#1E78F0', 'white', 'i_blue', False), i_honey=honey, i_pot=pot, i_magnet=magnet, i_spring=spring, i_cloud=cloud, i_gold=ride, i_podium=podium, i_cup=cup)
+def glove():
+    """A racing glove that holds the steering wheel, a right one: the rim of the wheel runs along y through the middle, x points out of the wheel, z to the driver."""
+    t = Car('i_glove'); W = nrm(V3((.50, -.62, .60))); w0 = V3((.054, -.026, .036)); at = lambda d: w0 + W * d
+    g = t.shell('white', ell((.047, .000, .008), (.050, .074, .046)), ell((.052, -.028, .030), (.040, .046, .040)), cap(tuple(at(.0)), tuple(at(.075)), .043, .045, k=.03),
+      *[q for y, r, a in ((.050, .0255, .06), (.002, .0270, 0), (-.045, .0245, -.05)) for q in (cap((.056, y * 1.02, -.014), (.018, y + a * .10, -.052), r, r * .98, k=.020), cap((.018, y + a * .10, -.052), (-.034, y + a * .16, -.037), r * .98, r * .92, k=.012), cap((-.034, y + a * .16, -.037), (-.042, y + a * .16, .004), r * .92, r * .80, k=.012))],
+      cap((.050, -.004, .040), (.022, .042, .050), .0275, .0255, k=.022), cap((.022, .042, .050), (.002, .084, .044), .0255, .0215, k=.010), k=.018, m=CLOTH, share=3)
+    # the cuff: a soft roll, a strap with its patch, a seam round the thumb; pads on the knuckles
+    F_ = turnto(W); t.add(m_rev([(.058, .044), (.062, .052), (.076, .056), (.120, .064), (.134, .063), (.138, .057), (.130, .050), (.080, .040)], 34, 50), w0, np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1), 'white', CLOTH, 1); t.add(m_rev([(.120, .0650), (.126, .0675), (.134, .0660), (.139, .058), (.134, .0555)], 34, 60), w0, np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1), 'cream', HIDE, 1)
+    t.add(m_rev([(.066, .0535), (.067, .0565), (.084, .0590), (.086, .0570)], 34, 50), w0, np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1), INK, HIDE, 1); o = turnto(nrm(V3((.80, .05, -.60)) - W * (nrm(V3((.80, .05, -.60))) @ W)), W); t.add(m_box((.017, .013, .004), .003), w0 + W * .0755 + o[:, 2] * .0585, o, GOLD, CHROME, 0)
+    for y, a in ((.050, .06), (.002, 0), (-.045, -.05)): n = nrm(V3((.55, .12 * y / .05, -.83))); t.add(m_ball((.0195, .0200, .0085), 14), V3((.0445, y + a * .06, -.0405)) + n * .0195, turnto(n), INK, HIDE, 0)
+    p = V3((.094, .004, .000)); [t.sign(g, [np.array(ARROW)], p, (1, .05, -.15), .046, c='cream', m=HIDE, lod=1, lift=.0022, e=.02, reach=.06)]
+    t.line(g, [(-.030, .040), (-.012, .052), (.006, .046), (.018, .024)], (.05, -.006, .02), (.35, .0, 1), .0032, reach=.10, e=.008, up=UPV); return t
+ITEMS = dict(i_glove=glove, i_turbo=turbo, i_bubble=bubble, i_coin=coin, i_ball=ball, i_ball2=lambda: ball('#1E8CF0', 'white', 'i_ball2'), i_ball3=lambda: ball('#FFB400', 'white', 'i_ball3'), i_ball4=lambda: ball('#22B45A', 'white', 'i_ball4'), i_arrow=seeker, i_blue=lambda: seeker('#1E78F0', 'white', 'i_blue', False), i_honey=honey, i_pot=pot, i_magnet=magnet, i_spring=spring, i_cloud=cloud, i_gold=ride, i_podium=podium, i_cup=cup)
+# ---- four more surprises: the arrow that comes back, the paint balloon, the whirlwind, the snowball -----------------------------
+def boomer():
+    """An arrow bent in the middle, a head at both ends: thrown, it comes back."""
+    t = Car('i_boomer')
+    A = [(0, .46), (.46, .10), (.50, -.20), (.66, -.14), (.96, -.62), (.42, -.70), (.46, -.52), (.30, -.44), (0, -.06), (-.30, -.44), (-.46, -.52), (-.42, -.70), (-.96, -.62), (-.66, -.14), (-.50, -.20), (-.46, .10)]
+    b = t.shell('#8B3DF0', ext((0, 0, 0), A, .10, .09, (90, 0, 0)), k=.06, share=3, bands=[('#FFD23A', [ext((0, 0, 0), grow(A, -.15), 2, .0005, (90, 0, 0))])])
+    for o, up in ((UPV, FRONT), ((0, -1, 0), FRONT)): t.sign(b, [round_(36, .5)], (0, 0, .16), o, .30, up=up, c='white', lift=.012, lod=2, reach=.5, e=.05)
+    for q in S:
+        p = V3((q * .11, .125, .20)); n = V3((0, 1, 0)); F_ = turnto(n); t.add(m_ball((.085, .095, .045), 16), p, F_, 'white', PAINT, 2); t.add(m_ball((.042, .050, .028), 12), p + V3((-q * .012, .034, .014)), F_, INK, PAINT, 2); t.add(m_ball((.014, .014, .010), 8), p + V3((-q * .002, .060, .030)), F_, 'white', PAINT, 1)
+    return t
+def paint():
+    """A balloon full of paint, fat and wobbly: where it bursts, everything is colourful."""
+    t = Car('i_paint'); c = '#FF3FA4'
+    b = t.shell(c, ell((0, -.08, 0), (.74, .68, .74)), ell((0, -.30, 0), (.70, .46, .70)), cap((0, .40, 0), (0, .74, 0), .30, .09), k=.22, share=3, bands=[('#27C8FF', [ell((.55, .30, .35), (.42, .34, .42)), ell((-.62, -.30, .10), (.36, .40, .36)), ell((.05, -.55, -.62), (.40, .36, .40))]), ('#FFD21E', [ell((-.40, .34, .45), (.30, .26, .30)), ell((.52, -.40, .40), (.28, .32, .28)), ell((-.15, .15, -.72), (.34, .30, .30))])])
+    t.ring((0, .77, 0), .085, .030, UPV, c, PAINT, 18, 8, lod=1); t.rev([(.77, .06), (.90, .14), (.93, .11), (.86, .03), (.84, .0001)], (0, 0, 0), UPV, c, PAINT, 16, lod=1)
+    for q in S:
+        p, n = V3((q * .19, .06, .70)), nrm(V3((q * .25, .08, .96))); F_ = turnto(n); t.add(m_ball((.13, .15, .065), 18), p, F_, 'white', PAINT, 2); t.add(m_ball((.066, .080, .036), 14), p + n * .048 + V3((-q * .02, -.008, 0)), F_, INK, PAINT, 2); t.add(m_ball((.022, .022, .013), 8), p + n * .090 + V3((-q * .004, .028, 0)), F_, 'white', PAINT, 1)
+    t.tube([(-.16, -.24, .70), (-.07, -.30, .72), (.07, -.30, .72), (.16, -.24, .70)], .024, INK, DULL, 8, 6, lod=2)
+    return t
+def whirl():
+    """A little whirlwind: it spins round itself and lifts whoever stands in its way."""
+    t = Car('i_whirl'); q = np.linspace(0, 1, 161)
+    for k, (c, ph, r) in enumerate((('#BDEBFF', 0, .115), ('#FFFFFF', 2.1, .085), ('#6FC3F5', 4.2, .095))):
+        rad = .10 + .74 * q ** 1.25; a = q * 3.1 * math.tau + ph
+        t.tube(np.stack([rad * np.cos(a) + .10 * np.sin(q * 7) * (1 - q), -.95 + 1.68 * q, rad * np.sin(a)], 1), list(r * (.25 + .9 * np.sin(np.pi * np.clip(q * .9 + .06, 0, 1)) ** .5)) if False else r * .8, c, PAINT, 9, lod=2)
+    t.shell('#9AD8FA', cap((0, -.80, 0), (0, .30, 0), .05, .22), k=.05, share=1.4)
+    for s in S:
+        p, n = V3((s * .15, .30, .46)), nrm(V3((s * .2, .1, 1))); F_ = turnto(n); t.add(m_ball((.105, .125, .06), 16), p, F_, 'white', PAINT, 2); t.add(m_ball((.052, .065, .034), 12), p + n * .044, F_, INK, PAINT, 2); t.add(m_ball((.018, .018, .012), 8), p + n * .080 + V3((0, .024, 0)), F_, 'white', PAINT, 1)
+    for i, (c, a, y, rr) in enumerate((('#FFB400', 1.0, .55, .80), ('#FF5A6E', 3.3, .15, .66), ('#3DD06A', 5.0, -.30, .52))): t.plate(rounded(sc(ARROW, .32), .03, 3), .035, (rr * math.cos(a), y, rr * math.sin(a)), rotm((25 * (i - 1), -a * 57.3, 18)), .016, c, PAINT, lod=1)
+    return t
+def snow():
+    """A snowball: it rolls and grows. Arrows are stuck in it from all it has met."""
+    t = Car('i_snow'); r = np.random.default_rng(9); P = [ell((0, 0, 0), (.80, .80, .80))]
+    for i in range(26): v = nrm(V3(r.normal(0, 1, 3))) * .68; q = .17 + .10 * r.random(); P.append(ell(tuple(v), (q, q, q)))
+    t.shell('#EAF6FF', *P, k=.09, share=3, bands=[('#B9DCFF', [ell((0, -.75, 0), (.9, .42, .9))])])
+    for v, c in (((.6, .7, .3), '#F5263B'), ((-.75, .25, -.55), '#1E8CF0'), ((-.2, -.5, .85), '#FFB400')):
+        n = nrm(V3(v)); F_ = turnto(n); t.tube([n * .7, n * 1.12], .045, '#C98A4A', PAINT, 8, lod=2)
+        for a in (0, 90): t.plate(rounded([(-.15, -.10), (0, .06), (.15, -.10), (.15, .06), (0, .22), (-.15, .06)], .02, 2), .022, tuple(n * 1.06), F_ @ np.stack([(math.cos(a / 57.3), math.sin(a / 57.3), 0), (0, 0, 1), (math.sin(a / 57.3), -math.cos(a / 57.3), 0)], 1), .010, c, PAINT, lod=1)
+    for x, y, z, q in ((.30, .48, .70, .032), (-.52, .50, .52, .024), (.70, -.05, .52, .022), (.05, .86, -.20, .028)): t.ball((x, y, z), q, '#9FE8FF', LAMP, n=8, lod=1)
+    return t
+ITEMS.update(i_boomer=boomer, i_paint=paint, i_whirl=whirl, i_snow=snow)

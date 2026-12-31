@@ -116,6 +116,38 @@ class Course:
         r = toy() if callable(toy) else toy; r = dict(plain(r), m=None) if isinstance(r, Car) else r
         if isinstance(r, dict) and r.get('m') is None: q = plain(toy() if callable(toy) else toy); r = dict(q, m=lamp_m(q['m']))
         s.props[name] = Prop(name, r, tris=tris, height=s.light.height, **k); return s.props[name]
+    def green(s, sheet, grass=('grass1', 'grass0', 'grass3', 'grass2'), flowers=(('daisy', '#FFFFFF'), ('butter', '#FFD21E'), ('clover', '#F08CC0'), ('corn', '#4A78F0'), ('poppy', '#F0303A'), ('bell', '#7A8CF8')), many=8.0, size=.62):
+        """This land has a sheet of leaves (leaves.py): grass and flowers grow where `meadow` says so, `plant` puts trees of real leaves into it."""
+        s.sheet, s.turf = sheet, dict(grass=grass, flowers=flowers, many=many, size=size); s.bare = []
+    def plant(s, name, make, **k):
+        from t_foliage import Plant
+        s.props[name] = Plant(name, s.sheet, make, height=s.light.height, **k); return s.props[name]
+    def meadow(s, x, z, h, slope, e, kind):
+        """How much grass grows, how high it is, how many flowers, which of them (each 0 to 1). kind: what `colour` calls green."""
+        return kind * S_(1.1, .7, slope), .35 + .3 * noise(x, z, 1 / 9, 77), .05 * np.ones(np.shape(x)), noise(x, z, 1 / 14, 78)
+    def ridge(s, far, foot, high, c, haze=.7, seed=0, rough=1.0, trees=1.0):
+        """Hills at the end of the world, all round: the farthest first. c: their colour in the sun; haze: how much air lies over them."""
+        s.info.setdefault('ridges', []).append([far, foot, high, rough, round(.13 + .217 * seed, 3), *r5(np.sqrt(hexlin(c))), haze, trees])
+    def hang(s, names, n, ok, q=(.8, 1.6), steep=1.15, seed=6, off=.10, down=.94):
+        """Green that hangs down where the land is steep, or from its edges: ok(x, z, h, e) as in scatter."""
+        r = np.random.RandomState(seed); done = tries = 0; a = s.box
+        while done < n and tries < 60:
+            tries += 1; x, z = r.uniform(a[0], a[2], 1500), r.uniform(a[1], a[3], 1500); h = s.height(x, z); gx, gz = (s.height(x + .3, z) - s.height(x - .3, z)) / .6, (s.height(x, z + .3) - s.height(x, z - .3)) / .6; u, f = s.t.near(x, z, False); e = np.abs(u) - s.t.lin_(s.t.hw, f); p = ok(x, z, h, e) * (np.hypot(gx, gz) > steep) * (e > .9)
+            for i in np.where(r.uniform(size=1500) < p)[0]:
+                if done >= n: break
+                w = r.uniform(*q); d = np.array((-gx[i], -gz[i])) / math.hypot(gx[i], gz[i]); s.put(names[r.randint(len(names))], x[i] + d[0] * off * w, z[i] + d[1] * off * w, w, math.degrees(math.atan2(d[0], d[1])), y=float(h[i]) - 2 * w * down, sink=0); done += 1
+        return done
+    def beams(s, n=26, near=(1.5, 15), long=(9, 15), wide=(.5, 1.4), strong=(.10, .24), seed=4):
+        """Rays of the sun that stand between the trees beside the road (after the trees have been put)."""
+        r = np.random.RandomState(seed); T = [k for k in s.copies if s.props[k['name']].move == 'tree' and s.props[k['name']].top * k['q'] + k['q'] > 2.2]
+        if not T: return
+        P = np.array([k['p'] for k in T]); u, f = s.t.near(P[:, 0], P[:, 2], False); e = np.abs(u) - s.t.lin_(s.t.hw, f); ok = np.where((e > near[0]) & (e < near[1]))[0]; out = []
+        for i in r.permutation(ok):
+            if len(out) >= n: break
+            a = r.uniform(0, 6.28); x, z = P[i, 0] + 1.6 * math.cos(a), P[i, 2] + 1.6 * math.sin(a)
+            if any((x - b[0]) ** 2 + (z - b[2]) ** 2 < 49 for b in out): continue
+            out.append([round(float(v), 3) for v in (x, s.gr(x, z) - .1, z, r.uniform(*long), r.uniform(*wide), r.uniform(*strong))])
+        s.info['beams'] = out; print('  rays of the sun:', len(out))
     def free(s, x, z, r, road=.6):
         """Nothing else there, not on the road (at least `road` beside it)."""
         u, f = s.t.near(np.array([x]), np.array([z]), False); hw = s.t.lin_(s.t.hw, f)[0]
@@ -186,19 +218,22 @@ class Course:
         us = np.linspace(-1, 1, 9); n = T.n; rv = (T.p[:, None] + T.R[:, None] * (us[None, :, None] * T.hw[:, None, None])).reshape(-1, 3); rn = np.repeat(T.N, 9, 0); i, j = np.meshgrid(np.arange(n), np.arange(8), indexing='ij'); a, b = (i * 9 + j).ravel(), (((i + 1) % n) * 9 + j).ravel(); rt = np.vstack([np.stack([a, a + 1, b + 1], 1), np.stack([a, b + 1, b], 1)]); rt = oriented(rv, rn, rt); under = rv - np.repeat(T.N, 9, 0) * .16
         # colours of the ground, coarse (for the light that it throws back)
         slope = np.hypot(dx, dz); uu, ff = T.near(X, Z); e = np.abs(uu) - T.lin_(T.hw, ff); A0, _, _ = s.colour(X, Z, H, slope, e, ff); ra = np.tile(lin('#6E7488'), (len(rv), 1)); V, N, A, Tr, E = [gv, rv, under], [gn, rn, -rn], [A0.reshape(-1, 3), ra, ra * .5], [gt, rt + len(gv), rt[:, ::-1] + len(gv) + len(rv)], [np.zeros(len(gv)), np.zeros(2 * len(rv))]; base = len(gv) + 2 * len(rv); first = base
-        single = [(plain(s.things, h=.05), np.zeros(3), 1.0, np.eye(3))] if s.things.parts or s.things.shells else []; cache = {}
+        single = [(plain(s.things, h=.05), np.zeros(3), 1.0, np.eye(3))] if s.things.parts or s.things.shells else []; cache, names = {}, {}
         for r, p, w, R in s.solids:
             if id(r) not in cache:
                 if isinstance(r, Car): m = plain(r); cache[id(r)] = dict(m, m=lamp_m(m['m']))
                 else: m = r if isinstance(r, dict) else r.mesh(h=.03); cache[id(r)] = few(m, getattr(r, 'most', 5200))
-            single.append((cache[id(r)], p, w, R))
+            names[id(cache[id(r)])] = getattr(r, 'name', ''); single.append((cache[id(r)], p, w, R))
         if s.things.parts or s.things.shells: single[0] = (dict(single[0][0], m=lamp_m(single[0][0]['m'])),) + single[0][1:]
-        own = []
-        for m, p, w, R in single: v = m['v'].astype(float) @ R.T * w + p; V.append(v); N.append(m['n'] @ R.T); A.append(m['c']); Tr.append(m['t'] + base); E.append((m['m'] == 2) * 1.0); own.append((base, len(v), m)); base += len(v)
+        own, what = [], []
+        for m, p, w, R in single: what.append(stuff_of(m, names.get(id(m), ''), R)); v = m['v'].astype(float) @ R.T * w + p; V.append(v); N.append(m['n'] @ R.T); A.append(m['c']); Tr.append(m['t'] + base); E.append((m['m'] == 2) * 1.0); own.append((base, len(v), m)); base += len(v)
         stat = base; groups = {}
-        for k in s.copies: k['m'] = s.props[k['name']].lod(0); v, nn = place(k['m'], k['p'], k['q'], k['yaw'], k['tilt']); k['at'] = base; V.append(v); N.append(nn); A.append(k['m']['c'] * (1 + k['tint'])); Tr.append(k['m']['t'] + base if not k.get('ride') else np.zeros((0, 3), 'i4')); E.append((k['m']['m'] == 2) * 1.0); base += len(v); groups.setdefault(k['name'], []).append(k)
-        V, N, A, Tr, E = np.vstack(V), np.vstack(N), np.clip(np.vstack(A), 0, 1), np.vstack(Tr), np.concatenate(E)[:, None]; rays = Rays(V, Tr); eps = .012; t1 = time.time(); print(f'{s.id}: {T.L:.0f} long, ground {nx} x {nz}, {len(s.copies)} copies, {len(s.solids)} single things, {len(V)} points, {len(Tr)} triangles, {t1 - t0:.0f} s', flush=True)
-        sunD = disc(L.dir, L.soft, 10 if FAST else 24); D = rays.sun(V, N, sunD, eps, .14); dirs = ball_dirs(80 if FAST else 200); Q_ = s.pools(rays, V, N, eps); R0 = A * (D[:, None] * L.sun + Q_) + A * E * L.shine; q = rays.gather(V, N, dirs, eps, R0); sky = L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2]; R1 = A * (D[:, None] * L.sun + sky + q[:, 2:5] + Q_) + A * E * L.shine; t2 = time.time(); print(f'  light on all points {t2 - t1:.0f} s', flush=True)
+        for k in s.copies: k['m'] = s.props[k['name']].probe() if leafy(s.props[k['name']]) else s.props[k['name']].lod(0); v, nn = place(k['m'], k['p'], k['q'], k['yaw'], k['tilt']); k['at'] = base; V.append(v); N.append(nn); A.append(k['m']['c'] * (1 + k['tint'])); Tr.append(k['m']['t'] + base if not k.get('ride') else np.zeros((0, 3), 'i4')); E.append((k['m']['m'] == 2) * 1.0); base += len(v); groups.setdefault(k['name'], []).append(k)
+        V, N, A, Tr, E = np.vstack(V), np.vstack(N), np.clip(np.vstack(A), 0, 1), np.vstack(Tr), np.concatenate(E)[:, None]; VO, TO, RO = [], [], []; nv = len(V)      # leaves throw shade, but nobody asks how much light they get: `probe` does it for them
+        for k in s.copies:
+            if leafy(s.props[k['name']]) and not k.get('ride'): v, t = s.props[k['name']].shade(); VO.append(place(dict(v=v, n=np.tile(UPV, (len(v), 1))), k['p'], k['q'], k['yaw'], k['tilt'])[0]); TO.append(t + nv); nv += len(v); RO.append(np.tile(k['m']['c'].mean(0) * (L.sun * .30 + L.low * .45), (len(v), 1)))
+        RO = np.vstack(RO) if RO else np.zeros((0, 3)); rays = Rays(np.vstack([V, *VO]), np.vstack([Tr, *TO])); eps = .012; print(f'  leaves: {len(RO) // 3} spots of shade', flush=True) if len(RO) else None; t1 = time.time(); print(f'{s.id}: {T.L:.0f} long, ground {nx} x {nz}, {len(s.copies)} copies, {len(s.solids)} single things, {len(V)} points, {len(Tr)} triangles, {t1 - t0:.0f} s', flush=True)
+        sunD = disc(L.dir, L.soft, 10 if FAST else 24); D = rays.sun(V, N, sunD, eps, .14); dirs = ball_dirs(80 if FAST else 200); Q_ = s.pools(rays, V, N, eps); R0 = A * (D[:, None] * L.sun + Q_) + A * E * L.shine; q = rays.gather(V, N, dirs, eps, np.vstack([R0, RO])); sky = L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2]; R1 = np.vstack([A * (D[:, None] * L.sun + sky + q[:, 2:5] + Q_) + A * E * L.shine, RO]); t2 = time.time(); print(f'  light on all points {t2 - t1:.0f} s', flush=True)
         def light(p, m, k=None, sky_every=1):            # finished light at any points: (colour, share of the sun)
             d = rays.sun(p, m, sunD if k is None else disc(L.dir, L.soft, k), eps, .14); q = rays.gather(p, m, dirs, eps, R1); return d[:, None] * L.sun + L.low * (q[:, :1] - q[:, 1:2]) + L.top * q[:, 1:2] + q[:, 2:5] + s.pools(rays, p, m, eps), d
         os.makedirs(out, exist_ok=True)
@@ -221,26 +256,26 @@ class Course:
         if s.void: gp, gi, tiles = [gv[:3]], [np.array([[0, 1, 2]])], []
         gp = np.vstack(gp); add('groundPos', np.round((gp - lo) / ext_ * 65535).astype(int), '<u2'); add('groundIdx', np.vstack(gi), '<u2'); print(f'  ground: {len(gp)} points, {sum(len(q) for q in gi)} triangles in {len(tiles)} tiles', flush=True)
         # single things: finished colours, in tiles of 24 units
-        sv, sn, sc, ss, si, stiles = [], [], [], [], [], []; nv = ni = 0; sf, nf = [], 0
+        sv, sn, sc, ss, si, stiles, sm = [], [], [], [], [], [], []; nv = ni = 0; sf, nf = [], 0
         if len(single):
-            sel = np.arange(first, stat); col, d = light(V[sel], N[sel]); col = A[sel] * col + A[sel] * E[sel] * L.shine; gl = np.concatenate([np.where(m['m'] == 1, 1.0, 0) for _, _, m in own]); lampy = E[sel][:, 0]; tt = Tr[(Tr >= first).all(1) & (Tr < stat).all(1)] - first; mid = V[sel][tt].mean(1); cell = (np.floor((mid[:, 0] - x0) / 24) * 1000 + np.floor((mid[:, 2] - z0) / 24)).astype(int)
+            sel = np.arange(first, stat); W8 = np.vstack(what); col, d = light(V[sel], N[sel]); col = A[sel] * col + A[sel] * E[sel] * L.shine; gl = np.concatenate([np.where(m['m'] == 1, 1.0, 0) for _, _, m in own]); lampy = E[sel][:, 0]; tt = Tr[(Tr >= first).all(1) & (Tr < stat).all(1)] - first; mid = V[sel][tt].mean(1); cell = (np.floor((mid[:, 0] - x0) / 24) * 1000 + np.floor((mid[:, 2] - z0) / 24)).astype(int)
             for c in np.unique(cell):
                 t = tt[cell == c]
                 for j in range(0, len(t), 20000):
-                    t_ = t[j:j + 20000]; u = np.unique(t_); to = np.zeros(len(sel), 'i4'); to[u] = range(len(u)); v = V[sel][u]; stiles.append([nv, len(u), ni, len(t_) * 3, *r5(v.min(0)), *r5(v.max(0))]); sv.append(v); sn.append(N[sel][u]); sc.append(col[u]); ss.append(np.stack([d[u] / max(1e-6, float(np.percentile(D, 99.5))), gl[u], lampy[u]], 1)); si.append(to[t_]); nv += len(u); ni += len(t_) * 3
+                    t_ = t[j:j + 20000]; u = np.unique(t_); to = np.zeros(len(sel), 'i4'); to[u] = range(len(u)); v = V[sel][u]; stiles.append([nv, len(u), ni, len(t_) * 3, *r5(v.min(0)), *r5(v.max(0))]); sv.append(v); sm.append(W8[u]); sn.append(N[sel][u]); sc.append(col[u]); ss.append(np.stack([d[u] / max(1e-6, float(np.percentile(D, 99.5))), gl[u], lampy[u]], 1)); si.append(to[t_]); nv += len(u); ni += len(t_) * 3
                     if len(t_) > 400:                    # from far away: a fifth of the triangles over the same points
                         o_, q_, _ = simplify(v, to[t_].astype('u4'), np.hstack([N[sel][u] * .10, np.sqrt(np.clip(col[u], 0, 2)) * .5, gl[u][:, None] * .2]), max(200, int(len(t_) * s.share))); far_ = o_[q_]
                     else: far_ = to[t_]
                     stiles[-1] += [nf, len(far_) * 3]; sf.append(far_); nf += len(far_) * 3
-            slo = np.vstack(sv).min(0) - .01; sext = float((np.vstack(sv).max(0) - slo).max()) + .02; add('soloPos', np.round((np.vstack(sv) - slo) / sext * 65535).astype(int), '<u2'); add('soloNrm', np.round(octa(np.vstack(sn)) * 127).astype(int), 'i1'); add('soloCol', np.round(np.sqrt(np.clip(np.vstack(sc) / 2, 0, 1)) * 255).astype(int), 'u1'); add('soloSee', np.round(np.clip(np.vstack(ss), 0, 1) * 255).astype(int), 'u1'); add('soloIdx', np.vstack(si), '<u2'); add('soloFar', np.vstack(sf), '<u2'); s.info['solo'] = [*r5(slo), round(sext, 4)]; print(f'  single things: {nv} points, {ni // 3} triangles ({nf // 3} from afar) in {len(stiles)} tiles', flush=True)
+            slo = np.vstack(sv).min(0) - .01; sext = float((np.vstack(sv).max(0) - slo).max()) + .02; add('soloPos', np.round((np.vstack(sv) - slo) / sext * 65535).astype(int), '<u2'); add('soloNrm', np.round(octa(np.vstack(sn)) * 127).astype(int), 'i1'); add('soloCol', np.round(np.sqrt(np.clip(np.vstack(sc) / 2, 0, 1)) * 255).astype(int), 'u1'); add('soloSee', np.round(np.clip(np.vstack(ss), 0, 1) * 255).astype(int), 'u1'); add('soloStuff', np.vstack(sm), 'u1'); add('soloIdx', np.vstack(si), '<u2'); add('soloFar', np.vstack(sf), '<u2'); s.info['solo'] = [*r5(slo), round(sext, 4)]; print(f'  single things: {nv} points, {ni // 3} triangles ({nf // 3} from afar) in {len(stiles)} tiles', flush=True)
         # things that stand there many times
         plist = []; rows = []
         for name, ks in sorted(groups.items()):
-            Pp = s.props[name]; lods = [Pp.lod(i) for i in range(len(Pp.tris))]; m = lods[0]; n_ = len(m['v']); hh = np.clip((m['v'][:, 1] + 1) / 2, 0, 1); co = m['co']; b0, b1 = float(max(np.abs(l['co'][:, 0]).max() for l in lods)), float(max(np.abs(l['co'][:, 1:]).max() for l in lods)); plo = m['v'].min(0) - .02; psz = float((m['v'].max(0) - plo).max()) + .04; L_ = []
-            for i, l in enumerate(lods): k = f'{name}.{i}'; add(k + '.p', np.round(np.clip((l['v'] - plo) / psz, 0, 1) * 65535).astype(int), '<u2'); add(k + '.n', np.round(octa(l['n']) * 127).astype(int), 'i1'); add(k + '.c', np.round(np.hstack([np.sqrt(np.clip(l['c'], 0, 1)), (l['m'] == 2)[:, None]]) * 255).astype(int), 'u1'); add(k + '.w', np.round(np.clip(np.hstack([l['co'][:, :1] / b0, l['co'][:, 1:] / b1]), -1, 1) * 127).astype(int), 'i1'); add(k + '.s', np.round(np.clip(np.stack([l['sky'], l['high'], l['floor'], (l['m'] == 1) * 1.0], 1), 0, 1) * 255).astype(int), 'u1'); add(k + '.i', l['t'], '<u2'); L_.append([len(l['v']), len(l['t'])])
+            Pp = s.props[name]; lods = [Pp.lod(i) for i in range(len(Pp.tris))]; m = ks[0]['m']; n_ = len(m['v']); lf = leafy(Pp); box_ = np.vstack([l['v'] for l in lods]); hh = np.clip((m['v'][:, 1] + 1) / 2, 0, 1); co = m['co']; b0, b1 = float(max(np.abs(l['co'][:, 0]).max() for l in lods)), float(max(np.abs(l['co'][:, 1:]).max() for l in lods)); plo = box_.min(0) - .02; psz = float((box_.max(0) - plo).max()) + .04; L_ = []
+            for i, l in enumerate(lods): k = f'{name}.{i}'; add(k + '.p', np.round(np.clip((l['v'] - plo) / psz, 0, 1) * 65535).astype(int), '<u2'); add(k + '.n', np.round(np.hstack([octa(l['n'])] + ([octa(l['d'])] if lf else [])) * 127).astype(int), 'i1'); add(k + '.c', np.round(np.hstack([np.sqrt(np.clip(l['c'], 0, 1)), (np.clip(l['loose'], 0, 1) if lf else l['m'] == 2)[:, None]]) * 255).astype(int), 'u1'); lf and add(k + '.u', np.round(np.stack([np.where(l['u'][:, 0] >= 2, l['u'][:, 0] - 1, l['u'][:, 0]) / 2, l['u'][:, 1]], 1) * 65535).astype(int), '<u2'); add(k + '.w', np.round(np.clip(np.hstack([l['co'][:, :1] / b0, l['co'][:, 1:] / b1]), -1, 1) * 127).astype(int), 'i1'); add(k + '.s', np.round(np.clip(np.stack([l['sky'], l['high'], l['floor'], l['thin'] if lf else (l['m'] == 1) * 1.0], 1), 0, 1) * 255).astype(int), 'u1'); (not lf and Pp.move == 'still') and add(k + '.m', stuff_of(l, name, np.eye(3)), 'u1'); add(k + '.i', l['t'], '<u2'); L_.append([len(l['v']), len(l['t'])])
             start = len(rows)
             for k in ks: a = slice(k['at'], k['at'] + n_); sn_ = fit(D[a], shares(co, math.radians(L.yaw - k['yaw'])), hh); rows.append((*k['p'], k['q'], k['yaw'] % 360 / 360, *k['tilt'], k['phase'], *sn_, .8, .8, k['tint'] * 2 + .5, k['sway'], 0, 0))
-            plist.append(dict(name=name, move=Pp.move, lods=L_, lo=r5(plo), size=round(psz, 5), band=[round(b0, 5), round(b1, 5)], from_=start, n=len(ks), high=round(float(m['v'][:, 1].max()) + 1, 3), wide=round(float(np.abs(m['v'][:, [0, 2]]).max()), 3)))
+            plist.append(dict(name=name, move=Pp.move, lods=L_, lo=r5(plo), size=round(psz, 5), band=[round(b0, 5), round(b1, 5)], from_=start, n=len(ks), high=round(float(box_[:, 1].max()) + 1, 3), wide=round(float(np.abs(box_[:, [0, 2]]).max()), 3), **(dict(leaf=1, see=list(Pp.see)) if lf else {})))
         if rows:                                         # sky and light from below for every copy
             i0 = np.array([k['at'] for ks in [groups[p['name']] for p in plist] for k in ks]); R_ = np.array(rows); qs = [];
             for ks in [groups[p['name']] for p in plist]:
@@ -254,10 +289,29 @@ class Course:
         if s.halos: add('halos', np.array(s.halos), '<f4')
         # the sea: how far the shore is
         if s.sea is not None: k = 256; gx2, gz2 = np.meshgrid(np.linspace(x0, x1, k), np.linspace(z0, z1, k)); d_ = np.clip((s.sea - s.height(gx2, gz2)) / 3.2, 0, 1); add('depth', np.round(np.sqrt(d_) * 255).astype(int), 'u1')
+        if getattr(s, 'turf', None): s.sow(add, out, V[first:stat], (Tr[(Tr >= first).all(1) & (Tr < stat).all(1)] - first) if len(single) else np.zeros((0, 3), int))
         head = dict(id=s.id, L=round(T.L, 4), n=T.n, box=list(s.box), ground=[*r5(lo), round(ext_, 4)], tiles=tiles, soloTiles=stiles, props=plist, parts=parts, sea=s.sea, fog=list(s.fog), light=dict(sun=r5(L.sun), dir=r5(L.dir), yaw=L.yaw, top=r5(L.top), low=r5(L.low), fog=r5(L.fog), sky=[[round(z, 4), *r5(hexlin(c))] for z, c in L.sky], glow=[[*r5(hexlin(c)), t, k] for c, t, k in L.glow]), knots=[round(float(k), 1) for k in T.knots], **s.info); j = json.dumps(head, separators=(',', ':')).encode(); j += b' ' * (-(len(j) + 4) % 4); data = gzip.compress(np.array([len(j)], '<u4').tobytes() + j + b''.join(body), 9, mtime=0); open(f'{out}/{s.id}.bin', 'wb').write(data); print(f'{s.id}: {len(data) // 1024} KB + pictures {sum(os.path.getsize(f"{out}/{s.id}-{k}.webp") for k in ("ground", "mask", "road")) // 1024} KB, {time.time() - t0:.0f} s in all', flush=True)
+    def sow(s, add, out, V, T):
+        """The map for the grass: how much, how high, how many flowers, which; and how high the ground is. V, T: what stands on it alone (nothing grows through a house)."""
+        import leaves as LV
+        x0, z0, x1, z1 = s.box; W, H = int((x1 - x0) / .4) // 4 * 4, int((z1 - z0) / .4) // 4 * 4; X, Z = np.meshgrid(np.linspace(x0, x1, W), np.linspace(z0, z1, H)); h = s.height(X, Z); ax, az = np.gradient(h, X[0, 1] - X[0, 0], axis=1), np.gradient(h, Z[1, 0] - Z[0, 0], axis=0); uu, ff = s.t.near(X, Z, False); e = np.abs(uu) - s.t.lin_(s.t.hw, ff); _, kind, _ = s.colour(X, Z, h, np.hypot(ax, az), e, ff); much, tall, bloom, which = (np.clip(np.broadcast_to(a, X.shape), 0, 1).copy() for a in s.meadow(X, Z, h, np.hypot(ax, az), e, kind)); u2, f2 = s.t.near(X, Z); much *= S_(.02, .30, np.abs(u2) - s.t.lin_(s.t.hw, f2)); tall *= .25 + .75 * S_(.2, 2.6, e)
+        if len(T):                                       # what stands near the ground covers it
+            c = V[T].mean(1); r = np.linalg.norm(V[T] - c[:, None], axis=2).max(1); i, j = np.clip(np.round((c[:, 0] - x0) / (x1 - x0) * (W - 1)).astype(int), 0, W - 1), np.clip(np.round((c[:, 2] - z0) / (z1 - z0) * (H - 1)).astype(int), 0, H - 1); low = V[T][:, :, 1].min(1) < h[j, i] + .40; M = np.zeros((H, W), 'u1')
+            for a, b, q in zip(i[low], j[low], r[low]): cv2.circle(M, (int(a), int(b)), int(min(6, round(q / .4 * .7))), 1, -1)
+            much *= 1 - M
+        for x, z, r in s.bare: much *= S_(r * .8, r * 1.1, np.hypot(X - x, Z - z))
+        lo, hi = float(h.min()), float(h.max()); add('green', np.round(np.stack([much, tall, bloom, which], -1) * 255).astype(int), 'u1'); add('rise', np.round((h - lo) / (hi - lo) * 65535).astype(int), '<u2'); U = LV.uv(s.sheet); info = LV.lifted(s.sheet, out); size = lambda n: (LV.CELLS[n][0], LV.CELLS[n][1]); g = s.turf
+        s.info['green'] = dict(sheet=info, map=[W, H], rise=[round(lo, 4), round(hi - lo, 4)], many=g['many'], size=g['size'], grass=[[*r5(U[n]), 1.12, round(1.12 * size(n)[1] / size(n)[0], 3)] for n in g['grass']], flowers=[[*r5(U[n]), .86, .86, *r5(np.sqrt(hexlin(c)))] for n, c in g['flowers']]); print(f'  green: {W} x {H}, {much.mean():.2f} covered', flush=True)
     def kerbs(s):
         """Red and white edges: inside every bend, and outside where it ends. (left, right), 0 to 1."""
         k = s.t.k; tight = S_(1 / 34, 1 / 24, np.abs(k)); ins = gaussian_filter1d(tight, 2 / s.t.ds, mode='wrap'); out_ = np.roll(ins, int(5 / s.t.ds)) * .999; on = S_(.35, .6, s.t.on) * (s.t.kind < .5); r = np.where(k > 0, ins, 0), np.where(k < 0, ins, 0); right = np.maximum(r[0], np.where(np.roll(k, int(5 / s.t.ds)) < 0, out_, 0)); left = np.maximum(r[1], np.where(np.roll(k, int(5 / s.t.ds)) > 0, out_, 0)); return np.clip(left * on, 0, 1), np.clip(right * on, 0, 1)
+_stuff = {}
+def stuff_of(m, name, R):
+    """Four small numbers for every point: kind, which way the grain runs (folded), one of its own (stuffs.py)."""
+    import stuffs
+    if id(m) not in _stuff: _stuff[id(m)] = (*stuffs.look(m, name), m)
+    k, g, r, _ = _stuff[id(m)]; o = octa(g @ np.asarray(R).T + 1e-9); return np.stack([k, np.round(o[:, 0] * 127 + 128), np.round(o[:, 1] * 127 + 128), np.round(r * 255)], 1).astype(int)
+def leafy(P): return getattr(P, 'leafy', False)
 def q_sky(rays, V, N, dirs, eps, R1, slices):
     out = []
     for i in range(0, len(slices), 400):

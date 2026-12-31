@@ -1,6 +1,7 @@
 // 5.0: the raft as a game: what the player sees and hears while his toy jumps about on the arrows (rules: raft.ts,
 // picture: raft-show.ts, everything around it: island-play.ts).
 
+import { stepOf } from './difficulty';
 import { emit } from './events';
 import { t } from './i18n';
 import { GLIDE, clock } from './island-play';
@@ -62,7 +63,7 @@ export class RaftGame implements Game {
     const { h } = f;
     this.old?.free();
     this.old = this.shown ?? null;
-    const raft = (this.raft = new Raft(raftLevel(this.n), LOG_COLORS));
+    const raft = (this.raft = new Raft(raftLevel(this.n, 0, stepOf(h.store.data, 'isle')), LOG_COLORS));
     raft.calm = calm();
     raft.on = (e) => this.happened(e);
     raft.moved = (what, force) => f.felt(what, force, ...toWorld(raft.hero.x, raft.hero.z));
