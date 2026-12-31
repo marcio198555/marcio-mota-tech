@@ -1,0 +1,14 @@
+40 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== volcano-d-eyes mage 512x512 seed 11 20:20:25
+2.81s/it
+vae_encode completed in 2.83 s
+encode_prompt completed in 21.18 s
+47.55s/it
+36.04s/it
+36.22s/it
+sample completed in 119.83 s
+1.70s/it
+vae_decode completed in 1.72 s
+execution completed in 146.54 s
+real	2m26.575s
