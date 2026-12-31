@@ -181,6 +181,14 @@ export class Link {
     if (q.done !== null) k.done = q.done / 1000;
   }
 
+  /** The finish time a person has left in the room: the server keeps it, whatever was lost on the way. */
+  finished(seat: number, ms: number): void {
+    const race = this.race;
+    if (!race || !this.o.people[seat]) return;
+    const k = race.karts[this.kartOf[seat]];
+    if (k.done === null && this.judges[seat].possible(ms, race.o.laps, race.road.L, race.t)) k.done = ms / 1000;
+  }
+
   // ---- around every step of the rules -------------------------------------------------------------------------------------
 
   /** Before a step: who drives what, where the others are, what they have done. */
