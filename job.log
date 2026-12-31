@@ -1,0 +1,17 @@
+97 words; small copy (512, 1024) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== newyear-c-day mage 768x1536 seed 11 13:45:13
+4.08s/it
+3.78s/it
+vae_encode completed in 7.90 s
+encode_prompt completed in 36.24 s
+236.64s/it
+226.63s/it
+229.10s/it
+sample completed in 692.40 s
+4.98s/it
+4.85s/it
+vae_decode completed in 9.87 s
+execution completed in 747.31 s
+real	12m27.341s
+time ok (1536, 768) -0.0060863337 5.6283383
