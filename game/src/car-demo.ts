@@ -77,6 +77,7 @@ export async function carDemo(host: HTMLElement): Promise<void> {
     cam.w = show.width;
     cam.h = show.height;
     room.tall = stage.canvas.height;
+    stage.alpha = 1;
     stage.filmed = filmLevel() > 0 && !q.has('plain');
     if (stage.filmed) Object.assign(stage.glass().focus, { at: n('at', cam.far), zone: n('zone', 1.6), blur: n('blur', 0.9), wide: n('wide', 9), glow: [0.34, 0.6] });
   };

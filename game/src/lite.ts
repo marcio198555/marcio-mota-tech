@@ -13,8 +13,8 @@ export function onLite(f: () => void): void {
   wake.push(f);
 }
 
-/** Tests that look at the full effects on a machine without a graphics chip: ?debug&nolite. */
-const never = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search) && /[?&]nolite\b/.test(location.search);
+/** Tests that look at the full effects on a machine without a graphics chip: ?debug&nolite, or ?cars=…&full for the pages that only show things. */
+const never = typeof location !== 'undefined' && ((/[?&]debug\b/.test(location.search) && /[?&]nolite\b/.test(location.search)) || /[?&]full\b/.test(location.search));
 
 export function goLite(): void {
   if (on || never) return;

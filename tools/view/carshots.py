@@ -1,6 +1,6 @@
 """Cars in the garage, many looks in one browser: python3 shots.py OUT.jpg car[/toy|/-]:yaw:pitch:far:y[:x][:js] ... [dist= w=620 h=520 dsf=1 cols=4 ms=1500 q=extra&query]   ('-' = no driver)"""
 import sys, io, http.server, threading, functools, json; from playwright.sync_api import sync_playwright; from PIL import Image
-OUT = sys.argv[1]; KEYS = ('dist', 'w', 'h', 'dsf', 'cols', 'ms', 'q', 'keep', 'level'); A = [a for a in sys.argv[2:] if a.split('=')[0] not in KEYS]; K = dict(a.split('=', 1) for a in sys.argv[2:] if a.split('=')[0] in KEYS)
+OUT = sys.argv[1]; KEYS = ('dist', 'w', 'h', 'dsf', 'cols', 'ms', 'q', 'keep', 'level', 'lite'); A = [a for a in sys.argv[2:] if a.split('=')[0] not in KEYS]; K = dict(a.split('=', 1) for a in sys.argv[2:] if a.split('=')[0] in KEYS)
 w, h = int(K.get('w', 620)), int(K.get('h', 520))
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         if (name, toy) != last:
             if p: p.close()
             p = c.new_page(); p.on('pageerror', lambda e: E.append(str(e)[:900])); p.on('console', lambda m: E.append(m.text[:600]) if m.type == 'error' and 'ERR_' not in m.text else None)
-            p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off&cars={name}' + ('&bare=1' if toy == '-' else f'&toy={toy}') + ('&' + K['q'] if 'q' in K else '')); p.wait_for_function("() => document.documentElement.dataset.cars === 'on'", timeout=90000); last = (name, toy)
+            p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off{"" if "lite" in K else "&full"}&cars={name}' + ('&bare=1' if toy == '-' else f'&toy={toy}') + ('&' + K['q'] if 'q' in K else '')); p.wait_for_function("() => document.documentElement.dataset.cars === 'on'", timeout=90000); last = (name, toy)
         p.evaluate("([a, b, f, y, x, js]) => { const C = window.__cars; C.cam.set({ yaw: a * Math.PI / 180, pitch: b * Math.PI / 180, far: f, y, x }); if (js) new Function('C', js.replace(/~/g, '='))(C); }", [yaw, pitch, far, y, x, js]); p.wait_for_timeout(int(K.get('ms', 1500))); I.append(Image.open(io.BytesIO(p.screenshot(timeout=120000))).convert('RGB'))
     b.close()
 if E: print('ERRORS', list(dict.fromkeys(E))[:4])

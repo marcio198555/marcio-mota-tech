@@ -26,9 +26,12 @@ class Set(Racer):
     def tyre_(s, p, r, axis=UP, turn=0, rim=None):
         """A tyre that lies about or leans somewhere."""
         w = WW.Wheel('x'); w.tyre(.60, .45, .50, .39, (-.2, 0, .2), .02, .05, n=44); w.words('FLETCH', .765, .11, c='#8C93A6'); F_ = turnto(axis); R = np.stack([F_[:, 2], F_[:, 0], F_[:, 1]], 1); q = rotm((turn, 0, 0)); k = V3((r * .74, r, r)); L = [(w.parts, TYRE)]
-        if rim: x = WW.Wheel('y'); x.rim(.60, .45, .04, rim, .0, PAINT, 36); x.rev([(.05, .58), (.12, .30), (.16, .12), (.16, .0001)], n=30, c=rim, m=PAINT); L.append((x.parts, PAINT))
+        if rim:                                              # a rim with five double spokes, a hub, nuts; dark behind them
+            x = WW.Wheel('y'); x.rim(.60, .45, .036, rim, -.12, PAINT, 48); x.rev([(-.26, .59), (-.30, .0001)], n=30, c=INK, m=DULL); x.rev([(-.05, .17), (.17, .165), (.22, .12), (.235, .070), (.235, .0001)], n=26, c=rim, m=PAINT); x.rev([(.235, .062), (.262, .056), (.270, .0001)], n=20, c=GOLD, m=CHROME); L.append((x.parts, None))
+            for i in range(5):
+                a = i * math.tau / 5; e, f = V3((0, math.cos(a), math.sin(a))), V3((0, math.sin(a), -math.cos(a))); R5 = np.stack([f, e, V3((1, 0, 0))], 1); [x.plate(rounded([(o * .030 - .026, .12), (o * .030 + .026, .12), (o * .105 + .034, .575), (o * .105 - .034, .575)], .012, 2), .045, (.165, 0, 0), R5, .016, rim, PAINT, lod=2) for o in (1, -1)]; b = a + math.tau / 10; x.ball((.225, .105 * math.cos(b), .105 * math.sin(b)), (.018, .020, .020), STEEL, CHROME, n=8)
         for P, m in L:
-            for v, n, t, c, _, l in P: s.add((v * k, nrm(n / k), t), p, R @ q, c, m if c != '#8C93A6' else DULL, l)
+            for v, n, t, c, m_, l in P: s.add((v * k, nrm(n / k), t), p, R @ q, c, m_ if m is None else m if c != '#8C93A6' else DULL, l)
     def cup(s, p, k=1., c=GOLD):
         s.rev([(0, .075 * k), (.012 * k, .078 * k), (.022 * k, .060 * k), (.050 * k, .022 * k), (.085 * k, .018 * k), (.100 * k, .030 * k), (.125 * k, .062 * k), (.190 * k, .088 * k), (.262 * k, .098 * k), (.270 * k, .092 * k), (.200 * k, .078 * k), (.130 * k, .040 * k), (.120 * k, .0001)], p, UP, c, CHROME, 32); s.box(V3(p) - (0, .02 * k, 0), (.07 * k, .022 * k, .07 * k), .008, None, '#3A2417', WOOD)
         for q in S2: a = np.linspace(-1.15, 1.35, 11); s.tube([V3(p) + (q * k * (.088 + .058 * math.cos(x)), k * (.190 + .062 * math.sin(x)), 0) for x in a], .009 * k, c, CHROME, 7)
@@ -268,6 +271,21 @@ def sky_file(L, out, at=(0, -.52, 0), n=256):
     S = np.minimum(S, 40.).reshape(6, n, n, 3); half = lambda c: c.reshape(6, c.shape[1] // 2, 2, c.shape[2] // 2, 2, 3).mean((2, 4)); H = half(S); levels = [S, soften(S, n // 2, ROUGH[1], 24), soften(H, n // 4, ROUGH[2], 48), soften(H, n // 8, ROUGH[3], 160), soften(half(H), n // 16, ROUGH[4], 400), soften(half(H), n // 32, ROUGH[5], 700)]
     j = json.dumps(dict(n=n, levels=len(levels), sh=harmonics(H)), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); raw = np.concatenate([shared(c).reshape(6, -1).ravel() for c in levels]).astype('<u4'); b = np.frombuffer(raw.tobytes(), 'u1').reshape(-1, 4); data = gzip.compress(np.array([len(j)], '<u4').tobytes() + j + b.T.tobytes(), 9, mtime=0); open(f'{out}/garage.sky.bin', 'wb').write(data); print('sky:', len(data) // 1024, 'KB', flush=True); return levels
 LK = 6.                                                     # brightest light that the points can keep
+def calm_(f):
+    """The light on the floor without the grain of single rays: wide where the floor is free, narrow at the foot of things (their shade stays)."""
+    from scipy.ndimage import gaussian_filter as G, distance_transform_edt as D
+    open_ = (f.sum(-1) > .004).astype(float); open_[G(open_, 1.5) < .35] = 0; far = np.clip((D(open_) - 2) / 12, 0, 1); soft = lambda s: np.stack([G(np.minimum(f[..., k], 12 * np.median(f[..., k]) + .5) * open_, s) for k in range(3)], -1) / np.maximum(G(open_, s), 1e-3)[..., None]; a, b, c = soft(1.3), soft(3.), soft(7.); w = np.clip(far * 2, 0, 1)[..., None]; x = np.clip(far * 2 - 1, 0, 1)[..., None]; o = (a * (1 - w) + b * w) * (1 - x) + c * x; return np.where(open_[..., None] > 0, o, f)
+def less_(v, t, A, m, share):
+    """Fewer triangles over the same points, stuff by stuff: none may lose its area (flat walls and thin cushions would vanish)."""
+    area = lambda t: np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1).sum(); out = []; stuff = m[t[:, 0]]
+    for k in np.unique(stuff):
+        g = t[stuff == k]; k_ = share
+        while True:
+            if k_ >= .97: out.append(g); break
+            u, i = np.unique(g, return_inverse=True); q, f, _ = simplify(v[u], i.reshape(-1, 3).astype('u4'), A[u], max(8, len(g) * k_), 0); f = u[q[f]]
+            if len(f) and area(f) > .965 * area(g): out.append(f); break
+            k_ *= 1.35
+    return np.vstack(out)
 def set_file(s, L, out, spp=128, near=.5):
     """The set for the game: pieces by place, each in two finenesses."""
     G = L.G; n = len(G['v']); light = L.light[:n]; T = G['t']; mid = G['v'][T].mean(1); view = G['m'][T[:, 0]] == VIEW; x, y, z = mid.T; cell = np.select([view, y > 2.2, (z < -2.6) & (x < -1.75), (z < -2.6) & (x < 1.35), z < -2.6, x > 4.8, x < -4.8], [0, 1, 2, 3, 4, 5, 6], 7); parts, body, info = [], [], []
@@ -277,9 +295,13 @@ def set_file(s, L, out, spp=128, near=.5):
         while len(F):
             u = np.unique(F); k = len(F)
             if len(u) > 60000: k = len(F) * 55000 // len(u)
-            t, F = F[:k], F[k:]; A = lambda o: np.hstack([G['n'][o] * .02, srgb(col[o]) * .12, np.sqrt(light[o]) * .10, np.eye(16)[G['m'][o]] * .2]); u, i = np.unique(t.ravel(), return_index=True); to = np.zeros(n, 'i4'); to[u] = np.arange(len(u)); q, t, er = simplify(G['v'][u], to[t].astype('u4'), A(u), len(t) * near * (1, .32, .9, .9, 1, .6, .6, .5)[c], 0); o = u[q]; t = t.astype('i4'); v = G['v'][o]; q, few, e2 = simplify(v, t.astype('u4'), A(o), len(t) * .30, 0); few = q[few].astype('i4'); print('piece', c, len(to[to > 0]), 'points', k, '->', len(t), '->', len(few), 'errors', round(float(er), 4), round(float(e2), 4)); lo, hi = v.min(0), v.max(0); size = float((hi - lo).max())
+            t, F = F[:k], F[k:]; A = lambda o: np.hstack([G['n'][o] * .02, srgb(col[o]) * .12, np.sqrt(light[o]) * .10, np.eye(16)[G['m'][o]] * .2]); u, i = np.unique(t.ravel(), return_index=True); to = np.zeros(n, 'i4'); to[u] = np.arange(len(u)); t0 = to[t]; m0 = G['m'][u]; V0 = G['v'][u]; ar = lambda v, t, m: np.bincount(m[t[:, 0]], np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1), 16); was = ar(V0, t0, m0); sh = near * (1, .32, .9, .9, 1, .6, .6, .5)[c]
+            while True:                                      # (as few as possible, but nothing may lose its area)
+                q, t, er = simplify(V0, t0.astype('u4'), A(u), len(t0) * sh, 0); now = ar(V0[q], t, m0[q]); sh *= 1.3
+                if sh >= 1.3 or (now >= was * .975).all(): break
+            o = u[q]; t = t.astype('i4'); v = G['v'][o]; few = less_(v, t, A(o), G['m'][o], .30).astype('i4'); print('piece', c, len(to[to > 0]), 'points', k, '->', len(t), '->', len(few), 'error', round(float(er), 4)); lo, hi = v.min(0), v.max(0); size = float((hi - lo).max())
             body.append(b''.join([codes(t), planes(np.round((v - lo) / size * 65535).astype('i4'), 16), planes(np.round(octa(G['n'][o]) * 2047).astype('i4') + 2048, 16), planes(np.round(np.sqrt(np.clip(col[o], 0, 1)) * 255).astype('i4')), planes(np.round(np.clip(G['m'][o] * 0 + 255, 0, 255)).astype('i4')), planes(G['m'][o]), planes(np.round(np.sqrt(np.clip(light[o] / LK, 0, 1)) * 255).astype('i4')), planes(G['x'][o, 0].astype('i4')), few.astype('<u2').tobytes()])); info.append(dict(v=len(o), t=len(t), glass=0, few=len(few), cell=c, lo=r5(lo), hi=r5(hi), size=round(size, 5)))
-    f = L.floor(spp); fb = np.round(np.sqrt(np.clip(f / LK, 0, 1)) * 255).astype('u1'); j = json.dumps(dict(name='garage', parts=info, floor=[FL, X0, X1, Z0, Z1], lk=LK), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); data = gzip.compress(np.array([len(j)], '<u4').tobytes() + j + b''.join(body) + b''.join(planes(fb[..., k].ravel().astype('i4')) for k in range(3)), 9, mtime=0); open(f'{out}/garage.bin', 'wb').write(data); print('set:', len(data) // 1024, 'KB', sum(p['t'] for p in info), 'triangles', sum(p['few'] for p in info), 'few', len(info), 'pieces', flush=True)
+    f = calm_(L.floor(spp)); fb = np.round(np.sqrt(np.clip(f / LK, 0, 1)) * 255).astype('u1'); j = json.dumps(dict(name='garage', parts=info, floor=[FL, X0, X1, Z0, Z1], lk=LK), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); data = gzip.compress(np.array([len(j)], '<u4').tobytes() + j + b''.join(body) + b''.join(planes(fb[..., k].ravel().astype('i4')) for k in range(3)), 9, mtime=0); open(f'{out}/garage.bin', 'wb').write(data); print('set:', len(data) // 1024, 'KB', sum(p['t'] for p in info), 'triangles', sum(p['few'] for p in info), 'few', len(info), 'pieces', flush=True)
 def tone(c): c = np.maximum(c, 0); x = c.min(-1, keepdims=True); c = c - np.where(x < .08, x - 6.25 * x * x, .04); p = c.max(-1, keepdims=True); q = 1 - .0576 / np.maximum(p - .52, 1e-6); hi = c * (q / np.maximum(p, 1e-6)); g = 1 - 1 / (.15 * (p - q) + 1); return srgb(np.where(p > .76, hi * (1 - g) + q * g, c))
 def picture(L, eye, look, focal, w, h, shift=(0, 0), ss=2):
     eye, look = V3(eye), V3(look); f = nrm(look - eye); r = nrm(np.cross(f, UP)); u = np.cross(r, f); W, H = w * ss, h * ss; x, y = np.meshgrid((np.arange(W) + .5) / W * 2 - 1, 1 - (np.arange(H) + .5) / H * 2); d = nrm(f + r * ((x - shift[0]) * w / h / 2 / focal)[..., None] + u * ((y - shift[1]) / 2 / focal)[..., None]).reshape(-1, 3); c = L.see(eye, d)[:, :3].reshape(H, W, 3); c = tone(c).reshape(h, ss, w, ss, 3).mean((1, 3)); return (np.clip(c, 0, 1) * 255 + .5).astype('u1')
