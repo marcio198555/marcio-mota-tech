@@ -13,7 +13,7 @@ import { SETS, opened } from './sets';
 import type { SetsHost } from './sets-ui';
 import { DX, DY } from './types';
 import type { ShapeName } from './types';
-import { GRIDS, MAX_LEN, MIN_ARROWS, cropped, decode, encode, propose, stepDir, stuck } from './workshop';
+import { GRIDS, MAX_LEN, MIN_ARROWS, cropped, decode, encode, propose, stepDir, besideCount, sound, stuck, tieable, vaneRisk, without } from './workshop';
 import type { Made } from './workshop';
 
 export interface ShopHost extends SetsHost {
@@ -49,7 +49,7 @@ function onTable(m: Made): Table {
   const size = GRIDS.findIndex(([w, h]) => m.w <= w && m.h <= h);
   const [w, h] = size < 0 ? [m.w, m.h] : GRIDS[size];
   const [ox, oy] = [Math.floor((w - m.w) / 2), Math.floor((h - m.h) / 2)];
-  const arrows = m.arrows.map((a) => ({ dir: a.dir, cells: a.cells.map((c) => (Math.floor(c / m.w) + oy) * w + (c % m.w) + ox) }));
+  const arrows = m.arrows.map((a) => ({ ...a, cells: a.cells.map((c) => (Math.floor(c / m.w) + oy) * w + (c % m.w) + ox) }));
   const mask = new Uint8Array(w * h);
   for (const a of arrows) for (const c of a.cells) mask[c] = 1;
   return { made: { ...m, w, h, arrows }, mask };
@@ -100,6 +100,55 @@ function paint(g: CanvasRenderingContext2D, m: Made, ink: Inks, s: number, x0: n
     g.lineTo(hx + dy * s * 0.32 - dx * s * 0.04, hy - dx * s * 0.32 - dy * s * 0.04);
     g.closePath();
     g.fill();
+  });
+  marks(g, m, s, at);
+}
+
+/** Ice (a pane with the cracks it needs), ribbons (a knot between two) and weathercocks (a pivot). */
+function marks(g: CanvasRenderingContext2D, m: Made, s: number, at: (c: number) => [number, number]): void {
+  m.arrows.forEach((a, i) => {
+    if (a.ice) {
+      g.fillStyle = 'rgba(190,236,255,0.55)';
+      for (const c of a.cells) {
+        const [x, y] = at(c);
+        g.fillRect(x - s * 0.46, y - s * 0.46, s * 0.92, s * 0.92);
+      }
+      const [x, y] = at(a.cells[0]);
+      g.fillStyle = '#0d2a52';
+      g.font = `900 ${Math.round(s * 0.62)}px system-ui, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(String(a.ice), x, y);
+    }
+    if (a.vane) {
+      const [x, y] = at(a.cells[0]);
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.arc(x, y, s * 0.17, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#ffc53d';
+      g.lineWidth = s * 0.08;
+      g.beginPath();
+      g.arc(x, y, s * 0.4, 0, Math.PI * 1.5);
+      g.stroke();
+    }
+    if (a.ribbon !== undefined && a.ribbon > i) {
+      // the knot joins the two cells that are beside each other
+      const b = m.arrows[a.ribbon];
+      const pair = a.cells.flatMap((c) => b.cells.map((d) => [c, d])).find(([c, d]) => stepDir(m.w, c, d) >= 0);
+      if (!pair) return;
+      const [x1, y1] = at(pair[0]);
+      const [x2, y2] = at(pair[1]);
+      g.strokeStyle = g.fillStyle = '#ff7ac8';
+      g.lineWidth = s * 0.16;
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.stroke();
+      g.beginPath();
+      g.arc((x1 + x2) / 2, (y1 + y2) / 2, s * 0.17, 0, Math.PI * 2);
+      g.fill();
+    }
   });
 }
 
@@ -160,7 +209,8 @@ export function shopPicture(h: ShopHost, m: Made): string {
 }
 
 /** Which tool is in the hand (kept while the page is drawn anew). */
-let tool: 'shape' | 'arrow' = 'shape';
+type Tool = 'shape' | 'arrow' | 'ice' | 'ribbon' | 'vane';
+let tool: Tool = 'shape';
 
 export function shopHtml(): string {
   return '<div class="shop"></div>';
@@ -179,7 +229,9 @@ export function shopBind(h: ShopHost, el: HTMLElement, came?: Made): void {
   };
 
   const bad = () => new Set(stuck(table.made));
-  const solvable = () => table.made.arrows.length >= MIN_ARROWS && !stuck(table.made).length;
+  const solvable = () => sound(table.made);
+  /** The arrow a ribbon starts from, waiting for its neighbour (-1: none). */
+  let held = -1;
 
   let canvas: HTMLCanvasElement;
   let drawing: number[] = [];
@@ -207,6 +259,11 @@ export function shopBind(h: ShopHost, el: HTMLElement, came?: Made): void {
       g.fill();
     }
     paint(g, m, ink, s, x0, y0, bad());
+    if (held >= 0 && m.arrows[held]) {
+      g.strokeStyle = '#ff7ac8';
+      g.lineWidth = s * 0.08;
+      for (const c of m.arrows[held].cells) g.strokeRect(x0 + (c % m.w) * s + 2, y0 + Math.floor(c / m.w) * s + 2, s - 4, s - 4);
+    }
     if (drawing.length > 1) {
       const dir = stepDir(m.w, drawing[drawing.length - 2], drawing[drawing.length - 1]);
       paint(g, { ...m, arrows: [{ cells: drawing, dir: dir as 0 | 1 | 2 | 3 }] }, ink, s, x0, y0);
@@ -223,9 +280,12 @@ export function shopBind(h: ShopHost, el: HTMLElement, came?: Made): void {
     const n = m.arrows.length;
     const b = stuck(m).length;
     const line = box.querySelector('.shop-state') as HTMLElement;
-    const ok = n >= MIN_ARROWS && !b;
-    line.className = 'shop-state ' + (b ? 'bad' : ok ? 'ok' : '');
-    line.textContent = b ? t('shop.stuck', { n: b }) : ok ? t('shop.ok', { n }) : t(tool === 'shape' ? 'shop.hint.shape' : 'shop.hint.arrows');
+    const risk = !b && vaneRisk(m);
+    const ok = n >= MIN_ARROWS && !b && !risk;
+    const kindTool = tool === 'ice' || tool === 'ribbon' || tool === 'vane';
+    line.className = 'shop-state ' + (b || risk ? 'bad' : ok && !kindTool ? 'ok' : '');
+    const hint = t('shop.hint.' + (tool === 'arrow' ? 'arrows' : tool));
+    line.textContent = b ? t('shop.stuck', { n: b }) : risk ? t('shop.risk') : kindTool ? hint : ok ? t('shop.ok', { n }) : hint;
     box.querySelectorAll<HTMLButtonElement>('[data-need]').forEach((x) => (x.disabled = !ok));
   };
 
@@ -254,10 +314,11 @@ export function shopBind(h: ShopHost, el: HTMLElement, came?: Made): void {
     if (tool === 'shape') {
       brush = table.mask[c] ? 0 : 1;
       spot(c);
-    } else {
+    } else if (tool !== 'arrow') piece(tool, c);
+    else {
       const a = arrowAt(c);
       if (a >= 0) {
-        table.made.arrows.splice(a, 1);
+        table.made.arrows = without(table.made.arrows, a);
         h.sfx.click();
         changed();
       } else {
@@ -266,12 +327,43 @@ export function shopBind(h: ShopHost, el: HTMLElement, came?: Made): void {
       }
     }
   };
+  /** A touch with one of the three pieces in the hand. */
+  const piece = (what: 'ice' | 'ribbon' | 'vane', c: number) => {
+    const m = table.made;
+    const i = arrowAt(c);
+    const a = m.arrows[i];
+    if (what === 'vane') {
+      // on an empty cell a new one; then each touch turns it, the fourth takes it away
+      if (!a) m.arrows.push({ cells: [c], dir: 0, vane: true });
+      else if (a.vane && a.dir < 3) a.dir = (a.dir + 1) as 0 | 1 | 2 | 3;
+      else if (a.vane) m.arrows = without(m.arrows, i);
+      else return;
+      table.mask[c] = 1;
+    } else if (!a || a.vane) return;
+    else if (what === 'ice') {
+      if (a.ribbon !== undefined) return;
+      const ice = ((a.ice ?? 0) + 1) % (Math.min(2, besideCount(m, i)) + 1);
+      if (ice) a.ice = ice;
+      else delete a.ice;
+    } else if (a.ribbon !== undefined) {
+      delete m.arrows[a.ribbon].ribbon;
+      delete a.ribbon;
+      held = -1;
+    } else if (held >= 0 && tieable(m, held, i)) {
+      m.arrows[held].ribbon = i;
+      a.ribbon = held;
+      held = -1;
+    } else held = held === i || a.ice ? -1 : i;
+    h.sfx.click();
+    h.native.haptic('tap');
+    changed();
+  };
   const spot = (c: number) => {
     if (table.mask[c] === brush) return;
     table.mask[c] = brush;
     if (!brush) {
       const a = arrowAt(c);
-      if (a >= 0) table.made.arrows.splice(a, 1);
+      if (a >= 0) table.made.arrows = without(table.made.arrows, a);
     }
     h.sfx.tick(brush ? 1 : 3);
     changed();
@@ -311,6 +403,7 @@ export function shopBind(h: ShopHost, el: HTMLElement, came?: Made): void {
     const button = (act: string, label: string, cls = '', need = false, icon = '') => `<button type="button" class="${cls}" data-act="${act}"${need ? ' data-need' : ''}>${icon}<span>${esc(label)}</span></button>`;
     box.innerHTML = `
 <div class="shop-tools" role="group">${button('shape', t('shop.shape'), tool === 'shape' ? 'on' : '')}${button('arrow', t('shop.arrows'), tool === 'arrow' ? 'on' : '')}</div>
+<div class="shop-tools shop-kinds" role="group">${(['ice', 'ribbon', 'vane'] as const).map((k) => button(k, t('play.tut.' + k + '.title'), tool === k ? 'on' : '')).join('')}</div>
 <canvas class="shop-grid" style="aspect-ratio:${m.w} / ${m.h}"></canvas>
 <p class="shop-state" role="status"></p>
 ${
@@ -405,8 +498,9 @@ ${
 
   const act = (what: string) => {
     const m = table.made;
-    if (what === 'shape' || what === 'arrow') {
+    if (what === 'shape' || what === 'arrow' || what === 'ice' || what === 'ribbon' || what === 'vane') {
       tool = what;
+      held = -1;
       render();
     } else if (what === 'propose') {
       m.arrows = propose(m.w, m.h, table.mask, stepOf(h.store.data, 'shop'), 1 + Math.floor(Math.random() * 1e6));

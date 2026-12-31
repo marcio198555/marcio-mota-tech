@@ -342,3 +342,23 @@ html[data-calm='1'] #b-undo.call { animation: none; outline: 3px solid #ffc53d; 
 .fan-hub .fan-group:first-child {
   margin-top: 0;
 }
+.fan-hub { grid-auto-rows: max-content; }
+.fan-hub .fan-group { grid-column: 1 / -1; }
+.fan-hub .fan-card em img { width: 17px; height: 17px; }
+
+/* the year of daily boards */
+.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cal-head h3 { flex: 1; margin: 0; text-align: center; }
+.cal-head button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--v-text); background: var(--g-well); font-size: 24px; font-weight: 900; }
+.cal-head button:disabled { opacity: 0.25; }
+.cal-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px; }
+.cal-months button { padding: 6px 5px 7px; border: 2px solid transparent; border-radius: 12px; color: var(--v-text); background: var(--g-well); }
+.cal-months button.on { border-color: #8fc4ff; }
+.cal-months button.full { border-color: #ffc53d; }
+.cal-months button:disabled { opacity: 0.35; }
+.cal-months b { display: flex; justify-content: center; align-items: center; gap: 3px; font-size: 13px; }
+.cal-months b svg { width: 13px; height: 13px; color: #ffc53d; }
+.cal-months span { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 4px; }
+.cal-months i { aspect-ratio: 1; border-radius: 2px; background: rgba(160, 175, 230, 0.25); }
+.cal-months i.w { background: #ffc53d; }
+.cal-months i.k { background: #58b4ff; }
