@@ -21,7 +21,7 @@ import { trail } from './trail'; // 3.0.2
 import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex, makeDaily, makeLevel } from './levels';
-import { BoardView, PURE_BOARD, THEMES } from './view';
+import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
 import { signStyle } from './signs'; // 5.0
@@ -42,6 +42,7 @@ import { Store, mergeSave } from './store';
 import type { BoardRun, Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
+import { STUFFS } from './stuffs'; // 5.0
 import { ARRIVE_MS, UI, fitWords } from './ui';
 import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
@@ -461,7 +462,7 @@ class Game {
       store: this.store,
       sfx: this.sfx,
       native: this.native,
-      look: () => ({ ...this.inks, clay: !lite(), keep: DEBUG && !location.search.includes('live'), pure: this.pure(), night: this.pure() || this.store.data.settings.theme === 'dark' }),
+      look: () => ({ ...this.inks, wear: (land: string) => this.wear(land), clay: !lite(), keep: DEBUG && !location.search.includes('live'), pure: this.pure(), night: this.pure() || this.store.data.settings.theme === 'dark' }),
       rest: (on) => this.behind(on),
       adBreak: (n) => this.adBreak({ kind: 'duel', n, day: 0 }),
       home: () => this.showHome(),
@@ -719,6 +720,36 @@ class Game {
     }, 520);
   }
 
+  /** 5.0: the world whose stuff the board is made of (stuffs.ts); what it wears now. */
+  private ground = 'daily';
+  private wears = '';
+
+  /** 5.0: the board and its arrows in the stuff of a world. */
+  private dress(id: string): void {
+    this.ground = id;
+    const own = this.store.data.settings;
+    const sign = [own.style, id, this.cards.atNight, own.theme, own.palette, own.colors].join();
+    if (sign === this.wears) return;
+    this.wears = sign;
+    this.inks = { ...this.inks, theme: this.wear(id) };
+    this.view.setTheme(this.inks.theme, this.inks.mono);
+  }
+
+  /** 5.0: the colours of a board in the stuff of a world. */
+  private wear(id: string): Theme {
+    const own = this.store.data.settings;
+    const pure = own.style === 'pure';
+    const night = pure || this.cards.atNight || own.theme === 'dark';
+    const name = pure ? 'pure' : id in STUFFS ? id : 'daily';
+    const pals = pure ? null : usablePalette(own.palette, this.stars());
+    const look = (mode: 'dark' | 'light'): Theme => {
+      const base = pure ? PURE_BOARD : THEMES[mode];
+      const dirs = pals ? pals[mode] : PURE_DIRS;
+      return { ...base, dirs, spark: [...dirs, base.hint] };
+    };
+    return dressed(STUFFS[name], look('dark'), night ? null : look('light'));
+  }
+
   /** World backdrop behind the board, snow on home and map: the right layers for the screen shown. */
   private screenFx(): void {
     const scr = this.ui.current;
@@ -746,11 +777,13 @@ class Game {
       flatten();
       this.backdropFx.want(false);
       if (scr === 'home') this.ui.placeLand();
+      this.dress('pure');
     } else if (scr === 'game' && p) {
       // (second round) the very first board of a new player stands in the meadow of the first world, like the levels
       // that follow it (the painter's room with its rainbow and its pots looked crowded and made for small children)
       const th = p.fan ? themeOf(p.fan.land) : p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
+      this.dress(th.id); // 5.0
       bd.style.background = `linear-gradient(180deg, ${th[mode][0]}, ${th[mode][1]})`;
       bd.classList.remove('hidden');
       showScenery(bd, th.id, mode, 'game'); // 2.1
@@ -1256,7 +1289,8 @@ class Game {
     setWinterOpen(this.winterNow() || winterWins(this.store.data.daily.done) > 0); // 2.0.1 PROGRESS: Frost palette
     const pal = pure ? PURE_DIRS : usablePalette(s.palette, this.stars())[s.theme];
     this.inks = { theme: { ...base, dirs: pal, spark: [...pal, base.hint] }, mono: s.colors === 'mono' }; // 5.0
-    this.view.setTheme(this.inks.theme, this.inks.mono);
+    this.wears = '';
+    this.dress(this.ground);
     this.sfx.enabled = s.sound;
     this.sfx.box.enabled = s.sound; // 3.0
     this.sfx.box.strings = s.music !== false;

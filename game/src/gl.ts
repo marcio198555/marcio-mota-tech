@@ -76,7 +76,9 @@ void main() {
   if ((P.x > 0.5 && P.x < 1.5 && glo.a <= 0.0) || (P.x < 0.5 && m.y > 1.5 && m.y < 2.5 && P.z < 0.05 * P.y * 4.0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
-const FRAG = `#version 300 es
+/** 5.0: a program for each stuff (STUFF: its number in stuffs.ts): a phone works out only what it shows. */
+const frag = (stuff: number): string => `#version 300 es
+#define STUFF ${stuff}
 precision highp float;
 in vec2 at;
 flat in vec4 seg;
@@ -86,8 +88,40 @@ flat in vec4 halo;
 flat in vec3 far;
 uniform vec4 P;
 uniform vec4 D;
+uniform vec4 K; // 5.0: (the stuff,) how strong its small marks are, light of its own by night, 1: on a light board
 uniform float R;
 out vec4 o;
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float cloud(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.30 + noise(p * 4.3 + 3.0) * 0.15; }
+/** How far from the border between two cells (x), a number of the cell (y). */
+vec2 cells(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  float a = 9.0, b = 9.0, id = 0.0;
+  for (int y = -1; y <= 1; y++)
+    for (int x = -1; x <= 1; x++) {
+      vec2 c = vec2(float(x), float(y));
+      vec2 h = vec2(hash(i + c), hash(i + c + 31.7));
+      float d = length(c + h * 0.8 + 0.1 - f);
+      if (d < a) { b = a; a = d; id = h.x; } else if (d < b) b = d;
+    }
+  return vec2(b - a, id);
+}
+/** What a polished thing shows of the room around it. */
+vec3 room(vec3 r) {
+  float up = -r.y * 0.84 - r.x * 0.54;
+  vec3 c = mix(vec3(0.05, 0.045, 0.09), vec3(0.50, 0.58, 0.74), smoothstep(-0.42, 0.50, up));
+  c = mix(c, vec3(1.35, 1.30, 1.20), smoothstep(0.34, 0.46, up) * (1.0 - smoothstep(0.66, 0.84, up))); // a long lamp
+  return c + vec3(0.42, 0.33, 0.24) * smoothstep(-0.30, -0.80, up);
+}
 float tri(vec2 p, vec2 q) {
   p.x = abs(p.x);
   vec2 a = p - q * clamp(dot(p, q) / dot(q, q), 0.0, 1.0);
@@ -128,7 +162,7 @@ void main() {
     float f = clamp(1.0 - (sd + R * 0.55) / (far.x + R * 0.55), 0.0, 1.0);
     float a = D.a * mat.z * f * f * (3.0 - 2.0 * f) * (mat.y > 1.5 && mat.y < 2.5 ? 0.6 : 1.0) * far.y;
     gl_FragDepth = a + far.z + (P.x > 4.5 ? 0.00003 : 0.0);
-    o = vec4(D.rgb * a, a);
+    o = K.z > 0.0 && mat.y < 1.5 ? vec4(tint.rgb * a * K.z, a * 0.45) : vec4(D.rgb * a, a); // (5.0: a tube of light, or lava, throws light instead of a shadow)
     return;
   }
   if (P.x < 1.5) { // glow
@@ -158,15 +192,167 @@ void main() {
     n = normalize(vec3(v * v * v * 0.95 + g * pow(t, 5.0) * 1.3, 1.0));
   }
   vec3 L = vec3(-0.389, -0.574, 0.722);
+  vec3 alb = pow(tint.rgb, vec3(2.2));
+  // 5.0: every world has arrows of its own stuff. x: along the arrow, y: across it (-1 to 1), in widths of its shaft.
+  float k = K.y * smoothstep(3.0, 8.5, R); // small marks only where there is room for them
+  vec2 U = seg.zw - seg.xy;
+  U = length(U) > 0.001 ? normalize(U) : vec2(1.0, 0.0);
+  vec2 W = vec2(dot(at, U), dot(at - seg.xy, vec2(-U.y, U.x))) / R;
+  float mark = tint.r * 7.0 + tint.g * 3.0; // (no two colours have their marks at the same place)
+  float bump = 0.0; // relief of the surface
+  float thin = 1.0 - n.z;
+  vec3 own = vec3(0.0);
+  float sharp = 0.34, soft = 0.06, tight = 110.0, shine = 0.0;
+  vec3 coat = vec3(1.0);
+  if (!tile) { // (a painted tile of a picture is clay without marks)
+#if STUFF == 1 // wood
+    float g1 = cloud(vec2(W.x * 0.22, W.y * 1.6 + mark));
+    float ring = 0.5 + 0.5 * sin((W.y * 2.2 + g1 * 6.0) * 2.0);
+    float fibre = noise(vec2(W.x * 0.7, W.y * 13.0 + mark));
+    alb *= mix(1.0, 0.70 + 0.36 * ring + 0.14 * fibre, k);
+    alb = mix(alb, alb * vec3(1.05, 0.91, 0.76), 0.60 * k);
+    bump = ring * 0.06 + fibre * 0.03;
+    sharp = 0.10; soft = 0.13; tight = 42.0;
+#elif STUFF == 2 // ice
+    vec2 c = cells(W * vec2(0.62, 0.9) + mark);
+    float crack = smoothstep(0.055, 0.0, c.x) * k;
+    alb = mix(alb, vec3(0.80, 0.93, 1.0), (0.06 + 0.34 * thin + 0.12 * c.y * k) * (1.0 - 0.6 * K.w));
+    own = (alb * (0.06 + 0.14 * (1.0 - thin)) + vec3(0.55, 0.75, 0.95) * crack * 0.42) * (1.0 - 0.45 * K.w);
+    bump = c.y * 0.10;
+    sharp = 0.95; tight = 240.0; soft = 0.10; shine = 0.30;
+#elif STUFF == 3 // sugar: stripes under a glaze
+    float d = (W.x + W.y * 0.75) * 0.42;
+    float w = fwidth(d) + 0.02;
+    float f = abs(fract(d) - 0.5) * 2.0;
+    alb = mix(alb, vec3(0.97, 0.93, 0.90), smoothstep(0.60 - w * 2.0, 0.60 + w * 2.0, f) * k * 0.92);
+    sharp = 0.85; tight = 260.0; soft = 0.10; shine = 0.16;
+#elif STUFF == 4 // a tube of light
+    float core = smoothstep(0.62, 0.0, thin);
+    own = mix(alb * 0.60, mix(alb * 1.9, vec3(1.0), 0.36), core * core);
+    alb *= 0.35;
+    sharp = 0.5; tight = 300.0; soft = 0.04; shine = 0.10;
+#elif STUFF == 5 // polished metal
+    shine = 1.05; coat = mix(alb * 1.55 + 0.05, vec3(1.0), 0.08);
+    alb *= 0.24;
+    sharp = 0.9; tight = 190.0; soft = 0.10;
+#elif STUFF == 6 // lacquer with grains of gold
+    float g1 = step(0.965, hash(floor(W * 6.0) + mark)) * k;
+    alb = mix(alb * 0.86, vec3(1.0, 0.62, 0.16), g1 * 0.9);
+    sharp = 1.0; tight = 320.0; soft = 0.08; shine = 0.18;
+#elif STUFF == 7 // lava: a dark crust, its colour glows in the cracks
+    k *= k; // (on a dense board only a hint of it)
+    vec2 c = cells(W * vec2(0.78, 1.05) + mark);
+    float g1 = cloud(W * 2.4 + mark);
+    float crack = smoothstep(0.16, 0.02, c.x);
+    vec3 crust = mix(alb, vec3(0.045, 0.036, 0.040), 0.52) * (0.70 + 0.7 * g1);
+    own = (alb * 1.35 + vec3(0.25, 0.10, 0.02) * dot(alb, vec3(0.4))) * crack * (0.55 + 0.75 * k);
+    alb = mix(alb, crust, 0.35 + 0.60 * k);
+    bump = smoothstep(0.0, 0.30, c.x) * 0.55 + g1 * 0.25;
+    sharp = 0.12; tight = 40.0; soft = 0.05;
+#elif STUFF == 8 // stone of the desert: grains, bands
+    float g1 = noise(W * 7.0 + mark), g2 = cloud(vec2(W.x * 0.35, W.y * 1.2) + mark);
+    float band = smoothstep(0.42, 0.50, abs(fract(W.x * 0.16) - 0.5));
+    alb *= mix(1.0, 0.76 + 0.24 * g1 + 0.22 * g2 - 0.20 * band, k);
+    alb = mix(alb, alb * vec3(1.10, 0.94, 0.78), 0.5 * k);
+    bump = g1 * 0.13 - band * 0.22;
+    sharp = 0.03; tight = 20.0; soft = 0.06;
+#elif STUFF == 9 // mother of pearl
+    float f = W.x * 0.13 + W.y * 0.30 + cloud(W * 0.42 + mark) * 1.5;
+    vec3 film = 0.5 + 0.5 * cos(6.283 * (f + vec3(0.0, 0.33, 0.67)));
+    alb = mix(alb, alb * 0.55 + film * 0.55, 0.34 * (0.35 + 0.65 * k)) + 0.035;
+    sharp = 0.55; tight = 90.0; soft = 0.18; shine = 0.16; coat = mix(vec3(1.0), film + 0.4, 0.5);
+#elif STUFF == 10 // coral: little cups
+    vec2 c = cells(W * 2.0 + mark);
+    float cup = smoothstep(0.0, 0.5, c.x);
+    alb *= mix(1.0, 0.80 + 0.32 * cup, k);
+    alb = mix(alb, vec3(1.0, 0.86, 0.76), smoothstep(0.50, 0.75, c.x) * 0.30 * k);
+    bump = cup * 0.34;
+    sharp = 0.10; tight = 36.0; soft = 0.09;
+#elif STUFF == 11 // marble
+    float f = cloud(W * vec2(0.42, 0.62) + mark) * 3.2 + W.x * 0.16 + W.y * 0.25;
+    float vein = pow(1.0 - abs(sin(f * 3.14)), 7.0);
+    alb = mix(alb, vec3(0.92, 0.92, 0.95), (0.16 + 0.30 * cloud(W * 0.8 + 5.0 + mark)) * (0.4 + 0.6 * k) * (1.0 - 0.62 * K.w));
+    alb = mix(alb, alb * 0.30 + 0.02, vein * 0.55 * k);
+    sharp = 0.70; tight = 200.0; soft = 0.08; shine = 0.10;
+#elif STUFF == 12 // bamboo: a knot now and then
+    float d = abs(fract(W.x * 0.155) - 0.5) / 0.155;
+    float knot = smoothstep(0.55, 0.18, d), line = smoothstep(0.13, 0.03, abs(d - 0.10));
+    float g1 = noise(vec2(W.x * 0.4, W.y * 9.0 + mark));
+    alb *= mix(1.0, 0.86 + 0.20 * g1 + 0.16 * knot - 0.52 * line, k);
+    bump = knot * 0.55 - line * 0.5 + g1 * 0.05;
+    sharp = 0.22; tight = 60.0; soft = 0.13;
+#elif STUFF == 13 // porcelain with small flowers
+    vec2 p = W * vec2(0.34, 0.52) + vec2(mark, 0.5);
+    vec2 i = floor(p), f = fract(p) - 0.5;
+    f += (vec2(hash(i), hash(i + 9.0)) - 0.5) * 0.34;
+    f /= vec2(0.34, 0.52);
+    float r1 = length(f), a1 = atan(f.y, f.x);
+    float petal = smoothstep(0.10, -0.02, r1 - (0.50 + 0.18 * cos(a1 * 5.0 + hash(i) * 6.0)));
+    alb = mix(alb, vec3(0.98, 0.95, 0.94), petal * 0.80 * k);
+    alb = mix(alb, vec3(1.0, 0.72, 0.25), smoothstep(0.20, 0.10, r1) * 0.9 * k);
+    sharp = 0.95; tight = 300.0; soft = 0.08; shine = 0.15;
+#elif STUFF == 14 // a cut stone: three flat faces, light in its edges
+    float v = clamp(W.y, -1.0, 1.0);
+    float face = mat.y > 0.5 ? 0.0 : clamp((abs(v) - 0.36) / 0.05, 0.0, 1.0);
+    vec2 c = cells(vec2(W.x * 0.36, v * 0.7) + mark);
+    vec3 flat_ = normalize(vec3(g * sin(1.02 * face), max(0.30, cos(1.02 * face)))) + vec3(c.y - 0.5, hash(vec2(c.y, 3.0)) - 0.5, 0.0) * 0.62 * k;
+    n = normalize(mix(n, flat_, 0.86));
+    float edge = (1.0 - abs(face * 2.0 - 1.0)) * 0.5 + smoothstep(0.05, 0.0, c.x) * 0.6 * k;
+    alb = mix(alb, vec3(1.0), 0.06);
+    own = alb * (0.05 + 0.42 * c.y * k) + vec3(1.0) * edge * 0.20;
+    alb *= 0.86; sharp = 1.1; tight = 90.0; soft = 0.18; shine = 0.40; coat = mix(vec3(1.0), alb * 1.6 + 0.2, 0.5);
+#elif STUFF == 15 // a balloon
+    alb = mix(alb, alb * (0.62 + 0.70 * cos(6.283 * (W.x * 0.035 + mark + vec3(0.0, 0.33, 0.67))) * 0.5 + 0.40), 0.30);
+    own = alb * 0.10 * (1.0 - thin);
+    sharp = 1.0; tight = 150.0; soft = 0.14; shine = 0.14;
+#elif STUFF == 16 // knitted wool
+    vec2 p = vec2(W.x * 0.80 + abs(fract(W.y * 1.25 + 0.5) - 0.5) * 1.30, W.y * 1.25);
+    float st = 0.5 + 0.5 * cos(6.283 * p.x), rib = 0.5 + 0.5 * cos(6.283 * (p.y + 0.5));
+    float yarn = noise(vec2(W.x * 7.0, W.y * 7.0) + mark);
+    alb *= mix(1.0, 0.66 + 0.40 * st * (0.55 + 0.45 * rib) + 0.24 * yarn, k);
+    bump = (st * 0.40 + rib * 0.20) + yarn * 0.12;
+    sharp = 0.0; tight = 10.0; soft = 0.05;
+#elif STUFF == 17 // brushed steel
+    float g1 = noise(vec2(W.x * 0.35, W.y * 22.0) + mark);
+    shine = 0.50; coat = mix(alb * 1.6 + 0.08, vec3(0.9, 0.95, 1.0), 0.22) * mix(1.0, 0.70 + 0.55 * g1, k);
+    alb *= 0.52;
+    bump = g1 * 0.06;
+    sharp = 0.45; tight = 60.0; soft = 0.18;
+#elif STUFF == 18 // glass of the sea
+    float g1 = cloud(W * 1.2 + mark);
+    alb = mix(alb, vec3(0.86, 0.98, 0.97), (0.10 + 0.32 * thin) * (1.0 - 0.66 * K.w));
+    own = alb * (0.10 + 0.16 * (1.0 - thin)) * (0.8 + 0.5 * g1 * k) * (1.0 - 0.5 * K.w);
+    bump = g1 * 0.10;
+    sharp = 0.38; tight = 46.0; soft = 0.16; shine = 0.10;
+#elif STUFF == 19 // glass of the northern lights
+    float f = W.x * 0.07 + cloud(W * vec2(0.30, 0.5) + mark) * 0.9;
+    vec3 film = 0.5 + 0.5 * cos(6.283 * (f + vec3(0.10, 0.45, 0.62)));
+    own = mix(alb, film * vec3(0.5, 1.0, 0.9), 0.40) * (0.20 + 0.28 * (1.0 - thin));
+    alb *= 0.72;
+    sharp = 0.95; tight = 260.0; soft = 0.10; shine = 0.26; coat = film * 0.6 + 0.6;
+#elif STUFF == 20 // enamel (the plain style)
+    sharp = 0.50; tight = 170.0; soft = 0.09; shine = 0.13; coat = vec3(1.0, 0.96, 0.88);
+#else // clay, worked by hand
+    float g1 = cloud(W * 0.75 + mark), g2 = noise(W * 5.0 + mark);
+    alb *= mix(1.0, 0.95 + 0.09 * g1, k);
+    bump = g1 * 0.16 + g2 * 0.012;
+    sharp = 0.36;
+#endif
+  }
+  if (bump != 0.0) { // (the relief leans the surface: its slope from one pixel to the next)
+    vec2 sl = vec2(dFdx(bump), -dFdy(bump)) * R * 0.85 * k;
+    n = normalize(vec3(n.xy - clamp(sl, -0.75, 0.75), n.z));
+  }
   float dif = clamp((dot(n, L) + 0.30) / 1.30, 0.0, 1.0);
   float sky = 0.5 - 0.5 * n.y;
-  vec3 alb = pow(tint.rgb, vec3(2.2));
   float ao = tile ? mix(0.74, 1.0, smoothstep(0.0, 0.3, 1.0 - t)) : mix(0.76, 1.0, smoothstep(0.0, 0.42, 1.0 - t));
   vec3 lit = alb * (dif * vec3(0.98, 0.95, 0.90) + sky * vec3(0.36, 0.40, 0.50) + vec3(0.06, 0.055, 0.08)) * ao;
   float nh = max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0);
-  lit += vec3(1.0, 0.98, 0.94) * (pow(nh, 110.0) * 0.34 + pow(nh, 14.0) * 0.06) * smoothstep(0.02, 0.3, t);
+  lit += vec3(1.0, 0.98, 0.94) * (pow(nh, tight) * sharp + pow(nh, 14.0) * soft) * (tile || STUFF == 0 ? smoothstep(0.02, 0.3, t) : 1.0);
   // clay lets a little light through at its thin edge
   lit += alb * alb * 0.25 * t * t * sky;
+  if (shine > 0.0) lit += room(reflect(vec3(0.0, 0.0, -1.0), n)) * coat * shine * (STUFF == 5 || STUFF == 17 ? 1.0 : 0.30 + 0.70 * pow(thin, 1.5) * 2.0) * mix(0.72, 1.0, ao);
+  lit += own * (STUFF == 4 || STUFF == 7 ? 1.0 : ao);
   float a = clamp(e + 0.5, 0.0, 1.0) * mat.z;
   o = vec4(pow(clamp(lit, 0.0, 1.0), vec3(0.4545)) * a, a);
 }`;
@@ -196,7 +382,11 @@ function rgba(css: string): RGBA {
 export class ClayArrows {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext | null = null;
+  /** The program in use, and those of the other stuffs (null: the compiler is still at work). */
   private prog: WebGLProgram | null = null;
+  private readonly progs = new Map<number, WebGLProgram | null>();
+  /** Stuffs that the compiler of this phone refuses: they are clay. */
+  private readonly bad = new Set<number>();
   private buf: WebGLBuffer | null = null;
   private readonly data = new Float32Array(MAX * FLOATS);
   private last = new Float32Array(0);
@@ -208,6 +398,9 @@ export class ClayArrows {
   private uD: WebGLUniformLocation | null = null;
   private uR: WebGLUniformLocation | null = null;
   private uE: WebGLUniformLocation | null = null;
+  private uK: WebGLUniformLocation | null = null;
+  /** 5.0: what the arrows are made of: number of the stuff (stuffs.ts), strength of its marks, light of its own, 1 on a light board. */
+  stuff: readonly [number, number, number, number?] = [0, 1, 0];
   /** 3.0: height of the pieces that are added next: 0 = on the board, 0.1 = so high that they look a tenth bigger. */
   lift = 0;
   /** 3.0: pieces from this one on are in flight. */
@@ -289,6 +482,8 @@ export class ClayArrows {
   private start(): void {
     if (this.stopped) return;
     this.prog = null;
+    this.progs.clear();
+    this.bad.clear();
     this.lastKey = '';
     try {
       const gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: this.keep, failIfMajorPerformanceCaveat: !this.keep });
@@ -312,37 +507,76 @@ export class ClayArrows {
           return;
         }
       }
-      const prog = gl.createProgram() as WebGLProgram;
-      const parts = ([[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const).map(([type, src]) => {
-        const sh = gl.createShader(type) as WebGLShader;
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        gl.attachShader(prog, sh);
-        return sh;
-      });
-      gl.linkProgram(prog);
-      // Asking for the result would make the game wait for the compiler: look now and then instead.
-      const side = this.keep ? null : gl.getExtension('KHR_parallel_shader_compile');
-      const look = () => {
-        if (this.stopped || gl.isContextLost()) return;
-        if (side && !gl.getProgramParameter(prog, side.COMPLETION_STATUS_KHR)) {
-          window.setTimeout(look, 30);
-          return;
-        }
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-        for (const sh of parts) gl.deleteShader(sh);
-        this.set(gl, prog);
-        if (!this.keep) this.onBack();
-      };
-      if (this.keep) look();
-      else window.setTimeout(look, 0);
+      this.rig(gl);
+      // (the board tells its stuff right after it is made: the first program is the one it needs)
+      if (this.keep) this.make(gl);
+      else window.setTimeout(() => this.make(gl), 0);
     } catch {
       this.prog = null;
     }
   }
 
-  private set(gl: WebGL2RenderingContext, prog: WebGLProgram): void {
+  /** The number of the stuff in use; clay, if the compiler of this phone could not make its program. */
+  private get want(): number {
+    return this.bad.has(this.stuff[0]) ? 0 : this.stuff[0];
+  }
+
+  /** 5.0: the program of the stuff in use. Until it is ready the last one goes on. */
+  private make(gl: WebGL2RenderingContext): void {
+    const n = this.want;
+    if (this.stopped || this.progs.has(n) || gl.isContextLost()) return;
+    this.progs.set(n, null);
+    const prog = gl.createProgram() as WebGLProgram;
+    const parts = ([[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag(n)]] as const).map(([type, src]) => {
+      const sh = gl.createShader(type) as WebGLShader;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      gl.attachShader(prog, sh);
+      return sh;
+    });
+    gl.linkProgram(prog);
+    // Asking for the result would make the game wait for the compiler: look now and then instead.
+    const side = this.keep ? null : gl.getExtension('KHR_parallel_shader_compile');
+    const look = () => {
+      if (this.stopped || gl.isContextLost() || !this.progs.has(n)) return;
+      if (side && !gl.getProgramParameter(prog, side.COMPLETION_STATUS_KHR)) {
+        window.setTimeout(look, 30);
+        return;
+      }
+      const ok = gl.getProgramParameter(prog, gl.LINK_STATUS);
+      for (const sh of parts) gl.deleteShader(sh);
+      if (ok) {
+        this.progs.set(n, prog);
+        if (!this.prog || n === this.want) this.use(gl, prog);
+      } else if (n) {
+        this.bad.add(n);
+        this.make(gl);
+      }
+      if (ok && !this.keep) this.onBack();
+    };
+    if (this.keep) look();
+    else window.setTimeout(look, 0);
+  }
+
+  /** Draws with this program from now on. */
+  private use(gl: WebGL2RenderingContext, prog: WebGLProgram): void {
     gl.useProgram(prog);
+    this.uE = gl.getUniformLocation(prog, 'E');
+    this.uV = gl.getUniformLocation(prog, 'V');
+    this.uP = gl.getUniformLocation(prog, 'P');
+    this.uD = gl.getUniformLocation(prog, 'D');
+    this.uR = gl.getUniformLocation(prog, 'R');
+    this.uK = gl.getUniformLocation(prog, 'K');
+    const first = !this.prog;
+    this.gl = gl;
+    this.prog = prog;
+    this.lastKey = '';
+    this.timer = null;
+    this.timed = this.slow = 0;
+    if (first) this.begun();
+  }
+
+  private rig(gl: WebGL2RenderingContext): void {
     const quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -356,19 +590,13 @@ export class ClayArrows {
       gl.vertexAttribDivisor(i + 1, 1);
     }
     this.from(0);
-    this.uE = gl.getUniformLocation(prog, 'E');
-    this.uV = gl.getUniformLocation(prog, 'V');
-    this.uP = gl.getUniformLocation(prog, 'P');
-    this.uD = gl.getUniformLocation(prog, 'D');
-    this.uR = gl.getUniformLocation(prog, 'R');
     gl.clearColor(0, 0, 0, 0);
     gl.clearDepth(0);
     gl.blendFunc(gl.ONE, gl.ONE);
-    this.gl = gl;
-    this.prog = prog;
+  }
+
+  private begun(): void {
     this.canvas.style.visibility = '';
-    this.timer = null;
-    this.timed = this.slow = 0;
     if (this.keep || this.born !== 0) return;
     // Some seconds of pictures that really came to the screen: the 3D view works on this phone.
     this.born = performance.now();
@@ -510,10 +738,13 @@ export class ClayArrows {
   flush(cs: number, r: number, drop: string, ox: number, oy: number, ex = 0, ey = 0): void {
     const gl = this.gl;
     if (!gl || !this.prog || gl.isContextLost()) return;
+    if (!this.progs.has(this.want)) this.make(gl);
+    const mine = this.progs.get(this.want);
+    if (mine && mine !== this.prog) this.use(gl, mine);
     const w = this.canvas.width;
     const h = this.canvas.height;
     const len = this.n * FLOATS;
-    const key = `${w},${h},${cs},${r},${drop},${ox},${oy},${this.n},${this.raised},${ex},${ey}`;
+    const key = `${w},${h},${cs},${r},${drop},${ox},${oy},${this.n},${this.raised},${ex},${ey},${this.stuff}`;
     if (key === this.lastKey) {
       let same = true;
       for (let i = 0; i < len; i++) {
@@ -536,6 +767,7 @@ export class ClayArrows {
     gl.uniform4f(this.uV, 2 / w, 2 / h, ox, oy);
     gl.uniform1f(this.uR, r);
     gl.uniform4f(this.uE, ex, ey, cs * 2.6, cs * 4.6);
+    gl.uniform4f(this.uK, 0, this.stuff[1], this.stuff[2], this.stuff[3] ?? 0);
     const c = rgba(drop);
     const low = Math.min(this.n, this.raised);
     let count = low;

@@ -30,7 +30,7 @@ export interface DuelDeps {
   sfx: Sfx;
   native: Native;
   /** The look of the game right now. */
-  look(): Pick<ArenaHost, 'theme' | 'mono' | 'clay' | 'keep' | 'pure' | 'night'>;
+  look(): Pick<ArenaHost, 'theme' | 'wear' | 'mono' | 'clay' | 'keep' | 'pure' | 'night'>;
   /** The game behind it rests (its board gives its memory back, its music steps back). */
   rest(on: boolean): void;
   adBreak(n: number): Promise<void>;

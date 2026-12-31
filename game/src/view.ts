@@ -1,6 +1,8 @@
 // Draws the board on a canvas and turns touches into taps on arrows.
 // The canvas is only redrawn while something moves, to spare the battery.
 
+import { MATS, tileOf } from './stuffs'; // 5.0
+import type { Slab, Stuff } from './stuffs';
 import { onLost2d, settling, whenBack } from './back'; // 3.0.1
 import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
@@ -37,6 +39,10 @@ export interface Theme {
   rim: string;
   seat: string;
   drop: string;
+  /** 5.0: what the slab and the arrows are made of. */
+  stuff?: Stuff;
+  /** ... and how strong its relief is here. */
+  deep?: number;
 }
 
 export const THEMES: Record<'dark' | 'light', Theme> = {
@@ -82,6 +88,20 @@ export const THEMES: Record<'dark' | 'light', Theme> = {
 
 /** 5.0: the board of the plain style: charcoal, with a thin line of gold. */
 export const PURE_BOARD: Theme = { ...THEMES.dark, quiet: '#77829B', dot: 'rgba(240,226,190,0.17)', plate: ['#1D2332', '#151A26'], lip: '#07090F', rim: 'rgba(236,214,158,0.34)', seat: 'rgba(0,0,0,0.6)', drop: 'rgba(0,0,0,0.55)' };
+
+const down2 = (g: CanvasRenderingContext2D, a: string, b: string, h: number): CanvasGradient => {
+  const f = g.createLinearGradient(0, 0, 0, h);
+  f.addColorStop(0, a);
+  f.addColorStop(1, b);
+  return f;
+};
+
+/** 5.0: a theme in the stuff of a world. `dark`, `light`: the themes with the colours of the player's arrows. */
+export function dressed(stuff: Stuff | undefined, dark: Theme, light: Theme | null): Theme {
+  if (!stuff) return light ?? dark;
+  const day = light && stuff.light;
+  return { ...(day ? light : dark), ...(day ? (stuff.light as Slab) : stuff.dark), stuff, deep: stuff.deep[day ? 1 : 0] };
+}
 
 interface ExitAnim {
   a: Arrow;
@@ -392,6 +412,7 @@ export class BoardView {
   // ---- set-up -------------------------------------------------------------
 
   setTheme(theme: Theme, mono: boolean): void {
+    if (this.clay) this.clay.stuff = theme.stuff ? [MATS[theme.stuff.arrows], 1, theme.stuff.glow ?? 0, theme.lip === theme.stuff.light?.lip ? 1 : 0] : [0, 1, 0]; // 5.0
     this.theme = theme;
     this.mono = mono;
     this.look++;
@@ -1748,7 +1769,14 @@ export class BoardView {
     ctx.fill();
   }
 
-  /** 2.1: the board lies on a plate of dark glass that follows its outline, so the arrows read well on every scenery. */
+  /** 5.0: the pictures of a slab that have come since it was painted. */
+  private readonly tileCame = (): void => {
+    this.plateCell = 0;
+    this.stillSign = '';
+    this.invalidate();
+  };
+
+  /** 2.1: the board lies on a slab that follows its outline, so the arrows read well on every scenery. 5.0: with a frame, made of the stuff of its world. */
   private plate(): void {
     const lvl = this.level as Level;
     const ctx = this.ctx;
@@ -1807,13 +1835,99 @@ export class BoardView {
         f.addColorStop(1, b);
         return f;
       };
+      const stuff = T.stuff;
+      const tile = stuff ? tileOf(stuff.tile, this.tileCame) : null;
+      const lit = stuff?.shine ? tileOf(stuff.tile + '-l', this.tileCame) : null;
+      /** The relief of its stuff over a slab, and what shines in it. */
+      const dress = (c: HTMLCanvasElement | null, deep: number, shine = 0): HTMLCanvasElement | null => {
+        const q = c?.getContext('2d');
+        if (!c || !q || !stuff || !tile) return c;
+        const own = document.createElement('canvas');
+        own.width = c.width;
+        own.height = c.height;
+        own.getContext('2d')?.drawImage(c, 0, 0);
+        const lay = (img: HTMLImageElement, how: GlobalCompositeOperation, alpha: number) => {
+          const p2 = q.createPattern(img, 'repeat');
+          if (!p2) return;
+          const px = (Math.max(stuff.cells * this.cell, 96) * k) / img.width;
+          q.setTransform(px, 0, 0, px, pad * k, pad * k);
+          q.globalCompositeOperation = how;
+          q.globalAlpha = alpha;
+          q.fillStyle = p2;
+          q.fillRect((-pad * k) / px, (-pad * k) / px, c.width / px, c.height / px);
+        };
+        lay(tile, 'hard-light', deep);
+        if (lit && shine && stuff.shine) {
+          // the white of the picture becomes light of its colour
+          const l = document.createElement('canvas');
+          l.width = l.height = lit.width;
+          const m = l.getContext('2d');
+          if (m) {
+            m.drawImage(lit, 0, 0);
+            m.globalCompositeOperation = 'multiply';
+            m.fillStyle = stuff.shine[0];
+            m.fillRect(0, 0, l.width, l.height);
+            lay(l as unknown as HTMLImageElement, 'screen', shine * stuff.shine[1]);
+          }
+        }
+        q.setTransform(1, 0, 0, 1, 0, 0);
+        q.globalAlpha = 1;
+        q.globalCompositeOperation = 'destination-in';
+        q.drawImage(own, 0, 0);
+        q.globalCompositeOperation = 'source-atop';
+        return c;
+      };
       g.setTransform(1, 0, 0, 1, 0, 0);
       const put = (c: HTMLCanvasElement | null) => c && g.drawImage(c, 0, 0);
+      const deep = T.deep ?? 0;
       put(slab(out, thick, T.seat, this.cell * 0.5));
-      put(slab(out, thick, T.lip));
+      put(dress(slab(out, thick, T.lip), deep * 0.7));
       put(slab(out, 0, T.plate[1]));
-      put(slab(out, 0, down(T.rim, 'rgba(255,255,255,0.05)')));
-      put(slab(out - line, 0, down(T.plate[0], T.plate[1])));
+      put(slab(out, 0, down(T.rim, 'rgba(255,255,255,0.06)')));
+      if (!stuff) put(slab(out - line, 0, down(T.plate[0], T.plate[1])));
+      else {
+        // a raised frame, a groove, and the face a little lower
+        const band = Math.max(3, this.cell * 0.15);
+        const frame = slab(out - line, 0, down(T.plate[0], T.plate[1]));
+        const f = dress(frame, deep * 0.8)?.getContext('2d');
+        if (f && frame) {
+          f.setTransform(1, 0, 0, 1, 0, 0);
+          f.globalCompositeOperation = 'source-atop';
+          f.fillStyle = down2(f, 'rgba(255,255,255,0.17)', 'rgba(255,255,255,0.05)', H * k);
+          f.fillRect(0, 0, frame.width, frame.height);
+        }
+        put(frame);
+        put(slab(out - band, 0, 'rgba(0,0,0,0.42)'));
+        const face = slab(out - band - line * 0.55, 0, down(T.plate[0], T.plate[1]));
+        const q = dress(face, deep, 1)?.getContext('2d');
+        if (q && face) {
+          // light falls on it from the upper left; the frame throws a little shadow on it
+          q.setTransform(1, 0, 0, 1, 0, 0);
+          q.globalCompositeOperation = 'source-atop';
+          const glow = q.createRadialGradient(face.width * 0.30, face.height * 0.16, 0, face.width * 0.30, face.height * 0.16, Math.max(face.width, face.height) * 0.95);
+          glow.addColorStop(0, 'rgba(255,255,255,0.13)');
+          glow.addColorStop(0.45, 'rgba(255,255,255,0.03)');
+          glow.addColorStop(1, T.lip === stuff.light?.lip ? 'rgba(120,70,10,0.10)' : 'rgba(0,0,0,0.20)');
+          q.fillStyle = glow;
+          q.fillRect(0, 0, face.width, face.height);
+        }
+        put(face);
+        const edge = slab(out - band - line * 0.55, 0, T.stuff && T.lip === T.stuff.light?.lip ? 'rgba(60,30,0,0.30)' : 'rgba(0,0,0,0.62)');
+        const e = edge?.getContext('2d');
+        if (e && edge) {
+          // (only its upper edge stays: the same outline, a little lower, is taken away from it, softly)
+          const cut = slab(out - band - line * 0.55, 0, '#000');
+          if (cut) {
+            e.setTransform(1, 0, 0, 1, 0, 0);
+            e.globalCompositeOperation = 'destination-out';
+            for (const [dy, a] of [[0.04, 0.45], [0.09, 0.45], [0.15, 0.5], [0.22, 1]] as const) {
+              e.globalAlpha = a;
+              e.drawImage(cut, this.cell * dy * 0.6 * k, this.cell * dy * k);
+            }
+          }
+          put(edge);
+        }
+      }
       this.plateImg = img;
       this.platePad = pad;
     }

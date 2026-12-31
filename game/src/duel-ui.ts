@@ -24,6 +24,8 @@ export interface ArenaHost {
   haptic(kind: 'tap' | 'bump' | 'win'): void;
   /** The colours of the arrows, as in the whole game. */
   theme: Theme;
+  /** ... on a board made of the stuff of a land. */
+  wear?: (land: string) => Theme;
   mono: boolean;
   /** Arrows in 3D (false: flat ones), and tests that read the canvas. */
   clay: boolean;
@@ -133,8 +135,8 @@ export const gooOf = (toy: string, pure: boolean): string => (pure ? '#E8C46E' :
 const shades = (c: string): string => `--c:${c};--l:${tones(c).shine};--d:${tones(c).deep}`;
 
 /** The boards stay for the whole life of the page: a phone gives only a few 3D canvases, and it is slow to give one back. */
-const pool: ({ box: HTMLElement; view: BoardView } | undefined)[] = [];
-function boardOf(i: number, o: ArenaHost): { box: HTMLElement; view: BoardView } {
+const pool: ({ box: HTMLElement; view: BoardView; dressed?: boolean } | undefined)[] = [];
+function boardOf(i: number, o: ArenaHost, land = ''): { box: HTMLElement; view: BoardView } {
   let b = pool[i];
   if (!b) {
     const box = el('div', 'du-canvas');
@@ -147,7 +149,8 @@ function boardOf(i: number, o: ArenaHost): { box: HTMLElement; view: BoardView }
     view.brisk = true;
     b = pool[i] = { box, view };
   }
-  b.view.setTheme(o.theme, o.mono);
+  if (land || !b.dressed) b.view.setTheme(land && o.wear ? o.wear(land) : o.theme, o.mono);
+  b.dressed = true;
   return b;
 }
 
@@ -168,8 +171,10 @@ class Half {
     readonly i: number,
     parent: HTMLElement,
     land: string,
+    /** The board is made of its stuff, if the land itself is painted elsewhere. */
+    stuff = land,
   ) {
-    const b = boardOf(i, o);
+    const b = boardOf(i, o, stuff || 'daily');
     this.view = b.view;
     this.boards = b.box;
     this.root = el('section', `du-half h${i}`);
@@ -416,7 +421,7 @@ export class Arena {
     const scene = el('div', 'du-stage');
     top.append(scene, vs);
     this.root.append(top);
-    const low = new Half(this.o, 0, this.root, '');
+    const low = new Half(this.o, 0, this.root, '', this.s.land);
     this.halves.push(low);
     const pause = el('button', 'du-pause', ICON.pause);
     pause.type = 'button';
@@ -428,7 +433,7 @@ export class Arena {
     else {
       // The plain style: the other one's own board, small, instead of toys.
       scene.classList.add('mini');
-      const b = boardOf(1, this.o);
+      const b = boardOf(1, this.o, this.s.land || 'daily');
       b.view.turned = false;
       scene.append(b.box);
       b.view.rest(false);
@@ -1147,7 +1152,7 @@ export class Arena {
     this.stage?.dispose();
     for (const h of this.halves) h.dispose();
     if (!this.pair && this.o.pure && this.s.foe.kind !== 'race') {
-      const b = boardOf(1, this.o);
+      const b = boardOf(1, this.o, this.s.land || 'daily');
       b.view.rest(true);
       b.box.remove();
     }
