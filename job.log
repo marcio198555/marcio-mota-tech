@@ -1,0 +1,32 @@
+53 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== winter-d-m1 mage 768x768 seed 11 15:09:56
+6.22s/it
+vae_encode completed in 6.25 s
+encode_prompt completed in 29.79 s
+147.67s/it
+131.95s/it
+131.70s/it
+sample completed in 411.36 s
+4.24s/it
+vae_decode completed in 4.29 s
+execution completed in 452.97 s
+real	7m33.010s
+changed 0.229 of the square (292, 1052, 476)
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+364273 ref-eye.png
+681858 ref-full.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+681858 winter-d-m1-ref.png
+12 winter-d-m1.box
+1792 winter-d-m1.dgl
+284 winter-d-m1.txt
+1366059 winter-d.png
+[0;93m2026-12-31 15:17:34.347128403 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) 0.10570531 6.8977633
