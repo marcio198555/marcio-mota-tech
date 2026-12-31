@@ -38,3 +38,7 @@ HD = {
             antenna=dict(line=[(.047, .706, .179), (.014, .903, .069)], r=.14, soft=(0, .5), on='head')),
         eyes=[(.182, .387, .115, .148, '#15171D'), (-.19, .384, .115, .148, '#15171D')], screen=1, bulge=.08, white='#4FF0E8', lid='#15171D', mouth=(-.004, .159, .1, .07, 0, .061), lip='#4FF0E8', tongue='#2AB8C0', throat='#0B0D12'),
 }
+
+# the figures set up from marked places (film_entries.py)
+import json as _json, os as _os
+HD.update(_json.load(open(_os.path.dirname(_os.path.abspath(__file__)) + '/hd_film.json')))
