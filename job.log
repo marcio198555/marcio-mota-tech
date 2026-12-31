@@ -1,0 +1,14 @@
+38 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== space-d-eyes mage 512x512 seed 11 20:57:15
+1.63s/it
+vae_encode completed in 1.64 s
+encode_prompt completed in 29.50 s
+51.94s/it
+36.00s/it
+36.07s/it
+sample completed in 124.04 s
+1.69s/it
+vae_decode completed in 1.71 s
+execution completed in 157.87 s
+real	2m37.902s
