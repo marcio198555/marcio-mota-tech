@@ -1289,7 +1289,15 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         @JavascriptInterface
         public void startAds() {
             main.post(() -> {
-                if (!isFinishing() && !isDestroyed()) ads.begin();
+                if (!isFinishing() && !isDestroyed()) ads.begin(false);
+            });
+        }
+
+        /** 5.0: the same for a player of 13 to 15 (game/src/age.ts). Nobody younger, and nobody of unknown age, wakes them up. */
+        @JavascriptInterface
+        public void startAdsYoung() {
+            main.post(() -> {
+                if (!isFinishing() && !isDestroyed()) ads.begin(true);
             });
         }
 

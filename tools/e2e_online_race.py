@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.environ.get('DIST5') or os.path.join(ROOT, 'game', 'dist')
 OUT = os.environ.get('OUT') or '/tmp/online-race'
-SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'},
+SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'age': {'g': 3, 'at': 4e12}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'},
         'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
 TOYS = ['fox', 'penguin', 'panda', 'robot']
 bad = []

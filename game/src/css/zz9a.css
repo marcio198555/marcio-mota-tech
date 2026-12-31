@@ -1,0 +1,182 @@
+/* 5.0: the year of birth (src/age.ts): four wells and number keys of glass, the same for everybody. */
+.age-veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(90% 60% at 50% 46%, rgba(var(--v-tint), 0.5), rgba(var(--v-tint), 0.82));
+  animation: fade 0.18s ease;
+}
+.age-veil.off {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.age-box {
+  position: relative;
+  width: min(100%, 372px);
+  max-height: 100%;
+  padding: 26px 20px 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  text-align: center;
+  color: var(--v-text);
+  border-radius: var(--r-page);
+  background: var(--g-solid);
+  box-shadow: var(--g-edge), 0 26px 64px rgba(var(--v-tint), 0.6);
+  animation: pop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.age-box h2 {
+  margin: 0 34px 18px;
+  font-size: var(--t-main);
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.age-box p {
+  margin: 14px 4px 0;
+  font-size: var(--t-more);
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--v-muted);
+}
+.age-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--v-muted);
+  background: none;
+}
+html[dir='rtl'] .age-x {
+  right: auto;
+  left: 10px;
+}
+.age-x svg {
+  width: 24px;
+  height: 24px;
+}
+.age-year {
+  display: flex;
+  direction: ltr;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 18px;
+}
+.age-year i {
+  width: 54px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  border-radius: 18px;
+  background: var(--g-well);
+  box-shadow: var(--g-well-in);
+}
+.age-year i.now {
+  box-shadow: var(--g-well-in), 0 0 0 2.5px var(--v-gold1);
+}
+.age-year.no {
+  animation: age-no 0.36s ease;
+}
+@keyframes age-no {
+  20%, 60% {
+    transform: translateX(-7px);
+  }
+  40%, 80% {
+    transform: translateX(7px);
+  }
+}
+.age-keys {
+  display: grid;
+  direction: ltr;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.age-keys button {
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--v-text);
+  border: 0;
+  border-radius: 20px;
+  background: var(--g-glass);
+  box-shadow: var(--g-edge), 0 5px 12px rgba(var(--v-tint), 0.26);
+  transition: transform 0.42s var(--spring);
+}
+.age-keys button:active {
+  transform: scale(0.93);
+  transition-duration: 0.07s;
+}
+.age-keys svg {
+  width: 26px;
+  height: 26px;
+}
+.age-keys .ok {
+  color: var(--v-ink);
+  background: var(--g-honey);
+  box-shadow: var(--g-honey-edge), var(--g-honey-cast);
+}
+.age-keys .ok:disabled {
+  color: var(--v-muted);
+  background: var(--g-well);
+  box-shadow: var(--g-well-in);
+}
+@media (max-height: 620px) {
+  .age-box {
+    padding-top: 16px;
+  }
+  .age-box h2 {
+    margin-bottom: 10px;
+    font-size: var(--t-card);
+  }
+  .age-year {
+    margin-bottom: 10px;
+  }
+  .age-year i {
+    height: 50px;
+    font-size: 28px;
+  }
+  .age-keys button {
+    min-height: 48px;
+  }
+}
+/* lying: the question on the left, the keys on the right */
+@media (max-height: 480px) and (orientation: landscape) {
+  .age-box {
+    width: min(100%, 660px);
+    display: grid;
+    grid-template-columns: 1fr 268px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 22px;
+    align-items: start;
+    padding: 18px 56px 18px 20px;
+  }
+  .age-box h2 {
+    margin: 8px 0 12px;
+  }
+  .age-keys {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+}
+.rowi.held {
+  opacity: 0.6;
+  transition: opacity 3s linear;
+}

@@ -24,6 +24,7 @@ import type { CourseId, KartDriver as Driver, KartSave, KartTour as Tour } from 
 import { CAR, KartShow, TOY } from './kart-show';
 import { KartSound } from './kart-sound';
 import { KartOnline } from './mode-kart-online';
+import { small } from './age';
 import { ONLINE } from './online';
 import { lite } from './lite';
 import { heroOf, ownToys } from './mode-duel';
@@ -428,7 +429,7 @@ export class KartMode {
 <div class="kt-class">${chooserHtml(toStep(S.speed, 0))}</div>
 ${
   mine
-    ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button>${ONLINE ? `<button type="button" class="kt-second kn-open" data-net="open" aria-label="${esc(t('kn.online'))}">${ICON.share}<span>${esc(t('kn.online'))}</span></button>` : ''}</div>`
+    ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button>${ONLINE && !small(this.d.store.data) ? `<button type="button" class="kt-second kn-open" data-net="open" aria-label="${esc(t('kn.online'))}">${ICON.share}<span>${esc(t('kn.online'))}</span></button>` : ''}</div>`
     : `<div class="kt-go"><button type="button" class="cta${S.coins >= price ? '' : ' off'}" data-do="buy"><img src="assets/pics/k/coin.webp" alt=""><b>${esc(S.coins >= price ? t('kart.open', { n: price }) : t('kart.need', { n: price - S.coins }))}</b></button></div>`
 }
 </section>`;

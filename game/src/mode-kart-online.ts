@@ -3,6 +3,7 @@
 // travels is kart-link.ts, the room is kart-room.ts. Nobody can write anything: a toy, a car, an invented name, a rank,
 // where the car is, and two gestures. One switch turns all of it off: ONLINE in online.ts.
 
+import { doorOpens, grown, small } from './age';
 import { TOYS } from './cards';
 import { chooserHtml, stepBadge, toStep } from './difficulty';
 import { rankOf } from './duel';
@@ -123,6 +124,16 @@ export class KartOnline {
   /** From the garage (or from a friend's link, with its code). */
   open(code = ''): void {
     if (!ONLINE) return;
+    const { store, sfx, toast } = this.h.d;
+    if (!grown(store.data)) {
+      // strangers only from 13 on; whoever nobody knows yet is asked for his year of birth, once
+      void doorOpens(store.data, () => store.flush(), () => sfx.click()).then((ok) => {
+        if (ok) return this.open(code);
+        this.h.garage(); // without its door to the net
+        if (small(store.data)) toast(t('age.here'), 3200);
+      });
+      return;
+    }
     this.leave();
     trail('kart: online');
     this.h.enter();

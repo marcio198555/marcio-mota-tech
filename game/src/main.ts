@@ -93,6 +93,7 @@ import { partyDay, winterDay, winterWins } from './season';
 import { arrange, scoreOfLevel, tuneOfDay, tuneOfPicture } from './tunes'; // 3.0: every board plays a tune
 import type { Score } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
+import { ageAsks, ageGroup, askAge, closeAge, small } from './age'; // 5.0
 import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
@@ -336,6 +337,10 @@ class Game {
       change: (patch) => this.change(patch),
       space: () => this.space(),
       howTo: () => this.howTo(),
+      age: () => {
+        const s = this.store.data;
+        void askAge(s, () => this.store.flush(), () => this.sfx.click()).then((g) => g && this.known());
+      },
       privacy: (e) => {
         // In the app the shell opens the page; on the web the link works by itself.
         if (this.native.bridge) {
@@ -453,6 +458,7 @@ class Game {
         return { picture: `assets/worlds/${l.id}${l.mode === 'light' ? '-day' : ''}.webp`, night: l.mode === 'dark' };
       },
       adBreak: (n) => this.adBreak({ kind: 'egg', n, day: 0 }),
+      known: () => this.known(),
       quiet: (on) => {
         this.music.stepBack(on);
         // 4.0: under the 3D page the landscape of the home screen draws nothing (it would follow every move of the hand)
@@ -497,6 +503,7 @@ class Game {
       rest: (on) => this.behind(on),
       adBreak: (n) => this.adBreak({ kind: 'duel', n, day: 0 }),
       home: () => this.showHome(),
+      toast: (text, ms) => this.ui.toast(text, ms),
     });
     // 5.0: free play, the arrow of gold, one heart, the tower
     on((e) => {
@@ -523,7 +530,7 @@ class Game {
       view: this.view,
       sfx: this.sfx,
       native: this.native,
-      web: this.native.mode === 'web',
+      web: () => this.native.gives,
       pure: () => this.pure(),
       inks: () => this.inks,
       tint: (one) => this.view.setTheme(this.inks.theme, this.inks.mono || one),
@@ -687,7 +694,7 @@ class Game {
 
     keepLanguage(this.store); // 2.1: from a translated page of the site
     this.applySettings();
-    if (adsMayWake(this.store.data)) this.native.startAds(); // 3.0: in silence; Google's question waits for a calm moment
+    this.known();
     new Web({ store: this.store, startAt: (n) => this.startAt(n), refit: () => this.ui.placeLand() }).start(); // 2.1
     window.fletchLink = (c: string) => void this.openLink(String(c)); // 2.1
     // 2.0.1 NATIVE: app shortcuts and the reminder open a screen by name.
@@ -1666,6 +1673,7 @@ class Game {
   /** Back button. Returns false when the app itself should close. */
   private back(): boolean {
     if (closeShow()) return true; // 5.0: a film or a set over the page
+    if (closeAge()) return true; // 5.0
     if (this.ui.modalOpen) {
       this.ui.closeModal(true);
       return true;
@@ -2580,7 +2588,7 @@ class Game {
     const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
     if (p.kind === 'daily' && !p.trial) this.afterDailyWin(); // 2.0.1 NATIVE
-    if (adsMayWake(s)) this.native.startAds(); // 3.0: in silence: see adBreak()
+    this.known();
     emit({
       type: 'win',
       kind: p.kind,
@@ -2796,6 +2804,13 @@ class Game {
     this.begin('level', n, 0);
   }
 
+  /** 5.0: what the age of the player means for advertisements (age.ts): none for a child, none as long as nobody knows; they wake up in silence for the others. */
+  known(): void {
+    const s = this.store.data;
+    this.native.child = small(s);
+    if (adsMayWake(s)) this.native.startAds(ageGroup(s) === 2);
+  }
+
   /**
    * The break between two levels (or two Blitz runs). 3.0: first Google's question about ads, once, where the law asks for
    * it, and no ad right after it; else the ad when one is due.
@@ -2810,6 +2825,13 @@ class Game {
     if (BRIDGE) {
       // The site knows how often an ad may come; the game only knows where: between two boards, once the first ones are behind.
       if (wonAll(s) >= KIT_AFTER_WINS) await this.ad(() => this.native.interstitial(), false);
+      return;
+    }
+    // 5.0: the year of birth, once, before anything of an advertisement wakes up; and no advertisement right after it
+    if (this.native.mode === 'app' && ageAsks(s, wonAll(s))) {
+      const g = await askAge(s, () => this.store.flush(), () => this.sfx.click());
+      this.trace('age: ' + (g ? 'answered' : 'closed'));
+      this.known();
       return;
     }
     if (mayAsk(s) && (await this.native.askConsent())) {
@@ -2839,7 +2861,7 @@ class Game {
     if (p.long) return this.long.failed(p, reason, () => this.restart()); // (no video here: no more ads than before)
     if (reason === 'hearts') this.sfx.fail();
     const actions = [];
-    const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
+    const web = this.native.gives; // 2.1: the same help, free, once per board
     // 2.1: a picture is never lost at the first try: its hearts come back once, for nothing.
     const gift = p.kind === 'picture' && reason === 'hearts' && !p.helped;
     const refill = () => {
@@ -3365,7 +3387,7 @@ class Game {
 
   private offerHints(p: Play): void {
     const ready = this.native.rewardedReady('hint');
-    const web = this.native.mode === 'web'; // 2.1: the same help, free, once per board
+    const web = this.native.gives; // 2.1: the same help, free, once per board
     this.ui.modal({
       title: t('hint.title'), sign: 'hint',
       body: ready || web ? t('hint.body') : t('hint.body') + ' ' + t('ad.unavailable') + stop(),

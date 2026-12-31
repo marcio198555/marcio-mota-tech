@@ -82,6 +82,8 @@ final class Ads {
     private volatile boolean breakReady;
     /** 3.0.2: false on a phone where no way back from an ad break works (MainActivity, rung 4). */
     private volatile boolean breaks = true;
+    /** 5.0: see begin(). */
+    private boolean young;
 
     Ads(ComponentActivity activity, Listener listener, Handler main) {
         this.activity = activity;
@@ -95,9 +97,15 @@ final class Ads {
 
     // ---- consent ----
 
-    /** 2.1: starts once, whatever the number of calls. 3.0: nothing appears on screen. */
-    void begin() {
-        if (consent == null && !stopped) start();
+    /**
+     * 2.1: starts once, whatever the number of calls. 3.0: nothing appears on screen. 5.0: `minor`: the player has said
+     * that he is 13 to 15 (younger players never get here): no question to him, only advertisements fit for children, and
+     * none that is chosen by what he did elsewhere.
+     */
+    void begin(boolean minor) {
+        if (consent != null || stopped) return;
+        young = minor;
+        start();
     }
 
     private void start() {
@@ -189,7 +197,9 @@ final class Ads {
     private void requestConsent() {
         if (stopped || consentBusy) return;
         consentBusy = true;
-        ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
+        ConsentRequestParameters params = new ConsentRequestParameters.Builder()
+                .setTagForUnderAgeOfConsent(young) // 5.0
+                .build();
         consent.requestConsentInfoUpdate(activity, params,
                 () -> ui(() -> {
                     consentBusy = false;
@@ -284,7 +294,10 @@ final class Ads {
         final Context app = activity.getApplicationContext();
         final InitializationConfig config = new InitializationConfig.Builder(BuildConfig.ADMOB_APP_ID)
                 .setRequestConfiguration(new RequestConfiguration.Builder()
-                        .setMaxAdContentRating(rating())
+                        .setMaxAdContentRating(young ? RequestConfiguration.MaxAdContentRating.MAX_AD_CONTENT_RATING_G : rating())
+                        .setAgeRestrictedTreatment(young // 5.0
+                                ? RequestConfiguration.AgeRestrictedTreatment.CHILD
+                                : RequestConfiguration.AgeRestrictedTreatment.UNSPECIFIED)
                         .build())
                 .build();
         // The SDK must be started away from the main thread.
