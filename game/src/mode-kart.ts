@@ -11,6 +11,8 @@ import { t } from './i18n';
 import { ICON } from './icons';
 import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
 import type { Item, KartEvent, KartInput } from './kart';
+import { MEDAL_PRIZE, champion, goal, medalOf, rivalFor } from './kart-champ';
+import type { Medal } from './kart-champ';
 import { Tape, ghostTime, keepGhost, loadGhost } from './kart-ghost';
 import type { Ghost } from './kart-ghost';
 import { CUPS, GARAGE, PRICES, cupOpen } from './kart-save';
@@ -100,6 +102,9 @@ export class KartMode {
   /** Against the clock: this drive as it is written down, and the best one, which drives along. */
   private tape: Tape | null = null;
   private rival: Ghost | null = null;
+  /** The perfect drive on this circuit, and the medal the rival stands for (0: it is the player's own best drive). */
+  private champ: Ghost | null = null;
+  private wants: Medal | 0 = 0;
   private gapAt = 0;
   private readonly input: KartInput = still();
   private readonly quiet: KartInput = still();
@@ -656,7 +661,12 @@ ${
         return;
       }
       this.tape = plan.trial ? new Tape() : null;
-      this.rival = plan.trial ? loadGhost(`${plan.course}.${S.speed}`, info.laps * road.L) : null;
+      this.champ = plan.trial ? champion(info, road, S.speed) : null;
+      const key = `${plan.course}.${S.speed}`;
+      // the champion of the next medal; whoever has gold drives against the own best time
+      const have = S.medal[key] ?? 4;
+      this.wants = this.champ && have > 1 ? ((have - 1) as Medal) : 0;
+      this.rival = !plan.trial ? null : this.champ && this.wants ? rivalFor(this.champ, this.wants) : loadGhost(key, info.laps * road.L);
       if (this.rival) await cast.haunt(this.rival);
       if (turn !== this.turn || !this.page) {
         cast.free();
@@ -714,7 +724,7 @@ ${
       const on = this.tour && this.tour.cup === c.id && this.tour.speed === S.speed && this.tour.at > 0 && this.tour.at < c.courses.length ? this.tour : null;
       const cards = c.courses.map((id, i) => {
         const k = `${id}.${S.speed}`;
-        const best = trial ? (S.best[k] ? `<em>${clock(S.best[k] / 1000)}</em>` : '') : medal(S.place[k]);
+        const best = trial ? `${S.medal[k] ? medal(S.medal[k]) : ''}${S.best[k] ? `<em>${clock(S.best[k] / 1000)}</em>` : ''}` : medal(S.place[k]);
         return `<button type="button" class="kt-course" data-course="${id}"${open ? '' : ' disabled'}><img src="assets/pics/k/c-${id}.webp" alt="" draggable="false"><u>${i + 1}</u><b>${esc(t('kart.course.' + id))}</b>${best}</button>`;
       });
       return `<section class="kt-cup${open ? '' : ' locked'}"><h3>${sign(open ? 'trophy' : 'lock')}<b>${esc(t('kart.cup.' + c.id))}</b>${trial ? '' : medal(S.cups[key])}</h3><div class="kt-courses">${cards.join('')}</div>${
@@ -879,7 +889,7 @@ ${
 <div class="kt-ring"><i></i></div>
 <div class="kt-hud off">
 <button type="button" class="kt-round kt-pause" data-do="pause" aria-label="${esc(t('kart.pause'))}">${ICON.pause}</button>
-<div class="kt-top"><span class="kt-lap">${ICON.flag}<b></b></span><span class="kt-clock"></span>${solo ? (this.rival ? '<span class="kt-gap" dir="ltr"></span>' : '') : '<span class="kt-coins"><img src="assets/pics/k/coin.webp" alt=""><b>0</b></span>'}</div>
+<div class="kt-top"><span class="kt-lap">${ICON.flag}<b></b></span><span class="kt-clock"></span>${solo ? (this.rival ? `<span class="kt-gap" dir="ltr">${this.wants ? `<i class="kt-medal m${this.wants}">${this.wants}</i>` : ''}<b></b></span>` : '') : '<span class="kt-coins"><img src="assets/pics/k/coin.webp" alt=""><b>0</b></span>'}</div>
 <canvas class="kt-map" width="10" height="10"></canvas>
 ${solo ? '' : '<div class="kt-place"><b></b><i></i></div>'}
 <div class="kt-order"></div>
@@ -1235,8 +1245,9 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       const gap = race.t > 0.6 ? race.t - ghostTime(this.rival, me.way) : 0;
       const even = Math.abs(gap) < 0.05;
       const text = race.t > 0.6 ? `${even ? '±' : gap < 0 ? '−' : '+'}${Math.min(99, Math.abs(gap)).toFixed(1)}` : clock(this.rival.ms / 1000);
-      if (e && e.textContent !== text) {
-        e.textContent = text;
+      const b = e?.lastElementChild;
+      if (e && b && b.textContent !== text) {
+        b.textContent = text;
         e.className = 'kt-gap' + (race.t > 0.6 && !even ? (gap < 0 ? ' ahead' : ' behind') : '');
       }
     }
@@ -1434,7 +1445,16 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const lap = Math.round(Math.min(...me.laps) * 1000);
     const was = this.plan.trial ? S.best[id] ?? 0 : 0;
     let record = false;
+    let medal: Medal | 0 = 0;
+    let medalPrize = 0;
     if (this.plan.trial) {
+      // a better medal than before: its arrows, and those of the ones that were jumped over
+      medal = this.champ ? medalOf(this.champ, ms) : 0;
+      const had = S.medal[id] ?? 4;
+      if (medal && medal < had) {
+        for (let m = medal; m < had; m++) medalPrize += MEDAL_PRIZE[m as Medal] ?? 0;
+        S.medal[id] = medal;
+      }
       record = !was || ms < was;
       if (record) {
         S.best[id] = ms;
@@ -1447,7 +1467,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       S.place[id] = S.place[id] ? Math.min(S.place[id], me.place) : me.place;
     }
     if (!S.lap[id] || lap < S.lap[id]) S.lap[id] = lap;
-    const prize = this.plan.trial ? (record ? 10 : 4) : PRIZE[me.place - 1] ?? 5;
+    const prize = this.plan.trial ? (record ? 10 : 4) + medalPrize : PRIZE[me.place - 1] ?? 5;
     const won = me.gold + prize;
     S.coins += won;
     S.all += won;
@@ -1466,7 +1486,9 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     }
     const title = this.plan.trial ? clock((me.done ?? 0)) : me.place <= 3 ? t('kart.place.' + me.place) : t('kart.place.n', { n: me.place });
     const rows = this.plan.trial
-      ? `<ul class="kt-laps">${me.laps.slice(0, race.o.laps).map((l, i) => `<li class="${Math.round(l * 1000) === lap ? 'top' : ''}"><span>${esc(t('kart.lap', { n: i + 1 }))}</span><b>${clock(l)}</b></li>`).join('')}</ul><p class="kt-best">${record ? `<em>${esc(t('kart.record'))}</em>` : `${esc(t('kart.best'))} <b>${clock(was / 1000)}</b>`}</p>`
+      ? `<ul class="kt-laps">${me.laps.slice(0, race.o.laps).map((l, i) => `<li class="${Math.round(l * 1000) === lap ? 'top' : ''}"><span>${esc(t('kart.lap', { n: i + 1 }))}</span><b>${clock(l)}</b></li>`).join('')}</ul><p class="kt-best">${record ? `<em>${esc(t('kart.record'))}</em>` : `${esc(t('kart.best'))} <b>${clock(was / 1000)}</b>`}</p>${
+          this.champ ? `<p class="kt-goals" dir="ltr">${([3, 2, 1] as const).map((m) => `<span class="${(S.medal[id] ?? 4) <= m ? 'on' : ''}${medalPrize && m === medal ? ' new' : ''}"><i class="kt-medal m${m}">${m}</i>${clock(goal(this.champ as Ghost, m) / 1000)}</span>`).join('')}</p>` : ''
+        }`
       : `<ol class="kt-rows">${order.map((o, i) => `<li class="${o.k === me ? 'me' : ''}" style="animation-delay:${i * 55}ms"><i>${i + 1}</i><img src="assets/pics/t/${o.k.toy}.webp" alt=""><img class="car" src="assets/pics/k/car-${o.k.car}.webp" alt=""><span>${clock(o.time)}</span><b>+${Race.points(i + 1)}</b></li>`).join('')}</ol>`;
     ui.innerHTML = `<div class="kt-res"><h2 class="${!this.plan.trial && me.place <= 3 ? 'p' + me.place : ''}">${esc(title)}</h2>${rows}
 <div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div>
@@ -1475,6 +1497,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
         ? `<button type="button" class="cta" data-do="table">${ICON.play}<b>${esc(t('kart.next'))}</b></button>`
         : `<button type="button" class="kt-second" data-do="garage" aria-label="${esc(t('kart.leave'))}">${ICON.home}</button><button type="button" class="cta" data-do="again">${ICON.restart}<b>${esc(t('kart.again'))}</b></button>`
     }</div></div>`;
+    if (medalPrize) this.sound.golden();
     if (this.plan.trial ? record : me.place <= 3) this.d.sfx.combo(3);
     this.measure();
     if (cup) {

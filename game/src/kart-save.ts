@@ -56,6 +56,8 @@ export interface KartSave {
   best: Record<string, number>;
   lap: Record<string, number>;
   place: Record<string, number>;
+  /** Medals against the clock: 1 gold, 2 silver, 3 bronze. */
+  medal: Record<string, number>;
   /** Best place in a cup, per class. */
   cups: Record<string, number>;
   races: number;
@@ -69,7 +71,7 @@ export interface KartSave {
   tour: KartTour | null;
 }
 
-export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true, tour: null });
+export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, medal: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true, tour: null });
 
 const whole = (v: unknown, most: number): number => Math.max(0, Math.min(most, Math.floor(Number(v)) || 0));
 const table = (v: unknown, most: number): Record<string, number> => {
@@ -105,6 +107,7 @@ export function kartSave(s: Partial<KartSave> | undefined): KartSave {
   out.best = table(s.best, 3600000);
   out.lap = table(s.lap, 3600000);
   out.place = table(s.place, 8);
+  out.medal = table(s.medal, 3);
   out.cups = table(s.cups, 8);
   out.races = whole(s.races, 1e6);
   out.wins = whole(s.wins, 1e6);

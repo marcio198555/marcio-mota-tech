@@ -22,6 +22,8 @@ export interface Ghost {
   d: Uint8Array;
   /** Length of the whole race. */
   total: number;
+  /** Played so much slower than it was driven (a champion for silver, for bronze). */
+  slow?: number;
 }
 
 export interface Place {
@@ -74,7 +76,8 @@ export class Tape {
 
 /** Where it is after `t` seconds. */
 export function ghostAt(g: Ghost, t: number, out: Place): Place {
-  const x = clamp(t * HZ, 0, g.n - 1.001);
+  const rate = HZ / (g.slow ?? 1);
+  const x = clamp(t * rate, 0, g.n - 1.001);
   const i = Math.floor(x);
   const f = x - i;
   const { d } = g;
@@ -96,7 +99,7 @@ export function ghostAt(g: Ghost, t: number, out: Place): Place {
   out.u = smooth(1);
   out.h = a[2] + (b[2] - a[2]) * f;
   out.turn = a[3] + dt * f;
-  out.v = Math.max(0, (b[0] - a[0]) * HZ);
+  out.v = Math.max(0, (b[0] - a[0]) * rate);
   return out;
 }
 
@@ -111,7 +114,7 @@ export function ghostTime(g: Ghost, way: number): number {
     else hi = m;
   }
   const [a, b] = [at(lo), at(hi)];
-  return (lo + (b > a ? clamp((way - a) / (b - a), 0, 1) : 0)) / HZ;
+  return ((lo + (b > a ? clamp((way - a) / (b - a), 0, 1) : 0)) / HZ) * (g.slow ?? 1);
 }
 
 export function writeGhost(g: Ghost): string {

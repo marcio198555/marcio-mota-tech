@@ -2,6 +2,7 @@
 import { CARS, Race, STEP, coinRows, racingLine, still, ITEMS } from '../src/kart';
 import type { KartInput } from '../src/kart';
 import { Road } from '../src/kart-road';
+import { champion, goal, medalOf, rivalFor } from '../src/kart-champ';
 import { Tape, ghostAt, ghostTime, readGhost, writeGhost } from '../src/kart-ghost';
 import { cupOpen, freshKart, kartSave } from '../src/kart-save';
 declare const process: { exit(code: number): never };
@@ -117,6 +118,17 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
     late = Math.max(late, Math.abs(ghostTime(g, way) - t));
   }
   ok(far < 0.7 && late < 0.06, `it drives as it was driven (${far.toFixed(2)} away at most, ${late.toFixed(3)} s)`);
+  // the champion of this circuit: the times for the medals, a slower ghost
+  const c = champion(info, road, 1);
+  if (!c) ok(false, 'nobody could drive the perfect race');
+  else {
+    ok(goal(c, 1) < goal(c, 2) && goal(c, 2) < goal(c, 3) && goal(c, 1) < ms * 1.12, `gold ${goal(c, 1)}, silver ${goal(c, 2)}, bronze ${goal(c, 3)} against ${ms}`);
+    ok(medalOf(c, goal(c, 1)) === 1 && medalOf(c, goal(c, 1) + 1) === 2 && medalOf(c, goal(c, 3) + 1) === 0 && medalOf(c, 0) === 0, 'the borders of the medals');
+    const slow = rivalFor(c, 3);
+    ghostAt(slow, slow.ms / 2000, p);
+    ok(Math.abs(ghostTime(slow, p.way) - slow.ms / 2000) < 0.05 && ghostTime(slow, total + 9) === slow.ms / 1000, 'the slower ghost keeps its own time');
+    ok(champion(info, road, 1) === c, 'it is worked out once');
+  }
   ok(ghostTime(g, total + 9) === ms / 1000 && ghostTime(g, -50) >= 0, 'before the start and after the end');
   const J = JSON.parse(text);
   for (const [what, v] of [['nothing', null], ['no json', '{'], ['another version', JSON.stringify({ ...J, v: 2 })], ['a car that does not exist', JSON.stringify({ ...J, car: 'x' })], ['a toy that does not exist', JSON.stringify({ ...J, toy: 'x' })],
