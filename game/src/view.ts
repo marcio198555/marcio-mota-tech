@@ -271,6 +271,8 @@ export class BoardView {
   onTap: (id: number, alt: number) => void = () => {};
   /** Called when a held finger starts showing the path of an arrow. */
   onPeek: (id: number) => void = () => {};
+  /** 5.0: on the hardest step holding an arrow does not show its way. */
+  noPeek = false;
   onZoomChange: (zoomed: boolean) => void = () => {};
   /** 2.1: called when a touch cuts the wait before a board short. */
   onHurry: () => void = () => {};
@@ -771,7 +773,7 @@ export class BoardView {
       this.moved = false;
       this.pinch = null;
       this.endPeek();
-      this.peekTimer = window.setTimeout(() => this.startPeek(), PEEK_MS);
+      if (!this.noPeek) this.peekTimer = window.setTimeout(() => this.startPeek(), PEEK_MS);
     } else if (this.pointers.size === 2) {
       this.endPeek();
       this.tapStart = null;

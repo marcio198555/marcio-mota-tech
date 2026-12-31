@@ -7,7 +7,9 @@ import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
 import type { Difficulty } from './types';
 import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
 import { drawThumbs } from './album-ui'; // 2.1
-import { homeHtml } from './home-ui'; // 2.1
+import { aboutRules, bindChooser, chooserHtml, stepBadge, stepOf } from './difficulty';
+import type { Step } from './difficulty';
+import { FROM_ALL, homeHtml } from './home-ui'; // 2.1
 import { sign } from './signs'; // 5.0
 import type { Sign } from './signs';
 import type { HomeInfo } from './home-ui'; // 2.1
@@ -47,6 +49,12 @@ export interface Handlers {
   play(): void;
   openDaily(): void;
   openLevels(): void;
+  /** 5.0: the pages of what keeps the game long. */
+  openLong(): void;
+  /** 5.0: the difficulty of a game was chosen on its page. */
+  pickStep(game: string, step: Step): void;
+  /** 5.0: the same in a dialog of its own. */
+  askStep(game: string): void;
   openTrophies(): void;
   openSettings(): void;
   openMissions(): void; // 2.0: journey
@@ -268,6 +276,7 @@ export class UI {
     bind('#a-pictures', () => this.h.openAlbum());
     bind('#a-card', () => this.h.openCards()); // 3.0
     bind('#a-levels', () => this.h.openLevels());
+    bind('#a-long', () => this.h.openLong());
     bind('#a-trophies', () => this.h.openTrophies());
     bind('#a-settings', () => this.h.openSettings());
     bind('#a-stats', () => this.h.openStats());
@@ -331,8 +340,12 @@ export class UI {
     const el = $(this.root, '#scr-levels');
     this.world = world;
     if (world === null) {
-      el.innerHTML = `${this.header(t('journey.map.title'))}<div class="scroll">${mapHtml(save)}</div>`;
+      // 5.0: the difficulty of the journey and the way to the master boards, always in sight above the map
+      const door = !save.born || save.level >= FROM_ALL ? `<button type="button" class="lg-door">${sign('medal')}<b>${esc(t('long.name'))}</b></button>` : '';
+      el.innerHTML = `${this.header(t('journey.map.title'))}<div class="lg-mapbar"><button type="button" class="lg-step">${stepBadge(stepOf(save, 'journey'))}</button>${door}</div><div class="scroll">${mapHtml(save)}</div>`;
       this.bindBack(el);
+      $(el, '.lg-step').addEventListener('click', () => this.h.askStep('journey'));
+      el.querySelector('.lg-door')?.addEventListener('click', () => this.h.openLong());
       $(el, '.wmap').addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest('[data-w]') as HTMLElement | null;
         if (b) this.renderLevels(save, Number(b.dataset.w));
@@ -366,6 +379,7 @@ export class UI {
     streak: number;
     best: number;
     total: number;
+    step: Step;
     month: { label: string; firstWeekday: number; days: number; doneDays: number[]; today: number; firstIdx: number };
   }): void {
     const el = $(this.root, '#scr-daily');
@@ -384,6 +398,7 @@ export class UI {
     <div class="daily-date">${sign('daily')}<span>${esc(info.dateLabel)}</span>${info.done ? `<i class="done">${ICON.check}</i>` : ''}</div>
     <button id="d-play" class="cta slim">${ICON.play}<span><b>${esc(info.done ? t('daily.replay') : t('daily.play'))}</b></span></button>
   </div>
+  ${chooserHtml(info.step, aboutRules)}
   <div class="stats3">
     <div><b>${info.streak}</b><span>${esc(t('daily.streak'))}</span></div>
     <div><b>${info.best}</b><span>${esc(t('daily.best'))}</span></div>
@@ -395,6 +410,7 @@ export class UI {
 </div></div>`;
     this.bindBack(el);
     $(el, '#d-play').addEventListener('click', () => this.h.playDaily());
+    bindChooser(el, (step) => this.h.pickStep('daily', step), aboutRules);
     $(el, '#d-cal').addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('[data-day]') as HTMLElement | null;
       if (b) this.h.playPastDay(Number(b.dataset.day));
@@ -585,7 +601,7 @@ export class UI {
   /** `most` (5.0): so many are shown. */
   setHearts(n: number, lost = false, most = 3): void {
     const el = $(this.root, '#h-hearts');
-    el.innerHTML = this.endless ? `<i class="on">${sign('heart')}</i><b class="endless">∞</b>` : [0, 1, 2].slice(0, most).map((i) => `<i class="${i < n ? 'on' : 'off'}">${sign('heart')}</i>`).join('');
+    el.innerHTML = this.endless ? `<i class="on">${sign('heart')}</i><b class="endless">∞</b>` : Array.from({ length: most }, (_, i) => i).map((i) => `<i class="${i < n ? 'on' : 'off'}">${sign('heart')}</i>`).join('');
     el.setAttribute('aria-label', String(n));
     if (lost) {
       el.classList.remove('shake');
