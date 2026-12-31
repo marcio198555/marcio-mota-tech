@@ -1,0 +1,45 @@
+ 
+4096 .
+4096 ..
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+165 words; 512 picture tokens for the text model
+DGL syntax and types are valid. Models were not loaded.
+== probe-forest-k mage 768x1536 seed 11 10:50:12
+3.37s/it
+2.69s/it
+vae_encode completed in 6.10 s
+encode_prompt completed in 27.71 s
+185.67s/it
+176.70s/it
+173.33s/it
+171.09s/it
+sample completed in 706.86 s
+3.09s/it
+2.93s/it
+vae_decode completed in 6.09 s
+execution completed in 748.36 s
+real	12m28.414s
+remote: 
+remote: Create a pull request for 'fletch-worlds-out/probe2' on GitHub by visiting:        
+remote:      https://github.com/marcio198555/marcio-mota-tech/pull/new/fletch-worlds-out/probe2        
+remote: 
+174 words; 512 picture tokens for the text model
+DGL syntax and types are valid. Models were not loaded.
+== probe-meadow-k mage 768x1536 seed 11 11:02:43
+2.54s/it
+2.07s/it
+vae_encode completed in 4.65 s
+encode_prompt completed in 32.62 s
+193.86s/it
+176.35s/it
+165.02s/it
+174.40s/it
+sample completed in 709.71 s
+3.23s/it
+3.04s/it
+vae_decode completed in 6.33 s
+execution completed in 754.44 s
+real	12m34.484s
