@@ -316,6 +316,38 @@ export class Sfx {
     this.blast(); // 2.0.1 DYNAMIC: noise-based blast
   }
 
+  // ---- ice, ribbon, weathercock (hooks: plain sounds until the composer's are in) ----
+
+  /** A touch on a block of ice: it only rings. */
+  iceRing(): void {
+    const k = this.key(1320);
+    this.tone(1320 * k, 0.35, 'sine', 0.18);
+    this.tone(1990 * k, 0.25, 'sine', 0.08, 0.01);
+  }
+
+  /** An arrow left beside a block of ice: one crack. */
+  iceCrack(): void {
+    this.noise(0.05, 0.22, 6000, 2200);
+  }
+
+  /** The ice bursts. */
+  iceBurst(): void {
+    this.noise(0.18, 0.3, 8000, 1500);
+    this.tone(2400 * this.key(2400), 0.12, 'triangle', 0.08, 0.02);
+  }
+
+  /** The bow opens: both arrows are leaving. */
+  ribbon(): void {
+    this.noise(0.14, 0.12, 2500, 5000);
+  }
+
+  /** The weathercocks turn a quarter. */
+  vaneTurn(): void {
+    const k = this.key(900);
+    this.tone(900 * k, 0.04, 'triangle', 0.1, 0.06);
+    this.tone(1350 * k, 0.09, 'sine', 0.08, 0.1);
+  }
+
   // ---- 2.0.1 DYNAMIC: Blitz, combos, a stronger blast ----
 
   /** Short burst of filtered noise (the body of a blast). */

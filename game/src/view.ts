@@ -1,6 +1,8 @@
 // Draws the board on a canvas and turns touches into taps on arrows.
 // The canvas is only redrawn while something moves, to spare the battery.
 
+import { drawBrass, drawIce, drawRibbon, drawShards } from './kinds-draw';
+import type { Pt } from './kinds-draw';
 import { MATS, tileOf } from './stuffs'; // 5.0
 import type { Slab, Stuff } from './stuffs';
 import type { Leave, SetLook } from './sets'; // 5.0: collections
@@ -244,6 +246,12 @@ const REVEAL_MS = 320;
 const OPEN_MS = 720;
 const BLAST_MS = 420;
 
+// The later kinds (kinds-draw.ts): a weathercock's quarter turn, a crack, the burst, the bow coming undone.
+const TURN_MS = 420;
+const CRACK_MS = 360;
+const BURST_MS = 620;
+const UNTIE_MS = 520;
+
 interface Jolt {
   id: number;
   /** Key arrow that glows while this padlocked arrow shakes (-1: none). */
@@ -323,6 +331,10 @@ export class BoardView {
   private jolts: Jolt[] = [];
   private reveals: { id: number; t0: number }[] = [];
   private opens: { id: number; fx: number; fy: number; t0: number; clicked?: boolean }[] = [];
+  private turns: { id: number; t0: number; by: number }[] = [];
+  private cracks: { id: number; t0: number }[] = [];
+  private bursts: { cells: number[]; id: number; t0: number }[] = [];
+  private unties: { a: number; b: number; t0: number }[] = [];
   // 2.0.1 DYNAMIC: Blitz slide, blast shake, doubtful-tap glow, opened-padlock glow.
   private slideT0 = 0;
   /** 3.0: the plate of the board before, on its way out. */
@@ -505,6 +517,10 @@ export class BoardView {
     this.jolts = [];
     this.reveals = [];
     this.opens = [];
+    this.turns = [];
+    this.cracks = [];
+    this.bursts = [];
+    this.unties = [];
     this.boom = null;
     this.tints.clear();
     let pair = 0;
@@ -1038,6 +1054,7 @@ export class BoardView {
 
   /** Distance, in cells, from a point to the drawn shape of an arrow. */
   private distTo(a: Arrow, px: number, py: number): number {
+    a = this.real(a);
     const w = (this.level as Level).w;
     let best = Infinity;
     const seg = (x1: number, y1: number, x2: number, y2: number) => {
@@ -1064,6 +1081,7 @@ export class BoardView {
 
   /** 2.0.1 DYNAMIC: distance, in cells, from a point to the head of an arrow (its point and the base of it). */
   private headDist(a: Arrow, px: number, py: number): number {
+    a = this.real(a);
     const w = (this.level as Level).w;
     const hc = a.cells[a.cells.length - 1];
     const x1 = (hc % w) + 0.5;
@@ -1100,7 +1118,7 @@ export class BoardView {
       const a = board.get(id);
       if (!a) continue;
       // 2.0 PLAY: a padlocked arrow is not 'the one that can leave'; a mystery arrow's tap is harmless.
-      const harmless = board.isHidden(id);
+      const harmless = board.isHidden(id) || board.iceLeft(id) > 0;
       // 3.0: while the player only looks at paths, the nearest arrow counts, whatever it can do.
       cands.push({ id, body: this.distTo(a, fx, fy), head: this.headDist(a, fx, fy), free: look || (!harmless && board.canLeave(id)), harmless });
     }
@@ -1120,7 +1138,27 @@ export class BoardView {
 
   // ---- animations ---------------------------------------------------------
 
+  /** A weathercock still on the board points where the board says now, not where it started. */
+  private real(a: Arrow): Arrow {
+    const b = this.board;
+    return a.vane && b && b.get(a.id) === a ? { ...a, dir: b.dirOf(a.id) } : a;
+  }
+
+  /** How far a turning weathercock is still behind its new direction (radians; a little beyond it at the end). */
+  private swing(id: number, now: number): number {
+    let s = 0;
+    for (const t of this.turns) {
+      const u = (now - t.t0) / TURN_MS;
+      if (t.id !== id || u >= 1) continue;
+      const k = 2.2; // the overshoot of brass
+      const e = 1 + (k + 1) * Math.pow(u - 1, 3) + k * Math.pow(u - 1, 2);
+      s -= (1 - e) * (Math.PI / 2) * t.by;
+    }
+    return s;
+  }
+
   private colorOf(a: Arrow): string {
+    a = this.real(a);
     if (this.paint) return this.theme.ink; // 2.1: one colour, so that the painting is the show
     if (this.golden >= 0) return a.id === this.golden ? GOLD : this.theme.quiet ?? this.theme.mono; // 5.0
     return this.mono ? this.theme.mono : this.theme.dirs[a.dir];
@@ -1387,6 +1425,113 @@ export class BoardView {
   endBlast(): void {
     this.boom = null;
     this.invalidate();
+  }
+
+  // ---- ice, ribbon, weathercock ---------------------------------------------
+
+  /** A touch on a block of ice: it rings (a shiver, nothing else). */
+  iceRing(a: Arrow): void {
+    this.wobble(a);
+  }
+
+  crack(ids: number[], thawed: number[]): void {
+    const t0 = performance.now();
+    for (const id of ids) {
+      const a = this.level?.arrows.find((q) => q.id === id);
+      if (!a || calm()) continue;
+      if (thawed.indexOf(id) >= 0) this.bursts.push({ cells: a.cells, id, t0 });
+      else this.cracks.push({ id, t0 });
+    }
+    this.invalidate();
+  }
+
+  turn(ids: number[]): void {
+    if (!calm()) {
+      for (const id of ids) {
+        const t = this.turns.find((q) => q.id === id && performance.now() - q.t0 < 60);
+        if (t) t.by++; // two arrows left in one move (a ribbon): one swing of two quarters
+        else this.turns.push({ id, t0: performance.now(), by: 1 });
+      }
+    }
+    this.invalidate();
+  }
+
+  untie(a: Arrow, b: Arrow): void {
+    if (!calm()) this.unties.push({ a: a.id, b: b.id, t0: performance.now() });
+    this.invalidate();
+  }
+
+  private cellAt(c: number): Pt {
+    const w = (this.level as Level).w;
+    return [this.sx((c % w) + 0.5), this.sy(Math.floor(c / w) + 0.5)];
+  }
+
+  /** The two cells side by side where a ribbon goes round both arrows: the pair nearest their middles. */
+  private knot(a: Arrow, b: Arrow): [Pt, Pt] | null {
+    const w = (this.level as Level).w;
+    let best: [number, number] | null = null;
+    let score = Infinity;
+    for (let i = 0; i < a.cells.length; i++) {
+      for (let j = 0; j < b.cells.length; j++) {
+        const p = a.cells[i];
+        const q = b.cells[j];
+        if (Math.abs((p % w) - (q % w)) + Math.abs(Math.floor(p / w) - Math.floor(q / w)) !== 1) continue;
+        // not at a head, where it would hide which way the arrow goes
+        const s = Math.abs(i - (a.cells.length - 1) / 2) + Math.abs(j - (b.cells.length - 1) / 2) + (i === a.cells.length - 1 ? 3 : 0) + (j === b.cells.length - 1 ? 3 : 0);
+        if (s < score) {
+          score = s;
+          best = [p, q];
+        }
+      }
+    }
+    return best ? [this.cellAt(best[0]), this.cellAt(best[1])] : null;
+  }
+
+  private later(now: number): void {
+    const board = this.board as Board;
+    const lvl = this.level as Level;
+    const ctx = this.ctx;
+    const cs = this.cell * this.zoom;
+    for (const a of board.arrows) {
+      if (!a || !this.inside(a.id)) continue;
+      const alpha = this.alphas[a.id] ?? 1;
+      if (alpha <= 0) continue;
+      ctx.globalAlpha = alpha;
+      const ice = board.iceLeft(a.id);
+      if (ice > 0) {
+        const dx = this.joltDx(a.id, now);
+        let pop = 0;
+        for (const c of this.cracks) if (c.id === a.id && now - c.t0 < CRACK_MS) pop = Math.sin(((now - c.t0) / CRACK_MS) * Math.PI);
+        const pts = a.cells.map((c): Pt => {
+          const p = this.cellAt(c);
+          return [p[0] + dx, p[1]];
+        });
+        drawIce(ctx, pts, cs, ice, (a.ice as number) - ice, a.id + lvl.seed % 97, pop);
+      }
+      if (a.vane) {
+        const [x, y] = this.cellAt(a.cells[0]);
+        const sw = this.swing(a.id, now);
+        const t = this.turns.find((q) => q.id === a.id);
+        drawBrass(ctx, x + this.joltDx(a.id, now), y, cs, (board.dirOf(a.id) - 1) * (Math.PI / 2) + sw, t ? Math.min(1, (now - t.t0) / TURN_MS) : 0);
+      }
+      if (a.ribbon !== undefined && a.id < a.ribbon) {
+        const b = board.get(a.ribbon);
+        const k = b && this.knot(a, b);
+        if (k) drawRibbon(ctx, k[0], k[1], cs);
+      }
+    }
+    ctx.globalAlpha = 1;
+    this.turns = this.turns.filter((t) => now - t.t0 < TURN_MS);
+    this.cracks = this.cracks.filter((c) => now - c.t0 < CRACK_MS);
+    this.bursts = this.bursts.filter((b) => now - b.t0 < BURST_MS);
+    for (const b of this.bursts) drawShards(ctx, b.cells.map((c) => this.cellAt(c)), cs, (now - b.t0) / BURST_MS, b.id);
+    this.unties = this.unties.filter((u) => now - u.t0 < UNTIE_MS);
+    for (const u of this.unties) {
+      const a = lvl.arrows.find((q) => q.id === u.a);
+      const b = lvl.arrows.find((q) => q.id === u.b);
+      const k = a && b && this.knot(a, b);
+      if (k) drawRibbon(ctx, k[0], k[1], cs, (now - u.t0) / UNTIE_MS);
+    }
   }
 
   /** Offset of an arrow that is shaking (a refused tap or a wobble). */
@@ -1765,15 +1910,22 @@ export class BoardView {
     const w = (this.level as Level).w;
     const n = a.cells.length;
     const cs = this.cell * this.zoom;
-    const dx = DX[a.dir];
-    const dy = DY[a.dir];
+    let dx = DX[a.dir];
+    let dy = DY[a.dir];
+    if (a.vane) {
+      const r = this.real(a);
+      const ang = (r.dir - 1) * (Math.PI / 2) + this.swing(a.id, performance.now());
+      dx = Math.cos(ang);
+      dy = Math.sin(ang);
+    }
     const hx = (a.cells[n - 1] % w) + 0.5;
     const hy = Math.floor(a.cells[n - 1] / w) + 0.5;
-    const nodeX = (i: number) => (i < n ? (a.cells[i] % w) + 0.5 : hx + (i - (n - 1)) * dx);
-    const nodeY = (i: number) => (i < n ? Math.floor(a.cells[i] / w) + 0.5 : hy + (i - (n - 1)) * dy);
+    const back = a.vane ? 0.24 : 0; // a weathercock: its tail this far behind the middle of its cell
+    const nodeX = (i: number) => (i < n && !a.vane ? (a.cells[i] % w) + 0.5 : hx + (i - (n - 1) - back) * dx);
+    const nodeY = (i: number) => (i < n && !a.vane ? Math.floor(a.cells[i] / w) + 0.5 : hy + (i - (n - 1) - back) * dy);
 
     const s0 = offset;
-    const s1 = offset + n - 1 + this.longer; // 3.0
+    const s1 = offset + n - 1 + this.longer + back * 0.6; // 3.0
     const i0 = Math.floor(s0);
     const f0 = s0 - i0;
     const i1 = Math.floor(s1);
@@ -1949,6 +2101,7 @@ export class BoardView {
     if (this.boom && this.boom.id === id) return false;
     for (const g of this.glows) if (g.id === id && now - g.t0 < GLOW_MS) return false;
     for (const j of this.jolts) if (j.id === id || j.key === id) return false;
+    if (a.vane && this.turns.some((t) => t.id === id)) return false;
     for (const r of this.reveals) if (r.id === id) return false;
     return this.joltDx(id, now) === 0;
   }
@@ -1967,7 +2120,7 @@ export class BoardView {
       if (!a || bumping.has(a.id) || !this.inside(a.id) || !this.atRest(a, struck, looked, now)) continue;
       rest.push(a);
       this.resting.add(a.id);
-      sign += (board.isHidden(a.id) ? 'h' : '.') + a.id;
+      sign += (board.isHidden(a.id) ? 'h' : a.vane ? String(board.dirOf(a.id)) : '.') + a.id;
     }
     sign += `|${this.lastPlace}|${this.mono}|${this.look}|${solid}`;
     const cs = this.cell * this.zoom;
@@ -2442,6 +2595,7 @@ export class BoardView {
       if (clay) clay.lift = 0;
     }
     if (lvl.special) for (const a of board.arrows) if (a && !bumping.has(a.id) && this.inside(a.id)) this.marks(a, now); // 2.0 PLAY
+    if (lvl.special) this.later(now);
     if (looked && probe) this.path(looked, probe.free, probe.steps, now);
     if (this.pointer && !introOn) this.point(now); // 2.1
 
@@ -2633,6 +2787,7 @@ export class BoardView {
       this.dips.length > 0 || // 3.0
       this.reveals.length > 0 ||
       this.opens.length > 0 ||
+      this.turns.length + this.cracks.length + this.bursts.length + this.unties.length > 0 ||
       hotBomb ||
       (this.boom !== null && now - this.boom.t0 < BLAST_MS) ||
       shAge < SHAKE_MS || // 2.0.1 DYNAMIC:
@@ -2723,6 +2878,7 @@ export class BoardView {
 
   /** Dashes running from the head of an arrow to the edge, or to what blocks it. */
   private path(a: Arrow, free: boolean, steps: number, now: number): void {
+    a = this.real(a);
     const ctx = this.ctx;
     const w = (this.level as Level).w;
     const cs = this.cell * this.zoom;

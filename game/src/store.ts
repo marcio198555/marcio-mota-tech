@@ -145,6 +145,9 @@ export interface Save {
     lock: boolean;
     bomb: boolean;
     fog: boolean;
+    ice?: boolean;
+    ribbon?: boolean;
+    vane?: boolean;
     /** 2.0.1 DYNAMIC: the "two arrows here, tap again" tip was shown. */
     tap?: boolean;
     /** 2.1: the card that explains the hidden pictures was shown. */
@@ -224,7 +227,7 @@ function defaults(): Save {
     age: null,
     settings: { sound: true, haptics: true, theme: 'dark', clock: true, colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, melodies: true, special: true, effects: true, praise: true },
     daily: { done: {}, streak: 0, best: 0, last: -1, shield: -1, kept: [], fixed: [], lost: [], score: {} }, // 2.0.1 PROGRESS: new daily fields
-    seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
+    seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false, ice: false, ribbon: false, vane: false },
     ads: { lastAt: 0, since: 0 },
     stats: { arrows: 0, levels: 0, perfect: 0, bestCombo: 0, playMs: 0, unlocks: 0, defuses: 0, reveals: 0, hints: 0, dailies: 0 },
     missions: { day: -1, list: [], bonus: false },

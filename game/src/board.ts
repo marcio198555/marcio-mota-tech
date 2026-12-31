@@ -4,7 +4,7 @@
 // head, in a straight line up to the edge of the board, is empty.
 
 import { DX, DY } from './types';
-import type { Arrow, Level, LevelStats } from './types';
+import type { Arrow, Dir, Level, LevelStats } from './types';
 
 export interface Probe {
   /** True when the way out is clear. */
@@ -29,6 +29,11 @@ export interface RemoveResult {
   fizzled: number[];
   /** Number of bombs on the board that lost one point in this move. */
   ticked: number;
+  /** Iced arrows that just got a crack (the ones that burst are in `thawed` too). */
+  cracked: number[];
+  thawed: number[];
+  /** Weathercocks still on the board: each turned a quarter. */
+  turned: number[];
 }
 
 export class Board {
@@ -45,6 +50,11 @@ export class Board {
   readonly bombStart: Int16Array;
   /** 1 while a mystery arrow has not shown its direction yet. */
   readonly hidden: Uint8Array;
+  /** Arrows at the start: how many have left tells where every weathercock points. */
+  private readonly all: number;
+  /** For every iced arrow, the arrows right beside it. */
+  private readonly beside = new Map<number, number[]>();
+  private readonly vanes: number[] = [];
 
   constructor(level: Level) {
     this.w = level.w;
@@ -56,6 +66,11 @@ export class Board {
       for (const c of a.cells) this.owner[c] = a.id;
     }
     this.remaining = level.arrows.length;
+    this.all = level.arrows.length;
+    for (const a of level.arrows) {
+      if (a.vane) this.vanes.push(a.id);
+      if (a.ice) this.beside.set(a.id, neighbours(this.owner, this.w, this.h, a));
+    }
     let top = 0;
     for (const a of level.arrows) top = Math.max(top, a.id + 1);
     this.bombLeft = new Int16Array(top).fill(-1);
@@ -74,9 +89,33 @@ export class Board {
     return !!a && a.lock !== undefined && !!this.arrows[a.lock];
   }
 
-  /** Free in the old sense and not held by a padlock. */
+  /** Where the head points now: a weathercock turns with every arrow that leaves. */
+  dirOf(id: number): Dir {
+    const a = this.arrows[id];
+    if (!a) return 0;
+    return a.vane ? (((a.dir + this.all - this.remaining) & 3) as Dir) : a.dir;
+  }
+
+  /** Cracks still needed before this arrow is out of its ice (0: not iced). Follows from who has left. */
+  iceLeft(id: number): number {
+    const a = this.arrows[id];
+    if (!a || !a.ice) return 0;
+    let n = a.ice;
+    for (const k of this.beside.get(id) ?? []) if (!this.arrows[k]) n--;
+    return Math.max(0, n);
+  }
+
+  /** The arrow still tied to this one by a ribbon, or -1. */
+  partner(id: number): number {
+    const a = this.arrows[id];
+    return a && a.ribbon !== undefined && this.arrows[a.ribbon] ? a.ribbon : -1;
+  }
+
+  /** May go now: way clear, no padlock, no ice, and the arrow on the same ribbon may go too. */
   canLeave(id: number): boolean {
-    return !this.locked(id) && this.isFree(id);
+    if (this.locked(id) || this.iceLeft(id) > 0 || !this.isFree(id)) return false;
+    const t = this.partner(id);
+    return t < 0 || this.isFree(t);
   }
 
   isHidden(id: number): boolean {
@@ -115,6 +154,8 @@ export class Board {
       if (!a) continue;
       const next = this.blockersOf(x);
       if (a.lock !== undefined && this.arrows[a.lock]) next.push(a.lock);
+      const t = this.partner(x);
+      if (t >= 0) next.push(t);
       for (const k of next) {
         if (k !== id && !seen.has(k)) {
           seen.add(k);
@@ -136,8 +177,9 @@ export class Board {
     const head = a.cells[a.cells.length - 1];
     let x = head % this.w;
     let y = (head - x) / this.w;
-    const dx = DX[a.dir];
-    const dy = DY[a.dir];
+    const dir = this.dirOf(id);
+    const dx = DX[dir];
+    const dy = DY[dir];
     let steps = 0;
     for (;;) {
       x += dx;
@@ -154,12 +196,21 @@ export class Board {
   }
 
   remove(id: number): RemoveResult {
-    const res: RemoveResult = { unlocked: [], defused: false, revealed: [], exploded: -1, fizzled: [], ticked: 0 };
+    const res: RemoveResult = { unlocked: [], defused: false, revealed: [], exploded: -1, fizzled: [], ticked: 0, cracked: [], thawed: [], turned: [] };
     const a = this.arrows[id];
     if (!a) return res;
     for (const c of a.cells) this.owner[c] = -1;
     this.arrows[id] = null;
     this.remaining--;
+    for (const [ice, near] of this.beside) {
+      const b = this.arrows[ice];
+      if (!b || near.indexOf(id) < 0) continue;
+      let gone = 0;
+      for (const k of near) if (!this.arrows[k]) gone++;
+      if (gone <= (b.ice as number)) res.cracked.push(ice);
+      if (gone === b.ice) res.thawed.push(ice);
+    }
+    for (const v of this.vanes) if (this.arrows[v]) res.turned.push(v);
     // 2.0 PLAY: padlocks, bombs and mystery arrows react to the exit.
     if (a.key !== undefined) {
       const l = this.arrows[a.key];
@@ -205,8 +256,9 @@ export class Board {
     const head = a.cells[a.cells.length - 1];
     let x = head % this.w;
     let y = (head - x) / this.w;
-    const dx = DX[a.dir];
-    const dy = DY[a.dir];
+    const dir = this.dirOf(id);
+    const dx = DX[dir];
+    const dy = DY[dir];
     const out: number[] = [];
     for (;;) {
       x += dx;
@@ -243,10 +295,15 @@ export class Board {
       const urgent = free.filter((id) => id === target || targetSet.indexOf(id) >= 0);
       if (urgent.length) free = urgent;
     }
+    // A weathercock that may go now is taken at once: in a moment it looks somewhere else.
+    const cock = free.find((id) => (this.arrows[id] as Arrow).vane);
+    if (cock !== undefined) return cock;
     const blocks = new Map<number, number>();
     for (const a of this.arrows) {
       if (!a) continue;
       for (const b of this.blockersOf(a.id)) blocks.set(b, (blocks.get(b) ?? 0) + 1);
+      // Who cracks ice helps too.
+      if (this.iceLeft(a.id) > 0) for (const b of this.beside.get(a.id) ?? []) blocks.set(b, (blocks.get(b) ?? 0) + 1);
     }
     let best = free[0];
     let bestScore = -1;
@@ -259,6 +316,52 @@ export class Board {
     }
     return best;
   }
+}
+
+/** The arrows with a cell right beside one of this arrow's cells. */
+export function neighbours(owner: Int16Array, w: number, h: number, a: Arrow): number[] {
+  const out: number[] = [];
+  for (const c of a.cells) {
+    const x = c % w;
+    const y = (c - x) / w;
+    for (let d = 0; d < 4; d++) {
+      const nx = x + DX[d];
+      const ny = y + DY[d];
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const o = owner[ny * w + nx];
+      if (o >= 0 && o !== a.id && out.indexOf(o) < 0) out.push(o);
+    }
+  }
+  return out;
+}
+
+/**
+ * No dead end with weathercocks, whatever the order of play: what can never leave while every weathercock stays (that is,
+ * what waits for one) stands in none of their four directions, and two of them never share a row or a column. Then, when
+ * nothing else can go, every weathercock is free, wherever it points.
+ */
+export function vanesSafe(level: Level): boolean {
+  const vanes = level.arrows.filter((a) => a.vane);
+  if (!vanes.length) return true;
+  const b = new Board(level);
+  let progress = true;
+  while (progress) {
+    progress = false;
+    for (const a of level.arrows) {
+      if (!a.vane && b.get(a.id) && b.canLeave(a.id)) {
+        b.remove(a.id);
+        progress = true;
+      }
+    }
+  }
+  const stuck = level.arrows.filter((a) => !a.vane && b.get(a.id));
+  for (const v of vanes) {
+    const x = v.cells[0] % level.w;
+    const y = Math.floor(v.cells[0] / level.w);
+    if (vanes.some((o) => o !== v && (o.cells[0] % level.w === x || Math.floor(o.cells[0] / level.w) === y))) return false;
+    for (const a of stuck) if (a.cells.some((c) => c % level.w === x || Math.floor(c / level.w) === y)) return false;
+  }
+  return true;
 }
 
 /** Plays the level by brute force: true if every arrow can leave. */
@@ -324,7 +427,7 @@ export function validateLevel(level: Level): string[] {
   const problems: string[] = [];
   const seen = new Int16Array(level.w * level.h).fill(-1);
   for (const a of level.arrows) {
-    if (a.cells.length < 2) problems.push(`arrow ${a.id}: shorter than 2 cells`);
+    if (a.vane ? a.cells.length !== 1 : a.cells.length < 2) problems.push(`arrow ${a.id}: ${a.vane ? 'a weathercock is one cell' : 'shorter than 2 cells'}`);
     for (let i = 0; i < a.cells.length; i++) {
       const c = a.cells[i];
       if (c < 0 || c >= level.w * level.h) problems.push(`arrow ${a.id}: cell off the board`);
@@ -356,6 +459,20 @@ export function validateLevel(level: Level): string[] {
     }
     if (a.bomb !== undefined && a.fog) problems.push(`arrow ${a.id}: bomb and mystery at once`);
   }
+  // The later kinds: one trouble per arrow; a ribbon ties two arrows that are not in each other's way.
+  const geo = new Board(level);
+  for (const a of level.arrows) {
+    const later = [a.ice !== undefined, a.ribbon !== undefined, !!a.vane].filter(Boolean).length;
+    if (later > 1 || (later && (a.lock !== undefined || a.key !== undefined || a.fog || a.bomb !== undefined))) problems.push(`arrow ${a.id}: two troubles at once`);
+    if (a.ice !== undefined && (a.ice < 1 || a.ice > 2 || neighbours(geo.owner, level.w, level.h, a).length < a.ice)) problems.push(`arrow ${a.id}: ice that nobody can break`);
+    if (a.ribbon !== undefined) {
+      const t = byId.get(a.ribbon);
+      if (!t || t.ribbon !== a.id || t === a) problems.push(`arrow ${a.id}: ribbon without its other end`);
+      else if (!a.vane && geo.blockersOf(a.id).indexOf(t.id) >= 0) problems.push(`arrow ${a.id}: tied to an arrow in its own way`);
+    }
+  }
+  if (level.arrows.some((a) => a.vane) && level.arrows.some((a) => a.bomb !== undefined)) problems.push('weathercock and bomb on one board');
+  if (!problems.length && !vanesSafe(level)) problems.push('a weathercock can get stuck');
   if (!problems.length && !isSolvable(level)) problems.push('level cannot be solved');
   return problems;
 }
