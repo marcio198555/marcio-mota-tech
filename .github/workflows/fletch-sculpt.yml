@@ -109,6 +109,6 @@ jobs:
         if: always()
         run: |
           set -- ${{ matrix.item }}; NAME=$2
-          mkdir /tmp/k && cd /tmp/k && git init -q && cp $GITHUB_WORKSPACE/out/* . && git add -A
+          mkdir /tmp/k && cd /tmp/k && git init -q && rm -f $GITHUB_WORKSPACE/out/*.ply $GITHUB_WORKSPACE/out/*_base.png && cp $GITHUB_WORKSPACE/out/* . && git add -A
           git -c user.name=fletch -c user.email=fletch@users.noreply.github.com commit -qm "Sculpted: $NAME"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/fletch-sculpt-$NAME
