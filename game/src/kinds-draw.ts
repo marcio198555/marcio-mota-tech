@@ -24,7 +24,7 @@ export function drawIce(g: CanvasRenderingContext2D, pts: readonly Pt[], cs: num
   g.save();
   g.lineCap = 'square';
   g.lineJoin = 'round';
-  const wide = cs * (0.9 + 0.08 * pop);
+  const wide = cs * (0.94 + 0.08 * pop);
   const coat = (width: number, style: string, ox = 0, oy = 0) => {
     g.translate(ox, oy);
     g.lineWidth = width;
@@ -34,9 +34,10 @@ export function drawIce(g: CanvasRenderingContext2D, pts: readonly Pt[], cs: num
     g.translate(-ox, -oy);
   };
   // its shadow, the deep blue rim, the clear body, and light from the upper left
-  coat(wide, 'rgba(8,24,56,0.20)', cs * 0.04, cs * 0.09);
-  coat(wide, 'rgba(120,196,255,0.55)');
-  coat(wide - cs * 0.09, 'rgba(206,238,255,0.30)');
+  coat(wide, 'rgba(4,18,48,0.34)', cs * 0.05, cs * 0.14);
+  coat(wide, 'rgba(46,128,214,0.55)', 0, cs * 0.075); // its thickness: the side one sees below the face
+  coat(wide, 'rgba(198,236,255,0.62)');
+  coat(wide - cs * 0.11, 'rgba(120,196,255,0.20)');
   coat(wide * 0.56, 'rgba(236,250,255,0.14)', -cs * 0.05, -cs * 0.07);
   if (left > 1) coat(wide - cs * 0.2, 'rgba(96,170,240,0.16)');
   g.lineCap = 'round';
@@ -49,7 +50,19 @@ export function drawIce(g: CanvasRenderingContext2D, pts: readonly Pt[], cs: num
     g.quadraticCurveTo(x - cs * 0.34, y - cs * 0.34, x - cs * 0.14, y - cs * 0.35);
     g.stroke();
   }
-  g.fillStyle = 'rgba(255,255,255,0.75)';
+  // facets: two slanting lights on every other cell, as light stands inside clear ice
+  for (let i = 0; i < pts.length; i += 2) {
+    const [x, y] = pts[i];
+    for (const [dx, long, wd] of [[-0.14, 0.24, 0.085], [0.07, 0.13, 0.04]] as const) {
+      g.strokeStyle = 'rgba(255,255,255,0.62)';
+      g.lineWidth = Math.max(0.8, cs * wd);
+      g.beginPath();
+      g.moveTo(x + cs * (dx - long / 2), y + cs * long * 0.6);
+      g.lineTo(x + cs * (dx + long / 2), y - cs * long * 0.6);
+      g.stroke();
+    }
+  }
+  g.fillStyle = 'rgba(255,255,255,0.9)';
   for (let i = 0; i < pts.length; i++) {
     g.beginPath();
     g.arc(pts[i][0] + (rnd(seed + i) - 0.5) * cs * 0.6, pts[i][1] + (rnd(seed + i + 9) - 0.5) * cs * 0.6, cs * 0.028, 0, Math.PI * 2);
@@ -82,7 +95,7 @@ export function drawIce(g: CanvasRenderingContext2D, pts: readonly Pt[], cs: num
   }
   // the count: one diamond of ice for every crack still needed
   const mid = pts[(pts.length - 1) >> 1];
-  const r = Math.max(3.2, cs * 0.12);
+  const r = Math.max(4, cs * 0.15);
   for (let i = 0; i < left; i++) {
     const x = mid[0] + (i - (left - 1) / 2) * r * 2.3;
     const y = mid[1] + cs * 0.3;
@@ -158,15 +171,16 @@ export function drawRibbon(g: CanvasRenderingContext2D, a: Pt, b: Pt, cs: number
       g.beginPath();
       g.moveTo(0, 0);
       g.lineTo(s * len, 0);
-      g.moveTo(s * len, -cs * 0.19);
-      g.lineTo(s * len, cs * 0.19);
+      g.stroke();
+      g.beginPath();
+      g.ellipse(s * len, 0, cs * 0.1, cs * 0.21, 0, 0, Math.PI * 2);
       g.stroke();
     }
     g.restore();
   }
   // the bow, upright on the screen whichever way the band lies
   g.rotate(-ang);
-  const loop = cs * 0.25 * (1 - open);
+  const loop = Math.max(5, cs * 0.36) * (1 - open);
   g.translate(0, open * cs * 0.3);
   const shape = (s: number) => {
     g.beginPath();
@@ -227,7 +241,7 @@ export function drawBrass(g: CanvasRenderingContext2D, x: number, y: number, cs:
   gold.addColorStop(0.7, '#B9842A');
   gold.addColorStop(1, '#F7D57C');
   // the arc: from just past the head to just short of the next quarter, with its own little point
-  const R = cs * 0.47;
+  const R = cs * 0.54;
   const from = ang + 0.38;
   const to = ang + Math.PI / 2 - 0.12;
   const arc = () => {
@@ -238,7 +252,7 @@ export function drawBrass(g: CanvasRenderingContext2D, x: number, y: number, cs:
     const tx = x + Math.cos(to) * R;
     const ty = y + Math.sin(to) * R;
     const dir = to + Math.PI / 2;
-    const k = cs * 0.15;
+    const k = cs * 0.2;
     g.beginPath();
     g.moveTo(tx + Math.cos(dir) * k, ty + Math.sin(dir) * k);
     g.lineTo(tx + Math.cos(dir + 2.3) * k, ty + Math.sin(dir + 2.3) * k);
@@ -246,14 +260,14 @@ export function drawBrass(g: CanvasRenderingContext2D, x: number, y: number, cs:
     g.closePath();
   };
   g.strokeStyle = 'rgba(40,22,0,0.55)';
-  g.lineWidth = Math.max(2.4, cs * 0.12);
+  g.lineWidth = Math.max(3.2, cs * 0.17);
   arc();
   g.stroke();
   tip();
   g.lineWidth = Math.max(1.5, cs * 0.06);
   g.stroke();
   g.strokeStyle = g.fillStyle = gold;
-  g.lineWidth = Math.max(1.4, cs * 0.07);
+  g.lineWidth = Math.max(2, cs * 0.105);
   arc();
   g.stroke();
   tip();
