@@ -1,0 +1,52 @@
+ 
+4096 .
+4096 ..
+2176 aurora-c-day.dgl
+2741 aurora-c.dgl
+99060839 depth.onnx
+2548 forest-a.dgl
+2287 forest-d-day.dgl
+656426 forest-d-m1-ref.png
+12 forest-d-m1.box
+1779 forest-d-m1.dgl
+271 forest-d-m1.txt
+580298 forest-d-m2-ref.png
+10 forest-d-m2.box
+1635 forest-d-m2.dgl
+127 forest-d-m2.txt
+735209 forest-d-m3-ref.png
+12 forest-d-m3.box
+1667 forest-d-m3.dgl
+159 forest-d-m3.txt
+1817601 forest-d.png
+2194 lagoon-c-day.dgl
+2943 lagoon-c.dgl
+2268 lagoon-g-day.dgl
+312957 lagoon-g-m1-ref.png
+12 lagoon-g-m1.box
+1697 lagoon-g-m1.dgl
+189 lagoon-g-m1.txt
+1273460 lagoon-g.png
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+2068 picture-c-day.dgl
+2796 picture-c.dgl
+614403 ref-eye.png
+1273460 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+473 sky-mask.png
+2116 space-c-day.dgl
+2967 space-c.dgl
+2208 storm-c-day.dgl
+2941 storm-c.dgl
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+2132 volcano-c-day.dgl
+3019 volcano-c.dgl
+[I] vae_encode completed in 284.82 s --- executor.cpp:22
+[I] sample completed in 1021.93 s --- executor.cpp:22
+[I] vae_decode completed in 653.66 s --- executor.cpp:22
+[I] DGL execution completed in 1961.67 s --- executor.cpp:22
+real	32m41.785s
+(1536, 3072)
