@@ -388,6 +388,9 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         // 3.0: a musical card (game/src/cards.ts): the page reads "card=<code>" like the address of the browser.
         String card = uri.getQueryParameter("card");
         if (card != null && card.matches("[A-Za-z0-9_-]{8,180}")) return "card=" + card;
+        // 5.0: a board of the workshop (game/src/workshop.ts) stands behind the #, never sent to a server.
+        String frag = uri.getFragment();
+        if (frag != null && frag.matches("w=[A-Za-z0-9_-]{8,900}")) return frag;
         String code = uri.getQueryParameter("c");
         if (code == null) return null;
         Matcher m = LINK_CODE.matcher(code);

@@ -114,6 +114,8 @@ export interface Save {
   /** Levels finished for the first time. */
   wins: number;
   settings: Settings;
+  /** 5.0: the workshop. */
+  shop?: { draft: string; mask: string; boards: string[] };
   daily: {
     /** Day index -> stars. */
     done: Record<string, number>;

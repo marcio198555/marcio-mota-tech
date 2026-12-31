@@ -1,3 +1,4 @@
+import { MIN_ARROWS, decode, shopInUrl, stuck } from './workshop';
 // Game controller: connects the board rules, the canvas, the screens, the
 // sounds and the ad bridge.
 
@@ -44,7 +45,7 @@ import type { BoardRun, Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
 import { STUFFS } from './stuffs'; // 5.0
-import { news as newSet, setTheme, worn as wornSet } from './sets';
+import { news as newSet, setTheme, worn as wornSet, SETS } from './sets';
 import { closeShow, openShow } from './show';
 import { stepOf } from './difficulty';
 import { clearing } from './fans';
@@ -111,7 +112,7 @@ const CARD_MS = 12000;
 const STYLE_PICS: HTMLImageElement[] = [];
 const HINTS_PER_VIDEO = 2;
 /** 5.0: the pages of the challenges, by number (for the note that brings the player back after an ad). */
-const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower', 'sets'];
+const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower', 'sets', 'shop', 'wind', 'thread'];
 /** Portals: the button of a video says that it is an ad; from this many wins on, the site may show one between two boards. */
 const AD = BRIDGE ? 'AD · ' : '';
 const KIT_AFTER_WINS = 3;
@@ -684,9 +685,14 @@ class Game {
     const card = this.native.bridge ? null : cardInUrl(location.search); // 3.0: a musical card
     const race = this.native.bridge ? null : raceInUrl(location.search); // 5.0: a friend's race
     const isle = this.native.bridge ? null : isleInUrl(location.search); // 5.0: a friend's island
+    const shop = this.native.bridge ? null : shopInUrl(location.hash); // 5.0: a board somebody made
     if (card !== null) this.cards.open(card);
     else if (race !== null) this.meet(race);
     else if (isle !== null) this.sail(isle);
+    else if (shop !== null) {
+      this.visit(shop);
+      cleanAddress();
+    }
     else if (after && code === null) this.goAfter(after);
     else if (code === null || !this.openLink(code)) {
       // 4.0.1: a brand-new player plays first (the heart, with the hand that shows the way) and chooses his style and
@@ -1064,6 +1070,8 @@ class Game {
     if (race !== null) return this.meet(race);
     const isle = isleInUrl('?' + code); // 5.0: "isle=..."
     if (isle !== null) return this.sail(isle);
+    const shop = shopInUrl('?' + code); // 5.0: "w=..."
+    if (shop !== null) return this.visit(shop);
     const f = parseCode(code);
     const known = f && !(f.kind === 'picture' && f.n > MAX_PICTURE_ID);
     if (!f || !known || (f.kind === 'daily' && f.n > this.today() + 1)) {
@@ -1084,6 +1092,20 @@ class Game {
     this.trace('link: no race');
     this.ui.toast(t('links.bad'), TOAST_START_MS);
     return false;
+  }
+
+  /** 5.0: a board somebody made: played at once, if it is whole and can be cleared. */
+  private visit(code: string): boolean {
+    this.showHome();
+    const made = decode(code);
+    if (!made || made.arrows.length < MIN_ARROWS || stuck(made).length) {
+      this.trace('link: no board of the workshop');
+      this.ui.toast(t('links.bad'), TOAST_START_MS);
+      return false;
+    }
+    this.ui.closeModal(false);
+    this.fans.playShop(made);
+    return true;
   }
 
   /** 5.0: the island of a friend. A damaged link says so. */
@@ -1942,7 +1964,7 @@ class Game {
     this.screenFx();
     this.focus(true);
     this.ui.setHud(run.title, null);
-    this.ui.endless = this.store.data.settings.zen && (run.kind === 'free' || run.kind === 'gold');
+    this.ui.endless = this.store.data.settings.zen && run.kind !== 'tower' && run.kind !== 'clean';
     this.view.guide = this.store.data.settings.guide !== false && stepOf(this.store.data, run.kind) < 3;
     this.ui.setProgress(0);
     this.ui.setFresh(!kept);
@@ -1958,7 +1980,8 @@ class Game {
     this.ui.arrived();
     this.film?.stop();
     this.view.brisk = true;
-    this.view.setTheme(this.inks.theme, this.inks.mono || run.mono);
+    const look = run.look ? (SETS.find((x) => x.id === run.look) ?? null) : null;
+    this.view.setTheme(look ? this.wear(this.pure() ? 'pure' : themeOf(run.land).id, look) : this.inks.theme, this.inks.mono || run.mono);
     this.view.load(level, board, { keep: same, slide: run.slide && !kept, flow: run.slide });
     this.makeRoom();
     if (kept) this.resumeBoard(p, kept);
@@ -2247,6 +2270,7 @@ class Game {
     }
     const pr = p.board.probe(id);
     if (pr.free && !p.board.locked(id)) {
+      if (p.fan && !this.fans.allow(p, id)) return; // 5.0: wind and thread
       const res = p.board.remove(id);
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
@@ -2310,7 +2334,7 @@ class Game {
       return;
     }
     p.mistakes++;
-    if ((!this.store.data.settings.zen || (p.fan && p.fan.kind !== 'free' && p.fan.kind !== 'gold')) && !p.rush) p.hearts--; // 2.0.1 DYNAMIC: (5.0: a tower without hearts would be none)
+    if ((!this.store.data.settings.zen || (p.fan && (p.fan.kind === 'tower' || p.fan.kind === 'clean'))) && !p.rush) p.hearts--; // 2.0.1 DYNAMIC: (5.0: a tower without hearts would be none)
     p.combo = 0;
     this.ui.setFresh(false); // 3.0
     this.keep(p); // 2.1
