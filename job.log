@@ -1,0 +1,63 @@
+ 
+4096 .
+4096 ..
+418037 aurora-d-m1-ref.png
+11 aurora-d-m1.box
+1673 aurora-d-m1.dgl
+165 aurora-d-m1.txt
+1374569 aurora-d.png
+2136 autumn-d-day.dgl
+288022 candy-d-eyes-ref.png
+1728 candy-d-eyes.dgl
+99060839 depth.onnx
+640190 desert-f-m2-ref.png
+11 desert-f-m2.box
+1819 desert-f-m2.dgl
+311 desert-f-m2.txt
+525313 desert-f-m3-ref.png
+11 desert-f-m3.box
+1642 desert-f-m3.dgl
+134 desert-f-m3.txt
+1267002 desert-f.png
+2098 desert-h-day.dgl
+3017 desert-h.dgl
+3019 desert-k23.dgl
+370189 forest-f-day-eyes-ref.png
+1732 forest-f-day-eyes.dgl
+2169 jungle-d-day.dgl
+3131 lagoon-e23.dgl
+2268 lagoon-f-day.dgl
+425260 lagoon-f-m1-ref.png
+11 lagoon-f-m1.box
+1801 lagoon-f-m1.dgl
+293 lagoon-f-m1.txt
+1266647 lagoon-f.png
+220071 lagoon-g-day-eyes-ref.png
+1733 lagoon-g-day-eyes.dgl
+229121 lagoon-g-eyes-ref.png
+1729 lagoon-g-eyes.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+320731 meadow-d-day-eyes-ref.png
+1762 meadow-d-day-eyes.dgl
+2149 rainbow-c-day2.dgl
+497735 ref-eye.png
+1025572 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+354 sky-mask.png
+2208 storm-d-day.dgl
+3310056 up-in.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+598986 winter-e-m1-ref.png
+12 winter-e-m1.box
+1762 winter-e-m1.dgl
+254 winter-e-m1.txt
+1376399 winter-e.png
+[I] vae_encode completed in 148.07 s --- executor.cpp:22
+[I] sample completed in 678.66 s --- executor.cpp:22
+[I] vae_decode completed in 344.91 s --- executor.cpp:22
+[I] DGL execution completed in 1172.75 s --- executor.cpp:22
+real	19m32.769s
+(1536, 3072)
