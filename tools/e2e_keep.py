@@ -54,9 +54,10 @@ for style in ('family', 'pure'):
         # a blocked arrow: the bubble must not touch the round buttons
         g.js("() => { const p = %s.play; const b = p.board.pieces.map((q) => q.id).find((i) => !p.board.gone[i] && p.board.blocker(i) >= 0); if (b !== undefined) p.tap(b); }" % P3)
         g.wait(500)
-        b = boxes(g, ['.box-back', '.box-bulb', '.box-ask', '.box-tip', '.box-level', '.box-count'])
+        # (5.0: .box-level is one bar under both round buttons: what must stay clear of them is what stands in it)
+        b = boxes(g, ['.box-back', '.box-bulb', '.box-ask', '.box-tip', '.box-title', '.box-now', '.box-count'])
         g.shot(OUT + f'top-{tag}.png')
-        for a in ('.box-ask', '.box-tip', '.box-level'):
+        for a in ('.box-ask', '.box-tip', '.box-title', '.box-now'):
             for r in ('.box-back', '.box-bulb'):
                 check(f'{tag}: {a} clear of {r}', not cross(b[a], b[r]), (b[a], b[r]))
         check(f'{tag}: back inside the screen', b['.box-back'][0] >= 0 and b['.box-back'][1] >= 0)
@@ -133,7 +134,7 @@ check('restart: a board hardly begun restarts at once', not g.js("() => %s.ui.mo
 # --- flames
 for n in (12, 25, 30, 55, 60):
     g.begin2d(n); g.wait(300)
-    tag = g.js("() => { const e = document.querySelector('#h-tag'); return { cls: e.className, n: e.querySelectorAll('svg').length, text: e.textContent.trim(), label: e.getAttribute('aria-label') }; }")
+    tag = g.js("() => { const e = document.querySelector('#h-tag'); return { cls: e.className, n: e.querySelectorAll('img[src$=\"/flame.webp\"]').length, text: e.textContent.trim(), label: e.getAttribute('aria-label') }; }")
     cls = g.js("() => %s.play.level.difficulty" % G)
     want = 2 if cls == 'expert' else 1 if cls == 'hard' else 0
     check(f'flames: level {n} ({cls})', tag['n'] == want and tag['text'] == '' and (want == 0 or tag['label']), tag)
@@ -144,6 +145,8 @@ for wait in (0, 100, 300):
     # all arrows but the last, slowly; the last one and « back » at once
     g.js("""async () => { const p = window.__g.play; for (;;) { const left = p.board.arrows.filter(Boolean).length; if (left <= 1) break; const h = p.board.bestHint(); window.__g.tap(h); await new Promise((r) => setTimeout(r, 60)); } }""")
     g.wait(700)
+    # a card that teaches a new kind of arrow may be up (taps made by the test go past it): a player closes it first
+    g.js("() => { const u = window.__g.ui; if (u.modalOpen) u.closeModal(true); }"); g.wait(300)
     g.js("() => { const p = window.__g.play; window.__g.tap(p.board.bestHint()); }")
     if wait: g.wait(wait)
     g.js("() => window.__g.back()")
@@ -218,10 +221,11 @@ main_button(g); g.wait(700)
 st = first(g)
 check('new player: the page of his style comes after the heart', st['lone'], st)
 cards = g.js("() => [...document.querySelectorAll('.mode-page .mode-card')].map((c) => [c.dataset.v, getComputedStyle(c.querySelector('i')).backgroundImage.split('/').pop().replace('\")', ''), c.classList.contains('on'), getComputedStyle(c).opacity])")
-check('page: two cards (family first), a real picture on each, none chosen, none dimmed', [c[0] for c in cards] == ['family', 'pure'] and [c[1] for c in cards] == ['style-family.webp', 'style-pure.webp'] and not any(c[2] for c in cards) and all(c[3] == '1' for c in cards), cards)
+# 5.0: a third card leads to the game for the littlest ones
+check('page: the cards (family first), a real picture on each, none chosen, none dimmed', [c[0] for c in cards] == ['family', 'pure', 'little'] and [c[1] for c in cards] == ['style-family.webp', 'style-pure.webp', 'game-little.webp'] and not any(c[2] for c in cards) and all(c[3] == '1' for c in cards), cards)
 check('page: no view to choose, no button to press', g.js("() => !document.querySelector('.mode-page .mode-go') && !document.querySelector('.mode-page .v3d')"))
 ok = g.js("""async () => { const urls = [...document.querySelectorAll('.mode-page .mode-card i')].map((i) => getComputedStyle(i).backgroundImage.slice(5, -2)); const r = await Promise.all(urls.map((u) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth); im.onerror = () => res(0); im.src = u; }))); return r; }""")
-check('page: the pictures load', ok == [360, 360], ok)
+check('page: the pictures load', len(ok) == 3 and min(ok) >= 360, ok)
 g.shot(OUT + 'first-2-page.png')
 g.js("() => { const c = document.querySelectorAll('.mode-page .mode-card'); c[0].click(); c[1].click(); }")  # two fingers: one answer
 g.wait(1500)
@@ -326,23 +330,21 @@ check('(a4) no errors (a missing text is one)', not g.errors, g.errors[:3]); g.c
 #      - the heart that comes again after level 4 or 5 is still the « mystery picture » in the meadow, not « Image 1 »;
 #      - a long name on a guess button keeps its padding and is broken between its words (« Une / grenouille », never
 #        « Une gre- / nouille », never from edge to edge), in French and in German, at 390 and at 360 px;
-#      - by day the empty eggs of the row on the home card are drawn in a dark line (they were white on white).
+#      (5.0: the row of eggs is no longer on the home screen, so the check of its colour by day is gone with it.)
 g = Game(width=390, height=844)
 g.open(); g.save(level=6, born=30, wins=5, pics={'2': 2})  # the second picture is painted, the heart is not
 g.js("() => window.__g.begin('picture', 1, 0)"); g.wait(900)
 h = g.js("() => ({ title: document.getElementById('h-name').textContent.trim(), first: window.__g.play.firstEver === true })")
 check('(a5) the heart, not painted yet, at level 6: still « Image mystère », in the meadow', h == {'title': 'Image mystère', 'first': True}, h)
 g.close()
-FIT = """() => [...document.querySelectorAll('.box-names .box-name')].map((b) => { const r = document.createRange(); r.selectNodeContents(b); const rc = [...r.getClientRects()]; const c = getComputedStyle(b);
+# (5.0: a name has its picture above it, so only the lines of its words are counted)
+FIT = """() => [...document.querySelectorAll('.box-names .box-name')].map((b) => { const rc = [], w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); while (w.nextNode()) { if (!w.currentNode.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(w.currentNode); rc.push(...r.getClientRects()); } const c = getComputedStyle(b);
   return { t: b.textContent, lines: new Set(rc.map((x) => Math.round(x.top))).size, widest: Math.max(...rc.map((x) => x.width)), room: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), px: parseFloat(c.fontSize) }; })"""
 for (w, h, lang) in ((390, 844, 'fr'), (360, 740, 'fr'), (360, 740, 'de')):
     g = Game(width=w, height=h, lang=lang)
     g.open(); g.save(level=14, born=30, lang=lang)
     g.js("() => { window.__g.change({ theme: 'light', clock: false }); window.__g.store.data.d3.family.level = 1; }")
     g.mode(style='family', view='3d', hard=1); g.home()
-    if (w, lang) == (390, 'fr'):
-        eggs = g.js("() => { const e = [...document.querySelectorAll('.hero-gems .gem-row.eggs .gem:not(.got) path')]; return e.length ? getComputedStyle(e[0]).stroke : null; }")
-        check('(a5) by day the empty eggs of the home card are drawn dark', bool(eggs) and eggs.replace(' ', '').startswith('rgba(40,52,96'), eggs)
     g.play3d(); g.wait(1200); g.tap3d(1); g.wait(1500)
     fit = g.js(FIT)
     check('(a5) %s, %d px: every name has its padding (three names)' % (lang, w), len(fit) == 3 and all(f['widest'] <= f['room'] + 0.6 and f['lines'] <= 2 and f['px'] >= 13 for f in fit), fit)
@@ -367,10 +369,10 @@ check('4.0.2: the three stars stand beside the level from the first second', sta
 g.js("() => window.__g.back()"); g.wait(900)
 st = first(g)
 check('back from the try-out: the home screen of the FLAT game, no page, no question', st['cur'] == 'home' and st['view'] == '2d' and not st['page'] and not st['modal'], st)
-home = g.js("() => ({ play: document.querySelector('#a-play small').textContent, on: [...document.querySelectorAll('#a-mode .seg .on')].map((b) => b.dataset.v), nudge: !!document.querySelector('#a-mode .seg [data-v=\"3d\"].nudge') })")
+home = g.js("() => ({ play: document.querySelector('#a-play small').textContent, on: [...document.querySelectorAll('#a-mode .h5-seg .on')].map((b) => b.dataset.v), nudge: !!document.querySelector('#a-mode .h5-seg [data-v=\"3d\"].nudge') })")
 check('there « Play » names level 6, 2D is on, and the button « 3D » glows', '6' in home['play'] and home['on'] == ['2d'] and home['nudge'], home)
 g.js("() => window.__g.showHome()"); g.wait(500)
-check('the glow is for that one return only', not g.js("() => !!document.querySelector('#a-mode .seg .nudge')"))
+check('the glow is for that one return only', not g.js("() => !!document.querySelector('#a-mode .h5-seg .nudge')"))
 check('(b) no errors', not g.errors, g.errors[:3]); g.close()
 
 # (b2) the try-out that pleases: the player wins his first egg and goes on to the next one: the 3D becomes his view
@@ -393,7 +395,7 @@ g.page.wait_for_function('%s && %s.play && %s.play.open && !%s.won' % (P3, P3, P
 st = g.js("() => ({ view: window.__g.store.data.settings.view, level: window.__g.store.data.d3.family.level })")
 check('« next egg »: the 3D is his view now, the second egg stands', st == {'view': '3d', 'level': 2}, st)
 g.js("() => window.__g.back()"); g.wait(900)
-home = g.js("() => ({ cur: window.__g.ui.current, on: [...document.querySelectorAll('#a-mode .seg .on')].map((b) => b.dataset.v), nudge: !!document.querySelector('#a-mode .seg .nudge') })")
+home = g.js("() => ({ cur: window.__g.ui.current, on: [...document.querySelectorAll('#a-mode .h5-seg .on')].map((b) => b.dataset.v), nudge: !!document.querySelector('#a-mode .h5-seg .nudge') })")
 check('home after that: 3D is on, nothing glows', home == {'cur': 'home', 'on': ['3d'], 'nudge': False}, home)
 check('(b2) no errors', not g.errors, g.errors[:3]); g.close()
 
@@ -429,7 +431,7 @@ check('(d) no errors', not g.errors, g.errors[:3]); g.close()
 
 print('the home screen and the page of style and difficulty')
 def rects(g):
-    return g.js("""() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }; const h = document.querySelector('#scr-home .home'); return { play: r('#a-play'), mode: r('#a-mode'), chip: r('#a-tune'), seg: r('#a-mode .seg'), last: r('.home-actions > :last-child'), home: [h.clientWidth, h.clientHeight, h.scrollHeight], chipText: document.querySelector('#a-tune span').textContent, cut: (() => { const s = document.querySelector('#a-tune span'); return s.scrollWidth > s.clientWidth + 1; })(), fit: [...h.classList].filter((c) => /^fit/.test(c)) }; }""")
+    return g.js("""() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }; const h = document.querySelector('#scr-home .h5'); return { play: r('#a-play'), mode: r('#a-mode'), chip: r('#a-tune'), seg: r('#a-mode .h5-seg'), last: r('.h5-nav > :last-child'), home: [h.clientWidth, h.clientHeight, h.scrollHeight], chipText: document.querySelector('#a-tune span').textContent, cut: (() => { const s = document.querySelector('#a-tune span'); return s.scrollWidth > s.clientWidth + 1; })(), fit: [...h.classList].filter((c) => /^fit/.test(c)) }; }""")
 for (w, h, lang, style) in ((390, 844, 'fr', 'family'), (390, 844, 'fr', 'pure'), (360, 640, 'de', 'family'), (320, 568, 'ru', 'family'), (320, 568, 'ja', 'pure'), (412, 915, 'es', 'family')):
     g = Game(width=w, height=h, lang=lang)
     g.open()
@@ -573,7 +575,8 @@ b1 = g.js(BLOCK); g.wait(250); g.js(BLOCK); g.wait(200)
 lit = g.js("() => { const s = %s.play.shown; return s ? [s.piece, s.by >= 0] : null; }" % P3)
 check('twice on the same blocked arrow: it and its blocker stay lit for a moment', lit == [b1, True], lit)
 tip = g.js("() => document.querySelector('.box-tip').textContent")
-check('the third blocked arrow of a hard egg costs a star, and the line says so in signs', sp(tip) == '3 flèches bloquées : −1 ★', tip)
+star = g.js("""() => !!document.querySelector('.box-tip img[src$="/star.webp"]')""")  # 5.0: the star is a picture
+check('the third blocked arrow of a hard egg costs a star, and the line says so in signs', sp(tip).strip() == '3 flèches bloquées : −1' and star, tip)
 g.tap3d(1); g.wait(400)
 g.js("() => window.__g.back()"); g.wait(700)
 g.mode(hard=1); g.play3d()

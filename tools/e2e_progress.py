@@ -53,11 +53,16 @@ def main():
             page.wait_for_timeout(500)
             ev(SEEN + "; __g.winterForce = false; __g.native.share = (t) => { window.__shared = t; }; __g.showHome()")
 
-        def solve(mistakes=0):
+        # 5.0: in texts on screen a sign of clay stands where an emoji was (dress.ts); this reads them back as words.
+        def dressed(sel):
+            return page.eval_on_selector(sel, """(e) => { const c = e.cloneNode(true); c.querySelectorAll('img.cs').forEach((i) => i.replaceWith('[' + i.getAttribute('src').replace(/.*\\//, '').replace('.webp', '') + ']')); return c.textContent; }""")
+
+        def solve(mistakes=0, wait=True):
             if mistakes:
                 ev("""(n) => { const p = __g.play; for (let k = 0; k < n; k++) { for (const a of p.board.arrows) { if (a && !p.board.isHidden(a.id) && !p.board.canLeave(a.id)) { __g.tap(a.id); break; } } } }""", mistakes)
             ev("(() => { const p = __g.play; let guard = 999; while (p.board.remaining && guard--) __g.tap(p.board.bestHint()); })()")
-            page.wait_for_timeout(1900)
+            if wait:
+                page.wait_for_timeout(1900)
 
         def sheet():
             return page.inner_text('#sheet') if page.is_visible('#modal') else ''
@@ -169,7 +174,7 @@ def main():
         for code, n in [('L12', 12), ('l-12', 12), ('Fletch L12', 12), ('fletch 🏹 level 12 🎯 Code: L12-3-83', 12), ('Can you beat me? 👉 https://marcio198555.github.io/play/?c=L12-3-83', 12)]:
             enter(code)
             check(ev("__g.ui.current") == 'game' and ev("__g.play.kind") == 'level' and ev("__g.play.n") == n, 'code "%s" plays level %d' % (code[-48:], n))
-        check('beat ★★★ · 1:23' in page.inner_text('#banner'), 'the banner shows the score to beat')
+        check('beat [star][star][star] · 1:23' in dressed('#banner'), 'the banner shows the score to beat')
         enter('D%d' % (today - 9 + 1))
         check(ev("__g.play.kind") == 'daily' and ev("__g.play.day") == today - 9 and not ev("__g.play.live"), 'a day code plays that day (not live)')
         # a level not reached yet: a practice run that saves nothing
@@ -179,7 +184,7 @@ def main():
         check(ev("__g.play.friend !== null && __g.play.friend !== undefined"), 'restarting keeps the challenge')
         solve()
         txt = sheet()
-        check('Challenge won!' in txt and 'You beat your friend' in txt and 'Friend: ★★★' in txt, 'beating the friend\'s score: Challenge won!')
+        check('Challenge won!' in txt and 'You beat your friend' in txt and 'Friend: [star][star][star]' in dressed('#sheet'), 'beating the friend\'s score: Challenge won!')
         check(ev("__g.store.data.level") == 30 and ev("__g.store.data.stars['88']") is None, 'the practice run saved nothing')
         page.click('#sheet .mbtn.primary')
         sh = ev("window.__shared || ''")
@@ -198,11 +203,11 @@ def main():
         # ---- level share text -----------------------------------------------------------------
         print('level share')
         ev("__g.begin('level', 3, 0)")
-        solve()
+        solve(wait=False)  # (the strip stays for 3.2 seconds only)
         # 3.0: no dialog after a level: the share button waits in the strip of the next board
-        page.wait_for_function("__g.play.n === 4", timeout=6000)
-        page.wait_for_timeout(300)
-        page.click('#strip [data-do="share"]')
+        # (pressed inside the page: on a slow machine the 3.2 seconds are over before Playwright has seen two still frames)
+        page.wait_for_function("""__g.play.n === 4 && document.querySelector('.hud-row.stripped') && (() => { const b = document.querySelector('#strip [data-do="share"]');
+          if (!b || getComputedStyle(b).visibility !== 'visible') return false; b.click(); return true; })()""", timeout=8000)
         sh = ev("window.__shared || ''")
         check(sh.startswith('Fletch level 3 cleared in 0:') and '/play/?c=L3-' in sh and 'Code' not in sh, 'level share text has the time and the link with the score')
         ev("__g.ui.closeModal(false)")
@@ -261,7 +266,7 @@ def main():
         ev("__g.ui.renderLevels(__g.store.data, 3)")
         page.wait_for_timeout(900)
         marks = ev("document.querySelectorAll('.tiles .tkind').length")
-        check(marks >= 5 and page.query_selector('.tile[data-n="41"] .k-fog') is not None and page.query_selector('.tile[data-n="43"] .k-lock') is not None, 'level tiles show padlock / mystery / bomb marks (%d)' % marks)
+        check(marks >= 5 and page.query_selector('.tile[data-n="41"] .tkind img[src$="/mystery.webp"]') is not None and page.query_selector('.tile[data-n="43"] .tkind img[src$="/lock-0.webp"]') is not None, 'level tiles show padlock / mystery / bomb marks (%d)' % marks)
         ev("__g.store.data.settings.special = false; __g.ui.renderLevels(__g.store.data, 3)")
         page.wait_for_timeout(400)
         check(ev("document.querySelectorAll('.tiles .tkind').length") == 0, 'special arrows off: no marks')
@@ -314,17 +319,21 @@ def main():
         check(ev("__g.view.theme.dirs[0]") == '#7FD4FF', 'Frost stays after the event once a winter daily is won')
         ev("(() => { const d = __g.store.data.daily; for (let k = 351; k < 363; k++) d.done[k] = 1; })()")
         ev("__g.openTrophies()")
-        check('12 winter daily challenges' in sheet() and '🏆 12 winter daily challenges' in sheet(), 'the winter trophy is earned with 12 winter daily challenges')
-        check('/20' in sheet() and ev("__g.store.data && document.querySelectorAll('#sheet .lines li').length") == 20, 'there are now 20 trophies (Blitz, winter and, since 2.1, four for the pictures)')
-        ev("__g.ui.closeModal(false); __g.change({ palette: 'classic' })")
+        page.wait_for_timeout(200)
+        # 5.0: the trophies are a page of their own (rows), no longer a dialog; five modes brought trophies of their own
+        own = page.eval_on_selector_all('#scr-stats .tr-row.own b', 'l => l.map((b) => b.textContent)')
+        check('12 winter daily challenges' in own, 'the winter trophy is earned with 12 winter daily challenges')
+        rows = ev("document.querySelectorAll('#scr-stats .tr-row').length")
+        check(rows == 33 and '/33' in page.inner_text('#scr-stats .tr-head'), 'there are now 33 trophies, one row each (%d)' % rows)
+        ev("__g.showHome(); __g.change({ palette: 'classic' })")
 
         # ---- calm display ----------------------------------------------------------------------
         print('calm')
         ev("__g.store.data.settings.effects = false; __g.applySettings(); __g.progress.chestMoment({ w: 4, hints: 3 }, () => {})")
         page.wait_for_timeout(100)
         check(page.query_selector('.chest-stage.still') is not None, 'calm: the chest is shown open without motion')
-        anim = ev("getComputedStyle(document.querySelector('.chest-stage .chest-svg')).animationName")
-        check(anim == 'none', 'calm: no animation on the chest')
+        anim = ev("[...document.querySelectorAll('.chest-stage, .chest-stage *')].map((e) => getComputedStyle(e).animationName).filter((a) => a !== 'none')")
+        check(anim == [] and ev("document.querySelectorAll('.chest-stage img').length") >= 2, 'calm: no animation on the chest')
         ev("__g.ui.closeModal(false); __g.store.data.settings.effects = true; __g.applySettings()")
 
         # ---- layout fixes from QA ---------------------------------------------------------------
@@ -346,19 +355,23 @@ def main():
         page.set_viewport_size({'width': 360, 'height': 640})
         ev("__g.store.data.settings.lang = 'en'; __g.applySettings(); __g.showHome()")
         page.wait_for_timeout(450)
-        top = ev("document.querySelector('.home .brand').getBoundingClientRect().top")
-        check(top >= 20, 'home 360x640: the logo has room above it (%d px)' % top)
+        # 5.0: the logo stands between the two corner buttons, a little under the top edge
+        r = ev("""(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), l = q('.h5-brand .logo img'), a = q('#a-card'), b = q('#a-settings');
+          return { top: l.top, left: l.left - a.right, right: b.left - l.right }; })()""")
+        check(r['top'] >= 12 and r['left'] >= 0 and r['right'] >= 0, 'home 360x640: the logo has room above it and beside the corner buttons %s' % r)
         page.set_viewport_size({'width': 915, 'height': 412})
         ev("__g.showHome()")
         page.wait_for_timeout(450)
-        r = ev("""(() => { const b = document.querySelector('.home .brand').getBoundingClientRect(), a = document.querySelector('.home-actions').getBoundingClientRect(), s = document.querySelector('#a-settings').getBoundingClientRect();
+        r = ev("""(() => { const b = document.querySelector('.h5-brand').getBoundingClientRect(), a = document.querySelector('.h5-sheet').getBoundingClientRect(), s = document.querySelector('#a-settings').getBoundingClientRect();
           return { bw: b.width, bright: b.right, aleft: a.left, abottom: s.bottom, h: innerHeight }; })()""")
         check(r['bw'] > 0 and r['bright'] <= r['aleft'] and r['abottom'] <= r['h'], 'landscape home: logo beside the actions, everything on screen')
         page.set_viewport_size({'width': 390, 'height': 844})
 
         ev("__g.store.data.missions.list[0].claimed = false; __g.store.data.missions.list[0].have = __g.store.data.missions.list[0].goal; __g.showHome()")
-        anim = ev("getComputedStyle(document.querySelector('#a-missions .dot')).animationName")
-        check(anim != 'none', 'missions card: the red dot pulses when a reward waits')
+        # 5.0: the dot of the new design stands still; what it says stays the same: a dot exactly when a reward waits
+        check(page.is_visible('#a-missions .h5-dot'), 'missions: a red dot when a reward waits')
+        ev("__g.store.data.missions.list.forEach((m) => { m.claimed = true; m.have = m.goal; }); __g.showHome()")
+        check(page.query_selector('#a-missions .h5-dot') is None, 'missions: no dot once everything is claimed')
 
         check(not errors, 'no console errors (%s)' % '; '.join(errors[:3]))
         browser.close()

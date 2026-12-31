@@ -82,9 +82,9 @@ def main():
         check(ev("__g.play.kind === 'picture' && __g.play.n === 1 && __g.play.tune.tune.id") == 'twinkle', 'the heart, the first picture, plays Twinkle')
         ev("__g.begin('level', 1, 0)")
         page.wait_for_timeout(500)
-        # 4.0.2: the very first board is nothing but its lesson: the line of notes is there (the arrows play it) but it is
-        # not shown yet; from the next board on it is the progress bar
-        check(ev("__g.play.n") == 1 and ev("!!document.getElementById('h-tune')") and not page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'the very first board: its line of notes plays but is not shown yet (the lesson alone)')
+        # 4.0.2: the very first board is nothing but its lesson (no progress bar). 5.0: the line of notes above the board is gone
+        # on purpose (one bar above); the arrows still play the tune, and from the next board on the plain bar shows the progress
+        check(ev("__g.play.n") == 1 and ev("!!__g.play.tune && !document.getElementById('h-tune')") and not page.is_visible('.hud-top .prog'), 'the very first board: it plays its tune, and no bar is shown (the lesson alone)')
         check(ev("__g.play.tune.tune.id") == 'row' and ev("__g.play.tune.from.length") == 6, 'an English phone opens the game with Row, Row, Row Your Boat')
         ev("() => { __g.unlock(); __g.sfx.box.heard = []; }")
         r = ev(TAP)
@@ -93,7 +93,7 @@ def main():
         check(secret(page), 'the title of the tune is not on the page')
         ev("__g.begin('level', 2, 0)")
         page.wait_for_timeout(500)
-        check(ev("__g.play.n") == 2 and page.is_visible('#h-tune') and not page.is_visible('.hud-top .prog'), 'level 2 has a line of notes for a progress bar')
+        check(ev("__g.play.n") == 2 and page.is_visible('.hud-top .prog'), 'level 2 has its progress bar')
         c.close()
         for lang, song in (('fr-FR', 'clair'), ('ja-JP', 'sakura'), ('es-ES', 'jacques')):
             c, page = game(lang=lang)
@@ -128,7 +128,7 @@ def main():
                 page.wait_for_timeout(900)
                 ev("() => { __g.sfx.box.dull(); }")
                 m = ev("__g.sfx.box.heard.filter((n) => n.part === 'mute')")
-                check(len(m) == 1 and ev("__g.row.lit") == ev("__g.play.tune.from[6]"), 'a blocked arrow: a dull pluck in the key, the tune waits')
+                check(len(m) == 1 and len(ev(LEADS)) == ev("__g.play.tune.from[6]"), 'a blocked arrow: a dull pluck in the key, the tune waits')
                 page.wait_for_timeout(330)
             else:
                 page.wait_for_timeout(330)
@@ -145,7 +145,7 @@ def main():
         check(len(voice) == 7 and voice[0]['by'] == 'la', 'the toy sings the closing phrase')
         by = ev("[...new Set(__g.sfx.box.heard.filter((n) => n.part !== 'mute').map((n) => n.by))]")
         check('code' not in by and {'box', 'harp', 'strings'} <= set(by), 'by recorded instruments: ' + ', '.join(by))
-        check(ev("__g.row.lit") == 42 and 'Twinkle' in page.inner_text('#sheet .tune-line'), 'the title comes with the picture: ' + page.inner_text('#sheet .tune-line'))
+        check('Twinkle' in page.inner_text('#sheet .tune-line'), 'the title comes with the picture: ' + page.inner_text('#sheet .tune-line'))
         page.wait_for_timeout(700)
         shoot(page, 'the title')
         page.wait_for_function("__g.sfx.box.mouth() === 0", timeout=6000)
@@ -173,7 +173,7 @@ def main():
         page.wait_for_timeout(200)
         ev("() => { __g.picture(9); }")
         page.wait_for_timeout(1100)
-        check(ev("__g.row.lit") == lit and ev("__g.play.board.remaining") == ev("__g.play.total") - 10, 'a picture goes on with its line of notes')
+        check(ev("__g.play.gone.length") == 10 and ev("__g.play.board.remaining") == ev("__g.play.total") - 10, 'a picture goes on where it was left')
         ev("() => { __g.sfx.box.heard = []; }")
         ev(TAP)
         check(ev(LEADS)[0] == ev(SCORE)[lit], 'and with the next note of its tune')
@@ -217,7 +217,7 @@ def main():
         for k in range(14):
             p = ev("() => { const x = __g.sfx.box, f = x.tap.bind(x); let plan = null; x.tap = (k) => (plan = f(k)); __g.tap(__g.play.board.bestHint()); delete x.tap; return plan; }")
             page.wait_for_timeout(120)
-        check(p and p['last'] == 14 and ev("__g.row.lit") == 14, 'with the sound off the line of notes fills all the same')
+        check(p and p['last'] == 14 and ev("__g.play.total - __g.play.board.remaining") == 14, 'with the sound off the tune goes on all the same')
         page.wait_for_function("__g.sfx.box.mouth() > .5", timeout=6000)
         check(True, 'and the heart sings in silence')
         c.close()
@@ -269,8 +269,8 @@ def main():
                 ev(TAP)
                 page.wait_for_timeout(70)
             page.wait_for_timeout(260)
-            r = ev("(() => { const a = document.getElementById('h-tune').getBoundingClientRect(); const o = ['.hud-top', '#board'].map((q) => document.querySelector(q).getBoundingClientRect()); return [a.left, a.top, a.right, a.bottom, o[0].left, o[0].right, innerWidth]; })()")
-            check(r[0] >= 0 and r[2] <= r[6] + .5 and r[3] - r[1] >= 12 and ev("__g.row.lit") == ev("__g.play.tune.from[17]"), '%s, %dx%d: the line of notes is on the screen' % (name, w, h))
+            r = ev("(() => { const a = document.querySelector('.hud-top .prog').getBoundingClientRect(); const o = ['.hud-top', '#board'].map((q) => document.querySelector(q).getBoundingClientRect()); return [a.left, a.top, a.right, a.bottom, o[0].left, o[0].right, innerWidth]; })()")
+            check(r[0] >= 0 and r[2] <= r[6] + .5 and r[3] - r[1] >= 3 and ev("__g.play.gone.length") == 17, '%s, %dx%d: the progress bar is on the screen and the tune goes on' % (name, w, h))
             if calm:
                 check(ev("__g.view.notes.length") == 0, 'calm: no note flies')
             shoot(page, name)

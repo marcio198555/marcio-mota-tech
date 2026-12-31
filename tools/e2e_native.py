@@ -188,7 +188,8 @@ def main():
         check(sheet_title() == t1, 'the offer never replaces the friend result')
         page.click('#sheet .mbtn:has-text("Home")')
         page.wait_for_timeout(1100)
-        check(ev("__g.ui.current") == 'home' and sheet_title() == 'Daily reminder?\u00a0⏰', 'the reminder is offered on the home screen')
+        # 5.0: no emoji in the texts any more: the clock is a sign of clay above the title
+        check(ev("__g.ui.current") == 'home' and sheet_title().strip() == 'Daily reminder?' and page.is_visible('#sheet .dl-sign img'), 'the reminder is offered on the home screen')
         check('6:00' in ev("document.querySelector('#sheet p').textContent"), 'the offer names the time (6:00 PM)')
         check(calls('reminderOffered') == [], 'the offer counts as made only once answered')
         page.click('#sheet .mbtn.primary')  # Yes

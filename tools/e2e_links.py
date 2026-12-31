@@ -19,11 +19,17 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'site-dist')
-APP = 'file://' + os.path.join(ROOT, 'game', 'dist', 'index.html')
+from serve import game_url  # noqa: E402
+
+APP = game_url()  # over http, as the app serves it (a page opened as a file may not fetch its letters)
 CFG = json.load(open(os.path.join(ROOT, 'site', 'config.json'), encoding='utf-8'))
 #: The texts as a visitor reads them: without the two signs for line breaks (see tools/site.py).
 TEXTS = {c: {k: v.replace('|', '').replace('~', ' ') for k, v in t.items()}
          for c, t in json.load(open(os.path.join(ROOT, 'site', 'texts.json'), encoding='utf-8')).items()}
+# 4.0: search titles of five languages come from a file of their own (tools/site.py puts them over texts.json).
+for _code, _over in json.load(open(os.path.join(ROOT, 'site', 'seo40.json'), encoding='utf-8')).items():
+    if _code in TEXTS:
+        TEXTS[_code].update({k: v.replace('|', '').replace('~', ' ') for k, v in _over.items()})
 ONLINE = CFG['base']
 PLAY = ONLINE + '/play/'
 LANGS = {c: l['path'] for c, l in CFG['languages'].items()}
@@ -152,7 +158,7 @@ class Visitor:
         self.page.on('request', lambda r: self.asked.append(r.url[len(BASE):]) if r.url.startswith(BASE) else None)
         self.page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         self.page.on('pageerror', lambda e: errors.append('PAGEERROR ' + str(e)))
-        self.page.on('request', lambda r: None if r.url.startswith((BASE, 'data:', 'blob:', 'file:')) else self.outside.append(r.url))
+        self.page.on('request', lambda r: None if r.url.startswith((BASE, APP.rsplit('/', 1)[0] + '/', 'data:', 'blob:', 'file:')) else self.outside.append(r.url))
         self.ev = self.page.evaluate
 
     def play(self, query='', wait=700):
@@ -208,9 +214,24 @@ def part_site(_browser):
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9', 'x': 'http://www.w3.org/1999/xhtml'}
     tree = ET.fromstring(read('sitemap.xml'))
     places = [u.text for u in tree.findall('s:url/s:loc', ns)]
-    check(sorted(places) == sorted([ONLINE + p for p in LANGS.values()] + SINGLE) and all(exists(p[len(ONLINE):]) for p in places), f'the sitemap lists every page ({len(places)}), and every page exists')
+    # 4.0.x: guide, board of the day, print, hard and card-maker pages joined the home pages. Every built page is listed,
+    # except the viewers of a received card (card/...), which are for the one who got the link.
+    built = [os.path.relpath(r, DIST).replace(os.sep, '/') for r, _, f in os.walk(DIST) if 'index.html' in f]
+    want = sorted(ONLINE + ('/' if d == '.' else f'/{d}/') for d in built if d != 'card' and not d.startswith('card/'))
+    check(sorted(places) == want and all(ONLINE + p in places for p in list(LANGS.values())) and all(p in places for p in SINGLE), f'the sitemap lists every page ({len(places)}), and every page exists')
     tags = sorted([l['hreflang'] for l in CFG['languages'].values()] + ['x-default'])
-    check(all((sorted(x.get('hreflang') for x in u.findall('x:link', ns)) == tags) == (u.find('s:loc', ns).text not in SINGLE) for u in tree.findall('s:url', ns)), 'the sitemap links the languages with each other')
+    homes = [ONLINE + p for p in LANGS.values()]
+
+    def linked(u):
+        here, links = u.find('s:loc', ns).text, u.findall('x:link', ns)
+        if here in SINGLE:
+            return not links
+        if here in homes:
+            return sorted(x.get('hreflang') for x in links) == tags
+        # the other families of pages exist in some languages: each names itself, a default, and only listed pages
+        return here in [x.get('href') for x in links] and 'x-default' in [x.get('hreflang') for x in links] and all(x.get('href') in places for x in links)
+
+    check(all(linked(u) for u in tree.findall('s:url', ns)), 'the sitemap links the languages with each other')
     manifest = json.loads(read('play/manifest.webmanifest'))
     check(manifest['display'] == 'standalone' and all(exists(i['src']) for i in manifest['icons']), 'the manifest and its icons')
     check('start_url' not in manifest, 'the manifest has no start_url (an iPhone icon opens the address that carries the level)')
@@ -287,7 +308,9 @@ def part_landing(browser):
         w = WORDS30[code]
         check(facts['families'] == ['Head'], f'{code}: all headings in one font {facts["families"]}')
         check(facts['font'] and '/' + font_of(code) in v.asked and not facts['offer'] and not v.outside, f'{code}: its own small font, no offer of another language, nothing from other sites {v.outside or ""}')
-        check(facts['lands'] == w['names'] and [re.sub(r'\s', '', x) for x in facts['sub'][:5]] == [re.sub(r'\s', '', x) for x in (w['h1'], *(w[k][0] for k in ('music', 'toys', 'worlds', 'card')))], f'{code}: headings and the names of the 20 worlds')
+        # 4.0: the egg and the crystal have sections of their own, and five languages say the kind of game in the headline
+        heads = (t.get('kind', '') + w['h1'], *(w[k][0] for k in ('egg', 'pure', 'music', 'toys', 'worlds', 'card')))
+        check(facts['lands'] == w['names'] and [re.sub(r'\s', '', x) for x in facts['sub'][:7]] == [re.sub(r'\s', '', x) for x in heads], f'{code}: headings and the names of the 20 worlds')
         rtl = CFG['languages'][code].get('dir') == 'rtl'
         check(facts['dir'] == ('rtl' if rtl else 'ltr') and (not facts['glued'] or not rtl), f'{code}: written from {"right to left" if rtl else "left to right"}')
         v.page.click('#langs summary')
@@ -337,15 +360,16 @@ def part_landing(browser):
     state = "() => [...document.querySelectorAll('video')].map((v) => ({ src: v.src.split('/').pop(), paused: v.paused }))"
     page.goto(BASE + '/')
     page.wait_for_timeout(500)
-    check(ev(state) == [{'src': '', 'paused': True}] * 2 and not any(x.endswith('.mp4') for x in v.asked), 'no film is loaded before it comes into view')
-    page.evaluate("document.querySelector('.frame video').scrollIntoView({ block: 'center' })")
+    # 5.0: four films (egg, crystal, music, toys)
+    check(ev(state) == [{'src': '', 'paused': True}] * 4 and not any(x.endswith('.mp4') for x in v.asked), 'no film is loaded before it comes into view')
+    page.evaluate("document.querySelector('video[data-src$=\"music.mp4\"]').scrollIntoView({ block: 'center' })")
     page.wait_for_timeout(900)
     a = ev(state)
-    check(a[0]['src'] == 'music.mp4' and any(x.endswith('/music.mp4') for x in v.asked), 'the board with the heart comes into view: its film is loaded')
+    check(a[2]['src'] == 'music.mp4' and any(x.endswith('/music.mp4') for x in v.asked), 'the board with the heart comes into view: its film is loaded')
     page.evaluate("document.querySelector('.toys video').scrollIntoView({ block: 'center' })")
     page.wait_for_timeout(900)
     b = ev(state)
-    check(b[1]['src'] == 'toys-v.mp4' and b[0]['paused'], 'the choir comes into view, and the first film rests')
+    check(b[3]['src'] == 'toys-v.mp4' and b[2]['paused'], 'the choir comes into view, and the first film rests')
     check(page.evaluate("[...document.querySelectorAll('.rise')].length > 6 && document.querySelector('.toys .text').classList.contains('in')"), 'what comes into view rises')
     v.close()
     v = Visitor(browser, reduced_motion='reduce')
@@ -368,7 +392,7 @@ def part_landing(browser):
     v.page.goto(BASE + '/fr/')
     v.page.click('#suggest a')
     v.page.wait_for_url(BASE + '/pt/')
-    check(v.page.inner_text('h1') == WORDS30['pt']['h1'] and not v.page.is_visible('#suggest'), 'a Brazilian visitor goes from French to Portuguese with one tap')
+    check(' '.join(v.page.inner_text('h1').split()).lower() == ' '.join((TEXTS['pt'].get('kind', '') + ' ' + WORDS30['pt']['h1']).split()).lower() and not v.page.is_visible('#suggest'), 'a Brazilian visitor goes from French to Portuguese with one tap')
     v.close()
     for tag, code in [(c, c) for c in LANGS if c != 'en'] + [('zh-TW', 'zh-tw'), ('zh-HK', 'zh-tw'), ('zh-Hant-MO', 'zh-tw'), ('zh-CN', 'zh-cn'), ('zh-SG', 'zh-cn'), ('zh-Hans-HK', 'zh-cn'), ('zh', 'zh-cn'), ('in-ID', 'id'), ('ar-EG', 'ar'), ('uk-UA', 'uk')]:
         if code not in LANGS:
@@ -489,7 +513,7 @@ def part_links(browser):
     for query, label in (('c=', 'an empty code'), ('c=HELLO', 'a word'), ('c=L0', 'level 0'), ('c=L99999', 'a level too high'), ('c=P61', 'a picture too high'),
                          ('c=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', 'markup'), (f'c=D{today + 9}-3-60', 'a day still far away')):
         v.play(query, 450)
-        check(v.board() is None and page.is_visible('.home') and len(v.toast()) > 5 and 'c=' not in page.url, f'{label}: the game opens and says so ("{v.toast()}")')
+        check(v.board() is None and page.is_visible('#scr-home .h5') and len(v.toast()) > 5 and 'c=' not in page.url, f'{label}: the game opens and says so ("{v.toast()}")')
     v.play('c=P1-3-50', 500)
     if ev("/begin\\([\"']level/.test(__g.beginPicture.toString())"):
         print('       (hidden pictures are not in this build: a picture link opens the level reached)')
@@ -847,7 +871,7 @@ PARTS = {'site': part_site, 'landing': part_landing, 'links': part_links, 'web':
 
 def main():
     wanted = sys.argv[1:] or list(PARTS)
-    if not os.path.isfile(os.path.join(DIST, 'play/index.html')) or not os.path.isfile(APP[7:]):
+    if not os.path.isfile(os.path.join(DIST, 'play/index.html')) or not os.path.isfile(os.path.join(ROOT, 'game', 'dist', 'index.html')):
         sys.exit('Build first: cd game && npm run build && cd .. && python3 tools/site.py')
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
