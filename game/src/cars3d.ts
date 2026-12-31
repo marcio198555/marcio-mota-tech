@@ -246,14 +246,15 @@ void main() {
     c = c * (1.0 - F) + (mirror(R, 0.25, 0.12) * sky + uSunC * lit * (14.0 * pow(s, 1200.0) + 0.9 * pow(s, 120.0))) * F;
   } else if (stuff == ${CHROME} || stuff == ${BRUSH} || stuff == ${DISC}) {
     vec3 m;
-    if (stuff == ${CHROME}) m = mirror(R, 0.55, 0.16) + uSunC * lit * (6.0 * pow(s, 460.0) + 0.6 * pow(s, 44.0));
+    // (gold is softer than chrome: like silk)
+    float most = max(alb.r, max(alb.g, alb.b)), hue = 1.0 - min(alb.r, min(alb.g, alb.b)) / max(most, 0.02);
+    if (stuff == ${CHROME}) m = mirror(R, 0.55 + 1.25 * hue, 0.16) + uSunC * lit * (6.0 * pow(s, 460.0) + 0.6 * pow(s, 44.0));
     else {
       vec3 S = stuff == ${DISC} ? radial : abs(vN0.z) < 0.7 ? normalize(cross(axis(2), N) + 1e-4) : axis(1);
       float h = dot(S, H), scratch = stuff == ${DISC} ? texture(uGrain, vec2(r * 9.0, 0.21)).x : texture(uGrain, vec2(dot(vL.xyz, vec3(0.8, 0.9, 0.7)) * 0.4, (abs(vN0.z) < 0.7 ? vL.x + vL.y : vL.y) * 9.0)).x;
       m = streaks(S, 0.34, 2.0) * (0.72 + 0.56 * scratch) + uSunC * lit * 1.3 * pow(max(0.0, nh * nh + h * h * 0.93), 40.0);
     }
     // gold keeps its colour under a blue sky: it mirrors how bright the sky is, not how blue
-    float most = max(alb.r, max(alb.g, alb.b)), hue = 1.0 - min(alb.r, min(alb.g, alb.b)) / max(most, 0.02);
     m = mix(m, dot(m, vec3(0.32, 0.50, 0.18)) * vec3(1.26, 1.14, 0.98), 0.80 * hue);
     c = mix(alb, vec3(1.0), 0.55 * f) * m * sky * (0.90 + 0.25 * hue) + alb * E * (0.10 + 0.22 * hue);
   } else if (stuff == ${GLASS}) {
