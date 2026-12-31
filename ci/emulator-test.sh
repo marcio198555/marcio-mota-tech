@@ -31,6 +31,11 @@ stop_if_gone() {
   gone || return 0
   log "THE EMULATOR IS GONE ($1): nothing more can be tested here"
   { echo "emulator=died"; echo "emulator_at=$1"; } >> "$OUT_ROOT/STATUS.txt"
+  # 5.0: right after a won board it was the game that killed it (the rays of light behind the stars): this must never pass quietly
+  if grep -a "Fletch  *:.*page: " "$OUT/logcat-stream.txt" "$OUT/logcat-full.txt" 2>/dev/null | tail -3 | grep -q "won "; then
+    log "!!!! THE PHONE DIED RIGHT AFTER A WIN: DO NOT RELEASE THIS BUILD (tools/view/bisect.sh finds the cause) !!!!"
+    echo "FAILED=the emulator died right after a win" >> "$OUT_ROOT/STATUS.txt"
+  fi
   exit 0
 }
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }

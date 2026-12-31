@@ -1,4 +1,4 @@
-cut1 | bash tools/view/bisect.sh none stars anim filter mask
-cut2 | bash tools/view/bisect.sh board celebrate finale wake all
-cut3 | bash tools/view/bisect.sh next sound plate none stars
-cut4 | bash tools/view/bisect.sh rays hero word row shadow
+rays1 | SECS=80 bash tools/view/bisect.sh none oldrays none
+rays2 | SECS=80 bash tools/view/bisect.sh oldrays none oldrays
+rays3 | SECS=80 bash tools/view/bisect.sh none oldrays none
+rays4 | SECS=80 bash tools/view/bisect.sh oldrays none oldrays
