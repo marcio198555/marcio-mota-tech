@@ -4,6 +4,8 @@
 
 import type { V3 } from './toy3d';
 
+import type { Planet } from './course-planets';
+
 export interface CourseLight {
   sun: V3;
   dir: V3;
@@ -57,6 +59,15 @@ export interface CourseInfo {
   laps: number;
   /** 1: it is night. */
   night?: number;
+  /** 1: no land, the road hangs among the stars. */
+  space?: number;
+  planets?: Planet[];
+  /** Asphalt dark and light, lines at the edges, kerbs. */
+  paint?: string[];
+  /** Water from the shore to the deep. */
+  water?: string[];
+  /** Walls of rock show their layers: how strongly. */
+  strata?: number;
   /** Where the podium stands: along the road from the start, beside its middle, which way it looks (degrees to the right of ahead). */
   podium?: [number, number, number];
   /** Views of the flight before the race: the eye, what it looks at, how far it glides. */

@@ -10,7 +10,7 @@ const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', 
 
 const SIGNS: Readonly<Record<string, Sign>> = {
   first: 'flag', levels: 'flag', perfect: 'perfect', daily1: 'daily', daily: 'daily', streak: 'flame', stars: 'star', rush: 'blitz', picture: 'images', winter: 'snow',
-  duel: 'duel', cup: 'cup', isle: 'island', games: 'flag', tower: 'tower', gold: 'gold', clean: 'one', giant: 'dice', // 5.0
+  duel: 'duel', cup: 'cup', isle: 'island', games: 'flag', tower: 'tower', gold: 'gold', clean: 'one', giant: 'dice', race1: 'flag', race: 'flag', cars: 'flag', prix: 'cup', // 5.0
 };
 
 export function trophiesHtml(s: Save, name: (tr: Trophy) => string): string {

@@ -7,11 +7,12 @@ import { winterWins } from './season'; // 2.0.1 PROGRESS
 import { painted } from './album'; // 2.1
 import { CUP, beaten } from './duel'; // 5.0
 import { SIZES } from './fans';
+import { GARAGE } from './kart-save';
 
 export interface Trophy {
   id: string;
   /** Text key (trophy.<kind>), with {n} replaced by the goal. */
-  kind: 'first' | 'levels' | 'perfect' | 'daily1' | 'daily' | 'streak' | 'stars' | 'rush' | 'winter' | 'picture' | 'duel' | 'cup' | 'isle' | 'games' | 'tower' | 'gold' | 'clean' | 'giant'; // 5.0: the last eight; 2.0.1 DYNAMIC: rush; 2.0.1 PROGRESS: winter; 2.1: picture
+  kind: 'first' | 'levels' | 'perfect' | 'daily1' | 'daily' | 'streak' | 'stars' | 'rush' | 'winter' | 'picture' | 'duel' | 'cup' | 'isle' | 'games' | 'tower' | 'gold' | 'clean' | 'giant' | 'race1' | 'race' | 'cars' | 'prix'; // 5.0: the last twelve; 2.0.1 DYNAMIC: rush; 2.0.1 PROGRESS: winter; 2.1: picture
   /** 2.0.1 PROGRESS: text key when it is not trophy.<kind>. */
   key?: string;
   /** Target value. */
@@ -30,6 +31,9 @@ const rushBest = (s: Save) => (s.rush ? s.rush.best : 0); // 2.0.1 DYNAMIC:
 // 5.0
 const sum = (l: readonly (number | null | undefined)[]): number => l.reduce<number>((a, b) => a + (b ?? 0), 0);
 const giants = (s: Save) => sum([0, 1, 2, 3].map((g) => s.fan.free.done[`${SIZES.length - 1}-${g}`]));
+
+/** 5.0: cups of the Grand Prix won, every class counts. */
+const golds = (s: Save) => Object.values(s.kart.cups).filter((p) => p === 1).length;
 
 export const TROPHIES: readonly Trophy[] = [
   { id: 'first', kind: 'first', goal: 1, value: levelsDone },
@@ -67,6 +71,13 @@ export const TROPHIES: readonly Trophy[] = [
   { id: 'clean100', kind: 'clean', goal: 100, value: (s) => s.fan.clean.best },
   { id: 'clean400', kind: 'clean', goal: 400, value: (s) => s.fan.clean.best },
   { id: 'giant', kind: 'giant', goal: 1, value: giants },
+  // the races
+  { id: 'race1', kind: 'race1', goal: 1, value: (s) => s.kart.wins },
+  { id: 'race25', kind: 'race', goal: 25, value: (s) => s.kart.wins },
+  { id: 'race100', kind: 'race', goal: 100, value: (s) => s.kart.wins },
+  { id: 'prix1', kind: 'prix', goal: 1, value: (s) => golds(s) },
+  { id: 'prix6', kind: 'prix', goal: 6, value: (s) => golds(s) },
+  { id: 'cars10', kind: 'cars', goal: GARAGE.length, value: (s) => s.kart.cars.length },
   { id: 'winter12', kind: 'winter', key: 'social.trophy.winter', goal: 12, value: (s) => winterWins(s.daily.done) },
 ];
 

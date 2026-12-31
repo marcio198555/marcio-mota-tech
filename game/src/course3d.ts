@@ -4,6 +4,7 @@
 // stage of the toys (toy3d.ts); cars and what flies about come through its hooks.
 
 import { TONE } from './cars3d';
+import { PLANET_VERT, planetFrag } from './course-planets';
 import type { Air } from './cars3d';
 import type { Course, CourseInfo } from './course-data';
 import { ROW, Road, spot } from './kart-road';
@@ -77,8 +78,13 @@ uniform sampler2D uPic;
 uniform sampler2D uMask;
 uniform sampler2D uDetail;
 uniform vec4 uBox;
+uniform float uStrata;     // walls of rock show their layers
 out vec4 o;
 ${COMMON}
+vec3 layer(float id) {
+  float h = fract(sin(id * 127.1) * 43758.5453);
+  return h < 0.28 ? vec3(0.74, 0.60, 0.56) : h < 0.52 ? vec3(1.03, 0.92, 0.84) : h < 0.76 ? vec3(1.34, 1.26, 1.10) : vec3(1.12, 0.80, 0.64);
+}
 void main() {
   highp vec2 at = (vP.xz - uBox.xy) / (uBox.zw - uBox.xy);
   vec3 c = texture(uPic, at).rgb, m = texture(uMask, at).rgb;
@@ -90,6 +96,18 @@ void main() {
   float k = mix(a.g * 0.65 + b.g * 0.35, a.r * 0.72 + b.r * 0.28, m.g) - 0.5;
   c *= 1.0 + k * mix(0.75, 1.55, m.g) * near;
   c = mix(c, c * vec3(1.06, 1.0, 0.86) + vec3(0.012, 0.010, 0.0) * m.r, m.g * near * smoothstep(0.55, 0.85, a.r));
+  if (uStrata > 0.0) {
+    highp vec3 n = cross(dFdx(vP), dFdy(vP));
+    float st = smoothstep(0.90, 0.66, abs(n.y) / max(length(n), 1e-6)) * uStrata;
+    if (st > 0.0) {
+      highp float y = vP.y + 0.30 * sin(vP.x * 0.19 + vP.z * 0.13) + (b.b - 0.5) * 0.45, t = y / 1.06, id = floor(t), f = t - id;
+      vec3 q = mix(layer(id), layer(id + 1.0), smoothstep(0.84, 1.0, f));
+      float fine = texture(uDetail, vec2((vP.x + vP.z) * 0.06, y * 0.42)).g - 0.5;
+      q *= 1.0 + 0.55 * fine;
+      q *= 1.0 - 0.34 * smoothstep(0.10, 0.0, abs(f - 0.03)) * smoothstep(120.0, 20.0, d);
+      c *= mix(vec3(1.0), q, st);
+    }
+  }
   float lit = sunny(vS);
   c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.02, 0.5, m.r));
   if (m.b > 0.02) { // wet sand mirrors the sky
@@ -148,7 +166,75 @@ void main() {
   float gloss = 0.10;
   vec3 lamp = vec3(0.0);
   float kerb = vK.x > 1.5 ? 0.0 : u < 0.0 ? vK.y : vK.z, side = vK.w;
-  if (vK.x < -1.5) {
+  if (vK.x < -4.5) {
+    // old slabs of stone: rows of them, moss in the gaps and at the edges, golden arrows let into some
+    float wide = 1.18, row = floor(s / 0.86), h0 = hash(row), a0 = u / wide + h0 * 0.8;
+    vec2 id = vec2(row, floor(a0)), f = vec2(fract(s / 0.86), fract(a0));
+    float h = hash(id.x * 1.7 + id.y * 13.1), g = min(min(f.x, 1.0 - f.x) * 0.86, min(f.y, 1.0 - f.y) * wide);
+    vec4 a = texture(uDetail, vec2(s, u) * 0.37), b = texture(uDetail, vec2(u, s) * 0.061);
+    alb = mix(vec3(0.235, 0.245, 0.215), vec3(0.46, 0.44, 0.36), 0.18 + 0.6 * h + 0.5 * (a.b - 0.5) + 0.4 * (b.g - 0.5));
+    alb *= 1.0 + (a.g - 0.5) * 0.35 * near;
+    float gw = max(w, ws) * 0.7, gap = smoothstep(0.045 + gw, 0.012, g + 0.02 * (a.g - 0.5)), moss = smoothstep(0.50, 0.72, b.b * 0.55 + a.b * 0.25 + 0.42 * gap + 0.42 * smoothstep(-1.15, -0.05, e));
+    alb = mix(alb, vec3(0.055, 0.060, 0.050), gap * 0.85 * smoothstep(1.2, 0.2, gw * 8.0));
+    alb = mix(alb, mix(vec3(0.10, 0.22, 0.045), vec3(0.20, 0.36, 0.08), a.g), moss * 0.85);
+    float lane = (u - vA.w) / 1.0;
+    alb *= 1.0 - 0.16 * exp(-lane * lane);
+    highp float z = mod(s - uLap.y - 7.0, 46.0) - 23.0;
+    vec2 p = vec2(u, z) * 0.62;
+    float ar = min(max(abs(p.x) * 0.72 + p.y - 0.52, -p.y - 0.02), max(abs(p.x) - 0.15, max(p.y - 0.02, -p.y - 0.62))), gold = smoothstep(w, -w, ar) * (1.0 - moss * 0.7);
+    alb = mix(alb, vec3(1.0, 0.62, 0.12), gold * 0.9);
+    lamp = vec3(1.0, 0.55, 0.08) * gold * 0.10;
+    gloss = 0.16 + 0.5 * gold;
+  } else if (vK.x < -3.5) {
+    // a waffle with pink icing, coloured sprinkles in it, a wavy edge of cream
+    vec4 a = texture(uDetail, vec2(s, u) * 0.31), b = texture(uDetail, vec2(u, s) * 0.053);
+    vec2 g = abs(fract(vec2(s, u) / 0.74) - 0.5) * 2.0;
+    float rib = smoothstep(0.62, 0.80, max(g.x, g.y));
+    vec3 waffle = mix(vec3(0.50, 0.225, 0.055), vec3(0.86, 0.50, 0.17), rib * 0.85 + 0.15 * a.b) * (0.86 + 0.28 * a.g);
+    float x = abs(u) - hw + 0.80 + 0.11 * sin(s * 2.1 + step(0.0, u) * 2.0) + 0.06 * sin(s * 4.7), ice = smoothstep(w, -w, x), lip = smoothstep(0.16, 0.0, abs(x + 0.07)) * step(x, 0.10);
+    vec3 pink = mix(vec3(0.93, 0.37, 0.56), vec3(0.98, 0.52, 0.68), 0.5 + 0.8 * (b.g - 0.5) + 0.25 * (a.b - 0.5));
+    alb = mix(waffle, pink, ice);
+    alb = mix(alb, vec3(1.0, 0.86, 0.88), lip * 0.55);
+    for (int i = 0; i < 2; i++) {   // sprinkles
+      vec2 q = vec2(s, u) / 0.42 + float(i) * 11.3, id = floor(q), f = fract(q) - 0.5;
+      float h = hash(id.x * 1.3 + id.y * 17.7), an = h * 40.0;
+      if (h > 0.55) {
+        f -= (vec2(hash(id.x + id.y * 3.1), hash(id.x * 2.3 + id.y)) - 0.5) * 0.35;
+        f = vec2(f.x * cos(an) - f.y * sin(an), f.x * sin(an) + f.y * cos(an));
+        float d2 = length(vec2(max(abs(f.x) - 0.15, 0.0), f.y)) - 0.055, k = fract(h * 91.0), ww = max(w, ws) / 0.42;
+        vec3 c1 = k < 0.2 ? vec3(1.0, 0.78, 0.06) : k < 0.4 ? vec3(0.10, 0.62, 0.95) : k < 0.6 ? vec3(0.98, 0.98, 0.98) : k < 0.8 ? vec3(0.36, 0.80, 0.22) : vec3(0.62, 0.22, 0.90);
+        alb = mix(alb, c1, smoothstep(ww, -ww, d2) * ice * smoothstep(0.55, 0.15, ww));
+      }
+    }
+    float dash = smoothstep(w, -w, abs(u) - 0.055) * smoothstep(ws, -ws, abs(fract(s / 4.0) - 0.5) * 4.0 - 0.9);
+    alb = mix(alb, vec3(1.0, 0.95, 0.90), dash * 0.85);
+    gloss = mix(0.12, 0.55, ice);
+  } else if (vK.x < -2.5) {
+    // glass full of stars: one looks into it, light runs along its edges and through its middle
+    vec3 E0 = -way / d;
+    float under = step(dot(vN, E0), 0.0);
+    vec2 g = vec2(s, u) - E0.xz * 0.9 + E0.y * 0.4;
+    vec4 a = texture(uDetail, g * 0.013, 4.0), b = texture(uDetail, g.yx * 0.031 + 0.3, 3.5);
+    float k = 0.55 * a.g + 0.45 * b.b;
+    alb = vec3(0.020, 0.024, 0.070);
+    lamp = mix(vec3(0.007, 0.011, 0.055), vec3(0.060, 0.014, 0.170), smoothstep(0.38, 0.66, k)) + vec3(0.004, 0.050, 0.120) * smoothstep(0.46, 0.72, 0.5 * a.b + 0.5 * b.g);
+    for (int i = 0; i < 2; i++) {   // stars in the glass, at two depths
+      vec2 q = (vec2(s, u) - E0.xz * (i == 0 ? 0.5 : 1.7)) * (i == 0 ? 3.4 : 2.3) + float(i) * 7.7, id = floor(q), f = fract(q) - 0.5;
+      float h = hash(id.x * 1.9 + id.y * 23.3), r = dot(f, f);
+      lamp += vec3(0.75, 0.88, 1.0) * step(0.84, h) * (smoothstep(0.0035 + 0.006 * fract(h * 77.0), 0.0, r) * 1.6 + smoothstep(0.05, 0.0, r) * 0.10) * (0.7 + 0.5 * sin(uFar.w * (1.0 + 4.0 * fract(h * 31.0)) + h * 60.0)) * smoothstep(26.0, 3.0, d);
+    }
+    float x = abs(u) - hw + 0.30, core = smoothstep(w, -w, abs(x) - 0.06), halo = exp(-abs(x) * 2.6) * step(e, 0.05), run = 0.72 + 0.55 * smoothstep(0.55, 1.0, sin((s - uFar.w * 9.0) * 0.42));
+    vec3 neon = u < 0.0 ? vec3(0.10, 0.72, 1.0) : vec3(1.0, 0.58, 0.10);
+    lamp += neon * (core * 2.8 + halo * 0.26) * run + vec3(0.9) * core * 0.7;
+    float bar = smoothstep(ws * 1.4, -ws * 1.4, (abs(fract(s / 7.0) - 0.5) - 0.485) * -7.0) * step(e, -0.3);
+    lamp += vec3(0.20, 0.30, 1.0) * bar * 0.12;
+    highp float z = mod(s - uLap.y - 7.0, 23.0) - 11.5;
+    vec2 p = vec2(u, z) * 0.80;
+    float ch = abs(abs(p.x) * 0.80 + p.y) - 0.12, ar = max(ch, abs(p.x) - 0.95);
+    lamp += vec3(1.0, 0.46, 0.02) * smoothstep(w, -w, ar) * 1.25 * (0.7 + 0.3 * sin(uFar.w * 5.0));
+    lamp *= mix(1.0, 0.55, under);
+    gloss = 0.85;
+  } else if (vK.x < -1.5) {
     // the city at night: wet asphalt, lines of light at both sides, arrows that run
     vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047);
     alb = mix(uPaint[0], uPaint[1], clamp(0.5 + (a.b - 0.5) * 0.5 * near + (b.g - 0.5) * 0.7, 0.0, 1.0));
@@ -567,7 +653,7 @@ export class Course3D {
     private readonly course: Course,
   ) {
     const info = (this.info = course.info);
-    this.road = new Road(course.get('track') as Float32Array, info.L, info.ramps);
+    this.road = new Road(course.get('track') as Float32Array, info.L, info.ramps, info.parts.frame ? (course.get('frame') as Float32Array) : undefined);
     this.line = new Float32Array(info.n);
     const l = info.light;
     this.airs = airOf(l.sky);
@@ -1095,7 +1181,7 @@ export class Course3D {
     this.bind(q.u, 'uLight', 1, this.tex.road);
     this.bind(q.u, 'uDetail', 2, this.tex.detail);
     gl.uniform4f(q.u.uLap, info.L, info.start, 0, 0);
-    gl.uniform3fv(q.u.uPaint, [...lin('#535969'), ...lin('#7C8293'), ...lin('#F6F4EC'), ...lin('#E8323C')]);
+    gl.uniform3fv(q.u.uPaint, (info.paint ?? ['#535969', '#7C8293', '#F6F4EC', '#E8323C']).flatMap((c) => lin(c)));
     gl.bindVertexArray(this.vaos.road);
     this.strip(this.roadTiles);
     // single things
@@ -1121,6 +1207,7 @@ export class Course3D {
     this.bind(q.u, 'uDetail', 3, this.tex.detail);
     gl.uniform4fv(q.u.uLo, info.ground);
     gl.uniform4fv(q.u.uBox, info.box);
+    gl.uniform1f(q.u.uStrata, info.strata ?? 0);
     gl.bindVertexArray(this.vaos.ground);
     this.strip(this.tiles);
     // the air
@@ -1134,10 +1221,10 @@ export class Course3D {
     const g = l.glow[0] ?? [1, 1, 0.8, 26, 0.2];
     gl.uniform3f(q.u.uHalo, g[0] * g[4] * 5, g[1] * g[4] * 5, g[2] * g[4] * 5);
     const { night } = info;
-    gl.uniform4f(q.u.uHigh, time, night ? 0.75 : 0.85, 1, 1);
+    gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : 0.85, 1, 1);
     if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
     else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
-    gl.uniform2f(q.u.uStars, night ? 1 : 0, time % 1000);
+    gl.uniform2f(q.u.uStars, info.space ? 2 : night ? 1 : 0, time % 1000);
     this.bind(q.u, 'uGrain', 1, this.tex.grain);
     gl.bindVertexArray(this.vaos.cube);
     gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
@@ -1145,6 +1232,7 @@ export class Course3D {
     // the sea lies over the ground
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.worlds(view, shift, eye, time);
     if (info.sea !== null) {
       q = this.prog('sea', SEA_VERT, SEA_FRAG);
       gl.useProgram(q.p);
@@ -1154,7 +1242,7 @@ export class Course3D {
       gl.uniform4f(q.u.uAt, eye[0], eye[2], info.sea, 420);
       gl.uniform4fv(q.u.uBox, info.box);
       gl.uniform3fv(q.u.uAir, this.airs);
-      gl.uniform3fv(q.u.uWater, [...lin('#6FE6D6'), ...lin('#22B4CF'), ...lin('#1273BE')]);
+      gl.uniform3fv(q.u.uWater, (info.water ?? ['#6FE6D6', '#22B4CF', '#1273BE']).flatMap((c) => lin(c)));
       gl.bindVertexArray(this.vaos.square);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       stats.calls++;
@@ -1167,6 +1255,35 @@ export class Course3D {
   }
 
   /** Trees, flowers, boats: those that are seen, near ones with all their triangles. */
+  /** The planets, the farthest first. */
+  private worlds(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const list = this.info.planets;
+    if (!list?.length) return;
+    const { gl, info, stats } = this;
+    const q = this.prog('planet', PLANET_VERT, planetFrag(TONE));
+    gl.useProgram(q.p);
+    gl.uniformMatrix4fv(q.u.uView, false, view);
+    gl.uniform2fv(q.u.uShift, shift);
+    gl.uniform3fv(q.u.uEye, eye);
+    gl.uniform3fv(q.u.uSunTo, info.light.dir);
+    this.bind(q.u, 'uGrain', 1, this.tex.grain);
+    gl.bindVertexArray(this.vaos.square);
+    gl.depthMask(false);
+    const far = (p: (typeof list)[number]) => Math.hypot(p.at[0] - eye[0], p.at[1] - eye[1], p.at[2] - eye[2]);
+    for (const p of [...list].sort((a, b) => far(b) - far(a))) {
+      const wide = p.ring ? p.ring[1] + 0.05 : 1.34;
+      if (!this.sees(p.at[0], p.at[1], p.at[2], p.r * wide)) continue;
+      gl.uniform4f(q.u.uBody, p.at[0], p.at[1], p.at[2], p.r);
+      gl.uniform1f(q.u.uWide, wide);
+      gl.uniform4f(q.u.uKind, p.kind, p.ring?.[0] ?? 0, p.ring?.[1] ?? 0, (time * p.spin * 2 * Math.PI) / 60);
+      gl.uniform3fv(q.u.uAxis, p.axis);
+      gl.uniform3fv(q.u.uC, p.c.flatMap((c) => lin(c)));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      stats.calls++;
+    }
+    gl.depthMask(true);
+  }
+
   private many(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
     const { gl, info, stats, copyRaw, copyAt, staging } = this;
     if (!this.kinds.length) return;

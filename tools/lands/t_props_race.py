@@ -94,12 +94,12 @@ def gull():
     t = Racer('gull'); t.add(m_ball((.13, .11, .34), 10), (0, 0, 0), None, 'white', DULL); t.add(m_ball((.10, .10, .11), 9), (0, .07, .32), None, 'white', DULL); t.add(m_ball((.03, .025, .08), 6), (0, .05, .44), None, '#FF9A2E', DULL); [t.add(m_ball((.014, .02, .014), 5), (q * .075, .10, .38), None, '#141828', DULL) for q in S]
     for q in S: V = [(q * .06, .03, .16), (q * .06, .03, -.14), (q * .50, .07, .12), (q * .50, .07, -.10), (q * .98, .03, -.04), (q * .94, .03, -.16)]; T_ = [(0, 1, 2), (1, 3, 2), (2, 3, 4), (3, 5, 4)]; [t.add((np.array(V, float) + (0, s * .012, 0), np.tile((0., s, 0), (6, 1)), np.array(T_)), c='white' if s < 0 else '#C9D3E6', m=DULL) for s in S]; t.add((np.array([(q * .74, .066, .04), (q * .72, .066, -.13), (q * .98, .046, -.04), (q * .94, .046, -.16)]), np.tile((0., 1, 0), (4, 1)), np.array([(0, 1, 2), (1, 3, 2)])), c='#2A304E', m=DULL)
     t.plate([(-.09, 0), (.09, 0), (.13, .18), (-.13, .18)], .012, (0, .0, -.28), (-90, 0, 0), .004, 'white', DULL); return t
-def rockarch(w=1.02, h=1.02, d=.62, c='#C9A27A', dark='#A67F5C'):
+def rockarch(w=1.02, h=1.02, d=.62, c='#C9A27A', dark='#A67F5C', top='#7CBF4A'):
     """A gate of rock over the road; w: half its opening (to be shown four times as large)."""
     t = Toy('arch'); r = np.random.RandomState(4); P = []
     for i in range(13):
         a = math.pi * i / 12; q = r.uniform(.30, .42) * (1.25 if i in (0, 1, 11, 12) else 1); P.append(ell(((w + .27) * math.cos(a), -1 + (h + .20) * math.sin(a), r.uniform(-.06, .06)), (q, q * r.uniform(.85, 1.1), d * r.uniform(.75, 1.05)), (r.uniform(-14, 14), r.uniform(-20, 20), r.uniform(-14, 14))))
-    t.lump(c, *P, cut(ell((0, -1.02, 0), (w, h, d * 5)), .05), k=.10, rough=.012, freq=4, paint=[(dark, [box((0, y, 0), (4, .035, 4), .01, (4, 3, 5)) for y in (-.75, -.42, -.10, .16)], .06), ('#7CBF4A', [ell((0, .42, 0), (w + .5, .30, d * 1.4))], .09)]); return t
+    t.lump(c, *P, cut(ell((0, -1.02, 0), (w, h, d * 5)), .05), k=.10, rough=.012, freq=4, paint=[(dark, [box((0, y, 0), (4, .035, 4), .01, (4, 3, 5)) for y in (-.75, -.42, -.10, .16)], .06), (top, [ell((0, .42, 0), (w + .5, .30, d * 1.4))], .09)]); return t
 def wheelhouse(c='#EE3E42'):
     """A big wheel at the end of the pier."""
     t = Racer('bigwheel'); [t.rod((q * .55, -1, z * .28), (0, .30, z * .16), .040, c='white', m=PAINT, n=8) for q in S for z in S]; t.rod((0, .30, -.22), (0, .30, .22), .07, c=c, m=PAINT)

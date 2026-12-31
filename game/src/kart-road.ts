@@ -50,7 +50,8 @@ export class Road {
   readonly yaw: Float32Array;
   readonly ramps: Ramp[];
 
-  constructor(track: Float32Array, L: number, ramps: readonly number[][] = []) {
+  /** `frame`: right and up for every sample, where the road turns over (loopings). */
+  constructor(track: Float32Array, L: number, ramps: readonly number[][] = [], frame?: Float32Array) {
     const n = (this.n = track.length / ROW);
     this.L = L;
     this.ds = L / n;
@@ -72,12 +73,22 @@ export class Road {
       const R: V3 = [R0[0] * c - N0[0] * d, R0[1] * c - N0[1] * d, R0[2] * c - N0[2] * d];
       const N: V3 = [N0[0] * c + R0[0] * d, N0[1] * c + R0[1] * d, N0[2] * c + R0[2] * d];
       this.F.set([...at(i), ...R, ...N, ...T], i * 12);
+      if (frame) {
+        const f = [0, 1, 2, 3, 4, 5].map((q) => frame[i * 6 + q]);
+        const [r, u] = [f.slice(0, 3) as V3, f.slice(3) as V3];
+        this.F.set([...r, ...u, ...unit(cross(u, r))], i * 12 + 3);
+      }
       this.yaw[i] = Math.atan2(T[0], -T[2]);
     }
     // no jumps where the angle goes round
     for (let i = 1; i < n; i++) this.yaw[i] = this.yaw[i - 1] + turn(this.yaw[i] - this.yaw[i - 1]);
     // the bend, smooth over two units
-    const raw = Float32Array.from({ length: n }, (_, i) => turn(this.yaw[(i + 1) % n] - this.yaw[(i - 1 + n) % n]) / (2 * this.ds));
+    const F = this.F;
+    const raw = Float32Array.from({ length: n }, (_, i) => {
+      if (!frame) return turn(this.yaw[(i + 1) % n] - this.yaw[(i - 1 + n) % n]) / (2 * this.ds);
+      const [a, b] = [((i - 1 + n) % n) * 12 + 9, ((i + 1) % n) * 12 + 9];
+      return ([0, 1, 2].reduce((q, e) => q + (F[b + e] - F[a + e]) * F[i * 12 + 3 + e], 0) / (2 * this.ds));
+    });
     const m = Math.max(1, Math.round(2 / this.ds));
     for (let i = 0; i < n; i++) {
       let [q, w] = [0, 0];

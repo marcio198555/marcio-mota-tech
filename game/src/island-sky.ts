@@ -34,6 +34,17 @@ uniform vec3 uCloud;      // their colour
 uniform vec2 uStars;      // how bright the stars and the moon are, clock (0: day)
 out vec4 o;
 ${tone}
+/** Unrest on a ball, the same from all sides. */
+float veil(vec3 p, float k) {
+  vec3 w = abs(normalize(p));
+  w *= w * w;
+  w /= w.x + w.y + w.z;
+  return w.x * texture(uGrain, p.yz * k).w + w.y * texture(uGrain, p.zx * k + 0.31).w + w.z * texture(uGrain, p.xy * k + 0.67).w;
+}
+float seg(vec2 p, vec2 a, vec2 b) {
+  vec2 q = p - a, l = b - a;
+  return length(q - l * clamp(dot(q, l) / dot(l, l), 0.0, 1.0));
+}
 void main() {
   vec3 d = normalize(vD);
   float y = d.y;
@@ -43,13 +54,47 @@ void main() {
   c = mix(c, uAir[4], smoothstep(${(HEIGHTS[3] * 0.8).toFixed(3)}, ${HEIGHTS[4].toFixed(2)}, y));
   c = mix(c, uAir[5], smoothstep(${(HEIGHTS[4] * 0.8).toFixed(3)}, 1.0, y));
   float s = max(dot(d, uBall), 0.0), near = smoothstep(0.0, 0.04, y); // the haze at the end of the sea has one colour all round
-  if (uStars.x > 0.0) { // stars that twinkle, and the disc of the moon
+  if (uStars.x > 1.5) { // among the stars: veils of light, the band of a galaxy, stars all round, one of them an arrow
+    near = 1.0;
+    float a = veil(d, 0.33), b = veil(d + 3.1, 0.85), e = veil(d + 5.7, 2.3), band = dot(d, vec3(0.330, 0.790, -0.517)), g = exp(-band * band * 7.0);
+    float k = 0.55 * a + 0.30 * b + 0.15 * e, dust = smoothstep(0.52, 0.70, 0.5 * b + 0.3 * e + 0.2 * a) * g;
+    c = uAir[5];
+    c = mix(c, uAir[1], smoothstep(0.36, 0.66, k + 0.10 * g));
+    c = mix(c, uAir[2], smoothstep(0.50, 0.74, k + 0.13 * g) * 0.85);
+    c += uAir[3] * smoothstep(0.52, 0.76, 0.6 * b + 0.4 * a + 0.08 * g) * 0.7;
+    c += uAir[4] * g * g * smoothstep(0.30, 0.70, 0.5 * e + 0.5 * b) * (1.0 - 0.8 * dust);
+    c *= 1.0 - 0.55 * dust;
+    for (int i = 0; i < 2; i++) {
+      vec3 q = d * (i == 0 ? 58.0 : 118.0) + float(i) * 17.0, id = floor(q), f = fract(q) - 0.5;
+      float h = fract(sin(dot(id, vec3(12.989, 78.233, 37.719))) * 43758.5453), u = fract(h * 97.0), l = dot(f, f);
+      float on = step(i == 0 ? 0.955 : 0.90 - 0.12 * g, h), tw = 0.72 + 0.28 * sin(uStars.y * (1.2 + 3.0 * u) + h * 90.0);
+      vec3 hue = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.86, 0.66), step(0.7, fract(h * 531.0)));
+      c += hue * on * tw * (smoothstep(0.030 + 0.05 * u, 0.0, l) * (i == 0 ? 0.5 + 1.6 * u * u : 0.45) + (i == 0 ? 0.10 * u * u * smoothstep(0.22, 0.0, l) : 0.0));
+    }
+    // the sign of the arrow
+    const vec3 C = vec3(0.560, 0.420, -0.714), X = vec3(0.787, 0.0, 0.617), Y = vec3(-0.259, 0.907, -0.331);
+    float w = dot(d, C);
+    if (w > 0.90) {
+      vec2 p = vec2(dot(d, X), dot(d, Y)) / w * 8.5;
+      vec2 P[8] = vec2[8](vec2(-1.75, 0.02), vec2(-0.55, -0.06), vec2(0.55, 0.05), vec2(1.75, 0.0), vec2(1.02, 0.80), vec2(0.36, 1.42), vec2(0.98, -0.78), vec2(0.30, -1.36));
+      float line = 9.0;
+      for (int i = 0; i < 3; i++) line = min(line, seg(p, P[i], P[i + 1]));
+      line = min(line, min(min(seg(p, P[3], P[4]), seg(p, P[4], P[5])), min(seg(p, P[3], P[6]), seg(p, P[6], P[7]))));
+      c += vec3(0.45, 0.65, 1.0) * smoothstep(0.022, 0.004, line) * 0.20;
+      for (int i = 0; i < 8; i++) {
+        vec2 q = p - P[i];
+        float l = length(q), t = 0.85 + 0.15 * sin(uStars.y * 2.0 + float(i) * 1.7);
+        c += vec3(1.0, 0.90, 0.66) * t * (smoothstep(0.075, 0.02, l) * 2.0 + 0.22 * exp(-l * 9.0) + 0.5 * smoothstep(0.018, 0.0, min(abs(q.x), abs(q.y))) * smoothstep(0.30, 0.0, l));
+      }
+    }
+    c = mix(c, vec3(4.0, 3.7, 3.2), smoothstep(0.9990, 0.9994, s));
+  } else if (uStars.x > 0.0) { // stars that twinkle, and the disc of the moon
     vec3 g = d * 74.0, id = floor(g), f = fract(g) - 0.5;
     float h = fract(sin(dot(id, vec3(12.989, 78.233, 37.719))) * 43758.5453), b = fract(h * 97.0);
     c += uStars.x * step(0.965, h) * smoothstep(0.050 + 0.05 * b, 0.0, dot(f, f)) * (0.35 + 0.65 * b) * (0.75 + 0.25 * sin(uStars.y * (1.5 + 3.0 * b) + h * 90.0)) * smoothstep(0.04, 0.35, y) * vec3(0.86, 0.90, 1.0);
     c = mix(c, vec3(1.5, 1.46, 1.32) * (0.92 + 0.08 * texture(uGrain, d.xy * 7.0).w), smoothstep(0.99905, 0.99935, s) * uStars.x);
   }
-  if (y > 0.02) {
+  if (y > 0.02 && uHigh.y > 0.0) {
     vec2 q = d.xz / (y + 0.17);
     q = vec2(0.86 * q.x + 0.5 * q.y, 0.86 * q.y - 0.5 * q.x) + uHigh.x * vec2(0.0045, 0.0016);
     float n = 0.60 * texture(uGrain, q * vec2(0.042, 0.110)).w + 0.29 * texture(uGrain, q * vec2(0.105, 0.250) + 0.37).w + 0.11 * texture(uGrain, q * vec2(0.270, 0.520) + 0.71).w;
