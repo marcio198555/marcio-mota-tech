@@ -12,7 +12,8 @@ import type { GenParams } from './gen';
 import { RNG, hash32 } from './rng';
 import { buildMask } from './shapes';
 import { applySpecial } from './special';
-import { COMES, applyLater, planTroubles, spread } from './kinds';
+import { COMES, LATER, applyLater, planTroubles, spread } from './kinds';
+import type { Later } from './kinds';
 import type { Difficulty, Level, ShapeName, SpecialKind } from './types';
 import type { Step } from './difficulty';
 
@@ -114,6 +115,8 @@ export interface Spec {
   special: SpecialKind[];
   /** Level number the special pieces think of (more of them further on). */
   grade: number;
+  /** Ice, ribbon, weathercock (kinds.ts). */
+  later?: Later[];
 }
 
 /** The best of a few candidates for this spec. Solvable by the way it is built (gen.ts), special pieces included. */
@@ -144,6 +147,7 @@ export function buildBoard(s: Spec): Level {
     applySpecial(level, s.special);
     level.n = 0;
   }
+  if (s.later?.length) applyLater(level, s.later, s.step, false);
   return level;
 }
 
@@ -181,7 +185,13 @@ function roadSpec(salt: number, i: number, step: Step, up: number): Spec {
   // (thin and holed silhouettes need room)
   if (w < 9 && (FIGURES[shape] || shape === 'heart' || shape === 'star' || shape === 'ring' || shape === 'arrow' || shape === 'frame')) shape = rng.pick(['rect', 'round', 'plus', 'hexagon', 'diamond']);
   const kind = KIND_ORDER[(i + Math.floor(i / KIND_ORDER.length) + salt) % KIND_ORDER.length];
-  return { w, h, shape, kind, step, seed, special: specialsOf(step, rng), grade: 60 + Math.round(up * 120) };
+  const old = specialsOf(step, rng);
+  // ice from the start of a run, the ribbon a little further on, the weathercock further still; never with a bomb
+  const own = new RNG(hash32(seed, 0x1a7e));
+  const avail = LATER.filter((_, k) => up >= [0, 0.1, 0.25][k]);
+  const later = spread.on && own.chance([0.25, 0.4, 0.55, 0.65][step]) ? [own.pick(avail)] : [];
+  const special = later.length ? old.filter((k) => k !== 'bomb').slice(0, 1) : old;
+  return { w, h, shape, kind, step, seed, special, later, grade: 60 + Math.round(up * 120) };
 }
 
 // ---- the journey itself --------------------------------------------------------------------------------------------------------
