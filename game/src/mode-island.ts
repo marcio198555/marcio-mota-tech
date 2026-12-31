@@ -460,14 +460,24 @@ ${card('little', 'little.title', t('little.short'), '')}`;
     this.unmoor();
     const game = new IslandPlay({ page, show, land, life, cam: this.cam, store: this.d.store, sfx: this.d.sfx, native: this.d.native, hero: this.hero, lift: (v) => (this.up = v), light: (v) => (this.forced = v), end: () => this.stopGame() });
     this.game = game;
+    this.small(kind === 'little');
     if (await game.start(kind, n)) return true;
     if (this.game === game) this.stopGame();
     return false;
   }
 
+  /** A small child plays: when the app is closed in the middle, it opens there again, still locked. */
+  private small(on: boolean): void {
+    const S = this.d.store.data.isle.little;
+    if (S.on === on) return;
+    S.on = on;
+    this.d.store.save();
+  }
+
   private stopGame(): void {
     this.game?.free();
     this.game = null;
+    this.small(false);
     this.forced = null;
     this.up = 0;
     if (!this.page) return;

@@ -5,6 +5,7 @@
 import { Fleet, carShown } from './cars3d';
 import type { Air, CarShown } from './cars3d';
 import type { Course3D } from './course3d';
+import { KartAir, dirt } from './kart-air';
 import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
 import type { Kart, KartEvent, Race, Shot } from './kart';
 import { spot, turn } from './kart-road';
@@ -30,7 +31,6 @@ export const HEAT: V3[] = [c3('#E8F4FF'), c3('#22E6E0'), c3('#FFB01E'), c3('#FF4
 const FIRE = c3('#FF7A1E');
 const BLUEFIRE = c3('#3EA2FF');
 const GOLD = c3('#FFC531');
-const DUST = c3('#E3CDA2');
 const SMOKE = c3('#EDEFF4');
 const PAPERS = ['#FF4D6B', '#FFC832', '#3FB2FF', '#4FD67A', '#B07CFF', '#FF8FD0'].map(c3);
 const BALLS = ['i_ball', 'i_ball2', 'i_ball3', 'i_ball4'];
@@ -147,6 +147,8 @@ export class KartShow {
   ) {
     this.fx = new KartFx(show.stage.gl);
     this.fx.much = calm() ? 0.25 : lite() ? 0.45 : 1;
+    this.air = new KartAir(land.info, this.fx);
+    this.dirt = dirt(land.info.id);
     land.solid = (view, shift, eye, time) => {
       const o = { grain: land.grain, time, tall: show.stage.canvas.height, shade: (u: Record<string, WebGLUniformLocation | null>) => land.shadows(u) };
       this.fleet.stats.triangles = this.fleet.stats.calls = 0;
@@ -282,6 +284,7 @@ export class KartShow {
     this.lay(dt, race, now);
     for (const b of this.bodies) this.trail(b, dt, race, now);
     this.signal();
+    this.air.step(dt, now, this.cam, this.land.thin);
     if (this.land.info.night) this.dark(dt);
   }
 
@@ -297,7 +300,7 @@ export class KartShow {
       lie(-0.9, 0.55, 0.5, [1, 0.08, 0.05], 0.26);
     }
     this.rocketAt -= dt;
-    if (this.rocketAt > 0 || calm()) return;
+    if (this.rocketAt > 0 || calm() || this.land.info.space) return;
     this.rocketAt = 0.7 + Math.random() * 1.9;
     this.firework();
   }
@@ -522,7 +525,7 @@ export class KartShow {
     // the camera comes nearer and swings a little
     const e = 1 - Math.exp(-this.since * 1.1);
     const swing = calm() ? 0 : 0.2 * Math.sin(this.since * 0.4);
-    const far = mix(9.4, tall ? 6.9 : 6.2, e);
+    const far = mix(9.4, tall ? 6.9 : 5.6, e);
     this.pulled += ((this.apart ? 1 : 0) - this.pulled) * (1 - Math.exp(-dt * 3));
     cam.eye = at(Math.sin(swing) * far, mix(3.4, 2.05, e), Math.cos(swing) * far);
     cam.look = at(0, tall ? 1.36 : 1.15, 0);
@@ -531,6 +534,7 @@ export class KartShow {
     this.axes();
     land.aim(cam, show.width / Math.max(1, show.height));
     land.shadeAt = [foot[0], foot[1], foot[2], 8];
+    this.air.step(dt, now, cam, land.thin);
     this.near.length = 0;
     for (const b of this.best) this.near.push(b);
   }
@@ -637,6 +641,9 @@ export class KartShow {
   }
 
   private readonly springs = new Set<number>();
+  private readonly air: KartAir;
+  /** What the wheels throw up beside the road. */
+  private readonly dirt: V3[];
 
   private shot(s: Shot, dt: number, now: number, T: CarShown[]): void {
     const { road } = this.land;
@@ -729,8 +736,8 @@ export class KartShow {
         }
         fx.bit(PUFF, add(p, b.N, 0.08), [way[0] * 0.30 + rnd(0.5), 0.5 + Math.random() * 0.5, way[2] * 0.30 + rnd(0.5)], { drag: 2.2, life: 0.55 + Math.random() * 0.3, a: 0.12, b: 0.50, c: SMOKE, alpha: 0.42, spin: rnd(2) });
       } else if (grass && k.v > 2.5 && !k.air) {
-        fx.bit(PUFF, add(p, b.N, 0.06), [way[0] * 0.35 + rnd(0.7), 0.8 + Math.random() * 0.9, way[2] * 0.35 + rnd(0.7)], { drag: 1.8, g: 0.6, life: 0.6 + Math.random() * 0.4, a: 0.16, b: 0.62, c: DUST, alpha: 0.62, spin: rnd(2) });
-        if (Math.random() < 0.4) fx.bit(DROP, add(p, b.N, 0.05), [way[0] * 0.4 + rnd(1.2), 1.6 + Math.random() * 1.6, way[2] * 0.4 + rnd(1.2)], { g: 9, life: 0.5, a: 0.035, b: 0.03, c: c3(Math.random() < 0.5 ? '#7BC043' : '#B98A50'), alpha: 1, hold: 0.8 });
+        fx.bit(PUFF, add(p, b.N, 0.06), [way[0] * 0.35 + rnd(0.7), 0.8 + Math.random() * 0.9, way[2] * 0.35 + rnd(0.7)], { drag: 1.8, g: 0.6, life: 0.6 + Math.random() * 0.4, a: 0.16, b: 0.62, c: this.dirt[0], alpha: 0.62, spin: rnd(2) });
+        if (Math.random() < 0.4) fx.bit(DROP, add(p, b.N, 0.05), [way[0] * 0.4 + rnd(1.2), 1.6 + Math.random() * 1.6, way[2] * 0.4 + rnd(1.2)], { g: 9, life: 0.5, a: 0.035, b: 0.03, c: this.dirt[Math.random() < 0.5 ? 1 : 2], alpha: 1, hold: 0.8 });
       } else if (race.t > -0.05 && race.t < 0.7 && k.v > 0.5) fx.bit(PUFF, add(p, b.N, 0.08), [way[0] * 0.1 + rnd(0.6) - b.T[0], 0.5 + Math.random() * 0.6, way[2] * 0.1 + rnd(0.6) - b.T[2]], { drag: 1.6, life: 0.8, a: 0.16, b: 0.8, c: SMOKE, alpha: 0.5, spin: rnd(2) });
     };
     push(L, -1);
@@ -799,7 +806,7 @@ export class KartShow {
       life?.jolt(30 * h);
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * 6.283;
-        fx.bit(PUFF, add(add(b.p, b.w.R, 0.5 * Math.cos(a)), b.w.T, 0.5 * Math.sin(a)), [way[0] * 0.45 + Math.cos(a) * 2.2 * h, 0.4, way[2] * 0.45 + Math.sin(a) * 2.2 * h], { drag: 3, life: 0.5, a: 0.12, b: 0.45, c: k.rough ? DUST : SMOKE, alpha: 0.5 * h, spin: rnd(2) });
+        fx.bit(PUFF, add(add(b.p, b.w.R, 0.5 * Math.cos(a)), b.w.T, 0.5 * Math.sin(a)), [way[0] * 0.45 + Math.cos(a) * 2.2 * h, 0.4, way[2] * 0.45 + Math.sin(a) * 2.2 * h], { drag: 3, life: 0.5, a: 0.12, b: 0.45, c: k.rough ? this.dirt[0] : SMOKE, alpha: 0.5 * h, spin: rnd(2) });
       }
       if (own) this.shake = Math.max(this.shake, 0.26 * h);
     } else if (e.k === 'wall') {

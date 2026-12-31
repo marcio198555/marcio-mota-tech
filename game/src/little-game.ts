@@ -106,10 +106,13 @@ export class LittleGame implements Game {
 
   readonly film = { zone: 3.4, blur: 1.5, wide: 12, reach: 6.5 };
 
+  private lockT = 0;
+
   private letGo(): void {
     this.holding = 0;
     this.lock.style.setProperty('--u', '0');
-    window.setTimeout(() => this.holding || this.lock.classList.remove('on'), 1400);
+    window.clearTimeout(this.lockT);
+    this.lockT = window.setTimeout(() => this.holding || this.lock.classList.remove('on'), 1400);
   }
 
   /** The way back of the phone: only the lock shows itself. */

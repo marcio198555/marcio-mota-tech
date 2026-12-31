@@ -42,7 +42,21 @@ export function chooseStyle(
   // smaller together until none loses a letter (Ukrainian « Середньо » at 320 px), and where long words make the page
   // higher than the screen its pictures give way (Russian at 320 x 568: the button was 7 px too low)
   const fit = (): void => {
-    if (!panel || !root.isConnected) return;
+    if (!root.isConnected) return;
+    // a new player: the pictures give way until the title and the last line are on the screen, then the line under each name goes
+    if (lone) {
+      root.removeAttribute('data-brief');
+      root.style.removeProperty('--k');
+      const over = (): boolean => {
+        const [r, a, b] = [root, root.firstElementChild, root.lastElementChild].map((x) => (x as Element).getBoundingClientRect());
+        return a.top < r.top + 6 || b.bottom > r.bottom - 6;
+      };
+      for (let k = 0.95; k > 0.55 && over(); k -= 0.05) root.style.setProperty('--k', k.toFixed(2));
+      if (over()) root.setAttribute('data-brief', '');
+      for (let k = 0.5; k > 0.25 && over(); k -= 0.05) root.style.setProperty('--k', k.toFixed(2));
+      return;
+    }
+    if (!panel) return;
     const words = [...root.querySelectorAll<HTMLElement>('.mode-hard button')];
     for (const b of words) b.style.fontSize = '';
     let size = words.length ? parseFloat(getComputedStyle(words[0]).fontSize) || 14 : 0;

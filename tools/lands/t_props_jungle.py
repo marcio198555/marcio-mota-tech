@@ -80,7 +80,17 @@ def pyramid(X=(19.0, 3.1), Z=(17.0, 2.9), n=5, h=2.7, gate=4.1):
             x = -X[0] + .4 + (.0 if j % 2 else .8)
             while x < X[0] - .5: w = min(r.uniform(1.7, 2.7), X[0] - .4 - x); t.box((x + w / 2, .68 + 1.34 * j, q * (gate + .10 - r.uniform(0, .05))), (w / 2 - .03, .64, .16), .05, None, ('#8F8C78', '#A19D87', '#7E7C6A', '#97937C')[r.randint(4)], DULL); x += w
         for k in range(6): x = -14.4 + 5.76 * k; t.emblem(None, (x, 3.35, q * (gate - .07)), (0, 0, -q), 1.05, c='#58F0CF' if k % 2 else GOLD, m=LAMP, turn=(0, 90, 180, 270)[(k + (q > 0)) % 4], lift=.03)
-    t.box((0, 2 * h - .12, 0), (X[0] - X[1] - .2, .16, gate + .3), .03, None, '#6C6A5A', DULL)
+    # the ceiling: slabs, so that the torches light it, held by beams on brackets, an arrow of light on each, green that hangs down
+    t.box((0, 2 * h + .16, 0), (X[0] - X[1] - .2, .10, gate + .3), .03, None, '#6C6A5A', DULL); L_ = X[0] - X[1] - .2; n_ = 17; w_ = L_ / n_; g_ = (gate + .3) / 4
+    for i in range(n_):
+        for j in range(4): t.box((-L_ + w_ * (2 * i + 1), 2 * h - .10 + r.uniform(-.03, .03), -gate - .3 + g_ * (2 * j + 1)), (w_ - .03, .15, g_ - .03), .05, None, ('#8F8C78', '#A19D87', '#7E7C6A', '#97937C')[r.randint(4)], DULL)
+    for i, x in enumerate((-13.0, -7.0, -1.0, 5.0, 11.0)):
+        for j in range(5): t.box((x, 2 * h - .62, (j - 2) * (2 * gate + .1) / 5), (.36, .36, (gate + .05) / 5 - .02), .07, None, (LSTONE, STONE)[(i + j) % 2], DULL)
+        for q in S: t.box((x, 2 * h - 1.20, q * (gate - .42)), (.31, .22, .46), .07, None, STONE, DULL); t.box((x, 2 * h - 1.58, q * (gate - .20)), (.27, .17, .26), .06, None, LSTONE, DULL); [t.box((x, .62 + 1.22 * j, q * (gate - .02)), (.33, .59, .20), .06, None, (STONE, LSTONE, '#9C987F')[(i + j) % 3], DULL) for j in range(3)]
+        t.emblem(None, (x - .38, 2 * h - .62, 0), (-1, 0, 0), .56, c=GOLD, m=LAMP, lift=.03)
+        for j in range(4):
+            z = r.uniform(.9, gate - .7) * (1 if (i + j) % 2 else -1); l = r.uniform(.45, 1.25); P_ = [V3((x + .10 * math.sin(3 * u + j), 2 * h - .95 - l * u, z + .08 * math.sin(4 * u + i))) for u in np.linspace(0, 1, 5)]; t.tube(P_, .028, '#4E8F3A', DULL, 5)
+            for k, p in enumerate(P_[1:]): t.ball(p + V3((.07 * (-1) ** k, 0, .05 * (-1) ** (k + j))), (.10, .055, .085), ('#6FBF45', '#4FA53C')[k % 2], DULL, n=6)
     for q in S:
         x = q * (X[0] + .25); [t.box((x, h * 1.0, s * (gate + .55)), (.70, h, .62), .08, None, LSTONE, DULL) for s in S]; t.box((x, 2 * h + .55, 0), (.78, .75, gate + 1.35), .10, None, LSTONE, DULL); t.box((x, 2 * h + 1.45, 0), (.60, .30, gate + .7), .08, None, STONE, DULL)
         t.emblem(None, (x + q * .80, 2 * h + .55, 0), (q, 0, 0), 1.15, c=GOLD, m=PAINT, lift=.05); [t.box((x + q * .74, 2 * h + .55, s * z), (.06, .34, .34), .05, None, GOLD if k % 2 else '#3FA58E', PAINT) for s in S for k, z in enumerate((1.5, 2.6, 3.7))]

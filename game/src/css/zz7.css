@@ -1299,7 +1299,8 @@ html[data-theme='light'] .kt-stats i {
     grid-template-columns: repeat(4, 1fr);
   }
   .kt-ui > .kt-final {
-    inset: 10px 46% auto 0;
+    inset: 8px 0 auto auto;
+    width: min(54%, 460px);
   }
   .kt-dock {
     inset: 0 0 0 auto;

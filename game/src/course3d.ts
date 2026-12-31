@@ -192,7 +192,11 @@ void main() {
     float rib = smoothstep(0.62, 0.80, max(g.x, g.y));
     vec3 waffle = mix(vec3(0.50, 0.225, 0.055), vec3(0.86, 0.50, 0.17), rib * 0.85 + 0.15 * a.b) * (0.86 + 0.28 * a.g);
     float x = abs(u) - hw + 0.80 + 0.11 * sin(s * 2.1 + step(0.0, u) * 2.0) + 0.06 * sin(s * 4.7), ice = smoothstep(w, -w, x), lip = smoothstep(0.16, 0.0, abs(x + 0.07)) * step(x, 0.10);
-    vec3 pink = mix(vec3(0.93, 0.37, 0.56), vec3(0.98, 0.52, 0.68), 0.5 + 0.8 * (b.g - 0.5) + 0.25 * (a.b - 0.5));
+    vec3 pink = mix(vec3(0.76, 0.150, 0.370), vec3(0.95, 0.390, 0.590), clamp(0.5 + 1.25 * (b.g - 0.5) + 0.25 * (a.b - 0.5), 0.0, 1.0));
+    float mr = texture(uDetail, vec2(u + 0.5 * sin(s * 0.45), s) * 0.021, 3.0).g;
+    pink = mix(pink, vec3(1.0, 0.74, 0.84), 0.40 * smoothstep(0.075, 0.0, abs(mr - 0.52))); // marbled
+    float lane = (u - vA.w) / 1.0;
+    pink *= 1.0 - 0.10 * exp(-lane * lane);
     alb = mix(waffle, pink, ice);
     alb = mix(alb, vec3(1.0, 0.86, 0.88), lip * 0.55);
     for (int i = 0; i < 2; i++) {   // sprinkles
@@ -207,8 +211,13 @@ void main() {
       }
     }
     float dash = smoothstep(w, -w, abs(u) - 0.055) * smoothstep(ws, -ws, abs(fract(s / 4.0) - 0.5) * 4.0 - 0.9);
-    alb = mix(alb, vec3(1.0, 0.95, 0.90), dash * 0.85);
-    gloss = mix(0.12, 0.55, ice);
+    highp float z = mod(s - uLap.y - 7.0, 46.0) - 23.0;   // an arrow of white chocolate now and then, dark chocolate round it
+    vec2 p = vec2(u, z) * 0.62;
+    float ar = min(max(abs(p.x) * 0.72 + p.y - 0.52, -p.y - 0.02), max(abs(p.x) - 0.15, max(p.y - 0.02, -p.y - 0.62)));
+    alb = mix(alb, vec3(1.0, 0.95, 0.90), dash * 0.85 * step(6.5, abs(z)));
+    alb = mix(alb, vec3(0.20, 0.075, 0.035), smoothstep(w, -w, ar - 0.075));
+    alb = mix(alb, vec3(1.0, 0.93, 0.80), smoothstep(w, -w, ar));
+    gloss = mix(0.12, 0.60, ice);
   } else if (vK.x < -2.5) {
     // glass full of stars: one looks into it, light runs along its edges and through its middle
     vec3 E0 = -way / d;

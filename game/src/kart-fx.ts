@@ -22,9 +22,12 @@ export const WIND = 10;
 export const RAIN = 11;
 export const BOLT = 12;
 export const SHINE = 13;
+export const LEAF = 14;
 
 const F = 16;
-const MOST = 1100;
+const MOST = 1600;
+/** ... of which so many fly by themselves. */
+const BITS = 840;
 /** Marks of the tyres: so many pieces, so many numbers per piece (4 corners x 5). */
 const MARKS = 900;
 
@@ -42,12 +45,22 @@ out highp vec3 vP;
 flat out vec4 vK;                   // what, number, adds, turn of the light
 out vec4 vC;
 uniform vec3 uSunSide;              // the sun seen from the camera: right, up
+uniform highp vec3 uEye;
 void main() {
   vU = aC;
   vP = aAt.xyz + aA.xyz * aC.x + aB.xyz * aC.y;
   vK = vec4(aAt.w, aA.w, aB.w, 0.0);
   vC = aCol;
   gl_Position = uView * vec4(vP, 1.0);
+  // smoke and rings that look at the camera reach into the road: for the depth they stand nearer, or the road would cut them off
+  if (aAt.w < 0.5 || abs(aAt.w - 4.0) < 0.5) {
+    vec3 way = vP - uEye;
+    float d = length(way), h = length(aB.xyz);
+    if (abs(dot(way, aB.xyz)) < 0.35 * d * h) {
+      vec4 q = uView * vec4(uEye + way * max(0.3, 1.0 - (aAt.w < 0.5 ? 2.2 : 3.4) * h / d), 1.0);
+      gl_Position.z = q.z / q.w * gl_Position.w;
+    }
+  }
   gl_Position.xy += uShift * gl_Position.w;
 }`;
 
@@ -122,6 +135,10 @@ void main() {
     float h = u.y * 6.0 + vK.y * 40.0, x = texture(uGrain, vec2(floor(h) * 0.31, 0.5)).w - 0.5, y = texture(uGrain, vec2((floor(h) + 1.0) * 0.31, 0.5)).w - 0.5, d = abs(u.x - mix(x, y, fract(h)) * 1.3);
     a = clamp(0.05 / (d + 0.015) - 0.10, 0.0, 1.0);
     c = mix(c, vec3(1.0), smoothstep(0.08, 0.0, d));
+  } else if (k == ${LEAF}) { // a leaf, a petal: pointed at both ends, a line in its middle
+    float w = 0.62 * (1.0 - u.y * u.y) * (0.9 + 0.22 * u.y);
+    a = smoothstep(w, w - 0.14, abs(u.x)) * step(abs(u.y), 1.0);
+    c *= (0.52 + 0.70 * abs(vK.y)) * (1.0 - 0.25 * exp(-abs(u.x) * 16.0));
   } else { // SHINE: rays that turn
     float q = atan(u.y, u.x);
     a = (0.35 + 0.65 * smoothstep(0.1, 0.9, 0.5 + 0.5 * sin(q * 8.0 + vK.y))) * smoothstep(1.0, 0.1, r) * 0.8;
@@ -231,7 +248,7 @@ export class KartFx {
   /** Something that flies from now on. */
   bit(k: number, p: V3, v: V3, o: BitLook = {}): void {
     if (this.much <= 0 || (this.much < 1 && Math.random() > this.much)) return;
-    if (this.bits.length > MOST - 260) this.bits.shift();
+    if (this.bits.length > BITS) this.bits.shift();
     this.bits.push({ k, p: [p[0], p[1], p[2]], v: [v[0], v[1], v[2]], g: 0, drag: 0, t: 0, life: 0.6, a: 0.2, b: 0.2, long: 0, c: [1, 1, 1], alpha: 1, hold: 0, add: 0, turn: Math.random() * 6.28, spin: 0, q: Math.random(), ...o });
   }
 
@@ -282,6 +299,14 @@ export class KartFx {
     const [s, w] = [Math.sin(turn) * size, Math.cos(turn) * size];
     const { right: r, up: u } = this;
     this.quad(k, p, [r[0] * w + u[0] * s, r[1] * w + u[1] * s, r[2] * w + u[2] * s], [u[0] * w - r[0] * s, u[1] * w - r[1] * s, u[2] * w - r[2] * s], c, alpha, q, add);
+  }
+
+  /** ... that tumbles through the air (paper, leaves). */
+  tumble(k: number, p: V3, size: number, turn: number, q: number, c: readonly number[], alpha: number): void {
+    const [s, o, w] = [Math.sin(turn), Math.cos(turn), Math.cos(turn * 1.7 + q * 6)];
+    const { right: r, up: u } = this;
+    const t = size * w * (k === LEAF ? 1.25 : 0.7);
+    this.quad(k, p, [(r[0] * o + u[0] * s) * size, (r[1] * o + u[1] * s) * size, (r[2] * o + u[2] * s) * size], [(u[0] * o - r[0] * s) * t, (u[1] * o - r[1] * s) * t, (u[2] * o - r[2] * s) * t], c, alpha, w, 0);
   }
 
   /** ... long, from a to b, as wide as `w` (half). */
@@ -366,12 +391,8 @@ export class KartFx {
         const s = Math.max(size, l * b.long) / l;
         const d: V3 = [b.v[0] * s, b.v[1] * s, b.v[2] * s];
         this.beam(b.k, [b.p[0] - d[0], b.p[1] - d[1], b.p[2] - d[2]], [b.p[0] + d[0], b.p[1] + d[1], b.p[2] + d[2]], size, b.c, al, b.q, b.add);
-      } else if (b.k === PAPER) {
-        // it tumbles
-        const [s, c, w] = [Math.sin(b.turn), Math.cos(b.turn), Math.cos(b.turn * 1.7 + b.q * 6)];
-        const { right: r, up: u } = this;
-        this.quad(PAPER, b.p, [(r[0] * c + u[0] * s) * size, (r[1] * c + u[1] * s) * size, (r[2] * c + u[2] * s) * size], [(u[0] * c - r[0] * s) * size * w * 0.7, (u[1] * c - r[1] * s) * size * w * 0.7, (u[2] * c - r[2] * s) * size * w * 0.7], b.c, al, w, 0);
-      } else this.face(b.k, b.p, size, b.c, al, b.q, b.add, b.turn);
+      } else if (b.k === PAPER) this.tumble(PAPER, b.p, size, b.turn, b.q, b.c, al);
+      else this.face(b.k, b.p, size, b.c, al, b.q, b.add, b.turn);
     }
     if (!this.n) return;
     if (!this.prog) {

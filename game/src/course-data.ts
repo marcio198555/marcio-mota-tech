@@ -68,6 +68,10 @@ export interface CourseInfo {
   water?: string[];
   /** Waterfalls: upper edge (x, y, z), width, height, which way they look (degrees), how far they leap. */
   falls?: number[][];
+  /** What is in the air: snow, petals, sea, flies, sugar, dust, neon, stars. */
+  air?: string;
+  /** Flames: their foot (x, y, z), size. */
+  fires?: number[][];
   /** Walls of rock show their layers: how strongly. */
   strata?: number;
   /** Where the podium stands: along the road from the start, beside its middle, which way it looks (degrees to the right of ahead). */

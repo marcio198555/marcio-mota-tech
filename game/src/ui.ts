@@ -99,13 +99,24 @@ const esc = (s: string): string =>
 /** 2.1: how long the name of a new world stays. */
 export const ARRIVE_MS = 1700;
 
-/** 5.0: words that are wider than their place get smaller letters (down to 10.5 px); what is still too long ends in dots. */
+/**
+ * 5.0: words that are wider than their place get smaller letters (down to 10.5 px). A name of several words that would need smaller
+ * ones takes two lines instead; a single long word goes down to 9.5 px. What is still too long ends in dots.
+ */
 export function fitWords(root: ParentNode, sel: string): void {
   root.querySelectorAll<HTMLElement>(sel).forEach((e) => {
     e.style.fontSize = '';
-    if (e.scrollWidth <= e.clientWidth || !e.clientWidth) return;
-    const now = parseFloat(getComputedStyle(e).fontSize);
-    e.style.fontSize = `${Math.max(10.5, Math.floor(((now * e.clientWidth) / e.scrollWidth) * 10 - 1) / 10)}px`;
+    e.classList.remove('two');
+    const fit = (least: number): boolean => {
+      if (e.scrollWidth <= e.clientWidth || !e.clientWidth) return true;
+      const want = (parseFloat(getComputedStyle(e).fontSize) * e.clientWidth) / e.scrollWidth;
+      if (want < least) return false;
+      e.style.fontSize = `${Math.floor(want * 10 - 1) / 10}px`;
+      return true;
+    };
+    if (fit(10.7)) return;
+    if (/\S[\s\u00a0]\S/.test(e.textContent ?? '')) e.classList.add('two');
+    if (!fit(9.7)) e.style.fontSize = '9.6px';
   });
 }
 
