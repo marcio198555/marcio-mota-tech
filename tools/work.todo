@@ -1,17 +1,2 @@
-# menus: new signs and pictures, everything with characters and cars taken anew, the tests, every screen in every situation (with the check of words and buttons)
-kinds | pip install -q bpy==5.3.1 && mkdir -p $OUT/kinds && python3 -W ignore tools/toys/props.py $OUT/kinds kind-ice kind-ribbon kind-vane size=1280 spp=128 | grep " s$"; for s in 0 1; do python3 -W ignore tools/toys/props.py $OUT/kinds ice ribbon vane wind thread size=384 spp=128 sober=$s | grep " s$"; done; python3 -W ignore tools/toys/door.py $OUT/kinds k=1 spp=96 | grep done
-renew-a | python3 tools/view/renew.py $OUT/renew-a build=0 put=0 only=pics/k/home.webp,race/beach.webp,race/mill.webp,pics/k/car-kart.webp,pics/k/car-formula.webp,pics/k/car-gt.webp,pics/k/car-retro.webp,pics/k/car-buggy.webp,pics/k/car-duck.webp,pics/k/car-monster.webp,pics/k/car-shark.webp,pics/k/car-rocketcar.webp,pics/k/car-golden.webp
-renew-b | python3 tools/view/renew.py $OUT/renew-b build=0 put=0 only=race/snow.webp,race/city.webp,race/canyon.webp
-renew-c | python3 tools/view/renew.py $OUT/renew-c build=0 put=0 only=race/sweet.webp,race/jungle.webp,race/space.webp
-tests-b | for t in e2e_duel e2e_modes e2e_flow; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done
-tests-c | python3 tools/site.py > /dev/null 2>&1; for t in e2e e2e_back e2e_keep e2e_fans e2e_links; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -40; done
-tests-a | (cd game && npm test 2>&1 | tail -60); for t in e2e_journey e2e_progress e2e_pictures; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -60; done
-tablet | python3 tools/view/screens.py $OUT tag=tablet w=800 h=1280 dsf=1 check=1 keep=0 cols=6
-de | python3 tools/view/screens.py $OUT tag=de lang=de-DE check=1 keep=0 parts=home,menus,play,modes,long,kart
-ja | python3 tools/view/screens.py $OUT tag=ja lang=ja check=1 keep=0 parts=home,menus,play,modes,long,kart
-tests-d | python3 tools/qa.py 2>&1 | tail -60; python3 tools/qa_new.py de pl ar ja 2>&1 | grep -v "  ok" | tail -40; python3 tools/e2e_kart.py 2>&1 | grep -v "  ok" | tail -30
-site | (cd game && bash build.sh site 2>&1 | tail -2); python3 tools/view/screens.py $OUT tag=web dist=game/dist/site w=1280 h=800 dsf=1 check=1 keep=0 parts=first,home,menus,modes
-lying | python3 tools/view/screens.py $OUT tag=lying w=860 h=412 check=1 keep=0
-small | python3 tools/view/screens.py $OUT tag=small w=360 h=640 check=1 keep=0
-day | python3 tools/view/screens.py $OUT tag=day theme=light check=1 keep=0
-pure | python3 tools/view/screens.py $OUT tag=pure style=pure check=1 keep=0 parts=first,home,menus,play,modes,long; python3 tools/view/screens.py $OUT tag=pureday style=pure theme=light check=1 keep=0 parts=home,menus,modes,long
+castle | cd tools/lands && python3 circuit.py castle --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/castle.jpg castle s12 s70 s140 s215 dist=$PWD/game/dist cols=4
+clouds | cd tools/lands && python3 circuit.py clouds --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/clouds.jpg clouds s12 s70 s140 s215 dist=$PWD/game/dist cols=4

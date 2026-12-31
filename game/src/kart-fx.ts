@@ -221,6 +221,8 @@ export class KartFx {
   away: V3 = [0, 0, -1];
   /** Fewer of them on a slow phone, none when the player wants it calm. */
   much = 1;
+  /** Under the sea: no dust, no sparks and no tyre marks, but bubbles and drops of light. */
+  wet = false;
 
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
@@ -249,6 +251,13 @@ export class KartFx {
   bit(k: number, p: V3, v: V3, o: BitLook = {}): void {
     if (this.much <= 0 || (this.much < 1 && Math.random() > this.much)) return;
     if (this.bits.length > BITS) this.bits.shift();
+    if (this.wet && k === PUFF) {
+      const s = (o.a ?? 0.2) * 0.45;
+      this.bits.push({ k: BUBBLE, p: [p[0] + (Math.random() - 0.5) * 0.3, p[1], p[2] + (Math.random() - 0.5) * 0.3], v: [v[0] * 0.5, v[1] * 0.4, v[2] * 0.5], g: -1.4, drag: 1.8, t: 0, life: (o.life ?? 0.6) * 1.3, a: s * 0.6, b: s * 1.5, long: 0, c: [0.85, 0.97, 1], alpha: 0.9, hold: 0.6, add: 0, turn: 0, spin: 0, q: Math.random() });
+      return;
+    }
+    if (this.wet && k === SPARK) o = { ...o, long: 0, a: (o.a ?? 0.03) * 1.6, b: (o.b ?? 0.01) * 1.6, g: (o.g ?? 0) * 0.15, q: 1 };
+    if (this.wet && k === SPARK) k = GLOW;
     this.bits.push({ k, p: [p[0], p[1], p[2]], v: [v[0], v[1], v[2]], g: 0, drag: 0, t: 0, life: 0.6, a: 0.2, b: 0.2, long: 0, c: [1, 1, 1], alpha: 1, hold: 0, add: 0, turn: Math.random() * 6.28, spin: 0, q: Math.random(), ...o });
   }
 
@@ -322,6 +331,7 @@ export class KartFx {
 
   /** A piece of a tyre mark: from the edge (a, b) to the edge (c, d). */
   tyre(a: V3, b: V3, c: V3, d: V3, dark: number, was: number, now: number): void {
+    if (this.wet) return;
     const o = this.markAt * 20;
     const M = this.mark;
     [a, b, c, d].forEach((p, i) => {

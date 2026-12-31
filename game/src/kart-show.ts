@@ -169,6 +169,7 @@ export class KartShow {
   ) {
     this.fx = new KartFx(show.stage.gl);
     this.fx.much = calm() ? 0.25 : lite() ? 0.45 : 1;
+    this.fx.wet = land.info.air === 'deep';
     this.air = new KartAir(land.info, this.fx, () => land.heads);
     this.dirt = dirt(land.info.id);
     this.wild = WILD[land.info.id] ?? 1;
