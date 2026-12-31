@@ -875,8 +875,8 @@ html[data-theme='light']:not([data-style='pure']) .modal {
   height: 60px;
   padding: 0 8px;
   border-radius: 30px;
-  background: linear-gradient(180deg, rgba(var(--v-tint), 0.66), rgba(var(--v-tint), 0.76));
-  box-shadow: var(--g-edge), 0 8px 20px rgba(var(--v-tint), 0.3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02)), linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+  box-shadow: var(--g-edge), 0 8px 20px rgba(var(--v-tint), 0.36);
 }
 html[data-theme='light']:not([data-style='pure']) .hud-row {
   background: linear-gradient(180deg, rgba(255, 254, 250, 0.96), rgba(255, 250, 240, 0.94));
@@ -1494,8 +1494,8 @@ html[data-style='pure'] .mode-page {
 .du-time,
 .du-tag {
   color: var(--v-text);
-  background: linear-gradient(180deg, rgba(var(--v-tint), 0.66), rgba(var(--v-tint), 0.76));
-  box-shadow: var(--g-edge), 0 8px 20px rgba(var(--v-tint), 0.3);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02)), linear-gradient(180deg, var(--v-sheet), var(--v-sheet2));
+  box-shadow: var(--g-edge), 0 8px 20px rgba(var(--v-tint), 0.36);
 }
 html[data-theme='light']:not([data-style='pure']) .box-level,
 html[data-theme='light']:not([data-style='pure']) .du-p,
@@ -1887,4 +1887,337 @@ html[data-theme='light'] .h5.fit2:not(.pure) .h5-tile {
   padding: 3px 13px 4px;
   border-radius: 999px;
   font-size: var(--t-small);
+}
+
+/* ================================================================ while something loads ================================================================ */
+/* a picture of the place, its name, a tube with running light (the races show how far they are) */
+.is-wait {
+  background: var(--v-sheet2);
+}
+.is-wait > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: kt-pan 9s ease-out both;
+}
+.z-load {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 14px;
+  padding: 120px 26px calc(var(--sab, env(safe-area-inset-bottom, 0px)) + 40px);
+  color: #fff;
+  text-align: start;
+  background: linear-gradient(180deg, rgba(6, 10, 44, 0), rgba(6, 10, 44, 0.84) 62%);
+}
+.z-load b {
+  font-size: clamp(34px, 9.5vw, 48px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+.z-tube,
+.kt-bar {
+  position: relative;
+  display: block;
+  height: 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.z-tube i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 46%;
+  height: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 50%), linear-gradient(90deg, rgba(255, 190, 50, 0), #ffb423 40%, #ffe08a);
+  animation: z9-run 1.35s cubic-bezier(0.55, 0.1, 0.45, 0.95) infinite;
+}
+.kt-bar i {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 50%), linear-gradient(90deg, #ffa61c, #ffe08a);
+  box-shadow: 0 0 12px rgba(255, 190, 60, 0.6);
+}
+@keyframes z9-run {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(230%);
+  }
+}
+html[data-calm='1'] .z-tube i {
+  width: 100%;
+  opacity: 0.6;
+  animation: none;
+}
+
+/* ================================================================ the album ================================================================ */
+.pc-shape {
+  display: block;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.17));
+  -webkit-mask: var(--p) center / contain no-repeat;
+  mask: var(--p) center / contain no-repeat;
+}
+html[data-theme='light']:not([data-style='pure']) .pc-shape {
+  background: linear-gradient(180deg, rgba(104, 67, 47, 0.3), rgba(104, 67, 47, 0.14));
+}
+.al-next,
+html[data-theme='light'] .al-next {
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--r-card);
+  color: var(--v-text);
+  background: radial-gradient(150px 130px at 70px 50%, rgba(255, 190, 80, 0.5), rgba(255, 190, 80, 0)), var(--g-glass);
+  box-shadow: var(--g-edge), var(--g-cast);
+}
+.al-next.rest,
+html[data-theme='light'] .al-next.rest {
+  background: var(--g-glass);
+}
+.al-art {
+  width: 104px;
+  height: 104px;
+}
+.al-art b,
+.pc-art b,
+.pic-shadow b {
+  color: #ffd24a;
+  font-size: 44px;
+  text-shadow: 0 3px 10px rgba(var(--v-tint), 0.7);
+}
+.pc-art b {
+  font-size: 34px;
+}
+html[data-theme='light']:not([data-style='pure']) .al-art b,
+html[data-theme='light']:not([data-style='pure']) .pc-art b,
+html[data-theme='light']:not([data-style='pure']) .pic-shadow b {
+  color: #f09a00;
+  text-shadow: 0 1px 0 #fff;
+}
+.al-txt > b {
+  font-size: 19px;
+  font-weight: 900;
+}
+.al-set h3 {
+  font-size: var(--t-card);
+  font-weight: 900;
+}
+.al-set h3 small {
+  color: var(--v-text);
+  font-size: var(--t-more);
+}
+.pcard {
+  min-height: 152px;
+  gap: 5px;
+  padding: 10px 5px 11px;
+  border-radius: 24px;
+  color: var(--v-text);
+  background: radial-gradient(72% 54% at 50% 36%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)), var(--g-glass);
+  box-shadow: var(--g-edge), 0 8px 18px rgba(var(--v-tint), 0.28);
+  transition: transform 0.42s var(--spring);
+}
+.pcard:active {
+  transform: scale(0.945);
+  transition-duration: 0.07s;
+}
+.pc-art {
+  height: 88px;
+}
+.pc-art canvas {
+  filter: drop-shadow(0 6px 6px rgba(var(--v-tint), 0.34));
+}
+.pc-stars svg {
+  width: 15px;
+  height: 15px;
+}
+.pc-name {
+  font-size: var(--t-small);
+  font-weight: 800;
+}
+.pcard.is-open {
+  color: var(--v-text);
+  background: radial-gradient(80% 60% at 50% 34%, rgba(255, 190, 80, 0.42), rgba(255, 190, 80, 0)), var(--g-glass);
+  box-shadow: inset 0 0 0 2px var(--v-gold1), 0 8px 18px rgba(var(--v-tint), 0.28);
+}
+.pcard.is-lock {
+  opacity: 0.62;
+  background: var(--g-glass);
+  box-shadow: var(--g-edge);
+}
+.pc-go {
+  padding: 5px 12px 5px 9px;
+  background: var(--g-honey);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 8px rgba(var(--v-tint), 0.3);
+  font-size: var(--t-small);
+}
+
+/* the musical card */
+.screen.card .ibtn {
+  border-radius: 50%;
+  color: var(--v-text);
+  background: var(--g-solid);
+  box-shadow: var(--g-edge), 0 6px 16px rgba(var(--v-tint), 0.34);
+}
+.c-panel {
+  border-radius: var(--r-page) var(--r-page) 0 0;
+  background: var(--g-solid);
+  box-shadow: var(--g-edge), 0 -14px 34px rgba(var(--v-tint), 0.36);
+}
+/* a new picture in a dialog */
+.pic-shadow {
+  height: 128px;
+}
+.c-occ button,
+.c-toys button {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+}
+html[data-theme='light']:not([data-style='pure']) .c-occ button,
+html[data-theme='light']:not([data-style='pure']) .c-toys button {
+  background: rgba(104, 67, 47, 0.07);
+}
+.c-occ .on,
+.c-toys .on {
+  background: rgba(255, 180, 60, 0.26);
+}
+.c-names input {
+  border-radius: 999px;
+  border-color: transparent;
+  padding: 0 18px;
+  color: var(--v-text);
+  background: var(--g-well);
+  box-shadow: var(--g-well-in);
+}
+.c-panel .cta {
+  height: 62px;
+  border-radius: 999px;
+}
+
+/* ================================================================ the chest really opens ================================================================ */
+.ch-film {
+  position: absolute;
+  inset: -14% -17% -6%;
+  overflow: hidden;
+  filter: drop-shadow(0 12px 12px rgba(var(--v-tint), 0.46));
+  animation: z9-rattle 0.62s ease-in-out both;
+}
+.ch-film img {
+  display: block;
+  width: 1400%;
+  height: 100%;
+  animation: z9-lid 0.72s steps(13, end) 0.6s both;
+}
+@keyframes z9-lid {
+  to {
+    transform: translateX(-92.857%);
+  }
+}
+@keyframes z9-rattle {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: rotate(-5deg) translateY(-3px);
+  }
+  38% {
+    transform: rotate(5deg) translateY(-7px);
+  }
+  58% {
+    transform: rotate(-6deg) scale(1.03, 0.98);
+  }
+  80% {
+    transform: scale(1.07, 0.9);
+  }
+}
+.ch-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  opacity: 0;
+  animation: z9-spark 0.95s cubic-bezier(0.16, 0.8, 0.4, 1) calc(0.86s + var(--d) * 0.05s) both;
+}
+@keyframes z9-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  18% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) scale(1.08) rotate(140deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 26px)) scale(0.6) rotate(200deg);
+  }
+}
+.chest-stage.still .ch-film img {
+  transform: translateX(-92.857%);
+}
+.chest-stage.still .ch-spark {
+  opacity: 0;
+}
+
+/* ================================================================ wide screens: the land fills them, everything to do stands at the end side in its haze ================================================================ */
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) {
+  .backdrop.at-home:not(.plain) .bd-pic {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(270deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
+  }
+  html[data-theme='light'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(255, 250, 238, 0.4), rgba(255, 250, 238, 0) 32%), linear-gradient(270deg, rgba(255, 250, 240, 0.9), rgba(255, 250, 240, 0.74) 38%, rgba(255, 250, 240, 0) 66%);
+  }
+  [dir='rtl'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(90deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
+  }
+  .h5-sheet {
+    padding: 12px max(22px, env(safe-area-inset-right, 0px)) 12px 22px;
+    gap: 10px;
+    border-radius: 0;
+  }
+  .h5-nav {
+    padding: 4px 8px;
+    background: none;
+    box-shadow: none;
+  }
+}
+/* pages in two columns where there is room for them */
+@media (min-width: 760px) {
+  .stats-page,
+  .tr-page,
+  .settings,
+  .fan-hub {
+    max-width: 920px;
+  }
+  .fan-hub,
+  .tr-page {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tr-head {
+    grid-column: 1 / -1;
+  }
+  .album {
+    max-width: 760px;
+  }
+  .al-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .st-hero {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
