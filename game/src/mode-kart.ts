@@ -10,7 +10,7 @@ import { Course3D } from './course3d';
 import { esc } from './duel-ui';
 import { t } from './i18n';
 import { ICON } from './icons';
-import { CARS, CLASSES, ITEMS, Race, SPEEDS, STEP, coinRows, still } from './kart';
+import { CARS, CLASSES, ITEMS, Race, SPEEDS, STEP, coinRows, helpOf, still } from './kart';
 import { KartAlert } from './kart-alert';
 import { ALL_STEPS, LOOK, bindChooser, chooserHtml, setStep, stepName, toStep } from './difficulty';
 import type { Step } from './difficulty';
@@ -733,6 +733,7 @@ ${
       this.standUp();
       this.cast?.free();
       this.cast = null;
+      this.race = null; // (the race that is over must not meet the new cast, which has no karts yet)
       show.stop(); // (the picture of the circuit covers everything: the phone only loads)
       room.rest();
       const { gl } = show.stage;
@@ -755,7 +756,7 @@ ${
       const grid = net ? net.grid : tour ? tour.grid : this.lineUp(plan.trial);
       const race = new Race({
         road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed,
-        skill: CLASSES[speed].skill, help: S.help ? CLASSES[speed].help : CLASSES[speed].bare, drivers: grid, seed, plain: plan.trial,
+        skill: CLASSES[speed].skill, help: helpOf(speed, S.help), drivers: grid, seed, plain: plan.trial,
       });
       if (!plan.trial) race.coins.push(...coinRows(road, race.line, info.start, info.items, seed + 1).map(([s, u]) => ({ s, u, gone: 0 })));
       land.line = race.line;
@@ -1746,12 +1747,12 @@ ${this.nextCar()}
   private resume(): void {
     this.$('.kt-stop')?.remove();
     if (!this.paused) {
-      if (this.online.racing && this.race) this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
+      if (this.online.racing && this.race) this.race.o.help = helpOf(this.race.o.speed, this.save.help);
       return;
     }
     this.paused = false;
     if (this.race) {
-      this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
+      this.race.o.help = helpOf(this.race.o.speed, this.save.help);
       this.d.sfx.music.solo(this.song, this.race.t > 0 ? 0.88 : 0.3, 0.5);
     }
     this.show?.play();
@@ -1783,7 +1784,7 @@ ${this.nextCar()}
   /** So many seconds of the race in one go; `auto`: the kart of the player drives by itself. */
   ff(secs: number, auto = false): string {
     const { race, cast, show } = this;
-    if (!race || !cast || !show) return this.view;
+    if (!race || !cast?.me || !show) return this.view;
     const k = cast.me.kart;
     for (let i = 0; i < Math.round(secs / STEP); i++) {
       if (auto && race.t > 0 && this.view === 'race') {

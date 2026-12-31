@@ -1082,7 +1082,7 @@ class Game {
     },
     duel: () => this.openDuel(), // 5.0
     isle: () => this.openIsle(),
-    kart: () => this.openKart(),
+    kart: () => this.openKart(false), // (by name: the garage, never straight into a race)
     little: () => this.openLittle(),
     fans: () => this.fans.open('hub'),
     free: () => this.fans.open('free'),
@@ -3262,9 +3262,9 @@ class Game {
   }
 
   /** 5.0: the races. */
-  private openKart(): void {
+  private openKart(go = true): void {
     this.under();
-    void this.kart.open(true);
+    void this.kart.open(go);
   }
 
   /** 5.0: the game for the littlest ones: straight there. The app comes back to it until a grown-up opens the lock. */

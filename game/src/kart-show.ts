@@ -928,7 +928,7 @@ export class KartShow {
       if (k.slide && !k.air) {
         const h = HEAT[k.level];
         if (k.level > 0) {
-          for (let i = 0; i < 2; i++) fx.bit(ARROW, add(p, b.N, 0.06), [way[0] * 0.55 + b.R[0] * (side * 1.6 + rnd(1.4)) - b.T[0] * 2 + rnd(0.8), 1.1 + Math.random() * 2.4, way[2] * 0.55 + b.R[2] * (side * 1.6 + rnd(1.4)) - b.T[2] * 2 + rnd(0.8)], { g: 9, life: 0.24 + Math.random() * 0.22, a: 0.052 + 0.01 * k.level, b: 0.03, long: 0.016, c: heat(k.level), alpha: 1, hold: 0.5, add: 0.55 });
+          for (let i = 0; i < 2; i++) fx.bit(ARROW, add(p, b.N, 0.06), [way[0] * 0.55 + b.R[0] * (side * 1.6 + rnd(1.4)) - b.T[0] * 2 + rnd(0.8), 1.1 + Math.random() * 2.4, way[2] * 0.55 + b.R[2] * (side * 1.6 + rnd(1.4)) - b.T[2] * 2 + rnd(0.8)], { g: 9, life: 0.24 + Math.random() * 0.22, a: 0.052 + 0.01 * k.level, b: 0.03, long: 0.016, c: heat(k.level), alpha: 1, hold: 0.5, add: 0.12 });
           fx.bit(GLOW, add(p, b.N, 0.06), [way[0] * 0.9, 0, way[2] * 0.9], { life: 0.09, a: 0.30 + 0.05 * k.level, b: 0.2, c: h, alpha: 0.8, add: 1, q: 1 });
         }
         fx.bit(PUFF, add(p, b.N, 0.08), [way[0] * 0.30 + rnd(0.5), 0.5 + Math.random() * 0.5, way[2] * 0.30 + rnd(0.5)], { drag: 2.2, life: 0.55 + Math.random() * 0.3, a: 0.12, b: 0.50, c: SMOKE, alpha: 0.42, spin: rnd(2) });
@@ -985,7 +985,7 @@ export class KartShow {
       life?.jolt(-16);
     } else if (e.k === 'level') {
       const c = HEAT[e.n];
-      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) fx.bit(ARROW, add(add(b.p, b.R, 0.4 * s), b.T, -0.4), [way[0] * 0.8 + rnd(3), 1 + Math.random() * 3, way[2] * 0.8 + rnd(3)], { g: 8, life: 0.42, a: 0.08, b: 0.045, long: 0.018, c: e.n > 2 ? heat(3) : c, alpha: 1, hold: 0.5, add: 0.55 });
+      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) fx.bit(ARROW, add(add(b.p, b.R, 0.4 * s), b.T, -0.4), [way[0] * 0.8 + rnd(3), 1 + Math.random() * 3, way[2] * 0.8 + rnd(3)], { g: 8, life: 0.42, a: 0.08, b: 0.045, long: 0.018, c: e.n > 2 ? heat(3) : c, alpha: 1, hold: 0.5, add: 0.15 });
       if (own) this.shake = Math.max(this.shake, 0.08);
     } else if (e.k === 'push') {
       b.nod.v -= 2.2;
