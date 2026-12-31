@@ -98,6 +98,7 @@ in vec3 vT;
 in vec4 vL;
 in vec3 vE;
 uniform vec3 uSunC;
+uniform vec3 uStem;       // the green between the blossoms
 out vec4 o;
 ${common}
 ${EDGE}
@@ -111,15 +112,17 @@ void main() {
   vec2 e = (t.gb * 2.0 - 1.0) * (1.0 - flower);
   vec3 n = normalize(N + (R * e.x + T * e.y) * 1.15);
   // leaf by leaf: those that face the sun are bright, the others let some of it through
-  float nl = dot(n, uSunTo), lit = 0.42 + 1.25 * pow(clamp(nl * 0.55 + 0.5, 0.0, 1.0), 1.7);
-  vec3 alb = vC.rgb * (0.26 + 1.72 * s) * mix(vec3(0.84, 0.97, 1.14), vec3(1.10, 1.03, 0.80), smoothstep(0.12, 0.72, s));
+  float nl = dot(n, uSunTo), lit = 0.40 + 1.10 * pow(clamp(nl * 0.55 + 0.5, 0.0, 1.0), 1.7);
+  vec3 alb = vC.rgb * (0.26 + 1.72 * s) * mix(vec3(0.84, 0.97, 1.14), vec3(1.05, 1.00, 0.88), smoothstep(0.12, 0.72, s));
   if (flower > 0.5) {
-    vec3 green = vec3(0.085, 0.215, 0.030) * (0.30 + 1.6 * s);
+    vec3 green = uStem * (0.30 + 1.6 * s);
     alb = mix(green, vC.rgb * (0.38 + 1.35 * s), t.g);
-    alb = mix(alb, vec3(1.0, 0.56, 0.05) * (0.30 + 1.3 * s), t.b * t.g);
+    vec3 heart = vC.r > 0.6 && vC.b < 0.06 && vC.g > 0.25 ? vec3(0.155, 0.065, 0.022) : vec3(1.0, 0.56, 0.05); // (a sunflower's is dark)
+    alb = mix(alb, heart * (0.30 + 1.3 * s), t.b * t.g);
   }
   float towards = max(dot(-V, uSunTo), 0.0), thin = vL.y * vL.x * (0.20 + 1.5 * towards * towards * towards) * (0.35 + 1.1 * s);
-  vec3 c = alb * (uSunC * vL.x * lit + vE) + vC.rgb * vec3(1.30, 1.18, 0.42) * uSunC * thin * 0.55;
+  // (light that the leaves throw to each other: the inside of a crown glows green instead of turning black)
+  vec3 c = alb * (uSunC * (vL.x * lit + vec3(0.070, 0.100, 0.030) * (0.35 + 0.65 * vL.y)) + vE * 1.12) + vC.rgb * vec3(1.14, 1.10, 0.46) * uSunC * thin * 0.50;
   c += uSunC * vL.x * 0.045 * pow(max(dot(reflect(-V, n), uSunTo), 0.0), 7.0) * (0.4 + s);
   c += vE * vC.rgb * 0.35 * pow(1.0 - abs(dot(N, V)), 3.0);
   c = tone(haze(c, way));
@@ -320,11 +323,21 @@ void main() {
   o = vec4(c + dith(), uSoft > 0.5 ? a : 1.0);
 }`;
 
+/** A square of the land, SIDE wide: its middle, its lowest and highest ground, its tufts (those that stay longest first; none before somebody comes near). */
+interface Patch {
+  cx: number;
+  cz: number;
+  x: number;
+  z: number;
+  lo: number;
+  hi: number;
+  n: number;
+  data: Uint32Array | null;
+}
+
 /** The grass of a land: every tuft has its place for good; only those near the eye are drawn. */
 export class Turf {
-  /** Tufts, chunk by chunk, those that stay longest first. */
-  private raw = new Uint32Array(0);
-  private chunks: { from: number; n: number; x: number; z: number; lo: number; hi: number }[] = [];
+  private patches: Patch[] = [];
   private staging = new Uint32Array(0);
   private vao: WebGLVertexArrayObject | null = null;
   private buf: WebGLBuffer | null = null;
@@ -351,56 +364,70 @@ export class Turf {
     return this.info.rise[0] + (((R[o] * (1 - a) + R[o + 1] * a) * (1 - b) + (R[o + W] * (1 - a) + R[o + W + 1] * a) * b) / 65535) * this.info.rise[1];
   }
 
-  /** Sows it (once): the same grass at the same places every time. */
-  private sow(): void {
+  /** Divides the land into squares; what grows on them is sown when somebody comes near. */
+  private lay(): void {
+    const [x0, z0, x1, z1] = this.box;
+    for (let cz = 0; cz < Math.ceil((z1 - z0) / SIDE); cz++) for (let cx = 0; cx < Math.ceil((x1 - x0) / SIDE); cx++) {
+      const [x, z] = [x0 + (cx + 0.5) * SIDE, z0 + (cz + 0.5) * SIDE];
+      let [lo, hi] = [1e9, -1e9];
+      for (let k = 0; k < 25; k++) {
+        const y = this.height(x + ((k % 5) / 4 - 0.5) * SIDE, z + (Math.floor(k / 5) / 4 - 0.5) * SIDE);
+        lo = Math.min(lo, y);
+        hi = Math.max(hi, y);
+      }
+      this.patches.push({ cx, cz, x, z, lo, hi, n: 0, data: null });
+    }
+  }
+
+  /** Sows one square (once): the same grass at the same places every time. */
+  private sow(c: Patch): void {
     const { info, box, map } = this;
     const [x0, z0, x1, z1] = box;
     const [W, H] = info.map;
-    const step = 1 / Math.sqrt(info.many);
-    const nx = Math.ceil((x1 - x0) / SIDE);
-    const nz = Math.ceil((z1 - z0) / SIDE);
-    const per = Math.round(SIDE / step);
+    const per = Math.round(SIDE * Math.sqrt(info.many));
     const g = SIDE / per;
-    let seed = 1;
+    let seed = 1 + ((c.cx * 7919 + c.cz * 104729) % 2147480000);
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    const out: number[] = [];
+    const u16 = (v: number) => Math.max(0, Math.min(65535, Math.round(v * 65535)));
     const [grass, flowers] = [info.grass.length, info.flowers.length];
-    const tufts: { k: number; r: number; a: number; b: number; c: number }[] = [];
-    this.chunks = [];
-    for (let cz = 0; cz < nz; cz++) for (let cx = 0; cx < nx; cx++) {
-      seed = 1 + ((cx * 7919 + cz * 104729) % 2147480000);
-      tufts.length = 0;
-      let [lo, hi] = [1e9, -1e9];
-      for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) {
-        const x = x0 + cx * SIDE + (i + rnd()) * g;
-        const z = z0 + cz * SIDE + (j + rnd()) * g;
-        const [p, q, r, s, t] = [rnd(), rnd(), rnd(), rnd(), rnd()];
-        if (x >= x1 || z >= z1) continue;
-        const o = (Math.round(((x - x0) / (x1 - x0)) * (W - 1)) + W * Math.round(((z - z0) / (z1 - z0)) * (H - 1))) * 4;
-        if (p * 255 >= map[o]) continue;
-        const tall = map[o + 1] / 255;
-        const bloom = flowers > 0 && q * 255 < map[o + 2];
-        // which flower: the map says it, a few strangers among them
-        const which = bloom ? grass + ((Math.floor((map[o + 3] / 256) * flowers) + (r > 0.86 ? 1 + Math.floor(s * 3) : 0)) % flowers) : Math.min(grass - 1, Math.floor((tall * 0.75 + r * 0.42) * grass));
-        const y = this.height(x, z);
-        lo = Math.min(lo, y);
-        hi = Math.max(hi, y);
-        const size = Math.max(0, Math.min(1, (bloom ? 0.30 + 0.45 * tall : 0.62 * tall) + 0.36 * t));
-        // the rank: flowers stay longer than grass
-        const rank = Math.min(255, Math.floor((bloom ? s * 0.55 : s) * 255));
-        const u16 = (v: number) => Math.max(0, Math.min(65535, Math.round(v * 65535)));
-        tufts.push({ k: rank, r: which, a: (u16((x - x0) / (x1 - x0)) | (u16((y - info.rise[0]) / info.rise[1]) << 16)) >>> 0, b: (u16((z - z0) / (z1 - z0)) | (((which << 8) | rank) << 16)) >>> 0, c: (Math.round(size * 255) | (Math.round(rnd() * 255) << 8) | (Math.round(rnd() * 255) << 16) | (Math.round(rnd() * 255) << 24)) >>> 0 });
-      }
-      if (!tufts.length) continue;
-      tufts.sort((a, b) => a.k - b.k);
-      this.chunks.push({ from: out.length / 3, n: tufts.length, x: x0 + (cx + 0.5) * SIDE, z: z0 + (cz + 0.5) * SIDE, lo, hi });
-      for (const t of tufts) out.push(t.a, t.b, t.c);
+    const raw = new Uint32Array(per * per * 3);
+    const ranks = new Uint8Array(per * per);
+    const from = new Uint32Array(257);
+    let n = 0;
+    for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) {
+      const x = x0 + c.cx * SIDE + (i + rnd()) * g;
+      const z = z0 + c.cz * SIDE + (j + rnd()) * g;
+      const [p, q, r, s, t] = [rnd(), rnd(), rnd(), rnd(), rnd()];
+      if (x >= x1 || z >= z1) continue;
+      const o = (Math.round(((x - x0) / (x1 - x0)) * (W - 1)) + W * Math.round(((z - z0) / (z1 - z0)) * (H - 1))) * 4;
+      if (p * 255 >= map[o]) continue;
+      const tall = map[o + 1] / 255;
+      const bloom = flowers > 0 && q * 255 < map[o + 2];
+      // which flower: the map says it, a few strangers among them
+      const which = bloom ? grass + ((Math.floor((map[o + 3] / 256) * flowers) + (r > 0.86 ? 1 + Math.floor(s * 3) : 0)) % flowers) : Math.min(grass - 1, Math.floor((tall * 0.75 + r * 0.42) * grass));
+      const size = Math.max(0, Math.min(1, (bloom ? 0.30 + 0.45 * tall : 0.62 * tall) + 0.36 * t));
+      // the rank: flowers stay longer than grass
+      const rank = Math.min(255, Math.floor((bloom ? s * 0.55 : s) * 255));
+      raw[n * 3] = (u16((x - x0) / (x1 - x0)) | (u16((this.height(x, z) - info.rise[0]) / info.rise[1]) << 16)) >>> 0;
+      raw[n * 3 + 1] = (u16((z - z0) / (z1 - z0)) | (((which << 8) | rank) << 16)) >>> 0;
+      raw[n * 3 + 2] = (Math.round(size * 255) | (Math.round(rnd() * 255) << 8) | (Math.round(rnd() * 255) << 16) | (Math.round(rnd() * 255) << 24)) >>> 0;
+      ranks[n++] = rank;
+      from[rank + 1]++;
     }
-    this.raw = Uint32Array.from(out);
+    // in the order of their ranks
+    for (let k = 0; k < 256; k++) from[k + 1] += from[k];
+    c.data = new Uint32Array(n * 3);
+    for (let k = 0; k < n; k++) {
+      const o = from[ranks[k]]++ * 3;
+      c.data[o] = raw[k * 3];
+      c.data[o + 1] = raw[k * 3 + 1];
+      c.data[o + 2] = raw[k * 3 + 2];
+    }
+    c.n = n;
   }
 
   build(gl: WebGL2RenderingContext, keep: (b: WebGLBuffer) => void): void {
-    if (!this.raw.length) this.sow();
+    if (!this.patches.length) this.lay();
     this.room = 9000;
     this.staging = new Uint32Array(this.room * 3);
     this.vao = gl.createVertexArray();
@@ -434,10 +461,11 @@ export class Turf {
 
   /** Draws what is seen. `much`: 1 all of it, less for a slow phone. */
   draw(gl: WebGL2RenderingContext, eye: V3, sees: (x: number, y: number, z: number, r: number) => boolean, much: number, reach: number): { triangles: number; copies: number } {
-    const { chunks, raw, staging } = this;
-    const near: { c: (typeof chunks)[number]; d: number }[] = [];
+    const { patches, staging } = this;
+    const near: { c: Patch; d: number }[] = [];
     const R = SIDE * 0.7072;
-    for (const c of chunks) {
+    for (const c of patches) {
+      if (c.data && !c.n) continue;
       const y = Math.max(c.lo, Math.min(c.hi, eye[1]));
       const d = Math.max(0, Math.hypot(c.x - eye[0], y - eye[1], c.z - eye[2]) - R);
       if (d > reach || !sees(c.x, (c.lo + c.hi) / 2, c.z, R + (c.hi - c.lo) / 2 + 0.5)) continue;
@@ -446,13 +474,20 @@ export class Turf {
     // the nearest first: they hide the others, and when there is no more room the last ones stay away
     near.sort((a, b) => a.d - b.d);
     let n = 0;
+    let late = 0;
     for (const { c, d } of near) {
+      if (!c.data) {
+        // (far away nothing of it is seen yet: a few squares in every picture are enough)
+        if (d > reach * 0.55 && late >= 3) continue;
+        this.sow(c);
+        late++;
+      }
       const f = d / reach;
       const keep = Math.max(0, Math.min(1, 1 / (0.55 + 14 * f * f) - 0.055)) * much;
-      // the first of the chunk have the lowest ranks
+      // the first of the square have the lowest ranks
       const m = Math.min(this.room - n, Math.ceil(c.n * Math.min(1, keep * 1.06)));
-      if (m <= 0) continue;
-      staging.set(raw.subarray(c.from * 3, (c.from + m) * 3), n * 3);
+      if (m <= 0 || !c.data) continue;
+      staging.set(c.data.subarray(0, m * 3), n * 3);
       n += m;
     }
     this.shown = n;

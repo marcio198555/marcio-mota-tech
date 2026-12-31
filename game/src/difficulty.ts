@@ -121,6 +121,7 @@ export function askStep(ui: UI, o: AskStep): void {
   let step = o.step;
   ui.modal({
     title: o.title,
+    sign: 'dial',
     cls: 'df-sheet',
     html: chooserHtml(step, o.about) + `<p class="df-anytime">${esc(t('long.anytime'))}</p>`,
     actions: [

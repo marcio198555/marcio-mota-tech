@@ -14,7 +14,7 @@
       "m": {
         "$s": {
           ".read": "auth !== null && (data.child('a/u').val() === auth.uid || data.child('b/u').val() === auth.uid)",
-          ".write": "auth !== null && (newData.exists() ? (newData.child('a/u').val() === auth.uid && !newData.child('b').exists() && !newData.child('g').exists() && (!data.exists() || data.child('a/u').val() === auth.uid || data.child('a/at').val() < now - 3600000)) : (data.child('a/u').val() === auth.uid || data.child('b/u').val() === auth.uid || data.child('a/at').val() < now - 3600000))",
+          ".write": "auth !== null && (newData.exists() ? (newData.child('a/u').val() === auth.uid && !newData.child('b').exists() && !newData.child('g').exists() && (!data.exists() || (data.child('a/u').val() === auth.uid && !data.child('b').exists()) || data.child('a/at').val() < now - 3600000)) : ((data.child('a/u').val() === auth.uid && (!data.child('b').exists() || data.child('b/q').val() === true)) || (data.child('b/u').val() === auth.uid && data.child('a/q').val() === true) || data.child('a/at').val() < now - 3600000))",
           ".validate": "$s.matches(/^(0|[1-9][0-9]{0,2}|1[0-9][0-9][0-9])$/) && newData.hasChildren(['a', 'd'])",
           "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4294967295" },
           "a": {
@@ -108,7 +108,7 @@
             ".validate": "newData.val() === auth.uid"
           },
           "s": {
-            ".validate": "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]{0,2})$/) && (root.child('v1/k/' + newData.val() + '/q/0/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/1/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/2/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/3/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/4/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/5/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/6/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/7/u').val() === auth.uid)"
+            ".validate": "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]{0,2})$/) && root.child('v1/k/' + newData.val() + '/at').val() > now - 60000 && !root.child('v1/k/' + newData.val() + '/r/0').exists() && (root.child('v1/k/' + newData.val() + '/q/0/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/1/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/2/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/3/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/4/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/5/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/6/u').val() === auth.uid || root.child('v1/k/' + newData.val() + '/q/7/u').val() === auth.uid)"
           },
           "k": {
             ".validate": "newData.isString() && newData.val() === root.child('v1/k/' + newData.parent().child('s').val() + '/k').val()"
@@ -124,19 +124,19 @@
       "k": {
         "$r": {
           ".read": "auth !== null && (data.child('q/0/u').val() === auth.uid || data.child('q/1/u').val() === auth.uid || data.child('q/2/u').val() === auth.uid || data.child('q/3/u').val() === auth.uid || data.child('q/4/u').val() === auth.uid || data.child('q/5/u').val() === auth.uid || data.child('q/6/u').val() === auth.uid || data.child('q/7/u').val() === auth.uid)",
-          ".write": "auth !== null && (newData.exists() ? ((!data.exists() || data.child('at').val() < now - 3600000) && newData.child('q/0/u').val() === auth.uid && !newData.child('q/1').exists() && !newData.child('q/2').exists() && !newData.child('q/3').exists() && !newData.child('q/4').exists() && !newData.child('q/5').exists() && !newData.child('q/6').exists() && !newData.child('q/7').exists() && !newData.child('r').exists() && !newData.child('p').exists() && !newData.child('f').exists()) : (data.child('at').val() < now - 3600000 || ((data.child('q/0/u').val() === auth.uid || data.child('q/1/u').val() === auth.uid || data.child('q/2/u').val() === auth.uid || data.child('q/3/u').val() === auth.uid || data.child('q/4/u').val() === auth.uid || data.child('q/5/u').val() === auth.uid || data.child('q/6/u').val() === auth.uid || data.child('q/7/u').val() === auth.uid) && (!data.child('q/0/u').exists() || data.child('q/0/u').val() === auth.uid || data.child('q/0/x').val() === true || data.child('q/0/h').val() < now - 30000) && (!data.child('q/1/u').exists() || data.child('q/1/u').val() === auth.uid || data.child('q/1/x').val() === true || data.child('q/1/h').val() < now - 30000) && (!data.child('q/2/u').exists() || data.child('q/2/u').val() === auth.uid || data.child('q/2/x').val() === true || data.child('q/2/h').val() < now - 30000) && (!data.child('q/3/u').exists() || data.child('q/3/u').val() === auth.uid || data.child('q/3/x').val() === true || data.child('q/3/h').val() < now - 30000) && (!data.child('q/4/u').exists() || data.child('q/4/u').val() === auth.uid || data.child('q/4/x').val() === true || data.child('q/4/h').val() < now - 30000) && (!data.child('q/5/u').exists() || data.child('q/5/u').val() === auth.uid || data.child('q/5/x').val() === true || data.child('q/5/h').val() < now - 30000) && (!data.child('q/6/u').exists() || data.child('q/6/u').val() === auth.uid || data.child('q/6/x').val() === true || data.child('q/6/h').val() < now - 30000) && (!data.child('q/7/u').exists() || data.child('q/7/u').val() === auth.uid || data.child('q/7/x').val() === true || data.child('q/7/h').val() < now - 30000))))",
+          ".write": "auth !== null && (newData.exists() ? ((!data.exists() || data.child('at').val() < now - 3600000 || (data.child('at').val() < now - 120000 && (!data.child('q/0/u').exists() || data.child('q/0/x').val() === true || data.child('q/0/h').val() < now - 120000) && (!data.child('q/1/u').exists() || data.child('q/1/x').val() === true || data.child('q/1/h').val() < now - 120000) && (!data.child('q/2/u').exists() || data.child('q/2/x').val() === true || data.child('q/2/h').val() < now - 120000) && (!data.child('q/3/u').exists() || data.child('q/3/x').val() === true || data.child('q/3/h').val() < now - 120000) && (!data.child('q/4/u').exists() || data.child('q/4/x').val() === true || data.child('q/4/h').val() < now - 120000) && (!data.child('q/5/u').exists() || data.child('q/5/x').val() === true || data.child('q/5/h').val() < now - 120000) && (!data.child('q/6/u').exists() || data.child('q/6/x').val() === true || data.child('q/6/h').val() < now - 120000) && (!data.child('q/7/u').exists() || data.child('q/7/x').val() === true || data.child('q/7/h').val() < now - 120000))) && newData.child('q/0/u').val() === auth.uid && !newData.child('q/1').exists() && !newData.child('q/2').exists() && !newData.child('q/3').exists() && !newData.child('q/4').exists() && !newData.child('q/5').exists() && !newData.child('q/6').exists() && !newData.child('q/7').exists() && !newData.child('r').exists() && !newData.child('p').exists() && !newData.child('f').exists()) : (data.child('at').val() < now - 3600000 || ((data.child('q/0/u').val() === auth.uid || data.child('q/1/u').val() === auth.uid || data.child('q/2/u').val() === auth.uid || data.child('q/3/u').val() === auth.uid || data.child('q/4/u').val() === auth.uid || data.child('q/5/u').val() === auth.uid || data.child('q/6/u').val() === auth.uid || data.child('q/7/u').val() === auth.uid) && (!data.child('q/0/u').exists() || data.child('q/0/u').val() === auth.uid || data.child('q/0/x').val() === true || data.child('q/0/h').val() < now - 30000) && (!data.child('q/1/u').exists() || data.child('q/1/u').val() === auth.uid || data.child('q/1/x').val() === true || data.child('q/1/h').val() < now - 30000) && (!data.child('q/2/u').exists() || data.child('q/2/u').val() === auth.uid || data.child('q/2/x').val() === true || data.child('q/2/h').val() < now - 30000) && (!data.child('q/3/u').exists() || data.child('q/3/u').val() === auth.uid || data.child('q/3/x').val() === true || data.child('q/3/h').val() < now - 30000) && (!data.child('q/4/u').exists() || data.child('q/4/u').val() === auth.uid || data.child('q/4/x').val() === true || data.child('q/4/h').val() < now - 30000) && (!data.child('q/5/u').exists() || data.child('q/5/u').val() === auth.uid || data.child('q/5/x').val() === true || data.child('q/5/h').val() < now - 30000) && (!data.child('q/6/u').exists() || data.child('q/6/u').val() === auth.uid || data.child('q/6/x').val() === true || data.child('q/6/h').val() < now - 30000) && (!data.child('q/7/u').exists() || data.child('q/7/u').val() === auth.uid || data.child('q/7/x').val() === true || data.child('q/7/h').val() < now - 30000))))",
           ".validate": "$r.matches(/^(0|[1-9][0-9]{0,2})$/) && newData.hasChildren(['k', 'c', 'at', 'q'])",
           "k": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
           },
           "c": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0"
           },
           "v": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
           },
           "o": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1 && newData.val() % 1 === 0"
           },
           "at": {
             ".validate": "newData.val() === now"
@@ -152,16 +152,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -170,10 +170,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -192,16 +192,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -210,10 +210,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -232,16 +232,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -250,10 +250,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -272,16 +272,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -290,10 +290,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -312,16 +312,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -330,10 +330,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -352,16 +352,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -370,10 +370,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -392,16 +392,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -410,10 +410,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -432,16 +432,16 @@
                 ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
               },
               "n": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
               },
               "y": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 255 && newData.val() % 1 === 0"
               },
               "z": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31 && newData.val() % 1 === 0"
               },
               "l": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"
@@ -450,10 +450,10 @@
                 ".validate": "newData.val() === now"
               },
               "e": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 === 0"
               },
               "w": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0"
               },
               "x": {
                 ".validate": "newData.val() === true"
@@ -471,10 +471,10 @@
               ".write": "auth !== null && newData.exists() && !data.exists() && (root.child('v1/k/' + $r + '/q/0/u').val() === auth.uid || root.child('v1/k/' + $r + '/q/1/u').val() === auth.uid || root.child('v1/k/' + $r + '/q/2/u').val() === auth.uid || root.child('v1/k/' + $r + '/q/3/u').val() === auth.uid || root.child('v1/k/' + $r + '/q/4/u').val() === auth.uid || root.child('v1/k/' + $r + '/q/5/u').val() === auth.uid || root.child('v1/k/' + $r + '/q/6/u').val() === auth.uid || root.child('v1/k/' + $r + '/q/7/u').val() === auth.uid)",
               ".validate": "$n.matches(/^[0-9]$/) && newData.hasChildren(['m', 'd', 'at'])",
               "m": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 63"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 63 && newData.val() % 1 === 0"
               },
               "d": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4294967295"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4294967295 && newData.val() % 1 === 0"
               },
               "at": {
                 ".validate": "newData.val() === now"

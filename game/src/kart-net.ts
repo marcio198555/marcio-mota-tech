@@ -70,6 +70,9 @@ export interface Sample {
   rough: boolean;
   push: boolean;
   magnet: boolean;
+  /** Paint over the eyes; rolled flat by a snowball. */
+  splash: boolean;
+  flat: boolean;
   /** Its phone goes away (screen off, another app): the computer may take over at once. */
   away: boolean;
   coins: number;
@@ -79,7 +82,7 @@ export interface Sample {
 }
 
 export type NetEvent =
-  | { k: 'use'; seat: number; t: number; item: Item; back: boolean; s: number; u: number; v: number; to: number }
+  | { k: 'use'; seat: number; t: number; item: Item; back: boolean; again: boolean; s: number; u: number; v: number; to: number }
   | { k: 'hit'; seat: number; t: number; by: number; how: Hit }
   | { k: 'saved'; seat: number; t: number };
 
@@ -95,7 +98,7 @@ const HOW: readonly Hit[] = ['arrow', 'honey', 'ride', 'cloud', 'boomer', 'paint
 export function sampleOf(k: Kart, seat: number, away = false): Sample {
   return {
     seat, way: k.way, u: k.u, h: k.h, v: k.v, psi: k.psi, steer: k.steer, air: k.air, slide: k.slide, level: k.level,
-    spin: k.spin > 0, bubble: k.bubble > 0, ride: k.ride > 0, rain: k.rain > 0, rough: k.rough, push: k.push > 0, magnet: k.magnet > 0,
+    spin: k.spin > 0, bubble: k.bubble > 0, ride: k.ride > 0, rain: k.rain > 0, rough: k.rough, push: k.push > 0, magnet: k.magnet > 0, splash: k.splash > 0, flat: k.flat > 0,
     away, coins: k.coins, item: k.item, done: k.done === null ? null : Math.round(k.done * 1000),
   };
 }
@@ -110,7 +113,7 @@ const sampleText = (q: Sample): string => {
   f |= clamp(q.coins, 0, 15) << 14;
   return (
     put(q.seat, 1) + put((q.way + 200) * 50, 3) + put((q.u + 40) * 50, 2) + put(q.h * 10, 1) + put(q.v * 50, 2) + put(((q.psi + 1.6) / 3.2) * 63, 1) +
-    put((q.steer + 1) * 31, 1) + put(f, 3) + put(q.item ? ITEMS.indexOf(q.item) + 1 : 0, 1) + (q.done !== null ? put(q.done, 4) : '')
+    put((q.steer + 1) * 31, 1) + put(f, 3) + put(q.item ? ITEMS.indexOf(q.item) + 1 : 0, 1) + put((q.splash ? 1 : 0) + (q.flat ? 2 : 0), 1) + (q.done !== null ? put(q.done, 4) : '')
   );
 };
 
@@ -124,17 +127,18 @@ function sampleFrom(r: Reader): Sample {
   const steer = r.get(1) / 31 - 1;
   const f = r.get(3);
   const item = ITEMS[r.get(1) - 1] ?? null;
+  const more = r.get(1);
   const bit = (n: number) => ((f >> n) & 1) === 1;
   const sl = (f >> 1) & 3;
   return {
     seat, way, u, h, v, psi, steer, air: bit(0), slide: sl === 1 ? -1 : sl === 2 ? 1 : 0, level: (f >> 3) & 3, spin: bit(5), bubble: bit(6), ride: bit(7), rain: bit(8),
-    rough: bit(9), push: bit(10), magnet: bit(11), away: bit(12), coins: (f >> 14) & 15, item, done: bit(13) ? r.get(4) : null,
+    rough: bit(9), push: bit(10), magnet: bit(11), splash: (more & 1) === 1, flat: (more & 2) === 2, away: bit(12), coins: (f >> 14) & 15, item, done: bit(13) ? r.get(4) : null,
   };
 }
 
 const eventText = (e: NetEvent & { n: number }): string => {
   const head = put(e.n, 2) + put(e.seat, 1) + put((e.t + 10) * 100, 3);
-  if (e.k === 'use') return 'u' + head + put(ITEMS.indexOf(e.item), 1) + put(e.back ? 1 : 0, 1) + put(e.s * 50, 3) + put((e.u + 40) * 50, 2) + put((e.v + 40) * 50, 2) + put(e.to + 1, 1);
+  if (e.k === 'use') return 'u' + head + put(ITEMS.indexOf(e.item), 1) + put((e.back ? 1 : 0) + (e.again ? 2 : 0), 1) + put(e.s * 50, 3) + put((e.u + 40) * 50, 2) + put((e.v + 40) * 50, 2) + put(e.to + 1, 1);
   if (e.k === 'hit') return 'h' + head + put(e.by, 1) + put(HOW.indexOf(e.how), 1);
   return 's' + head;
 };
@@ -147,9 +151,9 @@ function eventFrom(s: string): (NetEvent & { n: number }) | null {
   let e: (NetEvent & { n: number }) | null = null;
   if (s[0] === 'u') {
     const item = ITEMS[r.get(1)];
-    const back = r.get(1) === 1;
+    const how = r.get(1);
     const [at, u, v, to] = [r.get(3) / 50, r.get(2) / 50 - 40, r.get(2) / 50 - 40, r.get(1) - 1];
-    if (item) e = { k: 'use', n, seat, t, item, back, s: at, u, v, to };
+    if (item) e = { k: 'use', n, seat, t, item, back: (how & 1) === 1, again: (how & 2) === 2, s: at, u, v, to };
   } else if (s[0] === 'h') {
     const [by, how] = [r.get(1), HOW[r.get(1)]];
     if (how) e = { k: 'hit', n, seat, t, by, how };
@@ -253,6 +257,8 @@ export class Follower {
   last: Sample | null = null;
   /** Race time of the last word. */
   t = -99;
+  /** How long the next spin lasts (what has hit it says so). */
+  spinFor = 1.2;
   private readonly at = spot();
 
   hear(q: Sample, t: number): boolean {
@@ -306,21 +312,25 @@ export class Follower {
     k.slideT = q.slide ? k.slideT + STEP : 0;
     k.skew += ((q.slide ? q.slide * (0.34 + 0.16 * clamp(q.steer * q.slide, 0, 1)) : 0) - k.skew) * (1 - Math.exp(-STEP * 9));
     if (q.spin) {
-      if (k.spin <= 0 && !this.spun) k.spin = k.spinT = 1.2;
+      if (k.spin <= 0 && !this.spun) k.spin = k.spinT = this.spinFor;
       else k.spin = Math.max(0, k.spin - STEP);
       this.spun = true;
     } else {
       this.spun = false;
+      this.spinFor = 1.2;
       k.spin = 0;
     }
     k.bubble = q.bubble ? 1 : 0;
     k.ride = q.ride ? 1 : 0;
     k.rain = q.rain ? 1 : 0;
     k.magnet = q.magnet ? 1 : 0;
+    k.splash = q.splash ? 1 : 0;
+    k.flat = q.flat ? 1 : 0;
     k.push = q.push ? 0.2 : 0;
     k.pushK = q.push ? 1.34 : 1;
     k.rough = q.rough;
     k.coins = q.coins;
+    if (q.item !== k.item) k.uses = q.item === 'turbo3' || q.item === 'arrow3' ? 3 : 1;
     k.item = q.item;
     k.lap = Math.max(k.lap, Math.floor(k.way / road.L) + 1);
   }

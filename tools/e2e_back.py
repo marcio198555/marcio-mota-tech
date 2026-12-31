@@ -120,7 +120,7 @@ def main():
             pg.evaluate("__g.native.startAds()")
             pg.evaluate("__g.begin('level', 24, 0)"); pg.wait_for_timeout(2500)
             check(pg.evaluate("__fletch.awake()"), 'the page is well')
-            pg.evaluate("(() => { const s = __g.store.data; s.wins = 40; s.ads.since = 99; s.ads.lastAt = 0; void __g.comeNext(__g.play, { n: 24, stars: 3, secs: 20, gain: '', picture: 0, palette: '' }, 0); })()")
+            pg.evaluate("(() => { const s = __g.store.data; s.wins = 40; s.age = { g: 3, at: Date.now() }; s.ads.since = 99; s.ads.lastAt = 0; void __g.comeNext(__g.play, { n: 24, stars: 3, secs: 20, gain: '', picture: 0, palette: '' }, 0); })()")
             pg.wait_for_timeout(200); shot('c%s-0-closing' % crash)
             pg.wait_for_function("window.__asked2 === 1", timeout=5000)
             shot('c%s-1-shut' % crash)

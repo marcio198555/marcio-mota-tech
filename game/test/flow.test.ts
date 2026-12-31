@@ -11,6 +11,7 @@ import { WORLDS } from '../src/worlds';
 import { makeDaily, dayIndex } from '../src/levels';
 import { winterDay } from '../src/season';
 import { ADS_AFTER_WINS, ADS_GAP_MS, BORN_3, CONSENT_AFTER_WINS, HEART, adDue, adsMayWake, comesNext, mayAsk, pointsAt, brandNew, wonAll } from '../src/flow';
+import { AGE_AFTER_WINS, ageAsks, ageGroup, groupOf } from '../src/age';
 import { needLevel } from '../src/pictures';
 import { mergeSave } from '../src/store';
 import type { Save } from '../src/store';
@@ -62,7 +63,8 @@ const check = (ok: boolean, msg: string) => {
   check(needLevel(HEART) === 1 && [2, 3, 4, 5, 6, 60].map(needLevel).join() === '5,7,9,12,15,177', 'the heart is open from the start, the others open as before');
 
   // What comes after a level.
-  const up = (n: number, pics: object, more: object = {}) => save({ born: BORN_3, level: n + 1, wins: n, pics, ...more });
+  const grownUp = { g: 3 as const, at: Date.now() }; // 5.0: he has said how old he is
+  const up = (n: number, pics: object, more: object = {}) => save({ born: BORN_3, level: n + 1, wins: n, pics, age: grownUp, ...more });
   const heart = { '1': 3 };
   check(comesNext(up(4, heart), 4, 5) === 2, 'after level 4 the second picture comes by itself');
   check([1, 2, 3, 5].every((n) => comesNext(up(n, heart), n, n + 1) === 0), 'after the other levels the next level');
@@ -80,15 +82,31 @@ const check = (ok: boolean, msg: string) => {
   check(comesNext(save({ level: 58, wins: 57 }), 57, 58) === 0 && pointsAt(save({ level: 58, wins: 57 }), 57, 58) === 1, 'a player from before the pictures is pointed at them once');
   check(pointsAt(save({ level: 59, wins: 58, seen: { picAsk: true } as Save['seen'] }), 58, 59) === 0, 'and only once');
 
+  // 5.0: how old a player is. Only the group is kept; nobody who is a child, or has not said it, has anything to do with advertisements.
+  const day = (y: number, m = 6, d = 15) => new Date(y, m - 1, d);
+  check(groupOf(2014, day(2026)) === 1 && groupOf(2013, day(2026)) === 1 && groupOf(2012, day(2026)) === 2 && groupOf(2010, day(2026)) === 2 && groupOf(2009, day(2026)) === 3 && groupOf(1985, day(2026)) === 3, 'age: the lower of the two possible ages counts');
+  check(groupOf(2026, day(2026)) === 1 && groupOf(2027, day(2026)) === 0 && groupOf(1890, day(2026)) === 0 && groupOf(0) === 0 && groupOf(19) === 0 && groupOf(NaN) === 0, 'age: only years that can be');
+  check(groupOf(2528, day(2026)) === 3 && groupOf(2560, day(2026)) === 1 && groupOf(2300, day(2026)) === 0, 'age: the calendar of Thailand');
+  const now = 1.8e12;
+  const aged = (g: 0 | 1 | 2 | 3, ago = 0) => save({ age: { g, at: now - ago } });
+  check(ageGroup(aged(3, 9e11), now) === 3 && ageGroup(aged(1, 3e10), now) === 1 && ageGroup(aged(1, 3.2e10), now) === 0 && ageGroup(aged(2, 3.2e10), now) === 0, 'age: the young are asked again after a year');
+  check(ageGroup(save({}), now) === 0 && !ageAsks(save({}), AGE_AFTER_WINS - 1, now) && ageAsks(save({}), AGE_AFTER_WINS, now) && AGE_AFTER_WINS < CONSENT_AFTER_WINS - 1, 'age: asked once, before the ads could wake up');
+  check(!ageAsks(aged(0, 3e6), 20, now) && ageAsks(aged(0, 9e7), 20, now) && !ageAsks(aged(1), 20, now) && !ageAsks(aged(3), 20, now), 'age: closed without an answer: again on another day');
+  check(mergeSave({ age: { g: 7, at: 1 } } as unknown as Partial<Save>).age === null && mergeSave({ age: { g: 2, at: 5 } } as Partial<Save>).age?.g === 2, 'age: only what can be is read back');
+  for (const g of [0, 1] as const) {
+    const s = save({ wins: 60, ads: { since: 60, lastAt: 0 }, age: g ? { g, at: Date.now() } : null });
+    check(!adsMayWake(s) && !mayAsk(s) && !adDue(s, 1e12), g ? 'a child: no question of Google, no ads, ever' : 'nobody knows: no question of Google, no ads');
+  }
+
   // Consent and ads.
   check(CONSENT_AFTER_WINS === 6 && ADS_AFTER_WINS === 8, 'the question after level 6, the first ad after level 8');
   check(!adsMayWake(up(4, heart)) && adsMayWake(up(5, heart)) && !mayAsk(up(5, heart)) && mayAsk(up(6, heart)), 'the question gets ready after level 5 and is asked after level 6');
-  const ad = (wins: number, since: number, ago: number) => adDue(save({ wins, ads: { since, lastAt: 1e12 - ago } }), 1e12);
+  const ad = (wins: number, since: number, ago: number) => adDue(save({ wins, age: grownUp, ads: { since, lastAt: 1e12 - ago } }), 1e12);
   check(!ad(7, 7, 1e9) && ad(8, 3, 1e9), 'no ad before eight levels are won');
   check(!ad(30, 2, 1e9) && !ad(30, 3, ADS_GAP_MS) && ad(30, 3, ADS_GAP_MS + 1), 'then one every three wins and two minutes at most');
   // 4.0: a level won in 3D counts like a flat one (someone who only plays in 3D has no flat win at all)
   const d3 = (pure: number, family: number) => ({ pure: { level: pure, stars: {} }, family: { level: family, stars: {} } });
-  const in3d = (wins: number, pure: number, family: number, since: number) => save({ wins, d3: d3(pure, family), ads: { since, lastAt: 0 } });
+  const in3d = (wins: number, pure: number, family: number, since: number) => save({ wins, age: grownUp, d3: d3(pure, family), ads: { since, lastAt: 0 } });
   check(wonAll(in3d(0, 1, 1, 0)) === 0 && wonAll(in3d(2, 4, 3, 0)) === 7 && wonAll(save({ wins: 5 })) === 5, 'levels won: flat and 3D together');
   check(!adDue(in3d(0, 5, 4, 3), 1e12) && adDue(in3d(0, 5, 5, 3), 1e12) && adDue(in3d(3, 6, 1, 3), 1e12), '3D only: the first ad after eight levels, like everybody');
   check(!adDue(in3d(0, 20, 1, 2), 1e12), '... and then one every three wins');

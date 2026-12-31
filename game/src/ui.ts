@@ -1,16 +1,21 @@
 // Everything that is not the board: screens, bars, dialogs. Plain DOM.
 
 import { BRAND, LANGS, t } from './i18n';
+import { numbered } from './online';
 import { ICON } from './icons';
 import type { Save, Settings } from './store';
 import { mapHtml, worldHtml, worldName } from './journey-ui'; // 2.0: journey
+import { layRoad } from './road-map'; // 5.0
 import type { Difficulty } from './types';
 import { PALETTES, isOpen, usablePalette } from './palettes'; // 2.0.1 PROGRESS: isOpen (winter set)
 import { drawThumbs } from './album-ui'; // 2.1
 import { aboutRules, bindChooser, chooserHtml, stepBadge, stepOf } from './difficulty';
 import type { Step } from './difficulty';
+import { calm } from './motion';
+import { sceneryUrl } from './scenery'; // 5.0
+import { themeOf } from './worlds';
 import { FROM_ALL, homeHtml } from './home-ui'; // 2.1
-import { sign } from './signs'; // 5.0
+import { daySign, sign } from './signs'; // 5.0
 import type { Sign } from './signs';
 import type { HomeInfo } from './home-ui'; // 2.1
 
@@ -92,6 +97,10 @@ export interface Handlers {
   space(): boolean;
   howTo(): void;
   privacy(e: Event): void;
+  /** Erase the number this phone has for the games over the net (online.ts). */
+  forget(): void;
+  /** 5.0: the question about the year of birth once more (a grown-up has asked for it). */
+  age(): void;
   reset(): void;
   adChoices(): void;
   feedback(): void;
@@ -147,6 +156,7 @@ export class UI {
   /** 2.0: world whose levels are shown on the levels screen (null = the map). */
   world: number | null = null;
   private arriveTimer = 0;
+  private pullT = 0;
   private noteTimer = 0;
 
   constructor(root: HTMLElement, handlers: Handlers) {
@@ -170,6 +180,7 @@ export class UI {
 <div id="banner" class="banner hidden" role="status"></div>
 <footer id="hud-bottom" class="hud hud-bottom hidden">
   <button id="b-restart" class="ibtn round">${ICON.restart}</button>
+  <button id="b-undo" class="ibtn round hidden">${ICON.undo}<b></b></button>
   <button id="b-hint" class="hintbtn"><i id="b-hint-ic"></i><span id="b-hint-label"></span><b id="b-hint-n">0</b></button>
   <button id="b-fit" class="ibtn round ghosted">${ICON.fit}</button>
   <button id="b-skip" class="ibtn round ghosted">${ICON.skip}</button>
@@ -191,6 +202,7 @@ export class UI {
     $(root, '#b-skip').addEventListener('click', () => this.h.skip());
     $(root, '#b-restart').addEventListener('click', () => this.h.restart());
     $(root, '#b-hint').addEventListener('click', () => this.h.hint());
+    $(root, '#b-undo').addEventListener('click', () => this.onUndo());
     $(root, '#b-fit').addEventListener('click', () => this.h.fit());
     $(root, '#modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget && this.dismiss) this.closeModal(true);
@@ -205,15 +217,32 @@ export class UI {
 
   show(screen: Screen): void {
     this.h.uncover(); // 5.0: what lies over the screens goes: a screen that is shown is seen
+    const from = this.screen;
     this.screen = screen;
     for (const s of ['home', 'levels', 'daily', 'settings', 'stats', 'album', 'card', 'fans']) { // 2.0.1 PROGRESS: stats; 2.1: album
-      $(this.root, '#scr-' + s).classList.toggle('hidden', s !== screen);
+      const e = $(this.root, '#scr-' + s);
+      e.classList.toggle('hidden', s !== screen);
+      e.classList.remove('leave');
+      if (from !== screen) e.classList.remove('enter');
     }
+    if (from !== screen) this.pull(from, screen);
+    if (screen !== 'home' && screen !== 'game') this.oneLine($(this.root, '#scr-' + screen));
     const game = screen === 'game';
     $(this.root, '#hud-top').classList.toggle('hidden', !game);
     $(this.root, '#hud-bottom').classList.toggle('hidden', !game);
     if (!game) this.banner(null);
     if (screen === 'home') this.placeLand(); // 3.0
+  }
+
+  /** 5.0: a pull of focus from one page to the next (css/zz9.css): both are there for a moment, only the new one can be touched. */
+  private pull(from: Screen, to: Screen): void {
+    window.clearTimeout(this.pullT);
+    if (to !== 'game' && to !== 'card') $(this.root, '#scr-' + to).classList.add('enter');
+    if (from !== 'game' && from !== 'card' && !calm()) $(this.root, '#scr-' + from).classList.add('leave');
+    this.pullT = window.setTimeout(() => {
+      this.root.querySelectorAll('.screen.leave').forEach((e) => e.classList.remove('leave'));
+      this.pullT = window.setTimeout(() => this.root.querySelectorAll('.screen.enter').forEach((e) => e.classList.remove('enter')), 800);
+    }, 200);
   }
 
   /** Heights of the two bars, so the board can be laid out between them. */
@@ -268,7 +297,7 @@ export class UI {
       hero.classList.add('hop');
       this.h.hero();
     });
-    for (const page of ['free', 'gold', 'tower', 'clean', 'sets']) bind('#a-' + page, () => this.h.openFans(page)); // 5.0
+    for (const page of ['free', 'gold', 'tower', 'clean', 'sets', 'shop', 'wind', 'thread']) bind('#a-' + page, () => this.h.openFans(page)); // 5.0
     bind('#a-fans', () => this.h.openFans('hub'));
     const day = el.querySelector<HTMLCanvasElement>('.h5-day .fan-mini');
     if (day) this.dayBoard = day;
@@ -277,6 +306,7 @@ export class UI {
     bind('#a-card', () => this.h.openCards()); // 3.0
     bind('#a-levels', () => this.h.openLevels());
     bind('#a-long', () => this.h.openLong());
+    bind('#a-way', () => this.h.openLevels()); // 5.0
     bind('#a-trophies', () => this.h.openTrophies());
     bind('#a-settings', () => this.h.openSettings());
     bind('#a-stats', () => this.h.openStats());
@@ -303,12 +333,14 @@ export class UI {
     const sheet = home?.querySelector('.h5-sheet') as HTMLElement | null;
     if (!home || !stage || !sheet || !home.clientHeight) return;
     const steps = ['fit1', 'fit2', 'fit3', 'fit4'];
+    // 5.0: where the last thing ends without its movement: what still slides in must not count as « too low »
+    const end = (e: HTMLElement): number => Math.max(0, ...Array.from(e.children as HTMLCollectionOf<HTMLElement>, (c) => (getComputedStyle(c).position === 'absolute' ? 0 : c.offsetTop + c.offsetHeight)));
     home.classList.remove(...steps);
     for (const step of steps) {
-      if (stage.clientHeight >= 138 && home.scrollHeight <= home.clientHeight + 1 && sheet.scrollHeight <= sheet.clientHeight + 1) break;
+      if (stage.clientHeight >= 138 && end(home) <= home.clientHeight + 1 && end(sheet) <= sheet.clientHeight + 1) break;
       home.classList.add(step);
     }
-    fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b');
+    fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b, .h5-pic b');
   }
 
   /** 3.0: the land of the world is a stage above the cards: its figure stands right on top of them (css/journey.css). */
@@ -320,14 +352,25 @@ export class UI {
     const y = cards.getBoundingClientRect().top - this.root.getBoundingClientRect().top;
     const s = this.backdropEl.style;
     s.setProperty('--cut', `${Math.round(y)}px`);
-    s.setProperty('--ground', `${Math.round(H - y - 14)}px`);
+    // 5.0: its ground runs on behind the first things of the sheet and is lost in the haze there (css/zz9.css)
+    s.setProperty('--ground', `${Math.round(H - y - (cards.closest('.pure') ? 14 : H * 0.085))}px`);
   }
 
   private header(title: string): string {
     return `<div class="bar"><button class="ibtn" data-back>${ICON.back}</button><h2>${esc(title)}</h2><span class="ibtn spacer"></span></div>`;
   }
 
+  /** 5.0: the title of a page stays on one line, in smaller letters when it is long. */
+  private oneLine(el: HTMLElement): void {
+    const h = el.querySelector<HTMLElement>('.bar h2');
+    if (!h || !h.clientWidth) return;
+    h.style.cssText = 'white-space: nowrap';
+    for (let px = parseFloat(getComputedStyle(h).fontSize); px > 19 && h.scrollWidth > h.clientWidth; ) h.style.fontSize = `${--px}px`;
+    if (h.scrollWidth > h.clientWidth) h.style.cssText = 'font-size: 20px'; // (two lines)
+  }
+
   private bindBack(el: HTMLElement): void {
+    this.oneLine(el);
     const b = el.querySelector('[data-back]') as HTMLElement | null;
     if (b) {
       b.setAttribute('aria-label', t('common.back'));
@@ -350,11 +393,13 @@ export class UI {
         const b = (e.target as HTMLElement).closest('[data-w]') as HTMLElement | null;
         if (b) this.renderLevels(save, Number(b.dataset.w));
       });
+      layRoad($(el, '.wmap'), save); // 5.0
       const cur = el.querySelector('.wcard.cur') as HTMLElement | null;
       if (cur) cur.scrollIntoView({ block: 'center' });
       return;
     }
-    el.innerHTML = `${this.header(worldName(world))}<div class="scroll">${worldHtml(save, world)}</div>`;
+    // 5.0: the land itself stands behind the upper half of the page
+    el.innerHTML = `<div class="w-sky" aria-hidden="true"><img src="${sceneryUrl(themeOf(world).id, save.settings.style === 'pure' ? 'dark' : save.settings.theme)}" alt="" decoding="async"></div>${this.header(worldName(world))}<div class="scroll">${worldHtml(save, world)}</div>`;
     const back = $(el, '[data-back]');
     back.setAttribute('aria-label', t('common.back'));
     back.addEventListener('click', () => this.renderLevels(save, null));
@@ -395,7 +440,7 @@ export class UI {
     el.innerHTML = `${this.header(t('daily.title'))}
 <div class="scroll"><div class="daily">
   <div class="daily-card">
-    <div class="daily-date">${sign('daily')}<span>${esc(info.dateLabel)}</span>${info.done ? `<i class="done">${ICON.check}</i>` : ''}</div>
+    <div class="daily-date">${daySign()}<span>${esc(info.dateLabel)}</span>${info.done ? `<i class="done">${ICON.check}</i>` : ''}</div>
     <button id="d-play" class="cta slim">${ICON.play}<span><b>${esc(info.done ? t('daily.replay') : t('daily.play'))}</b></span></button>
   </div>
   ${chooserHtml(info.step, aboutRules)}
@@ -449,6 +494,7 @@ export class UI {
   ${head('board', 'set.play')}<div class="group">
     ${seg('s-hard', t('hard.pick'), [['0', t('hard.0')], ['1', t('hard.1')], ['2', t('hard.2')], ['3', t('hard.3')]], String(s.hard === 0 || s.hard === 2 || s.hard === 3 ? s.hard : 1))}
     ${toggle('s-zen', t('settings.zen'), s.zen)}
+    ${toggle('s-guide', t('set.guide'), s.guide !== false)}
     <label class="rowi"><span>${esc(t('journey.settings.special'))}<small class="hint">${esc(t('journey.settings.special.hint'))}</small></span><input type="checkbox" id="s-special" ${s.special !== false ? 'checked' : ''}><i class="sw"></i></label>
     ${toggle('s-effects', t('journey.settings.effects'), s.effects !== false)}
     ${toggle('s-praise', t('journey.settings.praise'), s.praise !== false)}
@@ -470,7 +516,9 @@ export class UI {
   <div class="group">
     <button class="rowi link" id="s-howto"><span>${esc(t('settings.howto'))}</span></button>
     ${privacyUrl ? `<a class="rowi link" id="s-privacy" href="${esc(privacyUrl)}" target="_blank" rel="noopener"><span>${esc(t('settings.privacy'))}</span></a>` : ''}
+    ${numbered() ? `<button class="rowi link" id="s-forget"><span>${esc(t('kn.forget'))}</span></button>` : ''}
     ${adChoices ? `<button class="rowi link" id="s-adchoices"><span>${esc(t('settings.adchoices'))}</span></button>` : ''}
+    <button class="rowi link" id="s-age"><span>${esc(t('age.row'))}<small class="hint">${esc(t('little.hold'))}</small></span></button>
     <button class="rowi link danger" id="s-reset"><span>${esc(t('settings.reset'))}</span></button>
   </div>
   <div class="group credits"><div class="rowi" id="s-credits"><span>${esc(t('pic.credits'))}<small class="hint">${esc(t('pic.credits.text'))}<br>Nunito, Manrope: SIL Open Font License 1.1</small></span></div></div>
@@ -491,6 +539,7 @@ export class UI {
     $<HTMLInputElement>(el, '#s-sound').addEventListener('change', (e) =>
       this.h.change({ sound: (e.target as HTMLInputElement).checked }),
     );
+    $<HTMLInputElement>(el, '#s-guide').addEventListener('change', (e) => this.h.change({ guide: (e.target as HTMLInputElement).checked }));
     $<HTMLInputElement>(el, '#s-zen').addEventListener('change', (e) =>
       this.h.change({ zen: (e.target as HTMLInputElement).checked }),
     );
@@ -512,6 +561,24 @@ export class UI {
       if (v === 'clock') this.h.change({ clock: true });
       else if (v === 'dark' || v === 'light') this.h.change({ clock: false, theme: v });
     });
+    { // 5.0: the year of birth again: a grown-up holds the row for three seconds
+      const row = $(el, '#s-age');
+      let hold = 0;
+      const off = (): void => {
+        window.clearTimeout(hold);
+        row.classList.remove('held');
+      };
+      row.addEventListener('pointerdown', () => {
+        off();
+        row.classList.add('held');
+        hold = window.setTimeout(() => {
+          off();
+          this.h.age();
+        }, 3000);
+      });
+      for (const e of ['pointerup', 'pointercancel', 'pointerleave']) row.addEventListener(e, off);
+      row.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
     segBind('#s-colors', 'colors');
     segBind('#s-style', 'style'); // 4.0
     segBind('#s-view', 'view');
@@ -531,6 +598,7 @@ export class UI {
     $(el, '#s-rate').addEventListener('click', () => this.h.rate());
     const pr = el.querySelector('#s-privacy');
     if (pr) pr.addEventListener('click', (e) => this.h.privacy(e));
+    el.querySelector('#s-forget')?.addEventListener('click', () => this.h.forget());
     const ac = el.querySelector('#s-adchoices');
     if (ac) ac.addEventListener('click', () => this.h.adChoices());
     $(el, '#s-reset').addEventListener('click', () => this.h.reset());
@@ -629,6 +697,27 @@ export class UI {
     b.textContent = String(n);
     b.classList.toggle('zero', n <= 0);
   }
+
+  /** 5.0: taking the last arrow back (the gold riddles): null = no such button, else how often it still works. */
+  setUndo(left: number | null, on = false, look?: { turn: number; color: string; label: string; call: boolean }): void {
+    const b = $<HTMLButtonElement>(this.root, '#b-undo');
+    b.classList.toggle('hidden', left === null);
+    b.classList.toggle('call', !!look?.call);
+    b.disabled = !on || left === 0;
+    b.setAttribute('aria-label', look ? look.label : t('fan.undo'));
+    const svg = b.querySelector('svg') as SVGElement;
+    const want = look ? ICON.jump : ICON.undo;
+    if (b.dataset.icon !== (look ? 'wind' : 'undo')) {
+      b.dataset.icon = look ? 'wind' : 'undo';
+      svg.outerHTML = want;
+    }
+    const now = b.querySelector('svg') as SVGElement;
+    now.style.transform = look ? `rotate(${look.turn * 90}deg) scale(1.35)` : '';
+    now.style.color = look ? look.color : '';
+    (b.querySelector('b') as HTMLElement).textContent = left !== null && left < 99 ? String(left) : '';
+  }
+
+  onUndo: () => void = () => {};
 
   setFit(visible: boolean): void {
     $(this.root, '#b-fit').classList.toggle('ghosted', !visible);
@@ -762,8 +851,10 @@ export class UI {
     sheet.classList.remove('low');
     // (its last line, the buttons: rays and shines may hang over the edge)
     const last = sheet.querySelector('.actions') ?? sheet.lastElementChild;
+    const prop = sheet.querySelector('.dl-sign'); // (it stands on the upper edge)
     const over = (): boolean => {
       if (!last) return false;
+      if (prop && prop.getBoundingClientRect().top < 4) return true;
       const r = sheet.getBoundingClientRect();
       const k = r.height / (sheet.offsetHeight || 1); // (it grows while it comes in)
       return last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(sheet).paddingBottom) * k > r.bottom + 2;

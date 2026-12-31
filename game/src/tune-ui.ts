@@ -204,7 +204,7 @@ export function toySings(sheet: HTMLElement, key: string, box: MusicBox, quiet: 
 
 /** 4.0.2: the title of a tune, '' when it has none (the five notes of the plain style: « ♪ tune.pure » stood on the screen). */
 export function tuneTitle(id: string): string {
-  const key = 'tune.' + id;
+  const key = id.startsWith('w-') ? 'journey.world.' + id.slice(2) : 'tune.' + id; // 5.0: the tune of a world is called like its world
   return hasText(key) ? t(key) : '';
 }
 

@@ -70,54 +70,6 @@ export function sceneryFace(id: string, mode: 'dark' | 'light'): string | null {
   return `<i class="w-face" style="background-image:url(assets/worlds/t/${id}${mode === 'light' ? '-day' : ''}.webp);background-size:${Math.round(z * 100)}% auto;background-position:${pc(x)} ${pc(y)}"></i>`;
 }
 
-/** 3.0: behind the map, the album, the settings...: the landscape very softly out of focus, painted once on a small canvas (no work while scrolling). */
-export function softScenery(box: HTMLElement, id: string, mode: 'dark' | 'light'): boolean {
-  if (lite()) return false;
-  let c = box.querySelector('canvas.bd-soft') as HTMLCanvasElement | null;
-  if (!c) {
-    c = document.createElement('canvas');
-    c.className = 'bd-soft';
-    c.width = 60;
-    c.height = 120;
-    box.prepend(c);
-  }
-  const url = `assets/worlds/${id}${mode === 'light' ? '-day' : ''}.webp`;
-  if (c.dataset.url === url) return true;
-  c.dataset.url = url;
-  box.style.removeProperty('--soil');
-  c.classList.remove('on');
-  const canvas = c;
-  const big = new Image();
-  big.decoding = 'async';
-  big.onload = () => {
-    if (canvas.dataset.url !== url) return;
-    // in steps: a phone that reads only a few pixels for a very small copy would show spots
-    const mid = document.createElement('canvas');
-    mid.width = 240;
-    mid.height = 480;
-    const m = mid.getContext('2d');
-    const g = still2d(canvas); // 3.0.1
-    if (!m || !g) return;
-    m.imageSmoothingQuality = g.imageSmoothingQuality = 'high';
-    m.drawImage(big, 0, 0, 240, 480);
-    if ('filter' in g) g.filter = 'blur(1.4px)';
-    g.drawImage(mid, -2, -2, 64, 124);
-    canvas.classList.add('on');
-    // the colour of its ground, for what lies below the picture on the home screen
-    try {
-      m.drawImage(big, 0, big.naturalHeight * 0.95, big.naturalWidth, big.naturalHeight * 0.05, 0, 0, 8, 8);
-      const d = m.getImageData(0, 0, 8, 8).data;
-      const sum = [0, 0, 0];
-      for (let i = 0; i < 256; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k] / 64;
-      box.style.setProperty('--soil', `rgb(${sum.map(Math.round).join(',')})`);
-    } catch {
-      // a page opened as a file may not read its own pictures: the colour of the theme stays
-    }
-  };
-  big.src = url;
-  return true;
-}
-
 /**
  * 4.0.2: behind a board that is being played the land goes out of focus and a little darker, like the background of a
  * portrait: the board is the only sharp thing on the screen. It comes back sharp at the win (main.ts focus()).
@@ -159,7 +111,7 @@ function paintCalm(canvas: HTMLCanvasElement, url: string, mode: 'dark' | 'light
   big.decoding = 'async';
   big.onload = () => {
     if (canvas.dataset.url !== url) return;
-    // in steps, as softScenery does
+    // in steps: a phone that reads only a few pixels for a very small copy would show spots
     const mid = document.createElement('canvas');
     mid.width = 324;
     mid.height = 648;

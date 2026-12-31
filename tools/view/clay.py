@@ -1,0 +1,21 @@
+"""A quick look at the shape of a car, without the game: python3 tools/view/clay.py OUT.jpg car:yaw:pitch:far:y[:x] ... [cols=3 w=620 h=480 wheels=1]   (soft light from the sky and one lamp; colours as painted; lamps glow)"""
+import sys, os, time; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../lands'))
+from carkit import *; import carkit as KIT, cars as CARS_, t_props_cars as CC, t_wheels as WW, t_kart_items as IT; from PIL import Image
+OUT = sys.argv[1]; K = dict(a.split('=') for a in sys.argv[2:] if '=' in a); A = [a for a in sys.argv[2:] if '=' not in a]; W, H_ = int(K.get('w', 620)), int(K.get('h', 480)); cache = {}
+def whole(name):
+    """Everything of a car as it is near: points, directions, triangles, colours, stuff, openness."""
+    if name in cache: return cache[name]
+    f = CC.CARS.get(name) or WW.WHEELS.get(name) or IT.ITEMS[name]; car = f(); near = CARS_.standing(car) if car.wheels else None; L = [build(car, h=.0145, sizes=(22000,), hard=(1e9,), levels=1, nd=72, say=False, near=near, ground=bool(car.wheels))[0]]
+    if car.helm_: h = Car('helm'); h.parts = car.held; q = build(h, h=.02, sizes=(10,), hard=(1e9,), ground=False, levels=1, nd=48, say=False)[0]; _, y, z, tilt, r = car.helm_; st, ct = math.sin(math.radians(tilt)), math.cos(math.radians(tilt)); R = np.stack([V3((-1, 0, 0)), V3((0, st, ct)), V3((0, ct, -st))], 1); L.append(dict(q, v=q['v'] @ R.T + V3((0, y, z)), n=q['n'] @ R.T))
+    if car.wheels and K.get('wheels', '1') == '1':
+        for model, x, y, z, r, w, *_ in car.wheels:
+            q = cache.setdefault(model, build(WW.WHEELS[model](), h=.03, sizes=(1200,), hard=(1e9,), ground=False, levels=1, nd=48, say=False)[0])
+            for s in (1, -1): k = V3((w * 2 * s, r, r * s)); L.append(dict(q, v=q['v'] * k + V3((s * x, y, z)), n=nrm(q['n'] / k), ao=q['ao'] * .8))
+    b = 0; T = []
+    for q in L: T.append(q['t'] + b); b += len(q['v'])
+    cache[name] = o = dict(v=np.vstack([q['v'] for q in L]), n=np.vstack([q['n'] for q in L]), t=np.vstack(T), c=np.vstack([q['c'] for q in L]), m=np.concatenate([q['m'] for q in L]), ao=np.concatenate([q['ao'] for q in L])); print(name, len(o['t']), 'triangles', flush=True); return o
+def picture(a):
+    p = a.split(':'); n = [float(x) if x else None for x in p[1:6]] + [None] * 5; yaw, pitch, far, y, x = [d if v is None else v for v, d in zip(n, (-36, 12, 3.9, -.55, 0))]; q = whole(p[0]); g = 9.; b = len(q['v']); v = f4(np.vstack([q['v'], [(-g, -1.002, -g), (g, -1.002, -g), (g, -1.002, g), (-g, -1.002, g)]])); keep = q['m'][q['t'][:, 0]] != GLASS; t = i4(np.vstack([q['t'][keep], [(b, b + 2, b + 1), (b, b + 3, b + 2)]]))
+    L = nrm(V3((-.5, .9, .55))); lit = np.clip(q['n'] @ L, 0, 1)[:, None] * V3((1.5, 1.42, 1.28)) * np.clip(q['ao'] * 1.6, 0, 1)[:, None]; sky = (q['ao'] * (.62 + .38 * q['n'][:, 1]))[:, None] * V3((.62, .68, .78)); alb = np.where((q['m'] == LAMP)[:, None], q['c'] * 1.6 + .25, q['c'] * (lit + sky)); alb = np.vstack([alb, np.tile(V3((.24, .25, .27)), (4, 1))]); hold = Rays(v, t); sky_ = f4(np.array([(.3, .32, .36)] * 4)); one_ = np.ones((len(v), 3), 'f4'); al = f4(alb); zero = np.zeros((len(t), 3), 'f4'); GL_.glow_set(ptr(v), ptr(al), len(v), ptr(zero), ptr(sky_), ptr(f4((0, 1, 0))), ptr(f4((0, 0, 0))), F(.01))
+    a_, e = math.radians(yaw), math.radians(pitch); back = V3((math.sin(-a_) * math.cos(e), math.sin(e), math.cos(-a_) * math.cos(e))); at = V3((x, y, 0)); eye = at + back * far; R = np.stack([nrm(np.cross((0, 1, 0), back)), np.cross(back, nrm(np.cross((0, 1, 0), back))), back], 1); s = 2; i, j = np.meshgrid((np.arange(W * s) + .5) / s - W / 2, H_ / 2 - (np.arange(H_ * s) + .5) / s); f = 2.5 * H_ / 2; D = nrm(np.stack([i.ravel() / f, j.ravel() / f, -np.ones(i.size)], 1)) @ R.T; O = np.tile(eye, (len(D), 1)); o = np.empty((len(D), 4), 'f4'); O, D = f4(O), f4(D); GL_.glow_see(ptr(O), ptr(D), len(D), ptr(one_), ptr(o)); o = o[:, :3]; I = np.clip(srgb(.8 * o / (1 + .35 * o)), 0, 1).reshape(H_ * s, W * s, 3); I = I.reshape(H_, s, W, s, 3).mean((1, 3)); return Image.fromarray((I * 255).astype('u1'))
+I = [picture(a) for a in A]; n = min(int(K.get('cols', 3)), len(I)); S = Image.new('RGB', (n * W, -(-len(I) // n) * H_)); [S.paste(m, (i % n * W, i // n * H_)) for i, m in enumerate(I)]; S.save(OUT, quality=90); print(S.size)

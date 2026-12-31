@@ -22,6 +22,7 @@
 
 import { glLost } from './trail'; // 3.0.2
 import { settling } from './back'; // 3.0.1
+import { boardShare } from './chip'; // 5.0
 import { goLite } from './lite';
 
 const FLOATS = 16;
@@ -499,6 +500,13 @@ export class ClayArrows {
       if (!this.mayStart()) {
         this.stopped = true;
         goLite();
+        return;
+      }
+      this.scale = boardShare(); // 5.0: what this phone could follow last time
+      if (!this.scale) {
+        this.stopped = true; // (flat arrows)
+        this.scale = 0.5;
+        this.fine();
         return;
       }
       document.addEventListener('visibilitychange', () => {

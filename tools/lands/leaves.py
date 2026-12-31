@@ -130,6 +130,38 @@ def plant(kind='daisy', seed=1):
             q = r.uniform(.12, .5); o = np.array([np.interp(q, t, P[:, k]) for k in range(3)]); g = r.choice((-1, 1)); b.leaf(o, nrm((g * .8, .75, .25)), nrm((-g * .3, .4, 1)), r.uniform(.16, .26) * (1.6 if kind == 'tulip' else 1), .030 * (1.3 if kind == 'tulip' else 1), .35, .3, LANCE, 8, 1, (r.uniform(.75, .95), 0, 0))
     for i in range(16): x = r.uniform(-.42, .42); H = r.uniform(.18, .42); t = np.linspace(0, 1, 7); k = r.uniform(-.5, .5); b.strip(np.stack([x + H * k * t ** 1.6, H * t, 0 * t + r.uniform(-.15, .15)], 1), (1, 0, r.uniform(-.6, .6)), .015 * BLADE(t) + 1e-4, (r.uniform(.62, .95), 0, 0), .3, 1, lambda T, X: .7 + .45 * T)
     return b
+def snowy(seed=1, n=11):
+    """The bough of a fir with snow on it (the snow is what a petal is elsewhere: colour of its own)."""
+    b = bough(seed, n); r = b.r; up = np.array((0, 0, 1.)); t = np.linspace(0, 1, 12); S = np.stack([.020 * np.sin(t * 5 + seed), t, .10 * np.sin(math.pi * t)], 1)
+    def pad(P, w, h):
+        """A soft roll of snow along P."""
+        k = len(P); a = np.linspace(0, math.pi, 7); d = nrm(np.gradient(P, axis=0)); sd = nrm(np.cross(up, d)); q = np.linspace(0, 1, k); u = np.sin(math.pi * np.clip(q * .94 + .05, 0, 1)) ** .5 * (1 + .30 * np.sin(q * 17 + r.uniform(0, 6)) + .18 * np.sin(q * 41 + r.uniform(0, 6))); V = P[:, None] + sd[:, None] * (np.cos(a)[None, :, None] * (w * u)[:, None, None]) + up * (np.sin(a)[None, :, None] * (h * u)[:, None, None]); N = nrm(sd[:, None] * np.cos(a)[None, :, None] + up * np.sin(a)[None, :, None] + 1e-6); i, j = np.meshgrid(np.arange(k - 1), np.arange(6), indexing='ij'); c = (i * 7 + j).ravel(); b.add(V.reshape(-1, 3), N.reshape(-1, 3), np.vstack([np.stack([c, c + 1, c + 8], 1), np.stack([c, c + 8, c + 7], 1)]), (1.28, 1, 0))
+    fine = lambda P, m: np.stack([np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(P)), P[:, k]) for k in range(3)], 1); pad(fine(S[1:], 40) + up * .022, .036, .030); r2 = np.random.RandomState(seed + 40)
+    for i in range(n):
+        for g in (1, -1):
+            u = (i + .35 + .25 * g) / n * .90; p = np.array([np.interp(u, t, S[:, k]) for k in range(3)]); L = .385 * (math.sin(math.pi * min(1, (u * .84 + .17)) ** .80) ** .72) * .92; m = np.linspace(0, 1, 7); a = .98 - .36 * u; e = np.array((g * math.sin(a), math.cos(a), 0)); Q = p + e * (L * m)[:, None] + np.array((0, .20 * L, 0)) * (m ** 2)[:, None] - up * ((.05 + .22 * L) * m ** 2)[:, None] * .6
+            if r2.uniform() < .86: q0 = r2.uniform(.02, .2); pad(fine(Q, 30)[int(30 * q0):int(30 * r2.uniform(.80, 1))] + up * .030, r2.uniform(.026, .042), r2.uniform(.020, .034))
+    return b
+def tufts(seed=1, n=17, l=.36):
+    """Pine needles in round bunches at the ends of twigs, seen from outside the crown."""
+    b = Bunch(seed); r = b.r
+    for i in range(n):
+        a = i * 2.399963 + r.uniform(-.3, .3); q = .68 * math.sqrt((i + .2) / n); at = np.array([q * math.cos(a), q * math.sin(a), .40 * (1 - q * q) + r.uniform(-.08, .08)]); d = nrm((math.cos(a) * (.3 + q), math.sin(a) * (.3 + q) + .25, .62)); b.rod([at - d * .26, at - d * .1, at], .012, (.45, 0, 0), 4); tone = r.uniform(.80, 1.18)
+        for j in range(62): h = 1 - 1.25 * (j + .5) / 62; c = math.sqrt(1 - h * h); th = j * 2.39996; x = nrm(np.cross(d, (.2, 1, .1))); y = np.cross(d, x); e = nrm(d * (h * .9 + .25) + (x * math.cos(th) + y * math.sin(th)) * c); L = l * r.uniform(.72, 1.05); m = np.linspace(0, 1, 5); b.strip(at + e * (L * m)[:, None] - np.array((0, .10 * L, 0)) * (m ** 2)[:, None], nrm(np.cross(e, (.3, .2, 1))), .0072 * np.array([.8, 1, 1, .8, .15]), (tone * r.uniform(.85, 1.15), 0, 0), .4, 1, lambda T, X: .74 + .46 * T)
+    return b
+def agave(seed=1, n=15):
+    """A rosette of thick pointed leaves, seen from the side: x -.6...6, y 0..1."""
+    b = Bunch(seed); r = b.r
+    for i in range(n):
+        t = (i + .5) / n; a = i * 2.399963; o = np.array((math.cos(a), 0, math.sin(a))); rise = .35 + 1.0 * t; L = (.62 + .34 * t) * r.uniform(.92, 1.08); m = np.linspace(0, 1, 12); P = np.array((0, .02, 0)) + (o * math.cos(rise * 1.15) + np.array((0, math.sin(rise * 1.15), 0))) * (L * m)[:, None] + np.array((0, .10, 0)) * (np.sin(math.pi * m) * (1 - t))[:, None]; b.strip(P, np.cross((0, 1, 0), o), .062 * (np.sin(math.pi * np.clip(.16 + .82 * m, 0, 1)) ** .55) * (1 - .15 * t) + 1e-4, (r.uniform(.88, 1.10), 0, 0), .38, 2, lambda T, X: (.74 + .40 * T) * (1 + .30 * np.exp(-((np.abs(X) - .92) * 9) ** 2)))
+    return b
+def fluff(seed=1, n=150):
+    """Spun sugar: a cloud of very fine threads."""
+    b = Bunch(seed); r = b.r
+    for i in range(26): a = i * 2.399963; q = .62 * math.sqrt((i + .3) / 26); b.bead((q * math.cos(a), q * math.sin(a), .20 * (1 - q)), r.uniform(.20, .30), (r.uniform(.92, 1.08), 0, 0), 1, 9)
+    for i in range(n * 9):
+        a = r.uniform(0, 6.283); q = .80 * math.sqrt(r.uniform()); p = np.array((q * math.cos(a), q * math.sin(a), .42 * (1 - q * q) + .06)); d = nrm(np.array((-math.sin(a), math.cos(a), r.uniform(-.2, .5))) * r.choice((-1, 1)) + r.normal(size=3) * .45 + np.array((math.cos(a), math.sin(a), 0)) * .35 * q); L = r.uniform(.16, .34); m = np.linspace(0, 1, 6); c = r.normal(size=3) * .10; b.strip(p + d * (L * m)[:, None] + c * (m ** 2)[:, None], nrm(np.cross(d, (.1, .2, 1))), .0052 * np.array([.3, .9, 1, .9, .7, .2]), (r.uniform(.86, 1.30), 0, 0), 0, 1)
+    return b
 def sunflower(seed=1):
     """One tall sunflower: x -.4...4, y 0..1.3."""
     b = Bunch(seed); r = b.r; t = np.linspace(0, 1, 12); P = np.stack([.03 * np.sin(4 * t), 1.02 * t, .02 * t], 1); b.rod(P, .017 * (1.15 - .3 * t), (.95, 0, 0), 6)
@@ -197,11 +229,23 @@ CELLS = dict(
     grass0=(320, 320, lambda W, H: tuft(1).picture(W, H, TALL, 5, gain=1.12)), grass1=(320, 256, lambda W, H: tuft(2, 64, (.36, .74), .0155, .3, .44).picture(W, H, (-.55, 0, .55, .88), 5, gain=1.12)),
     grass2=(320, 320, lambda W, H: tuft(3, 42, (.6, 1.0), .012, ears=9).picture(W, H, TALL, 5, gain=1.12)), grass3=(320, 320, lambda W, H: tuft(4, 78, (.5, 1.0), .0125, .25, .44).picture(W, H, TALL, 5, gain=1.12)),
     **{k: (240, 240, lambda W, H, k=k: plant(k).picture(W, H, TALL, 5, flora=True, gain=1.15)) for k in ('daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')},
+    firsnow=(320, 640, lambda W, H: snowy(1).picture(W, H, (-.41, -.02, .41, 1.12), 4, FACE, flora=True, gain=1.12)),
+    clumpsnow=(448, 448, lambda W, H: broad(12, 58, 6, .165, .064, spread=.84, long=.22).picture(W, H, (-1.12, -1.15, 1.12, 1.09), 4)),
+    big=(512, 512, lambda W, H: broad(6, 12, 6, .44, .205, prof=lambda t: np.sin(math.pi * np.clip(t, 0, 1) ** .72) ** .70, spread=.58, long=.36, droop=.26, fold=.24).picture(W, H, (-1.14, -1.20, 1.14, 1.08), 4)),
+    tufts=(448, 448, lambda W, H: tufts(1).picture(W, H, (-1.08, -1.00, 1.08, 1.16), 4)),
+    agave=(384, 320, lambda W, H: agave(1).picture(W, H, (-.66, 0, .66, 1.10), 4)),
+    fluff=(384, 384, lambda W, H: fluff(1).picture(W, H, (-1.04, -1.04, 1.04, 1.04), 4, reach=.18, gain=1.05)),
     sun=(240, 384, lambda W, H: sunflower(1).picture(W, H, (-.40, 0, .40, 1.28), 5, flora=True, gain=1.15)),
     **{'bark_' + k: (128, 384, lambda W, H, k=k: bark(k, W, H)) for k in ('oak', 'birch', 'fir', 'palm')},
     plain=(16, 16, lambda W, H: np.tile((.5, .5, .5, 1.0), (H, W, 1))))
 SHEETS = dict(
-    mill=('broad', 'clump', 'fir', 'fern', 'birch', 'petals', 'bark_oak', 'bark_birch', 'bark_fir', 'plain', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip', 'sun', 'vine'))
+    mill=('broad', 'clump', 'fir', 'fern', 'birch', 'petals', 'bark_oak', 'bark_birch', 'bark_fir', 'plain', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip', 'sun', 'vine'),
+    jungle=('big', 'broad', 'clump', 'palm', 'fern', 'banana', 'vine', 'petals', 'bark_oak', 'bark_palm', 'grass0', 'grass1', 'grass3', 'butter', 'corn', 'bell', 'daisy', 'plain'),
+    beach=('palm', 'broad', 'clump', 'tufts', 'agave', 'banana', 'petals', 'bark_palm', 'bark_oak', 'bark_fir', 'grass0', 'grass1', 'grass2', 'grass3', 'daisy', 'butter', 'poppy', 'clover', 'plain'),
+    snow=('firsnow', 'fir', 'clumpsnow', 'birch', 'bark_fir', 'bark_birch', 'grass0', 'grass2', 'bell', 'daisy', 'plain'),
+    canyon=('birch', 'broad', 'clump', 'tufts', 'agave', 'palm', 'petals', 'bark_oak', 'bark_palm', 'bark_fir', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'butter', 'plain'),
+    sweet=('fluff', 'petals', 'broad', 'clump', 'bark_birch', 'bark_oak', 'grass0', 'grass1', 'grass3', 'daisy', 'tulip', 'corn', 'clover', 'butter', 'poppy', 'plain'),
+    city=('broad', 'clump', 'palm', 'petals', 'bark_oak', 'bark_palm', 'grass0', 'grass1', 'spike', 'daisy', 'tulip', 'butter', 'plain'))
 WIDE, GAP = 2048, 8
 def pack(names, W, H):
     """Best place for every picture, the large ones first (free rectangles that may overlap); None: too much for W x H."""
@@ -245,7 +289,7 @@ def sheet(name, out=OUT):
         if n not in ('plain',) and not n.startswith('bark'): pad[:g, :, 3] = pad[:, :g, 3] = pad[:, -g:, 3] = 0; pad[-g:, :, 3] = pad[-g:, :, 3] if a[-1, :, 3].max() > .2 and n not in ('broad', 'clump') else 0
         A[y - g:y + h + g, x - g:x + w + g] = pad[:, :]
     P = np.vstack([A[..., :3], np.repeat(A[..., 3:], 3, 2)]); p = f'{out}/leaf-{name}.webp'; os.makedirs(out, exist_ok=True); cv2.imwrite(p, np.round(np.clip(P, 0, 1) * 255).astype('u1')[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90]); print(f'{name}: {os.path.getsize(p) // 1024} KB', flush=True); return A
-FLORA = ('petals', 'sun', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')          # red = light, green = petal, blue = heart
+FLORA = ('petals', 'firsnow', 'sun', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')          # red = light, green = petal, blue = heart
 def lifted(name, out=OUT, sizes=6):
     """For the game (foliage.ts, fuse): size of the sheet and [x, y, w, h, factors ...] of every picture: thin leaves would vanish from far away."""
     import cv2

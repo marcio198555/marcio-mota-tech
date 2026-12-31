@@ -1074,7 +1074,7 @@ export class Life {
           if (open || this.blind) m[3] = m[4] = m[5] = 0.001;
           break;
         case 'jaw':
-          m[0] = (face ? face[13] : 24) * sing;
+          m[0] = (face ? face[13] : this.data.info.hd?.beak ?? 24) * sing;
           m[1] = m[2] = 0;
           break;
         case 'wing':

@@ -3,12 +3,16 @@
 // Rules and boards only; the pages are in mode-long.ts. All boards here are new in 5.0 and must stay as they are once
 // released (test/long.test.ts keeps their print).
 
+import { MAX_H, MAX_W, dailyParams, difficultyOf, makeDaily, makeLevel } from './levels';
+import { INTRO } from './mechanics';
+import { planDaily, planLevel } from './special';
 import { Board, levelStats } from './board';
 import { generateOnce } from './gen';
 import type { GenParams } from './gen';
 import { RNG, hash32 } from './rng';
 import { buildMask } from './shapes';
 import { applySpecial } from './special';
+import { COMES, applyLater, planTroubles, spread } from './kinds';
 import type { Difficulty, Level, ShapeName, SpecialKind } from './types';
 import type { Step } from './difficulty';
 
@@ -178,6 +182,75 @@ function roadSpec(salt: number, i: number, step: Step, up: number): Spec {
   if (w < 9 && (FIGURES[shape] || shape === 'heart' || shape === 'star' || shape === 'ring' || shape === 'arrow' || shape === 'frame')) shape = rng.pick(['rect', 'round', 'plus', 'hexagon', 'diamond']);
   const kind = KIND_ORDER[(i + Math.floor(i / KIND_ORDER.length) + salt) % KIND_ORDER.length];
   return { w, h, shape, kind, step, seed, special: specialsOf(step, rng), grade: 60 + Math.round(up * 120) };
+}
+
+// ---- the journey itself --------------------------------------------------------------------------------------------------------
+
+/** Easy and medium stay as released up to here; after it their boards grow on (the released ones stopped growing near 160). */
+export const GROW_AFTER = 200;
+/** Width of the new journey boards by step: [from level, width]. */
+const JOURNEY: readonly (readonly (readonly [number, number])[])[] = [
+  [[1, 12], [261, 13], [341, 14]],
+  [[1, 14], [261, 15], [341, 16]],
+  [[1, 9], [4, 10], [21, 11], [51, 12], [101, 13], [181, 14], [301, 15]],
+  [[1, 11], [4, 12], [21, 13], [51, 14], [101, 15], [181, 16]],
+];
+
+/**
+ * A level of the journey at a step. Boards a player may have played stay: below `since` (the first level he had not
+ * reached when the new ones came), and easy and medium up to GROW_AFTER, it is the released board. Beyond, hard and
+ * expert have boards of their own from the first level, larger, deeper and trickier; easy and medium grow on.
+ */
+export function journeyLevel(n: number, special: boolean, step: Step, since: number): Level {
+  if (n < since) return makeLevel(n, special, step);
+  if (step < 2 && n <= GROW_AFTER) {
+    // The released board; the later kinds may join it for somebody who has not played it yet.
+    if (!special || !spread.on) return makeLevel(n, special, step);
+    const old = planLevel(n);
+    const t = planTroubles(n, step, old);
+    if (!t.later.length) return makeLevel(n, special, step);
+    const level = applySpecial(makeLevel(n, false, step), t.old);
+    return applyLater(level, t.later, step, n === COMES[t.later[0]][step]);
+  }
+  const seed = hash32(n, step, 0x70c4);
+  const rng = new RNG(hash32(seed, 0x51));
+  const rhythm = difficultyOf(n);
+  let w = 0;
+  for (const [from, width] of JOURNEY[step]) if (n >= from) w = width;
+  w = Math.min(MAX_W, w + (rhythm === 'expert' ? 1 : n % 10 === 3 || n % 10 === 7 ? -1 : 0));
+  const order = new RNG(0x10c4).shuffle(SHAPE_NAMES.slice());
+  const shape = n <= 3 || n % 4 === 0 ? 'rect' : order[(n + step * 7) % order.length];
+  const kind = n <= 3 ? 'classic' : KIND_ORDER[(n + Math.floor(n / KIND_ORDER.length)) % KIND_ORDER.length];
+  // (easy and medium keep their gentle start: what is asked of the board is one step above the released one's, no more)
+  const level = buildBoard({ w, h: Math.min(MAX_H, Math.round(w * 1.4)), shape, kind, step: step < 2 ? ((step + 1) as Step) : step, seed, special: [], grade: n });
+  level.n = n;
+  level.difficulty = rhythm;
+  if (special) {
+    const plan = planLevel(n);
+    if (step === 3 && !plan.length && n > INTRO.bomb) plan.push(rng.pick(['lock', 'bomb'] as const));
+    const t = spread.on ? planTroubles(n, step, plan) : { old: plan, later: [] };
+    applySpecial(level, t.old);
+    if (t.later.length) applyLater(level, t.later, step, n === COMES[t.later[0]][step]);
+  }
+  return level;
+}
+
+/** The board of the day at a step: medium is the released one, the same for everybody; the others have their own. */
+export function dailyLevel(day: number, special: boolean, step: Step): Level {
+  if (step === 1) return makeDaily(day, special);
+  const seed = hash32(day, step, 0x0da1);
+  const rng = new RNG(hash32(seed, 0x51));
+  const [w, h] = [[9, 13], [0, 0], [15, 21], [16, 23]][step];
+  const level = buildBoard({ w, h, shape: dailyParams(day).shape, kind: KIND_ORDER[((day % KIND_ORDER.length) + KIND_ORDER.length) % KIND_ORDER.length], step, seed, special: [], grade: 0 });
+  level.difficulty = NAMES[step];
+  if (special && step > 0) {
+    const plan = planDaily(day);
+    if (step === 3 && !plan.length) plan.push(rng.pick(['lock', 'fog', 'bomb'] as const));
+    level.n = 120; // (the amounts of a board well on the way)
+    applySpecial(level, plan);
+    level.n = 0;
+  }
+  return level;
 }
 
 // ---- the master journey ------------------------------------------------------------------------------------------------------

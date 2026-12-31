@@ -2,7 +2,7 @@
 // The plain style has the same ones in ivory and gold. Nothing here comes from the emoji of a phone.
 
 export type Sign =
-  | 'again' | 'album' | 'arrow' | 'blitz' | 'board' | 'bomb' | 'chest' | 'clap' | 'clock' | 'cup' | 'daily' | 'dial'
+  | 'again' | 'album' | 'arrow' | 'blitz' | 'board' | 'bomb' | 'chest' | 'clap' | 'clock' | 'cup' | 'daily' | 'day' | 'dial'
   | 'dice' | 'duel' | 'egg' | 'flag' | 'flame' | 'gift' | 'gold' | 'hanger' | 'heart' | 'hint' | 'images' | 'island' | 'key' | 'laugh' | 'little'
   | 'lock' | 'medal' | 'missions' | 'open' | 'music' | 'mystery' | 'one' | 'online' | 'party' | 'perfect' | 'repair' | 'send' | 'shield' | 'snow'
   | 'sound' | 'star' | 'stats' | 'tower' | 'trophy' | 'two' | 'unlock' | 'wave' | 'worlds' | 'wow';
@@ -15,4 +15,9 @@ export function signStyle(pure: boolean): void {
 
 export function sign(name: Sign, cls = '', pure = sober): string {
   return `<img class="cs${cls ? ' ' + cls : ''}" src="assets/pics/i/${pure ? 'p/' : ''}${name}.webp" alt="" draggable="false" decoding="async">`;
+}
+
+/** 5.0: the page of a calendar with the number of this day on it. */
+export function daySign(day = new Date().getDate()): string {
+  return `<span class="cs-day">${sign('day')}<em>${day}</em></span>`;
 }

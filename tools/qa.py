@@ -14,6 +14,8 @@ LANGS = sys.argv[1:] or ['en', 'fr', 'pt', 'es', 'de', 'it']  # python3 tools/qa
 SIZES = [(320, 568), (360, 740), (412, 915)]
 
 OVERFLOW = """() => {
+  // where things stand when they have arrived (tiles and dialogs slide in)
+  for (const a of document.getAnimations()) { const t = a.effect && a.effect.getComputedTiming(); if (t && isFinite(t.endTime) && a.playState === 'running') { try { a.finish(); } catch (e) { /* it goes on */ } } }
   const bad = [];
   const vw = window.innerWidth, vh = window.innerHeight;
   const all = document.querySelectorAll('#app *');

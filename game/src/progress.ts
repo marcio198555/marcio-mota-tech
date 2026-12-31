@@ -24,7 +24,8 @@ import { CUP } from './duel'; // 5.0
 import { PAGE_COUNT, PICTURE_COUNT } from './pictures'; // 2.1
 import { winterDay, winterWins } from './season';
 import { answerText, dailyShareText, levelShareText } from './share'; // 2.1: answerText
-import { statsView, trackStats } from './stats';
+import { statsView, trackStats, weekOf } from './stats';
+import { SIZES } from './fans';
 import { mergeSave } from './store';
 import type { Save, Store } from './store';
 import { recordDaily, streakInfo } from './streak';
@@ -69,7 +70,9 @@ const score = (stars: number, secs: number): string => `${'★'.repeat(Math.max(
 
 /** Small marks for the level tiles: padlock, mystery, bomb (drawn for this game). */
 /** 5.0: the same clay pictures as on the boards (play-draw.ts). */
-const KIND_ICON: Record<SpecialKind, string> = { lock: 'lock-0', fog: 'mystery', bomb: 'bomb' };
+const KIND_ICON: Partial<Record<SpecialKind, string>> = { lock: 'lock-0', fog: 'mystery', bomb: 'bomb' }; // (ice, ribbon, weathercock: no sign on the tiles yet)
+/** The marks on the tiles; the plain style has them in slate and gold, like its other signs. */
+const kindIcon = (k: SpecialKind): string => (document.documentElement.dataset.style === 'pure' ? `p/${({ lock: 'lock', fog: 'mystery', bomb: 'bomb' } as Partial<Record<SpecialKind, string>>)[k]}` : `m/${KIND_ICON[k]}`);
 
 
 /** Bar chart icon for the statistics button (same stroke style as icons.ts). */
@@ -333,7 +336,7 @@ export class Progress {
     lines.push(t('social.friend.you', { score: score(stars, secs) }));
     if (f.stars) lines.push(t('social.friend.them', { score: score(f.stars, f.secs) }));
     lines.push(...extra);
-    const answer = share ?? (() => this.h.native.share(answerText(p.kind, p.kind === 'daily' ? p.day : p.n, stars, secs, !!f.stars && r > 0)));
+    const answer = share ?? (() => this.h.native.share(answerText(p.kind, p.kind === 'daily' ? p.day : p.n, stars, secs, !!f.stars && r > 0, f.grown)));
     const actions: ModalAction[] = [
       { label: t('social.friend.back'), kind: 'primary', icon: ICON.share, keepOpen: true, run: answer },
       { label: t('win.replay'), run: () => this.h.restart() },
@@ -358,7 +361,11 @@ export class Progress {
   }
 
   private chestArt(c: { hints: number }): string {
-    return `<div class="chest-stage${calm() ? ' still' : ''}"><i class="ch-rays"></i>${sign('chest', 'ch-a')}${sign('open', 'ch-b')}<span class="chest-gain" dir="ltr">${sign('hint')}+${c.hints}</span></div>`;
+    // 5.0: the family's chest really opens: fourteen pictures of it, one beside the other (tools/toys/props.py film)
+    const pure = this.save.settings.style === 'pure';
+    const chest = pure ? sign('chest', 'ch-a') + sign('open', 'ch-b') : '<span class="ch-film"><img src="assets/ui/chest-film.webp" alt="" draggable="false"></span>';
+    const sparks = pure ? '' : [[-96, -92], [-58, -132], [4, -148], [62, -128], [98, -86], [-122, -40], [124, -34]].map(([x, y], i) => `<i class="ch-spark" style="--x:${x}px;--y:${y}px;--d:${i % 3}">${sign('star')}</i>`).join('');
+    return `<div class="chest-stage${calm() ? ' still' : ''}"><i class="ch-rays"></i>${chest}${sparks}<span class="chest-gain" dir="ltr">${sign('hint')}+${c.hints}</span></div>`;
   }
 
   private chestText(c: { w: number; hints: number }): string {
@@ -419,7 +426,7 @@ export class Progress {
         this.kinds.set(n, k);
       }
       if (k.length && !b.querySelector('.tkind')) {
-        b.insertAdjacentHTML('beforeend', `<span class="tkind">${k.map((x) => `<img src="assets/pics/i/m/${KIND_ICON[x]}.webp" alt="" draggable="false">`).join('')}</span>`);
+        b.insertAdjacentHTML('beforeend', `<span class="tkind">${k.filter((x) => KIND_ICON[x]).map((x) => `<img src="assets/pics/i/${kindIcon(x)}.webp" alt="" draggable="false">`).join('')}</span>`);
       }
       if (cached) step(i + 1);
       else window.setTimeout(() => step(i + 1), 0);
@@ -568,6 +575,7 @@ export class Progress {
   ${tile('perfect', nf(v.perfect), t('social.stats.perfect'), ' big')}
   ${tile('clock', time, t('social.stats.time'), ' big')}
 </div>
+${this.fanStats(nf, row, section)}
 ${section(
   t('social.stats.play'),
   row('arrow', nf(v.arrows), t('social.stats.arrows')) +
@@ -599,6 +607,59 @@ ${section(
   sp(21, 'unlock', v.unlocks, t('social.stats.unlocks')) + sp(41, 'mystery', v.reveals, t('social.stats.reveals')) + sp(61, 'bomb', v.defuses, t('social.stats.defuses')),
 )}
 </div>`;
+  }
+
+  /** 5.0: what somebody who loves the puzzle wants to see: this week beside the one before, each step of difficulty, the best times. */
+  private fanStats(nf: (n: number) => string, row: (ic: Sign, val: string, label: string) => string, section: (title: string, body: string) => string): string {
+    const st = this.save.stats;
+    const week = weekOf(Date.now());
+    const of = (w: number) => st.weeks?.find((r) => r[0] === w) ?? [w, 0, 0, 0, 0, 0];
+    const rate = (out: number, slips: number) => (out + slips ? Math.round((100 * out) / (out + slips)) + ' %' : '—');
+    const mins = (ms: number) => {
+      const m = Math.round(ms / 60000);
+      return m >= 60 ? t('social.time.hm', { h: Math.floor(m / 60), m: m % 60 }) : t('social.time.m', { m });
+    };
+    const table = (head: string[], lines: [string, ...string[]][]) =>
+      `<table class="st-table"><thead><tr><th></th>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${lines
+        .map(([name, ...v]) => `<tr><th>${esc(name)}</th>${v.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table>`;
+    let out = '';
+    const [a, b] = [of(week), of(week - 1)];
+    if (st.weeks?.length) {
+      const both = (name: string, f: (r: number[]) => string): [string, string, string] => [name, f(a), f(b)];
+      out += section(
+        t('st5.week'),
+        table([t('st5.this'), t('st5.last')], [
+          both(t('social.stats.arrows'), (r) => nf(r[1])),
+          both(t('st5.boards'), (r) => nf(r[3])),
+          both(t('st5.accuracy'), (r) => rate(r[1], r[2])),
+          both(t('social.stats.combo'), (r) => (r[5] > 1 ? '×' + nf(r[5]) : '—')),
+          both(t('social.stats.time'), (r) => mins(r[4])),
+        ]),
+      );
+    }
+    const played = (st.steps ?? []).map((v, i) => [i, ...v]).filter((v) => v[1] + v[2] + v[3] > 0);
+    if (played.length) {
+      out += section(
+        t('st5.steps'),
+        table(
+          played.map((v) => t('hard.' + v[0])),
+          [
+            [t('st5.boards'), ...played.map((v) => nf(v[1]))],
+            [t('st5.accuracy'), ...played.map((v) => rate(v[2], v[3]))],
+            [t('social.stats.combo'), ...played.map((v) => (v[4] > 1 ? '×' + nf(v[4]) : '—'))],
+          ],
+        ),
+      );
+    }
+    const best = this.save.fan.free.best;
+    const sizes = SIZES.map((s, i) => [s.id, i] as const).filter(([, i]) => [0, 1, 2, 3].some((g) => best[`${i}-${g}`]));
+    if (sizes.length) {
+      const time = (s: number) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '—');
+      const steps = [0, 1, 2, 3].filter((g) => sizes.some(([, i]) => best[`${i}-${g}`]));
+      out += section(t('st5.best'), table(steps.map((g) => t('hard.' + g)), sizes.map(([id, i]) => [id, ...steps.map((g) => time(best[`${i}-${g}`] ?? 0))])));
+    }
+    return out;
   }
 
   /** 5.0: the challenges, the Grand Prix, the duels, the island: each only when it has been played. */
@@ -647,7 +708,7 @@ ${section(
 
   /** Text shared from the win dialog of a level. */
   levelShare(n: number, stars: number, secs: number, usual = true): string {
-    return levelShareText({ n, stars, secs }, usual);
+    return levelShareText({ n, stars, secs }, usual, n >= this.save.newFrom); // the code says which board of this number
   }
 
   /** The friend code of a board with a score (shown in tests and share texts). */

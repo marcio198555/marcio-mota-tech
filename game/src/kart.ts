@@ -645,9 +645,10 @@ export class Race {
   // ---- things ---------------------------------------------------------------------------------------------------------------
 
   /** Online: a surprise that was used on another phone starts here too, from where its kart was then. */
-  launch(k: Kart, item: Item, back: boolean, s: number, u: number, v: number): void {
+  launch(k: Kart, item: Item, back: boolean, s: number, u: number, v: number, again = false): void {
     const was = [k.s, k.u, k.v, k.item, k.uses] as const;
-    [k.s, k.u, k.v, k.item, k.uses] = [s, u, v, item, 1];
+    // (again: a boomerang that had come back; it is not caught a second time)
+    [k.s, k.u, k.v, k.item, k.uses] = [s, u, v, item, again ? -1 : 1];
     this.use(k, back);
     [k.s, k.u, k.v, k.item, k.uses] = was;
   }

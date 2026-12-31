@@ -8,11 +8,13 @@ import { letters, mouthAt, phrase, register, throatOf } from '../src/clayvoice';
 import { makeLevel } from '../src/levels';
 import { draw } from '../src/musicbox';
 import { GAP, Pacer } from '../src/pacer';
+import { OWN_TUNES } from '../src/own-tunes';
 import { PICTURE_COUNT, makePicture, picture } from '../src/pictures';
+import { PIECES } from '../src/pieces';
 import { pick, shiftOf } from '../src/samples';
 import { STRINGS_MUSIC } from '../src/strings-music';
 import {
-  BITE, MOUTHFUL, TUNES, above, arrange, bassOf, chordOf, closing, flourish, homeOf, middleOf, passage, read, richness,
+  BITE, MOUTHFUL, TUNES, above, arrange, bassOf, chordOf, closing, flourish, homeOf, joinIn, middleOf, passage, read, richness,
   LEVELS, scaleOf, scoreOfLevel, songOf, tonicOf, tune, tuneOfDay, tuneOfPicture, tuneOfWorld, under, whole,
 } from '../src/tunes';
 import type { Score } from '../src/tunes';
@@ -40,10 +42,11 @@ function longest(s: Score): [number, number] {
   return [wait, most];
 }
 
-// ---- the tunes: written correctly, and free for everybody --------------------------------------------------------------
-check(new Set(TUNES.map((t) => t.id)).size === TUNES.length, 'every tune has its own id');
-for (const t of TUNES) {
-  check(t.year < 1929, `${t.id}: printed before 1929`);
+// ---- the tunes: written correctly, and free for everybody (or our own) --------------------------------------------------
+const ALL = [...TUNES, ...OWN_TUNES]; // 5.0: the tunes of the worlds, too
+check(new Set(ALL.map((t) => t.id)).size === ALL.length, 'every tune has its own id');
+for (const t of ALL) {
+  check(OWN_TUNES.includes(t) ? t.composer === 'Fletch' && t.id.startsWith('w-') : t.year < 1929, `${t.id}: printed before 1929, or our own`);
   check(/^Traditional/.test(t.composer) || t.composer.length > 5, `${t.id}: its composer is named`);
   check(t.forms.includes(t.full) && t.close[0].length > 0, `${t.id}: its whole form is one of its forms`);
   const sizes = t.forms.map((f) => read(t, f).notes.length);
@@ -107,7 +110,7 @@ function bites(s: Score, arrows: number, name: string): void {
   check(s.from.every((a, i) => !i || a > s.from[i - 1]), `${name}: every arrow has a note, in the order of the tune`);
   check(s.lines[0] === 0 && s.lines[s.lines.length - 1] === s.notes.length, `${name}: its lines are the whole tune`);
 }
-for (const t of TUNES) {
+for (const t of ALL) {
   for (let n = 1; n <= 260; n += n < 70 ? 1 : 19) {
     const s = arrange(t, n);
     bites(s, n, `${t.id}, ${n} arrows`);
@@ -168,7 +171,7 @@ check(again === 1 && tuneOfPicture('cake').id === 'birthday', `pictures whose tu
     const first = Array.from({ length: LEVELS }, (_, i) => play(i + 1, lang).tune.id);
     check(first.slice(2).includes(songOf(lang).id) && first.every((id, i) => i < 3 || id !== first[i - 1]), `${lang}: its song comes back in the first world (${first.join(' ')})`);
   }
-  for (const w of WORLDS) check(TUNES.includes(tuneOfWorld(w.id)), `world ${w.id} has a tune`);
+  for (const w of WORLDS) check(ALL.includes(tuneOfWorld(w.id)), `world ${w.id} has a tune`);
   check(tuneOfDay(3, 'tree').id === 'tannenbaum' && tuneOfDay(40, 'heart') !== tuneOfDay(41, 'heart') && tuneOfDay(40, 'x') === tuneOfDay(51, 'x'), 'the tunes of the daily challenge');
   check([0, 364, 365].every((d) => tuneOfDay(d, 'tree').id === 'auld') && tuneOfDay(363, 'tree').id !== 'auld', 'Auld Lang Syne on the last and the first day of the year');
 }
@@ -211,7 +214,7 @@ check(again === 1 && tuneOfPicture('cake').id === 'birthday', `pictures whose tu
 
 // ---- harmony ----------------------------------------------------------------------------------------------------------
 check([0, 1, 2, 3, 4].map((l) => richness(l, 5)).join() === '0,1,2,2,3' && richness(0, 1) === 3 && [0, 1].map((l) => richness(l, 2)).join() === '0,3', 'the harmony grows line by line');
-for (const t of TUNES) {
+for (const t of ALL) {
   const { notes, lines } = read(t, t.full);
   const alone = passage(notes, 0, lines[1] ?? notes.length, 0, 0.5);
   check(alone.every((x) => x.role === 'lead'), `${t.id}: the first line stands alone`);
@@ -231,6 +234,32 @@ for (const t of TUNES) {
   check(flourish(t).length >= 6 && flourish(t).every((x) => x.at < 0.6), `${t.id}: a chord at the end of a level`);
 }
 check(above(60, 11) === 71 && above(60, 0) === 60, 'a tone in the octave above a note');
+
+// ---- 5.0: the pieces of the worlds: every board plays in the key, the tempo and on the instrument of the band under it ------
+for (const [id, p] of Object.entries(PIECES)) {
+  check(p.bpm >= 60 && p.bpm <= 140 && p.swing >= 0.5 && p.swing < 0.7 && p.key >= 0 && p.key < 12 && p.home >= 0 && p.home < 12, `${id}: tempo, swing and key`);
+  const bar = (p.beats * 60) / p.bpm;
+  const parts = [p.bed, p.beat, p.lift, p.lead].map(([from, bars]) => [from, from + bars * bar]);
+  check(parts.every(([a, b], i) => a >= 0.5 && b > a + 8 && (!i || a > parts[i - 1][1] + 0.3)) && p.win[0] > parts[3][1] && p.rise[0] >= p.win[0] + p.win[1], `${id}: its parts lie one after another`);
+  check(p.rise[0] + p.rise[1] < 140, `${id}: not too long for the memory of a phone (${(p.rise[0] + p.rise[1]).toFixed(0)} s)`);
+  check([p.bed, p.beat, p.lift, p.lead].every(([, bars]) => bars % p.chords.length === 0), `${id}: every loop is whole rounds of its harmony (${p.chords.length} bars)`);
+  check(p.voice in BANK, `${id}: the arrows have an instrument`);
+  const scale = [0, 2, 4, 5, 7, 9, 11].map((x) => (x + p.key) % 12);
+  for (const t of ALL) {
+    if (t.id.startsWith('w-') && t.id !== 'w-' + id) continue;
+    const j = joinIn(t, p.key, p.bpm, p.voice);
+    const { notes } = read(j, j.full);
+    const inKey = notes.filter((n) => scale.includes(n.midi % 12)).length / notes.length;
+    check(notes.every((n) => n.midi >= 54 && n.midi <= 93), `${t.id} in ${id}: not too low, not too shrill`);
+    const far = notes.map((n) => Math.log2(pick(p.voice, n.midi).speed) * 12);
+    check(p.voice === 'box' || far.every((x) => x > -8 && x < 7), `${t.id} in ${id}: ${p.voice} is not stretched too far (${Math.min(...far).toFixed(1)} to ${Math.max(...far).toFixed(1)} half tones)`);
+    check(inKey > 0.6, `${t.id} in ${id}: in the key of the band (${Math.round(inKey * 100)} %)`);
+    check(j.tempo / t.tempo > 0.66 && j.tempo / t.tempo < 1.5, `${t.id} in ${id}: about as fast as it is meant (${t.tempo} -> ${j.tempo})`);
+    check(notes.map((n) => n.midi - notes[0].midi).join() === read(t, t.full).notes.map((n, _, a) => n.midi - a[0].midi).join(), `${t.id} in ${id}: the same tune`);
+  }
+  const own = OWN_TUNES.find((t) => t.id === 'w-' + id);
+  if (own) check(joinIn(own, p.key, p.bpm, p.voice).tempo === p.bpm && tonicOf(own.key) === p.key, `${id}: the arrows play the tune of the band as it is`);
+}
 
 // ---- the singing toys ---------------------------------------------------------------------------------------------------
 for (let id = 1; id <= PICTURE_COUNT; id++) {
@@ -257,7 +286,7 @@ check(letters('miau', 1).every((x, i, a) => !i || x > a[i - 1]) && letters('miau
 check(mouthAt(throatOf('heart'), [], 0) === 0, 'no song: the mouth is closed');
 
 // ---- instruments --------------------------------------------------------------------------------------------------------
-for (const t of TUNES) {
+for (const t of ALL) {
   const lead = read(t, t.forms[t.forms.length - 1]).notes;
   const uses: [Instrument, number[]][] = [
     [t.band[0], lead.map((n) => n.midi)],
