@@ -1,6 +1,6 @@
 name: fletch-paint-worlds
 # The 25 worlds of Fletch, repainted in the look of an animated film by free, open models, without a graphics chip.
-# run.txt: first line = how many machines at once; then one name per line: the script jobs/NAME.sh runs on a machine of its own.
+# Written by go.sh from workflow.tpl: every name in the matrix is a script jobs/NAME.sh that runs on a machine of its own.
 # Every finished picture is kept at once on the branch fletch-worlds-out/NAME.
 on:
   push:
@@ -9,26 +9,14 @@ on:
 permissions:
   contents: write
 jobs:
-  list:
-    runs-on: ubuntu-latest
-    outputs:
-      items: ${{ steps.l.outputs.items }}
-      many: ${{ steps.l.outputs.many }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: l
-        run: |
-          echo "many=$(head -1 run.txt)" >> "$GITHUB_OUTPUT"
-          echo "items=$(tail -n +2 run.txt | grep -v '^#' | awk 'NF' | jq -R -s -c 'split("\n") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
   paint:
-    needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: ${{ fromJson(needs.list.outputs.many) }}
+      max-parallel: 1
       matrix:
-        item: ${{ fromJson(needs.list.outputs.items) }}
+        item: ["probe2"]
     env:
       JOB: ${{ matrix.item }}
       TOKEN: ${{ github.token }}

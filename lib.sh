@@ -52,3 +52,7 @@ mage() { # OUT W H SEED PROMPTFILE REF [EYE] : one picture with Mage-Flow edit t
   if [ -s m/$O.png ]; then python3 -c "
 from PIL import Image; im=Image.open('m/$O.png').convert('RGB'); im.save('out/$O.webp',lossless=True,method=4); im.resize((im.width//2,im.height//2),Image.LANCZOS).save('out/$O.jpg',quality=88)"; mv m/$O.png keepraw/; fi
   keep "$O"; }
+close() { # OUT PICTURE x y side SIZE SEED PROMPTFILE : a square of a finished picture (parts of its width / height; side = part of the width) is repainted large
+  python3 -c "
+from PIL import Image; im=Image.open('$2').convert('RGB'); W,H=im.size; s=$5*W; x=max(0,min(W-s,$3*W-s/2)); y=max(0,min(H-s,$4*H-s/2)); im.crop((round(x),round(y),round(x+s),round(y+s))).resize(($6,$6),Image.LANCZOS).save('m/$1-ref.png'); open('out/$1.txt','w').write('%.6f %.6f %.6f %.6f'%(x/W,y/H,s/W,s/H))"
+  mage $1 $6 $6 $7 $8 m/$1-ref.png 384; }
