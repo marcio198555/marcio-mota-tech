@@ -4813,6 +4813,7 @@ html[dir='rtl'] #c-back svg {
 
 /* ================================================================ the last small things of the check (31 Dec, evening) ================================================================ */
 /* every button of a dialog and of the musical card is as high as a finger */
+#sheet .actions .mbtn,
 .sheet .actions .mbtn,
 .al-txt .mbtn,
 .mbtn.m-claim {
@@ -4835,7 +4836,7 @@ html[data-theme='light']:not([data-style='pure']) .whead .w-meta {
   background: rgba(255, 252, 244, 0.82);
 }
 html:not([data-theme='light']):not([data-style='pure']) #scr-levels .tile:not(.cur):not(.lock) {
-  box-shadow: var(--g-edge), 0 6px 14px rgba(var(--v-tint), 0.26), inset 0 0 0 40px rgba(var(--v-tint), 0.22);
+  box-shadow: var(--g-edge), 0 6px 14px rgba(var(--v-tint), 0.26), inset 0 0 0 40px rgba(var(--v-tint), 0.32);
 }
 /* wide screens: the two views stand on the open land */
 @media (min-width: 560px) and (min-aspect-ratio: 6/5) {
@@ -4844,5 +4845,19 @@ html:not([data-theme='light']):not([data-style='pure']) #scr-levels .tile:not(.c
   }
   html[data-theme='light'] .h5:not(.pure) .h5-seg {
     background: rgba(104, 67, 47, 0.2);
+  }
+}
+
+/* wide screens: the things to do stand at the end side in the haze of the land, on whichever side the figure of that land looks at us
+   (css/wide.css darkens the other side for the old home: its rule would leave the sheet on the bare picture) */
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) {
+  html[data-face] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(270deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
+  }
+  html[data-face][data-theme='light'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(255, 250, 238, 0.4), rgba(255, 250, 238, 0) 32%), linear-gradient(270deg, rgba(255, 250, 240, 0.9), rgba(255, 250, 240, 0.74) 38%, rgba(255, 250, 240, 0) 66%);
+  }
+  html[data-face][dir='rtl'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(90deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
   }
 }
