@@ -241,6 +241,11 @@ export class Life {
   private singing = 0;
   private giggleT = 9;
   private pokes = 0;
+  // the mouth: how far open, how wide, how much it smiles now; the sound it forms
+  private jaw = 0;
+  private wide = 0;
+  private smile = 0;
+  private vowel = 0;
   // dance
   private beat = 0;
   private beatT = 0;
@@ -253,7 +258,7 @@ export class Life {
     this.seed = 1 + (seed * 7919) % 2147483646;
     const { bones, pivots, up, boxes, hi, lo } = data.info;
     const rnd = () => this.rnd();
-    this.pose = { bones: new Float32Array(MAX_BONES * 12), squash: 1, lean: 0, twist: 0, yaw: 0, lift: 0, seam: 1, breath: 0, bow: 0, hips: 0, chest: 0.8, gust: [0, 0, 0], look: [0, 0], shut: 0, glad: 0 };
+    this.pose = { bones: new Float32Array(MAX_BONES * 12), squash: 1, lean: 0, twist: 0, yaw: 0, lift: 0, seam: 1, breath: 0, bow: 0, hips: 0, chest: 0.8, gust: [0, 0, 0], look: [0, 0], shut: 0, glad: 0, mouth: [0, 0, 0] };
     const make = (name: string, kind: string, at: Three, box: number[], carrier: number): Part => {
       const i = Number(/\d+$/.exec(name)?.[0] ?? 0);
       // its weight: from where it hangs to the middle of its clay
@@ -387,6 +392,7 @@ export class Life {
     const open = v > 0.3;
     if (open && !this.wasOpen) {
       this.notes++;
+      this.vowel = (this.vowel + 1 + Math.floor(this.rnd() * (VOWELS.length - 1))) % VOWELS.length;
       const k = (calm() ? 0.35 : 1) * (0.65 + 0.7 * this.rnd());
       this.squash.v += 1.1 * k;
       this.skull.v[2] += (this.notes % 2 ? 50 : -50) * k;
@@ -514,6 +520,7 @@ export class Life {
     if (!asleep && !this.drive) this.idle(quiet);
     else this.fidget = '';
     this.eyes(asleep, quiet);
+    this.lips();
     this.breathe(asleep, quiet);
     this.body(asleep, quiet);
     this.carry(asleep, quiet);
@@ -690,6 +697,37 @@ export class Life {
     }
     const tired = this.awake && !this.drive ? smooth((this.lonely - TIRED + 4) / 4) * 0.55 : 0;
     this.lids.step(asleep || (this.giggleT < 0.5 && this.giggleT > 0.03) ? 1 : Math.max(tired, this.yawn > 0.3 ? 1 : 0));
+  }
+
+  /** The mouth forms the sounds: it opens quickly and closes softly, never at once; round for an « o », broad for an « e ». */
+  private lips(): void {
+    let open = 0;
+    let wide = 0;
+    let smile = 0.25 * clamp(this.up.x, 0, 1) + 0.12 * this.wander[4].x;
+    const ha = this.giggleT;
+    if (this.awake) {
+      if (this.song > 0.04) {
+        const [o, w] = VOWELS[this.vowel];
+        open = Math.pow(clamp(this.song, 0, 1), 0.85) * o;
+        wide = w;
+        smile = 0.3;
+      }
+      if (ha > 0.04 && ha < 1.05) {
+        // ha, ha, ha: every one a little smaller
+        const fall = Math.exp(-ha * 1.1);
+        open = Math.max(open, (0.24 + 0.42 * Math.pow(Math.max(0, Math.sin((ha - 0.04) * TAU * 4.1)), 0.7)) * fall);
+        wide = 0.6;
+        smile = 1;
+      }
+      if (this.yawn > 0.02) {
+        open = Math.max(open, 1.05 * this.yawn);
+        wide = -0.25 * this.yawn;
+        smile = 0;
+      }
+    }
+    this.jaw += (open - this.jaw) * (1 - Math.exp(-DT / (open > this.jaw ? 0.042 : 0.085)));
+    this.wide += (wide - this.wide) * (1 - Math.exp(-DT / 0.075));
+    this.smile += (smile - this.smile) * (1 - Math.exp(-DT / 0.2));
   }
 
   /** In quickly, out slowly, a rest; deeper and faster after an effort. */
@@ -991,9 +1029,13 @@ export class Life {
     L2[1] = this.lookY.x;
     o.shut = blink;
     o.glad = this.awake ? clamp(0.75 * happy + (this.giggleT < 0.9 ? 0.5 : 0), 0, 1) * (1 - blink) : 0;
-    const laugh = this.giggleT > 0.05 && this.giggleT < 0.75 ? 0.3 + 0.35 * Math.abs(Math.sin(this.giggleT * TAU * 3.2)) : 0;
-    const sing = this.awake ? Math.max(this.song, laugh, 0.75 * this.yawn) : 0;
-    const open = sing > 0.06;
+    const sing = this.jaw;
+    const open = sing > 0.03;
+    const lips = o.mouth as number[];
+    lips[0] = sing;
+    lips[1] = this.wide;
+    lips[2] = this.smile;
+    const face = this.data.info.hd?.mouth;
     const drive = this.drive;
     if (drive) o.lean -= 0.05 * drive.steer;
     if (!this.has('head')) {
@@ -1023,8 +1065,8 @@ export class Life {
         case 'mouth':
           m[0] = m[1] = m[2] = 0;
           if (open) {
-            m[3] = 0.55 + 0.45 * sing;
-            m[4] = sing;
+            m[3] = (0.62 + 0.38 * Math.min(1, sing)) * (1 + 0.24 * this.wide);
+            m[4] = Math.max(0.05, sing);
           } else m[3] = m[4] = m[5] = 0.001;
           break;
         case 'smile':
@@ -1032,7 +1074,7 @@ export class Life {
           if (open || this.blind) m[3] = m[4] = m[5] = 0.001;
           break;
         case 'jaw':
-          m[0] = 24 * sing;
+          m[0] = (face ? face[13] : 24) * sing;
           m[1] = m[2] = 0;
           break;
         case 'wing':
@@ -1111,6 +1153,8 @@ export class Life {
   }
 }
 
+/** The sounds a singing mouth forms: how far it opens, how wide it gets (a, o, e, u, i). */
+const VOWELS: readonly [number, number][] = [[1, 0.1], [0.84, -0.6], [0.66, 0.55], [0.52, -0.9], [0.46, 0.9]];
 /** Seconds of a blink; how far the lids are down: they fall quickly and rise slowly. */
 const BLINK = 0.27;
 const shut = (t: number): number => (t < 0.075 ? smooth(t / 0.075) : t < 0.105 ? 1 : 1 - smooth(Math.pow(clamp((t - 0.105) / (BLINK - 0.105), 0, 1), 0.75)));

@@ -1,0 +1,2 @@
+# name | command      (see .github/workflows/fletch-work.yml)
+mouth | python3 tools/view/toyfilm.py $OUT/mouth.mp4 fox secs=11.5 fps=25 w=420 h=420 dsf=2 fur=14 zoom=2.4 drop=.34 sheet=$OUT/mouth.jpg every=.12 tw=150 cols=16 "do=0.4:sing_(1);;4.2:sing_(0);;5.2:l.laugh();;7.2:l.lonely=9;l.fidget='stretch';l.fidgetT=0"
