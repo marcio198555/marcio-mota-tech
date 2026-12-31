@@ -1,5 +1,5 @@
 # name | command      (see .github/workflows/fletch-work.yml)
-clouds | python3 tools/lands/clouds.py $OUT
+clouds | python3 tools/lands/clouds.py $OUT; python3 tools/lands/nebula.py $OUT 2048
 mill | bash tools/view/land.sh mill
 jungle | bash tools/view/land.sh jungle
 beach | bash tools/view/land.sh beach

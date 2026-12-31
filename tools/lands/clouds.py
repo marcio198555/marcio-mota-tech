@@ -27,7 +27,8 @@ def heap(seed, wide, high, n0, towers=2):
     return np.array(O)
 def cloud(i, w, h, seed, n0, dense=46., towers=2, res=1.0):
     C = lib(); C.clouds_seed(seed); asp = w / h; W_ = 1.0; b = heap(seed, W_, 2.12 / asp - .20, n0, towers); lo = f4((-1.06, -.10, -.62, 1.06, 2.12 / asp - .10, .62)); k = int((340 if w > 400 else 220) * res); nx, ny, nz = k, int(k * (lo[4] - lo[1]) / 2.12) + 1, int(k * 1.24 / 2.12); C.clouds_grid(ptr(f4(b)), len(b), ptr(lo), nx, ny, nz, F(.085 * min(1, 1.6 / asp) + .012), F(.0))
-    L = f4([nrm((-.50, .62, .60)), nrm((-.12, .48, -.87))]); win = f4((-1.06, -.10, 1.06, 2.12 / asp - .10)); o = np.empty((h, w, 4), 'f4'); C.clouds_look(ptr(win), w, h, ptr(L), 2, F(dense), ptr(o)); a = o[..., :1]; c = o[..., 1:4] / np.maximum(a, 1e-4); return np.concatenate([c, a], -1)
+    L = f4([nrm((-.50, .62, .60)), nrm((-.12, .48, -.87))]); win = f4((-1.06, -.10, 1.06, 2.12 / asp - .10)); o = np.empty((h, w, 4), 'f4'); C.clouds_look(ptr(win), w, h, ptr(L), 2, F(dense), ptr(o)); import cv2; q = max(.6, w / 1000 * 1.7 * res); m = cv2.GaussianBlur(o, (0, 0), q); a = o[..., :1]; c = m[..., 1:4] / np.maximum(m[..., :1], 1e-4)      # (no trace of the grid in the light)
+    return np.concatenate([c, a], -1)
 def show(p, top, sun=(1.0, .93, .80), sky=(.52, .68, .92), k=1.0, back=0):
     l = p[..., 0:1] * (1 - back) + p[..., 1:2] * back; c = np.array(sun) * l * .82 * k + np.array(sky) * (.10 + .34 * p[..., 2:3]); return np.clip(c * p[..., 3:] + np.array(top) * (1 - p[..., 3:]), 0, 1) ** (1 / 2.2)
 def make(out=OUT):

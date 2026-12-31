@@ -294,6 +294,7 @@ class Course:
     def sow(s, add, out, V, T):
         """The map for the grass: how much, how high, how many flowers, which; and how high the ground is. V, T: what stands on it alone (nothing grows through a house)."""
         import leaves as LV
+        if s.void: s.info['green'] = dict(sheet=LV.lifted(s.sheet, out), map=[0, 0], rise=[0, 0], many=0, size=1, grass=[], flowers=[]); return      # (only trees: no ground)
         x0, z0, x1, z1 = s.box; W, H = int((x1 - x0) / .4) // 4 * 4, int((z1 - z0) / .4) // 4 * 4; X, Z = np.meshgrid(np.linspace(x0, x1, W), np.linspace(z0, z1, H)); h = s.height(X, Z); ax, az = np.gradient(h, X[0, 1] - X[0, 0], axis=1), np.gradient(h, Z[1, 0] - Z[0, 0], axis=0); uu, ff = s.t.near(X, Z, False); e = np.abs(uu) - s.t.lin_(s.t.hw, ff); _, kind, _ = s.colour(X, Z, h, np.hypot(ax, az), e, ff); much, tall, bloom, which = (np.clip(np.broadcast_to(a, X.shape), 0, 1).copy() for a in s.meadow(X, Z, h, np.hypot(ax, az), e, kind)); u2, f2 = s.t.near(X, Z); much *= S_(.02, .30, np.abs(u2) - s.t.lin_(s.t.hw, f2)); tall *= .25 + .75 * S_(.2, 2.6, e)
         if len(T):                                       # what stands near the ground covers it
             c = V[T].mean(1); r = np.linalg.norm(V[T] - c[:, None], axis=2).max(1); i, j = np.clip(np.round((c[:, 0] - x0) / (x1 - x0) * (W - 1)).astype(int), 0, W - 1), np.clip(np.round((c[:, 2] - z0) / (z1 - z0) * (H - 1)).astype(int), 0, H - 1); low = V[T][:, :, 1].min(1) < h[j, i] + .40; M = np.zeros((H, W), 'u1')
