@@ -2766,7 +2766,7 @@ class Game {
       const prevStars = s.daily.done[key] ?? 0; // 2.0.1 PROGRESS
       s.daily.done[key] = Math.max(s.daily.done[key] ?? 0, stars);
       // 2.0.1 PROGRESS: streak with shield and repair (today's board, or yesterday's), score for the share card
-      progressLines = this.progress.dailyWon(p.day, stars, prevStars, p.hearts, secs, first);
+      progressLines = this.progress.dailyWon(p.day, stars, prevStars, p.hearts, secs, first, p.live);
     }
     const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;

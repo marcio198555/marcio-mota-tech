@@ -85,7 +85,10 @@ export function askAge(s: Save, save: () => void, tap: () => void = () => undefi
       if (!open || open.box !== box) return;
       open = null;
       document.removeEventListener('keydown', key, true);
-      if (g || !ageGroup(s)) {
+      const was = ageGroup(s);
+      // no second try for a child: an answer « under 13 » stays until the game asks again by itself (a year later)
+      if (was === 1 && g > 1) g = 1;
+      if (g || !was) {
         s.age = { g, at: Date.now() };
         save();
       }
