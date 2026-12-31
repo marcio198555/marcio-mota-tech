@@ -323,6 +323,9 @@ def main():
             ev("() => { const p = __g.play; let k = 999; while (p.board.remaining && k--) __g.tap(p.board.bestHint()); }")
             for _ in range(900):
                 p.step(20)
+                if ev("() => !!document.querySelector('.age-box')"):  # 5.0: the year of birth, once, before anything of an advertisement; no advertisement right after it
+                    for k in '1985': ev("(k) => document.querySelector(`.age-box [data-k='${k}']`).click()", k); p.step(40)
+                    ev("() => { const b = document.querySelector('.age-box [data-k=ok]'); b && b.click(); }"); p.step(400)
                 if p.dialog:
                     p.press('#sheet .mbtn.primary')
                 if p.board != road[-1] and ev(LISTENS):
