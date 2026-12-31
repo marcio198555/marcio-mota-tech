@@ -43,7 +43,7 @@ def lum(a): return a @ np.array([.2126, .7152, .0722], a.dtype)
 def soft(a, w, sig):
     """Blurred, but only with what is there."""
     b = cv2.GaussianBlur(f4(a * (w[..., None] if a.ndim == 3 else w)), (0, 0), sig); k = cv2.GaussianBlur(f4(w), (0, 0), sig); return b / np.maximum(k, 1e-3)[..., None] if a.ndim == 3 else b / np.maximum(k, 1e-3)
-def film(R, cloud, pic, im, on, P, N, mid=0., flat=.25, bare=(), log=print, show=None):
+def film(R, cloud, pic, im, on, P, N, mid=0., flat=.25, bare=(), log=print, show=None, lips=None):
     """The skin gets the colours of the film picture itself: where it shows the character, mirrored on the other side, and what nobody sees on it gets the colours
     that its like has on the picture, and its strokes. im: the baked colours (linear); P, N: place and direction of every point of the picture on the skin.
     bare: (x, y, radius) of what must not be mirrored to the back (eyes, nose). flat: how much of the light of the picture is taken out."""
@@ -52,6 +52,10 @@ def film(R, cloud, pic, im, on, P, N, mid=0., flat=.25, bare=(), log=print, show
     def plain(a, q): g = cv2.cvtColor(f4(cv2.GaussianBlur(f4(a), (0, 0), 3.)), cv2.COLOR_RGB2GRAY); w = f4(q); b = soft(g, w, 24); v = np.sqrt(soft((g - b) ** 2, w, 36)); return (np.clip((g - b) / (v + .03) * w, -3, 3) * 42 + 128).astype('u1')
     F = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); F.setFinestScale(3); F.setPatchSize(12); F.setPatchStride(5); fl = np.clip(F.calc(plain(rend, hit), plain(pic / 255, m), None), -22, 22); sure = k * np.exp(-(np.linalg.norm(fl, axis=2) / 14) ** 2) + 1e-3 * k; fl = soft(fl, sure, 13)
     y, x = np.mgrid[0:S, 0:S].astype('f4'); W = cv2.remap(pic, x + fl[..., 0], y + fl[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); inner = np.minimum(cv2.remap(f4(cv2.distanceTransform(m, cv2.DIST_L2, 5)), x + fl[..., 0], y + fl[..., 1], cv2.INTER_LINEAR), cv2.distanceTransform(hit.astype('u1'), cv2.DIST_L2, 5)); wd = f4(step(4., 15, inner) * hit); log(f'  moved by {np.linalg.norm(fl[k > 0], axis=1).mean():.1f} pixels')
+    if lips: # the painted smile goes: the game draws one that moves
+        cx, cy, mw = lips[:3]; dip, rise = (tuple(lips[4:]) + (.03, .045)[len(lips) - 4:])[:2]; u = np.linspace(-1.12, 1.12, 60); X = cx + u * mw; Y0 = cy + rise * u * u - dip * np.sin(np.pi * np.minimum(np.abs(u), 1)); g = np.zeros((S, S), 'u1')
+        for dy in np.linspace(-.02, .017, 9): o = np.stack([X, Y0 + dy, np.full(60, 3.)], 1); q = o + np.array([0, 0, -1.]) * R.hit(o, np.tile([0, 0, -1.], (60, 1)), 9.)['tfar'][:, None]; a_, b_, _ = place(c, q); g[np.clip((b_ * S).astype(int), 0, S - 1), np.clip((a_ * S).astype(int), 0, S - 1)] = 1
+        g = cv2.dilate(cv2.morphologyEx(g, cv2.MORPH_CLOSE, np.ones((9, 9), 'u1')), np.ones((3, 3), 'u1')); W = cv2.inpaint(np.ascontiguousarray(W), g, 7, cv2.INPAINT_TELEA)
     # the light in the picture: what is brighter or darker over a wide area than the colours of the sculpture
     A = f4(linear(W / 255.)); B = f4(linear(rend)); q = f4(wd > .5); r = np.log((soft(lum(A), q, 26) + .01) / (soft(lum(B), q, 26) + .01)); g0 = np.median(r[q > 0]); A = A * np.exp(-flat * np.clip(r - g0, -.7, .7))[..., None] * .94
     fine = np.clip((A + .012) / (soft(A, q, 7) + .012), .35, 2.2); low = soft(A, q, 5)

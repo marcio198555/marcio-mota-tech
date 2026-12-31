@@ -42,6 +42,40 @@ vec3 eyeOf(vec2 e, float wide, float side, int line, inout vec4 m, inout vec4 m2
 }
 `;
 
+/** The mouth: a strip whose points are put where the lips are now. `t`: along the lips (0 to 1), across them (0 to 1: upper lip, inside, lower lip). */
+const GLSL_LIPS = `
+uniform vec4 uLips[4];    // middle of the closed line (2), half its width, how far it opens; depth beside the middle, height of the corners, lift, half thickness; the face there: 5 numbers
+uniform vec4 uMouth;      // open (0 to 1), wide (-1: round, 1: broad), smile
+void lipsAt(inout vec3 p, inout vec3 n, vec2 t) {
+  float u = t.x * 2.0 - 1.0, s = t.y * 3.0 - 1.0, k = abs(u), open = uMouth.x;
+  float X = u * uLips[0].z * (1.0 + (uMouth.y > 0.0 ? 0.16 : 0.42 * min(1.0, open * 2.0)) * uMouth.y + 0.1 * uMouth.z);
+  float line = uLips[1].y * (1.0 + 0.7 * uMouth.z) * k * k * (1.0 - 0.35 * open) - uLips[1].x * sin(3.14159 * k) * (1.0 - min(1.0, open * 1.5));
+  float H = uLips[0].w * open * (1.0 - 0.18 * max(uMouth.y, 0.0)) * pow(max(1.0 - pow(k, 2.3), 0.0), 0.6), th = uLips[1].w * (0.4 + 0.6 * (1.0 - k * k)) * (1.0 + 0.5 * open);
+  float Y = line + 0.1 * H - clamp(s, 0.0, 1.0) * H + (s < 0.0 ? -s * th : s > 1.0 ? (1.0 - s) * th : 0.0);
+  vec4 f = uLips[2];
+  p = vec3(uLips[0].xy + vec2(X, Y), f.x + f.y * X + f.z * Y + f.w * X * X + uLips[3].x * Y * Y + uLips[1].z + 0.004);
+  n = normalize(vec3(-(f.y + 2.0 * f.w * X), -(f.z + 2.0 * uLips[3].x * Y), 1.0));
+}`;
+/** ... and what is in it: the dark, a tongue, perhaps teeth, the lips around. */
+const GLSL_MOUTH = `
+vec3 mouthOf(vec2 t, float open, float teeth, int line, inout vec4 m, inout vec4 m2) {
+  vec3 lip = texelFetch(uClay, ivec2(0, line), 0).rgb, tongue = texelFetch(uClay, ivec2(1, line), 0).rgb, throat = texelFetch(uClay, ivec2(2, line), 0).rgb;
+  float u = t.x * 2.0 - 1.0, s = t.y * 3.0 - 1.0, px = max(fwidth(s), 0.01);
+  vec3 c = mix(throat * 0.16, throat, smoothstep(0.15, 0.95, s) * (1.0 - 0.5 * u * u));
+  vec2 q = vec2(u / 0.66, (s - 1.16) / 0.68);
+  float d = length(q);
+  vec3 tg = tongue * (0.62 + 0.5 * smoothstep(1.0, 0.2, d)) * (1.0 - 0.25 * exp(-u * u * 260.0) * smoothstep(1.0, 0.4, d));
+  c = mix(c, tg, 1.0 - smoothstep(0.93, 1.0, d));
+  c = mix(c, vec3(0.86, 0.84, 0.8) * (0.7 + 0.3 * smoothstep(0.0, 0.14, s)), teeth * smoothstep(0.3, 0.5, open) * (1.0 - smoothstep(0.17 - px, 0.17 + px, s + 0.12 * u * u)) * smoothstep(0.62, 0.56, abs(u)));
+  c *= 0.55 + 0.45 * smoothstep(0.0, 0.2, s);
+  float out_ = max(smoothstep(0.0, -px, s - 0.02), smoothstep(1.0, 1.0 + px, s + 0.02));
+  c = mix(c, lip, out_);
+  m = vec4(mix(0.32, 0.7, out_), 0.04, 0.1, 0.4 * (1.0 - out_));
+  m2 = vec4(0.1, 0.0, 0.0, 0.0);
+  return c;
+}
+`;
+
 /** Adds the picture, the second bone and the shells of the fur to the vertex shader of the toys. */
 export const skinVert = (vert: string): string =>
   vert
@@ -53,6 +87,7 @@ uniform vec3 uComb;       // which way the fur lies
 uniform vec4 uWind;       // what blows it about: to the side, up, to the front; time
 out vec2 vUv;
 out vec2 vHair;           // how far out this shell is (0: the skin), how long the fur is here
+${GLSL_LIPS}
 uniform vec4 uBone[`,
     )
     .replace(
@@ -62,6 +97,7 @@ uniform vec4 uBone[`,
   vec4 r0 = mix(uBone[b], uBone[b2], w2), r1 = mix(uBone[b + 1], uBone[b2 + 1], w2), r2 = mix(uBone[b + 2], uBone[b2 + 2], w2);
   vUv = vec2(aSkin.xy) / 65535.0;
   vHair = vec2(gl_InstanceID > 0 ? float(gl_InstanceID) / uFur.y : 0.0, float(aSkin.w) / 255.0);
+  if ((part >> 5) == 7) lipsAt(rest, n0, vUv);
   if (gl_InstanceID > 0) {
     // gusts run over the fur in waves
     vec3 comb = uComb + uWind.xyz * (1.0 + 0.5 * sin(dot(rest, vec3(6.0, 4.0, 8.0)) - uWind.w) * (0.6 + 0.4 * sin(dot(rest, vec3(-11.0, 7.0, 5.0)) + 1.7 * uWind.w)));
@@ -86,6 +122,9 @@ uniform sampler2D uHairs;   // how long each hair is, its own shade
 uniform vec4 uFur;
 uniform vec4 uGaze;         // where the eyes look (to the side, up), how far they are shut, how far a smile lifts the lower lids
 ${GLSL_EYE}
+${GLSL_MOUTH}
+uniform vec4 uMouth;
+uniform vec4 uLips[4];
 void main() {
   float shell = vHair.x, hairy = 0.0, own = 0.5;
   if (shell > 0.0) {
@@ -94,9 +133,9 @@ void main() {
     own = h.g;
   }`,
     )
-    .replace('vec4 m = uMat[mat], m2 = uMat2[mat];', 'vec4 m = uMat[min(mat, 4)], m2 = uMat2[min(mat, 4)];\n  vec3 skin = vec3(1.0);\n  if (mat == 5) {\n    skin = texture(uSkin, vUv).rgb;\n    vec2 k = texture(uMarks, vUv).rg;\n    hairy = uFur.x > 0.0 ? smoothstep(0.0, 0.25, vHair.y) : 0.0;\n    float wet = 1.0 - smoothstep(0.3, 0.55, k.x);\n    m = vec4(clamp(k.x, 0.3, 0.95), 0.036, 0.09, wet * 0.9 * (1.0 - hairy));\n    m2 = vec4(0.2, 0.0, 0.0, 0.0);\n  }\n  float glint = 0.0;\n  if (mat == 6) skin = eyeOf(vUv * 2.6 - 1.3, 1.0 + vPaint.y * 10.0, vPaint.z > 0.0 ? 1.0 : -1.0, vMat.y, m, m2, glint);')
-    .replace('vec3 alb = row.rgb;', 'vec3 alb = mat == 6 ? skin : mat == 5 ? skin * mix(1.0, shell > 0.0 ? (0.62 + 0.5 * shell) * (0.82 + 0.36 * own) : 0.6, hairy) : row.rgb;')
-    .replace('int paints = int(row.a);', 'int paints = mat == 6 ? 0 : int(row.a);')
+    .replace('vec4 m = uMat[mat], m2 = uMat2[mat];', 'vec4 m = uMat[min(mat, 4)], m2 = uMat2[min(mat, 4)];\n  vec3 skin = vec3(1.0);\n  if (mat == 5) {\n    skin = texture(uSkin, vUv).rgb;\n    vec2 k = texture(uMarks, vUv).rg;\n    hairy = uFur.x > 0.0 ? smoothstep(0.0, 0.25, vHair.y) : 0.0;\n    float wet = 1.0 - smoothstep(0.3, 0.55, k.x);\n    m = vec4(clamp(k.x, 0.3, 0.95), 0.036, 0.09, wet * 0.9 * (1.0 - hairy));\n    m2 = vec4(0.2, 0.0, 0.0, 0.0);\n  }\n  float glint = 0.0;\n  if (mat == 6) skin = eyeOf(vUv * 2.6 - 1.3, 1.0 + vPaint.y * 10.0, vPaint.z > 0.0 ? 1.0 : -1.0, vMat.y, m, m2, glint);\n  if (mat == 7) skin = mouthOf(vUv, uMouth.x, uLips[3].y, vMat.y, m, m2);')
+    .replace('vec3 alb = row.rgb;', 'vec3 alb = mat >= 6 ? skin : mat == 5 ? skin * mix(1.0, shell > 0.0 ? (0.62 + 0.5 * shell) * (0.82 + 0.36 * own) : 0.6, hairy) : row.rgb;')
+    .replace('int paints = int(row.a);', 'int paints = mat >= 6 ? 0 : int(row.a);')
     .replace('if (mat == 0) s1 +=', 'if (mat == 0 || mat == 5) s1 += (1.0 - 0.6 * hairy) *')
     .replace('c += uWake.w *', 'c = mix(c, vec3(1.15, 1.17, 1.2), glint * (1.0 - tile));\n  c += uWake.w *')
     .replace('c = c * (1.0 - coat)', 'c += alb * E * (1.0 - nv) * (1.0 - nv) * 0.45 * hairy; // light in the tips of the hairs\n  c = c * (1.0 - coat)');
