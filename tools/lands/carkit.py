@@ -6,7 +6,7 @@ import mapbox_earcut as _ear
 DULL, PAINT, LAMP, GLASS, CHROME, WEAVE = 0, 1, 2, 3, 4, 5     # WEAVE: carbon under a clear coat (game/src/cars3d.ts has the same list)
 TYRE, HIDE, BRUSH, DISC, CLOTH = 6, 7, 8, 9, 10                 # rubber of tyres, leather, brushed metal, metal polished round and round, cloth
 MOVES = 16                                                      # added to the stuff: this part goes up and down with its wheel
-CARBON, RUBBER, TRIM, STEEL, SILVER, GOLD, INK = '#1F2127', '#1C1D20', '#30343F', '#B4BCC9', '#E2E7EF', '#FFC342', '#0F1117'
+CARBON, RUBBER, TRIM, STEEL, SILVER, GOLD, INK, DARK_ = '#1F2127', '#1C1D20', '#30343F', '#B4BCC9', '#E2E7EF', '#FFC342', '#0F1117', '#24262C'
 GL_ = ctypes.CDLL(build(HERE + '/glow.c', HERE + '/libglow.so', (HERE + '/rays.c',))); import land as LAND_; LAND_.C = GL_   # (one tree of triangles for everything)
 V3 = lambda a: np.array(a, float)
 def nrm(a): a = np.asarray(a, float); return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-12)
@@ -125,7 +125,7 @@ class Car:
     def __init__(s, name, seat=(.22, 0)): s.name, s.seat, s.wheels, s.fire, s.shells, s.parts, s.signs = name, seat, [], [], [], [], []; s.go, s.helm_, s.held = 0, None, []
     # ---- soft bodies
     def shell(s, c, *prims, k=.10, bands=(), m=PAINT, share=1.0): ops, P = pack(prims, k); q = dict(c=c, ops=ops, P=P, bands=[(b[0], *pack(b[1], .001)) for b in bands], m=m, share=share); s.shells.append(q); return q
-    # ---- hard parts; both: also on the other side. lod: 0 = only near, 1 = also in the middle, 2 = always
+    # ---- hard parts; both: also on the other side. lod: 0 = only near, 1 = also in the middle, 2 = always, -1 = everywhere but near
     def add(s, M, p=(0, 0, 0), R=None, c=CARBON, m=DULL, lod=1, both=False):
         v, n, t = M; R = rot3(R); v, n = v @ R.T + V3(p), n @ R.T; t = oriented(v, n, t); m += s.go; s.parts.append((v, n, t, c, m, lod))
         if both: f = np.array((-1., 1, 1)); s.parts.append((v * f, n * f, t[:, ::-1], c, m, lod))
@@ -175,7 +175,8 @@ class Car:
     def hole(s, top, z, rx=.40, rz=.43, deep=.24): return cut(ell((0, top, z), (rx, deep, rz)), .02)
     def nest(s, top, z, rx=.40, rz=.43, deep=.24, rim=TRIM, r=.038, floor=CARBON):
         """The lining around the driver, the floor under him."""
-        s.ball((0, top - deep + .02, z), (rx * .95, .02, rz * .95), floor, DULL, n=26); a = np.arange(48) * math.tau / 48; s.tube(np.stack([rx * 1.02 * np.sin(a), 0 * a + top - .012, z + rz * 1.02 * np.cos(a)], 1), r, rim, DULL, 9, close=True)
+        s.ball((0, top - deep + .02, z), (rx * .95, .02, rz * .95), floor, DULL, n=26); a = np.arange(56) * math.tau / 56; P = lambda a, u, k=1.: np.stack([(rx * 1.02 + r * k * math.sin(u)) * np.sin(a), 0 * a + top - .012 + r * k * math.cos(u), z + (rz * 1.02 + r * k * math.sin(u)) * np.cos(a)], 1); s.tube(P(a, 0, 0), r, rim, HIDE, 10, close=True)
+        for i in range(52): a0 = (i + .22) * math.tau / 52; s.tube(P(np.array([a0, a0 + .62 * math.tau / 52]), .62, 1.02), .0030, 'cream', CLOTH, 4, ends=False, lod=0)      # its seam
     def helm(s, y, z, tilt=55, r=.13, c=CARBON, hub='red', spokes=3, kind='round'):
         """The steering wheel: made flat (x to the driver's right, y up, z towards him), drawn by itself so that it turns. The column stays in the car."""
         ax = V3((0, math.cos(math.radians(tilt)), -math.sin(math.radians(tilt)))); p = V3((0, y, z)); s.helm_ = [0, y, z, tilt, r]; s.rod(p - ax * .035, p - ax * .26, .018, c=CARBON, m=DULL, n=9); s.rev([(-.06, .030), (-.02, .036), (.0, .026), (.0, .0001)], p - ax * .02, ax, CARBON, DULL, 18)
@@ -198,8 +199,17 @@ class Car:
         P = np.array(P, float); s.tube(P, r, c, CHROME, n, soft, ends=False, both=both); d = nrm(P[-1] - P[-2]); L = r * 1.6; s.rev([(-L, r * 1.02), (-L * .2, r * 1.16), (0, r * 1.20), (r * .10, r * 1.16), (r * .06, r * .96), (-L * .7, r * .90)], P[-1], d, c, CHROME, n + 4, both=both); s.rev([(-L * .7, .0001), (-L * .7, r * .92)], P[-1], d, INK, DULL, n, both=both)
         if fire: s.fire.append([round(float(x), 3) for x in P[-1]]); (both and s.fire.append([round(float(x), 3) for x in P[-1] * (-1, 1, 1)]))
     def lamp(s, p, r, out=(0, 0, 1), c='#FFF3C4', deep=.6, chrome=SILVER, both=False, ring=.22):
-        """A round lamp: bucket of chrome, a ring, light behind glass."""
-        s.rev([(-r * deep * 1.9, r * .25), (-r * deep * 1.4, r * .78), (-r * deep * .3, r * 1.06), (r * .02, r * (1 + ring)), (r * .10, r * (1 + ring * .55)), (r * .02, r * .96)], p, out, chrome, CHROME, 22, both=both); s.rev([(-.06 * r, r * .97), (.05 * r, r * .72), (.12 * r, r * .30), (.13 * r, .0001)], p, out, c, LAMP, 20, both=both); s.rev([(.02 * r, r * .97), (.20 * r, r * .72), (.32 * r, r * .30), (.34 * r, .0001)], p, out, '#EAF6FF', GLASS, 20, both=both, lod=0)
+        """A round lamp: a bucket and a ring of chrome, a bowl that mirrors with the light in it, a thin ring of light, clear glass over it. From afar: one round of light."""
+        s.rev([(-r * deep * 1.9, r * .25), (-r * deep * 1.4, r * .78), (-r * deep * .3, r * 1.06), (r * .02, r * (1 + ring)), (r * .10, r * (1 + ring * .55)), (r * .02, r * .96)], p, out, chrome, CHROME, 26, both=both)
+        s.rev([(.02 * r, r * .97), (-.08 * r, r * .94), (-.26 * r, r * .78), (-.40 * r, r * .52), (-.44 * r, .0001)], p, out, SILVER, CHROME, 24, both=both, lod=0); s.rev([(-.44 * r, r * .30), (-.26 * r, r * .36), (-.12 * r, r * .29), (-.04 * r, r * .15), (-.02 * r, .0001)], p, out, c, LAMP, 16, both=both, lod=0); s.ring(V3(p) - V3(nrm(out)) * .05 * r, r * .82, r * .060, out, c, LAMP, 26, 6, both=both, lod=0)
+        s.rev([(-.06 * r, r * .97), (.05 * r, r * .72), (.12 * r, r * .30), (.13 * r, .0001)], p, out, c, LAMP, 20, both=both, lod=-1); s.rev([(.02 * r, r * .97), (.14 * r, r * .72), (.22 * r, r * .30), (.24 * r, .0001)], p, out, '#EAF6FF', GLASS, 22, both=both, lod=0)
+    def clocks(s, y, z, n=2, r=.034, gap=.082, lean=.55, c=DARK_, needle='#FF7A2E'):
+        """Round clocks behind the steering wheel, under a small hood; they look at the driver."""
+        out = nrm(V3((0, lean, -1))); F_ = turnto(out)
+        for i in range(n):
+            o = V3(((i - (n - 1) / 2) * gap, y, z)); s.add(m_ball((r * 1.36, r * 1.30, r * 1.5), 18), o - out * r * .95, F_, c, HIDE, 1); s.rev([(-.30 * r, r * 1.10), (.06 * r, r * 1.16), (.20 * r, r * 1.04), (.10 * r, r * .96)], o, out, SILVER, CHROME, 26, lod=1); s.rev([(.02 * r, r * 1.0), (.02 * r, .0001)], o, out, '#F6F1E2' if i % 2 else INK, DULL, 24, lod=1)
+            for k in range(9): a = math.radians(-125 + k * 31.25); d = F_ @ V3((math.sin(a), math.cos(a), 0)); s.tube([o + out * .03 * r + d * r * .72, o + out * .03 * r + d * r * .90], r * .030, 'red' if k > 6 else INK if i % 2 else 'white', DULL, 4, ends=False, lod=0)
+            a = math.radians((-78, 34, -20)[i % 3]); d = F_ @ V3((math.sin(a), math.cos(a), 0)); s.tube([o + out * .07 * r - d * r * .2, o + out * .07 * r + d * r * .74], (r * .060, r * .022), needle, LAMP, 5, lod=0); s.ball(o + out * .07 * r, r * .13, INK, DULL, n=8, lod=0)
     def grid(s, c, n, a, b, h, w=.006, m=DULL, lod=0):
         """n thin upright plates from a to b."""
         a, b = V3(a), V3(b); [s.box((a[0] + (b[0] - a[0]) * i / max(1, n - 1), (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), (w, h, abs(b[2] - a[2]) / 2), w * .5, None, c, m, lod=lod) for i in range(n)]
@@ -228,7 +238,7 @@ def fewer(q, want, n=.045, c=.30, prune=False):
     att = np.hstack([nn * n, srgb(col) * c, np.eye(12)[m % 16] * .2, (m // 16)[:, None] * .3]); o, t, _ = simplify(v, t.astype('u4'), att, want, 0, prune=prune); return v[o], nn[o], t.astype('i4'), col[o], m[o]
 def build(car, h=.0105, sizes=(9000, 2800, 900), hard=(1e9, 4200, 600), ground=True, say=True, near=None, nd=512, levels=3):
     """[(points, directions, triangles, colours, stuff, openness)] in three sizes."""
-    S = [shell_mesh(q, h) for q in car.shells]; tot = sum(len(s[2]) * q['share'] for s, q in zip(S, car.shells)) or 1; H = lambda lod: [(v, n, t, np.tile(lin(c), (len(v), 1)), np.full(len(v), m)) for v, n, t, c, m, l in car.parts if l >= lod]; out = []; rays = None; dirs = ball_dirs(nd)
+    S = [shell_mesh(q, h) for q in car.shells]; tot = sum(len(s[2]) * q['share'] for s, q in zip(S, car.shells)) or 1; H = lambda lod: [(v, n, t, np.tile(lin(c), (len(v), 1)), np.full(len(v), m)) for v, n, t, c, m, l in car.parts if (l >= lod if l >= 0 else lod > 0)]; out = []; rays = None; dirs = ball_dirs(nd)
     for k in range(levels):
         soft = [fewer(s, max(60, int(sizes[k] * len(s[2]) * q['share'] / tot))) for s, q in zip(S, car.shells)]; parts = H(k); q = stick(parts) if parts else None
         if q is not None and hard[k] < len(q[2]):
@@ -277,15 +287,24 @@ def wing_(p, chord, tilt, thick=.13, camber=.09, n=9):
     return [(p[1] + chord * (x * math.cos(a) + y * math.sin(a)), p[0] + chord * (y * math.cos(a) - x * math.sin(a))) for x, y in P]
 class Racer(Car):
     """Parts that only cars have."""
-    def foil(s, p, span, chord, tilt, c=CARBON, m=WEAVE, x=0, both=False, thick=.13, camber=.09, **k):
-        P = wing_(p, chord, tilt, thick, camber); s.side(x, P, span, .0025, c, m, both=both, **{'lod': 2, **k})
+    def foil(s, p, span, chord, tilt, c=CARBON, m=WEAVE, x=0, both=False, thick=.13, camber=.09, bend=0., sweep=0., taper=0., rows=9, **k):
+        """A wing across the car (span: half of it); bend: how much higher its ends are, sweep: how far behind, taper: how much narrower."""
+        n = 9; u = (1 - np.cos(np.linspace(0, math.pi, n))) / 2; th = thick * 1.48 * (.2969 * np.sqrt(u) - .126 * u - .3516 * u * u + .2843 * u ** 3 - .1015 * u ** 4) * 2; mid = -camber * 4 * u * (1 - u); a = math.radians(tilt); R = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])
+        S = np.vstack([np.column_stack([.5 - u, mid + th]), np.column_stack([.5 - u, mid - th])[::-1]]); T = np.vstack([np.gradient(S[:n], axis=0), np.gradient(S[n:], axis=0)]); T[0] = (0, 1); T[-1] = (0, 1); N2 = nrm(np.column_stack([T[:, 1], -T[:, 0]])); V, N = [], []; e = .018 / max(span, .02)
+        for w, q in [(-1 - e, .30), *[(w, 1.) for w in np.linspace(-1, 1, rows)], (1 + e, .30)]:
+            o = S * (1, 1); o[:, 1] = np.tile(mid, 2)[np.r_[:n, 2 * n - 1:n - 1:-1]] * (1 - q) + o[:, 1] * q if q < 1 else o[:, 1]; g = min(abs(w), 1.) * (1 if w > 0 else -1); o = (o * chord * (1 - taper * g * g) * (.96 if q < 1 else 1)) @ R.T; d = N2 @ R.T; sl = 2 * bend * g / span; tip = 0 if q == 1 else math.copysign(.9, w); V.append(np.column_stack([np.full(len(o), x + w * span), p[0] + o[:, 1] + bend * g * g, p[1] + o[:, 0] - sweep * abs(g)])); N.append(nrm(np.column_stack([-sl * d[:, 1] + tip, d[:, 1], d[:, 0]])))
+        r = len(V); j = 2 * n; t = quads(r, j, True); t = t[~((np.arange(len(t)) % j == n - 1))] if False else t; base = r * j; caps = []
+        for i, z in ((0, -1.), (r - 1, 1.)): V.append(V[i].copy()); N.append(np.tile((z, 0., 0.), (j, 1))); caps += [(base + b_, base + (j - 1 - b_), base + b_ + 1) for b_ in range(n - 1)] + [(base + b_ + 1, base + (j - 1 - b_), base + (j - 2 - b_)) for b_ in range(n - 1)]; base += j
+        s.add((np.vstack(V), np.vstack(N), np.vstack([t, np.array(caps)])), c=c, m=m, both=both, **{'lod': 2, **k})
     def duo(s, f):                                       # the same thing on both sides, not mirrored (writing)
         for q in (1, -1): f(q)
     def cap_(s, on, p, out, r=.045, c=SILVER):           # the lid of the tank
         s.rev([(-.02, r * 1.25), (.006, r * 1.25), (.012, r * 1.12), (.012, r * 1.0), (.026, r * .96), (.032, r * .80), (.032, .0001)], p, out, c, CHROME, 22, lod=0); F_ = turnto(out); s.box(V3(p) + V3(nrm(out)) * .034, (r * .80, .010, .008), .004, F_, c, CHROME, lod=0)
     def seatback(s, z, y=-.36, w=.27, h=.17, c='#2B2F4A', edge='orange', lean=10):
         """The back of the seat, with its seams and two belts."""
-        R = rotm((-lean, 0, 0)); P = rounded([(-w, -h), (w, -h), (w * .92, h * .55), (w * .62, h), (-w * .62, h), (-w * .92, h * .55)], .06, 4); s.plate(P, .045, (0, y, z), R, .022, c, DULL, lod=1); [s.plate(rounded([(q * w * .34 - .028, -h), (q * w * .34 + .028, -h), (q * w * .30 + .028, h * .96), (q * w * .30 - .028, h * .96)], .01, 2), .006, V3((0, y, z)) + R @ V3((0, 0, .046)), R, .003, edge, DULL, lod=0) for q in (1, -1)]
+        R = rotm((-lean, 0, 0)); P = rounded([(-w, -h), (w, -h), (w * .92, h * .55), (w * .62, h), (-w * .62, h), (-w * .92, h * .55)], .06, 5); s.plate(P, .045, (0, y, z), R, .022, c, HIDE, lod=1); Q = np.array(P); Q = np.column_stack([Q * .965, np.full(len(Q), .040)]) @ R.T + V3((0, y, z)); s.tube(Q, .0085, edge, HIDE, 6, close=True, lod=0)
+        for x in (-.62, 0, .62): s.tube([V3((0, y, z)) + R @ V3((x * w, v * h, .046 + .004 * math.cos(v * 1.5))) for v in np.linspace(-.9, .62 if x else .86, 6)], .0045, edge, HIDE, 4, ends=False, lod=0)
+        [s.plate(rounded([(q * w * .34 - .028, -h), (q * w * .34 + .028, -h), (q * w * .30 + .028, h * .96), (q * w * .30 - .028, h * .96)], .01, 2), .006, V3((0, y, z)) + R @ V3((0, 0, .050)), R, .003, INK, CLOTH, lod=0) for q in (1, -1)]
     def fins_(s, p, n, step, h, c=STEEL, m=CHROME, axis=1, b=.005):   # cooling fins of an engine: a pile of plates
         for i in range(n): o = V3(p); o[axis] += (i - (n - 1) / 2) * step; s.box(o, h, b, None, c, m, lod=1)
     def hit(s, on, p, out, reach=.5):

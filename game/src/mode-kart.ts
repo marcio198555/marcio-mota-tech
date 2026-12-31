@@ -1122,6 +1122,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (!room || !car) return;
       room.tall = stage.canvas.height;
       room.rich = lite() ? 0 : filmLevel();
+      room.fleet.fine = filmLevel() > 0;
       this.spin *= Math.exp(-dt * 2.6);
       car.yaw += (this.spin + (this.grab ? 0 : calm() ? 0 : 0.22)) * dt + this.swing;
       this.swing = 0;
