@@ -4,6 +4,7 @@
 import { PURE_DIRS, PURE_WORLD } from './pure-look';
 import { worldOfEgg } from './egg-way';
 import { FROM_ALL } from './home-ui';
+import { tourTick } from './goals';
 import { PURE_TUNE } from './pure-tune';
 import { flatten } from './deep';
 import { Mode3 } from './mode3';
@@ -26,7 +27,7 @@ import { trail } from './trail'; // 3.0.2
 import { Curtain, allWell, broken, health } from './back'; // 3.0.1
 import { Board } from './board';
 import { dayIndex } from './levels';
-import { dailyLevel, journeyLevel } from './long';
+import { dailyLevel, journeyLevel, weekOfDay } from './long';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
@@ -497,6 +498,9 @@ class Game {
       home: () => this.showHome(),
     });
     // 5.0: free play, the arrow of gold, one heart, the tower
+    on((e) => {
+      if (e.type === 'duel' && e.won && e.foe !== 'pair') this.store.data.tour.duels++;
+    });
     this.long = new LongMode({
       store: this.store,
       ui: this.ui,
@@ -936,6 +940,8 @@ class Game {
   }
 
   private homeInfo() {
+    // (the records of the grand tour, and a new week of it, before anything is played)
+    if (tourTick(this.store.data, weekOfDay(this.today()))) this.store.save();
     return {
       nudge3d: this.nudge3d,
       level: this.store.data.level,

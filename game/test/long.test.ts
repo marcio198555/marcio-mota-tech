@@ -4,6 +4,7 @@ import { RULES, setStep, stepOf } from '../src/difficulty';
 import type { Step } from '../src/difficulty';
 import { makeDaily, makeLevel } from '../src/levels';
 import { raftLevel } from '../src/raft';
+import { GOALS, STAMPS, roundOf, stamps, tourTick } from '../src/goals';
 import * as L from '../src/long';
 import { mergeSave } from '../src/store';
 import { STRINGS_LONG } from '../src/strings-long';
@@ -99,6 +100,22 @@ console.log('prints', prints.join(', '));
   ok(L.weekBadges(s).length === L.SEASON_WEEKS && L.weekBadge(s, 0) === 1 && L.seasonsWon(s).length === 1, 'week shields and a season');
   ok(L.weekOfDay(L.WEEK0) === 0 && L.weekOfDay(L.WEEK0 + 6) === 0 && L.weekOfDay(L.WEEK0 + 7) === 1 && L.weekOfDay(0) === 0, 'weeks');
   ok(JSON.stringify(L.longSave(JSON.parse(JSON.stringify(s)))) === JSON.stringify(s), 'what is kept comes back as it was');
+}
+
+// the grand tour
+{
+  const s = mergeSave({});
+  ok(stamps(s) === 0 && STAMPS === GOALS.length * 8, 'no stamp at the start');
+  ok(GOALS.every((g) => g.at.every((n, i) => i === 0 || n > g.at[i - 1])), 'stamps get further apart');
+  tourTick(s, 3);
+  const round = roundOf(3);
+  ok(round.length === 4 && new Set(round).size === 4 && s.tour.week === 3 && !s.tour.got, 'a round of four games');
+  for (const g of round) s.tour.top[g.id] = (s.tour.base[g.id] ?? 0) + g.round;
+  tourTick(s, 3);
+  tourTick(s, 3);
+  ok(s.tour.rounds === 1 && s.tour.got, 'a round counts once');
+  tourTick(s, 4);
+  ok(!s.tour.got && s.tour.rounds === 1, 'the next week starts again');
 }
 
 // every language says everything, with the same blanks
