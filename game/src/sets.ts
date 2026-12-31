@@ -2,6 +2,7 @@
 // (view.ts plate), a sound when an arrow goes and what it leaves behind. Each is earned by playing: nothing is bought,
 // nothing is drawn by chance, nothing runs out. What is worn is kept with the other fan things (fans.ts).
 
+import { allSteps } from './fans';
 import type { MATS, Slab, Stuff } from './stuffs';
 import type { Theme } from './view';
 import type { Save } from './store';
@@ -75,15 +76,15 @@ export function done(s: Save, deed: Deed): number {
     case 'levels':
       return Math.max(s.stats.levels, s.wins);
     case 'gold':
-      return Object.values(s.fan.gold.stars).reduce((a, b) => a + b, 0);
+      return allSteps(s.fan, 'gold').reduce((n, g) => n + Object.values(g.stars).reduce((a, b) => a + b, 0), 0);
     case 'daily':
       return Math.max(s.stats.dailies, Object.keys(s.daily.done).length);
     case 'tower':
-      return s.fan.tower.best;
+      return Math.max(...allSteps(s.fan, 'tower').map((x) => x.best));
     case 'perfect':
       return Math.max(s.stats.perfect, Object.values(s.stars).filter((n) => n >= 3).length);
     case 'clean':
-      return s.fan.clean.best;
+      return Math.max(...allSteps(s.fan, 'clean').map((x) => x.best));
     case 'combo':
       return s.stats.bestCombo;
     case 'arrows':

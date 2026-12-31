@@ -238,3 +238,19 @@
     flex: 0 0 auto;
   }
 }
+
+/* the four steps on the pages of the fans */
+.fan-free .df,
+.fan-gold .df,
+.fan-clean .df {
+  width: 100%;
+  max-width: 440px;
+  margin: 6px auto 10px;
+}
+.fan-step {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}

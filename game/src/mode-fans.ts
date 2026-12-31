@@ -2,8 +2,10 @@
 // counts while a board is played, and what comes after it. The board itself is the one of the whole game (main.ts).
 
 import type { Board } from './board';
-import { BLOCK, FLOORS, GOLDS, HEART_BACK, SIZES, cleanLevel, clearing, floorBoard, freeLevel, goldBoard, goldStars, landingOf } from './fans';
-import type { FanKind, FanSave, Rule } from './fans';
+import { BLOCK, FLOORS, GOLDS, HEART_BACK, SIZES, cleanLevel, clearing, fitStep, floorBoard, freeLevel, goldBoard, goldStars, landingOf } from './fans';
+import type { FanKind, FanSave, Rule, Shelved } from './fans';
+import { askStep, bindChooser, chooserHtml, setStep, stepBadge, stepOf } from './difficulty';
+import type { Step } from './difficulty';
 import { t } from './i18n';
 import { ICON } from './icons';
 import { paintMini } from './mini';
@@ -111,7 +113,9 @@ const grouped = (n: number): string => n.toLocaleString(document.documentElement
 const SMALL = 17;
 /** Size of a cell when one looks from near. */
 const NEAR = 27;
-const MARKS = [50, 100, 200, 400, 700, 1000, 1500, 2000];
+const MARKS = [50, 100, 200, 400, 700, 1000, 1500, 2000, 3000, 5000, 7500, 10000];
+/** One line under the four steps: what they change. */
+const about = (s: Step): string => t('fan.about.' + s);
 
 export type FanPage = 'hub' | 'sets' | FanKind;
 
@@ -129,6 +133,33 @@ export class FanMode {
 
   private get save(): FanSave {
     return this.h.store.data.fan;
+  }
+
+  // ---- difficulty ----------------------------------------------------------------------------------------------------------------
+
+  /** Puts the progress of the chosen step on the table. */
+  private fit(kind: Shelved): Step {
+    const step = stepOf(this.h.store.data, kind);
+    fitStep(this.save, kind, step);
+    return step;
+  }
+
+  private pick(kind: string, step: Step): void {
+    setStep(this.h.store.data, kind, step);
+    this.h.store.save();
+  }
+
+  /** The chooser on a page: another step, the same page again with its own progress. */
+  private steps(el: HTMLElement, kind: Shelved): void {
+    bindChooser(el, (s) => {
+      this.pick(kind, s);
+      this.open(kind);
+    }, about);
+  }
+
+  /** Boards that are kept halfway are kept by step (medium: as before). */
+  private tail(step: Step): string {
+    return step === 1 ? '' : ` s${step}`;
   }
 
   // ---- pages -----------------------------------------------------------------------------------------------------------------------
@@ -216,7 +247,7 @@ export class FanMode {
     <span class="fan-count"><b>${esc(t('fan.arrows', { n: grouped(level.arrows.length) }))}</b><small>${SIZES[F.size].w} × ${SIZES[F.size].h}</small></span>
     <button type="button" class="ibtn fan-dice" data-do="other" aria-label="${esc(t('fan.other'))}">${sign('dice')}</button></div>
   <div class="fan-sizes" role="group">${SIZES.map((s, i) => `<button type="button" data-size="${i}" class="${i === F.size ? 'on' : ''}" aria-pressed="${i === F.size}"><i class="g${i}"></i><b>${s.id}</b></button>`).join('')}</div>
-  <div class="fan-grades seg" role="group">${[0, 1, 2, 3].map((g) => `<button type="button" data-grade="${g}" class="${g === F.grade ? 'on' : ''}" aria-pressed="${g === F.grade}">${esc(t('hard.' + g))}</button>`).join('')}</div>
+  ${chooserHtml(F.grade as Step, about)}
   <button type="button" class="cta slim fan-go" data-do="play">${ICON.play}<span><b>${esc(run ? t('fan.on') : t('home.play'))}</b>${run ? `<small>${esc(t('fan.arrows', { n: grouped(left) }))}</small>` : ''}</span></button>
   <div class="stats3 two"><div><b>${F.best[k] ? clock(F.best[k]) : '–'}</b><span>${esc(t('fan.time'))}</span></div><div><b>${grouped(F.done[k] ?? 0)}</b><span>${esc(t('fan.done'))}</span></div></div>
 </div>`,
@@ -228,7 +259,10 @@ export class FanMode {
       this.open('free');
     };
     this.bind(el, '[data-size]', (b) => turn({ size: Number(b.dataset.size) }));
-    this.bind(el, '[data-grade]', (b) => turn({ grade: Number(b.dataset.grade) }));
+    bindChooser(el, (s) => {
+      setStep(this.h.store.data, 'free', s);
+      turn({ grade: s });
+    }, about);
     this.bind(el, '[data-do=other]', () => turn({ seed: 1 + Math.floor(Math.random() * 1e6) }));
     this.bind(el, '[data-do=play]', () => this.playFree());
     return el;
@@ -248,9 +282,10 @@ export class FanMode {
   // ---- the arrow of gold --------------------------------------------------------------------------------------------------------------
 
   private gold(): HTMLElement {
+    const step = this.fit('gold');
     const G = this.save.gold;
     const stars = Object.values(G.stars).reduce((a, b) => a + b, 0);
-    const first = goldBoard(Math.min(G.at, 99999));
+    const first = goldBoard(Math.min(G.at, 99999), step);
     const upTo = Math.max(GOLDS, Math.ceil((G.at + 1) / 20) * 20);
     let tiles = '';
     for (let n = 1; n <= upTo; n++) {
@@ -265,24 +300,28 @@ export class FanMode {
     <span class="fan-count"><b>${esc(t('fan.riddle', { n: G.at }))}</b><small>${esc(t('fan.par', { n: first.par }))}</small></span>
     ${stars ? `<span class="fan-stars">${ICON.star}<b>${stars}</b></span>` : ''}</div>
   <p class="fan-rule">${esc(t('fan.gold.rule'))}</p>
+  ${chooserHtml(step, about)}
   <button type="button" class="cta slim fan-go" data-do="play">${ICON.play}<span><b>${esc(t('home.play'))}</b></span></button>
   <div class="tiles fan-tiles">${tiles}</div>
 </div>`,
     );
     paintMini(el.querySelector('.fan-mini') as HTMLCanvasElement, first.level, this.ink(first.gold));
+    this.steps(el, 'gold');
     this.bind(el, '[data-do=play]', () => this.playGold(G.at));
     this.bind(el, '.fan-tiles [data-n]', (b) => this.playGold(Number(b.dataset.n)));
     return el;
   }
 
   private playGold(n: number, slide = false): void {
-    const g = goldBoard(n);
-    this.h.begin(this.run('gold', t('fan.riddle', { n }), g.level, { key: `gold ${n}`, n, land: 1 + Math.floor((n - 1) / 5) % 20, gold: g.gold, par: g.par, slide }));
+    const step = this.fit('gold');
+    const g = goldBoard(n, step);
+    this.h.begin(this.run('gold', t('fan.riddle', { n }), g.level, { key: `gold ${n}${this.tail(step)}`, n, land: 1 + Math.floor((n - 1) / 5) % 20, gold: g.gold, par: g.par, slide }));
   }
 
   // ---- one heart --------------------------------------------------------------------------------------------------------------------------
 
   private clean(): HTMLElement {
+    const step = this.fit('clean');
     const C = this.save.clean;
     const on = C.seed > 0;
     const next = MARKS.find((m) => m > C.best) ?? 0;
@@ -290,11 +329,13 @@ export class FanMode {
       t('fan.clean'),
       `<div class="fan-clean">
   <div class="fan-big">${sign('one')}<small>${esc(t('fan.record'))}</small><b>${grouped(C.best)}</b></div>
-  <div class="fan-marks">${MARKS.slice(0, 6).map((m) => `<span class="${C.best >= m ? 'on' : ''}${m === next ? ' next' : ''}">${ICON.star}<b>${m}</b></span>`).join('')}</div>
+  <div class="fan-marks">${MARKS.slice(Math.max(0, Math.min(MARKS.length - 6, MARKS.indexOf(next) - 3)), Math.max(6, Math.min(MARKS.length, MARKS.indexOf(next) + 3))).map((m) => `<span class="${C.best >= m ? 'on' : ''}${m === next ? ' next' : ''}">${ICON.star}<b>${m}</b></span>`).join('')}</div>
   <p class="fan-rule">${esc(t('fan.clean.rule'))}</p>
+  ${chooserHtml(step, about)}
   <button type="button" class="cta slim fan-go" data-do="play">${ICON.play}<span><b>${esc(on ? t('fan.on') : t('home.play'))}</b>${on ? `<small>${esc(t('fan.arrows', { n: grouped(this.cleanNow()) }))}</small>` : ''}</span></button>
 </div>`,
     );
+    this.steps(el, 'clean');
     this.bind(el, '[data-do=play]', () => this.playClean());
     return el;
   }
@@ -302,24 +343,48 @@ export class FanMode {
   /** Arrows of the run that is under way, with those of the board that was left halfway. */
   private cleanNow(): number {
     const C = this.save.clean;
-    return C.arrows + (this.h.store.data.runs.find((r) => r.key === `clean ${C.seed}-${C.i}`)?.gone.length ?? 0);
+    return C.arrows + (this.h.store.data.runs.find((r) => r.key === `clean ${C.seed}-${C.i}${this.tail(this.save.on.clean)}`)?.gone.length ?? 0);
   }
 
   private playClean(slide = false): void {
+    const step = this.fit('clean');
     const C = this.save.clean;
     if (!C.seed) {
       Object.assign(C, { seed: 1 + Math.floor(Math.random() * 2e9), i: 0, arrows: 0, from: C.best });
       this.h.store.save();
     }
-    const level = cleanLevel(C.i, C.seed);
-    this.h.begin(this.run('clean', grouped(C.arrows), level, { key: `clean ${C.seed}-${C.i}`, n: C.i, land: 1 + Math.floor(C.i / 2) % 20, hearts: 1, most: 1, before: C.arrows, slide }));
+    const level = cleanLevel(C.i, C.seed, step);
+    this.h.begin(this.run('clean', grouped(C.arrows), level, { key: `clean ${C.seed}-${C.i}${this.tail(step)}`, n: C.i, land: 1 + Math.floor(C.i / 2) % 20, hearts: 1, most: 1, before: C.arrows, slide }));
   }
 
   // ---- the tower ----------------------------------------------------------------------------------------------------------------------------
 
   private tower(): HTMLElement {
+    const step = this.fit('tower');
     const T = this.save.tower;
     const el = this.render(t('fan.tower'), towerHtml(T, this.h.pure() ? '' : this.h.hero()));
+    // the step stands on a button over the road: the tower keeps its whole page
+    const badge = document.createElement('button');
+    badge.type = 'button';
+    badge.className = 'fan-step';
+    badge.innerHTML = stepBadge(step);
+    el.querySelector('.tw-info')?.append(badge);
+    badge.addEventListener('click', () =>
+      this.h.click(() => {
+        let now = step;
+        askStep(this.h.ui, {
+          title: t('fan.tower'),
+          step,
+          about,
+          onPick: (s) => {
+            now = s;
+            this.pick('tower', s);
+          },
+          onGo: () => this.playFloor(),
+          onDismiss: () => now !== step && this.open('tower'),
+        });
+      }),
+    );
     this.bind(el, '[data-do=play]', () => this.playFloor());
     // the floor where he stands is in the middle of the screen
     const at = el.querySelector<HTMLElement>('.tw-f.now');
@@ -329,12 +394,13 @@ export class FanMode {
   }
 
   private playFloor(slide = false): void {
+    const step = this.fit('tower');
     const T = this.save.tower;
     const floor = T.floor + 1;
-    const b = floorBoard(floor, T.turn);
+    const b = floorBoard(floor, T.turn, step);
     this.h.begin(
       this.run('tower', t('fan.floor', { n: floor }), b.level, {
-        key: `tower ${floor} ${T.turn}`, n: floor, land: 1 + Math.floor((floor - 1) / BLOCK) * 3 % 20, hearts: T.hearts, gold: b.gold, par: b.par, rule: b.rule, ms: b.ms, mono: b.rule === 'mono', slide,
+        key: `tower ${floor} ${T.turn}${this.tail(step)}`, n: floor, land: 1 + Math.floor((floor - 1) / BLOCK) * 3 % 20, hearts: T.hearts, gold: b.gold, par: b.par, rule: b.rule, ms: b.ms, mono: b.rule === 'mono', slide,
       }),
     );
   }
