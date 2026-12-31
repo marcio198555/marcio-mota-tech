@@ -221,6 +221,7 @@ export class UI {
       if (from !== screen) e.classList.remove('enter');
     }
     if (from !== screen) this.pull(from, screen);
+    if (screen !== 'home' && screen !== 'game') this.oneLine($(this.root, '#scr-' + screen));
     const game = screen === 'game';
     $(this.root, '#hud-top').classList.toggle('hidden', !game);
     $(this.root, '#hud-bottom').classList.toggle('hidden', !game);
@@ -352,7 +353,17 @@ export class UI {
     return `<div class="bar"><button class="ibtn" data-back>${ICON.back}</button><h2>${esc(title)}</h2><span class="ibtn spacer"></span></div>`;
   }
 
+  /** 5.0: the title of a page stays on one line, in smaller letters when it is long. */
+  private oneLine(el: HTMLElement): void {
+    const h = el.querySelector<HTMLElement>('.bar h2');
+    if (!h || !h.clientWidth) return;
+    h.style.cssText = 'white-space: nowrap';
+    for (let px = parseFloat(getComputedStyle(h).fontSize); px > 19 && h.scrollWidth > h.clientWidth; ) h.style.fontSize = `${--px}px`;
+    if (h.scrollWidth > h.clientWidth) h.style.cssText = 'font-size: 20px'; // (two lines)
+  }
+
   private bindBack(el: HTMLElement): void {
+    this.oneLine(el);
     const b = el.querySelector('[data-back]') as HTMLElement | null;
     if (b) {
       b.setAttribute('aria-label', t('common.back'));
