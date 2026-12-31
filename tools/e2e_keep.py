@@ -145,6 +145,8 @@ for wait in (0, 100, 300):
     # all arrows but the last, slowly; the last one and « back » at once
     g.js("""async () => { const p = window.__g.play; for (;;) { const left = p.board.arrows.filter(Boolean).length; if (left <= 1) break; const h = p.board.bestHint(); window.__g.tap(h); await new Promise((r) => setTimeout(r, 60)); } }""")
     g.wait(700)
+    # a card that teaches a new kind of arrow may be up (taps made by the test go past it): a player closes it first
+    g.js("() => { const u = window.__g.ui; if (u.modalOpen) u.closeModal(true); }"); g.wait(300)
     g.js("() => { const p = window.__g.play; window.__g.tap(p.board.bestHint()); }")
     if wait: g.wait(wait)
     g.js("() => window.__g.back()")
