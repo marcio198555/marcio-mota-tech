@@ -52,7 +52,6 @@ import { Native } from './native';
 import { STUFFS } from './stuffs'; // 5.0
 import { news as newSet, setTheme, worn as wornSet } from './sets';
 import { closeShow, openShow } from './show';
-import { stepOf } from './difficulty';
 import { clearing } from './fans';
 import type { SetLook } from './sets'; // 5.0: collections
 import { ARRIVE_MS, UI, fitWords } from './ui';
