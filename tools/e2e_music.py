@@ -120,7 +120,9 @@ def main():
             if k == 3:  # the end of the first line: a longer look at the board
                 page.wait_for_timeout(5400)
                 e = ev("__g.sfx.box.heard.filter((n) => n.part === 'echo').map((n) => n.midi)")
-                check(e == ev(SCORE)[:7], 'the music box repeats the line')
+                # 5.0: where the band of the world plays, it fills the silence; without it the music box repeats the line
+                live = ev("__g.sfx.box.joined")
+                check(e == ([] if live else ev(SCORE)[:7]), 'the band fills the silence after the line' if live else 'the music box repeats the line')
             elif k == 7:  # the next arrow comes before the echo is over
                 page.wait_for_timeout(2300)
                 shoot(page, 'in play')

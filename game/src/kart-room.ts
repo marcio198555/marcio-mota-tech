@@ -81,6 +81,8 @@ export class KartRoom {
   private wrote = clock();
   private ticketAt = -1e9;
   private flying = 0;
+  /** Since when the listening has been refused (0: it listens). */
+  private deafAt = 0;
   /** By seat: when I last saw something of it. */
   private readonly seen: number[] = [];
   private waiting: (() => void)[] = [];
@@ -135,6 +137,7 @@ export class KartRoom {
     this.stop = this.line.listen(this.path, this.news, () => {
       // the pass has run out or the line was cut: again in a moment
       this.stop = null;
+      this.deafAt ||= clock();
       this.again = window.setTimeout(async () => {
         try {
           await this.line.sign();
@@ -156,6 +159,7 @@ export class KartRoom {
   }
 
   private readonly news = (path: string, data: unknown, patch: boolean): void => {
+    this.deafAt = 0;
     const keys = path.split('/').filter(Boolean);
     if (patch) for (const [k, v] of Object.entries((data as Record<string, unknown>) ?? {})) this.put([...keys, ...k.split('/')], v);
     else this.put(keys, data);
@@ -202,7 +206,7 @@ export class KartRoom {
   // ---- what is there ----------------------------------------------------------------------------------------------------------
 
   get cls(): number {
-    return Number(this.t.c) || 0;
+    return Math.min(3, Math.max(0, Math.floor(Number(this.t.c) || 0)));
   }
   /** Made by a game that speaks the same way (a newer or older one: not joined). */
   get same(): boolean {
@@ -214,6 +218,11 @@ export class KartRoom {
   /** When it was opened (time of the server). */
   get born(): number {
     return Number(this.t.at) || this.line.time;
+  }
+
+  /** The room has come in (listening works; a full server lets me write and not listen). */
+  get loaded(): boolean {
+    return !this.closed && !!this.t.q?.[this.seat];
   }
 
   person(s: number): Seat | null {
@@ -245,9 +254,9 @@ export class KartRoom {
     return typeof v === 'number' ? v : null;
   }
 
-  /** For how long nothing has got through (ms). */
+  /** For how long nothing has got through, one way or the other (ms). */
   get dead(): number {
-    return this.line.dead;
+    return Math.max(this.line.dead, this.deafAt ? clock() - this.deafAt : 0);
   }
 
   // ---- what I say ------------------------------------------------------------------------------------------------------------
@@ -340,8 +349,8 @@ export async function findRace(line: Line, me: Me, cls: number, on: () => boolea
       const room = await KartRoom.join(line, me, Number(t.s), String(t.k));
       if (room) {
         // is it still waiting, and is anybody at home?
-        await room.until(() => room.born > 0 && room.person(room.seat) !== null, 4000);
-        if (on() && !room.closed && room.same && !room.round(0) && room.seats.length > 1) return room;
+        await room.until(() => room.loaded, 5000);
+        if (on() && room.loaded && room.same && !room.round(0) && room.seats.length > 1) return room;
         room.leave();
       }
       continue;

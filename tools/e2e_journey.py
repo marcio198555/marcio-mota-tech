@@ -115,8 +115,12 @@ def main():
               return { bottom: Math.max(a.bottom, m.bottom), top: p.top, w: window.innerWidth, h: window.innerHeight, right: Math.max(a.right, p.right) }; })()""")
             check(r['bottom'] <= r['h'] and r['top'] >= 0 and r['right'] <= r['w'], 'home fits %dx%d' % (w, h))
         page.set_viewport_size({'width': 390, 'height': 844})
+        page.wait_for_timeout(600)
         page.tap('#a-play')
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(500)
+        if ev("__g.ui.modalOpen"):  # 5.0: the first time the game asks how difficult it may be
+            ev("[...document.querySelectorAll('#sheet .cta, #sheet .mbtn.primary')].pop().click()")
+        page.wait_for_function("__g.play && __g.ui.current === 'game'", timeout=8000)
         check(ev("__g.play.n") == 57, 'Play starts the current level')
         ev("__g.showHome()")
         page.tap('#a-levels')
@@ -165,8 +169,15 @@ def main():
         ev("__g.begin('daily', 0, __g.today())")
         page.wait_for_timeout(300)
         win_current()
+        try:  # 5.0: first the stars and the toy that jumps for joy, then the dialog
+            page.wait_for_selector('#modal:not(.hidden) #sheet h2', timeout=9000)
+        except Exception:
+            pass
         check(page.is_visible('#modal'), 'the daily win dialog shows')
         page.click('#sheet .mbtn:has(svg)')
+        page.wait_for_timeout(300)
+        # 5.0: the film of the board first (show.ts), its button « challenge a friend » sends the link
+        ev("(() => { const s = document.querySelector('.show'); if (!s) return; s.querySelector('[data-b=\"0\"]').click(); s.querySelector('.show-x').click(); })()")
         page.wait_for_timeout(150)
         sh = ev("window.__shared || ''")
         print('       ' + sh.replace('\n', ' | '))

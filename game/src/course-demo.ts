@@ -49,7 +49,7 @@ export async function courseDemo(host: HTMLElement): Promise<void> {
     race.coins.push(...coinRows(road, race.line, info.start, info.items).map(([s, u]) => ({ s, u, gone: 0 })));
     land.line = race.line;
     const cast = new KartShow(show, land, new Fleet(stage.gl));
-    await cast.load(race);
+    await cast.load(race, (k) => (document.documentElement.dataset.at = k.toFixed(2)));
     stage.setLook(land.look);
     cast.me = cast.bodies[n('me', 7)];
     cast.mode = (q.get('view') || 'race') as CameraMode;

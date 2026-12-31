@@ -470,8 +470,8 @@ def main():
         for lv, ids in grow.items():
             load(dict(base, level=lv, stars={} if lv == 1 else {'1': 3}))
             check(ev("__g.ui.current") == 'home' and shown(page) == ids, 'level %d: %s' % (lv, ' '.join(i[2:] for i in shown(page))))
-        check(ev("(() => { const g = (i) => document.getElementById(i).getBoundingClientRect(); const row = (a, b) => Math.abs(g(a).top - g(b).top) < 1; return ['a-duel', 'a-pictures', 'a-fans'].every((i) => row('a-daily', i)) && ['a-isle', 'a-missions', 'a-trophies', 'a-stats'].every((i) => row('a-levels', i)) && g('a-play').bottom < g('a-daily').top && g('a-daily').bottom < g('a-levels').top; })()"),
-              'play, then the ways to play in one row, then the places in one row')
+        check(ev("(() => { const g = (i) => document.getElementById(i).getBoundingClientRect(); const row = (a, b) => Math.abs(g(a).top - g(b).top) < 1; return ['a-duel', 'a-pictures', 'a-fans'].every((i) => row('a-daily', i)) && ['a-missions', 'a-trophies', 'a-stats'].every((i) => row('a-levels', i)) && g('a-play').bottom < g('a-isle').top && g('a-isle').bottom < g('a-daily').top && g('a-daily').bottom < g('a-levels').top; })()"),
+              'play, then the island as a picture, the ways to play in one row, the places in one row')
         page.click('#a-fans')
         page.wait_for_timeout(300)
         check(ev(VISIBLE, '#scr-fans [data-go="blitz"]'), 'Blitz is behind the tile of the fan modes')

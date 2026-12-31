@@ -1,6 +1,6 @@
 """The loop of stars (5.0), eighth circuit: a road of glass that hangs among the stars, two loopings, a stretch that turns round itself, gates of light, a station, small worlds, planets."""
 from c_kit import *
-import t_props_space as M, t_things
+import t_props_space as M, t_things, t_foliage as FO
 from t_props_space import CYAN, GOLD, PINK, VIOLET
 S__ = (1, -1)
 PTS = [(-28, 44, 0, 3.7), (0, 45, 0, 3.7), (28, 42, 1, 3.6), (50, 32, 4), (58, 14, 8), (50, -4, 12), (30, -10, 14), (8, -9, 13.5), (-14, -9, 12.5), (-36, -12, 10.5), (-56, -22, 7), (-62, -40, 4), (-48, -54, 2), (-26, -56, 1), (-4, -52, 0), (18, -46, 1), (36, -36, 3), (40, -22, 4), (30, -8, 4), (12, 4, 3), (-6, 13, 3), (-26, 16, 4), (-46, 10, 6), (-62, 14, 6), (-66, 30, 4), (-52, 42, 1)]
@@ -27,12 +27,20 @@ def make():
     # station, small worlds with a tree and a cottage
     C.solid(M.station(), 4, 14, 1.0, 24, y=22 - 1); C.lamp(4, 28, 24, 900, '#FFE9C8', reach=24)
     for i, (x, y, z, r, yaw) in enumerate(((-8, 7, -31, 4.4, 20), (72, 8, 30, 3.4, -80), (-82, 2, -8, 4.0, 90), (20, 3, 22, 3.0, 10), (-30, -4, 62, 4.6, 170), (62, 4, -48, 3.8, -40))):
-        C.solid(M.islet(i, r), x, z, 1, yaw, y=y - 1); C.solid(ISLE[('cottage', 'cottage2', 'cottage3')[i % 3]](), x + .35 * r, z - .2 * r, 1.35, yaw + 20, y=y - .02); C.lamp(x, y + 4.5, z + 4, 260, '#FFDDB0', reach=12)
-        for a in np.arange(5) * 1.26 + i: C.info.setdefault('_t', []).append((x + .68 * r * math.cos(a), y - .02, z + .68 * r * math.sin(a)))
-    C.prop('roundtree', MEADOW['roundtree'], tris=(1500, 480, 150), move='tree', thin=0, grounded=False); C.prop('crystalc', M.crystal(), tris=(420, 150, 60), thin=0, grounded=False); C.prop('crystalp', M.crystal(PINK, '#FFD0EA'), tris=(420, 150, 60), thin=0, grounded=False)
-    for j, (x, y, z) in enumerate(C.info.pop('_t')): q = rnd.uniform(.9, 1.5) if j % 5 not in (1, 3) else .55; C.put('roundtree' if j % 5 not in (1, 3) else ('crystalc', 'crystalp')[j % 2], x, z, q, y=y)
+        C.solid(M.islet(i, r), x, z, 1, yaw, y=y - 1); C.info.setdefault('_h', []).append((('cottage', 'cottage2', 'cottage3')[i % 3], x + .35 * r, z - .2 * r, 1.35, yaw + 20, y - .02)); C.lamp(x, y + 4.5, z + 4, 260, '#FFDDB0', reach=12)
+        for j, a in enumerate(np.arange(5) * 1.26 + i): C.info.setdefault('_t', []).append((x + .68 * r * math.cos(a), y - .02, z + .68 * r * math.sin(a), i, j))
+        C.info.setdefault('_g', []).append((x, y - .03, z, r, i))
+    # trees of real leaves on them, bushes, grass and flowers, crystals between
+    C.green('mill'); C.plant('oak', FO.oak(3, '#2C6448', '#A6CE58', wide=1.06, high=.94)); C.plant('fir', FO.fir(1, '#1B4A44', '#7FB860')); C.plant('cherry', FO.cherry(1)); C.plant('bush', FO.bush(1, '#2C6448', '#A6CE58'), move='tree'); C.plant('rosebush', FO.bush(2, '#2C6448', '#A6CE58', bloom='#FF86B4'), move='tree')
+    C.plant('tuft', FO.clump('grass1', ('#5E9E4E', '#8FC75C'), 7, 1.1, 1.7, .55), move='sway', see=(.05, .02)); C.plant('bloom', FO.row('tulip', '#FFD24A', long=1.6, n=4, tall=1.5, wide=1.2, seed=2), move='sway', see=(.05, .02))
+    C.prop('crystalc', M.crystal(), tris=(420, 150, 60), thin=0, grounded=False); C.prop('crystalp', M.crystal(PINK, '#FFD0EA'), tris=(420, 150, 60), thin=0, grounded=False); kinds = (('oak', 'cherry', 'oak'), ('fir', 'fir', 'oak'), ('cherry', 'oak', 'cherry'), ('oak', 'fir', 'fir'), ('cherry', 'cherry', 'fir'), ('fir', 'oak', 'cherry'))
+    for x, y, z, i, j in C.info.pop('_t'): gem = j in (1, 3); name = ('crystalc', 'crystalp')[j // 2] if gem else kinds[i][j // 2]; q = .55 if gem else rnd.uniform(1.0, 1.55) * (1.15 if name == 'fir' else 1); C.put(name, x, z, q, y=y)
+    for n_, x, z, q, yaw, y in C.info.pop('_h'): homes(C, ((n_, x, z, q, yaw),), y=y, glow=True, green=('rosebush',))
+    for x, y, z, r, i in C.info.pop('_g'):
+        for k in range(17):
+            a, d = rnd.uniform(0, 6.28), r * math.sqrt(rnd.uniform(.02, .80)); name = ('tuft', 'tuft', 'bush', 'tuft', 'bloom', 'rosebush')[k % 6]; q = dict(tuft=rnd.uniform(.26, .40), bloom=rnd.uniform(.20, .28)).get(name, rnd.uniform(.30, .52)); C.put(name, x + d * math.cos(a), z + d * math.sin(a), q, y=y)
     # stones, crystals, satellites
-    C.prop('rock1', M.asteroid(0), tris=(900, 280, 90), thin=0, grounded=False, move='hover'); C.prop('rock2', M.asteroid(4, '#A08A9E'), tris=(900, 280, 90), thin=0, grounded=False, move='hover'); C.prop('rock3', M.asteroid(8, '#7C86C4', CYAN), tris=(1000, 320, 100), thin=0, grounded=False, move='hover'); C.prop('rock4', M.asteroid(12, '#8C74A8', PINK), tris=(1000, 320, 100), thin=0, grounded=False, move='hover'); C.prop('satellite', M.satellite(), tris=(1500, 520, 170), thin=0, grounded=False, move='hover')
+    C.prop('rock1', M.asteroid(0), tris=(2200, 560, 130), thin=0, grounded=False, move='hover'); C.prop('rock2', M.asteroid(4, '#8F949E'), tris=(2200, 560, 130), thin=0, grounded=False, move='hover'); C.prop('rock3', M.asteroid(8, '#8A8FA8', CYAN), tris=(2300, 600, 140), thin=0, grounded=False, move='hover'); C.prop('rock4', M.asteroid(12, '#A08890', PINK), tris=(2300, 600, 140), thin=0, grounded=False, move='hover'); C.prop('satellite', M.satellite(), tris=(1500, 520, 170), thin=0, grounded=False, move='hover')
     from scipy.spatial import cKDTree as KD; near = KD(T.p); done = 0; sat = 0
     while done < 210:
         x, z = rnd.uniform(-112, 112), rnd.uniform(-100, 100); y = rnd.uniform(-22, 34); q = rnd.uniform(.35, 1.0) ** 1.0 * (1 if done % 6 else 2.6); d = near.query((x, y, z))[0]

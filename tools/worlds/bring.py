@@ -31,7 +31,7 @@ def films(world):
     import subprocess
     for s in ('','-day'):
         p=find(world+s,'.mp4'); assert p,world+s; shutil.copy(p,f'{build.G}/{world}{s}.mp4'); subprocess.run(['ffmpeg','-v','error','-y','-i',p,'-frames:v','1','/tmp/w/first.png'],check=True); from PIL import Image; os.makedirs(f'{build.G}/f',exist_ok=True); Image.open('/tmp/w/first.png').convert('RGB').resize((54,108),Image.LANCZOS).save(f'{build.G}/f/{world}{s}.webp',quality=80,method=6)
-    shutil.copy(f'/home/claude/team/worlds/sound/{world}.mp3',f'/home/claude/wt/t-worlds/game/assets/sound/worlds/{world}.mp3'); build.lists()
+    build.lists()
 if __name__=='__main__':
     if sys.argv[1]=='films': [films(w) for w in sys.argv[2:]]
     elif sys.argv[1]=='lids': lids(sys.argv[2],sys.argv[3:5])

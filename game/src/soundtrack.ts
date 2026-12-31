@@ -5,6 +5,8 @@
 // a place where the music is the same before and after, so nothing is heard. Loops of one tempo that start from the
 // same moment stay bar on bar: one can fade into the other at any time.
 
+import { unpack } from './unpack';
+
 /** Seconds of one turn of each loop. */
 const LOOPS: Readonly<Record<string, number>> = {
   'prairie-theme': 71.111111, // second version: bright, with a beat (108 and 84 beats a minute)
@@ -19,8 +21,12 @@ const LOOPS: Readonly<Record<string, number>> = {
   'race-sweet': 68.571428571,
   'race-jungle': 72.727278912,
   'race-space': 72,
+  'race-manor': 65.753424036,
+  'race-castle': 64,
+  'race-reef': 65.084739229,
+  'race-clouds': 69.565215420,
   'race-garage': 68.571428571,
-  'race-podium': 43.636371882,
+  'race-podium': 32.542380952,
 };
 /** 5.0: these have a tempo and a key of their own: they begin with their first bar, alone, and whatever played before leaves. */
 const alone = (name: string): boolean => name.startsWith('race-');
@@ -58,7 +64,7 @@ export class Soundtrack {
       const ctx = this.ctx as AudioContext;
       f = fetch(`assets/sound/music/${name}.mp3`)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('none'))))
-        .then((b) => ctx.decodeAudioData(b))
+        .then((b) => unpack(ctx, b))
         .catch(() => null);
       this.files.set(name, f);
     }
@@ -161,6 +167,11 @@ export class Soundtrack {
     const ctx = this.ctx;
     if (!ctx) return;
     for (const v of this.voices.values()) v.src?.playbackRate.setTargetAtTime(rate, ctx.currentTime, 0.12);
+  }
+
+  /** 5.0: how fast it runs right now (1: as recorded). */
+  get speed(): number {
+    return this.pace;
   }
 
   /** The arrows sing: the music steps back for a moment. */

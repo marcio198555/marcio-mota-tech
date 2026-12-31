@@ -2,6 +2,7 @@
 // the invitation of a friend, what is kept, and what comes after the last arrow. The duel itself is duel-ui.ts, the page of
 // the online duel mode-online.ts.
 
+import { doorOpens, grown, small } from './age';
 import type { Sfx } from './audio';
 import { TOYS } from './cards';
 import { bindChooser, chooserHtml, setStep, stepOf } from './difficulty';
@@ -39,6 +40,7 @@ export interface DuelDeps {
   rest(on: boolean): void;
   adBreak(n: number): Promise<void>;
   home(): void;
+  toast(text: string, ms?: number): void;
 }
 
 /** Toys everybody has from the start. */
@@ -135,6 +137,17 @@ export class DuelMode {
 
   /** The online duel. */
   private online(): void {
+    const { store, sfx, toast } = this.d;
+    if (!grown(store.data)) {
+      // strangers only from 13 on (age.ts)
+      void doorOpens(store.data, () => store.flush(), () => sfx.click()).then((ok) => {
+        if (ok) return this.online();
+        if (!small(store.data) || !this.page) return;
+        this.draw(); // without the door to the net
+        toast(t('age.here'), 3200);
+      });
+      return;
+    }
     this.leaveArena();
     this.page?.remove();
     this.page = null;
@@ -182,12 +195,13 @@ export class DuelMode {
     const got = this.save.guests[guestKey(now)] ?? 0;
     const pic = (key: string): string => `<img src="assets/pics/t/${key}.webp" alt="" draggable="false">`;
     const goal = n < CUP.length ? CUP[n] : null;
+    const net = ONLINE && !small(this.d.store.data);
     const row = (what: string, art: string, title: string, sub: string, more = '', cls = ''): string =>
       `<button type="button" class="du-card ${what}${cls}" data-do="${what}"><span class="du-pict">${art}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${more}</button>`;
     this.show(
       t('duel.name'),
-      `${ONLINE ? row('net', sign('online'), t('net.name'), t('net.sub'), '', ' first') : ''}
-  ${row('pair', pairArt(pure, this.toy), t('duel.pair'), t('duel.pair.sub'), '', ONLINE ? '' : ' first')}
+      `${net ? row('net', sign('online'), t('net.name'), t('net.sub'), '', ' first') : ''}
+  ${row('pair', pairArt(pure, this.toy), t('duel.pair'), t('duel.pair.sub'), '', net ? '' : ' first')}
   ${row('far', sign('send'), t('duel.far'), t('duel.far.sub'))}
   ${row('cup', sign('trophy'), t('duel.cup'), goal ? t('duel.foe', { name: this.nameOf(goal, n) }) : t('duel.cup.won'), `<em>${n}/${CUP.length}</em>`)}
   ${pure ? '' : row('guest', pic(guest.key), guest.name, t('duel.guest'), got ? this.stars(got) : '')}

@@ -10,6 +10,7 @@
 //             and glass (sharp), paints with sharp borders, tone curve.
 // The floor has the toy's soft shadow from a small volume (one layer per turn of the toy).
 
+import { chip } from './chip'; // 5.0
 import { Lens } from './lens';
 import { glLost } from './trail'; // 3.0.2
 import { STRIDE } from './toy-data';
@@ -728,6 +729,8 @@ export interface Scenery {
   alpha: number;
   before(night: number): void;
   draw(view: Float32Array, shift: [number, number], eye: V3, time: number, night: number): void;
+  /** 5.0: leaves something out for a slow phone; false: there is nothing left to leave out. */
+  thinner?(): boolean;
 }
 
 export interface Camera {
@@ -903,7 +906,7 @@ export class ToyStage {
   private uH: Uniforms = {};
   private hairs!: WebGLTexture;
   /** 5.0: how many shells of fur a toy near the camera gets (0: none, for slow phones). */
-  fur = 14;
+  fur = 16;
   private dark: { p: WebGLProgram; u: Uniforms } | null = null;
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGL2RenderingContext;
@@ -1432,7 +1435,7 @@ export class ToyStage {
         // as many layers of fur as its hairs are long on the screen (in pixels), not more
         const far = Math.hypot(e[0] - a.x, e[1] - (a.y ?? -1) - a.scale, e[2] - a.z);
         const hair = (I.hd.fur * a.scale * cam.focal * h) / Math.max(far, 0.1);
-        const shells = !P && hair > 0.7 ? Math.min(Math.round(1.5 + hair), Math.round(this.fur * ([1, 0.7, 0][Math.min(a.level ?? 0, 2)] ?? 0))) : 0;
+        const shells = !P && hair > 0.7 ? Math.min(Math.round(1.5 + hair), Math.round(Math.min(this.fur, chip().fur) * ([1, 0.7, 0][Math.min(a.level ?? 0, 2)] ?? 0))) : 0;
         gl.uniform4f(U.uFur, shells ? I.hd.fur : 0, Math.max(shells, 1), 5, 0);
         gl.uniform3fv(U.uComb, I.hd.comb);
         const G = a.pose.gust;

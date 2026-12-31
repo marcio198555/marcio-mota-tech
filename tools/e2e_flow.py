@@ -132,7 +132,7 @@ class Player:
 
     def level(self, n, **more):
         """A player who stands at level `n` and has painted every picture that is open."""
-        base = {'v': 1, 'level': n, 'born': 30, 'wins': n - 1, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN}
+        base = {'v': 1, 'level': n, 'born': 30, 'wins': n - 1, 'age': {'g': 3, 'at': 4e12}, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN}
         base.update(more)
         self.ev('(s) => __g.setSave(s)', base)
         self.step(100)
@@ -186,7 +186,7 @@ def main():
         t = p.until("() => __g.play.kind === 'picture'")
         check(p.board == 'picture 1' and not p.dialog, 'after level 2 the heart comes by itself, without a dialog')
         t2 = p.until(LISTENS)
-        check(t + t2 < 2050, 'it can be played after %d ms' % (t + t2))
+        check(t + t2 < 2100, 'it can be played after %d ms' % (t + t2))  # (two times, each up to a step too long)
         check(not page.is_visible('#banner'), 'without the hand: the two levels have taught the rule')
         ev('() => __g.tap(__g.play.board.bestHint())')
         p.step(400)
@@ -202,7 +202,7 @@ def main():
         t = p.until("() => __g.play.kind === 'picture'")
         check(p.board == 'picture 2' and not p.dialog, 'after level 4 the second picture comes by itself, without a dialog')
         t2 = p.until(LISTENS)
-        check(t + t2 < 2050, 'it can be played after %d ms' % (t + t2))
+        check(t + t2 < 2100, 'it can be played after %d ms' % (t + t2))  # (two times, each up to a step too long)
         check(ev("() => !document.getElementById('b-skip').classList.contains('ghosted')"), 'a button leaves it for later')
         ev('() => __g.tap(__g.play.board.bestHint())')
         check(ev("() => document.getElementById('b-skip').classList.contains('ghosted')"), 'until its first arrow is out')
@@ -280,7 +280,12 @@ def main():
         p.until(LISTENS)
         ev('() => { window.__shared = ""; __g.native.share = (t) => { window.__shared = t; }; }')
         p.touch('#strip [data-do="share"]')
-        check('L12-' in ev('() => window.__shared') and ev(open_), 'challenge a friend: the link of that level')
+        # 5.0: first the film of the board that solves itself (show.ts); its button « challenge » sends the link
+        p.until("() => !!document.querySelector('.show [data-b=\"0\"]')")
+        ev("() => document.querySelector('.show [data-b=\"0\"]').click()")
+        check('L12-' in ev('() => window.__shared'), 'challenge a friend: the link of that level')
+        ev("() => document.querySelector('.show .show-x').click()")
+        check(not ev("() => !!document.querySelector('.show')") and ev(open_), 'the film goes away, the result is still there')
         b = ev("() => { const b = __g.play.board; return b.arrows.find((a) => a && !b.canLeave(a.id)).id; }")
         ev('(id) => __g.tap(id)', b)
         check(not ev(open_), 'a lost heart takes it away at once')
@@ -323,6 +328,9 @@ def main():
             ev("() => { const p = __g.play; let k = 999; while (p.board.remaining && k--) __g.tap(p.board.bestHint()); }")
             for _ in range(900):
                 p.step(20)
+                if ev("() => !!document.querySelector('.age-box')"):  # 5.0: the year of birth, once, before anything of an advertisement; no advertisement right after it
+                    for k in '1985': ev("(k) => document.querySelector(`.age-box [data-k='${k}']`).click()", k); p.step(40)
+                    ev("() => { const b = document.querySelector('.age-box [data-k=ok]'); b && b.click(); }"); p.step(400)
                 if p.dialog:
                     p.press('#sheet .mbtn.primary')
                 if p.board != road[-1] and ev(LISTENS):
@@ -343,7 +351,7 @@ def main():
         check(all(b[2] - a[2] >= 3 for a, b in zip(ads, ads[1:])), 'at least three levels between two ads (%s)' % [c[2] for c in ads])
         check(not any(c[0] == 'question' for c in calls[calls.index(q) + 1:]), 'the question comes once')
         p.close()
-        p = Player(browser, {'v': 1, 'level': 40, 'born': 21, 'wins': 39, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN, 'ads': {'lastAt': 0, 'since': 9}}, shell=True)
+        p = Player(browser, {'v': 1, 'level': 40, 'born': 21, 'wins': 39, 'age': {'g': 3, 'at': 4e12}, 'stars': {'1': 3}, 'pics': {'1': 3}, 'seen': SEEN, 'ads': {'lastAt': 0, 'since': 9}}, shell=True)
         p.ev("() => __g.begin('level', 40, 0)")
         p.until(LISTENS)
         p.clear()

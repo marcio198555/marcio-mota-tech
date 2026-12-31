@@ -1,5 +1,5 @@
 """python3 build.py WORLD [night|day|both] raw=PATH big=PATH [parts=pics,depth,life,film] [dst=game/assets/worlds]
-From one painted picture everything the game needs: 4k/ (2160x4320), 1080x2160, t/ (ground, for cards and portraits), c/ (curtain), d/ (distances), l/ (what moves), e/ (eyes shut), f/ (first picture of the film), NAME.mp4"""
+From one painted picture everything the game needs: 4k/ (2160x4320), 1080x2160, t/ (ground, for cards and portraits), c/ (curtain), d/ (distances), m/ (what moves), e/ (eyes shut), f/ (first picture of the film), NAME.mp4"""
 import os, sys, numpy as np, cv2, subprocess
 from PIL import Image
 sys.path.insert(0,'/home/claude/team/worlds'); sys.path.insert(0,'/home/claude/team/worlds/film')
@@ -28,7 +28,7 @@ def distances(world, img1080, day, dst=G, collage_figs=True):
     name=world+('-day' if day else ''); old=np.array(Image.open(f'{OLD}/d/{name}.webp').convert('L')).astype(np.float32)/255
     d,items=newdepth.make(img1080,old,collage.figures(world) if collage_figs else ()); save(d*255,f'{dst}/d/{name}.webp',90,(360,720)); return d,items
 def movement(world, img1080, day, dst=G, still=None):
-    name=world+('-day' if day else ''); m=life.masks(world,img1080,day,still=still); im=Image.fromarray(m); os.makedirs(f'{dst}/l',exist_ok=True); im.save(f'{dst}/l/{name}.webp',quality=80,method=6); return m
+    name=world+('-day' if day else ''); m=life.masks(world,img1080,day,still=still); im=Image.fromarray(m); os.makedirs(f'{dst}/m',exist_ok=True); im.save(f'{dst}/m/{name}.webp',quality=80,method=6); return m
 def eyelids(open_, shut, place, r=(.5,.46), keep=.62, mask=None):
     """open_ / shut: the same square of the picture, eyes open and shut (RGB, same size). -> RGBA 0..1 patch (only what the lids change), or None"""
     n=384; a=cv2.resize(open_,(n,n),interpolation=cv2.INTER_AREA).astype(np.float32); b=cv2.resize(shut,(n,n),interpolation=cv2.INTER_AREA).astype(np.float32)
@@ -50,7 +50,7 @@ def lists(dst=G,src='/home/claude/wt/t-worlds/game/src'):
     import glob, json
     b=lambda p: sorted(os.path.splitext(os.path.basename(f))[0] for f in glob.glob(f'{dst}/{p}')); q=lambda a: '['+', '.join(f"'{x}'" for x in a)+']'; eyes=json.load(open(f'{dst}/../../../tools/worlds/eyes.json')) if os.path.exists(f'{dst}/../../../tools/worlds/eyes.json') else {}
     L=[]
-    for n in b('l/*.webp'):
+    for n in b('m/*.webp'):
         w=n.replace('-day',''); r=life.L[w]; it=[]
         if n in eyes and os.path.exists(f'{dst}/e/{n}.webp'): it.append('eyes: ['+', '.join(f'{v:.4f}'.rstrip('0') for v in eyes[n])+']')
         if r.get('chest'): x,y,a,c=r['chest']; it.append(f'chest: [{x/540:.4f}, {y/1080:.4f}, {a/540:.4f}, {c/1080:.4f}]')
@@ -61,7 +61,7 @@ export const FILMS: readonly string[] = {q(b('*.mp4'))};
 export const DEEP: readonly string[] = {q(b('d/*.webp'))};
 /** Worlds with a picture in 4K (assets/worlds/4k/<name>.webp, 2160 x 4320) for screens that can show it. */
 export const FINE: readonly string[] = {q(b('4k/*.webp'))};
-/** 5.0: worlds that live (assets/worlds/l/<name>.webp: what wind, water and light move): the place of the eyes of their figure (assets/worlds/e/<name>.webp, shut) and of its chest: x, y, width, height of the picture; x, y, half width, half height. */
+/** 5.0: worlds that live (assets/worlds/m/<name>.webp: what wind, water and light move): the place of the eyes of their figure (assets/worlds/e/<name>.webp, shut) and of its chest: x, y, width, height of the picture; x, y, half width, half height. */
 export const LIVES: Readonly<Record<string, {{ eyes?: readonly [number, number, number, number]; chest?: readonly [number, number, number, number] }}>> = {{
 {chr(10).join(L)}
 }};

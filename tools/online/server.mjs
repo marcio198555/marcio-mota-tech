@@ -4,10 +4,13 @@
 //
 //   node server.mjs [port] [lag in ms] [jitter in ms] [lost writes in percent]
 //   GET  /_dump            everything that is stored
+//   GET  /_listening       how many listeners are open
+//   GET  /_numbers         the phones that have a number (accounts:delete takes one away)
 //   POST /_reset           empties it
 //   POST /_clock?add=MS    the server's clock goes forward (to try what is too old)
 //   POST /_down?on=1       every request fails (to try a lost connection)
 //   POST /_full?on=1       the free month is used up: everything is turned away (to try « server full »)
+//   POST /_fail?code=429   every request is answered with this code and the listening is cut (0: all is well again)
 //   POST /_most?n=N        at most N listeners at once (the free plan: 100)
 //   GET  /_bytes           about what the server has sent to every phone (bodies, headers, encryption), and how many messages
 
@@ -23,6 +26,8 @@ const LOSS = Number(process.argv[5] ?? 0) / 100;
 /** One way, this time. */
 const way = () => LAG / 2 + Math.random() * Math.max(10, JITTER);
 let full = false;
+/** Every request is turned away with this code (0: none). */
+let fail = 0;
 let most = 100;
 /** What leaves the server, per phone: the real one counts headers and encryption too. */
 const bytes = {};
@@ -46,6 +51,8 @@ let seq = 0;
 const listeners = new Set();
 export const log = [];
 
+/** (targaryen remembers who wrote last and takes that for a request without a pass: so nobody is put back.) */
+const nobody = (d) => new d.constructor({ rules: d.rules, data: d.root, auth: null, now: d.timestamp, debug: d.debug });
 const valueAt = (path) => {
   let v = db.root.$value();
   for (const k of path.split('/').filter(Boolean)) v = v && typeof v === 'object' ? v[k] ?? null : null;
@@ -90,6 +97,8 @@ const server = http.createServer(async (req, res) => {
   for await (const c of req) raw += c;
   if (url.pathname === '/_dump') return send(res, 200, db.root.$value() ?? null);
   if (url.pathname === '/_log') return send(res, 200, log);
+  if (url.pathname === '/_listening') return send(res, 200, listeners.size);
+  if (url.pathname === '/_numbers') return send(res, 200, [...fresh.values()]);
   if (url.pathname === '/_reset') {
     db = targaryen.database(rules, null, now());
     listeners.clear();
@@ -99,11 +108,17 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/_clock') return send(res, 200, (clock += Number(url.searchParams.get('add') ?? 0)));
   if (url.pathname === '/_down') return send(res, 200, (down = url.searchParams.get('on') === '1'));
   if (url.pathname === '/_full') return send(res, 200, (full = url.searchParams.get('on') === '1'));
+  if (url.pathname === '/_fail') {
+    fail = Number(url.searchParams.get('code') ?? 0);
+    if (fail) for (const l of [...listeners]) l.cut();
+    return send(res, 200, fail);
+  }
   if (url.pathname === '/_most') return send(res, 200, (most = Number(url.searchParams.get('n') ?? 100)));
   if (url.pathname === '/_bytes') return send(res, 200, bytes);
   await wait(way());
   if (down) return req.socket.destroy();
   if (full) return send(res, 503, { error: 'Quota exceeded' });
+  if (fail) return send(res, fail, { error: 'turned away' });
   if (LOSS && req.method === 'POST' && url.pathname.startsWith('/db/') && Math.random() < LOSS) return req.socket.destroy();
   if (raw.length > 4000) return send(res, 413, { error: 'Payload too large' });
   if (url.pathname.endsWith('accounts:signUp')) {
@@ -112,6 +127,19 @@ const server = http.createServer(async (req, res) => {
     fresh.set('re-' + uid, uid);
     await wait(LAG / 2);
     return send(res, 200, { idToken: 'id-' + uid, refreshToken: 're-' + uid, expiresIn: '3600', localId: uid });
+  }
+  if (url.pathname.endsWith('accounts:delete')) {
+    let token = '';
+    try {
+      token = JSON.parse(raw).idToken;
+    } catch {
+      /* no pass */
+    }
+    const uid = who.get(token);
+    if (!uid) return send(res, 400, { error: { code: 400, message: 'INVALID_ID_TOKEN' } });
+    fresh.delete('re-' + uid);
+    for (const [t, u] of who) if (u === uid) who.delete(t);
+    return send(res, 200, {});
   }
   if (url.pathname.endsWith('/v1/token')) {
     const uid = fresh.get(new URLSearchParams(raw).get('refresh_token'));
@@ -132,7 +160,7 @@ const server = http.createServer(async (req, res) => {
 
   if (method === 'GET') {
     const by = url.searchParams.get('orderBy');
-    const most = Number(url.searchParams.get('limitToLast') ?? 0);
+    const keep = Number(url.searchParams.get('limitToLast') ?? 0);
     const ok = me.read(path, { now: at });
     if (!ok.allowed) return refuse(res, `read ${path} by ${auth?.uid}`);
     if ((req.headers.accept ?? '').includes('text/event-stream')) {
@@ -141,6 +169,10 @@ const server = http.createServer(async (req, res) => {
       const l = {
         path,
         uid: auth?.uid,
+        cut: () => {
+          listeners.delete(l);
+          res.end();
+        },
         // late and unevenly, but never one before another (as on one connection)
         due: 0,
         write: (event, data) => {
@@ -153,7 +185,8 @@ const server = http.createServer(async (req, res) => {
       l.write('put', { path: '/', data: valueAt(path) });
       listeners.add(l);
       const beat = setInterval(() => l.write('keep-alive', null), 30000);
-      req.on('close', () => {
+      // (the answer closes when the phone stops listening; the request has closed long before)
+      res.on('close', () => {
         listeners.delete(l);
         clearInterval(beat);
       });
@@ -163,7 +196,7 @@ const server = http.createServer(async (req, res) => {
     if (by && v && typeof v === 'object') {
       const key = JSON.parse(by);
       const list = Object.entries(v).sort((a, b) => (a[1]?.[key] ?? 0) - (b[1]?.[key] ?? 0));
-      v = Object.fromEntries(most ? list.slice(-most) : list);
+      v = Object.fromEntries(keep ? list.slice(-keep) : list);
     }
     await wait(LAG / 2);
     return send(res, 200, v);
@@ -181,7 +214,7 @@ const server = http.createServer(async (req, res) => {
     const patch = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, settle(v, `${path}/${k}`, at)]));
     const r = me.update(path, patch, at);
     if (!r.allowed) return refuse(res, `patch ${path} ${JSON.stringify(patch)} by ${auth?.uid}`);
-    db = r.newDatabase;
+    db = nobody(r.newDatabase);
     tell(path, 'patch', patch);
     await wait(LAG / 2);
     return send(res, 200, patch);
@@ -189,7 +222,7 @@ const server = http.createServer(async (req, res) => {
   const value = method === 'DELETE' ? null : settle(body, path, at);
   const r = me.write(path, value, { now: at });
   if (!r.allowed) return refuse(res, `${method} ${path} ${JSON.stringify(value)} by ${auth?.uid}`);
-  db = r.newDatabase;
+  db = nobody(r.newDatabase);
   tell(path, 'put', value);
   await wait(LAG / 2);
   if (quiet) return send(res, 204);

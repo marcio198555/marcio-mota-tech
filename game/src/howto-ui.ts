@@ -5,6 +5,9 @@ import { t } from './i18n';
 import { INTRO } from './mechanics';
 import { sign } from './signs';
 import type { Sign } from './signs';
+import { COMES, FILM_ART, LATER, spread } from './kinds';
+import type { Later } from './kinds';
+import type { SpecialKind } from './types';
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
@@ -29,16 +32,28 @@ export function howToHtml(c: readonly string[], level: number): string {
     [board(3, 2, at('star', 1.5, 1, 1.7, 'hw-star'), 'd'), t('howto.5')],
   ];
   const more = (['lock', 'fog', 'bomb'] as const).filter((k) => level > INTRO[k]).map((k) => `<div class="hw-row more"><span class="hw-ic">${sign(({ lock: 'lock', fog: 'mystery', bomb: 'bomb' } as const)[k])}</span><span><b>${esc(t(`play.tut.${k}.title`))}</b>${esc(t(`play.tut.${k}.body`))}</span></div>`);
+  if (spread.on) {
+    for (const k of LATER) {
+      if (level > COMES[k][1]) more.push(`<div class="hw-row">${specialArt(k, c).replace('class="hw wide"', 'class="hw"')}<span><b>${esc(t(`play.tut.${k}.title`))}</b>${esc(t(`play.tut.${k}.body`))}</span></div>`);
+    }
+  }
   return `<div class="hw-list">${rows.map(([pic, text]) => `<div class="hw-row">${pic}<span>${esc(text)}</span></div>`).join('')}<div class="hw-row more"><span class="hw-ic">${sign('hint')}</span><span>${esc(t('howto.4'))}</span></div>${more.join('')}</div>`;
 }
 
 /** The first padlock, the first mystery arrow, the first bomb: a drawing for the card that explains it. */
-export function specialArt(kind: 'lock' | 'fog' | 'bomb', c: readonly string[]): string {
+export function specialArt(kind: SpecialKind, c: readonly string[]): string {
   const inner =
-    kind === 'lock'
+    kind === 'ice'
+      ? `${fletched([[0.5, 0.5], [1.5, 0.5], [2.5, 0.5]], E, c[1])}<path d="M.5 .5H2.5" class="hw-ice"/><path d="M1.35 .2l.2 .3l-.22 .22M1.55 .5l.32 .08" class="hw-crack"/><g class="hw-fly">${fletched([[1.5, 1.5], [0.5, 1.5]], W, c[3])}</g>${fletched([[3.5, 1.5], [3.5, 0.5]], N, c[0])}${fletched([[4.5, 0.5], [4.5, 1.5]], S, c[2])}`
+      : kind === 'ribbon'
+        ? `${fletched([[0.5, 0.5], [1.5, 0.5], [2.5, 0.5]], E, c[1])}${fletched([[2.5, 1.5], [1.5, 1.5], [0.5, 1.5]], W, c[3])}<path d="M1.5 .42V1.58" class="hw-band"/><path d="M1.5 1C1.2 .62 .98 .72 1.04 1C.98 1.28 1.2 1.38 1.5 1C1.8 .62 2.02 .72 1.96 1C2.02 1.28 1.8 1.38 1.5 1M1.5 1l-.22 .34M1.5 1l.22 .34" class="hw-bow"/>${fletched([[3.5, 1.5], [3.5, 0.5]], N, c[0])}`
+        : kind === 'vane'
+          ? `${fletched([[1.22, 1.0], [1.62, 1.0]], E, c[1])}<path d="M2.02 1.18A.52 .52 0 0 1 1.66 1.5" class="hw-brass"/><path d="M1.56 1.52l.2 -.14l.04 .24z" class="hw-brass tip"/><circle cx="1.5" cy="1" r=".13" class="hw-pin"/>${fletched([[3.5, 1.5], [3.5, 0.5], [4.5, 0.5]], E, c[1])}`
+          : kind === 'lock'
       ? `<path d="M3.5 1.45C3.4.9 2.6.9 1.9.75" class="hw-link"/>${fletched([[0.5, 0.5], [1.5, 0.5], [2.5, 0.5]], E, c[1])}${at('lock', 1.4, 0.48, 0.86)}${fletched([[4.5, 1.5], [3.5, 1.5], [2.5, 1.5]], W, c[3])}${at('key', 3.6, 1.5, 0.86)}`
       : kind === 'fog'
         ? `<g class="hw-veil">${fletched([[0.5, 0.5], [1.5, 0.5], [1.5, 1.5]], S, '#8C95B8')}</g>${at('mystery', 1.05, 0.52, 0.8)}<path d="M2.3 1H2.9" class="hw-link"/>${fletched([[3.5, 1.5], [3.5, 0.5], [4.5, 0.5]], E, c[1])}`
         : `${fletched([[0.5, 1.5], [1.5, 1.5], [2.5, 1.5]], E, c[1])}${at('bomb', 1.35, 1.36, 1.05)}<text x="1.31" y="1.63" class="hw-n">3</text>${fletched([[3.5, 1.5], [3.5, 0.5]], N, c[0])}${fletched([[4.5, 0.5], [4.5, 1.5]], S, c[2])}`;
+  if (FILM_ART.indexOf(kind as Later) >= 0) return `<img class="kind-film" src="assets/ui/kind-${kind}.webp" alt="" draggable="false">`;
   return board(5, 2, inner, 'k').replace('class="hw"', 'class="hw wide"');
 }

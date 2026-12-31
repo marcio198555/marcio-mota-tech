@@ -7,7 +7,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def copyfile(self, s, o):
         try: super().copyfile(s, o)
         except (BrokenPipeError, ConnectionResetError): pass
-SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '8': 3}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'}, 'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
+SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'age': {'g': 3, 'at': 4e12}, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '8': 3}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'}, 'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
 class Net:
     def __init__(s, w=390, h=844, style='family', theme='dark', lang='fr-CH', lag=70, players=2, toys=('fox', 'penguin'), saves=None):
         s.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=DIST)); threading.Thread(target=s.srv.serve_forever, daemon=True).start()
@@ -17,7 +17,7 @@ class Net:
         s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         s.p = []; s.errs = []
         for i in range(players):
-            c = s.br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, locale=lang, timezone_id='Europe/Zurich'); p = c.new_page(); s.p.append(p)
+            c = s.br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, locale=lang, timezone_id='Europe/Zurich'); p = c.new_page(); p.set_default_timeout(180000); s.p.append(p)
             p.on('pageerror', lambda e, i=i: s.errs.append(f'PAGE{i} ' + str(e)[:600])); p.on('console', lambda m, i=i: s.errs.append(f'{i} ' + m.text[:300]) if m.type == 'error' and 'vibrate' not in m.text and '401' not in m.text else None)
             sv = json.loads(json.dumps(SAVE)); sv['settings'].update(style=style, theme=theme); sv['duel'] = {'toy': toys[i], 'net': {}}; sv.update((saves or [{}] * players)[i])
             q = f'?debug&ads=off&net={s.port}&as={i+1}'

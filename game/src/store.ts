@@ -6,6 +6,8 @@ import { fanSave, freshFans } from './fans'; // 5.0
 import type { FanSave } from './fans';
 import type { IsleSave } from './isle-code';
 import { freshKart, kartSave } from './kart-save'; // 5.0
+import { freshTour, tourSave } from './goals'; // 5.0
+import type { TourSave } from './goals';
 import { freshLong, longSave } from './long'; // 5.0
 import type { LongSave } from './long';
 import type { KartSave } from './kart-save';
@@ -24,6 +26,8 @@ export interface Settings {
   lang: string;
   /** Zen mode: a blocked arrow costs no heart (it still costs a star). */
   zen: boolean;
+  /** 5.0: on big boards, a mark at the edge says where a way is free (not for experts). */
+  guide?: boolean;
   /** Background music (separate from the sound effects). */
   music: boolean;
   /** 3.0: every arrow plays the next note of a tune. Off: the sounds of 2.1. */
@@ -61,6 +65,10 @@ export interface Mission {
 
 /** Lifetime numbers shown on the statistics screen. */
 export interface Stats {
+  /** 5.0: the last two weeks in which something was played: [week, arrows, slips, boards, ms, longest combo]. */
+  weeks?: number[][];
+  /** 5.0: by difficulty step, from the day this was counted first: [boards, arrows, slips, longest combo]. */
+  steps?: number[][];
   arrows: number;
   levels: number;
   perfect: number;
@@ -110,6 +118,8 @@ export interface Save {
   /** Levels finished for the first time. */
   wins: number;
   settings: Settings;
+  /** 5.0: the workshop. */
+  shop?: { draft: string; mask: string; boards: string[] };
   daily: {
     /** Day index -> stars. */
     done: Record<string, number>;
@@ -127,6 +137,8 @@ export interface Save {
     lost: number[];
     /** Day index -> [hearts left, seconds] of the best win, for the share card. */
     score: Record<string, number[]>;
+    /** 5.0: months (year.ts) whose seal was given. */
+    months?: number[];
   };
   seen: {
     blocked: boolean;
@@ -137,6 +149,9 @@ export interface Save {
     lock: boolean;
     bomb: boolean;
     fog: boolean;
+    ice?: boolean;
+    ribbon?: boolean;
+    vane?: boolean;
     /** 2.0.1 DYNAMIC: the "two arrows here, tap again" tip was shown. */
     tap?: boolean;
     /** 2.1: the card that explains the hidden pictures was shown. */
@@ -157,6 +172,8 @@ export interface Save {
     flames?: number;
   };
   ads: { lastAt: number; since: number };
+  /** 5.0: how old the player is, as a group (age.ts: 1 under 13, 2 = 13 to 15, 3 = 16 and over; 0 = closed without an answer), and when he said so. */
+  age: { g: 0 | 1 | 2 | 3; at: number } | null;
   stats: Stats;
   /** Missions of the day `day` (day index, see levels.ts dayIndex). */
   missions: { day: number; list: Mission[]; bonus: boolean };
@@ -193,6 +210,10 @@ export interface Save {
   steps: Record<string, number>;
   /** 5.0: the master journey, the weeks and the endless road (long.ts). */
   long: LongSave;
+  /** 5.0: the grand tour through all games (goals.ts). */
+  tour: TourSave;
+  /** First journey level with the boards of 5.0. */
+  newFrom: number;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -207,9 +228,10 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
+    age: null,
     settings: { sound: true, haptics: true, theme: 'dark', clock: true, colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, melodies: true, special: true, effects: true, praise: true },
     daily: { done: {}, streak: 0, best: 0, last: -1, shield: -1, kept: [], fixed: [], lost: [], score: {} }, // 2.0.1 PROGRESS: new daily fields
-    seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
+    seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false, ice: false, ribbon: false, vane: false },
     ads: { lastAt: 0, since: 0 },
     stats: { arrows: 0, levels: 0, perfect: 0, bestCombo: 0, playMs: 0, unlocks: 0, defuses: 0, reveals: 0, hints: 0, dailies: 0 },
     missions: { day: -1, list: [], bonus: false },
@@ -229,6 +251,8 @@ function defaults(): Save {
     kart: freshKart(),
     steps: {},
     long: freshLong(),
+    tour: freshTour(),
+    newFrom: 1,
   };
 }
 
@@ -250,6 +274,17 @@ function stepsSave(v: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (v && typeof v === 'object') for (const [k, s] of Object.entries(v)) if (s === 0 || s === 1 || s === 2 || s === 3) out[k] = s;
   return out;
+}
+
+/**
+ * The first journey level that gets the boards of 5.0 (long.ts: journeyLevel). A save from before keeps every board it
+ * has seen: those below its level, and its level too when that one is begun.
+ */
+function newFrom(s: Partial<Save>): number {
+  if (Number(s.newFrom) >= 1) return Math.floor(Number(s.newFrom));
+  const level = Number(s.level) >= 1 ? Math.floor(Number(s.level)) : 1;
+  const begun = Array.isArray(s.runs) && s.runs.some((r) => String(r?.key).startsWith(`level ${level} `));
+  return begun ? level + 1 : level;
 }
 
 export function mergeSave(parsed: Partial<Save>): Save {
@@ -280,6 +315,9 @@ export function mergeSave(parsed: Partial<Save>): Save {
     kart: kartSave(parsed.kart),
     steps: stepsSave(parsed.steps),
     long: longSave(parsed.long),
+    tour: tourSave(parsed.tour),
+    newFrom: newFrom(parsed),
+    age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at) } : null,
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;
@@ -305,6 +343,8 @@ export class Store {
   /** 2.1: no save was found: a brand-new player. */
   readonly fresh: boolean = true;
   private timer = 0;
+  /** 5.0: how often it was written: tells which copy is the newer one. */
+  private wrote = 0;
   private readonly mirror: Mirror | null;
 
   /** `mirror` is a second copy kept by the Android app (it is part of the phone backup). */
@@ -312,16 +352,26 @@ export class Store {
     this.mirror = mirror;
     this.data = defaults();
     // 2.1: the copy of the page, or, when it is missing or damaged, the one kept by Android.
-    const copies = [() => localStorage.getItem(KEY), () => (mirror ? mirror.load() : null)];
-    for (const read of copies) {
+    // 5.0: the newer one of the two: a page that Android kills right after a win has often not written its own copy yet.
+    const copies: (Partial<Save> & { wrote?: unknown })[] = [];
+    for (const read of [() => localStorage.getItem(KEY), () => (mirror ? mirror.load() : null)]) {
       try {
-        const raw = read();
-        if (!raw) continue;
-        this.data = mergeSave(JSON.parse(raw) as Partial<Save>); // 2.0.1 PROGRESS: shared with the backup import
+        const q = JSON.parse(read() || 'null') as Partial<Save> | null;
+        if (q && typeof q === 'object') copies.push(q);
+      } catch {
+        // unreadable or blocked storage: the other copy
+      }
+    }
+    const age = (q: { wrote?: unknown }): number => (typeof q.wrote === 'number' && q.wrote > 0 ? q.wrote : 0);
+    copies.sort((a, b) => age(b) - age(a));
+    for (const q of copies) {
+      try {
+        this.data = mergeSave(q); // 2.0.1 PROGRESS: shared with the backup import
+        this.wrote = Math.max(...copies.map(age));
         this.fresh = false; // 2.1
         break;
       } catch {
-        // Unreadable or blocked storage: the next copy, or a fresh start.
+        // Damaged: the next copy, or a fresh start.
         this.data = defaults();
       }
     }
@@ -337,7 +387,7 @@ export class Store {
   }
 
   flush(): void {
-    const json = JSON.stringify(this.data);
+    const json = JSON.stringify({ ...this.data, wrote: ++this.wrote });
     try {
       localStorage.setItem(KEY, json);
     } catch {
@@ -353,9 +403,10 @@ export class Store {
   }
 
   reset(): void {
-    const keep = this.data.settings;
+    const { settings, age } = this.data;
     this.data = defaults();
-    this.data.settings = keep;
+    this.data.settings = settings;
+    this.data.age = age; // 5.0: no second try by erasing everything
     this.flush();
   }
 }

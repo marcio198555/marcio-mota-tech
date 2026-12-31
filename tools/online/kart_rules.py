@@ -9,46 +9,52 @@ MEMBER = ANY("'v1/k/' + $r")
 READ = '(' + ' || '.join(f"data.child('q/{i}/u').val() === auth.uid" for i in S) + ')'
 EMPTY = ' && '.join(f"!newData.child('q/{i}').exists()" for i in S if i)
 ALONE = ' && '.join(f"(!data.child('q/{i}/u').exists() || data.child('q/{i}/u').val() === auth.uid || data.child('q/{i}/x').val() === true || data.child('q/{i}/h').val() < now - 30000)" for i in S)
-num = lambda lo, hi: {'.validate': f'newData.isNumber() && newData.val() >= {lo} && newData.val() <= {hi}'}
+DEAD = ' && '.join(f"(!data.child('q/{i}/u').exists() || data.child('q/{i}/x').val() === true || data.child('q/{i}/h').val() < now - 120000)" for i in S)
+num = lambda lo, hi: {'.validate': f'newData.isNumber() && newData.val() >= {lo} && newData.val() <= {hi} && newData.val() % 1 === 0'}
 NOW = {'.validate': 'newData.val() === now'}
 NO = {'.validate': 'false'}
 KEY = "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
 
-def seat(i):
-    others = ' && '.join(f"root.child('v1/k/' + $r + '/q/{j}/u').val() !== auth.uid" for j in S if j != i)
+# one rule for all eight seats: $q is the number of the seat (short enough to be read, and to be typed into the console)
+SEAT = '$q.matches(/^[0-7]$/)'
+MINE = "root.child('v1/k/' + $r + '/q/' + $q + '/u').val() === auth.uid"
+
+def seat():
+    # (nobody sits twice; his own seat is the first case, so all eight may be asked here)
+    others = ' && '.join(f"root.child('v1/k/' + $r + '/q/{j}/u').val() !== auth.uid" for j in S)
     return {
         # my own seat I may change; a free one (or one somebody has left) I may take with the key of the room
         '.write': f"{A} && newData.exists() && newData.child('u').val() === auth.uid && (data.child('u').val() === auth.uid || ((!data.exists() || data.child('x').val() === true) && root.child('v1/k/' + $r + '/k').exists() && newData.child('k').val() === root.child('v1/k/' + $r + '/k').val() && root.child('v1/k/' + $r + '/at').val() > now - 3600000 && {others}))",
-        '.validate': "newData.hasChildren(['u', 'k', 'n', 'y', 'z', 'l', 'at', 'h'])",
+        '.validate': SEAT + " && newData.hasChildren(['u', 'k', 'n', 'y', 'z', 'l', 'at', 'h'])",
         'u': {'.validate': 'newData.val() === auth.uid'}, 'k': {'.validate': KEY},
         'n': num(0, 999), 'y': num(0, 255), 'z': num(0, 31), 'l': num(0, 99), 'at': NOW, 'h': NOW, 'e': num(0, 9999), 'w': num(0, 9),
         'x': {'.validate': 'newData.val() === true'}, '$other': NO}
 
-def line(i):
-    return {'.write': f"{A} && newData.exists() && root.child('v1/k/' + $r + '/q/{i}/u').val() === auth.uid",
-            '.validate': "newData.isString() && newData.val().length <= 600 && newData.val().matches(/^[A-Za-z0-9_.~-]+$/)"}
+def line():
+    return {'.write': f"{A} && newData.exists() && {MINE}",
+            '.validate': SEAT + " && newData.isString() && newData.val().length <= 600 && newData.val().matches(/^[A-Za-z0-9_.~-]+$/)"}
 
-def finish(i):
+def finish():
     go = "root.child('v1/k/' + $r + '/r/' + $n + '/go').val()"
-    return {'.write': f"{A} && newData.exists() && !data.exists() && root.child('v1/k/' + $r + '/q/{i}/u').val() === auth.uid",
+    return {'.write': f"{A} && newData.exists() && !data.exists() && {MINE}",
             # a time that fits the clock of the server: the race clock starts 5 s after « go »
-            '.validate': f"root.child('v1/k/' + $r + '/r/' + $n + '/go').exists() && newData.isNumber() && newData.val() >= 20000 && newData.val() <= 900000 && newData.val() <= now - {go} - 5000 + 4000 && newData.val() >= now - {go} - 5000 - 30000"}
+            '.validate': f"{SEAT} && root.child('v1/k/' + $r + '/r/' + $n + '/go').exists() && newData.isNumber() && newData.val() >= 20000 && newData.val() <= 900000 && newData.val() <= now - {go} - 5000 + 4000 && newData.val() >= now - {go} - 5000 - 30000"}
 
-def seats(f): return dict({str(i): f(i) for i in S}, **{'$other': NO})
+def seats(f): return {'$q': f()}
 
 kw = {'$c': {
     '.read': A,
     '.write': f"{A} && (newData.exists() ? (!data.exists() || data.child('u').val() === auth.uid || data.child('at').val() < now - 12000) : (data.child('u').val() === auth.uid || data.child('at').val() < now - 12000 || root.child('v1/k/' + data.child('s').val() + '/r/0').exists()))",
     '.validate': "$c.matches(/^[0-3]$/) && newData.hasChildren(['u', 's', 'k', 'at'])",
     'u': {'.validate': 'newData.val() === auth.uid'},
-    's': {'.validate': "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]{0,2})$/) && " + ANY("'v1/k/' + newData.val()")},
+    's': {'.validate': "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]{0,2})$/) && root.child('v1/k/' + newData.val() + '/at').val() > now - 60000 && !root.child('v1/k/' + newData.val() + '/r/0').exists() && " + ANY("'v1/k/' + newData.val()")},
     'k': {'.validate': "newData.isString() && newData.val() === root.child('v1/k/' + newData.parent().child('s').val() + '/k').val()"},
     'at': NOW, '$other': NO}}
 
 k = {'$r': {
     '.read': f"{A} && {READ}",
     # only making a room (or using an old one again) and clearing it; everything else is allowed place by place below
-    '.write': f"{A} && (newData.exists() ? ((!data.exists() || data.child('at').val() < now - 3600000) && newData.child('q/0/u').val() === auth.uid && {EMPTY} && !newData.child('r').exists() && !newData.child('p').exists() && !newData.child('f').exists()) : (data.child('at').val() < now - 3600000 || ({READ} && {ALONE})))",
+    '.write': f"{A} && (newData.exists() ? ((!data.exists() || data.child('at').val() < now - 3600000 || (data.child('at').val() < now - 120000 && {DEAD})) && newData.child('q/0/u').val() === auth.uid && {EMPTY} && !newData.child('r').exists() && !newData.child('p').exists() && !newData.child('f').exists()) : (data.child('at').val() < now - 3600000 || ({READ} && {ALONE})))",
     '.validate': "$r.matches(/^(0|[1-9][0-9]{0,2})$/) && newData.hasChildren(['k', 'c', 'at', 'q'])",
     'k': {'.validate': KEY}, 'c': num(0, 3), 'v': num(0, 999), 'o': num(0, 1), 'at': NOW,
     'q': seats(seat),

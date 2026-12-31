@@ -85,6 +85,42 @@ void main() {
   o = vec4(s / n, c.a);
 }`;
 
+/** How many samples the picture has that is being drawn just now (0: it goes straight to the screen). To ask the chip would make it wait. */
+export const drawn: { samples: number; sun: Sunny | null } = { samples: 0, sun: null };
+/** Where the sun stands in the picture (0 to 1 from the bottom left, also outside of it), how strong its rays are, their colour. */
+export interface Sunny {
+  at: [number, number];
+  strong: number;
+  colour: [number, number, number];
+}
+
+/** Rays of the sun through leaves and past houses: how much open sky lies between a place and the sun; then once more, to make them smooth. */
+const SHAFT = `#version 300 es
+precision highp float;
+in highp vec2 vU;
+uniform sampler2D uPic;
+uniform highp sampler2D uDeep;
+uniform vec4 uSun;       // where it is, width of the picture for its height, 1 = second time
+out vec4 o;
+void main() {
+  vec2 way = uSun.xy - vU;
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), s = 0.0;
+  if (uSun.w > 0.5) {
+    for (int i = 0; i < 8; i++) s += texture(uPic, vU + way * (float(i) + j) * 0.0085).r;
+    o = vec4(vec3(s * 0.125), 1.0);
+    return;
+  }
+  for (int i = 0; i < 16; i++) {
+    float t = (float(i) + j) / 16.0;
+    vec2 u = vU + way * t * 0.94, c = clamp(u, 0.004, 0.996), d = (u - uSun.xy) * vec2(uSun.z, 1.0);
+    vec3 p = texture(uPic, c).rgb;
+    s += step(0.99995, texture(uDeep, c).r) * exp(-dot(d, d) * 7.0) * smoothstep(0.45, 0.95, max(p.r, max(p.g, p.b))) * (1.0 - 0.45 * t);
+  }
+  vec2 l = way * vec2(uSun.z, 1.0);
+  s *= exp(-dot(l, l) * 1.4) * mix(1.0, 0.40, step(0.99995, texture(uDeep, vU).r)) * 0.16;
+  o = vec4(vec3(s), 1.0);
+}`;
+
 /** The bright places (first step), and smaller and smaller pictures of them. */
 const DOWN = `#version 300 es
 precision mediump float;
@@ -125,6 +161,8 @@ uniform sampler2D uSoft;
 uniform sampler2D uGlow;
 uniform vec4 uGrade;     // glow, 1 = with blur, night, 0
 uniform highp vec3 uRush;  // speed: strength, where it comes from
+uniform sampler2D uShaft;  // rays of the sun
+uniform vec3 uRays;        // their colour (0: none)
 ${BLUR}
 out vec4 o;
 void main() {
@@ -144,6 +182,7 @@ void main() {
   }
   vec3 g = texture(uGlow, vU).rgb * uGrade.x;
   c += g * (1.0 - c);
+  if (uRays.r > 0.0) c += uRays * texture(uShaft, vU).r * (1.0 - c);
   // fuller: darker darks (the lights stay as they are), a little more colour, warm lights and cool shadows
   vec3 k = c * c * (3.0 - 2.0 * c);
   c = mix(c, min(k, c), 0.34);
@@ -179,11 +218,13 @@ export class Lens {
   private passes: Record<string, Pass> | null = null;
   private w = 0;
   private h = 0;
+  private samples = 0;
   private many: { fb: WebGLFramebuffer; color: WebGLRenderbuffer; deep: WebGLRenderbuffer } | null = null;
   private one: (Target & { deep: WebGLTexture }) | null = null;
   private half: Target | null = null;
   private soft: Target | null = null;
   private glows: Target[] = [];
+  private shafts: Target[] = [];
   private broken = false;
   private vao: WebGLVertexArrayObject | null = null;
 
@@ -197,7 +238,7 @@ export class Lens {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('lens: ' + gl.getProgramInfoLog(p) + (gl.getAttachedShaders(p) ?? []).map((q) => gl.getShaderInfoLog(q)).join('\n'));
       return { p, u: places(gl, p) };
     };
-    this.passes = { half: make(HALF), soft: make(SOFT), down: make(DOWN), up: make(UP), last: make(LAST) };
+    this.passes = { half: make(HALF), soft: make(SOFT), down: make(DOWN), up: make(UP), shaft: make(SHAFT), last: make(LAST) };
     this.vao = gl.createVertexArray();
     return true;
   }
@@ -221,7 +262,7 @@ export class Lens {
     this.w = w;
     this.h = h;
     gl.activeTexture(gl.TEXTURE0);
-    const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
+    const samples = (this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number));
     const color = gl.createRenderbuffer() as WebGLRenderbuffer;
     gl.bindRenderbuffer(gl.RENDERBUFFER, color);
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, w, h);
@@ -250,6 +291,7 @@ export class Lens {
       this.glows.push(this.target(gw, gh));
       [gw, gh] = [gw >> 1, gh >> 1];
     }
+    for (let i = 0; i < 2; i++) this.shafts.push(this.target(Math.max(1, w >> 3), Math.max(1, h >> 3)));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindRenderbuffer(gl.RENDERBUFFER, null);
     if (!ok) {
@@ -270,12 +312,16 @@ export class Lens {
       return false;
     }
     this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this.many.fb);
+    drawn.samples = this.samples;
     return true;
   }
 
   /** ... and shown on the screen (`to`: another buffer of the same size). */
   end(night: number): void {
     const { gl, many, one, half, soft, glows, passes, w, h } = this;
+    drawn.samples = 0;
+    const { sun } = drawn;
+    drawn.sun = null;
     if (!many || !one || !half || !soft || !passes) return;
     const F = this.focus;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many.fb);
@@ -339,6 +385,19 @@ export class Lens {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.disable(gl.BLEND);
+    const rays = sun && sun.strong > 0.01 && this.shafts.length === 2 ? sun : null;
+    if (rays) {
+      p = passes.shaft;
+      this.shafts.forEach((t, i) => {
+        go(p, t);
+        bind(0, i ? this.shafts[0].tex : half.tex);
+        bind(1, one.deep);
+        gl.uniform1i(p.u.uPic, 0);
+        gl.uniform1i(p.u.uDeep, 1);
+        gl.uniform4f(p.u.uSun, rays.at[0], rays.at[1], w / h, i);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      });
+    }
     p = passes.last;
     go(p, null);
     bind(0, one.tex);
@@ -349,12 +408,16 @@ export class Lens {
     gl.uniform1i(p.u.uDeep, 1);
     gl.uniform1i(p.u.uSoft, 2);
     gl.uniform1i(p.u.uGlow, 3);
+    bind(4, (rays ? this.shafts[1] : half).tex);
+    gl.uniform1i(p.u.uShaft, 4);
+    const [r, g, b] = rays ? rays.colour.map((c) => c * rays.strong) : [0, 0, 0];
+    gl.uniform3f(p.u.uRays, r, g, b);
     gl.uniform4f(p.u.uFocus, F.at, F.zone, F.blur, 0);
     gl.uniform2fv(p.u.uRange, this.range);
     gl.uniform3fv(p.u.uRush, this.rush);
     gl.uniform4f(p.u.uGrade, glows.length ? F.glow[0] + (F.glow[1] - F.glow[0]) * night : 0, blur ? 1 : 0, night, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    for (const i of [3, 2, 1, 0]) bind(i, null as unknown as WebGLTexture);
+    for (const i of [4, 3, 2, 1, 0]) bind(i, null as unknown as WebGLTexture);
     gl.bindVertexArray(null);
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
@@ -379,8 +442,10 @@ export class Lens {
     t(this.half);
     t(this.soft);
     this.glows.forEach(t);
+    this.shafts.forEach(t);
     this.many = this.one = this.half = this.soft = null;
     this.glows = [];
+    this.shafts = [];
     this.w = this.h = 0;
   }
 
@@ -390,6 +455,7 @@ export class Lens {
     this.vao = null;
     this.many = this.one = this.half = this.soft = null;
     this.glows = [];
+    this.shafts = [];
     this.w = this.h = 0;
   }
 }

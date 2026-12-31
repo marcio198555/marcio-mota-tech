@@ -1,6 +1,7 @@
 // 5.0: hide and seek as a game: the camera that walks behind the toy, the faces of those who hide, their calls (rules:
 // seek.ts, everything around it: island-play.ts).
 
+import { stepOf } from './difficulty';
 import { emit } from './events';
 import { around } from './hero';
 import { t } from './i18n';
@@ -88,7 +89,7 @@ export class SeekGame implements Game {
     }
     const v = h.life.info.village ?? [0, 0];
     const start: [number, number] = [v[0], -v[1] + 1.75];
-    const s = (this.seek = new Seek(h.life, this.ground, who, start, seed));
+    const s = (this.seek = new Seek(h.life, this.ground, who, start, seed, stepOf(h.store.data, 'isle')));
     s.hero.glide = GLIDE.test(h.hero);
     s.hero.on = (what, force) => f.felt(what, force, s.hero.x, s.hero.z, s.hero.level);
     s.on = (e) => this.happened(e);
@@ -237,11 +238,11 @@ export class SeekGame implements Game {
     const { h } = f;
     switch (e.what) {
       case 'pass':
-        h.sfx.isle('giggle', e.d.size);
+        h.sfx.isle('giggle', e.d.size, e.d.key);
         break;
       case 'call': {
         const far = Math.hypot(e.h.x - s.hero.x, e.h.z - s.hero.z);
-        h.sfx.isle('meet', 0.3 + 0.03 * Math.min(12, far));
+        h.sfx.isle('meet', 0.3 + 0.03 * Math.min(12, far), e.h.d.key);
         this.calling = { x: e.h.x, y: this.ground.floor(e.h.x, e.h.z) ?? -1, z: e.h.z, t: 0 };
         this.bubble.innerHTML = `<i></i><i></i><img src="assets/pics/t/${e.h.d.key}.webp" alt="">`;
         this.bubble.hidden = false;
@@ -250,7 +251,7 @@ export class SeekGame implements Game {
       }
       case 'found': {
         h.sfx.note(e.n * 2);
-        h.sfx.isle('giggle', e.h.d.size);
+        h.sfx.isle('giggle', e.h.d.size, e.h.d.key);
         h.native.haptic('win');
         f.confetti(e.h.x, (this.ground.floor(e.h.x, e.h.z) ?? -1) + 0.4, e.h.z, 46, 0, 0.75);
         f.say(t('seek.found', { n: e.n }), 900, 'small');

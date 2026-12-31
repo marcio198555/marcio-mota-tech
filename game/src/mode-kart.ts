@@ -2,6 +2,7 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
+import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { carShown } from './cars3d';
 import type { CarShown, Fleet } from './cars3d';
 import { loadCourse } from './course-data';
@@ -21,15 +22,18 @@ import type { Ghost } from './kart-ghost';
 import { CUPS, GARAGE, PRICES, cupOpen } from './kart-save';
 import type { CourseId, KartDriver as Driver, KartSave, KartTour as Tour } from './kart-save';
 import { CAR, KartShow, TOY } from './kart-show';
-import { KartSound } from './kart-sound';
+import { KartSound, roadKind } from './kart-sound';
 import { KartOnline } from './mode-kart-online';
+import { small } from './age';
 import { ONLINE } from './online';
+import { entered, left, roomy } from './kept';
 import { lite } from './lite';
 import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
 import type { Native } from './native';
 import { Orbit } from './orbit';
-import { GARAGE_LOOK, Showroom, stack, wallPaper } from './showroom';
+import { Ride, SWAY } from './kart-ride';
+import { GARAGE_LOOK, Showroom, TABLE_Y } from './showroom';
 import { sign } from './signs';
 import type { Store } from './store';
 import { fitWords } from './ui';
@@ -76,6 +80,9 @@ interface Plan {
   /** One of the four races of a cup. */
   cup?: string;
 }
+
+/** Every circuit has its own music. */
+const raceMusic = (course: string): string => 'race-' + course;
 
 export class KartMode {
   private page: HTMLElement | null = null;
@@ -134,13 +141,12 @@ export class KartMode {
   private map: { bg: HTMLCanvasElement; x: number; y: number; k: number; ctx: CanvasRenderingContext2D; size: number } | null = null;
   private skipAt = 0;
   private undo: (() => void)[] = [];
-  private freeTimer = 0;
 
   constructor(private readonly d: KartDeps) {
     this.sound = new KartSound(d.sfx);
     this.online = new KartOnline({
       d, sound: this.sound, rivals: RIVALS, ui: () => this.$('.kt-ui'), save: () => this.save, driver: () => this.driver,
-      enter: () => this.netPage(), garage: () => this.toGarage(), race: (course) => void this.begin({ course, trial: false }), settled: () => this.measure(),
+      enter: () => this.netPage(), garage: () => this.toGarage(), race: (course) => void this.begin({ course, trial: false }), settled: () => this.measure(), classes: (ui) => this.classes(ui, (s) => t('kart.class.' + s)),
     });
   }
 
@@ -187,13 +193,13 @@ export class KartMode {
 
   async open(): Promise<boolean> {
     this.shut();
-    window.clearTimeout(this.freeTimer);
+    entered('kart');
     const turn = ++this.turn;
     this.d.rest(true);
     trail('kart');
     const page = document.createElement('div');
     page.className = 'kt-page';
-    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil on"><i></i></div>';
+    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil door on"><i></i></div>';
     this.d.host.append(page);
     this.page = page;
     const stage = toyStage();
@@ -205,10 +211,11 @@ export class KartMode {
       this.show = show;
       if (!this.room || this.room.freed) {
         this.room = new Showroom(stage.gl);
-        await document.fonts?.load('900 100px Nunito').catch(() => undefined);
       }
       const room = this.room;
-      if (!room.ready) room.build(wallPaper('Nunito, sans-serif'));
+      await room.load();
+      if (turn !== this.turn || !this.page) return false;
+      if (!room.ready) room.build();
       this.at = Math.max(0, GARAGE.indexOf(this.save.car));
       this.tour = this.save.tour; // a cup may wait for its next race
       const ok = await Promise.all([room.fleet.load(GARAGE[this.at]), room.fleet.load('kart'), room.fleet.load('formula')]);
@@ -220,6 +227,7 @@ export class KartMode {
       if (!ok[0] || !room.ready) return this.fail();
       show.camera = () => this.shoot();
       show.onFrame = (dt) => this.frame(dt);
+      show.restful = () => this.view !== 'race' && this.view !== 'end' && this.view !== 'load';
       show.onBack = () => this.renew();
       show.onSlow = () => {
         // fewer flowers first, then fewer pixels
@@ -251,7 +259,7 @@ export class KartMode {
   private renew(): void {
     const { room } = this;
     if (!room) return;
-    room.build(wallPaper('Nunito, sans-serif'));
+    if (this.view !== 'load' && this.view !== 'race' && this.view !== 'end') room.build();
     void Promise.all(GARAGE.map((k) => (k === GARAGE[this.at] || this.race?.karts.some((q) => q.car === k) ? room.fleet.load(k) : null)));
     if (this.land && !this.land.freed) {
       this.land.build();
@@ -270,7 +278,7 @@ export class KartMode {
     this.online.leave();
     this.turn++;
     this.leaving = false;
-    this.sound.stop();
+    this.sound.leave();
     for (const f of this.undo) f();
     this.undo = [];
     this.cast?.free();
@@ -292,16 +300,13 @@ export class KartMode {
     this.view = 'garage';
     this.paused = false;
     // the memory of the circuit goes a little later: who comes right back finds it there
-    window.clearTimeout(this.freeTimer);
-    this.freeTimer = window.setTimeout(() => {
+    if (this.land || this.room) left('kart', () => {
       if (this.page) return;
-      this.land?.free();
-      this.land = null;
-      this.landId = '';
+      this.dropLand();
       this.room?.fleet.free();
       this.room?.free();
       this.room = null;
-    }, 20000);
+    });
   }
 
   /** The back button of the phone. */
@@ -332,8 +337,24 @@ export class KartMode {
     return (this.page?.querySelector(q) as HTMLElement | null) ?? null;
   }
 
+  /** The circuit leaves the graphics chip. */
+  private dropLand(): void {
+    this.land?.free();
+    this.land = null;
+    this.landId = '';
+  }
+
   private veil(on: boolean): void {
-    this.$('.kt-veil')?.classList.toggle('on', on);
+    const v = this.$('.kt-veil');
+    if (!v) return;
+    if (on && v.classList.contains('door')) {
+      // the door hangs above, out of sight; from now on there is a curtain
+      v.style.transition = 'none';
+      v.classList.remove('door');
+      void v.offsetWidth;
+      v.style.transition = '';
+    }
+    v.classList.toggle('on', on);
   }
 
   // ---- the garage -----------------------------------------------------------------------------------------------------------
@@ -343,17 +364,21 @@ export class KartMode {
     if (!show || !room || !this.page) return;
     this.view = 'garage';
     this.page.dataset.view = 'garage';
+    if (!room.ready) room.build(); // (it made room for the race)
+    if (roomy() < 2) this.dropLand();
     show.stage.land3 = room;
     show.stage.setLook(GARAGE_LOOK);
     show.stage.alpha = 1;
+    show.play();
     this.cam.focal = 1.25;
     this.cam.set({ x: 0, y: -0.5, z: 0, yaw: -36 * RAD, pitch: 13 * RAD, far: 6.6 });
-    if (first) this.cam.set({ yaw: -120 * RAD, far: 9 });
+    if (first) this.cam.set({ yaw: -68 * RAD, far: 5.6 });
     this.cam.rate = 2.2;
     this.spin = 0;
     this.swing = 0;
     this.sitDown();
     this.paint();
+    this.sound.ready();
     this.d.sfx.music.solo('race-garage', 0.62);
     window.requestAnimationFrame(() => this.veil(false));
   }
@@ -364,9 +389,9 @@ export class KartMode {
     if (!show || !room) return;
     const key = GARAGE[this.at];
     const old = this.car;
-    this.car = carShown(key, CAR, { y: -0.94, level: 0, steer: 0.3, yaw: old?.yaw ?? 0 });
-    room.cars = [this.car, ...stack('w_slick', -4.4, -5.6, 0.62, 4), ...stack('w_kart', -5.7, -4.2, 0.55, 3), ...stack('w_slick', 5.0, -5.2, 0.62, 3)];
-    void Promise.all([room.fleet.load(key), room.fleet.load('w_slick'), room.fleet.load('w_kart')]);
+    this.car = carShown(key, CAR, { y: TABLE_Y, level: lite() ? 1 : 0, steer: 0.3, yaw: old?.yaw ?? 0, load: new Float32Array(4).fill(0.035), ...crew(this.driver) });
+    room.cars = [this.car];
+    void room.fleet.load(key);
     for (const n of [1, -1]) void room.fleet.load(GARAGE[(this.at + n + GARAGE.length) % GARAGE.length]);
     const who = this.driver;
     if (this.toyAsked === who) return;
@@ -375,8 +400,9 @@ export class KartMode {
     void fetchToyData(who).then((data) => {
       if (!data || turn !== this.turn || this.toyAsked !== who || (this.view !== 'garage' && this.view !== 'net') || !this.show) return;
       this.standUp();
+      measure(data);
       const toy = this.show.add(data, { scale: TOY, bare: true });
-      toy.life.drive = { steer: 0.3, push: 0 };
+      toy.life.drive = { steer: 0.3, push: 0, hands: [0, 0, 0, 0, 0, 0], rest: !handy(who) };
       toy.life.laugh();
       this.toy = toy;
       this.toyAsked = who;
@@ -426,13 +452,15 @@ export class KartMode {
 <div class="kt-class">${chooserHtml(toStep(S.speed, 0))}</div>
 ${
   mine
-    ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button>${ONLINE ? `<button type="button" class="kt-second kn-open" data-net="open" aria-label="${esc(t('kn.online'))}">${ICON.share}<span>${esc(t('kn.online'))}</span></button>` : ''}</div>`
+    ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button>${ONLINE && !small(this.d.store.data) ? `<button type="button" class="kt-second kn-open" data-net="open" aria-label="${esc(t('kn.online'))}">${ICON.share}<span>${esc(t('kn.online'))}</span></button>` : ''}</div>`
     : `<div class="kt-go"><button type="button" class="cta${S.coins >= price ? '' : ' off'}" data-do="buy"><img src="assets/pics/k/coin.webp" alt=""><b>${esc(S.coins >= price ? t('kart.open', { n: price }) : t('kart.need', { n: price - S.coins }))}</b></button></div>`
 }
 </section>`;
     this.classes(ui);
-    fitWords(ui, '.kt-stats span, .kt-name > b, .kt-second span');
-    this.page?.style.setProperty('--dock', `${(ui.querySelector('.kt-dock') as HTMLElement | null)?.offsetHeight ?? 0}px`);
+    fitWords(ui, '.kt-stats span, .kt-name > b, .kt-second span, .kt-go .cta b');
+    const dock = ui.querySelector('.kt-dock') as HTMLElement | null;
+    this.page?.style.setProperty('--dock', `${dock?.offsetHeight ?? 0}px`);
+    this.side = clamp(((dock?.offsetWidth ?? 0) * this.grow()) / Math.max(1, this.page?.clientWidth ?? 1), 0.3, 0.6);
     const on = ui.querySelector('.kt-toys .on') as HTMLElement | null;
     const row = ui.querySelector('.kt-toys') as HTMLElement | null;
     if (on && row) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
@@ -473,6 +501,7 @@ ${
     this.d.native.haptic('win');
     this.spin += 14;
     this.toy?.life.laugh();
+    this.ride?.blip();
     this.show?.confetti(['#FF6B8B', '#FFD166', '#58C4FF', '#5FE3A1', '#B79CFF'], 0, 0.4, 90, 1);
     this.d.toast(t('kart.opened'), 1800);
     this.paint();
@@ -646,8 +675,16 @@ ${
     el.classList.toggle('on', !!s);
     if (!s) return;
     const r = (this.page as HTMLElement).getBoundingClientRect();
-    el.style.transform = `translate(${(s.x0 - r.left).toFixed(0)}px, ${(s.y - r.top).toFixed(0)}px)`;
-    (el.firstElementChild as HTMLElement).style.transform = `translateX(${(s.x - s.x0).toFixed(0)}px)`;
+    const k = this.grown;
+    el.style.transform = `translate(${((s.x0 - r.left) / k).toFixed(0)}px, ${((s.y - r.top) / k).toFixed(0)}px)`;
+    (el.firstElementChild as HTMLElement).style.transform = `translateX(${((s.x - s.x0) / k).toFixed(0)}px)`;
+  }
+
+  /** On a large screen all signs of the races are larger, by one factor (css/zz9.css, --kt-k): what is counted in pixels has to know it. */
+  private grown = 1;
+  private grow(): number {
+    const ui = this.$('.kt-ui');
+    return (this.grown = (ui && parseFloat(getComputedStyle(ui).getPropertyValue('--kt-k'))) || 1);
   }
 
   // ---- a race begins --------------------------------------------------------------------------------------------------------
@@ -666,12 +703,15 @@ ${
     if (turn !== this.turn || !this.page) return;
     page.dataset.view = 'load';
     this.loading(plan.course);
-    this.d.sfx.music.ready('race-' + plan.course);
+      this.sound.ride(this.save.car, plan.course);
+      this.d.sfx.music.ready(raceMusic(plan.course));
     this.veil(false);
     try {
       this.standUp();
       this.cast?.free();
       this.cast = null;
+      show.stop(); // (the picture of the circuit covers everything: the phone only loads)
+      room.rest();
       const { gl } = show.stage;
       if (!this.land || this.land.freed || this.land.gl !== gl || this.landId !== plan.course) {
         this.land?.free();
@@ -911,6 +951,7 @@ ${
     const { cast, race, page, show, land } = this;
     if (!cast || !race || !page || !show || !land) return;
     this.view = 'race';
+    show.play();
     page.dataset.view = 'race';
     this.left = calm() ? 4.3 : 10.2; // seconds until « Go! »: the flight, the look round the kart, three lamps
     if (this.online.racing) this.left = Math.max(0.01, -this.online.time()); // the same clock for everybody
@@ -928,6 +969,7 @@ ${
     cast.look(calm() ? 'grid' : 'fly');
     this.hud();
     this.d.sfx.music.tempo(1);
+    this.sound.ride(cast.me.kart.car, this.plan.course);
     this.d.sfx.music.solo(this.song, 0.5, 1.4, true); // softly over the circuit; at « Go! » from its first bar
     this.say(`${t('kart.course.' + this.plan.course)} · ${stepName(toStep(race.o.speed, 0))}`, 2600, 'title');
     window.requestAnimationFrame(() => this.veil(false));
@@ -963,7 +1005,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { land } = this;
     if (!c || !land) return;
     const { road } = land;
-    const css = c.clientWidth || 104;
+    const css = (c.clientWidth || 104) * this.grow();
     const size = Math.round(css * Math.min(2, window.devicePixelRatio || 1));
     c.width = c.height = size;
     let [x0, z0, x1, z1] = [1e9, 1e9, -1e9, -1e9];
@@ -1092,17 +1134,21 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     }
     // the car stands over the dock
     const tall = this.cam.h > this.cam.w;
-    stage.shift = tall ? [0, 0.30] : [-0.46, -0.03];
+    stage.shift = tall ? [0, 0.30] : [-this.side, -0.03];
     const { toy, car, room } = this;
     if (toy && car && room) {
-      const seat = room.fleet.models.get(car.key)?.seat ?? [0.25, 0];
-      const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
-      toy.x = s * seat[1] * CAR;
-      toy.z = c * seat[1] * CAR;
-      toy.y = -0.94 + seat[0] * CAR;
+      const m = room.fleet.models.get(car.key);
+      const seat = m ? seatOf(toy.key, m) : [0.25, 0];
+      const [s, c, sr, cr, sn, cn] = [Math.sin(car.yaw), Math.cos(car.yaw), Math.sin(car.roll), Math.cos(car.roll), Math.sin(car.nod), Math.cos(car.nod)];
+      const [px, pz] = [-sr * seat[0], cr * sn * seat[0] + cn * seat[1]];
+      toy.x = (c * px + s * pz) * CAR;
+      toy.z = (c * pz - s * px) * CAR;
+      toy.y = car.y + (cr * cn * seat[0] - sn * seat[1]) * CAR;
       toy.pose.yaw += car.yaw - (TURNED[toy.key] ?? 0) * RAD;
     }
-    return this.cam.camera();
+    const cam = this.cam.camera();
+    if (room) [room.camera, room.shift] = [cam, stage.shift];
+    return cam;
   }
 
   private frame(dt: number): void {
@@ -1110,12 +1156,15 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (!show) return;
     const stage = show.stage;
     stage.filmed = filmLevel() > 0;
+    show.quiet = view === 'load' || view === 'net';
     if (view === 'garage' || view === 'net' || view === 'load' || view === 'pick') {
       this.cam.w = show.width;
       this.cam.h = show.height;
       const { room, car } = this;
       if (!room || !car) return;
       room.tall = stage.canvas.height;
+      room.rich = lite() ? 0 : filmLevel();
+      room.fleet.fine = filmLevel() > 0;
       this.spin *= Math.exp(-dt * 2.6);
       car.yaw += (this.spin + (this.grab ? 0 : calm() ? 0 : 0.22)) * dt + this.swing;
       this.swing = 0;
@@ -1124,6 +1173,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       const tall = this.cam.h > this.cam.w;
       Object.assign(g, tall ? { yaw: -34 * RAD, pitch: 13 * RAD, y: -0.48, far: Math.max(4.6, this.cam.fit(1.02, 0.8)) } : { yaw: 36 * RAD, pitch: 17 * RAD, y: -0.36, far: 3.75 });
       this.cam.step(dt);
+      this.rest(dt, room, car);
       if (stage.filmed) {
         Object.assign(stage.glass().focus, { at: this.cam.far, zone: 1.8, blur: 0.9, wide: 9, glow: [0.34, 0.6] });
         stage.glass().rush = [0, 0.5, 0.5];
@@ -1138,6 +1188,26 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       Object.assign(stage.glass().focus, near ? { at: 3.4, zone: 2.6, blur: 0.8, wide: 8, glow: [0.34, 0.6] } : { at: 6, zone: 80, blur: 0.5, wide: 4, glow: [0.34, 0.6] });
       stage.glass().rush = [cast.rush, 0.5, 0.52];
     }
+  }
+
+  private ride: Ride | null = null;
+  private onSprings: CarShown | null = null;
+
+  /** The car on the table stands on its springs: it comes down on them when it is new, its engine shakes it a little, it leans while the table turns fast. */
+  private rest(dt: number, room: Showroom, car: CarShown): void {
+    const m = room.fleet.models.get(car.key);
+    if (!m) return;
+    if (this.onSprings !== car || !this.ride) {
+      this.onSprings = car;
+      this.ride = new Ride();
+      if (!calm()) this.ride.kick(-1.15, 0.12, 0.35);
+    }
+    const { ride } = this;
+    ride.step(dt, CAR, { wheels: m.wheels, ground: () => 0, air: false, right: clamp(this.spin * 1.5, -8, 8), ahead: 0, idle: 0.4, time: this.show?.clock ?? 0, much: calm() ? 0.2 : 1, steer: car.steer, sway: SWAY[car.key] });
+    [car.y, car.roll, car.nod, car.helm, car.drop, car.load] = [TABLE_Y + ride.shown[0], ride.shown[1], ride.shown[2], clamp(ride.helm, -0.8, 0.8), ride.drop, ride.load];
+    car.reach = fit(this.driver, m);
+    const hands = this.toy?.life.drive?.hands;
+    if (hands) grips(this.driver, m, car, hands);
   }
 
   /** The race goes on by `dt` seconds. */
@@ -1186,7 +1256,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
         cast.look('race');
         this.$('.kt-hud')?.classList.remove('off');
       }
-      for (let n = 0; race.t + STEP <= now && n < 10; n++) {
+      for (let n = 0; race.t + STEP <= now && n < 90; n++) {
         cast.before();
         net.before();
         race.step(input);
@@ -1376,13 +1446,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const top = SPEEDS[race.o.speed] * 1.05;
     let near = 0;
     let side = 0;
+    let who = '';
     for (const o of race.karts) {
       if (o === me) continue;
       const d = Math.hypot(race.road.gap(me.s, o.s), o.u - me.u);
       const n = clamp(1 - d / 7, 0, 1);
-      if (n > near) [near, side] = [n, clamp((o.u - me.u) / 2, -1, 1)];
+      if (n > near) [near, side, who] = [n, clamp((o.u - me.u) / 2, -1, 1), o.car];
     }
-    this.sound.drive({ v: me.v / top, slide: me.slide && !me.air ? 0.55 + 0.45 * Math.abs(me.steer) : me.spin > 0 ? 0.8 : 0, push: me.push > 0 || me.ride > 0, air: me.air, ready: race.t < 0 ? (this.holds.size || keysDown(this.keys) ? 0.9 : 0.10) : 0, near: race.t > 0 ? near : 0.3, side, rough: me.rough });
+    this.sound.drive({ v: me.v / top, slide: me.slide && !me.air ? 0.55 + 0.45 * Math.abs(me.steer) : me.spin > 0 ? 0.8 : 0, push: me.push > 0 || me.ride > 0, air: me.air, ready: race.t < 0 ? (this.holds.size || keysDown(this.keys) ? 0.9 : 0.10) : 0, near: race.t > 0 ? near : 0.3, side, rough: me.rough, who, kind: roadKind(race.road, me.s) });
     this.sound.crowd(cast.stands * (race.t < 0 ? 0.8 : 1), -0.4);
     // hints for the first races
     if (this.hint) {
@@ -1403,7 +1474,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   private ended = false;
 
   private get song(): string {
-    return 'race-' + this.plan.course;
+    return raceMusic(this.plan.course);
   }
 
   // ---- what happens ---------------------------------------------------------------------------------------------------------
@@ -1415,14 +1486,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const me = cast.me.kart.i;
     if (e.k === 'count') {
       this.say(String(e.n), 820, 'count n' + e.n);
-      sfx.count(false);
+      sound.light(false);
       if (e.n === 3) sfx.music.solo(this.song, 0.16, 0.8);
       native.haptic('tap');
       return;
     }
     if (e.k === 'go') {
       this.say(t('kart.start'), 900, 'go');
-      sfx.count(true);
+      sound.light(true);
       sfx.music.solo(this.song, 0.88, 0.06, true);
       native.haptic('bump');
       if (this.hint === 'start') this.dropHint();
@@ -1433,7 +1504,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const near = !own && cast.bodies[e.i].far < 13;
     if (e.k === 'hit') {
       if (own) {
-        if (e.how === 'paint') sfx.splat();
+        if (e.how === 'paint') sound.splat();
         else sound.hit(e.how === 'honey');
         native.haptic('bump');
       } else if (e.by === me) {
@@ -1480,7 +1551,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     else if (e.k === 'saved') sound.burst();
     else if (e.k === 'use') {
       if (e.item === 'arrow' || e.item === 'arrow3') sound.fire();
-      else if (e.item === 'honey') sfx.splat();
+      else if (e.item === 'honey') sound.splat();
       else if (e.item === 'boomer') sound.boomer();
       else if (e.item === 'paint') sound.lob();
       else if (e.item === 'whirl') sound.whirl();
@@ -1491,9 +1562,9 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       else if (e.item === 'gold') sound.golden();
     } else if (e.k === 'lap') {
       const last = e.n === race.o.laps;
-      sfx.count(true);
+      sound.lap(last);
       this.say(last ? t('kart.last') : t('kart.lap', { n: e.n }), last ? 1600 : 1100, last ? 'last' : 'small');
-      if (last) sfx.music.tempo(1.1);
+      if (last) window.setTimeout(() => this.race === race && this.view === 'race' && sfx.music.tempo(1.1), 1550); // after the roll of the drum
     } else if (e.k === 'done') this.finish(e.place);
   }
 
@@ -1503,6 +1574,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { sfx, native } = this.d;
     sfx.music.stop(0.4);
     sfx.music.once(place <= 3 || this.plan.trial ? 'race-win' : 'race-lose', 0.95);
+    if (place <= 3) this.sound.cheer();
     const turn = this.turn;
     window.setTimeout(() => turn === this.turn && this.view === 'end' && !this.ended && sfx.music.solo('race-garage', 0.5, 2), 3300);
     this.ended = false;
@@ -1602,11 +1674,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (!r || !page) return;
     // everything on one page, also on a low one: closer together, and closer again
     r.classList.remove('tight', 'tighter');
-    for (const c of ['tight', 'tighter']) if (r.scrollHeight > Math.min(r.clientHeight, page.clientHeight - 16) + 1) r.classList.add(c);
-    this.sheet = clamp((r.offsetHeight + 22) / Math.max(1, page.clientHeight), 0.1, 0.8);
+    const high = page.clientHeight / this.grow();
+    for (const c of ['tight', 'tighter']) if (r.scrollHeight > Math.min(r.clientHeight, high - 16) + 1) r.classList.add(c);
+    this.sheet = clamp((r.offsetHeight + 22) / Math.max(1, high), 0.1, 0.8);
   }
 
   private sheet = 0.6;
+  /** Lying: the part of the screen the card of the garage takes. */
+  private side = 0.46;
 
   // ---- pause, back ------------------------------------------------------------------------------------------------------------
 

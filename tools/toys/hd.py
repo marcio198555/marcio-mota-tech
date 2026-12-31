@@ -91,7 +91,7 @@ def eyeball(R, cx, cy, rx, ry, bulge, out=1.12, rings=6, around=32):
     P = np.array([(0, 0)] + [(np.cos(a) * r, np.sin(a) * r) for r in out * np.arange(1, rings + 1) / rings for a in 2 * np.pi * np.arange(around) / around]); x, y = cx + P[:, 0] * rx, cy + P[:, 1] * ry; o = np.stack([x, y, np.full(len(P), 3.)], 1); z = 3 - R.hit(o, np.tile([0, 0, -1.], (len(P), 1)), 9.)['tfar']
     M = np.stack([np.ones(len(P)), P[:, 0], P[:, 1], P[:, 0] ** 2, P[:, 1] ** 2], 1); w = np.ones(len(P))
     for _ in range(6): c = np.linalg.lstsq(M * w[:, None], z * w, rcond=None)[0]; w = 1 / (1 + (np.abs(z - M @ c) / .008) ** 2)
-    r2 = (P ** 2).sum(1) / out ** 2; flat = M @ c; z = np.maximum(flat, z - .01) + .004 + bulge * min(rx, ry) * (1 - r2)
+    r2 = (P ** 2).sum(1) / out ** 2; flat = M @ c; z = np.maximum(flat, z - .002) + .004 + bulge * min(rx, ry) * (1 - r2)
     t = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)]
     for g in range(rings - 1): a, b = 1 + g * around, 1 + (g + 1) * around; t += [q for i in range(around) for q in ((a + i, b + i, b + (i + 1) % around), (a + i, b + (i + 1) % around, a + (i + 1) % around))]
     return f4(np.stack([x, y, z], 1)), np.array(t, 'i4'), f4(1 - np.sqrt(r2)), f4(P)
@@ -108,6 +108,11 @@ def make(key, D):
     im, on, PP, NN = picture(v, n, t, uv, (pos, nrm, col, rough, metal, T), size); film = K.get('in', '/home/claude/art3d/in') + f'/{key}.png'; mid_ = float(D.get('mirror', D['mid'][0]) - mv[0])
     if os.path.exists(film) and '--plain' not in sys.argv: import detail; im = detail.film(Rays(v, t), (pos, col, T), np.array(Image.open(film).convert('RGB')), im, on, PP, NN, mid_, float(K.get('flat', D.get('flat', .25))), [(*at(q[:2]), max(q[2:4]) * 1.5) for q in D.get('eyes', [])] + ([(*at(D['mouth'][:2]), .16)] if 'mouth' in D else []), show=K.get('show'), lips=(*at(D['mouth'][:2]), *D['mouth'][2:]) if 'mouth' in D else None)
     im = spread(im, on); print(f'  picture {size}, {on.mean() * 100:.0f} % used, {len(v)} points, {time.time() - t0:.0f} s', flush=True)
+    bk = None
+    if 'beak' in D: # a bird: its closed beak is cut open along its line (beak.py)
+        import beak; bx, by = at(D['beak'][:2]); hw_ = D['beak'][2]; Rb = Rays(v, t); g_ = np.array([(a, b) for a in np.linspace(-.35, .35, 9) for b in np.linspace(-.3, .3, 7)]) * hw_; o_ = np.stack([bx + g_[:, 0], by + g_[:, 1], np.full(len(g_), 3.)], 1); r_ = Rb.hit(o_, np.tile([0, 0, -1.], (len(o_), 1)), 9.); tip = float((3 - r_['tfar'][r_['primID'] >= 0]).max())
+        look = lambda k_: im[np.clip(uv[k_][..., 1] * size, 0, size - 1).astype(int), np.clip(uv[k_][..., 0] * size, 0, size - 1).astype(int), :3]; hue = lambda c_: c_ / np.maximum(c_.sum(-1, keepdims=True), 1e-4); mine = np.linalg.norm(hue(look(np.arange(len(v)))) - np.median(hue(look(t[r_['primID'][r_['primID'] >= 0]][:, 0])), 0), axis=1) < D.get('beakhue', .13)
+        v, n, uv, t, _, *bk = beak.cut(v, n, uv, t, tip, (bx, by, *D['beak'][2:]), mine.astype('f4')); print(f'  beak: tip {tip:.3f}, {int((bk[0] > .5).sum())} points go down with it')
     if 'face' in K: e_ = D.get('eyes', [(D['mid'][0], .3, .1, .1)]); cx_, cy_ = np.mean([q[0] for q in e_]), np.mean([q[1] for q in e_]); ruler(Rays(v, t), uv, t, im, mv, (cx_ - .48, cy_ - .55, cx_ + .48, cy_ + .33), K['face'])
     # bones: name -> where; every point hangs on two at most
     bones, up, piv = ['body'], [-1], [(0, -1, 0)]; W = {}
@@ -143,6 +148,10 @@ def make(key, D):
         for y0, y1, x0, x1, z0, z1 in F.get('bald', []):
             p = v + mv; k = (p[:, 1] > y0) & (p[:, 1] < y1) & (p[:, 0] > x0) & (p[:, 0] < x1) & (p[:, 2] > z0) & (p[:, 2] < z1); hair[k] = 0
         for a, b, r, s in F.get('short', []): hair = hair * step(r, r + s, along(v, at(a), at(b))[0])
+        if F.get('auto'): # short round the eyes and the mouth, wherever they sit
+            for q in [(q, max(q[2:4])) for q in D.get('eyes', [])] + ([(D['mouth'], D['mouth'][2])] if 'mouth' in D else []) + ([(D['beak'], D['beak'][2] * 1.2)] if 'beak' in D else []): hair = hair * step(q[1] * .95, q[1] * 1.7, np.linalg.norm(v[:, :2] - np.array(at(q[0][:2]), 'f4'), axis=1) + 9. * (v[:, 2] < 0))
+        if 'mouth' in D: # no hair over the line of the lips, or its edge looks like a saw
+            mx, my = at(D['mouth'][:2]); mw, drop = D['mouth'][2:4]; hair = hair * step(1., 1.6, np.hypot((v[:, 0] - mx) / (1.15 * mw), (v[:, 1] - my) / max(.55 * drop, .045)) + 9. * (v[:, 2] < 0))
     R0 = Rays(v, t); lumps = [dict(v=v, n=n, t=t, b1=b1, b2=b2, w=w2, mat=SKIN, row=0, dist=np.zeros((len(v), 4), 'f4'), uv=uv, hair=hair)]; rows = [['#FFFFFF']]
     # lids over the painted eyes, and a mouth that opens over the painted one
     pick = lambda x, y, r=.03: (lambda q: '#%02X%02X%02X' % tuple(int(round(255 * z)) for z in srgb(np.median(col[T.query(q, k=400)[1]], 0))))(np.array([x, y, 3 - R0.hit([[x, y, 3.]], [[0, 0, -1.]], 9.)['tfar'][0]]))
@@ -152,8 +161,8 @@ def make(key, D):
         return (u0[:, :1] + (u0[:, 1:2] - u0[:, :1]) / .03 * dx * k + (u0[:, 2:3] - u0[:, :1]) / .03 * dy * k).T
     # eyes of their own: a shield like a watch glass over the painted one; iris, lids and lashes are drawn by the game (toy-skin.ts), sharp from any distance
     for name, q in zip(('eyeL', 'eyeR'), D.get('eyes', [])):
-        cx, cy = at(q[:2]); rx, ry = q[2:4]; pv, pt, edge, pp = eyeball(R0, cx, cy, rx, ry, D.get('bulge', .2)); i = bone(name, top, (cx, cy, float(pv[:, 2].mean()))); m = len(pv); dist = np.full((m, 4), -.1, 'f4'); dist[:, 1] = np.clip((rx / ry - 1) * .1, -.1, .1); dist[:, 2] = .05 if q[0] > D['mid'][0] else -.05
-        rows.append([D.get('iris', '#7A3E1C'), [D.get('lid') or pick(cx, cy + ry * 1.75), .01], [D.get('lash', '#1E100B'), .01], [D.get('white', '#F4EFEA'), .01]])
+        cx, cy = at(q[:2]); rx, ry = q[2:4]; pv, pt, edge, pp = eyeball(R0, cx, cy, rx, ry, D.get('bulge', .2)); i = bone(name, top, (cx, cy, float(pv[:, 2].mean()))); m = len(pv); dist = np.full((m, 4), -.1, 'f4'); dist[:, 1] = np.clip((rx / ry - 1) * .1, -.1, .1); dist[:, 2] = (.09 if D.get('screen') else .05) * (1 if q[0] > D['mid'][0] else -1)
+        rows.append([D.get('iris', '#7A3E1C'), [(q[4] if len(q) > 4 else D.get('lid')) or pick(cx, cy + ry * 1.75), .01], [D.get('lash', '#1E100B'), .01], [D.get('white', '#F4EFEA'), .01]])
         n0 = vertex_normals(pv, pt); X_ = unit(np.cross([0, 1, 0], n0)); n0 = unit(n0 + X_ * pp[:, :1] * .85 + np.cross(n0, X_) * pp[:, 1:] * .85) # round like a ball, however flat it lies
         lumps.append(dict(v=pv, n=n0, t=pt, b1=np.full(m, i), b2=np.full(m, i), w=np.zeros(m), mat=EYE, row=len(rows) - 1, dist=dist, uv=(pp + 1.3) / 2.6, hair=np.zeros(m)))
     lips = None
@@ -165,12 +174,16 @@ def make(key, D):
         lumps.append(dict(v=pv, n=pn, t=pt, b1=np.full(m, i), b2=np.full(m, i), w=np.zeros(m), mat=LIPS, row=len(rows) - 1, dist=np.full((m, 4), -.1, 'f4'), uv=np.stack([(u + 1) / 2, (q_ + 1) / 3], 1), hair=np.zeros(m))); lips = [cx, cy, mw, drop, dip, rise, lift, D.get('thick', .0075), *c_, turn_, float(D.get('teeth', 0)), reach]
         # the chin goes down with it
         u = np.clip((v[:, 0] - cx) / mw, -1, 1); below = cy + line_(u) - v[:, 1]; k_ = np.abs(v[:, 0] - cx) / mw; lens = np.maximum(1 - np.minimum(k_, 1) ** 2.3, 0) ** .6; w = step(-.003, .012, below) * (lens + (1 - step(.8, 1.9, k_) - lens) * step(.0, .09, below)) * (1 - step(drop * 1.05, drop * 2.1, below)) * step(c_[0] - .3, c_[0] - .1, v[:, 2]) * (step(.9, 1, head) if head is not None else 1); j = bone('jaw', top, (cx, cy + .02, c_[0] - reach)); hang(j, w); lumps[0].update(b1=b1, b2=b2, w=w2)
+    if bk:
+        jw, joint, inside = bk; i = bone('jaw', top, joint); hang(i, jw * (step(.9, 1, head) if head is not None else 1)); lumps[0].update(b1=b1, b2=b2, w=w2); rows.append([D.get('gape', '#A23A40')]); rows.append([D.get('tongue', '#F0858F')]); o_ = bones.index(top)
+        for pv, pn, pt, low_, c_ in inside: m = len(pv); lumps.append(dict(v=pv, n=pn, t=pt, b1=np.full(m, i if low_ else o_), b2=np.full(m, i if low_ else o_), w=np.zeros(m), mat=0, row=len(rows) - 2 + c_, dist=np.full((m, 4), -.1, 'f4'), uv=np.zeros((m, 2)), hair=np.zeros(m), front=(joint[0], joint[1], joint[2] + D['beak'][3] + .06)))
     J = lambda k: np.concatenate([f4(l[k]) if l[k].dtype.kind == 'f' else l[k] for l in lumps]); base = np.cumsum([0] + [len(l['v']) for l in lumps]); nv = f4(J('v')); nn = f4(J('n')); tt = np.concatenate([l['t'] + b for l, b in zip(lumps, base)]).astype('i4'); mt = np.concatenate([np.full(len(l['v']), l['mat']) for l in lumps]); row = np.concatenate([np.full(len(l['v']), l['row']) for l in lumps]); b1, b2, w, dist, uvs, hair = J('b1').astype('i4'), J('b2').astype('i4'), J('w'), J('dist'), J('uv'), J('hair')
     # light, traced through the skin
     h, wd = im.shape[:2]; tc = uv[t].mean(1) * size; tcol = im[np.clip(tc[:, 1], 0, size - 1).astype(int), np.clip(tc[:, 0], 0, size - 1).astype(int), :3]; g = np.linspace(-E.GS, E.GS, E.GN); X, Y = np.meshgrid(g, g); fv = f4(np.stack([X.ravel(), np.full(X.size, -1.0), Y.ravel()], 1)); fn = f4(np.tile([[0, 1, 0]], (len(fv), 1))); vol = np.empty((E.YAWS, E.GN, E.GN, 4), 'f4')
     ft, fc, _ = room(R0, fv, fn, 48 if FAST else 128, -9, tcol); vol[..., 3] = (ft[:, 0] / .282095).reshape(E.GN, E.GN); glow = fc.sum(0) / max(np.maximum(1 - ft[:, 0] / .282095, 0).sum(), 1e-6)
     for i in range(3): vol[..., i] = turns(R0, fv, fn, i, E.YAWS, 3 if FAST else 4).T.reshape(E.YAWS, E.GN, E.GN)
-    floor = f4(.35 + .65 * (vol[0, ..., 3] * .5 + vol[..., :3].mean((0, 3)) * .5)); TT, C, H = room(R0, nv, nn, 48 if FAST else 160, -1, tcol, floor, hits=True); V = {i: turns(R0, nv, nn, i, E.TURNS, 3 if FAST else 4) for i in (0, 2)}; Hb = bounce(nv, nn, t, TT, C, V, H); print(f'  light {time.time() - t0:.0f} s', flush=True)
+    floor = f4(.35 + .65 * (vol[0, ..., 3] * .5 + vol[..., :3].mean((0, 3)) * .5)); nq = np.concatenate([np.tile(f4(l['front']), (len(l['v']), 1)) if 'front' in l else l['v'] for l in lumps]) # (the inside of a beak is lit as if it were open)
+    TT, C, H = room(R0, nq, nn, 48 if FAST else 160, -1, tcol, floor, hits=True); V = {i: turns(R0, nq, nn, i, E.TURNS, 3 if FAST else 4) for i in (0, 2)}; Hb = bounce(nq, nn, t, TT, C, V, H); print(f'  light {time.time() - t0:.0f} s', flush=True)
     back = R0.hit(nv - nn * .006, -nn, .3); thin = np.where(back['primID'] >= 0, back['tfar'], .3); thin = np.clip(np.round((1 - thin / .3) * 7), 0, 7).astype('i4')
     p8, pl = E.pack8, E.planes; lo, hi = nv.min(0), nv.max(0); sz = float((hi - lo).max()); band = [float(np.abs(TT[:, a:b]).max()) for a, b in ((0, 1), (1, 4), (4, 9))]; hb = [max(float(np.abs(Hb[:, 0]).max()), 1e-6), max(float(np.abs(Hb[:, 1:5]).max()), 1e-6), max(float(Hb[:, 5].max()), 1e-6)]; long = float(max(hair.max(), 1e-6))
     body = [E.codes(tt), pl(np.round((nv - lo) / sz * 16383).astype('i4'), 16), pl(np.round(E.octa(nn) * 2047).astype('i4') + 2048, 16), pl(p8(127.5 + np.clip(dist, -E.REACH, E.REACH) / E.REACH * 127.5)), pl(p8(np.sqrt(np.clip(C, 0, 1)) * 255)), pl(np.stack([b1 + 32 * mt, row + 32 * thin], 1)),
@@ -178,7 +191,7 @@ def make(key, D):
         pl(np.round(np.clip(uvs, 0, 1) * 65535).astype('i4'), 16), pl(np.stack([b2, np.round(w * 255).astype('i4'), np.round(hair / long * 255).astype('i4')], 1))]
     data = gzip.compress(b''.join(body), 9, mtime=0); open(f'{OUT}/{key}.bin', 'wb').write(data); r = lambda a, k=4: [round(float(x), k) for x in a]
     c = np.clip(srgb(im[..., :3]), 0, 1); Image.fromarray((c * 255 + .5).astype('u1')).save(f'{OUT}/{key}.webp', quality=int(K.get('q', 86)), method=6); m = Image.fromarray((np.clip(np.stack([im[..., 3], im[..., 4], 0 * im[..., 3]], 2), 0, 1) * 255 + .5).astype('u1')).resize((size // 4, size // 4), Image.BOX); m.save(f'{OUT}/{key}-m.webp', quality=80, method=6)
-    info = dict(v=len(nv), t=len(tt), lo=r(lo, 5), size=round(sz, 5), hi=r(hi), band=r(band + hb, 5), ground=[E.YAWS, E.GN, E.GS], glow=r(glow), paint=rows, boxes=[r(np.hstack([nv[k].min(0), nv[k].max(0)]), 3) if (k := (b1 == i) & (w < .5) | (b2 == i) & (w >= .5)).any() else [] for i in range(len(bones))], bones=bones, up=up, pivots=[r(q) for q in piv], hd=dict(fur=round(long, 4) if F else 0, **(dict(mouth=[round(float(x), 5) for x in lips]) if lips else {}), skin=len(t) * 3, comb=D.get('comb', [0, -1, -.35])))
+    info = dict(v=len(nv), t=len(tt), lo=r(lo, 5), size=round(sz, 5), hi=r(hi), band=r(band + hb, 5), ground=[E.YAWS, E.GN, E.GS], glow=r(glow), paint=rows, boxes=[r(np.hstack([nv[k].min(0), nv[k].max(0)]), 3) if (k := (b1 == i) & (w < .5) | (b2 == i) & (w >= .5)).any() else [] for i in range(len(bones))], bones=bones, up=up, pivots=[r(q) for q in piv], hd=dict(fur=round(long, 4) if F else 0, **(dict(mouth=[round(float(x), 5) for x in lips]) if lips else {}), **(dict(beak=D['beak'][4]) if bk else {}), skin=len(t) * 3, comb=D.get('comb', [0, -1, -.35])))
     # shorter lists of triangles over the same points
     att = np.hstack([nn * .05, np.where(mt[:, None] >= SKIN, 0, .4) + 0 * nn[:, :1], uvs * .06]); L = []
     lip_t = mt[tt[:, 0]] == LIPS

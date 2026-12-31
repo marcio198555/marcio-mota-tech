@@ -12,13 +12,14 @@
 
 import { Space } from './space';
 import type { Instrument } from './bank';
-import { mouthAt, phrase, register, sing } from './clayvoice';
-import type { Sung, Throat } from './clayvoice';
+import { lipsAt, phrase, register, sing, utter } from './clayvoice';
+import type { Mood, Sung, Throat } from './clayvoice';
 import { lite } from './lite';
 import { Pacer } from './pacer';
 import { Samples, pick } from './samples';
 import { above, around, bassOf, closing, flourish, homeOf, middleOf, passage, richness, under, whole } from './tunes';
 import type { Note, Role, Score, Sound, Tune } from './tunes';
+import type { Company } from './worldmusic'; // 5.0
 
 type Voice = 'tine' | 'bass' | 'pad' | 'mute';
 
@@ -207,6 +208,8 @@ const even = (midi: number): number => Math.pow(10, (-2.3 * ((midi - 79) / 12)) 
 let box: MusicBox | null = null;
 /** For the picture: how far the mouth of the toy is open right now, 0 (closed, or it does not sing) to 1. */
 export const mouth = (): number => (box ? box.mouth() : 0);
+/** 5.0: how far it is open, and how broad (-1 round to 1). */
+export const lips = (): [number, number] => (box ? box.lips() : [0, 0]);
 
 export class MusicBox {
   /** Sound switch of the settings. */
@@ -216,6 +219,8 @@ export class MusicBox {
   /** Set by films and tests: every sound is written down here. */
   heard: Heard[] | null = null;
   readonly samples = new Samples();
+  /** 5.0: the band of the world (worldmusic.ts). While it plays, the arrows play only the tune: chords and bass are its part. */
+  company: Company | null = null;
   /** The board in play. */
   private score: Score | null = null;
   private pacer: Pacer | null = null;
@@ -312,6 +317,11 @@ export class MusicBox {
     return g;
   }
 
+  /** 5.0: the band plays under this board right now. */
+  private get joined(): boolean {
+    return !!this.company?.live;
+  }
+
   /** The key of the music on this board: its tonic (0 = C), or null without a tune. */
   get home(): number | null {
     return this.score ? homeOf(this.score.tune) : null;
@@ -346,13 +356,16 @@ export class MusicBox {
     if (!s || !p || k < 0 || k >= s.from.length - 1) return null;
     const now = performance.now() / 1000;
     const hurried = p.waiting(now);
+    const band = this.joined ? this.company : null; // 5.0
+    const clock = band && this.ctx ? this.ctx.currentTime - now : 0;
+    p.snap = band ? (t) => band.snap(t + clock) - clock : null;
     const [first, last] = p.tap(k, now);
     const wait: number[] = [];
     for (let i = first; i < last; i++) wait.push(Math.max(0, p.at[i] - now));
     // The end of a line, but not of the tune: the music box repeats it.
     const l = s.lines.indexOf(last) - 1;
     let echo: Plan['echo'] = null;
-    if (l >= 0 && l < s.lines.length - 2) {
+    if (l >= 0 && l < s.lines.length - 2 && !band) { // (5.0: the band fills the silence)
       const a = s.lines[l];
       const from = Math.max(wait[wait.length - 1] + 0.55, Math.min(ECHO_LATE, Math.max(ECHO_SOON, p.pace * 1.15)));
       echo = { first: a, last, wait: s.notes.slice(a, last).map((n) => from + (n.at - s.notes[a].at) * s.beat) };
@@ -377,6 +390,12 @@ export class MusicBox {
     const n = s.notes[i];
     const own = s.from.indexOf(i) >= 0;
     this.play('lead', n.midi, when, (own ? 1 : 0.88) * (quick ? 0.82 : 1), n.len * s.beat, i);
+    if (this.joined) {
+      // 5.0: the band has the harmony; from the third line on the octave shines along with the strong notes
+      this.due = 0;
+      if (n.line > 1 && n.pos < 0.01 && n.midi < 85) this.play('second', n.midi + 12, when + 0.006, 0.55, n.len * s.beat, i);
+      return;
+    }
     const opening = s.lines.indexOf(i) >= 0;
     const rich = richness(n.line, s.lines.length - 1);
     this.due = Math.max(this.due, opening ? 2 : n.turn);
@@ -442,14 +461,52 @@ export class MusicBox {
       return null;
     }
     const wait = this.all(c.sounds, delay, throat);
+    this.company?.hush(wait + c.end, 0); // 5.0: its own tempo and harmony: the band listens
     this.space?.circle((this.ctx as BaseAudioContext).currentTime + wait, c.final + 0.5); // 3.0: once around the head
     this.stepBack((this.ctx as BaseAudioContext).currentTime, wait + c.end + 60);
     return { start: wait, final: wait + c.final, end: wait + c.end };
   }
 
-  /** The end of a level: the chord of its tune. */
+  /** The end of a level: the chord of its tune. (5.0: with the band: the chord of the moment, quickly up, in its rhythm.) */
   cheer(delay = 0): void {
-    if (this.score && this.ready()) this.all(flourish(this.score.tune), delay);
+    if (!this.score || !this.ready()) return;
+    const c = this.ctx as BaseAudioContext;
+    const chord = this.joined ? this.company?.chord(c.currentTime + delay + 0.1) : null;
+    if (chord) this.run(chord, c.currentTime + delay);
+    else this.all(flourish(this.score.tune), delay);
+  }
+
+  /** 5.0: six tones of a chord, one after the other up into the light. */
+  private run(chord: readonly number[], from: number): void {
+    const up: number[] = [];
+    for (let m = 67; up.length < 6 && m < 96; m++) if (chord.indexOf(m % 12) >= 0) up.push(m);
+    up.forEach((midi, i) => this.play('lead', midi, from + 0.02 + i * 0.062, 0.72 - i * 0.04, 1.2, -1));
+  }
+
+  /** 5.0: one note on the instrument of the world, for boards without a tune (`i`: how high on the ladder of the chord). */
+  climb(by: Instrument, i: number, home: number): boolean {
+    if (!this.ready() || !this.bus) return false;
+    const c = this.ctx as BaseAudioContext;
+    this.voice1 = by;
+    const chord = this.company?.chord(c.currentTime) ?? null;
+    // the five notes that always fit; on a beat of the band rather one of its chord
+    const five = [0, 2, 4, 7, 9].map((x) => (x + home) % 12);
+    const steps: number[] = [];
+    for (let m = above(62, home); m < 94; m++) if (five.indexOf(m % 12) >= 0) steps.push(m);
+    const k = i < steps.length ? i : steps.length - 1 - ((i - steps.length) % 3);
+    let midi = steps[Math.max(0, k)];
+    if (chord && i % 2 === 0 && chord.indexOf(midi % 12) < 0) for (const d of [2, -2, 3, -3, 1]) if (chord.indexOf((midi + d) % 12) >= 0) {
+      midi += d;
+      break;
+    }
+    this.play('lead', midi, c.currentTime, 0.95, 0.5, -1);
+    return true;
+  }
+  private voice1: Instrument = 'box';
+
+  /** 5.0: these instruments are needed soon (a world without tunes). */
+  bring(names: readonly Instrument[]): void {
+    if (!this.score) this.samples.want(names);
   }
 
   /** A toy of the album is touched: it sings its tune, as soon as its instruments are there (they get a second). */
@@ -469,6 +526,7 @@ export class MusicBox {
       if (this.ready()) wait = this.all(w.sounds, wait, throat);
       else if (throat) this.voice(throat, w.sounds, wait, false);
       this.until = performance.now() + (wait + w.end) * 1000;
+      this.company?.hush(wait + w.end, 0); // 5.0: the band listens
     };
     go();
   }
@@ -480,9 +538,35 @@ export class MusicBox {
 
   /** How far the mouth of the singing toy is open right now, 0 to 1. Also with the sound off: then it sings in silence. */
   mouth(): number {
-    const s = this.song;
-    return s ? mouthAt(s.throat, s.sung, performance.now() / 1000 - s.t0) : 0;
+    return this.lips()[0];
   }
+
+  /** 5.0: also how broad the lips are: round for an « o », broad for an « i ». */
+  lips(): [number, number] {
+    const s = this.song;
+    return s ? lipsAt(s.throat, s.sung, performance.now() / 1000 - s.t0) : [0, 0];
+  }
+
+  /** 5.0: a toy laughs, yawns, says hello: its own voice, without a song (one that sings goes on singing). `vol`: 1 = near. */
+  react(mood: Mood, throat: Throat, vol = 1): boolean {
+    if (this.performing) return true;
+    if (!this.ready() || !this.bus) return false;
+    const now = performance.now();
+    if (now - this.said < 420) return true;
+    this.said = now;
+    const c = this.ctx as AudioContext;
+    const sung = utter(mood, throat, this.moods++);
+    const t0 = c.currentTime + 0.02;
+    const last = sung[sung.length - 1];
+    this.song?.stop?.(c.currentTime);
+    const stop = sing(c, this.bus, throat, sung, t0, VOICE * vol * { laugh: 2.1, yawn: 1.5, hello: 1.1, wow: 1.4, ouch: 1.8 }[mood]); // (short sounds need more to be heard)
+    this.company?.hush(last.at + last.len, 0.55);
+    if (this.heard) for (const n of sung) this.heard.push({ t: t0 + n.at, part: 'voice', midi: n.midi, by: n.word ?? throat.word, vel: n.vel });
+    this.song = { throat, sung, t0: now / 1000 + 0.02 + Math.min(0.25, c.outputLatency || c.baseLatency || 0), stop };
+    return true;
+  }
+  private said = -1000;
+  private moods = 0;
 
   /** The toy sings the tune of these sounds, `wait` seconds from now. */
   private voice(throat: Throat, sounds: readonly Sound[], wait: number, aloud: boolean): void {
@@ -582,6 +666,7 @@ export class MusicBox {
 
   /** They step back for the next `secs` seconds, then come forward again, slowly. */
   private stepBack(now: number, secs: number): void {
+    if (this.joined) return; // 5.0
     this.bedOn();
     if (!this.bed) return;
     const g = this.bed.gain.gain;
@@ -611,6 +696,7 @@ export class MusicBox {
   /** Who plays a part of this tune. */
   private by(part: Part): Instrument | null {
     const t = this.score?.tune;
+    if (!t && part === 'lead') return this.voice1; // 5.0
     if (!t || part === 'mute') return null;
     if (part === 'chord') return 'strings';
     if (part === 'fan') return 'harp';
