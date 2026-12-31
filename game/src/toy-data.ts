@@ -26,7 +26,7 @@ export interface ToyInfo {
   up: number[];
   pivots: number[][];
   /** 5.0: a sculpted character (tools/toys/hd.py): a picture on its skin (`<key>.webp`, `<key>-m.webp`), how long its fur is at most (0: none), which way it is combed. */
-  hd?: { fur: number; skin: number; comb: number[] };
+  hd?: { fur: number; skin: number; comb: number[]; mouth?: number[] };
 }
 
 export interface ToyData {
