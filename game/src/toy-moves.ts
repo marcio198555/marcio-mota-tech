@@ -1062,6 +1062,13 @@ export class Life {
 
   // ---- bones ----------------------------------------------------------------------------
 
+  /** Gloves hold the wheel: both arms of a sculpted figure lie close to its body, so that none comes through the side of the car. */
+  private tuck(q: Part, m: number[]): void {
+    if (q.root === q.at || !(this.has(q.name.slice(0, -1) + 'L') && this.has(q.name.slice(0, -1) + 'R'))) return;
+    const l = Math.hypot(q.tip[0], q.tip[1], q.tip[2]);
+    hold(q, m, [q.root[0] + q.side * 0.1 * l, q.root[1] - 0.93 * l, q.root[2] + 0.35 * l], 0);
+  }
+
   private write(): void {
     const o = this.pose;
     const t = this.t;
@@ -1140,11 +1147,13 @@ export class Life {
           m[1] = m[2] = 0;
           break;
         case 'arm':
-          if (drive?.hands && !drive.rest && !/\d$/.test(q.name)) hold(q, m, drive.hands, s > 0 ? 0 : 3);
+          if (drive?.rest) this.tuck(q, m);
+          else if (drive?.hands && !/\d$/.test(q.name)) hold(q, m, drive.hands, s > 0 ? 0 : 3);
           break;
         case 'wing':
           if (!q.high) {
-            if (drive?.hands && !drive.rest) hold(q, m, drive.hands, s > 0 ? 0 : 3);
+            if (drive?.rest) this.tuck(q, m);
+            else if (drive?.hands) hold(q, m, drive.hands, s > 0 ? 0 : 3);
           } else {
             // wings on the back: they whirr, sometimes faster, sometimes slower
             m[1] = s * (wave(9.5 + 0.001 * i, 0, (9 + 10 * happy) * (0.8 + 0.3 * q.a.x)) + q.x[1]);

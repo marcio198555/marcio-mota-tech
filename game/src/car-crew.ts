@@ -22,10 +22,10 @@ function dyed(c: readonly number[]): V3 {
   return c.map((v) => Math.max(0.012, (v - 0.55 * least) * k)) as V3;
 }
 
-/** Can it hold the wheel with hands of its own? Both arms must be there to be moved (a sculpted figure may have one that is part of its body). */
+/** Can it hold the wheel with hands of its own? Both arms must be there to be moved, and no fur may be on them: it would be drawn out like rubber. */
 export const handy = (toy: string): boolean => {
   const b = toyInfo(toy)?.bones ?? [];
-  return !NO_HANDS.test(toy) && ((b.includes('armL') && b.includes('armR')) || (b.includes('wingL') && b.includes('wingR')) || b.includes('arm0'));
+  return !NO_HANDS.test(toy) && !toyInfo(toy)?.hd?.fur && ((b.includes('armL') && b.includes('armR')) || (b.includes('wingL') && b.includes('wingR')) || b.includes('arm0'));
 };
 const RAD = Math.PI / 180;
 /** A unit of the car in units of the toy that sits in it (kart-show.ts: CAR / TOY). */
