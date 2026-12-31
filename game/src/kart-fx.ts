@@ -23,6 +23,7 @@ export const RAIN = 11;
 export const BOLT = 12;
 export const SHINE = 13;
 export const LEAF = 14;
+export const ARROW = 15;
 
 const F = 16;
 const MOST = 1600;
@@ -93,6 +94,11 @@ void main() {
     float w = mix(0.25, 1.0, smoothstep(-1.0, 0.8, u.y));
     a = exp(-u.x * u.x * 7.0 / (w * w)) * smoothstep(-1.0, 0.5, u.y) * smoothstep(1.0, 0.72, u.y);
     c = mix(c, vec3(1.0), 0.75 * exp(-u.x * u.x * 26.0 / (w * w)) * w);
+  } else if (k == ${ARROW}) { // a little arrowhead with its shaft, pointing to +y
+    float head = step(-0.05, u.y) * smoothstep(0.02, -0.06, abs(u.x) - (1.0 - u.y) * 0.86);
+    float shaft = step(u.y, 0.0) * step(-0.95, u.y) * smoothstep(0.34, 0.24, abs(u.x));
+    a = max(head, shaft);
+    c = mix(c, vec3(1.0), 0.55 * smoothstep(0.45, 0.0, abs(u.x) + 0.35 * abs(u.y - 0.2)));
   } else if (k == ${STAR}) {
     vec2 q = abs(u);
     float s = exp(-q.x * 16.0 - q.y * 2.6) + exp(-q.y * 16.0 - q.x * 2.6);
