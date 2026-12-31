@@ -393,8 +393,8 @@ export function drawBrass(g: CanvasRenderingContext2D, x: number, y: number, cs:
   }
   g.globalAlpha /= 0.72;
   // the knob on the shaft
-  const kx = x - Math.cos(ang) * cs * 0.12;
-  const ky = y - Math.sin(ang) * cs * 0.12;
+  const kx = x - Math.cos(ang) * cs * 0.21; // behind the head, which must read as a point
+  const ky = y - Math.sin(ang) * cs * 0.21;
   const r = Math.max(2.4, cs * 0.08);
   g.beginPath();
   g.arc(kx + r * 0.3, ky + r * 0.6, r, 0, Math.PI * 2);

@@ -1540,7 +1540,7 @@ export class BoardView {
         const [x, y] = this.cellAt(a.cells[0]);
         const sw = this.swing(a.id, now);
         const t = this.turns.find((q) => q.id === a.id);
-        drawBrass(ctx, x + this.joltDx(a.id, now), y, cs, (board.dirOf(a.id) - 1) * (Math.PI / 2) + sw, plain, t ? Math.min(1, (now - t.t0) / TURN_MS) : 0);
+        drawBrass(ctx, x + this.joltDx(a.id, now), y, cs * this.vaneK(), (board.dirOf(a.id) - 1) * (Math.PI / 2) + sw, plain, t ? Math.min(1, (now - t.t0) / TURN_MS) : 0);
       }
       if (a.ribbon !== undefined && a.id < a.ribbon) {
         const b = board.get(a.ribbon);
@@ -2018,8 +2018,14 @@ export class BoardView {
   // ---- drawing ------------------------------------------------------------
 
   /** Under a weathercock: its brass plate, and the coloured plumes of a cock behind its feathers. */
+  /** 2.4: on small cells (a big board on a narrow phone) a weathercock is drawn up to a quarter larger. */
+  private vaneK(): number {
+    return Math.min(1.25, Math.max(1, 24 / (this.cell * this.zoom)));
+  }
+
   private cockTail(tx: number, ty: number, dx: number, dy: number, hx: number, hy: number, alpha: number): void {
-    const cs = this.cell * this.zoom;
+    const big = this.vaneK();
+    const cs = this.cell * this.zoom * big;
     const plain = document.documentElement.dataset.style === 'pure';
     const clay = this.clay?.ready ? this.clay : null;
     const k = clay ? this.clayDpr() : 1;
@@ -2041,7 +2047,7 @@ export class BoardView {
       const ux = -(dx * Math.cos(turn) - dy * Math.sin(turn));
       const uy = -(dx * Math.sin(turn) + dy * Math.cos(turn));
       const from = [tx - dx * 0.02, ty - dy * 0.02];
-      const long = Math.abs(turn) > 0.4 ? 0.33 : 0.4;
+      const long = (Math.abs(turn) > 0.4 ? 0.33 : 0.4) * big;
       const color = plain ? quiet : tone;
       if (clay) clay.piece(px(from[0]), py(from[1]), px(from[0] + ux * long), py(from[1] + uy * long), cs * 0.088 * k, false, color, alpha, 0, color);
       else {
@@ -2140,7 +2146,7 @@ export class BoardView {
       to(endX, endY);
       add(ax, ay, bx, by, r, false);
       if (bare) return;
-      if (a.vane) add(endX - dx * 0.1, endY - dy * 0.1, endX + dx * 0.36, endY + dy * 0.36, cs * 0.32 * k, true);
+      if (a.vane) add(endX - dx * 0.08, endY - dy * 0.08, endX + dx * 0.46 * this.vaneK(), endY + dy * 0.46 * this.vaneK(), cs * 0.31 * this.vaneK() * k, true);
       else add(endX - dx * 0.19, endY - dy * 0.19, endX + dx * 0.48, endY + dy * 0.48, cs * 0.37 * k, true);
       return;
     }
@@ -2169,11 +2175,11 @@ export class BoardView {
     vane.closePath();
     body.lineTo(this.sx(endX), this.sy(endY));
     const head = (grow: number) => {
-      const tipX = this.sx(endX + dx * (a.vane ? 0.34 : 0.42));
-      const tipY = this.sy(endY + dy * (a.vane ? 0.34 : 0.42));
+      const tipX = this.sx(endX + dx * (a.vane ? 0.43 * this.vaneK() : 0.42));
+      const tipY = this.sy(endY + dy * (a.vane ? 0.43 * this.vaneK() : 0.42));
       const baseX = this.sx(endX - dx * 0.1);
       const baseY = this.sy(endY - dy * 0.1);
-      const half = cs * (a.vane ? 0.27 : 0.31) + grow;
+      const half = cs * (a.vane ? 0.27 * this.vaneK() : 0.31) + grow;
       const h = new Path2D();
       h.moveTo(tipX + dx * grow, tipY + dy * grow);
       h.lineTo(baseX - dy * half, baseY + dx * half);
