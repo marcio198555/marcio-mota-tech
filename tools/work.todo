@@ -1,5 +1,3 @@
-# name | command      (see .github/workflows/fletch-work.yml)
-set | python3 tools/lands/garage.py spp=420 out=$OUT/set fspp=700 see=$OUT/set/see.jpg
-wheels | python3 tools/lands/cars.py w_kart w_slick w_sport w_knob w_big w_wire w_flower w_turbine w_fin w_arrow i_glove i_coin i_ball i_ball2 i_ball3 i_ball4 i_arrow i_blue i_honey i_pot i_magnet i_spring i_cloud i_gold i_podium i_cup i_turbo i_bubble --out $OUT/cars
-carsA | python3 tools/lands/cars.py kart formula gt duck buggy --out $OUT/cars
-carsB | python3 tools/lands/cars.py retro shark monster rocketcar golden --out $OUT/cars
+a | for t in modes keep; do timeout 1400 python3 -u tools/e2e_$t.py > $OUT/$t.txt 2>&1 & done; wait; grep -E "FAIL|passed|state|Error|line [0-9]+, in" $OUT/modes.txt $OUT/keep.txt | tail -50
+b | pip install -q cairosvg qrcode; python3 tools/site.py > /tmp/site.log 2>&1 || tail -5 /tmp/site.log; for t in toys progress; do timeout 900 python3 -u tools/e2e_$t.py > $OUT/$t.txt 2>&1 & done; wait; for t in cards back; do timeout 500 python3 -u tools/e2e_$t.py > $OUT/$t.txt 2>&1; done; grep -E "FAIL|passed|Error|line [0-9]+, in" $OUT/toys.txt $OUT/progress.txt $OUT/cards.txt $OUT/back.txt | tail -60
+c | pip install -q cairosvg qrcode; python3 tools/site.py > /tmp/site.log 2>&1 || tail -5 /tmp/site.log; for t in links flow; do timeout 1000 python3 -u tools/e2e_$t.py > $OUT/$t.txt 2>&1 & done; wait; timeout 500 python3 -u tools/e2e_journey.py > $OUT/journey.txt 2>&1; grep -E "FAIL|passed|Error|line [0-9]+, in" $OUT/links.txt $OUT/flow.txt $OUT/journey.txt | tail -60

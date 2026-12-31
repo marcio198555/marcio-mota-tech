@@ -31,6 +31,11 @@ export function thumb(id: number, box: number, look = ''): string {
   return `<canvas data-pic="${id}" data-box="${box}"${look ? ` data-look="${look}"` : ''} aria-hidden="true"></canvas>`;
 }
 
+/** 5.0: what is hidden there: the soft shape of the toy itself, no colours yet. */
+function shape(id: number, box: number): string {
+  return `<i class="pc-shape" style="--p:url(assets/pics/t/${picture(id)?.key ?? 'gift'}.webp);width:${box}px;height:${box}px" aria-hidden="true"></i>`;
+}
+
 /** The picture at the top of a dialog. */
 export function bigPicture(id: number): string {
   return `<div class="pic-hero">${thumb(id, 196)}</div>`;
@@ -38,7 +43,7 @@ export function bigPicture(id: number): string {
 
 /** A picture that waits to be painted: its shape and a question mark. */
 export function shadowPicture(id: number): string {
-  return `<div class="pic-shadow">${thumb(id, 96, 'flat')}<b>?</b></div>`;
+  return `<div class="pic-shadow">${shape(id, 118)}<b>?</b></div>`;
 }
 
 /** The hidden picture as the player will find it: arrows on grey tiles, a few of them already leaving colour behind. */
@@ -64,17 +69,13 @@ export function winHtml(o: { id: number; stars: number; secs: number; page: numb
 function card(s: Save, id: number): string {
   const state = picState(s, id);
   if (state === 'done') {
-    return `<button class="pcard is-done" data-id="${id}" data-state="done"><span class="pc-art">${thumb(id, 60)}</span>${starsHtml(picStars(s, id), 'pc-stars')}<span class="pc-name">${esc(
+    return `<button class="pcard is-done" data-id="${id}" data-state="done"><span class="pc-art">${thumb(id, 86)}</span>${starsHtml(picStars(s, id), 'pc-stars')}<span class="pc-name">${esc(
       nameOf(id),
     )}</span></button>`;
   }
   if (state === 'open') {
     const fresh = id > s.picSeen;
-    return `<button class="pcard is-open${fresh ? ' is-new' : ''}" data-id="${id}" data-state="open" aria-label="${esc(t('pic.hud', { n: id }))}"><span class="pc-art">${thumb(
-      id,
-      60,
-      'flat',
-    )}<b>?</b></span><span class="pc-go">${ICON.play}<span>${esc(fresh ? t('pic.new') : t('home.play'))}</span></span></button>`;
+    return `<button class="pcard is-open${fresh ? ' is-new' : ''}" data-id="${id}" data-state="open" aria-label="${esc(t('pic.hud', { n: id }))}"><span class="pc-art">${shape(id, 78)}<b>?</b></span><span class="pc-go">${ICON.play}<span>${esc(fresh ? t('pic.new') : t('home.play'))}</span></span></button>`;
   }
   const need = needLevel(id);
   return `<button class="pcard is-lock" data-id="${id}" data-state="locked" data-need="${need}"><span class="pc-lock">${LOCK}</span><span class="pc-name">${esc(t('home.level', { n: need }))}</span></button>`;
@@ -88,7 +89,7 @@ export function albumHtml(s: Save): string {
   const bar = `<span class="wbar"><i style="width:${Math.round((100 * n) / PICTURE_COUNT)}%"></i></span>`;
   let head: string;
   if (wait) {
-    head = `<button class="al-next" data-id="${wait}" data-state="open"><span class="al-art">${thumb(wait, 72, 'flat')}<b>?</b></span><span class="al-txt"><b>${esc(
+    head = `<button class="al-next" data-id="${wait}" data-state="open"><span class="al-art">${shape(wait, 104)}<b>?</b></span><span class="al-txt"><b>${esc(
       t('pic.album.wait'),
     )}</b><span class="mbtn primary">${ICON.play}<span>${esc(t('pic.reveal'))}</span></span></span></button>`;
   } else {

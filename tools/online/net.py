@@ -7,7 +7,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def copyfile(self, s, o):
         try: super().copyfile(s, o)
         except (BrokenPipeError, ConnectionResetError): pass
-SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '8': 3}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'}, 'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
+SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'age': {'g': 3, 'at': 4e12}, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '8': 3}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'}, 'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
 class Net:
     def __init__(s, w=390, h=844, style='family', theme='dark', lang='fr-CH', lag=70, players=2, toys=('fox', 'penguin'), saves=None):
         s.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=DIST)); threading.Thread(target=s.srv.serve_forever, daemon=True).start()

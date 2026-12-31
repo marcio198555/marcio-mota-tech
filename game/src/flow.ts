@@ -6,6 +6,7 @@
 // - A picture that opens is the next board of a player who has painted all the others. Nobody else is led to it.
 // - Google's consent question and the ads come late, between two levels, never next to a picture.
 
+import { grown } from './age'; // 5.0
 import { openedBetween, painted, waiting } from './album';
 import type { Save } from './store';
 
@@ -57,9 +58,9 @@ export function pointsAt(s: Save, before: number, after: number): number {
   return openedBetween(before, after) || !s.seen.picAsk ? id : 0;
 }
 
-/** The consent question can be prepared, without showing anything. */
+/** The consent question can be prepared, without showing anything. 5.0: only for somebody who has said that he is 13 or more (age.ts). */
 export function adsMayWake(s: Save): boolean {
-  return wonAll(s) >= CONSENT_AFTER_WINS - 1;
+  return wonAll(s) >= CONSENT_AFTER_WINS - 1 && grown(s);
 }
 
 /** 4.0: the levels won in 3D count like the flat ones for the question and the ads between two boards. */
@@ -70,10 +71,10 @@ export function wonAll(s: Save): number {
 
 /** Between two levels: the consent question may be asked. */
 export function mayAsk(s: Save): boolean {
-  return wonAll(s) >= CONSENT_AFTER_WINS;
+  return wonAll(s) >= CONSENT_AFTER_WINS && grown(s);
 }
 
 /** Between two levels: an ad break is due. */
 export function adDue(s: Save, now: number): boolean {
-  return wonAll(s) >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && now - s.ads.lastAt > ADS_GAP_MS;
+  return wonAll(s) >= ADS_AFTER_WINS && s.ads.since >= ADS_EVERY && now - s.ads.lastAt > ADS_GAP_MS && grown(s);
 }

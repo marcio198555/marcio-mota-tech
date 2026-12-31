@@ -47,8 +47,8 @@ export interface BoardShare {
 }
 
 /** `usual` false: the player chose another hardness, his board is not the one a friend would get: the link opens the game itself. */
-export function levelShareText(o: BoardShare, usual = true): string {
-  return [t('links.share.level', { n: o.n, time: clock(o.secs), stars: starLine(o.stars) }), cta(usual ? makeCode('level', o.n, o.stars, o.secs) : '')].join('\n');
+export function levelShareText(o: BoardShare, usual = true, grown = false): string {
+  return [t('links.share.level', { n: o.n, time: clock(o.secs), stars: starLine(o.stars) }), cta(usual ? makeCode('level', o.n, o.stars, o.secs, grown) : '')].join('\n');
 }
 
 /** A hidden picture, without its name: that is the friend's surprise. (The pictures feature sends its own card and text.) */
@@ -67,12 +67,12 @@ export function rushShareText(score: number): string {
 }
 
 /** Answer to a friend's challenge, on the same board. `n` is the day index for a daily challenge; `won`: the friend is beaten. */
-export function answerText(kind: BoardKind, n: number, stars: number, secs: number, won: boolean): string {
+export function answerText(kind: BoardKind, n: number, stars: number, secs: number, won: boolean, grown = false): string {
   const board =
     kind === 'level' ? t('home.level', { n }) : kind === 'picture' ? t('links.back.picture', { n }) : t('social.share.title', { n: n + 1 });
   return [
     t(won ? 'links.back.won' : 'links.back.done'),
     `${board} ${starLine(stars)} ⏱ ${clock(secs)}`,
-    t('links.back.cta', { url: playLink(makeCode(kind, n, stars, secs)) }),
+    t('links.back.cta', { url: playLink(makeCode(kind, n, stars, secs, grown)) }),
   ].join('\n');
 }

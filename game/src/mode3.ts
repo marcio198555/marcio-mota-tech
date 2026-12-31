@@ -3,7 +3,6 @@
 
 import type { Sfx } from './audio';
 import { BoxScreen } from './box-ui';
-import { adsMayWake } from './flow';
 import type { Riddle } from './box-ui';
 import { t } from './i18n';
 import { landOfEgg, nightIn, placeOf, worldOfEgg } from './egg-way';
@@ -22,6 +21,8 @@ export interface Mode3Host {
   land(): { picture: string; night: boolean };
   /** A pause for an ad, when one is due; the game goes on with level `n` afterwards. */
   adBreak(n: number): Promise<void>;
+  /** 5.0: what is known about the player's age counts for the advertisements. */
+  known(): void;
   /** The music of the flat game steps back while a 3D board plays. */
   quiet(on: boolean): void;
   home(): void;
@@ -125,7 +126,7 @@ export class Mode3 {
     way.more = [];
     this.d.store.data.ads.since++; // counts like a flat level for the ad breaks between boards
     this.d.store.save();
-    if (adsMayWake(this.d.store.data)) this.d.native.startAds(); // in silence, as after a flat level
+    this.d.known(); // the advertisements wake up in silence, as after a flat level
     trail(`egg: ${style} level ${n} won, ${stars} stars`);
   }
 

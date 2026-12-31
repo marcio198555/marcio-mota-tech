@@ -9,7 +9,8 @@ MEMBER = ANY("'v1/k/' + $r")
 READ = '(' + ' || '.join(f"data.child('q/{i}/u').val() === auth.uid" for i in S) + ')'
 EMPTY = ' && '.join(f"!newData.child('q/{i}').exists()" for i in S if i)
 ALONE = ' && '.join(f"(!data.child('q/{i}/u').exists() || data.child('q/{i}/u').val() === auth.uid || data.child('q/{i}/x').val() === true || data.child('q/{i}/h').val() < now - 30000)" for i in S)
-num = lambda lo, hi: {'.validate': f'newData.isNumber() && newData.val() >= {lo} && newData.val() <= {hi}'}
+DEAD = ' && '.join(f"(!data.child('q/{i}/u').exists() || data.child('q/{i}/x').val() === true || data.child('q/{i}/h').val() < now - 120000)" for i in S)
+num = lambda lo, hi: {'.validate': f'newData.isNumber() && newData.val() >= {lo} && newData.val() <= {hi} && newData.val() % 1 === 0'}
 NOW = {'.validate': 'newData.val() === now'}
 NO = {'.validate': 'false'}
 KEY = "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{10}$/)"
@@ -41,14 +42,14 @@ kw = {'$c': {
     '.write': f"{A} && (newData.exists() ? (!data.exists() || data.child('u').val() === auth.uid || data.child('at').val() < now - 12000) : (data.child('u').val() === auth.uid || data.child('at').val() < now - 12000 || root.child('v1/k/' + data.child('s').val() + '/r/0').exists()))",
     '.validate': "$c.matches(/^[0-3]$/) && newData.hasChildren(['u', 's', 'k', 'at'])",
     'u': {'.validate': 'newData.val() === auth.uid'},
-    's': {'.validate': "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]{0,2})$/) && " + ANY("'v1/k/' + newData.val()")},
+    's': {'.validate': "newData.isString() && newData.val().matches(/^(0|[1-9][0-9]{0,2})$/) && root.child('v1/k/' + newData.val() + '/at').val() > now - 60000 && !root.child('v1/k/' + newData.val() + '/r/0').exists() && " + ANY("'v1/k/' + newData.val()")},
     'k': {'.validate': "newData.isString() && newData.val() === root.child('v1/k/' + newData.parent().child('s').val() + '/k').val()"},
     'at': NOW, '$other': NO}}
 
 k = {'$r': {
     '.read': f"{A} && {READ}",
     # only making a room (or using an old one again) and clearing it; everything else is allowed place by place below
-    '.write': f"{A} && (newData.exists() ? ((!data.exists() || data.child('at').val() < now - 3600000) && newData.child('q/0/u').val() === auth.uid && {EMPTY} && !newData.child('r').exists() && !newData.child('p').exists() && !newData.child('f').exists()) : (data.child('at').val() < now - 3600000 || ({READ} && {ALONE})))",
+    '.write': f"{A} && (newData.exists() ? ((!data.exists() || data.child('at').val() < now - 3600000 || (data.child('at').val() < now - 120000 && {DEAD})) && newData.child('q/0/u').val() === auth.uid && {EMPTY} && !newData.child('r').exists() && !newData.child('p').exists() && !newData.child('f').exists()) : (data.child('at').val() < now - 3600000 || ({READ} && {ALONE})))",
     '.validate': "$r.matches(/^(0|[1-9][0-9]{0,2})$/) && newData.hasChildren(['k', 'c', 'at', 'q'])",
     'k': {'.validate': KEY}, 'c': num(0, 3), 'v': num(0, 999), 'o': num(0, 1), 'at': NOW,
     'q': seats(seat),

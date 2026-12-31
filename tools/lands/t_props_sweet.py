@@ -4,9 +4,9 @@ import toykit as K
 from toykit import Toy, ell, ball, cone, cap, cyl, tor, tube, curve, cut, half, keep
 S = (1, -1); UP, FRONT = (0, 1, 0), (0, 0, 1)
 PINK, MINT, LEMON, SKY, LILAC, RED, CREAM, CHOC, DOUGH = '#FF7DB5', '#8FE8C8', '#FFE07A', '#8FD3FF', '#C6A2FF', '#F0405E', '#FFF6E6', '#6B3A22', '#D9954E'
-def twist(t, P, r, turns, cs, n=12, m=PAINT, ends=True):
-    """A bent rod with stripes that wind around it."""
-    P = np.array(P, float); d = np.gradient(P, axis=0); d = nrm(d); up = nrm(np.cross(d[0], (0.31, 0.12, .94))); F = []
+def twist(t, P, r, turns, cs, n=12, m=PAINT, ends=True, per=14):
+    """A bent rod with stripes that wind around it, `per` rings on every turn: round, no facets."""
+    P = np.array(P, float); r = np.broadcast_to(r, (len(P),)); want = max(len(P), int(turns * per) + 1); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; at = np.linspace(0, l[-1], want); r = np.interp(at, l, r); P = np.array(curve([(*p, 0) for p in P], 12))[:, :3] if len(P) > 4 else P; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; P = np.stack([np.interp(np.linspace(0, l[-1], want), l, P[:, i]) for i in range(3)], 1); d = np.gradient(P, axis=0); d = nrm(d); up = nrm(np.cross(d[0], (0.31, 0.12, .94))); F = []
     for i in range(len(P)): up = nrm(up - d[i] * (up @ d[i])); F.append((up, np.cross(d[i], up)))
     k = len(P); r = np.broadcast_to(r, (k,)); a = lambda i, j: math.tau * j / n + math.tau * turns * i / (k - 1)
     for q, c in enumerate(cs):
@@ -17,13 +17,13 @@ def twist(t, P, r, turns, cs, n=12, m=PAINT, ends=True):
         for i in range(k - 1):
             for j in range(w): T_ += [(i * g + j, i * g + j + 1, (i + 1) * g + j + 1), (i * g + j, (i + 1) * g + j + 1, (i + 1) * g + j)]
         V, N_ = np.array(V), np.array(N_); t.add((V, N_, oriented(V, N_, np.array(T_))), c=c, m=m)
-    if ends: [t.ball(P[i], r[i] * 1.0, cs[0], m, n=8) for i in (0, -1)]
+    if ends: [t.ball(P[i], r[i] * 1.0, cs[0], m, n=max(8, n)) for i in (0, -1)]
 def cane(c=RED, d='white', h=1.55, lean=1):
     """Two high, the hook to the right."""
     t = Racer('cane'); P = [(0, -1.05 + h * i / 9, 0) for i in range(9)] + [(lean * (.30 - .30 * math.cos(a)), -1.05 + h + .30 * math.sin(a) * 1.15, 0) for a in np.linspace(0, math.pi * 1.08, 11)]; twist(t, P, .10, 3.2, (c, d), 12); return t
-def disc(t, p, r, cs, h=.13, turns=.85, n=16):
+def disc(t, p, r, cs, h=.13, turns=.85, n=32):
     """A round sweet with a whirl, seen from both sides."""
-    p = V3(p); R_ = np.linspace(0, 1, 7); w = n // len(cs) // 2
+    p = V3(p); R_ = np.linspace(0, 1, 13) ** .8; w = n // len(cs) // 2
     for side in S:
         for q in range(len(cs) * 2):
             V, N_, T_ = [], [], []

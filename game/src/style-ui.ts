@@ -57,7 +57,6 @@ export function chooseStyle(
       for (let k = 0.5; k > 0.25 && over(); k -= 0.05) root.style.setProperty('--k', k.toFixed(2));
       return;
     }
-    if (!panel) return;
     const words = [...root.querySelectorAll<HTMLElement>('.mode-hard button')];
     for (const b of words) b.style.fontSize = '';
     let size = words.length ? parseFloat(getComputedStyle(words[0]).fontSize) || 14 : 0;
@@ -69,12 +68,12 @@ export function chooseStyle(
     root.removeAttribute('data-brief');
     const pic = root.querySelector<HTMLElement>('.mode-card i');
     let high = pic ? parseFloat(getComputedStyle(pic).height) || 0 : 0;
-    // 5.0: on a very small screen the line under each name goes before its picture gets too low to show anything
-    if (high && high - (root.scrollHeight - root.clientHeight) / 2 < 62) root.setAttribute('data-brief', '');
-    for (let i = 0; i < 4 && high > 20; i++) {
+    // 5.0: on a very small screen the line under each name goes before its poster gets too low to show anything
+    if (high && high - (root.scrollHeight - root.clientHeight) / 2 < 116) root.setAttribute('data-brief', '');
+    for (let i = 0; i < 4 && high > 64; i++) {
       const over = root.scrollHeight - root.clientHeight;
       if (over <= 0) break;
-      high = Math.max(20, Math.floor(high - over / 2 - 1));
+      high = Math.max(64, Math.floor(high - over / 2 - 1));
       root.style.setProperty('--pic', high + 'px');
       root.setAttribute('data-trim', '');
     }

@@ -14,6 +14,7 @@ static float noise3(float x, float y, float z) {
   return L(L(L(val(i, j, k), val(i + 1, j, k), a), L(val(i, j + 1, k), val(i + 1, j + 1, k), a), b), L(L(val(i, j, k + 1), val(i + 1, j, k + 1), a), L(val(i, j + 1, k + 1), val(i + 1, j + 1, k + 1), a), b), c);
 }
 static float fbm(float x, float y, float z, int n) { float s = 0, a = .5f; for (int i = 0; i < n; i++) { s += a * noise3(x, y, z); x = x * 2.03f + 1.7f; y = y * 2.03f + 9.2f; z = z * 2.03f + 4.1f; a *= .5f; } return s; }
+static float puffs(float x, float y, float z, int n) { float s = 0, a = .5f, w = 0; for (int i = 0; i < n; i++) { s += a * fabsf(2 * noise3(x, y, z) - 1); w += a; x = x * 2.03f + 1.7f; y = y * 2.03f + 9.2f; z = z * 2.03f + 4.1f; a *= .55f; } return s / w; }
 static float *G = 0; static int NX, NY, NZ; static float B[6], S[3];
 // Balls (x, y, z, r) -> how far inside of them every point of a grid lies, lifted and sunk by noise; flat below.
 void clouds_grid(const float *ball, int n, const float *box, int nx, int ny, int nz, float rough, float base) {
@@ -22,8 +23,8 @@ void clouds_grid(const float *ball, int n, const float *box, int nx, int ny, int
   for (int k = 0; k < nz; k++) for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) {
     float x = box[0] + i / S[0], y = box[1] + j / S[1], z = box[2] + k / S[2], d = -9;
     for (int q = 0; q < n; q++) { const float *b = ball + 4 * q; float a = x - b[0], c = y - b[1], e = z - b[2], l2 = a * a + c * c + e * e, r = b[3]; if (l2 > (r + .3f) * (r + .3f)) continue; float s = r - sqrtf(l2); d = d < -8 ? s : mxf(d, s) + .012f * expf(-fabsf(d - s) * 40.f); }
-    if (d > -.4f) { float f = fbm(x * 5.5f + 31, y * 5.5f + 7, z * 5.5f + 3, 4) - .47f, h = fbm(x * 17.f + 3, y * 17.f, z * 17.f, 3) - .44f; d += rough * (f * 1.5f + h * .42f); }
-    d -= sm(base + .035f, base - .06f, y + .05f * (fbm(x * 4.f, 5.f, z * 4.f, 2) - .4f)) * .5f; G[i + nx * (j + (size_t)ny * k)] = d;
+    if (d > -.4f) { float f = fbm(x * 5.5f + 31, y * 5.5f + 7, z * 5.5f + 3, 4) - .47f, h = fbm(x * 17.f + 3, y * 17.f, z * 17.f, 3) - .44f; d += rough * (f * 1.3f + h * .42f); if (d > -.2f) d += .105f * (.40f - puffs(x * 6.4f + 5, y * 6.4f, z * 6.4f + 9, 4)); }
+    d -= sm(base + .055f, base - .075f, y + .11f * (fbm(x * 4.f, 5.f, z * 4.f, 3) - .45f)) * .5f; G[i + nx * (j + (size_t)ny * k)] = d;
   }
 }
 static inline float at(float x, float y, float z) {

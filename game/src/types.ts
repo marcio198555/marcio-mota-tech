@@ -21,9 +21,16 @@ export interface Arrow {
   fog?: boolean;
   /** Bomb: number of exits of other arrows before it goes off. */
   bomb?: number;
+  // The three later kinds (kinds.ts).
+  /** Ice: cracks needed. Every arrow that leaves from right beside it makes one; then it is free. */
+  ice?: number;
+  /** Ribbon: id of the arrow this one is tied to. They leave together or not at all. */
+  ribbon?: number;
+  /** Weathercock: a single cell on a pivot; `dir` is where it points at the start, every exit turns it a quarter. */
+  vane?: boolean;
 }
 
-export type SpecialKind = 'lock' | 'fog' | 'bomb';
+export type SpecialKind = 'lock' | 'fog' | 'bomb' | 'ice' | 'ribbon' | 'vane';
 
 export type ShapeName =
   | 'rect'

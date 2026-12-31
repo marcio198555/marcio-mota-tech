@@ -1,8 +1,11 @@
-"""Every screen of the game that is not a 3D scene, for the art direction of the menus: python3 screens.py OUTDIR [parts=home,menus,…] [w=412 h=860] [lang=fr-CH] [theme=dark] [style=family] [view=2d] [dsf=1.5] [tag=x] [cols=8] [keep=1]
-One picture per screen (OUTDIR/<tag>-<part>-NN-name.jpg; keep=0: only the sheets stay) and one contact sheet per part (OUTDIR/_<tag>-<part>.jpg)."""
+"""Every screen of the game that is not a 3D scene, for the art direction of the menus: python3 screens.py OUTDIR [parts=home,menus,…] [w=412 h=860] [lang=fr-CH] [theme=dark] [style=family] [view=2d] [dsf=1.5] [tag=x] [cols=8] [keep=1] [check=1]
+One picture per screen (OUTDIR/<tag>-<part>-NN-name.jpg; keep=0: only the sheets stay) and one contact sheet per part (OUTDIR/_<tag>-<part>.jpg).
+check=1: also what lookover.py finds (pale or cut words, targets too small for a finger) → OUTDIR/<tag>-<part>.txt"""
 import sys, os, io, json, threading, http.server, functools, pathlib, traceback, time
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lookover import look
 
 OUT = pathlib.Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 K = dict(a.split('=', 1) for a in sys.argv[2:] if '=' in a)
@@ -21,7 +24,7 @@ class S(http.server.SimpleHTTPRequestHandler):
 
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=DIST)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&ads=off'
+BASE = f'http://127.0.0.1:{srv.server_address[1]}/index.html?debug&nolite&ads=off'
 SEEN = {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True, 'pic': True, 'isle': True, 'duel': True}
 SAVE = {'v': 1, 'level': 137, 'wins': 136, 'born': 40, 'hints': 3, 'pics': {'1': 3, '2': 3, '3': 2, '4': 3, '6': 1, '8': 3, '9': 3, '12': 2}, 'stars': {str(i): 3 if i % 3 else 2 for i in range(1, 137)}, 'chests': {str(i): True for i in range(1, 6)},
         'settings': {'clock': False}, 'seen': SEEN,
@@ -32,9 +35,9 @@ except OSError: F = ImageFont.load_default()
 
 class G:
     def __init__(s, part, save=None, fresh=False, **settings):
-        s.part = part; s.names = []; s.errs = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
+        s.part = part; s.names = []; s.errs = []; s.bad = []; s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=GL)
         s.c = s.br.new_context(viewport={'width': W, 'height': H}, device_scale_factor=DSF, has_touch=True, is_mobile=True, locale=LANG, timezone_id='Europe/Zurich'); s.p = p = s.c.new_page()
-        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
+        p.on('pageerror', lambda e: s.errs.append('PAGE ' + str(e)[:300])); p.on('response', lambda r: s.errs.append(f'{r.status} ' + r.url.split('/', 3)[-1][:120]) if r.status >= 400 else None); p.on('console', lambda m: s.errs.append(m.text[:200]) if m.type == 'error' and 'vibrate' not in m.text else None)
         if not fresh:
             sv = json.loads(json.dumps(SAVE)); sv.update(save or {}); sv['settings'] = {**SAVE['settings'], 'style': STYLE, 'view': VIEW, 'theme': THEME, **settings}
             p.add_init_script("if (!sessionStorage.once) { sessionStorage.once = 1; localStorage['fletch.save.v1'] = " + json.dumps(json.dumps(sv)) + '; }')
@@ -47,8 +50,10 @@ class G:
             if js: s.ev(js)
             s.wait(ms); f = f'{TAG}-{s.part}-{len(s.names) + 1:02d}-{name}'
             Image.open(io.BytesIO(s.p.screenshot(timeout=120000))).convert('RGB').save(OUT / f'{f}.jpg', quality=88); s.names.append(f)
+            if K.get('check') == '1': s.bad += [f'{name}: {b}' for b in dict.fromkeys(look(s.p, DSF))]
         except Exception as e: print('  !!', s.part, name, str(e).split('\n')[0][:200], flush=True)
     def end(s):
+        if K.get('check') == '1': (OUT / f'{TAG}-{s.part}.txt').write_text('\n'.join(s.bad) + '\n'); print(TAG, s.part, len(s.bad), 'remarks', flush=True)
         s.br.close(); s.pw.stop(); sheet(f'{TAG}-{s.part}', s.names); print(TAG, s.part, len(s.names), 'pictures', ('ERRORS ' + str(s.errs[:4])) if s.errs else '', flush=True)
 
 
@@ -78,7 +83,7 @@ def home():
 
 def menus():
     g = G('menus'); g.shot('worlds', "__g.openLevels()", 1300); g.shot('world', "__g.ui.renderLevels(__g.store.data, 7)", 900); g.shot('daily', "__g.openDaily()", 1200)
-    g.shot('stats', "__g.store.data.stats.playMs = 4e7; __g.store.data.stats.arrows = 12345; __g.openStats()", 900); g.shot('missions', CLOSE + "__g.openMissions()", 900)
+    g.shot('stats', "(() => { const s = __g.store.data.stats, w = Math.floor((Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000) + 3) / 7); Object.assign(s, { playMs: 4e7, arrows: 12345, weeks: [[w, 812, 31, 24, 54e5, 14], [w - 1, 640, 40, 19, 42e5, 11]], steps: [[12, 300, 4, 9], [80, 2400, 60, 14], [22, 900, 51, 12], [3, 140, 20, 8]] }); __g.openStats(); })()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 300"); g.shot('stats-b', ms=300); g.shot('missions', CLOSE + "__g.openMissions()", 900)
     g.shot('trophies', CLOSE + "__g.openTrophies()", 900); g.ev("document.querySelector('#scr-stats .scroll').scrollTop = 1100"); g.shot('trophies-b', ms=300)
     g.shot('settings', "__g.openSettings()", 900)
     for k, y in (('b', 640), ('c', 1300), ('d', 9999)): g.ev(f"document.querySelector('#scr-settings .scroll').scrollTop = {y}"); g.shot('settings-' + k, ms=300)
@@ -110,8 +115,11 @@ def modes():
     for n in ('free', 'gold', 'clean', 'tower'): g.shot(n, f"__g.openScreen('{n}')", 1000)
     g.shot('blitz-ready', "__g.showHome(); __g.openScreen('blitz')", 1300); g.shot('blitz', ms=4500)
     g.shot('blitz-end', "(() => { for (let i = 0; i < 9; i++) { const p = __g.play; if (p && p.board.remaining) __g.tap(p.board.bestHint()); } const r = __g.play && __g.play.rush; if (r) { r.left = 0.2; } })()", 5000)
-    g.shot('duel', CLOSE + "__g.showHome(); __g.openScreen('duel')", 1200); g.shot('duel-cup', "document.querySelector('.du-hub [data-do=cup]')?.click()", 1200); g.shot('duel-two', "__g.duel.open(); document.querySelector('.du-hub [data-do=two]')?.click()", 1200)
-    g.shot('duel-start', "__g.duel.against(0)", 3600); g.shot('online', "__g.duel.leaveArena && __g.duel.leaveArena(); __g.duel.close(); __g.openScreen('duel'); __g.duel.online && __g.duel.online()", 1800); g.end()
+    try: g.ev("() => { const r = __g.play && __g.play.rush; if (r) r.left = 1; }"); g.until("document.querySelector('#modal:not(.hidden) .rush-res')", 30000); g.shot('blitz-res', ms=1100)
+    except Exception as e: print('blitz-res', str(e)[:80])
+    g.shot('duel', CLOSE + "__g.showHome(); __g.openScreen('duel')", 1200); g.shot('who', "document.querySelector('.du-hub .du-mine')?.click()", 900); g.ev("(document.querySelector('.du-box [data-do=no], .du-box .x, .du-box [data-do=shut]') || document.querySelector('.du-box')?.parentElement)?.click()"); g.wait(400); g.shot('duel-cup', "document.querySelector('.du-hub [data-do=cup]')?.click()", 1200); g.shot('duel-two', "__g.duel.open(); document.querySelector('.du-hub [data-do=two]')?.click()", 1200)
+    g.shot('duel-start', "__g.duel.against(0)", 3600); g.shot('age', "__g.duel.leaveArena && __g.duel.leaveArena(); __g.duel.close(); __g.openScreen('duel'); __g.duel.online && __g.duel.online()", 1800)
+    g.shot('online', "document.querySelector('.age-x')?.click(); __g.store.data.age = { g: 3, at: Date.now() }; __g.duel.online && __g.duel.online()", 1800); g.end()
 
 
 def isle():
@@ -120,13 +128,37 @@ def isle():
     g.p.click('[data-do=play]'); g.shot('games', ms=1000); g.ev("document.querySelector('.is-games [data-do=no], .is-sheet [data-do=no], [data-do=shut]')?.click()"); g.end()
 
 
+def long():
+    w = {f'{k}.1': '3332231' for k in range(0, 90)}; m = {'1.1': '3' * 20, '2.1': '33323323332333233323', '3.1': '3332132', '1.2': '331'}
+    g = G('long', save={'long': {'master': m, 'week': w, 'road': {'1': 14}, 'arrows': 1240}, 'steps': {'master': 1}})
+    g.shot('hub', "__g.openLong ? __g.openLong() : __g.long.open()", 1000)
+    for n in ('master', 'week', 'road', 'tour'): g.shot(n, f"__g.long.open('{n}')", 900)
+    g.shot('world', "__g.long.open('master'); document.querySelector('#scr-fans [data-go=world][data-n=\"3\"]').click()", 900)
+    g.shot('steps', "__g.openLevels(); document.querySelector('.lg-step').click()", 1100)
+    g.shot('sets', CLOSE + "__g.openScreen('sets')", 6000); g.shot('set-shown', "document.querySelectorAll('#scr-fans [data-set]')[2].click()", 3000); g.end()
+
+
 def kart():
-    g = G('kart', save={'kart': {'coins': 140, 'cars': ['kart', 'formula', 'duck'], 'cups': {'sun.1': 2}, 'seen': ['steer', 'slide', 'item', 'start']}})
+    K_ = "__g.kart."; g = G('kart', save={'kart': {'coins': 140, 'cars': ['kart', 'formula', 'duck'], 'cups': {'sun.1': 2}, 'seen': ['steer', 'slide', 'item', 'start']}})
     g.ev("__g.openScreen('kart')"); g.wait(500); g.shot('loading', ms=10); g.until("() => __g.kart.show && __g.kart.car && !document.querySelector('.kt-veil.on')", 120000); g.shot('garage', ms=2500)
-    g.shot('races', "__g.kart.pick('race')", 1500); g.ev("(() => { const s = document.querySelector('.kt-pick .scroll, .kt-pick, .kt-list'); if (s) s.scrollTop = 9999; })()"); g.shot('races-b', ms=500); g.shot('trial', "__g.kart.unpick(); __g.kart.pick('trial')", 1300); g.end()
+    g.ev("() => { const s = __g.kart.show; s.stop(); s.play = () => {}; }")                                    # (the car stands still from here on: the pages are what is looked at)
+    g.shot('races', "__g.kart.pick('race')", 1500); g.ev("(() => { const s = document.querySelector('.kt-cups'); if (s) s.scrollTop = 9999; })()"); g.shot('races-b', ms=500); g.shot('trial', "__g.kart.unpick(); __g.kart.pick('trial')", 1300)
+    for n, js in (('ask', "ask('')"), ('hub', 'hub()'), ('type', "type('0312')"), ('seek', "busy('…')")): g.shot('net-' + n, f"(() => {{ const o = {K_}online; o.{js}; }})()", 700)
+    for n, f in (('friend', 'true'), ('anybody', 'false')):
+        g.shot('net-' + n, "(() => { const o = __g.kart.online, P = [{ y: 1, n: 7 }, { y: 12, n: 31 }, { y: 20, n: 64 }]; o.code = '0312213012'; o.room = { friend: " + f + ", host: 0, seat: 0, cls: 1, seats: [0, 1, 2], person: (i) => P[i] ?? null }; try { o.waiting(); } finally { o.room = null; } })()", 700)
+    try:
+        g.ev("() => { void __g.kart.begin({ course: 'beach', trial: false, cup: 'sun' }); }"); g.shot('load', ms=700); g.until("() => __g.kart.view === 'race' && !document.querySelector('.kt-veil.on')", 180000); g.ev("() => __g.kart.show.stop()")
+        g.ev("() => { __g.kart.ff(11); const k = __g.kart.race.karts.find((k) => !k.mind); k.item = 'arrow3'; k.uses = 3; __g.kart.ff(0.1); }"); g.shot('race', ms=900); g.shot('stop', "__g.kart.pause()", 700); g.ev("document.querySelector('.kt-stop [data-do=goon]').click()"); g.ev("() => __g.kart.show.stop()")
+        for _ in range(60):
+            if g.ev("() => __g.kart.view === 'end' && !!document.querySelector('.kt-res')"): break
+            g.ev("() => { __g.kart.ff(__g.kart.view === 'end' ? 1.2 : 8, true); }")
+        g.shot('results', ms=1500); g.shot('table', "document.querySelector('.kt-res [data-do=table]')?.click()", 1600)
+        g.ev("() => { const K = __g.kart; K.tour = K.tour ?? { cup: 'sun', at: 4, grid: [], points: {}, won: {} }; K.tour.at = 4; K.tour.points[K.tour.grid.find((q) => q.person).toy] = 40; void K.finale(); }"); g.until("() => document.querySelector('.kt-prize') && !document.querySelector('.kt-veil.on')", 120000); g.shot('prize', ms=2500)
+    except Exception as e: print('  !! race', str(e).split('\n')[0][:200], flush=True)
+    g.end()
 
 
-P = dict(first=first, home=home, menus=menus, play=play, modes=modes, isle=isle, kart=kart)
+P = dict(first=first, home=home, menus=menus, play=play, modes=modes, long=long, isle=isle, kart=kart)
 if __name__ == '__main__':
     for k in K.get('parts', ','.join(P)).split(','):
         t = time.time()

@@ -125,6 +125,30 @@ class Course:
     def meadow(s, x, z, h, slope, e, kind):
         """How much grass grows, how high it is, how many flowers, which of them (each 0 to 1). kind: what `colour` calls green."""
         return kind * S_(1.1, .7, slope), .35 + .3 * noise(x, z, 1 / 9, 77), .05 * np.ones(np.shape(x)), noise(x, z, 1 / 14, 78)
+    def ridge(s, far, foot, high, c, haze=.7, seed=0, rough=1.0, trees=1.0):
+        """Hills at the end of the world, all round: the farthest first. c: their colour in the sun; haze: how much air lies over them."""
+        s.info.setdefault('ridges', []).append([far, foot, high, rough, round(.13 + .217 * seed, 3), *r5(np.sqrt(hexlin(c))), haze, trees])
+    def hang(s, names, n, ok, q=(.8, 1.6), steep=1.15, seed=6, off=.10, down=.94):
+        """Green that hangs down where the land is steep, or from its edges: ok(x, z, h, e) as in scatter."""
+        r = np.random.RandomState(seed); done = tries = 0; a = s.box
+        while done < n and tries < 60:
+            tries += 1; x, z = r.uniform(a[0], a[2], 1500), r.uniform(a[1], a[3], 1500); h = s.height(x, z); gx, gz = (s.height(x + .3, z) - s.height(x - .3, z)) / .6, (s.height(x, z + .3) - s.height(x, z - .3)) / .6; u, f = s.t.near(x, z, False); e = np.abs(u) - s.t.lin_(s.t.hw, f); p = ok(x, z, h, e) * (np.hypot(gx, gz) > steep) * (e > .9)
+            for i in np.where(r.uniform(size=1500) < p)[0]:
+                if done >= n: break
+                w = r.uniform(*q); d = np.array((-gx[i], -gz[i])) / math.hypot(gx[i], gz[i]); s.put(names[r.randint(len(names))], x[i] + d[0] * off * w, z[i] + d[1] * off * w, w, math.degrees(math.atan2(d[0], d[1])), y=float(h[i]) - 2 * w * down, sink=0); done += 1
+        return done
+    def dress(s, on, names, n, size=(.3, .6), up=.62, seed=3, low=-.2, deep=.10):
+        """Green on single things themselves (a gate of rock, a ruin): plants stand where their skin looks up. on: entries of s.solids; low: only above this height of the model."""
+        r_ = np.random.RandomState(seed)
+        for r, p, q, R in on:
+            m = plain(r) if isinstance(r, Car) else r if isinstance(r, dict) else r.mesh(h=.05); v, t = np.asarray(m['v'], float), np.asarray(m['t']); w = v @ np.asarray(R, float).T * q + p; e = np.cross(w[t[:, 1]] - w[t[:, 0]], w[t[:, 2]] - w[t[:, 0]]); a = np.linalg.norm(e, axis=1); ny = np.abs(e[:, 1]) / np.maximum(a, 1e-9); ok = (e[:, 1] > 0) & (ny > up) & (v[t].mean(1)[:, 1] > low) & (a > 0)
+            if not ok.any(): continue
+            P, W = w[t[ok]], a[ok] / a[ok].sum(); had = []
+            for i in r_.choice(len(P), n * 6, p=W):
+                u, f = sorted(r_.uniform(size=2)); o = P[i][0] * u + P[i][1] * (f - u) + P[i][2] * (1 - f); z = r_.uniform(*size)
+                if any((o[0] - b[0]) ** 2 + (o[2] - b[2]) ** 2 < (.45 * (z + b[3])) ** 2 for b in had): continue
+                had.append((*o, z)); s.put(names[r_.randint(len(names))], o[0], o[2], z, y=float(o[1]) - deep * z, sink=0)
+                if len(had) >= n: break
     def beams(s, n=26, near=(1.5, 15), long=(9, 15), wide=(.5, 1.4), strong=(.10, .24), seed=4):
         """Rays of the sun that stand between the trees beside the road (after the trees have been put)."""
         r = np.random.RandomState(seed); T = [k for k in s.copies if s.props[k['name']].move == 'tree' and s.props[k['name']].top * k['q'] + k['q'] > 2.2]
@@ -260,7 +284,7 @@ class Course:
         plist = []; rows = []
         for name, ks in sorted(groups.items()):
             Pp = s.props[name]; lods = [Pp.lod(i) for i in range(len(Pp.tris))]; m = ks[0]['m']; n_ = len(m['v']); lf = leafy(Pp); box_ = np.vstack([l['v'] for l in lods]); hh = np.clip((m['v'][:, 1] + 1) / 2, 0, 1); co = m['co']; b0, b1 = float(max(np.abs(l['co'][:, 0]).max() for l in lods)), float(max(np.abs(l['co'][:, 1:]).max() for l in lods)); plo = box_.min(0) - .02; psz = float((box_.max(0) - plo).max()) + .04; L_ = []
-            for i, l in enumerate(lods): k = f'{name}.{i}'; add(k + '.p', np.round(np.clip((l['v'] - plo) / psz, 0, 1) * 65535).astype(int), '<u2'); add(k + '.n', np.round(np.hstack([octa(l['n'])] + ([octa(l['d'])] if lf else [])) * 127).astype(int), 'i1'); add(k + '.c', np.round(np.hstack([np.sqrt(np.clip(l['c'], 0, 1)), (np.clip(l['loose'], 0, 1) if lf else l['m'] == 2)[:, None]]) * 255).astype(int), 'u1'); lf and add(k + '.u', np.round(np.stack([np.where(l['u'][:, 0] >= 2, l['u'][:, 0] - 1, l['u'][:, 0]) / 2, l['u'][:, 1]], 1) * 65535).astype(int), '<u2'); add(k + '.w', np.round(np.clip(np.hstack([l['co'][:, :1] / b0, l['co'][:, 1:] / b1]), -1, 1) * 127).astype(int), 'i1'); add(k + '.s', np.round(np.clip(np.stack([l['sky'], l['high'], l['floor'], l['thin'] if lf else (l['m'] == 1) * 1.0], 1), 0, 1) * 255).astype(int), 'u1'); add(k + '.i', l['t'], '<u2'); L_.append([len(l['v']), len(l['t'])])
+            for i, l in enumerate(lods): k = f'{name}.{i}'; add(k + '.p', np.round(np.clip((l['v'] - plo) / psz, 0, 1) * 65535).astype(int), '<u2'); add(k + '.n', np.round(np.hstack([octa(l['n'])] + ([octa(l['d'])] if lf else [])) * 127).astype(int), 'i1'); add(k + '.c', np.round(np.hstack([np.sqrt(np.clip(l['c'], 0, 1)), (np.clip(l['loose'], 0, 1) if lf else l['m'] == 2)[:, None]]) * 255).astype(int), 'u1'); lf and add(k + '.u', np.round(np.stack([np.where(l['u'][:, 0] >= 2, l['u'][:, 0] - 1, l['u'][:, 0]) / 2, l['u'][:, 1]], 1) * 65535).astype(int), '<u2'); add(k + '.w', np.round(np.clip(np.hstack([l['co'][:, :1] / b0, l['co'][:, 1:] / b1]), -1, 1) * 127).astype(int), 'i1'); add(k + '.s', np.round(np.clip(np.stack([l['sky'], l['high'], l['floor'], l['thin'] if lf else (l['m'] == 1) * 1.0], 1), 0, 1) * 255).astype(int), 'u1'); (not lf and Pp.move == 'still') and add(k + '.m', stuff_of(l, name, np.eye(3)), 'u1'); add(k + '.i', l['t'], '<u2'); L_.append([len(l['v']), len(l['t'])])
             start = len(rows)
             for k in ks: a = slice(k['at'], k['at'] + n_); sn_ = fit(D[a], shares(co, math.radians(L.yaw - k['yaw'])), hh); rows.append((*k['p'], k['q'], k['yaw'] % 360 / 360, *k['tilt'], k['phase'], *sn_, .8, .8, k['tint'] * 2 + .5, k['sway'], 0, 0))
             plist.append(dict(name=name, move=Pp.move, lods=L_, lo=r5(plo), size=round(psz, 5), band=[round(b0, 5), round(b1, 5)], from_=start, n=len(ks), high=round(float(box_[:, 1].max()) + 1, 3), wide=round(float(np.abs(box_[:, [0, 2]]).max()), 3), **(dict(leaf=1, see=list(Pp.see)) if lf else {})))
@@ -282,7 +306,8 @@ class Course:
     def sow(s, add, out, V, T):
         """The map for the grass: how much, how high, how many flowers, which; and how high the ground is. V, T: what stands on it alone (nothing grows through a house)."""
         import leaves as LV
-        x0, z0, x1, z1 = s.box; W, H = int((x1 - x0) / .4) // 4 * 4, int((z1 - z0) / .4) // 4 * 4; X, Z = np.meshgrid(np.linspace(x0, x1, W), np.linspace(z0, z1, H)); h = s.height(X, Z); ax, az = np.gradient(h, X[0, 1] - X[0, 0], axis=1), np.gradient(h, Z[1, 0] - Z[0, 0], axis=0); uu, ff = s.t.near(X, Z, False); e = np.abs(uu) - s.t.lin_(s.t.hw, ff); _, kind, _ = s.colour(X, Z, h, np.hypot(ax, az), e, ff); much, tall, bloom, which = (np.clip(np.broadcast_to(a, X.shape), 0, 1).copy() for a in s.meadow(X, Z, h, np.hypot(ax, az), e, kind)); u2, f2 = s.t.near(X, Z); much *= S_(.02, .30, np.abs(u2) - s.t.lin_(s.t.hw, f2)); tall *= .25 + .75 * S_(.2, 2.6, e)
+        if s.void: s.info['green'] = dict(sheet=LV.lifted(s.sheet, out), map=[0, 0], rise=[0, 0], many=0, size=1, grass=[], flowers=[]); return      # (only trees: no ground)
+        x0, z0, x1, z1 = s.box; W, H = int((x1 - x0) / .4) // 4 * 4, int((z1 - z0) / .4) // 4 * 4; X, Z = np.meshgrid(np.linspace(x0, x1, W), np.linspace(z0, z1, H)); h = s.height(X, Z); ax, az = np.gradient(h, X[0, 1] - X[0, 0], axis=1), np.gradient(h, Z[1, 0] - Z[0, 0], axis=0); uu, ff = s.t.near(X, Z, False); e = np.abs(uu) - s.t.lin_(s.t.hw, ff); _, kind, _ = s.colour(X, Z, h, np.hypot(ax, az), e, ff); much, tall, bloom, which = (np.clip(np.broadcast_to(a, X.shape), 0, 1).copy() for a in s.meadow(X, Z, h, np.hypot(ax, az), e, kind)); u2, f2 = s.t.near(X, Z); e2 = np.abs(u2) - s.t.lin_(s.t.hw, f2); g_ = lambda a: gaussian_filter(np.pad(a, 12, mode='edge'), 4.0)[12:-12, 12:-12]; out_ = S_(.55, 1.0, e2); round_ = np.clip(g_(much * out_) / np.maximum(g_(out_), .03), 0, 1); much = np.maximum(much, .92 * S_(.25, .6, round_) * S_(1.5, .8, e2) * (e2 > 0)) * S_(-.06, .10, e2); tall *= .30 + .70 * S_(.2, 2.4, e)
         if len(T):                                       # what stands near the ground covers it
             c = V[T].mean(1); r = np.linalg.norm(V[T] - c[:, None], axis=2).max(1); i, j = np.clip(np.round((c[:, 0] - x0) / (x1 - x0) * (W - 1)).astype(int), 0, W - 1), np.clip(np.round((c[:, 2] - z0) / (z1 - z0) * (H - 1)).astype(int), 0, H - 1); low = V[T][:, :, 1].min(1) < h[j, i] + .40; M = np.zeros((H, W), 'u1')
             for a, b, q in zip(i[low], j[low], r[low]): cv2.circle(M, (int(a), int(b)), int(min(6, round(q / .4 * .7))), 1, -1)
@@ -298,7 +323,7 @@ def stuff_of(m, name, R):
     """Four small numbers for every point: kind, which way the grain runs (folded), one of its own (stuffs.py)."""
     import stuffs
     if id(m) not in _stuff: _stuff[id(m)] = (*stuffs.look(m, name), m)
-    k, g, r, _ = _stuff[id(m)]; o = octa(g @ np.asarray(R).T + 1e-9); return np.stack([k, np.round(o[:, 0] * 127 + 128), np.round(o[:, 1] * 127 + 128), np.round(r * 255)], 1).astype(int)
+    k, g, r, _ = _stuff[id(m)]; o = np.round(octa(g @ np.asarray(R).T + 1e-9) * 127 + 128); w = k > 8.5; o[w] = np.round(g[w, :2] * 255); return np.stack([k, o[:, 0], o[:, 1], np.round(r * 255)], 1).astype(int)      # (of a window: the place on it)
 def leafy(P): return getattr(P, 'leafy', False)
 def q_sky(rays, V, N, dirs, eps, R1, slices):
     out = []

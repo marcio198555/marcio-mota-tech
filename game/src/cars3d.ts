@@ -56,6 +56,7 @@ uniform vec4 uM[3];                // its place in the world, row by row
 uniform vec3 uInv;                 // 1 / size x size, for directions
 uniform mat4 uSunView;
 uniform vec4 uWho;                 // the driver as a ball in the car: middle, radius (0: nobody)
+uniform vec4 uArch;                // a wheel: how much light its place in the car leaves to it: w + xyz . direction
 out highp vec3 vP;
 out vec3 vN;
 out vec3 vN0;                      // direction in the model
@@ -75,6 +76,7 @@ void main() {
   vN = out_(n0 * uInv);
   vP = p;
   vC = aCol;
+  vC.a *= clamp(uArch.w + dot(uArch.xyz, vN), 0.04, 1.0);
   if (uWho.w > 0.0) {
     vec3 d = uWho.xyz - q.xyz;
     float l = dot(d, d), r = uWho.w * uWho.w;
@@ -220,8 +222,8 @@ void main() {
       vec3 t = abs(vN0);
       vec4 k = texture(uFlake, (t.x > t.y && t.x > t.z ? vL.zy : t.y > t.z ? vL.xz : vL.xy) * 1.35);
       vec3 M = normalize(N + (k.xyz - 0.5) * 0.85);
-      float on = smoothstep(0.62, 0.95, k.w);
-      under += (col * 0.75 + most * 0.10) * on * (0.75 * env(vP, reflect(-V, M), 1.6) * open_ * sky + 3.0 * uSunC * lit * pow(max(dot(M, H), 0.0), 140.0));
+      float on = smoothstep(0.62, 0.95, k.w) * (1.0 - 0.8 * min(alb.r, min(alb.g, alb.b)));
+      under += (col * 0.60 + most * 0.05) * on * (0.55 * env(vP, reflect(-V, M), 1.6) * open_ * sky + 1.7 * uSunC * lit * pow(max(dot(M, H), 0.0), 140.0));
     }
     float F = 0.042 + 0.80 * f;
     vec3 m = mirror(R, 0.30, 0.12) * sky + uSunC * lit * (17.0 * pow(s, 1500.0) + 1.3 * pow(s, 170.0));
@@ -230,15 +232,15 @@ void main() {
     // threads of carbon, over two and under two, each shines along its own way; lacquer
     vec3 t = abs(vN0);
     bool x = t.x > t.y && t.x > t.z, y = t.y >= t.z;
-    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 27.0, w = fwidth(g);
+    vec2 g = (x ? vL.zy : y ? vL.xz : vL.xy) * 58.0, w = fwidth(g);
     float sharp = clamp(1.5 - 1.8 * max(w.x, w.y), 0.0, 1.0), over = step(mod(floor(g.x) + floor(g.y), 4.0), 1.5);
     vec2 e = fract(g) - 0.5;
     vec3 A = axis(x ? 2 : 0), B = axis(!x && y ? 2 : 1), T = over > 0.5 ? B : A, S = over > 0.5 ? A : B;
     float q = over > 0.5 ? e.x : e.y;
-    vec3 M = normalize(N + S * q * 1.1 * sharp);
+    vec3 M = normalize(N + S * q * 0.7 * sharp);
     float along = dot(T, normalize(V + normalize(vB.xyz + 0.6 * uSunTo)));
     float shine = pow(max(0.0, 1.0 - along * along), 14.0);
-    vec3 thread = vec3(0.010, 0.011, 0.014) + vec3(0.105, 0.112, 0.130) * shine * (1.0 - 1.7 * q * q);
+    vec3 thread = vec3(0.013, 0.014, 0.017) + vec3(0.070, 0.074, 0.084) * shine * (1.0 - 1.7 * q * q);
     c = mix(vec3(0.022, 0.024, 0.029), thread, sharp) * (E * 1.6 + mirror(reflect(-V, M), 3.0, 0.3) * 1.2);
     float F = 0.045 + 0.78 * f;
     c = c * (1.0 - F) + (mirror(R, 0.25, 0.12) * sky + uSunC * lit * (14.0 * pow(s, 1200.0) + 0.9 * pow(s, 120.0))) * F;
@@ -311,6 +313,41 @@ const NOTHING = `#version 300 es
 precision mediump float;
 void main() {}`;
 
+/** The shade under a car on the road: a strip along it, a little over the ground. */
+const UNDER_VERT = `#version 300 es
+precision highp float;
+uniform mat4 uView;
+uniform vec2 uShift;
+uniform vec4 uRect;       // corner (x, z), its sides, in units of the car
+uniform vec4 uHow;        // size of the car, strength, how blurred, how high it is over the ground
+uniform vec3 uAt;
+uniform vec3 uRight;
+uniform vec3 uUp;
+uniform vec3 uAhead;
+out vec2 vU;
+out float vFar;
+void main() {
+  vU = vec2(gl_VertexID % 2, float(gl_VertexID / 2) / 6.0);
+  vec2 q = (uRect.xy + vU * uRect.zw) * uHow.x;
+  vec3 p = uAt - uRight * q.x + uAhead * q.y + uUp * (0.012 - uHow.w);
+  gl_Position = uView * vec4(p, 1.0);
+  vFar = gl_Position.w;
+  gl_Position.xy += uShift * gl_Position.w;
+  gl_Position.z -= 0.0016 * gl_Position.w;
+}`;
+const UNDER_FRAG = `#version 300 es
+precision mediump float;
+in vec2 vU;
+in float vFar;
+uniform sampler2D uFoot;
+uniform highp vec4 uHow;
+out vec4 o;
+void main() {
+  float a = 1.0 - textureLod(uFoot, vU, uHow.z).r;
+  a = a * (0.55 + 0.45 * a) * uHow.y * smoothstep(58.0, 26.0, vFar);
+  o = vec4(vec3(1.0 - a) + vec3(0.0, 0.010, 0.022) * a, 1.0);
+}`;
+
 export interface WheelInfo {
   model: string;
   x: number;
@@ -319,6 +356,8 @@ export interface WheelInfo {
   r: number;
   w: number;
   steer: boolean;
+  /** The share of the light that the car leaves for the one on the left: a, and how much more for each direction. */
+  arch: number[];
 }
 
 export interface Size {
@@ -361,7 +400,7 @@ export interface Raw {
   name: string;
   parts: Part[];
   seat?: [number, number];
-  wheels?: [string, number, number, number, number, number, number][];
+  wheels?: [string, ...number[]][];
   fire?: V3[];
   helm?: number[];
   foot?: number[];
@@ -565,7 +604,7 @@ export class Fleet {
       name,
       sizes: all.filter((_, i) => !info.parts[i].helm),
       seat: info.seat ?? [0.25, 0],
-      wheels: (info.wheels ?? []).map(([model, x, y, z, r, w, steer]) => ({ model, x, y, z, r, w, steer: !!steer })),
+      wheels: (info.wheels ?? []).map(([model, x, y, z, r, w, steer, ...arch]) => ({ model, x, y, z, r, w, steer: !!steer, arch: arch.length ? arch : [1, 0, 0, 0] })),
       fire: info.fire ?? [],
       helm: h ? { at: h.slice(0, 3) as V3, tilt: h[3], r: h[4], sizes: all.filter((_, i) => info.parts[i].helm) } : null,
       foot: f ? { tex: this.grey(f[0], f[1], rest), at: [f[2], f[3], 1 / f[4], 1 / f[5]] } : null,
@@ -597,7 +636,7 @@ export class Fleet {
   forget(): void {
     this.models.clear();
     this.plain.clear();
-    this.paint = this.dark = this.flake = this.white = null;
+    this.paint = this.dark = this.below = this.flake = this.white = null;
   }
 
   free(): void {
@@ -610,7 +649,8 @@ export class Fleet {
       }
       if (m.foot) gl.deleteTexture(m.foot.tex);
     }
-    for (const x of [this.paint, this.dark]) if (x) gl.deleteProgram(x.p);
+    for (const x of [this.paint, this.dark, this.below]) if (x) gl.deleteProgram(x.p);
+    if (this.below) gl.deleteVertexArray(this.below.vao);
     for (const t of [this.flake, this.white, ...[...this.plain.values()].map((a) => a.tex)]) if (t) gl.deleteTexture(t);
     this.forget();
     this.packs.clear();
@@ -759,6 +799,7 @@ export class Fleet {
       };
       // the body: the ground below it, the driver in it
       gl.uniform4f(u.uSpin, 0, 0, 0, -1);
+      gl.uniform4f(u.uArch, 0, 0, 0, 1);
       if (m.foot) {
         gl.activeTexture(gl.TEXTURE3);
         gl.bindTexture(gl.TEXTURE_2D, m.foot.tex);
@@ -790,6 +831,9 @@ export class Fleet {
         for (const side of [1, -1]) {
           const n = j * 2 + (side > 0 ? 0 : 1);
           const spin = c.spin / w.r;
+          const [a, bx, by, bz] = w.arch;
+          const b = (q: number) => (M[q * 4] * bx * side + M[q * 4 + 1] * by + M[q * 4 + 2] * bz) / c.size;
+          gl.uniform4f(u.uArch, b(0), b(1), b(2), a);
           if (c.load) gl.uniform4f(u.uFlat, -Math.cos(spin), side * Math.sin(spin), c.load[n], 0);
           part(size, this.wheel(M, w, side, spin, c, n), iw, ir, ir);
         }
@@ -800,6 +844,47 @@ export class Fleet {
       gl.disable(gl.BLEND);
       gl.depthMask(true);
     }
+  }
+
+  private below: { p: WebGLProgram; u: Uniforms; vao: WebGLVertexArrayObject } | null = null;
+
+  /** The shade that every car keeps on the ground right below it: the road is there already, it gets darker. */
+  ground(list: readonly { car: CarShown; p: V3; R: V3; N: V3; T: V3; h: number }[], view: Float32Array, shift: readonly number[], eye: V3): void {
+    const { gl } = this;
+    if (!list.length) return;
+    if (!this.below) {
+      const p = program(gl, UNDER_VERT, UNDER_FRAG);
+      this.below = { p, u: places(gl, p), vao: gl.createVertexArray() as WebGLVertexArrayObject };
+    }
+    const { p, u, vao } = this.below;
+    gl.useProgram(p);
+    gl.uniformMatrix4fv(u.uView, false, view);
+    gl.uniform2f(u.uShift, shift[0], shift[1]);
+    gl.uniform3fv(u.uEye, eye);
+    gl.uniform1i(u.uFoot, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+    gl.depthMask(false);
+    gl.bindVertexArray(vao);
+    gl.activeTexture(gl.TEXTURE0);
+    for (const b of list) {
+      const m = this.models.get(b.car.key);
+      const up = 1 - Math.min(1, Math.max(0, b.h) / 1.3);
+      if (!m?.foot || up <= 0.02) continue;
+      const [x, z, w, d] = m.foot.at;
+      gl.bindTexture(gl.TEXTURE_2D, m.foot.tex);
+      gl.uniform4f(u.uRect, x, z, 1 / w, 1 / d);
+      gl.uniform4f(u.uHow, b.car.size, 0.82 * up * up * (1 - (b.car.gone ?? 0)), 3 * (1 - up), b.h);
+      gl.uniform3fv(u.uAt, b.p);
+      gl.uniform3fv(u.uRight, b.R);
+      gl.uniform3fv(u.uUp, b.N);
+      gl.uniform3fv(u.uAhead, b.T);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 14);
+      this.stats.calls++;
+    }
+    gl.bindVertexArray(null);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
   }
 
   /** The steering wheel, and two gloves for a driver without hands. */
