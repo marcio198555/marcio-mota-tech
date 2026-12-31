@@ -6,6 +6,8 @@ import { fanSave, freshFans } from './fans'; // 5.0
 import type { FanSave } from './fans';
 import type { IsleSave } from './isle-code';
 import { freshKart, kartSave } from './kart-save'; // 5.0
+import { freshLong, longSave } from './long'; // 5.0
+import type { LongSave } from './long';
 import type { KartSave } from './kart-save';
 import type { DuelSave } from './duel';
 import { fresh3, keepAt, kept3 } from './journey3';
@@ -187,6 +189,10 @@ export interface Save {
   fan: FanSave;
   /** 5.0: the kart races. */
   kart: KartSave;
+  /** 5.0: the difficulty chosen for each game that has its own (difficulty.ts). */
+  steps: Record<string, number>;
+  /** 5.0: the master journey, the weeks and the endless road (long.ts). */
+  long: LongSave;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -221,6 +227,8 @@ function defaults(): Save {
     isle: freshIsle(), // 5.0
     fan: freshFans(),
     kart: freshKart(),
+    steps: {},
+    long: freshLong(),
   };
 }
 
@@ -234,6 +242,13 @@ function way3(w: Partial<Save3> | undefined): Save3 {
   // 4.0.1: the boards left half done (the newest one last, so that it ends up as `at`)
   const kept = [...(Array.isArray(w.more) ? w.more.slice(0, 4) : []), w.at].map(kept3).filter((k): k is NonNullable<typeof k> => !!k);
   for (const k of kept) keepAt(out, k);
+  return out;
+}
+
+/** 5.0: the difficulties of the games as they were saved: only the four steps. */
+function stepsSave(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (v && typeof v === 'object') for (const [k, s] of Object.entries(v)) if (s === 0 || s === 1 || s === 2 || s === 3) out[k] = s;
   return out;
 }
 
@@ -263,6 +278,8 @@ export function mergeSave(parsed: Partial<Save>): Save {
     isle: isleSave(parsed.isle), // 5.0
     fan: fanSave(parsed.fan),
     kart: kartSave(parsed.kart),
+    steps: stepsSave(parsed.steps),
+    long: longSave(parsed.long),
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;

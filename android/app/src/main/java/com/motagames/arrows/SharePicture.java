@@ -52,6 +52,36 @@ final class SharePicture {
         }
     }
 
+    private static final int MAX_FILM = 16 * 1024 * 1024;
+
+    /** 5.0: the same for the film of a victory (MP4 or WebM): cache/share/fletch.mp4 or .webm. */
+    @Nullable
+    static synchronized Uri writeFilm(Context c, @Nullable String base64, boolean mp4) {
+        if (base64 == null || base64.length() > MAX_FILM / 3 * 4 + 4) return null;
+        try {
+            byte[] data = Base64.decode(base64, Base64.DEFAULT);
+            if (data.length < 12 || data.length > MAX_FILM || !isFilm(data, mp4)) return null;
+            File dir = new File(c.getCacheDir(), "share");
+            if (!dir.isDirectory() && !dir.mkdirs()) return null;
+            File part = new File(dir, "film.part");
+            try (FileOutputStream out = new FileOutputStream(part)) {
+                out.write(data);
+            }
+            File file = new File(dir, mp4 ? "fletch.mp4" : "fletch.webm");
+            if (!part.renameTo(file)) return null;
+            return FileProvider.getUriForFile(c, c.getPackageName() + ".share", file);
+        } catch (IOException | IllegalArgumentException e) {
+            Log.w(MainActivity.TAG, "share: film not written", e);
+            return null;
+        }
+    }
+
+    /** MP4: "ftyp" after four bytes; WebM: the EBML mark. */
+    private static boolean isFilm(byte[] d, boolean mp4) {
+        if (mp4) return d[4] == 'f' && d[5] == 't' && d[6] == 'y' && d[7] == 'p';
+        return d[0] == 0x1A && d[1] == 0x45 && d[2] == (byte) 0xDF && d[3] == (byte) 0xA3;
+    }
+
     private static boolean isPng(byte[] data) {
         if (data.length <= PNG.length || data.length > MAX_BYTES) return false;
         for (int i = 0; i < PNG.length; i++) if (data[i] != PNG[i]) return false;
@@ -60,8 +90,12 @@ final class SharePicture {
 
     /** Share sheet for the picture with its text. Only the app the player picks may read the file. */
     static Intent chooser(Uri picture, String text) {
+        return chooser(picture, text, "image/png");
+    }
+
+    static Intent chooser(Uri picture, String text, String type) {
         Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType("image/png");
+        send.setType(type);
         send.putExtra(Intent.EXTRA_STREAM, picture);
         send.putExtra(Intent.EXTRA_TEXT, text);
         send.setClipData(ClipData.newRawUri("Fletch", picture));

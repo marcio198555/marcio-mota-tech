@@ -2,11 +2,14 @@
 // that src/online.ts uses (sign-in without a name, reading, writing, listening), with the real rules (rules.json) checked for
 // every request. Nothing of it is in the game.
 //
-//   node server.mjs [port] [lag in ms]
+//   node server.mjs [port] [lag in ms] [jitter in ms] [lost writes in percent]
 //   GET  /_dump            everything that is stored
 //   POST /_reset           empties it
 //   POST /_clock?add=MS    the server's clock goes forward (to try what is too old)
 //   POST /_down?on=1       every request fails (to try a lost connection)
+//   POST /_full?on=1       the free month is used up: everything is turned away (to try « server full »)
+//   POST /_most?n=N        at most N listeners at once (the free plan: 100)
+//   GET  /_bytes           about what the server has sent to every phone (bodies, headers, encryption), and how many messages
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -15,6 +18,21 @@ import { createRequire } from 'node:module';
 const targaryen = createRequire(import.meta.url)('targaryen');
 const rules = JSON.parse(fs.readFileSync(new URL('./rules.json', import.meta.url), 'utf8'));
 const LAG = Number(process.argv[3] ?? 60);
+const JITTER = Number(process.argv[4] ?? 0);
+const LOSS = Number(process.argv[5] ?? 0) / 100;
+/** One way, this time. */
+const way = () => LAG / 2 + Math.random() * Math.max(10, JITTER);
+let full = false;
+let most = 100;
+/** What leaves the server, per phone: the real one counts headers and encryption too. */
+const bytes = {};
+const HEADERS = 250;
+const TLS = 29;
+const count = (uid, n) => {
+  const b = (bytes[uid ?? '-'] ??= { bytes: 0, messages: 0 });
+  b.bytes += n;
+  b.messages++;
+};
 
 let clock = 0;
 let last = 0;
@@ -44,6 +62,7 @@ const settle = (v, path, at) => {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function send(res, code, body, head = {}) {
+  if (res.phone) count(res.phone, HEADERS + TLS + (body === undefined ? 0 : JSON.stringify(body).length));
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache', ...head });
   res.end(body === undefined ? '' : JSON.stringify(body));
 }
@@ -79,8 +98,14 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === '/_clock') return send(res, 200, (clock += Number(url.searchParams.get('add') ?? 0)));
   if (url.pathname === '/_down') return send(res, 200, (down = url.searchParams.get('on') === '1'));
-  await wait(LAG / 2 + Math.random() * 10);
+  if (url.pathname === '/_full') return send(res, 200, (full = url.searchParams.get('on') === '1'));
+  if (url.pathname === '/_most') return send(res, 200, (most = Number(url.searchParams.get('n') ?? 100)));
+  if (url.pathname === '/_bytes') return send(res, 200, bytes);
+  await wait(way());
   if (down) return req.socket.destroy();
+  if (full) return send(res, 503, { error: 'Quota exceeded' });
+  if (LOSS && req.method === 'POST' && url.pathname.startsWith('/db/') && Math.random() < LOSS) return req.socket.destroy();
+  if (raw.length > 4000) return send(res, 413, { error: 'Payload too large' });
   if (url.pathname.endsWith('accounts:signUp')) {
     const uid = 'user' + ++seq;
     who.set('id-' + uid, uid);
@@ -103,6 +128,7 @@ const server = http.createServer(async (req, res) => {
   const auth = token ? { uid: who.get(token), provider: 'anonymous' } : null;
   const at = now();
   const me = db.as(auth);
+  res.phone = auth?.uid;
 
   if (method === 'GET') {
     const by = url.searchParams.get('orderBy');
@@ -110,11 +136,19 @@ const server = http.createServer(async (req, res) => {
     const ok = me.read(path, { now: at });
     if (!ok.allowed) return refuse(res, `read ${path} by ${auth?.uid}`);
     if ((req.headers.accept ?? '').includes('text/event-stream')) {
+      if (listeners.size >= most) return send(res, 503, { error: 'Too many connections' });
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' });
       const l = {
         path,
         uid: auth?.uid,
-        write: (event, data) => setTimeout(() => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`), LAG / 2),
+        // late and unevenly, but never one before another (as on one connection)
+        due: 0,
+        write: (event, data) => {
+          const text = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+          count(auth?.uid, text.length + TLS);
+          l.due = Math.max(l.due, Date.now() + way());
+          setTimeout(() => res.write(text), l.due - Date.now());
+        },
       };
       l.write('put', { path: '/', data: valueAt(path) });
       listeners.add(l);

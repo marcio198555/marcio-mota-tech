@@ -81,6 +81,27 @@ export class Sfx {
     window.setTimeout(() => out.disconnect(), 900);
   }
 
+  /** 5.0: what the little sounds play, as a stream (for the sound of a film of a victory). */
+  record(): MediaStream | null {
+    if (!this.enabled || !this.ctx || !this.master || !this.ctx.createMediaStreamDestination) return null;
+    this.recorded();
+    this.tape = this.ctx.createMediaStreamDestination();
+    this.master.connect(this.tape);
+    return this.tape.stream;
+  }
+
+  recorded(): void {
+    if (this.tape && this.master) {
+      try {
+        this.master.disconnect(this.tape);
+      } catch {
+        /* already */
+      }
+    }
+    this.tape = null;
+  }
+  private tape: MediaStreamAudioDestinationNode | null = null;
+
   suspend(): void {
     if (this.ctx && this.ctx.state === 'running') void this.ctx.suspend();
   }
@@ -131,6 +152,72 @@ export class Sfx {
     const scale = (this.box.home === null ? this.minor : this.box.minor) ? MINOR : SCALE;
     const o = Math.floor(i / 5);
     return f * this.key(f) * Math.pow(2, (scale[i - 5 * o] + 12 * o) / 12);
+  }
+
+  /** 5.0: collections: what an arrow sounds like when it goes, on top of its note. Without a set: a soft breath of air. */
+  touch(voice: string): void {
+    const k = this.key(523);
+    const up = (f: number) => f * k;
+    switch (voice) {
+      case 'leather':
+        this.noise(0.07, 0.34, 1500, 260);
+        this.tone(up(196), 0.09, 'sine', 0.3, 0, up(98));
+        this.noise(0.12, 0.08, 900, 2600, 0.04);
+        break;
+      case 'wood':
+        this.noise(0.018, 0.3, 4200, 1400);
+        this.tone(up(523), 0.07, 'triangle', 0.34, 0, up(440));
+        this.tone(up(1318), 0.035, 'sine', 0.12);
+        break;
+      case 'glass':
+        this.tone(up(2093), 0.3, 'sine', 0.15);
+        this.tone(up(3136) * 1.006, 0.2, 'sine', 0.09, 0.012);
+        this.tone(up(4186) * 0.997, 0.12, 'sine', 0.05, 0.02);
+        break;
+      case 'stone':
+        this.noise(0.025, 0.3, 7000, 2000);
+        this.tone(up(784), 0.16, 'sine', 0.2);
+        this.tone(up(784) * 2.41, 0.09, 'sine', 0.1);
+        break;
+      case 'chalk':
+        this.noise(0.1, 0.16, 7000, 2600);
+        this.noise(0.03, 0.2, 3000, 900, 0.07);
+        break;
+      case 'metal':
+        this.tone(up(1568), 0.34, 'sine', 0.13);
+        this.tone(up(1568) * 2.76, 0.18, 'sine', 0.07);
+        this.tone(up(1568) * 5.4, 0.07, 'sine', 0.04);
+        this.noise(0.015, 0.18, 8000, 4000);
+        break;
+      case 'thread':
+        this.tone(up(392), 0.22, 'triangle', 0.3);
+        this.tone(up(392) * 2.003, 0.12, 'sine', 0.12);
+        this.noise(0.09, 0.05, 1200, 3800);
+        break;
+      case 'ink':
+        this.noise(0.2, 0.12, 700, 3200);
+        this.tone(up(262), 0.1, 'sine', 0.18, 0.02, up(330));
+        break;
+      case 'neon':
+        this.tone(up(330), 0.14, 'sawtooth', 0.06, 0, up(1320));
+        this.tone(up(1320), 0.2, 'sine', 0.14, 0.05);
+        break;
+      case 'stars':
+        this.tone(up(1568), 0.4, 'sine', 0.11);
+        this.tone(up(2349), 0.45, 'sine', 0.09, 0.07);
+        this.tone(up(3136), 0.5, 'sine', 0.06, 0.14);
+        break;
+      default:
+        this.noise(0.13, 0.055, 500, 2800);
+    }
+  }
+
+  /** 5.0: the last arrow of a board is out: a chord that opens. */
+  finale(): void {
+    this.noise(0.6, 0.09, 400, 5000);
+    const third = this.third();
+    [0, third, 3, 5].forEach((k, i) => this.tone(this.step(BASE * 0.5, k), 0.9, 'sine', 0.22, 0.02 + i * 0.03));
+    [5, 7, 8, 10].forEach((k, i) => this.tone(this.step(BASE, k), 0.35, 'triangle', 0.09, 0.12 + i * 0.075));
   }
 
   /** Note number `i` of the rising scale (0 = lowest). */

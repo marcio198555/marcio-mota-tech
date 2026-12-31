@@ -49,6 +49,8 @@ interface AndroidBridge {
   askConsent?(): void;
   /** 2.1: share sheet with a PNG picture (base64, no data: prefix) and a text. */
   shareImage?(base64Png: string, text: string): void;
+  /** 5.0: share sheet with a short film (base64; `mime`: video/mp4 or video/webm) and a text. */
+  shareVideo?(base64: string, mime: string, text: string): void;
   /** 2.1: code of the play link that opened the app before the page was ready, or ''. Given once. */
   takeLink?(): string;
   /** E-mail app with a message ready to write (added in 1.1.0). */
@@ -464,6 +466,40 @@ export class Native {
   }
 
   /** 2.1: shares a picture (PNG data URL) with a text; falls back to the text alone. */
+  shareVideo(film: Blob, text: string): void {
+    const bridge = this.bridge;
+    const name = film.type === 'video/mp4' ? 'fletch.mp4' : 'fletch.webm';
+    try {
+      if (bridge && typeof bridge.shareVideo === 'function') {
+        const read = new FileReader();
+        read.onload = () => {
+          const b64 = String(read.result).split(',').pop() ?? '';
+          bridge.shareVideo?.(b64, film.type, text);
+        };
+        read.readAsDataURL(film);
+        return;
+      }
+      const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean; share?: (d: unknown) => Promise<void> };
+      const data = { files: [new File([film], name, { type: film.type })], text };
+      if (!bridge && nav.share && nav.canShare?.(data)) {
+        nav.share(data).catch(() => undefined);
+        return;
+      }
+      if (!bridge) {
+        // a browser without a share sheet for films: it is saved
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(film);
+        a.download = name;
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        return;
+      }
+      this.share(text);
+    } catch {
+      this.share(text);
+    }
+  }
+
   shareImage(dataUrl: string, text: string): void {
     try {
       const b64 = dataUrl.startsWith('data:image/png;base64,') ? dataUrl.slice(22) : '';

@@ -7,6 +7,7 @@
 export const MATS = {
   clay: 0, wood: 1, ice: 2, sugar: 3, light: 4, metal: 5, lacquer: 6, lava: 7, stone: 8, pearl: 9, coral: 10, marble: 11, bamboo: 12,
   porcelain: 13, gem: 14, balloon: 15, wool: 16, steel: 17, seaglass: 18, aurora: 19, enamel: 20,
+  leather: 21, chalk: 22, thread: 23, ink: 24, star: 25, gilt: 26,
 } as const;
 
 /** The colours of a slab: its face from top to bottom, the edge below it, its bright rim, the dots of empty cells. */
