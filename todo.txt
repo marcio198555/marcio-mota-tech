@@ -16,8 +16,7 @@ meadow-d-big after=meadow-d big meadow-d
 meadow-d-day-big after=meadow-d-day big meadow-d-day
 winter-f mend winter-e "wipe 660,1336,800,1404" "0.90 0.892 0.26|11|The blurred place at the right edge becomes smooth soft snow. Everything else stays exactly the same."
 winter-f-day after=winter-f ROW=old day winter winter-f 11
-autumn-f mend autumn-d "0.72 0.735 0.56|11|The round trees have natural airy crowns of hundreds of small red, orange and golden maple leaves, with thin dark branches between them. Everything else stays exactly the same." "0.20 0.70 0.42|11|The bush behind the hedgehog is a natural maple bush of hundreds of small red, orange and golden leaves. The hedgehog stays exactly the same. Everything else stays exactly the same."
-autumn-f-day after=autumn-f ROW=old day autumn autumn-f 11
+autumn-q-day ROW=old day autumn autumn-q 11
 desert-k11 ROW=old night desert 11 1 r
 desert-k23 ROW=old night desert 23 1 r
 desert-k37 ROW=old night desert 37 1 r
@@ -27,10 +26,10 @@ candy-d-eyes after=candy-d ROW=old eyes candy-d frog-shut 0.1741 0.7620 0.3967 1
 candy-d-day-eyes after=candy-d-day ROW=old eyes candy-d-day frog-shut 0.1741 0.7620 0.3967 11
 winter-f-big after=winter-f big winter-f
 winter-f-day-big after=winter-f-day big winter-f-day
-autumn-f-big after=autumn-f big autumn-f
-autumn-f-day-big after=autumn-f-day big autumn-f-day
-autumn-f-eyes after=autumn-f ROW=old eyes autumn-f hedgehog-shut 0.2315 0.8278 0.4156 11
-autumn-f-day-eyes after=autumn-f-day ROW=old eyes autumn-f-day hedgehog-shut 0.2315 0.8278 0.4156 11
+autumn-q-big big autumn-q
+autumn-q-day-big after=autumn-q-day big autumn-q-day
+autumn-q-eyes ROW=old eyes autumn-q hedgehog-shut 0.2315 0.8278 0.4156 11
+autumn-q-day-eyes after=autumn-q-day ROW=old eyes autumn-q-day hedgehog-shut 0.2315 0.8278 0.4156 11
 neon-d mend neon-c "0.3815 0.114 0.30|11|The sign is one simple arrow of thin glowing turquoise neon tubes that points to the right. Everything else stays exactly the same." "0.39 0.944 0.30|11|Remove the dark blue box with the orange drop; there is only the wet street with reflections of light. Everything else stays exactly the same."
 newyear-d mend newyear-c "0.22 0.807 0.36|11|Remove the second snowman behind the street lamp and the small white figure at the house; there is only the snowy village with fir trees and the lit house. The koala, the snowman with the red scarf and the cat in front stay exactly the same. Everything else stays exactly the same." "0.5 0.25 1.0|11|The fireworks are fine bursts of thousands of thin glowing sparks with a soft glow, in pink, gold, turquoise and violet. The garland of lamps stays. Everything else stays exactly the same."
 jungle-d mend jungle-c "0.26 0.794 0.30|11|The chameleon has exactly two big round eyes, one at each side of its head. Remove the third eye in the middle of its forehead; there is only smooth pink skin with fine scales. Everything else stays exactly the same."
