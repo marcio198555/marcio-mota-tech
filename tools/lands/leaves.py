@@ -130,6 +130,11 @@ def plant(kind='daisy', seed=1):
             q = r.uniform(.12, .5); o = np.array([np.interp(q, t, P[:, k]) for k in range(3)]); g = r.choice((-1, 1)); b.leaf(o, nrm((g * .8, .75, .25)), nrm((-g * .3, .4, 1)), r.uniform(.16, .26) * (1.6 if kind == 'tulip' else 1), .030 * (1.3 if kind == 'tulip' else 1), .35, .3, LANCE, 8, 1, (r.uniform(.75, .95), 0, 0))
     for i in range(16): x = r.uniform(-.42, .42); H = r.uniform(.18, .42); t = np.linspace(0, 1, 7); k = r.uniform(-.5, .5); b.strip(np.stack([x + H * k * t ** 1.6, H * t, 0 * t + r.uniform(-.15, .15)], 1), (1, 0, r.uniform(-.6, .6)), .015 * BLADE(t) + 1e-4, (r.uniform(.62, .95), 0, 0), .3, 1, lambda T, X: .7 + .45 * T)
     return b
+def sunflower(seed=1):
+    """One tall sunflower: x -.4...4, y 0..1.3."""
+    b = Bunch(seed); r = b.r; t = np.linspace(0, 1, 12); P = np.stack([.03 * np.sin(4 * t), 1.02 * t, .02 * t], 1); b.rod(P, .017 * (1.15 - .3 * t), (.95, 0, 0), 6)
+    for i, (y, g) in enumerate(((.16, 1), (.27, -1), (.40, 1), (.52, -1), (.66, 1), (.78, -1))): o = np.array([np.interp(y, t, P[:, k]) for k in range(3)]); L = (.34, .36, .33, .30, .25, .19)[i]; b.leaf(o, nrm((g * .92, .34, .22)), nrm((-g * .25, .55, 1)), L, L * .42, .55, .22, lambda u: np.sin(math.pi * np.clip(u, 0, 1) ** .62) ** .70, 10, 2, (r.uniform(.80, 1.0), 0, 0))
+    d = nrm((.08, .22, 1)); flower(b, P[-1] + (0, .05, .03), d, .235, 19, .150, 0, .10, 2, 1.12); b.bead(P[-1] + np.array((0, .05, .03)) + d * .018, .098, (.80, 1, .42), .42, 11, d); return b
 def vine(seed=1, strands=6):
     """Hanging green: from y = 1 down to 0, x -.5..5."""
     b = Bunch(seed); r = b.r
@@ -192,10 +197,11 @@ CELLS = dict(
     grass0=(320, 320, lambda W, H: tuft(1).picture(W, H, TALL, 5, gain=1.12)), grass1=(320, 256, lambda W, H: tuft(2, 64, (.36, .74), .0155, .3, .44).picture(W, H, (-.55, 0, .55, .88), 5, gain=1.12)),
     grass2=(320, 320, lambda W, H: tuft(3, 42, (.6, 1.0), .012, ears=9).picture(W, H, TALL, 5, gain=1.12)), grass3=(320, 320, lambda W, H: tuft(4, 78, (.5, 1.0), .0125, .25, .44).picture(W, H, TALL, 5, gain=1.12)),
     **{k: (240, 240, lambda W, H, k=k: plant(k).picture(W, H, TALL, 5, flora=True, gain=1.15)) for k in ('daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')},
+    sun=(240, 384, lambda W, H: sunflower(1).picture(W, H, (-.40, 0, .40, 1.28), 5, flora=True, gain=1.15)),
     **{'bark_' + k: (128, 384, lambda W, H, k=k: bark(k, W, H)) for k in ('oak', 'birch', 'fir', 'palm')},
     plain=(16, 16, lambda W, H: np.tile((.5, .5, .5, 1.0), (H, W, 1))))
 SHEETS = dict(
-    mill=('broad', 'clump', 'fir', 'fern', 'birch', 'petals', 'bark_oak', 'bark_birch', 'bark_fir', 'plain', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip', 'vine'))
+    mill=('broad', 'clump', 'fir', 'fern', 'birch', 'petals', 'bark_oak', 'bark_birch', 'bark_fir', 'plain', 'grass0', 'grass2', 'grass3', 'grass1', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip', 'sun', 'vine'))
 WIDE, GAP = 2048, 8
 def pack(names, W, H):
     """Best place for every picture, the large ones first (free rectangles that may overlap); None: too much for W x H."""
@@ -239,7 +245,7 @@ def sheet(name, out=OUT):
         if n not in ('plain',) and not n.startswith('bark'): pad[:g, :, 3] = pad[:, :g, 3] = pad[:, -g:, 3] = 0; pad[-g:, :, 3] = pad[-g:, :, 3] if a[-1, :, 3].max() > .2 and n not in ('broad', 'clump') else 0
         A[y - g:y + h + g, x - g:x + w + g] = pad[:, :]
     P = np.vstack([A[..., :3], np.repeat(A[..., 3:], 3, 2)]); p = f'{out}/leaf-{name}.webp'; os.makedirs(out, exist_ok=True); cv2.imwrite(p, np.round(np.clip(P, 0, 1) * 255).astype('u1')[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90]); print(f'{name}: {os.path.getsize(p) // 1024} KB', flush=True); return A
-FLORA = ('petals', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')          # red = light, green = petal, blue = heart
+FLORA = ('petals', 'sun', 'daisy', 'poppy', 'bell', 'butter', 'corn', 'clover', 'spike', 'tulip')          # red = light, green = petal, blue = heart
 def lifted(name, out=OUT, sizes=6):
     """For the game (foliage.ts, fuse): size of the sheet and [x, y, w, h, factors ...] of every picture: thin leaves would vanish from far away."""
     import cv2

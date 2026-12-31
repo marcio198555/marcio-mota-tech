@@ -203,3 +203,28 @@ def vines(seed=1, dark='#2C6E30', light='#9CCB48', wide=1.0, n=3):
         r = np.random.RandomState(seed); m = n if k == 0 else max(1, n - 1)
         for i in range(m): x = (i - (m - 1) / 2) * .62 * wide / max(1, m - 1) * 1.3 + r.uniform(-.06, .06); z = .06 * (i % 2); H = r.uniform(1.6, 2.0); u = np.linspace(0, 1, (4, 3, 2)[k]); P = np.stack([x + 0 * u, 1 - H + H * u, z + .05 * np.sin(u * 3)], 1); q = r.uniform(.3, .9); b.strip(P, (1., 0, 0), .5 * wide * r.uniform(.85, 1.1), 'vine', lerp(L_(dark), L_(light), q), (.9, .05), .7, 0., (0, .35, 1), 1, lerp(L_(dark), L_(light), q) * .8)
     return f
+# ---- low things in rows and bunches
+def row(cell, c, long=6.0, n=6, tall=2.0, wide=2.1, stem='#4F8A3A', turn_=.55, seed=1):
+    """A row of flowers (tulips, lavender) along x, `long` from end to end; c: one colour, or some that take turns."""
+    cs = [c] if isinstance(c, str) else list(c)
+    def f(b, k):
+        r = np.random.RandomState(seed); m = (n, max(2, int(n * .6)), max(1, int(n * .34)))[k]; w = wide * (1, 1.3, long / max(1, int(n * .34)) / wide * 1.05)[k]; b.lump((0, -.9, 0), (long * .5, .5, .5), .5); b.thick = 1.6
+        for i in range(m): x = ((i + .5) / m - .5) * long; a = (turn_ * (1 if i % 2 else -1) + r.uniform(-.15, .15)) * (1 if k < 2 else .2); o = np.array((math.sin(a), 0, math.cos(a))); h = tall * r.uniform(.92, 1.08); b.card((x, -1.04 + h / 2, r.uniform(-.12, .12)), o, UP, w, h, cell, L_(cs[i % len(cs)]) * r.uniform(.9, 1.1), .7, .7, 0, 0)
+    return f
+def clump(cell, c, n=5, tall=2.0, wide=1.6, spread=.35, tails=0, seed=1, top=None):
+    """High grass, reeds, sunflowers: some pictures that stand across each other. tails: bulrushes among them."""
+    cs = [c] if isinstance(c, str) else list(c)
+    def f(b, k):
+        r = np.random.RandomState(seed); m = (n, max(2, n - 2), 2)[k]; b.lump((0, -.6, 0), (.5, .6, .5), .5); b.thick = 1.4
+        for i in range(m): a = i * math.pi / m + r.uniform(-.2, .2); o = np.array((math.sin(a), 0, math.cos(a))); p = r.uniform(-spread, spread, 2) * (m > 1); h = tall * r.uniform(.80, 1.06); b.card((p[0], -1.04 + h / 2, p[1]), o, UP, wide * (1, 1.15, 1.5)[k], h, cell, L_(cs[i % len(cs)]) * r.uniform(.88, 1.1), .9, .8, 0, 0)
+        if k < 2:
+            for i in range(tails): a = i * 2.4 + seed; x, z = .30 * math.cos(a), .30 * math.sin(a); h = r.uniform(.35, .85); b.tube([(x * .7, -1, z * .7), (x, h, z)], (.016, .012), 'plain', L_('#7C9A48'), 3); b.tube([(x, h - .02, z), (x * 1.01, h + .02, z), (x * 1.03, h + .26, z), (x * 1.03, h + .30, z)], (.02, .050, .050, .015), 'plain', L_('#6E4428'), 6 if k == 0 else 4)
+    return f
+def hedge(seed=1, dark='#24502B', light='#8DB044', long=2.0, bloom=None):
+    """A piece of a hedge along x, 2 `long`, leaves down to the ground."""
+    def f(b, k):
+        r = np.random.RandomState(seed); m = int(long * 4)
+        for i in range(m): x = ((i + .5) / m - .5) * 2 * long; b.lump((x, -.55 + r.uniform(-.05, .08), r.uniform(-.05, .05)), (.44, .50, .40))
+        b.thick = 3.0; cover(b, r, (.42, .54, .80)[k], (.24, .36, .62)[k], 'broad' if k == 0 else 'clump', L_(dark), L_(light), fill=.15, skip=lambda p, n: (p[:, 1] < -.92) & (n[:, 1] < -.1), loose=.35)
+        if bloom: cover(b, np.random.RandomState(seed + 5), (.30, .42, .62)[k], (.44, .62, .95)[k], 'petals', L_(bloom) * .8, L_(bloom), -.16, .5, 0, skip=lambda p, n: (p[:, 1] < -.80) | (n[:, 1] < -.1), loose=.45, thin=.7)
+    return f
