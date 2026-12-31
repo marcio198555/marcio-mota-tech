@@ -9,14 +9,14 @@ vec3 eyeOf(vec2 e, float wide, float side, int line, inout vec4 m, inout vec4 m2
   float r = length(e), px = max(fwidth(r), 0.004), x2 = min(e.x * e.x, 1.2);
   // the ball: shaded by the lids above it
   vec2 at = vec2(uGaze.x * 0.3 - side * 0.05, uGaze.y * 0.22 - 0.05), q = vec2((e.x - at.x) * wide, e.y - at.y);
-  float d = length(q), a = atan(q.y, q.x), R = 0.8;
+  float d = length(q), a = atan(q.y, q.x), R = 0.9;
   vec3 c = white * (0.62 + 0.38 * smoothstep(1.05, 0.5, r));
   float rays = 0.5 + 0.25 * sin(a * 23.0 + 3.0 * sin(a * 5.0)) + 0.25 * sin(a * 41.0 + 1.3);
-  vec3 ir = iris * (0.42 + 1.75 * smoothstep(0.45, -0.75, q.y) * smoothstep(0.2, 0.62, d)) * (0.78 + 0.44 * rays * smoothstep(0.25, 0.6, d));
-  ir *= 1.0 - 0.78 * smoothstep(R * 0.8, R, d);
+  vec3 ir = iris * (0.42 + 1.75 * smoothstep(0.45, -0.75, q.y) * smoothstep(0.3, 0.74, d)) * (0.78 + 0.44 * rays * smoothstep(0.25, 0.6, d));
+  ir *= 1.0 - 0.82 * smoothstep(R * 0.8, R, d);
   float w = px * wide * 1.2;
   c = mix(c, ir, 1.0 - smoothstep(R - w, R + w, d));
-  c = mix(c, vec3(0.004, 0.003, 0.004), 1.0 - smoothstep(0.45 - w, 0.45 + w, d));
+  c = mix(c, vec3(0.004, 0.003, 0.004), 1.0 - smoothstep(0.58 - w, 0.58 + w, d));
   // the light in it stands still while the eye turns
   vec2 g1 = vec2((e.x + 0.24 - at.x * 0.45) * wide, e.y - 0.33 - at.y * 0.45), g2 = vec2((e.x - 0.22 - at.x * 0.45) * wide, e.y + 0.36 - at.y * 0.45);
   glint = (1.0 - smoothstep(0.17, 0.215, length(g1 * vec2(1.0, 0.92)))) + 0.42 * (1.0 - smoothstep(0.05, 0.11, length(g2)));
@@ -25,19 +25,19 @@ vec3 eyeOf(vec2 e, float wide, float side, int line, inout vec4 m, inout vec4 m2
   // the lids: arcs that meet a little below the middle
   float shut = uGaze.z, meet = -0.4 + 0.34 * x2, high = sqrt(max(1.0 - x2, 0.0));
   float over = mix(high * 0.9 + 0.01, meet, shut), under = mix(-high - 0.05, meet, max(shut * 0.98, uGaze.w * 0.42 * (1.0 - 0.5 * x2)));
-  float up = over - e.y, down = e.y - under, thick = 0.075 + 0.075 * smoothstep(-0.2, 0.9, abs(e.x)) * smoothstep(-0.6, 0.3, e.y);
+  float up = over - e.y, down = e.y - under, thick = 0.1 + 0.075 * smoothstep(-0.2, 0.9, abs(e.x)) * smoothstep(-0.6, 0.3, e.y);
   c *= 1.0 - 0.5 * (1.0 - smoothstep(0.0, 0.34, up)); // its shadow on the ball
   float low_ = -thick * shut, covered = max(1.0 - smoothstep(-px, px, up), 1.0 - smoothstep(-px, px, down));
   float line_ = (1.0 - smoothstep(thick - px, thick + px, up)) * smoothstep(low_ - px, low_ + px, up) * smoothstep(1.02, 0.96, abs(e.x) * shut + (1.0 - shut) * 0.5);
   line_ = max(line_, (1.0 - covered) * (1.0 - smoothstep(0.02 - px, 0.02 + px, down)));
   float rim = smoothstep(0.985 - 0.045 * smoothstep(-0.3, 0.8, e.y) - px, 0.985 + px, r) * (1.0 - covered);
   vec2 h = texture(uHairs, vec2(e.x * 0.21, e.y * 0.3) + 0.37).rg;
-  vec3 skin = lid * (0.8 + 0.42 * h.r + 0.3 * h.g) * (0.9 + 0.2 * smoothstep(-0.4, 0.7, e.y)) * (1.0 - 0.3 * smoothstep(0.7, 1.05, r));
+  vec3 skin = lid * (0.6 + 0.4 * h.r + 0.26 * h.g) * (0.86 + 0.2 * smoothstep(-0.5, 0.35, e.y) * smoothstep(1.1, 0.5, e.y)) * (1.0 - 0.42 * smoothstep(0.55, 1.05, r));
   glint *= (1.0 - max(line_, rim)) * (1.0 - covered);
   c = mix(c, skin, covered);
   c = mix(c, mix(lid * 0.8, lash, smoothstep(-0.7, -0.1, e.y)), rim);
   c = mix(c, lash, line_);
-  m = mix(m, vec4(0.8, 0.036, 0.09, 0.0), max(covered, max(line_, rim)));
+  m = mix(m, vec4(0.92, 0.03, 0.09, 0.0), max(covered, max(line_, rim)));
   return c;
 }
 `;
@@ -71,7 +71,7 @@ vec3 mouthOf(vec2 t, float open, float teeth, int line, inout vec4 m, inout vec4
   float out_ = max(smoothstep(0.0, -px, s - 0.02), smoothstep(1.0, 1.0 + px, s + 0.02));
   c = mix(c, lip, out_);
   m = vec4(mix(0.32, 0.7, out_), 0.04, 0.1, 0.4 * (1.0 - out_));
-  m2 = vec4(0.1, 0.0, 0.0, 0.0);
+  m2 = vec4(0.25, 0.1 * (1.0 - out_), 0.0, 0.0);
   return c;
 }
 `;
@@ -134,9 +134,10 @@ void main() {
   }`,
     )
     .replace('vec4 m = uMat[mat], m2 = uMat2[mat];', 'vec4 m = uMat[min(mat, 4)], m2 = uMat2[min(mat, 4)];\n  vec3 skin = vec3(1.0);\n  if (mat == 5) {\n    skin = texture(uSkin, vUv).rgb;\n    vec2 k = texture(uMarks, vUv).rg;\n    hairy = uFur.x > 0.0 ? smoothstep(0.0, 0.25, vHair.y) : 0.0;\n    float wet = 1.0 - smoothstep(0.3, 0.55, k.x);\n    m = vec4(clamp(k.x, 0.3, 0.95), 0.036, 0.09, wet * 0.9 * (1.0 - hairy));\n    m2 = vec4(0.2, 0.0, 0.0, 0.0);\n  }\n  float glint = 0.0;\n  if (mat == 6) skin = eyeOf(vUv * 2.6 - 1.3, 1.0 + vPaint.y * 10.0, vPaint.z > 0.0 ? 1.0 : -1.0, vMat.y, m, m2, glint);\n  if (mat == 7) skin = mouthOf(vUv, uMouth.x, uLips[3].y, vMat.y, m, m2);')
-    .replace('vec3 alb = row.rgb;', 'vec3 alb = mat >= 6 ? skin : mat == 5 ? skin * mix(1.0, shell > 0.0 ? (0.62 + 0.5 * shell) * (0.82 + 0.36 * own) : 0.6, hairy) : row.rgb;')
+    .replace('vec3 alb = row.rgb;', 'vec3 alb = mat >= 6 ? skin : mat == 5 ? skin * mix(1.0, shell > 0.0 ? (0.68 + 0.42 * shell) * (0.9 + 0.2 * own) : 0.66, hairy) : row.rgb;')
     .replace('int paints = int(row.a);', 'int paints = mat >= 6 ? 0 : int(row.a);')
     .replace('if (mat == 0) s1 +=', 'if (mat == 0 || mat == 5) s1 += (1.0 - 0.6 * hairy) *')
+    .replace('E *= seam;', 'E *= seam;\n  if (mat >= 5) E = mix(E, dot(E, vec3(0.3, 0.55, 0.15)) * vec3(1.05, 1.0, 0.92), 0.5); // as in a film: the characters have a light of their own, the room only tints it')
     .replace('c += uWake.w *', 'c = mix(c, vec3(1.15, 1.17, 1.2), glint * (1.0 - tile));\n  c += uWake.w *')
     .replace('c = c * (1.0 - coat)', 'c += alb * E * (1.0 - nv) * (1.0 - nv) * 0.45 * hairy; // light in the tips of the hairs\n  c = c * (1.0 - coat)');
 

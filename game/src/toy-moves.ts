@@ -715,7 +715,7 @@ export class Life {
       if (ha > 0.04 && ha < 1.05) {
         // ha, ha, ha: every one a little smaller
         const fall = Math.exp(-ha * 1.1);
-        open = Math.max(open, (0.24 + 0.42 * Math.pow(Math.max(0, Math.sin((ha - 0.04) * TAU * 4.1)), 0.7)) * fall);
+        open = Math.max(open, (0.34 + 0.56 * Math.pow(Math.max(0, Math.sin((ha - 0.04) * TAU * 4.1)), 0.7)) * fall);
         wide = 0.6;
         smile = 1;
       }
