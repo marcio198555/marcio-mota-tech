@@ -260,7 +260,7 @@ export class UI {
       hero.classList.add('hop');
       this.h.hero();
     });
-    for (const page of ['free', 'gold', 'tower', 'clean']) bind('#a-' + page, () => this.h.openFans(page)); // 5.0
+    for (const page of ['free', 'gold', 'tower', 'clean', 'sets']) bind('#a-' + page, () => this.h.openFans(page)); // 5.0
     bind('#a-fans', () => this.h.openFans('hub'));
     const day = el.querySelector<HTMLCanvasElement>('.h5-day .fan-mini');
     if (day) this.dayBoard = day;

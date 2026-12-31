@@ -3,6 +3,8 @@
 
 import { MATS, tileOf } from './stuffs'; // 5.0
 import type { Slab, Stuff } from './stuffs';
+import type { Leave, SetLook } from './sets'; // 5.0: collections
+import { drawBit, leaveBits } from './bits';
 import { onLost2d, settling, whenBack } from './back'; // 3.0.1
 import type { ClayArrows } from './gl'; // 2.1
 import { Board } from './board';
@@ -41,6 +43,8 @@ export interface Theme {
   drop: string;
   /** 5.0: what the slab and the arrows are made of. */
   stuff?: Stuff;
+  /** 5.0: a set of the collections is worn: its trim, what arrows leave behind. */
+  set?: SetLook;
   /** ... and how strong its relief is here. */
   deep?: number;
 }
@@ -113,6 +117,11 @@ interface ExitAnim {
   rippled: boolean;
   /** 3.0: the arrow played a note (`pair`: several): it rises where the arrow leaves the board. */
   note?: { color: string; pair: boolean };
+  /** 5.0: it takes a little swing back before it goes (ms, and how far in cells). */
+  wind: number;
+  pull: number;
+  /** The last arrow of the board: slower, and the board answers. */
+  last: boolean;
 }
 
 /** 3.0: a small note beside the board: it starts at `x`, `y` (cells) on the side the arrow left by. */
@@ -164,6 +173,8 @@ interface Spark {
   dot?: boolean;
   /** 2.0.1 DYNAMIC: debris of a blast: slow motion for a moment, then full speed. */
   slow?: boolean;
+  /** 5.0: what an arrow of a set leaves behind. */
+  kind?: Leave;
 }
 
 /** 2.0.1 DYNAMIC: no more than this many particles at a time. */
@@ -296,6 +307,8 @@ export class BoardView {
   }
   /** 5.0: cells without an arrow that the slab covers all the same. */
   private gaps: number[] = [];
+  /** 5.0: waves of light under way. */
+  private waves: { x: number; y: number; t0: number }[] = [];
   private exits: ExitAnim[] = [];
   private bumps: BumpAnim[] = [];
   private ripples: Ripple[] = [];
@@ -411,8 +424,13 @@ export class BoardView {
 
   // ---- set-up -------------------------------------------------------------
 
+  /** 5.0: the set the board wears. */
+  get worn(): SetLook | null {
+    return this.theme.set ?? null;
+  }
+
   setTheme(theme: Theme, mono: boolean): void {
-    if (this.clay) this.clay.stuff = theme.stuff ? [MATS[theme.stuff.arrows], 1, theme.stuff.glow ?? 0, theme.lip === theme.stuff.light?.lip ? 1 : 0] : [0, 1, 0]; // 5.0
+    if (this.clay) this.clay.stuff = theme.stuff ? [MATS[theme.stuff.arrows], 1, theme.stuff.glow ?? 0, theme.set?.pale || theme.lip === theme.stuff.light?.lip ? 1 : 0] : [0, 1, 0]; // 5.0
     this.theme = theme;
     this.mono = mono;
     this.look++;
@@ -450,7 +468,7 @@ export class BoardView {
    * `slide` makes the board slide in (Blitz, 3.0: the next level) and keeps the bursts that are still flying.
    * 3.0: `flow`: no button was pressed: the board listens as soon as it is there.
    */
-  load(level: Level, board: Board, opt: { keep?: boolean; slide?: boolean; wait?: number; flow?: boolean } = {}): void {
+  load(level: Level, board: Board, opt: { keep?: boolean; slide?: boolean; wait?: number; flow?: boolean; still?: boolean } = {}): void {
     const keep = !!opt.keep && !!this.level && this.level.w === level.w && this.level.h === level.h;
     // 3.0: the plate of the last board leaves on one side while the next one comes in from the other.
     const old = this.plateImg;
@@ -511,7 +529,8 @@ export class BoardView {
     this.golden = -1;
     this.way = null;
     this.plateCell = 0; // 2.1: another outline
-    this.introT0 = reducedMotion() || opt.slide ? 0 : performance.now() + (opt.wait ?? 0); // 2.1: `wait`: the board comes in later
+    this.waves = [];
+    this.introT0 = reducedMotion() || opt.slide || opt.still ? 0 : performance.now() + (opt.wait ?? 0); // 2.1: `wait`: the board comes in later
     this.introWait = opt.wait ?? 0; // 3.0
     const pic = level.pic ? picture(level.pic) : null; // 2.1
     this.paint = pic ? new PicturePaint(pic, performance.now()) : null;
@@ -952,9 +971,11 @@ export class BoardView {
   }
 
   /** The arrow is already gone from the board: play its flight out. 3.0: `note`: what it played rises beside the board. */
-  exit(a: Arrow, steps: number, note?: { color: string; pair: boolean }): void {
+  exit(a: Arrow, steps: number, note?: { color: string; pair: boolean }, last = false): void {
     const total = steps + a.cells.length + 2.5;
-    const dur = Math.min(620, 230 + total * 17);
+    const still = calm();
+    const wind = still || this.brisk ? 0 : last ? 190 : 55;
+    const dur = wind + Math.min(620, 230 + total * 17) * (last && !still ? 1.7 : 1);
     const t0 = performance.now();
     if (this.paint) this.paint.leave(a.cells, t0, dur, total); // 2.1: its tiles take their colour behind it
     this.exits.push({
@@ -966,7 +987,17 @@ export class BoardView {
       color: this.colorOf(a),
       rippled: false,
       note,
+      wind,
+      pull: last ? 0.24 : 0.12,
+      last: last && !still,
     });
+    const set = this.theme.set;
+    if (set && !still) {
+      // a few crumbs where it lay
+      const w = (this.level as Level).w;
+      const c = a.cells[a.cells.length - 1];
+      leaveBits(this.sparks, set.leave, this.sx((c % w) + 0.5), this.sy(Math.floor(c / w) + 0.5), a.dir, this.colorOf(a), this.cell * this.zoom, performance.now(), 3, MAX_SPARKS);
+    }
     if (this.hintId === a.id) this.hintId = -1;
     // 3.0: the arrows beside it give way (only in 3D: flat arrows at rest are painted once and for all).
     if (this.clay?.ready && !calm()) {
@@ -1486,6 +1517,65 @@ export class BoardView {
     this.invalidate();
   }
 
+  /** 5.0: a wave of light runs over the arrows that are left, from a place (in cells; without one: the middle). */
+  wave(x?: number, y?: number): void {
+    if (calm() || !this.level || !this.clay?.ready || this.paint) return;
+    this.waves.push({ x: x ?? this.level.w / 2, y: y ?? this.level.h / 2, t0: performance.now() });
+    this.invalidate();
+  }
+
+  /** 5.0: draws at once (pictures and films that are not on the screen). */
+  paintNow(): void {
+    this.draw(performance.now());
+  }
+
+  /** 5.0: the whole board answers when its last arrow leaves. */
+  private finale(x: number, y: number, color: string, now: number): void {
+    const cs = this.cell * this.zoom;
+    const big = Math.max((this.level as Level).w, (this.level as Level).h);
+    this.ripples.push({ x, y, t0: now, color: '#FFFFFF', k: 1.6, life: 380, fill: true });
+    for (let i = 0; i < 3; i++) this.ripples.push({ x, y, t0: now + i * 120, color: i === 1 ? '#FFFFFF' : color, k: big * (0.45 + 0.22 * i), life: 700 + i * 90, w: 0.6 });
+    const set = this.theme.set;
+    for (let i = 0; i < 4; i++) leaveBits(this.sparks, set ? set.leave : 'star', this.sx(x), this.sy(y), i, color, cs, now, 5, MAX_SPARKS);
+    this.wave(x, y);
+  }
+
+  /** 5.0: the light an arrow draws behind itself, along the way it has just taken. */
+  private wake(e: ExitAnim, s: number, fade: number): void {
+    const ctx = this.ctx;
+    const w = (this.level as Level).w;
+    const a = e.a;
+    const n = a.cells.length;
+    const at = (t: number): [number, number] => {
+      const i = Math.floor(t);
+      const f = t - i;
+      const node = (j: number): [number, number] => (j < n ? [(a.cells[j] % w) + 0.5, Math.floor(a.cells[j] / w) + 0.5] : [(a.cells[n - 1] % w) + 0.5 + (j - n + 1) * DX[a.dir], Math.floor(a.cells[n - 1] / w) + 0.5 + (j - n + 1) * DY[a.dir]]);
+      const p = node(i);
+      const q = node(i + 1);
+      return [this.sx(p[0] + (q[0] - p[0]) * f), this.sy(p[1] + (q[1] - p[1]) * f)];
+    };
+    const from = Math.max(0, s - 3.2);
+    if (s - from < 0.05) return;
+    const cs = this.cell * this.zoom;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = e.color;
+    if (!this.theme.set?.pale) ctx.globalCompositeOperation = 'lighter';
+    // three strokes, each shorter and brighter: it fades towards its end
+    for (let k = 0; k < 3; k++) {
+      const t0 = from + ((s - from) * k) / 3.4;
+      ctx.globalAlpha = 0.13 * fade * (e.last ? 1.5 : 1);
+      ctx.lineWidth = cs * (0.62 - 0.14 * k);
+      ctx.beginPath();
+      ctx.moveTo(...at(t0));
+      for (let t = Math.ceil(t0); t < s; t++) ctx.lineTo(...at(t));
+      ctx.lineTo(...at(s));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   invalidate(): void {
     this.dirty = true;
     if (this.asleep) return; // 3.0.1
@@ -1888,7 +1978,8 @@ export class BoardView {
       else {
         // a raised frame, a groove, and the face a little lower
         const band = Math.max(3, this.cell * 0.15);
-        const frame = slab(out - line, 0, down(T.plate[0], T.plate[1]));
+        const fc = T.set?.frame;
+        const frame = slab(out - line, 0, fc ? down(fc[0], fc[1]) : down(T.plate[0], T.plate[1]));
         const f = dress(frame, deep * 0.8)?.getContext('2d');
         if (f && frame) {
           f.setTransform(1, 0, 0, 1, 0, 0);
@@ -1926,6 +2017,40 @@ export class BoardView {
             }
           }
           put(edge);
+        }
+        const trim = T.set?.trim;
+        if (trim) {
+          // 5.0: a band along the groove: gold, brass, a row of stitches
+          const mid = out - band - line * 0.3;
+          const half = Math.max(0.6, this.cell * trim.w * 0.5);
+          const along = g.createLinearGradient(0, 0, W, H);
+          for (let i = 0; i <= 4; i++) along.addColorStop(i / 4, i % 2 ? trim.b : trim.a);
+          const ring = slab(mid + half, 0, along);
+          const hole = slab(Math.max(0.1, mid - half), 0, '#000');
+          const q2 = ring?.getContext('2d');
+          if (ring && hole && q2) {
+            q2.setTransform(1, 0, 0, 1, 0, 0);
+            q2.globalCompositeOperation = 'destination-out';
+            q2.drawImage(hole, 0, 0);
+            if (trim.dash) {
+              // cut into stitches by slanted gaps: they read on the sides and on the ends alike
+              const step = Math.max(6, this.cell * 0.34) * k;
+              q2.lineWidth = step * 0.36;
+              q2.strokeStyle = '#000';
+              q2.beginPath();
+              for (let x = -ring.height; x < ring.width; x += step) {
+                q2.moveTo(x, 0);
+                q2.lineTo(x + ring.height, ring.height);
+              }
+              q2.stroke();
+            }
+            g.save();
+            g.shadowColor = 'rgba(0,0,0,0.45)';
+            g.shadowOffsetY = Math.max(1, this.cell * 0.03) * k;
+            g.shadowBlur = 2 * k;
+            put(ring);
+            g.restore();
+          }
         }
       }
       this.plateImg = img;
@@ -2050,6 +2175,8 @@ export class BoardView {
     const cy = lvl.h / 2;
     const maxD = Math.hypot(cx, cy) || 1;
     if (layered && this.under) this.drawStill(this.under, board, bumping, struck, looked, now); // 2.1
+    const still0 = calm();
+    this.waves = this.waves.filter((v) => now - v.t0 < 2400);
     for (const a of board.arrows) {
       if (!a || bumping.has(a.id) || !this.inside(a.id)) continue;
       if (layered && this.resting.has(a.id)) {
@@ -2098,6 +2225,19 @@ export class BoardView {
         glow = 0.55 + 0.35 * Math.sin(now / 170);
         glowColor = this.theme.danger;
       }
+      // 5.0: the last one breathes; a wave of light passes over those that are left
+      if (clay && !this.paint && board.remaining === 1 && !still0 && !this.brisk) glow = Math.max(glow, 0.22 + 0.34 * Math.pow(0.5 + 0.5 * Math.sin(now / 260), 3));
+      for (const wv of this.waves) {
+        const hc = a.cells[a.cells.length - 1];
+        const q = (now - wv.t0 - Math.hypot((hc % w) + 0.5 - wv.x, Math.floor(hc / w) + 0.5 - wv.y) * 42) / 300;
+        if (q > 0 && q < 1) {
+          const light = Math.sin(q * Math.PI);
+          if (light > glow) {
+            glow = light * 0.9;
+            glowColor = color;
+          }
+        }
+      }
       this.alphas[a.id] = alpha;
       if (introOn && clay) clay.lift = drop; // 3.0
       this.playArrow(a, color, alpha, glow, glowColor, now, looked); // 2.0 PLAY
@@ -2143,14 +2283,27 @@ export class BoardView {
     clay?.raise(); // 3.0
     const still = calm();
     for (const e of this.exits) {
-      const u = (now - e.t0) / e.dur;
-      if (u >= 1) continue;
+      const age = now - e.t0;
+      if (age >= e.dur) continue;
       exits.push(e);
-      const s = e.total * u * u;
+      // 5.0: a small swing back, then away: a soft start that gets faster and faster
+      const u = Math.max(0, (age - e.wind) / (e.dur - e.wind));
+      const s = e.total * (0.16 * u + 0.84 * u * u * (0.35 + 0.65 * u));
       const out = e.steps + 0.6;
       const alpha = s <= out ? 1 : Math.max(0, 1 - (s - out) / (e.total - out));
-      // 2.0.1 DYNAMIC: a faint trail behind a flying arrow.
-      const up = still ? 0 : heightOf(now - e.t0, u); // 3.0: lift-off
+      let back = 0;
+      if (e.wind && age < e.wind + 80) {
+        const q = Math.min(1, age / e.wind);
+        back = e.pull * (age < e.wind ? q * q * (3 - 2 * q) : 1 - (age - e.wind) / 80) * cs;
+      }
+      const bx = -DX[e.a.dir] * back;
+      const by = -DY[e.a.dir] * back;
+      const up = still ? 0 : heightOf(age, u); // 3.0: lift-off
+      if (!still && s > 0.3 && !this.paint && !this.brisk) this.wake(e, s, Math.min(1, alpha * 1.4));
+      if (back) {
+        if (clay) this.bend = { x: 0, dx: bx, k: 1, dy: by };
+        else ctx.translate(bx, by);
+      }
       if (clay) clay.lift = up;
       else if (up) {
         ctx.save();
@@ -2168,6 +2321,10 @@ export class BoardView {
       this.height = this.longer = 0;
       if (clay) clay.lift = 0;
       else if (up) ctx.restore();
+      if (back) {
+        if (clay) this.bend = null;
+        else ctx.translate(-bx, -by);
+      }
       if (!e.rippled && s >= out) {
         e.rippled = true;
         const n = e.a.cells.length;
@@ -2175,7 +2332,10 @@ export class BoardView {
         const hy = Math.floor(e.a.cells[n - 1] / w) + 0.5 + DY[e.a.dir] * (e.steps + 0.5);
         this.ripples.push({ x: hx, y: hy, t0: now, color: e.color });
         if (e.note && !calm()) this.notes.push({ x: hx, y: hy, dir: e.a.dir, t0: now, color: e.note.color, pair: e.note.pair }); // 3.0
-        if (!this.paint) this.puff(hx, hy, e.a.dir, e.color, now); // 2.0.1 DYNAMIC: (2.1: on a picture the paint splashes instead)
+        const set = this.theme.set;
+        if (set && !calm()) leaveBits(this.sparks, set.leave, this.sx(hx), this.sy(hy), e.a.dir, e.color, cs, now, 7, MAX_SPARKS);
+        else if (!this.paint) this.puff(hx, hy, e.a.dir, e.color, now); // 2.0.1 DYNAMIC: (2.1: on a picture the paint splashes instead)
+        if (e.last) this.finale(Math.max(0, Math.min(w, hx)), Math.max(0, Math.min((this.level as Level).h, hy)), e.color, now);
       }
     }
     const wasFlying = this.exits.length > 0;
@@ -2226,12 +2386,17 @@ export class BoardView {
       const age = (p.slow ? (raw < 240 ? raw * 0.28 : 67 + (raw - 240)) : raw) / 1000;
       const u = (now - p.t0) / p.life;
       const x = p.x + p.vx * age;
-      const y = p.y + p.vy * age + 420 * age * age;
+      const y = p.y + p.vy * age + (p.kind === 'dust' || p.kind === 'star' || p.kind === 'streak' ? 60 : p.kind === 'petal' || p.kind === 'thread' ? 170 : 420) * age * age;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(p.rot + p.vr * age);
       ctx.globalAlpha = Math.max(0, 1 - u * u);
       ctx.fillStyle = p.color;
+      if (p.kind) {
+        drawBit(ctx, p.kind, p.size, p.color, u);
+        ctx.restore();
+        continue;
+      }
       ctx.beginPath();
       if (p.dot) {
         ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
@@ -2272,7 +2437,9 @@ export class BoardView {
       shAge < SHAKE_MS || // 2.0.1 DYNAMIC:
       slU < 1 ||
       (this.doubts !== null && now - this.doubts.t0 < DOUBT_MS) ||
-      this.glows.some((g) => now - g.t0 < GLOW_MS)
+      this.glows.some((g) => now - g.t0 < GLOW_MS) ||
+      this.waves.length > 0 ||
+      (board.remaining === 1 && !!clay && !this.paint && !this.brisk && !calm())
     );
   }
 

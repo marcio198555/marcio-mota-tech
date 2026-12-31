@@ -167,6 +167,7 @@ export function homeHtml(info: HomeInfo): string {
   const got = claimable(s) > 0;
   const places = [
     place('a-levels', 'worlds', t('journey.btn.map')),
+    pure ? place('a-sets', 'hanger', t('set.title')) : '',
     info.kart && pure ? place('a-kart', 'flag', t('kart.title')) : '',
     info.isle && !pure ? place('a-isle', 'island', t('isle.name'), s.isle.here.length < info.isle ? dot : '') : '',
     info.missions && all ? place('a-missions', 'missions', t('journey.missions'), got ? dot : done ? mark(`${done}/3`) : '') : '',

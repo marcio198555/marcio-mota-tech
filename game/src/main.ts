@@ -44,6 +44,10 @@ import type { BoardRun, Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
 import { STUFFS } from './stuffs'; // 5.0
+import { news as newSet, setTheme, worn as wornSet } from './sets';
+import { closeShow, openShow } from './show';
+import { clearing } from './fans';
+import type { SetLook } from './sets'; // 5.0: collections
 import { ARRIVE_MS, UI, fitWords } from './ui';
 import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
@@ -64,7 +68,7 @@ import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery, softScenery 
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldById, worldOf } from './worlds'; // 2.0: journey
 import { claim, ensureDay, track } from './missions'; // 2.0: journey
 import { worldName, missionsPanelHtml } from './journey-ui'; // 2.0: journey
-import { dailyShareText } from './share'; // 2.0: journey
+import { dailyShareText, fanShareText } from './share'; // 2.0: journey
 import { winterEvent } from './season'; // 2.0: journey
 // 2.0.1 PROGRESS
 import { Progress } from './progress';
@@ -106,7 +110,7 @@ const CARD_MS = 12000;
 const STYLE_PICS: HTMLImageElement[] = [];
 const HINTS_PER_VIDEO = 2;
 /** 5.0: the pages of the challenges, by number (for the note that brings the player back after an ad). */
-const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower'];
+const FAN_PAGES: readonly FanPage[] = ['hub', 'free', 'gold', 'clean', 'tower', 'sets'];
 /** Portals: the button of a video says that it is an ad; from this many wins on, the site may show one between two boards. */
 const AD = BRIDGE ? 'AD · ' : '';
 const KIT_AFTER_WINS = 3;
@@ -190,6 +194,16 @@ interface Result {
   gain: string;
   picture: number;
   palette: string;
+  /** 5.0: enough to show how it was solved (film). */
+  solved: Solved;
+}
+
+/** 5.0: a board that was solved, and how. */
+interface Solved {
+  level: Level;
+  order: readonly number[];
+  theme: Theme;
+  mono: boolean;
 }
 
 class Game {
@@ -495,6 +509,15 @@ class Game {
       pause: () => this.adBreak({ kind: 'fan', n: FAN_PAGES.indexOf(this.play?.fan?.kind ?? 'hub'), day: 0 }),
       video: () => (this.native.rewardedReady('heart') ? () => this.ad(() => this.native.rewarded('heart')) : null),
       hero: () => heroOf(this.store.data),
+      film: (p, title, secs, stars) => this.victoryFilm({ level: p.level, order: p.gone.slice(), ...this.inks }, title, secs, stars, fanShareText(title, secs)),
+      sets: {
+        themeOf: (set) => ({ theme: this.wear(this.pure() ? 'pure' : themeOf(worldOf(this.store.data.level)).id, set), mono: this.inks.mono }),
+        wear: (id) => {
+          this.store.data.fan.worn = id;
+          this.store.save();
+          this.dress(this.ground);
+        },
+      },
       click: (run) => this.click(run),
       blitz: { open: () => this.store.data.level >= RUSH_UNLOCK, go: () => this.beginRush() },
     });
@@ -729,15 +752,52 @@ class Game {
   private dress(id: string): void {
     this.ground = id;
     const own = this.store.data.settings;
-    const sign = [own.style, id, this.cards.atNight, own.theme, own.palette, own.colors].join();
+    const sign = [own.style, id, this.cards.atNight, own.theme, own.palette, own.colors, this.store.data.fan.worn].join();
     if (sign === this.wears) return;
     this.wears = sign;
     this.inks = { ...this.inks, theme: this.wear(id) };
     this.view.setTheme(this.inks.theme, this.inks.mono);
   }
 
+  private solved(p: Play): Solved {
+    return { level: p.level, order: p.gone.slice(), ...this.inks };
+  }
+
+  /** 5.0: the board that was just solved, solving itself once more, with its time: to be sent (show.ts). */
+  private victoryFilm(v: Solved, title: string, secs: number, stars: number, text: string): void {
+    const b = new Board(v.level);
+    for (const id of v.order) b.remove(id);
+    // the board under the card waits meanwhile
+    const under = this.play;
+    const from = Date.now();
+    openShow({
+      closed: () => {
+        if (under && this.play === under && !under.done) under.start += Date.now() - from;
+      },
+      root: document.getElementById('app') as HTMLElement,
+      sfx: this.sfx,
+      native: this.native,
+      level: v.level,
+      theme: v.theme,
+      mono: v.mono,
+      order: [...v.order, ...clearing(b)],
+      title,
+      foot: `${clock(secs)}  ${'★'.repeat(stars)}`,
+      film: { text },
+      buttons: [{ label: t('film.challenge'), icon: ICON.share, run: () => this.native.share(text) }],
+    });
+  }
+
+  /** A set of the collections that has just opened is said once. */
+  private tellSet(): void {
+    const set = newSet(this.store.data);
+    if (!set) return;
+    this.store.save();
+    this.ui.note(t('set.new', { name: t('set.name.' + set.id) }), 3400, 'mission');
+  }
+
   /** 5.0: the colours of a board in the stuff of a world. */
-  private wear(id: string): Theme {
+  private wear(id: string, chosen?: SetLook | null): Theme {
     const own = this.store.data.settings;
     const pure = own.style === 'pure';
     const night = pure || this.cards.atNight || own.theme === 'dark';
@@ -748,6 +808,9 @@ class Game {
       const dirs = pals ? pals[mode] : PURE_DIRS;
       return { ...base, dirs, spark: [...dirs, base.hint] };
     };
+    // 5.0: a set of the collections over it (not on a picture, whose tiles are the point)
+    const set = chosen !== undefined ? chosen : id === 'picture' ? null : wornSet(this.store.data);
+    if (set) return setTheme(look(set.pale ? 'light' : 'dark'), set);
     return dressed(STUFFS[name], look('dark'), night ? null : look('light'));
   }
 
@@ -930,6 +993,7 @@ class Game {
     gold: () => this.fans.open('gold'),
     clean: () => this.fans.open('clean'),
     tower: () => this.fans.open('tower'),
+    sets: () => this.fans.open('sets'),
     blitz: () => {
       if (this.store.data.level < RUSH_UNLOCK) return this.showHome(); // not unlocked yet
       const p = this.play;
@@ -1520,6 +1584,7 @@ class Game {
 
   /** Back button. Returns false when the app itself should close. */
   private back(): boolean {
+    if (closeShow()) return true; // 5.0: a film or a set over the page
     if (this.ui.modalOpen) {
       this.ui.closeModal(true);
       return true;
@@ -2174,12 +2239,16 @@ class Game {
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
       this.sfx.box.spot([0, 1, 0, -1][a.dir], [1, 0, -1, 0][a.dir]); // 3.0: heard from where it flies out
+      const last = p.board.remaining === 0 && !p.rush; // 5.0
       const plan = p.tune ? this.sfx.box.tap(nth) : null;
       if (p.tune && plan) {
         const own = p.tune.from[nth];
         const color = this.view.noteColor(a);
-        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 });
-      } else this.view.exit(a, pr.steps);
+        this.view.exit(a, pr.steps, { color, pair: p.tune.from[nth + 1] - own > 1 }, last);
+      } else this.view.exit(a, pr.steps, undefined, last);
+      const set = this.view.worn; // 5.0: its sound
+      if (!this.view.paint) this.sfx.touch(set ? set.voice : '');
+      if (last && !this.view.paint) this.sfx.finale();
       const now = performance.now();
       p.combo = now - p.lastOk < (p.rush ? RUSH_CHAIN_MS : 2600) ? p.combo + 1 : 0; // 2.0.1 DYNAMIC:
       p.lastOk = now;
@@ -2189,6 +2258,8 @@ class Game {
       } else if (paint) this.sfx.paint(paint.share, p.total - p.board.remaining);
       else this.sfx.note(p.combo);
       if (plan) this.native.beat(plan.wait.map((x) => x * 1000)); // 3.0: the phone taps along with the song
+      else if (last) this.native.beat([0, 90, 210]);
+      else if (p.combo > 0 && (p.combo + 1) % 5 === 0) this.native.beat([0, 70]);
       else this.native.haptic('tap');
       // 2.0.1 DYNAMIC: the combo note escalates at ×5, ×10, ×15 (colour, size and a brighter sound).
       const chain = p.combo + 1;
@@ -2198,6 +2269,7 @@ class Game {
         const step = chain % 5 === 0 && chain >= 5;
         this.ui.note(t('journey.combo', { n: chain }), step ? 1900 : 1500, `combo c${tier}${step ? ' big' : ''}`); // 2.0: journey
       }
+      if (chain >= 5 && chain % 5 === 0 && !last) this.view.wave(a.cells[0] % p.level.w, Math.floor(a.cells[0] / p.level.w)); // 5.0
       if (p.rush) this.rushScore(p); // 2.0.1 DYNAMIC:
       if (p.fan) this.fanExit(p, id); // 5.0
       emit({ type: 'exit', combo: p.combo, kind: p.kind });
@@ -2374,7 +2446,7 @@ class Game {
     if (quiet) return; // 4.0.1
     // 3.0: an ordinary level: no dialog. (The trophy of the very first level only goes on its shelf.)
     if (p.kind === 'level' && !p.friend && !chest && !trophies.some((tr) => tr.id !== 'first')) {
-      this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '', usual: (p.hard ?? 1) === 1 }, coming);
+      this.flowOn(p, { n: p.n, stars, secs, gain: bonus ? '💡+1' : '', picture: open, palette: newest ? newest.id : '', usual: (p.hard ?? 1) === 1, solved: this.solved(p) }, coming);
       return;
     }
     // 3.0: next to a chest only what is new: the dialog must fit a small phone.
@@ -2419,7 +2491,7 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(this.progress.levelShare(p.n, stars, secs, (p.hard ?? 1) === 1)), // 2.0.1 PROGRESS: with a friend code
+              run: () => this.victoryFilm(this.solved(p), t('home.level', { n: p.n }), secs, stars, this.progress.levelShare(p.n, stars, secs, (p.hard ?? 1) === 1)), // 2.0.1 PROGRESS: with a friend code
             },
             { label: t('win.home'), run: () => this.showHome() },
           ],
@@ -2438,7 +2510,7 @@ class Game {
               label: t('win.share'),
               icon: ICON.share,
               keepOpen: true,
-              run: () => this.native.share(dailyShareText({ day: p.day, stars, hearts: p.hearts, secs, streak: p.live ? streakNow : 0 })), // 2.0: journey
+              run: () => this.victoryFilm(this.solved(p), t('home.daily'), secs, stars, dailyShareText({ day: p.day, stars, hearts: p.hearts, secs, streak: p.live ? streakNow : 0 })), // 2.0: journey
             },
             { label: t('win.replay'), run: () => this.restart() },
           ],
@@ -2475,6 +2547,7 @@ class Game {
     else if (r.palette) this.ui.note(t('win.unlock', { name: t('palette.' + r.palette) }), 3200, 'mission');
     else if (tune && tune !== this.toldTune && tuneTitle(tune)) this.ui.note('♪ ' + tuneTitle(tune), 2600); // (4.0.2: a tune without a title says nothing)
     this.toldTune = tune;
+    if (!coming && !r.picture && !r.palette) window.setTimeout(() => this.play && this.tellSet(), 3300);
   }
 
   /** The result of the last level in the top bar. `ms` 0: the pause button asked for the bar: it speaks of this board, and stays. */
@@ -2487,7 +2560,7 @@ class Game {
       if (r.picture) actions.push({ id: 'picture', icon: ICON_PICTURE, label: t('pic.reveal'), told: true, run: () => this.click(() => this.pics.open(r.picture)) });
       else if (r.palette) actions.push({ id: 'colors', icon: ICON.colors, label: t('win.try'), told: true, run: () => this.change({ palette: r.palette }) });
       actions.push({ id: 'replay', icon: ICON.restart, label: t('win.replay'), run: () => this.click(() => this.begin('level', r.n, 0)) });
-      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.native.share(this.progress.levelShare(r.n, r.stars, r.secs, r.usual !== false))) });
+      actions.push({ id: 'share', icon: ICON.share, label: t('win.share'), run: () => this.click(() => this.victoryFilm(r.solved, t('home.level', { n: r.n }), r.secs, r.stars, this.progress.levelShare(r.n, r.stars, r.secs, r.usual !== false))) });
     } else if (p.kind === 'picture' && !p.friend) {
       actions.push({ id: 'next', icon: ICON.skip, label: t('home.level', { n: this.store.data.level }), run: () => this.click(() => this.begin('level', this.store.data.level, 0)) });
     }

@@ -56,6 +56,11 @@ export function pictureShareText(o: BoardShare): string {
   return [t('links.share.picture', { n: o.n, time: clock(o.secs), stars: starLine(o.stars) }), cta(makeCode('picture', o.n, o.stars, o.secs))].join('\n');
 }
 
+/** A board of the lovers of the puzzle (mode-fans.ts): no one else has the same, so the link opens the game itself. */
+export function fanShareText(title: string, secs: number): string {
+  return [`${title} ⏱ ${clock(secs)}`, cta()].join('\n');
+}
+
 /** Blitz boards are different for everyone: the link opens the game itself. */
 export function rushShareText(score: number): string {
   return [t('links.share.rush', { n: score }), cta()].join('\n');

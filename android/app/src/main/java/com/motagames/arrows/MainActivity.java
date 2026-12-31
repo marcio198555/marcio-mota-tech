@@ -431,6 +431,30 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         }, "share-picture").start();
     }
 
+    /** 5.0: share sheet with the film of a victory and a text; the text alone when the film cannot be used. */
+    private void shareVideo(String base64, String mime, String text) {
+        if (text == null || text.isEmpty() || text.length() > 1000) return;
+        final boolean mp4 = "video/mp4".equals(mime);
+        if (!mp4 && !"video/webm".equals(mime)) return;
+        if (!sharing.compareAndSet(false, true)) return;
+        new Thread(() -> {
+            final Uri film = SharePicture.writeFilm(getApplicationContext(), base64, mp4);
+            main.post(() -> {
+                sharing.set(false);
+                if (isDestroyed()) return;
+                if (film == null) {
+                    doShare(text);
+                    return;
+                }
+                try {
+                    startActivity(SharePicture.chooser(film, text, mime));
+                } catch (ActivityNotFoundException ignored) {
+                    // Nothing can share a film on this device.
+                }
+            });
+        }, "share-film").start();
+    }
+
     /**
      * Long press on the app icon, in the game language. The game says which
      * shortcuts it wants (shortcuts(ids)); the page opens them with
@@ -1432,6 +1456,11 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         @JavascriptInterface
         public void shareImage(String base64Png, String text) {
             MainActivity.this.shareImage(base64Png, text);
+        }
+
+        @JavascriptInterface
+        public void shareVideo(String base64, String mime, String text) {
+            MainActivity.this.shareVideo(base64, mime, text);
         }
 
         // ---- 2.0.1 native ----
