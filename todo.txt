@@ -5,32 +5,32 @@ forest-f-day after=forest-f ROW=old day forest forest-f 11
 lagoon-f-day after=lagoon-f ROW=old day lagoon lagoon-f 11
 forest-f-big after=forest-f big forest-f
 forest-f-day-big after=forest-f-day big forest-f-day
-forest-f-eyes after=forest-f ROW=old eyes forest-f fox-shut 0.2148 0.8287 0.3904 11
-forest-f-day-eyes after=forest-f-day ROW=old eyes forest-f-day fox-shut 0.2148 0.8287 0.3904 11
+forest-f-eyes after=forest-f ROW=old eyes forest-f fox-shut 0.1926 0.8565 0.3400 11
+forest-f-day-eyes after=forest-f-day ROW=old eyes forest-f-day fox-shut 0.1926 0.8565 0.3400 11
 lagoon-f-big after=lagoon-f big lagoon-f
 lagoon-f-day-big after=lagoon-f-day big lagoon-f-day
 lagoon-f-eyes after=lagoon-f ROW=old eyes lagoon-f crab-shut 0.5667 0.9120 0.2015 11
 lagoon-f-day-eyes after=lagoon-f-day ROW=old eyes lagoon-f-day crab-shut 0.5667 0.9120 0.2015 11
 meadow-d-big after=meadow-d big meadow-d
 meadow-d-day-big after=meadow-d-day big meadow-d-day
-meadow-d-eyes after=meadow-d ROW=old eyes meadow-d sheep-open 0.2778 0.8611 0.3148 11
-meadow-d-day-eyes after=meadow-d-day ROW=old eyes meadow-d-day sheep-open 0.2778 0.8611 0.3148 11
+meadow-d-eyes after=meadow-d ROW=old eyes meadow-d sheep-open 0.3056 0.8278 0.2393 11
+meadow-d-day-eyes after=meadow-d-day ROW=old eyes meadow-d-day sheep-open 0.3056 0.8278 0.2393 11
 winter-f mend winter-e "wipe 660,1336,800,1404" "0.90 0.892 0.26|11|The blurred place at the right edge becomes smooth soft snow. Everything else stays exactly the same."
 winter-f-day after=winter-f ROW=old day winter winter-f 11
 autumn-f mend autumn-d "0.72 0.735 0.56|11|The round trees have natural airy crowns of hundreds of small red, orange and golden maple leaves, with thin dark branches between them. Everything else stays exactly the same." "0.20 0.70 0.42|11|The bush behind the hedgehog is a natural maple bush of hundreds of small red, orange and golden leaves. The hedgehog stays exactly the same. Everything else stays exactly the same."
 autumn-f-day after=autumn-f ROW=old day autumn autumn-f 11
 candy-d-big after=candy-d big candy-d
 candy-d-day-big after=candy-d-day big candy-d-day
-candy-d-eyes after=candy-d ROW=old eyes candy-d frog-shut 0.1852 0.7870 0.4156 11
-candy-d-day-eyes after=candy-d-day ROW=old eyes candy-d-day frog-shut 0.1852 0.7870 0.4156 11
+candy-d-eyes after=candy-d ROW=old eyes candy-d frog-shut 0.1741 0.7620 0.3967 11
+candy-d-day-eyes after=candy-d-day ROW=old eyes candy-d-day frog-shut 0.1741 0.7620 0.3967 11
 winter-f-big after=winter-f big winter-f
 winter-f-day-big after=winter-f-day big winter-f-day
-winter-f-eyes after=winter-f ROW=old eyes winter-f giraffe-open 0.7296 0.7824 0.1889 11
-winter-f-day-eyes after=winter-f-day ROW=old eyes winter-f-day giraffe-open 0.7296 0.7824 0.1889 11
+winter-f-eyes after=winter-f ROW=old eyes winter-f giraffe-open 0.7741 0.6287 0.3274 11
+winter-f-day-eyes after=winter-f-day ROW=old eyes winter-f-day giraffe-open 0.7741 0.6287 0.3274 11
 autumn-f-big after=autumn-f big autumn-f
 autumn-f-day-big after=autumn-f-day big autumn-f-day
-autumn-f-eyes after=autumn-f ROW=old eyes autumn-f hedgehog-shut 0.2259 0.8287 0.3778 11
-autumn-f-day-eyes after=autumn-f-day ROW=old eyes autumn-f-day hedgehog-shut 0.2259 0.8287 0.3778 11
+autumn-f-eyes after=autumn-f ROW=old eyes autumn-f hedgehog-shut 0.2315 0.8278 0.4156 11
+autumn-f-day-eyes after=autumn-f-day ROW=old eyes autumn-f-day hedgehog-shut 0.2315 0.8278 0.4156 11
 desert-e11 ROW=old night desert 11 1 r
 desert-e23 ROW=old night desert 23 1 r
 ocean-c-day2 after=ocean-c ROW=old day ocean ocean-c 23
