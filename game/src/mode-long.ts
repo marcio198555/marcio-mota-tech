@@ -99,7 +99,7 @@ export class LongMode {
     this.h.ui.show('fans');
     const scr = document.getElementById('scr-fans') as HTMLElement;
     scr.dataset.page = 'long';
-    const el = this.h.ui.renderPage('fans', title, `<div class="lg lg-${this.page}">${body}</div>`);
+    const el = this.h.ui.renderPage('fans', title, `<div class="lg lg-p-${this.page}">${body}</div>`);
     const b = el.querySelector('[data-back]') as HTMLElement;
     const own = b.cloneNode(true); // (the button of the other pages goes home)
     b.replaceWith(own);

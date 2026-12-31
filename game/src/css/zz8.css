@@ -83,7 +83,7 @@
 .lg-laurel.l3 .cs { filter: drop-shadow(0 0 6px var(--accent)); }
 .lg-bar { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; flex: none; }
 .lg-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-.lg .lg-tiles { padding: 0; }
+.lg .lg-tiles { width: 100%; margin: 0; padding: 0; }
 .lg-head { margin: 4px 0 0; text-align: center; font-weight: 800; font-size: 15px; color: var(--text); }
 .lg-next { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
 .lg-season { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); color: var(--text); }
@@ -100,7 +100,3 @@
 .lg-miles span.on { color: var(--text); }
 .lg-miles span.on .cs { filter: none; opacity: 1; }
 .lg-play { flex: none; }
-.lg-door { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 8px 12px; padding: 10px 14px; border: 2px solid var(--accent); border-radius: 18px; background: var(--panel); color: var(--text); text-align: start; }
-.lg-door .cs { width: 42px; height: 42px; flex: none; }
-.lg-door span { display: flex; flex-direction: column; }
-.lg-door small { color: var(--muted); font-size: 12px; }

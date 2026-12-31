@@ -139,7 +139,7 @@ export const STRINGS_LONG: Record<string, Record<string, string>> = {
   },
   de: {
     'long.anytime': "Du kannst das jederzeit ändern.",
-    'long.name': "Meisterschaft",
+    'long.name': "Meister",
     'long.master': "Meisterreise",
     'long.master.sub': "20 Welten mit neuen Feldern",
     'long.week': "Felder der Woche",
@@ -343,7 +343,7 @@ export const STRINGS_LONG: Record<string, Record<string, string>> = {
   },
   ru: {
     'long.anytime': "Это можно изменить в любой момент.",
-    'long.name': "Мастерство",
+    'long.name': "Мастер",
     'long.master': "Путь мастеров",
     'long.master.sub': "20 миров с новыми полями",
     'long.week': "Поля недели",
@@ -377,7 +377,7 @@ export const STRINGS_LONG: Record<string, Record<string, string>> = {
   },
   uk: {
     'long.anytime': "Це можна змінити будь-коли.",
-    'long.name': "Майстерність",
+    'long.name': "Майстер",
     'long.master': "Шлях майстрів",
     'long.master.sub': "20 світів із новими полями",
     'long.week': "Поля тижня",
@@ -411,7 +411,7 @@ export const STRINGS_LONG: Record<string, Record<string, string>> = {
   },
   pl: {
     'long.anytime': "Możesz to zmienić w każdej chwili.",
-    'long.name': "Mistrzostwo",
+    'long.name': "Mistrz",
     'long.master': "Podróż mistrzów",
     'long.master.sub': "20 światów z nowymi planszami",
     'long.week': "Plansze tygodnia",
@@ -479,7 +479,7 @@ export const STRINGS_LONG: Record<string, Record<string, string>> = {
   },
   nl: {
     'long.anytime': "Je kunt dit altijd veranderen.",
-    'long.name': "Meesterschap",
+    'long.name': "Meester",
     'long.master': "Meesterreis",
     'long.master.sub': "20 werelden met nieuwe borden",
     'long.week': "Borden van de week",
