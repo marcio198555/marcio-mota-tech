@@ -1,6 +1,7 @@
 // 4.0: a land as a file (assets/lands/<id>.bin, made by tools/lands/export_land.py): what is in it, and unpacking in small steps, so
 // that the game never stands still while a land arrives. The reverse of land.py.
 
+import type { CloudInfo } from './course-sky';
 import type { SheetInfo } from './foliage';
 
 /** Light of a day or of a night, as numbers for the shader and for the toys (linear). */
@@ -104,6 +105,8 @@ export interface LandInfo extends Partial<IslandInfo> {
   always?: number;
   /** 5.0: the pictures of its leaves (assets/lands/leaf-<name>.webp). */
   sheet?: SheetInfo;
+  /** 5.0: heaps of clouds: how many, how large, how low. */
+  clouds?: CloudInfo;
 }
 
 export interface LandPart {

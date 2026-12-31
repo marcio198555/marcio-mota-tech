@@ -148,7 +148,7 @@ void main() {
     vG.zw = vec2(mix(sun.x, sun.y, uNight), aSee.x * sky) * (1.0 - iSky.z);
     vK.x = aSee.w;
   } else if (uMode == 2) {
-    p = uEye + aPos.xyz;
+    p = uEye + uLo.xyz + aPos.xyz * uLo.w;
     vC = mix(aDay.rgb, aNight.rgb, uNight);
     vN = vE = vec3(0.0, 0.0, 1.0);
     far = 1.0;
@@ -773,6 +773,11 @@ export class Land3D {
       if (p.mode < 2) {
         const i = p.info;
         gl.uniform4f(U.uLo, i.lo[0], i.lo[1], i.lo[2], p.mode ? (i.size * 65535) / 65520 : i.bits === 16 ? i.size : (i.size * 65535) / 65532);
+      }
+      if (p.mode === 2) { // 5.0: by day the sun is a small disc in its glow, by night the moon is large
+        const k = p.info.name === 'ball' && info.sheet && !info.round ? 0.45 + 0.55 * night : 1;
+        const z = k < 1 ? this.axes(info)[0] : [0, 0, 0];
+        gl.uniform4f(U.uLo, z[0] * 30 * (1 - k), z[1] * 30 * (1 - k), z[2] * 30 * (1 - k), k);
       }
       if (p.mode === 1) {
         gl.uniform2fv(U.uBand, p.info.band ?? [1, 1]);

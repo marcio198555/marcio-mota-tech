@@ -45,10 +45,10 @@ def make():
     # specks of flowers on the hill, fireflies, butterflies
     def lawn(x, d):
         r_, a = np.hypot(x, d), np.arctan2(x, d); m = .5 + .5 * np.sin(x * 1.1 + .8 * np.sin(d * .9)) * np.sin(d * .8 + 1); p = beside(x, d, WAY)[0]; way = step(.40, .74, p / (1 + .5 * step(8, 15, d))); mill = step(.9, 1.5, np.hypot(x - 3.45, d - 16.4)); bed = np.exp(-((r_ - 5.4) / 2.6) ** 2)
-        tall = np.clip(.10 + .55 * step(3.2, 6.5, r_) * (.45 + .75 * m) + .25 * (1 - step(.7, 1.3, p)), 0, 1); bloom = np.clip(.04 + .50 * bed * step(.35, .75, .5 + .5 * np.sin(x * .9 + 2) * np.sin(d * 1.1 + 1)) + .30 * step(9, 13, r_) * step(.55, .85, .5 + .5 * np.sin(x * .7 + 1) * np.sin(d * .55 + 2)), 0, .55)
+        tall = np.clip(.20 + .55 * step(3.2, 6.5, r_) * (.45 + .75 * m) + .25 * (1 - step(.7, 1.3, p)), 0, 1); bloom = np.clip(.04 + .50 * bed * step(.35, .75, .5 + .5 * np.sin(x * .9 + 2) * np.sin(d * 1.1 + 1)) + .30 * step(9, 13, r_) * step(.55, .85, .5 + .5 * np.sin(x * .7 + 1) * np.sin(d * .55 + 2)), 0, .55)
         return way * mill * (.75 + .25 * m), tall, bloom, .5 + .5 * np.sin(x * .57 + 1.7 * np.sin(d * .41 + .8)) * np.cos(d * .48 - .4)
-    L.grass((-20, -7.6, 20, 21.2), lawn, many=24, size=.30, side=4, step_=.16, reach=27, flowers=(('daisy', '#FFFFFF'), ('butter', '#FFD428'), ('clover', '#F29AC8'), ('corn', '#5B86F2'), ('poppy', '#F0403C'), ('bell', '#8C9AF6'), ('daisy', '#FFC8DC')))
+    L.grass((-20, -7.6, 20, 21.2), lawn, many=96, size=.31, side=4, step_=.16, reach=40, flowers=(('daisy', '#FFFFFF'), ('butter', '#FFD428'), ('clover', '#F29AC8'), ('corn', '#5B86F2'), ('poppy', '#F0403C'), ('bell', '#8C9AF6'), ('daisy', '#FFC8DC')))
     for x, y, d, q, w in ((-2.7, .75, 1.6, .20, 30), (3.35, .35, 1.2, .17, -40), (-1.5, .2, 5.2, .18, 10)): L.put('butterfly', x, d, q, w, y=y, tilt=(0, .9), lod=0, check=False)
     for i in range(26): u, a = r.uniform(3.2, 9), r.uniform(-1.9, 1.9); L.halo(u * math.sin(a), -1 + r.uniform(.35, 1.7), u * math.cos(a), r.uniform(.10, .17), '#F7F08A', 1.5, wander=.35, twinkle=.6)
     for x, d in ((-2.6, 2.2), (3.6, 1.4)): L.lamp(x, -.1, d, 7, '#FFD27A', .1)
-    L.extra = dict(ball=dict(day='#FFF4C6', night='#FFFBEA', size=2.3, craters=1), stars=90); return L
+    L.extra = dict(clouds=dict(size=.55, many=1.5, low=5), ball=dict(day='#FFF4C6', night='#FFFBEA', size=2.3, craters=1), stars=90); return L

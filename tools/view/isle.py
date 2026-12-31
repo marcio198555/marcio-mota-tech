@@ -4,7 +4,9 @@ K = ('w', 'h', 'dpr', 'dist', 'cols', 'sober', 'q'); A = sys.argv[1:]; OUT = A[0
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D = O.get('dist', ROOT + '/game/dist'); os.environ['DIST5'] = D; os.environ['DSF'] = O.get('dpr', '1.25'); sys.argv = ['x']; sys.path.insert(0, ROOT + '/tools/view')
 src = open(ROOT + '/tools/view/gallery.py').read().split("if __name__ == '__main__'")[0]; ns = {'__name__': 'g'}; exec(compile(src, 'g', 'exec'), ns); from PIL import Image
 HERE = list(json.load(open(ROOT + '/game/assets/toys/toys.json'))); g = ns['G']('isle', w=int(O.get('w', 412)), h=int(O.get('h', 860)), lang='fr-CH', save={'level': 60, 'pics': {str(i): 3 for i in range(1, 30)}, 'isle': {'told': 3, 'here': HERE}}); ev, p, P = g.ev, g.p, []
-ev('() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }'); ev("__g.openScreen('isle')"); p.wait_for_function("() => __g.isle.life && document.querySelector('.is-page.on')", timeout=120000); p.wait_for_timeout(1500)
+ev('() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }'); ev("__g.openScreen('isle')")
+try: p.wait_for_function("() => __g.isle.life && document.querySelector('.is-page.on')", timeout=120000); p.wait_for_timeout(1500)
+except Exception: print('the island does not come:', g.errs[:6], ev("() => { const l = __g.isle.land; return l && JSON.stringify({ id: l.id, ready: l.ready, stats: l.stats }); }")); raise SystemExit(1)
 ev("""() => { const I = __g.isle; I.hour = 'day'; I.dark = 0; I.show.stop(); window.ff = (secs, dt = 1 / 30) => { const s = I.show.stage, d = s.draw; s.draw = () => {}; for (let i = 0; i < Math.round(secs / dt); i++) I.show.step(dt); s.draw = d; I.show.stop(); }; }""")
 if O.get('sober', '1') == '1': p.add_style_tag(content='.is-page > *:not(canvas):not(.is-view):not(.is-stage), .is-top, .is-bar, .is-card, .is-name { opacity: 0 !important }')
 for v in V:
