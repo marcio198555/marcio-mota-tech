@@ -1,0 +1,32 @@
+55 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== desert-f-m2 mage 768x768 seed 11 15:50:51
+2.63s/it
+vae_encode completed in 2.65 s
+encode_prompt completed in 14.07 s
+69.06s/it
+59.19s/it
+59.52s/it
+sample completed in 187.82 s
+2.30s/it
+vae_decode completed in 2.34 s
+execution completed in 207.89 s
+real	3m27.930s
+changed 0.324 of the square (338, 998, 430)
+23 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== desert-f-m3 mage 768x768 seed 11 15:54:20
+1.81s/it
+vae_encode completed in 1.83 s
+encode_prompt completed in 18.20 s
+70.82s/it
+58.69s/it
+58.58s/it
+sample completed in 188.13 s
+2.18s/it
+vae_decode completed in 2.23 s
+execution completed in 211.36 s
+real	3m31.397s
+changed 0.271 of the square (54, 1213, 323)
+[0;93m2026-12-31 15:57:53.642177384 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) 0.0 4.5433493
