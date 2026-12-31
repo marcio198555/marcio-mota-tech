@@ -1,0 +1,14 @@
+37 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== newyear-d-eyes mage 512x512 seed 11 21:26:36
+1.62s/it
+vae_encode completed in 1.63 s
+encode_prompt completed in 29.14 s
+51.95s/it
+35.81s/it
+35.95s/it
+sample completed in 123.72 s
+1.64s/it
+vae_decode completed in 1.66 s
+execution completed in 157.13 s
+real	2m37.159s
