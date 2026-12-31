@@ -1,0 +1,13 @@
+40 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== ocean-c-eyes mage 512x512 seed 11 20:22:56
+1.68s/it
+vae_encode completed in 1.69 s
+encode_prompt completed in 27.17 s
+47.64s/it
+36.22s/it
+36.18s/it
+sample completed in 120.06 s
+vae_decode completed in 1.70 s
+execution completed in 151.58 s
+real	2m31.618s
