@@ -79,7 +79,7 @@ def main():
         p.tap('.du-hub [data-do=next]')
         p.until(f"!!{ARENA} && !!document.querySelector('.du-page.solo')", 'the duel begins', 30000)
         check(playing(), 'three, two, one, go')
-        p.ev(f"{ARENA}.toy.pace *= 6")  # the hands of this test are slow on a busy machine: the toy thinks longer in the round that has to be won
+        p.ev(f"{ARENA}.toy.pace *= 6; {ARENA}.s.foe.pace *= 6")  # the hands of this test are slow on a busy machine: the toy thinks longer in the round that has to be won
         got = play_to_the_end()
         check(got > 4, f'arrows leave by touch: {got}')
         p.until("!!document.querySelector('.du-end .du-btn.main')", 'the card at the end', 30000)

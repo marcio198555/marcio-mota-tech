@@ -241,6 +241,11 @@ export class Judge {
     return false;
   }
 
+  /** A time that can be driven at all (ms): not faster than the fastest, and not later than now. */
+  possible(ms: number, laps: number, L: number, now: number): boolean {
+    return ms >= ((laps * L) / this.top) * 1000 && ms <= now * 1000 + 3000;
+  }
+
   /** A finish time (ms) that the road allows: not faster than the fastest, and the kart has been seen near the end. */
   finish(ms: number, laps: number, L: number): boolean {
     return ms >= ((laps * L) / this.top) * 1000 && (this.way || 0) > laps * L - 40;

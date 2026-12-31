@@ -137,8 +137,8 @@ export interface CourseInfo {
   moss?: [string, number];
   /** Dust at the edges of the road: its colour. */
   dust?: string;
-  /** Views of the flight before the race: the eye, what it looks at, how far it glides. */
-  tour?: [number, number, number, number, number, number, number, number, number][];
+  /** Views of the flight before the race: the eye, what it looks at, how far it glides (three numbers, or one: to its side). */
+  tour?: number[][];
 }
 
 type Numbers = Float32Array | Uint16Array | Int16Array | Uint8Array | Int8Array;

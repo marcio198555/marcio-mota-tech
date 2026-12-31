@@ -86,7 +86,10 @@ export class KartAir {
       this.bubbles(t, cam, Math.round(28 * much));
       this.twinkle(t, cam, Math.round(64 * much));
     } else if (kind === 'dust') this.dust(t, cam, much);
-    else if (kind === 'embers') this.motes(t, cam, Math.round(110 * much), EMBERS, 0.055, 0.9, 1, [0.3, 0.9, 0.2]);
+    else if (kind === 'embers') {
+      this.motes(t, cam, Math.round(110 * much), EMBERS, 0.055, 0.9, 1, [0.3, 0.9, 0.2]);
+      this.boils(dt, cam, much);
+    }
     else if (kind === 'deep') {
       this.motes(t, cam, Math.round(90 * much), [c3('#CFF8FF')], 0.028, 0.5, 1, [0.25, -0.08, 0.15]);
       this.rise(t, cam, Math.round(34 * much));
@@ -258,6 +261,15 @@ export class KartAir {
     fx.bit(SPARK, from, [fx.right[0] * side * v, -v * (0.28 + 0.3 * Math.random()), fx.right[2] * side * v], { life: 0.85, a: 0.26, b: 0.1, long: 0.13, c: STARS[Math.floor(Math.random() * 4)], alpha: 1, hold: 0.45, add: 1 });
   }
 
+  /** Bubbles that rise in the lava and burst into sparks. */
+  private boils(dt: number, cam: Camera, much: number): void {
+    const { fx, info } = this;
+    if (info.sea === null || Math.random() > dt * 14 * much) return;
+    const at: V3 = [cam.eye[0] + rnd(28), info.sea + 0.1, cam.eye[2] + rnd(28)];
+    fx.bit(GLOW, at, [0, 0.35, 0], { life: 0.9, a: 0.25, b: 1.1, c: FIRE, alpha: 0.9, hold: 0.6, add: 1 });
+    for (let i = 0; i < 4; i++) fx.bit(GLOW, at, [rnd(1.2), 2.2 + Math.random() * 2, rnd(1.2)], { g: 7, life: 0.8, a: 0.12, b: 0.03, c: FIRE, alpha: 1, hold: 0.4, add: 1, q: 1 });
+  }
+
   /** Where falling water arrives. */
   private mist(now: number, cam: Camera, much: number): void {
     const { fx, info } = this;
@@ -273,7 +285,7 @@ export class KartAir {
         const across = (H[o + 2] - 0.5) * w * 1.15;
         const out = leap * (0.9 + 0.25 * H[o + 3]) + 1.9 * f * big;
         const p: V3 = [x + c * across + s * out, y - h + 0.1 + 2.1 * f * big * (0.5 + H[o + 4]), z - s * across + c * out];
-        fx.face(PUFF, p, (0.55 + 1.5 * f) * big, [0.92, 0.97, 1], 0.42 * Math.min(1, f * 7) * (1 - f), H[o + 5], 0, H[o + 5] * 6 + now * 0.2);
+        fx.face(info.air === 'embers' ? GLOW : PUFF, p, (0.55 + 1.5 * f) * big, info.air === 'embers' ? FIRE : [0.92, 0.97, 1], 0.42 * Math.min(1, f * 7) * (1 - f), H[o + 5], 0, H[o + 5] * 6 + now * 0.2);
       }
     }
   }

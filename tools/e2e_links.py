@@ -722,6 +722,13 @@ def part_web(browser):
 
 # ---- shared texts ----------------------------------------------------------------------------------------------
 
+def film(v):
+    """5.0: a share button opens the film of the board first (show.ts); its button « challenge a friend » sends the link."""
+    v.page.wait_for_timeout(200)
+    v.ev("(() => { const s = document.querySelector('.show'); if (!s) return; s.querySelector('[data-b=\"0\"]').click(); s.querySelector('.show-x').click(); })()")
+    v.page.wait_for_timeout(200)
+
+
 def part_share(browser):
     print('shared texts')
     # The link ends the message. Written from right to left, the hand that points at it comes behind it.
@@ -735,7 +742,7 @@ def part_share(browser):
         # every button that sends something: in the top bar after a level (3.0), in the dialog after a daily
         press = "w => [...document.querySelectorAll('.modal:not(.hidden) #sheet button, .stripped #strip button')].forEach((b) => { if (new RegExp(w, 'i').test(b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + b.className)) b.click(); })"
         ev(press, share_words(code))
-        v.page.wait_for_timeout(200)
+        film(v)
         sent = ev('window.__sent || []')
         texts = [d.get('text', '') for d in sent]
         good = [s for s in texts if re.search(re.escape(PLAY) + r'\?c=L8-[1-3]-\d+' + LAST, s)]
@@ -744,7 +751,7 @@ def part_share(browser):
         ev("d => { window.__sent = []; __g.ui.closeModal(false); __g.begin('daily', 0, d); }", day)
         v.solve()
         ev(press, share_words(code))
-        v.page.wait_for_timeout(200)
+        film(v)
         texts = [d.get('text', '') for d in ev('window.__sent || []')]
         check(len(texts) >= 1 and all(re.search(re.escape(PLAY) + rf'\?c=D{day + 1}-[1-3]-\d+' + LAST, s) for s in texts), f'{code}: a daily challenge')
         check(all('play.google.com' not in s and 'ode:' not in s for s in texts), f'{code}: one link, nothing to type')
