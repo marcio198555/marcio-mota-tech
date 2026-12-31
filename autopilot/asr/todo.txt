@@ -504,3 +504,12 @@ autopilot/vo/day147c_s10.wav
 autopilot/vo/day147d_s10.wav
 autopilot/vo/day147e_s10.wav
 autopilot/vo/day147f_s10.wav
+autopilot/vo/day148_s01.wav
+autopilot/vo/day148_s02.wav
+autopilot/vo/day148_s05.wav
+autopilot/vo/day148_s07.wav
+autopilot/vo/day148_s08.wav
+autopilot/vo/day148_s09.wav
+autopilot/vo/day148_s10.wav
+autopilot/vo/day148_s11.wav
+autopilot/vo/day148_s13.wav
