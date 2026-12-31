@@ -90,6 +90,13 @@ with sync_playwright() as pw:
     p.page.click('#s-age'); p.back(); check(not p.ev("!!document.querySelector('.age-veil')"), 'the back key closes the sum')
     p.page.click('#s-age'); p.grown(); check(there(p), 'the right sum: the question again')
     p.page.click('.age-x'); p.page.wait_for_timeout(300); check(p.ev('() => __g.store.data.age.g') == 1, 'closed: what was known stays')
+    p.page.click('#s-age'); p.grown(); keys(p, '1980'); keys(p, ['ok']); p.page.wait_for_timeout(400)
+    check(p.ev('() => __g.store.data.age.g') == 3, 'a grown-up sets right what a child answered')
+    p.ctx.close()
+    p = Phone(b, {**SAVE, 'wins': 9, 'level': 10, 'age': {'g': 0, 'at': 1, 'n': 2}}, init=SHELL)
+    p.ev(BREAK); p.page.wait_for_timeout(300)
+    check(there(p) and not p.ev("!!document.querySelector('.age-x')"), 'closed twice before: the third time there is no cross')
+    p.back(); check(there(p), 'and the back key does not send it away')
     p.ctx.close()
     for (w, h) in ((320, 568), (412, 860), (780, 360)):
         bad = []
