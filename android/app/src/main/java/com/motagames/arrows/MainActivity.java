@@ -1276,6 +1276,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         Trail.add("trim memory " + level);
+        if (pageReady) event("memory", String.valueOf(level)); // 5.0: the page gives back what it only keeps to be quick (game/src/kept.ts)
     }
 
     @Override
