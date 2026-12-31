@@ -91,7 +91,7 @@ def way(br):
     print('the circuits')
     p.tap('.kt-go .cta')
     p.until("!!document.querySelector('.kt-pick')", 'the page of the circuits')
-    check(p.ev("() => [document.querySelectorAll('.kt-course').length, document.querySelectorAll('.kt-course[disabled]').length, document.querySelectorAll('.kt-cup.locked').length].join()") == '8,4,1', 'eight circuits, the second cup is closed')
+    check(p.ev("() => [document.querySelectorAll('.kt-course').length, document.querySelectorAll('.kt-course[disabled]').length, document.querySelectorAll('.kt-cup.locked').length].join()") == '12,8,2', 'twelve circuits, the second and the third cup are closed')
     check(p.ev("async () => { const L = [...document.querySelectorAll('.kt-course img')]; await Promise.all(L.map((i) => i.decode().catch(() => 0))); return L.every((i) => i.naturalWidth > 100); }"), 'every circuit has its picture')
     p.back()
     garage(p, 'back: the garage')
@@ -169,7 +169,7 @@ def cup(br):
     garage(p)
     print('a cup of four races')
     p.tap('.kt-go .cta')
-    p.tap('.kt-cup:first-child [data-do=cup]')
+    p.tap('.kt-cup:first-of-type [data-do=cup]')
     for n in range(4):
         race_on(p, f'race {n + 1} begins')
         check(p.ev(f'() => {K}.plan.course') == ['beach', 'mill', 'snow', 'city'][n], 'the right circuit')
@@ -187,8 +187,8 @@ def cup(br):
             garage(p)
             p.tap('.kt-arrow.next')  # another car for the next race
             p.tap('.kt-go .cta')
-            check('3' in p.ev("() => document.querySelector('.kt-cup:first-child .cta').textContent"), 'the button says that the third race comes now')
-            p.tap('.kt-cup:first-child [data-do=cup]')
+            check('3' in p.ev("() => document.querySelector('.kt-cup:first-of-type .cta').textContent"), 'the button says that the third race comes now')
+            p.tap('.kt-cup:first-of-type [data-do=cup]')
             p.until(f'{K}.view === "race"', None, SLOW)
             check(p.ev(f'() => {K}.race.karts.find((k) => !k.mind).car') == save()['car'], 'with the car that was chosen in between')
         elif n < 3:
@@ -201,7 +201,7 @@ def cup(br):
     p.tap('.kt-go [data-do=garage]')
     garage(p, 'back to the garage')
     p.tap('.kt-go .cta')
-    check(p.ev("() => document.querySelectorAll('.kt-course[disabled]').length") == 0, 'all eight circuits are open')
+    check(p.ev("() => document.querySelectorAll('.kt-course[disabled]').length") == 4, 'the second cup is open, the third one still closed')
     p.tap('.kt-course[data-course=space]')
     race_on(p, 'the loop of stars begins')
     p.ev(f'() => {K}.ff(11)')

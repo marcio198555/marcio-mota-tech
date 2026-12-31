@@ -254,8 +254,9 @@ export class KartOnline {
       `${this.head(t('kn.online'))}<div class="kt-sheet"><p class="kn-me"><img src="assets/pics/t/${this.h.driver()}.webp" alt=""><b>${esc(nameAt(me.name))}</b>${rankBadge(me.rank)}</p>
 <div class="kt-class">${chooserHtml(toStep(S.speed, 0), (s) => t('kart.class.' + s))}</div>
 <button type="button" class="cta" data-net="anybody">${ICON.flag}<b>${esc(t('kn.anybody'))}</b></button>
-<h2>${esc(t('kn.friend'))}</h2>
-<div class="kt-pair"><button type="button" class="kt-second" data-net="make">${ICON.share}<span>${esc(t('kn.make'))}</span></button><button type="button" class="kt-second" data-net="enter">${ARROW(0)}<span>${esc(t('kn.enter'))}</span></button></div></div>`,
+<h2>${esc(t('kn.friend'))}<small>${esc(t('kn.people'))}</small></h2>
+<button type="button" class="kt-second kn-make" data-net="make">${ICON.share}<span>${esc(t('kn.make'))}</span></button>
+<button type="button" class="kt-second kn-enter" data-net="enter">${ARROW(0)}<span>${esc(t('kn.enter'))}</span></button></div>`,
     );
     if (page) this.h.classes(page);
   }
