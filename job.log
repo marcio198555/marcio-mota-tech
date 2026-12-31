@@ -1,0 +1,22 @@
+ 
+4096 .
+4096 ..
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+== meadow-2 mage 768x1536 seed 11 10:23:08
+compute buffer size: 173.80 MB
+encode_prompt completed in 94.74 s
+compute buffer size: 1016.85 MB
+269.42s/it
+257.88s/it
+257.91s/it
+256.33s/it
+sample completed in 1041.59 s
+compute buffer size: 787.56 MB
+4.75s/it
+4.59s/it
+vae_decode completed in 9.40 s
+execution completed in 1156.00 s
+real	19m16.264s
