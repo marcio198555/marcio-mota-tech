@@ -11,6 +11,8 @@
 import { COPY, FIXED, SHARED, breathe, fetchLand, unpackLand } from './land-data';
 import type { LandData, LandInfo, LandLight, LandMap, PartInfo } from './land-data';
 import { LandLeaves } from './land-leaves';
+import { drawn } from './lens';
+import type { Sunny } from './lens';
 import { STUDIO, lin } from './toy3d';
 import type { Look, V3 } from './toy3d';
 
@@ -724,6 +726,18 @@ export class Land3D {
     return a < 0 ? [0, 0] : [a, b];
   }
 
+  /** 5.0: for the lens: where sun or moon stand in the picture, and how much of their rays one sees from here. */
+  private shafts(info: LandInfo, v: Float32Array, shift: readonly number[], eye: V3, night: number): Sunny | null {
+    const p = this.axes(info)[0].map((c, i) => eye[i] + c * 400);
+    const at = (r: number) => v[r] * p[0] + v[4 + r] * p[1] + v[8 + r] * p[2] + v[12 + r];
+    const w = at(3);
+    if (w <= 1) return null;
+    const [x, y] = [(at(0) / w + shift[0]) * 0.5 + 0.5, (at(1) / w + shift[1]) * 0.5 + 0.5];
+    const k = Math.max(0, 1 - Math.max(0, Math.abs(x - 0.5) - 0.5, Math.abs(y - 0.5) - 0.5) / 0.45); // it fades when the sun is well outside of the picture
+    const mix = (a: number, b: number) => a + (b - a) * night;
+    return { at: [x, y], strong: mix(0.8, 0.4) * k * k * (1 - 0.6 * this.calm), colour: [mix(1, 0.52), mix(0.88, 0.7), mix(0.62, 1)] };
+  }
+
   /**
    * Draws the land behind what is there already (toys first: then the land under them costs nothing). `view`: projection x view of the
    * toys, column by column; `shift`: as in ToyStage; `time` in seconds; `night` 0 to 1. Leaves depth test on, blending and culling off.
@@ -734,6 +748,7 @@ export class Land3D {
     S.triangles = S.calls = 0;
     if (!this.ready || !info || !this.program) return;
     const l = (a: readonly number[], b: readonly number[]): V3 => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * night) as V3;
+    if (this.leaves?.ready && this.alpha >= 1) drawn.sun = this.shafts(info, view, shift, eye, night); // 5.0
     gl.useProgram(this.program);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.noise);

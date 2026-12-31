@@ -84,7 +84,11 @@ export class KartMotor {
   ) {}
 
   get horn(): string {
-    return (MOTORS[this.car] ?? MOTORS.kart).horn;
+    return this.hornOf(this.car);
+  }
+
+  hornOf(car: string): string {
+    return (MOTORS[car] ?? MOTORS.kart).horn;
   }
 
   ride(car: string, course: string): void {

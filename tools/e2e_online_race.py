@@ -50,8 +50,9 @@ class Net:
             p = c.new_page()
             p.set_default_timeout(180000)  # two cores, several phones
             s.p.append(p)
-            p.on('pageerror', lambda e, i=i: s.errs.append(f'page {i}: ' + str(e)[:500]))
-            p.on('console', lambda m, i=i: s.errs.append(f'{i}: ' + m.text[:300]) if m.type == 'error' and 'vibrate' not in m.text and not any(c in m.text for c in ('401', '503', 'ERR_')) else None)
+            p.on('pageerror', lambda e, i=i: s.errs.append(f'page {i}: ' + str(e.stack or e)[:700]))
+            p.on('response', lambda r, i=i: s.errs.append(f'{i}: 404 {r.url}') if r.status == 404 else None)
+            p.on('console', lambda m, i=i: s.errs.append(f'{i}: ' + m.text[:300]) if m.type == 'error' and 'vibrate' not in m.text and not any(c in m.text for c in ('401', '402', '403', '404', '429', '500', '503', 'ERR_')) else None)
             sv = dict(json.loads(json.dumps(SAVE)), duel={'toy': TOYS[i], 'net': {}})
             q = f'?debug&ads=off&net={s.port}&as={i + 1}'
             p.goto(s.base + q)
@@ -62,9 +63,10 @@ class Net:
 
     def garage(s, i):
         s.p[i].evaluate("() => __g.openScreen('kart')")
-        s.p[i].wait_for_function("() => __g.kart.show && __g.kart.car && !document.querySelector('.kt-veil.on')", timeout=90000)
+        s.p[i].wait_for_function("() => __g.kart.show && __g.kart.car && !document.querySelector('.kt-veil.on')", timeout=400000)
         # the pictures are drawn only when one is taken: two cores carry four phones like that
-        s.p[i].evaluate("() => { const s = __g.kart.show; window.__step = s.step.bind(s); s.stop(); s.step = () => {}; s.play = () => {}; }")
+        s.p[i].evaluate("""() => { const still = () => { const s = __g.kart.show; if (!s || s.__still) return; s.__still = true;
+            window.__step = s.step.bind(s); s.stop(); s.step = () => {}; s.play = () => {}; }; still(); window.__still ||= setInterval(still, 20); }""")
 
     def press(s, i, what):
         s.p[i].evaluate("w => { const b = document.querySelector(`[data-net='${w}']`); if (!b) throw new Error('no button ' + w); b.click(); }", what)
@@ -73,7 +75,7 @@ class Net:
         return s.p[i].evaluate("() => { const o = __g.kart.online, r = o.room, k = __g.kart; return { screen: o.screen, view: k.view, seat: r ? r.seat : -1, host: r ? r.host : -1, seats: r ? r.seats : [], t: k.race ? k.race.t : null, self: o.link ? o.link.self : -1 }; }")
 
     def drive(s, i):
-        s.p[i].evaluate("() => { clearInterval(window.__d); window.__d = setInterval(() => { window.__n = (window.__n || 0) + 1; __g.kart.ff(1 / 60, true); }, 60); }")
+        s.p[i].evaluate("() => { clearInterval(window.__d); window.__d = setInterval(() => { if (__g.kart.view !== 'race') return; window.__n = (window.__n || 0) + 1; __g.kart.ff(1 / 60, true); }, 60); }")
 
     def stand(s, i):
         s.p[i].evaluate("() => clearInterval(window.__d)")
@@ -451,6 +453,71 @@ def slow(count):
     n.end()
 
 
+def refused():
+    """The free month used up, the server turning away, no net: a friendly sentence, a race against computers, nothing hangs."""
+    n = Net(2, lag=60, jitter=20, loss=0)
+    p = n.p[0]
+    said = lambda: p.evaluate("() => document.querySelector('.toast')?.textContent || ''")
+    def back():
+        n.stand(0)
+        p.evaluate("() => { __g.kart.toGarage ? __g.kart.toGarage() : __g.kart.goBack(); }")
+        p.wait_for_function("() => __g.kart.view === 'garage' && !document.querySelector('.kt-veil.on')", timeout=200000)
+    n.garage(0)
+    n.press(0, 'open')
+    n.press(0, 'yes')
+    for code in (402, 403, 429, 500, 503, 'no net'):
+        n.post('_down?on=1' if code == 'no net' else f'_fail?code={code}')
+        n.press(0, 'open') if n.online(0)['screen'] == 'off' else None
+        t = time.time()
+        n.press(0, 'anybody')
+        p.wait_for_function("() => __g.kart.view === 'race' || __g.kart.view === 'load'", timeout=120000)
+        check(n.online(0)['screen'] == 'off' and len(said()) > 10, f'{code} at « against anybody »: a race against computers after {time.time() - t:.0f} s, « {said()} »')
+        n.post('_down?on=0' if code == 'no net' else '_fail?code=0')
+        back()
+    # ... while waiting in a room
+    n.press(0, 'open')
+    n.press(0, 'make')
+    n.wait(0, 'wait', 40)
+    t = time.time()
+    n.post('_fail?code=429')
+    p.wait_for_function("() => __g.kart.online.screen === 'off' && (__g.kart.view === 'race' || __g.kart.view === 'load')", timeout=120000)
+    check(time.time() - t < 60, f'turned away in the waiting room: a race against computers after {time.time() - t:.0f} s')
+    n.post('_fail?code=0')
+    back()
+    # ... in the middle of a race of two
+    n.garage(1)
+    for i in (0, 1):
+        n.press(i, 'open')
+    n.press(1, 'yes')
+    n.press(0, 'anybody')
+    n.wait(0, 'wait', 40)
+    n.press(1, 'anybody')
+    for i in (0, 1):
+        n.wait(i, 'race', 200)
+        n.drive(i)
+    p.wait_for_timeout(8000)
+    before = n.where(0)
+    n.post('_fail?code=402')
+    p.wait_for_timeout(20000)
+    after = n.where(0)
+    moved = [b - a for a, b in zip(before['way'], after['way'])]
+    check(after['t'] - before['t'] > 10 and min(moved) > 50, f'turned away in a race: every kart drives on ({min(moved):.0f} m at least in {after["t"] - before["t"]:.0f} s)')
+    n.shot(0, 'refused-race')
+    for i in (0, 1):
+        n.wait(i, 'end', 300)
+    check(True, 'both reach the results')
+    p.wait_for_timeout(3000)
+    n.shot(0, 'refused-end')
+    host = n.online(0)['seat'] == n.online(0)['host']
+    if p.evaluate("() => !!document.querySelector(\"[data-net='next']\")"):
+        n.press(0, 'next')
+        p.wait_for_function("() => __g.kart.online.screen === 'off'", timeout=120000)
+        check(True, '« next race » without a server: a race against computers')
+    n.post('_fail?code=0')
+    n.errs[:] = [e for e in n.errs if 'EventSource' not in e]
+    n.end()
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
     if args and '/' in args[0]:
@@ -458,7 +525,7 @@ if __name__ == '__main__':
     for name in args or ['two', 'friends', 'four', 'full', 'doors']:
         print('--', name, flush=True)
         try:
-            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors, 'slow2': lambda: slow(2), 'slow4': lambda: slow(4), 'slow8': lambda: slow(8)}[name]()
+            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors, 'refused': refused, 'slow2': lambda: slow(2), 'slow4': lambda: slow(4), 'slow8': lambda: slow(8)}[name]()
         except Exception as e:
             check(False, f'{name}: {type(e).__name__}: {str(e)[:700]}')
         finally:

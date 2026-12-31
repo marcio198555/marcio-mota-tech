@@ -75,6 +75,30 @@ void main() {
   put(vP);
 }`;
 
+/** Under the sea: the net of light that the waves above throw on the floor, two sheets of noise that run against each other. */
+const NET = `uniform vec2 uNet;   // how bright, clock
+vec2 knot(highp vec2 id, float t) {
+  vec3 h = fract(vec3(id.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  h += dot(h, h.yzx + 33.33);
+  return 0.5 + 0.36 * sin(t * (0.5 + 0.4 * fract((h.zx + h.xy) * h.yz)) + 6.2831853 * fract((h.xx + h.yz) * h.zy));
+}
+// thin bright lines that run into each other: the borders between wandering spots, bent by slow swell; softer far away
+float netlight(highp vec2 p, float d) {
+  if (uNet.x <= 0.0 || d > 42.0) return 0.0;
+  float t = uNet.y;
+  highp vec2 q = p * 0.62 + vec2(sin(p.y * 0.83 + t * 0.6), sin(p.x * 0.71 - t * 0.5)) * 0.42 + vec2(sin(p.y * 2.1 - t * 0.9), sin(p.x * 1.9 + t * 0.8)) * 0.11;
+  highp vec2 base = floor(q - 0.5);
+  float a = 8.0, b = 8.0;
+  for (int i = 0; i < 4; i++) {
+    highp vec2 c = base + vec2(float(i & 1), float(i >> 1));
+    vec2 r = c + knot(mod(c, 61.0), t) - q;
+    float l = dot(r, r);
+    if (l < a) { b = a; a = l; } else if (l < b) b = l;
+  }
+  float w = 0.075 + d * 0.006, n = 1.0 - smoothstep(0.0, w, sqrt(b) - sqrt(a));
+  return n * n * uNet.x * smoothstep(42.0, 8.0, d) * min(1.0, 0.11 / w + 0.25);
+}`;
+
 const GROUND_FRAG = `#version 300 es
 precision highp float;
 in highp vec3 vP;
@@ -97,6 +121,7 @@ vec3 layer(float id) {
   float h = fract(sin(id * 127.1) * 43758.5453);
   return h < 0.28 ? vec3(0.74, 0.60, 0.56) : h < 0.52 ? vec3(1.03, 0.92, 0.84) : h < 0.76 ? vec3(1.34, 1.26, 1.10) : vec3(1.12, 0.80, 0.64);
 }
+${NET}
 /** The same picture on a wall from the side it shows most of. */
 vec4 round_(highp vec3 p, vec3 w) { return texture(uDetail, p.zy) * w.x + texture(uDetail, p.xz) * w.y + texture(uDetail, p.xy) * w.z; }
 void main() {
@@ -189,6 +214,8 @@ void main() {
   }
   float lit = sunny(vS);
   c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.02, 0.5, m.r));
+  float ripple = netlight(vP.xz, d);
+  c = c * (1.0 + 0.55 * ripple) + vec3(0.04, 0.09, 0.09) * ripple;
   if (uGlint > 0.0 && d < 34.0) { // every crystal is a small mirror that looks somewhere else
     highp vec2 g = vP.xz * 21.0, id = floor(g);
     vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5453);
@@ -249,6 +276,7 @@ uniform vec3 uPaint[4];    // asphalt dark and light, edge lines, kerb
 uniform vec4 uDust;        // what the wind has blown from the land to its edges: colour, how much
 out vec4 o;
 ${COMMON}
+${NET}
 ${DEEP}
 ${TOWN}
 float hash(float x) { return fract(sin(x * 127.1) * 43758.5453); }
@@ -511,6 +539,8 @@ void main() {
   vec3 V = -way / d, N = normalize(Nb + (texture(uDetail, vec2(s, u) * 0.9).rgb - 0.5) * 0.10 * near);
   float f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
   c += uSunC * sun * lit * gloss * (0.55 * pow(r, 18.0) + 0.9 * pow(r, 90.0)) + uHaze * f * gloss * 1.1 + lamp;
+  float ripple = netlight(vP.xz, d);
+  c = c * (1.04 + 0.55 * ripple) + vec3(0.03, 0.09, 0.10) * ripple;
   c = tone(haze(c, way));
   o = vec4(c + dith(), 1.0);
 }`;
@@ -1159,7 +1189,9 @@ export class Course3D {
     // the same light for the cars and for the toys that drive them
     this.air = { sunTo: l.dir, sun: l.sun, sky: [sky(1), sky(3), sky(5)], ground: [0.42, 0.40, 0.33], cloud: [0.96, 0.97, 1.0], top: times(l.top, 0.98), low: times(l.low, 0.86), room: [0, 0, 0] };
     // by night the lamps and signs light up the cars from all sides
-    if (info.night) Object.assign(this.air, { sun: times([1, 0.92, 0.86], Math.max(...l.sun) * 4.2), top: times([0.62, 0.55, 1.0], 0.62), low: times([1.0, 0.42, 0.86], 0.34), sky: [times([1.0, 0.34, 0.78], 0.9), times([0.42, 0.34, 1.0], 0.7), times([0.12, 0.55, 1.0], 0.55)], ground: [0.10, 0.12, 0.26], cloud: [0.9, 0.5, 1.0] });
+    // by the light of a great moon: silver blue from all round, so that everything is seen
+    if (info.moon) Object.assign(this.air, { sun: times([0.82, 0.90, 1], Math.max(...l.sun) * 2.6), top: times([0.55, 0.70, 1.0], 0.80), low: times([0.45, 0.45, 0.85], 0.55), sky: [times([0.55, 0.70, 1.0], 0.9), times([0.30, 0.42, 0.95], 0.8), times([0.14, 0.22, 0.60], 0.7)], ground: [0.14, 0.18, 0.30], cloud: [0.55, 0.65, 0.95] });
+    else if (info.night) Object.assign(this.air, { sun: times([1, 0.92, 0.86], Math.max(...l.sun) * 4.2), top: times([0.62, 0.55, 1.0], 0.62), low: times([1.0, 0.42, 0.86], 0.34), sky: [times([1.0, 0.34, 0.78], 0.9), times([0.42, 0.34, 1.0], 0.7), times([0.12, 0.55, 1.0], 0.55)], ground: [0.10, 0.12, 0.26], cloud: [0.9, 0.5, 1.0] });
     const at = (d: V3, r: number): V3 => [d[0] * r, d[1] * r, d[2] * r];
     const back: V3 = [-l.dir[0] * 0.8, 0.5, -l.dir[2] * 0.8];
     const side: V3 = [l.dir[2], 0.45, -l.dir[0]];
@@ -1800,6 +1832,7 @@ export class Course3D {
     this.common(q.u, view, shift, eye, time);
     this.bind(q.u, 'uLight', 1, this.tex.road);
     this.bind(q.u, 'uDetail', 2, this.tex.detail);
+    gl.uniform2f(q.u.uNet, info.air === 'deep' && !calm() && this.thin < 2 ? 1 : 0, time % 1000);
     this.bind(q.u, 'uDeep', 3, this.tex.deep ?? this.tex.dark);
     this.houses(q.u);
     gl.uniform4f(q.u.uLap, info.L, info.start, 0, 0);
@@ -1838,6 +1871,8 @@ export class Course3D {
     gl.uniform4fv(q.u.uLo, info.ground);
     gl.uniform4fv(q.u.uBox, info.box);
     gl.uniform1f(q.u.uStrata, info.strata ?? 0);
+    const ripples = info.air === 'deep' && !calm() && this.thin < 2;
+    gl.uniform2f(q.u.uNet, ripples ? 1 : 0, time % 1000);
     gl.uniform1f(q.u.uGlint, this.thin < 2 ? info.glint ?? 0 : 0);
     const rock = info.rock ?? ROCK[info.id] ?? [0, 0];
     gl.uniform4f(q.u.uRock, rock[0], rock[1], 0, this.tex.shape ? 1 : 0);
@@ -1868,10 +1903,13 @@ export class Course3D {
     } else {
       gl.uniform3fv(q.u.uAir, this.airs);
       const { night } = info;
-      gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : this.heaps ? 0.42 : 0.85, 1, 1);
+      gl.uniform4f(q.u.uHigh, time, info.space || info.air === 'deep' ? 0 : night ? 0.75 : this.heaps ? 0.42 : 0.85, 1, 1);
       if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
       else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
       gl.uniform2f(q.u.uStars, info.space ? 2 : night ? 1 : 0, time % 1000);
+      const m = info.moon ?? [0, 0, 0];
+      const [my, mh] = [(m[0] * Math.PI) / 180, (m[1] * Math.PI) / 180];
+      gl.uniform4f(q.u.uMoon, Math.sin(my) * Math.cos(mh), Math.sin(mh), Math.cos(my) * Math.cos(mh), (m[2] * Math.PI) / 180);
     }
     gl.bindVertexArray(this.vaos.cube);
     gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);

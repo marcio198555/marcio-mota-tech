@@ -391,6 +391,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
         // 5.0: a board of the workshop (game/src/workshop.ts) stands behind the #, never sent to a server.
         String frag = uri.getFragment();
         if (frag != null && frag.matches("w=[A-Za-z0-9_-]{8,900}")) return frag;
+        // 5.0: the code of a friend's kart race over the net (game/src/links.ts: kartLink)
+        if (frag != null && frag.matches("kart=[0-3]{10}")) return frag;
         String code = uri.getQueryParameter("c");
         if (code == null) return null;
         Matcher m = LINK_CODE.matcher(code);

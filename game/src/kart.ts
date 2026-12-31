@@ -72,7 +72,7 @@ export const CLASSES: readonly RaceClass[] = [
   { speed: 12.2, skill: 0.2, help: 0.9, bare: 0.35, ease: 0.072, wait: 0.16, hurry: 0.04, from: 18 },
   { speed: 14.2, skill: 0.58, help: 0.7, bare: 0.3, ease: 0.036, wait: 0.12, hurry: 0.058, from: 10 },
   { speed: 16.2, skill: 0.88, help: 0.6, bare: 0.3, ease: 0.008, wait: 0.085, hurry: 0.07, from: 8 },
-  { speed: 17.8, skill: 1, help: 0.52, bare: 0.2, ease: -0.008, wait: 0.045, hurry: 0.085, from: 6 },
+  { speed: 17.8, skill: 1, help: 0.52, bare: 0.2, ease: -0.012, wait: 0.1, hurry: 0.115, from: 4 },
 ];
 
 /** How a car differs from the others: 1 = as all. */

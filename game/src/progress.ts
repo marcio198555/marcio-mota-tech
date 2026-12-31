@@ -5,6 +5,7 @@
 // time they are drawn (MutationObserver on the screen roots) and main.ts calls
 // it at a few marked places.
 
+import { FILM_ART } from './kinds';
 import { chestAfterWin, chestState, openChest, CHEST_HINTS } from './chests';
 import { sign } from './signs'; // 5.0
 import type { Sign } from './signs';
@@ -70,9 +71,9 @@ const score = (stars: number, secs: number): string => `${'★'.repeat(Math.max(
 
 /** Small marks for the level tiles: padlock, mystery, bomb (drawn for this game). */
 /** 5.0: the same clay pictures as on the boards (play-draw.ts). */
-const KIND_ICON: Partial<Record<SpecialKind, string>> = { lock: 'lock-0', fog: 'mystery', bomb: 'bomb' }; // (ice, ribbon, weathercock: no sign on the tiles yet)
+const KIND_ICON: Partial<Record<SpecialKind, string>> = { lock: 'lock-0', fog: 'mystery', bomb: 'bomb', ...Object.fromEntries(FILM_ART.map((k) => [k, k])) };
 /** The marks on the tiles; the plain style has them in slate and gold, like its other signs. */
-const kindIcon = (k: SpecialKind): string => (document.documentElement.dataset.style === 'pure' ? `p/${({ lock: 'lock', fog: 'mystery', bomb: 'bomb' } as Partial<Record<SpecialKind, string>>)[k]}` : `m/${KIND_ICON[k]}`);
+const kindIcon = (k: SpecialKind): string => (document.documentElement.dataset.style === 'pure' ? `p/${({ lock: 'lock', fog: 'mystery', bomb: 'bomb' } as Partial<Record<SpecialKind, string>>)[k] ?? k}` : `m/${KIND_ICON[k]}`);
 
 
 /** Bar chart icon for the statistics button (same stroke style as icons.ts). */
@@ -376,8 +377,11 @@ export class Progress {
     const still = calm();
     this.h.sfx.unlock();
     this.h.native.haptic('win');
-    if (!still) window.setTimeout(() => this.h.sfx.opened(), 620);
-    window.setTimeout(() => this.h.sfx.win(), still ? 0 : 900);
+    if (!still && this.h.sfx.bank.has('small')) window.setTimeout(() => this.h.sfx.chest(), 560); // 5.0: the lid, the hinge, the light
+    else {
+      if (!still) window.setTimeout(() => this.h.sfx.opened(), 620);
+      window.setTimeout(() => this.h.sfx.win(), still ? 0 : 900);
+    }
   }
 
   /** The chest of world `w` opens (a touch on the map): a short moment of its own. */
