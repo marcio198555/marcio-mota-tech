@@ -1,0 +1,28 @@
+218 words; small copy (512, 1024) ; noise [0.95, 0.8605, 0.6712, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== meadow-b mage 768x1536 seed 11 12:01:32
+5.60s/it
+3.37s/it
+vae_encode completed in 9.01 s
+encode_prompt completed in 42.68 s
+239.59s/it
+232.09s/it
+230.11s/it
+sample completed in 701.82 s
+4.87s/it
+4.64s/it
+vae_decode completed in 9.55 s
+execution completed in 763.91 s
+real	12m43.930s
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+2676 meadow-b.dgl
+280440 ref-eye.png
+521072 ref-full.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+time ok (1536, 768) 0.31469643 5.281892
