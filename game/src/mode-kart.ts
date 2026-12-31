@@ -238,6 +238,7 @@ export class KartMode {
 
   private shut(): void {
     this.turn++;
+    this.leaving = false;
     this.sound.stop();
     for (const f of this.undo) f();
     this.undo = [];
@@ -274,6 +275,7 @@ export class KartMode {
 
   /** The back button of the phone. */
   goBack(): void {
+    if (this.leaving) return;
     if (this.view === 'race') {
       if (this.paused) this.resume();
       else this.pause();
@@ -618,7 +620,7 @@ ${
     const turn = ++this.turn;
     this.plan = plan;
     this.sound.stop();
-    this.paused = false;
+    this.paused = this.leaving = false;
     this.veil(true);
     this.view = 'load';
     await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 260));
@@ -1074,7 +1076,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       }
       return;
     }
-    if (this.paused) return;
+    if (this.paused || this.leaving) return;
     this.run(dt);
     const { cast } = this;
     if (stage.filmed && cast) {
@@ -1513,7 +1515,11 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   /** How much of the page the sheet at the bottom covers. */
   private measure(): void {
     const [r, page] = [this.$('.kt-res'), this.page];
-    if (r && page) this.sheet = clamp((r.offsetHeight + 22) / Math.max(1, page.clientHeight), 0.1, 0.8);
+    if (!r || !page) return;
+    // everything on one page, also on a low one: closer together, and closer again
+    r.classList.remove('tight', 'tighter');
+    for (const c of ['tight', 'tighter']) if (r.scrollHeight > Math.min(r.clientHeight, page.clientHeight - 16) + 1) r.classList.add(c);
+    this.sheet = clamp((r.offsetHeight + 22) / Math.max(1, page.clientHeight), 0.1, 0.8);
   }
 
   private sheet = 0.6;
@@ -1521,7 +1527,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   // ---- pause, back ------------------------------------------------------------------------------------------------------------
 
   private pause(): void {
-    if (this.view !== 'race' || this.paused || !this.page) return;
+    if (this.view !== 'race' || this.paused || this.leaving || !this.page) return;
     this.paused = true;
     this.sound.stop();
     this.d.sfx.music.solo(this.song, 0.24, 0.4);
@@ -1551,13 +1557,17 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     this.show?.play();
   }
 
+  private leaving = false;
+
   private toGarage(): void {
     const turn = ++this.turn;
     this.sound.stop();
     this.paused = false;
+    this.leaving = true; // (nothing to pause any more, whatever is pressed while the curtain falls)
     this.veil(true);
     window.setTimeout(() => {
       if (turn !== this.turn || !this.page) return;
+      this.leaving = false;
       this.cast?.free();
       this.cast = null;
       this.race = null;

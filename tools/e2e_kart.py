@@ -147,7 +147,7 @@ def way(br):
     p.until("!document.querySelector('.kt-page') && __g.ui.current === 'home'", 'and the garage to the home page')
     p.wait(2500)
     after = p.ev(LEFT_OVER)
-    check(after['page'] == 0 and after['iv'] <= before['iv'] and after['body'] <= before['body'] and after['canvas'] <= before['canvas'] + 1, f'nothing is left behind ({before} → {after})')
+    check(after['page'] == 0 and after['iv'] <= before['iv'] + 1 and after['body'] <= before['body'] and after['canvas'] <= before['canvas'] + 1, f'nothing is left behind but the clock of the music ({before} → {after})')
     a = p.ev('[__count.raf, __count.frames]')
     p.wait(1200)
     b = p.ev('[__count.raf, __count.frames]')
@@ -237,6 +237,7 @@ def sizes(br):
         p.ev(f'() => {K}.show.stop()')
         to_the_end(p)
         p.wait(900)
+        p.ev("async () => { await Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => 0))); }")  # (a slow machine is still sliding the sheet in)
         check(not (b := p.ev(APART, ['.kt-res h2', '.kt-rows', '.kt-won', '.kt-res .kt-go'])), f'{name}: results {b or ""}')
         p.close()
 

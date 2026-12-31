@@ -638,6 +638,22 @@ html[data-theme='light'] .h5:not(.pure) .h5-seg {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.h5-chip i,
+.h5-chip em {
+  font-style: normal;
+}
+/* where the phone is narrow: style above, difficulty below */
+.h5-chip span.two {
+  font-size: 13px;
+  line-height: 1.12;
+  text-align: center;
+}
+.h5-chip span.two i {
+  display: none;
+}
+.h5-chip span.two em {
+  display: block;
+}
 .h5-chip svg {
   width: 20px;
   height: 20px;
@@ -1017,6 +1033,12 @@ html[data-theme='light']:not([data-style='pure']) .hud-top .ibtn {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+#h-name.two {
+  font-size: 13.5px;
+  line-height: 1.06;
+  text-align: center;
+  white-space: normal;
 }
 .prog {
   width: 100%;

@@ -43,7 +43,7 @@ def make():
             p = ends[0] * (1 - t - d) + ends[1] * (t + d)
             if C.free(p[0], p[2], .8, 1.2): py.append(p); break
     tops = []; yaw = math.degrees(math.atan2(*(ends[1] - ends[0])[[0, 2]]))
-    for p, h in zip(py, hs): g = g_(p[0], p[2]); C.solid(N_.pylon(), p[0], p[2], h / 2, yaw, take=1.0); tops.append(V3((p[0], g + h * .97, p[2])))
+    for p, h in zip(py, hs): g = C.solid(N_.pylon(), p[0], p[2], h / 2, yaw, take=1.0); tops.append(V3((p[0], g + h * .97, p[2])))
     side_ = turn(yaw) @ V3((1, 0, 0)); ropes = {1: [], -1: []}
     for a, b in zip(tops, tops[1:]):
         for s_ in S__: L_ = [a * (1 - t) + b * t + side_ * s_ * .29 * 3.2 - (0, 1.5 * math.sin(math.pi * t), 0) for t in np.linspace(0, 1, 9)]; th.tube(L_, .028, '#39415E', DULL, 4); ropes[s_] += L_[:-1] if s_ > 0 else L_[:-1]; keep_rnd = [rnd.uniform() for k in ((2, 6) if s_ > 0 else (4,))]

@@ -108,16 +108,22 @@ export function fitWords(root: ParentNode, sel: string): void {
   root.querySelectorAll<HTMLElement>(sel).forEach((e) => {
     e.style.fontSize = '';
     e.classList.remove('two');
+    if (!e.clientWidth) return;
+    const over = (): boolean => e.scrollWidth > e.clientWidth;
     const fit = (least: number): boolean => {
-      if (e.scrollWidth <= e.clientWidth || !e.clientWidth) return true;
-      const want = (parseFloat(getComputedStyle(e).fontSize) * e.clientWidth) / e.scrollWidth;
-      if (want < least) return false;
-      e.style.fontSize = `${Math.floor(want * 10 - 1) / 10}px`;
-      return true;
+      if (!over()) return true;
+      const now = parseFloat(getComputedStyle(e).fontSize);
+      // letters do not shrink evenly: from the size that should do, a little smaller until it really does
+      for (let px = Math.max(least, Math.floor((now * e.clientWidth * 10) / e.scrollWidth) / 10); px >= least - 0.01; px -= 0.2) {
+        e.style.fontSize = `${px.toFixed(1)}px`;
+        if (!over()) return true;
+      }
+      e.style.fontSize = '';
+      return false;
     };
     if (fit(10.7)) return;
     if (/\S[\s\u00a0]\S/.test(e.textContent ?? '')) e.classList.add('two');
-    if (!fit(9.7)) e.style.fontSize = '9.6px';
+    if (!fit(9)) e.style.fontSize = '9px';
   });
 }
 
@@ -293,7 +299,7 @@ export class UI {
       if (stage.clientHeight >= 138 && home.scrollHeight <= home.clientHeight + 1 && sheet.scrollHeight <= sheet.clientHeight + 1) break;
       home.classList.add(step);
     }
-    fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span');
+    fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b');
   }
 
   /** 3.0: the land of the world is a stage above the cards: its figure stands right on top of them (css/journey.css). */
@@ -545,16 +551,25 @@ export class UI {
       tag.removeAttribute('aria-label');
       tag.removeAttribute('role');
     }
+    this.fitName();
+    requestAnimationFrame(() => this.fitName()); // (where the bar comes on the page only now)
+  }
+
+  /** 5.0: a long name gets smaller letters, or two lines. */
+  fitName(): void {
+    fitWords(this.root, '#h-name');
   }
 
   /** 5.0: free play, the tower and their like: the name in the bar, and beside it what counts there. */
   setTag(name: string, text: string, cls: string): void {
     const n = $(this.root, '#h-name');
-    if (n.textContent !== name) n.textContent = name;
     const tag = $(this.root, '#h-tag');
+    const fresh = n.textContent !== name || (tag.textContent ?? '').length !== text.length;
+    if (n.textContent !== name) n.textContent = name;
     if (tag.textContent !== text) tag.textContent = text;
     const c = text ? 'tag ' + cls : 'tag none';
     if (tag.className !== c && tag.className !== c + ' hit') tag.className = c;
+    if (fresh) this.fitName();
   }
 
   shakeTag(): void {

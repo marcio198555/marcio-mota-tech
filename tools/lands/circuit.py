@@ -57,9 +57,12 @@ class Track:
     def pose(s, a, u=0, h=0):
         """Place, and a frame (right, up, against the way: x, y, z of a thing that looks at who comes)."""
         f = (a / s.ds) % s.n; i = int(f); j = (i + 1) % s.n; t = f - i; m = lambda A: A[i] * (1 - t) + A[j] * t; T, R = nrm(m(s.T)), nrm(m(s.R)); N = nrm(np.cross(R, T)); return m(s.p) + R * u + N * h, np.stack([R, N, -T], 1)
+    trees = property(lambda s: s.__dict__.setdefault('trees_', {}))
     def near(s, x, z, ground=True):
         """For points on the map: distance beside the middle (right > 0), sample (float), of the road that lies on the ground."""
-        ok = np.where(s.on > .02)[0] if ground and (s.on > .02).any() else np.arange(s.n); t = cKDTree(s.p[ok][:, [0, 2]]); q = np.stack([np.ravel(x), np.ravel(z)], 1); _, i = t.query(q); i = ok[i]; d = q - s.p[i][:, [0, 2]]; T2 = nrm(s.T[i][:, [0, 2]]); a = (d * T2).sum(1); u = d[:, 0] * -T2[:, 1] + d[:, 1] * T2[:, 0]; return u.reshape(np.shape(x)), ((i + a / s.ds) % s.n).reshape(np.shape(x))
+        key = (ground, s.n, float(s.on.sum()), float(s.p[:, 0].sum()), float(s.p[:, 1].sum()))
+        if key not in s.trees: ok = np.where(s.on > .02)[0] if ground and (s.on > .02).any() else np.arange(s.n); s.trees[key] = ok, cKDTree(s.p[ok][:, [0, 2]])
+        ok, t = s.trees[key]; q = np.stack([np.ravel(x), np.ravel(z)], 1); _, i = t.query(q); i = ok[i]; d = q - s.p[i][:, [0, 2]]; T2 = nrm(s.T[i][:, [0, 2]]); a = (d * T2).sum(1); u = d[:, 0] * -T2[:, 1] + d[:, 1] * T2[:, 0]; return u.reshape(np.shape(x)), ((i + a / s.ds) % s.n).reshape(np.shape(x))
     def lin_(s, A, f): i = np.floor(f).astype(int) % s.n; j = (i + 1) % s.n; t = f - np.floor(f); t = t[..., None] if A.ndim > 1 else t; return A[i] * (1 - t) + A[j] * t
 def plain(car, soft=3000, hard=1e9, h=.016):
     """A model of the kit as one mesh (for things that stand in a land)."""
@@ -74,15 +77,39 @@ def few(m, most):
     if len(m['t']) <= most: return m
     att = np.hstack([m['n'] * .035, srgb(m['c']) * .12, (m['m'] == 2)[:, None] * .2]); o, t, _ = simplify(m['v'], m['t'], att, most); return dict(v=m['v'][o], n=m['n'][o], c=m['c'][o], m=m['m'][o], t=t)
 def lamp_m(m): return np.where(m == LAMP, 2, np.where(np.isin(m, (PAINT, CHROME, WEAVE)), 1, 0))      # stuff of the kit -> clay, glossy, light
+LIES = ('tyres', 'logs', 'log', 'cart', 'fence', 'wafer')          # what lies along a slope
 class Course:
     """name: for the file; light: a Light (one for this circuit); box: (x0, z0, x1, z1) of the map; sea: height of the water or None."""
-    def __init__(s, id, track, light, box, sea=None, fog=(150, 1.5), seed=5): s.id, s.t, s.light, s.box, s.sea, s.fog = id, track, light, box, sea, fog; s.props, s.copies, s.solids = {}, [], []; s.things = Racer('things'); s.rnd = np.random.RandomState(seed); s.info = {}; s.taken = []; s.halos = []; s.lamps = []; s.share = .20; s.void = False      # void: no land at all, the road hangs in the sky
+    def __init__(s, id, track, light, box, sea=None, fog=(150, 1.5), seed=5): s.id, s.t, s.light, s.box, s.sea, s.fog = id, track, light, box, sea, fog; s.props, s.copies, s.solids = {}, [], []; s.pads, s.soles, s.solid_auto = [], {}, []; s.things = Racer('things'); s.rnd = np.random.RandomState(seed); s.info = {}; s.taken = []; s.halos = []; s.lamps = []; s.share = .20; s.void = False      # void: no land at all, the road hangs in the sky
     # ---- the land
     def natural(s, x, z): return np.zeros(np.shape(x))
     def height(s, x, z, road=True):
         if s.void: return np.full(np.shape(x), -90.0)
         x, z = np.asarray(x, float), np.asarray(z, float); h = s.natural(x, z); T = s.t; u, f = T.near(x, z); g = np.floor(f).astype(int) % T.n; hw = T.lin_(T.hw, f); y = T.lin_(T.p, f)[..., 1]; r = T.lin_(T.R, f)[..., 1]; on = T.lin_(T.on, f); e = np.abs(u) - hw; edge = y + r * np.clip(u, -hw - .5, hw + .5); wide = 2.6 + 1.7 * np.abs(h - edge); w = (1 - S_(1.0, 1.0 + wide, e)) * S_(.25, .75, on); k = S_(.3, .0, e) * (.13 if road else 0) + .03
-        return h * (1 - w) + (edge - k) * w
+        return s.level_(x, z, h * (1 - w) + (edge - k) * w, e)
+    def level_(s, x, z, h, e):
+        """Terraces: the land is level under what stands there (see solid), never on the road."""
+        if not s.pads: return h
+        sh = np.shape(h); x, z, h, e = (np.ravel(a) for a in (x, z, h, e)); W, L, D = np.zeros(len(h)), np.zeros(len(h)), np.zeros(len(h))
+        for px, pz, X, Z, hx, hz, lv, soft in s.pads:
+            r = math.hypot(hx, hz) + soft; i = np.where((np.abs(x - px) < r) & (np.abs(z - pz) < r))[0]
+            if not len(i): continue
+            dx, dz = x[i] - px, z[i] - pz; a, b = np.abs(dx * X[0] + dz * X[1]) - hx, np.abs(dx * Z[0] + dz * Z[1]) - hz; w = 1 - S_(0, soft, np.hypot(np.maximum(a, 0), np.maximum(b, 0))); W[i] = np.maximum(W[i], w); w = w ** 4; L[i] += w * lv; D[i] += w
+        k = W * S_(.5, 1.6, e); return (h * (1 - k) + np.where(D > 0, L / np.maximum(D, 1e-9), h) * k).reshape(sh)
+    def gr(s, x, z): return float(s.height(np.array([x]), np.array([z]))[0])
+    def feet(s, r, q):
+        """Where a single thing touches the ground: (x0, x1, z0, z1) in its own axes; and how far its feet end above -1."""
+        if id(r) not in s.soles:
+            m = plain(r) if isinstance(r, Car) else r if isinstance(r, dict) else r.mesh(h=.08); v = np.asarray(m['v'], float); f = v[v[:, 1] < np.percentile(v[:, 1], .2) + .10]; s.soles[id(r)] = (f[:, 0].min(), f[:, 0].max(), f[:, 2].min(), f[:, 2].max(), max(0., float(v[:, 1].min()) + 1.0), r)
+        return [c * q for c in s.soles[id(r)][:5]]
+    def settle(s):
+        """The land may have changed under what was put there before."""
+        for A in (s.copies, [k for k in s.solid_auto]):
+            A = [k for k in A if k.get('ground') is not None]
+            if not A: continue
+            g = s.height(np.array([k['p'][0] for k in A]), np.array([k['p'][2] for k in A]))
+            for k, h in zip(A, g):
+                if abs(h - k['ground']) > .02: k['p'][1] += h - k['ground']; k['ground'] = h
     def colour(s, x, z, h, slope, e, f): return np.tile(lin('#7CC65A'), (*np.shape(x), 1)), np.zeros(np.shape(x)), np.ones(np.shape(x))
     # ---- what stands in it
     def prop(s, name, toy, tris=(500, 160), **k):
@@ -95,10 +122,22 @@ class Course:
         if abs(u[0]) - hw < road + r: return False
         return all((x - a) ** 2 + (z - b) ** 2 > (r + q) ** 2 for a, b, q in s.taken)
     def put(s, name, x, z, q, yaw=None, tilt=(0, 0), y=None, sink=.03, tint=0, sway=1.0, take=0):
-        P = s.props[name]; yaw = s.rnd.uniform(0, 360) if yaw is None else yaw; g = float(s.height(np.array([x]), np.array([z]))[0]) if y is None else y; s.copies.append(dict(name=name, p=V3((x, g + q - sink * q, z)), q=q, yaw=yaw, tilt=tilt, tint=tint, phase=s.rnd.uniform(), sway=sway)); take and s.taken.append((x, z, take)); return True
+        P = s.props[name]; yaw = s.rnd.uniform(0, 360) if yaw is None else yaw; at = None; g = y
+        if y is None: r = P.foot() * q * .8; h = s.height(np.array([x, x + r, x - r, x, x]), np.array([z, z, z, z + r, z - r])); at = float(h[0]); g = max(float(h.min()), at - 1.1 * q)
+        s.copies.append(dict(name=name, p=V3((x, g + q - sink * q, z)), q=q, yaw=yaw, tilt=tilt, tint=tint, phase=s.rnd.uniform(), sway=sway, ground=at)); take and s.taken.append((x, z, take)); return True
     def solid(s, r, x, z, q, yaw=0, y=None, sink=.0, take=0, R=None):
-        """A single thing (a Toy, a kit model, or a mesh), 2 high when q = 1; its foot (y = -1) stands on the ground."""
-        g = float(s.height(np.array([x]), np.array([z]))[0]) if y is None else y; s.solids.append((r, V3((x, g + q - sink * q, z)), q, turn(yaw) if R is None else R)); take and s.taken.append((x, z, take))
+        """A single thing (a Toy, a kit model, or a mesh), 2 high when q = 1; its foot (y = -1) stands on the ground: what is big gets level land under it,
+        what is long and low (LIES) lies along the slope, the rest goes down to its lowest corner. Gives the height of the ground."""
+        R = turn(yaw) if R is None else R; g = y; at = None
+        if y is None:
+            x0, x1, z0, z1, short = s.feet(r, q); at = s.gr(x, z); A, B = np.meshgrid(np.linspace(x0, x1, 5), np.linspace(z0, z1, 5)); w = np.stack([A.ravel(), 0 * A.ravel(), B.ravel()], 1) @ R.T; h = s.height(x + w[:, 0], z + w[:, 2]); lo, hi = float(h.min()), float(h.max()); wide = max(x1 - x0, z1 - z0) / 2
+            if getattr(r, 'name', '') in LIES:
+                H = h.reshape(5, 5); sx, sz = np.clip((H[:, -1].mean() - H[:, 0].mean()) / max(.1, x1 - x0), -.7, .7), np.clip((H[-1].mean() - H[0].mean()) / max(.1, z1 - z0), -.7, .7); X = nrm(R[:, 0] * (1, 0, 1) + UPV * sx); Z = nrm(R[:, 2] * (1, 0, 1) + UPV * sz); Y = nrm(np.cross(Z, X)); R = np.stack([X, Y, np.cross(X, Y)], 1); g = float(np.median(h)) - .02
+            elif hi - lo > .20 and wide > .85:
+                lv = lo + .42 * (hi - lo); cx, cz = R[[0, 2]] @ V3(((x0 + x1) / 2, 0, (z0 + z1) / 2)); s.pads.append((x + cx, z + cz, nrm(R[[0, 2], 0]), nrm(R[[0, 2], 2]), (x1 - x0) / 2 + .12, (z1 - z0) / 2 + .12, lv, max(.9, 1.5 * max(hi - lv, lv - lo)))); g = at = lv
+            else: g = max(lo, at - .4 * q)
+            g -= short                                   # (a model whose feet end above -1)
+        p = V3((x, g, z)) + (R[:, 1] if y is None and getattr(r, 'name', '') in LIES else UPV) * (q - sink * q); s.solids.append((r, p, q, R)); at is not None and s.solid_auto.append(dict(p=p, ground=at)); take and s.taken.append((x, z, take)); return g
     def scatter(s, names, n, ok, q=(.8, 1.2), r=.5, road=.8, area=None, take=True, **k):
         """n things here and there: ok(x, z, h, e) gives the chance."""
         a = area or s.box; done = tries = 0; names = names if isinstance(names, (list, tuple)) else [names]
@@ -108,7 +147,7 @@ class Course:
                 if done >= n: break
                 w = s.rnd.uniform(*q)
                 if take and not s.free(x[i], z[i], r * w, road): continue
-                s.put(names[s.rnd.randint(len(names))], x[i], z[i], w, y=float(h[i]), take=r * w if take else 0, **k); done += 1
+                s.put(names[s.rnd.randint(len(names))], x[i], z[i], w, take=r * w if take else 0, **k); done += 1
         return done
     def along(s, a, b, every, f, both=False, u=0, side=1):
         """Calls f(place, frame, distance, side) every so often between a and b along the road, u beyond its edge."""
@@ -141,7 +180,7 @@ class Course:
         return q
     # ---- light and file
     def bake(s, out=OUT, px=2048):
-        t0 = time.time(); T, L = s.t, s.light; x0, z0, x1, z1 = s.box; g = 20. if s.void else .8 if FAST else .5; nx, nz = int(round((x1 - x0) / g)) + 1, int(round((z1 - z0) / g)) + 1; X, Z = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(z0, z1, nz)); H = s.height(X, Z); gv = np.stack([X, H, Z], -1).reshape(-1, 3); q = quads(nz, nx); gt = q[:, ::-1]
+        s.void or s.settle(); t0 = time.time(); T, L = s.t, s.light; x0, z0, x1, z1 = s.box; g = 20. if s.void else .8 if FAST else .5; nx, nz = int(round((x1 - x0) / g)) + 1, int(round((z1 - z0) / g)) + 1; X, Z = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(z0, z1, nz)); H = s.height(X, Z); gv = np.stack([X, H, Z], -1).reshape(-1, 3); q = quads(nz, nx); gt = q[:, ::-1]
         f = np.cross(gv[gt[:, 1]] - gv[gt[:, 0]], gv[gt[:, 2]] - gv[gt[:, 0]]); gt = gt if f[:, 1].mean() > 0 else gt[:, ::-1]; dx, dz = np.gradient(H, X[0, 1] - X[0, 0], axis=1), np.gradient(H, Z[1, 0] - Z[0, 0], axis=0); gn = nrm(np.stack([-dx, np.ones_like(dx), -dz], -1)).reshape(-1, 3)
         # the road as a mesh for the rays: wide as it is, with skirts
         us = np.linspace(-1, 1, 9); n = T.n; rv = (T.p[:, None] + T.R[:, None] * (us[None, :, None] * T.hw[:, None, None])).reshape(-1, 3); rn = np.repeat(T.N, 9, 0); i, j = np.meshgrid(np.arange(n), np.arange(8), indexing='ij'); a, b = (i * 9 + j).ravel(), (((i + 1) % n) * 9 + j).ravel(); rt = np.vstack([np.stack([a, a + 1, b + 1], 1), np.stack([a, b + 1, b], 1)]); rt = oriented(rv, rn, rt); under = rv - np.repeat(T.N, 9, 0) * .16

@@ -46,6 +46,10 @@ class Prop:
         if pose_: v, n = pose(r, face(**pose_.get('face', {}), more=pose_.get('bones', {}))); r = dict(r, v=v, n=n)
         s.v, s.n, s.c, s.t, s.m = f4(r['v']), f4(r['n']), f4(r['c']), i4(r['t']), r['m']; s.lods = {}; s.thin = thin
         lo = s.v.min(0); s.low = float(lo[1]); s.top = float(s.v[:, 1].max()); s.wide = float(np.abs(s.v[:, [0, 2]]).max())
+    def foot(s):
+        """How wide its feet are."""
+        if not hasattr(s, 'foot_'): y = s.v[:, 1]; f = s.v[y < np.percentile(y, .2) + .10]; s.foot_ = float(np.percentile(np.linalg.norm(f[:, [0, 2]], axis=1), 90))
+        return s.foot_
     def scene(s):
         g = 40.0; y = -1.002; q = f4([(-g, y, -g), (g, y, -g), (g, y, g), (-g, y, g)]); v = np.vstack([s.v, q]) if s.grounded else s.v; b = len(s.v); t = np.vstack([s.t, [(b, b + 2, b + 1), (b, b + 3, b + 2)]]) if s.grounded else s.t
         s.rays = Rays(v, t); s.isfloor = np.zeros((len(v), 1), 'f4'); s.isfloor[b:] = 1; return s.rays

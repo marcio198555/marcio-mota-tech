@@ -12,7 +12,7 @@ def gantry(w=4.0, title='FLETCH', c='#EE3E42'):
     """Over the start: two towers, a beam with the name, five lamps, flags. w: half the width of the road and a bit."""
     t = Racer('gantry'); H = 3.9
     for q in S:
-        t.box((q * (w + .35), -.92, 0), (.42, .08, .42), .04, None, '#4A5378', DULL); truss(t, (q * (w + .35), -.86, 0), (q * (w + .35), H, 0), .17, .026); t.box((q * (w + .35), H + .06, 0), (.24, .05, .24), .03, None, c, PAINT)
+        t.box((q * (w + .35), -1.09, 0), (.42, .25, .42), .04, None, '#4A5378', DULL); truss(t, (q * (w + .35), -.86, 0), (q * (w + .35), H, 0), .17, .026); t.box((q * (w + .35), H + .06, 0), (.24, .05, .24), .03, None, c, PAINT)
         for i, k in enumerate(('#FFC928', '#2EA0F2')): t.rod((q * (w + .35 + .16 * (1 - 2 * i)), H + .1, .1), (q * (w + .35 + .30 * (1 - 2 * i)), H + 1.15, .1), .018, c='white', m=PAINT); x = q * (w + .35 + .30 * (1 - 2 * i)); t.plate([(0, 0), (.52, .10), (.50, -.12), (.52, -.34), (0, -.42)], .008, (x, H + 1.12, .1), (0, -18, 0), .003, k, PAINT)
         t.box((q * (w + .35), .35, .20), (.22, .95, .02), .012, None, 'white', PAINT); [t.plate(np.array(ARROW) * .42, .012, (q * (w + .35), -.22 + .55 * i, .235), None, .004, (c, '#FFC928', '#2EA0F2')[i], PAINT) for i in range(3)]
     truss(t, (-w - .1, H - .75, 0), (w + .1, H - .75, 0), .20, .026, up=(0, 0, 1)); t.box((0, H - .10, .02), (w + .30, .46, .10), .05, None, c, PAINT); t.box((0, H - .10, .02), (w + .22, .38, .115), .04, None, '#1E2F78', PAINT); n = int(w * 2 / .27)
@@ -34,13 +34,13 @@ def crowd(t, x, y, z, i, q=.20, look=0):
 def stand(c='#2263C8', n=9, rows=4, seed=0, full=False):
     """A stand of wood and tubes with a striped roof. Those who cheer on it are copies that hop (c_kit.seats)."""
     t = Racer('stand'); w = n * .27
-    for r in range(rows): y, z = -.62 + .42 * r, .85 - .62 * r; t.box((0, y - .19 + (-.62 + .42 * r + 1) * 0, z), (w, .19, .30), .02, None, WOOD if r % 2 else '#D9A066', DULL); t.box((0, y + .012, z + .20), (w, .018, .10), .008, None, 'white', PAINT); [crowd(t, (i - (n - 1) / 2) * .54 + (.1 if r % 2 else -.1), y + .17, z - .02, seed + i * 3 + r * 11) for i in range(n) if full]
-    t.box((0, .0, -1.32), (w, 1.0, .05), .02, None, c, PAINT); [t.rod((q * (w - .08), -1, z), (q * (w - .08), 2.05 if z < 0 else 2.35, z), .045, c='white', m=PAINT, n=9) for q in S for z in (-1.25, 1.05)]; m = max(3, n)
+    for r in range(rows): y, z = -.62 + .42 * r, .85 - .62 * r; t.box((0, (y - 1.20) / 2, z), (w, (y + 1.20) / 2, .31), .02, None, WOOD if r % 2 else '#D9A066', DULL); t.box((0, y + .012, z + .20), (w, .018, .10), .008, None, 'white', PAINT); [crowd(t, (i - (n - 1) / 2) * .54 + (.1 if r % 2 else -.1), y + .17, z - .02, seed + i * 3 + r * 11) for i in range(n) if full]
+    t.box((0, .0, -1.32), (w, 1.0, .05), .02, None, c, PAINT); [t.rod((q * (w - .08), -1.2, z), (q * (w - .08), 2.05 if z < 0 else 2.35, z), .045, c='white', m=PAINT, n=9) for q in S for z in (-1.25, 1.05)]; m = max(3, n)
     for i in range(m): x0, x1 = -w - .1 + (2 * w + .2) * i / m, -w - .1 + (2 * w + .2) * (i + 1) / m; t.box(((x0 + x1) / 2, 2.24, -.08), ((x1 - x0) / 2, .035, 1.42), .01, (-7.5, 0, 0), 'white' if i % 2 else c, PAINT); a = np.linspace(0, math.pi, 7); mid = (x0 + x1) / 2; t.plate([(mid + (x1 - x0) / 2 * math.cos(x), -.20 * math.sin(x)) for x in a], .012, (0, 2.42, 1.33), None, .004, 'white' if i % 2 else c, PAINT)
     t.box((0, -.86, 1.20), (w, .14, .03), .015, None, c, PAINT); t.word(None, 'FLETCH', (0, -.86, 1.235), FRONT, .15, lift=.004); return t
 def board(k=1, c='#EE3E42'):
     """The board outside a bend: three arrow heads that point to the right (1) or left (-1) of who drives towards it."""
-    t = Racer('board'); [t.rod((q * .95, -1, 0), (q * .95, .55, 0), .045, c='#8E9ABA', m=CHROME, n=9) for q in S]; t.box((0, .10, .03), (1.32, .46, .045), .035, None, 'white', PAINT); t.box((0, .10, .045), (1.25, .39, .045), .03, None, c, PAINT)
+    t = Racer('board'); [t.rod((q * .95, -1.4, 0), (q * .95, .55, 0), .045, c='#8E9ABA', m=CHROME, n=9) for q in S]; t.box((0, .10, .03), (1.32, .46, .045), .035, None, 'white', PAINT); t.box((0, .10, .045), (1.25, .39, .045), .03, None, c, PAINT)
     for i in (-1, 0, 1): P = [(-.26, -.30), (.0, -.30), (.26, 0), (.0, .30), (-.26, .30), (0, 0)]; t.plate([(x * k + i * .78, y) for x, y in P], .012, (0, .10, .098), None, .004, 'white', PAINT)
     return t
 def tyres(a='#EE3E42', b='white', n=4):
@@ -53,8 +53,8 @@ def rail(c='#EE3E42', wood=False):
     """Two units of guard rail."""
     t = Racer('rail')
     if wood:
-        [t.rev([(-.1, .085), (1.02, .080), (1.10, .05), (1.10, .0001)], (q * .95, -1, 0), UP, WOOD, DULL, 9) for q in S]; [t.tube([(-1, y, 0), (-.5, y - .10, 0), (0, y - .13, 0), (.5, y - .10, 0), (1, y, 0)], .030, '#F3E3C0', DULL, 6) for y in (-.12, -.48)]; return t
-    [t.box((q * .5, -.62, -.05), (.05, .38, .05), .01, None, '#8E9ABA', CHROME) for q in S]; P = [(.0, -.17), (.05, -.13), (.0, -.05), (.0, .05), (.05, .13), (.0, .17), (-.02, .17), (.03, .13), (-.02, .05), (-.02, -.05), (.03, -.13), (-.02, -.17)]
+        [t.rev([(-.45, .085), (1.02, .080), (1.10, .05), (1.10, .0001)], (q * .95, -1, 0), UP, WOOD, DULL, 9) for q in S]; [t.tube([(-1, y, 0), (-.5, y - .10, 0), (0, y - .13, 0), (.5, y - .10, 0), (1, y, 0)], .030, '#F3E3C0', DULL, 6) for y in (-.12, -.48)]; return t
+    [t.box((q * .5, -.80, -.05), (.05, .56, .05), .01, None, '#8E9ABA', CHROME) for q in S]; P = [(.0, -.17), (.05, -.13), (.0, -.05), (.0, .05), (.05, .13), (.0, .17), (-.02, .17), (.03, .13), (-.02, .05), (-.02, -.05), (.03, -.13), (-.02, -.17)]
     for i in range(4): t.side(-.75 + .5 * i, [(a, -.42 + b * 1.15) for a, b in P], .25, .002, 'white' if i % 2 else c, PAINT)
     return t
 def flag(c='#EE3E42', arrow=True, h=2.2):

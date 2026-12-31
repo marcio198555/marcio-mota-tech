@@ -1,0 +1,59 @@
+name: fletch-circuits
+# Bakes the circuits of the kart races (tools/lands/circuit.py), one machine each. Started by a push to the branch "fletch-circuits";
+# tools/lands/circuits.todo says which (empty = all eight). The files come back as one commit on the branch "fletch-circuits-<run number>".
+on:
+  push:
+    branches: [fletch-circuits]
+permissions:
+  contents: write
+concurrency:
+  group: fletch-circuits
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.p.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          W="$(cat tools/lands/circuits.todo 2>/dev/null)"; [ -n "$W" ] || W="beach mill snow city canyon sweet jungle space"
+          echo "ids=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' $W)" >> "$GITHUB_OUTPUT"
+  bake:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools
+        run: |
+          pip install -q numpy scipy opencv-python-headless pillow mapbox_earcut fonttools brotli
+          cd tools/toys && npm ci --silent && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC sdf.c -o libsdf.so -lm
+      - name: Bake
+        run: |
+          mkdir -p send && cd tools/lands && python3 circuit.py ${{ matrix.id }} --out "$GITHUB_WORKSPACE/send" 2>&1 | tee "$GITHUB_WORKSPACE/send/${{ matrix.id }}.log" | tail -25
+          python3 afloat.py ${{ matrix.id }} 2>&1 | grep -v triangles >> "$GITHUB_WORKSPACE/send/${{ matrix.id }}.log" || true
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.id }}", path: send, retention-days: 2, compression-level: 0 }
+  collect:
+    needs: bake
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p send; for d in got/*/; do cp -r "$d". send/; done; cd send && ls -la
+          git init -q -b "fletch-circuits-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "Circuits, run ${{ github.run_number }} of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD

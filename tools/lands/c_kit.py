@@ -116,7 +116,7 @@ def bends(C, colours=('#EE3E42', '#2263C8'), tyres=('#EE3E42', 'white'), skip=No
     return peaks
 def rails(C, a, b, side, thing=None, u=.85, every=1.84, q=.92):
     """A rail (or a fence) along the road."""
-    r = thing or R.rail(); C.along(a, b, every, lambda p, F_, x, d: C.solid(r, p[0], p[2], q, R=np.stack([F_[:, 2] * -1, F_[:, 1], F_[:, 0] * -1], 1) if side > 0 else np.stack([F_[:, 2], F_[:, 1], F_[:, 0]], 1), y=p[1] - .02), side=side, u=u)
+    r = thing or R.rail(); C.along(a, b, every, lambda p, F_, x, d: C.solid(r, p[0], p[2], q, R=np.stack([F_[:, 2] * -1, F_[:, 1], F_[:, 0] * -1], 1) if side > 0 else np.stack([F_[:, 2], F_[:, 1], F_[:, 0]], 1), y=p[1] - .02 if u < 1.2 else None), side=side, u=u)
 def pier(C, a, b, foot=-4.6, every=3.0, posts=('#C98B52', '#9A6236'), rope='#F3E3C0', head='white'):
     """A road of boards on posts, ropes at its sides."""
     T, th = C.t, C.things; W_, D_ = posts

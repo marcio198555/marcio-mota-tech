@@ -569,8 +569,14 @@ class Game {
 
     window.addEventListener('resize', () => {
       this.ui.placeLand(); // 3.0
+      this.ui.fitName(); // 5.0
       this.layout();
       if (this.ui.current === 'home') this.homeDemo(); // 2.1: more or less room for the demo picture
+    });
+    // 5.0: the letters of a language come a moment after the page: only then is it known how wide the words are
+    document.fonts?.addEventListener?.('loadingdone', () => {
+      this.ui.placeLand();
+      this.ui.fitName();
     });
     // 2.1: at a cold start Android gives the size of its bars late, and without an event: the board follows the title.
     const safe = document.createElement('div');

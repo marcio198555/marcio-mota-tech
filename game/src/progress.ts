@@ -20,6 +20,7 @@ import type { Native } from './native';
 import type { Sfx } from './audio';
 import { totalStars } from './palettes';
 import { painted, pagesComplete } from './album'; // 2.1
+import { CUP } from './duel'; // 5.0
 import { PAGE_COUNT, PICTURE_COUNT } from './pictures'; // 2.1
 import { winterDay, winterWins } from './season';
 import { answerText, dailyShareText, levelShareText } from './share'; // 2.1: answerText
@@ -592,11 +593,56 @@ ${section(
     row('shield', nf(v.shields), t('social.stats.shields')) +
     row('repair', nf(v.repairs), t('social.stats.repairs')),
 )}
+${this.newGames(nf, row, section)}
 ${section(
   t('social.stats.special'),
   sp(21, 'unlock', v.unlocks, t('social.stats.unlocks')) + sp(41, 'mystery', v.reveals, t('social.stats.reveals')) + sp(61, 'bomb', v.defuses, t('social.stats.defuses')),
 )}
 </div>`;
+  }
+
+  /** 5.0: the challenges, the Grand Prix, the duels, the island: each only when it has been played. */
+  private newGames(nf: (n: number) => string, row: (ic: Sign, val: string, label: string) => string, section: (title: string, body: string) => string): string {
+    const { fan: f, kart: k, duel: d, isle: i } = this.save;
+    const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+    const some = (n: number) => (n > 0 ? nf(n) : '—');
+    // « Victory! » as a label: without its exclamation mark
+    const wins = t('kart.place.1').replace(/^[¡!\s]+|[\s!！]+$/g, '');
+    let out = '';
+    const free = sum(f.free.done);
+    if (f.tower.best || f.clean.best || free || Object.keys(f.gold.stars).length)
+      out += section(
+        t('fan.name'),
+        row('tower', some(f.tower.best), t('fan.tower')) +
+          row('gold', some(Object.keys(f.gold.stars).length), t('fan.gold')) +
+          row('one', some(f.clean.best), t('fan.clean')) +
+          row('board', some(free), t('fan.free')),
+      );
+    if (k.races) {
+      const medals = [1, 2, 3].map((m) => Object.values(k.medal).filter((v) => v === m).length);
+      out += section(
+        t('kart.title'),
+        row('flag', `${nf(k.wins)} / ${nf(k.races)}`, wins) +
+          row('cup', some(Object.values(k.cups).filter((p) => p === 1).length), t('kart.cup')) +
+          row('medal', some(medals[0] + medals[1] + medals[2]), t('kart.trial')) +
+          row('arrow', nf(k.all), t('kart.item.gold')),
+      );
+    }
+    if (d.played || d.net.played)
+      out += section(
+        t('duel.name'),
+        row('duel', `${nf(d.won)} / ${nf(d.played)}`, wins) +
+          row('cup', `${Object.values(d.cup).filter((v) => v > 0).length} / ${CUP.length}`, t('duel.cup')) +
+          (d.net.played ? row('online', `${nf(d.net.won)} / ${nf(d.net.played)}`, t('net.name')) : ''),
+      );
+    if (i.here.length)
+      out += section(
+        t('isle.name'),
+        row('island', nf(i.here.length), t('isle.toys')) +
+          row('star', some(i.raft.stars.reduce((a, b) => a + b, 0)), t('raft.title')) +
+          row('mystery', some(i.seek.wins), t('seek.name')),
+      );
+    return out;
   }
 
   /** Text shared from the win dialog of a level. */

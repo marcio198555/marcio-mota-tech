@@ -46,17 +46,17 @@ def make():
     start(C, K_[0] + 7, stands=((-9, '#EE3E42', 9, 4, -1, 7.9), (11, '#2F9FA0', 8, 4, -1, 7.7)), flags=(-20, 14, 5.4, 1, 6.0), c='#C8432C'); bends(C, ('#EE3E42', '#FFB400'), ('#EE3E42', 'white'), skip=lambda i: wood[i] > .5)
     # the village: two rows of houses, a water tower, a wind pump, a wagon, barrels
     H = (('HOTEL', '#D98A54', 2.6, 3.4), ('SALOON', '#7FA8B8', 2.9, 3.2), ('TACOS', '#E6B450', 2.2, 2.9), ('GARAGE', '#C96A58', 2.7, 3.0), ('MUSIC', '#8FB07A', 2.2, 3.1), ('CAFE', '#C98FA6', 2.1, 2.9))
-    for i, (q, side, u) in enumerate(((K_[1] + 6, 1, 8.6), (K_[1] + 12.6, 1, 8.8), (K_[1] + 19, 1, 8.6), (K_[2] + 3, -1, 8.8), (K_[2] + 9.5, -1, 8.6), (K_[2] + 1, 1, 8.8))): n, c, w, h = H[i]; p, F_ = look(q, side * u, side); C.solid(M.house(n, c, w=w, h=h, seed=i), p[0], p[2], 1, R=F_, y=float(C.height(np.array([p[0]]), np.array([p[2]]))[0]) - .05, take=3.2)
+    for i, (q, side, u) in enumerate(((K_[1] + 6, 1, 8.6), (K_[1] + 12.6, 1, 8.8), (K_[1] + 19, 1, 8.6), (K_[2] + 3, -1, 8.8), (K_[2] + 9.5, -1, 8.6), (K_[2] + 1, 1, 8.8))): n, c, w, h = H[i]; p, F_ = look(q, side * u, side); C.solid(M.house(n, c, w=w, h=h, seed=i), p[0], p[2], 1, R=F_, take=3.2)
     for q, side, u in ((K_[1] + 25.5, 1, 9.5), (K_[27] + 6, -1, 8.5)): p, F_ = look(q, side * u, side); C.solid(M.watertower(), p[0], p[2], 1.05, R=F_, take=2)
     C.prop('fan', M.fan(), tris=(900, 360, 120), thin=.05, grounded=False, move='spin')
-    for q, side, u, yaw in ((K_[28] + 2, -1, 10, 150), (K_[24], -1, 8.0, 200), (K_[9] - 6, 1, 9, 20)): p, F_ = look(q, side * u, side); y = float(C.height(np.array([p[0]]), np.array([p[2]]))[0]); C.solid(M.pumptower(), p[0], p[2], 1.0, yaw, take=1.4); d = turn(yaw) @ V3((0, 0, .38)); C.put('fan', p[0] + d[0], p[2] + d[2], 1.35, yaw, y=y + 6.2 - 1.35 + .04)
+    for q, side, u, yaw in ((K_[28] + 2, -1, 10, 150), (K_[24], -1, 8.0, 200), (K_[9] - 6, 1, 9, 20)): p, F_ = look(q, side * u, side); y = C.solid(M.pumptower(), p[0], p[2], 1.0, yaw, take=1.4); d = turn(yaw) @ V3((0, 0, .38)); C.put('fan', p[0] + d[0], p[2] + d[2], 1.35, yaw, y=y + 6.2 - 1.35 + .04)
     for q, side, u, yaw in ((K_[26] + 3, 1, 6.6, 30), (K_[11], 1, 6.4, 100), (K_[29] + 4, 1, 7.2, 70)): p, F_ = look(q, side * u, side); C.solid(M.wagon(), p[0], p[2], 1.0, yaw, take=1.8)
     for q, side, u in ((K_[1] + 9.4, 1, 5.6), (K_[1] + 9.9, 1, 6.2), (K_[2] + 6.2, -1, 5.7), (K_[27] + 8, 1, 5.2), (K_[10] - 1, 1, 5.0), (K_[10] - .2, 1, 5.5), (K_[20] + 5, -1, 5.0)): p, F_ = look(q, side * u, side); C.solid(M.barrel(), p[0], p[2], .52, rnd.uniform(0, 90), take=.5)
     # (the railway: at the end)
     # telegraph poles along the high road, with their wires
     for a, b, side, u in ((K_[3] + 4, K_[5] - 4, 1, 5.6), (K_[7] + 6, K_[9] - 8, 1, 5.8), (K_[24] - 8, K_[27] - 8, 1, 5.4)):
         n = max(2, int(round((b - a) / 8.5))); tops = []
-        for i in range(n + 1): p, F_ = look(a + (b - a) * i / n, side * u, side); y = float(C.height(np.array([p[0]]), np.array([p[2]]))[0]); F2 = np.stack([F_[:, 2], UPV, -F_[:, 0]], 1); C.solid(M.pole(), p[0], p[2], 1.0, R=F_, take=.4); tops.append([V3((p[0], y + 4.86, p[2])) + F_[:, 0] * q * .55 for q in S__])
+        for i in range(n + 1): p, F_ = look(a + (b - a) * i / n, side * u, side); y = C.solid(M.pole(), p[0], p[2], 1.0, R=F_, take=.4); tops.append([V3((p[0], y + 4.86, p[2])) + F_[:, 0] * q * .55 for q in S__])
         for A_, B_ in zip(tops, tops[1:]):
             for k in (0, 1): th.tube([A_[k] * (1 - t) + B_[k] * t - (0, .5 * math.sin(math.pi * t), 0) for t in np.linspace(0, 1, 7)], .016, '#3C2B2B', DULL, 3)
     # the gate of rock in the canyon and the mine: gates behind each other, beams, lanterns

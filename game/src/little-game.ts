@@ -95,7 +95,7 @@ export class LittleGame implements Game {
     f.ui.append(this.hand, this.lock);
     this.lock.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      this.holding = 0.001;
+      this.holding = performance.now();
       this.lock.classList.add('on');
     });
     for (const k of ['pointerup', 'pointercancel', 'pointerleave']) this.lock.addEventListener(k, () => this.letGo());
@@ -447,9 +447,9 @@ export class LittleGame implements Game {
     if (!this.treat) for (let i = 0; i < n; i++) nest.step(dt / n);
     // the lock of the grown-ups
     if (this.holding > 0) {
-      this.holding += dt;
-      this.lock.style.setProperty('--u', String(Math.min(1, this.holding / 2.6)));
-      if (this.holding > 2.6) {
+      const held = (performance.now() - this.holding) / 1000; // (by the clock: a slow phone shows few pictures)
+      this.lock.style.setProperty('--u', String(Math.min(1, held / 2.6)));
+      if (held > 2.6) {
         this.holding = 0;
         return h.end();
       }

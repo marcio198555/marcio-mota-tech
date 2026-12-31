@@ -186,10 +186,17 @@ def one(br, base, seed):
             if s['lock']:
                 unlock()
             elif s['choose']:
-                p.evaluate("() => { const b = document.querySelector('.mode-page .mode-go, .mode-page .mode-card'); b && b.click(); }")
+                p.evaluate("() => { const b = document.querySelector('.mode-page .mode-go') || document.querySelector('.mode-page .mode-card'); b && b.click(); }")
+            elif p.evaluate("() => !!document.querySelector('.kt-stop')"):
+                p.evaluate("() => document.querySelector('.kt-stop [data-do=leave]').click()")  # (« Back » only pauses a race and goes on)
             else:
                 p.evaluate(BACK)
             p.wait_for_timeout(700)
+        p.wait_for_timeout(900)
+        for _ in range(4):  # (the page of the choice comes over the home page of somebody who has not chosen yet)
+            if p.evaluate(STATE)['choose']:
+                p.evaluate("() => { const b = document.querySelector('.mode-page .mode-go') || document.querySelector('.mode-page .mode-card'); b && b.click(); }")
+                p.wait_for_timeout(900)
         s = p.evaluate(STATE)
         if not (s['scr'] == 'home' and not s['modal'] and not s['over']):
             note(f'does not come home by itself: {s}')

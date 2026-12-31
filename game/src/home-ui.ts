@@ -122,7 +122,7 @@ function modeBar(s: Save, nudge = false): string {
   const style = s.settings.style ?? 'family';
   const b = (g: string, v: string, label: string, on: boolean) => `<button data-g="${g}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}">${esc(label)}</button>`;
   const hard = s.settings.hard === 0 || s.settings.hard === 2 || s.settings.hard === 3 ? s.settings.hard : 1;
-  const chip = `<button id="a-tune" class="h5-chip" aria-label="${esc(t('mode.style'))}, ${esc(t('hard.pick'))}"><span>${esc(t('mode.' + style))} · ${esc(t('hard.' + hard))}</span>${ICON.tune}</button>`;
+  const chip = `<button id="a-tune" class="h5-chip" aria-label="${esc(t('mode.style'))}, ${esc(t('hard.pick'))}"><span>${esc(t('mode.' + style))}<i> · </i><em>${esc(t('hard.' + hard))}</em></span>${ICON.tune}</button>`;
   return `<div class="h5-mode" id="a-mode"><div class="h5-seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d').replace('class="', nudge ? 'class="nudge ' : 'class="')}</div>${chip}</div>`;
 }
 

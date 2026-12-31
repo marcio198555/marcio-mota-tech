@@ -29,7 +29,7 @@ OPEN = [
     ['raft', "openScreen('isle')", "!!(__g.isle.show && __g.isle.land && __g.isle.life)", "__g.isle.play('raft')", "!!(__g.isle.game && __g.isle.game.game)"],
     ['little', "openScreen('little')", "!!(__g.isle.game && __g.isle.game.game)"],
     ['garage', "openScreen('kart')", GARAGE],
-    ['race', "openScreen('kart')", GARAGE, "__g.kart.begin({ course: 'lagoon', trial: false })", "__g.kart.view === 'race' && !document.querySelector('.kt-veil.on')"],
+    ['race', "openScreen('kart')", GARAGE, "__g.kart.begin({ course: 'beach', trial: false })", "__g.kart.view === 'race' && !document.querySelector('.kt-veil.on')"],
     ['fans', "openScreen('fans')", "__g.ui.current === 'fans'"],
     ['fanboard', "openScreen('tower')", "__g.ui.current === 'fans'", "document.querySelector('#scr-fans [data-do=play]').click()", "__g.ui.current === 'game'"],
     ['board', "openLink('L9')", "__g.ui.current === 'game'"],

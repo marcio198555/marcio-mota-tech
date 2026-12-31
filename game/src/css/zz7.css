@@ -1462,6 +1462,66 @@ html[data-theme='light'] .kt-stats i {
     height: 28px;
   }
 }
+/* the result of a race on a low page (mode-kart.ts, measure) */
+.kt-res.tight {
+  padding: 11px 14px 12px;
+  gap: 7px;
+  border-radius: 26px;
+}
+.kt-res.tight h2 {
+  font-size: 24px;
+}
+.kt-res.tight .kt-rows {
+  gap: 3px;
+}
+.kt-res.tight .kt-rows li {
+  height: 26px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.kt-res.tight .kt-rows img {
+  width: 24px;
+  height: 24px;
+}
+.kt-res.tight .kt-rows img.car {
+  width: 38px;
+}
+.kt-res.tight .kt-won {
+  font-size: 19px;
+}
+.kt-res.tight .kt-won img {
+  width: 24px;
+  height: 24px;
+}
+.kt-res.tight .kt-won span {
+  padding-block: 0;
+}
+.kt-res.tight .kt-go .cta,
+.kt-res.tight .kt-second {
+  min-height: 46px;
+}
+.kt-res.tighter {
+  padding: 8px 12px;
+  gap: 4px;
+}
+.kt-res.tighter h2 {
+  font-size: 19px;
+}
+.kt-res.tighter .kt-rows {
+  gap: 2px;
+}
+.kt-res.tighter .kt-rows li {
+  height: 21px;
+  font-size: 13px;
+}
+.kt-res.tighter .kt-rows img {
+  width: 20px;
+  height: 20px;
+}
+.kt-res.tighter .kt-go .cta,
+.kt-res.tighter .kt-second {
+  min-height: 40px;
+}
 /* a very low phone on its side */
 @media (orientation: landscape) and (max-height: 350px) {
   .kt-logo {

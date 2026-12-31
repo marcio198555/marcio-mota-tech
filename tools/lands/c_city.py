@@ -57,7 +57,7 @@ def make():
         if up[k] > .5: d = 1 if i % 2 else -1; p, _ = T.pose(q, d * 2.4); C.lamp(p[0], p[1] + 3.2, p[2], 170, '#C9BBFF', reach=11); continue
         for d in ((1, -1) if i % 2 else (-1, 1)):
             p, F_ = look(q, d * (float(T.hw[k]) + 1.25), d)
-            if C.free(p[0], p[2], .25, .8) and not (np.hypot(T.p[up > .5, 0] - p[0], T.p[up > .5, 2] - p[2]).min() < 4.2): C.solid(lp, p[0], p[2], 1.0, R=F_ @ rotm((0, -90, 0)), y=.95, take=.4); z_ = F_[:, 2]; C.lamp(p[0] + z_[0] * 1.15, .95 + 4.7, p[2] + z_[2] * 1.15, 420, '#FFDFA8', reach=15); break
+            if C.free(p[0], p[2], .25, .8) and not (np.hypot(T.p[up > .5, 0] - p[0], T.p[up > .5, 2] - p[2]).min() < 4.2): C.solid(lp, p[0], p[2], 1.0, R=F_ @ rotm((0, -90, 0)), take=.4); z_ = F_[:, 2]; C.lamp(p[0] + z_[0] * 1.15, .95 + 4.7, p[2] + z_[2] * 1.15, 420, '#FFDFA8', reach=15); break
     C.prop('tree', M.tree(), tris=(1900, 620, 190), move='tree', thin=0); C.prop('tree2', M.tree('#3A6FC0', '#7FB0FF', PINK), tris=(1900, 620, 190), move='tree', thin=0); C.prop('lamp', ISLE['lamp'], tris=(1100, 380, 130), thin=0); C.prop('buoy', ISLE['buoy'], tris=(500, 170, 70), thin=0, move='float'); C.prop('boat', R.boat, tris=(3200, 1000, 300), thin=0, move='float')
     C.scatter(['tree', 'tree2'], 46, lambda x, z, h, e: sum(1.0 * (box_(x, z, P) < -.8) for P in PARKS), (1.2, 1.8), .75, 1.4); C.scatter(['tree', 'tree2'], 60, lambda x, z, h, e: ((quay(x, z) < -2) & (h > .5)) * S_(9, 3, e), (1.1, 1.5), .7, 1.6)
     for x in np.arange(-76, 77, 9.5): C.free(x, 64.4, .4) and (C.put('lamp', x, 64.4, 1.35, 0, take=.4), C.lamp(x, 3.6, 64.4, 110, '#FFD9A0', reach=10))
