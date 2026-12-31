@@ -37,7 +37,11 @@ def stand(c='#2263C8', n=9, rows=4, seed=0, full=False):
     for r in range(rows): y, z = -.62 + .42 * r, .85 - .62 * r; t.box((0, (y - 1.20) / 2, z), (w, (y + 1.20) / 2, .31), .02, None, WOOD if r % 2 else '#D9A066', DULL); t.box((0, y + .012, z + .20), (w, .018, .10), .008, None, 'white', PAINT); [crowd(t, (i - (n - 1) / 2) * .54 + (.1 if r % 2 else -.1), y + .17, z - .02, seed + i * 3 + r * 11) for i in range(n) if full]
     t.box((0, .0, -1.32), (w, 1.0, .05), .02, None, c, PAINT); [t.rod((q * (w - .08), -1.2, z), (q * (w - .08), 2.05 if z < 0 else 2.35, z), .045, c='white', m=PAINT, n=9) for q in S for z in (-1.25, 1.05)]; m = max(3, n)
     for i in range(m): x0, x1 = -w - .1 + (2 * w + .2) * i / m, -w - .1 + (2 * w + .2) * (i + 1) / m; t.box(((x0 + x1) / 2, 2.24, -.08), ((x1 - x0) / 2, .035, 1.42), .01, (-7.5, 0, 0), 'white' if i % 2 else c, PAINT); a = np.linspace(0, math.pi, 7); mid = (x0 + x1) / 2; t.plate([(mid + (x1 - x0) / 2 * math.cos(x), -.20 * math.sin(x)) for x in a], .012, (0, 2.42, 1.33), None, .004, 'white' if i % 2 else c, PAINT)
-    t.box((0, -.86, 1.20), (w, .14, .03), .015, None, c, PAINT); t.word(None, 'FLETCH', (0, -.86, 1.235), FRONT, .15, lift=.004); return t
+    t.box((0, -.86, 1.20), (w, .14, .03), .015, None, c, PAINT); t.word(None, 'FLETCH', (0, -.86, 1.235), FRONT, .15, lift=.004)
+    # from behind: the name and arrows, a white edge, beams; at the sides rails
+    t.most = 6000; t.word(None, 'FLETCH', (0, .12, -1.375), BACK, .54, lift=.012); [t.emblem(None, (q * w * .84, .12, -1.375), BACK, .56, c='#FFC928', turn=q * 90, lift=.012) for q in S]; t.box((0, .985, -1.32), (w + .02, .03, .065), .01, None, 'white', PAINT); t.box((0, -.72, -1.385), (w, .05, .02), .01, None, 'white', PAINT)
+    [t.box((x, -.20, -1.40), (.05, 1.0, .03), .01, None, '#D9A066', DULL) for x in np.linspace(-w + .05, w - .05, 5) if abs(x) > w * .9]; Z_ = [(1.05, -.42 + .42 * 0 + .35), (-1.15, -.62 + .42 * (rows - 1) + .55)]
+    [t.tube([(q * (w + .03), Z_[0][1], Z_[0][0]), (q * (w + .03), Z_[1][1], Z_[1][0])], .028, 'white', PAINT, 6) for q in S]; return t
 def board(k=1, c='#EE3E42'):
     """The board outside a bend: three arrow heads that point to the right (1) or left (-1) of who drives towards it."""
     t = Racer('board'); [t.rod((q * .95, -1.4, 0), (q * .95, .55, 0), .045, c='#8E9ABA', m=CHROME, n=9) for q in S]; t.box((0, .10, .03), (1.32, .46, .045), .035, None, 'white', PAINT); t.box((0, .10, .045), (1.25, .39, .045), .03, None, c, PAINT)

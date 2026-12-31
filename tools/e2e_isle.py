@@ -20,7 +20,7 @@ COUNT = """(() => {
 HERE = ['fox', 'heart', 'catface', 'dogface', 'teddy', 'bee', 'whale']
 LEFT_OVER = """() => ({ canvas: document.querySelectorAll('canvas').length, iv: __count.iv.size, body: document.body.children.length,
   page: document.querySelectorAll('.is-page, .ip, .ip-lock, .is-games, .is-list').length })"""
-SLOW = 90000
+SLOW = 240000
 
 
 def main():

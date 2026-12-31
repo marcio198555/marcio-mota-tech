@@ -324,7 +324,7 @@ def main():
         own = page.eval_on_selector_all('#scr-stats .tr-row.own b', 'l => l.map((b) => b.textContent)')
         check('12 winter daily challenges' in own, 'the winter trophy is earned with 12 winter daily challenges')
         rows = ev("document.querySelectorAll('#scr-stats .tr-row').length")
-        check(rows == 33 and '/33' in page.inner_text('#scr-stats .tr-head'), 'there are now 33 trophies, one row each (%d)' % rows)
+        check(rows == 39 and '/39' in page.inner_text('#scr-stats .tr-head'), 'there are now 39 trophies, one row each (%d)' % rows)
         ev("__g.showHome(); __g.change({ palette: 'classic' })")
 
         # ---- calm display ----------------------------------------------------------------------

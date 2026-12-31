@@ -4,6 +4,7 @@ import toykit as K
 from toykit import Toy, ell, ball, cone, cap, cyl, tor, tube, curve, cut, half, keep
 S = (1, -1); UP, FRONT = (0, 1, 0), (0, 0, 1)
 WOOD, DWOOD, PALE = '#B97A48', '#7C4A2A', '#D9A871'
+def shade(c, k): return '#' + ''.join('%02X' % max(0, min(255, round(int(c[i:i + 2], 16) * k))) for i in (1, 3, 5))
 def saguaro(seed=0):
     t = Toy('saguaro'); r = np.random.RandomState(seed + 2); L = [cap((0, -1.02, 0), (0, .74, 0), .165, .15)]
     for q, y, h in ((1, -.22, .52), (-1, .04, .40)) if seed % 2 == 0 else ((1, -.02, .50), (-1, -.30, .66), (.3, .18, .34)):
@@ -37,7 +38,13 @@ def house(title='HOTEL', c='#D98A54', trim='#F6E3C2', w=2.6, h=3.3, roof='#8C4A3
     for x in (-w * .60, w * .60): t.box((x, y0 + h * .52, d + .14), (.36, .42, .02), .01, None, trim, DULL); t.box((x, y0 + h * .52, d + .155), (.28, .34, .015), .004, None, '#FFD98F', LAMP); t.box((x, y0 + h * .52, d + .175), (.018, .34, .008), .002, None, trim, DULL); t.box((x, y0 + h * .52, d + .175), (.28, .018, .008), .002, None, trim, DULL)
     t.box((0, y0 + .62, d + .14), (.42, .62, .02), .01, None, DWOOD, DULL); [t.box((q * .20, y0 + .66, d + .17), (.17, .30, .02), .01, None, PALE, DULL) for q in S]
     t.box((0, y0 + .04, d + .80), (w + .05, .05, .72), .02, None, WOOD, DULL); t.box((0, y0 + 1.52, d + .80), (w + .12, .05, .80), .02, rotm((9, 0, 0)), roof, DULL); [t.box((x, y0 + .78, d + 1.42), (.06, .76, .06), .015, None, trim, DULL) for x in (-w + .06, -w * .34, w * .34, w - .06)]; [t.box((q * w * .67, y0 + .52, d + 1.42), (w * .31, .03, .03), .01, None, trim, DULL) for q in S]
-    [t.ball((q * w * .34, y0 + 1.30, d + 1.42), .085, '#FFC45E', LAMP, n=8) for q in S]; return t
+    [t.ball((q * w * .34, y0 + 1.30, d + 1.42), .085, '#FFC45E', LAMP, n=8) for q in S]
+    # behind and at the sides: boards, windows, a back door, rows on the roof, a stove pipe
+    t.most = 7000; [t.box((0, y0 + .30 + i * .32, -d - .004), (w, .010, .010), .002, None, DWOOD, DULL) for i in range(n) if .30 + i * .32 < h * .78]; [t.box((x, y0 + h * .39, z), (.07, h * .40, .07), .02, None, trim, DULL) for x in (-w, w) for z in (-d, d * .98)]
+    def win(p, F_, a=.30, b=.38): p = V3(p); t.box(p, (a + .07, b + .07, .02), .01, F_, trim, DULL); t.box(p + F_ @ V3((0, 0, .015)), (a, b, .015), .004, F_, '#FFD98F', LAMP); t.box(p + F_ @ V3((0, 0, .035)), (.016, b, .008), .002, F_, trim, DULL); t.box(p + F_ @ V3((0, 0, .035)), (a, .016, .008), .002, F_, trim, DULL); t.box(p + F_ @ V3((0, -b - .10, .06)), (a + .12, .03, .08), .012, F_, WOOD, DULL)
+    [win((q * (w + .012), y0 + h * .46, z), rotm((0, q * 90, 0))) for q in S for z in (-d * .48, d * .42)]; [win((x, y0 + h * .46, -d - .012), rotm((0, 180, 0))) for x in (-w * .55, w * .55)]; t.box((0, y0 + .66, -d - .02), (.40, .68, .03), .01, None, trim, DULL); t.box((0, y0 + .64, -d - .04), (.33, .62, .03), .01, None, DWOOD, DULL); t.ball((.22, y0 + .62, -d - .09), .045, '#FFC928', CHROME, n=6)
+    [t.box((x, y0 + h * .82 + .075, -.1), (.022, .022, d + .10), .01, None, shade(roof, 1.22), DULL) for x in np.linspace(-w, w, 12)]; t.rod((w * .55, y0 + h * .80, -d * .5), (w * .55, y0 + h * 1.06, -d * .5), .11, c='#4A4652', m=DULL, n=9); t.rev([(0, .20), (.04, .20), (.16, .0001)], (w * .55, y0 + h * 1.07, -d * .5), UP, '#4A4652', DULL, 9, crease=20)
+    return t
 def watertower():
     t = Racer('watertower'); H = 3.4; [t.rod((q * 1.15, -1, s * 1.15), (q * .85, H, s * .85), .09, c=DWOOD, m=DULL, n=6) for q in S for s in S]
     for y0, y1 in ((-.6, 1.2), (1.2, 3.0)):

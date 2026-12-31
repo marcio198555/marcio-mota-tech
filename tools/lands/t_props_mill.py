@@ -22,13 +22,24 @@ def sails(c='#FFFFFF', edge='#E8483F'):
         [t.box(at(.105, .22 + .085 * j), (.105, .0075, .006), .002, F_, DWOOD, DULL) for j in range(10)]; t.box(at(.115, .605, -.006), (.088, .385, .004), .001, F_, c, DULL); t.box(at(.213, .605), (.010, .395, .010), .002, F_, DWOOD, DULL); t.box(at(.115, .965, -.004), (.090, .022, .006), .001, F_, edge, DULL)
     return t
 def barn():
-    """A red barn: white edges, a grey roof, a door with a cross, straw behind the hatch."""
-    t = Racer('barn'); R_, W_ = '#D23B34', '#FFF6E6'; P = [(-.80, -1), (.80, -1), (.80, -.16), (.52, .34), (0, .62), (-.52, .34), (-.80, -.16)]; t.plate(P, 1.9, (0, 0, 0), None, .004, R_, DULL)
-    for a, b in ((( -.88, -.20), (-.55, .38)), ((-.57, .36), (.0, .685)), ((.0, .685), (.57, .36)), ((.55, .38), (.88, -.20))): a, b = V3((*a, 0)), V3((*b, 0)); d = b - a; F_ = turnto(FRONT, np.cross(FRONT, d)); t.box((a + b) / 2, (np.linalg.norm(d) / 2 + .01, .030, 1.03), .012, F_, '#6D7690', DULL)
+    """A red barn of boards: white edges, a grey roof in rows, doors with crosses on both sides, straw behind the hatch, a foot of stones."""
+    t = Racer('barn'); t.most = 8500; W_ = '#FFF6E6'; REDS = ('#D23B34', '#C4342E', '#DB4A41'); P = [(-.77, -1.3), (.77, -1.3), (.77, -.16), (.50, .32), (0, .59), (-.50, .32), (-.77, -.16)]; t.plate(P, .93, (0, 0, 0), None, .004, '#9C2A25', DULL)
+    top = lambda x: np.interp(abs(x), [0, .50, .77, .80], [.60, .33, -.15, -.17]); r = np.random.RandomState(5)
     for q in S:
-        z = q * .952; t.box((0, -.60, z), (.36, .40, .014), .006, None, W_, DULL); [t.box((s * .17, -.61, z + q * .008), (.155, .375, .014), .005, None, R_, DULL) for s in S]; [t.box((s * .17, -.61, z + q * .020), (.200 if d else .205, .016, .008), .002, rotm((0, 0, s * d * 67)), W_, DULL) for s in S for d in (1, -1)]
-        t.box((0, .20, z), (.15, .15, .014), .006, None, W_, DULL); t.box((0, .20, z + q * .008), (.115, .115, .012), .004, None, '#E9B84A', DULL); [t.box((s * .79, -.58, z), (.022, .42, .02), .006, None, W_, DULL) for s in S]
-    [t.box((s * .802, -.55, z), (.010, .13, .13), .003, None, W_, DULL) for s in S for z in (-.5, 0, .5)]; [t.box((s * .808, -.55, z), (.010, .10, .10), .003, None, '#BFE6FF', PAINT) for s in S for z in (-.5, 0, .5)]; t.rod((0, .68, .55), (0, .98, .55), .012, c='#4A5378', m=DULL, n=5); t.plate(np.array(ARROW) * .30, .014, (0, .98, .55), (0, 90, -90), .003, '#FFC928', PAINT); return t
+        for i in range(20): x = -.76 + .08 * i; h = top(x) - .02; t.box((x, (h - 1.0) / 2, q * .935), (.0385, (h + 1.0) / 2, .014), .006, None, REDS[r.randint(3)], DULL)
+        for i in range(23): t.box((q * .775, -.59, -.88 + .08 * i), (.014, .42, .0385), .006, None, REDS[r.randint(3)], DULL)
+        t.box((0, -1.14, q * .955), (.80, .20, .02), .015, None, '#B9B2A8', DULL); t.box((q * .795, -1.14, 0), (.02, .20, .96), .015, None, '#B9B2A8', DULL)
+    for a, b in ((( -.88, -.20), (-.55, .38)), ((-.57, .36), (.0, .685)), ((.0, .685), (.57, .36)), ((.55, .38), (.88, -.20))):
+        a, b = V3((*a, 0)), V3((*b, 0)); d = b - a; F_ = turnto(FRONT, np.cross(FRONT, d)); L_ = np.linalg.norm(d) / 2; n = F_[:, 1] if F_[1, 1] > 0 else -F_[:, 1]; t.box((a + b) / 2, (L_ + .01, .030, 1.03), .012, F_, '#6D7690', DULL)
+        [t.box((a + b) / 2 + n * .036 + V3((0, 0, z)), (L_ + .012, .012, .020), .008, F_, '#8892AE', DULL) for z in np.linspace(-.98, .98, 11)]; [t.box((a + b) / 2 + V3((0, 0, z * 1.035)), (L_ + .012, .042, .016), .008, F_, W_, DULL) for z in S]
+    for q in S:
+        z = q * .955; t.box((0, -.60, z), (.38, .42, .014), .006, None, W_, DULL); [t.box((s * .18, -.61, z + q * .010), (.165, .385, .014), .005, None, '#B52F29', DULL) for s in S]; [t.box((s * .18, -.61, z + q * .024), (.205, .020, .008), .002, rotm((0, 0, s * d * 66)), W_, DULL) for s in S for d in (1, -1)]
+        [t.box((s * .18, -.61 + e * .375, z + q * .024), (.165, .020, .008), .002, None, W_, DULL) for s in S for e in S]; [t.box((s * .18 + e * .150, -.61, z + q * .024), (.018, .385, .008), .002, None, W_, DULL) for s in S for e in S]
+        t.box((0, .17, z), (.17, .17, .014), .006, None, W_, DULL); t.box((0, .17, z + q * .010), (.130, .130, .012), .004, None, '#5A2320', DULL); t.box((0, .10, z + q * .020), (.125, .060, .03), .03, None, '#E9B84A', DULL); t.rod((0, .44, z - q * .1), (0, .44, z + q * .20), .018, c='#5B4B52', m=DULL, n=6); t.tube([(0, .44, z + q * .18), (0, .20, z + q * .18)], .008, '#F6E3C2', DULL, 5)
+        [t.box((s * .765, -.60, z), (.030, .42, .024), .006, None, W_, DULL) for s in S]
+    for s in S:
+        for z in (-.52, 0, .52): t.box((s * .792, -.50, z), (.012, .155, .145), .004, None, W_, DULL); t.box((s * .800, -.50, z), (.010, .125, .115), .003, None, '#BFE6FF', PAINT); t.box((s * .808, -.50, z), (.006, .125, .010), .002, None, W_, DULL); t.box((s * .808, -.50, z), (.006, .010, .115), .002, None, W_, DULL)
+    t.box((0, .74, .55), (.10, .10, .10), .012, None, W_, DULL); t.rev([(.83, .17), (.86, .16), (1.0, .0001)], (0, 0, .55), UP, '#6D7690', DULL, 4, crease=20); t.rod((0, .98, .55), (0, 1.26, .55), .012, c='#4A5378', m=DULL, n=5); t.plate(np.array(ARROW) * .30, .014, (0, 1.22, .55), (0, 90, -90), .003, '#FFC928', PAINT); return t
 def bale():
     """Straw, rolled."""
     t = Racer('bale'); t.rev([(-.72, .0001), (-.72, .90), (-.66, .985), (-.36, 1.0), (-.33, .985), (-.30, 1.0), (.30, 1.0), (.33, .985), (.36, 1.0), (.66, .985), (.72, .90), (.72, .0001)], (0, 0, 0), (1, 0, 0), '#E6BE5C', DULL, 22, crease=50)

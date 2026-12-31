@@ -42,7 +42,7 @@ import { Store, mergeSave } from './store';
 import type { BoardRun, Save, Settings } from './store';
 import { Sfx } from './audio';
 import { Native } from './native';
-import { ARRIVE_MS, UI } from './ui';
+import { ARRIVE_MS, UI, fitWords } from './ui';
 import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
@@ -1382,7 +1382,7 @@ class Game {
     this.stopAttract();
     this.ui.show('stats');
     this.screenFx();
-    this.ui.renderPage('stats', t('social.stats.title'), this.progress.statsHtml(this.streak()));
+    fitWords(this.ui.renderPage('stats', t('social.stats.title'), this.progress.statsHtml(this.streak())), '.st-tile b');
   }
 
   private openSettings(): void {

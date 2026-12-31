@@ -132,7 +132,7 @@ class Course:
         if y is None:
             x0, x1, z0, z1, short = s.feet(r, q); at = s.gr(x, z); A, B = np.meshgrid(np.linspace(x0, x1, 5), np.linspace(z0, z1, 5)); w = np.stack([A.ravel(), 0 * A.ravel(), B.ravel()], 1) @ R.T; h = s.height(x + w[:, 0], z + w[:, 2]); lo, hi = float(h.min()), float(h.max()); wide = max(x1 - x0, z1 - z0) / 2
             if getattr(r, 'name', '') in LIES:
-                H = h.reshape(5, 5); sx, sz = np.clip((H[:, -1].mean() - H[:, 0].mean()) / max(.1, x1 - x0), -.7, .7), np.clip((H[-1].mean() - H[0].mean()) / max(.1, z1 - z0), -.7, .7); X = nrm(R[:, 0] * (1, 0, 1) + UPV * sx); Z = nrm(R[:, 2] * (1, 0, 1) + UPV * sz); Y = nrm(np.cross(Z, X)); R = np.stack([X, Y, np.cross(X, Y)], 1); g = float(np.median(h)) - .02
+                H = h.reshape(5, 5); sx, sz = np.clip((H[:, -1].mean() - H[:, 0].mean()) / max(.1, x1 - x0), -.7, .7), np.clip((H[-1].mean() - H[0].mean()) / max(.1, z1 - z0), -.7, .7); X = nrm(R[:, 0] * (1, 0, 1) + UPV * sx); Z = nrm(R[:, 2] * (1, 0, 1) + UPV * sz); Y = nrm(np.cross(Z, X)); Y = Y if Y[1] > 0 else -Y; W = np.cross(X, Y); R = np.stack([X, Y, W if W @ Z > 0 else -W], 1); g = float(np.median(h)) - .02
             elif hi - lo > .20 and wide > .85:
                 lv = lo + .42 * (hi - lo); cx, cz = R[[0, 2]] @ V3(((x0 + x1) / 2, 0, (z0 + z1) / 2)); s.pads.append((x + cx, z + cz, nrm(R[[0, 2], 0]), nrm(R[[0, 2], 2]), (x1 - x0) / 2 + .12, (z1 - z0) / 2 + .12, lv, max(.9, 1.5 * max(hi - lv, lv - lo)))); g = at = lv
             else: g = max(lo, at - .4 * q)
@@ -190,7 +190,7 @@ class Course:
         for r, p, w, R in s.solids:
             if id(r) not in cache:
                 if isinstance(r, Car): m = plain(r); cache[id(r)] = dict(m, m=lamp_m(m['m']))
-                else: m = r if isinstance(r, dict) else r.mesh(h=.03); cache[id(r)] = few(m, 5200)
+                else: m = r if isinstance(r, dict) else r.mesh(h=.03); cache[id(r)] = few(m, getattr(r, 'most', 5200))
             single.append((cache[id(r)], p, w, R))
         if s.things.parts or s.things.shells: single[0] = (dict(single[0][0], m=lamp_m(single[0][0]['m'])),) + single[0][1:]
         own = []

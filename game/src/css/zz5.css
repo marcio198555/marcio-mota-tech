@@ -1560,6 +1560,9 @@ select {
   margin-bottom: 2px;
 }
 .st-tile.big b {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
   font-size: 27px;
   font-weight: 900;
 }

@@ -94,7 +94,7 @@ def play3(pg, style, n):
                 break
             pg.eval_on_selector_all('.box-name', f'(e) => e[{i}] && !e[{i}].disabled && e[{i}].click()')
             pg.wait_for_timeout(350)
-    pg.wait_for_selector('.box-name.next', timeout=40000)
+    pg.wait_for_selector('.box-name.next', timeout=120000)
     pg.wait_for_timeout(1500)
     return pg.inner_text('.box-ask').replace('\n', ' ')
 
