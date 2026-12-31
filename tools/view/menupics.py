@@ -58,14 +58,14 @@ def island(p):
     p.wait_for_function('() => window.__g', timeout=60000); p.evaluate("() => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }"); p.evaluate("async () => { const h = Object.keys(await (await fetch('assets/toys/toys.json')).json()); __g.store.data.isle.here = h.slice(0, 40); __g.openScreen('isle'); }"); p.wait_for_function("() => __g.isle.life && document.querySelector('.is-page.on')", timeout=240000)
     p.evaluate("() => { const I = __g.isle; window.ff = (secs, dt = 1 / 30) => { const s = I.show.stage, d = s.draw; s.draw = () => {}; for (let i = 0; i < Math.round(secs / dt); i++) I.show.step(dt); s.draw = d; I.show.step(.0001); I.show.stop(); }; I.show.stop(); }")
 def isle(b):
-    p = page(b, 460, 400, 1.5, '?debug&ads=off', SV); island(p); p.add_style_tag(content=CLEAN)
+    p = page(b, 460, 400, 1.5, '?debug&nolite&ads=off', SV); island(p); p.add_style_tag(content=CLEAN)
     for name, hour, dark in (('isle', 'day', 0), ('night', 'night', 1)): p.evaluate("([h, d]) => { __g.isle.hour = h; __g.isle.dark = d; ff(3); }", [hour, dark]); sheet(name, [snap(p, 500)])
     print(p.errs[:2])
 def game(kind, n, secs, cams, before='', pose=''):
     """cams: how the camera stands for the picture: (distance as a part of the usual one, degrees from above, degrees to the side, how much higher it looks);
     before: what the save says before the game begins; pose: what has happened in it (G: the game)."""
     def f(b):
-        p = page(b, 640, 307, 1.5, '?debug&ads=off', SV); island(p); p.evaluate(f"async () => {{ __g.isle.hour = 'day'; __g.isle.dark = 0; ff(1); __g.isle.show.play(); {before} await __g.isle.play('{kind}', {n}); }}"); p.wait_for_timeout(2500); p.add_style_tag(content=CLEAN); I = []
+        p = page(b, 640, 307, 1.5, '?debug&nolite&ads=off', SV); island(p); p.evaluate(f"async () => {{ __g.isle.hour = 'day'; __g.isle.dark = 0; ff(1); __g.isle.show.play(); {before} await __g.isle.play('{kind}', {n}); }}"); p.wait_for_timeout(2500); p.add_style_tag(content=CLEAN); I = []
         if pose: p.evaluate("() => { __g.isle.show.stop(); ff(1); const G = __g.isle.game.game; " + pose + " }")
         p.evaluate("(s) => { __g.isle.show.stop(); ff(s); const c = __g.isle.cam; window.__cam = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch, far: c.far }; }", secs)
         for far, pitch, side, up in cams: p.evaluate("([f, a, s, u]) => { const c = __g.isle.cam, o = window.__cam, r = Math.PI / 180; ff(.6); c.set({ x: o.x, z: o.z, y: o.y + u, yaw: o.yaw + s * r, pitch: a * r, far: o.far * f }); __g.isle.show.step(.0001); __g.isle.show.stop(); }", [far, pitch, side, up]); I.append(snap(p, 400))
@@ -73,7 +73,7 @@ def game(kind, n, secs, cams, before='', pose=''):
     return f
 def egg(style, level):
     def f(b):                                                                      # an egg (or a ball of stone) that opens arrow by arrow: the picture is chosen from its moments
-        name = 'egg' if style == 'family' else 'ball'; sv = json.loads(json.dumps(SV)); sv['settings'].update(style=style, view='3d'); sv['d3'] = {style: {'level': level, 'stars': {}}}; p = page(b, 400, 640, 2, '?debug&ads=off', sv); p.wait_for_function('() => window.__g', timeout=60000); p.evaluate("() => { __g.store.data.settings.hard = 1; __g.mode3.start(); }")
+        name = 'egg' if style == 'family' else 'ball'; sv = json.loads(json.dumps(SV)); sv['settings'].update(style=style, view='3d'); sv['d3'] = {style: {'level': level, 'stars': {}}}; p = page(b, 400, 640, 2, '?debug&nolite&ads=off', sv); p.wait_for_function('() => window.__g', timeout=60000); p.evaluate("() => { __g.store.data.settings.hard = 1; __g.mode3.start(); }")
         p.wait_for_function("() => { const q = __g.mode3.page && __g.mode3.page.play; return !!(q && q.open); }", timeout=120000); p.wait_for_timeout(1500); p.add_style_tag(content='.box-page > *:not(canvas):not(:has(canvas)) { opacity: 0 !important } .box-top, .box-names, .box-foot, .box-bar, .box-hint, .box-fx { opacity: 0 !important }'); I = []
         for k in range(16):
             n = p.evaluate("() => { const q = __g.mode3.page && __g.mode3.page.play; if (!q) return 0; const f = q.board.frees(); if (f.length) q.tap(f[0]); return f.length; }"); p.wait_for_timeout(420)
