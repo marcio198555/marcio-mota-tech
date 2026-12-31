@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 18
+      max-parallel: 8
       matrix:
         t:
           - e2e.py

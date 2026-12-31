@@ -1,0 +1,76 @@
+name: fletch-work
+# Heavy work on free machines (4 cores each): pictures, films, simulations, tests, baking of toys and lands.
+# Push your branch to "fletch-work/<name>". The file tools/work.todo holds one job per line:   name | command
+# Commands run from the root of the repo after the game was built (game/dist); what should come back goes into the folder $OUT.
+# Everything comes back as one commit on the branch "fletch-work-out/<name>"; the next run replaces it.
+on:
+  push:
+    branches: ['fletch-work/**']
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re
+          L = [l.strip().split('|', 1) for l in open('tools/work.todo') if '|' in l and not l.startswith('#')]
+          print('jobs=' + json.dumps([dict(name=re.sub('[^a-zA-Z0-9-]+', '-', a.strip()), run=b.strip()) for a, b in L][:16]))
+          PY
+  work:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji ffmpeg >/dev/null
+          pip install -q playwright pillow numpy scipy opencv-python-headless fonttools brotli embreex xatlas fast_simplification mapbox_earcut trimesh
+          python -m playwright install --with-deps chromium >/dev/null
+          (cd tools/toys && npm ci --silent && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC sdf.c -o libsdf.so -lm && gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC bake.c -o libbake.so -lm)
+          (cd game && npm ci --no-audit --no-fund 2>&1 | tail -1 && npm run build 2>&1 | tail -1)
+          # the viewers know the folders of the machine at home
+          sudo mkdir -p /home/claude/wt && sudo chown -R "$USER" /home/claude
+          ln -s "$GITHUB_WORKSPACE" /home/claude/wt/v5; ln -s "$GITHUB_WORKSPACE/tools/view" /home/claude/v5; ln -s "$GITHUB_WORKSPACE/game/dist" /tmp/distM
+      - name: Work
+        env: { RUN: "${{ matrix.job.run }}", NAME: "${{ matrix.job.name }}" }
+        run: |
+          set +e
+          mkdir -p out; export OUT="$GITHUB_WORKSPACE/out"
+          timeout 6600 bash -c "$RUN" > "out/$NAME.log" 2>&1; echo "exit $?  $(date -u +%T)" >> "out/$NAME.log"; tail -40 "out/$NAME.log"; du -sh out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "${{ matrix.job.name }}", path: out, retention-days: 1, compression-level: 0 }
+  collect:
+    needs: work
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: got }
+      - env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p send; for d in got/*/; do cp -r "$d". send/; done; cd send
+          (echo "commit ${GITHUB_SHA::7}  run ${GITHUB_RUN_ID}"; for f in *.log; do echo "$f: $(tail -1 "$f")"; done) > SUMMARY.txt; cat SUMMARY.txt; ls -la
+          B="fletch-work-out/${GITHUB_REF_NAME#fletch-work/}"
+          git init -q -b "$B" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "Work of ${GITHUB_SHA::7}, run ${GITHUB_RUN_ID}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD
