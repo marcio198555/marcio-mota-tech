@@ -1,0 +1,32 @@
+34 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== candy-d-m1 mage 768x768 seed 11 15:09:59
+4.72s/it
+vae_encode completed in 4.75 s
+encode_prompt completed in 30.00 s
+145.37s/it
+131.70s/it
+130.97s/it
+sample completed in 408.08 s
+4.23s/it
+vae_decode completed in 4.28 s
+execution completed in 448.41 s
+real	7m28.448s
+changed 0.318 of the square (422, 1063, 346)
+ 
+4096 .
+4096 ..
+647583 candy-d-m1-ref.png
+12 candy-d-m1.box
+1694 candy-d-m1.dgl
+187 candy-d-m1.txt
+1158406 candy-d.png
+99060839 depth.onnx
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+356416 ref-eye.png
+647583 ref-full.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[0;93m2026-12-31 15:17:32.888526709 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) 0.0 6.4111414
