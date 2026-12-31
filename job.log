@@ -1,0 +1,22 @@
+ 
+4096 .
+4096 ..
+235464 glacier-d-eyes-ref.png
+1740 glacier-d-eyes.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+345621 ref-eye.png
+345621 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+1701138 up-in.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+345621 zen-c-day-eyes-ref.png
+1731 zen-c-day-eyes.dgl
+[I] vae_encode completed in 280.19 s --- executor.cpp:22
+[I] sample completed in 932.64 s --- executor.cpp:22
+[I] vae_decode completed in 645.91 s --- executor.cpp:22
+[I] DGL execution completed in 1859.85 s --- executor.cpp:22
+real	30m59.878s
+(1536, 3072)
