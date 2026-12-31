@@ -1,0 +1,30 @@
+264 words; small copy (512, 1024) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== lagoon-e23 mage 768x1536 seed 23 15:10:16
+3.23s/it
+1.99s/it
+vae_encode completed in 5.37 s
+encode_prompt completed in 30.51 s
+169.22s/it
+159.41s/it
+159.35s/it
+sample completed in 488.04 s
+2.94s/it
+2.74s/it
+vae_decode completed in 5.74 s
+execution completed in 531.13 s
+real	8m51.208s
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+3131 lagoon-e23.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+211563 ref-eye.png
+404635 ref-full.png
+601 sky-mask.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[0;93m2026-12-31 15:19:10.279183564 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) -0.011489442 4.868285
