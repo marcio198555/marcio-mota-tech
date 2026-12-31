@@ -66,6 +66,8 @@ uniform vec3 uEye;
 uniform sampler2D uGrain;
 uniform vec4 uLife;                // clock, how much the bulbs flicker, 1 = the picture for the floor, 0
 uniform float uFaint;
+uniform sampler2D uOut;            // the land outside, all round, from 20 degrees below the horizon to 40 above it
+uniform float uThere;              // 1 = there is such a picture
 out vec4 o;
 ${AROUND}
 ${TONE}
@@ -77,7 +79,12 @@ void main() {
   if (stuff == 2.0) {              // lamps
     float w = 0.94 + 0.06 * uLife.y * sin(uLife.x * 1.7 + vP.x * 9.0 + vP.y * 5.0);
     c = alb * E * w * (0.55 + 0.45 * nv) + vec3(1.0, 0.93, 0.80) * lum * 0.35 * pow(nv, 5.0);
-  } else if (stuff == 14.0) c = alb * 1.22; // outside
+  } else if (stuff == 14.0) {      // outside: a real land of the races in the sun
+    if (uThere > 0.5) {
+      vec3 p = texture(uOut, vec2(atan(-V.x, -V.z) * 0.15915494 + 0.5, clamp((40.0 - asin(clamp(-V.y, -1.0, 1.0)) * 57.29578) / 60.0, 0.004, 0.996))).rgb;
+      c = p * p * 1.18 + 0.03;
+    } else c = alb * 1.22;
+  }
   else {
     float gloss = 0.022, l = 3.6;
     vec3 tint = vec3(1.0);
@@ -182,16 +189,15 @@ void main() {
     alb = vec3(0.10);
     F0 = 0.35;
   } else if (uKind.x < 0.5) {
-    vec2 q = vP.xz / 1.72 + 0.5, t = abs(fract(q) - 0.5), w = fwidth(q);
-    float joint = max(smoothstep(0.5 - 0.0045 - w.x, 0.5 - 0.001, t.x), smoothstep(0.5 - 0.0045 - w.y, 0.5 - 0.001, t.y)), slab = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453);
-    float cloud = 0.55 * g.w + 0.30 * g2.w + 0.15 * g3.w, oil = smoothstep(0.60, 0.72, texture(uGrain, vP.zx * 0.117 + 0.61).w) * smoothstep(5.2, 3.0, abs(vP.z + 3.2));
-    alb = mix(vec3(0.150, 0.158, 0.172), vec3(0.200, 0.207, 0.220), cloud) * (0.95 + 0.09 * slab);
-    // cracks as thin as hairs, stains of oil
-    float crack = smoothstep(0.012, 0.0, abs(texture(uGrain, vP.xz * 0.31 + 0.17).y - 0.5)) * smoothstep(0.45, 0.62, g.x);
-    alb *= 1.0 - 0.25 * crack - 0.35 * oil;
-    rough = 0.30 + 0.12 * (cloud - 0.5) - 0.15 * oil;
+    // dark resin, poured in one piece: smooth, with a breath of dust on it and a few grains
+    float dust = smoothstep(0.42, 0.74, 0.6 * g.w + 0.4 * g2.w);
+    highp vec2 cell = vP.xz * 150.0;
+    vec2 in_ = fract(cell) - 0.5, wide = fwidth(cell);
+    float grain_ = step(0.9955, fract(sin(dot(floor(cell), vec2(12.9898, 78.233))) * 43758.5453)) * smoothstep(0.42, 0.10, length(in_)) * smoothstep(1.6, 0.5, max(wide.x, wide.y));
+    alb = vec3(0.066, 0.072, 0.084) + vec3(0.017, 0.016, 0.014) * dust + 0.10 * grain_;
+    rough = 0.24 + 0.10 * dust;
     // painted long ago: a ring of warning stripes, lanes, arrows that lead out of the gate
-    float wear = smoothstep(0.30, 0.52, 0.5 * g2.w + 0.3 * g3.w + 0.2 * g.x + 0.06), wr = fwidth(r), an = atan(vP.x, vP.z);
+    float wear = 0.55 + 0.45 * smoothstep(0.30, 0.52, 0.5 * g2.w + 0.3 * g3.w + 0.2 * g.x + 0.06), wr = fwidth(r), an = atan(vP.x, vP.z);
     float ring = smoothstep(wr, -wr, abs(r - 2.42) - 0.115), st = abs(fract(an * 7.0028 + r * 0.9) - 0.5) * 2.0, sw = fwidth(an * 7.0028 + r * 0.9) * 2.0;
     vec3 stripe = mix(vec3(0.86, 0.50, 0.035), vec3(0.030, 0.031, 0.036), smoothstep(0.5 - min(sw, 0.5), 0.5 + min(sw, 0.5), st));
     alb = mix(alb, stripe, ring * wear * 0.92);
@@ -199,8 +205,7 @@ void main() {
     vec2 ap = vec2(vP.x, vP.z - 4.0) * 0.85;
     lane = max(lane, smoothstep(wx, -wx, arrow(ap)));
     alb = mix(alb, vec3(0.74, 0.72, 0.66), lane * wear * 0.85 * step(2.6, r));
-    alb *= 1.0 - 0.55 * joint;
-    N = normalize(N + vec3(g2.x - 0.5, 0.0, g2.z - 0.5) * 0.004);
+    N = normalize(N + vec3(g.x - 0.5, 0.0, g.z - 0.5) * 0.003);
   } else {
     // dark glass, a scale round its edge, circles as fine as on a record
     float an = atan(vP.x, vP.z) - uKind.y, k = an * 57.29578, wr = fwidth(r);
@@ -333,6 +338,8 @@ type Prog = { p: WebGLProgram; u: Uniforms };
 interface Files {
   set: ReturnType<typeof unpack>;
   sky: Uint8Array;
+  /** The land outside, all round. */
+  out: HTMLImageElement | null;
 }
 
 /** What the camera sees of a box: false = nothing. */
@@ -397,7 +404,11 @@ export class Showroom {
   async load(): Promise<void> {
     if (!Showroom.files) {
       const packs = new Map<string, Promise<ArrayBuffer>>();
-      const all = Promise.all([unzipped('garage', packs), unzipped('garage.sky', packs)]).then(([a, sky]) => ({ set: unpack(a), sky }));
+      const view = new Image();
+      view.src = 'assets/cars/garage.view.webp';
+      // (without the picture of the land there are hills of clay outside)
+      const seen = view.decode().then(() => view, () => null);
+      const all = Promise.all([unzipped('garage', packs), unzipped('garage.sky', packs), seen]).then(([a, sky, out]) => ({ set: unpack(a), sky, out }));
       Showroom.files = all;
       all.catch(() => (Showroom.files = null));
     }
@@ -457,6 +468,14 @@ export class Showroom {
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, (s.few ?? s.index) as Uint16Array<ArrayBuffer>, gl.STATIC_DRAW);
       return { ...size, few, fewN: (s.few ?? s.index).length, hi: p.hi, cell: p.cell };
     });
+    if (got.out) {
+      const t = gl.createTexture() as WebGLTexture;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, got.out);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      this.tex.out = t;
+    }
     GARAGE.around = fileAround(gl, got.sky, [0.17, 0.17, 0.18], NEAR);
     this.tex.around = GARAGE.around.tex;
     const shape = (v: number[], parts: [number, number][]): Shape => {
@@ -669,6 +688,13 @@ export class Showroom {
     gl.useProgram(q.p);
     this.light(q.u, view, shift, eye, time, faint);
     gl.uniform1f(q.u.uLk, this.bright);
+    gl.uniform1f(q.u.uThere, this.tex.out ? 1 : 0);
+    if (this.tex.out) {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, this.tex.out);
+      gl.uniform1i(q.u.uOut, 2);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     for (const s of this.pieces) {
       if (!sees(view, shift, s.lo, s.hi)) continue;
       gl.uniform4f(q.u.uLo, s.lo[0], s.lo[1], s.lo[2], s.size);

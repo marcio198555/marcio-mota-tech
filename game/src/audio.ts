@@ -7,6 +7,7 @@
 import { Soundtrack } from './soundtrack';
 import { MusicBox } from './musicbox'; // 3.0
 import type { Instrument } from './bank';
+import { SoundBank } from './soundbank'; // 5.0
 
 const SCALE = [0, 2, 4, 7, 9];
 const MINOR = [0, 3, 5, 7, 10];
@@ -24,6 +25,8 @@ export class Sfx {
   readonly music = new Soundtrack();
   /** 5.0: the band of the world (worldmusic.ts): the notes of the arrows are played on its instrument, in its harmony. */
   band: { readonly live: boolean; readonly voice: Instrument; readonly home: number | null } | null = null;
+  /** 5.0: sounds that lie in files, built in layers. */
+  readonly bank = new SoundBank(() => this.stage, () => this.desk);
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private flight: GainNode | null = null; // 3.0

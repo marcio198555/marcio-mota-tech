@@ -465,7 +465,7 @@ export function joinIn(t: Tune, key: number, bpm: number, voice: Instrument): Tu
 
 const LETTERS: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 /** Sharps (above 0) or flats (below 0) of a major key. */
-const SIGNS: Readonly<Record<string, number>> = { C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, F: -1, Bb: -2, Eb: -3, Ab: -4 };
+const SIGNS: Readonly<Record<string, number>> = { C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, F: -1, Bb: -2, Eb: -3, Ab: -4, Db: -5 };
 const SHARPS = 'FCGDAEB';
 
 function letter(name: string): number {
@@ -881,7 +881,7 @@ export function tuneOfLevel(n: number, world: string, arrows: number, lang: stri
   const song = band(songOf(lang));
   if (n < 3) return song;
   const at = (n - 1) % LEVELS;
-  if (n === 3 || (n !== 4 && OWN.indexOf(at) >= 0)) return own;
+  if (n === 3 || (n !== 4 && OWN.indexOf(at) >= 0 && (at % 6 === 0 || arrange(own, arrows).fits))) return own;
   const list = (ALSO_IN[world] ?? 'joy').split(' ').map((id) => band(tune(id)));
   const others = (n <= LEVELS ? [song, ...list.filter((t) => t.id !== song.id)] : list).filter((t) => t.id !== own.id);
   const turn = at - OWN.filter((x) => x < at).length - (n === 4 ? 1 : 0);
