@@ -135,14 +135,18 @@ class Course:
             t = keep_[cell == c]; u = np.unique(t); to = np.zeros(len(gv), 'i4'); to[u] = range(len(u)); v, t2_ = gv[u], to[t]; o, t2_ = locked(v, t2_, gn[u] * .30, max(80, int(len(t2_) * (.30 if not FAST else .5))), .035); v = v[o]; tiles.append([nv, len(v), sum(len(q) for q in gi) * 3, len(t2_) * 3, *r5(v.min(0)), *r5(v.max(0))]); gp.append(v); gi.append(t2_); nv += len(v)
         gp = np.vstack(gp); add('groundPos', np.round((gp - lo) / ext_ * 65535).astype(int), '<u2'); add('groundIdx', np.vstack(gi), '<u2'); print(f'  ground: {len(gp)} points, {sum(len(q) for q in gi)} triangles in {len(tiles)} tiles', flush=True)
         # single things: finished colours, in tiles of 24 units
-        sv, sn, sc, ss, si, stiles = [], [], [], [], [], []; nv = ni = 0
+        sv, sn, sc, ss, si, stiles = [], [], [], [], [], []; nv = ni = 0; sf, nf = [], 0
         if len(single):
             sel = np.arange(first, stat); col, d = light(V[sel], N[sel]); col = A[sel] * col + A[sel] * E[sel] * L.shine; gl = np.concatenate([np.where(m['m'] == 1, 1.0, 0) for _, _, m in own]); lampy = E[sel][:, 0]; tt = Tr[(Tr >= first).all(1) & (Tr < stat).all(1)] - first; mid = V[sel][tt].mean(1); cell = (np.floor((mid[:, 0] - x0) / 24) * 1000 + np.floor((mid[:, 2] - z0) / 24)).astype(int)
             for c in np.unique(cell):
                 t = tt[cell == c]
                 for j in range(0, len(t), 20000):
                     t_ = t[j:j + 20000]; u = np.unique(t_); to = np.zeros(len(sel), 'i4'); to[u] = range(len(u)); v = V[sel][u]; stiles.append([nv, len(u), ni, len(t_) * 3, *r5(v.min(0)), *r5(v.max(0))]); sv.append(v); sn.append(N[sel][u]); sc.append(col[u]); ss.append(np.stack([d[u] / max(1e-6, float(np.percentile(D, 99.5))), gl[u], lampy[u]], 1)); si.append(to[t_]); nv += len(u); ni += len(t_) * 3
-            slo = np.vstack(sv).min(0) - .01; sext = float((np.vstack(sv).max(0) - slo).max()) + .02; add('soloPos', np.round((np.vstack(sv) - slo) / sext * 65535).astype(int), '<u2'); add('soloNrm', np.round(octa(np.vstack(sn)) * 127).astype(int), 'i1'); add('soloCol', np.round(np.sqrt(np.clip(np.vstack(sc) / 2, 0, 1)) * 255).astype(int), 'u1'); add('soloSee', np.round(np.clip(np.vstack(ss), 0, 1) * 255).astype(int), 'u1'); add('soloIdx', np.vstack(si), '<u2'); s.info['solo'] = [*r5(slo), round(sext, 4)]; print(f'  single things: {nv} points, {ni // 3} triangles in {len(stiles)} tiles', flush=True)
+                    if len(t_) > 400:                    # from far away: a fifth of the triangles over the same points
+                        o_, q_, _ = simplify(v, to[t_].astype('u4'), np.hstack([N[sel][u] * .10, np.sqrt(np.clip(col[u], 0, 2)) * .5, gl[u][:, None] * .2]), max(200, int(len(t_) * .20))); far_ = o_[q_]
+                    else: far_ = to[t_]
+                    stiles[-1] += [nf, len(far_) * 3]; sf.append(far_); nf += len(far_) * 3
+            slo = np.vstack(sv).min(0) - .01; sext = float((np.vstack(sv).max(0) - slo).max()) + .02; add('soloPos', np.round((np.vstack(sv) - slo) / sext * 65535).astype(int), '<u2'); add('soloNrm', np.round(octa(np.vstack(sn)) * 127).astype(int), 'i1'); add('soloCol', np.round(np.sqrt(np.clip(np.vstack(sc) / 2, 0, 1)) * 255).astype(int), 'u1'); add('soloSee', np.round(np.clip(np.vstack(ss), 0, 1) * 255).astype(int), 'u1'); add('soloIdx', np.vstack(si), '<u2'); add('soloFar', np.vstack(sf), '<u2'); s.info['solo'] = [*r5(slo), round(sext, 4)]; print(f'  single things: {nv} points, {ni // 3} triangles ({nf // 3} from afar) in {len(stiles)} tiles', flush=True)
         # things that stand there many times
         plist = []; rows = []
         for name, ks in sorted(groups.items()):

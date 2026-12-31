@@ -434,6 +434,11 @@ export class Sfx {
     }
   }
 
+  /** 5.0: for sounds that are made elsewhere (kart-sound.ts): where they go. Null: it is quiet. */
+  get desk(): { ctx: AudioContext; out: AudioNode } | null {
+    return this.enabled && this.ctx && this.master && this.ctx.state === 'running' ? { ctx: this.ctx, out: this.master } : null;
+  }
+
   private motor: { a: OscillatorNode; b: OscillatorNode; putt: OscillatorNode; soft: BiquadFilterNode; out: GainNode } | null = null;
   /** 5.0: the purr of a wind-up kart; `v`: how fast it goes (0 to 1.5), below 0: it stops. */
   purr(v: number): void {

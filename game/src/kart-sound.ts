@@ -1,0 +1,323 @@
+// 5.0: the sounds of the kart races, all of them made here: an engine that climbs through its gears, tyres that sing in a slide,
+// the wind, a neighbour that drives past, balloons, arrows, honey, thunder. Nothing is loaded.
+
+import type { Sfx } from './audio';
+
+interface Loop {
+  src: AudioBufferSourceNode;
+  soft: BiquadFilterNode;
+  out: GainNode;
+  pan?: StereoPannerNode;
+}
+
+const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
+
+export class KartSound {
+  private engine: Loop | null = null;
+  private other: Loop | null = null;
+  private tyres: Loop | null = null;
+  private air: Loop | null = null;
+  private bufs: { ctx: AudioContext; motor: AudioBuffer; hiss: AudioBuffer; squeal: AudioBuffer } | null = null;
+  private gear = 0;
+  private rev = 0;
+  private chain = 0;
+  private chainAt = 0;
+
+  constructor(private readonly sfx: Sfx) {}
+
+  /** One turn of a small engine after the other, noise, and the song of rubber. */
+  private buffers(ctx: AudioContext): NonNullable<KartSound['bufs']> {
+    if (this.bufs && this.bufs.ctx === ctx) return this.bufs;
+    const R = ctx.sampleRate;
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+    const loop = (secs: number, f: (d: Float32Array) => void) => {
+      const b = ctx.createBuffer(1, Math.floor(R * secs), R);
+      f(b.getChannelData(0));
+      return b;
+    };
+    // sixteen pops: each a little different, deep and short
+    const motor = loop(16 / 62, (d) => {
+      const n = d.length / 16;
+      const pops = Array.from({ length: 16 }, () => ({ a: 0.85 + rnd() * 0.3, f: 1 + rnd() * 0.07 }));
+      for (let i = 0; i < d.length; i++) {
+        let v = 0;
+        for (const back of [0, 1]) {
+          const k = Math.floor(i / n) - back;
+          const p = pops[(k + 16) % 16];
+          const t = (i - k * n) / R;
+          v += p.a * Math.exp(-t * 95) * (Math.sin(6.2832 * 118 * p.f * t) + 0.55 * Math.sin(6.2832 * 243 * p.f * t + 0.6) + 0.25 * Math.sin(6.2832 * 497 * t));
+          if (t < 0.004) v += rnd() * 0.5 * (1 - t / 0.004);
+        }
+        d[i] = Math.tanh(v * 1.4) * 0.8;
+      }
+    });
+    const hiss = loop(1.3, (d) => {
+      let q = 0;
+      for (let i = 0; i < d.length; i++) {
+        q = q * 0.35 + rnd() * 1.3;
+        d[i] = q;
+      }
+      // the end runs into the beginning
+      const m = Math.floor(R * 0.05);
+      for (let i = 0; i < m; i++) d[i] = d[i] * (i / m) + d[d.length - m + i] * (1 - i / m);
+    });
+    const squeal = loop(0.5, (d) => {
+      for (let i = 0; i < d.length; i++) {
+        const t = i / R;
+        const w = 1 + 0.35 * Math.sin(6.2832 * 26 * t) + 0.25 * Math.sin(6.2832 * 38 * t);
+        d[i] = (Math.sin(6.2832 * 880 * t + 1.3 * Math.sin(6.2832 * 12 * t)) + 0.6 * Math.sin(6.2832 * 1246 * t + 0.9 * Math.sin(6.2832 * 18 * t)) + 0.3 * Math.sin(6.2832 * 1764 * t) + rnd() * 1.1) * w * 0.3;
+      }
+    });
+    return (this.bufs = { ctx, motor, hiss, squeal });
+  }
+
+  private start(which: 'motor' | 'hiss' | 'squeal', type: BiquadFilterType, freq: number, q = 0.7, pan = false): Loop | null {
+    const desk = this.sfx.desk;
+    if (!desk) return null;
+    const { ctx } = desk;
+    const src = ctx.createBufferSource();
+    src.buffer = this.buffers(ctx)[which];
+    src.loop = true;
+    const soft = ctx.createBiquadFilter();
+    soft.type = type;
+    soft.frequency.value = freq;
+    soft.Q.value = q;
+    const out = ctx.createGain();
+    out.gain.value = 0;
+    src.connect(soft);
+    soft.connect(out);
+    let p: StereoPannerNode | undefined;
+    if (pan && ctx.createStereoPanner) {
+      p = ctx.createStereoPanner();
+      out.connect(p);
+      p.connect(desk.out);
+    } else out.connect(desk.out);
+    src.start();
+    return { src, soft, out, pan: p };
+  }
+
+  private end(l: Loop | null): null {
+    const ctx = this.bufs?.ctx;
+    if (l && ctx) {
+      l.out.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+      try {
+        l.src.stop(ctx.currentTime + 0.4);
+      } catch {
+        /* it has ended already */
+      }
+      window.setTimeout(() => (l.pan ?? l.out).disconnect(), 600);
+    }
+    return null;
+  }
+
+  stop(): void {
+    this.engine = this.end(this.engine);
+    this.other = this.end(this.other);
+    this.tyres = this.end(this.tyres);
+    this.air = this.end(this.air);
+  }
+
+  /**
+   * Every picture: `v` speed (1 = the top of this class), `slide` 0 to 1, `push` a push is on, `air` it flies, `ready` before the start:
+   * the engine is teased; `near`: how near the next kart is (0 to 1) and on which side (-1 to 1); `rough`: beside the road.
+   */
+  drive(o: { v: number; slide: number; push: boolean; air: boolean; ready: number; near: number; side: number; rough: boolean }): void {
+    const desk = this.sfx.desk;
+    if (!desk) {
+      if (this.engine) this.stop();
+      this.engine = this.other = this.tyres = this.air = null;
+      return;
+    }
+    const now = desk.ctx.currentTime;
+    this.engine ??= this.start('motor', 'lowpass', 900);
+    this.other ??= this.start('motor', 'lowpass', 600, 0.7, true);
+    this.tyres ??= this.start('squeal', 'bandpass', 1250, 0.8);
+    this.air ??= this.start('hiss', 'bandpass', 700, 0.5);
+    // four gears: the pitch falls at every change
+    const G = [0, 0.3, 0.54, 0.78, 1.5];
+    while (this.gear < 3 && o.v > G[this.gear + 1]) this.gear++;
+    while (this.gear > 0 && o.v < G[this.gear] - 0.05) this.gear--;
+    const in_ = clamp((o.v - G[this.gear]) / (G[this.gear + 1] - G[this.gear]), 0, 1.2);
+    const want = o.ready > 0 ? 0.25 + 0.6 * o.ready : 0.38 + 0.07 * this.gear + 0.44 * in_ + (o.push ? 0.22 : 0) + (o.air ? 0.2 : 0);
+    this.rev += (want - this.rev) * 0.22;
+    const e = this.engine;
+    if (e) {
+      e.src.playbackRate.setTargetAtTime(0.55 + 1.55 * this.rev, now, 0.03);
+      e.soft.frequency.setTargetAtTime(420 + 1900 * this.rev, now, 0.05);
+      e.out.gain.setTargetAtTime(0.105 + 0.05 * this.rev, now, 0.06);
+    }
+    const q = this.other;
+    if (q) {
+      q.src.playbackRate.setTargetAtTime(1.15 + 0.35 * o.v + 0.12 * o.side, now, 0.08);
+      q.out.gain.setTargetAtTime(0.085 * o.near * o.near, now, 0.08);
+      q.pan?.pan.setTargetAtTime(clamp(o.side, -0.8, 0.8), now, 0.08);
+    }
+    const s = this.tyres;
+    if (s) {
+      s.src.playbackRate.setTargetAtTime(0.86 + 0.25 * o.v, now, 0.08);
+      s.out.gain.setTargetAtTime(o.air ? 0 : 0.055 * o.slide, now, 0.05);
+    }
+    const w = this.air;
+    if (w) {
+      w.soft.frequency.setTargetAtTime(o.rough ? 260 : 420 + 900 * o.v, now, 0.1);
+      w.out.gain.setTargetAtTime(o.rough && !o.air ? 0.12 * Math.min(1, o.v * 2) : 0.035 * o.v * o.v + (o.push ? 0.05 : 0), now, 0.08);
+    }
+  }
+
+  // ---- short ones -------------------------------------------------------------------------------------------------------------
+
+  private tone(type: OscillatorType, from: number, to: number, secs: number, vol: number, delay = 0): void {
+    const desk = this.sfx.desk;
+    if (!desk) return;
+    const { ctx, out } = desk;
+    const t = ctx.currentTime + delay;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + secs);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.012, secs / 4));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    o.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + secs + 0.02);
+  }
+
+  private rush(from: number, to: number, secs: number, vol: number, q = 0.8, delay = 0, type: BiquadFilterType = 'bandpass'): void {
+    const desk = this.sfx.desk;
+    if (!desk) return;
+    const { ctx, out } = desk;
+    const t = ctx.currentTime + delay;
+    const s = ctx.createBufferSource();
+    s.buffer = this.buffers(ctx).hiss;
+    s.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(from, t);
+    f.frequency.exponentialRampToValueAtTime(to, t + secs);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, secs / 4));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    s.connect(f);
+    f.connect(g);
+    g.connect(out);
+    s.start(t, Math.random());
+    s.stop(t + secs + 0.02);
+  }
+
+  /** A golden arrow: one after the other they climb. */
+  coin(): void {
+    const now = performance.now();
+    this.chain = now - this.chainAt < 900 ? Math.min(11, this.chain + 1) : 0;
+    this.chainAt = now;
+    const f = 988 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19][this.chain] / 12);
+    this.tone('triangle', f, f, 0.09, 0.10);
+    this.tone('triangle', f * 1.335, f * 1.335, 0.32, 0.10, 0.055);
+    this.tone('sine', f * 2.67, f * 2.67, 0.2, 0.03, 0.055);
+  }
+
+  pop(): void {
+    this.rush(2600, 500, 0.09, 0.5, 0.6);
+    this.tone('sine', 620, 170, 0.12, 0.22);
+    this.tone('triangle', 1319, 1319, 0.12, 0.05, 0.06);
+  }
+
+  tick(k: number): void {
+    this.tone('square', 900 + 500 * k, 900 + 500 * k, 0.03, 0.028);
+  }
+
+  got(): void {
+    [0, 4, 7, 12].forEach((s, i) => this.tone('triangle', 784 * 2 ** (s / 12), 784 * 2 ** (s / 12), 0.16, 0.085, i * 0.055));
+  }
+
+  push(n: number): void {
+    this.rush(300, 2600 + 500 * n, 0.55, 0.24 + 0.05 * n, 0.7);
+    this.tone('sawtooth', 110 + 20 * n, 330 + 60 * n, 0.42, 0.05);
+    this.tone('triangle', 520, 1040 + 130 * n, 0.3, 0.06);
+  }
+
+  level(n: number): void {
+    this.tone('triangle', 700 * 1.25 ** n, 1400 * 1.25 ** n, 0.12, 0.07);
+    this.rush(3000, 7000, 0.12, 0.1, 1.2);
+  }
+
+  hop(): void {
+    this.tone('sine', 260, 520, 0.12, 0.10);
+  }
+
+  land(k: number): void {
+    this.tone('sine', 150, 52, 0.16, 0.26 * k);
+    this.rush(900, 200, 0.14, 0.18 * k, 0.6);
+  }
+
+  wall(k: number): void {
+    this.tone('square', 190, 60, 0.13, 0.08 * k);
+    this.rush(1800, 300, 0.18, 0.4 * k, 0.6);
+  }
+
+  bump(): void {
+    this.tone('sine', 230, 110, 0.10, 0.20);
+    this.rush(1200, 500, 0.06, 0.16, 0.7);
+  }
+
+  jump(): void {
+    this.rush(500, 1900, 0.4, 0.12, 0.8);
+    this.tone('triangle', 392, 784, 0.25, 0.05);
+  }
+
+  trick(): void {
+    [0, 5, 9, 12, 17].forEach((s, i) => this.tone('triangle', 659 * 2 ** (s / 12), 659 * 2 ** (s / 12), 0.12, 0.07, i * 0.045));
+  }
+
+  fire(): void {
+    this.rush(900, 5200, 0.28, 0.24, 1.2);
+    this.tone('sawtooth', 880, 220, 0.24, 0.05);
+  }
+
+  hit(honey: boolean): void {
+    if (honey) {
+      this.tone('sine', 300, 90, 0.26, 0.2);
+      this.rush(500, 180, 0.3, 0.3, 1.4);
+    } else {
+      this.rush(3200, 140, 0.5, 0.5, 0.5, 0, 'lowpass');
+      this.tone('square', 220, 45, 0.3, 0.09);
+    }
+    // round and round
+    for (let i = 0; i < 4; i++) this.tone('triangle', 740 - i * 90, 420 - i * 40, 0.17, 0.06, 0.12 + i * 0.17);
+  }
+
+  bubble(): void {
+    this.tone('sine', 340, 900, 0.16, 0.12);
+    this.tone('sine', 520, 1300, 0.2, 0.08, 0.08);
+  }
+
+  burst(): void {
+    this.tone('sine', 1300, 500, 0.12, 0.14);
+    this.rush(5000, 1600, 0.12, 0.2, 1);
+  }
+
+  thunder(): void {
+    this.rush(2400, 90, 1.1, 0.55, 0.4, 0, 'lowpass');
+    this.tone('sawtooth', 1200, 60, 0.18, 0.10);
+  }
+
+  magnet(): void {
+    this.tone('sine', 180, 360, 0.35, 0.12);
+    this.tone('sine', 183, 366, 0.35, 0.12);
+  }
+
+  golden(): void {
+    [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => this.tone('triangle', 523 * 2 ** (s / 12), 523 * 2 ** (s / 12), 0.35, 0.08, i * 0.06));
+    this.rush(400, 6000, 0.7, 0.2, 0.7);
+  }
+
+  /** Somebody else's arrow is on its way: a beep that gets quicker. */
+  warn(k: number): void {
+    this.tone('square', 1480, 1480, 0.05, 0.03 + 0.03 * k);
+  }
+}

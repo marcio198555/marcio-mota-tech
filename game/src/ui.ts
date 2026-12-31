@@ -53,6 +53,7 @@ export interface Handlers {
   openStats(): void; // 2.0.1 PROGRESS
   openRush(): void;
   openIsle(): void; // 5.0
+  openKart(): void;
   openLittle(): void;
   /** 5.0: free play, the arrow of gold, one heart, the tower, or the page with all of them. */
   openFans(page: string): void;
@@ -231,6 +232,7 @@ export class UI {
     bind('#a-play', () => this.h.play());
     bind('#a-duel', () => this.h.openDuel()); // 5.0
     bind('#a-isle', () => this.h.openIsle());
+    bind('#a-kart', () => this.h.openKart());
     bind('#a-little', () => this.h.openLittle());
     const hero = el.querySelector<HTMLElement>('#a-hero');
     hero?.addEventListener('click', () => {

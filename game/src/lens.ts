@@ -124,10 +124,20 @@ uniform sampler2D uPic;
 uniform sampler2D uSoft;
 uniform sampler2D uGlow;
 uniform vec4 uGrade;     // glow, 1 = with blur, night, 0
+uniform highp vec3 uRush;  // speed: strength, where it comes from
 ${BLUR}
 out vec4 o;
 void main() {
   vec3 c = texture(uPic, vU).rgb;
+  if (uRush.x > 0.004) { // the edges run away from the middle
+    highp vec2 way = vU - uRush.yz;
+    float k = uRush.x * smoothstep(0.03, 0.36, dot(way, way)), j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    if (k > 0.004) {
+      vec3 s = c;
+      for (int i = 0; i < 6; i++) s += texture(uPic, vU - way * k * (float(i) + j) * 0.028).rgb;
+      c = s / 7.0;
+    }
+  }
   if (uGrade.y > 0.5) {
     float r = blurAt(vU);
     c = mix(c, texture(uSoft, vU).rgb, smoothstep(0.03, 0.30, r));
@@ -164,6 +174,8 @@ export class Lens {
   focus: Focus = { at: 10, zone: 4, blur: 1.2, wide: 11, glow: [0.3, 0.8] };
   /** Nearest and furthest of the camera, as its depth needs them: 2 f n / (f - n), (f + n) / (f - n). */
   range: [number, number] = [1.012658, 1.025316];
+  /** 5.0: speed: how much the edges of the picture run away, and from where (0 to 1, from the bottom left). */
+  rush: [number, number, number] = [0, 0.5, 0.5];
   private passes: Record<string, Pass> | null = null;
   private w = 0;
   private h = 0;
@@ -339,6 +351,7 @@ export class Lens {
     gl.uniform1i(p.u.uGlow, 3);
     gl.uniform4f(p.u.uFocus, F.at, F.zone, F.blur, 0);
     gl.uniform2fv(p.u.uRange, this.range);
+    gl.uniform3fv(p.u.uRush, this.rush);
     gl.uniform4f(p.u.uGrade, glows.length ? F.glow[0] + (F.glow[1] - F.glow[0]) * night : 0, blur ? 1 : 0, night, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     for (const i of [3, 2, 1, 0]) bind(i, null as unknown as WebGLTexture);
@@ -349,6 +362,7 @@ export class Lens {
 
   /** Gives the memory back (the programs stay). */
   drop(): void {
+    this.rush = [0, 0.5, 0.5];
     const gl = this.gl;
     const t = (x: Target | null) => {
       if (!x) return;

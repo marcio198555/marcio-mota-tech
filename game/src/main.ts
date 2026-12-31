@@ -10,6 +10,7 @@ import { DUEL_FROM, DuelMode, heroOf, ownToys } from './mode-duel'; // 5.0
 import { raceInUrl } from './duel'; // 5.0
 import { decodeIsle, isleInUrl } from './isle-code'; // 5.0
 import { IslandMode } from './mode-island'; // 5.0
+import { KartMode } from './mode-kart'; // 5.0
 import { FanMode } from './mode-fans'; // 5.0
 import { paintMini } from './mini'; // 5.0
 import type { FanPage, FanRun } from './mode-fans';
@@ -30,6 +31,7 @@ import { toyDemo } from './toy-demo'; // 3.0
 import { islandDemo } from './island-demo'; // 5.0
 import { carDemo } from './car-demo'; // 5.0
 import { courseDemo } from './course-demo'; // 5.0
+import { shotDemo } from './shot-demo'; // 5.0
 import { landDemo } from './land-demo'; // 4.0
 import { SITE } from './web';
 import { BRIDGE, kitBefore, kitStart } from './portal';
@@ -196,6 +198,7 @@ class Game {
   private duel!: DuelMode; // 5.0
   private homeToy!: HomeToy; // 5.0
   private isle!: IslandMode; // 5.0
+  private kart!: KartMode; // 5.0
   private fans!: FanMode; // 5.0
   /** 5.0: the colours of the arrows, as the board has them. */
   private inks: { theme: Theme; mono: boolean } = { theme: THEMES.dark, mono: false };
@@ -274,6 +277,7 @@ class Game {
       openRush: () => this.click(() => this.openRush()), // 2.0.1 DYNAMIC:
       openDuel: () => this.click(() => this.openDuel()), // 5.0
       openIsle: () => this.click(() => this.openIsle()),
+      openKart: () => this.click(() => this.openKart()),
       openLittle: () => this.click(() => this.openLittle()),
       openFans: (page) => this.click(() => this.fans.open(page as FanPage)),
       hero: () => this.homeToy.touch(),
@@ -315,7 +319,7 @@ class Game {
     this.backdropFx = new Fx(this.ui.backdropEl.querySelector('canvas') as HTMLCanvasElement, 24, 0.8); // 2.0: journey
     this.snowFx = new Fx(this.ui.snowEl, 40, 0.95);
     this.curtain = new Curtain(document.getElementById('app') as HTMLElement, (on) => { // 3.0.1
-      const duel = !!this.duel?.active || !!this.isle?.active; // 5.0: it has boards of its own; the game behind it goes on resting
+      const duel = !!this.duel?.active || !!this.isle?.active || !!this.kart?.active; // 5.0: it has boards of its own; the game behind it goes on resting
       if (this.duel?.active) this.duel.rest(on);
       this.view.rest(on || duel);
       this.backdropFx.rest(on || duel);
@@ -521,6 +525,27 @@ class Game {
       home: () => this.showHome(),
       toast: (text, ms) => this.ui.toast(text, ms),
     });
+    // 5.0: the races
+    this.kart = new KartMode({
+      host: root,
+      store: this.store,
+      sfx: this.sfx,
+      native: this.native,
+      rest: (on) => {
+        this.rushStop();
+        this.play = null;
+        this.stopAttract();
+        this.ui.closeModal(false);
+        this.music.stepBack(on);
+        this.view.rest(on);
+        this.backdropFx.rest(on);
+        this.snowFx.rest(on);
+        restDeep(on);
+      },
+      home: () => this.showHome(),
+      toast: (text, ms) => this.ui.toast(text, ms),
+      slow: DEBUG,
+    });
     this.view.onTap = (id, alt) => (this.cards.active ? this.cards.tap(id, alt) : alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps
     this.view.onPeek = () => {
       this.native.haptic('tap');
@@ -548,6 +573,7 @@ class Game {
     this.native.onPause = () => {
       this.duel.hide(); // 5.0
       this.isle.hide();
+      this.kart.hide();
       this.sfx.suspend();
       this.music.setHidden(true); // 2.0.1 DYNAMIC:
       this.rushPause();
@@ -590,6 +616,7 @@ class Game {
       if (document.hidden) {
         this.duel.hide(); // 5.0
         this.isle.hide();
+        this.kart.hide();
         this.sfx.suspend();
         this.rushPause(); // 2.0.1 DYNAMIC:
         this.store.flush();
@@ -719,7 +746,7 @@ class Game {
     const bd = this.ui.backdropEl;
     bd.classList.toggle('plain', pure && scr !== 'card');
     // 4.0: the music of the plain style plays on under the flat game too; the family's 3D music belongs to its eggs
-    if (!this.mode3.active && !this.duel.active && !this.isle.active) {
+    if (!this.mode3.active && !this.duel.active && !this.isle.active && !this.kart.active) {
       if (pure && scr !== 'card') this.sfx.music.play({ 'pur-theme': 0.55 });
       else this.sfx.music.stop();
     }
@@ -875,6 +902,7 @@ class Game {
     },
     duel: () => this.openDuel(), // 5.0
     isle: () => this.openIsle(),
+    kart: () => this.openKart(),
     little: () => this.openLittle(),
     fans: () => this.fans.open('hub'),
     free: () => this.fans.open('free'),
@@ -1298,6 +1326,7 @@ class Game {
     if (this.mode3.active) this.mode3.close(true); // 4.0
     this.duel.close(); // 5.0
     this.isle.close();
+    this.kart.close();
     // 4.0.1: the last arrow is still in the air: the board is won all the same
     const last = this.play;
     if (last && last.done && !last.won && !last.over && !last.rush && last.kind !== 'picture' && !this.cards.active) {
@@ -1491,6 +1520,10 @@ class Game {
     }
     if (this.ui.current === 'fans') {
       this.fans.back(); // 5.0
+      return true;
+    }
+    if (this.kart.active) {
+      this.kart.goBack(); // 5.0
       return true;
     }
     if (this.isle.active) {
@@ -2602,6 +2635,12 @@ class Game {
     void this.isle.open();
   }
 
+  /** 5.0: the races. */
+  private openKart(): void {
+    if (this.ui.current !== 'home') this.showHome();
+    void this.kart.open();
+  }
+
   /** 5.0: the game for the littlest ones: straight there. The app comes back to it until a grown-up opens the lock. */
   private openLittle(): void {
     const S = this.store.data.isle.little;
@@ -3080,6 +3119,7 @@ if (root) {
   if (!SITE && !DEBUG && new URLSearchParams(location.search).has('land')) void landDemo(document.getElementById('app') as HTMLElement); // 4.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('island')) void islandDemo(document.getElementById('app') as HTMLElement); // 5.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('cars')) void carDemo(document.getElementById('app') as HTMLElement); // 5.0
+  else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('shot')) void shotDemo(document.getElementById('app') as HTMLElement); // 5.0
   else if (!SITE && !DEBUG && new URLSearchParams(location.search).has('course')) void courseDemo(document.getElementById('app') as HTMLElement); // 5.0
   // Test hooks, only with ?debug in the address: automated tests drive the game,
   // and ?debug&autoplay=5 makes it play by itself after 5 seconds.

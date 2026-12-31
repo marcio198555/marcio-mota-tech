@@ -2,6 +2,7 @@
 // above; words in the middle of the picture; splashes, confetti, a shaking camera; the card at the end. A game itself
 // (raft-game.ts, seek-game.ts, race-game.ts) says what happens; its rules are in files without a page (raft.ts, seek.ts, race.ts).
 
+import { TURNED } from './toy-moves';
 import type { Sfx } from './audio';
 import { esc } from './duel-ui';
 import type { Hero } from './hero';
@@ -84,8 +85,7 @@ export interface EndCard {
 }
 
 const RAD = Math.PI / 180;
-/** Toys whose living copy is turned about its axis (tools/toys/toykit.py: TURN), in degrees. */
-const TURNED: Record<string, number> = { fish: -46, dolphin: -42, whale: -30, plane: -36, bus: 30, train: -30, tractor: -30, car: 24 };
+
 /** They roll or float instead of hopping. */
 export const GLIDE = /^(car|bus|tractor|train|ufo|ghost|plane|bee|ladybug|sailboat|ship)$/;
 const PAPER = [[1, 0.42, 0.55], [1, 0.82, 0.4], [0.35, 0.77, 1], [0.37, 0.89, 0.63], [0.72, 0.61, 1]].map((c) => c.map((v) => v ** 2.2));

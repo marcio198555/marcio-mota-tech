@@ -55,6 +55,9 @@ interface Part {
   out: number[];
 }
 
+/** Toys whose living copy is turned about its axis (tools/toys/toykit.py: TURN), in degrees. */
+export const TURNED: Record<string, number> = { fish: -46, dolphin: -42, whale: -30, plane: -36, bus: 30, train: -30, tractor: -30, car: 24 };
+
 const KIND = /^(head|eye|mouth|smile|jaw|arm|wing|tail|ear|ant|fin|leaf|frond|wheel|prop|flame|smoke|lamp|flag|sail|lid|hat|star|clapper|beam|spray|mane|meat|cherry|button|roof|leg)/;
 
 export class Life {

@@ -1,0 +1,66 @@
+"""What lies on the road and flies about in the kart races (5.0): golden arrows to collect, balloons with surprises, arrows that seek, honey, a magnet, a spring,
+a storm cloud, the big golden arrow that carries a kart, the lamps of the start. Same shiny stuff as the cars (carkit.py); front = +z, up = +y."""
+from carkit import *
+S = (1, -1); UPV = (0, 1, 0); FRONT = (0, 0, 1)
+sc = lambda P, k, l=None: [(x * k, y * (l or k)) for x, y in P]
+def grow(P, d):                                          # the outline, moved out by d
+    P = np.array(P, float); a = area(P); e = nrm(np.roll(P, -1, 0) - P); n = np.stack([e[:, 1], -e[:, 0]], 1) * np.sign(a); q = nrm(np.roll(n, 1, 0) + n); k = 1 / np.maximum(.35, (q * n).sum(1)); return P + q * (d * k)[:, None]
+def coin():
+    """A golden arrow, thick, with a polished rim: seen from both sides."""
+    t = Car('i_coin'); P = rounded(sc(ARROW, 1.72), .10, 4); t.plate(P, .185, b=.075, c='#FFB91E', m=CHROME, lod=2)
+    I = rounded(grow(sc(ARROW, 1.72), -.115), .05, 3); t.plate(I, .225, b=.030, c='#FFE28A', m=CHROME, lod=1); return t
+def ball(c='#FF3D4E', d='white', name='i_ball'):
+    """A balloon with an arrow on it: what is inside, nobody knows."""
+    t = Car(name); b = t.shell(c, ell((0, .14, 0), (.70, .80, .70)), cap((0, -.40, 0), (0, -.70, 0), .34, .075), k=.26, share=3); t.rev([(-.86, .115), (-.80, .125), (-.755, .06), (-.70, .075)], (0, 0, 0), UPV, c, PAINT, 18, lod=1); t.ring((0, -.765, 0), .062, .020, UPV, 'white', PAINT, 16, 6, lod=1)
+    for out in ((0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0)): p = V3(out) * .3 + (0, .16, 0); t.sign(b, [round_(36, .5)], p, out, .86, c=d, lift=.012, lod=2, reach=1.2, e=.14); t.sign(b, [np.array(rounded(ARROW, .04, 3))], p, out, .58, c=c, lift=.040, lod=2, reach=1.2, e=.10)
+    t.tube([(0, -.85, 0), (.05, -.98, .02), (-.05, -1.12, -.02), (.04, -1.28, .02)], .016, 'white', DULL, 6, 5, lod=1); return t
+def seeker(c='#F5263B', d='white', name='i_arrow', eyes=True):
+    """An arrow that flies: feathers behind, a chrome tip, eyes that have found somebody."""
+    t = Car(name); A = [(0, 1.0), (-.60, .36), (-.56, .24), (-.235, .34), (-.215, -.62), (.215, -.62), (.235, .34), (.56, .24), (.60, .36)]
+    b = t.shell(c, ext((0, 0, 0), A, .10, .085, (90, 0, 0)), ell((0, .03, .30), (.30, .22, .42)), ell((0, 0, -.30), (.23, .17, .42)), k=.09, share=3, bands=[(d, [box((0, 0, -.13), (1, 1, .055), .001)]), (d, [box((0, 0, -.30), (1, 1, .055), .001)])])
+    for q, r_ in ((0, 90), (1, -28), (-1, 208)):         # three feathers
+        R = rotm((0, 0, r_)); E = rounded([(.10, -.30), (.52, -.52), (.56, -.92), (.40, -.96), (.10, -.74)], .05, 3); a = R @ np.stack([(1, 0, 0), (0, 0, 1), (0, -1, 0)], 1); t.plate(E, .034, (0, 0, 0), a, .016, d, PAINT, lod=2); t.plate(rounded([(.40, -.505), (.53, -.535), (.565, -.90), (.45, -.93)], .03, 3), .040, (0, 0, 0), a, .016, c, PAINT, lod=1)
+    t.rev([(-.05, .165), (.02, .155), (.05, .10), (.03, .0001)], (0, 0, -.63), (0, 0, -1), SILVER, CHROME, 20, lod=2); t.rev([(-.005, .10), (.055, .0001)], (0, 0, -.64), (0, 0, -1), '#FFB23A', LAMP, 16, lod=1)
+    if eyes:
+        for q in S: p, n = V3((q * .135, .185, .46)), nrm(V3((q * .22, .62, .76))); F_ = turnto(n); t.add(m_ball((.115, .125, .060), 18), p, F_, 'white', PAINT, 2); t.add(m_ball((.055, .066, .034), 14), p + n * .042 + V3((-q * .018, .0, .012)), F_, INK, PAINT, 2); t.add(m_ball((.018, .018, .012), 8), p + n * .078 + V3((-q * .002, .024, .012)), F_, 'white', PAINT, 1); t.tube([p + n * .035 + F_ @ V3((-.12, .115 - .05 * q, 0)), p + n * .06 + F_ @ V3((0, .135, 0)), p + n * .035 + F_ @ V3((.12, .115 + .05 * q, 0))], .024, INK, DULL, 8, 4, lod=1)
+    else: t.sign(b, [np.array(rounded(ARROW, .04, 3))], (0, .3, .32), UPV, .52, up=FRONT, c=d, lift=.005, lod=1, reach=1)
+    return t
+def honey():
+    """A puddle of honey: thick, shiny, a few drops around it."""
+    t = Car('i_honey'); r = np.random.default_rng(4); P = [ell((0, -.97, 0), (.62, .075, .58))]
+    for i in range(9): a = i * .698 + .2; d = .50 + .10 * math.sin(i * 2.3); P.append(ell((d * math.cos(a), -.985, d * math.sin(a)), (.24 + .06 * math.sin(i * 1.7), .060, .22 + .05 * math.cos(i * 2.9))))
+    t.shell('#F39A12', *P, ell((.10, -.93, -.05), (.30, .055, .26)), k=.10, share=3, bands=[('#FFC238', [ell((.05, -.93, -.05), (.44, .3, .40))])])
+    for a, d, q in ((.4, .98, .085), (2.2, 1.0, .065), (3.6, .96, .10), (5.1, 1.0, .06)): t.ball((d * math.cos(a), -.985, d * math.sin(a)), (q, q * .38, q), '#F7A81E', PAINT, n=12, lod=1)
+    [t.ball((x, y, z), q, '#FFE08A', PAINT, n=9, lod=1) for x, y, z, q in ((.22, -.885, .12, .030), (-.20, -.90, .20, .022), (.02, -.875, -.20, .026), (-.30, -.905, -.10, .018))]; return t
+def pot():
+    """The pot it comes from."""
+    t = Car('i_pot'); t.rev([(-.86, .0001), (-.86, .46), (-.78, .56), (-.30, .68), (.10, .66), (.34, .54), (.40, .50), (.42, .55), (.56, .55), (.58, .50), (.56, .44)], (0, 0, 0), UPV, '#F6A21B', PAINT, 40, lod=2); t.rev([(.50, .47), (.52, .30), (.53, .0001)], (0, 0, 0), UPV, '#FFC23A', PAINT, 28, lod=1); b = t.shell('#F6A21B', ell((0, -.18, 0), (.66, .62, .66)), k=.05, share=.6); [t.sign(b, [round_()], (0, -.2, 0), o, .78, c='#FFF6DC', lift=.03, lod=1, reach=1.2, e=.16) for o in ((0, 0, 1), (0, 0, -1))]; [t.emblem(b, (0, -.2, 0), o, .50, c='#C96A10', lift=.042, reach=1.2, e=.14) for o in ((0, 0, 1), (0, 0, -1))]
+    t.tube([(.40, .56, .22), (.46, .40, .28), (.50, .16, .32), (.49, .05, .32)], (.075, .07, .065, .085), '#FFB526', PAINT, 10, 5, lod=1); return t
+def magnet():
+    """A horseshoe, white tips to the front."""
+    t = Car('i_magnet'); a = np.radians(np.linspace(180, 360, 25)); P = [(.46 * math.cos(x), 0, .46 * math.sin(x)) for x in a]; P = [(-.46, 0, .26)] + P + [(.46, 0, .26)]
+    Q = rounded([(-.20, -.17), (.20, -.17), (.20, .17), (-.20, .17)], .07, 3); t.shell('#EE2A3C', *[box((q * .46, 0, .16), (.20, .17, .30), .06) for q in S], cut(box((0, 0, .6), (.262, 1, .60), .01), .02), tor((0, 0, 0), .46, .20, (0, 0, 0), .88), cut(box((0, 0, .5), (.262, 1, .5), .02), .02), k=.05, share=3)
+    for q in S: t.box((q * .46, 0, .60), (.198, .172, .17), .055, None, 'white', PAINT, lod=2)
+    return t
+def spring():
+    t = Car('i_spring'); q = np.linspace(0, 1, 97); t.tube(np.stack([.52 * np.cos(q * 5 * math.tau), -.80 + 1.5 * q, .52 * np.sin(q * 5 * math.tau)], 1), .075, '#FF7A2E', PAINT, 9, lod=2); [t.rev([(-.07, .0001), (-.07, .66), (-.02, .72), (.04, .70), (.07, .60), (.07, .0001)], (0, y, 0), UPV, c, m, 36, lod=2) for y, c, m in ((-.90, SILVER, CHROME), (.80, 'red', PAINT))]; return t
+def cloud():
+    """A little storm: dark puffs and a bolt."""
+    t = Car('i_cloud'); t.shell('#5E6D94', ell((0, .12, 0), (.62, .42, .46)), ell((-.52, .02, .05), (.36, .30, .34)), ell((.54, .03, -.04), (.38, .31, .34)), ell((-.22, .36, -.05), (.38, .34, .34)), ell((.26, .42, .04), (.36, .34, .32)), ell((.02, .02, .30), (.40, .28, .26)), k=.07, m=DULL, share=3, bands=[('#8FA0C8', [box((0, 1.10, 0), (2, .60, 2), .1)])])
+    Z = rounded([(.02, -.10), (.24, -.10), (.10, -.42), (.27, -.42), (-.13, -.98), (-.02, -.56), (-.18, -.56)], .02, 2); t.plate(Z, .055, (0, 0, .05), None, .022, '#FFD52E', LAMP, lod=2); return t
+def ride():
+    """The big golden arrow: a kart stands on it and nothing can stop it."""
+    t = Car('i_gold'); A = [(0, 1.52), (-.98, .62), (-.92, .48), (-.44, .62), (-.44, -1.12), (.44, -1.12), (.44, .62), (.92, .48), (.98, .62)]
+    b = t.shell('#FFBC24', ext((0, -.86, 0), A, .075, .070, (90, 0, 0)), k=.03, m=CHROME, share=3, bands=[('#FFF0B4', [ext((0, 0, 0), grow(A, -.13), 3, .0005, (90, 0, 0))])])
+    LT = '#9FF6FF'; C_ = grow(A, -.07); C3 = [(x, -.772, z) for x, z in rounded(C_, .05, 3)]; t.tube(C3, .020, LT, LAMP, 7, close=True, lod=2)
+    [t.sign(b, [np.array([(-.26, z - .10), (0, z + .10), (.26, z - .10), (.26, z + .02), (0, z + .22), (-.26, z + .02)])], (0, -.6, 0), UPV, 1, up=FRONT, c='#FF8A1E', lift=.006, lod=1, reach=.6) for z in (-.80, -.40, 0, .40)]
+    [t.rev([(-.10, .10), (0, .12), (.03, .10), (.0, .085)], (x, -.86, -1.10), (0, 0, -1), GOLD, CHROME, 18, lod=1) for x in (-.24, .24)]; [t.rev([(0, .085), (.02, .0001)], (x, -.86, -1.12), (0, 0, -1), LT, LAMP, 14, lod=1) for x in (-.24, .24)]; return t
+def turbo():
+    """A bottle of speed: red, a white band with an arrow, a chrome valve, fire below."""
+    t = Car('i_turbo'); b = t.shell('#F0263A', cap((0, .34, 0), (0, -.34, 0), .40, .40), k=.05, share=3, bands=[('white', [box((0, -.02, 0), (1, .24, 1), .01)])]); t.rev([(.70, .17), (.78, .19), (.86, .17), (.88, .12), (1.0, .12), (1.02, .0001)], (0, 0, 0), UPV, SILVER, CHROME, 26, lod=2); t.ring((0, .93, 0), .15, .035, UPV, GOLD, CHROME, 24, 8, lod=1); t.box((.16, .98, 0), (.13, .035, .05), .02, None, SILVER, CHROME)
+    t.rev([(-.70, .17), (-.80, .22), (-.92, .26), (-.92, .22), (-.82, .16)], (0, 0, 0), UPV, SILVER, CHROME, 26, lod=2); [t.ring((0, y, 0), .402, .022, UPV, GOLD, CHROME, 36, 7, lod=1) for y in (.235, -.275)]
+    for o in ((0, 0, 1), (0, 0, -1)): t.sign(b, [np.array(rounded(ARROW, .04, 3))], (0, -.02, 0), o, .40, c='#F0263A', lift=.006, lod=2, reach=1, e=.08)
+    t.rev([(-.92, .20), (-1.05, .23), (-1.22, .15), (-1.42, .0001)], (0, 0, 0), UPV, '#FF9A1E', LAMP, 20, lod=2); t.rev([(-.92, .13), (-1.02, .14), (-1.14, .08), (-1.24, .0001)], (0, 0, .0), UPV, '#FFF0A8', LAMP, 16, lod=1); return t
+def bubble():
+    t = Car('i_bubble'); b = t.shell('#8ADCFF', ell((0, 0, 0), (.92, .92, .92)), share=3); t.sign(b, [np.array(rounded(ARROW, .04, 3))], (0, 0, 0), FRONT, .90, c='white', lift=.008, lod=2, reach=1.2, e=.14); t.sign(b, [np.array(rounded(ARROW, .04, 3))], (0, 0, 0), (0, 0, -1), .90, c='white', lift=.008, lod=2, reach=1.2, e=.14); return t
+ITEMS = dict(i_turbo=turbo, i_bubble=bubble, i_coin=coin, i_ball=ball, i_ball2=lambda: ball('#1E8CF0', 'white', 'i_ball2'), i_ball3=lambda: ball('#FFB400', 'white', 'i_ball3'), i_ball4=lambda: ball('#22B45A', 'white', 'i_ball4'), i_arrow=seeker, i_blue=lambda: seeker('#1E78F0', 'white', 'i_blue', False), i_honey=honey, i_pot=pot, i_magnet=magnet, i_spring=spring, i_cloud=cloud, i_gold=ride)

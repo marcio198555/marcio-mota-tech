@@ -1,0 +1,1307 @@
+// 5.0: « Grand Prix »: the garage with the player's car, the races, their results. The rules are in kart.ts, the picture in
+// kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
+
+import type { Sfx } from './audio';
+import { carShown } from './cars3d';
+import type { CarShown, Fleet } from './cars3d';
+import { loadCourse } from './course-data';
+import { Course3D } from './course3d';
+import { esc } from './duel-ui';
+import { t } from './i18n';
+import { ICON } from './icons';
+import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
+import type { Item, KartEvent, KartInput } from './kart';
+import { COURSES, GARAGE, PRICES } from './kart-save';
+import type { CourseId, KartSave } from './kart-save';
+import { CAR, KartShow, TOY } from './kart-show';
+import { KartSound } from './kart-sound';
+import { lite } from './lite';
+import { heroOf, ownToys } from './mode-duel';
+import { calm } from './motion';
+import type { Native } from './native';
+import { Orbit } from './orbit';
+import { GARAGE_LOOK, Showroom, stack, wallPaper } from './showroom';
+import type { Store } from './store';
+import { TURNED } from './toy-moves';
+import { ToyShow, fetchToyData, filmLevel, stageDrew, toyStage } from './toy-show';
+import type { ShownToy } from './toy-show';
+import type { V3 } from './toy3d';
+import { trail } from './trail';
+
+export interface KartDeps {
+  host: HTMLElement;
+  store: Store;
+  sfx: Sfx;
+  native: Native;
+  /** The game behind it rests. */
+  rest(on: boolean): void;
+  home(): void;
+  toast(text: string, ms?: number): void;
+  /** Tests (?debug): the clock is moved by hand. */
+  slow?: boolean;
+}
+
+const RAD = Math.PI / 180;
+/** Who drives against the player: toys with a face that looks over a steering wheel. */
+const RIVALS = ['panda', 'fox', 'lion', 'robot', 'penguin', 'rabbit', 'frog', 'koala', 'unicorn', 'owl', 'teddy', 'crab', 'octopus', 'dogface', 'catface', 'bee', 'pineapple', 'snowman', 'strawberry', 'ghost', 'cupcake', 'pumpkin', 'cactus', 'burger'];
+/** Prize in golden arrows for the places. */
+const PRIZE = [30, 22, 16, 12, 9, 7, 6, 5];
+/** Finger: so many pixels from the middle are all the way to the side. */
+const REACH = 54;
+const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
+export const clock = (secs: number): string => `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}.${Math.floor((secs * 10) % 10)}`;
+
+type View = 'garage' | 'load' | 'race' | 'end';
+
+interface Plan {
+  course: CourseId;
+  /** Against the clock: alone, without surprises. */
+  trial: boolean;
+}
+
+export class KartMode {
+  private page: HTMLElement | null = null;
+  private show: ToyShow | null = null;
+  private room: Showroom | null = null;
+  private land: Course3D | null = null;
+  private landId = '';
+  private cast: KartShow | null = null;
+  private race: Race | null = null;
+  private view: View = 'garage';
+  private turn = 0;
+  private readonly cam = new Orbit();
+  private readonly sound: KartSound;
+  // the garage
+  private at = 0;
+  private car: CarShown | null = null;
+  private toy: ShownToy | null = null;
+  private toyAsked = '';
+  private spin = 0;
+  private swing = 0;
+  private grab: { id: number; x: number; x0: number; t: number } | null = null;
+  // the race
+  private plan: Plan = { course: 'beach', trial: false };
+  private left = 0;
+  private paused = false;
+  private readonly input: KartInput = still();
+  private readonly quiet: KartInput = still();
+  private stick: { id: number; x0: number; x: number; y: number } | null = null;
+  private wheel = 0;
+  private lock = 0;
+  private autoSlide = false;
+  private holds = new Set<number>();
+  private hop = false;
+  private use = false;
+  private back = false;
+  private readonly keys = new Set<string>();
+  private place = 0;
+  private lapShown = 0;
+  private coinsShown = -1;
+  private itemShown = '';
+  private rollAt = 0;
+  private hint = '';
+  private hintAt = 0;
+  private endAt = 0;
+  private map: { bg: HTMLCanvasElement; x: number; y: number; k: number; ctx: CanvasRenderingContext2D; size: number } | null = null;
+  private skipAt = 0;
+  private undo: (() => void)[] = [];
+  private freeTimer = 0;
+
+  constructor(private readonly d: KartDeps) {
+    this.sound = new KartSound(d.sfx);
+  }
+
+  get active(): boolean {
+    return !!this.page;
+  }
+
+  private get save(): KartSave {
+    return this.d.store.data.kart;
+  }
+
+  private get driver(): string {
+    const own = this.drivers();
+    return own.includes(this.save.toy) ? this.save.toy : heroOf(this.d.store.data);
+  }
+
+  /** The toys that may drive: those of the player. */
+  private drivers(): string[] {
+    const hero = heroOf(this.d.store.data);
+    return [hero, ...ownToys(this.d.store.data).filter((k) => k !== hero)];
+  }
+
+  // ---- open and close -------------------------------------------------------------------------------------------------------
+
+  async open(): Promise<boolean> {
+    this.shut();
+    window.clearTimeout(this.freeTimer);
+    const turn = ++this.turn;
+    this.d.rest(true);
+    trail('kart');
+    const page = document.createElement('div');
+    page.className = 'kt-page';
+    page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil on"><i></i></div>';
+    this.d.host.append(page);
+    this.page = page;
+    const stage = lite() ? null : toyStage();
+    if (!stage) return this.fail();
+    try {
+      stage.ready();
+      const show = new ToyShow(page.querySelector('.kt-view') as HTMLElement, stage);
+      show.open = false;
+      this.show = show;
+      if (!this.room || this.room.freed) {
+        this.room = new Showroom(stage.gl);
+        await document.fonts?.load('900 100px Nunito').catch(() => undefined);
+      }
+      const room = this.room;
+      if (!room.ready) room.build(wallPaper('Nunito, sans-serif'));
+      this.at = Math.max(0, GARAGE.indexOf(this.save.car));
+      const ok = await Promise.all([room.fleet.load(GARAGE[this.at]), room.fleet.load('kart'), room.fleet.load('formula')]);
+      for (let i = 0; i < 200 && !stage.ready(); i++) {
+        await new Promise((r) => window.setTimeout(r, 50));
+        if (turn !== this.turn || !this.page) return false;
+      }
+      if (turn !== this.turn || !this.page) return false;
+      if (!ok[0] || !room.ready) return this.fail();
+      show.camera = () => this.shoot();
+      show.onFrame = (dt) => this.frame(dt);
+      show.onBack = () => this.renew();
+      this.listen();
+      this.garage(true);
+      show.play();
+      stageDrew();
+      return true;
+    } catch (e) {
+      trail('kart ' + String(e).slice(0, 80));
+      if (turn === this.turn) return this.fail();
+      return false;
+    }
+  }
+
+  private fail(): boolean {
+    this.close();
+    this.d.home();
+    this.d.toast(t('kart.no3d'), 3600);
+    return false;
+  }
+
+  /** The graphics chip has come back: everything goes there again. */
+  private renew(): void {
+    const { room } = this;
+    if (!room) return;
+    room.build(wallPaper('Nunito, sans-serif'));
+    void Promise.all(GARAGE.map((k) => (k === GARAGE[this.at] || this.race?.karts.some((q) => q.car === k) ? room.fleet.load(k) : null)));
+    if (this.land && !this.land.freed) {
+      this.land.build();
+      this.cast?.renew();
+    }
+  }
+
+  close(): void {
+    if (!this.page) return;
+    this.shut();
+    this.d.rest(false);
+    this.d.sfx.music.tempo(1);
+  }
+
+  private shut(): void {
+    this.turn++;
+    this.sound.stop();
+    for (const f of this.undo) f();
+    this.undo = [];
+    this.cast?.free();
+    this.cast = null;
+    this.race = null;
+    this.toy = null;
+    this.toyAsked = '';
+    if (this.show) {
+      this.show.stage.land3 = null;
+      this.show.stage.filmed = false;
+      this.show.dispose();
+      this.show = null;
+    }
+    this.page?.remove();
+    this.page = null;
+    this.stick = this.grab = null;
+    this.holds.clear();
+    this.keys.clear();
+    this.view = 'garage';
+    this.paused = false;
+    // the memory of the circuit goes a little later: who comes right back finds it there
+    window.clearTimeout(this.freeTimer);
+    this.freeTimer = window.setTimeout(() => {
+      if (this.page) return;
+      this.land?.free();
+      this.land = null;
+      this.landId = '';
+      this.room?.fleet.free();
+      this.room?.free();
+      this.room = null;
+    }, 20000);
+  }
+
+  /** The back button of the phone. */
+  goBack(): void {
+    if (this.view === 'race') {
+      if (this.paused) this.resume();
+      else this.pause();
+    } else if (this.view === 'end') this.toGarage();
+    else if (this.view === 'load') this.toGarage();
+    else {
+      this.close();
+      this.d.home();
+    }
+  }
+
+  /** The app goes to the background. */
+  hide(): void {
+    if (this.view === 'race' && !this.paused) this.pause();
+    this.sound.stop();
+  }
+
+  private $(q: string): HTMLElement | null {
+    return (this.page?.querySelector(q) as HTMLElement | null) ?? null;
+  }
+
+  private veil(on: boolean): void {
+    this.$('.kt-veil')?.classList.toggle('on', on);
+  }
+
+  // ---- the garage -----------------------------------------------------------------------------------------------------------
+
+  private garage(first = false): void {
+    const { show, room } = this;
+    if (!show || !room || !this.page) return;
+    this.view = 'garage';
+    this.page.dataset.view = 'garage';
+    show.stage.land3 = room;
+    show.stage.setLook(GARAGE_LOOK);
+    show.stage.alpha = 1;
+    this.cam.focal = 1.25;
+    this.cam.set({ x: 0, y: -0.5, z: 0, yaw: -36 * RAD, pitch: 13 * RAD, far: 6.6 });
+    if (first) this.cam.set({ yaw: -120 * RAD, far: 9 });
+    this.cam.rate = 2.2;
+    this.spin = 0;
+    this.swing = 0;
+    this.sitDown();
+    this.paint();
+    this.d.sfx.music.play({ 'prairie-theme': 0.5 }, 1.2);
+    window.requestAnimationFrame(() => this.veil(false));
+  }
+
+  /** The own toy takes its place in the car on the table. */
+  private sitDown(): void {
+    const { show, room } = this;
+    if (!show || !room) return;
+    const key = GARAGE[this.at];
+    const old = this.car;
+    this.car = carShown(key, CAR, { y: -0.94, level: 0, steer: 0.3, yaw: old?.yaw ?? 0 });
+    room.cars = [this.car, ...stack('w_slick', -4.4, -5.6, 0.62, 4), ...stack('w_kart', -5.7, -4.2, 0.55, 3), ...stack('w_slick', 5.0, -5.2, 0.62, 3)];
+    void Promise.all([room.fleet.load(key), room.fleet.load('w_slick'), room.fleet.load('w_kart')]);
+    for (const n of [1, -1]) void room.fleet.load(GARAGE[(this.at + n + GARAGE.length) % GARAGE.length]);
+    const who = this.driver;
+    if (this.toyAsked === who) return;
+    this.toyAsked = who;
+    const turn = this.turn;
+    void fetchToyData(who).then((data) => {
+      if (!data || turn !== this.turn || this.toyAsked !== who || this.view !== 'garage' || !this.show) return;
+      this.standUp();
+      const toy = this.show.add(data, { scale: TOY, bare: true });
+      toy.life.drive = { steer: 0.3, push: 0 };
+      toy.life.laugh();
+      this.toy = toy;
+      this.toyAsked = who;
+    });
+  }
+
+  private standUp(): void {
+    const { show, toy } = this;
+    if (!show || !toy) return;
+    const i = show.toys.indexOf(toy);
+    if (i >= 0) show.toys.splice(i, 1);
+    show.stage.free(toy.mesh);
+    this.toy = null;
+    this.toyAsked = '';
+  }
+
+  private paint(): void {
+    const ui = this.$('.kt-ui');
+    if (!ui) return;
+    const key = GARAGE[this.at];
+    const S = this.save;
+    const mine = S.cars.includes(key);
+    const price = PRICES[key];
+    const c = CARS[key];
+    const bar = (n: 'speed' | 'pull' | 'turn' | 'slide', lo: number, hi: number) => `<div><span>${esc(t('kart.stat.' + n))}</span><i><u style="width:${Math.round(18 + 82 * clamp((c[n] - lo) / (hi - lo), 0, 1))}%"></u></i></div>`;
+    const who = this.driver;
+    ui.innerHTML = `
+<header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button>
+<h1 class="kt-logo"><small>FLETCH</small><b>${esc(t('kart.title'))}</b></h1>
+<span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header>
+<button type="button" class="kt-arrow prev" data-do="prev" aria-label="-">${ICON.back}</button><button type="button" class="kt-arrow next" data-do="next" aria-label="+">${ICON.back}</button>
+<section class="kt-dock">
+<div class="kt-name"><b>${esc(t('kart.car.' + key))}</b><span class="kt-dots">${GARAGE.map((k, i) => `<i class="${i === this.at ? 'on' : S.cars.includes(k) ? 'ok' : ''}"></i>`).join('')}</span></div>
+<div class="kt-stats">${bar('speed', 0.97, 1.035)}${bar('pull', 0.86, 1.12)}${bar('turn', 0.93, 1.05)}${bar('slide', 0.92, 1.06)}</div>
+<div class="kt-toys" role="listbox" aria-label="${esc(t('kart.driver'))}">${this.drivers().map((k) => `<button type="button" role="option" class="${k === who ? 'on' : ''}" data-toy="${k}"><img src="assets/pics/t/${k}.webp" alt="" loading="lazy" draggable="false"></button>`).join('')}</div>
+<div class="kt-speed">${[0, 1, 2].map((n) => `<button type="button" class="${S.speed === n ? 'on' : ''}" data-speed="${n}">${esc(t('kart.speed.' + n))}</button>`).join('')}</div>
+${
+  mine
+    ? `<div class="kt-go"><button type="button" class="cta" data-do="race">${ICON.flag}<b>${esc(t('kart.go'))}</b></button><button type="button" class="kt-second" data-do="trial" aria-label="${esc(t('kart.trial'))}">${ICON.watch}<span>${esc(t('kart.trial'))}</span></button></div>`
+    : `<div class="kt-go"><button type="button" class="cta${S.coins >= price ? '' : ' off'}" data-do="buy"><img src="assets/pics/k/coin.webp" alt=""><b>${esc(S.coins >= price ? t('kart.open', { n: price }) : t('kart.need', { n: price - S.coins }))}</b></button></div>`
+}
+</section>`;
+    const on = ui.querySelector('.kt-toys .on') as HTMLElement | null;
+    const row = ui.querySelector('.kt-toys') as HTMLElement | null;
+    if (on && row) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
+  }
+
+  /** The next car on the table (or the one before). */
+  private step(n: number): void {
+    this.at = (this.at + n + GARAGE.length) % GARAGE.length;
+    const key = GARAGE[this.at];
+    if (this.save.cars.includes(key)) {
+      this.save.car = key;
+      this.d.store.save();
+    }
+    this.spin += n * 5;
+    this.d.sfx.click();
+    this.sitDown();
+    const row = this.$('.kt-toys')?.scrollLeft ?? 0;
+    this.paint();
+    const now = this.$('.kt-toys');
+    if (now) now.scrollLeft = row;
+  }
+
+  private buy(): void {
+    const key = GARAGE[this.at];
+    const S = this.save;
+    if (S.cars.includes(key)) return;
+    if (S.coins < PRICES[key]) {
+      this.d.sfx.knock();
+      this.$('.kt-purse')?.classList.add('no');
+      window.setTimeout(() => this.$('.kt-purse')?.classList.remove('no'), 500);
+      return;
+    }
+    S.coins -= PRICES[key];
+    S.cars.push(key);
+    S.car = key;
+    this.d.store.save();
+    this.sound.golden();
+    this.d.native.haptic('win');
+    this.spin += 14;
+    this.toy?.life.laugh();
+    this.show?.confetti(['#FF6B8B', '#FFD166', '#58C4FF', '#5FE3A1', '#B79CFF'], 0, 0.4, 90, 1);
+    this.d.toast(t('kart.opened'), 1800);
+    this.paint();
+  }
+
+  // ---- fingers and buttons --------------------------------------------------------------------------------------------------
+
+  private listen(): void {
+    const { page } = this;
+    if (!page) return;
+    const on = (el: EventTarget, name: string, f: (e: never) => void, o?: AddEventListenerOptions) => {
+      el.addEventListener(name, f as EventListener, o);
+      this.undo.push(() => el.removeEventListener(name, f as EventListener, o));
+    };
+    on(page, 'click', (e: MouseEvent) => this.click(e));
+    on(page, 'pointerdown', (e: PointerEvent) => this.down(e));
+    on(page, 'pointermove', (e: PointerEvent) => this.move(e));
+    on(page, 'pointerup', (e: PointerEvent) => this.up(e));
+    on(page, 'pointercancel', (e: PointerEvent) => this.up(e));
+    on(page, 'contextmenu', (e: Event) => e.preventDefault());
+    on(window, 'keydown', (e: KeyboardEvent) => this.key(e, true));
+    on(window, 'keyup', (e: KeyboardEvent) => this.key(e, false));
+    on(document, 'visibilitychange', () => document.hidden && this.hide());
+    on(window, 'resize', () => this.view === 'race' && this.drawMap());
+  }
+
+  private click(e: MouseEvent): void {
+    const el = (e.target as HTMLElement).closest('[data-do],[data-toy],[data-speed]') as HTMLElement | null;
+    if (!el) return;
+    if (el.dataset.toy) {
+      this.save.toy = el.dataset.toy;
+      this.d.store.save();
+      this.d.sfx.click();
+      this.page?.querySelectorAll('.kt-toys button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.toy === this.save.toy));
+      this.sitDown();
+      return;
+    }
+    if (el.dataset.speed) {
+      this.save.speed = Number(el.dataset.speed);
+      this.d.store.save();
+      this.d.sfx.click();
+      this.page?.querySelectorAll('.kt-speed button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.speed === el.dataset.speed));
+      return;
+    }
+    const what = el.dataset.do;
+    if (what === 'prev' || what === 'next') return this.step(what === 'next' ? 1 : -1);
+    if (what === 'buy') return this.buy();
+    if (what === 'pause') return this.pause();
+    if (what === 'item' || what === 'slide') return; // pressed, not clicked
+    this.d.sfx.click();
+    if (what === 'close') this.goBack();
+    else if (what === 'race' || what === 'trial') void this.begin({ course: COURSES[0], trial: what === 'trial' });
+    else if (what === 'goon') this.resume();
+    else if (what === 'restart' || what === 'again') void this.begin(this.plan);
+    else if (what === 'leave' || what === 'garage') this.toGarage();
+    else if (what === 'auto' || what === 'help') {
+      this.save[what] = !this.save[what];
+      this.d.store.save();
+      el.classList.toggle('on', this.save[what]);
+    }
+  }
+
+  private down(e: PointerEvent): void {
+    const el = e.target as HTMLElement;
+    if (this.view === 'garage') {
+      if (el.closest('.kt-dock,.kt-head,.kt-arrow')) return;
+      this.grab = { id: e.pointerId, x: e.clientX, x0: e.clientX, t: performance.now() };
+      return;
+    }
+    if (this.view === 'end') return;
+    if (this.view !== 'race' || this.paused) return;
+    if (this.left > 4.4) this.skipAt = 1; // the flight over the circuit is cut short
+    const b = el.closest('[data-do]') as HTMLElement | null;
+    if (b?.dataset.do === 'slide') {
+      e.preventDefault();
+      this.press(e.pointerId, b);
+      return;
+    }
+    if (b?.dataset.do === 'item') {
+      e.preventDefault();
+      this.use = true;
+      return;
+    }
+    if (b) return;
+    e.preventDefault();
+    if (!this.stick) this.stick = { id: e.pointerId, x0: e.clientX, x: e.clientX, y: e.clientY };
+    else this.press(e.pointerId, null); // a second finger anywhere slides too
+    this.ring();
+  }
+
+  private press(id: number, b: HTMLElement | null): void {
+    this.holds.add(id);
+    this.hop = true;
+    this.autoSlide = false;
+    (b ?? this.$('.kt-slide'))?.classList.add('on');
+    this.d.native.haptic('tap');
+  }
+
+  private move(e: PointerEvent): void {
+    const g = this.grab;
+    if (g && g.id === e.pointerId) {
+      this.swing += (e.clientX - g.x) * 0.011;
+      g.x = e.clientX;
+      return;
+    }
+    const s = this.stick;
+    if (!s || s.id !== e.pointerId) return;
+    s.x = e.clientX;
+    s.y = e.clientY;
+    // its middle follows a finger that goes further
+    if (s.x - s.x0 > REACH) s.x0 = s.x - REACH;
+    else if (s.x0 - s.x > REACH) s.x0 = s.x + REACH;
+    if (this.hint === 'steer' && Math.abs(s.x - s.x0) > 20) this.learned('steer');
+    this.ring();
+  }
+
+  private up(e: PointerEvent): void {
+    if (this.grab?.id === e.pointerId) {
+      const d = e.clientX - this.grab.x0;
+      // a quick swipe: the next car
+      if (performance.now() - this.grab.t < 350 && Math.abs(d) > 46) this.step(d < 0 ? 1 : -1);
+      this.grab = null;
+    }
+    if (this.stick?.id === e.pointerId) {
+      this.stick = null;
+      this.ring();
+    }
+    if (this.holds.delete(e.pointerId) && !this.holds.size) {
+      this.$('.kt-slide')?.classList.remove('on');
+      if (this.hint === 'slide') this.learned('slide');
+    }
+  }
+
+  private key(e: KeyboardEvent, on: boolean): void {
+    if (!this.page) return;
+    const k = e.key === ' ' ? 'space' : e.key.toLowerCase();
+    if (this.view === 'garage') {
+      if (on && (k === 'arrowleft' || k === 'arrowright')) this.step(k === 'arrowright' ? 1 : -1);
+      if (on && k === 'enter') void this.begin({ course: COURSES[0], trial: false });
+      return;
+    }
+    if (!/^(arrow(up|down|left|right)|[wasde]|space|shift|enter)$/.test(k)) return;
+    e.preventDefault();
+    if (on) {
+      if (k === 'space' && !e.repeat) this.hop = true;
+      if ((k === 'e' || k === 'enter' || k === 'shift') && !e.repeat) {
+        this.use = true;
+        this.back = this.keys.has('arrowdown') || this.keys.has('s');
+      }
+      this.keys.add(k);
+    } else this.keys.delete(k);
+  }
+
+  /** The ring under the finger. */
+  private ring(): void {
+    const el = this.$('.kt-ring');
+    if (!el) return;
+    const s = this.stick;
+    el.classList.toggle('on', !!s);
+    if (!s) return;
+    const r = (this.page as HTMLElement).getBoundingClientRect();
+    el.style.transform = `translate(${(s.x0 - r.left).toFixed(0)}px, ${(s.y - r.top).toFixed(0)}px)`;
+    (el.firstElementChild as HTMLElement).style.transform = `translateX(${(s.x - s.x0).toFixed(0)}px)`;
+  }
+
+  // ---- a race begins --------------------------------------------------------------------------------------------------------
+
+  private async begin(plan: Plan): Promise<void> {
+    const { show, room, page } = this;
+    if (!show || !room || !page) return;
+    const turn = ++this.turn;
+    this.plan = plan;
+    this.sound.stop();
+    this.paused = false;
+    this.veil(true);
+    this.view = 'load';
+    await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 260));
+    if (turn !== this.turn || !this.page) return;
+    page.dataset.view = 'load';
+    this.loading(plan.course);
+    this.veil(false);
+    try {
+      this.standUp();
+      this.cast?.free();
+      this.cast = null;
+      const { gl } = show.stage;
+      if (!this.land || this.land.freed || this.land.gl !== gl || this.landId !== plan.course) {
+        this.land?.free();
+        this.land = new Course3D(gl, await loadCourse(plan.course));
+        this.landId = plan.course;
+        if (turn !== this.turn || !this.page) return;
+        if (!this.land.build()) throw new Error('chip');
+      }
+      const { land } = this;
+      this.tell(0.35);
+      const { info, road } = land;
+      const S = this.save;
+      const me = this.driver;
+      const seed = Math.floor(Math.random() * 1e6);
+      const mixed = <T>(a: readonly T[]): T[] => a.map((v) => [Math.random(), v] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+      const foes = plan.trial ? [] : mixed(RIVALS.filter((k) => k !== me)).slice(0, 7);
+      const cars = mixed(GARAGE.filter((c) => c !== S.car && c !== 'golden'));
+      // the player starts from the sixth place
+      const grid = foes.map((toy, i) => ({ toy, car: cars[i % cars.length], person: false }));
+      grid.splice(Math.min(5, grid.length), 0, { toy: me, car: S.car, person: true });
+      const race = new Race({
+        road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins: [], speed: S.speed,
+        skill: [0.28, 0.6, 0.92][S.speed], help: S.help ? [0.86, 0.7, 0.6][S.speed] : 0.3, drivers: grid, seed, plain: plan.trial,
+      });
+      if (!plan.trial) race.coins.push(...coinRows(road, race.line, info.start, info.items, seed + 1).map(([s, u]) => ({ s, u, gone: 0 })));
+      land.line = race.line;
+      const cast = new KartShow(show, land, room.fleet as Fleet);
+      this.cast = cast;
+      await cast.load(race, (k) => this.tell(0.35 + 0.65 * k));
+      if (turn !== this.turn || !this.page) {
+        cast.free();
+        return;
+      }
+      this.race = race;
+      // the programs of the circuit compile while nobody sees it
+      show.stage.setLook(land.look);
+      show.stage.land3 = land;
+      cast.look('fly');
+      cast.step(0.016, race, 1);
+      show.step(0);
+      await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 120));
+      if (turn !== this.turn || !this.page) return;
+      this.veil(true);
+      await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 240));
+      if (turn !== this.turn || !this.page) return;
+      this.start();
+    } catch (e) {
+      trail('kart ' + String(e).slice(0, 80));
+      if (turn !== this.turn) return;
+      this.toGarage();
+      this.d.toast(t('kart.no3d'), 3000);
+    }
+  }
+
+  private loading(course: string): void {
+    const ui = this.$('.kt-ui');
+    if (ui) ui.innerHTML = `<div class="kt-load"><img class="kt-shot" src="assets/race/${course}.webp" alt=""><div class="kt-loadcard"><small>${esc(t('kart.title'))}</small><b>${esc(t('kart.course.' + course))}</b><span class="kt-bar"><i></i></span><em>${esc(t('kart.load'))}</em></div></div>`;
+  }
+
+  private tell(k: number): void {
+    const b = this.$('.kt-bar i');
+    if (b) b.style.width = Math.round(k * 100) + '%';
+  }
+
+  private start(): void {
+    const { cast, race, page, show, land } = this;
+    if (!cast || !race || !page || !show || !land) return;
+    this.view = 'race';
+    page.dataset.view = 'race';
+    this.left = calm() ? 4.3 : 10.2; // seconds until « Go! »: the flight, the look round the kart, three lamps
+    this.skipAt = 0;
+    this.place = this.lapShown = 0;
+    this.coinsShown = -1;
+    this.itemShown = '?';
+    this.wheel = this.lock = 0;
+    this.autoSlide = this.hop = this.use = this.back = false;
+    this.stick = null;
+    this.holds.clear();
+    this.hint = '';
+    this.endAt = 0;
+    race.t = -4.2;
+    cast.look(calm() ? 'grid' : 'fly');
+    this.hud();
+    this.d.sfx.music.tempo(1);
+    this.d.sfx.music.play({ 'prairie-theme': 0.55 }, 1.0);
+    this.say(t('kart.course.' + this.plan.course), 2600, 'title');
+    window.requestAnimationFrame(() => this.veil(false));
+  }
+
+  // ---- the numbers on the screen --------------------------------------------------------------------------------------------
+
+  private hud(): void {
+    const ui = this.$('.kt-ui');
+    const { race } = this;
+    if (!ui || !race) return;
+    const solo = race.karts.length < 2;
+    ui.innerHTML = `
+<div class="kt-ring"><i></i></div>
+<div class="kt-hud off">
+<button type="button" class="kt-round kt-pause" data-do="pause" aria-label="${esc(t('kart.pause'))}">${ICON.pause}</button>
+<div class="kt-top"><span class="kt-lap">${ICON.flag}<b></b></span><span class="kt-clock"></span>${solo ? '' : '<span class="kt-coins"><img src="assets/pics/k/coin.webp" alt=""><b>0</b></span>'}</div>
+<canvas class="kt-map" width="10" height="10"></canvas>
+${solo ? '' : '<div class="kt-place"><b></b><i></i></div>'}
+<div class="kt-order"></div>
+${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="item"><span></span><em></em></button>'}
+<button type="button" class="kt-slide" data-do="slide" aria-label="${esc(t('kart.stat.slide'))}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 53c0-14 1-22 11-27 6-3 10-2 13-2" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M40 11l17 13-17 13z" fill="currentColor"/><path d="M9 54c0-6 0-10 2-15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".55"/></svg><u></u></button>
+</div>
+<div class="kt-say"></div><div class="kt-hint"></div>`;
+    if (!solo) (ui.querySelector('.kt-order') as HTMLElement).innerHTML = race.karts.map((k) => `<img src="assets/pics/t/${k.toy}.webp" alt="" class="${k.mind ? '' : 'me'}">`).join('');
+    this.drawMap();
+  }
+
+  /** The circuit from above, small. */
+  private drawMap(): void {
+    const c = this.$('.kt-map') as HTMLCanvasElement | null;
+    const { land } = this;
+    if (!c || !land) return;
+    const { road } = land;
+    const css = c.clientWidth || 104;
+    const size = Math.round(css * Math.min(2, window.devicePixelRatio || 1));
+    c.width = c.height = size;
+    let [x0, z0, x1, z1] = [1e9, 1e9, -1e9, -1e9];
+    for (let i = 0; i < road.n; i++) {
+      const [x, z] = [road.F[i * 12], road.F[i * 12 + 2]];
+      [x0, z0, x1, z1] = [Math.min(x0, x), Math.min(z0, z), Math.max(x1, x), Math.max(z1, z)];
+    }
+    const pad = size * 0.09;
+    const k = (size - 2 * pad) / Math.max(x1 - x0, z1 - z0);
+    const x = pad - x0 * k + (size - 2 * pad - (x1 - x0) * k) / 2;
+    const y = pad - z0 * k + (size - 2 * pad - (z1 - z0) * k) / 2;
+    const bg = document.createElement('canvas');
+    bg.width = bg.height = size;
+    const g = bg.getContext('2d') as CanvasRenderingContext2D;
+    g.lineJoin = g.lineCap = 'round';
+    const line = (w: number, color: string) => {
+      g.beginPath();
+      for (let i = 0; i <= road.n; i += 3) {
+        const o = (i % road.n) * 12;
+        g[i ? 'lineTo' : 'moveTo'](x + road.F[o] * k, y + road.F[o + 2] * k);
+      }
+      g.closePath();
+      g.lineWidth = w;
+      g.strokeStyle = color;
+      g.stroke();
+    };
+    line(size * 0.088, 'rgba(10,16,50,0.75)');
+    line(size * 0.052, '#fff');
+    const s = Math.floor(land.info.start / road.ds) * 12;
+    g.save();
+    g.translate(x + road.F[s] * k, y + road.F[s + 2] * k);
+    g.rotate(Math.atan2(road.F[s + 5], road.F[s + 3]));
+    g.fillStyle = '#EE3E42';
+    g.fillRect(-size * 0.05, -size * 0.014, size * 0.1, size * 0.028);
+    g.restore();
+    this.map = { bg, x, y, k, ctx: c.getContext('2d') as CanvasRenderingContext2D, size };
+  }
+
+  private dots(): void {
+    const { map, cast } = this;
+    if (!map || !cast) return;
+    const { ctx: g, size } = map;
+    g.clearRect(0, 0, size, size);
+    g.drawImage(map.bg, 0, 0);
+    const dot = (p: V3, r: number, c: string, edge: string) => {
+      g.beginPath();
+      g.arc(map.x + p[0] * map.k, map.y + p[2] * map.k, r, 0, 6.3);
+      g.fillStyle = c;
+      g.fill();
+      g.lineWidth = size * 0.014;
+      g.strokeStyle = edge;
+      g.stroke();
+    };
+    for (const b of cast.bodies) if (b !== cast.me) dot(b.p, size * 0.034, '#5B7BFF', '#0b1238');
+    // the own one: an arrow that shows where it goes
+    const m = cast.me;
+    g.save();
+    g.translate(map.x + m.p[0] * map.k, map.y + m.p[2] * map.k);
+    g.rotate(Math.atan2(m.w.T[0], -m.w.T[2]));
+    g.beginPath();
+    const r = size * 0.068;
+    g.moveTo(0, -r * 1.15);
+    g.lineTo(r * 0.85, r * 0.8);
+    g.lineTo(0, r * 0.38);
+    g.lineTo(-r * 0.85, r * 0.8);
+    g.closePath();
+    g.fillStyle = '#FFC531';
+    g.strokeStyle = '#0b1238';
+    g.lineWidth = size * 0.022;
+    g.lineJoin = 'round';
+    g.stroke();
+    g.fill();
+    g.restore();
+  }
+
+  /** Big words in the middle. */
+  private say(text: string, ms: number, cls = ''): void {
+    const el = this.$('.kt-say');
+    if (!el) return;
+    const w = document.createElement('b');
+    w.className = cls;
+    w.textContent = text;
+    w.style.animationDuration = ms + 'ms';
+    el.replaceChildren(w);
+    window.setTimeout(() => w.remove(), ms);
+  }
+
+  private showHint(key: 'steer' | 'slide' | 'item' | 'start'): void {
+    if (this.hint === key || this.save.seen.includes(key)) return;
+    this.hint = key;
+    this.hintAt = 7;
+    const el = this.$('.kt-hint');
+    if (!el) return;
+    el.className = 'kt-hint on for-' + key;
+    el.textContent = t('kart.how.' + key);
+    this.$('.kt-hud')?.classList.toggle('point-slide', key === 'slide' || key === 'start');
+    this.$('.kt-hud')?.classList.toggle('point-item', key === 'item');
+  }
+
+  private learned(key: string): void {
+    if (!this.save.seen.includes(key)) {
+      this.save.seen.push(key);
+      this.d.store.save();
+    }
+    if (this.hint === key) this.dropHint();
+  }
+
+  private dropHint(): void {
+    this.hint = '';
+    this.$('.kt-hint')?.classList.remove('on');
+    this.$('.kt-hud')?.classList.remove('point-slide', 'point-item');
+  }
+
+  // ---- every picture --------------------------------------------------------------------------------------------------------
+
+  private shoot() {
+    const { show, cast } = this;
+    const stage = (show as ToyShow).stage;
+    if (this.view === 'race' || this.view === 'end') {
+      stage.shift = [0, 0];
+      cast?.dress();
+      return (cast as KartShow).cam;
+    }
+    // the car stands over the dock
+    const tall = this.cam.h > this.cam.w;
+    stage.shift = tall ? [0, 0.30] : [-0.30, 0.02];
+    const { toy, car, room } = this;
+    if (toy && car && room) {
+      const seat = room.fleet.models.get(car.key)?.seat ?? [0.25, 0];
+      const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
+      toy.x = s * seat[1] * CAR;
+      toy.z = c * seat[1] * CAR;
+      toy.y = -0.94 + seat[0] * CAR;
+      toy.pose.yaw += car.yaw - (TURNED[toy.key] ?? 0) * RAD;
+    }
+    return this.cam.camera();
+  }
+
+  private frame(dt: number): void {
+    const { show, view } = this;
+    if (!show) return;
+    const stage = show.stage;
+    stage.filmed = filmLevel() > 0;
+    if (view === 'garage' || view === 'load') {
+      this.cam.w = show.width;
+      this.cam.h = show.height;
+      const { room, car } = this;
+      if (!room || !car) return;
+      room.tall = stage.canvas.height;
+      this.spin *= Math.exp(-dt * 2.6);
+      car.yaw += (this.spin + (this.grab ? 0 : calm() ? 0 : 0.22)) * dt + this.swing;
+      this.swing = 0;
+      room.turn = car.yaw;
+      const g = this.cam.goal;
+      const tall = this.cam.h > this.cam.w;
+      Object.assign(g, { yaw: -34 * RAD, pitch: 13 * RAD, y: -0.48, far: tall ? Math.max(4.6, this.cam.fit(1.02, 0.8)) : 5.6 });
+      this.cam.step(dt);
+      if (stage.filmed) {
+        Object.assign(stage.glass().focus, { at: this.cam.far, zone: 1.8, blur: 0.9, wide: 9, glow: [0.34, 0.6] });
+        stage.glass().rush = [0, 0.5, 0.5];
+      }
+      return;
+    }
+    if (this.paused) return;
+    this.run(dt);
+    const { cast } = this;
+    if (stage.filmed && cast) {
+      const near = cast.mode === 'grid' || cast.mode === 'end';
+      Object.assign(stage.glass().focus, near ? { at: 3.4, zone: 2.6, blur: 0.8, wide: 8, glow: [0.34, 0.6] } : { at: 6, zone: 80, blur: 0.5, wide: 4, glow: [0.34, 0.6] });
+      stage.glass().rush = [cast.rush, 0.5, 0.52];
+    }
+  }
+
+  /** The race goes on by `dt` seconds. */
+  private run(dt: number): void {
+    const { race, cast } = this;
+    if (!race || !cast) return;
+    const me = cast.me.kart;
+    // before the start: the flight over the circuit, a look round the kart, then the lamps
+    if (this.left > 0) {
+      const was = this.left;
+      this.left -= dt;
+      if (this.skipAt && this.left > 4.35) this.left = 4.35;
+      if (was > 4.35 && this.left <= 4.35 && cast.mode === 'fly') {
+        cast.look('grid');
+        this.$('.kt-hud')?.classList.remove('off');
+      }
+      if (this.left < 4.2) this.$('.kt-hud')?.classList.remove('off');
+      if (cast.mode === 'grid' && this.left < 2.0) cast.look('race');
+      if (this.left > 3.2) {
+        cast.step(dt, race, 1);
+        this.sound.drive({ v: 0, slide: 0, push: false, air: false, ready: 0.02, near: 0, side: 0, rough: false });
+        this.dots();
+        return;
+      }
+      race.t = -this.left;
+    }
+    this.steer(dt);
+    const input = (i: number): KartInput => (i === me.i ? this.input : this.quiet);
+    if (race.t < 0) {
+      // the clock of the lamps is this one: whole steps would run ahead of it
+      race.t -= STEP;
+      cast.before();
+      race.step(input);
+      race.t = Math.max(race.t, -this.left);
+      this.after();
+      cast.step(dt, race, 1);
+      this.acc = 0;
+    } else {
+      this.acc += Math.min(dt, 0.1);
+      let n = 0;
+      while (this.acc >= STEP && n++ < 7) {
+        cast.before();
+        race.step(input);
+        this.acc -= STEP;
+        this.after();
+      }
+      if (this.acc >= STEP) this.acc = 0;
+      cast.step(dt, race, clamp(this.acc / STEP, 0, 1));
+    }
+    this.lamps();
+    this.tellAll(dt);
+  }
+
+  private acc = 0;
+
+  /** What the last step of the rules has told; pressed keys count once. */
+  private after(): void {
+    const { race, cast } = this;
+    if (!race || !cast) return;
+    this.input.hop = this.input.item = this.input.back = false;
+    if (race.events.length) {
+      const list = race.events.splice(0);
+      for (const e of list) {
+        cast.happened(e, race);
+        this.hear(e);
+      }
+    }
+  }
+
+  private lamps(): void {
+    const { race, cast } = this;
+    if (!race || !cast) return;
+    const L = race.t;
+    cast.lamps = L < 0 ? (L < -3 ? 0 : L < -2 ? 2 : L < -1 ? 4 : 5) : L < 1.6 ? 6 : 0;
+  }
+
+  /** The finger, the keys, and help for both. */
+  private steer(dt: number): void {
+    const { cast, input, stick, keys, land } = this;
+    if (!cast || !land) return;
+    const k = cast.me.kart;
+    let want = 0;
+    if (stick) {
+      const x = clamp((stick.x - stick.x0) / REACH, -1, 1);
+      want = Math.sign(x) * Math.abs(x) ** 1.25;
+      this.wheel = want;
+    } else {
+      want = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
+      this.wheel += (want - this.wheel) * (1 - Math.exp(-dt * (want ? 9 : 16)));
+    }
+    input.steer = this.wheel;
+    input.brake = keys.has('arrowdown') && !keys.has('arrowup') ? 0.8 : 0;
+    const held = this.holds.size > 0 || keys.has('space');
+    // all the way to the side in a real bend: it slides by itself
+    const bend = land.road.bend(k.s + 3);
+    this.lock = Math.abs(this.wheel) > 0.9 && bend * this.wheel > 0.03 && k.v > 7 && !k.rough ? this.lock + dt : 0;
+    if (this.save.auto && !held) {
+      if (!this.autoSlide && this.lock > 0.2) this.autoSlide = true;
+      if (this.autoSlide && (this.wheel * (k.slide || Math.sign(this.wheel)) < 0.3 || Math.abs(bend) < 0.012)) this.autoSlide = false;
+    } else this.autoSlide = false;
+    input.drift = held || this.autoSlide;
+    if (this.hop) {
+      input.hop = true;
+      this.hop = false;
+      if (this.hint === 'start') this.learned('start');
+    }
+    if (this.use) {
+      input.item = true;
+      input.back = this.back;
+      this.use = this.back = false;
+      if (k.item && this.hint === 'item') this.learned('item');
+    }
+  }
+
+  private tellAll(dt: number): void {
+    const { race, cast, page } = this;
+    if (!race || !cast || !page || !this.show) return;
+    const me = cast.me.kart;
+    const $ = (q: string) => page.querySelector(q) as HTMLElement | null;
+    const solo = race.karts.length < 2;
+    // place
+    if (!solo && me.place !== this.place) {
+      const better = this.place && me.place < this.place;
+      this.place = me.place;
+      const p = $('.kt-place');
+      if (p) {
+        (p.firstElementChild as HTMLElement).textContent = String(me.place);
+        (p.lastElementChild as HTMLElement).textContent = '/' + race.karts.length;
+        p.dataset.n = String(me.place);
+        p.classList.remove('up', 'down');
+        void p.offsetWidth;
+        if (race.t > 0) p.classList.add(better ? 'up' : 'down');
+      }
+      const row = $('.kt-order');
+      race.karts.forEach((k, i) => {
+        const e = row?.children[i] as HTMLElement | undefined;
+        if (e) e.style.transform = `translateY(${(k.place - 1) * 100}%)`;
+      });
+    } else if (!solo && race.t > 0) {
+      const row = $('.kt-order');
+      race.karts.forEach((k, i) => {
+        const e = row?.children[i] as HTMLElement | undefined;
+        const s = `translateY(${(k.place - 1) * 100}%)`;
+        if (e && e.style.transform !== s) e.style.transform = s;
+      });
+    }
+    const lap = clamp(me.lap, 1, race.o.laps);
+    if (lap !== this.lapShown) {
+      this.lapShown = lap;
+      const e = $('.kt-lap b');
+      if (e) e.textContent = `${lap}/${race.o.laps}`;
+    }
+    const c = $('.kt-clock');
+    const time = clock(Math.max(0, me.done ?? race.t));
+    if (c && c.textContent !== time) c.textContent = time;
+    if (me.gold !== this.coinsShown) {
+      const e = $('.kt-coins');
+      this.coinsShown = me.gold;
+      if (e) {
+        (e.lastElementChild as HTMLElement).textContent = String(me.gold);
+        e.classList.remove('up');
+        void e.offsetWidth;
+        if (me.gold) e.classList.add('up');
+      }
+    }
+    // what it holds
+    const slot = $('.kt-item');
+    if (slot) {
+      let show_: string = me.item ?? '';
+      if (me.roll > 0) {
+        this.rollAt -= dt;
+        if (this.rollAt <= 0) {
+          this.rollAt = 0.05 + 0.10 * (1 - me.roll / 1.15);
+          this.rolling = ITEM_ROW[Math.floor(Math.random() * ITEM_ROW.length)];
+          this.sound.tick(1 - me.roll / 1.15);
+        }
+        show_ = '~' + this.rolling;
+      }
+      const key = show_ + (me.item ? me.uses : '');
+      if (key !== this.itemShown) {
+        this.itemShown = key;
+        const name = show_.replace('~', '');
+        slot.classList.toggle('full', !!me.item);
+        slot.classList.toggle('roll', me.roll > 0);
+        const box = slot.firstElementChild as HTMLElement;
+        const pic = name === 'turbo3' && me.uses < 3 && me.item ? 'turbo' : name === 'arrow3' ? (me.uses < 3 && me.item ? 'arrow3' : 'arrow3') : name;
+        box.innerHTML = name ? `<img src="assets/pics/k/${pic}.webp" alt="" draggable="false">` : '';
+        const n = slot.lastElementChild as HTMLElement;
+        n.textContent = me.item && me.uses > 1 ? '×' + me.uses : '';
+      }
+    }
+    // the button shows how far the slide has charged
+    const b = $('.kt-slide');
+    if (b) {
+      const l = String(me.slide ? me.level : -1);
+      if (b.dataset.n !== l) b.dataset.n = l;
+    }
+    this.dots();
+    // sound
+    const top = SPEEDS[race.o.speed] * 1.05;
+    let near = 0;
+    let side = 0;
+    for (const o of race.karts) {
+      if (o === me) continue;
+      const d = Math.hypot(race.road.gap(me.s, o.s), o.u - me.u);
+      const n = clamp(1 - d / 7, 0, 1);
+      if (n > near) [near, side] = [n, clamp((o.u - me.u) / 2, -1, 1)];
+    }
+    this.sound.drive({ v: me.v / top, slide: me.slide && !me.air ? 0.55 + 0.45 * Math.abs(me.steer) : me.spin > 0 ? 0.8 : 0, push: me.push > 0 || me.ride > 0, air: me.air, ready: race.t < 0 ? (this.holds.size || keysDown(this.keys) ? 0.9 : 0.10) : 0, near: race.t > 0 ? near : 0.3, side, rough: me.rough });
+    // hints for the first races
+    if (this.hint) {
+      this.hintAt -= dt;
+      if (this.hintAt < 0) this.dropHint();
+    } else if (race.t < -0.4) this.save.races > 0 && this.showHint('start');
+    else if (race.t > 0.6 && race.t < 40 && !this.save.seen.includes('steer')) this.showHint('steer');
+    else if (me.item && !this.save.seen.includes('item')) this.showHint('item');
+    else if (race.t > 9 && !this.save.auto && Math.abs(race.road.bend(me.s + 8)) > 0.06) this.showHint('slide');
+    if (this.endAt > 0) {
+      this.endAt -= dt;
+      if (this.endAt <= 0) this.results();
+    }
+  }
+
+  private rolling: Item = 'turbo';
+
+  // ---- what happens ---------------------------------------------------------------------------------------------------------
+
+  private hear(e: KartEvent): void {
+    const { race, cast, sound } = this;
+    if (!race || !cast) return;
+    const { sfx, native } = this.d;
+    const me = cast.me.kart.i;
+    if (e.k === 'count') {
+      this.say(String(e.n), 820, 'count n' + e.n);
+      sfx.count(false);
+      native.haptic('tap');
+      return;
+    }
+    if (e.k === 'go') {
+      this.say(t('kart.start'), 900, 'go');
+      sfx.count(true);
+      native.haptic('bump');
+      if (this.hint === 'start') this.dropHint();
+      return;
+    }
+    if (e.k === 'shotdead') return;
+    const own = e.i === me;
+    const near = !own && cast.bodies[e.i].far < 13;
+    if (e.k === 'hit') {
+      if (own) {
+        sound.hit(e.how === 'honey');
+        native.haptic('bump');
+      } else if (e.by === me) {
+        sound.burst();
+        native.haptic('tap');
+      } else if (near) sound.burst();
+      if (e.how === 'cloud' && own) sound.thunder();
+      return;
+    }
+    if (e.k === 'pop' && (own || near)) sound.pop();
+    if (e.k === 'use' && !own) {
+      if (e.item === 'cloud') sound.thunder();
+      else if (near && (e.item === 'arrow' || e.item === 'arrow3')) sound.fire();
+      return;
+    }
+    if (e.k === 'push' && near && e.from === 'item') sound.push(1);
+    if (!own) return;
+    if (e.k === 'coin') {
+      sound.coin();
+      native.haptic('tap');
+    } else if (e.k === 'push') {
+      if (e.from !== 'tow') sound.push(e.n);
+      native.haptic(e.n > 1 ? 'bump' : 'tap');
+      if (e.from === 'start') this.say(t('kart.rocket'), 1100, 'small');
+      if (e.from === 'slide') this.learned('slide');
+    } else if (e.k === 'level') {
+      sound.level(e.n);
+      native.haptic('tap');
+    } else if (e.k === 'hop') sound.hop();
+    else if (e.k === 'jump') sound.jump();
+    else if (e.k === 'trick') {
+      sound.trick();
+      native.haptic('tap');
+    } else if (e.k === 'land') sound.land(clamp(e.hard / 9, 0.2, 1));
+    else if (e.k === 'wall') {
+      sound.wall(clamp(e.hard / 9, 0.3, 1));
+      native.haptic('bump');
+    } else if (e.k === 'bump') {
+      sound.bump();
+      native.haptic('tap');
+    } else if (e.k === 'got') sound.got();
+    else if (e.k === 'saved') sound.burst();
+    else if (e.k === 'use') {
+      if (e.item === 'arrow' || e.item === 'arrow3') sound.fire();
+      else if (e.item === 'honey') sfx.splat();
+      else if (e.item === 'bubble') sound.bubble();
+      else if (e.item === 'magnet') sound.magnet();
+      else if (e.item === 'cloud') sound.thunder();
+      else if (e.item === 'gold') sound.golden();
+    } else if (e.k === 'lap') {
+      const last = e.n === race.o.laps;
+      sfx.count(true);
+      this.say(last ? t('kart.last') : t('kart.lap', { n: e.n }), last ? 1600 : 1100, last ? 'last' : 'small');
+      if (last) sfx.music.tempo(1.1);
+    } else if (e.k === 'done') this.finish(e.place);
+  }
+
+  private finish(place: number): void {
+    const { cast, race } = this;
+    if (!cast || !race) return;
+    const { sfx, native } = this.d;
+    sfx.music.tempo(1);
+    if (place === 1 || this.plan.trial) sfx.win();
+    else sfx.round();
+    native.haptic('win');
+    this.say(t('kart.finish'), 1700, 'go');
+    this.$('.kt-hud')?.classList.add('off');
+    this.dropHint();
+    this.view = 'end';
+    if (this.page) this.page.dataset.view = 'end';
+    cast.look('end');
+    this.stick = null;
+    this.ring();
+    this.endAt = 2.3;
+  }
+
+  /** Everybody's place and time, what was won. */
+  private results(): void {
+    const { cast, race, page } = this;
+    const ui = this.$('.kt-ui');
+    if (!cast || !race || !page || !ui) return;
+    const S = this.save;
+    const me = cast.me.kart;
+    const id = `${this.plan.course}.${race.o.speed}`;
+    const ms = Math.round((me.done ?? race.t) * 1000);
+    const lap = Math.round(Math.min(...me.laps) * 1000);
+    const was = this.plan.trial ? S.best[id] ?? 0 : 0;
+    let record = false;
+    if (this.plan.trial) {
+      record = !was || ms < was;
+      if (record) S.best[id] = ms;
+    } else {
+      S.races++;
+      if (me.place === 1) S.wins++;
+      S.place[id] = S.place[id] ? Math.min(S.place[id], me.place) : me.place;
+    }
+    if (!S.lap[id] || lap < S.lap[id]) S.lap[id] = lap;
+    const prize = this.plan.trial ? (record ? 10 : 4) : PRIZE[me.place - 1] ?? 5;
+    const won = me.gold + prize;
+    S.coins += won;
+    S.all += won;
+    this.d.store.save();
+    // who is still on the way: a good guess
+    const times = race.karts.map((k) => k.done ?? race.t + Math.max(0.2, (race.o.laps * race.road.L - k.way) / Math.max(7, SPEEDS[race.o.speed] * 0.93)));
+    const order = race.karts.map((k, i) => ({ k, time: times[i] })).sort((a, b) => a.time - b.time);
+    order.forEach((o, i) => (o.k.place = i + 1));
+    const title = this.plan.trial ? clock((me.done ?? 0)) : me.place <= 3 ? t('kart.place.' + me.place) : t('kart.place.n', { n: me.place });
+    const rows = this.plan.trial
+      ? `<ul class="kt-laps">${me.laps.slice(0, race.o.laps).map((l, i) => `<li class="${Math.round(l * 1000) === lap ? 'top' : ''}"><span>${esc(t('kart.lap', { n: i + 1 }))}</span><b>${clock(l)}</b></li>`).join('')}</ul><p class="kt-best">${record ? `<em>${esc(t('kart.record'))}</em>` : `${esc(t('kart.best'))} <b>${clock(was / 1000)}</b>`}</p>`
+      : `<ol class="kt-rows">${order.map((o, i) => `<li class="${o.k === me ? 'me' : ''}" style="animation-delay:${i * 55}ms"><i>${i + 1}</i><img src="assets/pics/t/${o.k.toy}.webp" alt=""><img class="car" src="assets/pics/k/car-${o.k.car}.webp" alt=""><span>${clock(o.time)}</span><b>+${Race.points(i + 1)}</b></li>`).join('')}</ol>`;
+    ui.innerHTML = `<div class="kt-res"><h2 class="${!this.plan.trial && me.place <= 3 ? 'p' + me.place : ''}">${esc(title)}</h2>${rows}
+<div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div>
+<div class="kt-go"><button type="button" class="kt-second" data-do="garage">${ICON.home}</button><button type="button" class="cta" data-do="again">${ICON.restart}<b>${esc(t('kart.again'))}</b></button></div></div>`;
+    if (this.plan.trial ? record : me.place <= 3) this.d.sfx.combo(3);
+  }
+
+  // ---- pause, back ------------------------------------------------------------------------------------------------------------
+
+  private pause(): void {
+    if (this.view !== 'race' || this.paused || !this.page) return;
+    this.paused = true;
+    this.sound.stop();
+    this.d.sfx.click();
+    this.stick = null;
+    this.ring();
+    const S = this.save;
+    const box = document.createElement('div');
+    box.className = 'kt-stop';
+    box.innerHTML = `<div class="kt-sheet"><h2>${esc(t('kart.pause'))}</h2>
+<button type="button" class="kt-switch${S.auto ? ' on' : ''}" data-do="auto"><span>${esc(t('kart.auto'))}</span><i></i></button>
+<button type="button" class="kt-switch${S.help ? ' on' : ''}" data-do="help"><span>${esc(t('kart.help'))}</span><i></i></button>
+<button type="button" class="cta" data-do="goon">${ICON.play}<b>${esc(t('kart.goon'))}</b></button>
+<div class="kt-pair"><button type="button" class="kt-second" data-do="restart">${ICON.restart}<span>${esc(t('kart.restart'))}</span></button><button type="button" class="kt-second" data-do="leave">${ICON.home}<span>${esc(t('kart.leave'))}</span></button></div></div>`;
+    this.$('.kt-ui')?.append(box);
+    this.show?.stop();
+  }
+
+  private resume(): void {
+    if (!this.paused) return;
+    this.paused = false;
+    this.$('.kt-stop')?.remove();
+    if (this.race) this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
+    this.show?.play();
+  }
+
+  private toGarage(): void {
+    const turn = ++this.turn;
+    this.sound.stop();
+    this.paused = false;
+    this.veil(true);
+    window.setTimeout(() => {
+      if (turn !== this.turn || !this.page) return;
+      this.cast?.free();
+      this.cast = null;
+      this.race = null;
+      this.d.sfx.music.tempo(1);
+      this.show?.play();
+      this.garage();
+    }, this.d.slow ? 0 : 260);
+  }
+
+  // ---- for tests --------------------------------------------------------------------------------------------------------------
+
+  /** So many seconds of the race in one go; `auto`: the kart of the player drives by itself. */
+  ff(secs: number, auto = false): string {
+    const { race, cast, show } = this;
+    if (!race || !cast || !show) return this.view;
+    const k = cast.me.kart;
+    for (let i = 0; i < Math.round(secs / STEP); i++) {
+      if (auto && race.t > 0 && this.view === 'race') {
+        const look = 4 + k.v * 0.36;
+        const want = Math.atan2(race.best(k.s + look) - k.u, look * 0.8);
+        const w = clamp((want - k.psi) * 2.4 + (race.road.bend(k.s + 1.5) * k.v * 0.45) / 1.95, -1, 1);
+        this.stick = { id: -9, x0: 0, x: Math.sign(w) * Math.abs(w) ** 0.8 * REACH, y: 0 };
+        if (k.item && i % 50 === 0) this.use = true;
+      }
+      this.run(STEP);
+      for (const b of cast.bodies) b.toy?.life.step(STEP);
+      show.clock += STEP;
+      if (this.view as View === 'garage') break;
+    }
+    this.stick = null;
+    show.step(0);
+    return `${this.view} t=${race.t.toFixed(2)} place=${k.place} lap=${k.lap} v=${k.v.toFixed(1)} u=${k.u.toFixed(2)} item=${k.item} gold=${k.gold}`;
+  }
+}
+
+const keysDown = (k: Set<string>): boolean => k.has('arrowup') || k.has('w');
+const ITEM_ROW: readonly Item[] = ['turbo', 'turbo3', 'arrow', 'arrow3', 'honey', 'bubble', 'spring', 'magnet', 'cloud', 'gold'];

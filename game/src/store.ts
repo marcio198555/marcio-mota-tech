@@ -5,6 +5,8 @@ import { freshIsle, isleSave } from './isle-code'; // 5.0
 import { fanSave, freshFans } from './fans'; // 5.0
 import type { FanSave } from './fans';
 import type { IsleSave } from './isle-code';
+import { freshKart, kartSave } from './kart-save'; // 5.0
+import type { KartSave } from './kart-save';
 import type { DuelSave } from './duel';
 import { fresh3, keepAt, kept3 } from './journey3';
 import type { Save3 } from './journey3';
@@ -183,6 +185,8 @@ export interface Save {
   isle: IsleSave;
   /** 5.0: free play, the arrow of gold, one heart, the tower. */
   fan: FanSave;
+  /** 5.0: the kart races. */
+  kart: KartSave;
 }
 
 /** 2.1: written in new saves (3.0: 30). */
@@ -216,6 +220,7 @@ function defaults(): Save {
     duel: freshDuel(), // 5.0
     isle: freshIsle(), // 5.0
     fan: freshFans(),
+    kart: freshKart(),
   };
 }
 
@@ -257,6 +262,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     duel: duelSave(parsed.duel), // 5.0
     isle: isleSave(parsed.isle), // 5.0
     fan: fanSave(parsed.fan),
+    kart: kartSave(parsed.kart),
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;

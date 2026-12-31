@@ -117,7 +117,8 @@ uniform vec3 uTop;        // light from above and from below for what is not shi
 uniform vec3 uLow;
 uniform vec4 uLit;        // how much sun gets here, how much sky; lamps, brake lamps
 uniform vec4 uSpin;       // a wheel that turns fast: how much its spokes run together (their mean colour)
-uniform vec4 uGhost;      // colour and strength of a glow over all of it (a shield, a push)
+uniform vec4 uGhost;
+uniform float uGone;      // colour and strength of a glow over all of it (a shield, a push)
 uniform float uFaint;
 uniform float uMirror;    // the picture in the floor: 1 (gets weaker with the depth)
 uniform highp sampler2DShadow uShade;
@@ -134,6 +135,7 @@ float sunny() {
 }
 void main() {
   if (uMirror > 0.5 && vP.y > -1.0) discard;
+  if (uGone > 0.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < uGone) discard;
   vec3 V = normalize(uEye - vP), N = normalize(vN);
   if (dot(N, V) < 0.0) N = normalize(N - 1.02 * dot(N, V) * V); // (smooth directions at the rim)
   float nv = max(dot(N, V), 0.0), stuff = floor(vL.w + 0.5), open_ = vC.a;
@@ -177,7 +179,10 @@ void main() {
     vec3 m = around(vP, R, 0.03) * mix(0.30, 1.0, down);
     float s = max(dot(R, uSunTo), 0.0);
     m += uSunC * lit * (6.0 * pow(s, 420.0) + 0.6 * pow(s, 40.0)) * (1.0 - uRoom.x);
-    c = mix(alb, vec3(1.0), 0.35 * f) * m * (0.30 + 0.70 * hole) * uLit.y * 0.92 + alb * E * 0.16;
+    // gold keeps its colour under a blue sky: it mirrors how bright the sky is, not how blue
+    float most = max(alb.r, max(alb.g, alb.b)), hue = 1.0 - min(alb.r, min(alb.g, alb.b)) / max(most, 0.02);
+    m = mix(m, dot(m, vec3(0.32, 0.50, 0.18)) * vec3(1.30, 1.16, 0.98), 0.88 * hue);
+    c = mix(alb, vec3(1.0), 0.35 * f) * m * (0.30 + 0.70 * hole) * uLit.y * (0.92 + 0.22 * hue) + alb * E * (0.16 + 0.24 * hue);
   } else if (stuff == 3.0) { // glass
     vec3 m = around(vP, R, 0.0);
     float s = max(dot(R, uSunTo), 0.0);
@@ -275,6 +280,8 @@ export interface CarShown {
   yaw: number;
   roll: number;
   nod: number;
+  /** How it is turned altogether (three rows), instead of the three numbers above. */
+  turn?: Float32Array;
   /** 1 = as it is. */
   squash: number;
   /** Turn of the wheels (radians), and how far the front ones steer; how fast they turn (0 to 1: the spokes run together). */
@@ -288,6 +295,8 @@ export interface CarShown {
   brake: number;
   /** A glow over all of it: colour, strength. */
   ghost: [number, number, number, number];
+  /** How much of it has dissolved (it is too near to the camera): 0 to 1. */
+  gone?: number;
   /** 0: for the garage; 1: near; 2: far away. -1: by its size on the screen. */
   level: number;
   on: boolean;
@@ -438,6 +447,7 @@ export class Fleet {
   /** The matrix of a car: rows of turn x size, and its place. `flip`: the picture in the floor. */
   private place(c: CarShown, flip: boolean): Float32Array {
     const { M } = this;
+    if (c.turn) return this.turned(c, c.turn);
     const [sy, cy, sr, cr, sn, cn] = [Math.sin(c.yaw), Math.cos(c.yaw), Math.sin(c.roll), Math.cos(c.roll), Math.sin(c.nod), Math.cos(c.nod)];
     // first roll (around the way it looks), then nod, then turn
     const R = [cr, -sr, 0, sr * cn, cr * cn, -sn, sr * sn, cr * sn, cn];
@@ -451,6 +461,19 @@ export class Fleet {
       M[r * 4 + 2] = T[r * 3 + 2] * w * k;
       // the point of the model on the ground (0, -1, 0) comes to the place of the car
       M[r * 4 + 3] = (r === 0 ? c.x : r === 1 ? c.y : c.z) * k + T[r * 3 + 1] * h * k + (r === 1 && flip ? -2 : 0);
+    }
+    return M;
+  }
+
+  private turned(c: CarShown, T: Float32Array): Float32Array {
+    const { M } = this;
+    const w = c.size / Math.sqrt(c.squash);
+    const h = c.size * c.squash;
+    for (let r = 0; r < 3; r++) {
+      M[r * 4] = T[r * 3] * w;
+      M[r * 4 + 1] = T[r * 3 + 1] * h;
+      M[r * 4 + 2] = T[r * 3 + 2] * w;
+      M[r * 4 + 3] = (r === 0 ? c.x : r === 1 ? c.y : c.z) + T[r * 3 + 1] * h;
     }
     return M;
   }
@@ -533,6 +556,7 @@ export class Fleet {
       gl.uniform4f(u.uLit, c.sun, c.open, c.lamps, c.brake);
       gl.uniform4fv(u.uGhost, c.ghost);
       gl.uniform4f(u.uSpin, 0, 0, 0, 0);
+      gl.uniform1f(u.uGone, c.gone ?? 0);
       const part = (s: Size, A: Float32Array, ix: number, iy: number, iz: number) => {
         const [from, n] = o.glass ? [s.count - s.glass, s.glass] : [0, s.count - s.glass];
         if (!n) return;

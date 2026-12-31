@@ -8,8 +8,8 @@ import type { Air } from './cars3d';
 import type { Course, CourseInfo } from './course-data';
 import { ROW, Road, spot } from './kart-road';
 import { HEIGHTS, SKY_VERT, airOf, skyFrag } from './island-sky';
-import { lin, places, program } from './toy3d';
-import type { Look, V3 } from './toy3d';
+import { lin, places, program, viewOf } from './toy3d';
+import type { Camera, Look, V3 } from './toy3d';
 
 export type Uniforms = Record<string, WebGLUniformLocation | null>;
 export interface Prog {
@@ -146,11 +146,13 @@ void main() {
   float d = length(way), near = smoothstep(42.0, 3.0, d);
   vec3 alb;
   float gloss = 0.10;
-  float kerb = u < 0.0 ? vK.y : vK.z, side = vK.w;
+  vec3 lamp = vec3(0.0);
+  float kerb = vK.x > 1.5 ? 0.0 : u < 0.0 ? vK.y : vK.z, side = vK.w;
   if (vK.x < 0.5) {
     // asphalt: grains of stone, patches, a darker track of rubber where all of them drive
-    vec4 a = texture(uDetail, vec2(s, u) * 0.37), b = texture(uDetail, vec2(u, s) * 0.053);
-    alb = mix(uPaint[0], uPaint[1], clamp(0.5 + (a.b - 0.5) * 1.5 * near + (b.g - 0.5) * 0.7, 0.0, 1.0));
+    vec4 a = texture(uDetail, vec2(s, u) * 0.71), b = texture(uDetail, vec2(u, s) * 0.047), fine = texture(uDetail, vec2(u, s) * 1.93 + 0.31);
+    float grit = (a.b - 0.5) * 0.55 * near + (fine.b - 0.5) * 0.75 * smoothstep(13.0, 2.0, d);
+    alb = mix(uPaint[0], uPaint[1], clamp(0.5 + grit + (b.g - 0.5) * 0.62, 0.0, 1.0));
     float lane = (u - vA.w) / 0.95, seam = abs(fract(s / 23.0 + 0.37) - 0.5) * 23.0;
     alb *= 1.0 - 0.26 * exp(-lane * lane) * (0.75 + 0.5 * b.r);
     alb *= 1.0 - 0.35 * near * smoothstep(0.05, 0.02, abs(seam - 0.02));
@@ -165,6 +167,32 @@ void main() {
     line = max(line, dash * 0.8);
     alb = mix(alb, uPaint[2], line * wear * smoothstep(0.02, -0.02, e));
     gloss = 0.16;
+  } else if (vK.x > 2.5) {
+    // a pad that pushes: arrows of light run over dark glass
+    float y = vK.y * 2.6, x = abs(vK.z), k = fract(y * 1.15 + x * 0.62 - uFar.w * 2.1), ed = max(x, abs(vK.y * 2.0 - 1.0) * 1.0);
+    float ar = smoothstep(0.0, 0.05, k) * smoothstep(0.52, 0.42, k) * smoothstep(0.90, 0.84, x);
+    alb = mix(vec3(0.02, 0.035, 0.10), vec3(0.9, 0.35, 0.02), ar);
+    float rim = smoothstep(0.90, 0.93, ed);
+    alb = mix(alb, vec3(0.95, 0.75, 0.10), rim);
+    lamp = vec3(2.6, 0.62, 0.02) * ar * (1.0 + 0.35 * sin(uFar.w * 9.0 - y * 3.0)) + vec3(1.2, 0.55, 0.05) * rim;
+    gloss = 0.45;
+  } else if (vK.x > 1.5) {
+    // a ramp: blue, with arrows that show where to, a rim and a lip of light
+    float x = abs(vK.z), k = fract(vK.y * 3.0 + x * 0.42 - 0.15 - uFar.w * 0.8);
+    alb = mix(vec3(0.030, 0.13, 0.62), vec3(0.04, 0.21, 0.82), 0.5 + 0.5 * texture(uDetail, vec2(u, s) * 0.21).g);
+    float ar = smoothstep(0.0, 0.04, k) * smoothstep(0.46, 0.40, k) * smoothstep(0.74, 0.70, x);
+    alb = mix(alb, vec3(1.0, 0.72, 0.06), ar);
+    lamp = vec3(1.0, 0.62, 0.05) * ar * 0.45;
+    alb = mix(alb, vec3(0.92), smoothstep(0.86, 0.88, x));
+    float lip = smoothstep(0.93, 0.945, vK.y);
+    alb = mix(alb, vec3(0.90, 0.05, 0.07), lip);
+    lamp = mix(lamp, vec3(1.0, 0.16, 0.08) * 0.5, lip);
+    if (side > 0.5) { // its sides: stripes
+      float q = smoothstep(0.0, 0.06, abs(fract((s + vP.y * 0.9) * 1.1) - 0.5) - 0.25);
+      alb = mix(vec3(0.95, 0.70, 0.05), vec3(0.04, 0.05, 0.10), q) * 1.6;
+      lamp = vec3(0.0);
+    }
+    gloss = 0.35;
   } else {
     // planks of the pier: every board has its own colour, nails, gaps
     highp float y = s / 0.46, id = floor(y);
@@ -185,7 +213,7 @@ void main() {
   // the start: two rows and a half of black and white
   highp float z0 = s - uLap.y;
   z0 -= uLap.x * floor(z0 / uLap.x + 0.5);
-  if (abs(z0) < 1.3 && e < 0.0) {
+  if (abs(z0) < 1.3 && e < 0.0 && vK.x < 1.5) {
     vec2 c = vec2(u, z0) / 0.52;
     float k = mod(floor(c.x) + floor(c.y), 2.0);
     alb = mix(alb, mix(vec3(0.03, 0.03, 0.045), vec3(0.90), k), smoothstep(1.06, 1.02, abs(z0)) * 0.96);
@@ -205,7 +233,7 @@ void main() {
   // a sheen of sun and sky at a flat angle
   vec3 V = -way / d, N = normalize(vN + (texture(uDetail, vec2(s, u) * 0.9).rgb - 0.5) * 0.10 * near);
   float f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
-  c += uSunC * sun * lit * gloss * (0.55 * pow(r, 18.0) + 0.9 * pow(r, 90.0)) + uHaze * f * gloss * 1.1;
+  c += uSunC * sun * lit * gloss * (0.55 * pow(r, 18.0) + 0.9 * pow(r, 90.0)) + uHaze * f * gloss * 1.1 + lamp;
   c = tone(haze(c, way));
   o = vec4(c + dith(), 1.0);
 }`;
@@ -473,7 +501,7 @@ export class Course3D {
   /** The line of the race: how far right of the middle one drives best (per sample). */
   line: Float32Array;
   readonly stats = { triangles: 0, calls: 0, copies: 0 };
-  /** Solid things of the race, after the land: cars, items. Glass and light: at the end. */
+  /** Solid things of the race, before the land: cars, items. Glass and light: at the end. */
   solid: (view: Float32Array, shift: [number, number], eye: V3, time: number) => void = () => {};
   light: (view: Float32Array, shift: [number, number], eye: V3, time: number) => void = () => {};
   /** Draws what throws a moving shadow (the picture of the sun is bound). */
@@ -490,6 +518,8 @@ export class Course3D {
   private readonly vaos: Record<string, WebGLVertexArrayObject> = {};
   private tiles: Tile[] = [];
   private solos: Tile[] = [];
+  /** The same with fewer triangles, for tiles far away. */
+  private solosFar: Tile[] = [];
   private roadTiles: Tile[] = [];
   private kinds: Kind[] = [];
   private copyRaw = new Uint32Array(0);
@@ -497,7 +527,9 @@ export class Course3D {
   private staging = new Uint32Array(0);
   private shade: { fb: WebGLFramebuffer; tex: WebGLTexture } | null = null;
   private built = false;
+  private shares: { w: number; h: number; v: Uint8ClampedArray } | null = null;
   private readonly planes = new Float32Array(24);
+  private readonly next = new Float32Array(16);
   private readonly airs: number[];
   private readonly undo: () => void;
 
@@ -581,10 +613,36 @@ export class Course3D {
     return q;
   }
 
+  /** How much of the sun gets to a place of the road (0 to 1). */
+  sunOn(s: number, u: number, hw: number): number {
+    const S = this.shares;
+    if (!S) return 1;
+    const x = Math.min(S.w - 1, Math.floor((this.road.wrap(s) / this.info.L) * S.w));
+    const y = Math.min(S.h - 1, Math.max(0, Math.floor((Math.max(-0.97, Math.min(0.97, u / hw)) * 0.5 + 0.5) * S.h)));
+    return S.v[(x + S.w * y) * 4 + 1] / 255;
+  }
+
+  /** Reads the lower half of the picture of the road. */
+  private readShares(): void {
+    try {
+      const p = this.course.road as { width: number; height: number } & CanvasImageSource;
+      const c = document.createElement('canvas');
+      const h = (c.height = p.height / 2);
+      const w = (c.width = p.width);
+      const g = c.getContext('2d', { willReadFrequently: true });
+      if (!g) return;
+      g.drawImage(p, 0, h, w, h, 0, 0, w, h);
+      this.shares = { w, h, v: g.getImageData(0, 0, w, h).data };
+    } catch {
+      this.shares = null;
+    }
+  }
+
   /** Everything goes to the chip. */
   build(): boolean {
     const { gl, course, info } = this;
     if (gl.isContextLost()) return false;
+    if (!this.shares) this.readShares();
     this.picture('ground', course.ground, false);
     this.picture('mask', course.mask, false);
     this.picture('road', course.road, true);
@@ -622,7 +680,9 @@ export class Course3D {
       this.buffer(course.get('soloSee'));
       attr(3, 3, gl.UNSIGNED_BYTE, true);
       this.solos = info.soloTiles.map((t) => ({ base: t[0], from: t[2], n: t[3], lo: box(t, 4)[0], hi: box(t, 4)[1] }));
-      this.rebase('solo', this.solos, course.get('soloIdx') as Uint16Array);
+      const near = course.get('soloIdx') as Uint16Array;
+      this.solosFar = info.parts.soloFar ? info.soloTiles.map((t, i) => ({ ...this.solos[i], from: near.length + t[10], n: t[11] })) : [];
+      this.rebase('solo', [...this.solos, ...this.solosFar], near, info.parts.soloFar ? (course.get('soloFar') as Uint16Array) : undefined);
     }
     this.pave();
     this.copies();
@@ -653,70 +713,111 @@ export class Course3D {
   }
 
   /** Indices that count from the first point of all: 32 bits. */
-  private rebase(name: string, tiles: Tile[], idx: Uint16Array): void {
-    const all = new Uint32Array(idx.length);
-    for (const t of tiles) for (let i = 0; i < t.n; i++) all[t.from + i] = idx[t.from + i] + t.base;
+  private rebase(name: string, tiles: Tile[], idx: Uint16Array, more?: Uint16Array): void {
+    const n = idx.length;
+    const all = new Uint32Array(n + (more?.length ?? 0));
+    for (const t of tiles) for (let i = t.from; i < t.from + t.n; i++) all[i] = (i < n ? idx[i] : (more as Uint16Array)[i - n]) + t.base;
     this.gl.bindVertexArray(this.vaos[name]);
     this.buffer(all, this.gl.ELEMENT_ARRAY_BUFFER);
   }
 
-  /** The road: a strip with edges that go down, in pieces of 16 units. */
+  /** The road: a strip with edges that go down, in pieces of 16 units; ramps and pads on it. */
   private pave(): void {
     const { gl, road, info } = this;
     const F = 14;
     const cols = 11;
     const n = road.n;
-    const out = new Float32Array((n + 1) * cols * F);
+    const out: number[] = [];
+    const idx: number[] = [];
     const w = spot();
+    /** A point beside the middle: (u, h), what it is (kind and three numbers), which way it looks. */
+    const point = (s: number, u: number, h: number, kind: readonly number[], up: readonly number[]) => {
+      for (let q = 0; q < 3; q++) out.push(w.p[q] + w.R[q] * u + w.N[q] * h);
+      out.push(s, u, w.hw, this.line[Math.floor(road.wrap(s) / road.ds) % n], ...kind, ...up);
+      return out.length / F - 1;
+    };
+    this.roadTiles = [];
+    const piece = (from: number) => {
+      const t: Tile = { base: 0, from, n: idx.length - from, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] };
+      for (let i = from; i < idx.length; i++) for (let q = 0; q < 3; q++) {
+        const v = out[idx[i] * F + q];
+        t.lo[q] = Math.min(t.lo[q], v - 0.3);
+        t.hi[q] = Math.max(t.hi[q], v + 0.3);
+      }
+      this.roadTiles.push(t);
+    };
     for (let i = 0; i <= n; i++) {
       const s = i * road.ds;
       const j = i % n;
       road.at(j * road.ds, w);
       const o = j * ROW;
       const [kl, kr] = [road.row[o + 9], road.row[o + 10]];
-      const wood = w.kind > 0.5;
-      const skirt = wood ? 0.16 : 0.34;
+      const skirt = w.kind > 0.5 ? 0.16 : 0.34;
       // across: [right of the middle, height, 1 = side of the road]
       const lift = (k: number) => 0.055 * Math.min(1, k * 2);
       const X: [number, number, number][] = [
         [-w.hw - 0.05, -skirt, 1], [-w.hw, lift(kl), 0], [-w.hw + 0.38, 0, 0], [-w.hw * 0.62, 0, 0], [-w.hw * 0.3, 0, 0], [0, 0, 0],
         [w.hw * 0.3, 0, 0], [w.hw * 0.62, 0, 0], [w.hw - 0.38, 0, 0], [w.hw, lift(kr), 0], [w.hw + 0.05, -skirt, 1],
       ];
-      X.forEach(([u, h, side], c) => {
-        const p = [0, 1, 2].map((q) => w.p[q] + w.R[q] * u + w.N[q] * h);
-        out.set([...p, s, u, w.hw, this.line[j], w.kind, kl, kr, side, ...w.N], (i * cols + c) * F);
-      });
+      for (const [u, h, side] of X) point(s, u, h, [w.kind, kl, kr, side], w.N);
     }
-    const idx = new Uint32Array(n * (cols - 1) * 6);
-    let k = 0;
-    this.roadTiles = [];
     const step = Math.max(1, Math.round(16 / road.ds));
-    for (let i = 0; i < n; i++) {
-      if (i % step === 0) this.roadTiles.push({ base: 0, from: k, n: 0, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
-      const t = this.roadTiles[this.roadTiles.length - 1];
-      for (let c = 0; c + 1 < cols; c++) {
-        const [a, b] = [i * cols + c, (i + 1) * cols + c];
-        idx.set([a, a + 1, b + 1, a, b + 1, b], k);
-        k += 6;
-        t.n += 6;
+    for (let i = 0; i < n; i += step) {
+      const from = idx.length;
+      for (let q = i; q < Math.min(n, i + step); q++) for (let c = 0; c + 1 < cols; c++) {
+        const [a, b] = [q * cols + c, (q + 1) * cols + c];
+        idx.push(a, a + 1, b + 1, a, b + 1, b);
       }
-      for (const c of [0, cols - 1]) for (let q = 0; q < 3; q++) {
-        const v = out[(i * cols + c) * F + q];
-        t.lo[q] = Math.min(t.lo[q], v - 0.6);
-        t.hi[q] = Math.max(t.hi[q], v + 0.6);
+      piece(from);
+    }
+    /** A strip along the road: at every step a row of points. */
+    const strip = (rows: number[][]) => {
+      for (let i = 0; i + 1 < rows.length; i++) for (let c = 0; c + 1 < rows[i].length; c++) {
+        const [a, b, d, e] = [rows[i][c], rows[i][c + 1], rows[i + 1][c], rows[i + 1][c + 1]];
+        idx.push(a, b, e, a, e, d);
       }
+    };
+    for (const r of road.ramps) {
+      const from = idx.length;
+      const m = 8;
+      const slope = r.h / r.l;
+      const [c, d] = [1 / Math.hypot(1, slope), slope / Math.hypot(1, slope)];
+      const [top, left, right, back]: number[][][] = [[], [], [], []];
+      for (let i = 0; i <= m; i++) {
+        const t = i / m;
+        const s = r.s + r.l * t;
+        road.at(s, w);
+        const up = [0, 1, 2].map((q) => w.N[q] * c - w.T[q] * d);
+        const h = r.h * t + 0.012;
+        top.push([-1, -0.87, -0.4, 0, 0.4, 0.87, 1].map((x) => point(s, r.u + x * r.w, h, [2, t, x, 0], up)));
+        left.push([-0.1, h].map((y) => point(s, r.u - r.w, y, [2, t, -1, 1], w.R.map((q) => -q))));
+        right.push([h, -0.1].map((y) => point(s, r.u + r.w, y, [2, t, 1, 1], w.R)));
+        if (i === m) for (const y of [h, -0.1]) back.push([-1, 1].map((x) => point(s, r.u + x * r.w, y, [2, t, x, 1], w.T)));
+      }
+      [top, left, right, back].forEach(strip);
+      piece(from);
+    }
+    for (const [s0, u0] of info.pads) {
+      const from = idx.length;
+      const rows: number[][] = [];
+      for (let i = 0; i <= 6; i++) {
+        const s = s0 + (2.6 * i) / 6;
+        road.at(s, w);
+        rows.push([-1, 0, 1].map((x) => point(s, u0 + x * 1.05, 0.016, [3, i / 6, x, 0], w.N)));
+      }
+      strip(rows);
+      piece(from);
     }
     const v = gl.createVertexArray() as WebGLVertexArrayObject;
     gl.bindVertexArray(v);
     this.vaos.road = v;
-    this.buffer(out);
+    this.buffer(new Float32Array(out));
     [[3, 0], [4, 3], [4, 7], [3, 11]].forEach(([m, o], i) => {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, m, gl.FLOAT, false, F * 4, o * 4);
     });
-    this.buffer(idx, gl.ELEMENT_ARRAY_BUFFER);
+    this.buffer(new Uint32Array(idx), gl.ELEMENT_ARRAY_BUFFER);
     gl.bindVertexArray(null);
-    void info;
   }
 
   private copies(): void {
@@ -775,7 +876,7 @@ export class Course3D {
       const reach = Math.hypot(p.wide, p.high / 2);
       return { name: p.name, lods, lo: [...p.lo, p.size], band: p.band, move, from: p.from_, n: p.n, reach, high: p.high, fades: small.test(p.name) ? 34 : /bush|berry|rock|reeds/.test(p.name) ? 85 : 0 };
     });
-    this.staging = new Uint32Array(Math.max(...info.props.map((p) => p.n)) * 8 * 2);
+    this.staging = new Uint32Array(Math.max(...info.props.map((p) => p.n)) * 8 * 3);
     gl.bindVertexArray(null);
   }
 
@@ -899,6 +1000,12 @@ export class Course3D {
     }
   }
 
+  /** What the next picture will see (for `sees`, before it is drawn). */
+  aim(cam: Camera, asp: number): void {
+    viewOf(cam, asp, this.next);
+    this.frustum(this.next, [0, 0]);
+  }
+
   sees(x: number, y: number, z: number, r: number): boolean {
     const P = this.planes;
     for (let i = 0; i < 24; i += 4) if (P[i] * x + P[i + 1] * y + P[i + 2] * z + P[i + 3] < -r) return false;
@@ -957,7 +1064,7 @@ export class Course3D {
     this.bind(q.u, 'uLight', 1, this.tex.road);
     this.bind(q.u, 'uDetail', 2, this.tex.detail);
     gl.uniform4f(q.u.uLap, info.L, info.start, 0, 0);
-    gl.uniform3fv(q.u.uPaint, [...lin('#4E566E'), ...lin('#7D87A3'), ...lin('#F6F4EC'), ...lin('#E8323C')]);
+    gl.uniform3fv(q.u.uPaint, [...lin('#535969'), ...lin('#7C8293'), ...lin('#F6F4EC'), ...lin('#E8323C')]);
     gl.bindVertexArray(this.vaos.road);
     this.strip(this.roadTiles);
     // single things
@@ -967,7 +1074,11 @@ export class Course3D {
       this.common(q.u, view, shift, eye, time);
       gl.uniform4fv(q.u.uLo, info.solo);
       gl.bindVertexArray(this.vaos.solo);
-      this.strip(this.solos);
+      if (this.solosFar.length) {
+        // tiles that begin further away than so much: a fifth of the triangles
+        const away = (t: Tile) => Math.hypot(Math.max(t.lo[0] - eye[0], 0, eye[0] - t.hi[0]), Math.max(t.lo[2] - eye[2], 0, eye[2] - t.hi[2]));
+        this.strip(this.solos.map((t, i) => (away(t) > 26 ? this.solosFar[i] : t)));
+      } else this.strip(this.solos);
     }
     this.many(view, shift, eye, time);
     // the ground
@@ -1035,10 +1146,11 @@ export class Course3D {
     gl.uniform3fv(u.uTop, l.top);
     gl.uniform3fv(u.uLow, l.low);
     const px = Math.hypot(view[1], view[5], view[9]); // how large one unit is one unit away
-    const half = staging.length >> 1;
+    const third = staging.length / 3;
+    const count = [0, 0, 0];
     for (const k of this.kinds) {
-      const two = k.lods.length > 1;
-      let [near, far] = [0, 0];
+      const sizes = k.lods.length;
+      count[0] = count[1] = count[2] = 0;
       const mover = k.move[2] || k.move[1] ? 16 : 0;
       for (let i = k.from; i < k.from + k.n; i++) {
         const o = i * 8;
@@ -1053,17 +1165,20 @@ export class Course3D {
         // small things grow out of the ground while one comes nearer
         let all = 255;
         if (k.fades) all = Math.min(255, ((k.fades - d) / (k.fades * 0.22)) * 255);
-        const at = two && big < 0.17 ? half + far++ * 8 : near++ * 8;
+        const lod = Math.min(sizes - 1, (big < 0.17 ? 1 : 0) + (sizes > 2 && big < 0.46 ? 1 : 0));
+        const at = lod * third + count[lod]++ * 8;
         for (let c = 0; c < 8; c++) staging[at + c] = copyRaw[o + c];
         if (all < 255) staging[at + 7] = (staging[at + 7] & 0xffffff) | (Math.max(0, all | 0) << 24);
       }
-      if (!near && !far) continue;
+      if (!count[0] && !count[1] && !count[2]) continue;
       gl.uniform4fv(u.uLo, k.lo);
       gl.uniform2fv(u.uBand, k.band);
       gl.uniform4fv(u.uMove, k.move);
-      for (const [lod, from, n] of [[0, 0, near], [1, half, far]] as const) {
+      for (let lod = 0; lod < sizes; lod++) {
+        const n = count[lod];
         if (!n) continue;
-        const m = k.lods[Math.min(lod, k.lods.length - 1)];
+        const from = lod * third;
+        const m = k.lods[lod];
         gl.bindVertexArray(m.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, staging, from, n * 8);

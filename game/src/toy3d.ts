@@ -304,6 +304,7 @@ uniform sampler3D uDents;
 uniform highp sampler2D uClay;  // colours: a row per kind of lump, clay first, then its paints (a: 1 / width of the border)
 uniform float uBump;
 uniform float uSeam;      // strength of the shadow where lumps touch (less while the eyes are closed)
+uniform float uShady;     // 5.0: share of the first lamp that something else keeps away
 uniform vec4 uMat[5];     // roughness, mirror at right angles, roughness and strength of the varnish
 uniform vec4 uMat2[5];    // light through the clay, own light, metal, dents
 uniform vec4 uDebug;
@@ -371,6 +372,7 @@ void main() {
     vec3 k = vec3(sink(c, s));
     if (m2.x > 0.0) k = mix(k, vec3(sink(c, s + 0.32), sink(c, s + 0.17), sink(c, s + 0.12)), m2.x);
     float open = vOpen[i];
+    if (i == 0) open *= 1.0 - uShady;
     E += uLampE[i] * k * (open * face / PI);
     if (mat == 0) s1 += uLampL[i] * (shine(l, face * uLampS[i], n, v, gv, a1 * a1, m.y) * open);
     else s1 += uLampL[i] * full * (window(i, r, across, nv, 2.0 * a1) * open);
@@ -679,6 +681,8 @@ export interface ToyMesh {
   bufs: WebGLBuffer[];
   ground: WebGLTexture;
   clay: WebGLTexture;
+  /** 5.0: first index and number of indices: all, in the middle, far away. */
+  lists: [number, number][];
 }
 
 /** How a toy stands at this moment: matrices of its bones and the shape of the whole body. */
@@ -755,10 +759,61 @@ function dents(): Uint8Array {
 const MAT = new Float32Array([0.46, 0.0336, 0.28, 0.1, 0.12, 0.04, 0.03, 0.6, 0.3, 0.04, 0, 0, 0.08, 0.064, 0.03, 1, 0.3, 0.04, 0.15, 0.5]);
 const MAT2 = new Float32Array([0.16, 0, 0, 1, 0, 0, 0, 0, 0, 0.75, 0, 0, 0, 0, 0, 0, 0, 0, 0.55, 0]);
 
+/** Projection x view of a camera, column by column; the directions it looks. */
+export function viewOf(cam: Camera, asp: number, out: Float32Array): { f: V3; r: V3; u: V3 } {
+  const e = cam.eye;
+  const f = unit([cam.look[0] - e[0], cam.look[1] - e[1], cam.look[2] - e[2]]);
+  const r = unit(cross(f, cam.up ?? [0, 1, 0]));
+  const u = cross(r, f);
+  const near = cam.near ?? 0.5;
+  const far = cam.far ?? 40;
+  const sx = (2 * cam.focal) / asp;
+  const sy = 2 * cam.focal;
+  const zz = (far + near) / (near - far);
+  const zw = (2 * far * near) / (near - far);
+  const tz = dot(f, e);
+  out.set([
+    sx * r[0], sy * u[0], -f[0] * zz, f[0],
+    sx * r[1], sy * u[1], -f[1] * zz, f[1],
+    sx * r[2], sy * u[2], -f[2] * zz, f[2],
+    sx * -dot(r, e), sy * -dot(u, e), tz * zz + zw, -tz,
+  ]);
+  return { f, r, u };
+}
+
 /** Real spherical harmonics around one axis: value of group l for the cosine c, times (2l + 1) / 4 pi. */
 function legendre(c: number): number[] {
   return [1, 3 * c, 5 * (1.5 * c * c - 0.5)].map((v) => v / (4 * Math.PI));
 }
+
+/** 5.0: a toy in the picture of the sun: only where its points are (the same way as in VERT). */
+const CAST_VERT = `#version 300 es
+precision highp float;
+precision highp int;
+layout(location=0) in vec3 aPos;
+layout(location=1) in float aPart;
+uniform vec4 uBone[${MAX_BONES * 3}];
+uniform mat4 uView;
+uniform vec3 uLo;
+uniform float uSize;
+uniform vec4 uBody;
+uniform vec4 uFoot;       // where it stands, its size
+uniform float uLift;
+uniform vec3 uTilt[3];
+void main() {
+  vec4 q = vec4(uLo + aPos * uSize, 1.0);
+  int b = (int(aPart) & 31) * 3;
+  vec3 p = vec3(dot(uBone[b], q), dot(uBone[b + 1], q), dot(uBone[b + 2], q));
+  float h = p.y + 1.0, a = uBody.w + uBody.z * h, c = cos(a), s = sin(a), w = inversesqrt(uBody.x);
+  p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s);
+  p.x += uBody.y * h * h * 0.25;
+  p = vec3(p.x * w, h * uBody.x + uLift, p.z * w) * uFoot.w;
+  gl_Position = uView * vec4(uFoot.xyz + vec3(dot(uTilt[0], p), dot(uTilt[1], p), dot(uTilt[2], p)), 1.0);
+}`;
+const CAST_FRAG = `#version 300 es
+precision mediump float;
+void main() {}`;
+const UPRIGHT = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
 /** One toy (or stand) of a picture. */
 export interface Actor {
@@ -776,7 +831,13 @@ export interface Actor {
   /** Throws no shadow. */
   bare?: boolean;
   /** 5.0: how it is turned about its foot (three rows), after its own turn: a driver on a slope. */
-  tilt?: ArrayLike<number>;
+  tilt?: Float32Array | number[];
+  /** 5.0: 1 and 2: with fewer triangles (a toy far away). */
+  level?: number;
+  /** 5.0: how much of the first lamp (the sun) something else keeps away: 0 to 1. */
+  shady?: number;
+  /** 5.0: it is not in this picture (its shadow may be). */
+  hidden?: boolean;
 }
 
 /** 4.0: something else in the same picture as the toys (the box around one). */
@@ -795,6 +856,7 @@ export class ToyStage {
   /** 4.0: more programs that need the lamps and the sky (setLook). */
   readonly lit: { p: WebGLProgram; u: Uniforms }[] = [];
   private inside: { p: WebGLProgram; u: Uniforms } | null = null;
+  private dark: { p: WebGLProgram; u: Uniforms } | null = null;
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGL2RenderingContext;
   private toy!: WebGLProgram;
@@ -850,7 +912,7 @@ export class ToyStage {
       this.onLost(false);
     });
     canvas.addEventListener('webglcontextrestored', () => {
-      this.inside = null; // 4.0
+      this.inside = this.dark = null; // 4.0
       this.lit.length = 0;
       this.lens?.forget(); // 5.0
       glLost(canvas, false); // 3.0.2
@@ -980,7 +1042,19 @@ export class ToyStage {
     for (let k = 0; k < 6; k++) at(9 + k, 4, gl.UNSIGNED_BYTE, true, 36 + 4 * k);
     const ib = gl.createBuffer() as WebGLBuffer;
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW);
+    const lists: [number, number][] = [[0, data.indices.length]];
+    if (data.few) { // 5.0
+      const all = [data.indices, ...data.few];
+      const one = new Uint16Array(all.reduce((n, a) => n + a.length, 0));
+      let o = 0;
+      lists.length = 0;
+      for (const a of all) {
+        one.set(a, o);
+        lists.push([o, a.length]);
+        o += a.length;
+      }
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, one, gl.STATIC_DRAW);
+    } else gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     const ground = gl.createTexture() as WebGLTexture;
     const [turns, side] = data.info.ground;
@@ -1005,7 +1079,7 @@ export class ToyStage {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 5, rows.length, 0, gl.RGBA, gl.FLOAT, px);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    return { data, vao, bufs: [vb, ib], ground, clay };
+    return { data, vao, bufs: [vb, ib], ground, clay, lists };
   }
 
   free(m: ToyMesh): void {
@@ -1195,26 +1269,12 @@ export class ToyStage {
     if (this.alpha > 0 && this.land3?.ready) this.land3.before(this.night);
     const lens = this.filmed && this.alpha >= 1 && this.land3?.ready && this.glass().begin(w, h) ? this.lens : null;
     gl.viewport(0, 0, w, h);
-    const f = unit([cam.look[0] - cam.eye[0], cam.look[1] - cam.eye[1], cam.look[2] - cam.eye[2]]);
-    const r = unit(cross(f, cam.up ?? [0, 1, 0]));
-    const u = cross(r, f);
-    const asp = w / h;
     const e = cam.eye;
+    const asp = w / h;
     const near = cam.near ?? 0.5;
     const far = cam.far ?? 40;
     if (lens) lens.range = [(2 * far * near) / (far - near), (far + near) / (far - near)];
-    const sx = (2 * cam.focal) / asp;
-    const sy = 2 * cam.focal;
-    const zz = (far + near) / (near - far);
-    const zw = (2 * far * near) / (near - far);
-    const tz = dot(f, e);
-    // projection x view, column by column
-    this.view.set([
-      sx * r[0], sy * u[0], -f[0] * zz, f[0],
-      sx * r[1], sy * u[1], -f[1] * zz, f[1],
-      sx * r[2], sy * u[2], -f[2] * zz, f[2],
-      sx * -dot(r, e), sy * -dot(u, e), tz * zz + zw, -tz,
-    ]);
+    const { f, r, u } = viewOf(cam, asp, this.view);
     gl.clearColor(0, 0, 0, 0);
     gl.depthMask(true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1239,6 +1299,7 @@ export class ToyStage {
     gl.uniform1f(U.uBump, this.bump);
     gl.uniform4fv(U.uDebug, this.debug);
     for (const a of actors) {
+      if (a.hidden) continue; // 5.0
       const I = a.mesh.data.info;
       const y = a.y ?? -1;
       gl.uniform4fv(U.uBone, a.pose.bones);
@@ -1270,7 +1331,9 @@ export class ToyStage {
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, a.mesh.clay);
       gl.bindVertexArray(a.mesh.vao);
-      gl.drawElements(gl.TRIANGLES, a.mesh.data.indices.length, gl.UNSIGNED_SHORT, 0);
+      if (U.uShady) gl.uniform1f(U.uShady, a.shady ?? 0); // 5.0
+      const [from, n] = a.mesh.lists[Math.min(a.level ?? 0, a.mesh.lists.length - 1)];
+      gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2);
       if (a.tilt) gl.uniformMatrix4fv(U.uView, false, this.view);
     }
     gl.disable(gl.CULL_FACE);
@@ -1329,6 +1392,33 @@ export class ToyStage {
     }
     gl.bindVertexArray(null);
     lens?.end(this.night);
+  }
+
+  /** 5.0: toys in the picture of the sun (its buffer is bound). */
+  cast(actors: readonly Actor[], sunView: Float32Array): void {
+    const gl = this.gl;
+    if (!actors.length) return;
+    if (!this.dark) {
+      const p = program(gl, CAST_VERT, CAST_FRAG);
+      this.dark = { p, u: places(gl, p) };
+    }
+    const u = this.dark.u;
+    gl.useProgram(this.dark.p);
+    gl.uniformMatrix4fv(u.uView, false, sunView);
+    for (const a of actors) {
+      const I = a.mesh.data.info;
+      gl.uniform4fv(u.uBone, a.pose.bones);
+      gl.uniform3fv(u.uLo, I.lo);
+      gl.uniform1f(u.uSize, (I.size * 65535) / 65532);
+      gl.uniform4f(u.uBody, a.pose.squash, a.pose.lean, a.pose.twist, a.pose.yaw);
+      gl.uniform4f(u.uFoot, a.x, a.y ?? -1, a.z, a.scale);
+      gl.uniform1f(u.uLift, a.pose.lift);
+      gl.uniform3fv(u.uTilt, a.tilt ?? UPRIGHT);
+      gl.bindVertexArray(a.mesh.vao);
+      const [from, n] = a.mesh.lists[Math.min(1, a.mesh.lists.length - 1)];
+      gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2);
+    }
+    gl.bindVertexArray(null);
   }
 
   /** 5.0: a lens for this stage (made once). */

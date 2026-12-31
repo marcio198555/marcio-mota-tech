@@ -2,7 +2,7 @@
 Every model in three sizes (garage and the player's own; rivals nearby; far away). Per point: place, direction, colour, how much of the sky it sees,
 what it is made of. What nobody can see (parts inside others) is left out. game/src/cars3d.ts reads this."""
 from carkit import *
-import t_props_cars as CC, t_wheels as WW
+import t_props_cars as CC, t_wheels as WW, t_kart_items as IT
 def write(name, car, out, **k):
     L = build(car, **k); body, parts = [], []
     for q in L:
@@ -12,8 +12,9 @@ def write(name, car, out, **k):
     j = json.dumps(dict(name=name, parts=parts, **more), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); data = gzip.compress(np.array([len(j)], '<u4').tobytes() + j + b''.join(body), 9, mtime=0); os.makedirs(out, exist_ok=True); open(f'{out}/{name}.bin', 'wb').write(data); print(f'{name}: {len(data) // 1024} KB', flush=True)
 if __name__ == '__main__':
     A = sys.argv[1:]; OUT = A.pop(A.index('--out') + 1) if '--out' in A else os.path.join(HERE, '../../game/assets/cars'); A = [a for a in A if a != '--out']
-    for n in A or [*WW.WHEELS, *CC.CARS]:
+    for n in A or [*WW.WHEELS, *CC.CARS, *IT.ITEMS]:
         t0 = time.time()
         if n in WW.WHEELS: write(n, WW.WHEELS[n](), OUT, sizes=(1200, 300, 60), hard=(1e9, 2200, 260), ground=False, h=.03)
+        elif n in IT.ITEMS: write(n, IT.ITEMS[n](), OUT, sizes=(3600, 1000, 260), hard=(2600, 700, 180), ground=False, h=.018)
         else: write(n, CC.CARS[n](), OUT, h=.018 if FAST else .0105, sizes=(16000, 5200, 1100), hard=(1e9, 7000, 700))
         print(f'  {time.time() - t0:.0f} s', flush=True)

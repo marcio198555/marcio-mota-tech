@@ -1,0 +1,92 @@
+// The rules of the kart races: a whole race of drivers without a person on the real circuit, laws of the road, items.
+import { Race, STEP, coinRows, racingLine, still, ITEMS } from '../src/kart';
+import type { KartInput } from '../src/kart';
+import { Road } from '../src/kart-road';
+declare const process: { exit(code: number): never };
+interface Raw extends Uint8Array {
+  readUInt32LE(at: number): number;
+  subarray(a: number, b?: number): Raw;
+}
+const node = (name: string): Promise<unknown> => import('node:' + name);
+const { readFileSync, readdirSync } = (await node('fs')) as { readFileSync(p: string): Uint8Array; readdirSync(p: string): string[] };
+const { gunzipSync } = (await node('zlib')) as { gunzipSync(b: Uint8Array): Raw };
+let bad = 0;
+const ok = (c: boolean, text: string) => {
+  if (!c) {
+    bad++;
+    console.log('  FAIL ' + text);
+  }
+};
+const DIR = 'assets/race/';
+const load = (id: string) => {
+  const raw = gunzipSync(readFileSync(`${DIR}${id}.bin`));
+  const n = raw.readUInt32LE(0);
+  const info = JSON.parse(raw.subarray(4, 4 + n).toString());
+  const [at, size] = info.parts.track;
+  const track = new Float32Array(raw.buffer.slice(raw.byteOffset + 4 + n + at, raw.byteOffset + 4 + n + at + size * 4));
+  return { info, road: new Road(track, info.L, info.ramps) };
+};
+const NAMES = ['kart', 'formula', 'gt', 'duck', 'buggy', 'retro', 'shark', 'monster'];
+for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
+  const id = file.replace('.bin', '');
+  const { info, road } = load(id);
+  const line = racingLine(road);
+  const coins = coinRows(road, line, info.start, info.items);
+  for (const [speed, skill] of [[0, 0.3], [1, 0.6], [2, 0.95]]) {
+    // a person who does nothing but hold on to the best line by hand
+    const race = new Race({ road, start: info.start, laps: info.laps, items: info.items, pads: info.pads, coins, speed, skill, help: 0.5, seed: 5 + speed, drivers: NAMES.map((car, i) => ({ toy: 'fox', car, person: i === 7 })) });
+    const count: Record<string, number> = {};
+    let steps = 0;
+    let rough = 0;
+    const hand: KartInput = still();
+    while (!race.karts.every((k) => k.done !== null) && steps < 60 * 400) {
+      race.step((i) => {
+        const k = race.karts[i];
+        const look = 4 + k.v * 0.35;
+        const want = Math.atan2(race.best(k.s + look) - k.u, look * 0.8);
+        Object.assign(hand, { steer: Math.max(-1, Math.min(1, (want - k.psi) * 2.4 + (road.bend(k.s + 1.5) * k.v * 0.5) / 1.95)), item: !!k.item && steps % 90 === 0, hop: false, drift: false });
+        return hand;
+      });
+      for (const e of race.events) count[e.k + ('item' in e ? '' : '')] = (count[e.k] ?? 0) + 1;
+      race.events.length = 0;
+      for (const k of race.karts) {
+        if (!Number.isFinite(k.s + k.u + k.h + k.v + k.psi)) ok(false, `${id}: a number got lost (kart ${k.i})`);
+        if (k.rough) rough++;
+      }
+      if (bad > 5) break;
+      steps++;
+    }
+    const L = race.karts.map((k) => (k.done ?? 0) / Math.max(1, info.laps));
+    const me = race.karts[7];
+    console.log(`  ${id} ${speed}: ${info.L.toFixed(0)} long, laps ${Math.min(...L).toFixed(1)}-${Math.max(...L).toFixed(1)} s, person place ${me.place} (${((me.done ?? 0) / info.laps).toFixed(1)} s, ${me.gold} arrows), beside the road ${((rough / steps / 8) * 100).toFixed(1)} %; ${Object.entries(count).map(([k, v]) => k + ' ' + v).join(', ')}`);
+    ok(race.karts.every((k) => k.done !== null), `${id}: everybody arrives`);
+    ok(rough / steps / 8 < 0.08, `${id}: the others stay on the road`);
+    ok(new Set(race.karts.map((k) => k.place)).size === 8, `${id}: eight places`);
+    ok((count.push ?? 0) > 20 && (count.pop ?? 0) > 10 && (count.coin ?? 0) > 20, `${id}: something happens`);
+  }
+  // the same dice, the same race
+  const run = () => {
+    const r = new Race({ road, start: info.start, laps: 1, items: info.items, pads: info.pads, coins, speed: 1, skill: 0.7, help: 0.5, seed: 9, drivers: NAMES.map((car) => ({ toy: 'fox', car, person: false })) });
+    for (let i = 0; i < 60 * 25; i++) r.step(still);
+    return r.karts.map((k) => k.way.toFixed(6)).join();
+  };
+  ok(run() === run(), `${id}: a race can be repeated`);
+}
+// every surprise can be used without harm
+{
+  const { info, road } = load('beach');
+  for (const item of ITEMS) {
+    const r = new Race({ road, start: info.start, laps: 3, items: [], pads: [], coins: [], speed: 1, skill: 0.5, help: 0.5, seed: 2, drivers: NAMES.map((car, i) => ({ toy: 'fox', car, person: i === 5 })) });
+    const q = still();
+    for (let i = 0; i < 60 * 14; i++) {
+      if (i === 60 * 8) Object.assign(r.karts[5], { item, uses: 1, bubble: 0 });
+      q.item = i === 60 * 8 + 5;
+      r.step(() => q);
+    }
+    ok(r.karts.every((k) => Number.isFinite(k.way) && k.way > 40), `${item}: everybody goes on`);
+    ok(r.karts[5].item === null, `${item}: used up`);
+  }
+}
+void STEP;
+console.log(bad ? `kart: ${bad} FAILED` : 'kart: ok');
+if (bad) process.exit(1);

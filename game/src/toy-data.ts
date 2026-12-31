@@ -34,6 +34,8 @@ export interface ToyData {
   vertices: ArrayBuffer;
   indices: Uint16Array;
   ground: Uint8Array;
+  /** 5.0: shorter lists over the same points, for a toy further away (loadFew). */
+  few?: Uint16Array[];
 }
 
 /**
@@ -79,6 +81,22 @@ async function fetchToy(key: string): Promise<ToyData> {
   if (!r.ok) throw new Error('toy ' + key + ' ' + r.status);
   const packed = new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'));
   return unpack(key, info, new Uint8Array(await new Response(packed).arrayBuffer()));
+}
+
+/** 5.0: a toy with its shorter lists of triangles (tools/toys/few.py). Without them it is drawn with all of them. */
+export async function loadFew(key: string): Promise<ToyData> {
+  const d = await loadToy(key);
+  if (d.few) return d;
+  try {
+    const r = await fetch(`assets/toys/few/${key}.bin`);
+    if (!r.ok) return d;
+    const raw = await new Response(new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const [a, b] = new Uint32Array(raw, 0, 2);
+    d.few = [new Uint16Array(raw, 8, a), new Uint16Array(raw, 8 + a * 2, b)];
+  } catch {
+    /* all of its triangles, then */
+  }
+  return d;
 }
 
 /** The reverse of export.py: every column holds differences to the vertex before. */
