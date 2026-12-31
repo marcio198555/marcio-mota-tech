@@ -1,0 +1,14 @@
+42 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== storm-d-eyes mage 512x512 seed 11 22:47:57
+1.63s/it
+vae_encode completed in 1.64 s
+encode_prompt completed in 33.39 s
+51.73s/it
+36.35s/it
+36.42s/it
+sample completed in 124.52 s
+1.78s/it
+vae_decode completed in 1.80 s
+execution completed in 162.43 s
+real	2m42.468s
