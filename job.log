@@ -1,0 +1,28 @@
+ 
+4096 .
+4096 ..
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+111 words; 512 picture tokens for the text model
+DGL syntax and types are valid. Models were not loaded.
+== d-forest-day mage 768x1536 seed 11 11:08:25
+4.82s/it
+3.53s/it
+vae_encode completed in 8.40 s
+encode_prompt completed in 37.41 s
+239.15s/it
+232.68s/it
+235.11s/it
+232.13s/it
+sample completed in 939.10 s
+4.97s/it
+4.78s/it
+vae_decode completed in 9.79 s
+execution completed in 995.58 s
+real	16m35.608s
+remote: 
+remote: Create a pull request for 'fletch-worlds-out/d1' on GitHub by visiting:        
+remote:      https://github.com/marcio198555/marcio-mota-tech/pull/new/fletch-worlds-out/d1        
+remote: 
