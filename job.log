@@ -1,0 +1,14 @@
+39 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== jungle-d-day-eyes mage 512x512 seed 11 22:06:11
+1.63s/it
+vae_encode completed in 1.64 s
+encode_prompt completed in 29.31 s
+51.11s/it
+36.02s/it
+35.94s/it
+sample completed in 123.08 s
+1.78s/it
+vae_decode completed in 1.80 s
+execution completed in 156.78 s
+real	2m36.814s
