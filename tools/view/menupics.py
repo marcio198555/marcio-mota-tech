@@ -1,11 +1,12 @@
 """The pictures of the menus that are taken out of the game itself, so that they always show the game as it is:
-python3 menupics.py OUTDIR [parts=race,isle,raft,seek,little,egg,ball] [dist=…]   → OUTDIR/<name>-<n>.png (some to choose from) and OUTDIR/_<name>.jpg
+python3 menupics.py OUTDIR [parts=race,load,isle,raft,seek,little,egg,ball] [course=beach,mill,…] [dist=…]   → OUTDIR/<name>-<n>.png (some to choose from) and OUTDIR/_<name>.jpg
 python3 menupics.py put OUTDIR race=2 isle=0 …                           → the chosen ones into game/assets (sizes and names in PUT)
 Run it again whenever toys, cars or lands look different."""
 import sys, io, json, os, threading, http.server, functools, pathlib, traceback, time
 from PIL import Image, ImageDraw, ImageFilter
 R = pathlib.Path(__file__).resolve().parents[2]; AS = R / 'game/assets'
 PUT = dict(race=('pics/k/home.webp', (1080, 480), 84), isle=('ui/isle.webp', (690, 600), 82), night=('ui/isle-night.webp', (690, 600), 82), raft=('ui/game-raft.webp', (960, 460), 82), seek=('ui/game-seek.webp', (960, 460), 82), little=('ui/game-little.webp', (960, 460), 82), egg=('ui/mode-3d-family.webp', (640, 720), 84), ball=('ui/mode-3d-pure.webp', (640, 720), 84))
+for c in ('beach', 'mill', 'snow', 'city', 'canyon', 'sweet', 'jungle', 'space'): PUT['load-' + c] = (f'race/{c}.webp', (720, 1280), 82)
 if sys.argv[1] == 'put':
     D = pathlib.Path(sys.argv[2])
     for a in sys.argv[3:]:
@@ -44,6 +45,13 @@ def race(b):
             for cam in ((5.4, -1.1, .95, 3.0, 1.15, 1.0), (4.6, 1.5, .75, 3.4, 1.25, .92)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [s, list(cam), WEDGE]); I.append(snap(p, 500))
         print(course, p.errs[:2], flush=True)
     sheet('race', I)
+def load(b):
+    """The picture while a circuit loads (parts=load course=beach,mill,…): the same start, upright → load-<course>-<n>.png"""
+    for course in K.get('course', 'beach').split(','):
+        I = []; p = page(b, 360, 640, 2, f'?ads=off&course={course}&race=1&me=0&toys=fox,panda,lion,rabbit,frog,penguin,teddy,koala&cars=kart,formula,gt,retro,buggy,duck,monster,shark'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=900000); print(course, 'there', flush=True)
+        p.evaluate("() => window.__race.ff(4.2)")
+        for cam in ((6.2, -.5, 1.25, 6.0, 1.5, .98), (5.4, .7, 1.05, 5.0, 1.55, .92), (7.4, -.9, 1.7, 7.0, 1.5, 1.1)): p.evaluate("([s, C, W]) => (eval(W))([window.__course.land.info.start + s, C])", [float(K.get('at', 4)), list(cam), WEDGE]); I.append(snap(p, 500))
+        print(course, p.errs[:2], flush=True); sheet('load-' + course, I); p.context.close()
 SV = {'v': 1, 'level': 60, 'wins': 59, 'born': 40, 'pics': {str(i): 3 for i in range(1, 30)}, 'settings': {'style': 'family', 'view': '2d', 'theme': 'light', 'clock': False}, 'seen': {'offer3d': True, 'isle': True}, 'isle': {'told': 3}}
 CLEAN = ".is-ui, .is-page > *:not(canvas):not(.is-view), .is-hud, .is-tip, .is-bar { opacity: 0 !important }"
 def island(p):
@@ -73,7 +81,7 @@ def egg(style, level):
             if not n: break
         print(name, p.errs[:2]); sheet(name, I)
     return f
-P = dict(race=race, isle=isle, raft=game('raft', 6, 4, ((.52, 20, -22, .7), (.44, 19, -26, .5), (.46, 22, 24, .45))),
+P = dict(race=race, load=load, isle=isle, raft=game('raft', 6, 4, ((.52, 20, -22, .7), (.44, 19, -26, .5), (.46, 22, 24, .45))),
          seek=game('seek', 1, 3, ((.40, 12, -16, .12), (.36, 10, 14, .14), (.44, 15, -34, .1), (.40, 12, 30, .12)), pose="const H = G.seek.hero, Y = __g.isle.cam.yaw, at = (r, a) => [H.x + Math.sin(Y + a) * r, H.z + Math.cos(Y + a) * r]; H.yaw = Y + .25; G.seek.hiders.slice(0, 4).forEach((h, i) => { [h.x, h.z] = at([1.25, 1.5, 2.3, 2.1][i], [2.45, -2.5, 2.95, -3.0][i]); h.yaw = Y; });"),
          little=game('little', 4, 4, ((.72, 26, 18, .3), (.60, 20, -14, .4), (.66, 24, 12, .2)), before="__g.store.data.isle.little = { boards: 12, step: 4, calm: 0, toys: 30, on: false };", pose="G.bag = ['rabbit', 'panda', 'teddy', 'penguin']; [0, 1, 3].forEach((n) => G.happened({ what: 'pop', x: 0, z: 0, n }));"), egg=egg('family', 6), ball=egg('pure', 5))
 with sync_playwright() as pw:

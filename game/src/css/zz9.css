@@ -3212,8 +3212,17 @@ html[data-theme='light'] .kt-pick .kt-head {
   background: var(--g-solid);
   box-shadow: var(--g-edge), var(--g-cast);
 }
+.kt-pick .kt-head {
+  grid-template-columns: minmax(88px, 1fr) minmax(0, auto) minmax(88px, 1fr);
+  gap: 10px;
+}
 .kt-pick h2 {
-  font-size: var(--t-main);
+  font-size: var(--t-card);
+  text-wrap: balance;
+}
+.kt-pair > :only-child {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
 }
 .kt-cup {
   gap: 13px;
