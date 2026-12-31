@@ -1,2 +1,5 @@
-# name | command      (see .github/workflows/fletch-work.yml)
-mouth | python3 tools/view/toyfilm.py $OUT/mouth.mp4 fox secs=11.5 fps=25 w=420 h=420 dsf=2 fur=14 zoom=2.4 drop=.34 sheet=$OUT/mouth.jpg every=.12 tw=150 cols=16 "do=0.4:sing_(1);;4.2:sing_(0);;5.2:l.laugh();;7.2:l.lonely=9;l.fidget='stretch';l.fidgetT=0"
+# name | command
+sim0 | cd game && npx tsx test/kart-sim.ts 320 0 > $OUT/sim0.txt
+sim1 | cd game && npx tsx test/kart-sim.ts 320 1 > $OUT/sim1.txt
+sim2 | cd game && npx tsx test/kart-sim.ts 320 2 > $OUT/sim2.txt
+sim3 | cd game && npx tsx test/kart-sim.ts 320 3 > $OUT/sim3.txt
