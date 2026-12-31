@@ -1,6 +1,4 @@
-# online part (put back after the run)
-slow | (cd tools/online && npm ci --silent --no-audit --no-fund) && FAKE=1 timeout 3300 python3 tools/e2e_online_race.py $OUT/slow slow2 slow4
-slow8 | (cd tools/online && npm ci --silent --no-audit --no-fund) && FAKE=1 timeout 3300 python3 tools/e2e_online_race.py $OUT/slow8 slow8
-ten | (cd tools/online && npm ci --silent --no-audit --no-fund) && FAKE=1 timeout 3300 python3 tools/e2e_online_race.py $OUT/ten ten
-scenes | (cd tools/online && npm ci --silent --no-audit --no-fund) && FAKE=1 timeout 3300 python3 tools/e2e_online_race.py $OUT/scenes two friends four full doors refused
-pictures | (cd tools/online && npm ci --silent --no-audit --no-fund) && timeout 2400 python3 tools/e2e_online_race.py $OUT/pictures two friends
+manor | cd tools/lands && python3 circuit.py manor --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/manor.jpg manor t0 t1 t2 s12 s70 s200 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh manor
+castle | cd tools/lands && python3 circuit.py castle --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/castle.jpg castle t0 t1 t2 s12 s140 s215 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh castle
+clouds | cd tools/lands && python3 circuit.py clouds --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/clouds.jpg clouds t0 t1 t2 s12 s70 s140 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh clouds
+reef | cd tools/lands && python3 circuit.py reef --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/reef.jpg reef t0 t1 t2 s12 dist=$PWD/game/dist cols=6 && sh tools/view/loads_tour.sh reef
