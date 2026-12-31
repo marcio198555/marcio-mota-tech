@@ -1,0 +1,92 @@
+{
+ "job": "day148",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La tour Eiffel en Légo. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "file": "s01.wav",
+   "duration": 6.28,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même boîte, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 5.48,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "Il y a dix mille et une pièces. Et à la fin du calcul, il y a encore la douane.",
+   "file": "s03.wav",
+   "duration": 6.76,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, six cent soixante-neuf francs, et en France, presque six cent trente euros.",
+   "file": "s05.wav",
+   "duration": 6.88,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Bon. Un euro vaut moins qu'un franc. Pour la Banque nationale suisse, c'est un peu plus de nonante-deux centimes.",
+   "file": "s06.wav",
+   "duration": 7.68,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Donc ce prix en euros, ça fait presque cinq cent quatre-vingts francs.",
+   "file": "s07.wav",
+   "duration": 5.36,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Il paie presque nonante francs de moins que toi.",
+   "file": "s08.wav",
+   "duration": 6.2,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la TVA suisse.",
+   "file": "s09.wav",
+   "duration": 5.56,
+   "rate": 24000
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent, sur le prix sans la TVA française. Encore trente-neuf francs suisses.",
+   "file": "s10.wav",
+   "duration": 7.64,
+   "rate": 24000
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, il lui reste environ cinquante francs d'économie.",
+   "file": "s11.wav",
+   "duration": 8.84,
+   "rate": 24000
+  },
+  {
+   "id": "s12",
+   "text": "Donc la tour Eiffel reste moins chère en France, sans compter le trajet.",
+   "file": "s12.wav",
+   "duration": 6.04,
+   "rate": 24000
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui ne finit jamais ses Légo.",
+   "file": "s13.wav",
+   "duration": 6.48,
+   "rate": 24000
+  }
+ ],
+ "total": 79.2
+}
