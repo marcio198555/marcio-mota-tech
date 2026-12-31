@@ -1,6 +1,7 @@
 """Where things are on the sculpted characters (hd.py). Coordinates as grid.py shows them (feet at y = -1, 2 high, face to +z; x to the right of the picture).
 mid: middle of the body from above (x, z). neck: height, half of its soft zone, z of the pivot. limbs: name -> line (from where it hangs to its tip), r (how thick), soft (where on the line it begins to move), on (body or head).
 eyes: left one of the character (+x) first: x, y, half width, half height [, colour of the lid]. mouth: middle of the closed line of the lips x, y, half width, how far it opens [, how deep the line hangs beside its middle (cat: .03, others 0), how high its corners stand (.045)]. lip, tongue, throat: colours; thick: half thickness of the line; teeth: 1 = shows some.
+beak (birds, instead of mouth): middle of its line x, y (at the front), half width at its corners, how deep from the tip to the joint, degrees it opens, how much higher the corners stand; gape, tongue: colours.
 fur: len, more [(length, a, b, radius, soft)], bald boxes [(y0, y1, x0, x1, z0, z1)], short [(a, b, radius, soft)]: no fur along the line a-b."""
 HD = {
     'fox': dict(mid=(-.19, .06), neck=(-.2, .05, .06),

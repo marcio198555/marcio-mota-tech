@@ -280,7 +280,7 @@ with sync_playwright() as p:
     #    style, and the note for the fresh page names the next 3D level.
     b, pg = fresh(p)
     pg.add_init_script(BRIDGE)
-    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 3, wins: 2, born: 40, consent: 'no', settings: { style: 'pure', view: '3d' }, ads: { since: 2, lastAt: 0 }, d3: { pure: { level: 7, stars: {} }, family: { level: 1, stars: {} } } }))")
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 3, wins: 2, born: 40, age: { g: 3, at: 4e12 }, consent: 'no', settings: { style: 'pure', view: '3d' }, ads: { since: 2, lastAt: 0 }, d3: { pure: { level: 7, stars: {} }, family: { level: 1, stars: {} } } }))")
     pg.goto(URL.replace('ads=off&', '').replace('?debug&ads=off', '?debug'))
     pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
     pg.wait_for_timeout(1500)

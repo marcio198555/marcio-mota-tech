@@ -81,7 +81,8 @@ export interface FanHost {
   sfx: Sfx;
   native: Native;
   /** In a browser the help costs nothing (there are no videos). */
-  web: boolean;
+  /** Help is given at once: on the web, and to a child (native.ts). */
+  web(): boolean;
   pure(): boolean;
   inks(): { theme: Theme; mono: boolean };
   /** All arrows in one colour (a floor of the tower), or as the player likes them. */
@@ -878,7 +879,7 @@ export class FanMode {
     const actions: ModalAction[] = [];
     if (video)
       actions.push({
-        label: t(this.h.web ? 'links.free.hearts' : 'fail.continue'),
+        label: t(this.h.web() ? 'links.free.hearts' : 'fail.continue'),
         kind: 'primary',
         run: () =>
           void video().then((ok) => {
@@ -913,7 +914,7 @@ export class FanMode {
     const actions: ModalAction[] = [];
     if (video)
       actions.push({
-        label: t(this.h.web ? 'fan.tower.stay' : 'fan.tower.keep'),
+        label: t(this.h.web() ? 'fan.tower.stay' : 'fan.tower.keep'),
         kind: 'primary',
         run: () =>
           void video().then((ok) => {

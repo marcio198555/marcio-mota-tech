@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.environ.get('DIST5') or os.path.join(ROOT, 'game', 'dist')
 OUT = os.environ.get('OUT') or '/tmp/online-race'
-SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'},
+SAVE = {'v': 1, 'level': 24, 'wins': 23, 'born': 40, 'age': {'g': 3, 'at': 4e12}, 'settings': {'style': 'family', 'view': '2d', 'clock': False, 'theme': 'dark'},
         'seen': {'lock': True, 'fog': True, 'bomb': True, 'zoom': True, 'blocked': True, 'peek': True, 'review': 9, 'offer3d': True}}
 TOYS = ['fox', 'penguin', 'panda', 'robot']
 bad = []
@@ -158,12 +158,13 @@ def two():
     for i in (0, 1):
         n.drive(i)
     n.p[0].wait_for_timeout(6000)
-    n.shot(0, 'race-start')
     agree(n, (0, 1), 'after some seconds', 8)
+    n.shot(0, 'race-start')
     n.p[0].wait_for_timeout(12000)
+    agree(n, (0, 1), 'later', 8)
     n.shot(0, 'race')
     n.shot(1, 'race-1')
-    agree(n, (0, 1), 'later', 8)
+    n.p[0].wait_for_timeout(3000)
     # a phone call: the second is away for a while, a computer drives for them, then they are back
     before = n.where(0)['way'][b['seat']]
     n.p[1].evaluate("() => __g.kart.hide()")
@@ -224,8 +225,9 @@ def friends():
     for i in range(3):
         n.drive(i)
     n.p[0].wait_for_timeout(15000)
-    n.shot(1, 'friend-race')
     agree(n, (0, 1, 2), 'three phones', 10)
+    n.shot(1, 'friend-race')
+    n.p[0].wait_for_timeout(3000)
     # the one who leads the room is gone without a word
     before = n.where(1)['way']
     n.p[0].close()
@@ -259,8 +261,8 @@ def four():
     for i in range(4):
         n.drive(i)
     n.p[0].wait_for_timeout(20000)
-    n.shot(0, 'lying-race')
     agree(n, (0, 1, 2, 3), 'four phones, bad line', 20)
+    n.shot(0, 'lying-race')
     for i in range(4):
         n.wait(i, 'end', 240)
     n.p[0].wait_for_timeout(4000)

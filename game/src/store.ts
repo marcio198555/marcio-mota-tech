@@ -159,6 +159,8 @@ export interface Save {
     flames?: number;
   };
   ads: { lastAt: number; since: number };
+  /** 5.0: how old the player is, as a group (age.ts: 1 under 13, 2 = 13 to 15, 3 = 16 and over; 0 = closed without an answer), and when he said so. */
+  age: { g: 0 | 1 | 2 | 3; at: number } | null;
   stats: Stats;
   /** Missions of the day `day` (day index, see levels.ts dayIndex). */
   missions: { day: number; list: Mission[]; bonus: boolean };
@@ -213,6 +215,7 @@ function defaults(): Save {
     stars: {},
     hints: 2,
     wins: 0,
+    age: null,
     settings: { sound: true, haptics: true, theme: 'dark', clock: true, colors: 'dir', palette: 'classic', lang: 'auto', zen: false, music: true, melodies: true, special: true, effects: true, praise: true },
     daily: { done: {}, streak: 0, best: 0, last: -1, shield: -1, kept: [], fixed: [], lost: [], score: {} }, // 2.0.1 PROGRESS: new daily fields
     seen: { blocked: false, zoom: false, review: 0, peek: false, lock: false, bomb: false, fog: false },
@@ -301,6 +304,7 @@ export function mergeSave(parsed: Partial<Save>): Save {
     long: longSave(parsed.long),
     tour: tourSave(parsed.tour),
     newFrom: newFrom(parsed),
+    age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at) } : null,
   };
   if (!Array.isArray(out.missions.list)) out.missions = d.missions;
   if (!(out.level >= 1)) out.level = 1;
@@ -374,9 +378,10 @@ export class Store {
   }
 
   reset(): void {
-    const keep = this.data.settings;
+    const { settings, age } = this.data;
     this.data = defaults();
-    this.data.settings = keep;
+    this.data.settings = settings;
+    this.data.age = age; // 5.0: no second try by erasing everything
     this.flush();
   }
 }

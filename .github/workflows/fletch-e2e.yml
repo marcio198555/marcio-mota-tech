@@ -19,6 +19,7 @@ jobs:
       matrix:
         t:
           - e2e.py
+          - e2e_age.py
           - e2e_back.py
           - e2e_cards.py
           - e2e_corner.py home egg duel guest fans fanboard board blitz daily trophies missions

@@ -120,6 +120,8 @@ export interface CourseInfo {
   stem?: string;
   /** Snow and sugar glitter: how much. */
   glint?: number;
+  /** Among the stars: how bright gas and dust behind everything are (0.8 when nothing is said). */
+  deep?: number;
   /** Steep ground is grown rock: how much of it shows, how much moss or snow lies on its ledges. */
   rock?: [number, number];
   /** Moss (or snow) on stones and roofs: colour, how much. */
@@ -142,6 +144,8 @@ export interface Course {
   leaves?: ImageBitmap | HTMLImageElement;
   /** The clouds. */
   clouds?: ImageBitmap | HTMLImageElement;
+  /** The sky among the stars. */
+  deep?: ImageBitmap | HTMLImageElement;
 }
 
 async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
@@ -172,7 +176,7 @@ export async function loadCourse(id: string): Promise<Course> {
   const head = new DataView(raw).getUint32(0, true);
   const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
   const cloudy = info.clouds ? info.clouds.many !== 0 : !info.night && !info.space;
-  const [leaves, clouds] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`) : undefined, cloudy ? picture(`${RACE}clouds.webp`).catch(() => undefined) : undefined]);
+  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`) : undefined, cloudy ? picture(`${RACE}clouds.webp`).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`).catch(() => undefined) : undefined]);
   const base = 4 + head;
   const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
   return {
@@ -182,6 +186,7 @@ export async function loadCourse(id: string): Promise<Course> {
     road,
     leaves,
     clouds,
+    deep,
     get(name) {
       const p = info.parts[name];
       if (!p) throw new Error('circuit ' + id + ': no ' + name);
