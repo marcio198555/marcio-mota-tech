@@ -37,3 +37,10 @@ EVENTS={
 'volcano':[(0,'fire',.2,'long'),(.5,'pop',-.2),(.8,'pop',.1),(1.1,'pop',-.3),(1.7,'whoosh',.4),(2.4,'sing',-.3,'high soft'),(2.8,'pop',.1)],
 'zen':[(0,'wind',0,'long soft'),(.2,'drip',.4),(1.5,'whoosh',-.4),(2.3,'whistle',-.3,'soft')],
 }
+
+def calm(keys):
+    """5.0 painted worlds: a quiet camera. Less far in, less through the layers, so that nothing tears"""
+    o=[]
+    for k in keys.split(';'): t,x,y,z,n=(float(v) for v in k.split(',')); o.append(f'{t:g},{.5+(x-.5)*.86:.3f},{.5+(y-.5)*.80:.3f},{1+(z-1)*.62:.3f},{n*.30:.3f}')
+    return ';'.join(o)
+CAM={w:(calm(k),b) for w,(k,b) in CAM.items()}
