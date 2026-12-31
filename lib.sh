@@ -10,6 +10,8 @@ need() { # MODEL : its files, all at once
     qwen) get qwen.gguf $H/unsloth/Qwen-Image-Edit-2511-GGUF/resolve/main/qwen-image-edit-2511-Q4_0.gguf & get qwen-vae.safetensors $H/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors &
           get vl7.gguf $H/mradermacher/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct.Q4_K_M.gguf & get vl7-eye.gguf $H/mradermacher/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct.mmproj-f16.gguf &
           get light.safetensors $H/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors & ;;
+    seedvr2) get seedvr2.safetensors $H/Comfy-Org/SeedVR2/resolve/main/diffusion_models/${SV:-seedvr2_3b_int8_convrot}.safetensors & get seedvr2-vae.safetensors $H/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors & ;;
+    depth) get depth.onnx $H/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx & pip install -q onnxruntime 2>&1 | tail -1 ;;
     esrgan) get esrgan.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth & ;;
   esac; wait; ls -la m | awk '{print $5,$9}'; }
 keep() { # everything in out/ so far goes to the branch of this job
@@ -30,4 +32,23 @@ from PIL import Image; im=Image.open('$r').convert('RGB'); im.resize(($W,$HH),Im
   grep -aoE "[0-9.]+s/it|(sample|vae_encode|vae_decode|encode_prompt|execution) completed in [0-9.]+ s|compute buffer size: [0-9.]+ [MG]B|\[E\].*|real.*" out/$O.log | awk '!a[$0]++' | tail -14
   if [ -s out/$O.png ]; then python3 -c "
 from PIL import Image; im=Image.open('out/$O.png').convert('RGB'); im.save('out/$O.webp',lossless=True,method=4); im.resize((im.width//2,im.height//2),Image.LANCZOS).save('out/$O.jpg',quality=88)"; mkdir -p keepraw; mv out/$O.png keepraw/; fi
+  keep "$O"; }
+shot() { # NAME : a picture m/up-out.png becomes out/NAME.webp (as good as lossless)
+  python3 -c "
+from PIL import Image; im=Image.open('m/up-out.png').convert('RGB'); print(im.size); im.save('out/$1.webp',quality=96,method=5)"; }
+seed2() { # IN OUT W H : SeedVR2: the picture is first made larger softly, then redrawn sharp in one step
+  python3 -c "
+from PIL import Image; Image.open('$1').convert('RGB').resize(($3,$4),Image.BICUBIC).save('m/up-in.png')"
+  ( time sdbin/sd-cli -M dgl --script dgl/seedvr2.dgl -t 4 -v ) > out/$2.log 2>&1; grep -aE "error|\[E\]|completed in|real" out/$2.log | tail -12; [ -s m/up-out.png ] && shot $2; mv m/up-out.png keepraw/$2.png 2>/dev/null; keep "$2"; }
+esr() { # IN OUT : Real-ESRGAN, four times
+  ( time sdbin/sd-cli -M upscale --upscale-model m/esrgan.pth -i $1 -o m/up-out.png -t 4 -v ) > out/$2.log 2>&1; grep -aE "error|\[E\]|completed in|real" out/$2.log | tail -8; [ -s m/up-out.png ] && shot $2; mv m/up-out.png keepraw/$2.png 2>/dev/null; keep "$2"; }
+mage() { # OUT W H SEED PROMPTFILE REF [EYE] : one picture with Mage-Flow edit turbo, through a script (small copy of the reference for the text model)
+  local O=$1 W=$2 HH=$3 S=$4 P=$5 R=$6; mkdir -p keepraw
+  if [ ! -s "$R" ]; then echo "== $O: reference $R is missing"; return 1; fi
+  python3 dgl/mage.py m/$O.dgl $R m/$O.png $W $HH $S $P ${7:-512} && sdbin/sd-cli -M dgl --script m/$O.dgl --check 2>&1 | tail -3
+  echo "== $O mage ${W}x$HH seed $S $(date -u +%T)"
+  ( time sdbin/sd-cli -M dgl --script m/$O.dgl -t 4 -v ) > out/$O.log 2>&1
+  tr '\r' '\n' < out/$O.log | grep -aoE "[0-9.]+s/it|(sample|vae_encode|vae_decode|encode_prompt|execution) completed in [0-9.]+ s|^real.*|^\[E\].{0,200}" | awk '!a[$0]++' | tail -14
+  if [ -s m/$O.png ]; then python3 -c "
+from PIL import Image; im=Image.open('m/$O.png').convert('RGB'); im.save('out/$O.webp',lossless=True,method=4); im.resize((im.width//2,im.height//2),Image.LANCZOS).save('out/$O.jpg',quality=88)"; mv m/$O.png keepraw/; fi
   keep "$O"; }
