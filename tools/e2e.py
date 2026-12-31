@@ -187,7 +187,7 @@ def main():
         check(ev("__g.store.data.hints") == 1 and ev("__g.view.hint") >= 0, 'video gives two hints and uses one at once')
 
         print('ad break between levels')
-        ev("(() => { const d = __g.store.data; d.wins = 9; d.level = 5; d.ads = { lastAt: 0, since: 3 }; d.seen.pic = d.seen.picAsk = true; })()")
+        ev("(() => { const d = __g.store.data; d.wins = 9; d.level = 5; d.ads = { lastAt: 0, since: 3 }; d.age = { g: 3, at: Date.now() }; d.seen.pic = d.seen.picAsk = true; })()")
         ev("__g.begin('level', 4, 0)")
         page.wait_for_timeout(500)
         check(solve_by_touch(), 'level 4 can be finished')
