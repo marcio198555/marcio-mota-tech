@@ -833,17 +833,34 @@ html[data-theme='light']:not([data-style='pure']) .modal {
   gap: 11px;
   margin-top: 20px;
 }
-/* the prop stands on the upper edge of the dialog */
+/* the prop stands on the upper edge of the dialog (a dialog that has to scroll keeps it inside: ui.ts fitSheet) */
+.sheet {
+  overflow: visible;
+}
+.sheet.long {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
 .dl-sign {
-  width: 132px;
-  height: 132px;
-  margin: -92px auto 6px;
-  filter: drop-shadow(0 14px 14px rgba(var(--v-tint), 0.46));
+  width: 142px;
+  height: 142px;
+  margin: -100px auto 4px;
+}
+.dl-sign .cs {
+  width: 142px;
+  height: 142px;
+  filter: drop-shadow(0 14px 14px rgba(var(--v-tint), 0.5));
+}
+.sheet.low .dl-sign,
+.sheet.low .dl-sign .cs {
+  width: 92px;
+  height: 92px;
 }
 .sheet.low .dl-sign {
-  width: 84px;
-  height: 84px;
-  margin: -20px auto 2px;
+  margin: -52px auto 0;
+}
+.sheet.long .dl-sign {
+  margin-top: 0;
 }
 .banner,
 .toast {
@@ -1149,61 +1166,97 @@ html[data-theme='light'] .wcard.locked .w-scene {
     height: 170px;
   }
 }
-/* one land: its picture runs to the edges of the page and is lost in the light below */
-.whead {
+/* one land: the land itself behind the upper half of the page, lost in its light below; the stones of its road lie before it */
+.w-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(58vh, 128vw);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent);
+  mask-image: linear-gradient(180deg, #000 58%, transparent);
+}
+.w-sky img {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 92%;
+}
+html[data-style='pure'] .w-sky img {
+  filter: saturate(0.42) brightness(0.84) contrast(1.05);
+}
+.w-sky ~ .bar,
+.w-sky ~ .scroll {
   position: relative;
-  height: clamp(190px, 56vw, 300px);
+}
+/* (its name stands large on the land) */
+.w-sky ~ .bar h2 {
+  opacity: 0;
+}
+.w-sky ~ .bar .ibtn:not(.spacer) {
+  color: var(--v-text);
+  background: var(--g-solid);
+}
+.whead {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  height: calc(min(58vh, 128vw) - 118px);
   max-width: 640px;
-  margin: 0 auto 8px;
+  margin: 0 auto 16px;
   padding: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
 }
 .whead .w-land {
-  position: absolute;
-  inset: 0 -16px 0;
-  height: 100%;
-  margin: 0;
-  background: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 13%, #000 46%, transparent 98%);
-  mask-image: linear-gradient(180deg, transparent, #000 13%, #000 46%, transparent 98%);
+  display: none;
 }
 .whead .w-txt {
-  position: absolute;
-  inset: auto 4px 8px;
   justify-items: center;
-  text-align: center;
+  width: 100%;
   gap: 1px;
+  text-align: center;
 }
 .whead .w-txt small,
-html[data-theme] .whead .w-txt small {
-  color: var(--v-text);
-  font-size: var(--t-more);
-  font-weight: 750;
-}
-.whead .w-txt b,
-html[data-theme] .whead .w-txt b {
-  color: var(--v-text);
-  font-size: 34px;
-  font-weight: 900;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-}
+html[data-theme] .whead .w-txt small,
 .whead .w-meta,
 html[data-theme] .whead .w-meta {
   color: var(--v-text);
   font-size: var(--t-more);
   font-weight: 800;
+  text-shadow: 0 0 12px rgba(var(--v-tint), 0.7), 0 1px 3px rgba(var(--v-tint), 0.5);
+}
+.whead .w-txt b,
+html[data-theme] .whead .w-txt b {
+  color: var(--v-text);
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-shadow: 0 2px 18px rgba(var(--v-tint), 0.6);
+}
+html[data-theme='light']:not([data-style='pure']) .whead .w-txt > * {
+  text-shadow: 0 0 14px #fff, 0 0 5px #fff;
 }
 .whead .w-star {
   color: var(--v-gold1);
 }
 .whead .wbar {
-  width: min(300px, 78%);
-  height: 11px;
-  margin-top: 9px;
+  width: min(320px, 80%);
+  height: 12px;
+  margin-top: 10px;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .w-sky {
+    height: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.2) 70%);
+    mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.2) 70%);
+  }
+  .whead {
+    height: auto;
+  }
 }
 
 /* ================================================================ rewards ================================================================ */
@@ -1276,4 +1329,562 @@ html[data-style='pure'] .mode-page {
   transform: scale(0.972);
   box-shadow: var(--g-honey-edge), 0 4px 10px rgba(var(--v-tint), 0.3);
   transition-duration: 0.07s;
+}
+
+/* ================================================================ all the other pages: the same four stuffs ================================================================ */
+.du-hub,
+.du-hub.pure {
+  background: url(assets/ui/grain.png) 0 0 / 96px, var(--land-light, none) center / 100% 100% no-repeat, linear-gradient(180deg, var(--v-bg1), var(--v-bg0));
+}
+.du-hub.pure {
+  background: linear-gradient(180deg, #151a26, #0d1018 62%);
+}
+/* honey */
+.du-btn.main,
+.du-go,
+.du-stop .du-on,
+.is-wide,
+.is-first button,
+.is-card button,
+.is-card button.be,
+.is-page.dance .is-b.party,
+.is-games [data-game] > i,
+.box-name.next,
+.box-page.pure .box-name.next,
+.ip-jump,
+.ip-acts button.main {
+  color: var(--v-ink);
+  background: var(--g-honey);
+  box-shadow: var(--g-honey-edge), var(--g-honey-cast);
+  transition: transform 0.42s var(--spring);
+}
+.du-btn.main,
+.du-go,
+.is-wide,
+.is-first button,
+.is-card button,
+.is-card button.be,
+.box-name.next,
+.box-page.pure .box-name.next,
+.ip-acts button,
+.ip-acts button.main,
+.du-btn {
+  border-radius: 999px;
+}
+.is-wide,
+.is-first button {
+  min-height: 64px;
+}
+/* glass */
+.du-btn,
+.du-card,
+.du-card.pair:not(.first),
+.du-cup,
+.du-toys button,
+.dn-me,
+.du-hub.pure .dn-me,
+.dn-row,
+.dn-name button,
+.fan-look,
+.fan-big,
+.fan-sizes button,
+.is-page.dance .is-wide.party,
+.is-card button[data-do='carry'],
+.is-card button.be.on,
+.ip-acts button:not(.main) {
+  color: var(--v-text);
+  background: var(--g-glass);
+  box-shadow: var(--g-edge), var(--g-cast);
+  transition: transform 0.42s var(--spring);
+}
+.du-btn:active,
+.du-go:active,
+.du-card:active,
+.is-wide:active,
+.is-first button:active,
+.is-card button:active,
+.is-games [data-game]:active,
+.box-name:active,
+.ip-acts button:active,
+.fan-sizes button:active,
+.dn-row:active {
+  transform: scale(0.965);
+  transition-duration: 0.07s;
+}
+.ip-jump:active,
+.du-toys button:active,
+.is-b:active {
+  transform: scale(0.92);
+  transition-duration: 0.07s;
+}
+.du-btn.main:active,
+.du-go:active,
+.ip-jump:active,
+.is-first button:active,
+.box-name.next:active {
+  box-shadow: var(--g-honey-edge), 0 4px 10px rgba(var(--v-tint), 0.3);
+}
+/* sheets that lie over something: glass one cannot see through */
+.is-first,
+.is-card,
+.is-list > div,
+.is-hint,
+.is-games,
+.ip-end,
+.du-box,
+.pure .du-box,
+.du-tell,
+.box-ask,
+.box-page.pure .box-ask,
+.box-tip,
+.box-page.pure .box-tip,
+.box-count,
+.box-page.pure .box-count {
+  color: var(--v-text);
+  background: var(--g-solid);
+  box-shadow: var(--g-edge), 0 16px 40px rgba(var(--v-tint), 0.42);
+}
+.is-first,
+.is-card,
+.ip-end,
+.is-games {
+  border-radius: var(--r-page);
+}
+.du-box,
+.pure .du-box {
+  border-radius: var(--r-page) var(--r-page) 0 0;
+}
+/* small round things over a scene */
+.is-b,
+.is-bar .is-b,
+.is-top h1 button,
+.du-head .ibtn,
+.du-pause,
+.du-chain,
+.box-back,
+.box-bulb {
+  color: var(--v-text);
+  background: var(--g-solid);
+  box-shadow: var(--g-edge), 0 6px 16px rgba(var(--v-tint), 0.34);
+  transition: transform 0.42s var(--spring);
+}
+.is-b,
+.is-bar .is-b,
+.du-head .ibtn,
+.du-pause,
+.box-back,
+.box-bulb {
+  border-radius: 50%;
+}
+.du-head .ibtn {
+  background: var(--g-glass);
+}
+.is-top h1 button {
+  border-radius: 999px;
+}
+.box-back,
+.box-bulb {
+  background: var(--g-glass);
+  box-shadow: var(--g-edge);
+}
+/* the bar over a 3D board, the plates of a duel: like the bar over a flat one */
+.box-level,
+.box-page.pure .box-level,
+.du-p,
+.du-time,
+.du-tag {
+  color: var(--v-text);
+  background: linear-gradient(180deg, rgba(var(--v-tint), 0.66), rgba(var(--v-tint), 0.76));
+  box-shadow: var(--g-edge), 0 8px 20px rgba(var(--v-tint), 0.3);
+}
+html[data-theme='light']:not([data-style='pure']) .box-level,
+html[data-theme='light']:not([data-style='pure']) .du-p,
+html[data-theme='light']:not([data-style='pure']) .du-time,
+html[data-theme='light']:not([data-style='pure']) .du-tag {
+  background: linear-gradient(180deg, rgba(255, 254, 250, 0.96), rgba(255, 250, 240, 0.94));
+}
+html[data-style='pure'] .box-level,
+.box-page.pure .box-level,
+html[data-style='pure'] .du-p,
+html[data-style='pure'] .du-time {
+  background: var(--g-solid);
+}
+.box-level,
+.box-page.pure .box-level {
+  height: 60px;
+  border-radius: 30px;
+}
+.du-p {
+  border-radius: 22px;
+}
+
+/* the duel */
+.du-head h1 {
+  font-size: var(--t-title);
+  letter-spacing: -0.02em;
+}
+.du-card,
+.du-card.first {
+  min-height: 100px;
+  border-radius: var(--r-card);
+}
+/* (not a second drop of honey: the way to the people of the world shines from within) */
+.du-card.first {
+  color: var(--v-text);
+  background: radial-gradient(90% 120% at 12% 30%, rgba(72, 166, 255, 0.85), rgba(80, 130, 255, 0) 70%), radial-gradient(80% 120% at 100% 100%, rgba(160, 96, 255, 0.62), rgba(160, 96, 255, 0) 72%), var(--g-glass);
+  box-shadow: var(--g-edge), var(--g-cast);
+}
+html[data-theme='light']:not([data-style='pure']) .du-card.first {
+  background: radial-gradient(90% 120% at 12% 30%, rgba(112, 190, 255, 0.75), rgba(110, 170, 255, 0) 70%), radial-gradient(80% 120% at 100% 100%, rgba(196, 150, 255, 0.55), rgba(180, 130, 255, 0) 72%), #ffffff;
+}
+html[data-style='pure'] .du-card.first {
+  background: var(--g-glass);
+  box-shadow: inset 0 0 0 1.5px var(--v-gold1);
+}
+.du-card b,
+.du-card.pair:not(.first) b {
+  font-size: var(--t-card);
+}
+.du-card.first small {
+  color: var(--v-text);
+}
+.du-card small,
+.du-card.pair:not(.first) small,
+.du-cup p {
+  color: var(--v-text);
+  opacity: 0.84;
+}
+.du-pict {
+  width: 86px;
+  height: 86px;
+}
+.du-pict > .cs {
+  width: 88px;
+  height: 88px;
+  filter: drop-shadow(0 8px 8px rgba(var(--v-tint), 0.4));
+}
+.du-foe {
+  border-radius: var(--r-tile);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+html[data-theme='light']:not([data-style='pure']) .du-foe {
+  background: rgba(104, 67, 47, 0.07);
+}
+.du-foe.next {
+  background: rgba(255, 255, 255, 0.2);
+}
+.dn-row {
+  border-radius: 24px;
+  box-shadow: var(--g-edge);
+}
+.du-fill,
+.dn-bar,
+html[data-theme='light']:not([data-style='pure']) .du-fill,
+html[data-theme='light']:not([data-style='pure']) .dn-bar {
+  border-radius: 999px;
+  background: var(--g-well);
+  box-shadow: var(--g-well-in);
+}
+.du-moods button {
+  border-radius: 50%;
+  background: var(--g-glass);
+  box-shadow: var(--g-edge);
+}
+
+/* the challenges: every card has the light of its prop */
+.fan-card {
+  --a: rgba(255, 255, 255, 0.3);
+  min-height: 104px;
+  gap: 12px;
+  background: radial-gradient(150px 120px at 58px 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
+  box-shadow: var(--g-edge), var(--g-cast);
+}
+[dir='rtl'] .fan-card {
+  background: radial-gradient(150px 120px at calc(100% - 58px) 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
+}
+.fan-pic {
+  width: 94px;
+  height: 94px;
+  filter: drop-shadow(0 9px 9px rgba(var(--v-tint), 0.42));
+}
+.fan-card small {
+  color: var(--v-text);
+  opacity: 0.84;
+}
+.fan-card em,
+.fan-stars {
+  border-radius: 999px;
+  background: var(--g-honey);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 8px rgba(var(--v-tint), 0.3);
+}
+.fan-look,
+.fan-big {
+  border-radius: var(--r-page);
+}
+.fan-sizes button {
+  border-radius: 20px;
+  box-shadow: var(--g-edge);
+}
+.fan-sizes button.on {
+  color: var(--v-text);
+  box-shadow: inset 0 0 0 2.5px var(--v-gold1), 0 0 14px rgba(255, 190, 60, 0.34);
+}
+
+/* the games of the island: pictures, their name on the light of the picture */
+.is-games [data-game] {
+  border-radius: 30px;
+  box-shadow: 0 12px 26px rgba(var(--v-tint), 0.44);
+  transition: transform 0.42s var(--spring);
+}
+.is-games .x {
+  border-radius: 50%;
+  background: var(--g-glass);
+  box-shadow: var(--g-edge);
+}
+
+/* the answers in 3D */
+.box-name,
+.box-page.pure .box-name {
+  border-radius: 28px;
+  color: var(--v-text);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)), linear-gradient(180deg, var(--v-surface), var(--v-sheet));
+  box-shadow: var(--g-edge), 0 10px 22px rgba(var(--v-tint), 0.44);
+  transition: transform 0.42s var(--spring);
+}
+html[data-theme='light']:not([data-style='pure']) .box-name {
+  background: var(--g-solid);
+}
+.box-name:active {
+  box-shadow: var(--g-edge), 0 4px 10px rgba(var(--v-tint), 0.4);
+}
+.box-name.yes {
+  color: #06331b;
+  background: radial-gradient(120% 92% at 50% -14%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 66%), linear-gradient(180deg, #7bf0b0, #2fc07a);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.8), 0 9px 20px rgba(36, 170, 104, 0.4);
+}
+.box-name.next,
+.box-page.pure .box-name.next {
+  border-radius: 999px;
+  color: var(--v-ink);
+  background: var(--g-honey);
+  box-shadow: var(--g-honey-edge), var(--g-honey-cast);
+}
+
+/* ================================================================ the way from page to page ================================================================ */
+/* a pull of focus: the old page goes a little nearer and is gone, the new one comes from behind; its cards arrive one after the other (ui.ts show) */
+@keyframes z9-page {
+  from {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+}
+@keyframes z9-gone {
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes z9-card {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.965);
+  }
+}
+.screen.enter {
+  animation: z9-page 0.3s var(--glide) both;
+}
+.screen.leave {
+  display: flex !important;
+  z-index: 3;
+  pointer-events: none;
+  animation: z9-gone 0.2s ease-in both;
+}
+.screen.enter .scroll > * > *,
+.enter .h5-sheet > *,
+.enter .h5-tiles > *,
+.enter .h5-nav > * {
+  animation: z9-card 0.5s var(--spring) backwards;
+}
+.screen.enter .scroll > * > :nth-child(2),
+.enter .h5-sheet > :nth-child(2),
+.enter .h5-tiles > :nth-child(2),
+.enter .h5-nav > :nth-child(2) {
+  animation-delay: 0.035s;
+}
+.screen.enter .scroll > * > :nth-child(3),
+.enter .h5-sheet > :nth-child(3),
+.enter .h5-tiles > :nth-child(3),
+.enter .h5-nav > :nth-child(3) {
+  animation-delay: 0.07s;
+}
+.screen.enter .scroll > * > :nth-child(4),
+.enter .h5-sheet > :nth-child(4),
+.enter .h5-tiles > :nth-child(4),
+.enter .h5-nav > :nth-child(4) {
+  animation-delay: 0.105s;
+}
+.screen.enter .scroll > * > :nth-child(5),
+.enter .h5-sheet > :nth-child(5) {
+  animation-delay: 0.14s;
+}
+.screen.enter .scroll > * > :nth-child(6) {
+  animation-delay: 0.175s;
+}
+.screen.enter .scroll > * > :nth-child(n + 7) {
+  animation-delay: 0.21s;
+}
+/* a dialog springs up, the prop on its edge a moment later */
+@keyframes z9-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(0.93);
+  }
+}
+@keyframes z9-veil {
+  from {
+    opacity: 0;
+  }
+}
+.modal:not(.hidden) {
+  animation: z9-veil 0.2s ease both;
+}
+.modal:not(.hidden) .sheet {
+  animation: z9-dialog 0.42s var(--spring) both;
+}
+html[data-calm='1'] .screen.enter,
+html[data-calm='1'] .modal:not(.hidden) .sheet {
+  animation: z9-veil 0.2s ease both;
+}
+html[data-calm='1'] .enter * {
+  animation: none !important;
+}
+
+/* ================================================================ lower and lower screens (ui.ts fitHome) ================================================================ */
+.h5.fit1 .h5-pic,
+.h5.fit1 .h5-race {
+  height: 88px;
+}
+.h5.fit2 .h5-sheet {
+  gap: 9px;
+}
+.h5.fit2 .h5-play {
+  min-height: 64px;
+  border-radius: 32px;
+}
+.h5.fit2 .h5-play > i {
+  width: 46px;
+  height: 46px;
+}
+.h5.fit2 .h5-play b {
+  font-size: 25px;
+}
+.h5.fit2 .h5-way {
+  min-height: 48px;
+  padding-block: 5px 7px;
+}
+.h5.fit2 .h5-pic,
+.h5.fit2 .h5-race {
+  height: 78px;
+}
+.h5.fit2:not(.pure) .h5-tile,
+html[data-theme='light'] .h5.fit2:not(.pure) .h5-tile {
+  height: 74px;
+  padding-bottom: 8px;
+}
+.h5.fit2:not(.pure) .h5-tile .h5-ic {
+  width: 56px;
+  height: 56px;
+}
+.h5.fit2 .h5-place .h5-ic {
+  width: 38px;
+  height: 38px;
+}
+.h5.fit3 .h5-pic,
+.h5.fit3 .h5-race {
+  height: 62px;
+  border-radius: 20px;
+  padding-bottom: 7px;
+}
+.h5.fit3 .h5-race b {
+  font-size: 20px;
+}
+.h5.fit3 .h5-race small {
+  display: none;
+}
+.h5.fit3 .h5-race .h5-new {
+  top: 6px;
+  inset-inline-end: 6px;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.h5.fit3 .h5-chip,
+.h5.fit3 .h5-seg button {
+  height: 40px;
+}
+.h5.fit3 .h5-seg button {
+  height: 34px;
+}
+.h5.fit4 .h5-pic,
+.h5.fit4 .h5-race {
+  height: 54px;
+}
+.h5.fit4 .h5-play {
+  min-height: 56px;
+}
+
+/* the page of a calendar with the number of the day */
+.cs-day {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cs-day em {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64.5%;
+  color: #40204a;
+  font-size: var(--day, 27px);
+  font-style: normal;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0;
+  text-align: center;
+}
+.h5.fit2 .cs-day {
+  --day: 23px;
+}
+.daily-date > .cs-day {
+  --day: 37px;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  margin: -22px 0 -10px -4px;
+  filter: drop-shadow(0 8px 8px rgba(var(--v-tint), 0.36));
+}
+/* the way to the littlest ones: a soap bubble with their arrow in it */
+.h5-little {
+  width: 84px;
+}
+.h5-little::before {
+  width: 74px;
+  height: 74px;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 17%), radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1) 52%, rgba(255, 255, 255, 0.5) 72%), radial-gradient(circle at 50% 30%, rgba(190, 236, 255, 0.85), rgba(86, 178, 255, 0.72) 74%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.72), inset 0 -8px 14px rgba(70, 90, 255, 0.34), 0 9px 18px rgba(var(--v-tint), 0.3);
+}
+.h5-little img {
+  top: -4px;
+  width: 80px;
+  height: 80px;
+  filter: drop-shadow(0 5px 5px rgba(20, 30, 100, 0.4));
+}
+.h5-little b {
+  max-width: 104px;
+  padding: 3px 13px 4px;
+  border-radius: 999px;
+  font-size: var(--t-small);
 }

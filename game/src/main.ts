@@ -881,7 +881,7 @@ class Game {
     this.newMissionDay();
     const s = this.store.data;
     this.ui.modal({
-      title: t('journey.missions'),
+      title: t('journey.missions'), sign: 'missions',
       html: missionsPanelHtml(s),
       actions: [{ label: t('common.close'), kind: 'primary', run: () => this.refreshHome() }],
       onDismiss: () => this.refreshHome(),

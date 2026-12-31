@@ -35,7 +35,7 @@ function draw(map: HTMLElement, s: Save, w: number): void {
   svg.append(line);
   map.prepend(svg);
   let stones = '';
-  let here: [number, number] | null = null;
+  let here = null as [number, number] | null;
   map.querySelectorAll<HTMLElement>('.wrow').forEach((row) => {
     const card = row.querySelector<HTMLElement>('.wcard');
     if (!card) return;
