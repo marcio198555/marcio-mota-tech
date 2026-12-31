@@ -4,13 +4,15 @@ set -u
 OUT=${OUT:-/tmp/backup}; mkdir -p "$OUT"; PKG=com.motagames.arrows.dev; ACT=$PKG/com.motagames.arrows.MainActivity
 export ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk} JAVA_HOME=${JAVA_HOME_17_X64:-${JAVA_HOME:-}}
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+adb() { timeout 45 "$ANDROID_HOME/platform-tools/adb" "$@"; } # (a phone that has died would be waited for without end)
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
 say() { echo "[$(date -u +%T)] $*"; }
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 A=android/app/src/main/assets; mkdir -p $A && cp game/dist/index.html $A/ && rm -rf $A/assets && cp -rL game/dist/assets $A/assets; chmod +x android/gradlew; (cd android && ./gradlew --no-daemon -q assembleDebug 2>&1 | tail -15); APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1); say "app: $APK"
 yes 2>/dev/null | sdkmanager --install "emulator" "platform-tools" "system-images;android-${API:-35};google_apis;x86_64" >/dev/null 2>&1
 echo no | avdmanager create avd -n t -k "system-images;android-${API:-35};google_apis;x86_64" --force >/dev/null 2>&1
 nohup emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$OUT/emulator.log" 2>&1 &
-timeout 300 adb wait-for-device; for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; say "phone is up"
+for i in $(seq 1 8); do adb wait-for-device && break; done; for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; say "phone is up"
 level() { adb shell run-as $PKG cat shared_prefs/fletch.xml 2>/dev/null | tr -d '\r' | sed 's/&quot;/"/g' | grep -oE '"(level|wins|wrote)":[0-9]+' | head -3 | tr '\n' ' '; }
 adb install -r "$APK" >/dev/null && adb shell am start -W -n $ACT | tail -2; sleep 40; say "first start: $(level)"
 adb shell am force-stop $PKG; sleep 2
