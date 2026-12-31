@@ -346,7 +346,6 @@ export class Turf {
   private staging = new Uint32Array(0);
   private vao: WebGLVertexArrayObject | null = null;
   private buf: WebGLBuffer | null = null;
-  private room = 0;
   shown = 0;
 
   constructor(
@@ -356,6 +355,8 @@ export class Turf {
     private readonly rise: Uint16Array,
     /** Width of a square (a small world has smaller ones). */
     private readonly side = SIDE,
+    /** So many tufts at most in one picture. */
+    private readonly room = 9000,
   ) {}
 
   /** Height of the ground. */
@@ -436,7 +437,6 @@ export class Turf {
 
   build(gl: WebGL2RenderingContext, keep: (b: WebGLBuffer) => void): void {
     if (!this.patches.length) this.lay();
-    this.room = 9000;
     this.staging = new Uint32Array(this.room * 3);
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
