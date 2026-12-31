@@ -524,6 +524,7 @@ class Game {
       },
       home: () => this.showHome(),
       toast: (text, ms) => this.ui.toast(text, ms),
+      kart: () => this.openKart(),
     });
     // 5.0: the races
     this.kart = new KartMode({

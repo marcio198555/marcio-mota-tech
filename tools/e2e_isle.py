@@ -1,5 +1,5 @@
 """5.0: the island of toys (mode-island.ts) and its games: it opens, a toy is visited, « Jouer » opens the sheet, the raft,
-hide and seek, the race and the game for the littlest ones start, can be left and leave nothing behind (canvas, timers,
+hide and seek and the game for the littlest ones start, the way to the races, can be left and leave nothing behind (canvas, timers,
 loops); the littlest ones can only be left through the lock, also after the game was closed.
 The 3D is drawn without a graphics chip here: a small window, and patience.
 
@@ -70,11 +70,11 @@ def main():
         p.until("!__g.isle.star && !!__g.isle.page", 'back lets the toy go first', SLOW)
         sheet()
         cards = p.ev("[...document.querySelectorAll('.is-games [data-game]')].map((b) => b.dataset.game)")
-        check(cards == ['race', 'raft', 'seek', 'little'], f'four games: {cards}')
+        check(cards == ['kart', 'raft', 'seek', 'little'], f'four games: {cards}')
         p.back()
         p.until("!document.querySelector('.is-games:not(.off)') && !!__g.isle.page", 'back closes the sheet first', SLOW)
 
-        for kind in ['raft', 'seek', 'race']:
+        for kind in ['raft', 'seek']:
             print(f'the game: {kind}')
             for way in ['the arrow at the top', 'the back key']:
                 sheet()
@@ -87,6 +87,14 @@ def main():
                     click('.ip [data-ip=back]')
                 on_island(f'{way} leads back to the island')
                 check(p.ev("!__g.isle.game && !document.querySelector('.is-page.playing') && document.querySelectorAll('.ip').length === 0"), f'nothing of {kind} stays on the page')
+
+        print('the way to the races')
+        sheet()
+        click('.is-games [data-game=kart]')
+        p.until("!!document.querySelector('.kt-dock') && !document.querySelector('.is-page')", 'the garage opens, the island is closed', SLOW)
+        p.back()
+        p.until("!document.querySelector('.kt-page') && __g.ui.current === 'home'", 'back: the home page', SLOW)
+        open_island()
 
         print('leaving the island')
         p.back()

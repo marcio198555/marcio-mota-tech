@@ -16,7 +16,6 @@ import { calm } from './motion';
 import type { Native } from './native';
 import type { Orbit } from './orbit';
 import { LittleGame } from './little-game';
-import { RaceGame } from './race-game';
 import { RaftGame } from './raft-game';
 import { Splashes } from './raft-show';
 import { SeekGame } from './seek-game';
@@ -28,7 +27,7 @@ import type { ShownToy, ToyShow } from './toy-show';
 import type { Camera } from './toy3d';
 import { trail } from './trail';
 
-export type GameKind = 'raft' | 'seek' | 'race' | 'little';
+export type GameKind = 'raft' | 'seek' | 'little';
 
 export interface PlayHost {
   page: HTMLElement;
@@ -165,7 +164,7 @@ export class IslandPlay {
     h.sfx.music.play({ 'prairie-theme': 0.62 }, 0.8);
     this.begin();
     this.ui.classList.add(kind);
-    this.game = kind === 'raft' ? new RaftGame(this, n) : kind === 'race' ? new RaceGame(this, n) : kind === 'little' ? new LittleGame(this) : new SeekGame(this);
+    this.game = kind === 'raft' ? new RaftGame(this, n) : kind === 'little' ? new LittleGame(this) : new SeekGame(this);
     return true;
   }
 

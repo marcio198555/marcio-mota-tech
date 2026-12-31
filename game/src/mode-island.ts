@@ -12,7 +12,6 @@ import { language, t } from './i18n';
 import { ICON } from './icons';
 import { Island3D, thing } from './island3d';
 import { IslandPlay, clock } from './island-play';
-import { COURSES } from './race';
 import { DECK, RAFTS, Raft, raftLevel } from './raft';
 import { LOG_COLORS, RAFT_AT, RaftShow } from './raft-show';
 import type { GameKind } from './island-play';
@@ -37,6 +36,8 @@ import { trail } from './trail';
 import { tuneOfPicture } from './tunes';
 
 export interface IslandDeps {
+  /** The way to the races. */
+  kart?(): void;
   host: HTMLElement;
   store: Store;
   sfx: Sfx;
@@ -427,7 +428,7 @@ export class IslandMode {
     const s = document.createElement('section');
     s.className = 'is-games';
     s.innerHTML = `<header><h2>${esc(t('isle.play'))}</h2><button type="button" class="x" data-do="play" aria-label="${esc(t('common.close'))}">${ICON.close}</button></header>
-${card('race', 'race.title', t('race.name', { n: Math.min(COURSES, S.race.at) }), `${sum(S.race.stars)}/${COURSES * 3}`)}
+${this.d.kart ? `<button type="button" data-game="kart"><img src="assets/pics/k/home.webp" alt="" draggable="false"><span><b>${esc(t('kart.title'))}</b><small>${esc(t('kart.sub'))}</small></span><i aria-hidden="true">${ICON.play}</i></button>` : ''}
 ${card('raft', 'raft.title', t('raft.name', { n: Math.min(RAFTS, S.raft.at) }), `${sum(S.raft.stars)}/${RAFTS * 3}`)}
 ${card('seek', 'seek.name', S.seek.best ? t('raft.best', { t: clock(S.seek.best / 1000) }) : t('seek.short'), '')}
 ${card('little', 'little.title', t('little.short'), '')}`;
@@ -521,6 +522,10 @@ ${card('little', 'little.title', t('little.short'), '')}`;
       if (!x) return;
       this.d.sfx.unlock();
       this.d.sfx.click();
+      if (x.dataset.game === 'kart') {
+        this.close();
+        return this.d.kart?.();
+      }
       if (x.dataset.game) return void this.play(x.dataset.game as GameKind);
       if (x.dataset.toy) return this.visit(x.dataset.toy);
       switch (x.dataset.do) {

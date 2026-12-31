@@ -451,68 +451,6 @@ html[data-theme='light'] .ip-count img.on {
 html[data-calm='1'] .ip-bubble i {
   animation: none;
 }
-/* the race: places at the side, streaks at the edges of the picture while the kart has a push */
-.ip.race .ip-stick {
-  display: none;
-}
-.ip-count .laps {
-  display: flex;
-  gap: 5px;
-}
-.ip-count .laps u {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: var(--v-line);
-  text-decoration: none;
-}
-.ip-count .laps u.on {
-  background: var(--v-ok);
-}
-.ip-count .laps u.now {
-  background: var(--v-gold1);
-  box-shadow: 0 0 0 3px rgba(255, 200, 60, 0.35);
-}
-.ip-order {
-  position: absolute;
-  left: 12px;
-  top: calc(var(--sat0) + 74px);
-}
-.ip-order img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 42px;
-  height: 42px;
-  box-sizing: border-box;
-  padding: 4px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 3px 8px rgba(12, 18, 60, 0.28);
-  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.ip-order img.me {
-  z-index: 1;
-  background: linear-gradient(180deg, var(--v-gold0), var(--v-gold1));
-  box-shadow: 0 0 0 3px #fff, 0 5px 12px rgba(12, 18, 60, 0.4);
-}
-.ip.over .ip-order {
-  visibility: hidden;
-}
-.ip-rush {
-  position: absolute;
-  inset: -12%;
-  opacity: 0;
-  background: repeating-conic-gradient(from 3deg at 50% 46%, rgba(255, 255, 255, 0) 0deg 5deg, rgba(255, 255, 255, 0.85) 5.7deg 6.2deg, rgba(255, 255, 255, 0) 7deg 11deg, rgba(255, 255, 255, 0.6) 11.5deg 11.8deg, rgba(255, 255, 255, 0) 12.4deg 17deg);
-  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 46%, transparent 62%, #000 100%);
-  mask-image: radial-gradient(ellipse 62% 60% at 50% 46%, transparent 62%, #000 100%);
-  animation: ip-rush 0.22s steps(3) infinite;
-}
-@keyframes ip-rush {
-  to {
-    transform: rotate(17deg);
-  }
-}
 /* the sheet with the games */
 .is-games {
   position: absolute;
