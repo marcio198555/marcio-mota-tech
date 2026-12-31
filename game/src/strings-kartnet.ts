@@ -32,6 +32,6 @@ const ROWS: Record<string, readonly string[]> = {
   "kn.forget.fail": ["No connection right now. Try again later.", "Pas de connexion pour l’instant. Réessaie plus tard.", "Ahora no hay conexión. Inténtalo más tarde.", "Gerade keine Verbindung. Versuch es später noch mal.", "Ora non c’è connessione. Riprova più tardi.", "Sem ligação agora. Tenta mais tarde.", "Nu geen verbinding. Probeer het later nog eens.", "Teraz brak połączenia. Spróbuj później.", "Сейчас нет связи. Попробуй позже.", "Зараз немає зв’язку. Спробуй пізніше.", "Şu an bağlantı yok. Sonra yine dene.", "لا يوجد اتصال الآن. حاول لاحقًا.", "अभी कनेक्शन नहीं है। बाद में फिर कोशिश करो।", "Sedang tidak ada koneksi. Coba lagi nanti.", "今はつながりません。あとでもう一度どうぞ。", "지금은 연결이 안 돼요. 나중에 다시 해 봐요.", "ตอนนี้เชื่อมต่อไม่ได้ ลองใหม่ภายหลังนะ", "Hiện không có kết nối. Hãy thử lại sau.", "现在没有网络，请稍后再试。", "現在沒有網路，請稍後再試。"],
 };
 
-export const STRINGS_KARTNET: Record<string, Record<string, string>> = Object.fromEntries(
+export const STRINGS_KARTNET: Record<string, Record<string, string>> = /* @__PURE__ */ (() => Object.fromEntries(
   LANGS.map((lang, i) => [lang, Object.fromEntries(Object.entries(ROWS).map(([key, texts]) => [key, texts[i]]))]),
-);
+))();
