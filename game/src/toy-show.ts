@@ -176,6 +176,8 @@ export class ToyShow {
   readonly props: Actor[] = [];
   /** Seconds since the show began. */
   clock = 0;
+  /** 5.0: a race never becomes the light version of the game: told that the phone is slow, it leaves things out itself. */
+  onSlow: (() => boolean) | null = null;
   shot: Shot = { at: [0, 0, 0], far: FAR, pitch: 0.1, x: 0, y: 0, px: 100 };
   /** Called before every picture, `dt` seconds after the last one. */
   onFrame: (dt: number) => void = () => {};
@@ -379,6 +381,15 @@ export class ToyShow {
     if (this.slow < 14) return;
     this.slow = 0;
     if (this.stage.filmed && filmDown(this.sharp)) return;
+    if (this.onSlow) {
+      if (this.sharp <= 1.6 && this.onSlow()) return;
+      if (this.sharp > 0.76) {
+        this.sharp = Math.max(0.75, this.sharp * 0.8);
+        if (this.sharp >= 1) sharpest = this.sharp;
+        this.resize();
+      }
+      return;
+    }
     if (this.sharp > 1) {
       this.sharp = sharpest = Math.max(1, this.sharp * 0.78);
       this.resize();

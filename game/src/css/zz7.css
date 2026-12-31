@@ -1332,8 +1332,9 @@ html[data-theme='light'] .kt-stats i {
   .kt-hint {
     left: 50%;
     right: auto;
-    bottom: 18px;
-    transform: translate(-50%, 12px);
+    top: 62px;
+    bottom: auto;
+    transform: translate(-50%, -12px);
   }
   .kt-hint.on {
     transform: translate(-50%, 0);

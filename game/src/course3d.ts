@@ -537,6 +537,8 @@ export class Course3D {
   shadeAt: [number, number, number, number] = [0, 0, 0, 9];
   readonly sunView = new Float32Array(16);
   readonly air: Air;
+  /** How much a slow phone leaves out: 0 nothing, 2 most small things. */
+  thin: 0 | 1 | 2 = 0;
   readonly look: Look;
   freed = false;
   private readonly progs: Record<string, Prog> = {};
@@ -1180,6 +1182,9 @@ export class Course3D {
     const px = Math.hypot(view[1], view[5], view[9]); // how large one unit is one unit away
     const third = staging.length / 3;
     const count = [0, 0, 0];
+    // a slow phone: small things only near by, and sooner with fewer triangles
+    const near = [1, 0.62, 0.34][this.thin];
+    const [far1, far2] = [[0.46, 0.17], [0.62, 0.24], [1.0, 0.4]][this.thin];
     for (const k of this.kinds) {
       const sizes = k.lods.length;
       count[0] = count[1] = count[2] = 0;
@@ -1189,15 +1194,16 @@ export class Course3D {
         const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
         const [dx, dy, dz] = [x - eye[0], y - eye[1], z - eye[2]];
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (k.fades && d > k.fades) continue;
+        const fades = k.fades * near;
+        if (fades && d > fades) continue;
         const r = k.reach * s + mover;
         if (!this.sees(x, y - s + k.high * s * 0.5, z, r)) continue;
         const big = (s * px) / Math.max(0.5, d);
         if (big < 0.004) continue;
         // small things grow out of the ground while one comes nearer
         let all = 255;
-        if (k.fades) all = Math.min(255, ((k.fades - d) / (k.fades * 0.22)) * 255);
-        const lod = Math.min(sizes - 1, (big < 0.17 ? 1 : 0) + (sizes > 2 && big < 0.46 ? 1 : 0));
+        if (fades) all = Math.min(255, ((fades - d) / (fades * 0.22)) * 255);
+        const lod = Math.min(sizes - 1, (big < far2 ? 1 : 0) + (sizes > 2 && big < far1 ? 1 : 0));
         const at = lod * third + count[lod]++ * 8;
         for (let c = 0; c < 8; c++) staging[at + c] = copyRaw[o + c];
         if (all < 255) staging[at + 7] = (staging[at + 7] & 0xffffff) | (Math.max(0, all | 0) << 24);

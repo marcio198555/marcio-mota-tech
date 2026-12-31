@@ -435,6 +435,13 @@ export class Race {
     // it straightens by itself when nobody steers
     k.psi -= k.psi * (1.5 * help + (hit ? 1.2 : 0) + (ride ? 3 : 0)) * (1 - Math.min(1, Math.abs(k.steer))) * dt * (k.slide ? 0.2 : 1);
     if (help > 0.7 && !k.slide) k.psi = clamp(k.psi, -0.72, 0.72);
+    // the help keeps a person on the road: strongly in the calm class, hardly in the wild one, not at all without it
+    const hold = k.mind || k.done !== null || hit || ride || k.air ? 0 : clamp((this.o.help - 0.45) / 0.41, 0, 1);
+    if (hold > 0) {
+      const side = k.u + k.v * Math.sin(k.psi) * 0.42 > 0 ? 1 : -1;
+      const over = side * (k.u + k.v * Math.sin(k.psi) * 0.42) - (w.hw - 0.8);
+      if (over > 0 && k.psi * side > -0.12) k.psi -= side * Math.min(1, over / 0.9) * 4.2 * hold * hold * (k.slide ? 0.7 : 1) * dt;
+    }
     k.psi = clamp(turn(k.psi), -1.25, 1.25);
     k.skew += ((k.slide ? k.slide * (0.34 + 0.16 * clamp(k.steer * k.slide, 0, 1)) : 0) - k.skew) * (1 - Math.exp(-dt * 9));
     // ---- how fast
@@ -564,7 +571,7 @@ export class Race {
     if (!n) return 1;
     // calm, quick, wild: how much slower they are, how much more when they are ahead, when they begin to hurry
     const c = this.o.speed;
-    const base = [0.075, 0.038, 0.008][c] ?? 0.04;
+    const base = [0.062, 0.036, 0.008][c] ?? 0.04;
     if (gap > 0) return 1 - base - Math.min([0.16, 0.12, 0.085][c] ?? 0.1, Math.max(0, gap - 4) * 0.0028);
     return 1 - base + Math.min([0.045, 0.055, 0.065][c] ?? 0.05, Math.max(0, -gap - ([15, 11, 8][c] ?? 10)) * 0.0016);
   }

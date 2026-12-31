@@ -43,7 +43,7 @@ def lamp(c='#FFE2A6'):
 def pillar(c=GOLD):
     """The arrow of light in the middle of the square."""
     t = Racer('pillar'); t.rev([(-1, 1.7), (-.82, 1.7), (-.80, 1.45), (-.62, 1.45), (-.60, .55), (-.2, .42), (.2, .40)], (0, 0, 0), UP, '#3A4178', DULL, 24); [t.rev([(y - .03, r), (y, r + .03), (y + .03, r)], (0, 0, 0), UP, k, LAMP, 24) for y, r, k in ((-.80, 1.66, CYAN), (-.61, 1.40, PINK))]
-    P = np.array(rounded(np.array(ARROW) * 4.2, .12, 4)); t.plate(P, .55, (0, 2.45, 0), None, .10, '#FFB91E', CHROME); I = np.array(ARROW) * 3.5; [t.sign(None, [np.array(rounded(I, .08, 3))], (0, 2.42, q * .28), (0, 0, q), 1.0, c=c, m=LAMP, lift=.02) for q in S]; return t
+    P = np.array(rounded(np.array(ARROW) * 4.2, .12, 4)); t.plate(P, .55, (0, 2.45, 0), None, .10, '#FF9A1E', LAMP); I = np.array(ARROW) * 3.5; [t.plate(np.array(rounded(I, .08, 3)), .03, (0, 2.42, q * .29), None, .01, '#FFE27A', LAMP, lod=2) for q in S]; return t
 def screen(w=3.4, h=1.9):
     """A wall of light with a board of arrows on it."""
     t = Racer('screen'); t.box((0, 0, 0), (w, h, .16), .06, None, '#141A3E', PAINT); t.box((0, 0, .165), (w - .14, h - .14, .01), .004, None, '#3F63FF', LAMP); k = np.random.RandomState(3); C_ = (GOLD, '#FFFFFF', PINK, LIME, CYAN)

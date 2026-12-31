@@ -54,6 +54,9 @@ const REACH = 54;
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 export const clock = (secs: number): string => `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}.${Math.floor((secs * 10) % 10)}`;
 
+/** What this phone can show of a circuit, once it is known (Course3D.thin). */
+let thin: 0 | 1 | 2 = 0;
+
 type View = 'garage' | 'pick' | 'load' | 'race' | 'end';
 
 interface Plan {
@@ -166,7 +169,7 @@ export class KartMode {
     page.innerHTML = '<div class="kt-view"></div><div class="kt-ui"></div><div class="kt-veil on"><i></i></div>';
     this.d.host.append(page);
     this.page = page;
-    const stage = lite() ? null : toyStage();
+    const stage = toyStage();
     if (!stage) return this.fail();
     try {
       stage.ready();
@@ -190,6 +193,13 @@ export class KartMode {
       show.camera = () => this.shoot();
       show.onFrame = (dt) => this.frame(dt);
       show.onBack = () => this.renew();
+      show.onSlow = () => {
+        // fewer flowers first, then fewer pixels
+        if (!this.land || this.view !== 'race' || this.land.thin >= 2) return false;
+        thin = Math.min(2, this.land.thin + 1) as 1 | 2;
+        this.land.thin = thin;
+        return true;
+      };
       this.listen();
       this.garage(true);
       show.play();
@@ -310,7 +320,7 @@ export class KartMode {
     this.swing = 0;
     this.sitDown();
     this.paint();
-    this.d.sfx.music.play({ 'prairie-theme': 0.5 }, 1.2);
+    this.d.sfx.music.solo('race-garage', 0.5);
     window.requestAnimationFrame(() => this.veil(false));
   }
 
@@ -615,6 +625,7 @@ ${
     if (turn !== this.turn || !this.page) return;
     page.dataset.view = 'load';
     this.loading(plan.course);
+    this.d.sfx.music.ready('race-' + plan.course);
     this.veil(false);
     try {
       this.standUp();
@@ -625,6 +636,7 @@ ${
         this.land?.free();
         this.land = new Course3D(gl, await loadCourse(plan.course));
         this.landId = plan.course;
+        this.land.thin = lite() ? 2 : thin;
         if (turn !== this.turn || !this.page) return;
         if (!this.land.build()) throw new Error('chip');
       }
@@ -776,7 +788,8 @@ ${
 <div class="kt-res kt-prize"><div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div><div class="kt-go"><button type="button" class="cta" data-do="garage">${ICON.home}<b>${esc(t('kart.done'))}</b></button></div></div>`;
     cast.apart = true;
     this.measure();
-    this.d.sfx.win();
+    this.ended = true;
+    this.d.sfx.music.solo('race-podium', 0.62, 0.3, true);
     this.d.native.haptic('win');
     this.sound.golden();
     this.veil(false);
@@ -812,7 +825,7 @@ ${
     cast.look(calm() ? 'grid' : 'fly');
     this.hud();
     this.d.sfx.music.tempo(1);
-    this.d.sfx.music.play({ 'prairie-theme': 0.55 }, 1.0);
+    this.d.sfx.music.solo(this.song, 0.34, 1.4, true); // softly over the circuit; at « Go! » from its first bar
     this.say(t('kart.course.' + this.plan.course), 2600, 'title');
     window.requestAnimationFrame(() => this.veil(false));
   }
@@ -973,7 +986,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     }
     // the car stands over the dock
     const tall = this.cam.h > this.cam.w;
-    stage.shift = tall ? [0, 0.30] : [-0.30, 0.02];
+    stage.shift = tall ? [0, 0.30] : [-0.46, -0.03];
     const { toy, car, room } = this;
     if (toy && car && room) {
       const seat = room.fleet.models.get(car.key)?.seat ?? [0.25, 0];
@@ -1003,7 +1016,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       room.turn = car.yaw;
       const g = this.cam.goal;
       const tall = this.cam.h > this.cam.w;
-      Object.assign(g, { yaw: -34 * RAD, pitch: 13 * RAD, y: -0.48, far: tall ? Math.max(4.6, this.cam.fit(1.02, 0.8)) : 5.6 });
+      Object.assign(g, tall ? { yaw: -34 * RAD, pitch: 13 * RAD, y: -0.48, far: Math.max(4.6, this.cam.fit(1.02, 0.8)) } : { yaw: 36 * RAD, pitch: 17 * RAD, y: -0.36, far: 3.75 });
       this.cam.step(dt);
       if (stage.filmed) {
         Object.assign(stage.glass().focus, { at: this.cam.far, zone: 1.8, blur: 0.9, wide: 9, glow: [0.34, 0.6] });
@@ -1243,6 +1256,12 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
   }
 
   private rolling: Item = 'turbo';
+  /** The cup is over: the podium has its own music. */
+  private ended = false;
+
+  private get song(): string {
+    return 'race-' + this.plan.course;
+  }
 
   // ---- what happens ---------------------------------------------------------------------------------------------------------
 
@@ -1254,12 +1273,14 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (e.k === 'count') {
       this.say(String(e.n), 820, 'count n' + e.n);
       sfx.count(false);
+      if (e.n === 3) sfx.music.solo(this.song, 0.1, 0.8);
       native.haptic('tap');
       return;
     }
     if (e.k === 'go') {
       this.say(t('kart.start'), 900, 'go');
       sfx.count(true);
+      sfx.music.solo(this.song, 0.6, 0.06, true);
       native.haptic('bump');
       if (this.hint === 'start') this.dropHint();
       return;
@@ -1330,9 +1351,11 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const { cast, race } = this;
     if (!cast || !race) return;
     const { sfx, native } = this.d;
-    sfx.music.tempo(1);
-    if (place === 1 || this.plan.trial) sfx.win();
-    else sfx.round();
+    sfx.music.stop(0.4);
+    sfx.music.once(place <= 3 || this.plan.trial ? 'race-win' : 'race-lose', 0.95);
+    const turn = this.turn;
+    window.setTimeout(() => turn === this.turn && this.view === 'end' && !this.ended && sfx.music.solo('race-garage', 0.4, 2), 3300);
+    this.ended = false;
     native.haptic('win');
     this.say(t('kart.finish'), 1700, 'go');
     this.$('.kt-hud')?.classList.add('off');
@@ -1413,6 +1436,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (this.view !== 'race' || this.paused || !this.page) return;
     this.paused = true;
     this.sound.stop();
+    this.d.sfx.music.solo(this.song, 0.16, 0.4);
     this.d.sfx.click();
     this.stick = null;
     this.ring();
@@ -1432,7 +1456,10 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     if (!this.paused) return;
     this.paused = false;
     this.$('.kt-stop')?.remove();
-    if (this.race) this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
+    if (this.race) {
+      this.race.o.help = this.save.help ? [0.86, 0.7, 0.6][this.race.o.speed] : 0.3;
+      this.d.sfx.music.solo(this.song, this.race.t > 0 ? 0.6 : 0.2, 0.5);
+    }
     this.show?.play();
   }
 

@@ -525,7 +525,7 @@ export class KartShow {
     const far = mix(9.4, tall ? 6.9 : 6.2, e);
     this.pulled += ((this.apart ? 1 : 0) - this.pulled) * (1 - Math.exp(-dt * 3));
     cam.eye = at(Math.sin(swing) * far, mix(3.4, 2.05, e), Math.cos(swing) * far);
-    cam.look = at(0, tall ? 1.28 : 1.15, 0);
+    cam.look = at(0, tall ? 1.36 : 1.15, 0);
     cam.focal = tall ? 0.92 : 1.02;
     cam.up = [0, 1, 0];
     this.axes();
@@ -916,17 +916,22 @@ export class KartShow {
       cam.up = up;
     };
     if (this.mode === 'fly') {
-      // over the circuit: three views, each glides on
-      const views: [number, number, number, number, number, number][] = [[info.start + 26, 3, 5.4, -24, -1, 1.4], [info.start + info.L * 0.42, -2.5, 6.8, -20, 1.2, 1.2], [info.start + info.L * 0.74, 2.5, 5.6, -22, -1, 1.2]];
+      // the grid from the front, then the finest places of the circuit; every view glides on
       const each = 1.9;
-      const i = Math.min(views.length - 1, Math.floor(this.since / each));
-      const t = this.since - i * each;
-      const [s, u, h, to, side, high] = views[i];
-      const eye: V3 = [0, 0, 0];
-      const at: V3 = [0, 0, 0];
-      road.place(s - t * 3.4, u, h - t * 0.35, eye);
-      road.place(s + to * (i ? -1 : 1), side, high, at);
-      put(eye, at, tall ? 0.72 : 1.0);
+      const tour = info.tour ?? [];
+      const i = Math.min(tour.length, Math.floor(this.since / each));
+      const t = Math.min(1.15, (this.since - i * each) / each);
+      if (!i) {
+        const eye: V3 = [0, 0, 0];
+        const at: V3 = [0, 0, 0];
+        road.place(info.start + 26 - t * 6.5, 3, 5.4 - t * 0.7, eye);
+        road.place(info.start + 2, -1, 1.4, at);
+        put(eye, at, tall ? 0.72 : 1.0);
+      } else {
+        const v = tour[i - 1];
+        const e = t * (1.25 - 0.25 * t); // it slows down a little
+        put([v[0] + v[6] * e, v[1] + v[7] * e, v[2] + v[8] * e], [v[3] + v[6] * e * 0.35, v[4], v[5] + v[8] * e * 0.35], tall ? 0.72 : 1.05);
+      }
       this.rush = 0;
       this.axes();
       return;
