@@ -1,7 +1,6 @@
 // 5.0: what is kept of the kart races: golden arrows, the cars that are open, the best times and places. Whatever is wrong in a
 // saved file is left out.
 
-import { CARS } from './kart';
 import { TOYS } from './cards';
 
 /** Circuits in their order, cups of four. */
@@ -25,6 +24,25 @@ export function cupOpen(s: KartSave, id: string): boolean {
 export const PRICES: Record<string, number> = { kart: 0, duck: 0, buggy: 0, formula: 60, gt: 90, retro: 130, shark: 170, monster: 220, rocketcar: 280, golden: 400 };
 export const GARAGE = Object.keys(PRICES);
 
+/** Somebody on the grid. */
+export interface KartDriver {
+  toy: string;
+  car: string;
+  person: boolean;
+}
+
+/** A cup that is being driven: the same eight in four races, whoever has most points wins. */
+export interface KartTour {
+  cup: string;
+  /** Races that are over. */
+  at: number;
+  speed: number;
+  grid: KartDriver[];
+  points: Record<string, number>;
+  /** Points of the last race. */
+  won: Record<string, number>;
+}
+
 export interface KartSave {
   /** Golden arrows to spend, all that were ever collected. */
   coins: number;
@@ -47,9 +65,11 @@ export interface KartSave {
   /** It slides by itself in tight bends; help with steering. */
   auto: boolean;
   help: boolean;
+  /** The cup that waits for its next race. */
+  tour: KartTour | null;
 }
 
-export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true });
+export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true, tour: null });
 
 const whole = (v: unknown, most: number): number => Math.max(0, Math.min(most, Math.floor(Number(v)) || 0));
 const table = (v: unknown, most: number): Record<string, number> => {
@@ -59,12 +79,26 @@ const table = (v: unknown, most: number): Record<string, number> => {
   return out;
 };
 
+/** A cup in the middle: eight different drivers, one of them the player, between the first and the last race. */
+function tourSave(v: unknown, cars: readonly string[]): KartTour | null {
+  const q = v as Partial<KartTour> | null | undefined;
+  if (!q || typeof q !== 'object' || !Array.isArray(q.grid)) return null;
+  const cup = CUPS.find((c) => c.id === q.cup);
+  const at = whole(q.at, 9);
+  if (!cup || at < 1 || at >= cup.courses.length) return null;
+  const grid = q.grid.slice(0, 8).map((g) => ({ toy: String(g?.toy), car: String(g?.car), person: g?.person === true }));
+  if (grid.length !== 8 || new Set(grid.map((g) => g.toy)).size !== 8 || grid.filter((g) => g.person).length !== 1) return null;
+  if (grid.some((g) => !TOYS.includes(g.toy) || !GARAGE.includes(g.car) || (g.person && !cars.includes(g.car)))) return null;
+  const sum = (w: unknown, most: number): Record<string, number> => Object.fromEntries(grid.map((g) => [g.toy, whole((w as Record<string, unknown> | undefined)?.[g.toy], most)]));
+  return { cup: cup.id, at, speed: whole(q.speed, 2), grid, points: sum(q.points, 15 * at), won: sum(q.won, 15) };
+}
+
 export function kartSave(s: Partial<KartSave> | undefined): KartSave {
   const out = freshKart();
   if (!s || typeof s !== 'object') return out;
   out.coins = whole(s.coins, 1e6);
   out.all = Math.max(out.coins, whole(s.all, 1e7));
-  if (Array.isArray(s.cars)) out.cars = [...new Set([...out.cars, ...s.cars.filter((c) => typeof c === 'string' && c in CARS)])];
+  if (Array.isArray(s.cars)) out.cars = [...new Set([...out.cars, ...s.cars.filter((c) => typeof c === 'string' && GARAGE.includes(c))])];
   if (typeof s.car === 'string' && out.cars.includes(s.car)) out.car = s.car;
   if (typeof s.toy === 'string' && TOYS.includes(s.toy)) out.toy = s.toy;
   out.speed = whole(s.speed, 2);
@@ -77,5 +111,6 @@ export function kartSave(s: Partial<KartSave> | undefined): KartSave {
   if (Array.isArray(s.seen)) out.seen = s.seen.filter((k) => typeof k === 'string' && k.length < 16).slice(0, 20);
   out.auto = s.auto !== false;
   out.help = s.help !== false;
+  out.tour = tourSave(s.tour, out.cars);
   return out;
 }

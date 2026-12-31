@@ -782,6 +782,19 @@ html[data-calm='1'] .card *::after {
   .c-end .cta {
     height: 48px;
   }
+  /* (the way to the app stands beside the first button: under the two others it was below the screen) */
+  .c-end footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .c-two {
+    grid-column: 1 / 3;
+    max-width: none;
+  }
+  .c-app {
+    grid-area: 1 / 2 / 2 / 3;
+    max-width: 130px;
+  }
   .c-two .mbtn {
     min-height: 42px;
   }

@@ -1,7 +1,8 @@
 // The rules of the kart races: a whole race of drivers without a person on the real circuit, laws of the road, items.
-import { Race, STEP, coinRows, racingLine, still, ITEMS } from '../src/kart';
+import { CARS, Race, STEP, coinRows, racingLine, still, ITEMS } from '../src/kart';
 import type { KartInput } from '../src/kart';
 import { Road } from '../src/kart-road';
+import { cupOpen, freshKart, kartSave } from '../src/kart-save';
 declare const process: { exit(code: number): never };
 interface Raw extends Uint8Array {
   readUInt32LE(at: number): number;
@@ -86,6 +87,30 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
     ok(r.karts.every((k) => Number.isFinite(k.way) && k.way > 40), `${item}: everybody goes on`);
     ok(r.karts[5].item === null, `${item}: used up`);
   }
+}
+// what is kept: anything may be wrong in a file
+{
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const plain = freshKart();
+  for (const v of [undefined, null, 7, 'x', [], {}, { coins: 'x', cars: 5, seen: {}, best: [], tour: 4 }, { coins: -5, all: NaN, cars: [1, null, 'nothing'], car: 'golden', toy: 'nobody', speed: 9.7e9, tour: {} }]) {
+    const k = kartSave(v as never);
+    ok(k.coins === 0 && k.car === 'kart' && k.cars.length === plain.cars.length && k.toy === '' && k.speed <= 2 && k.tour === null, 'a damaged save opens the garage: ' + JSON.stringify(v));
+  }
+  const grid = ['fox', 'panda', 'lion', 'robot', 'penguin', 'rabbit', 'frog', 'koala'].map((toy, i) => ({ toy, car: Object.keys(CARS)[i % 6], person: i === 0 }));
+  grid[0].car = 'duck';
+  const tour = { cup: 'comet', at: 2, speed: 1, grid, points: Object.fromEntries(grid.map((g, i) => [g.toy, 27 - i])), won: Object.fromEntries(grid.map((g, i) => [g.toy, 15 - i])) };
+  ok(same(kartSave({ tour } as never).tour, tour), 'a cup waits for its next race');
+  ok(same(kartSave(JSON.parse(JSON.stringify(kartSave({ tour, coins: 12, all: 40, speed: 1 } as never)))), kartSave({ tour, coins: 12, all: 40, speed: 1 } as never)), 'what is written can be read again');
+  const wrong: [string, object][] = [
+    ['a cup that does not exist', { cup: 'x' }], ['before the first race', { at: 0 }], ['after the last', { at: 4 }], ['seven drivers', { grid: grid.slice(1) }], ['nobody plays', { grid: grid.map((g) => ({ ...g, person: false })) }],
+    ['one toy twice', { grid: grid.map((g) => ({ ...g, toy: 'fox' })) }], ['a car that is not open', { grid: grid.map((g, i) => (i ? g : { ...g, car: 'golden' })) }], ['a car that does not exist', { grid: grid.map((g, i) => (i ? { ...g, car: 'toString' } : g)) }],
+  ];
+  for (const [what, change] of wrong) ok(kartSave({ tour: { ...tour, ...change } } as never).tour === null, `${what}: no cup`);
+  ok(Math.max(...Object.values(kartSave({ tour: { ...tour, points: { fox: 1e9 } } } as never).tour?.points ?? { x: 1e9 })) <= 30, 'points no race can give are cut');
+  const S = kartSave(undefined);
+  ok(cupOpen(S, 'sun') && !cupOpen(S, 'comet'), 'the second cup is closed at first');
+  S.cups['sun.2'] = 8;
+  ok(cupOpen(S, 'comet'), '... and opens when the first one was driven, on any place');
 }
 void STEP;
 console.log(bad ? `kart: ${bad} FAILED` : 'kart: ok');

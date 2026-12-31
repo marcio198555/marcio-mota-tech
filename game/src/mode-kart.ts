@@ -12,7 +12,7 @@ import { ICON } from './icons';
 import { CARS, Race, SPEEDS, STEP, coinRows, still } from './kart';
 import type { Item, KartEvent, KartInput } from './kart';
 import { CUPS, GARAGE, PRICES, cupOpen } from './kart-save';
-import type { CourseId, KartSave } from './kart-save';
+import type { CourseId, KartDriver as Driver, KartSave, KartTour as Tour } from './kart-save';
 import { CAR, KartShow, TOY } from './kart-show';
 import { KartSound } from './kart-sound';
 import { lite } from './lite';
@@ -67,23 +67,6 @@ interface Plan {
   cup?: string;
 }
 
-interface Driver {
-  toy: string;
-  car: string;
-  person: boolean;
-}
-
-/** A cup that is being driven: the same eight in four races, whoever has most points wins. */
-interface Tour {
-  cup: string;
-  at: number;
-  speed: number;
-  grid: Driver[];
-  points: Record<string, number>;
-  /** Points of the last race, and the places in it. */
-  won: Record<string, number>;
-}
-
 export class KartMode {
   private page: HTMLElement | null = null;
   private show: ToyShow | null = null;
@@ -107,6 +90,8 @@ export class KartMode {
   // the race
   private plan: Plan = { course: 'beach', trial: false };
   private tour: Tour | null = null;
+  /** What the cup that has just ended was worth. */
+  private prize: { place: number; won: number; opens: string } | null = null;
   private left = 0;
   private paused = false;
   private readonly input: KartInput = still();
@@ -183,6 +168,7 @@ export class KartMode {
       const room = this.room;
       if (!room.ready) room.build(wallPaper('Nunito, sans-serif'));
       this.at = Math.max(0, GARAGE.indexOf(this.save.car));
+      this.tour = this.save.tour; // a cup may wait for its next race
       const ok = await Promise.all([room.fleet.load(GARAGE[this.at]), room.fleet.load('kart'), room.fleet.load('formula')]);
       for (let i = 0; i < 200 && !stage.ready(); i++) {
         await new Promise((r) => window.setTimeout(r, 50));
@@ -736,7 +722,45 @@ ${
     const T = this.tour;
     if (!T || T.cup !== id || T.speed !== this.save.speed || T.at < 1 || T.at >= cup.courses.length)
       this.tour = { cup: id, at: 0, speed: this.save.speed, grid: this.lineUp(false), points: {}, won: {} };
+    else this.changeSeat(T);
     void this.begin({ course: cup.courses[(this.tour as Tour).at], trial: false, cup: id });
+  }
+
+  /** Between two races of a cup the player may take another car or another toy; the points stay with the player. */
+  private changeSeat(T: Tour): void {
+    const mine = T.grid.find((g) => g.person);
+    if (!mine) return;
+    mine.car = this.save.car;
+    const [old, now] = [mine.toy, this.driver];
+    if (old === now) return;
+    const foe = T.grid.find((g) => g.toy === now);
+    for (const list of [T.points, T.won]) {
+      const a = list[old] ?? 0;
+      if (foe) list[old] = list[now] ?? 0;
+      else delete list[old];
+      list[now] = a;
+    }
+    if (foe) foe.toy = old; // whoever sat with this toy takes the one that is free now
+    mine.toy = now;
+  }
+
+  /** The last race of a cup is over: its place and its prize count from now on, also when nobody looks at the podium. */
+  private settle(T: Tour): void {
+    const S = this.save;
+    const order = this.ranking(T);
+    const place = order.findIndex((g) => g.person) + 1;
+    const key = `${T.cup}.${T.speed}`;
+    const next = CUPS[CUPS.findIndex((c) => c.id === T.cup) + 1];
+    const shut = !!next && !cupOpen(S, next.id);
+    S.cups[key] = S.cups[key] ? Math.min(S.cups[key], place) : place;
+    const won = CUP_PRIZE[place - 1] ?? 10;
+    S.coins += won;
+    S.all += won;
+    this.prize = { place, won, opens: shut ? next.id : '' };
+  }
+
+  private ranking(T: Tour): Driver[] {
+    return [...T.grid].sort((a, b) => (T.points[b.toy] ?? 0) - (T.points[a.toy] ?? 0) || (T.won[b.toy] ?? 0) - (T.won[a.toy] ?? 0));
   }
 
   /** The points after a race of the cup: first as they were, then with what was won. */
@@ -773,22 +797,16 @@ ${
     const turn = this.turn;
     this.veil(true);
     await new Promise((r) => window.setTimeout(r, this.d.slow ? 0 : 280));
-    const order = [...tour.grid].sort((a, b) => (tour.points[b.toy] ?? 0) - (tour.points[a.toy] ?? 0) || (tour.won[b.toy] ?? 0) - (tour.won[a.toy] ?? 0));
-    const place = order.findIndex((g) => g.person) + 1;
+    const order = this.ranking(tour);
+    if (!this.prize) this.settle(tour); // (tests come here without a last race)
     await cast.podium(order.map((g) => race.karts.find((k) => k.toy === g.toy)?.i ?? -1));
-    if (turn !== this.turn || !this.page) return;
+    if (turn !== this.turn || !this.page || !this.prize) return;
     const S = this.save;
-    const key = `${tour.cup}.${tour.speed}`;
-    const next = CUPS[CUPS.findIndex((c) => c.id === tour.cup) + 1];
-    const shut = !!next && !cupOpen(S, next.id);
-    S.cups[key] = S.cups[key] ? Math.min(S.cups[key], place) : place;
-    const won = CUP_PRIZE[place - 1] ?? 10;
-    S.coins += won;
-    S.all += won;
-    this.d.store.save();
+    const { place, won, opens } = this.prize;
+    this.prize = null;
     this.tour = null;
     ui.innerHTML = `<div class="kt-final"><small>${esc(t('kart.cup.' + tour.cup))}</small><h2 class="${place <= 3 ? 'p' + place : ''}">${esc(place <= 3 ? t('kart.place.' + place) : t('kart.place.n', { n: place }))}</h2></div>
-<div class="kt-res kt-prize">${shut ? `<p class="kt-opened">${sign('trophy')}<span><b>${esc(t('kart.cup.opened'))}</b>${esc(t('kart.cup.' + next.id))}</span></p>` : ''}<div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div><div class="kt-go"><button type="button" class="cta" data-do="garage">${ICON.home}<b>${esc(t('kart.done'))}</b></button></div></div>`;
+<div class="kt-res kt-prize">${opens ? `<p class="kt-opened">${sign('trophy')}<span><b>${esc(t('kart.cup.opened'))}</b>${esc(t('kart.cup.' + opens))}</span></p>` : ''}<div class="kt-won"><img src="assets/pics/k/coin.webp" alt=""><b>+${won}</b><span>${S.coins}</span></div><div class="kt-go"><button type="button" class="cta" data-do="garage">${ICON.home}<b>${esc(t('kart.done'))}</b></button></div></div>`;
     cast.apart = true;
     this.measure();
     this.ended = true;
@@ -1423,6 +1441,12 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     }</div></div>`;
     if (this.plan.trial ? record : me.place <= 3) this.d.sfx.combo(3);
     this.measure();
+    if (cup) {
+      const over = cup.at >= (CUPS.find((c) => c.id === cup.cup)?.courses.length ?? 4);
+      if (over) this.settle(cup);
+      S.tour = over ? null : cup;
+      this.d.store.save();
+    }
   }
 
   /** How much of the page the sheet at the bottom covers. */

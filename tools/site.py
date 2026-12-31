@@ -570,6 +570,7 @@ def card_pages(cfg):
             fail(f'play.template.html has no {prop}')
     head = re.sub(r'<meta property="og:url"[^>]*>\n', '', head).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"')
     head = head.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<link rel="preload" as="image" href="/play/assets/pics/gift.webp">\n', 1)
+    head = re.sub(r'(<link rel="preload" href=")assets/', r'\1/play/assets/', head)  # the typeface, too, lies beside the game
     if files < 8:
         fail('the page of the game names its files in another way now: see card_pages')
     write('card/play/index.html', head + '<style>' + body)

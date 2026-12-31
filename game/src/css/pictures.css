@@ -792,6 +792,7 @@ html[data-theme='light'] .home .card-btn {
   .sheet.pic-sheet > .pic-hero,
   .sheet.pic-sheet > .pic-teaser,
   .sheet.pic-sheet > .pic-strip,
+  .sheet.has-pic > .arts,
   .sheet.has-pic > .pic-shadow {
     grid-column: 1;
     grid-row: 1 / span 9;

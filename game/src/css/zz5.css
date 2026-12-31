@@ -3486,6 +3486,53 @@ html[data-calm='1'] .dl-sign .cs {
   background: linear-gradient(180deg, transparent, var(--v-sheet2) 20px);
 }
 
+/* ... on a low screen everything in it is smaller first (ui.ts fitSheet) */
+.sheet.low {
+  padding: 16px 18px;
+}
+.sheet.low .stars {
+  margin-block: -8px -10px;
+  transform: scale(0.8);
+}
+.sheet.low h2 {
+  font-size: 22px;
+}
+.sheet.low p,
+.sheet.low .lines {
+  margin-block: 5px;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+.sheet.low .chest-stage {
+  width: 112px;
+  height: 104px;
+  margin: 26px auto 4px;
+}
+.sheet.low .chest-stage .ch-rays {
+  width: 250px;
+  height: 250px;
+  margin: -125px 0 0 -125px;
+}
+.sheet.low .chest-gain {
+  top: -30px;
+  font-size: 19px;
+}
+.sheet.low .actions {
+  gap: 9px;
+  margin-top: 10px;
+}
+.sheet.low .mbtn {
+  min-height: 50px;
+}
+.sheet.low .mbtn.primary {
+  min-height: 54px;
+}
+.sheet.low.long .actions {
+  bottom: -16px;
+  margin: 0 -18px -16px;
+  padding: 16px 18px;
+}
+
 /* the chain of arrows: the sober style keeps to its gold */
 html[data-style='pure'] .hud-note.combo {
   border-color: transparent;

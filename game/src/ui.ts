@@ -720,6 +720,24 @@ export class UI {
     );
     this.dismiss = o.onDismiss ?? null;
     $(this.root, '#modal').classList.remove('hidden');
+    this.fitSheet();
+  }
+
+  /** 5.0: a dialog that is higher than the screen: everything gets smaller first; if that is not enough, its buttons stay in view. */
+  fitSheet(): void {
+    const sheet = $(this.root, '#sheet');
+    sheet.classList.remove('low');
+    // (its last line, the buttons: rays and shines may hang over the edge)
+    const last = sheet.querySelector('.actions') ?? sheet.lastElementChild;
+    const over = (): boolean => {
+      if (!last) return false;
+      const r = sheet.getBoundingClientRect();
+      const k = r.height / (sheet.offsetHeight || 1); // (it grows while it comes in)
+      return last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(sheet).paddingBottom) * k > r.bottom + 2;
+    };
+    if (!over()) return;
+    sheet.classList.add('low');
+    if (over()) sheet.classList.add('long');
   }
 
   /** 2.1: the dialog box (pictures are drawn in it once it is open). */

@@ -900,6 +900,7 @@ footer .fine {
 }
 .also ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   max-width: 760px;
   margin: 18px auto 0;
@@ -908,7 +909,7 @@ footer .fine {
 }
 .also a {
   display: grid;
-  grid-template-columns: 58px 1fr;
+  grid-template-columns: 58px minmax(0, 1fr);
   gap: 0 14px;
   align-items: center;
   padding: 10px 18px 12px 12px;
@@ -986,5 +987,18 @@ footer .fine {
 @media (max-width: 800px) {
   .wishes {
     margin-inline: var(--side);
+  }
+}
+
+/* ---- the narrowest phones: long words break ---- */
+@media (max-width: 340px) {
+  h1,
+  h2,
+  h3,
+  .also b,
+  .also small {
+    overflow-wrap: anywhere;
+    -webkit-hyphens: auto;
+    hyphens: auto;
   }
 }
