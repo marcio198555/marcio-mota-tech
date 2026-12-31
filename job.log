@@ -1,0 +1,14 @@
+38 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== rainbow-c-eyes mage 512x512 seed 11 21:07:33
+2.16s/it
+vae_encode completed in 2.17 s
+encode_prompt completed in 40.55 s
+72.98s/it
+48.20s/it
+48.17s/it
+sample completed in 169.37 s
+1.99s/it
+vae_decode completed in 2.00 s
+execution completed in 214.93 s
+real	3m34.957s
