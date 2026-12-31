@@ -1,0 +1,45 @@
+ 
+4096 .
+4096 ..
+2176 aurora-d-day.dgl
+2136 autumn-f-day.dgl
+562722 autumn-f-m1-ref.png
+11 autumn-f-m1.box
+1685 autumn-f-m1.dgl
+177 autumn-f-m1.txt
+452240 autumn-f-m2-ref.png
+9 autumn-f-m2.box
+1690 autumn-f-m2.dgl
+182 autumn-f-m2.txt
+1378926 autumn-f.png
+99060839 depth.onnx
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+2152 meadow-d-day.dgl
+688887 meadow-d-m1-ref.png
+11 meadow-d-m1.box
+1714 meadow-d-m1.dgl
+206 meadow-d-m1.txt
+241128 meadow-d-m2-ref.png
+11 meadow-d-m2.box
+1633 meadow-d-m2.dgl
+125 meadow-d-m2.txt
+1246938 meadow-d.png
+673460 ref-eye.png
+1374569 ref-full.png
+501324814 seedvr2-vae.safetensors
+3458259704 seedvr2.safetensors
+422014 storm-d-m1-ref.png
+7 storm-d-m1.box
+1635 storm-d-m1.dgl
+128 storm-d-m1.txt
+1025572 storm-d.png
+2772537 up-in.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[I] vae_encode completed in 282.26 s --- executor.cpp:22
+[I] sample completed in 949.56 s --- executor.cpp:22
+[I] vae_decode completed in 649.84 s --- executor.cpp:22
+[I] DGL execution completed in 1883.05 s --- executor.cpp:22
+real	31m23.204s
+(1536, 3072)
