@@ -166,7 +166,7 @@ class Land:
             b = b''.join(cols); body.append(b); parts.append(dict(kind='static', name=name, v=len(o), t=len(t), lo=r5(lo), size=round(size, 5), bits=bits, **(dict(stuff=1) if len(cols) > 6 else {}))); print(f'  {name}: {len(idx)} -> {len(t)} triangles, {len(o)} vertices, error {err:.4f}, {len(gzip.compress(b)) // 1024} KB (' + ' '.join(str(len(gzip.compress(c)) // 1024) for c in cols) + ')', flush=True)
         ground = T[(T < len(gv)).all(1)]; mid = np.hypot(*V[ground].mean(1)[:, [0, 2]].T); st = T[(T < stat).all(1) & (T >= len(gv)).all(1)]
         if len(st): static('things', st, s.extra.get('things', len(st)), 65000)
-        part_ = .90 if getattr(s, 'whole', 0) else .62; static('near', ground[mid < 11.6 if part_ > .8 else mid < 11], s.budget * part_, 65000); static('far', ground[mid >= 11.6 if part_ > .8 else mid >= 11], s.budget * (1 - part_), 65000)
+        part_ = .90 if getattr(s, 'whole', 0) else .62; static('near', ground[mid < 12.9 if part_ > .8 else mid < 11], s.budget * part_, 65000); static('far', ground[mid >= 12.9 if part_ > .8 else mid >= 11], s.budget * (1 - part_), 65000)
         # copies: how much of the sun and of the sky reaches each of them, and what the clay around throws on it
         for (name, lod), ks in sorted(groups.items()):
             m = ks[0]['m']; P = s.props[name]; n = len(m['v']); h = np.clip((m['v'][:, 1] + 1) / 2, 0, 1); rows = []

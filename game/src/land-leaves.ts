@@ -428,7 +428,7 @@ export class LandLeaves {
   /** The pictures of its leaves and of the clouds, unpacked beside the game; half as large for a weak phone. Null: not to be had. */
   static async pictures(sheet: SheetInfo): Promise<Pictures | null> {
     try {
-      const half = lite();
+      const half = lite() || chip().film === 0; // (a modest phone: a quarter of the memory)
       const [leaf, cloud] = await Promise.all([picture(`assets/lands/leaf-${sheet.name}.webp`, half), picture('assets/race/cloud-sheet.webp', half).catch(() => null)]);
       return { leaf, cloud, half: leaf.width < sheet.w };
     } catch {
