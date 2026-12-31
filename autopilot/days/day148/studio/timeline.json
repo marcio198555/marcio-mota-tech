@@ -1,0 +1,68 @@
+{
+ "duration": 47.312,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "La tour Eiffel en Légo. Toi, tu l'achètes en Suisse. Ton voisin, lui, en France.",
+   "start": 0.12,
+   "end": 5.536,
+   "display": "La tour Eiffel en LEGO. | Toi, tu l'achètes en Suisse. | Ton voisin, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même boîte, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.636,
+   "end": 10.56,
+   "display": "Même boîte, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s05",
+   "text": "En Suisse, six cent soixante-neuf francs, et en France, presque six cent trente euros.",
+   "start": 10.66,
+   "end": 16.808,
+   "display": "En Suisse, 669 francs, | et en France, presque 630 euros."
+  },
+  {
+   "id": "s07",
+   "text": "Donc ce prix en euros, ça fait presque cinq cent quatre-vingts francs.",
+   "start": 16.908,
+   "end": 21.296,
+   "display": "Donc ce prix en euros, | ça fait presque 580 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Là, ton voisin gagne. Il paie presque nonante francs de moins que toi.",
+   "start": 21.396,
+   "end": 26.115,
+   "display": "Là, ton voisin gagne. | Il paie presque 90 francs de moins que toi."
+  },
+  {
+   "id": "s09",
+   "text": "Mais attends. Au-dessus de cent cinquante francs, la douane demande la TVA suisse.",
+   "start": 26.215,
+   "end": 31.005,
+   "display": "Mais attends. | Au-dessus de 150 francs, | la douane demande la TVA suisse."
+  },
+  {
+   "id": "s10",
+   "text": "Huit virgule un pour cent, sur le prix sans la TVA française. Encore trente-neuf francs suisses.",
+   "start": 31.105,
+   "end": 37.076,
+   "display": "8,1 %, sur le prix | sans la TVA française. | Encore 39 francs suisses."
+  },
+  {
+   "id": "s11",
+   "text": "Résultat, il lui reste environ cinquante francs d'économie.",
+   "start": 37.176,
+   "end": 41.075,
+   "display": "Résultat, il lui reste | environ 50 francs d'économie."
+  },
+  {
+   "id": "s13",
+   "text": "Moi, je mesure tout. Toi, envoie cette vidéo à celui qui ne finit jamais ses Légo.",
+   "start": 41.175,
+   "end": 47.012,
+   "display": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui ne finit jamais ses LEGO."
+  }
+ ]
+}

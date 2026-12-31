@@ -1,0 +1,19 @@
+{
+ "display": {
+  "s01": "Cette basket blanche, tu la connais. | Toi, tu l'achètes en Suisse. | Ton pote, lui, en France.",
+  "s02": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s05": "En Suisse, 135 francs. | En France, 119,99 euros.",
+  "s07": "Donc ce prix en euros, | ça fait 110.46 francs.",
+  "s08": "Là, ton pote gagne. | Il paie plus de 24 francs | de moins que toi.",
+  "s09": "Et la douane ? | Sous 150 francs, | il ne paie rien.",
+  "s10": "Mais attends. | Avec deux paires, on passe | à plus de 220 francs.",
+  "s11": "Sans la TVA française, | il reste 184 francs. | Trop haut : la douane prend | presque 15 francs.",
+  "s12": "Résultat : deux paires, | et quand même 34 francs de moins | en France, sans compter le trajet.",
+  "s13": "Moi, je mesure tout. | Toi, envoie cette vidéo à celui | qui ne porte que des baskets blanches."
+ },
+ "title": "Nike Air Force 1 : Suisse ou France, qui paie le moins ?",
+ "slug": "nike-air-force-1-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}
