@@ -2,11 +2,15 @@
 among balloons, airships, windmills and a sun with a friendly face."""
 from w_kit import *
 import t_props_worlds as W, t_props_space as SP
+import t_foliage as G, w_plants as V
 from w_pts import CLOUDS as PTS
 import math
 def make():
     T = Track(PTS); K_ = T.knots; sky = [(-1, '#B48AD8'), (0, '#FFC078'), (.05, '#FF9A82'), (.13, '#F084B0'), (.30, '#A87ADC'), (.6, '#5C6CD0'), (1, '#2C40A8')]
     L = Light((78, 15, 3.6, '#FFC890'), ('#B0A8F0', '#FFB8A0', .90), sky, [('#FFF0C0', 300, .9), ('#FF9A70', 8, .34)], '#EBA8C0', 1.3); C = Course('clouds', T, L, (-100, -96, 100, 90), fog=(360, 1.6), seed=53); C.void = True; C.share = .45; rnd = C.rnd; th = C.things
+    C.green('mill', flowers=(('daisy', '#FFFFFF'), ('clover', '#FF9DC2')), many=3.0, size=.5)
+    C.ridge(320, -46, 26, '#F6CFE0', .55, 1, 1.5, 0); C.ridge(240, -50, 4, '#D8B0EA', .42, 2, 1.3, 0)
+    C.info.update(clouds=dict(many=1.2, size=1.15, low=1, sun=[.82, .74, .72], shade=[1.0, .85, 1.0], show=.95))
     n = T.n; bridge = T.span(K_[5] - 4, K_[9] - 4) > 0; T.on = np.zeros(n); T.kind = np.where(bridge, -3.0, -2.0); T.left = T.right = np.full(n, -.12)
     walls(C, ~bridge, ('#FFFFFF', '#D6E6FF'), '#9FB8F0', ('#FFC23A', '#FF9DC2'), every=1.0)
     for d, c in ((1, '#FFE27A'), (-1, '#8FE8FF')):       # the bridge of light: two bright rails and their posts
@@ -27,8 +31,22 @@ def make():
         elif k == 2: C.solid(ISLE['cottage'](), x, z, 1.9, i * 40, y=y - .05)
         else: C.solid(W.keep_tower(3.0, 1.0, '#FFB400'), x, z, 1.0, y=y - .05)
         for a in np.arange(5) * 1.26 + i: C.info.setdefault('_t', []).append((x + .68 * r * math.cos(a), y - .02, z + .68 * r * math.sin(a)))
-    C.prop('roundtree', MEADOW['roundtree'], tris=(1500, 480, 150), move='tree', thin=0, grounded=False)
-    for j, (x, y, z) in enumerate(C.info.pop('_t')): C.put('roundtree', x, z, rnd.uniform(.7, 1.3), y=y)
+    C.plant('cherry', G.cherry(1)); C.plant('cherry2', G.cherry(3, '#FFF0F6', '#F2A8CC')); C.plant('gold', G.cherry(5, '#FFE9A0', '#F0A850')); C.plant('bloom', G.bush(2, bloom=['#FF86B4', '#FFF4F6']), move='tree'); C.plant('ivy', G.vines(2, '#2F7A4A', '#A8DC6A', wide=1.3, n=4), move='sway')
+    for j, (x, y, z) in enumerate(C.info.pop('_t')): C.put(('cherry', 'cherry2', 'gold')[j % 3], x, z, rnd.uniform(1.0, 1.8), y=y - .05); C.put('bloom', x + rnd.uniform(-1, 1), z + rnd.uniform(-1, 1), rnd.uniform(.5, .8), y=y - .05)
+    for i, (x, y, z, r) in enumerate(spots_):      # vines that hang from the rims
+        for j in range(9): a = j * .70 + i; q = rnd.uniform(1.0, 2.4); V.ivy(C, 'ivy', (x + .98 * r * math.cos(a), y - 1.1 - 2 * q, z + .98 * r * math.sin(a)), q, (math.cos(a), math.sin(a)))
+    # the first thing one sees: the old blossom tree on its island where the first straight looks, the rainbow behind it
+    gx, gy, gz = 78, 1.5, 47; C.solid(SP.islet(31, 7.5), gx, gz, 1, 20, y=gy - 1); C.put('cherry', gx + 1, gz, 7.0, yaw=200, y=gy - .2)
+    for j in range(16): a = j * .393; q = rnd.uniform(1.8, 3.8); V.ivy(C, 'ivy', (gx + 7.3 * math.cos(a), gy - 1.1 - 2 * q, gz + 7.3 * math.sin(a)), q, (math.cos(a), math.sin(a)))
+    for j in range(12): a = j * .524; C.put(('bloom', 'cherry2')[j % 3 == 0], gx + 5.6 * math.cos(a), gz + 5.6 * math.sin(a), rnd.uniform(.7, 1.2), y=gy - .1)
+    # little gardens that float close beside the way: a blossom tree, flowers, vines
+    done = 0
+    for j, q in enumerate(np.arange(24, T.L, 27.0)):
+        d = (1, -1)[j % 2]; p, _ = T.pose(q, d * (float(T.hw[T.i(q)]) + 6.0)); x, z, y = float(p[0]), float(p[2]), float(p[1]) - .9
+        if not C.free(x, z, 3.0, 2.0) or (bridge[T.i(q)]): continue
+        C.solid(SP.islet(40 + j, 2.8), x, z, 1, j * 53, y=y - 1); C.put(('cherry', 'gold', 'cherry2')[j % 3], x, z, rnd.uniform(1.5, 2.1), y=y - .1); [C.put('bloom', x + 1.9 * math.cos(a + j), z + 1.9 * math.sin(a + j), rnd.uniform(.4, .65), y=y - .05) for a in (0, 2.1, 4.2)]; done += 1
+        for a in np.arange(7) * .9 + j: s_ = rnd.uniform(.7, 1.5); V.ivy(C, 'ivy', (x + 2.7 * math.cos(a), y - 1.1 - 2 * s_, z + 2.7 * math.sin(a)), s_, (math.cos(a), math.sin(a)))
+    print('  gardens', done)
     C.solid(W.sunstone(), -16, -44, 2.6, 24, y=19)
     # a rainbow far off where the first straight looks, a great road of colour across the whole sky
     C.solid(W.rainbow(34.0), 92, 16, 1.0, 90, y=-12)

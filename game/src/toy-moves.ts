@@ -277,6 +277,7 @@ export class Life {
   private wide = 0;
   private smile = 0;
   private vowel = 0;
+  private broad: number | undefined;
   // dance
   private beat = 0;
   private beatT = 0;
@@ -414,8 +415,9 @@ export class Life {
   }
 
   /** How far the mouth is open right now, 0 to 1: with every new note it bobs and leans to the other side. */
-  sing(v: number): void {
+  sing(v: number, broad?: number): void {
     this.song = v;
+    this.broad = broad;
     if (v > 0.06) {
       this.touch();
       this.singing = 0.45;
@@ -738,7 +740,7 @@ export class Life {
     const ha = this.giggleT;
     if (this.awake) {
       if (this.song > 0.04) {
-        const [o, w] = VOWELS[this.vowel];
+        const [o, w] = this.broad === undefined ? VOWELS[this.vowel] : [1, this.broad]; // (5.0: the lips of what it really sings: clayvoice.ts)
         open = Math.pow(clamp(this.song, 0, 1), 0.85) * o;
         wide = w;
         smile = 0.3;

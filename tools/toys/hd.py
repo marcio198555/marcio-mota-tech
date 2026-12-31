@@ -148,6 +148,8 @@ def make(key, D):
         for y0, y1, x0, x1, z0, z1 in F.get('bald', []):
             p = v + mv; k = (p[:, 1] > y0) & (p[:, 1] < y1) & (p[:, 0] > x0) & (p[:, 0] < x1) & (p[:, 2] > z0) & (p[:, 2] < z1); hair[k] = 0
         for a, b, r, s in F.get('short', []): hair = hair * step(r, r + s, along(v, at(a), at(b))[0])
+        if F.get('auto'): # short round the eyes and the mouth, wherever they sit
+            for q in [(q, max(q[2:4])) for q in D.get('eyes', [])] + ([(D['mouth'], D['mouth'][2])] if 'mouth' in D else []) + ([(D['beak'], D['beak'][2] * 1.2)] if 'beak' in D else []): hair = hair * step(q[1] * .95, q[1] * 1.7, np.linalg.norm(v[:, :2] - np.array(at(q[0][:2]), 'f4'), axis=1) + 9. * (v[:, 2] < 0))
     R0 = Rays(v, t); lumps = [dict(v=v, n=n, t=t, b1=b1, b2=b2, w=w2, mat=SKIN, row=0, dist=np.zeros((len(v), 4), 'f4'), uv=uv, hair=hair)]; rows = [['#FFFFFF']]
     # lids over the painted eyes, and a mouth that opens over the painted one
     pick = lambda x, y, r=.03: (lambda q: '#%02X%02X%02X' % tuple(int(round(255 * z)) for z in srgb(np.median(col[T.query(q, k=400)[1]], 0))))(np.array([x, y, 3 - R0.hit([[x, y, 3.]], [[0, 0, -1.]], 9.)['tfar'][0]]))

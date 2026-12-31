@@ -15,6 +15,7 @@ import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
 import { calm } from './motion';
+import { lips } from './musicbox'; // 5.0
 import type { ToyData } from './toy-data';
 import { Life } from './toy-moves';
 import { STRIP } from './toy-scene';
@@ -719,7 +720,7 @@ export class BoxPlay {
     const open = box.openness;
     if (!this.freed && open > 0.3) this.awayTo = 0;
     this.away += wrap(this.awayTo - this.away) * Math.min(1, dt * 2.2);
-    life.sing(this.freed || open > 0.02 ? this.o.mouth() : 0);
+    life.sing(this.freed || open > 0.02 ? this.o.mouth() : 0, lips()[1]);
     life.step(dt);
     const L = life.pose;
     pose.squash = L.squash * (1 + 0.5 * this.squash);
