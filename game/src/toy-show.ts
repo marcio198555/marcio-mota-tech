@@ -7,6 +7,7 @@
 
 import { settling } from './back'; // 3.0.1
 import { Pace, chip, fullChip, less, meetChip, slower } from './chip'; // 5.0
+import { onSpare } from './kept';
 import { goLite, lite } from './lite';
 import { calm } from './motion';
 import { canUnpack, loadToy, toyInfo } from './toy-data';
@@ -82,6 +83,7 @@ export function toyStage(): ToyStage | null {
     const info = stage.gl.getExtension('WEBGL_debug_renderer_info');
     if (!keep && info && NO_CHIP.test(String(stage.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) throw new Error('no chip');
     meetChip(info ? String(stage.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''); // 5.0
+    if (!shared) onSpare(() => shared?.lens?.drop());
     shared = stage;
   } catch {
     refused = true;

@@ -61,6 +61,7 @@ import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit, on } from './events';
+import { lowMemory } from './kept';
 import { lite, onLite } from './lite'; // 2.1; 5.0: lite
 import { calm, setCalm } from './motion';
 import { detectLanguage, language, setLanguage, stop, t } from './i18n';
@@ -1254,6 +1255,7 @@ class Game {
 
   private nativeEvent(kind: string, value: string): void {
     this.trace('native: ' + kind + ' ' + value);
+    if (kind === 'memory') return lowMemory(); // 5.0: Android needs memory
     if (kind === 'phones') {
       this.phones = value === '1';
       this.sfx.box.setPhones(this.space() && this.phones);

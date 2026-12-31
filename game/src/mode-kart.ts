@@ -26,6 +26,7 @@ import { KartSound, roadKind } from './kart-sound';
 import { KartOnline } from './mode-kart-online';
 import { small } from './age';
 import { ONLINE } from './online';
+import { entered, left } from './kept';
 import { lite } from './lite';
 import { heroOf, ownToys } from './mode-duel';
 import { calm } from './motion';
@@ -140,7 +141,6 @@ export class KartMode {
   private map: { bg: HTMLCanvasElement; x: number; y: number; k: number; ctx: CanvasRenderingContext2D; size: number } | null = null;
   private skipAt = 0;
   private undo: (() => void)[] = [];
-  private freeTimer = 0;
 
   constructor(private readonly d: KartDeps) {
     this.sound = new KartSound(d.sfx);
@@ -193,7 +193,7 @@ export class KartMode {
 
   async open(): Promise<boolean> {
     this.shut();
-    window.clearTimeout(this.freeTimer);
+    entered('kart');
     const turn = ++this.turn;
     this.d.rest(true);
     trail('kart');
@@ -299,8 +299,7 @@ export class KartMode {
     this.view = 'garage';
     this.paused = false;
     // the memory of the circuit goes a little later: who comes right back finds it there
-    window.clearTimeout(this.freeTimer);
-    this.freeTimer = window.setTimeout(() => {
+    if (this.land || this.room) left('kart', () => {
       if (this.page) return;
       this.land?.free();
       this.land = null;
@@ -308,7 +307,7 @@ export class KartMode {
       this.room?.fleet.free();
       this.room?.free();
       this.room = null;
-    }, 20000);
+    });
   }
 
   /** The back button of the phone. */
