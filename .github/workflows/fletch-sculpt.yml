@@ -44,7 +44,7 @@ jobs:
         run: |
           set -- ${{ matrix.item }}; URL=$1; NAME=$2; RES=${3:-1024}; TEX=${4:-512}; SEED=${5:-7}
           curl -sSL --fail --retry 3 -o in.png "$URL"; file in.png
-          mkdir -p out
+          mkdir -p out; cp in.png "out/$NAME-in.png"
           ( while true; do sleep 60; echo "$(date +%T) $(free -m | awk '/Mem/{print $3" MB"}')"; done ) & W=$!
           (time ./t/build/trellis-cli in.png "out/$NAME.glb" --models models --backend CPU --threads 4 --res $RES --tex-res $TEX --seed $SEED --faces 120000 --atlas 2048 --verbose) > "out/$NAME.log" 2>&1 || true
           kill $W; tail -60 "out/$NAME.log" | cut -c1-200; ls -la out
