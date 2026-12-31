@@ -6,6 +6,7 @@ import type { V3 } from './toy3d';
 
 import type { Planet } from './course-planets';
 import type { GreenInfo } from './foliage';
+import type { Beam, CloudInfo, Ridge } from './course-sky';
 
 export interface CourseLight {
   sun: V3;
@@ -109,6 +110,16 @@ export interface CourseInfo {
   eggs?: [number, number, number, number, number][];
   /** Grass, flowers and the sheet with the pictures of all leaves. */
   green?: GreenInfo;
+  /** Heaps of clouds (by day they are there without being asked for; many: 0 = none). */
+  clouds?: CloudInfo;
+  /** Hills behind hills at the end of the world, the farthest first. */
+  ridges?: Ridge[];
+  /** Rays of the sun in the haze. */
+  beams?: Beam[];
+  /** Moss (or snow) on stones and roofs: colour, how much. */
+  moss?: [string, number];
+  /** Dust at the edges of the road: its colour. */
+  dust?: string;
   /** Views of the flight before the race: the eye, what it looks at, how far it glides. */
   tour?: [number, number, number, number, number, number, number, number, number][];
 }
@@ -123,6 +134,8 @@ export interface Course {
   road: ImageBitmap | HTMLImageElement;
   /** The sheet of the leaves. */
   leaves?: ImageBitmap | HTMLImageElement;
+  /** The clouds. */
+  clouds?: ImageBitmap | HTMLImageElement;
 }
 
 async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
@@ -152,7 +165,8 @@ export async function loadCourse(id: string): Promise<Course> {
   const [raw, ground, mask, road] = await Promise.all([bin(), picture(`${RACE}${id}-ground.webp`), picture(`${RACE}${id}-mask.webp`), picture(`${RACE}${id}-road.webp`)]);
   const head = new DataView(raw).getUint32(0, true);
   const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
-  const leaves = info.green ? await picture(`${RACE}leaf-${info.green.sheet.name}.webp`) : undefined;
+  const cloudy = info.clouds ? info.clouds.many !== 0 : !info.night && !info.space;
+  const [leaves, clouds] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`) : undefined, cloudy ? picture(`${RACE}clouds.webp`).catch(() => undefined) : undefined]);
   const base = 4 + head;
   const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
   return {
@@ -161,6 +175,7 @@ export async function loadCourse(id: string): Promise<Course> {
     mask,
     road,
     leaves,
+    clouds,
     get(name) {
       const p = info.parts[name];
       if (!p) throw new Error('circuit ' + id + ': no ' + name);

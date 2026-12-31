@@ -5,6 +5,7 @@
 
 import { TONE } from './cars3d';
 import { PLANET_VERT, planetFrag } from './course-planets';
+import { BEAM_FRAG, BEAM_VERT, CLOUDS, CLOUD_VERT, RIDGE_VERT, cloudFrag, heaps, ridgeFrag } from './course-sky';
 import { TURF_REACH, Turf, fuse, leafFrag, leafVert, turfFrag, turfVert } from './foliage';
 import { calm } from './motion';
 import type { Air } from './cars3d';
@@ -154,6 +155,7 @@ uniform sampler2D uDetail;
 uniform highp vec4 uLap;   // length of the lap, start line, 0, 0
 uniform vec3 uSunC;
 uniform vec3 uPaint[4];    // asphalt dark and light, edge lines, kerb
+uniform vec4 uDust;        // what the wind has blown from the land to its edges: colour, how much
 out vec4 o;
 ${COMMON}
 float hash(float x) { return fract(sin(x * 127.1) * 43758.5453); }
@@ -277,6 +279,18 @@ void main() {
     float lane = (u - vA.w) / 0.95, seam = abs(fract(s / 23.0 + 0.37) - 0.5) * 23.0;
     alb *= 1.0 - 0.26 * exp(-lane * lane) * (0.75 + 0.5 * b.r);
     alb *= 1.0 - 0.35 * near * smoothstep(0.05, 0.02, abs(seam - 0.02));
+    // warm and cool places, mended holes with tar round them, the tracks of tyres where all of them drive
+    vec4 big = texture(uDetail, vec2(s, u) * 0.013);
+    alb *= mix(vec3(1.07, 1.0, 0.91), vec3(0.94, 0.99, 1.06), big.g);
+    float hole = floor(s / 13.0), hh = hash(hole * 1.37);
+    if (hh > 0.52) {
+      vec2 mid = vec2((hole + 0.3 + 0.4 * hash(hole + 5.0)) * 13.0, (hash(hole + 9.0) - 0.5) * hw * 1.3), hs = vec2(0.6 + 1.3 * hash(hole + 2.0), 0.35 + 0.6 * hash(hole + 3.0));
+      vec2 r2 = abs(vec2(s, u) - mid) - hs;
+      float q2 = length(max(r2, 0.0)) + min(max(r2.x, r2.y), 0.0) + 0.05 * (a.g - 0.5);
+      alb *= 1.0 - 0.17 * smoothstep(w, -w, q2) - 0.42 * smoothstep(0.045 + w, 0.012, abs(q2)) * smoothstep(60.0, 12.0, d);
+    }
+    float run = smoothstep(0.44, 0.62, texture(uDetail, vec2(s * 0.019, 0.31)).g), wheel = abs(abs(u - vA.w - 0.12 * sin(s * 0.31)) - 0.44);
+    alb *= 1.0 - 0.34 * run * smoothstep(0.19, 0.04, wheel) * (0.65 + 0.7 * a.b);
     // lines at the edges, a broken one in the middle, big arrows now and then
     float wear = 0.80 + 0.35 * (a.g - 0.5) + 0.3 * (b.b - 0.5);
     float line = smoothstep(w, -w, abs(abs(u) - hw + 0.42) - 0.055);
@@ -339,13 +353,27 @@ void main() {
     float k = mod(floor(c.x) + floor(c.y), 2.0);
     alb = mix(alb, mix(vec3(0.03, 0.03, 0.045), vec3(0.90), k), smoothstep(1.06, 1.02, abs(z0)) * 0.96);
   }
-  // kerbs: red and white, with a rim
+  // dust and small stones from the land at both edges
+  float blown = 0.0;
+  vec3 dirt = uDust.rgb;
+  if (uDust.a > 0.0 && vK.x < 1.5) {
+    vec4 f1 = texture(uDetail, vec2(s, u) * 0.105), f2 = texture(uDetail, vec2(u, s) * 0.87);
+    blown = smoothstep(-0.95, 0.05, e + (f1.g - 0.5) * 1.7) * uDust.a;
+    dirt *= 0.72 + 0.56 * f2.b;
+    alb = mix(alb, dirt, blown * (0.50 + 0.45 * f2.g));
+  }
+  // kerbs: red and white stones, round, worn; black from the tyres
   if (e > -0.40 && kerb > 0.02) {
-    float k = smoothstep(ws * 1.2, -ws * 1.2, (abs(fract(s / 1.8) - 0.5) - 0.25) * 1.8);
-    vec3 c = mix(vec3(0.90, 0.89, 0.88), uPaint[3], k) * (0.90 + 0.20 * texture(uDetail, vec2(s, u) * 0.5).b);
-    c *= 1.0 - 0.35 * smoothstep(0.05, 0.0, abs(e + 0.38));
+    float k = smoothstep(ws * 1.2, -ws * 1.2, (abs(fract(s / 1.8) - 0.5) - 0.25) * 1.8), t = clamp((e + 0.38) / 0.38, 0.0, 1.0), stone = floor(s / 0.9 + 0.5), gap = abs(fract(s / 0.9 + 0.5) - 0.5) * 0.9;
+    vec4 f1 = texture(uDetail, vec2(s, u) * 0.41), f2 = texture(uDetail, vec2(s * 0.083, u * 0.72));
+    vec3 c = mix(vec3(0.84, 0.82, 0.78), uPaint[3], k) * (0.88 + 0.18 * hash(stone * 3.1));
+    c = mix(c, vec3(0.40, 0.38, 0.35), smoothstep(0.56, 0.74, f1.g + 0.08 * (hash(stone) - 0.5)) * 0.60);
+    c *= 1.0 - 0.62 * smoothstep(0.47, 0.66, f2.g) * smoothstep(0.0, 0.5, t);
+    c *= 1.0 - 0.5 * smoothstep(0.45 - 0.032 - ws, 0.45 - 0.008, gap) * smoothstep(0.35, 0.05, ws);
+    c *= 0.74 + 0.36 * sin(0.35 + t * 2.3);
+    c = mix(c, dirt, blown * 0.42 * smoothstep(0.62, 0.40, f1.b));
     alb = mix(alb, c, smoothstep(-0.38 - w, -0.38 + w, e) * smoothstep(0.02, 0.2, kerb));
-    gloss = 0.2;
+    gloss = 0.16;
   }
   if (side > 0.5) alb *= 0.55;
   float lit = sunny(vS);
@@ -401,13 +429,18 @@ layout(location=0) in vec3 aPos;
 layout(location=1) in vec2 aNrm;
 layout(location=2) in vec3 aCol;
 layout(location=3) in vec3 aSee;    // share of the sun, gloss, own light
+layout(location=11) in vec4 aStuff; // what it is made of, which way its grain runs, a number of its own
 uniform vec4 uLo;
 out highp vec3 vP;
 out highp vec3 vS;
 out vec3 vC;
 out vec3 vN;
 out vec3 vG;
+out vec3 vR;
+flat out vec2 vM;
 void main() {
+  vR = unoct((aStuff.yz * 255.0 - 128.0) / 127.0);
+  vM = vec2(floor(aStuff.x * 255.0 + 0.5), aStuff.w);
   vP = uLo.xyz + aPos * uLo.w;
   vC = aCol * aCol * 2.0;
   vN = unoct(aNrm);
@@ -416,6 +449,55 @@ void main() {
   put(vP);
 }`;
 
+/** Wood, stone, plaster, shingles, rock, straw, cloth: worked out over the finished light (tools/lands/stuffs.py says what is what). */
+const STUFF = `
+float own(float x) { return fract(sin(x * 91.7) * 43758.5453); }
+vec3 stuff(vec3 c, vec3 N, highp vec3 way) {
+  float d = length(way), near = smoothstep(75.0, 6.0, d), fine = smoothstep(26.0, 4.0, d), k = vM.x, r = vM.y;
+  vec3 g = normalize(vR), t = cross(N, g), a = abs(N);
+  float along_ = length(t);
+  t = along_ > 0.05 ? t / along_ : normalize(cross(N, vec3(0.31, 0.93, 0.17)));
+  highp vec2 q = a.y > max(a.x, a.z) ? vP.xz : a.x > a.z ? vP.zy : vP.xy;
+  float moss = 0.0;
+  if (k < 1.5) {            // wood: long grain, darker veins, every board a little different
+    highp vec2 w = along_ > 0.35 ? vec2(dot(vP, g) * 0.17 + r * 7.0, dot(vP, t) * 1.05 + r * 5.0) : vec2(dot(vP, t), dot(vP, cross(N, t))) * 0.9;
+    float a1 = texture(uDetail, w).a, a2 = texture(uDetail, w * vec2(2.7, 3.3) + 0.37).a, knot = texture(uDetail, w * vec2(0.9, 0.36) + 0.71).g;
+    c *= mix(vec3(1.0), vec3(0.60 + 0.80 * a1) * (0.80 + 0.40 * a2) * mix(vec3(1.10, 0.98, 0.86), vec3(0.92, 0.99, 1.04), knot), near) * (0.86 + 0.28 * r);
+    c *= 1.0 - 0.45 * fine * smoothstep(0.66, 0.78, knot);
+  } else if (k < 2.5) {     // hewn stone
+    vec4 s1 = texture(uDetail, q * 0.31 + r * 3.0), s2 = texture(uDetail, q * 1.17 + r);
+    c *= mix(1.0, (0.66 + 0.68 * s1.g) * (0.84 + 0.32 * s2.b), near) * (0.88 + 0.24 * r);
+    moss = smoothstep(0.35, 0.95, N.y * 0.8 + (s1.r - 0.45) * 1.1 + (s2.g - 0.5) * 0.4) * 0.75;
+  } else if (k < 3.5) {     // plaster, painted boards
+    vec4 s1 = texture(uDetail, q * 0.11 + r * 3.0), s2 = texture(uDetail, q * 0.83 + r);
+    c *= mix(1.0, (0.86 + 0.28 * s1.g) * (0.95 + 0.10 * s2.b), near);
+  } else if (k < 4.5) {     // shingles in rows, the lower edge of each a little lifted, no two alike
+    vec3 down = normalize(vec3(0.0, -1.0, 0.0) + N * N.y + 1e-4);
+    highp float v = dot(vP, down) / 0.23, row = floor(v), f = v - row, u = dot(vP, g) / 0.27 + 0.5 * mod(row, 2.0) + 0.3 * own(row);
+    highp float id = floor(u);
+    float e = u - id, h = own(id * 1.7 + row * 13.3), s1 = texture(uDetail, q * 0.77 + h).g, round_ = 1.0 - 0.5 * pow(abs(e * 2.0 - 1.0), 4.0) - 0.10 * h;
+    float wv = max(fwidth(v), 1e-3), edge = smoothstep(round_ + wv, round_ - wv, f), lip = smoothstep(0.26, 0.0, f) , gap = smoothstep(0.055 + fwidth(u), 0.0, min(e, 1.0 - e));
+    float soft_ = smoothstep(1.1, 0.35, wv);
+    c *= mix(1.0, (0.70 + 0.52 * h) * (0.78 + 0.44 * s1) * mix(0.48, 1.0, edge) * (1.0 - 0.34 * lip * edge) * (1.0 - 0.45 * gap * edge), soft_);
+    moss = smoothstep(0.52, 0.86, texture(uDetail, q * 0.09 + r).g * 0.8 + 0.25 * h) * 0.55 * step(0.2, N.y);
+  } else if (k < 5.5) {     // grown rock: layers, cracks, lichen
+    vec4 s1 = texture(uDetail, q * 0.17 + r), s2 = texture(uDetail, q * 0.61 + r * 2.0);
+    float lay = texture(uDetail, vec2(q.x * 0.05, vP.y * 0.55 + 0.4 * s1.g)).g;
+    c *= mix(1.0, (0.58 + 0.84 * s1.g) * (0.78 + 0.44 * s2.b) * (0.80 + 0.40 * lay), near);
+    c *= 1.0 - 0.40 * near * smoothstep(0.045, 0.0, abs(s1.b - 0.5)) ;
+    moss = smoothstep(0.30, 0.90, N.y * 0.85 + (s1.r - 0.45) * 1.2 + (s2.g - 0.5) * 0.5);
+  } else if (k < 6.5) {     // straw
+    highp vec2 w = vec2(dot(vP, t) * 0.5 + r, dot(vP, g) * 2.1);
+    c *= mix(1.0, 0.52 + 0.96 * texture(uDetail, w).a, near);
+  } else c *= mix(1.0, 0.90 + 0.20 * texture(uDetail, q * 1.7 + r).b, near); // cloth
+  if (moss > 0.0 && uMoss.a > 0.0) {
+    float l = dot(c, vec3(0.3, 0.55, 0.15)), m = moss * uMoss.a * (0.55 + 0.45 * near);
+    c = mix(c, uMoss.rgb * l * 2.6 * (0.55 + 0.9 * texture(uDetail, q * 0.93).r), clamp(m, 0.0, 0.92));
+  }
+  return c;
+}
+`;
+
 const SOLO_FRAG = `#version 300 es
 precision highp float;
 in highp vec3 vP;
@@ -423,14 +505,19 @@ in highp vec3 vS;
 in vec3 vC;
 in vec3 vN;
 in vec3 vG;
+in vec3 vR;
+flat in vec2 vM;
 uniform vec3 uSunC;
+uniform sampler2D uDetail;
+uniform vec4 uMoss;       // what grows (or lies) on stones and roofs: colour, how much
 out vec4 o;
 ${COMMON}
+${STUFF}
 void main() {
   highp vec3 way = vP - uEye;
   vec3 V = -normalize(way), N = normalize(vN);
   float lit = sunny(vS), f = pow(1.0 - max(dot(N, V), 0.0), 5.0), r = max(dot(reflect(-V, N), uSunTo), 0.0);
-  vec3 c = vC * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
+  vec3 c = (vM.x > 0.5 ? stuff(vC, N, way) : vC) * mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * min(1.0, vG.x * 1.6) * (1.0 - vG.z));
   c += uSunC * vG.x * lit * (0.02 * pow(r, 12.0) + vG.y * (0.10 * pow(r, 40.0) + 0.9 * pow(r, 260.0))) + uHaze * f * (0.05 + 0.40 * vG.y) * (0.4 + 0.6 * vG.x);
   c = tone(haze(c, way));
   o = vec4(c + dith(), 1.0);
@@ -460,7 +547,11 @@ out highp vec3 vS;
 out vec3 vC;
 out vec3 vN;
 out vec3 vG;
+out vec3 vR;
+flat out vec2 vM;
 void main() {
+  vR = vec3(1.0, 0.0, 0.0);
+  vM = vec2(0.0);
   vec3 q = uLo.xyz + aPos * uLo.w, n = unoct(aNrm), at = iAt.xyz;
   float h = clamp(q.y * 0.5 + 0.5, 0.0, 1.0), yaw = iTurn.x * 3.14159265, size = iAt.w * iMore.w, ph = iTurn.w * 6.2831853, t = uTime.x;
   float dye = 1.0;
@@ -678,6 +769,11 @@ interface Kind {
   leaf: [number, number] | null;
 }
 
+/** What grows or lies on stones and roofs, land by land, and how much of it. */
+const MOSS: Record<string, [string, number]> = { mill: ['#7FA03C', 0.55], jungle: ['#6E9A34', 1], beach: ['#8AA84A', 0.3], snow: ['#F4F8FF', 1], garden: ['#7FA03C', 0.55] };
+/** What lies at the edges of the road, land by land. */
+const DUST: Record<string, string> = { beach: '#DCC596', mill: '#A08A5E', snow: '#EEF4FC', canyon: '#C47C4E', sweet: '#F2C4A0', jungle: '#7E6E46', city: '#3A3C50', garden: '#A08A5E' };
+
 const COPY = 32;
 /** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
 const WAYS: Record<string, number> = { float: 1, spin: 2, turn: 3, cheer: 4, flag: 5, wheel: 6, roll: 7, propeller: 8 };
@@ -712,6 +808,8 @@ export class Course3D {
   private solosFar: Tile[] = [];
   private roadTiles: Tile[] = [];
   private kinds: Kind[] = [];
+  /** How many heaps of clouds there are. */
+  private heaps = 0;
   /** The grass, where a land has some. */
   private turf: Turf | null = null;
   /** How strongly the wind blows. */
@@ -857,6 +955,13 @@ export class Course3D {
     this.picture('detail', { w: 512, h: 512, data: detail() }, true);
     this.picture('grain', { w: 128, h: 128, data: grain() }, true);
     if (info.green && course.leaves) this.tex.leaves = fuse(gl, (n, v, f) => this.prog(n, v, f), course.leaves, info.green.sheet);
+    if (course.clouds) {
+      this.tex.clouds = fuse(gl, (n, v, f) => this.prog(n, v, f), course.clouds, CLOUDS);
+      const h = heaps(info.id, info.light.dir, info.clouds ?? {});
+      this.heaps = h.n;
+      this.flock('clouds', h.data, [4, 4]);
+    }
+    if (info.beams?.length) this.flock('beams', new Float32Array(info.beams.flat()), [4, 2]);
     if (info.sea !== null) this.picture('depth', { w: 256, h: 256, data: course.get('depth') as Uint8Array, one: true }, false, false);
     const vao = (name: string): WebGLVertexArrayObject => {
       const v = gl.createVertexArray() as WebGLVertexArrayObject;
@@ -888,6 +993,10 @@ export class Course3D {
       attr(2, 3, gl.UNSIGNED_BYTE, true);
       this.buffer(course.get('soloSee'));
       attr(3, 3, gl.UNSIGNED_BYTE, true);
+      if (info.parts.soloStuff) {
+        this.buffer(course.get('soloStuff'));
+        attr(11, 4, gl.UNSIGNED_BYTE, true);
+      }
       this.solos = info.soloTiles.map((t) => ({ base: t[0], from: t[2], n: t[3], lo: box(t, 4)[0], hi: box(t, 4)[1] }));
       const near = course.get('soloIdx') as Uint16Array;
       this.solosFar = info.parts.soloFar ? info.soloTiles.map((t, i) => ({ ...this.solos[i], from: near.length + t[10], n: t[11] })) : [];
@@ -905,6 +1014,11 @@ export class Course3D {
     this.buffer(new Float32Array(q.flatMap((z) => q.flatMap((y) => q.flatMap((x) => [x * 9, y * 9, z * 9, 1])))));
     attr(0, 4, gl.FLOAT, false);
     this.buffer(new Uint16Array([0, 1, 3, 0, 3, 2, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 3, 7, 1, 7, 5]), gl.ELEMENT_ARRAY_BUFFER);
+    if (info.ridges?.length) {
+      vao('ridge');
+      this.buffer(new Float32Array(Array.from({ length: 97 }, (_, i) => [i / 96, 0, i / 96, 1]).flat()));
+      attr(0, 2, gl.FLOAT, false);
+    }
     if (info.falls?.length) {
       vao('fall');
       this.buffer(new Float32Array(Array.from({ length: 13 }, (_, i) => [-1, i / 12, 0, 1, 1, i / 12, 0, 1]).flat()));
@@ -928,6 +1042,27 @@ export class Course3D {
     this.shade = { fb, tex: t };
     this.built = true;
     return true;
+  }
+
+  /** One flat thing, many times: `sizes` = how many numbers each of its attributes has. */
+  private flock(name: string, data: Float32Array, sizes: number[]): void {
+    const { gl } = this;
+    const v = gl.createVertexArray() as WebGLVertexArrayObject;
+    gl.bindVertexArray(v);
+    this.vaos[name] = v;
+    this.buffer(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1]));
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.buffer(data);
+    const wide = sizes.reduce((a, b) => a + b, 0) * 4;
+    let off = 0;
+    sizes.forEach((n, i) => {
+      gl.enableVertexAttribArray(i + 1);
+      gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, wide, off);
+      gl.vertexAttribDivisor(i + 1, 1);
+      off += n * 4;
+    });
+    gl.bindVertexArray(null);
   }
 
   /** Indices that count from the first point of all: 32 bits. */
@@ -1351,6 +1486,8 @@ export class Course3D {
     this.bind(q.u, 'uLight', 1, this.tex.road);
     this.bind(q.u, 'uDetail', 2, this.tex.detail);
     gl.uniform4f(q.u.uLap, info.L, info.start, 0, 0);
+    const dust = info.dust ?? DUST[info.id];
+    gl.uniform4fv(q.u.uDust, dust ? [...lin(dust), info.night ? 0.4 : 1] : [0, 0, 0, 0]);
     gl.uniform3fv(q.u.uPaint, (info.paint ?? ['#535969', '#7C8293', '#F6F4EC', '#E8323C']).flatMap((c) => lin(c)));
     gl.bindVertexArray(this.vaos.road);
     this.strip(this.roadTiles);
@@ -1360,6 +1497,10 @@ export class Course3D {
       gl.useProgram(q.p);
       this.common(q.u, view, shift, eye, time);
       gl.uniform4fv(q.u.uLo, info.solo);
+      this.bind(q.u, 'uDetail', 1, this.tex.detail);
+      const moss = info.moss ?? MOSS[info.id];
+      gl.uniform4fv(q.u.uMoss, moss ? [...lin(moss[0]), moss[1]] : [0, 0, 0, 0]);
+      gl.vertexAttrib4f(11, 0, 0.5, 0.5, 0);
       gl.bindVertexArray(this.vaos.solo);
       if (this.solosFar.length) {
         // tiles that begin further away than so much: a fifth of the triangles
@@ -1392,7 +1533,7 @@ export class Course3D {
     const g = l.glow[0] ?? [1, 1, 0.8, 26, 0.2];
     gl.uniform3f(q.u.uHalo, g[0] * g[4] * 5, g[1] * g[4] * 5, g[2] * g[4] * 5);
     const { night } = info;
-    gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : 0.85, 1, 1);
+    gl.uniform4f(q.u.uHigh, time, info.space ? 0 : night ? 0.75 : this.heaps ? 0.42 : 0.85, 1, 1);
     if (night) gl.uniform3f(q.u.uCloud, 0.115, 0.085, 0.24);
     else gl.uniform3f(q.u.uCloud, 0.97, 0.98, 1.0);
     gl.uniform2f(q.u.uStars, info.space ? 2 : night ? 1 : 0, time % 1000);
@@ -1400,9 +1541,10 @@ export class Course3D {
     gl.bindVertexArray(this.vaos.cube);
     gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
     stats.calls++;
-    // the sea lies over the ground
+    // clouds and hills at the end of the world; the sea lies over the ground
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.afar(view, shift, eye, time);
     this.worlds(view, shift, eye, time);
     if (info.sea !== null) {
       q = this.prog('sea', SEA_VERT, SEA_FRAG);
@@ -1420,13 +1562,78 @@ export class Course3D {
     }
     this.pour(view, shift, eye, time);
     gl.depthMask(false);
+    this.beams(view, shift, eye, time);
     this.light(view, shift, eye, time);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   }
 
-  /** Trees, flowers, boats: those that are seen, near ones with all their triangles. */
+  /** Heaps of clouds, and hills behind hills. */
+  private afar(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl, info, stats, tex } = this;
+    const l = info.light;
+    gl.depthMask(false);
+    if (tex.clouds && this.heaps) {
+      const q = this.prog('cloud', CLOUD_VERT, cloudFrag(TONE));
+      gl.useProgram(q.p);
+      gl.uniformMatrix4fv(q.u.uView, false, view);
+      gl.uniform2fv(q.u.uShift, shift);
+      gl.uniform3fv(q.u.uEye, eye);
+      gl.uniform1f(q.u.uDrift, calm() ? 0 : time * 0.0011);
+      gl.uniform3fv(q.u.uAir, this.airs);
+      gl.uniform3fv(q.u.uBall, l.dir);
+      const c = info.clouds ?? {};
+      gl.uniform3fv(q.u.uSunC, l.sun.map((v, i) => v * (c.sun?.[i] ?? 0.60)));
+      gl.uniform3fv(q.u.uShade, l.low.map((v, i) => (v * 0.55 + this.airs[6 + i] * 0.45) * (c.shade?.[i] ?? 0.80)));
+      gl.uniform1f(q.u.uCloudy, c.show ?? 0.94);
+      this.bind(q.u, 'uClouds', 1, tex.clouds);
+      gl.bindVertexArray(this.vaos.clouds);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.heaps);
+      stats.calls++;
+    }
+    if (info.ridges?.length) {
+      const q = this.prog('ridge', RIDGE_VERT, ridgeFrag(TONE));
+      gl.useProgram(q.p);
+      gl.uniformMatrix4fv(q.u.uView, false, view);
+      gl.uniform2fv(q.u.uShift, shift);
+      gl.uniform3fv(q.u.uEye, eye);
+      gl.uniform3fv(q.u.uAir, this.airs);
+      gl.uniform3fv(q.u.uBall, l.dir);
+      gl.uniform3fv(q.u.uSunC, l.sun);
+      this.bind(q.u, 'uGrain', 1, tex.grain);
+      gl.bindVertexArray(this.vaos.ridge);
+      for (const [far, foot, high, rough, seed, r, g, b, haze, trees] of info.ridges) {
+        gl.uniform4f(q.u.uRidge, far, foot, high, seed);
+        gl.uniform4f(q.u.uHill, r * r, g * g, b * b, haze);
+        gl.uniform4f(q.u.uRough, rough, trees, (far * 6.2831853) / 3.4, 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 194);
+        stats.calls++;
+      }
+    }
+    gl.depthMask(true);
+  }
+
+  /** Rays of the sun between the trees. */
+  private beams(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
+    const { gl, info, stats } = this;
+    if (!info.beams?.length || this.thin > 1) return;
+    const q = this.prog('beam', BEAM_VERT, BEAM_FRAG);
+    gl.useProgram(q.p);
+    gl.uniformMatrix4fv(q.u.uView, false, view);
+    gl.uniform2fv(q.u.uShift, shift);
+    gl.uniform3fv(q.u.uEye, eye);
+    gl.uniform3fv(q.u.uBall, info.light.dir);
+    gl.uniform3fv(q.u.uSunC, info.light.sun);
+    gl.uniform1f(q.u.uTime, calm() ? 0 : time);
+    this.bind(q.u, 'uGrain', 1, this.tex.grain);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+    gl.bindVertexArray(this.vaos.beams);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, info.beams.length);
+    stats.calls++;
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
   /** Water that falls. */
   private pour(view: Float32Array, shift: [number, number], eye: V3, time: number): void {
     const { gl, info, stats } = this;
@@ -1483,6 +1690,7 @@ export class Course3D {
     const u = q.u;
     gl.useProgram(q.p);
     this.common(u, view, shift, eye, time);
+    this.bind(u, 'uDetail', 1, this.tex.detail);
     gl.uniform1f(u.uYaw, (l.yaw * Math.PI) / 180);
     gl.uniform4f(u.uTime, time, 0.86, -0.5, this.loud);
     gl.uniform3fv(u.uTop, l.top);

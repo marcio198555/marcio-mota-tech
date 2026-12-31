@@ -125,6 +125,17 @@ class Course:
     def meadow(s, x, z, h, slope, e, kind):
         """How much grass grows, how high it is, how many flowers, which of them (each 0 to 1). kind: what `colour` calls green."""
         return kind * S_(1.1, .7, slope), .35 + .3 * noise(x, z, 1 / 9, 77), .05 * np.ones(np.shape(x)), noise(x, z, 1 / 14, 78)
+    def beams(s, n=26, near=(1.5, 15), long=(9, 15), wide=(.5, 1.4), strong=(.10, .24), seed=4):
+        """Rays of the sun that stand between the trees beside the road (after the trees have been put)."""
+        r = np.random.RandomState(seed); T = [k for k in s.copies if s.props[k['name']].move == 'tree' and s.props[k['name']].top * k['q'] + k['q'] > 2.2]
+        if not T: return
+        P = np.array([k['p'] for k in T]); u, f = s.t.near(P[:, 0], P[:, 2], False); e = np.abs(u) - s.t.lin_(s.t.hw, f); ok = np.where((e > near[0]) & (e < near[1]))[0]; out = []
+        for i in r.permutation(ok):
+            if len(out) >= n: break
+            a = r.uniform(0, 6.28); x, z = P[i, 0] + 1.6 * math.cos(a), P[i, 2] + 1.6 * math.sin(a)
+            if any((x - b[0]) ** 2 + (z - b[2]) ** 2 < 49 for b in out): continue
+            out.append([round(float(v), 3) for v in (x, s.gr(x, z) - .1, z, r.uniform(*long), r.uniform(*wide), r.uniform(*strong))])
+        s.info['beams'] = out; print('  rays of the sun:', len(out))
     def free(s, x, z, r, road=.6):
         """Nothing else there, not on the road (at least `road` beside it)."""
         u, f = s.t.near(np.array([x]), np.array([z]), False); hw = s.t.lin_(s.t.hw, f)[0]
@@ -195,15 +206,15 @@ class Course:
         us = np.linspace(-1, 1, 9); n = T.n; rv = (T.p[:, None] + T.R[:, None] * (us[None, :, None] * T.hw[:, None, None])).reshape(-1, 3); rn = np.repeat(T.N, 9, 0); i, j = np.meshgrid(np.arange(n), np.arange(8), indexing='ij'); a, b = (i * 9 + j).ravel(), (((i + 1) % n) * 9 + j).ravel(); rt = np.vstack([np.stack([a, a + 1, b + 1], 1), np.stack([a, b + 1, b], 1)]); rt = oriented(rv, rn, rt); under = rv - np.repeat(T.N, 9, 0) * .16
         # colours of the ground, coarse (for the light that it throws back)
         slope = np.hypot(dx, dz); uu, ff = T.near(X, Z); e = np.abs(uu) - T.lin_(T.hw, ff); A0, _, _ = s.colour(X, Z, H, slope, e, ff); ra = np.tile(lin('#6E7488'), (len(rv), 1)); V, N, A, Tr, E = [gv, rv, under], [gn, rn, -rn], [A0.reshape(-1, 3), ra, ra * .5], [gt, rt + len(gv), rt[:, ::-1] + len(gv) + len(rv)], [np.zeros(len(gv)), np.zeros(2 * len(rv))]; base = len(gv) + 2 * len(rv); first = base
-        single = [(plain(s.things, h=.05), np.zeros(3), 1.0, np.eye(3))] if s.things.parts or s.things.shells else []; cache = {}
+        single = [(plain(s.things, h=.05), np.zeros(3), 1.0, np.eye(3))] if s.things.parts or s.things.shells else []; cache, names = {}, {}
         for r, p, w, R in s.solids:
             if id(r) not in cache:
                 if isinstance(r, Car): m = plain(r); cache[id(r)] = dict(m, m=lamp_m(m['m']))
                 else: m = r if isinstance(r, dict) else r.mesh(h=.03); cache[id(r)] = few(m, getattr(r, 'most', 5200))
-            single.append((cache[id(r)], p, w, R))
+            names[id(cache[id(r)])] = getattr(r, 'name', ''); single.append((cache[id(r)], p, w, R))
         if s.things.parts or s.things.shells: single[0] = (dict(single[0][0], m=lamp_m(single[0][0]['m'])),) + single[0][1:]
-        own = []
-        for m, p, w, R in single: v = m['v'].astype(float) @ R.T * w + p; V.append(v); N.append(m['n'] @ R.T); A.append(m['c']); Tr.append(m['t'] + base); E.append((m['m'] == 2) * 1.0); own.append((base, len(v), m)); base += len(v)
+        own, what = [], []
+        for m, p, w, R in single: what.append(stuff_of(m, names.get(id(m), ''), R)); v = m['v'].astype(float) @ R.T * w + p; V.append(v); N.append(m['n'] @ R.T); A.append(m['c']); Tr.append(m['t'] + base); E.append((m['m'] == 2) * 1.0); own.append((base, len(v), m)); base += len(v)
         stat = base; groups = {}
         for k in s.copies: k['m'] = s.props[k['name']].probe() if leafy(s.props[k['name']]) else s.props[k['name']].lod(0); v, nn = place(k['m'], k['p'], k['q'], k['yaw'], k['tilt']); k['at'] = base; V.append(v); N.append(nn); A.append(k['m']['c'] * (1 + k['tint'])); Tr.append(k['m']['t'] + base if not k.get('ride') else np.zeros((0, 3), 'i4')); E.append((k['m']['m'] == 2) * 1.0); base += len(v); groups.setdefault(k['name'], []).append(k)
         V, N, A, Tr, E = np.vstack(V), np.vstack(N), np.clip(np.vstack(A), 0, 1), np.vstack(Tr), np.concatenate(E)[:, None]; VO, TO, RO = [], [], []; nv = len(V)      # leaves throw shade, but nobody asks how much light they get: `probe` does it for them
@@ -233,18 +244,18 @@ class Course:
         if s.void: gp, gi, tiles = [gv[:3]], [np.array([[0, 1, 2]])], []
         gp = np.vstack(gp); add('groundPos', np.round((gp - lo) / ext_ * 65535).astype(int), '<u2'); add('groundIdx', np.vstack(gi), '<u2'); print(f'  ground: {len(gp)} points, {sum(len(q) for q in gi)} triangles in {len(tiles)} tiles', flush=True)
         # single things: finished colours, in tiles of 24 units
-        sv, sn, sc, ss, si, stiles = [], [], [], [], [], []; nv = ni = 0; sf, nf = [], 0
+        sv, sn, sc, ss, si, stiles, sm = [], [], [], [], [], [], []; nv = ni = 0; sf, nf = [], 0
         if len(single):
-            sel = np.arange(first, stat); col, d = light(V[sel], N[sel]); col = A[sel] * col + A[sel] * E[sel] * L.shine; gl = np.concatenate([np.where(m['m'] == 1, 1.0, 0) for _, _, m in own]); lampy = E[sel][:, 0]; tt = Tr[(Tr >= first).all(1) & (Tr < stat).all(1)] - first; mid = V[sel][tt].mean(1); cell = (np.floor((mid[:, 0] - x0) / 24) * 1000 + np.floor((mid[:, 2] - z0) / 24)).astype(int)
+            sel = np.arange(first, stat); W8 = np.vstack(what); col, d = light(V[sel], N[sel]); col = A[sel] * col + A[sel] * E[sel] * L.shine; gl = np.concatenate([np.where(m['m'] == 1, 1.0, 0) for _, _, m in own]); lampy = E[sel][:, 0]; tt = Tr[(Tr >= first).all(1) & (Tr < stat).all(1)] - first; mid = V[sel][tt].mean(1); cell = (np.floor((mid[:, 0] - x0) / 24) * 1000 + np.floor((mid[:, 2] - z0) / 24)).astype(int)
             for c in np.unique(cell):
                 t = tt[cell == c]
                 for j in range(0, len(t), 20000):
-                    t_ = t[j:j + 20000]; u = np.unique(t_); to = np.zeros(len(sel), 'i4'); to[u] = range(len(u)); v = V[sel][u]; stiles.append([nv, len(u), ni, len(t_) * 3, *r5(v.min(0)), *r5(v.max(0))]); sv.append(v); sn.append(N[sel][u]); sc.append(col[u]); ss.append(np.stack([d[u] / max(1e-6, float(np.percentile(D, 99.5))), gl[u], lampy[u]], 1)); si.append(to[t_]); nv += len(u); ni += len(t_) * 3
+                    t_ = t[j:j + 20000]; u = np.unique(t_); to = np.zeros(len(sel), 'i4'); to[u] = range(len(u)); v = V[sel][u]; stiles.append([nv, len(u), ni, len(t_) * 3, *r5(v.min(0)), *r5(v.max(0))]); sv.append(v); sm.append(W8[u]); sn.append(N[sel][u]); sc.append(col[u]); ss.append(np.stack([d[u] / max(1e-6, float(np.percentile(D, 99.5))), gl[u], lampy[u]], 1)); si.append(to[t_]); nv += len(u); ni += len(t_) * 3
                     if len(t_) > 400:                    # from far away: a fifth of the triangles over the same points
                         o_, q_, _ = simplify(v, to[t_].astype('u4'), np.hstack([N[sel][u] * .10, np.sqrt(np.clip(col[u], 0, 2)) * .5, gl[u][:, None] * .2]), max(200, int(len(t_) * s.share))); far_ = o_[q_]
                     else: far_ = to[t_]
                     stiles[-1] += [nf, len(far_) * 3]; sf.append(far_); nf += len(far_) * 3
-            slo = np.vstack(sv).min(0) - .01; sext = float((np.vstack(sv).max(0) - slo).max()) + .02; add('soloPos', np.round((np.vstack(sv) - slo) / sext * 65535).astype(int), '<u2'); add('soloNrm', np.round(octa(np.vstack(sn)) * 127).astype(int), 'i1'); add('soloCol', np.round(np.sqrt(np.clip(np.vstack(sc) / 2, 0, 1)) * 255).astype(int), 'u1'); add('soloSee', np.round(np.clip(np.vstack(ss), 0, 1) * 255).astype(int), 'u1'); add('soloIdx', np.vstack(si), '<u2'); add('soloFar', np.vstack(sf), '<u2'); s.info['solo'] = [*r5(slo), round(sext, 4)]; print(f'  single things: {nv} points, {ni // 3} triangles ({nf // 3} from afar) in {len(stiles)} tiles', flush=True)
+            slo = np.vstack(sv).min(0) - .01; sext = float((np.vstack(sv).max(0) - slo).max()) + .02; add('soloPos', np.round((np.vstack(sv) - slo) / sext * 65535).astype(int), '<u2'); add('soloNrm', np.round(octa(np.vstack(sn)) * 127).astype(int), 'i1'); add('soloCol', np.round(np.sqrt(np.clip(np.vstack(sc) / 2, 0, 1)) * 255).astype(int), 'u1'); add('soloSee', np.round(np.clip(np.vstack(ss), 0, 1) * 255).astype(int), 'u1'); add('soloStuff', np.vstack(sm), 'u1'); add('soloIdx', np.vstack(si), '<u2'); add('soloFar', np.vstack(sf), '<u2'); s.info['solo'] = [*r5(slo), round(sext, 4)]; print(f'  single things: {nv} points, {ni // 3} triangles ({nf // 3} from afar) in {len(stiles)} tiles', flush=True)
         # things that stand there many times
         plist = []; rows = []
         for name, ks in sorted(groups.items()):
@@ -282,6 +293,12 @@ class Course:
     def kerbs(s):
         """Red and white edges: inside every bend, and outside where it ends. (left, right), 0 to 1."""
         k = s.t.k; tight = S_(1 / 34, 1 / 24, np.abs(k)); ins = gaussian_filter1d(tight, 2 / s.t.ds, mode='wrap'); out_ = np.roll(ins, int(5 / s.t.ds)) * .999; on = S_(.35, .6, s.t.on) * (s.t.kind < .5); r = np.where(k > 0, ins, 0), np.where(k < 0, ins, 0); right = np.maximum(r[0], np.where(np.roll(k, int(5 / s.t.ds)) < 0, out_, 0)); left = np.maximum(r[1], np.where(np.roll(k, int(5 / s.t.ds)) > 0, out_, 0)); return np.clip(left * on, 0, 1), np.clip(right * on, 0, 1)
+_stuff = {}
+def stuff_of(m, name, R):
+    """Four small numbers for every point: kind, which way the grain runs (folded), one of its own (stuffs.py)."""
+    import stuffs
+    if id(m) not in _stuff: _stuff[id(m)] = (*stuffs.look(m, name), m)
+    k, g, r, _ = _stuff[id(m)]; o = octa(g @ np.asarray(R).T + 1e-9); return np.stack([k, np.round(o[:, 0] * 127 + 128), np.round(o[:, 1] * 127 + 128), np.round(r * 255)], 1).astype(int)
 def leafy(P): return getattr(P, 'leafy', False)
 def q_sky(rays, V, N, dirs, eps, R1, slices):
     out = []
