@@ -1950,6 +1950,16 @@ html[data-theme='light']:not([data-style='pure']) .box-name {
 .screen.enter .scroll > * > :nth-child(n + 7) {
   animation-delay: 0.21s;
 }
+/* the map opens at the land where one is, far down its list: there the cards follow each other in threes, the first of them at once */
+.screen.enter .scroll > .wmap > :nth-child(3n) {
+  animation-delay: 0s;
+}
+.screen.enter .scroll > .wmap > :nth-child(3n + 1) {
+  animation-delay: 0.03s;
+}
+.screen.enter .scroll > .wmap > :nth-child(3n + 2) {
+  animation-delay: 0.06s;
+}
 /* a dialog springs up, the prop on its edge a moment later */
 @keyframes z9-dialog {
   from {
