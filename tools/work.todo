@@ -1,2 +1,10 @@
 # name | command      (see .github/workflows/fletch-work.yml)
-mill | python3 tools/lands/circuit.py mill --out $OUT && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/mill-a.jpg mill s12 s60 s110 s160 s215 s270 s330 s390 w=412 h=860 dpr=1.5 cols=4 && python3 tools/view/decor.py $OUT/mill-b.jpg mill '37,13,31>12,2,11' '-42,13,-32>-17,2,-12' r60:3.2,1.6,3,8 r130:-3,1.5,3,8 race=0 w=900 h=600 dpr=1.5 cols=2 && python3 tools/view/tris.py mill
+clouds | python3 tools/lands/clouds.py $OUT
+mill | bash tools/view/land.sh mill
+jungle | bash tools/view/land.sh jungle
+beach | bash tools/view/land.sh beach
+snow | bash tools/view/land.sh snow
+canyon | bash tools/view/land.sh canyon
+sweet | bash tools/view/land.sh sweet
+city | bash tools/view/land.sh city
+space | bash tools/view/land.sh space

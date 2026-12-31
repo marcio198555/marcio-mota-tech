@@ -203,6 +203,46 @@ def vines(seed=1, dark='#2C6E30', light='#9CCB48', wide=1.0, n=3):
         r = np.random.RandomState(seed); m = n if k == 0 else max(1, n - 1)
         for i in range(m): x = (i - (m - 1) / 2) * .62 * wide / max(1, m - 1) * 1.3 + r.uniform(-.06, .06); z = .06 * (i % 2); H = r.uniform(1.6, 2.0); u = np.linspace(0, 1, (4, 3, 2)[k]); P = np.stack([x + 0 * u, 1 - H + H * u, z + .05 * np.sin(u * 3)], 1); q = r.uniform(.3, .9); b.strip(P, (1., 0, 0), .5 * wide * r.uniform(.85, 1.1), 'vine', lerp(L_(dark), L_(light), q), (.9, .05), .7, 0., (0, .35, 1), 1, lerp(L_(dark), L_(light), q) * .8)
     return f
+def giant(seed=1, dark='#1F5230', light='#8DB544', cell='broad', far='clump', bark='#7A624A', wide=1.0, vines_=9, size=.32, clouds=7):
+    """A giant of the rain forest: roots like walls, a high bare trunk, a wide roof of leaves, green ropes that hang from it."""
+    def f(b, k):
+        r = np.random.RandomState(seed); b.thick = 3.4; C_ = []
+        for i in range(clouds): a = i * 2.399963 + seed; q = .56 * wide * math.sqrt((i + .1) / clouds); C_.append((np.array((q * math.cos(a), .62 + .20 * (1 - (q / .6) ** 2) + r.uniform(-.07, .05), q * math.sin(a))), r.uniform(.25, .33)))
+        for m, q in C_:
+            b.lump(m, (q, q * .52, q))
+            for i in range(2): a = r.uniform(0, 6.28); b.lump(m + np.array((math.cos(a) * .6, r.uniform(-.05, .30), math.sin(a) * .6)) * q, np.array((.60, .36, .60)) * q)
+        at = trunk(b, .52, .082, .050, 'bark_oak', L_(bark), (r.uniform(-.05, .05), r.uniform(-.05, .05)), 1.25, 10, .03, seed, most=.12)
+        for i in range(5 if k == 0 else 3 if k == 1 else 0):  # roots
+            a = i * math.tau / 5 + seed; o = np.array((math.cos(a), 0, math.sin(a))); b.tube([o * .05 + UP * -.46, o * .11 + UP * -.70, o * .20 + UP * -.90, o * .33 + UP * -1.04], (.036, .050, .046, .022), 'bark_oak', L_(bark) * .9, 5 if k == 0 else 3)
+        if k < 2: [limb(b, at(r.uniform(.72, .95)), m + (0, -q * .25, 0), .036, .012, 'bark_oak', L_(bark) * .85, .05, 5 if k == 0 else 3, i, 4 if k == 0 else 3) for i, (m, q) in enumerate(C_)]
+        s_, g = ((size, size * .56), (size * 1.25, size * .78), (size * 1.8, size * 1.18))[k]; cover(b, r, s_, g, cell if k == 0 else far, L_(dark), L_(light), fill=(.22, .18, .2)[k], stand=.40)
+        for i in range((vines_, vines_ * 2 // 3, vines_ // 3)[k]):
+            m, q = C_[i % len(C_)]; a = r.uniform(0, 6.28); p = m + np.array((math.cos(a) * .75, -.38, math.sin(a) * .75)) * q; H = r.uniform(.30, .85); u = np.linspace(0, 1, 3); o = nrm((math.cos(a), 0, math.sin(a))); b.strip(np.stack([p[0] + 0 * u, p[1] - H * (1 - u), p[2] + 0 * u], 1), np.cross(UP, o), (.085, .11, .15)[k], 'vine', lerp(L_(dark), L_(light), .45), (.9, .05), .7, 0., nrm(o + UP * .3), 1, lerp(L_(dark), L_(light), .3))
+    return f
+def stonepine(seed=1, dark='#23503A', light='#9DBE5C', bark='#A87450', wide=1.0, high=1.0):
+    """A pine of the sea: a bent reddish trunk, a crown like an umbrella of needles."""
+    U = ((.00, .62, .00, .34), (-.46, .50, .10, .28), (.44, .54, -.10, .28), (.10, .48, .44, .27), (-.14, .52, -.44, .27), (.36, .30, .34, .17))
+    def f(b, k):
+        r = np.random.RandomState(seed); a0 = seed * 2.3; c0, s0 = math.cos(a0), math.sin(a0); b.thick = 3.0; mains = []
+        for x, y, z, q in U: x, z = (x * c0 - z * s0) * wide * r.uniform(.9, 1.15), (x * s0 + z * c0) * wide * r.uniform(.9, 1.15); m = np.array((x, y * high + r.uniform(-.05, .05), z)); q *= r.uniform(.92, 1.1); mains.append((m, q)); b.lump(m, (q * 1.05, q * .50, q * 1.05)); a = r.uniform(0, 6.28); b.lump(m + np.array((math.cos(a) * .55, .10, math.sin(a) * .55)) * q, np.array((.62, .36, .62)) * q)
+        at = trunk(b, .34, .072, .040, 'bark_fir', L_(bark), (r.uniform(-.16, .16), r.uniform(-.16, .16)), 1.5, 9, .05, seed)
+        if k < 2: [limb(b, at(r.uniform(.72, .95)), m + (0, -q * .28, 0), .032, .012, 'bark_fir', L_(bark) * .85, .05, 5 if k == 0 else 3, i, 5 if k == 0 else 3) for i, (m, q) in enumerate(mains)]
+        cover(b, r, (.34, .44, .62)[k], (.155, .235, .40)[k], 'tufts', L_(dark), L_(light), fill=(.25, .2, .25)[k], stand=.50, thin=.6, loose=.45)
+    return f
+def agave(seed=1, c='#8FB49A', n=5, tall=1.7, wide=2.0):
+    """A rosette of thick pointed leaves."""
+    def f(b, k):
+        r = np.random.RandomState(seed); m = (n, 3, 2)[k]; b.lump((0, -.7, 0), (.5, .35, .5), .6); b.thick = 2.0
+        for i in range(m): a = i * math.pi / m + r.uniform(-.1, .1); o = np.array((math.sin(a), 0, math.cos(a))); h = tall * r.uniform(.86, 1.05); b.card((0, -1.04 + h / 2, 0), o, UP, wide * r.uniform(.9, 1.08), h, 'agave', L_(c) * r.uniform(.9, 1.1), .12, .35, .05, 0)
+    return f
+def floss(seed=1, c='#FF9CCB', d='#E8609F', stick='#FFF3E4', wide=1.0):
+    """A tree of spun sugar on a white stick: soft clouds of fine threads."""
+    U = ((.02, .50, .00, .42), (-.34, .22, .08, .30), (.34, .28, -.06, .31), (.04, .16, .32, .28), (-.04, .22, -.32, .29))
+    def f(b, k):
+        r = np.random.RandomState(seed); a0 = seed * 1.7; c0, s0 = math.cos(a0), math.sin(a0); b.thick = 1.9
+        for x, y, z, q in U: x, z = (x * c0 - z * s0) * wide, (x * s0 + z * c0) * wide; m = np.array((x, y + r.uniform(-.04, .04), z)); q *= r.uniform(.94, 1.08); b.lump(m, (q, q * .90, q)); a = r.uniform(0, 6.28); b.lump(m + np.array((math.cos(a) * .5, r.uniform(-.1, .4), math.sin(a) * .5)) * q, np.array((.66, .60, .66)) * q)
+        trunk(b, .2, .055, .040, 'plain', L_(stick), flare=1.2, k=9, bend=.02, seed=seed); cover(b, r, (.46, .58, .84)[k], (.225, .33, .55)[k], 'fluff', L_(d), L_(c), fill=.35, stand=.12, thin=1.0, loose=.35, roll=3.1, jitter=.6, bulge=.20)
+    return f
 # ---- low things in rows and bunches
 def row(cell, c, long=6.0, n=6, tall=2.0, wide=2.1, stem='#4F8A3A', turn_=.55, seed=1):
     """A row of flowers (tulips, lavender) along x, `long` from end to end; c: one colour, or some that take turns."""

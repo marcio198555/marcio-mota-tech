@@ -98,6 +98,7 @@ in vec3 vT;
 in vec4 vL;
 in vec3 vE;
 uniform vec3 uSunC;
+uniform vec3 uStem;       // the green between the blossoms
 out vec4 o;
 ${common}
 ${EDGE}
@@ -114,7 +115,7 @@ void main() {
   float nl = dot(n, uSunTo), lit = 0.42 + 1.25 * pow(clamp(nl * 0.55 + 0.5, 0.0, 1.0), 1.7);
   vec3 alb = vC.rgb * (0.26 + 1.72 * s) * mix(vec3(0.84, 0.97, 1.14), vec3(1.10, 1.03, 0.80), smoothstep(0.12, 0.72, s));
   if (flower > 0.5) {
-    vec3 green = vec3(0.085, 0.215, 0.030) * (0.30 + 1.6 * s);
+    vec3 green = uStem * (0.30 + 1.6 * s);
     alb = mix(green, vC.rgb * (0.38 + 1.35 * s), t.g);
     alb = mix(alb, vec3(1.0, 0.56, 0.05) * (0.30 + 1.3 * s), t.b * t.g);
   }
