@@ -1,6 +1,6 @@
 """What one sees through the gate and the windows of the garage: a picture all round out of a real land of the races.
 python3 tools/lands/outlook.py try OUT.jpg [land=mill at=20:5,80:-5,...]      strips from some places (metres along the lap : beside its middle)
-python3 tools/lands/outlook.py make PLACE [land=mill turn=0] -> game/assets/cars/garage.view.webp   (turn: degrees; what lies in the middle of the strip is seen through the gate)
+python3 tools/lands/outlook.py make PLACE [land=mill turn=0 windows=180] -> game/assets/cars/garage.view.webp   (turn: degrees; what lies in the middle of the strip is seen through the gate; windows: the same for what is seen through the windows)
 A strip goes from 20 degrees below the horizon to 40 above it."""
 import sys, io, os, threading, http.server, functools, math; import numpy as np; from PIL import Image; from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); O = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); A = [a for a in sys.argv[1:] if '=' not in a]; LO, HI = -20., 40.
@@ -10,7 +10,7 @@ def look(places, n):
     """Four square pictures per place: ahead, right, behind, left (90 degrees each)."""
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=O.get('dist', '/home/claude/wt/v5/game/dist'))); threading.Thread(target=srv.serve_forever, daemon=True).start(); out = []
     with sync_playwright() as pw:
-        b = pw.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); p = b.new_context(viewport=dict(width=n, height=n), device_scale_factor=float(O.get('dsf', 1))).new_page(); p.on('pageerror', lambda e: print('!!', str(e)[:300])); p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off&course={O.get("land", "mill")}&plain=1'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=900000)
+        b = pw.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); p = b.new_context(viewport=dict(width=n, height=n), device_scale_factor=float(O.get('dsf', 1))).new_page(); p.on('pageerror', lambda e: print('!!', str(e)[:300])); p.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html?ads=off&full&course={O.get("land", "mill")}&plain=1'); p.wait_for_function("() => document.documentElement.dataset.course === 'on'", timeout=900000)
         for s, u, h in places:
             F = []
             for k in range(4):
@@ -29,4 +29,6 @@ if A[0] == 'try':
     for i in L: I.paste(i, (0, y)); y += i.size[1]
     I.save(A[1], quality=88); print(I.size)
 else:
-    I = strip(look(P(A[1]), 1024)[0], 2048, float(O.get('turn', 0))); f = os.path.join(HERE, '../../game/assets/cars/garage.view.webp'); I.save(f, quality=82, method=6); I.save('/tmp/cars/view.jpg', quality=90); print(I.size, os.path.getsize(f) // 1024, 'KB')
+    F = look(P(A[1]), 1024)[0]; I = strip(F, 2048, float(O.get('turn', 0)))
+    if 'windows' in O: I = np.array(I); I[:, :int(2048 * (180 - 48) / 360)] = np.array(strip(F, 2048, float(O['windows'])))[:, :int(2048 * (180 - 48) / 360)]; I = Image.fromarray(I)     # (the windows lie in the left wall, the gate in front: they need not fit together)
+    f = os.path.join(HERE, '../../game/assets/cars/garage.view.webp'); I.save(f, quality=82, method=6); I.save('/tmp/cars/view.jpg', quality=90); print(I.size, os.path.getsize(f) // 1024, 'KB')
