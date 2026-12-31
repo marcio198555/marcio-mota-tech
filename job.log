@@ -1,0 +1,14 @@
+37 words; small copy (512, 512) ; noise [1.0, 0.9232, 0.7506, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== blossom-c-day-eyes mage 512x512 seed 11 21:11:15
+2.08s/it
+vae_encode completed in 2.09 s
+encode_prompt completed in 43.63 s
+72.97s/it
+48.31s/it
+48.26s/it
+sample completed in 169.55 s
+1.96s/it
+vae_decode completed in 1.98 s
+execution completed in 218.10 s
+real	3m38.126s
