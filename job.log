@@ -1,0 +1,30 @@
+191 words; small copy (192, 384) ; noise [0.98, 0.9236, 0.8282, 0.6323, 0.0]
+DGL syntax and types are valid. Models were not loaded.
+== forest-a mage 768x1536 seed 11 11:48:11
+4.97s/it
+4.45s/it
+vae_encode completed in 9.46 s
+encode_prompt completed in 17.61 s
+243.21s/it
+228.30s/it
+226.09s/it
+224.54s/it
+sample completed in 922.21 s
+4.80s/it
+4.62s/it
+vae_decode completed in 9.49 s
+execution completed in 960.00 s
+real	16m0.045s
+ 
+4096 .
+4096 ..
+99060839 depth.onnx
+2548 forest-a.dgl
+345053056 mage-vae.safetensors
+8231536760 mage.safetensors
+80428 ref-eye.png
+729356 ref-full.png
+836180256 vl4-eye.gguf
+4280406144 vl4.gguf
+[0;93m2026-12-31 12:04:15.647223753 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+time ok (1536, 768) 0.054214954 4.6605625
