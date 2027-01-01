@@ -158,8 +158,8 @@ def cuts(br):
     for course, n in (('castle', 9), ('reef', 2), ('clouds', 7)):
         p.ev(f'() => {{ {K}.d.today = () => {n}; {K}.toGarage(); }}')
         garage(p)
-        p.wait(400)
-        p.tap('.kt-day')
+        p.wait(1500)
+        p.ev("() => document.querySelector('.kt-day').click()")      # (a finger could meet a trophy that is just being told; the finger has its own check above)
         race_on(p, f'{course}: the race of the day starts')
         check(p.ev(f'() => {K}.plan.course') == course, f'it is on the {course}')
         a, b = CUTS[course]

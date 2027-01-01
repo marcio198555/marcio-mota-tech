@@ -1,3 +1,3 @@
-# the menu pictures of the three circuits with a short cut
-pics-a | python3 tools/view/menupics.py $OUT/pics parts=load course=reef,castle
-pics-b | python3 tools/view/menupics.py $OUT/pics parts=load course=clouds; python3 tools/view/decor.py $OUT/castle-cut.jpg castle s512 s524 s536 t0 w=412 h=860 dpr=1 cols=4
+# pictures of the three circuits with a short cut; the whole tests of the races
+pics | python3 tools/view/menupics.py $OUT/pics parts=load course=reef,castle,clouds; python3 tools/view/decor.py $OUT/castle-cut.jpg castle s512 s524 s536 t0 w=412 h=860 dpr=1 cols=4
+tests | python3 tools/e2e_kart.py 2>&1 | grep -v "  ok" | tail -40; python3 tools/e2e_kart2.py 2>&1 | grep -v "  ok" | tail -40

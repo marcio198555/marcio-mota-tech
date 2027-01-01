@@ -29,7 +29,9 @@ def make():
     under = natural(T.p[:, 0], T.p[:, 2]); up = (T.p[:, 1] > 2.4) | (under < .2); up &= T.span(519, 549) <= 0      # the hairpin of the short cut stands on ground all along
     lift(T, up); T.kind = np.where(up, -2.0, 0.0); T.left = np.where(up, -.10, 2.8)
     # a short cut: a wide stone yard inside a hairpin, right at the edge of the lava
-    cut = (T.span(519, 549) > 0) & ~up; T.left = np.where(cut, 6.0, T.left); T.right = T.left.copy()
+    cut = (T.span(519, 549) > 0) & ~up
+    wide = np.clip(.86 / np.maximum(np.abs(T.k), 1e-3) - T.hw + .55, 2.8, 6.0)      # never as far as the middle of the bend
+    T.left = np.where(cut, wide, T.left); T.right = T.left.copy()
     C.skirt, C.rim = (1.2, .35), True      # the lava comes close to the road
     for q in np.arange(519, 550, 3.0):
         for d in (-1, 1): p, _F = T.pose(q, d * 6.0); C.taken.append((p[0], p[2], 3.2))
