@@ -22778,6 +22778,14 @@ html .kn-page .kt-head h2.two {
   text-wrap: balance;
 }
 
+/* 5.0: the painted light behind the chest and behind the win is decoration, larger than its stage: a finger goes
+   through it to the button that lies under it (the chest's « OK » could not be pressed in its middle) */
+.chest-stage .ch-rays,
+.chest-stage .ch-spark,
+.ws-rays {
+  pointer-events: none;
+}
+
 /* 5.0: the year of birth (src/age.ts): four wells and number keys of glass, the same for everybody. */
 .age-veil {
   position: absolute;
