@@ -1,2 +1,1 @@
-music | python3 tools/e2e_music.py
-race | python3 tools/hear_race.py $OUT/hear castle,clouds secs=45; rm -f $OUT/hear/*.wav
+whole | bash tools/view/whole.sh
