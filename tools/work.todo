@@ -1,5 +1,1 @@
-# online part (put back after the run)
-unit | (cd tools/online && npm ci --silent --no-audit --no-fund) && cd game && for i in 1 2 3 4 5 6 7 8 9 10; do echo "run $i"; timeout 300 npx tsx test/online.test.ts; done
-alone | (cd tools/online && npm ci --silent --no-audit --no-fund) && FAKE=1 timeout 2400 python3 tools/e2e_online_race.py $OUT/alone alone alone-any
-scenes | (cd tools/online && npm ci --silent --no-audit --no-fund) && FAKE=1 timeout 3300 python3 tools/e2e_online_race.py $OUT/scenes two friends four doors refused full
-tests | (cd tools/online && npm ci --silent --no-audit --no-fund) && (cd game && npm test 2>&1 | grep -v "^level\|^[0-9]*:" | grep "WRONG\|FAIL\|ALL OK\|---"); node tools/online/test_kart_rules.mjs; node tools/online/test_break_in.mjs
+whole | bash tools/view/whole.sh
