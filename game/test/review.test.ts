@@ -38,5 +38,6 @@ p.wins = 4;
 ok(mayInterrupt(p), 'after two boards');
 const odd = merge({ v: 1, level: 40, settings: { theme: 'pink', colors: 'nothing' } }).settings;
 ok(odd.theme === 'dark' && odd.colors === 'dir', 'a word the game does not know falls back (a theme « pink » stopped the start)');
+ok(!('style' in merge({ v: 1, settings: { style: 'x' } }).settings), 'an unknown style is forgotten (the home page wrote « mode.x »)');
 console.log(bad ? `${bad} FAILED` : 'ALL OK');
 if (bad) throw new Error('review');
