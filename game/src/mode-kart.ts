@@ -2,6 +2,8 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
+import { DAY_CLASS, dayCourse, dayOf, settleDay } from './kart-day';
+import { emit } from './events';
 import { PHOTO, card, photoRival, snap } from './kart-photo';
 import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { carShown } from './cars3d';
@@ -53,6 +55,8 @@ export interface KartDeps {
   rest(on: boolean): void;
   home(): void;
   toast(text: string, ms?: number): void;
+  /** Days since 1 January 2026, by the phone's calendar. */
+  today(): number;
   /** Tests (?debug): the clock is moved by hand. */
   slow?: boolean;
 }
@@ -80,6 +84,8 @@ interface Plan {
   trial: boolean;
   /** One of the four races of a cup. */
   cup?: string;
+  /** The race of the day: the day it was started on. */
+  day?: number;
 }
 
 /** Every circuit has its own music. */
@@ -448,6 +454,19 @@ export class KartMode {
     }, about);
   }
 
+  private dayPlan(): Plan {
+    const day = this.d.today();
+    return { course: dayCourse(day), trial: true, day };
+  }
+
+  /** The tile of the race of the day: its circuit, its name, and what has been done on it today. */
+  private dayTile(): string {
+    const day = this.d.today();
+    const course = dayCourse(day);
+    const d = dayOf(this.save.day, day);
+    return `<button type="button" class="kt-day" data-do="day"><img src="assets/pics/k/c-${course}.webp" alt="" draggable="false"><span><small>${esc(t('kart.day'))}</small><b>${esc(t('kart.course.' + course))}</b><em>${d.medal ? `<i class="kt-medal m${d.medal}">${d.medal}</i>` : ICON.watch}${d.best ? clock(d.best / 1000) : ''}</em></span></button>`;
+  }
+
   private paint(): void {
     const ui = this.$('.kt-ui');
     if (!ui) return;
@@ -462,6 +481,7 @@ export class KartMode {
 <header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button>
 <h1 class="kt-logo"><small>FLETCH</small><b>${esc(t('kart.title'))}</b></h1>
 <span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header>
+${this.dayTile()}
 <button type="button" class="kt-arrow prev" data-do="prev" aria-label="-">${ICON.back}</button><button type="button" class="kt-arrow next" data-do="next" aria-label="+">${ICON.back}</button>
 <section class="kt-dock">
 <div class="kt-name"><b>${esc(t('kart.car.' + key))}</b><span class="kt-dots">${GARAGE.map((k, i) => `<i class="${i === this.at ? 'on' : S.cars.includes(k) ? 'ok' : ''}"></i>`).join('')}</span></div>
@@ -475,7 +495,7 @@ ${
 }
 </section>`;
     this.classes(ui);
-    fitWords(ui, '.kt-stats span, .kt-name > b, .kt-second span, .kt-go .cta b');
+    fitWords(ui, '.kt-day small, .kt-day b, .kt-stats span, .kt-name > b, .kt-second span, .kt-go .cta b');
     const dock = ui.querySelector('.kt-dock') as HTMLElement | null;
     this.page?.style.setProperty('--dock', `${dock?.offsetHeight ?? 0}px`);
     this.side = clamp(((dock?.offsetWidth ?? 0) * this.grow()) / Math.max(1, this.page?.clientWidth ?? 1), 0.3, 0.6);
@@ -577,7 +597,8 @@ ${
     else if (what === 'table') this.standings();
     else if (what === 'round') this.nextRound();
     else if (what === 'goon') this.resume();
-    else if (what === 'restart' || what === 'again') void this.begin(this.plan);
+    else if (what === 'restart' || what === 'again') void this.begin(this.plan.day !== undefined && this.plan.day !== this.d.today() ? this.dayPlan() : this.plan);
+    else if (what === 'day') void this.begin(this.dayPlan());
     else if (what === 'photo') void this.d.native.shareImage(this.photo, t('kart.photo'));
     else if (what === 'leave' || what === 'garage') this.toGarage();
     else if (what === 'see') {
@@ -758,7 +779,7 @@ ${
       const { info, road } = land;
       const S = this.save;
       const net = this.online.racing ? this.online.link : null;
-      const speed = net ? this.online.speed : S.speed;
+      const speed = net ? this.online.speed : plan.day !== undefined ? DAY_CLASS : S.speed;
       const seed = net ? net.o.seed : Math.floor(Math.random() * 1e6);
       const tour = plan.cup && this.tour?.cup === plan.cup ? this.tour : null;
       const grid = net ? net.grid : tour ? tour.grid : this.lineUp(plan.trial);
@@ -777,12 +798,15 @@ ${
         return;
       }
       this.tape = plan.trial ? new Tape() : null;
-      this.champ = plan.trial ? champion(info, road, S.speed) : null;
-      const key = `${plan.course}.${S.speed}`;
+      this.champ = plan.trial ? champion(info, road, speed) : null;
+      const key = plan.day !== undefined ? 'day' : `${plan.course}.${speed}`;
       // the champion of the next medal; whoever has gold drives against the own best time
-      const have = S.medal[key] ?? 4;
-      this.wants = this.champ && have > 1 ? ((have - 1) as Medal) : 0;
-      this.rival = !plan.trial ? null : this.champ && this.wants ? rivalFor(this.champ, this.wants) : loadGhost(key, info.laps * road.L);
+      // the race of the day: the own drive of today goes along; before the first one, the champion of bronze
+      const today = plan.day !== undefined ? dayOf(S.day, plan.day) : null;
+      const own = today?.best ? loadGhost(key, info.laps * road.L) : null;
+      const have = (today ? today.medal : S.medal[key]) || 4;
+      this.wants = !own && this.champ && have > 1 ? ((have - 1) as Medal) : 0;
+      this.rival = !plan.trial ? null : own ?? (this.champ && this.wants ? rivalFor(this.champ, this.wants) : today ? null : loadGhost(key, info.laps * road.L));
       if (this.rival) await cast.haunt(this.rival);
       if (turn !== this.turn || !this.page) {
         cast.free();
@@ -1717,11 +1741,23 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const id = `${this.plan.course}.${race.o.speed}`;
     const ms = Math.round((me.done ?? race.t) * 1000);
     const lap = Math.round(Math.min(...me.laps) * 1000);
-    const was = this.plan.trial ? S.best[id] ?? 0 : 0;
+    const day = this.plan.day;
+    const was = day !== undefined ? dayOf(S.day, day).best : this.plan.trial ? S.best[id] ?? 0 : 0;
     let record = false;
     let medal: Medal | 0 = 0;
     let medalPrize = 0;
-    if (this.plan.trial) {
+    if (day !== undefined) {
+      medal = this.champ ? medalOf(this.champ, ms) : 0;
+      const r = settleDay(S.day, day, ms, medal);
+      S.day = r.keep;
+      record = r.record;
+      for (const m of r.fresh) medalPrize += MEDAL_PRIZE[m] ?? 0;
+      if (record) {
+        const g = this.tape?.ghost(ms, me.car, me.toy, race.o.laps * race.road.L);
+        if (g && g.n > 20) keepGhost('day', g);
+      }
+      emit({ type: 'kartday' });
+    } else if (this.plan.trial) {
       // a better medal than before: its arrows, and those of the ones that were jumped over
       medal = this.champ ? medalOf(this.champ, ms) : 0;
       const had = S.medal[id] ?? 4;
@@ -1741,6 +1777,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       S.place[id] = S.place[id] ? Math.min(S.place[id], me.place) : me.place;
     }
     if (!S.lap[id] || lap < S.lap[id]) S.lap[id] = lap;
+    const medals = day !== undefined ? dayOf(S.day, day).medal || 4 : S.medal[id] ?? 4;
     const prize = this.plan.trial ? (record ? 10 : 4) + medalPrize : PRIZE[me.place - 1] ?? 5;
     const won = me.gold + prize;
     S.coins += won;
@@ -1763,7 +1800,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const title = this.plan.trial ? clock((me.done ?? 0)) : me.place <= 3 ? t('kart.place.' + me.place) : t('kart.place.n', { n: me.place });
     const rows = this.plan.trial
       ? `<ul class="kt-laps">${me.laps.slice(0, race.o.laps).map((l, i) => `<li class="${Math.round(l * 1000) === lap ? 'top' : ''}"><span>${esc(t('kart.lap', { n: i + 1 }))}</span><b>${clock(l)}</b></li>`).join('')}</ul><p class="kt-best">${record ? `<em>${esc(t('kart.record'))}</em>` : `${esc(t('kart.best'))} <b>${clock(was / 1000)}</b>`}</p>${
-          this.champ ? `<p class="kt-goals" dir="ltr">${([3, 2, 1] as const).map((m) => `<span class="${(S.medal[id] ?? 4) <= m ? 'on' : ''}${medalPrize && m === medal ? ' new' : ''}"><i class="kt-medal m${m}">${m}</i>${clock(goal(this.champ as Ghost, m) / 1000)}</span>`).join('')}</p>` : ''
+          this.champ ? `<p class="kt-goals" dir="ltr">${([3, 2, 1] as const).map((m) => `<span class="${medals <= m ? 'on' : ''}${medalPrize && m === medal ? ' new' : ''}"><i class="kt-medal m${m}">${m}</i>${clock(goal(this.champ as Ghost, m) / 1000)}</span>`).join('')}</p>` : ''
         }`
       : `<ol class="kt-rows">${order.map((o, i) => `<li class="${o.k === me ? 'me' : ''}" style="animation-delay:${i * 55}ms"><i>${i + 1}</i><img src="assets/pics/t/${o.k.toy}.webp" alt=""><img class="car" src="assets/pics/k/car-${o.k.car}.webp" alt=""><span>${clock(o.time)}</span><b>+${Race.points(i + 1)}</b></li>`).join('')}</ol>`;
     ui.innerHTML = `<div class="kt-res"><h2 class="${!this.plan.trial && me.place <= 3 ? 'p' + me.place : ''}">${esc(title)}</h2>${rows}

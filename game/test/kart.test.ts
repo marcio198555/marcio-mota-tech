@@ -1,10 +1,13 @@
 // The rules of the kart races: a whole race of drivers without a person on the real circuit, laws of the road, items.
+import { dayIndex } from '../src/levels';
+import { dayCourse, dayOf, settleDay } from '../src/kart-day';
+import { photoRival, stamp } from '../src/kart-photo';
 import { CARS, Race, STEP, coinRows, helpOf, racingLine, still, ITEMS } from '../src/kart';
 import type { KartInput } from '../src/kart';
 import { Road } from '../src/kart-road';
 import { champion, goal, medalOf, rivalFor } from '../src/kart-champ';
 import { Tape, ghostAt, ghostTime, readGhost, writeGhost } from '../src/kart-ghost';
-import { cupOpen, freshKart, kartSave } from '../src/kart-save';
+import { COURSES as ALL_COURSES, cupOpen, freshKart, kartSave } from '../src/kart-save';
 declare const process: { exit(code: number): never };
 interface Raw extends Uint8Array {
   readUInt32LE(at: number): number;
@@ -180,5 +183,34 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.bin'))) {
   ok(sound(), 'a number that is none never stays in a kart');
 }
 void STEP;
+// the race of the day: midnight and New Year
+{
+  const eve = dayIndex(2026, 12, 31);
+  const first = dayIndex(2027, 1, 1);
+  ok(first === eve + 1, 'New Year is the next day');
+  ok(dayCourse(eve) !== dayCourse(first), 'another circuit after New Year');
+  ok(new Set(Array.from({ length: 12 }, (_, i) => dayCourse(eve + i))).size === ALL_COURSES.length, 'twelve days, twelve circuits');
+  ok(ALL_COURSES.includes(dayCourse(-3)), 'a clock set before 2026 still finds a circuit');
+  const a = settleDay(null, eve, 60000, 3);
+  ok(a.record && a.keep?.medal === 3 && a.fresh.join() === '3', 'bronze on the last day of the year');
+  const b = settleDay(a.keep, eve, 55000, 1);
+  ok(b.record && b.keep?.best === 55000 && b.fresh.join() === '1,2', 'gold later: the medals jumped over count');
+  const c = settleDay(b.keep, first, 90000, 0);
+  ok(c.record && c.keep?.n === first && c.keep.best === 90000 && c.keep.medal === 0, 'a new page in the new year');
+  // started before midnight, finished after the new day was driven: the new day stays
+  const d = settleDay(c.keep, eve, 1000, 1);
+  ok(!d.record && !d.fresh.length && d.keep === c.keep, 'a later day is never written over');
+  ok(dayOf(c.keep, first + 1).best === 0, 'tomorrow starts empty');
+  ok(kartSave({ day: { n: eve, best: Number.NaN, medal: 9 } }).day?.best === 0 && kartSave({ day: 'x' as never }).day === null, 'a broken day in the save is mended');
+}
+// photo finish
+{
+  const k = (done: number | null) => ({ done }) as never;
+  const me = k(60);
+  const near = k(60.15);
+  ok(photoRival([me, k(61), near, k(59.7), k(null)], me) === near, 'the closest one within a fifth of a second');
+  ok(photoRival([me, k(60.25)], me) === null, 'no photo when they are apart');
+  ok(stamp(59.999) === '1:00.00' && stamp(60.15) === '1:00.15', 'times to the hundredth');
+}
 console.log(bad ? `kart: ${bad} FAILED` : 'kart: ok');
 if (bad) process.exit(1);

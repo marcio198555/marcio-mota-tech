@@ -52,8 +52,36 @@ def photo(br):
     check(p.ev(f"() => !document.querySelector('.kt-photo') && {ME}.done !== null"), 'far apart: no photo')
 
 
+def day(br):
+    print('the race of the day')
+    p = Phone(br, {**RACED, 'kart': {'seen': ['first'], 'races': 3}})
+    p.ev("__g.openScreen('kart')")
+    garage(p)
+    check(p.ev("() => !!document.querySelector('.kt-day img')"), 'a tile in the garage')
+    p.wait(1500)
+    shot(p, 'day-garage')
+    p.tap('.kt-day')
+    race_on(p, 'it starts')
+    check(p.ev(f'() => {K}.race.karts.length') == 1 and p.ev(f'() => {K}.race.o.speed') == 1, 'alone, the same class for everybody')
+    n = p.ev(f'() => {K}.plan.day')
+    to_the_end(p)
+    d = p.ev('() => __g.store.data.kart.day')
+    check(d and d['n'] == n and d['best'] > 0, 'the time of the day is kept')
+    check(p.ev("() => !!localStorage.getItem('fletch.ghost.day')"), 'with its ghost')
+    p.tap('[data-do=again]')
+    race_on(p, 'again')
+    check(p.ev(f'() => !!{K}.rival && {K}.wants === 0'), 'the own drive goes along')
+    # midnight passes during the race: the result stays with the day it was started on
+    p.ev(f'() => {{ const t = {K}.d.today(); {K}.d.today = () => t + 1; }}')
+    to_the_end(p)
+    check(p.ev('() => __g.store.data.kart.day.n') == n, 'midnight in the race: counted for its own day')
+    p.tap('[data-do=again]')
+    race_on(p, 'again after midnight')
+    check(p.ev(f'() => {K}.plan.day') == n + 1 and p.ev(f'() => {K}.rival === null || {K}.wants > 0'), '« again » takes the new day')
+
+
 def main():
-    parts = {'photo': photo}
+    parts = {'photo': photo, 'day': day}
     want = [a for a in sys.argv[1:] if a in parts] or list(parts)
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
