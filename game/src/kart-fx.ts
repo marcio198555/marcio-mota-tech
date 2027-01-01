@@ -23,6 +23,7 @@ export const RAIN = 11;
 export const BOLT = 12;
 export const SHINE = 13;
 export const LEAF = 14;
+export const ARROW = 15;
 
 const F = 16;
 const MOST = 1600;
@@ -93,6 +94,11 @@ void main() {
     float w = mix(0.25, 1.0, smoothstep(-1.0, 0.8, u.y));
     a = exp(-u.x * u.x * 7.0 / (w * w)) * smoothstep(-1.0, 0.5, u.y) * smoothstep(1.0, 0.72, u.y);
     c = mix(c, vec3(1.0), 0.75 * exp(-u.x * u.x * 26.0 / (w * w)) * w);
+  } else if (k == ${ARROW}) { // a little arrowhead with its shaft, pointing to +y
+    float head = step(-0.05, u.y) * smoothstep(0.02, -0.06, abs(u.x) - (1.0 - u.y) * 0.86);
+    float shaft = step(u.y, 0.0) * step(-0.95, u.y) * smoothstep(0.34, 0.24, abs(u.x));
+    a = max(head, shaft);
+    c = mix(c, vec3(1.0), 0.55 * smoothstep(0.45, 0.0, abs(u.x) + 0.35 * abs(u.y - 0.2)));
   } else if (k == ${STAR}) {
     vec2 q = abs(u);
     float s = exp(-q.x * 16.0 - q.y * 2.6) + exp(-q.y * 16.0 - q.x * 2.6);
@@ -197,6 +203,10 @@ interface Bit {
 }
 
 export type BitLook = Partial<Omit<Bit, 'k' | 'p' | 'v' | 't'>>;
+
+/** The two edges of the piece that is being laid down (nothing is made anew for each of the hundreds in a picture). */
+const SIDE: V3 = [0, 0, 0];
+const TOP: V3 = [0, 0, 0];
 
 export class KartFx {
   private readonly bits: Bit[] = [];
@@ -305,17 +315,28 @@ export class KartFx {
 
   /** ... that looks at the camera; turned by `turn`. */
   face(k: number, p: V3, size: number, c: readonly number[], alpha: number, q = 0, add = 0, turn = 0): void {
-    const [s, w] = [Math.sin(turn) * size, Math.cos(turn) * size];
+    const s = Math.sin(turn) * size;
+    const w = Math.cos(turn) * size;
     const { right: r, up: u } = this;
-    this.quad(k, p, [r[0] * w + u[0] * s, r[1] * w + u[1] * s, r[2] * w + u[2] * s], [u[0] * w - r[0] * s, u[1] * w - r[1] * s, u[2] * w - r[2] * s], c, alpha, q, add);
+    for (let i = 0; i < 3; i++) {
+      SIDE[i] = r[i] * w + u[i] * s;
+      TOP[i] = u[i] * w - r[i] * s;
+    }
+    this.quad(k, p, SIDE, TOP, c, alpha, q, add);
   }
 
   /** ... that tumbles through the air (paper, leaves). */
   tumble(k: number, p: V3, size: number, turn: number, q: number, c: readonly number[], alpha: number): void {
-    const [s, o, w] = [Math.sin(turn), Math.cos(turn), Math.cos(turn * 1.7 + q * 6)];
+    const s = Math.sin(turn);
+    const o = Math.cos(turn);
+    const w = Math.cos(turn * 1.7 + q * 6);
     const { right: r, up: u } = this;
     const t = size * w * (k === LEAF ? 1.25 : 0.7);
-    this.quad(k, p, [(r[0] * o + u[0] * s) * size, (r[1] * o + u[1] * s) * size, (r[2] * o + u[2] * s) * size], [(u[0] * o - r[0] * s) * t, (u[1] * o - r[1] * s) * t, (u[2] * o - r[2] * s) * t], c, alpha, w, 0);
+    for (let i = 0; i < 3; i++) {
+      SIDE[i] = (r[i] * o + u[i] * s) * size;
+      TOP[i] = (u[i] * o - r[i] * s) * t;
+    }
+    this.quad(k, p, SIDE, TOP, c, alpha, w, 0);
   }
 
   /** ... long, from a to b, as wide as `w` (half). */

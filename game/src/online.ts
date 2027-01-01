@@ -63,6 +63,12 @@ const RENEW_MS = 4500;
 const SEND_MS = 110;
 /** A sign of life when nothing else is sent. */
 const BEAT_MS = 4000;
+/**
+ * The two words of two strangers who meet (ms). Who comes in waits less than a sign of life takes, so that somebody who
+ * sits in his room without noticing is not taken for an answer. Who waited hears of it in time, and shorter than LEAD_MS.
+ */
+const ANSWER_MS = 3600;
+const STAYED_MS = 6000;
 /** From the moment the second one has come in to the start of the race: both see each other, then three, two, one. */
 export const LEAD_MS = 6200;
 /** ... and before another race of the same two. */
@@ -160,8 +166,14 @@ export class Line {
 
   // ---- who I am ---------------------------------------------------------------------------
 
+  private signing: Promise<void> | null = null;
+
   /** Gets a pass from the server (good for an hour). */
-  async sign(): Promise<void> {
+  sign(): Promise<void> {
+    return (this.signing ??= this.pass().finally(() => (this.signing = null)));
+  }
+
+  private async pass(): Promise<void> {
     if (this.age !== forgotten) {
       this.age = forgotten;
       this.uid = this.id = this.renew = '';
@@ -209,14 +221,26 @@ export class Line {
   }
 
   /** Reads, writes, changes or deletes something. (Everything but reading goes as a POST: a browser would ask the server twice otherwise.) */
-  async ask(what: 'GET' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, more = '', last = false): Promise<Answer> {
+  async ask(what: 'GET' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, more = '', last = false, again = false): Promise<Answer> {
     const from = clock();
     const r = await this.raw(
       this.url(path, (what === 'GET' ? '' : `&x-http-method-override=${what}`) + more),
       what === 'GET' ? {} : { method: 'POST', body: what === 'DELETE' ? '' : JSON.stringify(body), ...(last ? { keepalive: true } : {}) },
     );
+    // the pass has run out (that is not the « no » of the rules): a new one, and the same once more
+    const stale = r.code === 401 && typeof r.data?.error === 'string' && r.data.error !== 'Permission denied';
+    if (stale && !again) {
+      this.failing ||= from;
+      this.until = 0;
+      try {
+        await this.sign();
+        return this.ask(what, path, body, more, last, true);
+      } catch {
+        return r;
+      }
+    }
     // nothing came back, or the server turns everybody away (its free month is used up, too many, broken)
-    const away = !r.code || r.code >= 500 || [402, 403, 423, 429].includes(r.code);
+    const away = stale || !r.code || r.code >= 500 || [402, 403, 423, 429].includes(r.code);
     if (!away) this.failing = 0;
     else if (!this.failing) this.failing = from;
     const at = typeof r.data === 'number' ? r.data : r.data?.a?.at ?? r.data?.at;
@@ -355,6 +379,8 @@ export class Room implements Wire {
   private flying = 0;
   private moods = 0;
   private seen = -1;
+  /** Who came in has heard the one who waited. */
+  private sure = false;
   private waiting: { ok: () => boolean; done: (v: boolean) => void }[] = [];
 
   private constructor(
@@ -455,7 +481,8 @@ export class Room implements Wire {
 
   /** A sign of life, when nothing else has been sent for a while. */
   private async beat(): Promise<void> {
-    if (this.closed || clock() - this.wrote < BEAT_MS) return;
+    // (whoever comes in gives no sign of life before he has decided to stay: the other one waits for it)
+    if (this.closed || (this.role === 'b' && !this.sure) || clock() - this.wrote < BEAT_MS) return;
     this.wrote = clock();
     await this.line.ask('PUT', `${this.path}/${this.role}/h`, NOW);
   }
@@ -468,9 +495,22 @@ export class Room implements Wire {
     return true;
   }
 
-  /** The one who came in: does the other one answer? */
-  answered(ms: number): Promise<boolean> {
-    return this.until(() => !!this.t.a && !!this.t.b && (this.t.a.h ?? 0) >= this.t.b.at, ms);
+  /** The one who came in: does the other one answer? Then he is told that I stay. */
+  async answered(ms: number): Promise<boolean> {
+    if (!(await this.until(() => !!this.t.a && !!this.t.b && (this.t.a.h ?? 0) >= this.t.b.at, ms))) return false;
+    this.sure = true;
+    this.wrote = clock();
+    void this.line.ask('PUT', `${this.path}/b/h`, NOW);
+    return true;
+  }
+
+  /**
+   * The one who waited: has the other one stayed? On a slow line he may have given up before my answer reached him. (No
+   * word at all in this time: he is only slow.)
+   */
+  async stayed(ms: number): Promise<boolean> {
+    await this.until(() => !!this.t.b && (this.t.b.h ?? 0) >= this.t.b.at, ms);
+    return !this.gone();
   }
 
   // ---- who and what ------------------------------------------------------------------------------
@@ -621,7 +661,7 @@ export async function find(line: Line, me: Who, ms: number, on: () => boolean): 
       const room = await Room.join(line, me, String(ticket.s), String(ticket.k));
       if (room) {
         void line.ask('DELETE', W);
-        if ((await room.answered(3600)) && on()) return room;
+        if ((await room.answered(ANSWER_MS)) && on()) return room;
         room.leave();
       } else await pause(150 + Math.random() * 200);
       continue;
@@ -642,16 +682,19 @@ export async function find(line: Line, me: Who, ms: number, on: () => boolean): 
     }
     let lost = false;
     while (on() && clock() < end && !lost) {
-      if (await room.met(Math.min(RENEW_MS, Math.max(200, end - clock())))) {
-        void line.ask('DELETE', W);
-        if (on()) return room;
-        break;
+      let came = await room.met(Math.min(RENEW_MS, Math.max(200, end - clock())));
+      if (!came) {
+        if (room.gone()) break;
+        if (!on() || clock() >= end || (await line.ask('PUT', W, mine)).ok) continue;
+        // my ticket is gone: somebody has just come in, or another one has taken the place
+        came = await room.met(900);
+        lost = !came;
       }
-      if (room.gone()) break;
-      if (!on() || clock() >= end || (await line.ask('PUT', W, mine)).ok) continue;
-      // my ticket is gone: somebody has just come in, or another one has taken the place
-      if ((await room.met(900)) && on()) return room;
-      lost = true;
+      if (came) {
+        void line.ask('DELETE', W);
+        if ((await room.stayed(STAYED_MS)) && on()) return room;
+        lost = true; // he has gone again: a new room, and on
+      }
     }
     // whoever comes in at this very moment finds the door closed and goes on looking
     void line.ask('DELETE', W, undefined, '', true);

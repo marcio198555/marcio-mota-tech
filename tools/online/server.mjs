@@ -5,6 +5,7 @@
 //   node server.mjs [port] [lag in ms] [jitter in ms] [lost writes in percent]
 //   GET  /_dump            everything that is stored
 //   GET  /_listening       how many listeners are open
+//   POST /_expire          every pass has run out
 //   GET  /_numbers         the phones that have a number (accounts:delete takes one away)
 //   POST /_reset           empties it
 //   POST /_clock?add=MS    the server's clock goes forward (to try what is too old)
@@ -98,6 +99,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/_dump') return send(res, 200, db.root.$value() ?? null);
   if (url.pathname === '/_log') return send(res, 200, log);
   if (url.pathname === '/_listening') return send(res, 200, listeners.size);
+  if (url.pathname === '/_expire') return send(res, 200, (who.clear(), true));
   if (url.pathname === '/_numbers') return send(res, 200, [...fresh.values()]);
   if (url.pathname === '/_reset') {
     db = targaryen.database(rules, null, now());

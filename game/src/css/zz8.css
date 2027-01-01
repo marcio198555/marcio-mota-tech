@@ -448,7 +448,7 @@
   font-weight: 800;
   text-align: center;
 }
-@media (orientation: landscape) and (max-height: 560px) {
+@media (orientation: landscape) {
   .kn-page {
     padding-block: calc(var(--kt-t) + 62px) 8px;
   }

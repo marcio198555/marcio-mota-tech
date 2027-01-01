@@ -1276,6 +1276,7 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         Trail.add("trim memory " + level);
+        if (pageReady) event("memory", String.valueOf(level)); // 5.0: the page gives back what it only keeps to be quick (game/src/kept.ts)
     }
 
     @Override
@@ -1419,7 +1420,8 @@ public final class MainActivity extends ComponentActivity implements Ads.Listene
 
         @JavascriptInterface
         public void saveState(String json) {
-            if (json != null && json.length() < 400000) prefs.edit().putString("save", json).apply();
+            if (json != null && json.length() < 4000000) // 5.0: ten times as much (a longer one was not copied, without a word)
+                 prefs.edit().putString("save", json).apply();
         }
 
         @JavascriptInterface

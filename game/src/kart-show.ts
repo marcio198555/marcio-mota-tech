@@ -2,7 +2,7 @@
 // dust, sparks, flames, marks of the tyres, shadows, the camera behind the kart. What happens there is worked out in kart.ts;
 // the circuit is drawn by course3d.ts, the cars by cars3d.ts, the drivers by the stage of the toys.
 
-import { crew, fit, grips, measure } from './car-crew';
+import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { lookAround } from './car-light';
 import { Fleet, carShown } from './cars3d';
 import type { Air, CarShown } from './cars3d';
@@ -11,7 +11,7 @@ import { KartAir, dirt } from './kart-air';
 import { BURST, NEW_THINGS, dizzy, newCar, newHit, newShot, paintSpot } from './kart-new';
 import { ghostAt } from './kart-ghost';
 import type { Ghost, Place } from './kart-ghost';
-import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, STAR, WIND } from './kart-fx';
+import { BOLT, BUBBLE, DARK, DROP, FLAME, GLOW, KartFx, PAPER, PUFF, RAIN, RING, SHINE, SPARK, ARROW, STAR, WIND } from './kart-fx';
 import type { Kart, KartEvent, Race, Shot } from './kart';
 import { Ride, SWAY, WILD, bumps } from './kart-ride';
 import { ROW, spot, turn } from './kart-road';
@@ -35,8 +35,9 @@ const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 const rnd = (a = 1): number => (Math.random() - 0.5) * 2 * a;
 const c3 = (hex: string): V3 => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2) as V3;
 
-/** Colours of the three stages of a slide. */
-export const HEAT: V3[] = [c3('#E8F4FF'), c3('#22E6E0'), c3('#FFB01E'), c3('#FF4FA8')];
+/** The three stages of a slide, ours: little arrows in silver, then gold, then all the colours at once. */
+export const HEAT: V3[] = [c3('#E8F4FF'), c3('#B9D4F5'), c3('#FFC01E'), c3('#FF4FA8')];
+const heat = (level: number): V3 => (level > 2 ? PAPERS[Math.floor(Math.random() * PAPERS.length)] : HEAT[level]);
 const FIRE = c3('#FF7A1E');
 const BLUEFIRE = c3('#3EA2FF');
 const GOLD = c3('#FFC531');
@@ -147,6 +148,8 @@ export class KartShow {
   /** Strength of the running edges. */
   rush = 0;
   shake = 0;
+  /** The height the calm camera has followed. */
+  private hi = 0;
   clock = 0;
   /** Lamps of the start: how many are red (0 to 5), 6 = green. */
   lamps = 0;
@@ -259,7 +262,7 @@ export class KartShow {
 
   private body(kart: Kart, d: Awaited<ReturnType<typeof loadFew>> | null): Body {
     const toy = d ? this.show.add(d, { scale: TOY, bare: true, tilt: new Float32Array(9), most: skinFor(true) }) : null;
-    if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0, hands: [0, 0, 0, 0, 0, 0] };
+    if (toy) toy.life.drive = { steer: 0, push: 0, wind: 0, hands: [0, 0, 0, 0, 0, 0], rest: !handy(kart.toy) };
     if (d) measure(d);
     const m = this.fleet.models.get(kart.car);
     const fresh = (): V3 => [0, 0, 0];
@@ -572,7 +575,7 @@ export class KartShow {
     const { toy, kart: k } = b;
     if (!toy) return;
     const m = this.fleet.models.get(k.car);
-    const [high, back] = m?.seat ?? [0.25, 0];
+    const [high, back] = m ? seatOf(k.toy, m) : [0.25, 0];
     const at = (r: number) => (M[r * 3 + 1] * high * sq + M[r * 3 + 2] * back) * CAR;
     toy.x = b.p[0] + b.N[0] * bob + at(0);
     toy.y = b.p[1] + b.N[1] * bob + at(1);
@@ -591,7 +594,7 @@ export class KartShow {
     toy.shady = (1 - b.sun) * 0.85;
     const life = toy.life;
     const d = life.drive as { steer: number; push: number; wind: number; hands: number[] };
-    if (m) grips(m, b.car, d.hands);
+    if (m) grips(k.toy, m, b.car, d.hands);
     const e = 1 - Math.exp(-dt * 12);
     // it feels the car: curves, bumps, brakes, in its own directions
     const now: V3 = [toy.x, toy.y, toy.z];
@@ -925,7 +928,7 @@ export class KartShow {
       if (k.slide && !k.air) {
         const h = HEAT[k.level];
         if (k.level > 0) {
-          for (let i = 0; i < 2; i++) fx.bit(SPARK, add(p, b.N, 0.04), [way[0] * 0.55 + b.R[0] * (side * 1.6 + rnd(1.4)) - b.T[0] * 2 + rnd(0.8), 1.1 + Math.random() * 2.4, way[2] * 0.55 + b.R[2] * (side * 1.6 + rnd(1.4)) - b.T[2] * 2 + rnd(0.8)], { g: 9, life: 0.22 + Math.random() * 0.22, a: 0.028, b: 0.012, long: 0.030, c: h, alpha: 1, hold: 0.4, add: 1 });
+          for (let i = 0; i < 2; i++) fx.bit(ARROW, add(p, b.N, 0.06), [way[0] * 0.55 + b.R[0] * (side * 1.6 + rnd(1.4)) - b.T[0] * 2 + rnd(0.8), 1.1 + Math.random() * 2.4, way[2] * 0.55 + b.R[2] * (side * 1.6 + rnd(1.4)) - b.T[2] * 2 + rnd(0.8)], { g: 9, life: 0.24 + Math.random() * 0.22, a: 0.052 + 0.01 * k.level, b: 0.03, long: 0.016, c: heat(k.level), alpha: 1, hold: 0.5, add: 0.12 });
           fx.bit(GLOW, add(p, b.N, 0.06), [way[0] * 0.9, 0, way[2] * 0.9], { life: 0.09, a: 0.30 + 0.05 * k.level, b: 0.2, c: h, alpha: 0.8, add: 1, q: 1 });
         }
         fx.bit(PUFF, add(p, b.N, 0.08), [way[0] * 0.30 + rnd(0.5), 0.5 + Math.random() * 0.5, way[2] * 0.30 + rnd(0.5)], { drag: 2.2, life: 0.55 + Math.random() * 0.3, a: 0.12, b: 0.50, c: SMOKE, alpha: 0.42, spin: rnd(2) });
@@ -982,7 +985,7 @@ export class KartShow {
       life?.jolt(-16);
     } else if (e.k === 'level') {
       const c = HEAT[e.n];
-      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) fx.bit(SPARK, add(add(b.p, b.R, 0.4 * s), b.T, -0.4), [way[0] * 0.8 + rnd(3), 1 + Math.random() * 3, way[2] * 0.8 + rnd(3)], { g: 8, life: 0.35, a: 0.03, b: 0.01, long: 0.03, c, alpha: 1, hold: 0.4, add: 1 });
+      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) fx.bit(ARROW, add(add(b.p, b.R, 0.4 * s), b.T, -0.4), [way[0] * 0.8 + rnd(3), 1 + Math.random() * 3, way[2] * 0.8 + rnd(3)], { g: 8, life: 0.42, a: 0.08, b: 0.045, long: 0.018, c: e.n > 2 ? heat(3) : c, alpha: 1, hold: 0.5, add: 0.15 });
       if (own) this.shake = Math.max(this.shake, 0.08);
     } else if (e.k === 'push') {
       b.nod.v -= 2.2;
@@ -1202,12 +1205,15 @@ export class KartShow {
     this.cback += ((tall ? 3.35 : 3.05) + 0.35 * speed + 0.55 * fast - this.cback) * g;
     const wide = tall ? 0.70 : 0.98;
     this.cfocal += (wide * (1 - (still ? 0 : 0.05 * speed + 0.115 * fast)) - this.cfocal) * g;
+    // calm: the camera takes a jump gently, a moment behind and not all the way up
+    this.hi = this.first || !still ? me.h : this.hi + (me.h - this.hi) * (1 - Math.exp(-dt * 2.2));
+    const h = still ? this.hi * 0.6 : me.h;
     // in the air the camera stays lower than the kart
-    const air = me.h * 0.35;
+    const air = still ? me.h - h * 0.65 : me.h * 0.35;
     const foot = add(this.cp, N, -air);
     // a ramp between the camera and the kart would hide it: the camera looks over it
     let over = 0;
-    const high = (tall ? 1.62 : 1.34) + 0.06 * fast + me.h * 0.65;
+    const high = (tall ? 1.62 : 1.34) + 0.06 * fast + h * 0.65;
     for (const d of [0.7, 1.6, 2.6, this.cback]) {
       const r = road.ramp(road.wrap(me.s - d * flip), me.u)[0];
       if (r > me.h + 0.05) over = Math.max(over, me.h + 0.25 + ((r - me.h - 0.05) * this.cback) / d - high);

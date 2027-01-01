@@ -299,7 +299,7 @@ export class Progress {
    * The first or a new best win of a daily board: score kept for the share card,
    * streak (today, or yesterday as a repair). Returns the lines for the win dialog.
    */
-  dailyWon(day: number, stars: number, prevStars: number, hearts: number, secs: number, first: boolean): string[] {
+  dailyWon(day: number, stars: number, prevStars: number, hearts: number, secs: number, first: boolean, live = false): string[] {
     const s = this.save;
     const d = s.daily;
     const key = String(day);
@@ -308,7 +308,7 @@ export class Progress {
     const lines: string[] = [];
     if (!first) return lines;
     const keptBefore = d.kept.length;
-    const res = recordDaily(d, day, this.h.today());
+    const res = recordDaily(d, day, live ? day : this.h.today()); // begun on its own day: no repair, whatever the clock says now
     if (res === 'repaired') lines.push(t('social.repair.done', { n: d.streak }));
     else if (d.kept.length > keptBefore) lines.push(t('social.shield.kept'));
     if (winterDay(day) && winterWins(d.done) === 1) lines.push(t('social.frost.got'));

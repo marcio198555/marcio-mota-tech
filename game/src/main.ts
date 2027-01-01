@@ -34,7 +34,9 @@ import { spread } from './kinds';
 import { BoardView, PURE_BOARD, THEMES, dressed } from './view';
 import type { Theme } from './view'; // 5.0
 import { newlyUnlocked, totalStars, usablePalette } from './palettes';
-import { signStyle } from './signs'; // 5.0
+import { sign, signStyle } from './signs'; // 5.0
+import { COURSES, GARAGE } from './kart-save'; // 5.0: what's new counts them
+import { ITEMS } from './kart';
 import { dressAll } from './dress'; // 5.0
 import { HomeToy } from './home-toy'; // 5.0
 import { toyDemo } from './toy-demo'; // 3.0
@@ -62,6 +64,7 @@ import { ClayArrows } from './gl'; // 2.1
 import type { ModalAction } from './ui';
 import { ICON } from './icons';
 import { emit, on } from './events';
+import { lowMemory } from './kept';
 import { lite, onLite } from './lite'; // 2.1; 5.0: lite
 import { calm, setCalm } from './motion';
 import { detectLanguage, language, setLanguage, stop, t } from './i18n';
@@ -73,6 +76,7 @@ import type { RemoveResult } from './board'; // 2.0 PLAY
 import { restDeep } from './deep'; // 3.0.1
 import { Fx } from './fx';
 import { FILM_S, hasFilm, playFilm, readyFilm, type Showing } from './film'; // 3.0
+import { watchStart } from './chip';
 import { calmScenery, landed, sceneryFace, sceneryUrl, showScenery } from './scenery'; // 2.1 // 2.0: journey
 import { lightMenus } from './land-look'; // 5.0
 import { DAILY_THEME, PARTY_THEME, WINTER_THEME, firstLevel, themeOf, worldById, worldOf } from './worlds'; // 2.0: journey
@@ -96,9 +100,9 @@ import { partyDay, winterDay, winterWins } from './season';
 import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture, tuneOfWorld } from './tunes'; // 3.0: every board plays a tune
 import type { Score, Tune } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
-import { ageAsks, ageGroup, askAge, closeAge, small } from './age'; // 5.0
+import { ageAsks, ageGroup, ageOpen, askAge, askGrown, closeAge, groupOf, small } from './age'; // 5.0
 import { forget } from './online';
-import { HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
+import { interrupted, mayInterrupt, HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
 import type { StripAction } from './flow-ui'; // 3.0
 import { painted } from './album'; // 3.0
@@ -140,6 +144,8 @@ const DEBUG = new URLSearchParams(location.search).has('debug');
 const CLOCK = new URLSearchParams(location.search).has('clock');
 /** 4.0: the tests start without the page of the choice (style and view), unless they ask for it. */
 const CHOOSE = new URLSearchParams(location.search).has('choose');
+/** 5.0: « what's new » is shown in a test too (&news). */
+const NEWS = new URLSearchParams(location.search).has('news');
 /** 4.0.1: the 3D is shown to a new player once he has won this level (three levels: about a minute and a half of play). */
 const OFFER_3D_AFTER = 5; // 4.0.2: (was 3) the style is chosen after the heart, between levels 2 and 3: three more levels in it first
 // 3.0: films and tests draw the toys without a graphics chip; toys=off: the finale of 2.1, as on a phone without WebGL 2
@@ -195,6 +201,9 @@ interface Play {
   long?: LongRun;
   /** 5.0: free play, the arrow of gold, one heart, the tower (mode-fans.ts). */
   fan?: FanRun;
+  /** 3.17: one step back a board on Easy and Medium: how often it was used here, and what the last move took away. */
+  backs?: number;
+  out?: { ids: number[]; bombs: Int16Array };
   /** 3.0: the tune its arrows play, note after note (null: Melodies are off; none in Blitz). */
   tune?: Score | null;
   /** 3.0: the pause button was pressed at this moment: its clock stands still. */
@@ -356,7 +365,10 @@ class Game {
       howTo: () => this.howTo(),
       age: () => {
         const s = this.store.data;
-        void askAge(s, () => this.store.flush(), () => this.sfx.click()).then((g) => g && this.known());
+        const tap = (): void => this.sfx.click();
+        void askGrown(tap).then(async (ok) => {
+          if (ok && (await askAge(s, () => this.store.flush(), tap, { fix: true }))) this.known();
+        });
       },
       privacy: (e) => {
         // In the app the shell opens the page; on the web the link works by itself.
@@ -555,6 +567,7 @@ class Game {
       current: () => this.play,
       page: () => this.underPage(),
       home: () => this.showHome(),
+      stepBack: () => this.stepBack(),
       keep: () => {
         if (this.play) this.keep(this.play);
       },
@@ -1069,7 +1082,7 @@ class Game {
     },
     duel: () => this.openDuel(), // 5.0
     isle: () => this.openIsle(),
-    kart: () => this.openKart(),
+    kart: () => this.openKart(false), // (by name: the garage, never straight into a race)
     little: () => this.openLittle(),
     fans: () => this.fans.open('hub'),
     free: () => this.fans.open('free'),
@@ -1266,6 +1279,7 @@ class Game {
 
   private nativeEvent(kind: string, value: string): void {
     this.trace('native: ' + kind + ' ' + value);
+    if (kind === 'memory') return lowMemory(); // 5.0: Android needs memory
     if (kind === 'phones') {
       this.phones = value === '1';
       this.sfx.box.setPhones(this.space() && this.phones);
@@ -1557,6 +1571,33 @@ class Game {
     this.homeDemo();
     window.setTimeout(() => this.nativeCalm(), 700); // 2.0.1 NATIVE
     if (this.started && this.choiceDue()) this.askStyle(); // 4.0.1
+    else if (this.started && this.newsDue()) this.news(); // 5.0
+  }
+
+  /** 5.0: somebody who comes from 4.0 (store.ts news5) and has nothing else to answer just now. */
+  private newsDue(): boolean {
+    return this.store.data.seen.news5 === false && (!DEBUG || NEWS) && !this.chooser && !this.ui.modalOpen;
+  }
+
+  /** 5.0: « what's new », once: three pictures and one way in. Whatever he does with it, it does not come again. */
+  private news(): void {
+    this.store.data.seen.news5 = true;
+    this.store.save();
+    const safe = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+    const row = (pic: string, name: string, line: string): string => `<li>${pic}<span><b>${safe(name)}</b><small>${safe(line)}</small></span></li>`;
+    const img = (name: string): string => `<img src="assets/pics/k/${name}.webp" alt="" draggable="false">`;
+    this.ui.modal({
+      cls: 'news',
+      title: t('news.title'),
+      html: `<button type="button" class="nw-x" aria-label="${safe(t('common.close'))}">${ICON.close}</button><ul class="nw">${
+        row(`<span class="nw-pic">${img('home')}</span>`, t('kart.title'), t('news.kart', { c: COURSES.length, v: GARAGE.length, s: ITEMS.length })) +
+        row(`<span class="nw-pic two">${img('car-kart')}${img('car-duck')}</span>`, t('kn.online'), t('news.net')) +
+        row(`<span class="nw-pic three">${sign('ice')}${sign('ribbon')}${sign('vane')}</span>`, t('long.name'), t('news.long'))
+      }</ul>`,
+      actions: [{ label: t('news.go'), kind: 'primary', run: () => this.openKart() }],
+      onDismiss: () => undefined,
+    });
+    document.querySelector('#sheet .nw-x')?.addEventListener('click', () => this.ui.closeModal(true));
   }
 
   /** 3.0: the land of the world stands above the cards (ui.ts placeLand). 5.0: and the player's toy in it (home-toy.ts). */
@@ -1587,8 +1628,9 @@ class Game {
   private startJourney(): void {
     const s = this.store.data;
     const go = (): void => (this.in3d() ? this.mode3.start() : this.begin('level', s.level, 0)); // (or the next egg)
-    if (s.level < 4 || s.steps.asked !== undefined) return go();
+    if (s.level < 4 || s.steps.asked !== undefined || !mayInterrupt(s)) return go();
     s.steps.asked = 1;
+    interrupted(s);
     this.store.save();
     askStep(this.ui, { title: t('hard.pick'), step: stepOf(s, 'journey'), about: aboutSized, onPick: (step) => this.pickStep('journey', step), onGo: go });
   }
@@ -1883,6 +1925,7 @@ class Game {
     // 4.0.1: a new player is asked his style only (one tap, two pictures); the 3D is shown to him a little later
     // (offer3d). Who comes from an older version sees style and view on one page: the views are what is new for him.
     const lone = !panel && this.store.data.level <= OFFER_3D_AFTER && !this.played3d();
+    if (!panel) interrupted(this.store.data);
     this.chooser = chooseStyle(
       this.appRoot,
       { style: s.style ?? 'family', view: s.view ?? '2d', hard: panel ? this.hard() : undefined, lone, little: !lite() && !BRIDGE },
@@ -1908,7 +1951,7 @@ class Game {
 
   /** 4.0.1: the player has not chosen his style and view yet (and this is not a test that runs without that page). */
   private choiceDue(): boolean {
-    return !this.store.data.settings.style && (!DEBUG || CHOOSE) && !this.chooser;
+    return !this.store.data.settings.style && (!DEBUG || CHOOSE) && !this.chooser && mayInterrupt(this.store.data);
   }
 
   /** 4.0.1: an egg or a ball was opened or begun on this phone. */
@@ -1923,13 +1966,14 @@ class Game {
    */
   private offer3dDue(won: number): boolean {
     const s = this.store.data;
-    return won >= OFFER_3D_AFTER && !s.seen.offer3d && !!s.settings.style && !this.in3d() && (!DEBUG || CHOOSE) && !this.played3d();
+    return won >= OFFER_3D_AFTER && mayInterrupt(s) && !s.seen.offer3d && !!s.settings.style && !this.in3d() && (!DEBUG || CHOOSE) && !this.played3d();
   }
 
   /** ... a picture of what waits there, and two buttons. Tells whether the player went there. */
   private offer3d(): Promise<boolean> {
     const s = this.store.data;
     s.seen.offer3d = true; // asked once, whatever the answer
+    interrupted(s);
     this.store.save();
     const pure = this.pure();
     return new Promise((done) => {
@@ -2098,6 +2142,7 @@ class Game {
     } else if (kind === 'level' && worldOf(n + 1) !== w && hasFilm(themeOf(worldOf(n + 1)).id, mode)) void readyFilm(themeOf(worldOf(n + 1)).id, mode);
     this.resumePicture(this.play); // 2.1
     if (kept) this.resumeBoard(this.play, kept); // 3.0
+    this.backButton(this.play); // 3.17
     // 3.0: the music of the board; a picture left halfway goes on with the next note.
     const gone = this.play.total - board.remaining;
     this.sfx.box.start(this.play.tune ?? null, gone, flow);
@@ -2235,6 +2280,7 @@ class Game {
     this.strip.hide();
     this.last = null;
     this.ui.setSkip(false);
+    this.backButton(p); // 3.17
     this.ui.banner(null);
     this.bubble = 0;
     this.layout();
@@ -2328,6 +2374,20 @@ class Game {
     if (!kind) return;
     seen[kind] = true;
     this.store.save();
+    this.card(p, kind);
+  }
+
+  /** 3.4: the card of ice or of the weathercock once more, a moment after the first touch that went wrong on it. */
+  private again(p: Play, kind: 'ice' | 'vane', wait: number): void {
+    this.store.data.seen[kind === 'ice' ? 'iceTap' : 'vaneTap'] = true;
+    this.store.save();
+    window.setTimeout(() => {
+      // (not over a win, a lost board, a pause or another page)
+      if (this.play === p && !p.done && !p.over && !p.held && this.ui.current === 'game') this.card(p, kind);
+    }, wait);
+  }
+
+  private card(p: Play, kind: 'lock' | 'fog' | 'bomb' | 'ice' | 'ribbon' | 'vane'): void {
     const played = Date.now() - p.start; // 2.1: reading the card does not count, what was played before does
     const go = () => {
       p.start = Date.now() - played;
@@ -2450,7 +2510,7 @@ class Game {
     const rest = s.runs.filter((r) => r.key !== p.key);
     const bombs: [number, number][] = [];
     for (const a of p.board.arrows) if (a && p.board.bombLeft[a.id] >= 0) bombs.push([a.id, p.board.bombLeft[a.id]]);
-    const run = { key: p.key, total: p.total, gone: p.gone.slice(), hearts: p.hearts, mistakes: p.mistakes, secs: Math.round((Date.now() - p.start) / 1000), bombs };
+    const run = { key: p.key, total: p.total, gone: p.gone.slice(), hearts: p.hearts, mistakes: p.mistakes, secs: Math.round((Date.now() - p.start) / 1000), bombs, back: p.backs };
     s.runs = p.gone.length && !p.over && p.hearts > 0 && p.board.remaining ? [run, ...rest].slice(0, 5) : rest;
     this.store.save();
   }
@@ -2470,9 +2530,11 @@ class Game {
     for (const [id, left] of run.bombs) if (p.board.get(id) && left > 0) p.board.bombLeft[id] = left;
     p.hearts = Math.max(1, Math.min(p.most ?? HEARTS, run.hearts));
     p.mistakes = run.mistakes;
+    p.backs = run.back; // 3.17: not a second one by leaving and coming back
     p.start = Date.now() - run.secs * 1000;
     this.ui.setHearts(p.hearts, false, p.most);
     this.ui.setProgress(1 - p.board.remaining / p.total);
+    this.backButton(p);
     this.trace(`${p.key} goes on at ${p.total - p.board.remaining}/${p.total}`);
   }
 
@@ -2551,7 +2613,10 @@ class Game {
     if (p.board.iceLeft(id) > 0) {
       // Ice only rings: a touch on it is never a mistake.
       this.view.iceRing(a);
+      this.view.why(id, p.board.crackers(id)); // 3.18: these crack it
       this.sfx.iceRing();
+      // 3.4: the first time, the card comes once more, after the ones that crack it have flashed
+      if (!this.store.data.seen.iceTap) this.again(p, 'ice', 1250);
       return;
     }
     const pr = p.board.probe(id);
@@ -2560,6 +2625,7 @@ class Game {
     const tied = p.board.partner(id);
     if (p.board.canLeave(id)) {
       if (p.fan && !this.fans.allow(p, id)) return; // 5.0: wind and thread
+      p.out = p.fan || p.rush ? undefined : { ids: tied >= 0 ? [id, tied] : [id], bombs: p.board.bombLeft.slice() }; // 3.17
       const res = p.board.remove(id);
       // 3.0: the tune first: nothing may come between the touch and the sound.
       const nth = p.total - p.board.remaining - 1;
@@ -2619,6 +2685,7 @@ class Game {
         if (tied >= 0) p.gone.push(id);
         this.keep(p, tied >= 0 ? tied : id); // 2.1
       }
+      this.backButton(p); // 3.17
       // 3.0: who plays on wants to see this level and its hearts. 4.0.2: from his first arrow on (it was the second:
       // a reviewer who played: « the old result still sits on the board I am playing »)
       if (p.gone.length >= 1) this.strip.hide();
@@ -2634,6 +2701,15 @@ class Game {
         this.banner(p.friend ? this.progress.friendBanner(p.friend, false) : null);
         this.specialCard(p);
       }
+      return;
+    }
+    // 3.4: the first touch on a weathercock that looks at a wall costs nothing: see where it can turn, read the card again
+    if (a.vane && !pr.free && !p.rush && !this.store.data.seen.vaneTap) {
+      this.view.bump(flying, pr.steps, pr.blocker);
+      this.view.why(id);
+      this.sfx.bump();
+      this.native.haptic('bump');
+      this.again(p, 'vane', 1250);
       return;
     }
     p.mistakes++;
@@ -2653,7 +2729,11 @@ class Game {
         const other = p.board.probe(tied);
         this.view.bump(p.board.get(tied) as Arrow, other.steps, other.blocker);
         this.view.doubt([id]);
-      } else this.view.bump(flying, pr.steps, pr.blocker);
+        this.view.why(tied, [tied, ...(p.board.iceLeft(tied) > 0 ? p.board.crackers(tied) : [])]); // 3.18
+      } else {
+        this.view.bump(flying, pr.steps, pr.blocker);
+        this.view.why(id, tied >= 0 ? [tied] : []); // 3.18: the line to what is in the way
+      }
       if (p.tune) {
         this.sfx.box.dull(); // 3.0: a dull pluck; the tune waits
         this.sfx.knock();
@@ -2706,6 +2786,38 @@ class Game {
     }
   }
 
+  /** 3.17: the button that takes the last arrow back: levels, boards of the day and the long journeys, Easy and Medium. */
+  private backButton(p: Play): void {
+    if (p.fan) return; // the gold riddles have their own, the wind its own button (mode-fans.ts)
+    const step = p.long ? p.long.step : (p.step ?? p.hard ?? 1);
+    const has = !p.rush && p.kind !== 'picture' && step <= 1 && !p.guide && !p.coach;
+    this.ui.setUndo(has ? (p.backs ? 0 : 1) : null, !!p.out && !p.done && !p.over);
+  }
+
+  /** 3.17: the last move comes back (both arrows of a ribbon), its bombs get their tick back; the third star is gone. */
+  private stepBack(): void {
+    const p = this.play;
+    if (!p || p.fan || !p.out || p.backs || p.done || p.over || this.ui.current !== 'game') return;
+    if (p.held) this.goAhead(p);
+    const { ids, bombs } = p.out;
+    p.out = undefined;
+    p.backs = 1;
+    p.combo = 0;
+    for (const id of ids) {
+      const a = p.level.arrows.find((x) => x.id === id);
+      if (!a) continue;
+      p.board.restore(a);
+      this.view.restore(id);
+    }
+    p.gone = p.gone.filter((id) => ids.indexOf(id) < 0);
+    p.board.bombLeft.set(bombs);
+    this.sfx.click();
+    this.ui.note(t('fan.undone'), 2600);
+    this.ui.setProgress(1 - p.board.remaining / p.total);
+    this.keep(p);
+    this.backButton(p);
+  }
+
   /** All flying arrows have left the screen. */
   private settled(): void {
     const p = this.play;
@@ -2728,7 +2840,7 @@ class Game {
       this.focus(false);
       this.store.data.ads.since++;
       this.trace(`won ${p.key}`);
-      emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars: Math.max(1, 3 - p.mistakes), mistakes: p.mistakes, ms: Date.now() - p.start, first: false, live: false });
+      emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars: Math.max(1, Math.min(p.backs ? 2 : 3, 3 - p.mistakes)), mistakes: p.mistakes || (p.backs ? 1 : 0), ms: Date.now() - p.start, first: false, live: false });
       return this.long.won(p, quiet);
     }
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
@@ -2736,7 +2848,7 @@ class Game {
     this.forget(p); // 3.0
     const s = this.store.data;
     const levelBefore = s.level; // 2.1
-    const stars = Math.max(1, 3 - p.mistakes);
+    const stars = Math.max(1, Math.min(p.backs ? 2 : 3, 3 - p.mistakes)); // 3.17: a step back costs the third star
     this.trace(`won ${p.kind} ${p.kind === 'level' ? p.n : p.day} stars=${stars}`);
     const secs = Math.max(1, Math.round((Date.now() - p.start) / 1000));
     const starsBefore = this.stars();
@@ -2764,7 +2876,7 @@ class Game {
       const prevStars = s.daily.done[key] ?? 0; // 2.0.1 PROGRESS
       s.daily.done[key] = Math.max(s.daily.done[key] ?? 0, stars);
       // 2.0.1 PROGRESS: streak with shield and repair (today's board, or yesterday's), score for the share card
-      progressLines = this.progress.dailyWon(p.day, stars, prevStars, p.hearts, secs, first);
+      progressLines = this.progress.dailyWon(p.day, stars, prevStars, p.hearts, secs, first, p.live);
     }
     const chest = p.kind === 'level' && !p.trial ? this.progress.chestAfterWin(p.n) : null; // 2.0.1 PROGRESS
     s.ads.since++;
@@ -2776,7 +2888,7 @@ class Game {
       n: p.n,
       day: p.day,
       stars,
-      mistakes: p.mistakes,
+      mistakes: p.mistakes || (p.backs ? 1 : 0), // 3.17: not a flawless board
       ms: Date.now() - p.start,
       first: firstWin,
       live: p.live,
@@ -2796,7 +2908,11 @@ class Game {
     const trophies = TROPHIES.filter((tr) => got.has(tr.id) && !trophiesBefore.has(tr.id));
     // 3.0: a picture that comes next by itself, or one that is only pointed at.
     const own = p.kind === 'level' && !p.trial;
-    const coming = own ? comesNext(s, levelBefore, s.level) : 0;
+    let coming = own ? comesNext(s, levelBefore, s.level) : 0;
+    if (coming === HEART) {
+      if (mayInterrupt(s)) interrupted(s);
+      else coming = 0;
+    }
     const open = own ? pointsAt(s, levelBefore, s.level) : 0;
     if (coming || open) s.seen.picAsk = true;
     this.store.save();
@@ -2808,7 +2924,7 @@ class Game {
     }
     // 3.0: next to a chest only what is new: the dialog must fit a small phone.
     const lines = chest && !p.friend ? [] : [
-      p.mistakes ? t('win.mistakes', { n: p.mistakes }) : t('win.perfect'),
+      p.mistakes ? t('win.mistakes', { n: p.mistakes }) : p.backs ? t('fan.undone') : t('win.perfect'),
       t('win.time', { t: clock(secs) }),
     ];
     if (bonus) lines.push(t('win.bonus'));
@@ -2881,7 +2997,7 @@ class Game {
 
   /** An ordinary level is won: its stars for a moment, then the next board comes by itself, its result in the top bar. */
   private flowOn(p: Play, r: Result, coming: number): void {
-    this.winStars.show(r.stars, p.mistakes ? t('win.title') : t('win.perfect'), this.pure() ? '' : heroOf(this.store.data)); // 4.0.1: with a word; 5.0: with his toy
+    this.winStars.show(r.stars, p.mistakes || r.stars < 3 ? t('win.title') : t('win.perfect'), this.pure() ? '' : heroOf(this.store.data)); // 4.0.1: with a word; 5.0: with his toy
     for (let i = 0; i < r.stars && !calm(); i++) window.setTimeout(() => this.play === p && this.sfx.star(i), 390 + 130 * i); // 5.0: as they fall into place (css: z9-fall)
     window.setTimeout(() => {
       if (this.play === p) void this.comeNext(p, r, coming);
@@ -3011,17 +3127,20 @@ class Game {
       return;
     }
     // 5.0: the year of birth, once, before anything of an advertisement wakes up; and no advertisement right after it
-    if (this.native.mode === 'app' && ageAsks(s, wonAll(s))) {
-      const g = await askAge(s, () => this.store.flush(), () => this.sfx.click());
+    if (this.native.mode === 'app' && ageAsks(s, wonAll(s)) && mayInterrupt(s)) {
+      interrupted(s);
+      const g = await askAge(s, () => this.store.flush(), () => this.sfx.click(), { must: true });
       this.trace('age: ' + (g ? 'answered' : 'closed'));
       this.known();
       return;
     }
-    if (mayAsk(s) && (await this.native.askConsent())) {
+    if (mayAsk(s) && mayInterrupt(s) && (await this.native.askConsent())) {
+      interrupted(s);
+      this.store.save();
       this.trace('consent: answered');
       return;
     }
-    if (adDue(s, Date.now())) {
+    if (adDue(s, Date.now()) && mayInterrupt(s)) {
       s.ads.since = 0;
       s.ads.lastAt = Date.now();
       this.store.save();
@@ -3068,6 +3187,7 @@ class Game {
               if (reason === 'bomb') {
                 // 2.0 PLAY: five more moves for every bomb still on the board.
                 for (const b of p.board.arrows) if (b && p.board.bombLeft[b.id] >= 0) p.board.bombLeft[b.id] += 5;
+                p.out = undefined; // 3.17: not back to the counts of before
                 this.view.endBlast();
               } else {
                 // One video gives all the hearts back, not a single one.
@@ -3142,9 +3262,9 @@ class Game {
   }
 
   /** 5.0: the races. */
-  private openKart(): void {
+  private openKart(go = true): void {
     this.under();
-    void this.kart.open();
+    void this.kart.open(go);
   }
 
   /** 5.0: the game for the littlest ones: straight there. The app comes back to it until a grown-up opens the lock. */
@@ -3223,6 +3343,7 @@ class Game {
     this.play = p;
     this.strip.hide(); // 3.0
     this.ui.setSkip(false);
+    this.ui.setUndo(null); // 3.17: none in Blitz
     this.view.brisk = false;
     this.friend = null; // 2.0.1 PROGRESS: a Blitz run ends any friend challenge
     this.trace(`begin rush: seed ${seed}`);
@@ -3489,11 +3610,40 @@ class Game {
   }
 
   /** Test mode: the game plays itself (used to check the Android build on an emulator). */
-  autoplay(delaySeconds: number): void {
+  /** 5.0 test mode: what is open to this player after so many seconds: advertisements, the door to strangers on the page of the duel. */
+  testDoors(delaySeconds: number): void {
+    window.setTimeout(() => {
+      this.openScreen('duel');
+      window.setTimeout(() => {
+        const s = this.store.data;
+        const all = document.querySelectorAll('.du-card').length;
+        this.trace(`test doors: group ${ageGroup(s)}, advertisements ${adsMayWake(s) ? 'awake' : 'asleep'}, doors to strangers ${all ? document.querySelectorAll('.du-card[data-do="net"]').length : '?'} of ${all}`);
+      }, 4000);
+    }, delaySeconds * 1000);
+  }
+
+  /** 5.0 test mode: the age is known from the start. */
+  testAge(born: number): void {
+    const g = groupOf(born);
+    if (!g) return;
+    this.store.data.age = { g, at: Date.now() };
+    this.store.flush();
+    this.known();
+    this.trace('test age: group ' + g);
+  }
+
+  autoplay(delaySeconds: number, born = 0): void {
     window.setTimeout(() => {
       this.trace('autoplay: start at level ' + this.store.data.level);
       if (!this.play || this.play.done) this.begin('level', this.store.data.level, 0); // 3.0: a new player's heart is there already
       window.setInterval(() => {
+        if (ageOpen()) {
+          // it answers on the keys, like a player: one key at a time
+          const typed = document.querySelector('.age-year')?.textContent?.length ?? 0;
+          const k = born ? (typed < 4 ? String(born)[typed] : 'ok') : '';
+          if (k) document.querySelector<HTMLElement>(`.age-veil [data-k="${k}"]`)?.click();
+          return;
+        }
         if (this.ui.modalOpen) {
           const b = document.querySelector('#sheet .mbtn.primary') as HTMLElement | null;
           if (b) b.click();
@@ -3622,7 +3772,11 @@ if (root) {
   const game = new Game(root);
   kitStart(game);
   mendGaps(DEBUG && location.search.includes('nogap')); // 3.0: very old web views
-  window.setTimeout(landed, 1500); // 3.0: at the latest
+  window.setTimeout(() => {
+    landed(); // 3.0: at the latest
+    // 5.0: from now on the pictures tell whether this phone can follow (tests on machines without a chip keep everything)
+    if (!DEBUG || location.search.includes('live')) watchStart();
+  }, 1500);
   // 2.1: play/?daily opens today's challenge: puzzle lists link straight to it.
   if (new URLSearchParams(location.search).has('daily')) game.openScreen('daily');
   // 3.0: a page to check the clay toys (never in the app, nor on the web site)
@@ -3639,7 +3793,11 @@ if (root) {
     (window as unknown as { __Music: typeof Music }).__Music = Music; // 2.0.1 DYNAMIC: offline music check
     const q = new URLSearchParams(location.search);
     const auto = q.get('autoplay');
-    if (auto !== null) game.autoplay(Number(auto) || 0);
+    const born = Number(q.get('born')) || 0; // 5.0: the year of birth a test answers with (the shell hands this address over in its test build only)
+    if (born && auto === null) game.testAge(born);
+    const doors = q.get('doors');
+    if (doors !== null) game.testDoors(Number(doors) || 0);
+    if (auto !== null) game.autoplay(Number(auto) || 0, born);
     const video = q.get('video');
     if (video !== null) game.testVideo(Number(video) || 0);
     const egg = q.get('egg'); // 4.0

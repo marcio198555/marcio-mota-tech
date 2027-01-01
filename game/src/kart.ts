@@ -277,6 +277,11 @@ export interface RaceSetup {
 
 /** Top speeds of the four classes (units per second). */
 export const SPEEDS = CLASSES.map((c) => c.speed);
+/** The help with steering in a class, with the switch on or off: one place, for every class there is. */
+export const helpOf = (speed: number, on: boolean): number => {
+  const c = CLASSES[speed] ?? CLASSES[1];
+  return on ? c.help : c.bare;
+};
 const G = 17;
 const TURN = 1.95;
 const LEVELS = [0.7, 1.6, 2.7];
@@ -352,6 +357,9 @@ export function coinRows(road: Road, line: Float32Array, start: number, items: r
   return out;
 }
 
+/** Where a kart is and how it moves: only ever finite numbers. */
+const SOUND = ['s', 'u', 'v', 'psi', 'way', 'du', 'ds', 'skew', 'h', 'vh', 'steer'] as const;
+
 export class Race {
   readonly karts: Kart[] = [];
   readonly balloons: Balloon[] = [];
@@ -419,6 +427,7 @@ export class Race {
         this.events.push({ k: 'count', n });
       }
     } else if (was < 0) this.events.push({ k: 'go' });
+    const kept = this.karts.map((k) => SOUND.map((f) => k[f]));
     for (const k of this.karts) {
       if (k.remote) continue;
       const own = k.mind ? null : input(k.i);
@@ -432,6 +441,8 @@ export class Race {
     if (this.t < 0) return;
     this.meet();
     this.things();
+    // never a number that is none: one bad value would spread to everything and stay. The kart keeps what it had
+    this.karts.forEach((k, i) => SOUND.forEach((f, n) => Number.isFinite(k[f]) || (k[f] = kept[i][n])));
     this.rank();
   }
 

@@ -51,4 +51,4 @@ def make():
     for x, y, d, q, w in ((-2.7, .75, 1.6, .20, 30), (3.35, .35, 1.2, .17, -40), (-1.5, .2, 5.2, .18, 10)): L.put('butterfly', x, d, q, w, y=y, tilt=(0, .9), lod=0, check=False)
     for i in range(26): u, a = r.uniform(3.2, 9), r.uniform(-1.9, 1.9); L.halo(u * math.sin(a), -1 + r.uniform(.35, 1.7), u * math.cos(a), r.uniform(.10, .17), '#F7F08A', 1.5, wander=.35, twinkle=.6)
     for x, d in ((-2.6, 2.2), (3.6, 1.4)): L.lamp(x, -.1, d, 7, '#FFD27A', .1)
-    L.extra = dict(clouds=dict(size=.55, many=1.5, low=5, shade=[1.30, 1.20, 1.08], sun=[.84, .84, .84]), ball=dict(day='#FFF4C6', night='#FFFBEA', size=2.3, craters=1), stars=90); return L
+    L.extra = dict(clouds=dict(size=.55, many=1.5, low=5, shade=[1.30, 1.20, 1.08], sun=[.84, .84, .84], dark=[.36, .46, .80]), ball=dict(day='#FFF4C6', night='#FFFBEA', size=2.3, craters=1), stars=90); return L

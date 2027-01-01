@@ -2,7 +2,8 @@
 // things, things that stand there many times) and three pictures: the ground from above in finished light, what it is made of,
 // the light on the road unrolled along the line.
 
-import { lite } from './lite';
+import { chip } from './chip';
+import { roomy } from './kept';
 import type { V3 } from './toy3d';
 
 import type { Planet } from './course-planets';
@@ -181,16 +182,17 @@ export const RACE = 'assets/race/';
 
 /** Loads a circuit. Throws when it is not to be had. */
 export async function loadCourse(id: string): Promise<Course> {
+  const small = roomy() <= 1 || chip().film === 0; // a modest phone gets the large sheets at half their size
   const bin = async () => {
     const r = await fetch(`${RACE}${id}.bin`);
     if (!r.ok) throw new Error('circuit ' + id + ' ' + r.status);
     return new Response(r.body?.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   };
-  const [raw, ground, mask, road] = await Promise.all([bin(), picture(`${RACE}${id}-ground.webp`), picture(`${RACE}${id}-mask.webp`), picture(`${RACE}${id}-road.webp`)]);
+  const [raw, ground, mask, road] = await Promise.all([bin(), picture(`${RACE}${id}-ground.webp`, small), picture(`${RACE}${id}-mask.webp`, small), picture(`${RACE}${id}-road.webp`)]);
   const head = new DataView(raw).getUint32(0, true);
   const info = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, head))) as CourseInfo;
   const cloudy = info.clouds ? info.clouds.many !== 0 : !info.night && !info.space;
-  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`, lite()) : undefined, cloudy ? picture(`${RACE}cloud-sheet.webp`, lite()).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`, lite()).catch(() => undefined) : undefined]);
+  const [leaves, clouds, deep] = await Promise.all([info.green ? picture(`${RACE}leaf-${info.green.sheet.name}.webp`, small) : undefined, cloudy ? picture(`${RACE}cloud-sheet.webp`, small).catch(() => undefined) : undefined, info.space ? picture(`${RACE}deep.webp`, small).catch(() => undefined) : undefined]);
   const base = 4 + head;
   const kinds: Record<string, new (b: ArrayBuffer, o: number, n: number) => Numbers> = { '<f4': Float32Array, '<u2': Uint16Array, '<i2': Int16Array, u1: Uint8Array, i1: Int8Array };
   return {

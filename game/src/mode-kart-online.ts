@@ -62,6 +62,8 @@ const PATIENCE_MS = 15000;
 const DEAD_MS = 8000;
 /** A room of strangers that should have begun so long ago is given up (s). */
 const STUCK_S = 15;
+/** So long alone in the room of a code: the friend cannot come (ms). */
+const ALONE_MS = 30000;
 /** So long the results wait for those who are still driving (ms). */
 const LAST_MS = 20000;
 
@@ -93,6 +95,8 @@ export class KartOnline {
   private totals: number[] = [];
   private counted = -1;
   private hidden = 0;
+  /** Since when I have been alone in the room. */
+  private aloneAt = 0;
   private lostSaid = false;
   private reported = false;
   private endAt = 0;
@@ -226,7 +230,7 @@ export class KartOnline {
     if (!ui) return null;
     this.screen = screen;
     ui.innerHTML = `<div class="kn-page kn-${screen}">${html}</div>`;
-    fitWords(ui, '.kn-page h2, .kn-page .cta b, .kn-page .kt-second span');
+    fitWords(ui, '.kn-page h2, .kn-page .cta b, .kn-page .kt-second span, .kn-seats small');
     return ui.firstElementChild as HTMLElement;
   }
 
@@ -254,8 +258,9 @@ export class KartOnline {
       `${this.head(t('kn.online'))}<div class="kt-sheet"><p class="kn-me"><img src="assets/pics/t/${this.h.driver()}.webp" alt=""><b>${esc(nameAt(me.name))}</b>${rankBadge(me.rank)}</p>
 <div class="kt-class">${chooserHtml(toStep(S.speed, 0), (s) => t('kart.class.' + s))}</div>
 <button type="button" class="cta" data-net="anybody">${ICON.flag}<b>${esc(t('kn.anybody'))}</b></button>
-<h2>${esc(t('kn.friend'))}</h2>
-<div class="kt-pair"><button type="button" class="kt-second" data-net="make">${ICON.share}<span>${esc(t('kn.make'))}</span></button><button type="button" class="kt-second" data-net="enter">${ARROW(0)}<span>${esc(t('kn.enter'))}</span></button></div></div>`,
+<h2>${esc(t('kn.friend'))}<small>${esc(t('kn.people'))}</small></h2>
+<button type="button" class="kt-second kn-make" data-net="make">${ICON.share}<span>${esc(t('kn.make'))}</span></button>
+<button type="button" class="kt-second kn-enter" data-net="enter">${ARROW(0)}<span>${esc(t('kn.enter'))}</span></button></div>`,
     );
     if (page) this.h.classes(page);
   }
@@ -365,6 +370,8 @@ export class KartOnline {
     this.counted = -1;
     this.moods.length = 0;
     this.lostSaid = false;
+    this.aloneAt = performance.now();
+    this.seatsShown = '';
     room.changed = () => this.onRoom();
     room.heard = (seat, line) => this.link?.hear(seat, line);
     this.screen = 'wait';
@@ -374,6 +381,10 @@ export class KartOnline {
   }
 
   // ---- the waiting room ----------------------------------------------------------------------------------------------------------
+
+  private get nobody(): boolean {
+    return !!this.room?.friend && this.room.seats.length < 2 && performance.now() - this.aloneAt > ALONE_MS;
+  }
 
   private waiting(): void {
     const { room } = this;
@@ -389,7 +400,7 @@ export class KartOnline {
       : '';
     const go = room.friend ? (room.host === room.seat ? `<button type="button" class="cta" data-net="start">${ICON.flag}<b>${esc(t('kn.start'))}</b></button>` : `<p class="kn-note">${esc(t('kn.waithost', { name: nameAt(room.person(room.host)?.n) }))}</p>`) : `<p class="kn-note" data-count></p>`;
     // the class is that of whoever opened the room
-    this.show('wait', `${this.head(t('kn.wait'))}<div class="kt-sheet"><p class="kn-class">${stepBadge(toStep(room.cls, 0))}</p>${code}<ul class="kn-seats">${chips}</ul>${this.gestures()}${go}</div>`);
+    this.show('wait', `${this.head(t('kn.wait'))}<div class="kt-sheet"><p class="kn-class">${stepBadge(toStep(room.cls, 0))}</p>${code}<ul class="kn-seats">${chips}</ul>${this.nobody ? `<p class="kn-note" data-nofriend>${esc(t('kn.nofriend'))}</p>` : ''}${this.gestures()}${go}</div>`);
     this.count();
     this.drawBubbles();
   }
@@ -413,7 +424,9 @@ export class KartOnline {
     if (!room) return;
     this.hear();
     if (this.screen === 'wait') {
-      const now = room.seats.map((s) => `${s}.${room.person(s)?.y}`).join() + room.host;
+      if (room.seats.length > 1) this.aloneAt = performance.now();
+      // written again only when something is different: a button must not vanish under the finger
+      const now = room.seats.map((s) => `${s}.${room.person(s)?.y}`).join() + room.host + this.nobody;
       if (now !== this.seatsShown) {
         this.seatsShown = now;
         this.waiting();
@@ -437,7 +450,6 @@ export class KartOnline {
     if (set && !set.go && this.way.time - set.at > PATIENCE_MS + (STUCK_S + 10) * 1000) return this.offline();
     const iDecide = room.host === room.seat;
     if (this.screen === 'wait') {
-      this.seatsShown = '';
       this.onRoom();
       this.count();
       if (!room.friend && iDecide && !room.round(0) && (this.way.time - room.born > WAIT_S * 1000 || room.seats.length === 8)) this.startRound(0);
@@ -558,13 +570,20 @@ export class KartOnline {
     const me = race.karts[link.self];
     if (me.done !== null && !this.reported) {
       this.reported = true;
-      room.report(this.round, me.done * 1000);
+      this.report(room, this.round, me.done * 1000);
     }
     if (room.dead > DEAD_MS && !this.lostSaid && link.people > 1) {
       this.lostSaid = true;
       this.h.d.toast(t('kn.lost'), 3600);
     }
     if (cast && this.screen === 'race') this.names(race, cast);
+  }
+
+  /** On a bad line my time may not arrive: then once more, as long as it is the same race. */
+  private report(room: KartRoom, round: number, ms: number): void {
+    void room.report(round, ms).then((ok) => {
+      if (!ok && this.room === room && this.round === round) window.setTimeout(() => this.room === room && this.round === round && this.report(room, round, ms), 2000);
+    });
   }
 
   private names(race: Race, cast: KartShow): void {
@@ -680,6 +699,8 @@ export class KartOnline {
       const ms = room.finish(this.round, s);
       if (ms !== null && s !== room.seat) link.finished(s, ms);
     }
+    // everybody's time is counted in thousandths, mine too: the order is the same on every phone
+    for (const k of race.karts) if (k.done !== null) k.done = Math.round(k.done * 1000) / 1000;
     const persons = race.karts.filter((k) => !link.face(k.i).computer);
     const open = persons.some((k) => k.done === null && !link.face(k.i).away);
     const over = !open || performance.now() - this.endAt > LAST_MS;
@@ -706,7 +727,7 @@ export class KartOnline {
         : room.host === room.seat && this.round < 9
           ? `<button type="button" class="cta" data-net="next">${ICON.flag}<b>${esc(t('kn.next'))}</b></button>`
           : `<p class="kn-note">${this.round < 9 ? esc(t('kn.waithost', { name: nameAt(room.person(room.host)?.n) })) : ''}</p>`;
-    const html = `<div class="kt-res"><h2 class="${place <= 3 ? 'p' + place : ''}">${esc(place <= 3 ? t('kart.place.' + place) : t('kart.place.n', { n: place }))}</h2>${friends ? `<p class="kn-head">${esc(t('kn.points'))}</p>` : ''}
+    const html = `<div class="kt-res kn-end"><h2 class="${place <= 3 ? 'p' + place : ''}">${esc(place <= 3 ? t('kart.place.' + place) : t('kart.place.n', { n: place }))}</h2>${friends ? `<p class="kn-head">${esc(t('kn.points'))}</p>` : ''}
 <ol class="kt-rows kn-rows${friends ? ' pts' : ''}">${rows}</ol>${link.people > 1 ? this.gestures() : ''}
 <div class="kt-go"><button type="button" class="kt-second" data-net="home" aria-label="${esc(t('kart.leave'))}">${ICON.home}</button>${next}</div></div>`;
     // written again only when something is different: a button must not vanish under the finger

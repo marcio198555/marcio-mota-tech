@@ -112,6 +112,7 @@ async function main(): Promise<void> {
       const [x, y] = await Promise.all([O.find(a, me(1), 20000, yes), pause(k * 40).then(() => O.find(b, me(2), 20000, yes))]);
       ok(`meeting ${k}: both are in a room`, x && y);
       if (!x || !y) continue;
+      if (x.start - performance.now() < 5000) console.log(`  (meeting ${k} took long: ${Math.round(x.start - performance.now())} ms left)`);
       ok(`meeting ${k}: the same one`, x.slot === y.slot && x.seed === y.seed && x.role !== y.role);
       ok(`meeting ${k}: they see each other`, x.other.name === 2 && x.other.toy === 3 && x.other.rank === 4 && y.other.name === 1);
       ok(`meeting ${k}: they start together (${Math.round(x.start - y.start)} ms)`, Math.abs(x.start - y.start) < 150 && x.start - performance.now() > 3500);
@@ -181,6 +182,35 @@ async function main(): Promise<void> {
     }
     d = await dump();
     ok('all rooms are cleared, no ticket is left', !d?.v1?.m && !d?.v1?.w);
+
+    // ---- whoever comes in and is gone again does not count: the one who waits goes on, and the next one meets him
+    {
+      const c = await line('3');
+      let told = false;
+      const waits = O.find(a, me(1), 30000, yes).then((r) => ((told = true), r));
+      let w: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
+      await till(() => {
+        void dump().then((x) => (w = x?.v1?.w ?? null));
+        return !!w;
+      });
+      const short = await O.Room.join(b, me(2), String(w.s), String(w.k));
+      await pause(400);
+      short?.leave();
+      await pause(900);
+      ok('a visitor who leaves at once is nobody met', !!short && !told);
+      const [x, y] = await Promise.all([waits, O.find(c, me(3), 20000, yes)]);
+      ok('... and the next one is met', x && y && x.slot === y.slot);
+      x?.leave();
+      y?.leave();
+      await pause(300);
+    }
+
+    // ---- a pass that has run out is not « no »
+    const before = a.uid;
+    await fetch(base + '/_expire', { method: 'POST' });
+    const again = await a.ask('GET', 'v1/w');
+    ok('a new pass and the same question once more', again.ok && a.uid === before && a.dead === 0);
+    for (const l of [b]) await l.ask('GET', 'v1/w');
 
     // ---- five at once: two pairs, one stays alone
     const five = await Promise.all(['1', '2', '3', '4', '5'].map((k) => line(k)));

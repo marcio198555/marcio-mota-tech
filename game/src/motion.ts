@@ -3,6 +3,7 @@
 // particle and moving background checks this before running.
 
 let inApp = false;
+let phone: MediaQueryList | null = null;
 
 export function setCalm(on: boolean): void {
   inApp = on;
@@ -11,8 +12,9 @@ export function setCalm(on: boolean): void {
 
 export function calm(): boolean {
   if (inApp) return true;
+  // 5.0: asked once, it keeps itself up to date (the races ask dozens of times for every picture)
   try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return (phone ??= window.matchMedia('(prefers-reduced-motion: reduce)')).matches;
   } catch {
     return false;
   }

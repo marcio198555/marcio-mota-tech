@@ -30,7 +30,7 @@ def home(kind='timber', wall='#FFF1DA', tiles='#D9604C', shut='#3E8E8A', doorc='
     """kind: timber (beams in white walls), plaster (coloured walls), stone, straw (a thick roof of straw). gable: its gable looks to the front."""
     t = Racer('block home'); t.green = []; r = np.random.RandomState(seed); plain(wall); of('stone', STONE); of('wood', wood); of('wood', doorc); straw = kind == 'straw'; of('straw' if straw else 'shingle', tiles); wl = of('stone', '#C4B8A4') if kind == 'stone' else wall
     w, d = (.96, 1.16) if gable else (1.18, .94); ye, yr = -.14, .50; glass, m = ('#FFD27A', LAMP) if glow else ('#41607C', PAINT); W, D = (w, d) if gable else (w, d)
-    loft(t, [(.045, -1.06), (.045, -.90), (.030, -.872), (0, -.862)], w, d, .05, STONE, n=3); loft(t, [(0, -.868), (0, ye)], w, d, .05, wl, n=3)
+    loft(t, [(.045, -1.06), (.045, -.90), (.030, -.872), (0, -.862)], w, d, .05, STONE, n=3); loft(t, [(0, -.868), (0, ye - .045)], w, d, .05, wl, n=3)      # (its upper edge stays inside the roof, which hangs through a little)
     rw, rd = (d, w) if gable else (w, d); low = roof(t, rw, rd, ye, yr, tiles, turned=gable, thick=.095 if straw else .048, bow=.030 if straw else .055, over=(.09, .13), rim=mixc(wood, '#FFFFFF', .10), seed=seed)
     # the gables
     a = np.linspace(-1, 1, 15); prof = [(x * rd / 2, float(low(abs(x) * (rd / 2) / (rd / 2 + .13), 1)) + .012) for x in a]

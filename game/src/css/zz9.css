@@ -2474,9 +2474,9 @@ html[data-theme='light']:not([data-style='pure']) .c-toys button {
   width: 190vmin;
   height: 190vmin;
   margin: -95vmin 0 0 -95vmin;
-  background: conic-gradient(rgba(255, 240, 196, 0) 0deg, rgba(255, 240, 196, 0.44) 11deg, rgba(255, 240, 196, 0) 26deg, rgba(255, 240, 196, 0.5) 36deg, rgba(255, 240, 196, 0) 44deg, rgba(255, 240, 196, 0.58) 60deg, rgba(255, 240, 196, 0) 74deg, rgba(255, 240, 196, 0.44) 80deg, rgba(255, 240, 196, 0) 90deg, rgba(255, 240, 196, 0.28) 104deg, rgba(255, 240, 196, 0) 114deg, rgba(255, 240, 196, 0.36) 132deg, rgba(255, 240, 196, 0) 148deg, rgba(255, 240, 196, 0.36) 155deg, rgba(255, 240, 196, 0) 166deg, rgba(255, 240, 196, 0.28) 182deg, rgba(255, 240, 196, 0) 194deg, rgba(255, 240, 196, 0.28) 204deg, rgba(255, 240, 196, 0) 214deg, rgba(255, 240, 196, 0.44) 228deg, rgba(255, 240, 196, 0) 246deg, rgba(255, 240, 196, 0.58) 256deg, rgba(255, 240, 196, 0) 268deg, rgba(255, 240, 196, 0.5) 279deg, rgba(255, 240, 196, 0) 294deg, rgba(255, 240, 196, 0.28) 302deg, rgba(255, 240, 196, 0) 312deg, rgba(255, 240, 196, 0.62) 322deg, rgba(255, 240, 196, 0) 336deg, rgba(255, 240, 196, 0.44) 348deg, rgba(255, 240, 196, 0) 360deg);
-  -webkit-mask-image: radial-gradient(closest-side, #000 12%, rgba(0, 0, 0, 0.5) 42%, transparent 78%);
-  mask-image: radial-gradient(closest-side, #000 12%, rgba(0, 0, 0, 0.5) 42%, transparent 78%);
+  background: url(assets/ui/rays.webp) center / 100% 100% no-repeat; /* (tools/rays.py: a conic gradient under a mask killed the emulated phone) */
+  -webkit-mask-image: none;
+  mask-image: none;
   animation: z5-rays 0.45s ease forwards, z5-turn 46s linear infinite;
 }
 /* the warm light the toy stands in */
@@ -2875,7 +2875,7 @@ html[data-style='pure'] .lg-card.lg-card {
   background-color: rgba(var(--v-tint), 0.5);
   background-position: 50% 62%;
   background-size: cover;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 0 0 60px rgba(9, 7, 31, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 0 0 60px rgba(9, 7, 31, 0.68);
   font-size: 25px;
   font-weight: 900;
   text-shadow: 0 2px 6px rgba(4, 6, 30, 0.75);
@@ -3416,10 +3416,10 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
 /* the ways to duel: each card in the light of what stands on it, all pictures of one size */
 .du-hub:not(.pure) .du-card:not(.first) {
   --a: rgba(255, 255, 255, 0.3);
-  background: radial-gradient(150px 120px at 62px 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
+  background: radial-gradient(118px 104px at 58px 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
 }
 [dir='rtl'] .du-hub:not(.pure) .du-card:not(.first) {
-  background: radial-gradient(150px 120px at calc(100% - 62px) 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
+  background: radial-gradient(118px 104px at calc(100% - 58px) 50%, var(--a), rgba(255, 255, 255, 0)), var(--g-glass);
 }
 .du-hub:not(.pure) .du-card.pair:not(.first) {
   --a: rgba(255, 128, 96, 0.6);
@@ -3583,12 +3583,12 @@ html[data-theme='light'] .h5:not(.pure) .h5-brand > p {
 
 /* the light behind the open chest: soft, like that of the win */
 .chest-stage .ch-rays {
-  width: 420px;
-  height: 420px;
-  margin: -210px 0 0 -210px;
-  background: conic-gradient(rgba(255, 240, 196, 0) 0deg, rgba(255, 240, 196, 0.44) 11deg, rgba(255, 240, 196, 0) 26deg, rgba(255, 240, 196, 0.5) 36deg, rgba(255, 240, 196, 0) 44deg, rgba(255, 240, 196, 0.58) 60deg, rgba(255, 240, 196, 0) 74deg, rgba(255, 240, 196, 0.44) 80deg, rgba(255, 240, 196, 0) 90deg, rgba(255, 240, 196, 0.28) 104deg, rgba(255, 240, 196, 0) 114deg, rgba(255, 240, 196, 0.36) 132deg, rgba(255, 240, 196, 0) 148deg, rgba(255, 240, 196, 0.36) 155deg, rgba(255, 240, 196, 0) 166deg, rgba(255, 240, 196, 0.28) 182deg, rgba(255, 240, 196, 0) 194deg, rgba(255, 240, 196, 0.28) 204deg, rgba(255, 240, 196, 0) 214deg, rgba(255, 240, 196, 0.44) 228deg, rgba(255, 240, 196, 0) 246deg, rgba(255, 240, 196, 0.58) 256deg, rgba(255, 240, 196, 0) 268deg, rgba(255, 240, 196, 0.5) 279deg, rgba(255, 240, 196, 0) 294deg, rgba(255, 240, 196, 0.28) 302deg, rgba(255, 240, 196, 0) 312deg, rgba(255, 240, 196, 0.62) 322deg, rgba(255, 240, 196, 0) 336deg, rgba(255, 240, 196, 0.44) 348deg, rgba(255, 240, 196, 0) 360deg);
-  -webkit-mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.5) 46%, transparent 82%);
-  mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.5) 46%, transparent 82%);
+  width: 442px;
+  height: 442px;
+  margin: -221px 0 0 -221px;
+  background: url(assets/ui/rays.webp) center / 100% 100% no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
   animation: z5-rays 0.6s ease 0.5s forwards, z5-turn 46s linear infinite;
 }
 .strip .ibtn.told,
@@ -4044,7 +4044,7 @@ html[data-theme='light'] .shop-state.bad {
 .kt-veil.door,
 html[data-theme='light'] .kt-veil.door {
   opacity: 1;
-  background: #a32536 url(assets/ui/garage-door.webp) 50% 50% / cover no-repeat;
+  background: repeating-linear-gradient(180deg, #b22b3f 0, #a82538 40px, #8a1c2c 43px, #b22b3f 46px);
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.6);
   transition: transform 0.78s cubic-bezier(0.62, 0.02, 0.28, 1);
   will-change: transform;
@@ -4148,13 +4148,6 @@ html[data-theme='light']:not([data-style='pure']) .strip .st-res small {
 .du-foe.shut b {
   opacity: 0.92;
 }
-.du-card small {
-  color: #ffffff;
-  text-shadow: 0 1px 5px rgba(4, 8, 40, 0.85);
-}
-html[data-theme='light']:not([data-style='pure']) .fan-clean b {
-  color: var(--v-gold2);
-}
 /* no label under eleven and a half pixels */
 .c-occ span,
 :lang(ja) .c-occ span {
@@ -4183,4 +4176,692 @@ html[data-theme='light']:not([data-style='pure']) .fan-clean b {
 /* right to left: the arrow back of the musical card points to where one came from */
 html[dir='rtl'] #c-back svg {
   transform: scaleX(-1);
+}
+
+/* ================================================================ the races on every size of screen: one factor for all their signs (mode-kart.ts, grow) ================================================================ */
+.kt-ui {
+  zoom: var(--kt-k, 1);
+}
+.kt-dock {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* (the paint over the eyes covers as much on every screen, and the sign of who comes from behind stands under him) */
+.kt-paint {
+  zoom: var(--kt-back, 1);
+}
+.kt-warn {
+  transform: translate(calc(-50% + var(--x, 0px) / var(--kt-k, 1)), 14px) scale(0.7);
+}
+.kt-warn.on {
+  transform: translate(calc(-50% + var(--x, 0px) / var(--kt-k, 1)), 0) scale(var(--s, 1));
+}
+@media (min-width: 600px) and (min-height: 800px) and (orientation: portrait) {
+  .kt-page {
+    --kt-k: 1.2;
+    --kt-back: 0.833;
+  }
+  .kt-dock {
+    max-width: none;
+  }
+}
+@media (min-width: 720px) and (min-height: 1000px) and (orientation: portrait) {
+  .kt-page {
+    --kt-k: 1.42;
+    --kt-back: 0.704;
+  }
+}
+@media (min-width: 1000px) and (min-height: 1200px) and (orientation: portrait) {
+  .kt-page {
+    --kt-k: 1.75;
+    --kt-back: 0.571;
+  }
+}
+@media (orientation: landscape) and (min-height: 561px) {
+  .kt-page {
+    --kt-k: 1.3;
+    --kt-back: 0.769;
+  }
+}
+@media (orientation: landscape) and (min-height: 740px) {
+  .kt-page {
+    --kt-k: 1.6;
+    --kt-back: 0.625;
+  }
+}
+@media (orientation: landscape) and (min-height: 1000px) {
+  .kt-page {
+    --kt-k: 2;
+    --kt-back: 0.5;
+  }
+}
+/* lying: the card stands at the side, so its round corners are those at its free side */
+@media (orientation: landscape) {
+  .kt-dock {
+    border-radius: var(--r-page) 0 0 var(--r-page);
+  }
+  .kt-logo b {
+    font-size: 34px;
+  }
+}
+/* the word of the victory beside the podium, as wide as its half */
+@media (orientation: landscape) {
+  .kt-final h2 {
+    font-size: clamp(38px, 8.2vw, 62px);
+  }
+}
+/* a small phone on its side: the card takes a little more than half, the name of the races stays, the place stands beside the list */
+@media (orientation: landscape) and (max-height: 350px) {
+  .kt-dock {
+    width: 56%;
+    padding: 8px 12px;
+    gap: 7px;
+  }
+  .kt-toys {
+    margin: 0 -12px;
+    padding: 3px 12px;
+  }
+  .kt-head {
+    right: calc(56% + 6px);
+    left: 8px;
+    gap: 4px;
+  }
+  .kt-arrow.next {
+    right: 56%;
+  }
+  .kt-logo {
+    display: block;
+    align-self: center;
+  }
+  .kt-logo small {
+    display: none;
+  }
+  .kt-logo b {
+    font-size: 21px;
+  }
+  .kt-head .kt-purse {
+    height: 40px;
+    padding: 0 10px 0 5px;
+    font-size: 16px;
+    gap: 3px;
+  }
+  .kt-name > b {
+    font-size: 20px;
+  }
+  .kt-stats {
+    gap: 5px 12px;
+  }
+  .kt-place {
+    left: 54px;
+    bottom: calc(var(--kt-b) + 10px);
+  }
+  .kt-place b {
+    font-size: 64px;
+  }
+}
+/* no page of the races is wider than its screen */
+.kt-cups,
+.kt-cup {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* my own row is honey: its points are ink like everything on it */
+.kt-rows li.me strong,
+.kt-rows li.me em,
+.kt-table .kt-rows li.me em {
+  color: var(--v-ink);
+}
+.kn-page .kt-head .kt-round {
+  flex: none;
+}
+.kn-page .kt-head h2 {
+  min-width: 0;
+}
+.kn-code > * {
+  width: min(31px, 7.1vw);
+  height: min(31px, 7.1vw);
+}
+.kn-seats small {
+  padding: 0 1px;
+}
+/* a narrow phone */
+@media (max-width: 379px) {
+  .kn-page .kt-head h2 {
+    padding-inline: 12px;
+    font-size: 17px;
+  }
+  .kt-cup h3 {
+    gap: 6px;
+    font-size: 19px;
+  }
+  .kt-cup h3 .cs {
+    width: 44px;
+    height: 44px;
+  }
+  .kt-won4 {
+    gap: 3px;
+  }
+  .kt-won4 i {
+    width: 24px;
+    height: 24px;
+  }
+  .kn-rows.pts img.car {
+    display: none;
+  }
+  .kn-rows.pts li {
+    grid-template-columns: 22px 34px minmax(0, 1fr) auto 28px;
+  }
+}
+@media (max-width: 379px), (orientation: landscape) and (max-height: 350px) {
+  .kt-dock .kt-second {
+    min-width: 66px;
+  }
+  .kt-dock .kt-second span {
+    max-width: 70px;
+  }
+  .kt-dock .kt-go .cta {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .kt-dock .kt-go .cta b {
+    font-size: 20px;
+  }
+  .kt-dock .kt-go .cta svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .kn-page > .kt-sheet {
+    gap: 9px;
+    padding-block: 14px;
+  }
+  .kn-page .kn-seats li {
+    height: 72px;
+  }
+  .kn-page .kn-seats img {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* lying: what one reads at one side, what one presses at the other; everything on one page */
+@media (orientation: landscape) {
+  .kt-toys button {
+    width: 48px;
+    height: 48px;
+  }
+  .kt-pick .df-card {
+    min-height: 66px;
+    padding-block: 5px 7px;
+  }
+  .kt-pick .df-card .cs {
+    width: 36px;
+    height: 36px;
+  }
+  .kt-pick .df-about {
+    min-height: 0;
+    margin-top: 7px;
+  }
+  .kn-page .kt-head {
+    left: 14px;
+    right: 14px;
+  }
+  .kn-page > .kt-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px 18px;
+    align-items: center;
+  }
+  .kn-page > .kt-sheet > * {
+    grid-column: auto;
+  }
+  .kn-hub > .kt-sheet,
+  .kn-type > .kt-sheet,
+  .kn-wait > .kt-sheet {
+    width: min(100%, 700px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .kn-hub .kn-me {
+    grid-area: 1 / 1;
+  }
+  .kn-hub .kt-sheet > .kt-class {
+    grid-area: 2 / 1 / 4 / 2;
+  }
+  .kn-hub .kt-sheet > .cta {
+    grid-area: 1 / 2;
+  }
+  .kn-hub .kt-sheet > h2 {
+    grid-area: 2 / 2;
+  }
+  .kn-hub .kt-sheet > .kt-pair {
+    grid-area: 3 / 2;
+  }
+  .kn-type .kn-pad {
+    grid-area: 1 / 1 / 4 / 2;
+  }
+  .kn-type .kt-sheet > p,
+  .kn-type .kt-sheet > .kt-second {
+    grid-column: 2;
+  }
+  .kn-wait .kn-seats {
+    grid-area: 1 / 2 / 5 / 3;
+  }
+  .kn-wait .kn-gestures {
+    grid-area: 5 / 1;
+  }
+  .kn-wait .kt-sheet > .cta,
+  .kn-wait .kn-note {
+    grid-area: 5 / 2;
+  }
+  .kn-code > * {
+    width: min(31px, 3.9vw);
+    height: min(31px, 3.9vw);
+  }
+  /* the results over the net: waving and hooting stand in the row of the buttons */
+  .kt-res.kn-end {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .kn-end > h2,
+  .kn-end > .kt-rows,
+  .kn-end > .kt-go:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .kn-end > .kn-head {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 16px;
+    margin: 0;
+  }
+  .kt-res.kt-res .kt-go .cta,
+  .kt-res.kt-res .kt-second {
+    min-height: 48px;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .kn-page {
+    padding-top: calc(var(--kt-t) + 58px);
+  }
+  .kn-page .kt-head {
+    top: 6px;
+  }
+  .kn-page > .kt-sheet {
+    padding: 9px 14px;
+    gap: 6px 14px;
+  }
+  .kn-page .kn-me img {
+    width: 48px;
+    height: 48px;
+  }
+  .kt-res.kn-end {
+    width: 60%;
+  }
+  .kn-end .kn-gestures {
+    gap: 6px;
+  }
+  .kn-end .kt-go {
+    gap: 6px;
+    min-width: 0;
+  }
+  .kn-end .kt-go .cta {
+    min-width: 0;
+    gap: 5px;
+  }
+  .kn-end .kt-go .cta b {
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.05;
+  }
+  .kn-end .kt-go .cta svg {
+    width: 21px;
+    height: 21px;
+  }
+  .kn-ask ul:not(.kn-seats) {
+    gap: 3px;
+    font-size: 14px;
+  }
+  .kn-rows img.car {
+    display: none;
+  }
+  .kn-rows li {
+    grid-template-columns: 22px 24px minmax(0, 1fr) auto;
+  }
+  .kn-rows.pts li {
+    grid-template-columns: 22px 24px minmax(0, 1fr) auto 26px;
+  }
+  .kn-end .kt-second {
+    min-width: 48px;
+    padding-inline: 8px;
+  }
+  .kn-end .kt-go .cta {
+    padding-inline: 8px;
+  }
+}
+/* the three ways to drive: the words have the whole width of their button */
+.kt-dock .kt-go {
+  gap: 8px;
+}
+.kt-dock .kt-go .cta {
+  min-width: 0;
+  padding-inline: 12px;
+}
+.kt-dock .kt-second {
+  padding-inline: 8px;
+}
+
+/* ================================================================ the closed door of the garage: its slats, its sign and its name are there before its picture (mode-kart.ts) ================================================================ */
+.kt-doorpic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.kt-doorpic.on {
+  opacity: 1;
+}
+.kt-doorsign {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 62vw;
+  height: 62vw;
+  margin: -31vw 0 0 -31vw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #2b3184, #151a4e 72%);
+  box-shadow: 0 0 0 2.4vw #e9b23c, 0 0 0 3vw #99670f, 0 1.6vw 4vw 3vw rgba(40, 0, 10, 0.45);
+  text-decoration: none;
+}
+.kt-doorsign .cs {
+  width: 64%;
+  height: 64%;
+}
+/* (the look of the name over the garage; a class of its own: it is not the name in the head of the page) */
+.kt-veil .kt-doorword {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 37vw);
+  margin: 0;
+  text-align: center;
+  line-height: 0.9;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 4px 0 rgba(16, 22, 63, 0.85)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
+}
+.kt-veil .kt-doorword b {
+  padding: 0 0.12em;
+  font-size: clamp(30px, 9.4vw, 54px);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #fff3b8, #ffc531 52%, #ff8a1e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.kt-veil .kt-doorword small {
+  display: block;
+  margin-inline-end: -0.42em;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.42em;
+}
+.kt-veil:not(.door) > :not(i) {
+  display: none;
+}
+@media (orientation: landscape) {
+  .kt-veil .kt-doorword {
+    left: 1.5%;
+    right: auto;
+    top: 50%;
+    width: 15%;
+    transform: translateY(-50%) rotate(-3deg);
+  }
+  .kt-veil .kt-doorword b {
+    padding: 0;
+    font-size: min(30px, 4.2vw);
+    line-height: 1.02;
+  }
+  .kt-veil .kt-doorword small {
+    display: none;
+  }
+}
+
+/* ================================================================ « what's new », once, for those who come from 4.0 (main.ts news): three pictures, one way in ================================================================ */
+.sheet.news {
+  position: relative;
+  padding-top: 24px;
+}
+.sheet.news h2 {
+  margin: 0 38px 14px;
+  font-size: var(--t-main);
+}
+.nw-x {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--v-muted);
+  background: none;
+}
+.nw-x svg {
+  width: 22px;
+  height: 22px;
+}
+.nw {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.nw li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 7px;
+  border-radius: var(--r-tile);
+  background: var(--g-glass);
+  box-shadow: var(--g-edge);
+}
+.nw-pic {
+  position: relative;
+  display: block;
+  height: 66px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--g-well);
+  box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.nw-pic > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nw-pic.two {
+  background: radial-gradient(90% 100% at 50% 20%, rgba(70, 200, 230, 0.75), rgba(70, 200, 230, 0.12)), var(--g-well);
+}
+.nw-pic.two > img {
+  inset: auto;
+  width: 64%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(var(--v-tint), 0.4));
+}
+.nw-pic.two > img:first-child {
+  left: -5%;
+  bottom: 2px;
+}
+.nw-pic.two > img:last-child {
+  right: -5%;
+  bottom: 12px;
+  transform: scaleX(-1);
+}
+.nw-pic.three {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(90% 100% at 50% 20%, rgba(150, 118, 255, 0.8), rgba(150, 118, 255, 0.14)), var(--g-well);
+}
+.nw-pic.three > img.cs {
+  position: static;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0 -2px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(var(--v-tint), 0.42));
+}
+.nw b {
+  display: block;
+  font-size: var(--t-row);
+  font-weight: 850;
+  line-height: 1.15;
+}
+.nw small {
+  display: block;
+  margin-top: 2px;
+  color: var(--v-text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.25;
+  opacity: 0.86;
+}
+.sheet.low .nw {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sheet.low .nw li {
+  grid-template-columns: 84px minmax(0, 1fr);
+  padding: 5px;
+}
+.sheet.low .nw-pic {
+  height: 52px;
+}
+.sheet.low .nw-pic.three > img.cs {
+  width: 29px;
+  height: 29px;
+}
+
+/* ================================================================ over the net: a race with a friend is as large a door as a race against anybody (mode-kart-online.ts hub) ================================================================ */
+.kn-hub .kt-sheet h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 10px;
+}
+.kn-hub .kt-sheet h2 small {
+  color: var(--v-text);
+  font-size: var(--t-small);
+  font-weight: 800;
+  opacity: 0.86;
+}
+.kn-hub .kn-make,
+.kn-hub .kn-enter {
+  flex-direction: row;
+  gap: 10px;
+}
+.kn-hub .kn-make {
+  min-height: 62px;
+  border-radius: 31px;
+  background: var(--g-solid);
+  box-shadow: var(--g-edge), inset 0 0 0 2px var(--v-gold1), 0 6px 14px rgba(var(--v-tint), 0.24);
+}
+.kn-hub .kn-make span {
+  max-width: none;
+  font-size: 21px;
+  font-weight: 900;
+}
+.kn-hub .kn-make svg {
+  width: 26px;
+  height: 26px;
+}
+.kn-hub .kn-enter {
+  min-height: 48px;
+}
+.kn-hub .kn-enter span {
+  max-width: none;
+  font-size: var(--t-more);
+}
+.kn-hub .kn-enter svg {
+  width: 22px;
+  height: 22px;
+}
+@media (orientation: landscape) {
+  .kn-hub .kt-sheet > .kt-class {
+    grid-area: 2 / 1 / 5 / 2;
+  }
+  .kn-hub .kt-sheet > .kn-make {
+    grid-area: 3 / 2;
+    min-height: 48px;
+  }
+  .kn-hub .kt-sheet > .kn-enter {
+    grid-area: 4 / 2;
+  }
+  .kn-hub .kn-make span {
+    font-size: 18px;
+  }
+}
+
+/* ================================================================ the last small things of the check (31 Dec, evening) ================================================================ */
+/* every button of a dialog and of the musical card is as high as a finger (also in a dialog the toy stands on: css/toys.css makes its small buttons 46 px) */
+#app #sheet .actions .mbtn:not(.primary),
+.sheet .actions .mbtn,
+.al-txt .mbtn,
+.mbtn.m-claim {
+  min-height: 48px;
+}
+@media (max-height: 600px) {
+  .c-names input,
+  .c-panel .cta {
+    height: 48px;
+  }
+}
+/* the page of a world: its levels and its numbers stand on the picture of its land */
+.whead .w-meta,
+html[data-theme] .whead .w-meta {
+  padding: 2px 12px 3px;
+  border-radius: 999px;
+  background: rgba(var(--v-tint), 0.46);
+}
+html[data-theme='light']:not([data-style='pure']) .whead .w-meta {
+  background: rgba(255, 252, 244, 0.82);
+}
+html:not([data-theme='light']):not([data-style='pure']) #scr-levels .tile:not(.cur):not(.lock) {
+  box-shadow: var(--g-edge), 0 6px 14px rgba(var(--v-tint), 0.26), inset 0 0 0 40px rgba(var(--v-tint), 0.32);
+}
+/* wide screens: the two views stand on the open land */
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) {
+  .h5:not(.pure) .h5-seg {
+    background: rgba(var(--v-tint), 0.6);
+  }
+  html[data-theme='light'] .h5:not(.pure) .h5-seg {
+    background: rgba(104, 67, 47, 0.2);
+  }
+}
+
+/* wide screens: the things to do stand at the end side in the haze of the land, on whichever side the figure of that land looks at us
+   (css/wide.css darkens the other side for the old home: its rule would leave the sheet on the bare picture) */
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) {
+  html[data-face] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(270deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
+  }
+  html[data-face][data-theme='light'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(255, 250, 238, 0.4), rgba(255, 250, 238, 0) 32%), linear-gradient(270deg, rgba(255, 250, 240, 0.9), rgba(255, 250, 240, 0.74) 38%, rgba(255, 250, 240, 0) 66%);
+  }
+  html[data-face][dir='rtl'] .backdrop.at-home .bd-veil {
+    background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(90deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
+  }
 }

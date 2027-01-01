@@ -38,7 +38,10 @@ VERSION="$(node -p "require('./package.json').version")"
 "$BIN/tsc" -p .
 "$BIN/esbuild" "${ENTRY:-src/main.ts}" --bundle --minify --charset=utf8 --format=iife --target=es2019 \
   --define:__PRIVACY_URL__="\"$PRIVACY_URL\"" --define:__SITE__="$SITE" --define:__PORTAL__="$PORTAL" --define:__BRIDGE__="$BRIDGE" ${SHELF[@]+"${SHELF[@]}"} --define:__APP_READY__="$APP_READY" --define:__VERSION__="\"$VERSION\"" \
+  --define:__WORDS__=true \
   --outfile="$DIR/app.js" --log-level=warning
+# 5.0: the words of the twenty languages lie beside the script: only the one that is played is read
+"$BIN/esbuild" ../tools/words.ts --bundle --charset=utf8 --platform=node --log-level=warning | node - > "$DIR/words.html"
 # 2.1: pictures next to the page: clay landscapes of the worlds, 3D drawings of the hidden pictures (made by tools/clay).
 rm -rf "$DIR/assets"
 if [ -d assets ]; then cp -r assets "$DIR/assets"; fi
@@ -52,6 +55,10 @@ const css = [fs.readFileSync('src/style.css', 'utf8'), ...extra.map((f) => fs.re
 const js = fs.readFileSync(process.env.BRIDGE === 'true' ? 'bridge.boot.js' : DIR + '/app.js', 'utf8');
 if (js.includes('</script')) throw new Error('script would close early');
 let html = fs.readFileSync(TEMPLATE, 'utf8');
+const words = fs.readFileSync(DIR + '/words.html', 'utf8');
+fs.unlinkSync(DIR + '/words.html');
+if (!/<script>\/\*__JS__\*\//.test(html) || words.length < 100000) throw new Error('no place for the words, or no words');
+html = html.replace('<script>/*__JS__*/', () => words + '\n<script>/*__JS__*/');
 html = html.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
 fs.writeFileSync(DIR + '/index.html', html);
 console.log(DIR + '/index.html', (html.length / 1024).toFixed(1) + ' kB');

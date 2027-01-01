@@ -25,7 +25,25 @@ export const BRAND = 'Fletch';
 
 type Dict = Record<string, string>;
 
-const en: Dict = {
+// 5.0: 0.9 MB of the game are its words in twenty languages, and a player reads one of them. In the built page every language lies beside
+// the script as plain text (tools/words.ts writes it, build.sh puts it in) and is read when it is needed; here, for the tests, all are there.
+declare const __WORDS__: boolean | undefined;
+const page = new Map<string, Dict>();
+/** The words of one language out of the page. */
+function read(code: string): Dict {
+  let d = page.get(code);
+  if (!d) {
+    try {
+      d = JSON.parse(document.getElementById('words-' + code)?.textContent || '{}') as Dict;
+    } catch {
+      d = {};
+    }
+    page.set(code, d);
+  }
+  return d;
+}
+
+const en: Dict = typeof __WORDS__ !== 'undefined' ? read('en') : {
   'home.trophies': "Trophies",
   'home.trophies.count': "{n} of {t} won",
   'trophies.title': "Trophies",
@@ -116,7 +134,7 @@ const en: Dict = {
   'settings.version': 'Version {v}',
   'levels.title': 'Levels',
   'daily.title': 'Daily challenge',
-  'daily.play': "Play today's board",
+  'daily.play': "Play the daily challenge",
   'daily.replay': 'Play it again',
   'daily.streak': 'Current streak',
   'daily.best': 'Best streak',
@@ -135,7 +153,7 @@ const en: Dict = {
   'common.erase': 'Erase',
 };
 
-const fr: Dict = {
+const fr: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trophées",
   'home.trophies.count': "{n} sur {t} gagnés",
   'trophies.title': "Trophées",
@@ -165,7 +183,7 @@ const fr: Dict = {
   'home.level': 'Niveau {n}',
   'home.daily': 'Défi du jour',
   'home.daily.todo': 'Un nouveau plateau chaque jour',
-  'home.daily.done': "Réussi aujourd'hui",
+  'home.daily.done': "Réussi aujourd’hui",
   'home.streak': '{n} jours de suite',
   'home.levels': 'Niveaux',
   'home.settings': 'Réglages',
@@ -189,23 +207,23 @@ const fr: Dict = {
   'settings.feedback': "Donner mon avis",
   'settings.rate': "Noter Fletch",
   'feedback.subject': "Fletch : mon avis",
-  'feedback.body': "Bonjour ! Voici ma remarque ou le bug que j'ai trouvé :",
+  'feedback.body': "Bonjour ! Voici ma remarque ou le bug que j’ai trouvé :",
   'feedback.level': "niveau {n}",
   'win.bonus': 'Bonus : +1 indice',
   'fail.title': 'Plus aucun cœur',
-  'fail.body': "Une flèche bloquée coûte un cœur. Vérifie qu'il n'y a rien devant elle.",
+  'fail.body': "Une flèche bloquée coûte un cœur. Vérifie qu’il n’y a rien devant elle.",
   'fail.continue': 'Regarder une vidéo : cœurs rechargés',
   'fail.retry': 'Réessayer',
   'hint.title': 'Plus aucun indice',
   'hint.body': 'Tu as un indice gratuit à chaque niveau.',
   'hint.watch': 'Regarder une vidéo : +{n} indices',
   'hint.added': '+{n} indices',
-  'ad.unavailable': "Aucune vidéo disponible pour l'instant",
-  'ad.demo.reward': "Démo : dans l'appli, une vidéo publicitaire passe ici",
-  'ad.demo.break': "Démo : dans l'appli, une pause pub s'affiche ici",
+  'ad.unavailable': "Aucune vidéo disponible pour l’instant",
+  'ad.demo.reward': "Démo : dans l’appli, une vidéo publicitaire passe ici",
+  'ad.demo.break': "Démo : dans l’appli, une pause pub s’affiche ici",
   'tut.1': 'Touche une flèche dont la sortie est libre.',
-  'tut.2': "Une flèche bloquée coûte un cœur. Libère d'abord son chemin.",
-  'tut.3': "Pince l'écran pour zoomer sur les grands plateaux.",
+  'tut.2': "Une flèche bloquée coûte un cœur. Libère d’abord son chemin.",
+  'tut.3': "Pince l’écran pour zoomer sur les grands plateaux.",
   'tut.4': 'Astuce : garde le doigt sur une flèche pour voir son chemin. Regarder ne coûte rien.',
   'settings.title': 'Réglages',
   'settings.sound': 'Son',
@@ -222,21 +240,21 @@ const fr: Dict = {
   'settings.privacy': 'Confidentialité',
   'settings.adchoices': 'Choix pour les publicités',
   'settings.reset': 'Effacer la progression',
-  'settings.reset.ask': "Effacer toute ta progression ? C'est définitif.",
+  'settings.reset.ask': "Effacer toute ta progression ? C’est définitif.",
   'settings.version': 'Version {v}',
   'levels.title': 'Niveaux',
   'daily.title': 'Défi du jour',
-  'daily.play': 'Jouer le plateau du jour',
+  'daily.play': 'Jouer le défi du jour',
   'daily.replay': 'Le rejouer',
   'daily.streak': 'Série en cours',
   'daily.best': 'Meilleure série',
   'daily.total': 'Jours réussis',
   'howto.title': 'Comment jouer',
   'howto.1': 'Chaque flèche glisse tout droit, dans le sens de sa pointe.',
-  'howto.2': "Elle ne peut sortir que si rien ne se trouve devant elle, jusqu'au bord.",
+  'howto.2': "Elle ne peut sortir que si rien ne se trouve devant elle, jusqu’au bord.",
   'howto.3': 'Si tu touches une flèche bloquée, tu perds un cœur. Tu en as trois par niveau.',
-  'howto.peek': "Un doute ? Garde le doigt sur une flèche : son chemin s'affiche et tu ne perds rien.",
-  'howto.4': "Coincé ? L'indice montre une flèche qui peut sortir.",
+  'howto.peek': "Un doute ? Garde le doigt sur une flèche : son chemin s’affiche et tu ne perds rien.",
+  'howto.4': "Coincé ? L’indice montre une flèche qui peut sortir.",
   'howto.5': 'Vide tout le plateau pour gagner.',
   'common.ok': 'OK',
   'common.cancel': 'Annuler',
@@ -245,7 +263,7 @@ const fr: Dict = {
   'common.erase': 'Effacer',
 };
 
-const pt: Dict = {
+const pt: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Troféus",
   'home.trophies.count': "{n} de {t} ganhos",
   'trophies.title': "Troféus",
@@ -336,7 +354,7 @@ const pt: Dict = {
   'settings.version': 'Versão {v}',
   'levels.title': 'Níveis',
   'daily.title': 'Desafio do dia',
-  'daily.play': 'Jogar o tabuleiro de hoje',
+  'daily.play': 'Jogar o desafio do dia',
   'daily.replay': 'Jogar outra vez',
   'daily.streak': 'Sequência atual',
   'daily.best': 'Melhor sequência',
@@ -355,7 +373,7 @@ const pt: Dict = {
   'common.erase': 'Apagar',
 };
 
-const es: Dict = {
+const es: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trofeos",
   'home.trophies.count': "{n} de {t} ganados",
   'trophies.title': "Trofeos",
@@ -446,7 +464,7 @@ const es: Dict = {
   'settings.version': 'Versión {v}',
   'levels.title': 'Niveles',
   'daily.title': 'Reto del día',
-  'daily.play': 'Jugar el tablero de hoy',
+  'daily.play': 'Jugar el reto del día',
   'daily.replay': 'Jugarlo otra vez',
   'daily.streak': 'Racha actual',
   'daily.best': 'Mejor racha',
@@ -465,7 +483,7 @@ const es: Dict = {
   'common.erase': 'Borrar',
 };
 
-const de: Dict = {
+const de: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trophäen",
   'home.trophies.count': "{n} von {t} gewonnen",
   'trophies.title': "Trophäen",
@@ -556,7 +574,7 @@ const de: Dict = {
   'settings.version': 'Version {v}',
   'levels.title': 'Level',
   'daily.title': 'Tagesrätsel',
-  'daily.play': 'Heutiges Feld spielen',
+  'daily.play': 'Tagesrätsel spielen',
   'daily.replay': 'Nochmal spielen',
   'daily.streak': 'Aktuelle Serie',
   'daily.best': 'Beste Serie',
@@ -575,7 +593,7 @@ const de: Dict = {
   'common.erase': 'Löschen',
 };
 
-const it: Dict = {
+const it: Dict = typeof __WORDS__ !== 'undefined' ? {} : {
   'home.trophies': "Trofei",
   'home.trophies.count': "{n} su {t} vinti",
   'trophies.title': "Trofei",
@@ -666,7 +684,7 @@ const it: Dict = {
   'settings.version': 'Versione {v}',
   'levels.title': 'Livelli',
   'daily.title': 'Sfida del giorno',
-  'daily.play': 'Gioca la griglia di oggi',
+  'daily.play': 'Gioca la sfida del giorno',
   'daily.replay': 'Rigiocala',
   'daily.streak': 'Serie attuale',
   'daily.best': 'Serie migliore',
@@ -686,7 +704,7 @@ const it: Dict = {
 };
 
 // Feature texts kept in their own files, merged into the dictionaries here.
-for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
+if (typeof __WORDS__ === 'undefined') for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de', de], ['it', it]] as const) {
   Object.assign(dict, STRINGS_PLAY[code] ?? {}, STRINGS_JOURNEY[code] ?? {}, STRINGS_SOCIAL[code] ?? {}, STRINGS_NEXT[code] ?? {}); // 2.0.1 DYNAMIC:
   Object.assign(dict, STRINGS_NATIVE[code] ?? {}); // 2.0.1 NATIVE
   Object.assign(dict, STRINGS_PICTURES[code] ?? {}); // 2.1
@@ -701,7 +719,7 @@ for (const [code, dict] of [['en', en], ['fr', fr], ['pt', pt], ['es', es], ['de
 
 // 4.0.2: French: the space before ? ! : ; » and after « never ends a line (on a narrow phone « Qui est dans l'œuf »
 // stood alone above its « ? »). A no-break space, which every phone has.
-for (const k of Object.keys(fr)) fr[k] = fr[k].replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+if (typeof __WORDS__ === 'undefined') for (const k of Object.keys(fr)) fr[k] = fr[k].replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 
 export const LANGS: Record<string, { name: string; dict: Dict }> = {
   en: { name: 'English', dict: en },
@@ -711,6 +729,13 @@ export const LANGS: Record<string, { name: string; dict: Dict }> = {
   de: { name: 'Deutsch', dict: de },
   it: { name: 'Italiano', dict: it },
 };
+
+if (typeof __WORDS__ !== 'undefined') {
+  for (const e of document.querySelectorAll<HTMLElement>('script[id^="words-"]')) {
+    const code = e.id.slice(6);
+    LANGS[code] = { name: e.dataset.name ?? code, get dict() { return read(code); } };
+  }
+}
 
 /** More languages can be added at run time (see locales.ts). */
 export function addLanguage(code: string, name: string, dict: Dict): void {

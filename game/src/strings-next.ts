@@ -33,7 +33,7 @@ export const STRINGS_NEXT: Record<string, Record<string, string>> = {
     'rush.sub': "60 secondes",
     'rush.best': "Record {n}",
     'rush.locked': "Niveau 6",
-    'rush.locked.toast': "Éclair s'ouvre au niveau 6",
+    'rush.locked.toast': "Éclair s’ouvre au niveau 6",
     'rush.go': "Go !",
     'rush.title': "Temps écoulé !",
     'rush.points': "points",

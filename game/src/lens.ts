@@ -7,6 +7,7 @@
 //   glow:   the bright places, smaller and smaller, and back again;
 //   last:   all together, on the screen.
 
+import { roomy } from './kept';
 import { places, program } from './toy3d';
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
@@ -262,7 +263,7 @@ export class Lens {
     this.w = w;
     this.h = h;
     gl.activeTexture(gl.TEXTURE0);
-    const samples = (this.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number));
+    const samples = (this.samples = Math.min(roomy() <= 1 ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES) as number)); // (two instead of four: half the memory of the largest sheets)
     const color = gl.createRenderbuffer() as WebGLRenderbuffer;
     gl.bindRenderbuffer(gl.RENDERBUFFER, color);
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, w, h);

@@ -4,7 +4,7 @@
 import type { Sfx } from './audio';
 import { throatOf } from './clayvoice';
 import { t } from './i18n';
-import { land3Of } from './land-of';
+import { land3Left, land3Of } from './land-of';
 import type { EggScene } from './egg-land';
 import { calm } from './motion';
 import { lips, mouth } from './musicbox';
@@ -122,6 +122,7 @@ export class BoxHome {
     if (this.show) this.show.stage.land3 = null;
     this.show?.dispose();
     this.show = null;
+    land3Left();
     this.sfx.box.hush(0.4);
     this.root.remove();
   }

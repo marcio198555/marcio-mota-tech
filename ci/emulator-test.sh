@@ -17,7 +17,20 @@ ACT=com.motagames.arrows.MainActivity
 mkdir -p "$OUT"
 
 log() { echo "[$(date -u +%T)] $*" | tee -a "$OUT/steps.txt"; }
+# 5.0: « Pixel Launcher isn't responding »: the slow machine, not the game; its dialog covered every picture. « Wait » is tapped
+# (only for other apps: a dialog about the game itself must be seen).
+calm_dialog() {
+  local w at
+  w="$(adb shell dumpsys window windows 2>/dev/null | tr -d '\r' | grep -m1 'Window #.*Application Not Responding')"
+  [ -n "$w" ] && [[ "$w" != *com.motagames* ]] || return 0
+  adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1
+  at="$(adb shell cat /data/local/tmp/ui.xml 2>/dev/null | tr '>' '\n' | grep -m1 -E 'aerr_wait|text="Wait"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | xargs)"
+  if [ -n "$at" ]; then set -- $at; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); else adb shell am force-stop com.google.android.apps.nexuslauncher; fi
+  log "a dialog about another app was sent away: ${w##*Application Not Responding: }"
+  sleep 1
+}
 shot() {
+  calm_dialog
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   [ -s "$OUT/$1.png" ] || rm -f "$OUT/$1.png"
 }
@@ -31,6 +44,11 @@ stop_if_gone() {
   gone || return 0
   log "THE EMULATOR IS GONE ($1): nothing more can be tested here"
   { echo "emulator=died"; echo "emulator_at=$1"; } >> "$OUT_ROOT/STATUS.txt"
+  # 5.0: right after a won board it was the game that killed it (the rays of light behind the stars): this must never pass quietly
+  if grep -a "Fletch  *:.*page: " "$OUT/logcat-stream.txt" "$OUT/logcat-full.txt" 2>/dev/null | tail -3 | grep -q "won "; then
+    log "!!!! THE PHONE DIED RIGHT AFTER A WIN: DO NOT RELEASE THIS BUILD (tools/view/bisect.sh finds the cause) !!!!"
+    echo "FAILED=the emulator died right after a win" >> "$OUT_ROOT/STATUS.txt"
+  fi
   exit 0
 }
 alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
@@ -38,6 +56,18 @@ alive() { [ -n "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; }
 why_gone() {
   adb shell dumpsys activity exit-info "$1" 2>/dev/null | tr -d '\r' | grep -E "timestamp=|reason=|description=" | head -6 | sed 's/^ */    /' | cut -c1-230 | tee -a "$OUT/steps.txt"
   adb logcat -d -b crash -t 30 2>/dev/null | tr -d '\r' | grep -v "^-----" | tail -14 | sed 's/^/    crash: /' | cut -c1-230 | tee -a "$OUT/steps.txt"
+}
+# 5.0: a tap beside the cross opens the browser over the ad: that is no closed ad (the way back leads to it again)
+ad_left() {
+  on_ad && return 1
+  if [[ "$(top)" == *com.android.chrome* ]]; then
+    log "the ad has opened the browser: back to it"
+    adb shell input keyevent 4
+    sleep 3
+    if [[ "$(top)" == *com.android.chrome* ]]; then adb shell am force-stop com.android.chrome; sleep 2; fi
+    on_ad && return 1
+  fi
+  return 0
 }
 close_ad() {
   # The close cross sits in the top right corner (in the left one on some end cards). Its height depends on the
@@ -50,17 +80,17 @@ close_ad() {
     adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
     adb shell input tap $((w - k)) $((w * 190 / 1000))
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
     adb shell input tap $((w - k)) "$k"
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
     # some end cards have their cross in the top left corner
     adb shell input tap $((k * 3 / 2)) $((w * 185 / 1000))
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
     adb shell input keyevent 4
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
   done
   return 1
 }
@@ -99,7 +129,7 @@ LOGPID=$!
 
 # ---- 1. the game plays by itself ------------------------------------------
 log "start: the game plays by itself"
-adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12'" 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12&born=1990'" 2>&1 | tr -d '\r' | tee -a "$OUT/steps.txt"
 sleep 7
 shot 01-home
 # The emulator draws with the processor. When the very first picture needs more than five seconds of that, Android
@@ -109,7 +139,7 @@ sleep 8
 if ! alive; then
   stop_if_gone "at the first start"
   log "the app was closed at its first start (the emulator was slow to draw): one more start"
-  adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12'" >/dev/null 2>&1
+  adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12&born=1990'" >/dev/null 2>&1
   sleep 9
   shot 01-home-again
 fi
@@ -132,12 +162,15 @@ for i in $(seq 1 30); do
   fi
 done
 log "ad breaks seen: $breaks"
+stop_if_gone "after the game played by itself"
+adb logcat -d -s Fletch:V 2>/dev/null | grep -q "age: answered" || fail "the age question was not answered: everything after level 5 is untested"
+[ "$breaks" -gt 0 ] || fail "no ad break came in the boards of a grown-up"
 
 # ---- 2. rewarded video ------------------------------------------------------
 log "restart: ask for a rewarded video"
 adb shell am force-stop "$PKG"
 sleep 1
-adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&video=5'" >/dev/null 2>&1
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&born=1990&video=5'" >/dev/null 2>&1
 video=no
 for i in $(seq 1 30); do
   sleep 3
@@ -188,10 +221,11 @@ kill "$LOGPID" 2>/dev/null
 command adb logcat -v threadtime -T 1 >> "$OUT/logcat-stream.txt" 2>/dev/null &
 LOGPID=$!
 for round in trim gone stuck; do
+  stop_if_gone "before back from an ad: $round"
   log "back from an ad: $round"
   adb shell am force-stop "$PKG"
   sleep 1
-  adb shell "am start -W -n $PKG/$ACT --es q 'debug&video=5$([ "$round" = stuck ] && echo "&stuck")'" >/dev/null 2>&1
+  adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&born=1990&video=5$([ "$round" = stuck ] && echo "&stuck")'" >/dev/null 2>&1
   if ! wait_ad; then
     log "no video appeared for this round ($round)"
     [ "$after" = ok ] && after=noad
@@ -245,11 +279,12 @@ done
 # After the ad the page is made new behind the game's own picture and goes on with the level of the player. A second
 # time the page says that it is never well: then the ladder is climbed (a new web view, a new process).
 for round in break ladder; do
+  stop_if_gone "before the ad break: $round"
   log "ad break: $round"
   adb shell am force-stop "$PKG"
   sleep 1
   adb logcat -c 2>/dev/null
-  adb shell "am start -W -n $PKG/$ACT --ei care 1 --es q 'debug&break=5$([ "$round" = ladder ] && echo "&stuck")'" >/dev/null 2>&1
+  adb shell "am start -W -n $PKG/$ACT --ei care 1 --es q 'debug&live&born=1990&break=5$([ "$round" = ladder ] && echo "&stuck")'" >/dev/null 2>&1
   if ! wait_ad; then
     log "no ad break appeared ($round)"
     [ "$after" = ok ] && after=noad
@@ -294,6 +329,28 @@ done
 log "back from an ad: $after"
 echo "emulator_after_ad=$after" >> "$OUT_ROOT/STATUS.txt"
 
+# ---- 2c2. 5.0: a child plays: no advertisement, no strangers ----------------------
+stop_if_gone "before the child plays"
+log "a child (born 2018) plays by itself"
+adb shell am force-stop "$PKG"
+adb shell pm clear "$PKG" >/dev/null 2>&1
+adb logcat -c 2>/dev/null
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&autoplay=12&born=2018&doors=150'" >/dev/null 2>&1
+child=ok
+for n in $(seq 1 34); do
+  sleep 5
+  if on_ad; then child=failed; shot child-ad; fail "a child saw an advertisement"; break; fi
+  adb logcat -d -s Fletch:V 2>/dev/null | grep -q "test doors:" && break
+done
+adb logcat -d -s Fletch:V 2>/dev/null | tr -d '\r' > "$OUT/.child.txt"
+shot child
+stop_if_gone "while a child played"
+grep -q "age: answered" "$OUT/.child.txt" || { child=failed; fail "the child was not asked for the year of birth"; }
+grep "test doors:" "$OUT/.child.txt" | tail -1 | tee -a "$OUT/steps.txt" | grep -q "group 1, advertisements asleep, doors to strangers 0" || { child=failed; fail "a door was open to a child (or nothing was said about it)"; }
+if grep -E "ads: |consent|ad break: start" "$OUT/.child.txt" | head -3 | tee -a "$OUT/steps.txt" | grep -q .; then child=failed; fail "the advertisements woke up for a child"; fi
+log "child: $child, boards won: $(grep -c "won level" "$OUT/.child.txt")"
+echo "emulator_child=$child" >> "$OUT_ROOT/STATUS.txt"
+
 # ---- 2d. 4.0: the 3D journey on a phone without a graphics chip ------------------
 # This emulator draws with the processor. The game must see that (« live »: the real check, as in the shop), not open
 # the 3D journey, say so, and go on flat: a 3D picture drawn by the processor freezes the whole phone. (The 3D journey
@@ -303,6 +360,7 @@ tfail() {
   three_d=failed
   log "3D PROBLEM: $*"
 }
+stop_if_gone "before the 3D journey"
 log "3D journey asked on this emulator"
 adb shell am force-stop "$PKG"
 sleep 1
@@ -341,7 +399,7 @@ echo "emulator_3d=$three_d" >> "$OUT_ROOT/STATUS.txt"
 # the next parts play the flat game, as they always did
 adb shell am force-stop "$PKG"
 sleep 1
-adb shell "am start -W -n $PKG/$ACT --es q 'debug&egg=off'" >/dev/null 2>&1
+adb shell "am start -W -n $PKG/$ACT --es q 'debug&live&egg=off'" >/dev/null 2>&1
 sleep 8
 shot egg-off
 

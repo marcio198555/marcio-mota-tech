@@ -68,11 +68,13 @@ export interface KartSave {
   /** It slides by itself in tight bends; help with steering. */
   auto: boolean;
   help: boolean;
+  /** The two buttons of the race stand on the left. */
+  left: boolean;
   /** The cup that waits for its next race. */
   tour: KartTour | null;
 }
 
-export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, medal: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true, tour: null });
+export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, medal: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true, left: false, tour: null });
 
 const whole = (v: unknown, most: number): number => Math.max(0, Math.min(most, Math.floor(Number(v)) || 0));
 const table = (v: unknown, most: number): Record<string, number> => {
@@ -115,6 +117,7 @@ export function kartSave(s: Partial<KartSave> | undefined): KartSave {
   if (Array.isArray(s.seen)) out.seen = s.seen.filter((k) => typeof k === 'string' && k.length < 16).slice(0, 20);
   out.auto = s.auto !== false;
   out.help = s.help !== false;
+  out.left = s.left === true;
   out.tour = tourSave(s.tour, out.cars);
   return out;
 }

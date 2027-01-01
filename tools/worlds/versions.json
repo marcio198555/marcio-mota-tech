@@ -1,0 +1,74 @@
+{
+"ocean": [
+"ocean-c",
+"ocean-c-day2"
+],
+"daily": [
+"daily-c",
+"daily-c-day2"
+],
+"rainbow": [
+"rainbow-c",
+"rainbow-c-day2"
+],
+"blossom": [
+"blossom-c",
+"blossom-c-day"
+],
+"zen": [
+"zen-c",
+"zen-c-day"
+],
+"peaks": [
+"peaks-c",
+"peaks-c-day"
+],
+"picture": [
+"picture-c",
+"picture-c-day"
+],
+"neon": [
+"neon-d",
+"neon-d-day"
+],
+"newyear": [
+"newyear-d",
+"newyear-d-day"
+],
+"jungle": [
+"jungle-d",
+"jungle-d-day"
+],
+"reef": [
+"reef-d",
+"reef-d-day"
+],
+"crystal": [
+"crystal-d",
+"crystal-d-day"
+],
+"glacier": [
+"glacier-d",
+"glacier-d-day"
+],
+"storm": [
+"storm-d",
+"storm-d-day"
+],
+"volcano": [
+"volcano-d",
+"volcano-d-day"
+],
+"rush": [
+"rush-d",
+"rush-d-day"
+],
+"aurora": [
+"aurora-d",
+"aurora-d-day"
+],
+"space": [
+"space-d",
+"space-d-day"
+]
+}

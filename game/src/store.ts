@@ -105,6 +105,8 @@ export interface BoardRun {
   mistakes: number;
   secs: number;
   bombs: [number, number][];
+  /** 3.17: the step back of this board is used. */
+  back?: number;
 }
 
 export interface Save {
@@ -144,6 +146,8 @@ export interface Save {
     blocked: boolean;
     zoom: boolean;
     review: number;
+    /** 5.0: levels won when the game last stopped the player with a question of its own (flow.ts mayInterrupt). */
+    askedAt?: number;
     peek: boolean;
     /** Tutorials of the new arrow kinds already shown. */
     lock: boolean;
@@ -152,12 +156,17 @@ export interface Save {
     ice?: boolean;
     ribbon?: boolean;
     vane?: boolean;
+    /** 3.4: the first touch on ice, and on a weathercock that looks at a wall, brought its card back (no heart lost). */
+    iceTap?: boolean;
+    vaneTap?: boolean;
     /** 2.0.1 DYNAMIC: the "two arrows here, tap again" tip was shown. */
     tap?: boolean;
     /** 2.1: the card that explains the hidden pictures was shown. */
     pic?: boolean;
     /** 2.1: the player already heard that a hidden picture is waiting. */
     picAsk?: boolean;
+    /** 5.0: « what's new » for somebody who comes from 4.0: false while it waits for him (main.ts news). */
+    news5?: boolean;
     /** 4.0.2: the player has put the heart off himself (« later »): it does not come by itself again. */
     picLater?: boolean;
     /** 3.0: told once that the sound goes around the head with headphones. */
@@ -173,7 +182,7 @@ export interface Save {
   };
   ads: { lastAt: number; since: number };
   /** 5.0: how old the player is, as a group (age.ts: 1 under 13, 2 = 13 to 15, 3 = 16 and over; 0 = closed without an answer), and when he said so. */
-  age: { g: 0 | 1 | 2 | 3; at: number } | null;
+  age: { g: 0 | 1 | 2 | 3; at: number; n?: number } | null;
   stats: Stats;
   /** Missions of the day `day` (day index, see levels.ts dayIndex). */
   missions: { day: number; list: Mission[]; bonus: boolean };
@@ -287,6 +296,38 @@ function newFrom(s: Partial<Save>): number {
   return begun ? level + 1 : level;
 }
 
+const whole = (v: unknown, most: number, or = 0): number => {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.max(0, Math.min(most, n)) : or;
+};
+
+/** A damaged save (or one written by hand): every number is a whole number in reason, every switch of its kind, what is broken goes. */
+function numbers(out: Save, d: Save): void {
+  const set = out.settings as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(d.settings)) if (typeof set[k] !== typeof v) set[k] = v;
+  out.level = Math.max(1, whole(out.level, 1e7, 1));
+  out.hints = whole(out.hints, 1e6);
+  out.wins = whole(out.wins, 1e7);
+  const stats = out.stats as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(d.stats)) if (typeof v === 'number') stats[k] = whole(stats[k], 1e12);
+  out.ads = { lastAt: whole(out.ads.lastAt, 1e15), since: whole(out.ads.since, 1e6) };
+  out.daily.streak = whole(out.daily.streak, 1e5);
+  out.daily.best = whole(out.daily.best, 1e5);
+  if (typeof out.daily.last !== 'number' || !Number.isFinite(out.daily.last)) out.daily.last = -1;
+  const list = out.missions.list;
+  if (!Array.isArray(list) || !list.every((m) => m && typeof m.kind === 'string' && m.goal > 0)) out.missions = d.missions;
+  const shop = out.shop as unknown as { draft?: unknown; mask?: unknown; boards?: unknown } | undefined;
+  if (shop !== undefined) {
+    if (!shop || typeof shop !== 'object') delete out.shop;
+    else
+      out.shop = {
+        draft: typeof shop.draft === 'string' ? shop.draft : '',
+        mask: typeof shop.mask === 'string' ? shop.mask : '',
+        boards: Array.isArray(shop.boards) ? shop.boards.filter((b): b is string => typeof b === 'string') : [],
+      };
+  }
+}
+
 export function mergeSave(parsed: Partial<Save>): Save {
   const d = defaults();
   const out: Save = {
@@ -317,11 +358,11 @@ export function mergeSave(parsed: Partial<Save>): Save {
     long: longSave(parsed.long),
     tour: tourSave(parsed.tour),
     newFrom: newFrom(parsed),
-    age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at) } : null,
+    age: parsed.age && [0, 1, 2, 3].includes(parsed.age.g) && Number(parsed.age.at) > 0 ? { g: parsed.age.g, at: Number(parsed.age.at), ...(parsed.age.n ? { n: whole(parsed.age.n, 9) } : {}) } : null,
   };
-  if (!Array.isArray(out.missions.list)) out.missions = d.missions;
-  if (!(out.level >= 1)) out.level = 1;
-  if (!(out.hints >= 0)) out.hints = 0;
+  // 5.0: a save written by 4.0 (it has the 3D ways and nothing of 5.0 yet) with levels won: « what's new » waits for its player, once
+  if (parsed.newFrom === undefined && parsed.d3 && Number(parsed.wins) > 0 && parsed.seen?.news5 === undefined) out.seen.news5 = false;
+  numbers(out, d);
   const dl = out.daily;
   for (const k of ['kept', 'fixed', 'lost'] as const) if (!Array.isArray(dl[k])) dl[k] = [];
   if (!dl.score || typeof dl.score !== 'object') dl.score = {};
@@ -343,6 +384,8 @@ export class Store {
   /** 2.1: no save was found: a brand-new player. */
   readonly fresh: boolean = true;
   private timer = 0;
+  /** 5.0: how often it was written: tells which copy is the newer one. */
+  private wrote = 0;
   private readonly mirror: Mirror | null;
 
   /** `mirror` is a second copy kept by the Android app (it is part of the phone backup). */
@@ -350,16 +393,26 @@ export class Store {
     this.mirror = mirror;
     this.data = defaults();
     // 2.1: the copy of the page, or, when it is missing or damaged, the one kept by Android.
-    const copies = [() => localStorage.getItem(KEY), () => (mirror ? mirror.load() : null)];
-    for (const read of copies) {
+    // 5.0: the newer one of the two: a page that Android kills right after a win has often not written its own copy yet.
+    const copies: (Partial<Save> & { wrote?: unknown })[] = [];
+    for (const read of [() => localStorage.getItem(KEY), () => (mirror ? mirror.load() : null)]) {
       try {
-        const raw = read();
-        if (!raw) continue;
-        this.data = mergeSave(JSON.parse(raw) as Partial<Save>); // 2.0.1 PROGRESS: shared with the backup import
+        const q = JSON.parse(read() || 'null') as Partial<Save> | null;
+        if (q && typeof q === 'object') copies.push(q);
+      } catch {
+        // unreadable or blocked storage: the other copy
+      }
+    }
+    const age = (q: { wrote?: unknown }): number => (typeof q.wrote === 'number' && q.wrote > 0 ? q.wrote : 0);
+    copies.sort((a, b) => age(b) - age(a));
+    for (const q of copies) {
+      try {
+        this.data = mergeSave(q); // 2.0.1 PROGRESS: shared with the backup import
+        this.wrote = Math.max(...copies.map(age));
         this.fresh = false; // 2.1
         break;
       } catch {
-        // Unreadable or blocked storage: the next copy, or a fresh start.
+        // Damaged: the next copy, or a fresh start.
         this.data = defaults();
       }
     }
@@ -375,7 +428,7 @@ export class Store {
   }
 
   flush(): void {
-    const json = JSON.stringify(this.data);
+    const json = JSON.stringify({ ...this.data, wrote: ++this.wrote });
     try {
       localStorage.setItem(KEY, json);
     } catch {

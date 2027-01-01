@@ -14,6 +14,7 @@ SLOW = 120000
 K = '__g.kart'
 HERE = ['fox', 'heart', 'catface', 'dogface', 'teddy', 'bee', 'whale']
 SAVE = {'isle': {'told': 3, 'here': HERE}}
+RACED = {**SAVE, 'kart': {'seen': ['first']}}  # who has had the first race: Grand Prix opens the garage
 # who keeps an interval or a picture loop going
 COUNT = """(() => {
   const C = window.__count = { raf: 0, frames: 0, iv: new Set() };
@@ -71,7 +72,11 @@ def way(br):
     base = (b[0] - a[0]) / max(1, b[1] - a[1])
     print('the garage')
     p.tap('#a-kart')
-    garage(p, 'the wide picture on the home page opens the garage')
+    race_on(p, 'the very first tap on Grand Prix is a race at once')
+    check(save()['speed'] == 0 and p.ev(f'() => {K}.race.o.speed') == 0, 'on the easiest step')
+    p.back()
+    p.tap('.kt-stop [data-do=leave]')
+    garage(p, 'the garage comes after it')
     check(p.ev("() => document.querySelectorAll('.kt-dots i').length") == 10 and len(save()['cars']) == 3, 'ten cars, three of them open')
     p.tap('.kt-arrow.next'), p.tap('.kt-arrow.next')
     check(save()['car'] == 'buggy', 'the arrow shows the next car, an open one is taken')
@@ -91,7 +96,7 @@ def way(br):
     print('the circuits')
     p.tap('.kt-go .cta')
     p.until("!!document.querySelector('.kt-pick')", 'the page of the circuits')
-    check(p.ev("() => [document.querySelectorAll('.kt-course').length, document.querySelectorAll('.kt-course[disabled]').length, document.querySelectorAll('.kt-cup.locked').length].join()") == '8,4,1', 'eight circuits, the second cup is closed')
+    check(p.ev("() => [document.querySelectorAll('.kt-course').length, document.querySelectorAll('.kt-course[disabled]').length, document.querySelectorAll('.kt-cup.locked').length].join()") == '12,8,2', 'twelve circuits, the second and the third cup are closed')
     check(p.ev("async () => { const L = [...document.querySelectorAll('.kt-course img')]; await Promise.all(L.map((i) => i.decode().catch(() => 0))); return L.every((i) => i.naturalWidth > 100); }"), 'every circuit has its picture')
     p.back()
     garage(p, 'back: the garage')
@@ -109,6 +114,10 @@ def way(br):
     p.tap('.kt-switch[data-do=auto]')
     check(save()['auto'] != was, 'the switch for sliding is kept')
     p.tap('.kt-switch[data-do=auto]')
+    p.tap('.kt-switch[data-do=left]')
+    check(save()['left'] and p.ev("() => ['.kt-slide', '.kt-item'].every((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.left < innerWidth / 2 && r.left >= 0; })"), 'the two buttons of the race go to the left')
+    p.tap('.kt-switch[data-do=left]')
+    check(not save()['left'] and not p.ev("() => document.querySelector('.kt-page').classList.contains('lefty')"), '... and back')
     t0 = p.ev(f'() => {K}.race.t')
     p.wait(400)
     check(p.ev(f'() => {K}.race.t') == t0, 'the race stands still')
@@ -141,6 +150,16 @@ def way(br):
     race_on(p, 'once more')
     p.ev(f'() => {K}.ff(12)')
     p.back()
+    p.tap('.kt-stop [data-do=restart]')
+    race_on(p, 'again from the pause')
+    p.ev(f'() => {K}.race.o.speed = 3')  # the fourth class once lost the player's kart on « go on »
+    p.ev(f'() => {K}.ff(8)')
+    p.back()
+    p.tap('.kt-stop [data-do=goon]')
+    p.ev(f'() => {K}.show.stop()')
+    p.ev(f'() => {K}.ff(3, true)')
+    check(p.ev(f'() => {{ const k = {K}.race.karts.find((k) => !k.mind); return [k.u, k.s, k.v, k.psi, {K}.race.o.help].every(Number.isFinite); }}'), 'pause, go on in the fourth class: the kart is still on the road')
+    p.back()
     p.tap('.kt-stop [data-do=leave]')
     garage(p, 'the pause leads back to the garage')
     p.back()
@@ -163,13 +182,13 @@ def way(br):
 
 
 def cup(br):
-    p = Phone(br, SAVE, w=300, h=560, query='?debug&ads=off&nolite')
+    p = Phone(br, RACED, w=300, h=560, query='?debug&ads=off&nolite')
     save = lambda: p.ev('() => __g.store.data.kart')
     p.ev("__g.openScreen('kart')")
     garage(p)
     print('a cup of four races')
     p.tap('.kt-go .cta')
-    p.tap('.kt-cup:first-child [data-do=cup]')
+    p.tap('.kt-cup:first-of-type [data-do=cup]')
     for n in range(4):
         race_on(p, f'race {n + 1} begins')
         check(p.ev(f'() => {K}.plan.course') == ['beach', 'mill', 'snow', 'city'][n], 'the right circuit')
@@ -187,8 +206,8 @@ def cup(br):
             garage(p)
             p.tap('.kt-arrow.next')  # another car for the next race
             p.tap('.kt-go .cta')
-            check('3' in p.ev("() => document.querySelector('.kt-cup:first-child .cta').textContent"), 'the button says that the third race comes now')
-            p.tap('.kt-cup:first-child [data-do=cup]')
+            check('3' in p.ev("() => document.querySelector('.kt-cup:first-of-type .cta').textContent"), 'the button says that the third race comes now')
+            p.tap('.kt-cup:first-of-type [data-do=cup]')
             p.until(f'{K}.view === "race"', None, SLOW)
             check(p.ev(f'() => {K}.race.karts.find((k) => !k.mind).car') == save()['car'], 'with the car that was chosen in between')
         elif n < 3:
@@ -201,7 +220,7 @@ def cup(br):
     p.tap('.kt-go [data-do=garage]')
     garage(p, 'back to the garage')
     p.tap('.kt-go .cta')
-    check(p.ev("() => document.querySelectorAll('.kt-course[disabled]').length") == 0, 'all eight circuits are open')
+    check(p.ev("() => document.querySelectorAll('.kt-course[disabled]').length") == 4, 'the second cup is open, the third one still closed')
     p.tap('.kt-course[data-course=space]')
     race_on(p, 'the loop of stars begins')
     p.ev(f'() => {K}.ff(11)')
@@ -215,7 +234,7 @@ def sizes(br):
     for w, h, lang in ((320, 568, 'de'), (360, 640, 'fr'), (412, 915, 'ru'), (360, 740, 'ar'), (844, 390, 'fr'), (640, 312, 'de'), (820, 1180, 'en')):
         if ONLY and f'{w}x{h}' not in ONLY:
             continue
-        p = Phone(br, {**SAVE, 'kart': {'coins': 1250, 'seen': ['cups']}, 'settings': {'style': 'family', 'view': '2d', 'lang': lang}}, w=w, h=h, query='?debug&ads=off&nolite')
+        p = Phone(br, {**SAVE, 'kart': {'coins': 1250, 'seen': ['cups', 'first']}, 'settings': {'style': 'family', 'view': '2d', 'lang': lang}}, w=w, h=h, query='?debug&ads=off&nolite')
         name = f'{w}x{h} {lang}'
         p.ev("__g.openScreen('kart')")
         garage(p)

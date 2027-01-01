@@ -27,11 +27,11 @@ class Rays:
     def lamp(s, p, n, at, r, eps, k=12): o = np.empty(len(p), 'f4'); C.rays_lamp(ptr(f4(p)), ptr(f4(n)), len(p), ptr(f4(at)), F(r), ptr(ball_dirs(k)), k, F(eps), ptr(o)); return o
     def gather(s, p, n, dirs, eps, R, far=1e9): R = f4(R); o = np.empty((len(p), R.shape[1] + 2), 'f4'); C.rays_gather(ptr(f4(p)), ptr(f4(n)), len(p), ptr(dirs), len(dirs), F(eps), F(far), ptr(R), R.shape[1], ptr(o)); return o
     def thick(s, p, n, eps, far): o = np.empty(len(p), 'f4'); C.rays_thick(ptr(f4(p)), ptr(f4(n)), len(p), F(eps), F(far), ptr(o)); return o
-def simplify(v, t, att, tris, most=0, prune=False):
+def simplify(v, t, att, tris, most=0, prune=False, lock=False):
     with tempfile.TemporaryDirectory() as d:
         a, b = d + '/a', d + '/b'
         with open(a, 'wb') as f: f.write(np.array([len(v), len(t), att.shape[1]], 'i4').tobytes() + f4(v).tobytes() + f4(att).tobytes() + t.astype('u4').tobytes())
-        subprocess.check_call(['node', HERE + '/simplify.mjs', a, b, str(int(tris)), str(int(most))] + (['prune'] if prune else [])); r = open(b, 'rb').read()
+        subprocess.check_call(['node', HERE + '/simplify.mjs', a, b, str(int(tris)), str(int(most))] + (['prune'] if prune else []) + (['lock'] if lock else [])); r = open(b, 'rb').read()
     nv, nt = np.frombuffer(r, 'i4', 2); return np.frombuffer(r, 'u4', nv, 12), np.frombuffer(r, 'u4', nt * 3, 12 + 4 * nv).reshape(-1, 3), np.frombuffer(r, 'f4', 1, 8)[0]
 def srgb(c): c = np.clip(c, 0, None); return np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
 def turn(yaw): a = math.radians(yaw); c, s = math.cos(a), math.sin(a); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
@@ -166,7 +166,7 @@ class Land:
             b = b''.join(cols); body.append(b); parts.append(dict(kind='static', name=name, v=len(o), t=len(t), lo=r5(lo), size=round(size, 5), bits=bits, **(dict(stuff=1) if len(cols) > 6 else {}))); print(f'  {name}: {len(idx)} -> {len(t)} triangles, {len(o)} vertices, error {err:.4f}, {len(gzip.compress(b)) // 1024} KB (' + ' '.join(str(len(gzip.compress(c)) // 1024) for c in cols) + ')', flush=True)
         ground = T[(T < len(gv)).all(1)]; mid = np.hypot(*V[ground].mean(1)[:, [0, 2]].T); st = T[(T < stat).all(1) & (T >= len(gv)).all(1)]
         if len(st): static('things', st, s.extra.get('things', len(st)), 65000)
-        part_ = .90 if getattr(s, 'whole', 0) else .62; static('near', ground[mid < 11.6 if part_ > .8 else mid < 11], s.budget * part_, 65000); static('far', ground[mid >= 11.6 if part_ > .8 else mid >= 11], s.budget * (1 - part_), 65000)
+        part_ = .90 if getattr(s, 'whole', 0) else .62; static('near', ground[mid < 12.9 if part_ > .8 else mid < 11], s.budget * part_, 65000); static('far', ground[mid >= 12.9 if part_ > .8 else mid >= 11], s.budget * (1 - part_), 65000)
         # copies: how much of the sun and of the sky reaches each of them, and what the clay around throws on it
         for (name, lod), ks in sorted(groups.items()):
             m = ks[0]['m']; P = s.props[name]; n = len(m['v']); h = np.clip((m['v'][:, 1] + 1) / 2, 0, 1); rows = []

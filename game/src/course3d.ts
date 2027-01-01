@@ -1125,7 +1125,8 @@ const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1
 
 const COPY = 32;
 /** Plants in the order of their distance (number, distance, ...), used again for every picture. */
-const RINGS: number[][] = [[], [], [], [], []];
+/** Which plants stand how near: number and distance by turns. They keep their room from picture to picture (nothing to clear away). */
+const RINGS = Array.from({ length: 5 }, () => ({ n: 0, v: new Float64Array(512) }));
 /** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
 const WAYS: Record<string, number> = { float: 1, spin: 2, turn: 3, cheer: 4, flag: 5, wheel: 6, roll: 7, propeller: 8 };
 
@@ -2164,8 +2165,13 @@ export class Course3D {
       const mover = k.move[2] ? 1 + 15 * k.move[2] : k.move[1] ? 16 : 0;
       for (let i = k.from; i < k.from + k.n; i++) {
         const o = i * 8;
-        const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
-        const [dx, dy, dz] = [x - eye[0], y - eye[1], z - eye[2]];
+        const x = copyAt[o];
+        const y = copyAt[o + 1];
+        const z = copyAt[o + 2];
+        const s = copyAt[o + 3];
+        const dx = x - eye[0];
+        const dy = y - eye[1];
+        const dz = z - eye[2];
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         const fades = k.fades * near;
         if (fades && d > fades) continue;
@@ -2245,15 +2251,28 @@ export class Course3D {
         };
         // what is near comes first: it hides the leaves behind it before they cost anything
         const fades = k.fades * near;
-        RINGS.forEach((r) => (r.length = 0));
+        for (const r of RINGS) r.n = 0;
         for (let i = k.from, o = k.from * 8; i < k.from + k.n; i++, o += 8) {
           const s = copyAt[o + 3];
-          const d = Math.hypot(copyAt[o] - eye[0], copyAt[o + 1] - eye[1], copyAt[o + 2] - eye[2]);
+          const dx = copyAt[o] - eye[0];
+          const dy = copyAt[o + 1] - eye[1];
+          const dz = copyAt[o + 2] - eye[2];
+          const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if ((fades && d > fades) || s * px < 0.004 * d) continue;
-          if (this.sees(copyAt[o], copyAt[o + 1] - s + k.high * s * 0.5, copyAt[o + 2], k.reach * s)) RINGS[d < 7 ? 0 : d < 16 ? 1 : d < 34 ? 2 : d < 70 ? 3 : 4].push(i, d);
+          if (this.sees(copyAt[o], copyAt[o + 1] - s + k.high * s * 0.5, copyAt[o + 2], k.reach * s)) {
+            const r = RINGS[d < 7 ? 0 : d < 16 ? 1 : d < 34 ? 2 : d < 70 ? 3 : 4];
+            if (r.n + 2 > r.v.length) {
+              const more = new Float64Array(r.v.length * 2);
+              more.set(r.v);
+              r.v = more;
+            }
+            r.v[r.n++] = i;
+            r.v[r.n++] = d;
+          }
         }
-        for (const ring of RINGS) for (let c = 0; c < ring.length; c += 2) {
-          const [i, d] = [ring[c], ring[c + 1]];
+        for (const ring of RINGS) for (let c = 0; c < ring.n; c += 2) {
+          const i = ring.v[c];
+          const d = ring.v[c + 1];
           const o = i * 8;
           const big = (copyAt[o + 3] * px) / Math.max(0.5, d);
           // small ones grow out of the ground while one comes nearer

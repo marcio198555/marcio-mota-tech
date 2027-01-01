@@ -14,11 +14,11 @@ COUNT = """(() => {
   const R = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => R((t) => { C.raf++; f(t); });
   const loop = () => { C.frames++; R(loop); }; R(loop);
   const si = window.setInterval.bind(window), ci = window.clearInterval.bind(window);
-  window.setInterval = (f, ms, ...a) => { const id = si(f, ms, ...a); C.iv.add(id); return id; };
+  window.setInterval = (f, ms, ...a) => { const id = si(f, ms, ...a); C.iv.add(id); if (String(f).includes('this.tick()') && ms === 200) (C.band ||= new Set()).add(id); return id; };
   window.clearInterval = (id) => { C.iv.delete(id); ci(id); };
 })();"""
 HERE = ['fox', 'heart', 'catface', 'dogface', 'teddy', 'bee', 'whale']
-LEFT_OVER = """() => ({ canvas: document.querySelectorAll('canvas').length, iv: __count.iv.size, body: document.body.children.length,
+LEFT_OVER = """() => ({ canvas: document.querySelectorAll('canvas').length, iv: [...__count.iv].filter((i) => !__count.band?.has(i)).length,  // the band of the home screen plays on once a finger woke the sound body: document.body.children.length,
   page: document.querySelectorAll('.is-page, .ip, .ip-lock, .is-games, .is-list').length })"""
 SLOW = 240000
 
@@ -144,11 +144,9 @@ def main():
             b = p.page.locator('.ip-lock').bounding_box()
             return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
 
-        for _ in range(6):  # quick little fingers on the lock
-            p.page.touchscreen.tap(*lock_xy())
-            p.wait(120)
-        p.wait(2500)
-        check(p.ev(locked), 'short touches on the lock do not open it')
+        p.page.touchscreen.tap(*lock_xy())
+        p.grown(right=False)
+        check(p.ev(locked), 'a wrong sum does not open it')
 
         print('closed in the middle: the child comes back to the game')
 
@@ -163,9 +161,9 @@ def main():
         p.wait(1500)
 
         print('the lock opens')
-        finger('touchStart', [lock_xy()])
-        ok = p.until("!__g.isle.active && __g.ui.current === 'home'", 'held long enough, it leads home', SLOW)
-        finger('touchEnd', [])
+        p.page.touchscreen.tap(*lock_xy())
+        p.grown()
+        ok = p.until("!__g.isle.active && __g.ui.current === 'home'", 'the right sum leads home', SLOW)
         check(ok and p.ev("__g.store.data.isle.little.on") is False, 'and the phone forgets the child')
         p.wait(2500)
         after = p.ev(LEFT_OVER)
@@ -183,9 +181,9 @@ def main():
         close_the_game()
         p.until(locked, 'and after closing the game it opens again, still locked', SLOW)
         p.wait(1500)
-        finger('touchStart', [lock_xy()])
+        p.page.touchscreen.tap(*lock_xy())
+        p.grown()
         p.until("!__g.isle.active && __g.ui.current === 'home'", 'the lock leads home, not to the island', SLOW)
-        finger('touchEnd', [])
         p.close()
         br.close()
     done()
