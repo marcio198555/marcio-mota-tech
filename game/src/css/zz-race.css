@@ -53,3 +53,26 @@
 @media (orientation: landscape) and (max-height: 350px) {
   .kt-page .kt-res .kt-next { display: none; } /* no line is left there: the garage shows it */
 }
+
+/* photo finish: the picture stands for a moment over the race, then stays with the results */
+.kt-photo { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(20, 12, 44, 0.55); }
+.kt-photo img { max-width: 92%; max-height: 82%; border: 6px solid #fff; border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); transform: rotate(-1.5deg); animation: kt-print 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.kt-photo.flash::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: kt-flash 0.5s ease-out; }
+@keyframes kt-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes kt-print { from { transform: scale(1.2) rotate(3deg); opacity: 0; } }
+.kt-keep { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px auto; padding: 6px 14px 6px 6px; border: 0; border-radius: 16px; background: rgba(36, 26, 78, 0.9); color: #fff; font: inherit; pointer-events: auto; }
+.kt-keep img { height: 62px; border: 3px solid #fff; border-radius: 8px; transform: rotate(-3deg); }
+.kt-keep span { display: flex; align-items: center; gap: 6px; }
+.kt-keep svg { width: 22px; height: 22px; }
+@media (max-height: 520px) { .kt-keep img { height: 36px; } .kt-keep { padding: 2px 10px 2px 4px; margin: 0 auto; } }
+
+/* the race of the day: a tile under the head of the garage */
+.kt-day { position: absolute; z-index: 3; top: calc(max(10px, env(safe-area-inset-top)) + 62px); left: max(10px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 8px; max-width: min(240px, 62vw); padding: 5px 12px 5px 5px; border: 2px solid #ffc928; border-radius: 16px; background: rgba(36, 26, 78, 0.9); color: #fff; font: inherit; text-align: start; pointer-events: auto; }
+.kt-day img { width: 64px; height: 48px; object-fit: cover; border-radius: 11px; }
+.kt-day span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.kt-day small { font-size: 12px; font-weight: 800; color: #ffe27a; white-space: nowrap; overflow: hidden; }
+.kt-day b { font-size: 15px; white-space: nowrap; overflow: hidden; }
+.kt-day em { display: flex; align-items: center; gap: 5px; font-style: normal; font-size: 13px; }
+.kt-day em svg { width: 16px; height: 16px; }
+.kt-page:not([data-view='garage']) .kt-day { display: none; }
+@media (max-height: 520px) { .kt-day { top: calc(max(6px, env(safe-area-inset-top)) + 62px); padding: 3px 8px 3px 3px; } .kt-day img { width: 44px; height: 34px; } .kt-day small { display: none; } }

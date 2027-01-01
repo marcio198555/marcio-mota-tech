@@ -23,6 +23,7 @@
 // ago. Notes and chords were written down here from memory, in plain settings of our own: no edition was copied.
 // The source of each tune stands above it, with more in /home/claude/design/music/TUNES.md.
 
+import { partyDay } from './season';
 import { KIT_TUNES } from './portal';
 import { OWN_TUNES } from './own-tunes'; // 5.0
 import type { Instrument } from './bank';
@@ -864,11 +865,12 @@ export function songOf(lang: string): Tune {
   return tune(FOR_LANG[lang] ?? FOR_WORLD.meadow);
 }
 
-/** The daily challenge: Auld Lang Syne on the last and the first day of the year, a carol on a winter board, else a new tune every day. */
+/** The daily challenge: Auld Lang Syne on the last and the first day of the year, a carol on a Christmas board, else a new tune every day. */
 export function tuneOfDay(day: number, shape: string): Tune {
   const date = new Date(Date.UTC(2026, 0, 1 + day)); // see dayIndex in levels.ts
   if ((date.getUTCMonth() === 11 && date.getUTCDate() === 31) || (date.getUTCMonth() === 0 && date.getUTCDate() === 1)) return tune('auld');
-  return tune(FOR_SHAPE[shape] ?? FOR_DAYS[((day % FOR_DAYS.length) + FOR_DAYS.length) % FOR_DAYS.length]);
+  // (New Year, 27 to 30 December: snowflake boards, but the carols are over: the tune of the day)
+  return tune((partyDay(day) ? undefined : FOR_SHAPE[shape]) ?? FOR_DAYS[((day % FOR_DAYS.length) + FOR_DAYS.length) % FOR_DAYS.length]);
 }
 
 /**

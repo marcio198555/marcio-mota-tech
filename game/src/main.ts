@@ -616,6 +616,7 @@ class Game {
       rest: (on) => this.behind(on),
       home: () => this.showHome(),
       toast: (text, ms) => this.ui.toast(text, ms),
+      today: () => this.today(),
       slow: DEBUG,
     });
     this.view.onTap = (id, alt) => (this.cards.active ? this.cards.tap(id, alt) : alt >= 0 ? this.doubtTap(id, alt) : this.tap(id)); // 2.0.1 DYNAMIC: fair taps

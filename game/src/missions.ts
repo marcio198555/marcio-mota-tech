@@ -10,9 +10,9 @@ import { RUSH_UNLOCK } from './rush'; // 2.0.1 DYNAMIC:
 import { hash32, RNG } from './rng';
 import type { Mission, Save } from './store';
 
-export type MissionKind = 'levels' | 'perfect' | 'combo' | 'arrows' | 'daily' | 'stars' | 'unlock' | 'reveal' | 'defuse' | 'rush'; // 2.0.1 DYNAMIC: rush
+export type MissionKind = 'levels' | 'perfect' | 'combo' | 'arrows' | 'daily' | 'stars' | 'unlock' | 'reveal' | 'defuse' | 'rush' | 'kartday'; // 2.0.1 DYNAMIC: rush
 
-const KINDS: readonly MissionKind[] = ['levels', 'perfect', 'combo', 'arrows', 'daily', 'stars', 'unlock', 'reveal', 'defuse', 'rush']; // 2.0.1 DYNAMIC: rush
+const KINDS: readonly MissionKind[] = ['levels', 'perfect', 'combo', 'arrows', 'daily', 'stars', 'unlock', 'reveal', 'defuse', 'rush', 'kartday']; // 2.0.1 DYNAMIC: rush
 
 /** Hints for each claimed mission, and once all three are claimed. */
 export const MISSION_REWARD = 1;
@@ -31,6 +31,7 @@ export const MISSION_SIGN: Record<string, Sign> = {
   reveal: 'mystery',
   defuse: 'bomb',
   rush: 'clock', // 2.0.1 DYNAMIC:
+  kartday: 'flag',
 };
 
 /** Padlocks, mystery arrows and bombs only once the player has met them (and kept them on). */
@@ -40,6 +41,7 @@ export function eligible(kind: string, s: Save): boolean {
   if (kind === 'reveal') return special && s.level > INTRO.fog;
   if (kind === 'defuse') return special && s.level > INTRO.bomb;
   if (kind === 'rush') return s.level >= RUSH_UNLOCK + 2; // 2.0.1 DYNAMIC: Blitz known for a while
+  if (kind === 'kartday') return (s.kart?.races ?? 0) > 0; // the race of the day: for whoever has raced
   return KINDS.indexOf(kind as MissionKind) >= 0;
 }
 
@@ -134,6 +136,9 @@ export function track(s: Save, e: GameEvent): number[] {
         break;
       case 'defuse':
         if (e.type === 'defuse') add = 1;
+        break;
+      case 'kartday':
+        if (e.type === 'kartday') add = 1;
         break;
       case 'rush': // 2.0.1 DYNAMIC: best score of a finished Blitz run
         if (e.type === 'rush') m.have = Math.max(m.have, e.score);

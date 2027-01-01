@@ -133,7 +133,7 @@ const glideOf = (v: readonly number[]): V3 => {
   return [-z * k, 0, x * k];
 };
 
-export type CameraMode = 'fly' | 'grid' | 'race' | 'end' | 'back' | 'podium';
+export type CameraMode = 'fly' | 'grid' | 'race' | 'end' | 'back' | 'podium' | 'photo';
 
 export class KartShow {
   readonly fx: KartFx;
@@ -141,6 +141,8 @@ export class KartShow {
   /** The one the camera follows. */
   me!: Body;
   mode: CameraMode = 'race';
+  /** Where across the road the photo of the finish looks. */
+  photoU = 0;
   /** Seconds since the camera does that. */
   since = 0;
   /** What the camera sees, for the lens and for the words over the karts. */
@@ -1148,6 +1150,17 @@ export class KartShow {
         const g = glideOf(v);
         put([v[0] + g[0] * e, v[1] + g[1] * e, v[2] + g[2] * e], [v[3] + g[0] * e * 0.35, v[4], v[5] + g[2] * e * 0.35], tall ? 0.72 : 1.05);
       }
+      this.rush = 0;
+      this.axes();
+      return;
+    }
+    if (this.mode === 'photo') {
+      // from just over the line and a little to the side: both noses, and the line between
+      const eye: V3 = [0, 0, 0];
+      const at: V3 = [0, 0, 0];
+      road.place(info.start + 4.6, this.photoU + (this.photoU > 0 ? -3 : 3), 1.9, eye);
+      road.place(info.start, this.photoU, 0.45, at);
+      put(eye, at, tall ? 0.8 : 1.25);
       this.rush = 0;
       this.axes();
       return;

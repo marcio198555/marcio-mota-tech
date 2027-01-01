@@ -2,6 +2,7 @@
 // dance, a friend who looks on (rules: nest.ts, everything around it: island-play.ts). Every finger that comes down counts
 // at once; there is nothing to read, nothing to lose, no way out but the lock for grown-ups.
 
+import { heldBack } from './season';
 import { throatOf } from './clayvoice';
 import { ROOM } from './crawl';
 import { Hero } from './hero';
@@ -258,7 +259,7 @@ export class LittleGame implements Game {
     const { land } = this.f.h;
     if (!this.bag.length) {
       const mix = (l: string[], s: number) => l.map((k, i) => ({ k, v: hash32(s, i, Date.now() >> 12) })).sort((a, b) => a.v - b.v).map((o) => o.k);
-      this.bag = [...mix(FRIENDS, 1), ...mix(REST, 2)].filter((k) => land.has(k) && k !== this.f.h.hero);
+      this.bag = [...mix(FRIENDS, 1), ...mix(REST, 2)].filter((k) => land.has(k) && k !== this.f.h.hero && !heldBack(k));
     }
     return this.bag.shift() ?? 'teddy';
   }

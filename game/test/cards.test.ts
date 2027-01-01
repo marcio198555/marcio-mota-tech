@@ -92,12 +92,12 @@ same(cardInUrl('https://x/play/?card='), '');
 
 // The season.
 same(occasionsOn(new Date(2026, 11, 30))[0], 'newyear');
-same(occasionsOn(new Date(2027, 0, 10))[0], 'newyear');
-same(occasionsOn(new Date(2027, 0, 11))[0], 'birthday');
+same(occasionsOn(new Date(2027, 0, 1))[0], 'newyear');
+same(occasionsOn(new Date(2027, 0, 2))[0], 'birthday');
 ok(!occasionsOn(new Date(2027, 5, 1)).includes('newyear'));
 same(cardYear(new Date(2026, 11, 30)), 2027);
 same(cardYear(new Date(2027, 0, 3)), 2027);
-ok(cardsFirst(new Date(2027, 0, 2)) && !cardsFirst(new Date(2027, 0, 11)));
+ok(cardsFirst(new Date(2027, 0, 1)) && !cardsFirst(new Date(2027, 0, 2)));
 
 // The boards: every name, every occasion.
 const t0 = Date.now();

@@ -12,7 +12,14 @@ def make():
     C.ridge(320, -46, 26, '#F6CFE0', .55, 1, 1.5, 0); C.ridge(240, -50, 4, '#D8B0EA', .42, 2, 1.3, 0)
     C.info.update(clouds=dict(many=1.2, size=1.15, low=1, sun=[.82, .74, .72], shade=[1.0, .85, 1.0], show=.95))
     n = T.n; bridge = T.span(K_[5] - 4, K_[9] - 4) > 0; T.on = np.zeros(n); T.kind = np.where(bridge, -3.0, -2.0); T.left = T.right = np.full(n, -.12)
-    walls(C, ~bridge, ('#FFFFFF', '#D6E6FF'), '#9FB8F0', ('#FFC23A', '#FF9DC2'), every=1.0)
+    # a short cut: no walls along one hairpin, a bank of cloud to cut across on either side
+    cut = T.span(399, 430) > 0; T.left = T.right = np.where(cut, 5.4, T.left)
+    walls(C, ~bridge & ~cut, ('#FFFFFF', '#D6E6FF'), '#9FB8F0', ('#FFC23A', '#FF9DC2'), every=1.0)
+    for q in np.arange(399, 430.5, .9):
+        p, F_ = T.pose(q); hw = float(T.hw[T.i(q)]); th.box(p - F_[:, 1] * .36, (hw + .42, .20, .6), .03, F_, '#D6E6FF', DULL)
+        for d in (-1, 1):
+            th.box(p + F_[:, 0] * d * (hw + 2.8) - F_[:, 1] * .24, (2.75, .14, .6), .08, F_, ('#EAF3FF', '#F6FAFF')[int(q / .9) % 2], DULL)
+            th.ball(p + F_[:, 0] * d * (hw + 5.9) - F_[:, 1] * (.05 + .12 * (int(q / .9) % 3)), .68, '#FFFFFF', DULL, n=8)
     for d, c in ((1, '#FFE27A'), (-1, '#8FE8FF')):       # the bridge of light: two bright rails and their posts
         Q = [q for q in np.arange(K_[5] - 4, K_[9] - 3, 1.2)]; A = [T.pose(q, d * (float(T.hw[T.i(q)]) + .16), .46)[0] for q in Q]; B = [T.pose(q, d * (float(T.hw[T.i(q)]) + .10), -.20)[0] for q in Q]; th.tube(A, .075, c, LAMP, 6); th.tube(B, .15, '#FFFFFF', PAINT, 7)
         for q in Q[::2]: p, F_ = T.pose(q, d * (float(T.hw[T.i(q)]) + .15)); th.box(p + F_[:, 1] * .14, (.045, .34, .07), .02, F_, '#FFC23A', PAINT); th.ball(p + F_[:, 1] * .55, .10, '#FFF2B0', LAMP, n=7)

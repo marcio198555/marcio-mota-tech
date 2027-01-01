@@ -2,6 +2,7 @@
 // floors. The storeys are of clay (tools/toys/tower.py). On every floor that is done somebody moves in: a toy looks out of the
 // window (the plain style: the lights go on).
 
+import { heldBack } from './season';
 import { BLOCK, FLOORS, landingOf, ruleOf } from './fans';
 import type { FanSave, Rule } from './fans';
 import { t } from './i18n';
@@ -17,7 +18,11 @@ const TENANTS = [
   'strawberry', 'robot', 'cupcake', 'ghost', 'sunflower', 'pineapple', 'icecream', 'mushroom', 'donut', 'cactus', 'watermelon', 'santa', 'apple', 'pumpkin', 'tulip', 'avocado', 'cherries', 'burger', 'gift', 'teapot',
   'heart', 'clover', 'rose', 'crown', 'shell', 'tree', 'palm', 'castle', 'house', 'mug',
 ];
-const tenant = (floor: number): string => TENANTS[floor <= TENANTS.length ? floor - 1 : (floor * 7 + 3) % TENANTS.length];
+const tenant = (floor: number): string => {
+  const who = TENANTS[floor <= TENANTS.length ? floor - 1 : (floor * 7 + 3) % TENANTS.length];
+  // 5.0: outside December a penguin lives where Santa does, a cactus stands for the Christmas tree
+  return !heldBack(who) ? who : who === 'santa' ? 'penguin' : 'cactus';
+};
 
 /** The sign of a floor with a rule of its own. */
 export const RULE_SIGN: Record<Rule, Sign | ''> = { plain: '', gold: 'gold', clock: 'clock', lock: 'lock', fog: 'mystery', bomb: 'bomb', mono: 'arrow', boss: 'flag' };
