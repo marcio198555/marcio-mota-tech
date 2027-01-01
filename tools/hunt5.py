@@ -29,7 +29,8 @@ SAVES = [None,
   {'v': 1, 'level': 80, 'wins': 79, 'born': 60, 'settings': {'style': 'family', 'view': '2d', 'motion': True}, 'isle': {'told': 0, 'here': HERE}, 'fan': {'tower': {'floor': 9, 'best': 9, 'hearts': 3, 'turn': 0, 'saved': False}}, 'kart': {'coins': 900, 'cups': {'sun.0': 3}}}]
 LANGS = ['fr-CH', 'en-US', 'de-DE', 'pt-PT', 'ar', 'ja-JP', 'ru-RU', 'hi-IN', 'es-ES', 'th-TH', 'uk-UA', 'vi-VN', 'zh-TW']
 SIZES = [(360, 740), (412, 915), (320, 568), (280, 653), (384, 832), (800, 1280), (740, 360)]
-SCREENS = ['daily', 'continue', 'isle', 'kart', 'duel', 'little', 'blitz', 'fans', 'free', 'gold', 'clean', 'tower', 'kart', 'isle', 'nothing']
+SCREENS = ['daily', 'continue', 'isle', 'kart', 'duel', 'little', 'blitz', 'fans', 'free', 'gold', 'clean', 'tower', 'kart', 'isle', 'nothing',
+           'wind', 'thread', 'sets', 'shop', 'long:hub', 'long:master', 'long:week', 'long:road', 'long:tour', 'wind', 'thread']
 BTN = """() => { const out = []; for (const e of document.querySelectorAll('button, a[href], [role=button], input, select, label')) {
   if (e.disabled || !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
   const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; const t = document.elementFromPoint(x, y);
@@ -135,7 +136,8 @@ def one(br, base, seed):
             elif r < 0.91:
                 o = rnd.choice(SCREENS)
                 log.append('open ' + o)
-                p.evaluate("o => window.__g.openScreen ? window.__g.openScreen(o) : 0", o)
+                # (the pages of « Maîtrise » have no name there: their own door)
+                p.evaluate("o => { const g = window.__g; if (!g) return 0; if (o.startsWith('long:')) return g.long && g.ui.current === 'home' && !g.ui.modalOpen && !g.mode3.active && !document.querySelector('.mode-page:not(.gone), .ip-lock') ? g.long.open(o.slice(5)) : 0; return g.openScreen ? g.openScreen(o) : 0; }", o)
                 p.wait_for_timeout(500)
             elif r < 0.925:
                 o = rnd.choice(['L9', 'L37', 'D340', 'P5-3-40', 'x', 'R3-1'])
