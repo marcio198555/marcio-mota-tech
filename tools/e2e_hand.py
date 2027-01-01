@@ -440,7 +440,7 @@ PAGES = (('home', home), ('a level', go_level), ('an egg', go_egg), ('the garage
 # parts of the page that must be on the screen wherever one is
 OFF = """() => { const W = innerWidth, H = innerHeight; const bad = [];
   if (document.documentElement.scrollWidth > W + 1) bad.push('wider than the screen');
-  for (const e of document.querySelectorAll('canvas')) { const r = e.getBoundingClientRect(); if (r.width > 2 && (r.right > W * 1.6 || r.left < -W * 0.6)) bad.push('a picture off the screen ' + e.className); }
+  for (const e of document.querySelectorAll('canvas')) { const r = e.getBoundingClientRect(); let s = e.parentElement; while (s && !(s.scrollWidth > s.clientWidth + 1 && getComputedStyle(s).overflowX !== 'visible')) s = s.parentElement; if (!s && r.width > 2 && (r.right > W * 1.6 || r.left < -W * 0.6)) bad.push('a picture off the screen ' + [r.left, r.right, r.width].map(Math.round).join('/') + ' ' + (e.parentElement?.className || '') + ' ' + e.className); }
   for (const e of document.querySelectorAll('.kt-go button, .kt-pause, .du-pause, .box-page button, .show button, .is-page button')) { const r = e.getBoundingClientRect();
     if (r.width && getComputedStyle(e).visibility !== 'hidden' && (r.right > W + 2 || r.bottom > H + 2 || r.left < -2 || r.top < -2) && !e.closest('[class*=scroll], .is-shelf, .du-cup')) bad.push('button off the screen: ' + (e.className || e.textContent.trim().slice(0, 20))); }
   return [...new Set(bad)].slice(0, 6); }"""
