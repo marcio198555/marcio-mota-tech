@@ -1,0 +1,64 @@
+01-01 16:53:45.582  3625  3625 I Fletch  : start, process 3625
+01-01 16:53:46.883  3625  3625 I Fletch  : start again in front
+01-01 16:53:46.894  3625  3625 I Fletch  : resume (page not ready)
+01-01 16:53:49.272  3625  3625 I Fletch  : focus
+01-01 16:53:49.674  3625  3625 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:53:52.980  3625  3625 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:53:57.893  3625  3949 I Fletch  : page: no picture for 4767 ms
+01-01 16:53:57.899  3625  3949 I Fletch  : page: timers stand still for 4742 ms: asking the shell
+01-01 16:53:57.902  3625  3625 I Fletch  : timers of the page started again
+01-01 16:53:58.740  3625  3625 D Fletch  : page: [fletch] native: phones 0
+01-01 16:53:59.722  3625  3949 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:54:00.839  3625  3625 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:54:02.571  3625  3625 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+01-01 16:54:02.841  3625  3949 I Fletch  : page: no picture for 1600 ms
+01-01 16:54:05.468  3625  3949 I Fletch  : page: no picture for 2500 ms
+01-01 16:54:06.958  3625  3625 D Fletch  : page: [fletch] won level 2 stars=3
+01-01 16:54:07.912  3625  3625 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+01-01 16:54:10.739  3625  3949 I Fletch  : page: no picture for 1533 ms
+01-01 16:54:16.284  3625  3625 D Fletch  : page: [fletch] won picture 1 stars=3
+01-01 16:54:17.577  3625  3625 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+01-01 16:54:19.542  3625  3949 I Fletch  : page: no picture for 2150 ms
+01-01 16:54:22.889  3625  3625 D Fletch  : page: [fletch] won level 3 stars=3
+01-01 16:54:23.627  3625  3625 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+01-01 16:54:24.995  3625  3949 I Fletch  : page: no picture for 1517 ms
+01-01 16:54:28.536  3625  3625 D Fletch  : page: [fletch] won level 4 stars=3
+01-01 16:54:29.500  3625  3625 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+01-01 16:54:32.870  3625  3949 I Fletch  : page: no picture for 2100 ms
+01-01 16:54:43.176  3625  3625 D Fletch  : page: [fletch] won picture 2 stars=3
+01-01 16:54:44.045  3625  3625 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+01-01 16:54:48.962  3625  3625 D Fletch  : page: [fletch] won level 5 stars=3
+01-01 16:54:57.622  5325  5325 I Fletch  : start, process 5325
+01-01 16:54:58.263  5325  5325 I Fletch  : start again in front
+01-01 16:54:58.275  5325  5325 I Fletch  : resume (page not ready)
+01-01 16:54:59.836  5364  5415 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:54:59.838  5364  5415 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:54:59.944  5364  5415 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:54:59.945  5364  5415 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:00.605  5325  5325 I Fletch  : focus
+01-01 16:55:00.767  5325  5325 D Fletch  : page: [fletch] native: phones 0
+01-01 16:55:04.012  5325  5325 D Fletch  : page: [fletch] begin level 41: 10x13, 19 arrows
+01-01 16:55:17.912  5325  5427 I Fletch  : page: no picture for 13567 ms
+01-01 16:55:17.928  5325  5427 I Fletch  : page: timers stand still for 14018 ms: asking the shell
+01-01 16:55:17.955  5325  5325 I Fletch  : timers of the page started again
+01-01 16:55:24.195  5325  5427 I Fletch  : page: no picture for 5883 ms
+01-01 16:55:24.197  5325  5427 I Fletch  : page: timers stand still for 5824 ms: asking the shell
+01-01 16:55:25.857  5325  5427 I Fletch  : page: no picture for 1967 ms
+01-01 16:55:27.387  5325  5325 I Fletch  : timers of the page started again
+01-01 16:55:31.352  5856  5856 I Fletch  : start, process 5856
+01-01 16:55:32.110  5856  5937 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.motagames.arrows.dev/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+01-01 16:55:32.112  5856  5937 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+01-01 16:55:32.113  5856  5937 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.motagames.arrows.dev/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+01-01 16:55:32.113  5856  5937 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+01-01 16:55:32.450  5856  5856 I Fletch  : start again in front
+01-01 16:55:32.460  5856  5856 I Fletch  : resume (page not ready)
+01-01 16:55:33.731  5856  5856 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:55:34.966  5856  5856 I Fletch  : focus
+01-01 16:55:36.748  5856  5856 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:55:47.911  5856  5998 I Fletch  : page: no picture for 11067 ms
+01-01 16:55:47.916  5856  5998 I Fletch  : page: timers stand still for 11043 ms: asking the shell
+01-01 16:55:47.917  5856  5856 I Fletch  : timers of the page started again
+01-01 16:55:49.834  5856  5998 I Fletch  : page: no picture for 1800 ms
+01-01 16:55:50.731  5856  5856 D Fletch  : page: [fletch] native: phones 0
+01-01 16:55:52.205  5856  5856 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:55:53.146  5856  5856 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
