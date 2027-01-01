@@ -372,6 +372,11 @@ with sync_playwright() as p:
             pg.evaluate("([lang]) => { __g.winterForce = true; __g.setSave({ level: 60, born: 0, pics: { 1: 3, 2: 2 }, settings: { lang } }); }", [lang])
             pg.wait_for_timeout(500)
             a = pg.evaluate(LOOK)
+            for _ in range(8):  # a slow machine is still popping the cards in
+                if not must_fit or (a['more'] <= 1 and a['bottom'] <= h and max(a['words']) <= h):
+                    break
+                pg.wait_for_timeout(1500)
+                a = pg.evaluate(LOOK)
             pg.evaluate("() => { const e = document.querySelector('.h5-sheet'); e.scrollTop = e.scrollHeight; }")
             pg.wait_for_timeout(150)
             z = pg.evaluate(LOOK)
