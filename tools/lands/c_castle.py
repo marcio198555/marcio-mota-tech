@@ -26,7 +26,8 @@ def make():
     def colour2(x, z, h, slope, e, f):
         col, g, wet = colour(x, z, h, slope, e, f); g = S_(.62, .80, noise(x, z, 1 / 8, 13)) * S_(-.3, .4, h) * S_(.8, 1.8, e) * S_(.9, .5, slope); return mix(col, lin('#7A5C70'), .7 * g), g, wet
     C.colour = colour2; C.meadow = lambda x, z, h, slope, e, kind: (kind, .2 + .3 * noise(x, z, 1 / 9, 77), .08 * np.ones(np.shape(x)), noise(x, z, 1 / 14, 78))
-    under = natural(T.p[:, 0], T.p[:, 2]); up = (T.p[:, 1] > 2.4) | (under < .2); lift(T, up); T.kind = np.where(up, -2.0, 0.0); T.left = np.where(up, -.10, 2.8)
+    under = natural(T.p[:, 0], T.p[:, 2]); up = (T.p[:, 1] > 2.4) | (under < .2); up &= T.span(519, 549) <= 0      # the hairpin of the short cut stands on ground all along
+    lift(T, up); T.kind = np.where(up, -2.0, 0.0); T.left = np.where(up, -.10, 2.8)
     # a short cut: a wide stone yard inside a hairpin, right at the edge of the lava
     cut = (T.span(519, 549) > 0) & ~up; T.left = np.where(cut, 6.0, T.left); T.right = T.left.copy()
     C.skirt, C.rim = (1.2, .35), True      # the lava comes close to the road
