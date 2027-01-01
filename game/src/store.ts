@@ -137,6 +137,8 @@ export interface Save {
     fixed: number[];
     /** Streak broken by today's win, still repairable today: [streak, last day]; empty = none. */
     lost: number[];
+    /** Where the row stood, [streak, last day], before a win with the clock set back (streak.ts). */
+    was?: number[];
     /** Day index -> [hearts left, seconds] of the best win, for the share card. */
     score: Record<string, number[]>;
     /** 5.0: months (year.ts) whose seal was given. */
@@ -317,6 +319,8 @@ function numbers(out: Save, d: Save): void {
   out.daily.streak = whole(out.daily.streak, 1e5);
   out.daily.best = whole(out.daily.best, 1e5);
   if (typeof out.daily.last !== 'number' || !Number.isFinite(out.daily.last)) out.daily.last = -1;
+  const was: unknown = out.daily.was;
+  if (was !== undefined && !(Array.isArray(was) && was.length === 2 && was.every((n) => Number.isFinite(n)))) delete out.daily.was;
   const list = out.missions.list;
   if (!Array.isArray(list) || !list.every((m) => m && typeof m.kind === 'string' && m.goal > 0)) out.missions = d.missions;
   const shop = out.shop as unknown as { draft?: unknown; mask?: unknown; boards?: unknown } | undefined;

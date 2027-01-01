@@ -501,7 +501,7 @@ def part_clock(br):
         p.wait(900)
 
     def daily():
-        p.ev("() => __g.openScreen('daily')")
+        p.ev("() => __g.begin('daily', 0, __g.today())")  # (the « daily » screen is the calendar: no board)
         p.wait(1500)
         for _ in range(200):
             if p.ev('() => !__g.play || __g.play.done'):
@@ -518,7 +518,7 @@ def part_clock(br):
     visit(p, 'clock three days back')
     b = daily()
     print('       ', a, b, flush=True)
-    check(b['streak'] >= 1 and b['done'] >= a['done'], f'three days back: nothing is taken away {a} {b}')
+    check(a['done'] >= 1 and b['streak'] >= 1 and b['done'] >= a['done'], f'three days back: nothing is taken away {a} {b}')
     at(0)
     c = daily()
     check(c['done'] >= b['done'] and c['streak'] >= 1, f'the right day again: still there {c}')

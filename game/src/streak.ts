@@ -44,14 +44,25 @@ function chain(d: Daily, day: number): void {
   d.best = Math.max(d.best, d.streak);
 }
 
+/** The clock has come forward again to where the row stood before it was set back: the row is as it was. */
+function returned(d: Daily, today: number): Daily {
+  const w = d.was;
+  return w && w[1] > d.last && today >= w[1] && today - w[1] <= 2 ? { ...d, streak: Math.max(w[0], d.streak), last: w[1] } : d;
+}
+
 /**
  * The first win of a daily board that counts for the streak: today's board
  * (`day === today`) or yesterday's (`day === today - 1`, a repair).
  * Returns 'repaired' when the win saved or gave back a streak.
  */
 export function recordDaily(d: Daily, day: number, today: number): 'live' | 'repaired' | 'none' {
-  // a win « in the future » (the phone's clock was ahead once): the streak goes on from today instead of standing still
-  if (d.last > today) d.last = today - 1;
+  // a win « in the future » (the phone's clock was ahead once): the streak goes on from today instead of standing still.
+  // Where the row stood is remembered: the clock may only have been set back for a while (travel, a wrong clock).
+  if (d.last > today) {
+    if (!d.was || d.last > d.was[1] || d.was[1] > today + 400) d.was = [d.streak, d.last];
+    d.last = today - 1;
+  }
+  Object.assign(d, returned(d, today));
   if (day === today) {
     chain(d, day);
     return 'live';
@@ -108,6 +119,7 @@ export interface StreakInfo {
 
 /** The streak as it stands today, and what the player can do about it. */
 export function streakInfo(d: Daily, today: number): StreakInfo {
+  d = returned(d, today);
   const shieldFree = d.shield !== weekOf(today);
   const yesterdayOpen = !won(d, today - 1);
   const out = (value: number, state: StreakState, repairTo = 0): StreakInfo => ({ value, state, repairTo, shieldFree });

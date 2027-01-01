@@ -408,6 +408,12 @@ with sync_playwright() as p:
                 pg.evaluate("([l, b, lang]) => { __g.winterForce = true; __g.setSave({ level: l, born: b, pics: l < 4 ? {} : { 1: 3, 2: 2 }, settings: { lang } }); }", [lv, born, lang])
                 pg.wait_for_timeout(900)  # the cards have popped in
                 a = pg.evaluate(SEE)
+                for _ in range(8):  # a slow machine is still popping the cards in: look again before calling it too high
+                    if a['more'] <= 1 and a['words'] <= h:
+                        break
+                    print('        not settled yet', w, h, lang, lv, a, pg.evaluate("() => [document.fonts.status, document.getAnimations().filter((x) => x.playState === 'running').map((x) => x.animationName).slice(0, 6)]"), flush=True)
+                    pg.wait_for_timeout(1500)
+                    a = pg.evaluate(SEE)
                 a['level'] = lv
                 bad = a['more'] > 1 or a['words'] > h or a['top'] < 0 or a['brand'][0] < 0 or a['brand'][1] > a['top'] + 1
                 if worst is None or bad or a['steps'] > worst['steps']:
