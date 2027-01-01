@@ -1,0 +1,63 @@
+-- two
+     in the room: [{'screen': 'wait', 'view': 'net', 'seat': 0, 'host': 0, 'seats': [0, 1], 't': None, 'self': -1}, {'screen': 'wait', 'view': 'net', 'seat': 1, 'host': 0, 'seats': [0, 1], 't': None, 'self': -1}]
+ok   two strangers in one room: [0, 1] [0, 1]
+ok   both started
+     clocks [1.18, 1.18] seat 5 ways [-1, -1] speeds [11.4, 9.8]
+ok   after some seconds: the screens differ by 0.8 m at most (allowed 8)
+     clocks [13.59, 13.59] seat 2 ways [148, 148] speeds [12.3, 11.8]
+ok   later: the screens differ by 0.4 m at most (allowed 8)
+ok   while away their kart drives on: 172 m in 14 s
+     clocks [37.42, 37.42] seat 3 ways [442, 441] speeds [13.1, 9.7]
+ok   after the return: the screens differ by 1.0 m at most (allowed 10)
+     bytes so far {'user1': {'bytes': 115109, 'messages': 561}, 'user2': {'bytes': 106739, 'messages': 530}}
+ok   the same times on both: [[69.808, 75.574], [69.808, 75.574]]
+     bytes of the race {'user1': {'bytes': 294372, 'messages': 1449}, 'user2': {'bytes': 283140, 'messages': 1407}}
+ok   home leads to the garage
+ok   no console errors
+-- friends
+ok   a code of ten arrows: 0023133023
+ok   alone for 30 s in the room of a code: the word that the friend cannot come
+ok   the word is gone when friends are there
+ok   three friends together: [0, 1, 2]
+     clocks [10.16, 10.16, 10.16] seat 5 ways [101, 101, 101] speeds [12.6, 12.2, 12.2]
+ok   three phones: the screens differ by 0.3 m at most (allowed 10)
+ok   the leader left: every kart drives on (144 m at least in 12 s)
+     clocks [25.51, 25.52] seat 2 ways [325, 325] speeds [13.5, 13.8]
+ok   after the leader left: the screens differ by 0.3 m at most (allowed 10)
+ok   the next one leads the room
+ok   the second race of the round began
+ok   no console errors
+-- four
+     in the room: [{'screen': 'wait', 'view': 'net', 'seat': 0, 'host': 0, 'seats': [0, 1, 2, 3], 't': None, 'self': -1}, {'screen': 'wait', 'view': 'net', 'seat': 1, 'host': 0, 'seats': [0, 1, 2, 3], 't': None, 'self': -1}, {'screen': 'wait', 'view': 'net', 'seat': 2, 'host': 0, 'seats': [0, 1, 2, 3], 't': None, 'self': -1}, {'screen': 'wait', 'view': 'net', 'seat': 3, 'host': 0, 'seats': [0, 1, 2, 3], 't': None, 'self': -1}]
+     clocks [15.36, 15.38, 15.36, 15.38] seat 6 ways [178, 178, 178, 178] speeds [14.8, 14.3, 14.0, 14.6]
+ok   four phones, bad line: the screens differ by 0.8 m at most (allowed 20)
+     bytes of the race (4, lying) {'user1': {'bytes': 404565, 'messages': 2657}, 'user2': {'bytes': 398319, 'messages': 2635}, 'user3': {'bytes': 399605, 'messages': 2638}, 'user4': {'bytes': 400028, 'messages': 2638}}
+ok   no console errors
+-- doors
+ok   the link asks the year of birth first, and the keys can be touched
+ok   after the year and the yes: in the friend's room
+ok   the web address with the code leads into the room: [0, 1, 2]
+ok   a child sees no door to the net
+ok   a child with a link stays in the garage: {'screen': 'off', 'view': 'garage', 'seat': -1, 'host': -1, 'seats': [], 't': None, 'self': -1}
+ok   no number for the child: ['user1', 'user2', 'user3']
+ok   without a net: the number stays and the row too
+ok   the number is gone at the server and on the phone: 3 -> 2
+ok   the yes is forgotten too
+ok   no console errors
+-- refused
+ok   402 at « against anybody »: a race against computers after 0 s, « Pas de course en ligne pour l’instant. En voici une contre l’ordinateur ! »
+ok   403 at « against anybody »: a race against computers after 0 s, « Pas de course en ligne pour l’instant. En voici une contre l’ordinateur ! »
+ok   429 at « against anybody »: a race against computers after 0 s, « Pas de course en ligne pour l’instant. En voici une contre l’ordinateur ! »
+ok   500 at « against anybody »: a race against computers after 0 s, « Pas de course en ligne pour l’instant. En voici une contre l’ordinateur ! »
+ok   503 at « against anybody »: a race against computers after 0 s, « Pas de course en ligne pour l’instant. En voici une contre l’ordinateur ! »
+ok   no net at « against anybody »: a race against computers after 0 s, « Pas de course en ligne pour l’instant. En voici une contre l’ordinateur ! »
+ok   turned away in the waiting room: a race against computers after 10 s
+ok   turned away in a race: every kart drives on (214 m at least in 20 s)
+ok   both reach the results
+ok   no console errors
+-- full
+ok   the server is full: a race against computers at once
+ok   no listener free: a race against computers, no dead screen
+ok   no console errors
+all ok []
+exit 0  04:28:59
