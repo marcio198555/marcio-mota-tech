@@ -922,7 +922,8 @@ class Game {
     } else if (scr === 'game' && p) {
       // (second round) the very first board of a new player stands in the meadow of the first world, like the levels
       // that follow it (the painter's room with its rainbow and its pots looked crowded and made for small children)
-      const th = p.fan ? themeOf(p.fan.land) : p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
+      // (5.0: a board of the masters stands in its own land too: it fell through to the land of « day 0 », the New Year's village, all year)
+      const th = p.fan ? themeOf(p.fan.land) : p.long ? themeOf(p.long.land) : p.rush ? RUSH_THEME : p.kind === 'picture' && !p.firstEver ? PICTURE_THEME : p.kind === 'level' || p.kind === 'picture' ? themeOf(worldOf(p.kind === 'level' ? p.n : 1)) : dailyTheme(p.day); // 2.0.1 DYNAMIC: 2.1: pictures, winter boards
       key = `bd:${th.id}:${mode}`;
       this.dress(th.id); // 5.0
       lightMenus(th.id, mode, false);
@@ -982,7 +983,7 @@ class Game {
     const tuned = scr === 'card' || (scr === 'game' && !!p && !!p.tune); // a card too
     if (!tuned) this.sfx.box.hush();
     this.music.stepBack(scr === 'card' || this.mode3.active || this.duel.active || this.isle.active || this.kart.active); // 5.0: under a board the band of its world plays, the arrows play along
-    const mood = scr === 'game' && p ? (p.fan ? 'w' + p.fan.land : p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
+    const mood = scr === 'game' && p ? (p.fan ? 'w' + p.fan.land : p.long ? 'w' + p.long.land : p.rush ? 'rush' : p.kind === 'daily' ? (winterDay(p.day) ? 'winter' : 'daily') : p.kind === 'picture' ? 'home' : 'w' + worldOf(p.n)) : 'home';
     this.music.place(this.pieceOf(), mood, scr === 'game' && p ? (!p.tune ? '' : p.tune.tune.id.startsWith('w-') ? 'own' : 'song') : null); // 5.0
     const m = moodOf(mood);
     const home = this.music.home; // 5.0
@@ -1443,7 +1444,7 @@ class Game {
   /** 3.0.1: the world whose landscape is on the screen now. */
   private land(): { id: string; mode: 'dark' | 'light' } {
     const p = this.ui.current === 'game' ? this.play : null;
-    const th = p?.fan ? themeOf(p.fan.land) : !p || p.kind === 'level' ? themeOf(worldOf(p && !p.rush ? p.n : this.store.data.level)) : p.kind === 'picture' ? (p.firstEver ? themeOf(worldOf(1)) : PICTURE_THEME) : dailyTheme(p.day);
+    const th = p?.fan ? themeOf(p.fan.land) : p?.long ? themeOf(p.long.land) : !p || p.kind === 'level' ? themeOf(worldOf(p && !p.rush ? p.n : this.store.data.level)) : p.kind === 'picture' ? (p.firstEver ? themeOf(worldOf(1)) : PICTURE_THEME) : dailyTheme(p.day);
     return { id: (p?.rush ? RUSH_THEME : th).id, mode: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark' };
   }
 
@@ -2301,7 +2302,7 @@ class Game {
   /** 5.0: an arrow of such a board has left: it is written down first, then it counts. */
   /** 5.0: the difficulty step a board is played at (for the statistics). */
   private stepNow(p: Play): number {
-    return p.fan ? stepOf(this.store.data, p.fan.kind) : (p.hard ?? 1);
+    return p.fan ? stepOf(this.store.data, p.fan.kind) : p.long ? p.long.step : (p.step ?? p.hard ?? 1);
   }
 
   private fanExit(p: Play, id: number): void {
@@ -2842,7 +2843,7 @@ class Game {
       this.focus(false);
       this.store.data.ads.since++;
       this.trace(`won ${p.key}`);
-      emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars: Math.max(1, Math.min(p.backs ? 2 : 3, 3 - p.mistakes)), mistakes: p.mistakes || (p.backs ? 1 : 0), ms: Date.now() - p.start, first: false, live: false });
+      emit({ type: 'win', kind: 'fan', n: p.n, day: 0, stars: Math.max(1, Math.min(p.backs ? 2 : 3, 3 - p.mistakes)), mistakes: p.mistakes || (p.backs ? 1 : 0), ms: Date.now() - p.start, first: false, live: false, step: this.stepNow(p) });
       return this.long.won(p, quiet);
     }
     if (p.kind === 'picture') return this.pics.won(p); // 2.1
@@ -3537,6 +3538,10 @@ class Game {
     const cur = this.view.hint;
     if (cur >= 0 && p.board.get(cur) && p.board.canLeave(cur)) {
       this.sfx.hint();
+      return;
+    }
+    if (p.fan && this.fans.stuck(p)) {
+      this.sfx.click(); // 5.0: (the wind has to turn first: said, and no hint taken for it)
       return;
     }
     const s = this.store.data;

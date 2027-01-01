@@ -338,12 +338,14 @@ export class FanMode {
     const spare = (s: Step): string => (s === 0 ? t('way.spare.any') : s === 3 ? t('way.spare.none') : t('way.spare.n', { n: SPARE[s] }));
     const el = this.render(
       t(way + '.name'),
-      `<div class="fan-play">
-  <div class="fan-board"><canvas class="fan-mini"></canvas><span class="fan-count"><b>${esc(t('fan.riddle', { n }))}</b><small>${esc(t(way + '.par', { n: b.par }))}</small></span></div>
+      // (5.0: the page of the arrow of gold, with its classes: the first draft had names that no style sheet knew)
+      `<div class="fan-gold fan-way">
+  <div class="fan-look"><canvas class="fan-mini" aria-hidden="true"></canvas>
+    <span class="fan-count"><b>${esc(t('fan.riddle', { n }))}</b><small>${esc(t(way + '.par', { n: b.par }))}</small></span>
+    ${total ? `<span class="fan-stars">${ICON.star}<b>${total}</b></span>` : ''}</div>
   <p class="fan-rule">${esc(t(way + '.rule'))}</p>
   ${chooserHtml(step, spare)}
-  <button type="button" class="btn primary wide" data-play>${ICON.play}<span>${esc(t('fan.play'))}</span></button>
-  ${total ? `<p class="fan-rule">${ICON.star} ${total}</p>` : ''}
+  <button type="button" class="cta slim fan-go" data-play>${ICON.play}<span><b>${esc(t('fan.play'))}</b></span></button>
 </div>`,
     );
     paintMini(el.querySelector('.fan-mini') as HTMLCanvasElement, b.level, this.ink());
@@ -766,13 +768,21 @@ export class FanMode {
     this.h.ui.setHearts(p.hearts, true, f.most);
   }
 
+  /** 5.0: no arrow points with the wind: a hint could only show one that may not leave. The player is told to turn the wind (its button
+   *  calls already) and keeps his hint. */
+  stuck(p: FanPlay): boolean {
+    const f = p.fan as FanRun;
+    if (f.kind !== 'wind' || !f.way || fitting('wind', f.way.web, f.way.at).length) return false;
+    this.h.ui.note(t('wind.turn'), 2000, 'rule');
+    return true;
+  }
+
   /** Which arrow the hint shows. */
   hintFor(p: FanPlay): number {
     const f = p.fan as FanRun;
     if (f.way) {
       const fit = fitting(f.kind as Way, f.way.web, f.way.at);
       if (fit.length) return choose(f.kind as Way, f.way.web, f.way.at, fit, new RNG(p.gone.length + 1));
-      if (f.kind === 'wind') this.h.ui.note(t('wind.turn'), 2000, 'rule');
     }
     if (f.gold < 0) return p.board.bestHint();
     const free = p.board.freeArrows();
@@ -963,6 +973,7 @@ export class FanMode {
       const stars = Math.max(1, wayStars(f.way.price, f.par) - (p.mistakes > 1 ? 1 : 0));
       const all = this.stars(way, stepOf(this.h.store.data, way));
       all[String(f.n)] = Math.max(all[String(f.n)] ?? 0, stars);
+      delete S.wayAt?.[f.key]; // (what it had cost halfway is of no use any more)
       this.h.store.save();
       if (quiet) return;
       this.cheer();

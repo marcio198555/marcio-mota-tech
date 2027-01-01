@@ -282,13 +282,30 @@ const table = (v: unknown, a: number, b: number): Record<string, number> => {
   return out;
 };
 
-const goldOf = (g: Record<string, unknown>): FanSave['gold'] => ({ at: num(g.at, 1, 99999, 1), stars: table(g.stars, 1, 3) });
+const goldOf = (g: Record<string, unknown>): FanSave['gold'] => {
+  const undid = table(g.undid, 1, 99); // 5.0: the arrows taken back on a riddle that is under way were forgotten at every start
+  return { at: num(g.at, 1, 99999, 1), stars: table(g.stars, 1, 3), ...(Object.keys(undid).length ? { undid } : {}) };
+};
 const cleanOf = (c: Record<string, unknown>): FanSave['clean'] => ({ best: num(c.best, 0, 1e9, 0), seed: num(c.seed, 0, 2 ** 31, 0), i: num(c.i, 0, 99999, 0), arrows: num(c.arrows, 0, 1e9, 0), from: num(c.from, 0, 1e9, 0) });
 const towerOf = (w: Record<string, unknown>): FanSave['tower'] => {
   const floor = num(w.floor, 0, 99999, 0);
   return { floor, best: Math.max(floor, num(w.best, 0, 99999, 0)), hearts: num(w.hearts, 1, 3, 3), turn: num(w.turn, 0, 1e6, 0), saved: w.saved === true };
 };
 const READ = { gold: goldOf, clean: cleanOf, tower: towerOf } as const;
+/** 5.0: the stars of the wind and of the thread by way and step ("wind 2"), and a riddle of theirs that was left halfway. (Both were written
+ *  into the save and never read from it: whoever closed the game found riddle 1 again, and a riddle taken up again had its price forgotten.) */
+const waysOf = (v: unknown): NonNullable<FanSave['ways']> => {
+  const out: NonNullable<FanSave['ways']> = {};
+  if (v && typeof v === 'object') for (const [k, x] of Object.entries(v as Record<string, unknown>)) if (/^(wind|thread) [0-3]$/.test(k)) out[k] = table(x, 1, 3);
+  return out;
+};
+const wayAtOf = (v: unknown): NonNullable<FanSave['wayAt']> => {
+  const out: NonNullable<FanSave['wayAt']> = {};
+  if (v && typeof v === 'object')
+    for (const [k, x] of Object.entries(v as Record<string, unknown>).slice(-24))
+      if (k.length <= 40 && Array.isArray(x) && x.length === 3) out[k] = [num(x[0], 0, 9999, 0), num(x[1], 0, 3, 0), num(x[2], -1, 9999, -1)];
+  return out;
+};
 
 /** Lays the progress of `step` on the table: what was there goes to the shelf, and nothing is lost. */
 export function fitStep(S: FanSave, kind: Shelved, step: Step): void {
@@ -323,6 +340,8 @@ export function fanSave(v: unknown): FanSave {
       if (i !== on[k] && x && typeof x === 'object') shelf[k + i] = READ[k](x as Record<string, unknown>);
     }
   }
+  const ways = waysOf((v as { ways?: unknown }).ways);
+  const wayAt = wayAtOf((v as { wayAt?: unknown }).wayAt);
   return {
     free: { size: num(f.size, 0, SIZES.length - 1, d.free.size), grade: num(f.grade, 0, 3, 1), won: num(f.won, 0, 1e9, 0), seed: num(f.seed, 1, 2 ** 31, 1), best: table(f.best, 1, 1e6), done: table(f.done, 0, 1e9) },
     gold: goldOf(g),
@@ -332,5 +351,7 @@ export function fanSave(v: unknown): FanSave {
     shelf,
     worn: typeof (v as { worn?: unknown }).worn === 'string' ? (v as { worn: string }).worn.slice(0, 20) : '',
     told: Array.isArray((v as { told?: unknown }).told) ? (v as { told: unknown[] }).told.filter((x): x is string => typeof x === 'string').slice(0, 40) : [],
+    ...(Object.keys(ways).length ? { ways } : {}),
+    ...(Object.keys(wayAt).length ? { wayAt } : {}),
   };
 }

@@ -66,5 +66,26 @@ function draw(map: HTMLElement, s: Save, w: number): void {
   if (!here) return;
   const [x, y] = here;
   const at = Math.max(36, Math.min(w - 36, x));
-  map.insertAdjacentHTML('beforeend', `<span class="road-hero" style="left:${at.toFixed(1)}px;top:${y.toFixed(1)}px"><img src="assets/pics/t/${heroOf(s)}.webp" alt="" draggable="false"></span>`);
+  // 5.0: the toy stands above its stone. Where it would hide the name of a land (the last stones of a land, the first ones of the next) or
+  // leave the map (the very first stones), it hangs under its stone. Measured in the page's own layout, not on the screen: the page is still
+  // growing into its place when the map is drawn, and what is far down the map would be found 90 px from where it lies.
+  const place = (e: HTMLElement): [number, number, number, number] => {
+    let left = 0;
+    let top = 0;
+    for (let p: HTMLElement | null = e; p && p !== map; p = p.offsetParent as HTMLElement | null) {
+      left += p.offsetLeft;
+      top += p.offsetTop;
+    }
+    return [left, top, left + e.offsetWidth, top + e.offsetHeight];
+  };
+  const words = Array.from(map.querySelectorAll<HTMLElement>('.wcard .w-txt')).map(place);
+  const hidden = (top: number): number =>
+    words.reduce((sum, [l, t, r, b]) => {
+      const wide = Math.min(at + 39, r) - Math.max(at - 39, l);
+      const high = Math.min(top + 78, b) - Math.max(top, t);
+      return sum + (wide > 0 && high > 0 ? wide * high : 0);
+    }, 0);
+  const under = y < 92 || hidden(y + 12) < hidden(y - 90); // (the place that hides fewer words; above when neither hides any)
+  map.style.marginBottom = under && y + 100 > h ? `${Math.ceil(y + 100 - h)}px` : ''; // under the last stone of all: room to scroll to it
+  map.insertAdjacentHTML('beforeend', `<span class="road-hero${under ? ' under' : ''}" style="left:${at.toFixed(1)}px;top:${y.toFixed(1)}px"><img src="assets/pics/t/${heroOf(s)}.webp" alt="" draggable="false"></span>`);
 }

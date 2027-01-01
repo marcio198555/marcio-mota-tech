@@ -94,6 +94,18 @@ const s = freshFans();
 ok(JSON.stringify(fanSave(JSON.parse(JSON.stringify(s)))) === JSON.stringify(s), 'saved and read');
 ok(JSON.stringify(fanSave(null)) === JSON.stringify(s) && JSON.stringify(fanSave({ free: 3, gold: { at: 'x', stars: { 1: 9, 2: 'a' } }, tower: { floor: -4, hearts: 77 } })) === JSON.stringify({ ...s, gold: { at: 1, stars: { 1: 3 } } }), 'damaged save');
 
+// 5.0: the wind and the thread keep their stars and a riddle left halfway (they were written and never read)
+{
+  const w = { ...freshFans(), ways: { 'wind 1': { 1: 3, 2: 2 }, 'thread 3': { 1: 1 } }, wayAt: { 'wind 3 h1': [2, 3, 17] as [number, number, number], 'thread 1': [0, 0, -1] as [number, number, number] } };
+  ok(JSON.stringify(fanSave(JSON.parse(JSON.stringify(w)))) === JSON.stringify(w), 'the wind and the thread: saved and read');
+  const odd = fanSave({ ways: { 'wind 1': { 1: 9, 2: 'x', 3: 0 }, 'wind 7': { 1: 3 }, other: { 1: 3 }, 'thread 0': 5 }, wayAt: { a: [1, 9, -5], b: [1, 2], c: 'x', d: [1.7, 2, 3] } });
+  ok(JSON.stringify(odd.ways) === JSON.stringify({ 'wind 1': { 1: 3, 3: 1 }, 'thread 0': {} }), 'the wind and the thread: a damaged table of stars');
+  ok(JSON.stringify(odd.wayAt) === JSON.stringify({ a: [1, 3, -1], d: [1, 2, 3] }), 'the wind and the thread: a damaged riddle halfway');
+  ok(!('ways' in fanSave({})) && !('wayAt' in fanSave({ ways: 3, wayAt: [] })), 'nothing of them in a save that has none');
+  const g = fanSave({ gold: { at: 4, stars: { 1: 3 }, undid: { 'gold 4': 2, 'gold 5': 'x', 'gold 6': 500 } } });
+  ok(JSON.stringify(g.gold) === JSON.stringify({ at: 4, stars: { 1: 3 }, undid: { 'gold 4': 2, 'gold 6': 99 } }) && !('undid' in fanSave({ gold: { at: 2 } }).gold), 'the arrows taken back on a riddle of gold are kept');
+}
+
 console.log(bad ? `${bad} FAILED` : 'ALL OK');
 if (bad) process.exit(1);
 
