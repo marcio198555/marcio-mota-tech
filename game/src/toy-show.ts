@@ -153,6 +153,15 @@ export function stageColor(key: string): string {
   return best;
 }
 
+/** Whoever draws on the stage without a show of its own (the egg) takes it first: a show left running underneath
+ * (the fox of the home screen, which the egg covers) would paint its toy into the same canvas. */
+export function takeStage(): void {
+  const was = onStage;
+  onStage = null;
+  was?.onStolen();
+  was?.stop();
+}
+
 export interface ShownToy extends Actor {
   key: string;
   life: Life;

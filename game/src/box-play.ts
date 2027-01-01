@@ -10,7 +10,7 @@ import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
 import { BoxFx } from './box-fx';
 import { Pace, chip, less, slower } from './chip'; // 5.0
-import { THIRTY, idle, filmLevel, sharpNow, skinFor, stageDrew } from './toy-show';
+import { THIRTY, idle, filmLevel, sharpNow, skinFor, stageDrew, takeStage } from './toy-show';
 import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
@@ -200,6 +200,7 @@ export class BoxPlay {
     this.toy = { mesh: stage.add(o.data, skinFor()), pose: this.pose, x: 0, z: 0, scale };
     this.away = this.awayTo = Math.PI * (0.75 + 0.5 * ((o.seed * 0.618) % 1));
     this.sharp = sharpNow();
+    takeStage();
     const c = stage.canvas;
     host.append(c);
     if (!calm()) this.fx = new BoxFx(host);
