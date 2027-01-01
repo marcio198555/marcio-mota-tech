@@ -87,7 +87,9 @@ class Course:
     def height(s, x, z, road=True):
         if s.void: return np.full(np.shape(x), -90.0)
         x, z = np.asarray(x, float), np.asarray(z, float); h = s.natural(x, z); T = s.t; u, f = T.near(x, z); g = np.floor(f).astype(int) % T.n; hw = T.lin_(T.hw, f); y = T.lin_(T.p, f)[..., 1]; r = T.lin_(T.R, f)[..., 1]; on = T.lin_(T.on, f); e = np.abs(u) - hw; edge = y + r * np.clip(u, -hw - .5, hw + .5); wide = s.skirt[0] + s.skirt[1] * np.abs(h - edge); vg = np.where(u < 0, T.lin_(T.left, f), T.lin_(T.right, f)); e0 = np.maximum(1.0, vg if s.rim else 1.0 + vg - 3.6); w = (1 - S_(e0, e0 + wide, e)) * S_(.25, .75, on); k = S_(.3, .0, e) * (.13 if road else 0) + .03
-        return s.level_(x, z, h * (1 - w) + (edge - k) * w, e)
+        h = h * (1 - w) + (edge - k) * w
+        if s.rim: h = np.where((e < .4) & (on > .02), np.minimum(h, edge - k), h)      # no rock comes up through the road
+        return s.level_(x, z, h, e)
     def level_(s, x, z, h, e):
         """Terraces: the land is level under what stands there (see solid), never on the road."""
         if not s.pads: return h
