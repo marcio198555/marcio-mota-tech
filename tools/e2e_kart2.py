@@ -214,6 +214,18 @@ def small(br):
         check(not bad, f'{w}x{h} {lang}: the tile stands free ' + '; '.join(bad[:4]))
         p.ctx.close()
 
+    # a warning and the steering hint: never one over the other (360x640, the first race)
+    p = Phone(br, {**RACED, 'kart': {'seen': ['first']}}, w=360, h=640)
+    p.ev("__g.openScreen('kart')")
+    garage(p)
+    p.ev(f"() => {{ void {K}.begin({{ course: 'castle', trial: false }}); }}")
+    race_on(p)
+    p.ev(f"() => {{ for (let i = 0; i < 80 && {K}.race.t < 2; i++) {K}.ff(0.25, true); {K}.race.threat = () => ({{ kind: 'straight', far: 6, side: 0 }}); {K}.ff(0.2); }}")
+    p.wait(500)
+    both = p.ev("() => { const w = document.querySelector('.kt-warn.on'), h = document.querySelector('.kt-hint'); return [!!w, h ? getComputedStyle(h).visibility : 'none']; }")
+    check(both[0] and both[1] in ('hidden', 'none'), f'360x640: the hint makes room for a warning {both}')
+    p.ctx.close()
+
 
 def main():
     parts = {'photo': photo, 'day': day, 'small': small, 'cuts': cuts, 'cold': cold}
