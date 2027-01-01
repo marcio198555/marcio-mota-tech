@@ -18,13 +18,14 @@ def place(c, p):
 def pick(I, x, y, how=cv2.INTER_LINEAR):
     """The picture at many places at once."""
     n = len(x); w = 8192; h = -(-n // w); X, Y = np.zeros(w * h, 'f4'), np.zeros(w * h, 'f4'); X[:n], Y[:n] = x, y; r = np.concatenate([cv2.remap(I, X[i * w:(i + 4096) * w].reshape(-1, w), Y[i * w:(i + 4096) * w].reshape(-1, w), how, borderMode=cv2.BORDER_REPLICATE) for i in range(0, h, 4096)]); return r.reshape(w * h, *r.shape[2:])[:n]
+LIMIT = None   # (widest angle to the side, farthest distance), for figures that look alike from every side
 def camera(R, cloud, pic, log=print):
     """R: rays through the skin; cloud: (places, colours, tree). From where the picture shows the character."""
     pos, col, T = cloud; m = outline(pic); W = 112; P = cv2.resize(cv2.GaussianBlur(np.where(m[..., None], pic, 255).astype('f4'), (0, 0), pic.shape[0] / W * .8), (W, W), interpolation=cv2.INTER_AREA); M = cv2.resize(m.astype('f4'), (W, W), interpolation=cv2.INTER_AREA); L = cv2.cvtColor(f4(P / 255), cv2.COLOR_RGB2LAB); ys, xs = np.nonzero(M > .5); box = [xs.min(), xs.max() + 1, ys.min(), ys.max() + 1]
     def view(c, w=W):
         o, d, _ = rays(c, w, W); r = R.hit(o, d, 30.); h = r['primID'] >= 0; im = np.ones((w * w, 3), 'f4'); im[h] = srgb(col[T.query(o[h] + d[h] * r['tfar'][h][:, None])[1]]); return im.reshape(w, w, 3), h.reshape(w, w)
     def score(c, w=W):
-        im, h = view(c, w); a = cv2.cvtColor(f4(cv2.GaussianBlur(im, (0, 0), .8)), cv2.COLOR_RGB2LAB); both = h & (M > .5); iou = np.minimum(h, M).sum() / max(np.maximum(h, M).sum(), 1); q = (a - L)[both]; q = q - np.median(q, 0) * [1, .6, .6] if len(q) else np.array([[99., 99, 99]]); return 1 - iou + .012 * np.minimum(np.linalg.norm(q * [.45, 1, 1], axis=1), 60).mean()
+        im, h = view(c, w); a = cv2.cvtColor(f4(cv2.GaussianBlur(im, (0, 0), .8)), cv2.COLOR_RGB2LAB); both = h & (M > .5); iou = np.minimum(h, M).sum() / max(np.maximum(h, M).sum(), 1); q = (a - L)[both]; q = q - np.median(q, 0) * [1, .6, .6] if len(q) else np.array([[99., 99, 99]]); out = .02 * max(0, abs(c[0]) - LIMIT[0]) + .02 * max(0, c[2] - LIMIT[1]) if LIMIT else 0; return out + 1 - iou + .012 * np.minimum(np.linalg.norm(q * [.45, 1, 1], axis=1), 60).mean()
     def seat(c):
         for _ in range(3):
             _, h = view(c); y, x = np.nonzero(h)
@@ -52,7 +53,7 @@ def film(R, cloud, pic, im, on, P, N, mid=0., flat=.25, bare=(), log=print, show
     def plain(a, q): g = cv2.cvtColor(f4(cv2.GaussianBlur(f4(a), (0, 0), 3.)), cv2.COLOR_RGB2GRAY); w = f4(q); b = soft(g, w, 24); v = np.sqrt(soft((g - b) ** 2, w, 36)); return (np.clip((g - b) / (v + .03) * w, -3, 3) * 42 + 128).astype('u1')
     F = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); F.setFinestScale(3); F.setPatchSize(12); F.setPatchStride(5); fl = np.clip(F.calc(plain(rend, hit), plain(pic / 255, m), None), -22, 22); sure = k * np.exp(-(np.linalg.norm(fl, axis=2) / 14) ** 2) + 1e-3 * k; fl = soft(fl, sure, 13)
     y, x = np.mgrid[0:S, 0:S].astype('f4'); W = cv2.remap(pic, x + fl[..., 0], y + fl[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); inner = np.minimum(cv2.remap(f4(cv2.distanceTransform(m, cv2.DIST_L2, 5)), x + fl[..., 0], y + fl[..., 1], cv2.INTER_LINEAR), cv2.distanceTransform(hit.astype('u1'), cv2.DIST_L2, 5)); wd = f4(step(4., 15, inner) * hit); log(f'  moved by {np.linalg.norm(fl[k > 0], axis=1).mean():.1f} pixels')
-    if lips: # the painted smile goes: the game draws one that moves
+    for lips in lips or []: # the painted smiles go: the game draws mouths that move
         cx, cy, mw = lips[:3]; dip, rise = (tuple(lips[4:]) + (.03, .045)[len(lips) - 4:])[:2]; u = np.linspace(-1.12, 1.12, 60); X = cx + u * mw; Y0 = cy + rise * u * u - dip * np.sin(np.pi * np.minimum(np.abs(u), 1)); g = np.zeros((S, S), 'u1')
         for dy in np.linspace(-.02, .017, 9): o = np.stack([X, Y0 + dy, np.full(60, 3.)], 1); q = o + np.array([0, 0, -1.]) * R.hit(o, np.tile([0, 0, -1.], (60, 1)), 9.)['tfar'][:, None]; a_, b_, _ = place(c, q); g[np.clip((b_ * S).astype(int), 0, S - 1), np.clip((a_ * S).astype(int), 0, S - 1)] = 1
         g = cv2.dilate(cv2.morphologyEx(g, cv2.MORPH_CLOSE, np.ones((9, 9), 'u1')), np.ones((3, 3), 'u1')); W = cv2.inpaint(np.ascontiguousarray(W), g, 7, cv2.INPAINT_TELEA)

@@ -8,12 +8,15 @@ FUR = dict(catface=.03, dogface=.03, koala=.035, unicorn=.02, owl=.018, bee=.018
 # kind of limb -> how thick, where it begins to move, whose child
 LIMB = dict(ear=(.15, (0, .5), 'head'), ant=(.07, (0, .4), 'head'), arm=(.2, (.05, .5), 'body'), wing=(.22, (0, .5), 'body'), tail=(.2, (.15, .7), 'body'), fin=(.18, (0, .5), 'body'),
     leaf=(.18, (.05, .5), 'body'), flame=(.08, (0, .4), 'body'), cherry=(.12, (0, .4), 'body'), star=(.18, (0, .4), 'body'))
+THICK = {'crab earL': .42, 'crab earR': .42, 'cactus armL': .27, 'cactus armR': .27}   # limbs thicker than their kind (a claw cut through the middle tears)
+# a crab's claws go as ears do (they sway a little): held like arms, they tear
+LINKS = {'crab earL': 1, 'crab earR': 1}
 for k in sys.argv[1:]:
     lines = [l for l in open(f'/home/claude/art3d/spots/{k}.json') if l.startswith(k + ' ')]; S = json.loads(lines[-1][len(k) + 1:]); d = dict(mid=S['mid'], limbs={})
     for n, line in S.get('limbs', {}).items():
         kind = next(c for c in LIMB if n.startswith(c)); r, soft, on = LIMB[kind]
-        d['limbs'][n] = dict(line=line, r=r, soft=soft, **(dict(on=on) if on == 'head' and 'neck' in S else {}))
-    for q in ('neck', 'mouth', 'beak'):
+        d['limbs'][n] = dict(line=line, r=THICK.get(f'{k} {n}', r), **(dict(links=LINKS[f'{k} {n}']) if f'{k} {n}' in LINKS else {}), soft=soft, **(dict(on=on) if on == 'head' and 'neck' in S else {}))
+    for q in ('neck', 'mouth', 'mouth2', 'beak', 'cam'):
         if q in S: d[q] = S[q]
     d['eyes'] = S['eyes']; d['iris'] = IRIS[k]
     if 'beak' in d: d['beakhue'] = 9
