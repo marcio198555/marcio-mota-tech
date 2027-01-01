@@ -49,7 +49,10 @@ with sync_playwright() as pw:
         log = ev("() => __log")
         w = '%s/%s' % (OUT, course)
         open(w + '.webm', 'wb').write(base64.b64decode(tape))
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', w + '.webm', '-ar', '44100', w + '.wav'])
+        try:
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', w + '.webm', '-ar', '44100', w + '.wav'])
+        except FileNotFoundError:
+            pass  # the tape stays as it was recorded (webm)
         json.dump(dict(state=st, log=log), open(w + '.json', 'w'))
         print(course, st, len(log), 'sounds, %.0f s' % (time.time() - t0), flush=True)
         ev("() => { delete __g.sfx.bank.play; delete __g.sfx.bank.loop; delete __g.kart.show.step; __g.kart.toGarage(); }")
