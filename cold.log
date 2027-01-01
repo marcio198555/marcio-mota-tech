@@ -1,0 +1,14 @@
+the three circuits from a cold start
+  ok   castle, cold start 1: on the road, the land is there (321 colours under the kart)
+  ok   castle, cold start 2: on the road, the land is there (176 colours under the kart)
+  ok   castle, cold start 3: on the road, the land is there (274 colours under the kart)
+  ok   reef, cold start 1: on the road, the land is there (191 colours under the kart)
+  ok   reef, cold start 2: on the road, the land is there (178 colours under the kart)
+  ok   reef, cold start 3: on the road, the land is there (281 colours under the kart)
+  ok   clouds, cold start 1: on the road, the land is there (364 colours under the kart)
+  ok   clouds, cold start 2: on the road, the land is there (394 colours under the kart)
+  ok   clouds, cold start 3: on the road, the land is there (246 colours under the kart)
+  ok   no console error
+
+10 passed, 0 failed
+exit 0  10:08:37
