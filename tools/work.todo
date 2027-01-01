@@ -1,1 +1,2 @@
-whole | bash tools/view/whole.sh
+isle |  timeout 2700 python3 -u tools/fake.py tools/e2e_isle.py > $OUT/isle.txt 2>&1; echo "exit $?" >> $OUT/isle.txt
+qa |  timeout 2700 python3 -u tools/fake.py tools/qa.py > $OUT/qa.txt 2>&1; echo "exit $?" >> $OUT/qa.txt
