@@ -341,7 +341,11 @@ export class UI {
     const end = (e: HTMLElement): number => Math.max(0, ...Array.from(e.children as HTMLCollectionOf<HTMLElement>, (c) => (getComputedStyle(c).position === 'absolute' ? 0 : c.offsetTop + c.offsetHeight)));
     home.classList.remove(...steps);
     for (const step of steps) {
-      if (stage.clientHeight >= 138 && end(home) <= home.clientHeight + 1 && end(sheet) <= sheet.clientHeight + 1) break;
+      // the last step takes the toy away: where all is in sight without it, a smaller toy (74 px and more) stays
+      const least = step === 'fit4' ? 72 : 138;
+      const look = getComputedStyle(sheet); // (a sheet that scrolls, as in a lying phone, counts its lower padding too)
+      const low = look.overflowY === 'auto' ? parseFloat(look.paddingBottom) || 0 : 0;
+      if (stage.clientHeight >= least && end(home) <= home.clientHeight + 1 && end(sheet) + low <= sheet.clientHeight + 1) break;
       home.classList.add(step);
     }
     fitWords(home, '.h5-tile > b, .h5-place > span:last-child, .h5-chip span, .h5-name b, .h5-event span, .h5-little b, .h5-pic b');

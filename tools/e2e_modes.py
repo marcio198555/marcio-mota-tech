@@ -416,7 +416,7 @@ with sync_playwright() as p:
                     break
             ok = worst['more'] <= 1 and worst['words'] <= h and worst['top'] >= 0 and worst['brand'][0] >= 0 and worst['brand'][1] <= worst['top'] + 1
             check(ok, f'{w}x{h} {lang}: all of the home screen is in sight, the name of the game above the cards: {worst}')
-            if (w, h) in ((360, 760), (412, 915)):
+            if (w, h) == (412, 915):  # (at 360x760 one small step is needed since 5.0: fit1)
                 check(worst['steps'] == 0, f'{w}x{h} {lang}: where it fits anyway, nothing is made smaller: {worst}')
             else:
                 # (how many steps a phone needs depends on its letters; the fourth and last one hides the toy)
