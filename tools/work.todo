@@ -1,1 +1,4 @@
-whole | bash tools/view/whole.sh
+# the three circuits with a short cut, and a look at each one
+castle | bash tools/view/land.sh castle; python3 tools/view/decor.py $OUT/castle-cut.jpg castle s512 s524 s536 t0 w=412 h=860 dpr=1 cols=4
+reef | bash tools/view/land.sh reef; python3 tools/view/decor.py $OUT/reef-cut.jpg reef s412 s426 s440 t0 w=412 h=860 dpr=1 cols=4
+clouds | bash tools/view/land.sh clouds; python3 tools/view/decor.py $OUT/clouds-cut.jpg clouds s392 s406 s420 t0 w=412 h=860 dpr=1 cols=4
