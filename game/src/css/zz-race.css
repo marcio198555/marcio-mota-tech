@@ -52,6 +52,9 @@
 }
 @media (orientation: landscape) and (max-height: 350px) {
   .kt-page .kt-res .kt-next { display: none; } /* no line is left there: the garage shows it */
+  .kt-page .kt-res .kt-keep { position: absolute; top: 2px; inset-inline-end: 6px; margin: 0; gap: 4px; padding: 2px 6px 2px 2px; z-index: 2; } /* the photo: in the corner by the title */
+  .kt-page .kt-res .kt-keep img { height: 28px; }
+  .kt-page .kt-res .kt-keep b { display: none; }
 }
 
 /* photo finish: the picture stands for a moment over the race, then stays with the results */
