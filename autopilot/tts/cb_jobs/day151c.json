@@ -1,0 +1,19 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 42,
+ "segments": [
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent dix francs et nonante-trois centimes."
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : pour deux paires, ta sœur paie quand même quarante-trois francs de moins."
+  }
+ ]
+}
