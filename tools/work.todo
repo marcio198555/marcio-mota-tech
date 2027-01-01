@@ -1,1 +1,2 @@
-whole | bash tools/view/whole.sh
+fan-tests | python3 tools/e2e_fans.py
+unit | cd game && npm test 2>&1 | tail -60
