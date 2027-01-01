@@ -30,7 +30,23 @@ export function partyDay(dayIdx: number): boolean {
  * bring them out by itself (a player who has them keeps them, and a link or a picture shows what it always showed).
  */
 export function heldBack(key: string, d: Date = new Date()): boolean {
-  return (key === 'santa' || key === 'tree') && !(d.getMonth() === 11 && d.getDate() <= 26);
+  return (key === 'santa' || key === 'tree') && !carolDays(d);
+}
+
+/** 1 to 26 December: the days of the two toys of Christmas and of the carols. */
+const carolDays = (d: Date): boolean => d.getMonth() === 11 && d.getDate() <= 26;
+
+/** What is played instead of a carol the rest of the year (Shchedryk, the song of Ukrainian phones, is a New Year carol too). */
+const FOR_CAROL: Readonly<Record<string, string>> = { bells: 'susanna', halls: 'entertainer', tannenbaum: 'greensleeves', shchedryk: 'jacques' };
+
+/**
+ * The tune to play when `id` is asked for on a level, a picture or a toy: a carol only from 1 to 26 December, and Auld
+ * Lang Syne, which is a New Year song in most of the world, never (the daily challenge of 31 December and 1 January and
+ * the New Year card ask for it by name and do not come here).
+ */
+export function tuneInSeason(id: string, d: Date = new Date()): string {
+  if (id === 'auld') return 'grace';
+  return carolDays(d) ? id : FOR_CAROL[id] ?? id;
 }
 
 // 2.0.1 PROGRESS: daily challenges of winter days already won (winter trophy, Frost palette kept).

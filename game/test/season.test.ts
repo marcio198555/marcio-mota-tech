@@ -13,7 +13,10 @@ const ok = (cond: boolean, what: string): void => {
 import { heldBack, partyDay, winterDay, winterEvent, winterWins } from '../src/season';
 import { WINTER_SHAPES } from '../src/shapes';
 import { dailyParams } from '../src/levels';
-import { tuneOfDay } from '../src/tunes';
+import { scoreOfLevel, tuneOfDay, tuneOfPicture, tuneOfWorld } from '../src/tunes';
+import { makeLevel } from '../src/levels';
+import { WORLD_SIZE, WORLDS, themeOf, worldOf } from '../src/worlds';
+import { PICTURE_COUNT, picture } from '../src/pictures';
 import { cardsFirst, occasionsOn } from '../src/cards';
 import { level3 } from '../src/journey3';
 
@@ -79,5 +82,29 @@ globalThis.Date = Real;
 ok(wrong === 0 && same === 0, `eggs in July: ${wrong} wrong names of Christmas, ${same} doubles`);
 ok(keys === 0, 'what is in each egg does not depend on the date (what was found stays found)');
 console.log('eggs with Santa or the tree: ' + july.map((k, i) => (k === 'santa' || k === 'tree' ? `${i + 1} ${k}` : '')).filter(Boolean).slice(0, 4).join(', '));
+// no carol outside 1 to 26 December: worlds, levels in every language with a song, pictures and toys, the daily challenge
+const NOT_NOW = [...CAROLS, 'shchedryk', 'auld'];
+const heardOn = (when: Date): Set<string> => {
+  const heard = new Set<string>();
+  for (const w of WORLDS) heard.add(tuneOfWorld(w.id, when).id);
+  for (let n = 1; n <= WORLDS.length * WORLD_SIZE; n++) {
+    const arrows = makeLevel(n).arrows.length;
+    for (const lang of n <= WORLD_SIZE ? ['en', 'fr', 'de', 'ja', 'pl', 'uk', 'es'] : ['en']) heard.add(scoreOfLevel(n, themeOf(worldOf(n)).id, arrows, lang, undefined, when).tune.id);
+  }
+  for (let id = 1; id <= PICTURE_COUNT; id++) heard.add(tuneOfPicture((picture(id) as { key: string }).key, when).id);
+  return heard;
+};
+const inJuly = heardOn(at(2027, 7, 15));
+ok(NOT_NOW.every((id) => !inJuly.has(id)), `15 July: no carol and no Auld Lang Syne (${NOT_NOW.filter((id) => inJuly.has(id)).join()})`);
+for (let d = 0; d < 365; d++) {
+  const day = dailyIndex(2027, 1, 1) + d;
+  const when = new Date(2027, 0, 1 + d);
+  const id = tuneOfDay(day, dailyParams(day).shape).id;
+  if (CAROLS.includes(id)) ok(when.getMonth() === 11 && when.getDate() >= 18 && when.getDate() <= 26, `daily of ${when.toDateString()}: ${id}`);
+}
+const inDecember = heardOn(at(2027, 12, 20));
+ok(CAROLS.every((id) => inDecember.has(id)) && !inDecember.has('auld'), 'December: the carols are back');
+ok(tuneOfPicture('santa', at(2027, 12, 26)).id === 'bells' && tuneOfPicture('tree', at(2027, 12, 1)).id === 'tannenbaum' && tuneOfPicture('santa', at(2027, 12, 27)).id === 'susanna' && tuneOfPicture('tree', at(2027, 11, 30)).id === 'greensleeves', 'Santa and the tree: their carol from 1 to 26 December');
+ok(['bell', 'snowman', 'gift'].every((k) => !CAROLS.includes(tuneOfPicture(k, at(2027, 12, 20)).id)), 'bell, snowman and gift: no carol at any time');
 console.log(bad ? `season: ${bad} failures` : 'season: ALL OK');
 if (bad) process.exit(1);

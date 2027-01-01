@@ -4887,3 +4887,51 @@ html:not([data-theme='light']):not([data-style='pure']) #scr-levels .tile:not(.c
   html .hud-bottom #b-skip { grid-area: 4 / 1; }
   html .hud-bottom #fan-map { grid-area: 5 / 1; }
 }
+
+/* lying: the toy has its own half of the screen, so the last step of fitHome() leaves it there */
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) {
+  html .h5.fit4 .h5-stage > * {
+    visibility: visible;
+  }
+}
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) and (max-height: 380px) {
+  html .h5.h5 .h5-sheet {
+    gap: 5px;
+    padding-block: 5px;
+  }
+  html .h5.fit4 .h5-race {
+    height: 50px;
+  }
+}
+
+/* a low phone: the door of the littlest ones is a little smaller, so that it does not stand on the world's card */
+html .h5.fit3 .h5-little {
+  transform: scale(0.8);
+  transform-origin: 50% 100%;
+}
+
+/* the island's first card on a lying phone: the whole of it, its button too */
+@media (orientation: landscape) and (max-height: 460px) {
+  html .is-page .is-first {
+    bottom: calc(var(--sab0) + 6px);
+    max-height: calc(100% - 72px);
+    width: min(94%, 520px);
+    padding: 10px 16px 12px;
+  }
+  html .is-first p {
+    margin-bottom: 7px;
+    line-height: 1.25;
+  }
+  html .is-first ul {
+    gap: 3px;
+    margin-bottom: 8px;
+  }
+  html .is-first li svg {
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+  }
+  html .is-first button {
+    min-height: 48px;
+  }
+}

@@ -62,7 +62,8 @@ def fingers(p, times=12, seed=7):
                 a = [min(w - 2, max(2, a[0] + r.uniform(-30, 30))), min(h - 2, max(2, a[1] + r.uniform(-30, 30)))]
                 b = [min(w - 2, max(2, b[0] + r.uniform(-30, 30))), min(h - 2, max(2, b[1] + r.uniform(-30, 30)))]
                 send('touchMove', [(1, *a), (2, *b)])
-        send('touchEnd', [(2, *b)] if k % 2 else [])
+        if k % 2:
+            send('touchMove', [(1, *a)])  # one finger lifted before the other (the one not named is up)
         send('touchEnd', [])
         p.wait(90)
     p.wait(500)
@@ -141,13 +142,16 @@ def out(p, label):
         s = p.ev(STATE)
         if s['ui'] == 'home' and not s['over'] and not s['modal'] and not s['kart'] and not s['duel']:
             break
-        p.back()
+        if s['kart'] == 'race' and p.ev('() => !!document.querySelector(".kt-stop")'):
+            p.tap('.kt-stop [data-do=leave]')  # (in a race « back » only holds and goes on: the door is on the pause)
+        else:
+            p.back()
         p.wait(500)
     s = p.ev(STATE)
     return check(s['ui'] == 'home' and not s['over'] and not s['modal'], f'{label}: « back » leads home {s}')
 
 
-FAMILY = {'settings': {'style': 'family', 'view': '2d'}, 'level': 130, 'wins': 129}
+FAMILY = {'settings': {'style': 'family', 'view': '2d'}, 'level': 130, 'wins': 129, 'steps': {'asked': 1}}  # (the difficulty is chosen)
 
 
 def part_leave(br):
@@ -261,7 +265,7 @@ def part_fingers(br):
             print('       after:', s, flush=True)
             if s['kart'] == 'race' and p.ev('() => !__g.kart.paused'):
                 p.wait(1500)
-                k = p.ev('() => { const k = __g.kart; return JSON.stringify([k.touch ?? null, k.race.cars[0].steer ?? null, k.race.cars[0].drift ?? null]); }')
+                k = p.ev('() => { const k = __g.kart; return JSON.stringify([k.touch ?? null, k.race.karts?.[0]?.steer ?? null, k.race.karts?.[0]?.drift ?? null]); }')
                 print('       the car, hands off:', k, flush=True)
             out(p, f'{name}, after two fingers')
             go_level(p)
@@ -386,8 +390,8 @@ def part_storage(br):
                     break
                 p.ev('() => __g.tap(__g.play.board.bestHint())')
                 p.wait(150)
+            check(p.ev('() => __g.play.done || __g.store.data.wins > 0'), f'{label}: a level can be won')  # (the next one comes by itself)
             p.wait(3000)
-            check(p.ev('() => __g.play.done'), f'{label}: a level can be won')
             new_errors(label + ', a win')
         except Exception as e:
             check(False, f'{label}: {str(e).splitlines()[0][:200]}')
@@ -436,7 +440,7 @@ PAGES = (('home', home), ('a level', go_level), ('an egg', go_egg), ('the garage
 # parts of the page that must be on the screen wherever one is
 OFF = """() => { const W = innerWidth, H = innerHeight; const bad = [];
   if (document.documentElement.scrollWidth > W + 1) bad.push('wider than the screen');
-  for (const e of document.querySelectorAll('canvas')) { const r = e.getBoundingClientRect(); if (r.width > 2 && (r.right > W * 1.6 || r.left < -W * 0.6)) bad.push('a picture off the screen ' + e.className); }
+  for (const e of document.querySelectorAll('canvas')) { const r = e.getBoundingClientRect(); let s = e.parentElement; while (s && !(s.scrollWidth > s.clientWidth + 1 && getComputedStyle(s).overflowX !== 'visible')) s = s.parentElement; if (!s && r.width > 2 && (r.right > W * 1.6 || r.left < -W * 0.6)) bad.push('a picture off the screen ' + [r.left, r.right, r.width].map(Math.round).join('/') + ' ' + (e.parentElement?.className || '') + ' ' + e.className); }
   for (const e of document.querySelectorAll('.kt-go button, .kt-pause, .du-pause, .box-page button, .show button, .is-page button')) { const r = e.getBoundingClientRect();
     if (r.width && getComputedStyle(e).visibility !== 'hidden' && (r.right > W + 2 || r.bottom > H + 2 || r.left < -2 || r.top < -2) && !e.closest('[class*=scroll], .is-shelf, .du-cup')) bad.push('button off the screen: ' + (e.className || e.textContent.trim().slice(0, 20))); }
   return [...new Set(bad)].slice(0, 6); }"""
