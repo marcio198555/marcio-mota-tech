@@ -94,6 +94,7 @@ def go_egg(p):
 
 
 def go_garage(p):
+    p.ev("__g.store.data.kart.seen.push('first')")  # 5.0: the very first visit is a race at once
     p.ev("() => __g.openScreen('kart')")
     p.page.wait_for_function("__g.kart.active && __g.kart.view === 'garage' && !!document.querySelector('.kt-dock') && !document.querySelector('.kt-veil.on')", timeout=SLOW)
     p.wait(600)
