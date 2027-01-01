@@ -1,1 +1,8 @@
-whole | bash tools/view/whole.sh
+h0 | python3 -u tools/fake.py tools/hunt5.py 1000 1013 150 > $OUT/h0-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1013 1025 150 > $OUT/h0-b.txt 2>&1 ; wait
+h1 | python3 -u tools/fake.py tools/hunt5.py 1025 1038 150 > $OUT/h1-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1038 1050 150 > $OUT/h1-b.txt 2>&1 ; wait
+h2 | python3 -u tools/fake.py tools/hunt5.py 1050 1063 150 > $OUT/h2-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1063 1075 150 > $OUT/h2-b.txt 2>&1 ; wait
+h3 | python3 -u tools/fake.py tools/hunt5.py 1075 1088 150 > $OUT/h3-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1088 1100 150 > $OUT/h3-b.txt 2>&1 ; wait
+h4 | python3 -u tools/fake.py tools/hunt5.py 1100 1113 150 > $OUT/h4-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1113 1125 150 > $OUT/h4-b.txt 2>&1 ; wait
+h5 | python3 -u tools/fake.py tools/hunt5.py 1125 1138 150 > $OUT/h5-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1138 1150 150 > $OUT/h5-b.txt 2>&1 ; wait
+h6 | python3 -u tools/fake.py tools/hunt5.py 1150 1163 150 > $OUT/h6-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1163 1175 150 > $OUT/h6-b.txt 2>&1 ; wait
+h7 | python3 -u tools/fake.py tools/hunt5.py 1175 1188 150 > $OUT/h7-a.txt 2>&1 & python3 -u tools/fake.py tools/hunt5.py 1188 1200 150 > $OUT/h7-b.txt 2>&1 ; wait
