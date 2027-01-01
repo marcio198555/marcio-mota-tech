@@ -4,6 +4,7 @@
 // Nobody can write anything to anybody: a toy, an invented name, a rank and the arrows are all that travels. When nobody is
 // there, he runs against the race that a real player has left, and the game says so.
 
+import { heldBack } from './season';
 import { sign } from './signs';
 import type { Sfx } from './audio';
 import { TOYS } from './cards';
@@ -302,8 +303,9 @@ export class OnlineMode {
     );
     const img = p.querySelector<HTMLImageElement>('.dn-who img');
     if (img) {
-      let k = Math.floor(Math.random() * TOYS.length);
-      this.spin = window.setInterval(() => (img.src = `assets/pics/t/${TOYS[(k = (k + 7) % TOYS.length)]}.webp`), 170);
+      const reel = TOYS.filter((toy) => !heldBack(toy));
+      let k = Math.floor(Math.random() * reel.length);
+      this.spin = window.setInterval(() => (img.src = `assets/pics/t/${reel[(k = (k + 7) % reel.length)]}.webp`), 170);
     }
     let room: Room | null = null;
     try {

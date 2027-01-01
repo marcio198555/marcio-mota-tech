@@ -208,7 +208,7 @@ const check = (ok: boolean, msg: string) => {
     tuned.push(`| ${name} | ${score.tune.id} | ${NAMES[home]}${score.tune.key.endsWith('m') ? ' minor' : ''} | ${names(bed)} | ${names(own)} | ${n} |`);
   };
   for (const t of TUNES) withTune('levels, pictures, dailies', arrange(t, 20));
-  // Winter boards end on the last note of their carol, with melodies.
+  // Winter boards (18 December to 1 January) end on the last note of their tune, with melodies.
   let winter = 0;
   const seen = new Set<string>();
   for (let k = 0; k < 40; k++) {
@@ -226,7 +226,8 @@ const check = (ok: boolean, msg: string) => {
     if (!seen.has(tune.id)) withTune('winter ' + l.shape, s);
     seen.add(tune.id);
   }
-  check(winter >= 14 && seen.size === 4, `winter boards (${winter}) play three carols and the song of the new year (${[...seen].join(', ')})`);
+  const carols = ['tannenbaum', 'bells', 'halls'].filter((id) => seen.has(id)).length;
+  check(winter === 15 && carols === 3 && seen.has('auld'), `winter boards (${winter}): three carols at Christmas, then the tunes of the day and the song of the new year (${[...seen].join(', ')})`);
   if (process.env.TABLE) console.log(['Melodies off', '', ...table, '', 'Melodies on', '', ...tuned].join('\n'));
 }
 

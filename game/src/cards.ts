@@ -71,22 +71,21 @@ export function cardYear(d: Date = new Date()): number {
 }
 
 /**
- * The occasions of the season, the one that fits today first: New Year from December to 10 January (it is still
- * there until the end of January), thinking of you in the first two weeks of February.
+ * The occasions of the season, the one that fits today first: New Year from 1 December to 1 January (not offered the rest
+ * of the year; a card somebody received opens on any day), thinking of you in the first two weeks of February.
  */
 export function occasionsOn(d: Date = new Date()): Occasion[] {
   const m = d.getMonth();
   const day = d.getDate();
   const rest: Occasion[] = ['birthday', 'thinking', 'thanks', 'luck'];
-  if (m === 11 || (m === 0 && day <= 10)) return ['newyear', ...rest];
-  if (m === 0) return [...rest, 'newyear'];
+  if (m === 11 || (m === 0 && day === 1)) return ['newyear', ...rest];
   if (m === 1 && day <= 14) return ['thinking', 'birthday', 'thanks', 'luck'];
   return rest;
 }
 
-/** The first days of January: the card stands on the first place of the home screen. */
+/** 28 December to 1 January: the card stands on the first place of the home screen. */
 export function cardsFirst(d: Date = new Date()): boolean {
-  return (d.getMonth() === 11 && d.getDate() >= 28) || (d.getMonth() === 0 && d.getDate() <= 10);
+  return (d.getMonth() === 11 && d.getDate() >= 28) || (d.getMonth() === 0 && d.getDate() === 1);
 }
 
 // ---- names -----------------------------------------------------------------------------------------------------------
