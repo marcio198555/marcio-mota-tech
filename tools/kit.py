@@ -80,6 +80,7 @@ class Game:
         data = {'level': level, 'born': born, 'wins': level - 1 if wins is None else wins, 'pics': pics or ({} if level < 4 else {'1': 3, '2': 2})}
         if lang:
             data['settings'] = {'lang': lang}
+        data.setdefault('steps', {'asked': 1})  # 5.0: the question about the difficulty is answered
         data.update(more)
         self.js('(d) => { __g.setSave(d); }', data)
         self.wait(600)

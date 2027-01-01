@@ -90,6 +90,7 @@ def main():
 
         print('the way to the races')
         sheet()
+        p.ev("__g.store.data.kart.seen.push('first')")  # 5.0: the very first visit is a race at once (e2e_kart)
         click('.is-games [data-game=kart]')
         p.until("!!document.querySelector('.kt-dock') && !document.querySelector('.is-page')", 'the garage opens, the island is closed', SLOW)
         p.back()
