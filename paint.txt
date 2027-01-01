@@ -1,5 +1,3 @@
 # model  pictures
-mage bus
-mage car
-mage plane
-mage ufo
+mage sock
+mage bell
