@@ -1,0 +1,26 @@
+[16:53:36] api 31, webview versionName=91.0.4472.114
+Success
+[16:53:57] plain: debug&live&ads=off&autoplay=1
+[16:54:58] film: debug&ads=off&film&world=3
+[16:55:18] toy: debug&ads=off&autoplay=1
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin picture 1
+won picture 1 stars=3
+begin level 3
+won level 3 stars=3
+begin level 4
+won level 4 stars=3
+begin picture 2
+won picture 2 stars=3
+begin level 5
+won level 5 stars=3
+begin level 41
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin picture 1
+api 31 commit 9a41392

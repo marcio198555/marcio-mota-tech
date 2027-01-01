@@ -1,0 +1,73 @@
+01-01 16:53:57.679  3244  3244 I Fletch  : start, process 3244
+01-01 16:53:58.743  3244  3244 I Fletch  : start again in front
+01-01 16:53:58.749  3244  3244 I Fletch  : resume (page not ready)
+01-01 16:53:59.748  3314  3404 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:53:59.748  3314  3404 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:54:01.119  3244  3244 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:54:01.433  3244  3244 I Fletch  : focus
+01-01 16:54:02.497  3244  3244 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:54:08.978  3244  3466 I Fletch  : page: no picture for 6083 ms
+01-01 16:54:08.986  3244  3466 I Fletch  : page: timers stand still for 6224 ms: asking the shell
+01-01 16:54:08.987  3244  3244 I Fletch  : timers of the page started again
+01-01 16:54:09.367  3244  3244 D Fletch  : page: [fletch] native: phones 0
+01-01 16:54:12.029  3244  3466 I Fletch  : page: no picture for 2483 ms
+01-01 16:54:12.319  3244  3244 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:54:14.225  3244  3244 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+01-01 16:54:17.241  3244  3466 I Fletch  : page: no picture for 1683 ms
+01-01 16:54:17.816  3244  3244 D Fletch  : page: [fletch] won level 2 stars=3
+01-01 16:54:18.714  3244  3244 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+01-01 16:54:21.034  3244  3466 I Fletch  : page: no picture for 1633 ms
+01-01 16:54:25.552  3244  3244 D Fletch  : page: [fletch] won picture 1 stars=3
+01-01 16:54:26.202  3244  3244 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+01-01 16:54:30.669  3244  3244 D Fletch  : page: [fletch] won level 3 stars=3
+01-01 16:54:31.493  3244  3244 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+01-01 16:54:35.800  3244  3244 D Fletch  : page: [fletch] won level 4 stars=3
+01-01 16:54:37.320  3244  3244 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+01-01 16:54:48.864  3244  3244 D Fletch  : page: [fletch] won picture 2 stars=3
+01-01 16:54:49.715  3244  3369 E chromium: [ERROR:gles2_cmd_decoder.cc(8655)] [.RendererMainThread-0x18c400214200]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+01-01 16:54:50.597  3244  3244 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+01-01 16:54:51.064  3244  3369 E chromium: [ERROR:gles2_cmd_decoder.cc(8655)] [.RendererMainThread-0x18c400214200]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+01-01 16:54:51.288  3244  3369 E chromium: [ERROR:gles2_cmd_decoder.cc(8655)] [.RendererMainThread-0x18c400214200]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+01-01 16:54:51.458  3244  3369 E chromium: [ERROR:gles2_cmd_decoder.cc(8655)] [.RendererMainThread-0x18c400214200]GL ERROR :GL_INVALID_OPERATION : glFramebufferTexture2D: 
+01-01 16:54:54.397  3244  3244 D Fletch  : page: [fletch] won level 5 stars=3
+01-01 16:54:58.893  5302  5302 I Fletch  : start, process 5302
+01-01 16:54:59.584  5302  5302 I Fletch  : start again in front
+01-01 16:54:59.605  5302  5302 I Fletch  : resume (page not ready)
+01-01 16:55:00.496  5367  5483 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:00.496  5367  5483 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:01.765  5302  5302 I Fletch  : focus
+01-01 16:55:02.560  5302  5302 I Fletch  : trim memory 5
+01-01 16:55:02.624  5302  5302 D Fletch  : page: [fletch] native: phones 0
+01-01 16:55:02.624  5302  5302 D Fletch  : page: [fletch] native: memory 5
+01-01 16:55:13.609  5302  5302 I Fletch  : trim memory 5
+01-01 16:55:13.630  5302  5302 D Fletch  : page: [fletch] begin level 41: 10x13, 19 arrows
+01-01 16:55:13.776  5302  5610 I Fletch  : page: no picture for 10517 ms
+01-01 16:55:13.777  5302  5610 I Fletch  : page: timers stand still for 7719 ms: asking the shell
+01-01 16:55:15.079  5302  5302 I Fletch  : timers of the page started again
+01-01 16:55:18.319  6392  6392 I Fletch  : start, process 6392
+01-01 16:55:18.681  6392  6392 I Fletch  : start again in front
+01-01 16:55:18.691  6392  6392 I Fletch  : resume (page not ready)
+01-01 16:55:19.145  6442  6482 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:19.145  6442  6482 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:19.541  6392  6392 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:55:19.708  6442  6482 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:19.708  6442  6482 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:19.829  6442  6482 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:19.829  6442  6482 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+01-01 16:55:20.835  6392  6392 I Fletch  : focus
+01-01 16:55:30.521  6392  6392 I Fletch  : trim memory 5
+01-01 16:55:31.440  6392  6520 I Fletch  : page: timers stand still for 11955 ms: asking the shell
+01-01 16:55:31.454  6392  6392 I Fletch  : timers of the page started again
+01-01 16:55:31.481  6392  6392 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:55:31.707  6392  6392 I Fletch  : trim memory 5
+01-01 16:55:34.515  6392  6520 I Fletch  : page: no picture for 1817 ms
+01-01 16:55:34.908  6392  6392 D Fletch  : page: [fletch] native: phones 0
+01-01 16:55:46.506  6392  6392 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:55:46.506  6392  6392 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+01-01 16:55:46.587  6392  6520 I Fletch  : page: no picture for 10683 ms
+01-01 16:55:49.968  6392  6392 D Fletch  : page: [fletch] won level 2 stars=3
+01-01 16:55:49.971  6392  6392 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+01-01 16:55:54.882  6392  6520 I Fletch  : page: no picture for 4600 ms
+01-01 16:55:54.922  6392  6520 I Fletch  : page: no picture for 2550 ms
+01-01 16:56:06.585  6392  6520 I Fletch  : page: no picture for 2500 ms
+01-01 16:56:07.210  6392  6520 I Fletch  : page: no picture for 7983 ms
