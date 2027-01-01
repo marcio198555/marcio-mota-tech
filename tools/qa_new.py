@@ -26,7 +26,7 @@ with sync_playwright() as pw:
             for style in ('family', 'pure'):
                 p = Phone(br, {'settings': {'style': style, 'view': '2d', 'lang': lang}, 'fan': {'tower': {'floor': 0, 'best': 0, 'hearts': 3, 'turn': 0, 'saved': False}}}, w=w, h=h, lang=lang)
                 tag = f'{lang} {w} {style}'
-                for page in ('fans', 'sets', 'free', 'gold', 'clean', 'tower'):
+                for page in ('fans', 'sets', 'free', 'gold', 'clean', 'tower', 'wind', 'thread', 'shop', 'daily'):
                     p.ev(f"() => __g.openScreen('{page}')")
                     look(p, f'{tag} {page}')
                 p.ev("() => { const b = document.querySelector('#scr-fans [data-do=play]'); b && b.click(); }")

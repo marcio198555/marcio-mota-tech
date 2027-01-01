@@ -234,7 +234,7 @@ export class FanMode {
     /** A card: its picture, what it is, the best so far and what comes next (nothing yet: what it is about). */
     const card = (kind: string, ic: Sign, name: string, next: string, best: string): string =>
       `<button type="button" class="fan-card k-${kind}" data-go="${kind}"><span class="fan-pic">${sign(ic)}</span><span><b>${esc(name)}</b><small>${esc(next)}</small></span>${best ? `<em>${best}</em>` : kind === fresh ? `<em>${esc(t('fan.new'))}</em>` : ''}</button>`;
-    const group = (name: string, cards: string): string => `<h2 class="fan-group">${esc(t('fan.group.' + name))}</h2>${cards}`;
+    const group = (name: string, cards: string): string => `<div class="fan-group" role="heading" aria-level="2">${esc(t('fan.group.' + name))}</div>${cards}`;
     const star = (n: number): string => (n ? `${grouped(n)}${ICON.star}` : '');
     const num = (n: number): string => (n ? grouped(n) : '');
     const wayCard = (way: Way, ic: Sign): string => {
