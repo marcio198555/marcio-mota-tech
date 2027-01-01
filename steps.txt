@@ -1,0 +1,26 @@
+[16:54:13] api 33, webview versionName=109.0.5414.123
+Success
+[16:54:34] plain: debug&live&ads=off&autoplay=1
+[16:55:38] film: debug&ads=off&film&world=3
+[16:56:04] toy: debug&ads=off&autoplay=1
+[16:57:26] toy: THE EMULATOR DIED
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin picture 1
+won picture 1 stars=3
+begin level 3
+won level 3 stars=3
+begin level 4
+won level 4 stars=3
+begin picture 2
+won picture 2 stars=3
+begin level 5
+won level 5 stars=3
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin picture 1
+api 33 commit 9a41392
