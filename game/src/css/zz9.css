@@ -3528,8 +3528,12 @@ html[data-theme='light'] .h5:not(.pure) .h5-tiles.n5 .h5-tile {
   width: 48px;
   height: 48px;
 }
+/* a long occasion (« Anniversaire ») keeps its room: the other buttons give way, none under 48 px */
 .c-occ button {
-  min-width: 48px;
+  min-width: min-content;
+}
+.c-occ i {
+  min-width: 44px;
 }
 /* what erases: red that can still be read on glass */
 .rowi.danger,
@@ -4864,4 +4868,22 @@ html:not([data-theme='light']):not([data-style='pure']) #scr-levels .tile:not(.c
   html[data-face][dir='rtl'] .backdrop.at-home .bd-veil {
     background: linear-gradient(180deg, rgba(var(--v-tint), 0.36), rgba(var(--v-tint), 0) 32%), linear-gradient(90deg, rgba(var(--v-tint), 0.86), rgba(var(--v-tint), 0.7) 38%, rgba(var(--v-tint), 0) 66%);
   }
+}
+
+/* a phone on its side: the buttons stand in one column at the right and the board has the rest (the grid of the upright
+   phone had come back over css/next.css: a column 354 px wide, and the board small in the middle) */
+@media (orientation: landscape) and (max-height: 540px) {
+  html .hud-bottom.hud-bottom {
+    grid-template-columns: auto;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding-top: 52px;
+  }
+  html .hud-bottom #b-restart { grid-area: 1 / 1; }
+  html .hud-bottom #b-undo { grid-area: 2 / 1; }
+  html .hud-bottom #b-hint { grid-area: 3 / 1; flex-direction: column; gap: 2px; width: 96px; min-width: 0; height: auto; min-height: 58px; padding: 6px; }
+  html .hud-bottom #b-fit,
+  html .hud-bottom #b-skip { grid-area: 4 / 1; }
+  html .hud-bottom #fan-map { grid-area: 5 / 1; }
 }
