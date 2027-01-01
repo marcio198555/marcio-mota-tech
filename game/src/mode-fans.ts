@@ -1175,7 +1175,7 @@ export class FanMode {
             if (this.h.current() !== p) return;
             if (!ok) {
               ui.toast(t('ad.unavailable'));
-              return this.failed(p, reason);
+              return void (ui.current === 'game' && this.failed(p, reason)); // (never over another page)
             }
             p.hearts = f.most;
             p.over = false;
@@ -1207,14 +1207,16 @@ export class FanMode {
         kind: 'primary',
         run: () =>
           void video().then((ok) => {
-            if (this.h.current() !== p) return;
+            // another page may have come during the video (a link, a notification): it stays; the floor is given back all the same
+            const shown = this.h.current() === p && ui.current === 'game';
             if (!ok) {
               ui.toast(t('ad.unavailable'));
-              return this.open('tower');
+              return void (shown && this.open('tower'));
             }
+            if (T.turn !== here.turn + 1 || T.floor !== at) return;
             Object.assign(T, { ...here, hearts: 3, saved: true });
             this.h.store.save();
-            this.playFloor();
+            if (shown) this.playFloor();
           }),
       });
     actions.push({ label: t('fan.tower.up'), kind: actions.length ? 'ghost' : 'primary', icon: ICON.play, run: () => void this.after(() => this.playFloor()) });

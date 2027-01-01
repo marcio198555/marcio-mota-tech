@@ -3201,7 +3201,7 @@ class Game {
               this.keep(p); // 3.0
             } else {
               this.ui.toast(t('ad.unavailable'));
-              this.failed(p, reason);
+              if (this.ui.current === 'game') this.failed(p, reason);
             }
           });
         },
@@ -3747,7 +3747,8 @@ class Game {
                   this.store.save();
                   this.ui.toast(t('hint.added', { n: HINTS_PER_VIDEO }));
                   this.refreshHints();
-                  if (this.play === p) this.hint();
+                  // only on the board still shown: a link, a notification or a shortcut may have opened another page during the video
+                  if (this.play === p && this.ui.current === 'game' && !this.ui.modalOpen) this.hint();
                 });
               },
             },
