@@ -1,0 +1,17 @@
+{
+ "display": {
+  "s01": "Ces boules de chocolat suisse, tu les connais. | Toi, tu les achètes en Suisse. | Ton pote, lui, en France.",
+  "s02": "Même sachet d'un kilo. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "En Suisse, 47.50 francs. | En France, 39,99 euros.",
+  "s04": "Pourtant, la TVA sur ce chocolat | est plus haute en France : | 5,5 %, contre 2,6 % chez nous.",
+  "s05": "Au cours du jour, | ces euros font 36.97 francs.",
+  "s06": "Attends. Le chocolat suisse, | moins cher en France ? | Oui. Ton pote paie | plus de 10 francs de moins.",
+  "s07": "Et la douane ? | Sous 150 francs, | il ne paie rien.",
+  "s08": "Moi, je mesure tout. | Toi, envoie-la à celui qui rapporte | du chocolat suisse en France."
+ },
+ "title": "Lindt LINDOR : Suisse ou France, qui paie le moins ?",
+ "slug": "lindt-lindor-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

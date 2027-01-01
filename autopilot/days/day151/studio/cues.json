@@ -1,0 +1,67 @@
+[
+ {
+  "file": "/home/claude/studio/sfx/chalk1.wav",
+  "t": 1.15,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk2.wav",
+  "t": 5.008,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk3.wav",
+  "t": 9.512,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk1.wav",
+  "t": 13.341,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/tap.wav",
+  "t": 14.932,
+  "db": -16
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk2.wav",
+  "t": 16.971,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/tap.wav",
+  "t": 18.885,
+  "db": -16
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk3.wav",
+  "t": 21.319,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk1.wav",
+  "t": 24.638,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/tap.wav",
+  "t": 27.456,
+  "db": -16
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk2.wav",
+  "t": 30.995,
+  "db": -22
+ },
+ {
+  "file": "/home/claude/studio/sfx/tap.wav",
+  "t": 33.109,
+  "db": -16
+ },
+ {
+  "file": "/home/claude/studio/sfx/chalk3.wav",
+  "t": 35.787,
+  "db": -22
+ }
+]

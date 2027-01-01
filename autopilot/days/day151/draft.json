@@ -1,0 +1,18 @@
+{
+ "display": {
+  "s01": "Cette basket de foot, tu la connais. | Toi, tu l'achètes en Suisse. | Ta sœur, elle, en France.",
+  "s02": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "En Suisse, 140 francs. | En France, 120 euros.",
+  "s04": "Au cours du jour, | ça fait 110.93 francs.",
+  "s05": "Là, ta sœur gagne 29 francs. | Sous 150 francs, | pas de douane.",
+  "s06": "Mais attends. Elle prend deux paires : | plus de 220 francs.",
+  "s07": "Sans la TVA française, | ça fait presque 185 francs. | Trop haut : la douane prend | presque 15 francs.",
+  "s08": "Résultat : pour deux paires, | ta sœur paie quand même | 43 francs de moins.",
+  "s09": "Moi, je mesure tout. | Toi, envoie-la à celle qui a déjà | trois paires de Samba."
+ },
+ "title": "adidas Samba OG : Suisse ou France, qui paie le moins ?",
+ "slug": "adidas-samba-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

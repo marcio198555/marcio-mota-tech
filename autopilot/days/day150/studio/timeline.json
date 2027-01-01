@@ -1,0 +1,61 @@
+{
+ "duration": 40.551,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces boules de chocolat suisse, tu les connais. Toi, tu les achètes en Suisse. Ton pote, lui, en France.",
+   "start": 0.12,
+   "end": 5.975,
+   "display": "Ces boules de chocolat suisse, tu les connais. | Toi, tu les achètes en Suisse. | Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même sachet d'un kilo. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 6.025,
+   "end": 9.433,
+   "display": "Même sachet d'un kilo. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, quarante-sept francs cinquante. En France, trente-neuf euros nonante-neuf.",
+   "start": 9.483,
+   "end": 14.002,
+   "display": "En Suisse, 47.50 francs. | En France, 39,99 euros."
+  },
+  {
+   "id": "s04",
+   "text": "Pourtant, la TVA sur ce chocolat est plus haute en France : cinq et demi pour cent, contre deux virgule six chez nous.",
+   "start": 14.052,
+   "end": 21.648,
+   "display": "Pourtant, la TVA sur ce chocolat | est plus haute en France : | 5,5 %, contre 2,6 % chez nous."
+  },
+  {
+   "id": "s05",
+   "text": "Au cours du jour, ces euros font trente-six francs et nonante-sept centimes.",
+   "start": 21.698,
+   "end": 26.543,
+   "display": "Au cours du jour, | ces euros font 36.97 francs."
+  },
+  {
+   "id": "s06",
+   "text": "Attends. Le chocolat suisse, moins cher en France ? Oui. Ton pote paie plus de dix francs de moins.",
+   "start": 26.593,
+   "end": 31.732,
+   "display": "Attends. Le chocolat suisse, | moins cher en France ? | Oui. Ton pote paie | plus de 10 francs de moins."
+  },
+  {
+   "id": "s07",
+   "text": "Et la douane ? Sous cent cinquante francs, il ne paie rien.",
+   "start": 31.782,
+   "end": 35.412,
+   "display": "Et la douane ? | Sous 150 francs, | il ne paie rien."
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui rapporte du chocolat suisse en France.",
+   "start": 35.462,
+   "end": 40.301,
+   "display": "Moi, je mesure tout. | Toi, envoie-la à celui qui rapporte | du chocolat suisse en France."
+  }
+ ]
+}

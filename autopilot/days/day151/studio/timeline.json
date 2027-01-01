@@ -1,0 +1,68 @@
+{
+ "duration": 40.564,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Cette basket de foot, tu la connais. Toi, tu l'achètes en Suisse. Ta sœur, elle, en France.",
+   "start": 0.12,
+   "end": 4.938,
+   "display": "Cette basket de foot, tu la connais. | Toi, tu l'achètes en Suisse. | Ta sœur, elle, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 4.988,
+   "end": 9.442,
+   "display": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, cent quarante francs. En France, cent vingt euros.",
+   "start": 9.492,
+   "end": 13.271,
+   "display": "En Suisse, 140 francs. | En France, 120 euros."
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent dix francs et nonante-trois centimes.",
+   "start": 13.321,
+   "end": 16.901,
+   "display": "Au cours du jour, | ça fait 110.93 francs."
+  },
+  {
+   "id": "s05",
+   "text": "Là, ta sœur gagne vingt-neuf francs. Sous cent cinquante francs, pas de douane.",
+   "start": 16.951,
+   "end": 21.249,
+   "display": "Là, ta sœur gagne 29 francs. | Sous 150 francs, | pas de douane."
+  },
+  {
+   "id": "s06",
+   "text": "Mais attends. Elle prend deux paires : plus de deux cent vingt francs.",
+   "start": 21.299,
+   "end": 24.568,
+   "display": "Mais attends. Elle prend deux paires : | plus de 220 francs."
+  },
+  {
+   "id": "s07",
+   "text": "Sans la TVA française, ça fait presque cent quatre-vingt-cinq francs. Trop haut : la douane prend presque quinze francs.",
+   "start": 24.618,
+   "end": 30.925,
+   "display": "Sans la TVA française, | ça fait presque 185 francs. | Trop haut : la douane prend | presque 15 francs."
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : pour deux paires, ta sœur paie quand même quarante-trois francs de moins.",
+   "start": 30.975,
+   "end": 35.717,
+   "display": "Résultat : pour deux paires, | ta sœur paie quand même | 43 francs de moins."
+  },
+  {
+   "id": "s09",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celle qui a déjà trois paires de Samba.",
+   "start": 35.767,
+   "end": 40.314,
+   "display": "Moi, je mesure tout. | Toi, envoie-la à celle qui a déjà | trois paires de Samba."
+  }
+ ]
+}

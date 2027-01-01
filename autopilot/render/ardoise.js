@@ -165,7 +165,7 @@ window.ARD = (function () {
     ctx.restore();
   }
   // séparation verticale Suisse | France
-  function divider(ctx, t, o = {}) { path(ctx, [[540, 430], [542, 820], [538, o.y2 || 1180]], t, { width: 5, dash: [18, 16], alpha: 0.6, ...o }); }
+  function divider(ctx, t, o = {}) { path(ctx, [[540, o.y1 || 430], [542, ((o.y1 || 430) + (o.y2 || 1180)) / 2], [538, o.y2 || 1180]], t, { width: 5, dash: [18, 16], alpha: 0.6, ...o }); }
   // montre de sport ronde (sans logo) : boîtier, lunette, bracelet, écran avec une courbe de course
   function watch(ctx, x, y, s, t, o = {}) {
     const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
@@ -316,7 +316,14 @@ window.ARD = (function () {
     for (let i = 0; i < 4; i++) circle(ctx, x + (-122 + i * 82) * s, y + 67 * s, 33 * s, 11 * s, t, { width: 4, color: COL.white, alpha: 0.6, t0: t1 === undefined ? undefined : t1 + i * 0.05, dur: 0.15 });
     path(ctx, P([[-166, 44], [-172, 70], [-150, 90], [-60, 92], [40, 92], [130, 90], [168, 70], [178, 42]]), t, { width: 7, t0: t1, dur: 0.4 });
     // lacets
-    for (let i = 0; i < 4; i++) line(ctx, x + (-22 + i * 27) * s, y + (-74 + i * 16) * s, x + (-50 + i * 27) * s, y + (-40 + i * 14) * s, t, { width: 6, color: COL.blue, t0: t2, dur: 0.12 });
+    if (o.crossLaces) {
+      // lacets croisés sur le dessus (en X, couleur craie), pour ne rappeler aucune bande de marque
+      for (let i = 0; i < 3; i++) {
+        const ax = x + (-30 + i * 26) * s, ay = y + (-84 + i * 17) * s;
+        line(ctx, ax - 10 * s, ay - 8 * s, ax + 12 * s, ay + 10 * s, t, { width: 4, color: COL.white, alpha: 0.85, t0: t2, dur: 0.1 });
+        line(ctx, ax - 10 * s, ay + 10 * s, ax + 12 * s, ay - 8 * s, t, { width: 4, color: COL.white, alpha: 0.85, t0: t2, dur: 0.1 });
+      }
+    } else for (let i = 0; i < 4; i++) line(ctx, x + (-22 + i * 27) * s, y + (-74 + i * 16) * s, x + (-50 + i * 27) * s, y + (-40 + i * 14) * s, t, { width: 6, color: COL.blue, t0: t2, dur: 0.12 });
     // contrefort et pli du bout
     path(ctx, P([[-112, -70], [-104, -20], [-116, 40]]), t, { width: 4, alpha: 0.7, t0: t2, dur: 0.2 });
     path(ctx, P([[112, -12], [104, 14], [112, 40]]), t, { width: 4, alpha: 0.6, t0: t2, dur: 0.2 });
@@ -389,5 +396,20 @@ window.ARD = (function () {
     // coutures du coussin
     for (const [u, v] of [[-122, -170], [-96, -100], [-66, -30], [0, 50]]) line(ctx, x + u * s, y + v * s, x + (u + 34) * s, y + (v - 6) * s, t, { width: 4, alpha: 0.6, t0: t2, dur: 0.12 });
   }
-  return { COL, smartWatch, armchair, sneaker, eiffel, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+  // bouchée de chocolat emballée (boule + papillotes torsadées des deux côtés), papier rouge, sans logo ni texte
+  function truffle(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const col = o.wrap || COL.red;
+    circle(ctx, x, y, 92 * s, 88 * s, t, { width: 8, color: col, ...o });
+    hatch(ctx, x - 64 * s, y - 60 * s, 128 * s, 120 * s, o.fill || 'rgba(230,90,80,0.45)', t, { step: 10, lw: 3, t0: t1, dur: 0.4 });
+    // reflet
+    path(ctx, [[x - 50 * s, y - 40 * s], [x - 30 * s, y - 62 * s], [x - 4 * s, y - 70 * s]], t, { width: 6, color: COL.white, alpha: 0.8, t0: t2, dur: 0.2 });
+    // papillotes
+    for (const d of [-1, 1]) {
+      const bx = x + d * 92 * s;
+      path(ctx, [[bx, y - 14 * s], [bx + d * 38 * s, y - 8 * s], [bx + d * 96 * s, y - 52 * s], [bx + d * 104 * s, y + 4 * s], [bx + d * 96 * s, y + 56 * s], [bx + d * 38 * s, y + 8 * s], [bx, y + 14 * s]], t, { width: 6, color: col, t0: t1, dur: 0.4 });
+      for (const v of [-30, 0, 30]) line(ctx, bx + d * 44 * s, y + v * 0.2 * s, bx + d * 96 * s, y + v * 1.3 * s, t, { width: 3, color: col, alpha: 0.7, t0: t2, dur: 0.15 });
+    }
+  }
+  return { COL, truffle, smartWatch, armchair, sneaker, eiffel, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();
