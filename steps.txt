@@ -1,0 +1,24 @@
+[16:53:40] api 36, webview versionName=133.0.6943.137
+Success
+[16:54:02] plain: debug&live&ads=off&autoplay=1
+[16:55:05] film: debug&ads=off&film&world=3
+[16:55:45] toy: debug&ads=off&autoplay=1
+begin id 66
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin picture 1
+won picture 1 stars=3
+begin level 3
+won level 3 stars=3
+begin level 4
+won level 4 stars=3
+begin picture 2
+begin level 41
+begin level 1
+won level 1 stars=3
+begin level 2
+won level 2 stars=3
+begin picture 1
+api 36 commit 9a41392
