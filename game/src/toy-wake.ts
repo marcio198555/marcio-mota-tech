@@ -78,6 +78,8 @@ export class WakeUp {
   private sang = false;
   private sheet: HTMLElement | null = null;
   private leaving = 0;
+  /** The visit that was asked for last: one that loads late never takes the place of a later one. */
+  private asked = 0;
 
   /** `host`: the element that holds the page of the game. */
   constructor(private readonly host: HTMLElement) {}
@@ -184,7 +186,9 @@ export class WakeUp {
     if (!stage) return;
     this.leave(true);
     this.host.classList.add('toy-on');
+    const mine = ++this.asked;
     const start = (data: ToyData | null) => {
+      if (mine !== this.asked) return;
       if (this.show || !o.alive() || !data || !stage.ready(true)) {
         if (!this.show) this.host.classList.remove('toy-on'); // the picture is there instead
         return;

@@ -68,7 +68,11 @@ void lipsAt(inout vec3 p, inout vec3 n, vec2 t) {
   vec2 d = vec2(a.y - uLips[0].y - 0.02, uLips[3].w);
   vec3 b = mix(a, vec3(a.x, uLips[0].y + 0.02 + d.x * cos(w) - d.y * sin(w), a.z - d.y + d.x * sin(w) + d.y * cos(w)), lens);
   float th = uLips[1].w * (0.4 + 0.6 * (1.0 - k * k)) * (1.0 + 0.5 * open);
-  p = mix(a, b, clamp(s, 0.0, 1.0));
+  // a second mouth (two faces) lies elsewhere: where this point was at rest says how far from the first
+  float ry = uLips[1].y * k * k - uLips[1].x * sin(3.14159 * k) + (s < 0.0 ? 0.006 : s > 1.0 ? -0.006 : 0.0), rx = u * uLips[0].z;
+  vec3 o = p - vec3(uLips[0].xy + vec2(rx, ry), f.x + f.y * rx + f.z * ry + f.w * rx * rx + uLips[3].x * ry * ry + uLips[1].z);
+  if (abs(o.x) < 0.1) o = vec3(0.0);
+  p = mix(a, b, clamp(s, 0.0, 1.0)) + o;
   p.y += s < 0.0 ? -s * th : s > 1.0 ? (1.0 - s) * th : 0.0;
   p.z += uLips[1].z + 0.004 + (s < 0.0 || s > 1.0 ? 0.002 : 0.0);
   n = normalize(vec3(-(f.y + 2.0 * f.w * X), -(f.z + 2.0 * uLips[3].x * line), 1.0));
