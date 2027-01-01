@@ -1,4 +1,9 @@
 # ID [after=ID,ID] command (worker.sh)
+film-blossom films blossom blossom-day
+film-daily films daily daily-day
+film-picture films picture picture-day
+film-newyear films newyear newyear-day
+film-rush films rush rush-day
 film-glacier films glacier glacier-day
 film-volcano films volcano volcano-day
 film-ocean films ocean ocean-day
