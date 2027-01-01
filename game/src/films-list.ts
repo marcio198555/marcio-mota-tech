@@ -40,6 +40,8 @@ export const LIVES: Readonly<Record<string, { eyes?: readonly [number, number, n
   'peaks-day': { eyes: [0.6122, 0.7238, 0.3274, 0.1637], chest: [0.7759, 0.8796, 0.1037, 0.0407] },
   'picture': {},
   'picture-day': {},
+  'rainbow': { eyes: [0.0104, 0.746, 0.3274, 0.1637], chest: [0.1741, 0.9176, 0.0630, 0.0333] },
+  'rainbow-day': { eyes: [0.0104, 0.746, 0.3274, 0.1637], chest: [0.1741, 0.9176, 0.0630, 0.0333] },
   'reef': { eyes: [0.1429, 0.7039, 0.2141, 0.1071] },
   'reef-day': { eyes: [0.1429, 0.7039, 0.2141, 0.1071] },
   'rush': { eyes: [0., 0.772, 0.2896, 0.1448], chest: [0.2037, 0.8954, 0.1148, 0.0370] },

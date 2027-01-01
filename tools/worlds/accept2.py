@@ -27,10 +27,19 @@ SPECK={'ocean-day':(560,790)}   # rows (of 1536) of empty sky where small specks
 def despeckle(a,name):
     if name not in SPECK: return a
     q=a.shape[0]/1536; y0,y1=(int(v*q) for v in SPECK[name]); g=cv2.cvtColor(a,cv2.COLOR_RGB2GRAY).astype(np.float32); k=int(15*q)|1; m=(np.abs(g-cv2.medianBlur(a,min(k,255) if a.dtype==np.uint8 else 5).astype(np.float32)[...,1])>4).astype(np.uint8); m[:y0]=0; m[y1:]=0; m=cv2.dilate(m,np.ones((int(3*q)|1,)*2,np.uint8)); f=cv2.inpaint(a,m*255,int(4*q),cv2.INPAINT_TELEA); return f
+SKYFIX={'ocean-day':(.32,.70,.90)}   # the day invented a bank of haze and a second sea above the real one: from the first row down to the horizon of the NIGHT the sky is painted smooth again (first row, where to look for the horizon: from, to; parts of the height)
+NIGHT=None
+def skyfix(a,name):
+    if name not in SKYFIX or NIGHT is None: return a
+    h,w=a.shape[:2]; ya,h0,h1=SKYFIX[name]; n=cv2.resize(build.rgb(NIGHT),(w,h),interpolation=cv2.INTER_AREA).astype(np.float32); row=np.median(n,1); g=finish.lum(row[None])[0]; r0,r1=int(h0*h),int(h1*h); q=max(2,h//380)
+    yh=r0+int(np.argmax(np.abs(g[r0+q:r1]-g[r0:r1-q])))+q//2; ya=int(ya*h)                         # the horizon of the night: the strongest step of the rows
+    sky=(np.abs(n-row[:,None]).max(2)<34).astype(np.uint8); sky[yh:]=0; sky[:ya]=0; sky=cv2.erode(sky,np.ones((2*q+1,2*q+1),np.uint8)); t=np.clip((np.arange(h)-ya)/(h*.05),0,1); sky=cv2.GaussianBlur(sky.astype(np.float32),(0,0),q*.7)*t[:,None]
+    d=a.astype(np.float32); top=np.median(d[max(0,ya-q*6):ya].reshape(-1,3),0); hor=top*.42+np.array([240,246,248],np.float32)*.58; u=(np.clip((np.arange(h)-ya)/max(1,yh-ya),0,1)**1.6)[:,None]; tg=(top[None]*(1-u)+hor[None]*u)[:,None]
+    k=sky[...,None]; out=d*(1-k)+tg*k; skyfix.last=(ya,yh,float(sky.mean())); return out.clip(0,255).round().astype(np.uint8)
 def one(world,day,raw,big,depth,P,grade,dst,film_size,lift=0):
-    name=world+('-day' if day else ''); out={}; a=despeckle(heal(build.rgb(raw),world),name); k=a.shape[1]/1024; old=build.rgb(f'{build.OLD}/{name}.webp'); g=finish.grade(a,old,grade[0],grade[1],k=k) if grade else a.astype(np.float32); g=daylight(g,lift) if day and lift else g; g,la,lo,want=finish.tone(g,old,day); out['middle']=(round(la),round(lo),round(want)); g8=g.clip(0,255).round().astype(np.uint8); B=None
+    name=world+('-day' if day else ''); out={}; a=skyfix(despeckle(heal(build.rgb(raw),world),name),name); k=a.shape[1]/1024; old=build.rgb(f'{build.OLD}/{name}.webp'); g=finish.grade(a,old,grade[0],grade[1],k=k) if grade else a.astype(np.float32); g=daylight(g,lift) if day and lift else g; g,la,lo,want=finish.tone(g,old,day); out['middle']=(round(la),round(lo),round(want)); g8=g.clip(0,255).round().astype(np.uint8); B=None
     if big is not None:
-        b=despeckle(heal(build.rgb(big),world),name); d=cv2.GaussianBlur(cv2.resize(g,(540,1080),interpolation=cv2.INTER_AREA)-cv2.resize(b,(540,1080),interpolation=cv2.INTER_AREA).astype(np.float32),(0,0),2.5); B=(b.astype(np.float32)+cv2.resize(d,(b.shape[1],b.shape[0]),interpolation=cv2.INTER_CUBIC)).clip(0,255).astype(np.uint8)
+        b=skyfix(despeckle(heal(build.rgb(big),world),name),name); d=cv2.GaussianBlur(cv2.resize(g,(540,1080),interpolation=cv2.INTER_AREA)-cv2.resize(b,(540,1080),interpolation=cv2.INTER_AREA).astype(np.float32),(0,0),2.5); B=(b.astype(np.float32)+cv2.resize(d,(b.shape[1],b.shape[0]),interpolation=cv2.INTER_CUBIC)).clip(0,255).astype(np.uint8)
     a4=build.big4(g8,B); im1=np.array(Image.fromarray(a4.clip(0,255).astype(np.uint8)).resize((1080,2160),Image.LANCZOS))
     if not day and world in finish.STARS:
         m=finish.smooth_mask(im1,1080/1024)*((cv2.GaussianBlur(depth,(0,0),2)<.02) if depth is not None else 1); a4,pts=finish.stars(a4,cv2.resize(m.astype(np.float32),(2160,4320),interpolation=cv2.INTER_LINEAR),world); out['stars']=len(pts)
@@ -41,7 +50,7 @@ def one(world,day,raw,big,depth,P,grade,dst,film_size,lift=0):
         import film; keys,blink=cam.CAM[world]; w,h=film_size; pic=np.array(Image.fromarray(a4.clip(0,255).astype(np.uint8)).resize((1620,3240),Image.LANCZOS)); film.render(f'{dst}/{name}.mp4',pic,cv2.resize(depth,(1620,3240),interpolation=cv2.INTER_LINEAR),world,day,keys,w=w,h=h,blink=blink); out['film']=os.path.getsize(f'{dst}/{name}.mp4')//1024
     print(name,out,flush=True); return im1
 def main(world,night=None,day=None,nbig=None,dbig=None,dep='',parts='pics,depth,life',grade=None,dgrade=None,lift=.4,dst=build.G,look=None,film_size=(720,1440)):
-    t0=time.time(); P=parts.split(','); depth=depths(world,dep.split(','),build.rgb(night) if night else None) if dep else None; R={}
+    global NIGHT; NIGHT=night; t0=time.time(); P=parts.split(','); depth=depths(world,dep.split(','),build.rgb(night) if night else None) if dep else None; R={}
     if night: R['n']=one(world,False,night,nbig,depth,P,grade,dst,film_size)
     if day: R['d']=one(world,True,day,dbig,depth,P,dgrade,dst,film_size,float(lift))
     if len(R)==2: print('edges',pair.check(R['n'],R['d'],(look or '/tmp/w/look.jpg').replace('.jpg','-edges.jpg')))
