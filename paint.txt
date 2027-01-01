@@ -1,2 +1,5 @@
 # model  pictures
-mage donut,palm
+mage bus
+mage car
+mage plane
+mage ufo
