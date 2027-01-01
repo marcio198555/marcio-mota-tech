@@ -23,6 +23,7 @@
 // ago. Notes and chords were written down here from memory, in plain settings of our own: no edition was copied.
 // The source of each tune stands above it, with more in /home/claude/design/music/TUNES.md.
 
+import { partyDay, tuneInSeason } from './season';
 import { KIT_TUNES } from './portal';
 import { OWN_TUNES } from './own-tunes'; // 5.0
 import type { Instrument } from './bank';
@@ -812,13 +813,13 @@ const FOR_PICTURE: Readonly<Record<string, string>> = {
   heart: 'twinkle', fox: 'twinkle', watermelon: 'cancan', bee: 'bumblebee', whale: 'danube', rocket: 'tell',
   crown: 'nacht', catface: 'elise', strawberry: 'minuet', tulip: 'spring', fish: 'swan', car: 'cancan',
   trophy: 'joy', panda: 'lullaby', donut: 'cancan', mushroom: 'king', turtle: 'cancan', ufo: 'twinkle',
-  snowman: 'bells', frog: 'susanna', cherries: 'sakura', ladybug: 'minuet', crab: 'danube', house: 'clair',
-  gift: 'halls', koala: 'lullaby', burger: 'entertainer', cactus: 'turca', octopus: 'king', train: 'entertainer',
+  snowman: 'minuet', frog: 'susanna', cherries: 'sakura', ladybug: 'minuet', crab: 'danube', house: 'clair',
+  gift: 'entertainer', koala: 'lullaby', burger: 'entertainer', cactus: 'turca', octopus: 'king', train: 'entertainer',
   teddy: 'lullaby', rabbit: 'hanschen', icecream: 'jacques', sunflower: 'joy', penguin: 'entertainer', plane: 'promenade',
-  bell: 'bells', dogface: 'susanna', cupcake: 'sugarplum', rose: 'elise', sailboat: 'row', bus: 'cancan',
+  bell: 'canon', dogface: 'susanna', cupcake: 'sugarplum', rose: 'elise', sailboat: 'row', bus: 'cancan',
   santa: 'bells', unicorn: 'canon', avocado: 'nacht', palm: 'joy', dolphin: 'danube', camera: 'entertainer',
   tree: 'tannenbaum', lion: 'king', leaf: 'greensleeves', shell: 'canon', tractor: 'susanna', cake: 'birthday',
-  owl: 'lullaby', pineapple: 'saints', clover: 'auld', ship: 'danube', castle: 'greensleeves', gem: 'sugarplum',
+  owl: 'lullaby', pineapple: 'saints', clover: 'susanna', ship: 'danube', castle: 'greensleeves', gem: 'sugarplum',
 };
 
 /** The own tune of each world of the map, by its id: 5.0: what its band plays (own-tunes.ts). Without a band: a song that suits it. */
@@ -852,23 +853,24 @@ const FOR_LANG: Readonly<Record<string, string>> = { en: 'row', fr: 'clair', de:
 const FOR_SHAPE: Readonly<Record<string, string>> = { tree: 'tannenbaum', snowflake: 'bells', gift: 'halls' };
 const FOR_DAYS = ['joy', 'turca', 'danube', 'entertainer', 'king', 'greensleeves', 'tell', 'minuet', 'susanna', 'elise', 'bumblebee'];
 
-export function tuneOfPicture(key: string): Tune {
-  return tune(FOR_PICTURE[key] ?? 'twinkle');
+export function tuneOfPicture(key: string, d: Date = new Date()): Tune {
+  return tune(tuneInSeason(FOR_PICTURE[key] ?? 'twinkle', d));
 }
 
-export function tuneOfWorld(id: string): Tune {
-  return OWN_TUNES.find((t) => t.id === 'w-' + id) ?? tune(FOR_WORLD[id] ?? 'twinkle');
+export function tuneOfWorld(id: string, d: Date = new Date()): Tune {
+  return OWN_TUNES.find((t) => t.id === 'w-' + id) ?? tune(tuneInSeason(FOR_WORLD[id] ?? 'twinkle', d));
 }
 
-export function songOf(lang: string): Tune {
-  return tune(FOR_LANG[lang] ?? FOR_WORLD.meadow);
+export function songOf(lang: string, d: Date = new Date()): Tune {
+  return tune(tuneInSeason(FOR_LANG[lang] ?? FOR_WORLD.meadow, d)); // 5.0: Shchedryk is a New Year carol: only in its season
 }
 
-/** The daily challenge: Auld Lang Syne on the last and the first day of the year, a carol on a winter board, else a new tune every day. */
+/** The daily challenge: Auld Lang Syne on the last and the first day of the year, a carol on a Christmas board, else a new tune every day. */
 export function tuneOfDay(day: number, shape: string): Tune {
   const date = new Date(Date.UTC(2026, 0, 1 + day)); // see dayIndex in levels.ts
   if ((date.getUTCMonth() === 11 && date.getUTCDate() === 31) || (date.getUTCMonth() === 0 && date.getUTCDate() === 1)) return tune('auld');
-  return tune(FOR_SHAPE[shape] ?? FOR_DAYS[((day % FOR_DAYS.length) + FOR_DAYS.length) % FOR_DAYS.length]);
+  // (New Year, 27 to 30 December: snowflake boards, but the carols are over: the tune of the day)
+  return tune((partyDay(day) ? undefined : FOR_SHAPE[shape]) ?? FOR_DAYS[((day % FOR_DAYS.length) + FOR_DAYS.length) % FOR_DAYS.length]);
 }
 
 /**
@@ -876,9 +878,9 @@ export function tuneOfDay(day: number, shape: string): Tune {
  * and comes back in the first world. A tune that is too short for the board, or too slow for its few arrows, leaves its
  * turn to another one (not to the one of the next level: that would be the same tune twice).
  */
-export function tuneOfLevel(n: number, world: string, arrows: number, lang: string, band: (t: Tune) => Tune = (t) => t): Tune {
-  const own = band(tuneOfWorld(world));
-  const song = band(songOf(lang));
+export function tuneOfLevel(n: number, world: string, arrows: number, lang: string, band: (t: Tune) => Tune = (t) => t, d: Date = new Date()): Tune {
+  const own = band(tuneOfWorld(world, d));
+  const song = band(songOf(lang, d));
   if (n < 3) return song;
   const at = (n - 1) % LEVELS;
   if (n === 3 || (n !== 4 && OWN.indexOf(at) >= 0 && (at % 6 === 0 || arrange(own, arrows).fits))) return own;
@@ -886,16 +888,22 @@ export function tuneOfLevel(n: number, world: string, arrows: number, lang: stri
   const others = (n <= LEVELS ? [song, ...list.filter((t) => t.id !== song.id)] : list).filter((t) => t.id !== own.id);
   const turn = at - OWN.filter((x) => x < at).length - (n === 4 ? 1 : 0);
   const count = others.length;
+  const plays = (t: Tune): boolean => read(t, t.full).notes.length >= arrows && arrange(t, arrows).fits;
   for (let i = 0; i < count; i++) {
     const t = others[(turn + (i === 0 ? 0 : i === count - 1 ? 1 : i + 1)) % count];
-    if (read(t, t.full).notes.length >= arrows && arrange(t, arrows).fits) return t;
+    if (!plays(t)) continue;
+    // 5.0: the turns are shared out as if it were December, so that only a board that loses a carol changes its tune
+    const id = tuneInSeason(t.id, d);
+    if (id === t.id) return t;
+    const taken = new Set([own.id, song.id, ...list.map((x) => x.id)]);
+    return [id, ...FOR_DAYS].map((x) => band(tune(x))).find((x) => !taken.has(x.id) && plays(x)) ?? own;
   }
   return own;
 }
 
 /** The music of a level. The first two share one song: five arrows ask, four arrows answer. `band`: see joinIn. */
-export function scoreOfLevel(n: number, world: string, arrows: number, lang = 'en', band?: (t: Tune) => Tune): Score {
-  const t = tuneOfLevel(n, world, arrows, lang, band);
+export function scoreOfLevel(n: number, world: string, arrows: number, lang = 'en', band?: (t: Tune) => Tune, d?: Date): Score {
+  const t = tuneOfLevel(n, world, arrows, lang, band, d);
   const form = t.open && ((n === 1 && arrows === 5) || (n === 2 && arrows === 4)) ? t.open[n - 1] : '';
   if (!form) return arrange(t, arrows);
   const lead = read(t, form);

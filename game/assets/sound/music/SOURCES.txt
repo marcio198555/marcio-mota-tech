@@ -1,3 +1,7 @@
+Since 1 January 2027 none of the recordings listed in this file plays in the music of the game any more: the themes of the prairies (prairie-*.mp3,
+pur-*.mp3) and all race music (race-*.mp3) are now played by synthesisers and a drum machine that are worked out in code, with the same notes.
+The list below is kept as the record of their first production (4.0 and 5.0, until 31 December 2026).
+
 Recordings used by the music (render.py), all CC0 1.0 (public domain):
 VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_f1.wav
 VCSL: Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav

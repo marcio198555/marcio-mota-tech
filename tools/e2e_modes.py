@@ -53,7 +53,7 @@ def set_hard(pg, h):
 # 4.0.1 (second round): who comes from an older version (here: level 12, nothing chosen yet) gets the whole page of the
 # choice once (style and view), over his home screen. A NEW player is asked his style only (two cards, one tap): see
 # to_lone_page; the 3D is shown to him after his third level (tools/e2e_keep.py plays that).
-OLD = "localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 12, stars: { '1': 3 }, wins: 11, born: 30 }))"
+OLD = "localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 12, stars: { '1': 3 }, wins: 11, born: 30, steps: { asked: 1 } }))"
 
 
 def to_first_page(pg):
@@ -171,7 +171,7 @@ with sync_playwright() as p:
 
     # 3. a save from before 4.0 stays valid
     b, pg = fresh(p)
-    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 12, stars: { '1': 3 }, hints: 2, wins: 11, born: 30, settings: { sound: false } }))")
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 12, stars: { '1': 3 }, hints: 2, wins: 11, born: 30, steps: { asked: 1 }, settings: { sound: false } }))")
     pg.goto(URL)
     pg.wait_for_function('window.__g && __g.ui', timeout=40000)
     pg.wait_for_timeout(1200)
@@ -246,7 +246,7 @@ with sync_playwright() as p:
     for style in ('pure', 'family'):
         b, pg = fresh(p)
         pg.add_init_script(BRIDGE)
-        pg.add_init_script("localStorage.getItem('fletch.save.v1') || (localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 9, wins: 8, born: 40, settings: { style: '%s', view: '3d' }, d3: { pure: { level: 3, stars: { '1': 3, '2': 2 } }, family: { level: 3, stars: { '1': 3, '2': 3 } } } })), localStorage.setItem('fletch.after', JSON.stringify({ kind: 'egg', n: 3, day: 0, at: Date.now() })))" % style)
+        pg.add_init_script("localStorage.getItem('fletch.save.v1') || (localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 9, wins: 8, born: 40, steps: { asked: 1 }, settings: { style: '%s', view: '3d' }, d3: { pure: { level: 3, stars: { '1': 3, '2': 2 } }, family: { level: 3, stars: { '1': 3, '2': 3 } } } })), localStorage.setItem('fletch.after', JSON.stringify({ kind: 'egg', n: 3, day: 0, at: Date.now() })))" % style)
         pg.goto(URL.replace('ads=off', 'ads=off&live'))
         pg.wait_for_function('window.__g && __g.ui', timeout=40000)
         try:
@@ -280,7 +280,7 @@ with sync_playwright() as p:
     #    style, and the note for the fresh page names the next 3D level.
     b, pg = fresh(p)
     pg.add_init_script(BRIDGE)
-    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 3, wins: 2, born: 40, age: { g: 3, at: 4e12 }, consent: 'no', settings: { style: 'pure', view: '3d' }, ads: { since: 2, lastAt: 0 }, d3: { pure: { level: 7, stars: {} }, family: { level: 1, stars: {} } } }))")
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 3, wins: 2, born: 40, steps: { asked: 1 }, age: { g: 3, at: 4e12 }, consent: 'no', settings: { style: 'pure', view: '3d' }, ads: { since: 2, lastAt: 0 }, d3: { pure: { level: 7, stars: {} }, family: { level: 1, stars: {} } } }))")
     pg.goto(URL.replace('ads=off&', '').replace('?debug&ads=off', '?debug'))
     pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
     pg.wait_for_timeout(1500)
@@ -313,7 +313,7 @@ with sync_playwright() as p:
 
     # 9. a new player who took 3D on the first page and comes back: the home screen, not the first flat board
     b, pg = fresh(p)
-    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 1, wins: 0, born: 40, settings: { style: 'family', view: '3d' }, d3: { pure: { level: 1, stars: {} }, family: { level: 4, stars: { '1': 3, '2': 3, '3': 2 } } } }))")
+    pg.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 1, wins: 0, born: 40, steps: { asked: 1 }, settings: { style: 'family', view: '3d' }, d3: { pure: { level: 1, stars: {} }, family: { level: 4, stars: { '1': 3, '2': 3, '3': 2 } } } }))")
     pg.goto(URL + '&choose')
     pg.wait_for_function('window.__g && __g.ui && __g.ui.current', timeout=40000)
     pg.wait_for_timeout(1800)
@@ -326,7 +326,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=GL)
     c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=1, locale='fr-CH', has_touch=True, is_mobile=True)
     c.add_init_script(CHIP)
-    c.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 9, wins: 8, born: 40, settings: { style: 'pure', view: '3d' } }))")
+    c.add_init_script("localStorage.getItem('fletch.save.v1') || localStorage.setItem('fletch.save.v1', JSON.stringify({ v: 1, level: 9, wins: 8, born: 40, steps: { asked: 1 }, settings: { style: 'pure', view: '3d' } }))")
     opened = []
     for start in range(4):
         pg = c.new_page()
@@ -416,7 +416,7 @@ with sync_playwright() as p:
                     break
             ok = worst['more'] <= 1 and worst['words'] <= h and worst['top'] >= 0 and worst['brand'][0] >= 0 and worst['brand'][1] <= worst['top'] + 1
             check(ok, f'{w}x{h} {lang}: all of the home screen is in sight, the name of the game above the cards: {worst}')
-            if (w, h) in ((360, 760), (412, 915)):
+            if (w, h) == (412, 915):  # (at 360x760 one small step is needed since 5.0: fit1)
                 check(worst['steps'] == 0, f'{w}x{h} {lang}: where it fits anyway, nothing is made smaller: {worst}')
             else:
                 # (how many steps a phone needs depends on its letters; the fourth and last one hides the toy)

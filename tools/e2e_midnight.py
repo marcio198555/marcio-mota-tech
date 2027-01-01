@@ -1,4 +1,5 @@
-"""Midnight passes while the game is open: New Year's Eve, the change of the week, the end of the winter event.
+"""Midnight passes while the game is open: New Year's Eve, the change of the week, the end of the winter event; and what
+the board of the day looks and sounds like at Christmas, at New Year and on an ordinary day.
 
 Usage: python3 tools/fake.py tools/e2e_midnight.py
 """
@@ -57,6 +58,14 @@ def daily_of(p):
     return p.ev('() => ({ done: Object.keys(__g.store.data.daily.done).map(Number).sort((a, b) => a - b), streak: __g.store.data.daily.streak, last: __g.store.data.daily.last })')
 
 
+def dressed(p):
+    """The land, the outline and the tune of the board of the day that is open."""
+    return p.ev('() => [__g.pieceOf(), __g.play.level.shape, __g.play.tune ? __g.play.tune.tune.id : ""]')
+
+
+CAROLS = ('tannenbaum', 'bells', 'halls')
+
+
 def home(p):
     p.ev('() => { __g.ui.closeModal(false); __g.openScreen("home"); }')
     p.wait(700)
@@ -86,6 +95,8 @@ with sync_playwright() as pw:
     check(eve in d['done'] and d['streak'] == 6 and d['last'] == eve, f'it counts for 31 December, the streak goes on {d}')
     home(p)
     check(play_daily(p) == ny, "then the board of 1 January is there")
+    look = dressed(p)
+    check(look == ['newyear', 'snowflake', 'auld'], f'New Year night: the village, a snowflake, Auld Lang Syne {look}')
     solve(p)
     d = daily_of(p)
     check(ny in d['done'] and d['streak'] == 7 and d['last'] == ny, f'and counts too {d}')
@@ -137,17 +148,32 @@ with sync_playwright() as pw:
         p.close()
 
     print('the end of the winter event')
-    p = at(br, datetime(2027, 1, 6, 23, 59, 45), {})
-    night = lambda: p.ev("() => [...document.querySelectorAll('#scr-home, #app, body')].map((e) => e.className).join(' ')")
-    before = night()
+    p = at(br, datetime(2027, 1, 1, 23, 59, 45), {})
+    badge = lambda: p.page.locator('.h5-event').count()
+    check(badge() == 1 and '1' in p.page.locator('.h5-event').inner_text() and '6' not in p.page.locator('.h5-event').inner_text(), 'on 1 January the badge of the event says until when')
     midnight(p)
     p.ev('() => __away(true)')
     p.ev('() => __away(false)')
     home(p)
-    print('       home before:', before, '| after:', night(), flush=True)
-    check(play_daily(p) == idx(2027, 1, 7), 'the board of 7 January')
+    check(badge() == 0, 'on 2 January the badge is gone')
+    check(play_daily(p) == idx(2027, 1, 2), 'the board of 2 January')
+    look = dressed(p)
+    check(look[0] == 'daily' and look[1] not in ('tree', 'snowflake', 'gift') and look[2] not in CAROLS + ('auld',), f'an ordinary board {look}')
     solve(p)
     p.close()
+
+    for when, lands, shapes, carol, event in (
+        (datetime(2026, 12, 20, 12), 'winter', ('tree', 'snowflake', 'gift'), True, 1),
+        (datetime(2026, 12, 28, 12), 'newyear', ('snowflake',), False, 1),
+        (datetime(2027, 7, 15, 12), 'daily', None, False, 0),
+    ):
+        print(f'the board of the day on {when:%d %B}')
+        p = at(br, when, {})
+        check(p.page.locator('.h5-event').count() == event, 'the badge of the winter event' if event else 'no badge')
+        play_daily(p)
+        look = dressed(p)
+        check(look[0] == lands and (look[1] in shapes if shapes else look[1] not in ('tree', 'snowflake', 'gift')) and (look[2] in CAROLS) == carol, f'{look}')
+        p.close()
     check(not errors, f'no error {errors[:3]}')
     br.close()
 done()
