@@ -1,6 +1,2 @@
 # picture, name, resolution of the shape, of the colours, seed, steps of the structure, of the colours (shape: Turbo, 4)
-pics/bell.png bell 512 512 7 6 6
-pics/sock.png sock 512 512 7 6 6
-pics/ufo.png ufo 512 512 7 6 6
-pics/bus.png bus 512 512 7 6 6
-pics/car.png car 512 512 7 6 6
+pics/plane.png plane 512 512 7 6 6
