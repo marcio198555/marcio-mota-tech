@@ -1,6 +1,1 @@
-# lead, 1 Jan: every long test on the release candidate
-qa | python3 tools/qa.py 2>&1 | tail -40
-e2e-a | for t in e2e e2e_flow e2e_journey e2e_progress e2e_next e2e_play; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -12; done
-e2e-b | for t in e2e_kart e2e_age e2e_corner e2e_back e2e_hand; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -14; done
-e2e-c | python3 tools/site.py > /dev/null 2>&1; for t in e2e_pictures e2e_links e2e_cards e2e_keep e2e_midnight; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -12; done
-e2e-d | for t in e2e_fans e2e_worlds e2e_modes e2e_toys e2e_isle e2e_duel e2e_music e2e_show; do echo "== $t"; python3 tools/$t.py 2>&1 | grep -v "  ok" | tail -12; done
+whole | bash tools/view/whole.sh
