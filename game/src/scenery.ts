@@ -49,7 +49,7 @@ const FACE: Record<string, readonly [number, number, number]> = {
   newyear: [0.789, 0.671, 0.245],
   ocean: [0.646, 0.453, 0.23],
   peaks: [0.776, 0.282, 0.26],
-  rainbow: [0.181, 0.275, 0.26],
+  rainbow: [0.174, 0.371, 0.26],
   reef: [0.25, 0.2, 0.17],
   rush: [0.117, 0.438, 0.23],
   space: [0.252, 0.2, 0.175],
