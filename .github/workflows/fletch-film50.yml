@@ -1,0 +1,104 @@
+name: fletch-film50
+# The 5.0 trailer (lying, 3840 x 2160): its scenes, filmed picture by picture from the real game, one machine for each
+# (tools/film/race50.py: races, garage, island, podium; tools/film/film40.py: the flat board and the egg), then cut to the
+# music with the words (tools/film/compose51.py). tools/film/trailer50.json says what: "film" false takes the scenes of the
+# branch "scenes_from". Started by a push to the branch "fletch-film50". Results: branches "fletch-scenes50-<run>" (scenes
+# without words, big files in parts) and "fletch-film50-<run>" (finished films, one for each language of "langs").
+on:
+  push:
+    branches: [fletch-film50]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      scenes: ${{ steps.p.outputs.scenes }}
+      film: ${{ steps.p.outputs.film }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json
+          p = json.load(open('tools/film/trailer50.json'))
+          rows = [dict(tool=s['tool'], scene=s['scene'], lang=l, clock=str(s.get('clock', '')), name=f's{i}-{l}') for i, s in enumerate(p['scenes']) for l in s['langs']]
+          print('scenes=' + json.dumps(rows if p['film'] else [dict(tool='none', scene='none', lang='any', clock='', name='none')]))
+          print('film=' + str(bool(p['film'])).lower())
+          P
+  scene:
+    needs: plan
+    if: needs.plan.outputs.film == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - name: Tools and game
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg brotli >/dev/null
+          pip install -q playwright pillow numpy
+          python -m playwright install --with-deps chromium >/dev/null
+          cd game && npm ci --no-audit --no-fund 2>&1 | tail -1 && npm run build 2>&1 | tail -1
+      - name: Film
+        env: { CLOCK: "${{ matrix.clock }}" }
+        run: |
+          set -o pipefail
+          mkdir -p out/${{ matrix.lang }}
+          if [ "${{ matrix.tool }}" = race50 ]; then
+            OUT=out/${{ matrix.lang }} SHARP=4.8 FILM_LANG=${{ matrix.lang == 'any' && 'en' || matrix.lang }} python3 tools/film/race50.py '${{ matrix.scene }}' h | tee out/${{ matrix.lang }}/${{ matrix.name }}.txt
+          else
+            OUT=out/${{ matrix.lang }} SHARP=4 CHANNEL=chrome python3 tools/film/film40.py ${{ matrix.scene }} h | tee out/${{ matrix.lang }}/${{ matrix.name }}.txt
+          fi
+          ls -la out/${{ matrix.lang }}
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.name }}", path: out, retention-days: 3, compression-level: 0 }
+  make:
+    needs: [plan, scene]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - uses: actions/download-artifact@v8
+        if: needs.plan.outputs.film == 'true'
+        with: { path: seg, merge-multiple: true }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q playwright numpy pillow; python -m playwright install --with-deps chromium >/dev/null
+      - name: Scenes of an earlier run
+        if: needs.plan.outputs.film != 'true'
+        run: |
+          from=$(python3 -c "import json; print(json.load(open('tools/film/trailer50.json'))['scenes_from'])")
+          mkdir -p seg && git fetch -q --depth 1 origin "$from" && git archive FETCH_HEAD | tar -x -C seg
+          cd seg && for f in $(find . -name '*.partaa'); do b=${f%.partaa}; cat "$b".part* > "$b" && rm "$b".part*; done; find . -type f | sort
+      - name: Keep the scenes
+        if: needs.plan.outputs.film == 'true'
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir keep && cp -r seg/. keep/ && cd keep && find . -size +95M -print -exec split -b 90M {} {}.part \; -delete; find . -type f | sort | tee LIST.txt
+          git init -q -b "fletch-scenes50-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "Scenes of the 5.0 trailer, run ${{ github.run_number }}" && git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD
+      - name: Put together
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          set -o pipefail
+          mkdir send
+          for l in $(python3 -c "import json; print(' '.join(json.load(open('tools/film/trailer50.json'))['langs']))"); do
+            python3 tools/film/compose51.py $l seg send/fletch-5-$l.mp4 | tee send/$l.txt
+            ffmpeg -v error -y -i send/fletch-5-$l.mp4 -vf "fps=1.5,scale=480:-2,tile=6x9" -frames:v 1 -q:v 3 send/fletch-5-$l.jpg
+            ffmpeg -v error -y -i send/fletch-5-$l.mp4 -vf "scale=1920:-2" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -c:a copy -movflags +faststart send/fletch-5-$l-1080.mp4
+          done
+          cd send && find . -size +95M -print -exec split -b 90M {} {}.part \; -delete; ls -la | tee LIST.txt
+          git init -q -b "fletch-film50-${{ github.run_number }}" && git config user.name fletch && git config user.email fletch@users.noreply.github.com
+          git add -A && git commit -qm "The 5.0 trailer, run ${{ github.run_number }}" && git push -q -f "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" HEAD

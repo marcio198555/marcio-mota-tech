@@ -45,7 +45,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(real); ev('()=>__step(1)')
     def board(style, level, hard, day):
         ev("([l,s,h,day])=>{__g.setSave({level:60,born:30,wins:59,pics:{1:3,2:3},settings:{sound:true,melody:true,music:false,haptics:false,lang:'en'}});__g.store.data.d3[s].level=l;__g.change({theme:day?'light':'dark',clock:false,style:s,view:'3d',hard:h});__g.showHome()}", [level, style, hard, day]); quiet(700, 400)
-        ev("()=>{__g.unlock&&__g.unlock();document.querySelector('#a-play').click()}"); t = time.time()
+        ev("()=>{__g.unlock&&__g.unlock();document.querySelector('#a-play').click()}"); quiet(400, 200); ev("()=>{const b=document.querySelector('#modal:not(.hidden) #sheet .mbtn.primary');if(b)b.click()}"); t = time.time()  # 5.0: the first play asks for the difficulty
         while not ev('()=>!!(__g.mode3.page&&' + P + ')'):
             ev('()=>__step(1)'); pg.wait_for_timeout(40); assert time.time() - t < 90, ('no 3D', er[:3])
     def shut(): ev('()=>{const q=__g.mode3.page?.play;if(q)delete q.stage.ready;__g.mode3.leave()}'); quiet(300, 100)

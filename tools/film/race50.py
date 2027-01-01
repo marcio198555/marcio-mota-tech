@@ -49,8 +49,11 @@ with sync_playwright() as p:
     def pick(car, toy='fox'): ev(f"([c, t]) => {{ const S = __g.store.data.kart; S.car = c; S.toy = t; }}", [car, toy])
     CARS = dict(beach='formula', mill='retro', snow='buggy', city='gt', canyon='monster', sweet='duck', jungle='shark', space='golden')
     if what[0] == 'race' or what[0] == 'start': pick(CARS.get(what[1] if len(what) > 1 else 'beach', 'formula'))
-    ev("() => __g.openScreen('kart')"); until(f"{K}.view === 'garage' && document.querySelector('.kt-dock') && {K}.car && !document.querySelector('.kt-veil.on')"); quiet(1500, 600)
     a = 0
+    if what[0] == 'isle':  # 5.0: the island of the toys, as it opens
+        ev("() => { const S = __g.store.data; S.isle = Object.assign(S.isle || {}, { told: 255, here: (S.isle && S.isle.here || []).concat(['fox', 'heart', 'catface', 'dogface', 'teddy', 'bee', 'whale']) }); __g.openScreen('isle'); }"); until("document.querySelector('.is-page.on') && __g.isle.active", 170); quiet(float(what[2]) * 1000 if len(what) > 2 else 2400, 800); a = ev('() => __now()')
+        for _ in range(int(float(what[1]) * FPS) if len(what) > 1 else 150): frame()
+    else: ev("() => __g.openScreen('kart')"); until(f"{K}.view === 'garage' && document.querySelector('.kt-dock') && {K}.car && !document.querySelector('.kt-veil.on')"); quiet(1500, 600)
     if what[0] == 'garage':
         a = ev('() => __now()'); beat = 60 / 112 * 2
         for i in range(int(6.6 * FPS)):

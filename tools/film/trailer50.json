@@ -1,0 +1,42 @@
+{
+  "music": "race-city", "bpm": 128, "size": [3840, 2160],
+  "film": true, "scenes_from": "", "langs": ["en", "fr"],
+  "scenes": [
+    {"tool": "race50", "scene": "start:beach:10.5", "langs": ["en", "fr"]},
+    {"tool": "race50", "scene": "race:beach:62:3:slide+item=arrow3@1.2", "langs": ["any"]},
+    {"tool": "race50", "scene": "race:canyon:30:2.2", "langs": ["any"], "clock": "6.5"},
+    {"tool": "race50", "scene": "race:snow:70:2.2", "langs": ["any"]},
+    {"tool": "race50", "scene": "race:city:14:3.2:item=turbo3@0.8", "langs": ["any"]},
+    {"tool": "race50", "scene": "race:space:150:3.2", "langs": ["any"]},
+    {"tool": "race50", "scene": "garage", "langs": ["en", "fr"]},
+    {"tool": "race50", "scene": "isle:4.5", "langs": ["en", "fr"]},
+    {"tool": "race50", "scene": "podium", "langs": ["en", "fr"]},
+    {"tool": "film40", "scene": "flat", "langs": ["any"]},
+    {"tool": "film40", "scene": "egg", "langs": ["any"]}
+  ],
+  "shots": [
+    {"file": "start-beach-10.5", "from": "go-2.9", "bars": 2.5, "title": true},
+    {"file": "race-beach-62-3-slide_itemarrow3_1.2", "from": 0.1, "bars": 1.5, "words": "kart"},
+    {"file": "race-canyon-30-2.2", "from": 0.1, "bars": 1, "words": "circuits"},
+    {"file": "race-snow-70-2.2", "from": 0.1, "bars": 1},
+    {"file": "race-city-14-3.2-itemturbo3_0.8", "from": 0.1, "bars": 1.5, "words": "online"},
+    {"file": "race-space-150-3.2", "from": 0.1, "bars": 1.5},
+    {"file": "garage", "from": 0.6, "bars": 1.5, "words": "cars", "box": "low"},
+    {"file": "flat", "from": 2.5, "bars": 2, "words": "arrows", "box": "left", "gain": 0},
+    {"file": "egg", "from": 4.45, "bars": 2.5, "words": "toys", "box": "left", "gain": 0},
+    {"file": "isle-4.5", "from": 0.2, "bars": 1.5, "words": "isle", "box": "low"},
+    {"file": "podium", "from": 1.1, "bars": 2.75, "end": true}
+  ],
+  "words": {
+    "kart": {"en": "Kart races in 3D", "fr": "Courses de kart en 3D", "pt": "Corridas de kart em 3D"},
+    "circuits": {"en": "12 circuits", "fr": "12 circuits", "pt": "12 circuitos"},
+    "online": {"en": "Online · 2 to 8 players", "fr": "En ligne · 2 à 8 joueurs", "pt": "Online · 2 a 8 jogadores"},
+    "cars": {"en": "10 cars", "fr": "10 voitures", "pt": "10 carros"},
+    "arrows": {"en": "Arrow puzzles<br>that play music", "fr": "Des casse-tête de flèches<br>en musique", "pt": "Puzzles de setas<br>com música"},
+    "toys": {"en": "68 toys<br>in real 3D", "fr": "68 jouets<br>en vraie 3D", "pt": "68 brinquedos<br>em 3D"},
+    "isle": {"en": "Your own island", "fr": "Ton île à toi", "pt": "A tua ilha"},
+    "new": {"en": "New: version 5.0", "fr": "Nouveau : version 5.0", "pt": "Novo: versão 5.0"},
+    "free": {"en": "Free on Google Play", "fr": "Gratuit sur Google Play", "pt": "Grátis no Google Play"},
+    "sub": {"en": "Arrow puzzles · Kart races · 68 toys", "fr": "Casse-tête de flèches · Courses de kart · 68 jouets", "pt": "Puzzles de setas · Corridas de kart · 68 brinquedos"}
+  }
+}
