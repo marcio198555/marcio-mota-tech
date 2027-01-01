@@ -62,7 +62,8 @@ def fingers(p, times=12, seed=7):
                 a = [min(w - 2, max(2, a[0] + r.uniform(-30, 30))), min(h - 2, max(2, a[1] + r.uniform(-30, 30)))]
                 b = [min(w - 2, max(2, b[0] + r.uniform(-30, 30))), min(h - 2, max(2, b[1] + r.uniform(-30, 30)))]
                 send('touchMove', [(1, *a), (2, *b)])
-        send('touchEnd', [(2, *b)] if k % 2 else [])
+        if k % 2:
+            send('touchMove', [(1, *a)])  # one finger lifted before the other (the one not named is up)
         send('touchEnd', [])
         p.wait(90)
     p.wait(500)
@@ -141,13 +142,16 @@ def out(p, label):
         s = p.ev(STATE)
         if s['ui'] == 'home' and not s['over'] and not s['modal'] and not s['kart'] and not s['duel']:
             break
-        p.back()
+        if s['kart'] == 'race' and p.ev('() => !!document.querySelector(".kt-stop")'):
+            p.tap('.kt-stop [data-do=leave]')  # (in a race « back » only holds and goes on: the door is on the pause)
+        else:
+            p.back()
         p.wait(500)
     s = p.ev(STATE)
     return check(s['ui'] == 'home' and not s['over'] and not s['modal'], f'{label}: « back » leads home {s}')
 
 
-FAMILY = {'settings': {'style': 'family', 'view': '2d'}, 'level': 130, 'wins': 129}
+FAMILY = {'settings': {'style': 'family', 'view': '2d'}, 'level': 130, 'wins': 129, 'steps': {'asked': 1}}  # (the difficulty is chosen)
 
 
 def part_leave(br):
