@@ -265,7 +265,7 @@ def part_fingers(br):
             print('       after:', s, flush=True)
             if s['kart'] == 'race' and p.ev('() => !__g.kart.paused'):
                 p.wait(1500)
-                k = p.ev('() => { const k = __g.kart; return JSON.stringify([k.touch ?? null, k.race.cars[0].steer ?? null, k.race.cars[0].drift ?? null]); }')
+                k = p.ev('() => { const k = __g.kart; return JSON.stringify([k.touch ?? null, k.race.karts?.[0]?.steer ?? null, k.race.karts?.[0]?.drift ?? null]); }')
                 print('       the car, hands off:', k, flush=True)
             out(p, f'{name}, after two fingers')
             go_level(p)
