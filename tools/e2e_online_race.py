@@ -45,6 +45,7 @@ class Net:
         s.pw = sync_playwright().start()
         s.br = s.pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
         s.p, s.errs = [], []
+        s.writes = []  # (phone, what, answer) of what is written once for a room
         LIVE.append(s)
         for i in range(players):
             c = s.br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, locale=lang)
@@ -53,6 +54,7 @@ class Net:
             p = c.new_page()
             p.set_default_timeout(180000)  # two cores, several phones
             s.p.append(p)
+            p.on('response', lambda r, i=i: s.writes.append((i, r.url.split('/db/')[1].split('.json')[0], r.url.split('override=')[-1].split('&')[0], r.status)) if '/db/' in r.url and r.request.method == 'POST' and ('/r/' in r.url or 'override=DELETE' in r.url and '/kw/' in r.url) else None)
             p.on('pageerror', lambda e, i=i: s.errs.append(f'page {i}: ' + str(e.stack or e)[:700]))
             p.on('response', lambda r, i=i: s.errs.append(f'{i}: 404 {r.url}') if r.status == 404 else None)
             p.on('console', lambda m, i=i: s.errs.append(f'{i}: ' + m.text[:300]) if m.type == 'error' and 'vibrate' not in m.text and not any(c in m.text for c in ('401', '402', '403', '404', '429', '500', '503', 'ERR_')) else None)
@@ -64,9 +66,11 @@ class Net:
             p.goto(s.base + q)
             p.wait_for_timeout(500)
 
-    def garage(s, i):
+    def garage(s, i, live=False):
         s.p[i].evaluate("() => __g.openScreen('kart')")
         s.p[i].wait_for_function("() => __g.kart.show && __g.kart.car && !document.querySelector('.kt-veil.on')", timeout=400000)
+        if live:
+            return
         # the pictures are drawn only when one is taken: two cores carry four phones like that
         s.p[i].evaluate("""() => { const still = () => { const s = __g.kart.show; if (!s || s.__still) return; s.__still = true;
             window.__step = s.step.bind(s); s.stop(); s.step = () => {}; s.play = () => {}; }; still(); window.__still ||= setInterval(still, 20); }""")
@@ -508,6 +512,53 @@ def ten():
     n.end()
 
 
+# steering from outside, through the controls: the game runs and counts its time by itself (no ff)
+STEER = """slow => { window.__s = setInterval(() => { const m = __g.kart, r = m.race; if (!r || m.view !== 'race' || !m.online.link) return;
+    const k = r.karts[m.online.link.self], look = 4 + k.v * 0.36, want = Math.atan2(r.best(k.s + look) - k.u, look * 0.8);
+    const w = Math.max(-1, Math.min(1, (want - k.psi) * 2.4 + (r.road.bend(k.s + 1.5) * k.v * 0.45) / 1.95));
+    m.stick = { id: -9, x0: 0, x: Math.sign(w) * Math.abs(w) ** 0.8 * 54, y: 0 };
+    m.keys[r.t % 9 < slow ? 'add' : 'delete']('arrowdown'); }, 30); }"""
+
+
+def alone(friends=True):
+    """Three phones whose games run by themselves in real time and arrive well apart: the same list on all of them."""
+    n = Net(3, lag=350, jitter=100, loss=2)
+    for i in range(3):
+        n.garage(i, live=True)
+        n.press(i, 'open')
+        n.press(i, 'yes')
+    if friends:
+        n.press(0, 'make')
+        n.wait(0, 'wait', 60)
+        code = n.p[0].evaluate("() => __g.kart.online.code")
+        for i in (1, 2):
+            n.p[i].evaluate("c => __g.openLink(`kart=${c}`)", code)
+            n.wait(i, 'wait', 60)
+        n.p[0].wait_for_timeout(1500)
+        n.press(0, 'start')
+    else:
+        for i in range(3):
+            n.press(i, 'anybody')
+            n.wait(i, 'wait', 30)
+    for i in range(3):
+        n.wait(i, 'race', 150)
+        n.p[i].evaluate(STEER, [0, 1.6, 4][i])
+    for i in range(3):
+        n.wait(i, 'end', 500)
+    n.p[0].wait_for_timeout(6000)
+    rows = [n.p[i].evaluate("() => [...document.querySelectorAll('.kn-rows li:not(.cpu)')].map((li) => [li.querySelector('em').textContent, li.querySelector('b').textContent, li.querySelector('strong')?.textContent || ''].join(' ').trim())") for i in range(3)]
+    for i in range(3):
+        print(f'     phone {i + 1} shows {rows[i]}', flush=True)
+        n.shot(i, f'alone-{"friends" if friends else "anybody"}-{i + 1}')
+    check(all(len(r) == 3 and r == rows[0] for r in rows) and not any('…' in x for r in rows for x in r), 'the same list with every time on all three')
+    secs = sorted(int(m) * 60 + float(s) for m, s in (x.split()[-2 if friends else -1].split(':') for x in rows[0] if ':' in x))
+    check(len(secs) == 3 and secs[1] - secs[0] > 5 and secs[2] - secs[1] > 5, f'they arrived more than 5 s apart: {secs}')
+    seen = [(w[1].split('/', 3)[-1] if '/k/' in w[1] else 'kw', w[2]) for w in n.writes]
+    twice = sorted({x for x in seen if seen.count(x) > 1})
+    check(not twice and all(w[3] < 300 for w in n.writes), f'the round, « go » and the ticket are written once: {n.writes}')
+    n.end()
+
+
 def refused():
     """The free month used up, the server turning away, no net: a friendly sentence, a race against computers, nothing hangs."""
     n = Net(2, lag=60, jitter=20, loss=0)
@@ -580,7 +631,7 @@ if __name__ == '__main__':
     for name in args or ['two', 'friends', 'four', 'full', 'doors']:
         print('--', name, flush=True)
         try:
-            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors, 'refused': refused, 'ten': ten, 'slow2': lambda: slow(2), 'slow4': lambda: slow(4), 'slow8': lambda: slow(8)}[name]()
+            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors, 'refused': refused, 'alone': alone, 'alone-any': lambda: alone(False), 'ten': ten, 'slow2': lambda: slow(2), 'slow4': lambda: slow(4), 'slow8': lambda: slow(8)}[name]()
         except Exception as e:
             check(False, f'{name}: {type(e).__name__}: {str(e)[:700]}')
         finally:

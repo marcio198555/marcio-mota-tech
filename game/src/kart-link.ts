@@ -182,11 +182,11 @@ export class Link {
   }
 
   /** The finish time a person has left in the room: the server keeps it, whatever was lost on the way. */
-  finished(seat: number, ms: number): void {
+  finished(seat: number, ms: number, now = 0): void {
     const race = this.race;
     if (!race || !this.o.people[seat]) return;
     const k = race.karts[this.kartOf[seat]];
-    if (k.done === null && this.judges[seat].possible(ms, race.o.laps, race.road.L, race.t)) k.done = ms / 1000;
+    if (k.done === null && this.judges[seat].possible(ms, race.o.laps, race.road.L, Math.max(race.t, now))) k.done = ms / 1000;
   }
 
   // ---- around every step of the rules -------------------------------------------------------------------------------------
@@ -257,6 +257,7 @@ export class Link {
     const race = this.race;
     if (!race) return;
     for (const e of events) {
+      if (e.k === 'done' && !race.karts[e.i].remote) this.sentAt = -1e9; // arrived: the others hear it at once
       if (e.k !== 'use' && e.k !== 'hit' && e.k !== 'saved') continue;
       const k = race.karts[e.i];
       if (k.remote) continue;

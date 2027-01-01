@@ -81,6 +81,9 @@ export class KartRoom {
   private wrote = clock();
   private ticketAt = -1e9;
   private flying = 0;
+  /** The last round whose start, and whose « go », this phone has written. */
+  private started = -1;
+  private gone = -1;
   /** Since when the listening has been refused (0: it listens). */
   private deafAt = 0;
   /** By seat: when I last saw something of it. */
@@ -263,7 +266,7 @@ export class KartRoom {
 
   private async beat(): Promise<void> {
     if (this.closed) return;
-    const host = !this.friend && !this.round(0) && this.host === this.seat;
+    const host = !this.friend && !this.round(0) && this.started < 0 && this.host === this.seat;
     if (host && clock() - this.ticketAt > RENEW_MS) {
       this.ticketAt = clock();
       void this.line.ask('PUT', `v1/kw/${this.cls}`, { u: this.line.uid, s: String(this.slot), k: this.key, at: NOW });
@@ -295,15 +298,20 @@ export class KartRoom {
 
   /** Round n is set: which circuit, which dice. (The first who writes it wins.) */
   async startRound(n: number, m: number, d: number): Promise<void> {
-    if (n > 9 || this.round(n)) return;
-    await this.line.ask('PUT', `${this.path}/r/${n}`, { m, d, at: NOW });
+    // written once: the screen asks again and again until the word has come back
+    if (n > 9 || this.round(n) || this.started >= n) return;
+    this.started = n;
+    const r = await this.line.ask('PUT', `${this.path}/r/${n}`, { m, d, at: NOW });
+    if (!r.ok && r.code !== 401) this.started = n - 1; // (it has not arrived; 401: somebody was first)
     // nobody new comes any more
-    if (!this.friend && n === 0) void this.line.ask('DELETE', `v1/kw/${this.cls}`);
+    if (r.ok && !this.friend && n === 0) void this.line.ask('DELETE', `v1/kw/${this.cls}`);
   }
 
   async go(n: number): Promise<void> {
-    if (this.round(n)?.go) return;
-    await this.line.ask('PUT', `${this.path}/r/${n}/go`, NOW);
+    if (this.round(n)?.go || this.gone >= n) return;
+    this.gone = n;
+    const r = await this.line.ask('PUT', `${this.path}/r/${n}/go`, NOW);
+    if (!r.ok && r.code !== 401) this.gone = n - 1;
   }
 
   /** My time, for the list of everybody. False: it has not arrived. */

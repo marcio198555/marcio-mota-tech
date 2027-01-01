@@ -697,7 +697,7 @@ export class KartOnline {
     // the same list on every phone: what each one has driven is in the room
     for (let s = 0; s < 8; s++) {
       const ms = room.finish(this.round, s);
-      if (ms !== null && s !== room.seat) link.finished(s, ms);
+      if (ms !== null && s !== room.seat) link.finished(s, ms, this.time());
     }
     // everybody's time is counted in thousandths, mine too: the order is the same on every phone
     for (const k of race.karts) if (k.done !== null) k.done = Math.round(k.done * 1000) / 1000;
