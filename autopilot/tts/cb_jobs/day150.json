@@ -1,0 +1,43 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces boules de chocolat suisse, tu les connais. Toi, tu les achètes en Suisse. Ton pote, lui, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même sachet d'un kilo. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, quarante-sept francs cinquante. En France, trente-neuf euros nonante-neuf."
+  },
+  {
+   "id": "s04",
+   "text": "Pourtant, la TVA sur ce chocolat est plus haute en France : cinq et demi pour cent, contre deux virgule six chez nous."
+  },
+  {
+   "id": "s05",
+   "text": "Au cours du jour, ces euros font trente-six francs nonante-sept."
+  },
+  {
+   "id": "s06",
+   "text": "Attends. Le chocolat suisse, moins cher en France ? Oui. Ton pote paie plus de dix francs de moins."
+  },
+  {
+   "id": "s07",
+   "text": "Et la douane ? Sous cent cinquante francs, il ne paie rien."
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui rapporte du chocolat suisse en France."
+  }
+ ]
+}

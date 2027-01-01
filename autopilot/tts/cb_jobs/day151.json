@@ -1,0 +1,47 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Cette basket de foot, tu la connais. Toi, tu l'achètes en Suisse. Ta sœur, elle, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, cent quarante francs. En France, cent vingt euros."
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent dix francs nonante-trois."
+  },
+  {
+   "id": "s05",
+   "text": "Là, ta sœur gagne vingt-neuf francs. Sous cent cinquante francs, pas de douane."
+  },
+  {
+   "id": "s06",
+   "text": "Mais attends. Elle prend deux paires : plus de deux cent vingt francs."
+  },
+  {
+   "id": "s07",
+   "text": "Sans la TVA française, ça fait presque cent quatre-vingt-cinq francs. Trop haut : la douane prend presque quinze francs."
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : deux paires, et quand même quarante-trois francs de moins en France."
+  },
+  {
+   "id": "s09",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celle qui a déjà trois paires de Samba."
+  }
+ ]
+}
