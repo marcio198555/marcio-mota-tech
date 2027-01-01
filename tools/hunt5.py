@@ -181,7 +181,15 @@ def one(br, base, seed):
             before = s
         # can the player always get home, and play?
         way = []  # what the way home looked like, told when it fails
+        def year():
+            """The question of the year of birth, or the sum for grown-ups, lies over everything (it is not a page, and the lock of the
+            littlest ones waits behind it): a player closes it where he may, or answers it."""
+            return p.evaluate("""() => { const v = document.querySelector('.age-veil:not(.off)'); if (!v) return false; const x = v.querySelector('.age-x'); if (x) { x.click(); return true; }
+              for (const k of ['b', 'b', 'b', 'b', '1', '9', '9', '0', 'ok']) { const b = v.querySelector(`[data-k="${k}"]`); b && b.click(); } return true; }""")
+
         for _ in range(22):
+            if year():
+                p.wait_for_timeout(600)
             s = p.evaluate(STATE)
             way.append((s['scr'], s['choose'], s['modal'], s['over'], s['kart'], s['isle'], p.evaluate(WHERE)))
             if s['scr'] == 'home' and not s['modal'] and not s['over'] and not s['choose']:
@@ -208,6 +216,8 @@ def one(br, base, seed):
             here = p.evaluate("() => [...document.querySelectorAll('.screen:not(.hidden)')].map((e) => e.id)")
             if here != ['scr-home']:
                 note(f'on the home page, but these are on: {here}')
+            if year():
+                p.wait_for_timeout(700)
             go = [b for b in p.evaluate(BTN) if b[2].startswith('a-play')]
             if not go:
                 note('no play button on the home page: ' + str([b[2] for b in p.evaluate(BTN)][:12]) + f'\n     now {p.evaluate(WHERE)}\n     way {way[-4:]}')
