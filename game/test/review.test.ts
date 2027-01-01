@@ -36,5 +36,7 @@ p.wins = 3;
 ok(!mayInterrupt(p), 'nor after one board');
 p.wins = 4;
 ok(mayInterrupt(p), 'after two boards');
+const w = merge({ v: 1, level: 40, settings: { theme: 'pink', colors: 'nothing' } }).settings;
+ok(w.theme === 'dark' && w.colors === 'dir', 'a word the game does not know falls back (a theme « pink » stopped the start)');
 console.log(bad ? `${bad} FAILED` : 'ALL OK');
 if (bad) throw new Error('review');

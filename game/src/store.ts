@@ -305,6 +305,8 @@ const whole = (v: unknown, most: number, or = 0): number => {
 function numbers(out: Save, d: Save): void {
   const set = out.settings as unknown as Record<string, unknown>;
   for (const [k, v] of Object.entries(d.settings)) if (typeof set[k] !== typeof v) set[k] = v;
+  // a word the game does not know would stop it at its start (« theme » picks a set of colours by its name)
+  for (const [k, known] of [['theme', ['dark', 'light']], ['colors', ['dir', 'mono']]] as const) if (!(known as readonly unknown[]).includes(set[k])) set[k] = d.settings[k];
   out.level = Math.max(1, whole(out.level, 1e7, 1));
   out.hints = whole(out.hints, 1e6);
   out.wins = whole(out.wins, 1e7);

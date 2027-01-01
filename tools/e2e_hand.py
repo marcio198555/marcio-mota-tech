@@ -390,8 +390,8 @@ def part_storage(br):
                     break
                 p.ev('() => __g.tap(__g.play.board.bestHint())')
                 p.wait(150)
+            check(p.ev('() => __g.play.done || __g.store.data.wins > 0'), f'{label}: a level can be won')  # (the next one comes by itself)
             p.wait(3000)
-            check(p.ev('() => __g.play.done'), f'{label}: a level can be won')
             new_errors(label + ', a win')
         except Exception as e:
             check(False, f'{label}: {str(e).splitlines()[0][:200]}')
