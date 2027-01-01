@@ -9,7 +9,7 @@ const q=new URLSearchParams(location.search),live=q.has('draw');
 (async()=>{try{
 for(const i of[0,1])F[i].src='deux-jeu.html?debug&ads=off&as='+(i+1)+(q.get('net')?'&net='+q.get('net'):'');
 for(const i of[0,1]){await until('game '+i,()=>W(i).__g&&W(i).__g.store&&W(i).__g.kart,90);const g=W(i).__g;g.store.flush=()=>{};g.store.save=()=>{};g.store.data.age={g:3,at:4e12};g.store.data.duel=Object.assign(g.store.data.duel||{},{toy:i?'penguin':'fox',net:{ok:true,name:i?204:103,stars:4+i,played:0,won:0,ms:0,kept:[],met:[]}});}
-log(at(),'both games are there');
+log(at(),'both games are there');for(const i of [0,1]){const w=W(i),f=w.fetch.bind(w);w.fetch=async(u,o)=>{const r=await f(u,o);try{const a=String(u&&u.url||u);if(r.status>=400||/\/f\/\d/.test(a))log(at(),'http',i,(o&&o.method)||'GET',r.status,a.replace(/^.*\/v1\//,'').replace(/\?.*$/,'')+(/override=([A-Z]+)/.test(a)?' '+RegExp.$1:''),r.status>=400?(await r.clone().text()).slice(0,90):'')}catch(e){}return r}}
 for(const i of[0,1]){W(i).__g.openScreen('kart');await until('garage '+i,()=>{const w=W(i);return w.__g.kart.show&&w.__g.kart.car&&!w.document.querySelector('.kt-veil.on')},400);if(!live){const w=W(i);const still=()=>{const s=w.__g.kart.show;if(!s||s.__still)return;s.__still=true;w.__step=s.step.bind(s);s.stop();s.step=()=>{};s.play=()=>{}};still();w.__st=w.setInterval(still,20)}log(at(),'garage',i)}
 for(const i of[0,1]){press(i,'open');await wait(300);try{press(i,'yes')}catch(e){log('no yes',i)}await wait(400)}
 for(const i of[0,1]){press(i,'anybody');log(at(),'anybody',i);await until('waiting room '+i,()=>on(i).screen==='wait',30);log(at(),on(i))}
