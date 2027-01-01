@@ -1,0 +1,51 @@
+== e2e_pictures
+a finished page
+album
+a friend's picture
+a player of 2.0.1
+home grows
+settings, statistics, trophies
+calm mode
+light theme
+share texts
+layout
+119 passed, 1 failed
+FAILED: the whole picture is there (4 of 10 points)
+== e2e_links
+play links in the browser
+a friend who has never played
+the web version
+the way to the app (Android)
+iPhone and computers
+shared texts
+play links in the Android app (test bridge)
+from the tap to the board
+       1.69 s, 1.78 s, 1.86 s, 1.74 s
+console
+
+490 passed, 0 failed
+== e2e_midnight
+a daily board begun on 31 December, finished after midnight
+midnight on the home page
+midnight with the calendar open
+a week board across midnight: New Year
+a week board across midnight: the change of the week
+the end of the winter event
+the board of the day on 20 December
+the board of the day on 28 December
+the board of the day on 15 July
+
+48 passed, 0 failed
+== e2e_cards
+site: 7 s
+FAIL friend broke off Locator.get_attribute: Timeout 30000ms exceeded.
+friend: 41 s
+toys: 24 s
+sender: 17 s
+look: 54 s
+a card on 1.5 Mbit/s: gift after 6.2 s (1082 kB), its pictures after 7.8 s, board: 1375 kB (and 0 kB of instruments meanwhile)
+FAIL less than 1.2 MB before the board 1374727
+FAIL the gift is there in less than 5.5 s 6.193854570388794
+speed: 10 s
+274 passed, 3 failed
+exit 0  17:03:26

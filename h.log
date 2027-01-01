@@ -1,0 +1,32 @@
+== e2e_hand
+       round 10: {'mb': 13.5, 'listeners': 589, 'nodes': 3928, 'iv': 1, 'canvas': 11, 'gl': 5}
+       round 11: {'mb': 13.6, 'listeners': 631, 'nodes': 4218, 'iv': 1, 'canvas': 11, 'gl': 5}
+       round 12: {'mb': 13.7, 'listeners': 673, 'nodes': 4508, 'iv': 1, 'canvas': 11, 'gl': 5}
+       round 13: {'mb': 13.7, 'listeners': 673, 'nodes': 4510, 'iv': 1, 'canvas': 11, 'gl': 5}
+  FAIL listeners does not grow without end: 253 -> 673 in 12 rounds
+  FAIL nodes does not grow without end: 1608 -> 4510 in 12 rounds
+
+483 passed, 22 failed
+  - an egg, chip lost: Page.evaluate: TypeError: e.loseContext is not a function
+  - an egg, chip lost for good: Page.evaluate: TypeError: e.loseContext is not a function
+  - a race, chip lost: Page.evaluate: TypeError: e.loseContext is not a function
+  - a race, chip lost for good: Page.evaluate: TypeError: e.loseContext is not a function
+  - the island, chip lost: Page.evaluate: TypeError: e.loseContext is not a function
+  - the island, chip lost for good: Page.evaluate: TypeError: e.loseContext is not a function
+  - the garage, chip lost: Page.evaluate: TypeError: e.loseContext is not a function
+  - the garage, chip lost for good: Page.evaluate: TypeError: e.loseContext is not a function
+  - the island, lying: all on the screen ['button off the screen: is-b ', 'button off the screen: is-b party', 'button off the screen: is-wide', 'button off the screen: Chanter', 'button off the screen: Déplacer', 'button off the screen: be']
+  - the island, upright again: all on the screen ['button off the screen: is-b ', 'button off the screen: is-b party', 'button off the screen: is-wide', 'button off the screen: Chanter', 'button off the screen: Déplacer', 'button off the screen: be']
+  - the island, small and lying: all on the screen ['button off the screen: is-b ', 'button off the screen: is-b party', 'button off the screen: is-wide', 'button off the screen: Chanter', 'button off the screen: Déplacer', 'button off the screen: be']
+  - the island, small: all on the screen ['button off the screen: is-b ', 'button off the screen: is-b party', 'button off the screen: is-wide', 'button off the screen: Chanter', 'button off the screen: Déplacer', 'button off the screen: be']
+  - a video, lying: all on the screen ['a picture off the screen -20000/-19280/720  ']
+  - a video, upright again: all on the screen ['a picture off the screen -20000/-19280/720  ']
+  - a video, small and lying: all on the screen ['a picture off the screen -20000/-19280/720  ']
+  - a video, small: all on the screen ['a picture off the screen -20000/-19280/720  ']
+  - the sets, lying: all on the screen ['a picture off the screen -20000/-19824/176  ']
+  - the sets, upright again: all on the screen ['a picture off the screen -20000/-19846/154  ']
+  - the sets, small and lying: all on the screen ['a picture off the screen -20000/-19846/154  ']
+  - the sets, small: all on the screen ['a picture off the screen -20000/-19846/154  ']
+  - listeners does not grow without end: 253 -> 673 in 12 rounds
+  - nodes does not grow without end: 1608 -> 4510 in 12 rounds
+exit 0  17:11:54

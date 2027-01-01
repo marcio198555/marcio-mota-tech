@@ -1,0 +1,42 @@
+== e2e_journey
+world map
+backdrop
+home
+settings switches
+combo
+daily share
+       Fletch 🏹 Daily challenge #366 | ⭐⭐⭐ ❤️❤️❤️ ⏱ 0:04 | 🔥 5 days in a row | Can you beat me? Play right now, nothing to install 👉 https://marcio198555.github.io/play/?c=D366-3-4
+winter snow
+missions
+old save
+
+61 passed, 0 failed
+== e2e_next
+music
+Blitz
+fair taps
+zoom
+combo
+padlock banner
+blast
+winter daily
+landscape
+old saves
+
+77 passed, 0 failed
+== e2e_keep
+second round: a second tap on « OK » does not go through to the home screen
+  FAIL double tap on OK (over « a-trophies »): home, nothing else opened {'cur': 'stats', 'modal': False, 'play': False, 'egg': False, 'page': False}
+FAILED: 11
+  plain chosen there: home in the plain look
+  390x844-fr-family: everything ends inside the screen
+  390x844-fr-family: OK keeps the choice and returns home
+  360x640-de-family: everything ends inside the screen
+  360x640-de-family: OK keeps the choice and returns home
+  320x568-ru-family: everything ends inside the screen
+  320x568-ru-family: OK keeps the choice and returns home
+  320x568-ja-pure: everything ends inside the screen
+  412x915-es-family: everything ends inside the screen
+  412x915-es-family: OK keeps the choice and returns home
+  double tap on OK (over « a-trophies »): home, nothing else opened
+exit 0  16:32:27

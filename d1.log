@@ -1,0 +1,61 @@
+== e2e_fans
+free play: a board is won, the next one comes
+free play: no heart left
+the arrow of gold
+the arrow of gold: leaving while the others still fly out
+one heart
+the tower: eight kinds of floors
+the tower: hearts, the landing, the fall
+the tower: the clock runs out
+the tower: closed in the middle of a floor
+the tower: floor 100
+pause and settings from within a board
+on a narrow phone, and in the plain style
+
+186 passed, 0 failed
+== e2e_worlds
+ok   home: landscape with depth (bd-pic bd-deep on 720)
+ok   film runs behind the name {'film': True, 'filming': True, 'name': 'arrive on over-film', 'hud': 0, 'wait': 2682.7000000000116, 't': 0.6942}
+ok   after 4.4 s the board stands on the last picture {'film': False, 'filming': False, 'name': 'arrive', 'hud': 1, 'wait': -2094.9000000000233, 't': 0}
+ok   no errors
+ok   a touch skips the film {'film': False, 'filming': False, 'name': 'arrive', 'hud': 1, 'wait': -2612.2999999999884, 't': 0}
+ok   the skipping touch moves no arrow
+ok   a film that is missing: the board comes all the same {'film': False, 'filming': False, 'name': 'arrive on over-film', 'hud': 1, 'wait': -1860.5, 't': 0}
+ok   no errors
+ok   all 20 worlds have their film, its first picture, a picture in 4K and its depth, by day and by night []
+ok   calm display: no film {'film': False, 'filming': False, 'name': 'arrive on', 'hud': 1, 'wait': -1708.0999999999767, 't': 0}
+ALL OK (worlds)
+== e2e_modes
+-- first start, pure, 3D
+-- first start, family, 3D
+  FAIL no graphics chip: the 3D journey does not open, the view is flat again, the home screen is there: [True, '3d', 'home', True, ['egg: pure level 1 is open']]
+the home screen on a phone lying on its side
+the home screen fits by itself on upright phones of every height
+        not settled yet 360 604 de 6 {'steps': 3, 'more': 38, 'words': 617, 'top': 152, 'brand': [16, 73]} ['loaded', [None, 'h5-nudge', 'h5-little', 'h5-shine']]
+the first page on a short phone and on a phone lying on its side
+
+165 passed, 1 failed
+FAILED:
+  no graphics chip: the 3D journey does not open, the view is flat again, the home screen is there: [True, '3d', 'home', True, ['egg: pure level 1 is open']]
+== e2e_isle
+the island
+the game: raft
+the game: seek
+the way to the races
+leaving the island
+the littlest ones
+closed in the middle: the child comes back to the game
+the lock opens
+from the home screen
+
+56 passed, 0 failed
+== e2e_music
+a new player
+the fox
+fast hands
+the album
+switches
+no recordings
+other phones
+45 passed, 0 failed
+exit 0  17:04:49

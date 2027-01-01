@@ -1,0 +1,34 @@
+== e2e_age
+in the app, between two boards
+a grown-up, somebody of fourteen, and somebody who closes it
+the doors of the online games
+the settings, and every size and language
+
+33 passed, 0 failed
+== e2e_corner
+little
+garage
+race
+fans
+fanboard
+board
+blitz
+daily
+trophies
+missions
+
+360 passed, 0 failed
+== e2e_back
+board: the memory comes back before the player
+   difference over time: 0.39 0.03 0.03 0.03 0.03 0.03 0.03 0.03
+home screen: the memory comes back after the player
+board: the memory comes back after the player
+   difference over time: 0.38 0.03 0.03 0.03 0.03 0.03 0.03 0.03
+the ad between two boards, graphics memory lost: never
+   everything is painted after 36 ms
+the ad between two boards, graphics memory lost: during
+   everything is painted after 849 ms
+the ad between two boards, graphics memory lost: after
+   everything is painted after 567 ms
+ALL OK
+exit 0  16:57:09

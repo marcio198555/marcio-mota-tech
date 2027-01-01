@@ -1,0 +1,53 @@
+== e2e
+forgiving touch
+running out of hearts
+hints
+ad break between levels
+zoom
+back and persistence
+daily challenge
+settings
+levels list
+small and wide screens
+
+63 passed, 0 failed
+exit 0
+== e2e_flow
+the first start
+from board to board
+the strip
+players with a save
+consent and ads
+       level 1, level 2, picture 1, level 3, level 4, picture 2, level 5, level 6, picture 3, level 7, level 8, picture 4, level 9, level 10, level 11, picture 5, level 12, level 13, level 14, picture 6, level 15, level 16, level 17, picture 7, level 18, level 19
+       wake after level 5, question after level 7, ad after level 9, ad after level 12, ad after level 15, ad after level 18
+one dialog says everything
+calm
+right to left
+lift-off
+64 passed, 0 failed
+exit 0
+== e2e_progress
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    56 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+exit 0
+== e2e_play
+padlocks and keys
+mystery arrows
+bombs
+zen mode
+calm mode
+special arrows off
+
+33 passed, 0 failed
+exit 0
+exit 0  16:52:00
