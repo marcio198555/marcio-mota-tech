@@ -1,0 +1,14 @@
+seed 1000 done
+seed 1001 done
+seed 1002 done
+seed 1003 done
+seed 1004 done
+seed 1005 done
+seed 1006 done
+seed 1007 done
+seed 1008 done
+seed 1009 done
+seed 1010 done
+seed 1011 done
+seed 1012 done
+FOUND 0

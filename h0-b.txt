@@ -1,0 +1,13 @@
+seed 1013 done
+seed 1014 done
+seed 1015 done
+seed 1016 done
+seed 1017 done
+seed 1018 done
+seed 1019 done
+seed 1020 done
+seed 1021 done
+seed 1022 done
+seed 1023 done
+seed 1024 done
+FOUND 0

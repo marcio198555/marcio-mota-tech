@@ -1,0 +1,14 @@
+seed 1175 done
+seed 1176 done
+seed 1177 done
+seed 1178 done
+seed 1179 done
+seed 1180 done
+seed 1181 done
+seed 1182 done
+seed 1183 done
+seed 1184 done
+seed 1185 done
+seed 1186 done
+seed 1187 done
+FOUND 0
