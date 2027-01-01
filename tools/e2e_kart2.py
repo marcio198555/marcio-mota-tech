@@ -3,7 +3,7 @@ Usage: python3 tools/e2e_kart2.py [photo] [day] [cuts]      (nothing: all of it)
 import os, sys
 from playwright.sync_api import sync_playwright
 from e2e_lib import Phone, check, done
-from e2e_kart import K, SAVE, RACED, SLOW, race_on, to_the_end, garage
+from e2e_kart import APART, K, SAVE, RACED, SLOW, race_on, to_the_end, garage
 
 PICS = os.environ.get('KART_PICS')
 ME = f"{K}.race.karts.find((k) => !k.mind)"
@@ -80,8 +80,20 @@ def day(br):
     check(p.ev(f'() => {K}.plan.day') == n + 1 and p.ev(f'() => {K}.rival === null || {K}.wants > 0'), '« again » takes the new day')
 
 
+def small(br):
+    print('the tile on small screens')
+    for w, h, lang in ((320, 568, 'de-DE'), (412, 860, 'fr-CH'), (640, 312, 'de-DE'), (844, 390, 'ar')):
+        p = Phone(br, {**RACED, 'kart': {'seen': ['first'], 'races': 3}}, w=w, h=h, lang=lang, query='?debug&ads=off&nolite')
+        p.ev("__g.openScreen('kart')")
+        garage(p)
+        p.wait(600)
+        bad = p.ev(APART, ['.kt-day', '.kt-head .kt-round', '.kt-purse', '.kt-arrow', '.kt-dock'])
+        check(not bad, f'{w}x{h} {lang}: the tile stands free ' + '; '.join(bad[:4]))
+        p.ctx.close()
+
+
 def main():
-    parts = {'photo': photo, 'day': day}
+    parts = {'photo': photo, 'day': day, 'small': small}
     want = [a for a in sys.argv[1:] if a in parts] or list(parts)
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])

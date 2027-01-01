@@ -4,7 +4,7 @@ import { dayCourse, dayOf, settleDay } from '../src/kart-day';
 import { photoRival, stamp } from '../src/kart-photo';
 import { CARS, Race, STEP, coinRows, helpOf, racingLine, still, ITEMS } from '../src/kart';
 import type { KartInput } from '../src/kart';
-import { Road } from '../src/kart-road';
+import { Road, spot } from '../src/kart-road';
 import { champion, goal, medalOf, rivalFor } from '../src/kart-champ';
 import { Tape, ghostAt, ghostTime, readGhost, writeGhost } from '../src/kart-ghost';
 import { COURSES as ALL_COURSES, cupOpen, freshKart, kartSave } from '../src/kart-save';
@@ -211,6 +211,13 @@ void STEP;
   ok(photoRival([me, k(61), near, k(59.7), k(null)], me) === near, 'the closest one within a fifth of a second');
   ok(photoRival([me, k(60.25)], me) === null, 'no photo when they are apart');
   ok(stamp(59.999) === '1:00.00' && stamp(60.15) === '1:00.15', 'times to the hundredth');
+}
+// the short cuts: ground beside a bend, as far as a kart can cut across it, with three arrows waiting out there
+for (const id of ['manor', 'castle', 'reef', 'clouds']) {
+  const { road, info } = load(id);
+  const w = spot();
+  const out = coinRows(road, racingLine(road), info.start, info.items, 1).filter(([s, u]) => (road.at(s, w), Math.abs(u) > w.hw + 2 && Math.abs(u) < Math.min(w.left, w.right) + w.hw));
+  ok(out.length === 3, `${id}: a short cut with its three arrows (${out.length})`);
 }
 console.log(bad ? `kart: ${bad} FAILED` : 'kart: ok');
 if (bad) process.exit(1);
