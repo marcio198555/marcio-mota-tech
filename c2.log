@@ -1,0 +1,57 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+/tmp/f.xml: 1 file pushed, 0 skipped. 8.2 MB/s (541 bytes in 0.000s)
+01:36:15 cut none -> FAILED {"code":-32000,"message":"Execution context was destroyed."}
+[01:36:15] INVALID: the cut did not reach the page
+[01:37:21] RESULT none [debug&video=5]: alive, wins 0
+01-01 01:36:39.833 D/Fletch  ( 3347): page: [fletch] test video: ready=false try=4
+01-01 01:36:45.793 D/Fletch  ( 3347): page: [fletch] test video: ready=false try=6
+01-01 01:36:50.086 D/Fletch  ( 3347): page: [fletch] test video: ready=false try=7
+01-01 01:36:52.005 D/Fletch  ( 3347): page: [fletch] test video: ready=false try=8
+01-01 01:36:54.786 D/Fletch  ( 3347): page: [fletch] test video: ready=false try=9
+01-01 01:36:57.858 D/Fletch  ( 3347): page: [fletch] test video: ready=false try=10
+01-01 01:37:00.764 D/Fletch  ( 3347): page: [fletch] test video: ready=true try=11
+/tmp/f.xml: 1 file pushed, 0 skipped. 5.2 MB/s (541 bytes in 0.000s)
+01:38:29 cut none -> nothing
+[01:39:30] RESULT none [debug&live&egg=pure]: alive, wins 0
+01-01 01:38:36.589 D/Fletch  ( 2865): page: [fletch] test egg: pure, level 1, opens
+01-01 01:38:37.201 I/Fletch  ( 2865): page: egg: no 3D on this phone, the game goes on flat
+01-01 01:38:37.322 I/Fletch  ( 2865): page: no picture for 6017 ms
+01-01 01:38:40.161 I/Fletch  ( 2865): page: no picture for 3250 ms
+/tmp/f.xml: 1 file pushed, 0 skipped. 7.6 MB/s (541 bytes in 0.000s)
+01:40:25 cut none -> nothing
+[01:41:30] RESULT none [debug&egg=family]: alive, wins 0
+01-01 01:40:33.719 D/Fletch  ( 2724): page: [fletch] test egg: family, level 1, opens
+01-01 01:40:35.992 I/Fletch  ( 2724): page: no picture for 7600 ms
+01-01 01:40:36.227 I/Fletch  ( 2724): page: no picture for 2300 ms
+01-01 01:40:40.360 I/Fletch  ( 2724):  (line 23687)
+01-01 01:40:45.487 I/Fletch  ( 2724): page: no picture for 3100 ms
+01-01 01:40:47.295 I/Fletch  ( 2724): page: egg: no 3D on this phone, the game goes on flat
+/tmp/f.xml: 1 file pushed, 0 skipped. 8.0 MB/s (541 bytes in 0.000s)
+01:42:28 cut none -> nothing
+[01:43:31] RESULT none [debug&egg=pure]: alive, wins 0
+01-01 01:42:34.280 D/Fletch  ( 2911): page: [fletch] test egg: pure, level 1, opens
+01-01 01:42:39.582 I/Fletch  ( 2911): page: no picture for 6250 ms
+01-01 01:42:39.659 I/Fletch  ( 2911): page: no picture for 5317 ms
+01-01 01:42:42.751 I/Fletch  ( 2911): page: egg: the 3D page failed, the game goes on flat
+/tmp/f.xml: 1 file pushed, 0 skipped. 7.7 MB/s (541 bytes in 0.000s)
+01:44:28 cut none -> nothing
+[01:45:33] RESULT none [debug&video=5]: alive, wins 0
+01-01 01:44:50.868 D/Fletch  ( 2775): page: [fletch] test video: ready=false try=4
+01-01 01:44:54.678 D/Fletch  ( 2775): page: [fletch] test video: ready=false try=5
+01-01 01:44:57.482 D/Fletch  ( 2775): page: [fletch] test video: ready=false try=6
+01-01 01:45:00.489 D/Fletch  ( 2775): page: [fletch] test video: ready=false try=7
+01-01 01:45:03.203 D/Fletch  ( 2775): page: [fletch] test video: ready=false try=8
+01-01 01:45:06.506 D/Fletch  ( 2775): page: [fletch] test video: ready=true try=9
+01-01 01:45:08.776 I/Fletch  ( 2775): page: no picture for 2250 ms
+/tmp/f.xml: 1 file pushed, 0 skipped. 6.0 MB/s (541 bytes in 0.000s)
+01:46:32 cut oldrays -> css in
+[01:47:33] RESULT oldrays [debug&live&autoplay=22]: alive, wins 3
+01-01 01:46:52.437 D/Fletch  ( 2879): page: [fletch] begin level 6: 6x9, 8 arrows
+01-01 01:46:55.182 I/Fletch  ( 2879): page: no picture for 2500 ms
+01-01 01:46:58.707 D/Fletch  ( 2879): page: [fletch] won level 6 stars=3
+01-01 01:47:01.916 D/Fletch  ( 2879): page: [fletch] begin level 7: 6x8, 11 arrows
+01-01 01:47:05.835 D/Fletch  ( 2879): page: [fletch] won level 7 stars=3
+01-01 01:47:08.683 D/Fletch  ( 2879): page: [fletch] begin level 8: 6x8, 10 arrows
+01-01 01:47:12.628 D/Fletch  ( 2879): page: [fletch] won level 8 stars=3
+exit 0  01:47:33

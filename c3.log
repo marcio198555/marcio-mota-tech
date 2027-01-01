@@ -1,0 +1,46 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+/tmp/f.xml: 1 file pushed, 0 skipped. 4.7 MB/s (541 bytes in 0.000s)
+01:36:40 cut nogl -> in before the start
+[01:37:44] RESULT nogl [debug&video=5]: alive, wins 0
+01-01 01:36:50.964 D/Fletch  ( 3066): page: [fletch] test video: ready=false try=3
+01-01 01:36:54.505 I/Fletch  ( 3066): page: no picture for 1600 ms
+01-01 01:36:54.949 D/Fletch  ( 3066): page: [fletch] test video: ready=false try=4
+01-01 01:36:58.643 D/Fletch  ( 3066): page: [fletch] test video: ready=false try=5
+01-01 01:37:01.579 D/Fletch  ( 3066): page: [fletch] test video: ready=false try=6
+01-01 01:37:04.597 D/Fletch  ( 3066): page: [fletch] test video: ready=false try=7
+01-01 01:37:07.776 D/Fletch  ( 3066): page: [fletch] test video: ready=true try=8
+/tmp/f.xml: 1 file pushed, 0 skipped. 4.6 MB/s (541 bytes in 0.000s)
+CUT FAILED: no page
+tools/view/bisect.sh: line 7:  5056 Segmentation fault         (core dumped) ( ulimit -c ${CORE:-0}; exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} > "$OUT/emulator-$1.log" 2>&1 )
+[01:39:18] INVALID: the cut did not reach the page
+[01:39:18] RESULT mask [debug&video=5]: THE PHONE DIED before a win (exit 139, wins 0)
+/tmp/f.xml: 1 file pushed, 0 skipped. 7.5 MB/s (541 bytes in 0.000s)
+01:40:43 cut nogl -> in before the start
+tools/view/bisect.sh: line 18:  5593 Segmentation fault         (core dumped) ( ulimit -c ${CORE:-0}; exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} > "$OUT/emulator-$1.log" 2>&1 )
+[01:40:45] RESULT nogl [debug&video=5]: THE PHONE DIED before a win (exit 139, wins 0)
+01-01 01:40:41.869 I/Fletch  ( 2882): page: no picture for 12133 ms
+/tmp/f.xml: 1 file pushed, 0 skipped. 9.4 MB/s (541 bytes in 0.000s)
+CUT FAILED: no page
+[01:42:15] INVALID: the cut did not reach the page
+tools/view/bisect.sh: line 18:  6073 Segmentation fault         (core dumped) ( ulimit -c ${CORE:-0}; exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} > "$OUT/emulator-$1.log" 2>&1 )
+[01:42:19] RESULT mask [debug&video=5]: THE PHONE DIED before a win (exit 139, wins 0)
+01-01 01:42:10.894 I/Fletch  ( 2862): page: no picture for 11817 ms
+01-01 01:42:11.084 D/Fletch  ( 2862): page: [fletch] test video: ready=false try=1
+/tmp/f.xml: 1 file pushed, 0 skipped. 6.9 MB/s (541 bytes in 0.000s)
+CUT FAILED: no page
+[01:43:41] INVALID: the cut did not reach the page
+tools/view/bisect.sh: line 18:  6569 Segmentation fault         (core dumped) ( ulimit -c ${CORE:-0}; exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} > "$OUT/emulator-$1.log" 2>&1 )
+[01:43:47] RESULT anim [debug&video=5]: THE PHONE DIED before a win (exit 139, wins 0)
+01-01 01:43:24.894 I/Fletch  ( 2891): page: no picture for 1767 ms
+01-01 01:43:38.627 I/Fletch  ( 2891): page: no picture for 11350 ms
+01-01 01:43:38.708 I/Fletch  ( 2891): page: no picture for 2200 ms
+01-01 01:43:38.723 D/Fletch  ( 2891): page: [fletch] test video: ready=false try=1
+/tmp/f.xml: 1 file pushed, 0 skipped. 6.7 MB/s (541 bytes in 0.000s)
+CUT FAILED: no page
+[01:45:21] INVALID: the cut did not reach the page
+tools/view/bisect.sh: line 18:  7029 Segmentation fault         (core dumped) ( ulimit -c ${CORE:-0}; exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} > "$OUT/emulator-$1.log" 2>&1 )
+[01:45:29] RESULT nogl [debug&video=5]: THE PHONE DIED before a win (exit 139, wins 0)
+01-01 01:45:20.149 I/Fletch  ( 2807): page: no picture for 12183 ms
+01-01 01:45:20.169 D/Fletch  ( 2807): page: [fletch] test video: ready=false try=1
+exit 0  01:45:30

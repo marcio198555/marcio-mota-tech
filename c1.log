@@ -1,0 +1,55 @@
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+/tmp/f.xml: 1 file pushed, 0 skipped. 4.9 MB/s (541 bytes in 0.000s)
+01:35:39 cut none -> nothing
+tools/view/bisect.sh: line 18:  4452 Segmentation fault         (core dumped) ( ulimit -c ${CORE:-0}; exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} > "$OUT/emulator-$1.log" 2>&1 )
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x000055eb53f45b73 in ?? ()
+#0  0x000055eb53f45b73 in ?? ()
+#1  0x0000000000000000 in ?? ()
+rip            0x55eb53f45b73      0x55eb53f45b73
+rdi            0x1                 1
+rsi            0x0                 0
+rcx            0xffffffffbe215ca0  -1105109856
+rdx            0x0                 0
+=> 0x55eb53f45b73:	movdqu 0x18570(%rcx,%r11,1),%xmm3
+   0x55eb53f45b7d:	movaps %xmm7,%xmm12
+   0x55eb53f45b81:	pshufd $0x0,%xmm3,%xmm6
+   0x55eb53f45b86:	pshufd $0x55,%xmm3,%xmm10
+   0x55eb53f45b8c:	xorps  %xmm4,%xmm4
+   0x55eb53f45b8f:	pshufd $0xaa,%xmm3,%xmm8
+[01:36:26] RESULT none [debug&video=5]: THE PHONE DIED before a win (exit 139, wins 0)
+01-01 01:35:53.167 I/Fletch  ( 3197): page: no picture for 10800 ms
+01-01 01:35:53.257 D/Fletch  ( 3197): page: [fletch] test video: ready=false try=1
+01-01 01:35:53.272 I/Fletch  ( 3197): page: no picture for 2500 ms
+01-01 01:35:58.564 I/Fletch  ( 3197): page: no picture for 2683 ms
+/tmp/f.xml: 1 file pushed, 0 skipped. 8.4 MB/s (541 bytes in 0.000s)
+01:37:29 cut none -> nothing
+tools/view/bisect.sh: line 18:  5043 Segmentation fault         (core dumped) ( ulimit -c ${CORE:-0}; exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} > "$OUT/emulator-$1.log" 2>&1 )
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x0000561bd6ee3bd2 in ?? ()
+#0  0x0000561bd6ee3bd2 in ?? ()
+#1  0x02da02db43b50000 in ?? ()
+#2  0x02dc02dc02dc02dc in ?? ()
+#3  0x0000000000000000 in ?? ()
+rip            0x561bd6ee3bd2      0x561bd6ee3bd2
+rdi            0x561bece4e010      94677938528272
+rsi            0xc                 12
+rcx            0x561be6c70010      94677835907088
+rdx            0x28                40
+=> 0x561bd6ee3bd2:	movdqu 0x184f0(%rax,%rcx,1),%xmm4
+   0x561bd6ee3bdb:	movdqu 0x18530(%rax,%rcx,1),%xmm0
+   0x561bd6ee3be4:	pshufd $0x0,%xmm4,%xmm3
+   0x561bd6ee3be9:	pshufd $0xff,%xmm4,%xmm2
+   0x561bd6ee3bee:	movdqa 0x680(%rsp),%xmm11
+   0x561bd6ee3bf8:	pand   %xmm11,%xmm2
+[01:37:55] RESULT none [debug&egg=family]: THE PHONE DIED before a win (exit 139, wins 0)
+01-01 01:37:29.889 D/Fletch  ( 2809): page: [fletch] test egg: family, level 1, opens
+/tmp/f.xml: 1 file pushed, 0 skipped. 8.9 MB/s (541 bytes in 0.000s)
+CUT FAILED: no page
+[01:39:11] INVALID: the cut did not reach the page
+[01:40:12] RESULT none [debug&live&egg=pure]: alive, wins 0
+01-01 01:38:55.663 D/Fletch  ( 2698): page: [fletch] test egg: pure, level 1, opens
+01-01 01:39:06.435 I/Fletch  ( 2698): page: egg: no 3D on this phone, the game goes on flat
+01-01 01:39:06.504 I/Fletch  ( 2698): page: no picture for 10750 ms
+exit 0  01:40:12

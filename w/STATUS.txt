@@ -1,0 +1,13 @@
+emulator_after_ad=failed
+emulator_child=ok
+emulator_3d=no3d
+emulator_native=ok
+emulator_links=ok
+emulator=ok
+emulator_levels=19
+emulator_frozen=0
+emulator_waited_for_drawing=0
+emulator_ad_breaks=1
+emulator_video=yes
+emulator_release_build=skipped
+emulator_cold_stops=0
