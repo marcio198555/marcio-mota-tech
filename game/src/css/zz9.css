@@ -4887,3 +4887,21 @@ html:not([data-theme='light']):not([data-style='pure']) #scr-levels .tile:not(.c
   html .hud-bottom #b-skip { grid-area: 4 / 1; }
   html .hud-bottom #fan-map { grid-area: 5 / 1; }
 }
+
+/* lying: the toy has its own half of the screen, so the last step of fitHome() leaves it there */
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) {
+  html .h5.fit4 .h5-stage > * {
+    visibility: visible;
+  }
+}
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) and (max-height: 380px) {
+  html .h5.h5 .h5-sheet {
+    gap: 6px;
+  }
+}
+
+/* a low phone: the door of the littlest ones is a little smaller, so that it does not stand on the world's card */
+html .h5.fit3 .h5-little {
+  transform: scale(0.8);
+  transform-origin: 50% 100%;
+}
