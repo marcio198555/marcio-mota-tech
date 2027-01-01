@@ -14,9 +14,9 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 4
       matrix:
-        item: ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8"]
+        item: ["w1", "w2", "w3", "w4"]
     env:
       JOB: ${{ matrix.item }}
       TOKEN: ${{ github.token }}
