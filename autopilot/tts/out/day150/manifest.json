@@ -1,0 +1,64 @@
+{
+ "job": "day150",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces boules de chocolat suisse, tu les connais. Toi, tu les achètes en Suisse. Ton pote, lui, en France.",
+   "file": "s01.wav",
+   "duration": 7.44,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même sachet d'un kilo. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 3.96,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, quarante-sept francs cinquante. En France, trente-neuf euros nonante-neuf.",
+   "file": "s03.wav",
+   "duration": 5.68,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Pourtant, la TVA sur ce chocolat est plus haute en France : cinq et demi pour cent, contre deux virgule six chez nous.",
+   "file": "s04.wav",
+   "duration": 9.28,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Au cours du jour, ces euros font trente-six francs nonante-sept.",
+   "file": "s05.wav",
+   "duration": 3.72,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Attends. Le chocolat suisse, moins cher en France ? Oui. Ton pote paie plus de dix francs de moins.",
+   "file": "s06.wav",
+   "duration": 6.72,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Et la douane ? Sous cent cinquante francs, il ne paie rien.",
+   "file": "s07.wav",
+   "duration": 4.84,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui rapporte du chocolat suisse en France.",
+   "file": "s08.wav",
+   "duration": 6.36,
+   "rate": 24000
+  }
+ ],
+ "total": 48.0
+}
