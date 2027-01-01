@@ -438,7 +438,7 @@ def main():
         # ---- a save of 2.0.1 ------------------------------------------------------------------------------------------------------
         print('a player of 2.0.1')
         old = {'v': 1, 'level': 39, 'stars': {str(k): 3 for k in range(1, 37)}, 'hints': 6, 'wins': 36,
-               'settings': {'sound': True, 'haptics': True, 'theme': 'dark', 'colors': 'multi', 'palette': 'ocean', 'lang': 'en', 'zen': False, 'music': False, 'special': True, 'effects': True, 'praise': True},
+               'settings': {'sound': True, 'haptics': True, 'theme': 'dark', 'colors': 'dir', 'palette': 'ocean', 'lang': 'en', 'zen': False, 'music': False, 'special': True, 'effects': True, 'praise': True},
                'daily': {'done': {'300': 3}, 'streak': 4, 'best': 9, 'last': 300, 'shield': 42, 'kept': [298], 'fixed': [], 'lost': [], 'score': {'300': [3, 61]}},
                'seen': {'blocked': True, 'zoom': True, 'review': 2, 'peek': True, 'lock': True, 'bomb': True, 'fog': True, 'tap': True},
                'ads': {'lastAt': 5, 'since': 0}, 'chests': {'1': True}, 'rush': {'best': 71, 'runs': 5}}
