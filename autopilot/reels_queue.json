@@ -1349,6 +1349,34 @@
    "publie_le": "2027-01-01T10:27+01:00",
    "permalink": "https://www.instagram.com/reel/DhpeWobnH50/",
    "note": "Faite le 31.12.2026, version courte (49,4 s ; s03 et s06 retirées) : prix Nike lus le 31.12, cours BNS du 30.12 (0,9206) ; s09 reprise day149b. Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
+  },
+  {
+   "id": "day150",
+   "prevu": "2027-01-02T11:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1798799366/tiktok-autopilot/reels/day150_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Chocolat Lindt LINDOR : Suisse ou France, qui paie le moins ?\n\nSites officiels Lindt (prix lus le 01.01.2027), LINDOR Lait, sachet d'un kilo : 47.50 CHF en Suisse (TVA 2,6 % incluse), 39,99 € en France (TVA 5,5 % incluse). Au cours de la Banque nationale suisse du 31.12.2026 (1 € = 0,9244 CHF) : 39,99 € = 36.97 CHF, soit 10.53 CHF de moins en France. Sous la franchise de 150 francs : pas de TVA suisse à la douane (Office fédéral de la douane et de la sécurité des frontières). Valable pour un achat privé ramené soi-même. Sans trajet, livraison ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui rapporte du chocolat suisse en France.\n\n#lindt #chocolatsuisse #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null,
+   "note": "Faite le 01.01.2027, version courte dès le script (41,2 s, 8 phrases) : prix Lindt lus le 01.01, cours BNS du 31.12 (0,9244) ; s02, s05, s07 reprises day150b (graine 23). Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
+  },
+  {
+   "id": "day151",
+   "prevu": "2027-01-02T19:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1798799367/tiktok-autopilot/reels/day151_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "adidas Samba OG : Suisse ou France, qui paie le moins ?\n\nSites officiels adidas (prix lus le 01.01.2027), Samba OG blanc/noir (réf. B75806) : 140 CHF en Suisse, 120 € en France. Au cours de la Banque nationale suisse du 31.12.2026 (1 € = 0,9244 CHF) : 120 € = 110.93 CHF, soit 29.07 CHF de moins en France, et sous la franchise de 150 francs : pas de TVA suisse. Le piège : deux paires = 221.86 CHF. Sans la TVA française (si elle figure sur la facture), 200 € = environ 184.88 CHF : au-dessus de 150 francs, la douane suisse demande la TVA de 8,1 %, environ 14.98 CHF (Office fédéral de la douane et de la sécurité des frontières). Deux paires : 280 CHF en Suisse contre environ 236.84 CHF en France, soit 43.16 CHF de moins. Valable pour un achat privé ramené soi-même par une seule personne, en un jour. Sans trajet, livraison ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celle qui a déjà trois paires de Samba.\n\n#adidas #samba #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null,
+   "note": "Faite le 01.01.2027, version courte dès le script (41,2 s, 9 phrases) : prix adidas lus le 01.01, cours BNS du 31.12 (0,9244) ; s04 reprise day151b, s08 reprise day151c ; basket sans bandes (lacets croisés). Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
   }
  ]
 }
