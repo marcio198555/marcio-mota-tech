@@ -22747,6 +22747,37 @@ html .h5.fit3 .h5-little {
   }
 }
 
+/* a phone held upright: the island's name gets its own row under the buttons and is read whole */
+@media (max-width: 420px) {
+  html .is-top {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  html .is-top h1 {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  html .is-top .is-right {
+    margin-left: auto;
+  }
+  html[dir='rtl'] .is-top .is-right {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  html .is-hint {
+    top: calc(var(--sat0) + 122px);
+  }
+}
+
+/* the online room: its title stays on one line, in letters that fit (fitWords); only a very long one takes two */
+html .kn-page .kt-head h2 {
+  white-space: nowrap;
+}
+html .kn-page .kt-head h2.two {
+  white-space: normal;
+  text-wrap: balance;
+}
+
 /* 5.0: the year of birth (src/age.ts): four wells and number keys of glass, the same for everybody. */
 .age-veil {
   position: absolute;
