@@ -1,0 +1,29 @@
+{
+ "job": "day150b",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s02",
+   "text": "Même sachet d'un kilo. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 4.32,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Au cours du jour, ces euros font trente-six francs et nonante-sept centimes.",
+   "file": "s05.wav",
+   "duration": 5.84,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Et la douane ? Sous cent cinquante francs, il ne paie rien.",
+   "file": "s07.wav",
+   "duration": 5.08,
+   "rate": 24000
+  }
+ ],
+ "total": 15.24
+}
