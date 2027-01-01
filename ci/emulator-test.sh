@@ -57,6 +57,18 @@ why_gone() {
   adb shell dumpsys activity exit-info "$1" 2>/dev/null | tr -d '\r' | grep -E "timestamp=|reason=|description=" | head -6 | sed 's/^ */    /' | cut -c1-230 | tee -a "$OUT/steps.txt"
   adb logcat -d -b crash -t 30 2>/dev/null | tr -d '\r' | grep -v "^-----" | tail -14 | sed 's/^/    crash: /' | cut -c1-230 | tee -a "$OUT/steps.txt"
 }
+# 5.0: a tap beside the cross opens the browser over the ad: that is no closed ad (the way back leads to it again)
+ad_left() {
+  on_ad && return 1
+  if [[ "$(top)" == *com.android.chrome* ]]; then
+    log "the ad has opened the browser: back to it"
+    adb shell input keyevent 4
+    sleep 3
+    if [[ "$(top)" == *com.android.chrome* ]]; then adb shell am force-stop com.android.chrome; sleep 2; fi
+    on_ad && return 1
+  fi
+  return 0
+}
 close_ad() {
   # The close cross sits in the top right corner (in the left one on some end cards). Its height depends on the
   # ad layout, so three spots are tried, then the back button.
@@ -68,17 +80,17 @@ close_ad() {
     adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
     adb shell input tap $((w - k)) $((w * 190 / 1000))
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
     adb shell input tap $((w - k)) "$k"
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
     # some end cards have their cross in the top left corner
     adb shell input tap $((k * 3 / 2)) $((w * 185 / 1000))
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
     adb shell input keyevent 4
     sleep 2
-    on_ad || return 0
+    ad_left && return 0
   done
   return 1
 }

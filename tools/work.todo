@@ -1,4 +1,1 @@
-c1 | CORE=unlimited LEVEL=6 SECS=60 bash tools/view/bisect.sh 'none@debug&video=5' 'none@debug&egg=family' 'none@debug&live&egg=pure'
-c2 | GPU=swangle_indirect LEVEL=6 SECS=60 bash tools/view/bisect.sh 'none@debug&video=5' 'none@debug&live&egg=pure' 'none@debug&egg=family' 'none@debug&egg=pure' 'none@debug&video=5' 'oldrays@debug&live&autoplay=22'
-c3 | LEVEL=6 SECS=60 bash tools/view/bisect.sh 'nogl@debug&video=5' 'mask@debug&video=5' 'nogl@debug&video=5' 'mask@debug&video=5' 'anim@debug&video=5' 'nogl@debug&video=5'
-whole | GPU=swangle_indirect bash tools/view/whole.sh
+whole | bash tools/view/whole.sh
