@@ -542,3 +542,11 @@ autopilot/vo/day151_s06.wav
 autopilot/vo/day151_s07.wav
 autopilot/vo/day151_s08.wav
 autopilot/vo/day151_s09.wav
+autopilot/vo/day150b_s02.wav
+autopilot/vo/day150b_s05.wav
+autopilot/vo/day150b_s07.wav
+autopilot/vo/day150c_s02.wav
+autopilot/vo/day150c_s05.wav
+autopilot/vo/day150c_s07.wav
+autopilot/vo/day151b_s04.wav
+autopilot/vo/day151b_s08.wav
