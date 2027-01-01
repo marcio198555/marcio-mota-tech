@@ -82,11 +82,14 @@ class Course:
     """name: for the file; light: a Light (one for this circuit); box: (x0, z0, x1, z1) of the map; sea: height of the water or None."""
     def __init__(s, id, track, light, box, sea=None, fog=(150, 1.5), seed=5): s.id, s.t, s.light, s.box, s.sea, s.fog = id, track, light, box, sea, fog; s.props, s.copies, s.solids = {}, [], []; s.pads, s.soles, s.solid_auto = [], {}, []; s.things = Racer('things'); s.rnd = np.random.RandomState(seed); s.info = {}; s.taken = []; s.halos = []; s.lamps = []; s.share = .20; s.void = False      # void: no land at all, the road hangs in the sky
     # ---- the land
+    skirt, rim = (2.6, 1.7), False      # how the land comes down beside the road; rim: flat as far as the kart can go
     def natural(s, x, z): return np.zeros(np.shape(x))
     def height(s, x, z, road=True):
         if s.void: return np.full(np.shape(x), -90.0)
-        x, z = np.asarray(x, float), np.asarray(z, float); h = s.natural(x, z); T = s.t; u, f = T.near(x, z); g = np.floor(f).astype(int) % T.n; hw = T.lin_(T.hw, f); y = T.lin_(T.p, f)[..., 1]; r = T.lin_(T.R, f)[..., 1]; on = T.lin_(T.on, f); e = np.abs(u) - hw; edge = y + r * np.clip(u, -hw - .5, hw + .5); wide = 2.6 + 1.7 * np.abs(h - edge); w = (1 - S_(1.0, 1.0 + wide, e)) * S_(.25, .75, on); k = S_(.3, .0, e) * (.13 if road else 0) + .03
-        return s.level_(x, z, h * (1 - w) + (edge - k) * w, e)
+        x, z = np.asarray(x, float), np.asarray(z, float); h = s.natural(x, z); T = s.t; u, f = T.near(x, z); g = np.floor(f).astype(int) % T.n; hw = T.lin_(T.hw, f); y = T.lin_(T.p, f)[..., 1]; r = T.lin_(T.R, f)[..., 1]; on = T.lin_(T.on, f); e = np.abs(u) - hw; edge = y + r * np.clip(u, -hw - .5, hw + .5); wide = s.skirt[0] + s.skirt[1] * np.abs(h - edge); vg = np.where(u < 0, T.lin_(T.left, f), T.lin_(T.right, f)); e0 = np.maximum(1.0, vg if s.rim else 1.0 + vg - 3.6); w = (1 - S_(e0, e0 + wide, e)) * S_(.25, .75, on); k = S_(.3, .0, e) * (.13 if road else 0) + .03
+        h = h * (1 - w) + (edge - k) * w
+        if s.rim: h = np.where((e < .4) & (on > .02), np.minimum(h, edge - k), h)      # no rock comes up through the road
+        return s.level_(x, z, h, e)
     def level_(s, x, z, h, e):
         """Terraces: the land is level under what stands there (see solid), never on the road."""
         if not s.pads: return h

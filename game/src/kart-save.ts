@@ -44,6 +44,13 @@ export interface KartTour {
   won: Record<string, number>;
 }
 
+/** The race of the day: which day, the best time in milliseconds, the medal (1 gold, 2 silver, 3 bronze, 0 none yet). */
+export interface KartDay {
+  n: number;
+  best: number;
+  medal: number;
+}
+
 export interface KartSave {
   /** Golden arrows to spend, all that were ever collected. */
   coins: number;
@@ -72,9 +79,10 @@ export interface KartSave {
   left: boolean;
   /** The cup that waits for its next race. */
   tour: KartTour | null;
+  day: KartDay | null;
 }
 
-export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, medal: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true, left: false, tour: null });
+export const freshKart = (): KartSave => ({ coins: 0, all: 0, cars: GARAGE.filter((c) => !PRICES[c]), car: 'kart', toy: '', speed: 0, best: {}, lap: {}, place: {}, medal: {}, cups: {}, races: 0, wins: 0, seen: [], auto: true, help: true, left: false, tour: null, day: null });
 
 const whole = (v: unknown, most: number): number => Math.max(0, Math.min(most, Math.floor(Number(v)) || 0));
 const table = (v: unknown, most: number): Record<string, number> => {
@@ -119,5 +127,6 @@ export function kartSave(s: Partial<KartSave> | undefined): KartSave {
   out.help = s.help !== false;
   out.left = s.left === true;
   out.tour = tourSave(s.tour, out.cars);
+  out.day = s.day && typeof s.day === 'object' && whole(s.day.n, 1e6) ? { n: whole(s.day.n, 1e6), best: whole(s.day.best, 3600000), medal: whole(s.day.medal, 3) } : null;
   return out;
 }

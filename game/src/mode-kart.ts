@@ -2,6 +2,9 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
+import { DAY_CLASS, dayCourse, dayOf, settleDay } from './kart-day';
+import { emit } from './events';
+import { PHOTO, card, photoRival, snap } from './kart-photo';
 import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { carShown } from './cars3d';
 import type { CarShown, Fleet } from './cars3d';
@@ -52,6 +55,8 @@ export interface KartDeps {
   rest(on: boolean): void;
   home(): void;
   toast(text: string, ms?: number): void;
+  /** Days since 1 January 2026, by the phone's calendar. */
+  today(): number;
   /** Tests (?debug): the clock is moved by hand. */
   slow?: boolean;
 }
@@ -79,6 +84,8 @@ interface Plan {
   trial: boolean;
   /** One of the four races of a cup. */
   cup?: string;
+  /** The race of the day: the day it was started on. */
+  day?: number;
 }
 
 /** Every circuit has its own music. */
@@ -162,6 +169,7 @@ export class KartMode {
       this.cast?.free();
       this.cast = null;
       this.race = null;
+    this.freeze = 0;
       this.d.sfx.music.tempo(1);
       this.show?.play();
       this.garage();
@@ -299,6 +307,7 @@ export class KartMode {
     this.cast?.free();
     this.cast = null;
     this.race = null;
+    this.freeze = 0;
     this.toy = null;
     this.toyAsked = '';
     if (this.show) {
@@ -445,6 +454,19 @@ export class KartMode {
     }, about);
   }
 
+  private dayPlan(): Plan {
+    const day = this.d.today();
+    return { course: dayCourse(day), trial: true, day };
+  }
+
+  /** The tile of the race of the day: its circuit, its name, and what has been done on it today. */
+  private dayTile(): string {
+    const day = this.d.today();
+    const course = dayCourse(day);
+    const d = dayOf(this.save.day, day);
+    return `<button type="button" class="kt-day" data-do="day"><img src="assets/pics/k/c-${course}.webp" alt="" draggable="false"><span><small>${esc(t('kart.day'))}</small><b>${esc(t('kart.course.' + course))}</b><em>${d.medal ? `<i class="kt-medal m${d.medal}">${d.medal}</i>` : ICON.watch}${d.best ? clock(d.best / 1000) : ''}</em></span></button>`;
+  }
+
   private paint(): void {
     const ui = this.$('.kt-ui');
     if (!ui) return;
@@ -459,6 +481,7 @@ export class KartMode {
 <header class="kt-head"><button type="button" class="kt-round" data-do="close" aria-label="${esc(t('common.back'))}">${ICON.back}</button>
 <h1 class="kt-logo"><small>FLETCH</small><b>${esc(t('kart.title'))}</b></h1>
 <span class="kt-purse"><img src="assets/pics/k/coin.webp" alt="">${S.coins}</span></header>
+${this.dayTile()}
 <button type="button" class="kt-arrow prev" data-do="prev" aria-label="-">${ICON.back}</button><button type="button" class="kt-arrow next" data-do="next" aria-label="+">${ICON.back}</button>
 <section class="kt-dock">
 <div class="kt-name"><b>${esc(t('kart.car.' + key))}</b><span class="kt-dots">${GARAGE.map((k, i) => `<i class="${i === this.at ? 'on' : S.cars.includes(k) ? 'ok' : ''}"></i>`).join('')}</span></div>
@@ -472,7 +495,7 @@ ${
 }
 </section>`;
     this.classes(ui);
-    fitWords(ui, '.kt-stats span, .kt-name > b, .kt-second span, .kt-go .cta b');
+    fitWords(ui, '.kt-day small, .kt-day b, .kt-stats span, .kt-name > b, .kt-second span, .kt-go .cta b');
     const dock = ui.querySelector('.kt-dock') as HTMLElement | null;
     this.page?.style.setProperty('--dock', `${dock?.offsetHeight ?? 0}px`);
     this.side = clamp(((dock?.offsetWidth ?? 0) * this.grow()) / Math.max(1, this.page?.clientWidth ?? 1), 0.3, 0.6);
@@ -574,7 +597,9 @@ ${
     else if (what === 'table') this.standings();
     else if (what === 'round') this.nextRound();
     else if (what === 'goon') this.resume();
-    else if (what === 'restart' || what === 'again') void this.begin(this.plan);
+    else if (what === 'restart' || what === 'again') void this.begin(this.plan.day !== undefined && this.plan.day !== this.d.today() ? this.dayPlan() : this.plan);
+    else if (what === 'day') void this.begin(this.dayPlan());
+    else if (what === 'photo') void this.d.native.shareImage(this.photo, t('kart.photo'));
     else if (what === 'leave' || what === 'garage') this.toGarage();
     else if (what === 'see') {
       this.at = Math.max(0, GARAGE.indexOf(el.dataset.car as string));
@@ -733,6 +758,10 @@ ${
       this.standUp();
       this.cast?.free();
       this.cast = null;
+      this.judged = false;
+      this.freeze = 0;
+      this.photo = '';
+      this.$('.kt-photo')?.remove();
       this.race = null; // (the race that is over must not meet the new cast, which has no karts yet)
       show.stop(); // (the picture of the circuit covers everything: the phone only loads)
       room.rest();
@@ -750,7 +779,7 @@ ${
       const { info, road } = land;
       const S = this.save;
       const net = this.online.racing ? this.online.link : null;
-      const speed = net ? this.online.speed : S.speed;
+      const speed = net ? this.online.speed : plan.day !== undefined ? DAY_CLASS : S.speed;
       const seed = net ? net.o.seed : Math.floor(Math.random() * 1e6);
       const tour = plan.cup && this.tour?.cup === plan.cup ? this.tour : null;
       const grid = net ? net.grid : tour ? tour.grid : this.lineUp(plan.trial);
@@ -769,12 +798,15 @@ ${
         return;
       }
       this.tape = plan.trial ? new Tape() : null;
-      this.champ = plan.trial ? champion(info, road, S.speed) : null;
-      const key = `${plan.course}.${S.speed}`;
+      this.champ = plan.trial ? champion(info, road, speed) : null;
+      const key = plan.day !== undefined ? 'day' : `${plan.course}.${speed}`;
       // the champion of the next medal; whoever has gold drives against the own best time
-      const have = S.medal[key] ?? 4;
-      this.wants = this.champ && have > 1 ? ((have - 1) as Medal) : 0;
-      this.rival = !plan.trial ? null : this.champ && this.wants ? rivalFor(this.champ, this.wants) : loadGhost(key, info.laps * road.L);
+      // the race of the day: the own drive of today goes along; before the first one, the champion of bronze
+      const today = plan.day !== undefined ? dayOf(S.day, plan.day) : null;
+      const own = today?.best ? loadGhost(key, info.laps * road.L) : null;
+      const have = (today ? today.medal : S.medal[key]) || 4;
+      this.wants = !own && this.champ && have > 1 ? ((have - 1) as Medal) : 0;
+      this.rival = !plan.trial ? null : own ?? (this.champ && this.wants ? rivalFor(this.champ, this.wants) : today ? null : loadGhost(key, info.laps * road.L));
       if (this.rival) await cast.haunt(this.rival);
       if (turn !== this.turn || !this.page) {
         cast.free();
@@ -1181,6 +1213,11 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const stage = show.stage;
     stage.filmed = filmLevel() > 0;
     show.quiet = view === 'load' || view === 'net';
+    if (this.freeze > 0) {
+      this.freeze -= dt;
+      if (this.freeze > 0) return;
+      this.$('.kt-photo')?.remove();
+    }
     if (view === 'garage' || view === 'net' || view === 'load' || view === 'pick') {
       this.cam.w = show.width;
       this.cam.h = show.height;
@@ -1300,12 +1337,89 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (this.acc >= STEP) this.acc = 0;
       cast.step(dt, race, clamp(this.acc / STEP, 0, 1));
     }
+    if (this.view === 'end' && !this.ended) this.photoFinish();
     this.lamps();
     this.tellAll(dt);
     if (net) this.online.frame(race, cast);
   }
 
   private acc = 0;
+  /** Photo finish: looked for once, the seconds the picture stands, the picture. */
+  private judged = false;
+  private freeze = 0;
+  private photo = '';
+
+  /**
+   * Two karts within a fifth of a second: both are put on the line as they came in, one picture is taken from there, and
+   * everything goes back. The race stands still while the picture is shown.
+   */
+  private photoFinish(): void {
+    const { cast, race, page } = this;
+    const show = this.show as ToyShow | null;
+    if (!cast || !race || !page || !show) return;
+    const me = cast.me.kart;
+    if (this.judged || this.plan.trial || this.online.racing || me.done === null || race.t < me.done + PHOTO + 0.02) return;
+    this.judged = true;
+    const other = photoRival(race.karts, me);
+    if (!other) return;
+    const two = [me, other].sort((a, b) => (a.done as number) - (b.done as number) || a.place - b.place);
+    const road = race.road;
+    const line = (this.land as Course3D).info.start;
+    const held = race.karts.map((k) => ({ ...k }));
+    const pace = Math.max(9, two[0].v);
+    const first = two[0].done as number;
+    // room between the two, and nobody else in the picture
+    let [a, b] = [two[0].u, two[1].u];
+    if (Math.abs(a - b) < 1.5) {
+      const mid = (a + b) / 2;
+      const side = a >= b ? 0.75 : -0.75;
+      [a, b] = [mid + side, mid - side];
+    }
+    race.karts.forEach((k) => {
+      if (!two.includes(k)) k.s = road.wrap(line - 45);
+    });
+    two.forEach((k, i) => {
+      k.s = road.wrap(line + 0.5 - ((k.done as number) - first) * pace);
+      k.u = i ? b : a;
+      k.h = k.vh = k.psi = k.skew = k.steer = k.slide = k.spin = k.flat = k.splash = 0;
+      k.air = false;
+      k.ds = k.du = 0;
+    });
+    const was = cast.mode;
+    this.freeze = 2;
+    cast.photoU = (a + b) / 2;
+    cast.before();
+    cast.mode = 'photo';
+    cast.step(0.001, race, 1);
+    show.step(0);
+    const shot = snap(show.stage.canvas);
+    race.karts.forEach((k, i) => Object.assign(k, held[i]));
+    cast.before();
+    cast.mode = was;
+    cast.step(0.001, race, 1);
+    this.sound.lap(true);
+    this.d.native.haptic('win');
+    const box = document.createElement('div');
+    box.className = calm() ? 'kt-photo' : 'kt-photo flash';
+    box.setAttribute('role', 'status');
+    page.append(box);
+    const turn = this.turn;
+    void card(shot, t('kart.photo'), two.map((k) => ({ toy: k.toy, time: k.done as number, me: k === me })), document.documentElement.dir === 'rtl').then((url) => {
+      if (turn !== this.turn || !url) return;
+      this.photo = url;
+      box.innerHTML = `<img src="${url}" alt="${esc(t('kart.photo'))}">`;
+      // the results may be there already
+      this.keepsake();
+    });
+  }
+
+  /** The picture stays with the results, with a button to share it. */
+  private keepsake(): void {
+    const res = this.$('.kt-res');
+    if (!res || !this.photo || res.querySelector('.kt-keep')) return;
+    res.querySelector('.kt-won')?.insertAdjacentHTML('beforebegin', `<button type="button" class="kt-keep" data-do="photo"><img src="${this.photo}" alt="${esc(t('kart.photo'))}"><span>${ICON.share}<b>${esc(t('kart.photo.share'))}</b></span></button>`);
+    this.measure();
+  }
 
   /** What the last step of the rules has told; pressed keys count once. */
   private after(): void {
@@ -1620,16 +1734,30 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const ui = this.$('.kt-ui');
     if (!cast || !race || !page || !ui) return;
     cast.apart = true;
+    this.freeze = 0;
+    this.$('.kt-photo')?.remove();
     const S = this.save;
     const me = cast.me.kart;
     const id = `${this.plan.course}.${race.o.speed}`;
     const ms = Math.round((me.done ?? race.t) * 1000);
     const lap = Math.round(Math.min(...me.laps) * 1000);
-    const was = this.plan.trial ? S.best[id] ?? 0 : 0;
+    const day = this.plan.day;
+    const was = day !== undefined ? dayOf(S.day, day).best : this.plan.trial ? S.best[id] ?? 0 : 0;
     let record = false;
     let medal: Medal | 0 = 0;
     let medalPrize = 0;
-    if (this.plan.trial) {
+    if (day !== undefined) {
+      medal = this.champ ? medalOf(this.champ, ms) : 0;
+      const r = settleDay(S.day, day, ms, medal);
+      S.day = r.keep;
+      record = r.record;
+      for (const m of r.fresh) medalPrize += MEDAL_PRIZE[m] ?? 0;
+      if (record) {
+        const g = this.tape?.ghost(ms, me.car, me.toy, race.o.laps * race.road.L);
+        if (g && g.n > 20) keepGhost('day', g);
+      }
+      emit({ type: 'kartday' });
+    } else if (this.plan.trial) {
       // a better medal than before: its arrows, and those of the ones that were jumped over
       medal = this.champ ? medalOf(this.champ, ms) : 0;
       const had = S.medal[id] ?? 4;
@@ -1649,6 +1777,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       S.place[id] = S.place[id] ? Math.min(S.place[id], me.place) : me.place;
     }
     if (!S.lap[id] || lap < S.lap[id]) S.lap[id] = lap;
+    const medals = day !== undefined ? dayOf(S.day, day).medal || 4 : S.medal[id] ?? 4;
     const prize = this.plan.trial ? (record ? 10 : 4) + medalPrize : PRIZE[me.place - 1] ?? 5;
     const won = me.gold + prize;
     S.coins += won;
@@ -1671,7 +1800,7 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const title = this.plan.trial ? clock((me.done ?? 0)) : me.place <= 3 ? t('kart.place.' + me.place) : t('kart.place.n', { n: me.place });
     const rows = this.plan.trial
       ? `<ul class="kt-laps">${me.laps.slice(0, race.o.laps).map((l, i) => `<li class="${Math.round(l * 1000) === lap ? 'top' : ''}"><span>${esc(t('kart.lap', { n: i + 1 }))}</span><b>${clock(l)}</b></li>`).join('')}</ul><p class="kt-best">${record ? `<em>${esc(t('kart.record'))}</em>` : `${esc(t('kart.best'))} <b>${clock(was / 1000)}</b>`}</p>${
-          this.champ ? `<p class="kt-goals" dir="ltr">${([3, 2, 1] as const).map((m) => `<span class="${(S.medal[id] ?? 4) <= m ? 'on' : ''}${medalPrize && m === medal ? ' new' : ''}"><i class="kt-medal m${m}">${m}</i>${clock(goal(this.champ as Ghost, m) / 1000)}</span>`).join('')}</p>` : ''
+          this.champ ? `<p class="kt-goals" dir="ltr">${([3, 2, 1] as const).map((m) => `<span class="${medals <= m ? 'on' : ''}${medalPrize && m === medal ? ' new' : ''}"><i class="kt-medal m${m}">${m}</i>${clock(goal(this.champ as Ghost, m) / 1000)}</span>`).join('')}</p>` : ''
         }`
       : `<ol class="kt-rows">${order.map((o, i) => `<li class="${o.k === me ? 'me' : ''}" style="animation-delay:${i * 55}ms"><i>${i + 1}</i><img src="assets/pics/t/${o.k.toy}.webp" alt=""><img class="car" src="assets/pics/k/car-${o.k.car}.webp" alt=""><span>${clock(o.time)}</span><b>+${Race.points(i + 1)}</b></li>`).join('')}</ol>`;
     ui.innerHTML = `<div class="kt-res"><h2 class="${!this.plan.trial && me.place <= 3 ? 'p' + me.place : ''}">${esc(title)}</h2>${rows}
@@ -1682,6 +1811,7 @@ ${this.nextCar()}
         ? `<button type="button" class="cta" data-do="table">${ICON.play}<b>${esc(t('kart.next'))}</b></button>`
         : `<button type="button" class="kt-second" data-do="garage" aria-label="${esc(t('kart.leave'))}">${ICON.home}</button><button type="button" class="cta" data-do="again">${ICON.restart}<b>${esc(t('kart.again'))}</b></button>`
     }</div></div>`;
+    this.keepsake();
     if (medalPrize) this.sound.golden();
     if (this.plan.trial ? record : me.place <= 3) this.d.sfx.combo(3);
     this.measure();
@@ -1773,6 +1903,7 @@ ${this.nextCar()}
       this.cast?.free();
       this.cast = null;
       this.race = null;
+    this.freeze = 0;
       this.d.sfx.music.tempo(1);
       this.show?.play();
       this.garage();

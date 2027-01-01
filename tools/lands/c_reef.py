@@ -22,6 +22,10 @@ def make():
         light = np.maximum(0, 1 - np.abs(np.sin(x * .9 + 2 * np.sin(z * .5)) + np.sin(z * 1.1 + 2 * np.sin(x * .4))) * 1.6)      # the net of light on the floor
         return np.clip(col * (1 + .10 * (fine - .5) + .12 * light)[..., None], 0, 1), np.zeros(np.shape(x)), np.full(np.shape(x), .12)
     C.colour = colour; T.left = T.right = np.full(T.n, 3.6)
+    # a short cut: an open bed of sand inside a hairpin
+    T.left = T.right = np.where(T.span(420, 452) > 0, 6.0, T.left)
+    for q in np.arange(420, 453, 3.0):
+        for d in (-1, 1): p, _F = T.pose(q, d * 6.0); C.taken.append((p[0], p[2], 3.2))
     start(C, K_[0] + 8, stands=((-9, '#1FB5C8', 9, 4, -1, 7.9), (12, '#FF5E8A', 9, 4, -1, 7.9), (2, '#FFB03A', 9, 3, 1, 7.6)), c='#1286B0'); bends(C, ('#FF5E8A', '#1286B0'), ('#FF5E8A', 'white'))
     # the wreck, the bows of rock
     wq = straight(T, 18, taken=(K_[0] + 8,), high=2.0); p, F_ = T.pose(wq); C.solid(W.wreck(), p[0], p[2], 1.0, R=F_, y=p[1] - .15); C.taken.append((p[0], p[2], 7.0))
