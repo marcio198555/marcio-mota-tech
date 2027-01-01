@@ -1,3 +1,2 @@
 # model  pictures
-mage sock
-mage bell
+mage plane

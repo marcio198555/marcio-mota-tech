@@ -1,24 +1,6 @@
 # picture, name, resolution of the shape, of the colours, seed, steps of the structure, of the colours (shape: Turbo, 4)
 pics/bell.png bell 512 512 7 6 6
-pics/camera.png camera 512 512 7 6 6
-pics/castle.png castle 512 512 7 6 6
-pics/clover.png clover 512 512 7 6 6
-pics/crown.png crown 512 512 7 6 6
-pics/donut.png donut 512 512 7 6 6
-pics/gem.png gem 512 512 7 6 6
-pics/gift.png gift 512 512 7 6 6
-pics/heart.png heart 512 512 7 6 6
-pics/house.png house 512 512 7 6 6
-pics/leaf.png leaf 512 512 7 6 6
-pics/mug.png mug 512 512 7 6 6
-pics/palm.png palm 512 512 7 6 6
-pics/rocket.png rocket 512 512 7 6 6
-pics/sailboat.png sailboat 512 512 7 6 6
-pics/shell.png shell 512 512 7 6 6
-pics/ship.png ship 512 512 7 6 6
-pics/soccer.png soccer 512 512 7 6 6
 pics/sock.png sock 512 512 7 6 6
-pics/teapot.png teapot 512 512 7 6 6
-pics/tractor.png tractor 512 512 7 6 6
-pics/train.png train 512 512 7 6 6
-pics/trophy.png trophy 512 512 7 6 6
+pics/ufo.png ufo 512 512 7 6 6
+pics/bus.png bus 512 512 7 6 6
+pics/car.png car 512 512 7 6 6
