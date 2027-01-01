@@ -1,2 +1,1 @@
-# long: the carols
-e2e-long | python3 tools/site.py > /dev/null 2>&1; for t in e2e_music e2e_toys; do echo "== $t"; python3 tools/fake.py tools/$t.py 2>&1 | grep -v "  ok" | tail -25 | tee -a $OUT/$t.txt; done
+whole | bash tools/view/whole.sh
