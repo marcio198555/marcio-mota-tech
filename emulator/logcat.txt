@@ -1,0 +1,800 @@
+01-01 16:26:44.033  2964  2964 I Fletch  : start, process 2964
+01-01 16:26:45.509  2964  2964 I Fletch  : start again in front
+01-01 16:26:45.528  2964  2964 I Fletch  : resume (page not ready)
+01-01 16:26:47.516  2964  2964 I Fletch  : focus
+01-01 16:26:48.307  2964  2964 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:26:51.527  2964  2964 D Fletch  : page: [fletch] native: phones 0
+01-01 16:26:51.544  2964  3215 I Fletch  : page: no picture for 2450 ms
+01-01 16:26:55.348  2964  3215 I Fletch  : page: no picture for 3550 ms
+01-01 16:27:00.513  2964  2964 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:27:03.606  2964  2964 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:27:04.632  2964  2964 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+01-01 16:27:07.742  2964  3215 I Fletch  : page: no picture for 2717 ms
+01-01 16:27:10.117  2964  3215 I Fletch  : page: no picture for 2700 ms
+01-01 16:27:10.298  2964  2964 D Fletch  : page: [fletch] won level 2 stars=3
+01-01 16:27:11.620  2964  2964 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+01-01 16:27:15.524  2964  3215 I Fletch  : page: no picture for 3883 ms
+01-01 16:27:15.559  2964  3215 I Fletch  : page: timers stand still for 4351 ms: asking the shell
+01-01 16:27:17.010  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:19.760  2964  3215 I Fletch  : page: no picture for 4133 ms
+01-01 16:27:19.760  2964  3215 I Fletch  : page: timers stand still for 4091 ms: asking the shell
+01-01 16:27:19.795  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:22.013  1692  3453 I Ads     : Initialized AdMob in container 24.23.35 (190800-646585959)
+01-01 16:27:25.303  2964  2964 D Fletch  : page: [fletch] won picture 1 stars=3
+01-01 16:27:26.272  2964  2964 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+01-01 16:27:31.767  2964  3215 I Fletch  : page: no picture for 5483 ms
+01-01 16:27:31.795  2964  3215 I Fletch  : page: timers stand still for 5603 ms: asking the shell
+01-01 16:27:32.832  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:36.293  2964  2964 D Fletch  : page: [fletch] won level 3 stars=3
+01-01 16:27:37.093  2964  2964 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+01-01 16:27:39.917  2964  3215 I Fletch  : page: no picture for 2783 ms
+01-01 16:27:43.972  2964  2964 D Fletch  : page: [fletch] won level 4 stars=3
+01-01 16:27:43.973  2964  2964 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+01-01 16:27:51.936  2964  3215 I Fletch  : page: no picture for 5850 ms
+01-01 16:27:51.952  2964  3215 I Fletch  : page: timers stand still for 5957 ms: asking the shell
+01-01 16:27:52.814  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:58.741  2964  3215 I Fletch  : page: no picture for 1583 ms
+01-01 16:28:02.901  2964  2964 D Fletch  : page: [fletch] won picture 2 stars=3
+01-01 16:28:03.552  2964  2964 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+01-01 16:28:05.509  2964  3215 I Fletch  : page: no picture for 1933 ms
+01-01 16:28:07.259  2964  3215 I Fletch  : page: no picture for 1617 ms
+01-01 16:28:09.329  2964  2964 D Fletch  : page: [fletch] won level 5 stars=3
+01-01 16:28:11.390  2964  2964 D Fletch  : page: [fletch] age: answered
+01-01 16:28:12.890  2964  2964 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+01-01 16:28:12.957  2964  4264 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:28:13.029  2964  4264 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:28:13.029  2964  4264 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:28:13.029  2964  4264 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:28:13.029  2964  4264 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:28:15.227  2964  4264 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:28:15.234  2964  2964 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:28:15.250  2964  2964 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:28:16.527  2964  3215 I Fletch  : page: no picture for 5033 ms
+01-01 16:28:16.542  2964  3215 I Fletch  : page: timers stand still for 5287 ms: asking the shell
+01-01 16:28:18.046  2964  2964 I Fletch  : timers of the page started again
+01-01 16:28:18.129  2964  3215 I Fletch  : page: no picture for 1533 ms
+01-01 16:28:21.045  2964  2964 I Fletch  : ads: ready
+01-01 16:28:21.049  2964  3215 I Fletch  : page: no picture for 2050 ms
+01-01 16:28:21.601  2964  2964 D Fletch  : page: [fletch] won level 6 stars=3
+01-01 16:28:22.087  2964  2964 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+01-01 16:28:34.097  2964  3215 I Fletch  : page: no picture for 1933 ms
+01-01 16:28:37.389  2964  2964 D Fletch  : page: [fletch] won picture 3 stars=3
+01-01 16:28:38.486  2964  2964 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+01-01 16:28:42.739  2964  3215 I Fletch  : page: no picture for 2717 ms
+01-01 16:28:45.175  2964  3215 I Fletch  : page: no picture for 2467 ms
+01-01 16:28:46.970  2964  2964 D Fletch  : page: [fletch] won level 7 stars=3
+01-01 16:28:48.946  2964  2964 D Fletch  : page: [fletch] begin level 8: 6x8, 10 arrows
+01-01 16:28:56.141  2964  2964 D Fletch  : page: [fletch] won level 8 stars=3
+01-01 16:28:57.859  2964  2964 D Fletch  : page: [fletch] begin picture 4: 15x14, 29 arrows
+01-01 16:28:58.774  2964  2964 I Fletch  : ads: break ad loaded
+01-01 16:29:01.917  2964  3215 I Fletch  : page: no picture for 2450 ms
+01-01 16:29:03.799  2964  3215 I Fletch  : page: no picture for 1667 ms
+01-01 16:29:09.793  2964  2964 I Fletch  : ads: video loaded
+01-01 16:29:11.951  2964  2964 D Fletch  : page: [fletch] won picture 4 stars=3
+01-01 16:29:12.575  2964  2964 D Fletch  : page: [fletch] begin level 9: 6x8, 11 arrows
+01-01 16:29:15.986  2964  3215 I Fletch  : page: no picture for 1767 ms
+01-01 16:29:19.070  2964  2964 D Fletch  : page: [fletch] won level 9 stars=3
+01-01 16:29:20.350  2964  3215 I Fletch  : page: curtain closes
+01-01 16:29:20.910  2964  2964 D Fletch  : page: [fletch] ad break: start
+01-01 16:29:22.301  2964  2964 I Fletch  : ads: break ad asked
+01-01 16:29:23.879  2964  2964 I Fletch  : pause (ad)
+01-01 16:29:23.912  2964  3215 I Fletch  : page: hidden
+01-01 16:29:24.036  2964  4288 I Fletch  : ads: break ad on screen
+01-01 16:29:24.579  2964  2964 I Fletch  : no focus
+01-01 16:29:56.457  2964  2964 I Fletch  : resume
+01-01 16:29:56.463  2964  4288 I Fletch  : ads: closed
+01-01 16:29:56.488  2964  3215 I Fletch  : page: shown
+01-01 16:29:56.789  2964  2964 I Fletch  : ads: ended, game in front
+01-01 16:29:56.789  2964  2964 I Fletch  : made new, rung 1: ad break over
+01-01 16:29:56.813  2964  2964 I Fletch  : focus
+01-01 16:29:56.893  2964  3215 I Fletch  : page: hidden
+01-01 16:29:58.818  2964  3215 I Fletch  : page: goes on: level 10
+01-01 16:29:58.885  2964  2964 D Fletch  : page: [fletch] begin level 10: 9x13, 24 arrows
+01-01 16:30:04.605  2964  2964 I Fletch  : the new page is well after 7814 ms (rung 1)
+01-01 16:30:04.943  2964  3215 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:30:05.719  2964  2964 I Fletch  : look 0: white 0 %, light 85
+01-01 16:30:06.370  2964  2964 I Fletch  : look 1: white 0 %, light 85
+01-01 16:30:07.873  2964  2964 I Fletch  : look 2: white 0 %, light 85
+01-01 16:30:07.873  2964  2964 I Fletch  : the picture on the screen is right (rung 1)
+01-01 16:30:10.963  2964  2964 D Fletch  : page: [fletch] autoplay: start at level 10
+01-01 16:30:22.614  2964  2964 D Fletch  : page: [fletch] won level 10 stars=3
+01-01 16:30:24.535  2964  2964 D Fletch  : page: [fletch] begin level 11: 7x9, 13 arrows
+01-01 16:30:32.043  2964  2964 D Fletch  : page: [fletch] won level 11 stars=3
+01-01 16:30:32.046  2964  2964 D Fletch  : page: [fletch] begin picture 5: 16x14, 24 arrows
+01-01 16:30:36.079  2964  3215 I Fletch  : page: no picture for 2450 ms
+01-01 16:30:39.464  2964  2964 I Fletch  : ads: break ad loaded
+01-01 16:30:45.798  2964  2964 D Fletch  : page: [fletch] won picture 5 stars=3
+01-01 16:30:46.571  2964  2964 D Fletch  : page: [fletch] begin level 12: 7x9, 16 arrows
+01-01 16:30:48.669  2964  3215 I Fletch  : page: no picture for 1583 ms
+01-01 16:30:50.853  2964  3215 I Fletch  : page: no picture for 2150 ms
+01-01 16:30:54.123  2964  2964 D Fletch  : page: [fletch] won level 12 stars=3
+01-01 16:30:55.647  2964  2964 D Fletch  : page: [fletch] begin level 13: 7x10, 18 arrows
+01-01 16:30:59.192  2964  3215 I Fletch  : page: no picture for 2100 ms
+01-01 16:31:04.004  2964  2964 D Fletch  : page: [fletch] won level 13 stars=3
+01-01 16:31:05.805  2964  2964 D Fletch  : page: [fletch] begin level 14: 7x10, 17 arrows
+01-01 16:31:08.411  2964  3215 I Fletch  : page: no picture for 1683 ms
+01-01 16:31:14.618  2964  2964 D Fletch  : page: [fletch] won level 14 stars=3
+01-01 16:31:14.619  2964  2964 D Fletch  : page: [fletch] begin picture 6: 13x20, 31 arrows
+01-01 16:31:29.543  2964  2964 D Fletch  : page: [fletch] won picture 6 stars=3
+01-01 16:31:30.331  2964  2964 D Fletch  : page: [fletch] begin level 15: 8x11, 20 arrows
+01-01 16:31:32.838  2964  3215 I Fletch  : page: no picture for 1983 ms
+01-01 16:31:34.936  2964  3215 I Fletch  : page: no picture for 2117 ms
+01-01 16:31:39.627  2964  2964 D Fletch  : page: [fletch] won level 15 stars=3
+01-01 16:31:40.532  2964  3215 I Fletch  : page: curtain closes
+01-01 16:31:41.085  2964  2964 D Fletch  : page: [fletch] ad break: start
+01-01 16:31:42.337  2964  2964 I Fletch  : ads: break ad asked
+01-01 16:31:42.989  2964  2964 I Fletch  : pause (ad)
+01-01 16:31:43.164  2964  4289 I Fletch  : ads: break ad on screen
+01-01 16:31:43.196  2964  3215 I Fletch  : page: hidden
+01-01 16:31:44.266  2964  2964 I Fletch  : no focus
+01-01 16:31:55.331  2964  2964 I Fletch  : resume
+01-01 16:31:55.374  2964  3215 I Fletch  : page: shown
+01-01 16:31:55.519  2964  2964 I Fletch  : focus
+01-01 16:31:55.616  2964  4289 I Fletch  : ads: closed
+01-01 16:31:55.711  2964  2964 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":true,"lost":[],"timers":true,"hidden":false}"
+01-01 16:31:55.713  2964  2964 I Fletch  : ads: ended, game in front
+01-01 16:31:55.713  2964  2964 I Fletch  : made new, rung 1: ad break over
+01-01 16:31:56.274  2964  3215 I Fletch  : page: hidden
+01-01 16:31:57.704  2964  3215 I Fletch  : page: goes on: level 16
+01-01 16:31:57.774  2964  2964 D Fletch  : page: [fletch] begin level 16: 8x11, 18 arrows
+01-01 16:32:01.003  2964  2964 I Fletch  : the new page is well after 5288 ms (rung 1)
+01-01 16:32:02.420  2964  3215 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:32:02.710  2964  2964 I Fletch  : look 0: white 0 %, light 82
+01-01 16:32:03.363  2964  2964 I Fletch  : look 1: white 0 %, light 82
+01-01 16:32:04.865  2964  2964 I Fletch  : look 2: white 0 %, light 82
+01-01 16:32:04.865  2964  2964 I Fletch  : the picture on the screen is right (rung 1)
+01-01 16:32:09.972  2964  2964 D Fletch  : page: [fletch] autoplay: start at level 16
+01-01 16:32:19.055  2964  2964 D Fletch  : page: [fletch] won level 16 stars=3
+01-01 16:32:20.781  2964  2964 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+01-01 16:32:23.476  3045  3045 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:32:28.343  5548  5548 I Fletch  : start, process 5548
+01-01 16:32:28.712  5548  5548 I Fletch  : start again in front
+01-01 16:32:28.726  5548  5548 I Fletch  : resume (page not ready)
+01-01 16:32:29.874  5548  5665 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:32:29.879  5548  5665 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:32:29.879  5548  5665 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:32:29.879  5548  5665 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:32:29.879  5548  5665 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:32:29.962  5548  5548 D Fletch  : page: [fletch] test age: group 3
+01-01 16:32:30.178  5548  5548 D Fletch  : page: [fletch] native: phones 0
+01-01 16:32:30.333  5548  5548 I Fletch  : focus
+01-01 16:32:30.948  5548  5665 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:32:31.099  5548  5548 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:32:31.100  5548  5548 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:32:35.037  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=1
+01-01 16:32:35.044  5548  5664 I Fletch  : page: no picture for 3933 ms
+01-01 16:32:35.611  5548  5548 I Fletch  : ads: ready
+01-01 16:32:37.284  5548  5664 I Fletch  : page: no picture for 1583 ms
+01-01 16:32:38.732  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=2
+01-01 16:32:38.781  5548  5664 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:32:41.943  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=3
+01-01 16:32:45.027  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=4
+01-01 16:32:48.213  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=5
+01-01 16:32:51.062  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=6
+01-01 16:32:51.141  5548  5548 I Fletch  : ads: break ad loaded
+01-01 16:32:51.887  5548  5548 I Fletch  : ads: video loaded
+01-01 16:32:54.079  5548  5664 I Fletch  : page: curtain closes
+01-01 16:32:54.140  5548  5548 D Fletch  : page: [fletch] test video: ready=true try=7
+01-01 16:32:55.659  5548  5548 I Fletch  : ads: video asked
+01-01 16:32:57.301  5548  5548 I Fletch  : pause (ad)
+01-01 16:32:57.322  5548  5664 I Fletch  : page: hidden
+01-01 16:32:57.453  5548  5674 I Fletch  : ads: video on screen
+01-01 16:32:58.252  5548  5548 I Fletch  : no focus
+01-01 16:33:54.632  5548  5548 I Fletch  : resume
+01-01 16:33:54.655  5548  5673 I Fletch  : ads: closed
+01-01 16:33:54.848  5548  5664 I Fletch  : page: shown
+01-01 16:33:54.916  5548  5548 I Fletch  : ads: ended, game in front
+01-01 16:33:54.929  5548  5664 I Fletch  : page: video done, earned true
+01-01 16:33:54.950  5548  5548 I Fletch  : focus
+01-01 16:33:55.145  5548  5548 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":true,"lost":[],"timers":true,"hidden":false}"
+01-01 16:33:55.357  5548  5664 I Fletch  : page: curtain opens after 382 ms
+01-01 16:33:55.357  5548  5548 D Fletch  : page: [fletch] test video: earned
+01-01 16:33:55.597  5548  5548 I Fletch  : back in the game: well after 964 ms
+01-01 16:33:57.130  5548  5664 I Fletch  : page: no picture for 1517 ms
+01-01 16:33:58.569  5548  5548 I Fletch  : look 0: white 0 %, light 59
+01-01 16:34:02.408  5548  5548 I Fletch  : look 1: white 0 %, light 81
+01-01 16:34:07.704  5616  5616 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:34:10.973  5923  5923 I Fletch  : start, process 5923
+01-01 16:34:11.974  5923  5923 I Fletch  : start again in front
+01-01 16:34:11.981  5923  5923 I Fletch  : resume (page not ready)
+01-01 16:34:13.159  5923  6011 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:34:13.164  5923  6011 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:34:13.165  5923  6011 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:34:13.165  5923  6011 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:34:13.165  5923  6011 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:34:13.209  5923  5923 D Fletch  : page: [fletch] test age: group 3
+01-01 16:34:13.459  5923  5923 D Fletch  : page: [fletch] native: phones 0
+01-01 16:34:13.595  5923  5923 I Fletch  : focus
+01-01 16:34:14.069  5923  6011 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:34:14.075  5923  5923 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:34:14.075  5923  5923 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:34:18.460  5923  5923 D Fletch  : page: [fletch] test video: ready=false try=1
+01-01 16:34:18.479  5923  6010 I Fletch  : page: no picture for 3433 ms
+01-01 16:34:20.365  5923  5923 I Fletch  : ads: ready
+01-01 16:34:20.427  5923  6010 I Fletch  : page: no picture for 1950 ms
+01-01 16:34:21.211  5923  5923 D Fletch  : page: [fletch] test video: ready=false try=2
+01-01 16:34:23.060  5923  5923 I Fletch  : ads: video loaded
+01-01 16:34:24.521  5923  6010 I Fletch  : page: curtain closes
+01-01 16:34:24.617  5923  5923 D Fletch  : page: [fletch] test video: ready=true try=3
+01-01 16:34:25.286  5923  5923 I Fletch  : ads: break ad loaded
+01-01 16:34:25.287  5923  5923 I Fletch  : ads: video asked
+01-01 16:34:27.472  5923  5923 I Fletch  : pause (ad)
+01-01 16:34:27.497  5923  6010 I Fletch  : page: hidden
+01-01 16:34:27.515  5923  6021 I Fletch  : ads: video on screen
+01-01 16:34:27.596  5923  5923 I Fletch  : no focus
+01-01 16:34:34.314  5923  5923 I Fletch  : trim memory 15
+01-01 16:34:34.320  5923  5923 D Fletch  : page: [fletch] native: memory 15
+01-01 16:35:00.942  5923  5923 I Fletch  : resume
+01-01 16:35:00.965  5923  6010 I Fletch  : page: shown
+01-01 16:35:01.240  5923  5923 I Fletch  : focus
+01-01 16:35:01.280  5923  6020 I Fletch  : ads: closed
+01-01 16:35:01.288  5923  5923 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":true,"lost":[],"timers":true,"hidden":false}"
+01-01 16:35:01.377  5923  5923 I Fletch  : ads: ended, game in front
+01-01 16:35:01.523  5923  6010 I Fletch  : page: video done, earned true
+01-01 16:35:01.884  5923  6010 I Fletch  : page: curtain opens after 41 ms
+01-01 16:35:02.909  5923  5923 D Fletch  : page: [fletch] test video: earned
+01-01 16:35:03.783  5923  5923 I Fletch  : back in the game: well after 2839 ms
+01-01 16:35:07.242  5923  5923 I Fletch  : look 0: white 0 %, light 77
+01-01 16:35:09.987  5923  5923 I Fletch  : look 1: white 0 %, light 94
+01-01 16:35:09.992  5923  6010 I Fletch  : page: no picture for 1700 ms
+01-01 16:35:12.067  5923  5923 I Fletch  : look 2: white 0 %, light 93
+01-01 16:35:17.681  5923  5923 I Fletch  : ads: video loaded
+01-01 16:35:32.202  5961  5961 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:35:34.808  6246  6246 I Fletch  : start, process 6246
+01-01 16:35:35.667  6246  6246 I Fletch  : start again in front
+01-01 16:35:35.678  6246  6246 I Fletch  : resume (page not ready)
+01-01 16:35:36.671  6246  6328 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:35:36.673  6246  6328 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:35:36.674  6246  6328 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:35:36.674  6246  6328 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:35:36.674  6246  6328 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:35:36.723  6246  6246 D Fletch  : page: [fletch] test age: group 3
+01-01 16:35:36.983  6246  6246 D Fletch  : page: [fletch] native: phones 0
+01-01 16:35:37.386  6246  6246 I Fletch  : focus
+01-01 16:35:37.899  6246  6328 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:35:40.136  6246  6327 I Fletch  : page: no picture for 2250 ms
+01-01 16:35:43.397  6246  6246 D Fletch  : page: [fletch] test video: ready=false try=1
+01-01 16:35:43.415  6246  6246 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:35:43.479  6246  6327 I Fletch  : page: no picture for 3367 ms
+01-01 16:35:43.677  6246  6246 I Fletch  : ads: ready
+01-01 16:35:43.810  6246  6246 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:35:44.796  6246  6246 D Fletch  : page: [fletch] test video: ready=false try=2
+01-01 16:35:44.796  6246  6327 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:35:46.507  6246  6246 I Fletch  : ads: break ad loaded
+01-01 16:35:46.546  6246  6246 I Fletch  : ads: video loaded
+01-01 16:35:47.797  6246  6246 D Fletch  : page: [fletch] test video: ready=true try=3
+01-01 16:35:47.799  6246  6327 I Fletch  : page: curtain closes
+01-01 16:35:48.592  6246  6246 I Fletch  : ads: video asked
+01-01 16:35:48.759  6246  6246 I Fletch  : pause (ad)
+01-01 16:35:48.829  6246  6327 I Fletch  : page: hidden
+01-01 16:35:48.880  6246  6340 I Fletch  : ads: video on screen
+01-01 16:35:49.201  6246  6246 I Fletch  : no focus
+01-01 16:35:55.405  6246  6246 I Fletch  : page: its process is gone, starts again when the player is back
+01-01 16:35:55.987  6246  6246 I Fletch  : the ad on screen is dead too: back to the game
+01-01 16:35:56.075  6246  6340 I Fletch  : ads: closed
+01-01 16:35:56.209  6246  6246 I Fletch  : resume (page gone) (page not ready)
+01-01 16:35:56.296  6246  6246 I Fletch  : ads: ended, game not in front yet
+01-01 16:35:56.297  6246  6246 I Fletch  : focus
+01-01 16:35:56.316  6246  6246 I Fletch  : pause (ad)
+01-01 16:35:56.342  6246  6246 I Fletch  : stop
+01-01 16:35:56.352  6246  6246 I Fletch  : destroy
+01-01 16:35:56.445  6246  6246 I Fletch  : start (made again), process 6246
+01-01 16:35:56.694  6246  6246 I Fletch  : the game goes on with the board of the player
+01-01 16:35:56.698  6246  6246 I Fletch  : start again in front
+01-01 16:35:56.700  6246  6246 I Fletch  : resume (page not ready)
+01-01 16:35:57.331  6246  6328 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:35:57.332  6246  6328 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:35:57.333  6246  6328 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:35:57.333  6246  6328 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:35:57.333  6246  6328 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:35:57.338  6246  6246 I Fletch  : ads: ready
+01-01 16:35:57.376  6246  6328 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:35:57.384  6246  6246 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:35:57.401  6246  6246 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:36:01.391  6246  6327 I Fletch  : page: no picture for 3517 ms
+01-01 16:36:04.259  6246  6246 I Fletch  : ads: break ad loaded
+01-01 16:36:04.467  6246  6246 I Fletch  : ads: video loaded
+01-01 16:36:17.993  6447  6447 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:36:21.590  6569  6569 I Fletch  : start, process 6569
+01-01 16:36:22.457  6569  6569 I Fletch  : start again in front
+01-01 16:36:22.465  6569  6569 I Fletch  : resume (page not ready)
+01-01 16:36:23.559  6569  6662 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:36:23.567  6569  6662 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:36:23.568  6569  6662 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:36:23.569  6569  6662 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:36:23.569  6569  6662 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:36:23.638  6569  6569 D Fletch  : page: [fletch] test age: group 3
+01-01 16:36:24.077  6569  6569 I Fletch  : focus
+01-01 16:36:24.110  6569  6569 D Fletch  : page: [fletch] native: phones 0
+01-01 16:36:24.547  6569  6662 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:36:24.548  6569  6569 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:36:24.549  6569  6569 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:36:25.774  6569  6569 I Fletch  : ads: ready
+01-01 16:36:29.707  6569  6569 D Fletch  : page: [fletch] test video: ready=false try=1
+01-01 16:36:29.714  6569  6661 I Fletch  : page: no picture for 3233 ms
+01-01 16:36:32.152  6569  6569 D Fletch  : page: [fletch] test video: ready=false try=2
+01-01 16:36:33.969  6569  6569 I Fletch  : ads: break ad loaded
+01-01 16:36:34.029  6569  6569 I Fletch  : ads: video loaded
+01-01 16:36:34.654  6569  6569 D Fletch  : page: [fletch] test video: ready=true try=3
+01-01 16:36:34.657  6569  6661 I Fletch  : page: curtain closes
+01-01 16:36:35.406  6569  6569 I Fletch  : ads: video asked
+01-01 16:36:35.730  6569  6569 I Fletch  : pause (ad)
+01-01 16:36:35.791  6569  6661 I Fletch  : page: hidden
+01-01 16:36:35.812  6569  6674 I Fletch  : ads: video on screen
+01-01 16:36:37.263  6569  6569 I Fletch  : no focus
+01-01 16:37:09.656  6569  6674 I Fletch  : ads: closed
+01-01 16:37:09.662  6569  6569 I Fletch  : resume
+01-01 16:37:09.694  6569  6661 I Fletch  : page: shown
+01-01 16:37:10.018  6569  6569 I Fletch  : focus
+01-01 16:37:10.036  6569  6569 I Fletch  : ads: ended, game in front
+01-01 16:37:10.069  6569  6661 I Fletch  : page: video done, earned true
+01-01 16:37:10.115  6569  6569 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:37:10.179  6569  6661 I Fletch  : page: curtain opens after 14 ms
+01-01 16:37:10.267  6569  6569 D Fletch  : page: [fletch] test video: earned
+01-01 16:37:12.534  6569  6661 I Fletch  : page: no picture for 1783 ms
+01-01 16:37:12.795  6569  6569 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:37:14.032  6569  6569 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:37:14.475  6569  6569 I Fletch  : back in the game: it is not well after 4809 ms
+01-01 16:37:16.491  6569  6569 I Fletch  : made new, rung 1: not well after the return
+01-01 16:37:17.531  6569  6661 I Fletch  : page: hidden
+01-01 16:37:24.452  6569  6661 I Fletch  : page: goes on: home 0
+01-01 16:37:25.321  6569  6569 D Fletch  : page: [fletch] test age: group 3
+01-01 16:37:26.051  6569  6661 I Fletch  : page: timers stand still for 4185 ms: asking the shell
+01-01 16:37:28.241  6569  6661 I Fletch  : page: no picture for 2450 ms
+01-01 16:37:29.263  6569  6569 I Fletch  : timers of the page started again
+01-01 16:37:30.079  6569  6569 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:37:32.832  6569  6661 I Fletch  : page: no picture for 1750 ms
+01-01 16:37:34.054  6569  6569 I Fletch  : made new, but not well after 17560 ms
+01-01 16:37:34.058  6569  6569 I Fletch  : rung 2 from now on: not well
+01-01 16:37:34.059  6569  6569 I Fletch  : made new, rung 2: not well
+01-01 16:37:34.091  6569  6569 I Fletch  : pause
+01-01 16:37:34.102  6569  6569 I Fletch  : stop
+01-01 16:37:34.112  6569  6569 I Fletch  : destroy
+01-01 16:37:34.265  6569  6569 I Fletch  : start (made again), process 6569
+01-01 16:37:34.266  6569  6569 I Fletch  : this phone is on rung 2 after an ad
+01-01 16:37:34.326  6569  6569 I Fletch  : this start is rung 2
+01-01 16:37:34.348  6569  6569 I Fletch  : start again in front
+01-01 16:37:34.351  6569  6569 I Fletch  : resume (page not ready)
+01-01 16:37:35.493  6569  6661 I Fletch  : page: goes on: home 0
+01-01 16:37:35.522  6569  6882 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:37:35.528  6569  6569 I Fletch  : ads: ready
+01-01 16:37:35.537  6569  6882 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:37:35.537  6569  6882 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:37:35.537  6569  6882 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:37:35.537  6569  6882 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:37:35.702  6569  6882 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:37:35.703  6569  6569 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:37:35.704  6569  6569 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:37:35.729  6569  6569 D Fletch  : page: [fletch] test age: group 3
+01-01 16:37:37.814  6569  6661 I Fletch  : page: no picture for 1883 ms
+01-01 16:37:39.213  6569  6569 D Fletch  : page: [fletch] native: phones 0
+01-01 16:37:39.393  6569  6661 I Fletch  : page: no picture for 1500 ms
+01-01 16:37:39.926  6569  6569 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:37:41.310  6569  6569 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:37:41.691  6569  6661 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:37:43.480  6569  6569 I Fletch  : made new, but not well after 8806 ms
+01-01 16:37:43.483  6569  6569 I Fletch  : rung 3 from now on: not well
+01-01 16:37:43.483  6569  6569 I Fletch  : made new, rung 3: not well
+01-01 16:37:44.808  6569  6569 I Fletch  : pause
+01-01 16:37:45.099  6569  6569 I Fletch  : no focus
+01-01 16:37:45.244  6569  6661 I Fletch  : page: hidden
+01-01 16:37:45.528  6907  6907 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:37:46.301  6930  6930 I Fletch  : start, process 6930
+01-01 16:37:46.351  6930  6930 I Fletch  : this phone is on rung 3 after an ad
+01-01 16:37:46.631  6930  6930 I Fletch  : this start is rung 3
+01-01 16:37:46.662  6930  6930 I Fletch  : start again in front
+01-01 16:37:46.669  6930  6930 I Fletch  : resume (page not ready)
+01-01 16:37:47.484  6930  6930 I Fletch  : focus
+01-01 16:37:48.535  6930  7010 I Fletch  : page: goes on: home 0
+01-01 16:37:48.554  6930  7011 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:37:48.649  6930  7011 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:37:48.650  6930  7011 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:37:48.654  6930  7011 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:37:48.654  6930  7011 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:37:49.487  6930  7011 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:37:51.016  6930  7010 I Fletch  : page: no picture for 1667 ms
+01-01 16:37:51.668  6930  6930 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:37:53.121  6930  6930 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:37:53.768  6930  6930 I Fletch  : ads: ready
+01-01 16:37:55.416  6930  7010 I Fletch  : page: no picture for 1617 ms
+01-01 16:37:57.200  6930  6930 I Fletch  : the new page is well after 9912 ms (rung 3)
+01-01 16:37:58.131  6930  7010 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:38:00.562  6930  7010 I Fletch  : page: no picture for 1683 ms
+01-01 16:38:01.330  6930  6930 I Fletch  : look 0: white 2 %, light 173
+01-01 16:38:03.553  6930  6930 I Fletch  : look 1: white 2 %, light 174
+01-01 16:38:05.458  6930  6930 I Fletch  : look 2: white 2 %, light 173
+01-01 16:38:05.458  6930  6930 I Fletch  : the picture on the screen is right (rung 3)
+01-01 16:38:05.722  6930  7010 I Fletch  : page: no picture for 2800 ms
+01-01 16:38:11.103  6930  6930 I Fletch  : ads: break ad loaded
+01-01 16:38:11.317  6930  6930 I Fletch  : ads: video loaded
+01-01 16:38:24.903  7125  7125 I Fletch  : start, process 7125
+01-01 16:38:25.639  7125  7125 I Fletch  : start again in front
+01-01 16:38:25.645  7125  7125 I Fletch  : resume (page not ready)
+01-01 16:38:26.615  7125  7202 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:38:26.622  7125  7202 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:38:26.622  7125  7202 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:38:26.622  7125  7202 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:38:26.622  7125  7202 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:38:26.692  7125  7125 D Fletch  : page: [fletch] test age: group 3
+01-01 16:38:27.001  7125  7125 I Fletch  : focus
+01-01 16:38:27.115  7125  7125 D Fletch  : page: [fletch] native: phones 0
+01-01 16:38:27.457  7125  7202 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:38:27.458  7125  7125 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:38:27.458  7125  7125 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:38:32.276  7125  7125 D Fletch  : page: [fletch] test break: ready=false try=1
+01-01 16:38:32.387  7125  7125 I Fletch  : ads: ready
+01-01 16:38:32.426  7125  7201 I Fletch  : page: no picture for 3350 ms
+01-01 16:38:34.723  7125  7125 D Fletch  : page: [fletch] test break: ready=false try=2
+01-01 16:38:36.671  7125  7125 I Fletch  : ads: video loaded
+01-01 16:38:36.741  7125  7125 I Fletch  : ads: break ad loaded
+01-01 16:38:37.712  7125  7125 D Fletch  : page: [fletch] test break: ready=true try=3
+01-01 16:38:37.715  7125  7201 I Fletch  : page: curtain closes
+01-01 16:38:38.024  7125  7125 I Fletch  : ads: break ad asked
+01-01 16:38:38.329  7125  7125 I Fletch  : pause (ad)
+01-01 16:38:38.482  7125  7209 I Fletch  : ads: break ad on screen
+01-01 16:38:38.604  7125  7201 I Fletch  : page: hidden
+01-01 16:38:38.832  7125  7125 I Fletch  : no focus
+01-01 16:38:50.811  7125  7125 I Fletch  : resume
+01-01 16:38:50.820  7125  7201 I Fletch  : page: shown
+01-01 16:38:51.113  7125  7125 I Fletch  : focus
+01-01 16:38:51.211  7125  7213 I Fletch  : ads: closed
+01-01 16:38:51.226  7125  7125 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":true,"lost":[],"timers":true,"hidden":false}"
+01-01 16:38:51.319  7125  7125 I Fletch  : ads: ended, game in front
+01-01 16:38:51.322  7125  7125 I Fletch  : made new, rung 1: ad break over
+01-01 16:38:51.684  7125  7201 I Fletch  : page: hidden
+01-01 16:38:54.686  7125  7201 I Fletch  : page: goes on: level 17
+01-01 16:38:54.787  7125  7125 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+01-01 16:38:54.817  7125  7125 D Fletch  : page: [fletch] level 17 1 goes on at 6/17
+01-01 16:38:54.825  7125  7125 D Fletch  : page: [fletch] test age: group 3
+01-01 16:38:59.315  7125  7125 I Fletch  : the new page is well after 7991 ms (rung 1)
+01-01 16:39:00.395  7125  7201 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:39:00.749  7125  7125 I Fletch  : look 0: white 0 %, light 80
+01-01 16:39:01.402  7125  7125 I Fletch  : look 1: white 0 %, light 80
+01-01 16:39:02.904  7125  7125 I Fletch  : look 2: white 0 %, light 80
+01-01 16:39:02.904  7125  7125 I Fletch  : the picture on the screen is right (rung 1)
+01-01 16:39:14.798  7164  7164 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:39:18.143  7437  7437 I Fletch  : start, process 7437
+01-01 16:39:19.011  7437  7437 I Fletch  : start again in front
+01-01 16:39:19.021  7437  7437 I Fletch  : resume (page not ready)
+01-01 16:39:20.137  7437  7517 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:39:20.140  7437  7517 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:39:20.141  7437  7517 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:39:20.141  7437  7517 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:39:20.141  7437  7517 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:39:20.186  7437  7437 D Fletch  : page: [fletch] test age: group 3
+01-01 16:39:20.628  7437  7437 D Fletch  : page: [fletch] native: phones 0
+01-01 16:39:20.656  7437  7437 I Fletch  : focus
+01-01 16:39:21.125  7437  7517 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:39:21.129  7437  7437 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:39:21.129  7437  7437 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:39:23.336  7437  7516 I Fletch  : page: no picture for 2200 ms
+01-01 16:39:26.519  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=1
+01-01 16:39:26.635  7437  7516 I Fletch  : page: no picture for 3250 ms
+01-01 16:39:26.858  7437  7437 I Fletch  : ads: ready
+01-01 16:39:28.968  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=2
+01-01 16:39:29.502  7437  7516 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:39:32.016  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=3
+01-01 16:39:34.931  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=4
+01-01 16:39:38.039  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=5
+01-01 16:39:41.118  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=6
+01-01 16:39:41.661  7437  7437 I Fletch  : ads: break ad loaded
+01-01 16:39:41.666  7437  7437 I Fletch  : ads: video loaded
+01-01 16:39:44.033  7437  7516 I Fletch  : page: curtain closes
+01-01 16:39:44.037  7437  7437 D Fletch  : page: [fletch] test break: ready=true try=7
+01-01 16:39:44.842  7437  7437 I Fletch  : ads: break ad asked
+01-01 16:39:44.959  7437  7437 I Fletch  : pause (ad)
+01-01 16:39:45.015  7437  7516 I Fletch  : page: hidden
+01-01 16:39:45.059  7437  7527 I Fletch  : ads: break ad on screen
+01-01 16:39:46.335  7437  7437 I Fletch  : no focus
+01-01 16:39:57.039  7437  7437 I Fletch  : resume
+01-01 16:39:57.042  7437  7527 I Fletch  : ads: closed
+01-01 16:39:57.148  7437  7516 I Fletch  : page: shown
+01-01 16:39:57.268  7437  7437 I Fletch  : focus
+01-01 16:39:57.335  7437  7437 I Fletch  : ads: ended, game in front
+01-01 16:39:57.335  7437  7437 I Fletch  : made new, rung 1: ad break over
+01-01 16:39:57.600  7437  7516 I Fletch  : page: hidden
+01-01 16:40:00.556  7437  7516 I Fletch  : page: goes on: level 17
+01-01 16:40:00.679  7437  7437 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+01-01 16:40:00.709  7437  7437 D Fletch  : page: [fletch] level 17 1 goes on at 6/17
+01-01 16:40:00.726  7437  7437 D Fletch  : page: [fletch] test age: group 3
+01-01 16:40:05.529  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:06.577  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:07.538  7437  7437 I Fletch  : made new, but not well after 10202 ms
+01-01 16:40:07.539  7437  7437 I Fletch  : rung 2 from now on: not well
+01-01 16:40:07.539  7437  7437 I Fletch  : made new, rung 2: not well
+01-01 16:40:07.541  7437  7437 I Fletch  : pause
+01-01 16:40:07.544  7437  7437 I Fletch  : stop
+01-01 16:40:07.548  7437  7437 I Fletch  : destroy
+01-01 16:40:07.555  7437  7516 I Fletch  : page: hidden
+01-01 16:40:07.582  7437  7437 I Fletch  : start (made again), process 7437
+01-01 16:40:07.582  7437  7437 I Fletch  : this phone is on rung 2 after an ad
+01-01 16:40:07.598  7437  7437 I Fletch  : this start is rung 2
+01-01 16:40:07.603  7437  7437 I Fletch  : start again in front
+01-01 16:40:07.605  7437  7437 I Fletch  : resume (page not ready)
+01-01 16:40:08.474  7437  7516 I Fletch  : page: goes on: level 17
+01-01 16:40:08.492  7437  7704 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:40:08.503  7437  7704 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:40:08.503  7437  7704 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:40:08.503  7437  7704 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:40:08.503  7437  7704 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:40:08.507  7437  7437 I Fletch  : ads: ready
+01-01 16:40:08.581  7437  7704 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:40:08.594  7437  7437 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:40:08.597  7437  7437 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:40:08.679  7437  7437 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+01-01 16:40:08.699  7437  7437 D Fletch  : page: [fletch] level 17 1 goes on at 6/17
+01-01 16:40:08.705  7437  7437 D Fletch  : page: [fletch] test age: group 3
+01-01 16:40:11.357  7437  7437 D Fletch  : page: [fletch] native: phones 0
+01-01 16:40:11.975  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:12.691  7437  7516 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:40:13.096  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:13.797  7437  7437 I Fletch  : ads: break ad loaded
+01-01 16:40:13.900  7437  7437 I Fletch  : ads: video loaded
+01-01 16:40:14.112  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:14.432  7437  7437 I Fletch  : made new, but not well after 6553 ms
+01-01 16:40:14.432  7437  7437 I Fletch  : rung 3 from now on: not well
+01-01 16:40:14.432  7437  7437 I Fletch  : made new, rung 3: not well
+01-01 16:40:14.644  7437  7437 I Fletch  : pause
+01-01 16:40:14.689  7437  7516 I Fletch  : page: hidden
+01-01 16:40:14.754  7437  7437 I Fletch  : no focus
+01-01 16:40:15.419  7717  7717 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:40:16.087  7737  7737 I Fletch  : start, process 7737
+01-01 16:40:16.100  7737  7737 I Fletch  : this phone is on rung 3 after an ad
+01-01 16:40:16.318  7737  7737 I Fletch  : this start is rung 3
+01-01 16:40:16.355  7737  7737 I Fletch  : start again in front
+01-01 16:40:16.359  7737  7737 I Fletch  : resume (page not ready)
+01-01 16:40:16.862  7737  7737 I Fletch  : focus
+01-01 16:40:18.080  7737  7817 I Fletch  : page: goes on: level 17
+01-01 16:40:18.183  7737  7820 I UserMessagingPlatform: Use new ConsentDebugSettings.Builder().addTestDeviceHashedId("B3EEABB8EE11C2BE770B684D95219ECB") to set this as a debug device.
+01-01 16:40:18.232  7737  7820 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+01-01 16:40:18.233  7737  7820 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+01-01 16:40:18.233  7737  7820 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+01-01 16:40:18.233  7737  7820 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+01-01 16:40:19.164  7737  7820 W UserMessagingPlatform: Metrics reporting URL is not set yet.
+01-01 16:40:20.549  7737  7737 W UserMessagingPlatform: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:40:20.570  7737  7737 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:40:21.660  7737  7737 I Fletch  : ads: ready
+01-01 16:40:22.572  7737  7817 I Fletch  : page: no picture for 3883 ms
+01-01 16:40:23.791  7737  7737 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":[],"timers":false,"hidden":false}"
+01-01 16:40:26.573  7737  7737 I Fletch  : the new page is well after 9711 ms (rung 3)
+01-01 16:40:27.836  7737  7737 I Fletch  : look 0: white 0 %, light 192
+01-01 16:40:28.488  7737  7737 I Fletch  : look 1: white 0 %, light 192
+01-01 16:40:28.697  7737  7817 I Fletch  : page: no picture for 1783 ms
+01-01 16:40:28.748  7737  7817 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:40:31.007  7737  7737 I Fletch  : look 2: white 0 %, light 192
+01-01 16:40:31.007  7737  7737 I Fletch  : the picture on the screen is right (rung 3)
+01-01 16:40:34.251  7737  7737 I Fletch  : ads: break ad loaded
+01-01 16:40:34.456  7737  7737 I Fletch  : ads: video loaded
+01-01 16:41:05.429  7974  7974 I Fletch  : start, process 7974
+01-01 16:41:05.905  7974  7974 I Fletch  : start again in front
+01-01 16:41:05.907  7974  7974 I Fletch  : resume (page not ready)
+01-01 16:41:06.843  7974  7974 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:41:07.297  7974  7974 I Fletch  : focus
+01-01 16:41:08.731  7974  8076 I Fletch  : page: no picture for 1683 ms
+01-01 16:41:08.731  7974  7974 D Fletch  : page: [fletch] native: phones 0
+01-01 16:41:10.739  7974  8076 I Fletch  : page: no picture for 1850 ms
+01-01 16:41:18.917  7974  7974 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:41:21.816  7974  7974 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:41:22.137  7974  7974 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+01-01 16:41:24.453  7974  8076 I Fletch  : page: no picture for 2317 ms
+01-01 16:41:26.728  7974  7974 D Fletch  : page: [fletch] won level 2 stars=3
+01-01 16:41:26.730  7974  7974 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+01-01 16:41:30.069  7974  8076 I Fletch  : page: no picture for 3333 ms
+01-01 16:41:37.094  7974  7974 D Fletch  : page: [fletch] won picture 1 stars=3
+01-01 16:41:37.869  7974  7974 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+01-01 16:41:42.799  7974  7974 D Fletch  : page: [fletch] won level 3 stars=3
+01-01 16:41:43.830  7974  7974 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+01-01 16:41:45.765  7974  8076 I Fletch  : page: no picture for 1933 ms
+01-01 16:41:49.257  7974  7974 D Fletch  : page: [fletch] won level 4 stars=3
+01-01 16:41:50.160  7974  7974 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+01-01 16:41:53.455  7974  8076 I Fletch  : page: no picture for 1717 ms
+01-01 16:41:55.927  7974  8076 I Fletch  : page: no picture for 2483 ms
+01-01 16:42:04.602  7974  7974 D Fletch  : page: [fletch] won picture 2 stars=3
+01-01 16:42:05.357  7974  7974 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+01-01 16:42:07.094  7974  8076 I Fletch  : page: no picture for 1733 ms
+01-01 16:42:10.241  7974  7974 D Fletch  : page: [fletch] won level 5 stars=3
+01-01 16:42:13.078  7974  7974 D Fletch  : page: [fletch] age: answered
+01-01 16:42:13.078  7974  7974 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+01-01 16:42:18.517  7974  8076 I Fletch  : page: no picture for 5433 ms
+01-01 16:42:18.519  7974  8076 I Fletch  : page: timers stand still for 5739 ms: asking the shell
+01-01 16:42:18.521  7974  7974 I Fletch  : timers of the page started again
+01-01 16:42:22.014  7974  7974 D Fletch  : page: [fletch] won level 6 stars=3
+01-01 16:42:22.587  7974  7974 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+01-01 16:42:24.718  7974  8076 I Fletch  : page: no picture for 2117 ms
+01-01 16:42:34.394  7974  7974 D Fletch  : page: [fletch] won picture 3 stars=3
+01-01 16:42:35.051  7974  7974 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+01-01 16:42:36.879  7974  8076 I Fletch  : page: no picture for 1817 ms
+01-01 16:42:41.489  7974  7974 D Fletch  : page: [fletch] won level 7 stars=3
+01-01 16:42:41.815  7974  7974 D Fletch  : page: [fletch] begin level 8: 6x8, 10 arrows
+01-01 16:42:44.794  7974  8076 I Fletch  : page: no picture for 2967 ms
+01-01 16:42:49.044  7974  7974 D Fletch  : page: [fletch] won level 8 stars=3
+01-01 16:42:49.988  7974  7974 D Fletch  : page: [fletch] begin picture 4: 15x14, 29 arrows
+01-01 16:42:52.189  7974  8076 I Fletch  : page: no picture for 2183 ms
+01-01 16:42:53.868  7974  8076 I Fletch  : page: no picture for 1650 ms
+01-01 16:43:04.568  7974  7974 D Fletch  : page: [fletch] won picture 4 stars=3
+01-01 16:43:05.373  7974  7974 D Fletch  : page: [fletch] begin level 9: 6x8, 11 arrows
+01-01 16:43:09.257  7974  8076 I Fletch  : page: no picture for 3883 ms
+01-01 16:43:13.674  7974  7974 D Fletch  : page: [fletch] won level 9 stars=3
+01-01 16:43:15.067  7974  7974 D Fletch  : page: [fletch] begin level 10: 9x13, 24 arrows
+01-01 16:43:17.500  7974  8076 I Fletch  : page: no picture for 3100 ms
+01-01 16:43:27.842  7974  7974 D Fletch  : page: [fletch] won level 10 stars=3
+01-01 16:43:29.211  7974  7974 D Fletch  : page: [fletch] begin level 11: 7x9, 13 arrows
+01-01 16:43:32.548  7974  8076 I Fletch  : page: no picture for 3333 ms
+01-01 16:43:40.055  7974  8076 I Fletch  : page: no picture for 1983 ms
+01-01 16:43:43.242  7974  7974 D Fletch  : page: [fletch] test doors: group 1, advertisements asleep, doors to strangers 0 of 4
+01-01 16:43:43.292  7974  8076 I Fletch  : page: no picture for 3233 ms
+01-01 16:43:45.903  7974  8076 I Fletch  : page: no picture for 2617 ms
+01-01 16:43:54.051  8028  8028 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:43:57.272  8583  8583 I Fletch  : start, process 8583
+01-01 16:43:57.719  8583  8583 I Fletch  : start again in front
+01-01 16:43:57.724  8583  8583 I Fletch  : resume (page not ready)
+01-01 16:43:59.342  8583  8583 D Fletch  : page: [fletch] native: phones 0
+01-01 16:43:59.381  8583  8583 I Fletch  : focus
+01-01 16:44:00.346  8583  8583 D Fletch  : page: [fletch] test egg: pure, level 1, opens
+01-01 16:44:05.023  8583  8651 I Fletch  : page: egg: no 3D on this phone, the game goes on flat
+01-01 16:44:05.104  8583  8651 I Fletch  : page: no picture for 4717 ms
+01-01 16:44:09.285  8615  8615 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:44:12.330  8711  8711 I Fletch  : start, process 8711
+01-01 16:44:12.871  8711  8711 I Fletch  : start again in front
+01-01 16:44:12.876  8711  8711 I Fletch  : resume (page not ready)
+01-01 16:44:14.237  8711  8711 D Fletch  : page: [fletch] native: phones 0
+01-01 16:44:14.242  8711  8711 I Fletch  : focus
+01-01 16:44:15.583  8711  8711 D Fletch  : page: [fletch] test egg: off, the flat game
+01-01 16:44:19.738  8711  8769 I Fletch  : page: no picture for 3883 ms
+01-01 16:44:24.976  8711  8711 I Fletch  : pause
+01-01 16:44:25.079  8711  8769 I Fletch  : page: hidden
+01-01 16:44:25.098  8711  8711 I Fletch  : no focus
+01-01 16:44:26.254  8711  8711 I Fletch  : stop
+01-01 16:44:26.541  8711  8711 I Fletch  : trim memory 20
+01-01 16:44:26.639  8711  8711 D Fletch  : page: [fletch] native: memory 20
+01-01 16:44:28.136  8711  8711 I Fletch  : start again in front
+01-01 16:44:28.137  8711  8711 I Fletch  : resume
+01-01 16:44:28.566  8711  8769 I Fletch  : page: shown
+01-01 16:44:29.514  8711  8711 I Fletch  : back in the game: well after 1377 ms
+01-01 16:44:29.518  8711  8711 I Fletch  : focus
+01-01 16:44:31.359  8711  8769 I Fletch  : page: no picture for 1667 ms
+01-01 16:44:33.463  8711  8711 I Fletch  : pause (finishing)
+01-01 16:44:33.479  8711  8769 I Fletch  : page: hidden
+01-01 16:44:33.621  8711  8711 I Fletch  : no focus
+01-01 16:44:36.202  8711  8711 I Fletch  : stop
+01-01 16:44:36.400  8711  8711 I Fletch  : destroy
+01-01 16:44:42.369  8877  8877 I Fletch  : start, process 8877
+01-01 16:44:43.424  8877  8877 I Fletch  : start again in front
+01-01 16:44:43.428  8877  8877 I Fletch  : resume (page not ready)
+01-01 16:44:44.677  8877  8877 D Fletch  : page: [fletch] native: phones 0
+01-01 16:44:44.825  8877  8877 I Fletch  : focus
+01-01 16:44:49.224  8877  8944 I Fletch  : page: no picture for 3133 ms
+01-01 16:44:52.256  8877  8944 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:44:54.473  8877  8877 I Fletch  : pause
+01-01 16:44:54.478  8877  8877 I Fletch  : resume
+01-01 16:44:54.544  8877  8944 I Fletch  : page: hidden
+01-01 16:44:54.572  8877  8877 D Fletch  : page: [fletch] open from outside: daily
+01-01 16:44:54.723  8877  8944 I Fletch  : page: shown
+01-01 16:44:56.727  8877  8944 I Fletch  : page: no picture for 1600 ms
+01-01 16:44:58.248  8877  8877 I Fletch  : back in the game: well after 3768 ms
+01-01 16:44:58.459  8877  8944 I Fletch  : page: no picture for 1517 ms
+01-01 16:44:59.285  8911  8911 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:45:02.222  9033  9033 I Fletch  : start, process 9033
+01-01 16:45:03.184  9033  9033 I Fletch  : start again in front
+01-01 16:45:03.191  9033  9033 I Fletch  : resume (page not ready)
+01-01 16:45:04.163  9033  9033 D Fletch  : page: [fletch] open from outside: continue
+01-01 16:45:04.203  9033  9033 D Fletch  : page: [fletch] begin level 11: 7x9, 13 arrows
+01-01 16:45:04.222  9033  9033 D Fletch  : page: [fletch] level 11 1 goes on at 12/13
+01-01 16:45:04.857  9033  9033 I Fletch  : focus
+01-01 16:45:06.609  9033  9033 D Fletch  : page: [fletch] native: phones 0
+01-01 16:45:06.610  9033  9094 I Fletch  : page: no picture for 2283 ms
+01-01 16:45:14.284  9152  9152 I Fletch  : start, process 9152
+01-01 16:45:15.706  9152  9152 I Fletch  : start again in front
+01-01 16:45:15.710  9152  9152 I Fletch  : resume (page not ready)
+01-01 16:45:16.942  9152  9152 I Fletch  : focus
+01-01 16:45:21.006  9152  9215 I Fletch  : page: no picture for 3667 ms
+01-01 16:45:24.352  9152  9215 I Fletch  : page: no picture for 1667 ms
+01-01 16:45:25.958  9152  9215 I Fletch  : page: no picture for 1550 ms
+01-01 16:45:26.063  9152  9152 I Fletch  : no focus
+01-01 16:45:26.532  9152  9215 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:45:28.297  9152  9152 I Fletch  : focus
+01-01 16:45:31.925  9152  9152 I Fletch  : pause (finishing)
+01-01 16:45:32.036  9152  9215 I Fletch  : page: hidden
+01-01 16:45:32.220  9152  9152 I Fletch  : no focus
+01-01 16:45:34.787  9152  9152 I Fletch  : stop
+01-01 16:45:34.789  9152  9152 I Fletch  : destroy
+01-01 16:45:38.341  9304  9304 I Fletch  : start, process 9304
+01-01 16:45:38.941  9304  9304 I Fletch  : start again in front
+01-01 16:45:38.943  9304  9304 I Fletch  : resume (page not ready)
+01-01 16:45:39.846  9304  9304 D Fletch  : page: [fletch] link: level 7
+01-01 16:45:39.863  9304  9304 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+01-01 16:45:40.380  9304  9304 I Fletch  : focus
+01-01 16:45:42.407  9304  9304 D Fletch  : page: [fletch] native: phones 0
+01-01 16:45:42.411  9304  9366 I Fletch  : page: no picture for 2384 ms
+01-01 16:45:44.271  9304  9366 I Fletch  : page: no picture for 1600 ms
+01-01 16:45:47.573  9304  9304 I Fletch  : pause
+01-01 16:45:47.583  9304  9304 I Fletch  : resume
+01-01 16:45:47.668  9304  9366 I Fletch  : page: hidden
+01-01 16:45:47.683  9304  9304 D Fletch  : page: [fletch] link: level 12
+01-01 16:45:47.709  9304  9304 D Fletch  : page: [fletch] begin level 12: 7x9, 16 arrows
+01-01 16:45:47.723  9304  9366 I Fletch  : page: shown
+01-01 16:45:49.579  9304  9366 I Fletch  : page: no picture for 1917 ms
+01-01 16:45:49.581  9304  9304 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":false,"lost":[],"timers":false,"hidden":false}"
+01-01 16:45:50.435  9304  9304 I Fletch  : back in the game: well after 2852 ms
+01-01 16:45:52.337  9304  9304 I Fletch  : pause
+01-01 16:45:52.341  9304  9304 I Fletch  : resume
+01-01 16:45:52.360  9304  9366 I Fletch  : page: hidden
+01-01 16:45:52.364  9304  9304 D Fletch  : page: [fletch] link: daily 9
+01-01 16:45:52.478  9304  9304 D Fletch  : page: [fletch] begin daily 9: 14x20, 36 arrows
+01-01 16:45:52.495  9304  9366 I Fletch  : page: shown
+01-01 16:45:53.360  9304  9304 I Fletch  : back in the game: well after 1018 ms
+01-01 16:45:55.690  9304  9304 I Fletch  : pause
+01-01 16:45:55.706  9304  9304 I Fletch  : resume
+01-01 16:45:57.100  9304  9366 I Fletch  : page: hidden
+01-01 16:45:57.111  9304  9304 D Fletch  : page: [fletch] link: picture 12
+01-01 16:45:57.113  9304  9304 D Fletch  : page: [fletch] begin picture 12: 16x11, 24 arrows
+01-01 16:45:57.157  9304  9366 I Fletch  : page: shown
+01-01 16:45:57.628  9304  9304 I Fletch  : back in the game: well after 1921 ms
+01-01 16:46:01.473  9304  9304 I Fletch  : pause
+01-01 16:46:01.475  9304  9304 I Fletch  : resume
+01-01 16:46:01.877  9304  9366 I Fletch  : page: hidden
+01-01 16:46:01.883  9304  9304 D Fletch  : page: [fletch] link: no board
+01-01 16:46:01.885  9304  9366 I Fletch  : page: shown
+01-01 16:46:01.940  9304  9304 I Fletch  : back in the game: well after 465 ms
+01-01 16:46:05.993  9304  9304 I Fletch  : pause
+01-01 16:46:06.005  9304  9366 I Fletch  : page: hidden
+01-01 16:46:06.011  9304  9304 I Fletch  : no focus
+01-01 16:46:07.450  9304  9304 I Fletch  : stop
+01-01 16:46:07.510  9304  9304 I Fletch  : trim memory 20
+01-01 16:46:08.418  9304  9304 I Fletch  : start again in front
+01-01 16:46:08.419  9304  9304 I Fletch  : resume
+01-01 16:46:09.292  9304  9304 I Fletch  : focus
+01-01 16:46:09.674  9304  9304 D Fletch  : page: [fletch] native: memory 20
+01-01 16:46:09.695  9304  9366 I Fletch  : page: shown
+01-01 16:46:10.779  9304  9304 I Fletch  : back in the game: well after 2360 ms
+01-01 16:46:15.205  9304  9304 I Fletch  : trim memory 20
+01-01 16:46:15.213  9304  9304 D Fletch  : page: [fletch] native: memory 20
+01-01 16:46:15.400  9304  9366 I Fletch  : page: no picture for 4433 ms
+01-01 16:46:15.830  9304  9304 I Fletch  : pause
+01-01 16:46:15.852  9304  9366 I Fletch  : page: hidden
+01-01 16:46:17.659  9304  9304 I Fletch  : stop
+01-01 16:46:17.661  9304  9304 I Fletch  : no focus
+01-01 16:46:17.945  9304  9304 I Fletch  : start again in front
+01-01 16:46:17.954  9304  9304 I Fletch  : resume
+01-01 16:46:18.868  9304  9304 I Fletch  : focus
+01-01 16:46:20.462  9304  9366 I Fletch  : page: shown
+01-01 16:46:21.178  9304  9304 I Fletch  : back in the game: well after 3223 ms
+01-01 16:46:37.280  9537  9537 I Fletch  : start, process 9537
+01-01 16:46:37.897  9537  9537 I Fletch  : start again in front
+01-01 16:46:37.900  9537  9537 I Fletch  : resume (page not ready)
+01-01 16:46:39.389  9537  9537 I Fletch  : focus
+01-01 16:46:39.555  9537  9537 D Fletch  : page: [fletch] native: phones 0
+01-01 16:46:43.950  9537  9537 D Fletch  : page: [fletch] test share: picture
+01-01 16:46:44.207  9537  9600 I Fletch  : page: no picture for 4167 ms
+01-01 16:46:46.526  9537  9537 I Fletch  : pause
+01-01 16:46:46.545  9537  9537 I Fletch  : no focus
+01-01 16:46:46.564  9537  9600 I Fletch  : page: hidden
+01-01 16:46:54.830  9537  9537 I Fletch  : resume
+01-01 16:46:55.000  9537  9600 I Fletch  : page: shown
+01-01 16:46:55.028  9537  9537 I Fletch  : focus
+01-01 16:46:56.082  9537  9537 I Fletch  : back in the game: well after 1239 ms
+01-01 16:46:56.094  9537  9600 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:46:56.963  9565  9565 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:47:01.452  9768  9768 I Fletch  : start, process 9768
+01-01 16:47:02.590  9768  9768 I Fletch  : start again in front
+01-01 16:47:02.602  9768  9768 I Fletch  : resume (page not ready)
+01-01 16:47:03.849  9768  9768 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:47:04.383  9768  9768 I Fletch  : focus
+01-01 16:47:05.980  9768  9843 I Fletch  : page: no picture for 2033 ms
+01-01 16:47:05.981  9768  9768 D Fletch  : page: [fletch] native: level 7
+01-01 16:47:05.981  9768  9768 D Fletch  : page: [fletch] from the browser: level 7
+01-01 16:47:05.981  9768  9768 D Fletch  : page: [fletch] native: phones 0
+01-01 16:47:08.204  9768  9843 I Fletch  : page: no picture for 1867 ms
+01-01 16:47:17.564  9885  9885 I Fletch  : start, process 9885
+01-01 16:47:18.213  9885  9885 I Fletch  : start again in front
+01-01 16:47:18.216  9885  9885 I Fletch  : resume (page not ready)
+01-01 16:47:19.449  9885  9885 D Fletch  : page: [fletch] native: phones 0
+01-01 16:47:19.478  9885  9885 I Fletch  : focus
+01-01 16:47:23.052  9913  9913 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 16:47:28.470 10048 10048 I Fletch  : start, process 10048
+01-01 16:47:29.764 10048 10048 I Fletch  : start again in front
+01-01 16:47:29.771 10048 10048 I Fletch  : resume (page not ready)
+01-01 16:47:31.382 10048 10048 I Fletch  : focus
+01-01 16:47:33.210 10048 10139 I Fletch  : page: no picture for 2100 ms
+01-01 16:48:02.136 10048 10139 I Fletch  : page: no picture for 2000 ms
+01-01 16:48:06.604 10048 10139 I Fletch  : page: no picture for 2050 ms

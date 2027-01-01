@@ -1,0 +1,60 @@
+--------- beginning of main
+01-01 16:41:05.429  7974  7974 I Fletch  : start, process 7974
+01-01 16:41:05.905  7974  7974 I Fletch  : start again in front
+01-01 16:41:05.907  7974  7974 I Fletch  : resume (page not ready)
+01-01 16:41:06.843  7974  7974 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:41:07.297  7974  7974 I Fletch  : focus
+01-01 16:41:08.731  7974  8076 I Fletch  : page: no picture for 1683 ms
+01-01 16:41:08.731  7974  7974 D Fletch  : page: [fletch] native: phones 0
+01-01 16:41:10.739  7974  8076 I Fletch  : page: no picture for 1850 ms
+01-01 16:41:18.917  7974  7974 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:41:21.816  7974  7974 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:41:22.137  7974  7974 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+01-01 16:41:24.453  7974  8076 I Fletch  : page: no picture for 2317 ms
+01-01 16:41:26.728  7974  7974 D Fletch  : page: [fletch] won level 2 stars=3
+01-01 16:41:26.730  7974  7974 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+01-01 16:41:30.069  7974  8076 I Fletch  : page: no picture for 3333 ms
+01-01 16:41:37.094  7974  7974 D Fletch  : page: [fletch] won picture 1 stars=3
+01-01 16:41:37.869  7974  7974 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+01-01 16:41:42.799  7974  7974 D Fletch  : page: [fletch] won level 3 stars=3
+01-01 16:41:43.830  7974  7974 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+01-01 16:41:45.765  7974  8076 I Fletch  : page: no picture for 1933 ms
+01-01 16:41:49.257  7974  7974 D Fletch  : page: [fletch] won level 4 stars=3
+01-01 16:41:50.160  7974  7974 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+01-01 16:41:53.455  7974  8076 I Fletch  : page: no picture for 1717 ms
+01-01 16:41:55.927  7974  8076 I Fletch  : page: no picture for 2483 ms
+01-01 16:42:04.602  7974  7974 D Fletch  : page: [fletch] won picture 2 stars=3
+01-01 16:42:05.357  7974  7974 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+01-01 16:42:07.094  7974  8076 I Fletch  : page: no picture for 1733 ms
+01-01 16:42:10.241  7974  7974 D Fletch  : page: [fletch] won level 5 stars=3
+01-01 16:42:13.078  7974  7974 D Fletch  : page: [fletch] age: answered
+01-01 16:42:13.078  7974  7974 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+01-01 16:42:18.517  7974  8076 I Fletch  : page: no picture for 5433 ms
+01-01 16:42:18.519  7974  8076 I Fletch  : page: timers stand still for 5739 ms: asking the shell
+01-01 16:42:18.521  7974  7974 I Fletch  : timers of the page started again
+01-01 16:42:22.014  7974  7974 D Fletch  : page: [fletch] won level 6 stars=3
+01-01 16:42:22.587  7974  7974 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+01-01 16:42:24.718  7974  8076 I Fletch  : page: no picture for 2117 ms
+01-01 16:42:34.394  7974  7974 D Fletch  : page: [fletch] won picture 3 stars=3
+01-01 16:42:35.051  7974  7974 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+01-01 16:42:36.879  7974  8076 I Fletch  : page: no picture for 1817 ms
+01-01 16:42:41.489  7974  7974 D Fletch  : page: [fletch] won level 7 stars=3
+01-01 16:42:41.815  7974  7974 D Fletch  : page: [fletch] begin level 8: 6x8, 10 arrows
+01-01 16:42:44.794  7974  8076 I Fletch  : page: no picture for 2967 ms
+01-01 16:42:49.044  7974  7974 D Fletch  : page: [fletch] won level 8 stars=3
+01-01 16:42:49.988  7974  7974 D Fletch  : page: [fletch] begin picture 4: 15x14, 29 arrows
+01-01 16:42:52.189  7974  8076 I Fletch  : page: no picture for 2183 ms
+01-01 16:42:53.868  7974  8076 I Fletch  : page: no picture for 1650 ms
+01-01 16:43:04.568  7974  7974 D Fletch  : page: [fletch] won picture 4 stars=3
+01-01 16:43:05.373  7974  7974 D Fletch  : page: [fletch] begin level 9: 6x8, 11 arrows
+01-01 16:43:09.257  7974  8076 I Fletch  : page: no picture for 3883 ms
+01-01 16:43:13.674  7974  7974 D Fletch  : page: [fletch] won level 9 stars=3
+01-01 16:43:15.067  7974  7974 D Fletch  : page: [fletch] begin level 10: 9x13, 24 arrows
+01-01 16:43:17.500  7974  8076 I Fletch  : page: no picture for 3100 ms
+01-01 16:43:27.842  7974  7974 D Fletch  : page: [fletch] won level 10 stars=3
+01-01 16:43:29.211  7974  7974 D Fletch  : page: [fletch] begin level 11: 7x9, 13 arrows
+01-01 16:43:32.548  7974  8076 I Fletch  : page: no picture for 3333 ms
+01-01 16:43:40.055  7974  8076 I Fletch  : page: no picture for 1983 ms
+01-01 16:43:43.242  7974  7974 D Fletch  : page: [fletch] test doors: group 1, advertisements asleep, doors to strangers 0 of 4
+01-01 16:43:43.292  7974  8076 I Fletch  : page: no picture for 3233 ms
+01-01 16:43:45.903  7974  8076 I Fletch  : page: no picture for 2617 ms

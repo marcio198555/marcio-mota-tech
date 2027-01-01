@@ -1,0 +1,259 @@
+--------- beginning of main
+01-01 16:26:44.033  2964  2964 I Fletch  : start, process 2964
+01-01 16:26:45.509  2964  2964 I Fletch  : start again in front
+01-01 16:26:45.528  2964  2964 I Fletch  : resume (page not ready)
+01-01 16:26:47.516  2964  2964 I Fletch  : focus
+01-01 16:26:48.307  2964  2964 D Fletch  : page: [fletch] begin level 1: 4x4, 5 arrows
+01-01 16:26:51.527  2964  2964 D Fletch  : page: [fletch] native: phones 0
+01-01 16:26:51.544  2964  3215 I Fletch  : page: no picture for 2450 ms
+01-01 16:26:55.348  2964  3215 I Fletch  : page: no picture for 3550 ms
+01-01 16:27:00.513  2964  2964 D Fletch  : page: [fletch] autoplay: start at level 1
+01-01 16:27:03.606  2964  2964 D Fletch  : page: [fletch] won level 1 stars=3
+01-01 16:27:04.632  2964  2964 D Fletch  : page: [fletch] begin level 2: 4x4, 4 arrows
+01-01 16:27:07.742  2964  3215 I Fletch  : page: no picture for 2717 ms
+01-01 16:27:10.117  2964  3215 I Fletch  : page: no picture for 2700 ms
+01-01 16:27:10.298  2964  2964 D Fletch  : page: [fletch] won level 2 stars=3
+01-01 16:27:11.620  2964  2964 D Fletch  : page: [fletch] begin picture 1: 11x10, 14 arrows
+01-01 16:27:15.524  2964  3215 I Fletch  : page: no picture for 3883 ms
+01-01 16:27:15.559  2964  3215 I Fletch  : page: timers stand still for 4351 ms: asking the shell
+01-01 16:27:17.010  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:19.760  2964  3215 I Fletch  : page: no picture for 4133 ms
+01-01 16:27:19.760  2964  3215 I Fletch  : page: timers stand still for 4091 ms: asking the shell
+01-01 16:27:19.795  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:25.303  2964  2964 D Fletch  : page: [fletch] won picture 1 stars=3
+01-01 16:27:26.272  2964  2964 D Fletch  : page: [fletch] begin level 3: 5x7, 8 arrows
+01-01 16:27:31.767  2964  3215 I Fletch  : page: no picture for 5483 ms
+01-01 16:27:31.795  2964  3215 I Fletch  : page: timers stand still for 5603 ms: asking the shell
+01-01 16:27:32.832  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:36.293  2964  2964 D Fletch  : page: [fletch] won level 3 stars=3
+01-01 16:27:37.093  2964  2964 D Fletch  : page: [fletch] begin level 4: 5x7, 9 arrows
+01-01 16:27:39.917  2964  3215 I Fletch  : page: no picture for 2783 ms
+01-01 16:27:43.972  2964  2964 D Fletch  : page: [fletch] won level 4 stars=3
+01-01 16:27:43.973  2964  2964 D Fletch  : page: [fletch] begin picture 2: 13x14, 24 arrows
+01-01 16:27:51.936  2964  3215 I Fletch  : page: no picture for 5850 ms
+01-01 16:27:51.952  2964  3215 I Fletch  : page: timers stand still for 5957 ms: asking the shell
+01-01 16:27:52.814  2964  2964 I Fletch  : timers of the page started again
+01-01 16:27:58.741  2964  3215 I Fletch  : page: no picture for 1583 ms
+01-01 16:28:02.901  2964  2964 D Fletch  : page: [fletch] won picture 2 stars=3
+01-01 16:28:03.552  2964  2964 D Fletch  : page: [fletch] begin level 5: 5x7, 7 arrows
+01-01 16:28:05.509  2964  3215 I Fletch  : page: no picture for 1933 ms
+01-01 16:28:07.259  2964  3215 I Fletch  : page: no picture for 1617 ms
+01-01 16:28:09.329  2964  2964 D Fletch  : page: [fletch] won level 5 stars=3
+01-01 16:28:11.390  2964  2964 D Fletch  : page: [fletch] age: answered
+01-01 16:28:12.890  2964  2964 D Fletch  : page: [fletch] begin level 6: 6x9, 8 arrows
+01-01 16:28:15.250  2964  2964 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:28:16.527  2964  3215 I Fletch  : page: no picture for 5033 ms
+01-01 16:28:16.542  2964  3215 I Fletch  : page: timers stand still for 5287 ms: asking the shell
+01-01 16:28:18.046  2964  2964 I Fletch  : timers of the page started again
+01-01 16:28:18.129  2964  3215 I Fletch  : page: no picture for 1533 ms
+01-01 16:28:21.045  2964  2964 I Fletch  : ads: ready
+01-01 16:28:21.049  2964  3215 I Fletch  : page: no picture for 2050 ms
+01-01 16:28:21.601  2964  2964 D Fletch  : page: [fletch] won level 6 stars=3
+01-01 16:28:22.087  2964  2964 D Fletch  : page: [fletch] begin picture 3: 16x10, 22 arrows
+01-01 16:28:34.097  2964  3215 I Fletch  : page: no picture for 1933 ms
+01-01 16:28:37.389  2964  2964 D Fletch  : page: [fletch] won picture 3 stars=3
+01-01 16:28:38.486  2964  2964 D Fletch  : page: [fletch] begin level 7: 6x8, 11 arrows
+01-01 16:28:42.739  2964  3215 I Fletch  : page: no picture for 2717 ms
+01-01 16:28:45.175  2964  3215 I Fletch  : page: no picture for 2467 ms
+01-01 16:28:46.970  2964  2964 D Fletch  : page: [fletch] won level 7 stars=3
+01-01 16:28:48.946  2964  2964 D Fletch  : page: [fletch] begin level 8: 6x8, 10 arrows
+01-01 16:28:56.141  2964  2964 D Fletch  : page: [fletch] won level 8 stars=3
+01-01 16:28:57.859  2964  2964 D Fletch  : page: [fletch] begin picture 4: 15x14, 29 arrows
+01-01 16:28:58.774  2964  2964 I Fletch  : ads: break ad loaded
+01-01 16:29:01.917  2964  3215 I Fletch  : page: no picture for 2450 ms
+01-01 16:29:03.799  2964  3215 I Fletch  : page: no picture for 1667 ms
+01-01 16:29:09.793  2964  2964 I Fletch  : ads: video loaded
+01-01 16:29:11.951  2964  2964 D Fletch  : page: [fletch] won picture 4 stars=3
+01-01 16:29:12.575  2964  2964 D Fletch  : page: [fletch] begin level 9: 6x8, 11 arrows
+01-01 16:29:15.986  2964  3215 I Fletch  : page: no picture for 1767 ms
+01-01 16:29:19.070  2964  2964 D Fletch  : page: [fletch] won level 9 stars=3
+01-01 16:29:20.350  2964  3215 I Fletch  : page: curtain closes
+01-01 16:29:20.910  2964  2964 D Fletch  : page: [fletch] ad break: start
+01-01 16:29:22.301  2964  2964 I Fletch  : ads: break ad asked
+01-01 16:29:23.879  2964  2964 I Fletch  : pause (ad)
+01-01 16:29:23.912  2964  3215 I Fletch  : page: hidden
+01-01 16:29:24.036  2964  4288 I Fletch  : ads: break ad on screen
+01-01 16:29:24.579  2964  2964 I Fletch  : no focus
+01-01 16:29:56.457  2964  2964 I Fletch  : resume
+01-01 16:29:56.463  2964  4288 I Fletch  : ads: closed
+01-01 16:29:56.488  2964  3215 I Fletch  : page: shown
+01-01 16:29:56.789  2964  2964 I Fletch  : ads: ended, game in front
+01-01 16:29:56.789  2964  2964 I Fletch  : made new, rung 1: ad break over
+01-01 16:29:56.813  2964  2964 I Fletch  : focus
+01-01 16:29:56.893  2964  3215 I Fletch  : page: hidden
+01-01 16:29:58.818  2964  3215 I Fletch  : page: goes on: level 10
+01-01 16:29:58.885  2964  2964 D Fletch  : page: [fletch] begin level 10: 9x13, 24 arrows
+01-01 16:30:04.605  2964  2964 I Fletch  : the new page is well after 7814 ms (rung 1)
+01-01 16:30:04.943  2964  3215 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:30:05.719  2964  2964 I Fletch  : look 0: white 0 %, light 85
+01-01 16:30:06.370  2964  2964 I Fletch  : look 1: white 0 %, light 85
+01-01 16:30:07.873  2964  2964 I Fletch  : look 2: white 0 %, light 85
+01-01 16:30:07.873  2964  2964 I Fletch  : the picture on the screen is right (rung 1)
+01-01 16:30:10.963  2964  2964 D Fletch  : page: [fletch] autoplay: start at level 10
+01-01 16:30:22.614  2964  2964 D Fletch  : page: [fletch] won level 10 stars=3
+01-01 16:30:24.535  2964  2964 D Fletch  : page: [fletch] begin level 11: 7x9, 13 arrows
+01-01 16:30:32.043  2964  2964 D Fletch  : page: [fletch] won level 11 stars=3
+01-01 16:30:32.046  2964  2964 D Fletch  : page: [fletch] begin picture 5: 16x14, 24 arrows
+01-01 16:30:36.079  2964  3215 I Fletch  : page: no picture for 2450 ms
+01-01 16:30:39.464  2964  2964 I Fletch  : ads: break ad loaded
+01-01 16:30:45.798  2964  2964 D Fletch  : page: [fletch] won picture 5 stars=3
+01-01 16:30:46.571  2964  2964 D Fletch  : page: [fletch] begin level 12: 7x9, 16 arrows
+01-01 16:30:48.669  2964  3215 I Fletch  : page: no picture for 1583 ms
+01-01 16:30:50.853  2964  3215 I Fletch  : page: no picture for 2150 ms
+01-01 16:30:54.123  2964  2964 D Fletch  : page: [fletch] won level 12 stars=3
+01-01 16:30:55.647  2964  2964 D Fletch  : page: [fletch] begin level 13: 7x10, 18 arrows
+01-01 16:30:59.192  2964  3215 I Fletch  : page: no picture for 2100 ms
+01-01 16:31:04.004  2964  2964 D Fletch  : page: [fletch] won level 13 stars=3
+01-01 16:31:05.805  2964  2964 D Fletch  : page: [fletch] begin level 14: 7x10, 17 arrows
+01-01 16:31:08.411  2964  3215 I Fletch  : page: no picture for 1683 ms
+01-01 16:31:14.618  2964  2964 D Fletch  : page: [fletch] won level 14 stars=3
+01-01 16:31:14.619  2964  2964 D Fletch  : page: [fletch] begin picture 6: 13x20, 31 arrows
+01-01 16:31:29.543  2964  2964 D Fletch  : page: [fletch] won picture 6 stars=3
+01-01 16:31:30.331  2964  2964 D Fletch  : page: [fletch] begin level 15: 8x11, 20 arrows
+01-01 16:31:32.838  2964  3215 I Fletch  : page: no picture for 1983 ms
+01-01 16:31:34.936  2964  3215 I Fletch  : page: no picture for 2117 ms
+01-01 16:31:39.627  2964  2964 D Fletch  : page: [fletch] won level 15 stars=3
+01-01 16:31:40.532  2964  3215 I Fletch  : page: curtain closes
+01-01 16:31:41.085  2964  2964 D Fletch  : page: [fletch] ad break: start
+01-01 16:31:42.337  2964  2964 I Fletch  : ads: break ad asked
+01-01 16:31:42.989  2964  2964 I Fletch  : pause (ad)
+01-01 16:31:43.164  2964  4289 I Fletch  : ads: break ad on screen
+01-01 16:31:43.196  2964  3215 I Fletch  : page: hidden
+01-01 16:31:44.266  2964  2964 I Fletch  : no focus
+01-01 16:31:55.331  2964  2964 I Fletch  : resume
+01-01 16:31:55.374  2964  3215 I Fletch  : page: shown
+01-01 16:31:55.519  2964  2964 I Fletch  : focus
+01-01 16:31:55.616  2964  4289 I Fletch  : ads: closed
+01-01 16:31:55.711  2964  2964 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":true,"lost":[],"timers":true,"hidden":false}"
+01-01 16:31:55.713  2964  2964 I Fletch  : ads: ended, game in front
+01-01 16:31:55.713  2964  2964 I Fletch  : made new, rung 1: ad break over
+01-01 16:31:56.274  2964  3215 I Fletch  : page: hidden
+01-01 16:31:57.704  2964  3215 I Fletch  : page: goes on: level 16
+01-01 16:31:57.774  2964  2964 D Fletch  : page: [fletch] begin level 16: 8x11, 18 arrows
+01-01 16:32:01.003  2964  2964 I Fletch  : the new page is well after 5288 ms (rung 1)
+01-01 16:32:02.420  2964  3215 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:32:02.710  2964  2964 I Fletch  : look 0: white 0 %, light 82
+01-01 16:32:03.363  2964  2964 I Fletch  : look 1: white 0 %, light 82
+01-01 16:32:04.865  2964  2964 I Fletch  : look 2: white 0 %, light 82
+01-01 16:32:04.865  2964  2964 I Fletch  : the picture on the screen is right (rung 1)
+01-01 16:32:09.972  2964  2964 D Fletch  : page: [fletch] autoplay: start at level 16
+01-01 16:32:19.055  2964  2964 D Fletch  : page: [fletch] won level 16 stars=3
+01-01 16:32:20.781  2964  2964 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+01-01 16:32:28.343  5548  5548 I Fletch  : start, process 5548
+01-01 16:32:28.712  5548  5548 I Fletch  : start again in front
+01-01 16:32:28.726  5548  5548 I Fletch  : resume (page not ready)
+01-01 16:32:29.962  5548  5548 D Fletch  : page: [fletch] test age: group 3
+01-01 16:32:30.178  5548  5548 D Fletch  : page: [fletch] native: phones 0
+01-01 16:32:30.333  5548  5548 I Fletch  : focus
+01-01 16:32:31.100  5548  5548 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:32:35.037  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=1
+01-01 16:32:35.044  5548  5664 I Fletch  : page: no picture for 3933 ms
+01-01 16:32:35.611  5548  5548 I Fletch  : ads: ready
+01-01 16:32:37.284  5548  5664 I Fletch  : page: no picture for 1583 ms
+01-01 16:32:38.732  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=2
+01-01 16:32:38.781  5548  5664 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:32:41.943  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=3
+01-01 16:32:45.027  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=4
+01-01 16:32:48.213  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=5
+01-01 16:32:51.062  5548  5548 D Fletch  : page: [fletch] test video: ready=false try=6
+01-01 16:32:51.141  5548  5548 I Fletch  : ads: break ad loaded
+01-01 16:32:51.887  5548  5548 I Fletch  : ads: video loaded
+01-01 16:32:54.079  5548  5664 I Fletch  : page: curtain closes
+01-01 16:32:54.140  5548  5548 D Fletch  : page: [fletch] test video: ready=true try=7
+01-01 16:32:55.659  5548  5548 I Fletch  : ads: video asked
+01-01 16:32:57.301  5548  5548 I Fletch  : pause (ad)
+01-01 16:32:57.322  5548  5664 I Fletch  : page: hidden
+01-01 16:32:57.453  5548  5674 I Fletch  : ads: video on screen
+01-01 16:32:58.252  5548  5548 I Fletch  : no focus
+01-01 16:33:54.632  5548  5548 I Fletch  : resume
+01-01 16:33:54.655  5548  5673 I Fletch  : ads: closed
+01-01 16:33:54.848  5548  5664 I Fletch  : page: shown
+01-01 16:33:54.916  5548  5548 I Fletch  : ads: ended, game in front
+01-01 16:33:54.929  5548  5664 I Fletch  : page: video done, earned true
+01-01 16:33:54.950  5548  5548 I Fletch  : focus
+01-01 16:33:55.145  5548  5548 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":true,"lost":[],"timers":true,"hidden":false}"
+01-01 16:33:55.357  5548  5664 I Fletch  : page: curtain opens after 382 ms
+01-01 16:33:55.357  5548  5548 D Fletch  : page: [fletch] test video: earned
+01-01 16:33:55.597  5548  5548 I Fletch  : back in the game: well after 964 ms
+01-01 16:33:57.130  5548  5664 I Fletch  : page: no picture for 1517 ms
+01-01 16:33:58.569  5548  5548 I Fletch  : look 0: white 0 %, light 59
+01-01 16:34:02.408  5548  5548 I Fletch  : look 1: white 0 %, light 81
+01-01 16:34:04.256  5548  5548 I Fletch  : look 2: white 0 %, light 93
+01-01 16:34:10.973  5923  5923 I Fletch  : start, process 5923
+01-01 16:34:11.974  5923  5923 I Fletch  : start again in front
+01-01 16:34:11.981  5923  5923 I Fletch  : resume (page not ready)
+01-01 16:34:13.209  5923  5923 D Fletch  : page: [fletch] test age: group 3
+01-01 16:34:13.459  5923  5923 D Fletch  : page: [fletch] native: phones 0
+01-01 16:34:13.595  5923  5923 I Fletch  : focus
+01-01 16:34:14.075  5923  5923 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:34:18.460  5923  5923 D Fletch  : page: [fletch] test video: ready=false try=1
+01-01 16:34:18.479  5923  6010 I Fletch  : page: no picture for 3433 ms
+01-01 16:34:20.365  5923  5923 I Fletch  : ads: ready
+01-01 16:34:20.427  5923  6010 I Fletch  : page: no picture for 1950 ms
+01-01 16:34:21.211  5923  5923 D Fletch  : page: [fletch] test video: ready=false try=2
+01-01 16:34:23.060  5923  5923 I Fletch  : ads: video loaded
+01-01 16:34:24.521  5923  6010 I Fletch  : page: curtain closes
+01-01 16:34:24.617  5923  5923 D Fletch  : page: [fletch] test video: ready=true try=3
+01-01 16:34:25.286  5923  5923 I Fletch  : ads: break ad loaded
+01-01 16:34:25.287  5923  5923 I Fletch  : ads: video asked
+01-01 16:34:27.472  5923  5923 I Fletch  : pause (ad)
+01-01 16:34:27.497  5923  6010 I Fletch  : page: hidden
+01-01 16:34:27.515  5923  6021 I Fletch  : ads: video on screen
+01-01 16:34:27.596  5923  5923 I Fletch  : no focus
+01-01 16:34:34.314  5923  5923 I Fletch  : trim memory 15
+01-01 16:34:34.320  5923  5923 D Fletch  : page: [fletch] native: memory 15
+01-01 16:35:00.942  5923  5923 I Fletch  : resume
+01-01 16:35:00.965  5923  6010 I Fletch  : page: shown
+01-01 16:35:01.240  5923  5923 I Fletch  : focus
+01-01 16:35:01.280  5923  6020 I Fletch  : ads: closed
+01-01 16:35:01.288  5923  5923 I Fletch  : back in the game: "{"ok":false,"ready":true,"shut":true,"lost":[],"timers":true,"hidden":false}"
+01-01 16:35:01.377  5923  5923 I Fletch  : ads: ended, game in front
+01-01 16:35:01.523  5923  6010 I Fletch  : page: video done, earned true
+01-01 16:35:01.884  5923  6010 I Fletch  : page: curtain opens after 41 ms
+01-01 16:35:02.909  5923  5923 D Fletch  : page: [fletch] test video: earned
+01-01 16:35:03.783  5923  5923 I Fletch  : back in the game: well after 2839 ms
+01-01 16:35:07.242  5923  5923 I Fletch  : look 0: white 0 %, light 77
+01-01 16:35:09.987  5923  5923 I Fletch  : look 1: white 0 %, light 94
+01-01 16:35:09.992  5923  6010 I Fletch  : page: no picture for 1700 ms
+01-01 16:35:12.067  5923  5923 I Fletch  : look 2: white 0 %, light 93
+01-01 16:35:17.681  5923  5923 I Fletch  : ads: video loaded
+01-01 16:35:34.808  6246  6246 I Fletch  : start, process 6246
+01-01 16:35:35.667  6246  6246 I Fletch  : start again in front
+01-01 16:35:35.678  6246  6246 I Fletch  : resume (page not ready)
+01-01 16:35:36.723  6246  6246 D Fletch  : page: [fletch] test age: group 3
+01-01 16:35:36.983  6246  6246 D Fletch  : page: [fletch] native: phones 0
+01-01 16:35:37.386  6246  6246 I Fletch  : focus
+01-01 16:35:40.136  6246  6327 I Fletch  : page: no picture for 2250 ms
+01-01 16:35:43.397  6246  6246 D Fletch  : page: [fletch] test video: ready=false try=1
+01-01 16:35:43.479  6246  6327 I Fletch  : page: no picture for 3367 ms
+01-01 16:35:43.677  6246  6246 I Fletch  : ads: ready
+01-01 16:35:43.810  6246  6246 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:35:44.796  6246  6246 D Fletch  : page: [fletch] test video: ready=false try=2
+01-01 16:35:44.796  6246  6327 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:35:46.507  6246  6246 I Fletch  : ads: break ad loaded
+01-01 16:35:46.546  6246  6246 I Fletch  : ads: video loaded
+01-01 16:35:47.797  6246  6246 D Fletch  : page: [fletch] test video: ready=true try=3
+01-01 16:35:47.799  6246  6327 I Fletch  : page: curtain closes
+01-01 16:35:48.592  6246  6246 I Fletch  : ads: video asked
+01-01 16:35:48.759  6246  6246 I Fletch  : pause (ad)
+01-01 16:35:48.829  6246  6327 I Fletch  : page: hidden
+01-01 16:35:48.880  6246  6340 I Fletch  : ads: video on screen
+01-01 16:35:49.201  6246  6246 I Fletch  : no focus
+01-01 16:35:55.405  6246  6246 I Fletch  : page: its process is gone, starts again when the player is back
+01-01 16:35:55.987  6246  6246 I Fletch  : the ad on screen is dead too: back to the game
+01-01 16:35:56.075  6246  6340 I Fletch  : ads: closed
+01-01 16:35:56.209  6246  6246 I Fletch  : resume (page gone) (page not ready)
+01-01 16:35:56.296  6246  6246 I Fletch  : ads: ended, game not in front yet
+01-01 16:35:56.297  6246  6246 I Fletch  : focus
+01-01 16:35:56.316  6246  6246 I Fletch  : pause (ad)
+01-01 16:35:56.342  6246  6246 I Fletch  : stop
+01-01 16:35:56.352  6246  6246 I Fletch  : destroy
+01-01 16:35:56.445  6246  6246 I Fletch  : start (made again), process 6246
+01-01 16:35:56.694  6246  6246 I Fletch  : the game goes on with the board of the player
+01-01 16:35:56.698  6246  6246 I Fletch  : start again in front
+01-01 16:35:56.700  6246  6246 I Fletch  : resume (page not ready)
+01-01 16:35:57.338  6246  6246 I Fletch  : ads: ready
+01-01 16:35:57.401  6246  6246 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:36:01.391  6246  6327 I Fletch  : page: no picture for 3517 ms
+01-01 16:36:04.259  6246  6246 I Fletch  : ads: break ad loaded
+01-01 16:36:04.467  6246  6246 I Fletch  : ads: video loaded

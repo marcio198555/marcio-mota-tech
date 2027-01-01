@@ -1,0 +1,91 @@
+--------- beginning of main
+01-01 16:39:18.143  7437  7437 I Fletch  : start, process 7437
+01-01 16:39:19.011  7437  7437 I Fletch  : start again in front
+01-01 16:39:19.021  7437  7437 I Fletch  : resume (page not ready)
+01-01 16:39:20.186  7437  7437 D Fletch  : page: [fletch] test age: group 3
+01-01 16:39:20.628  7437  7437 D Fletch  : page: [fletch] native: phones 0
+01-01 16:39:20.656  7437  7437 I Fletch  : focus
+01-01 16:39:21.129  7437  7437 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:39:23.336  7437  7516 I Fletch  : page: no picture for 2200 ms
+01-01 16:39:26.519  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=1
+01-01 16:39:26.635  7437  7516 I Fletch  : page: no picture for 3250 ms
+01-01 16:39:26.858  7437  7437 I Fletch  : ads: ready
+01-01 16:39:28.968  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=2
+01-01 16:39:29.502  7437  7516 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:39:32.016  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=3
+01-01 16:39:34.931  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=4
+01-01 16:39:38.039  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=5
+01-01 16:39:41.118  7437  7437 D Fletch  : page: [fletch] test break: ready=false try=6
+01-01 16:39:41.661  7437  7437 I Fletch  : ads: break ad loaded
+01-01 16:39:41.666  7437  7437 I Fletch  : ads: video loaded
+01-01 16:39:44.033  7437  7516 I Fletch  : page: curtain closes
+01-01 16:39:44.037  7437  7437 D Fletch  : page: [fletch] test break: ready=true try=7
+01-01 16:39:44.842  7437  7437 I Fletch  : ads: break ad asked
+01-01 16:39:44.959  7437  7437 I Fletch  : pause (ad)
+01-01 16:39:45.015  7437  7516 I Fletch  : page: hidden
+01-01 16:39:45.059  7437  7527 I Fletch  : ads: break ad on screen
+01-01 16:39:46.335  7437  7437 I Fletch  : no focus
+01-01 16:39:57.039  7437  7437 I Fletch  : resume
+01-01 16:39:57.042  7437  7527 I Fletch  : ads: closed
+01-01 16:39:57.148  7437  7516 I Fletch  : page: shown
+01-01 16:39:57.268  7437  7437 I Fletch  : focus
+01-01 16:39:57.335  7437  7437 I Fletch  : ads: ended, game in front
+01-01 16:39:57.335  7437  7437 I Fletch  : made new, rung 1: ad break over
+01-01 16:39:57.600  7437  7516 I Fletch  : page: hidden
+01-01 16:40:00.556  7437  7516 I Fletch  : page: goes on: level 17
+01-01 16:40:00.679  7437  7437 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+01-01 16:40:00.709  7437  7437 D Fletch  : page: [fletch] level 17 1 goes on at 6/17
+01-01 16:40:00.726  7437  7437 D Fletch  : page: [fletch] test age: group 3
+01-01 16:40:05.529  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:06.577  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:07.538  7437  7437 I Fletch  : made new, but not well after 10202 ms
+01-01 16:40:07.539  7437  7437 I Fletch  : rung 2 from now on: not well
+01-01 16:40:07.539  7437  7437 I Fletch  : made new, rung 2: not well
+01-01 16:40:07.541  7437  7437 I Fletch  : pause
+01-01 16:40:07.544  7437  7437 I Fletch  : stop
+01-01 16:40:07.548  7437  7437 I Fletch  : destroy
+01-01 16:40:07.555  7437  7516 I Fletch  : page: hidden
+01-01 16:40:07.582  7437  7437 I Fletch  : start (made again), process 7437
+01-01 16:40:07.582  7437  7437 I Fletch  : this phone is on rung 2 after an ad
+01-01 16:40:07.598  7437  7437 I Fletch  : this start is rung 2
+01-01 16:40:07.603  7437  7437 I Fletch  : start again in front
+01-01 16:40:07.605  7437  7437 I Fletch  : resume (page not ready)
+01-01 16:40:08.474  7437  7516 I Fletch  : page: goes on: level 17
+01-01 16:40:08.507  7437  7437 I Fletch  : ads: ready
+01-01 16:40:08.597  7437  7437 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:40:08.679  7437  7437 D Fletch  : page: [fletch] begin level 17: 8x11, 17 arrows
+01-01 16:40:08.699  7437  7437 D Fletch  : page: [fletch] level 17 1 goes on at 6/17
+01-01 16:40:08.705  7437  7437 D Fletch  : page: [fletch] test age: group 3
+01-01 16:40:11.357  7437  7437 D Fletch  : page: [fletch] native: phones 0
+01-01 16:40:11.975  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:12.691  7437  7516 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:40:13.096  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:13.797  7437  7437 I Fletch  : ads: break ad loaded
+01-01 16:40:13.900  7437  7437 I Fletch  : ads: video loaded
+01-01 16:40:14.112  7437  7437 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":["test"],"timers":true,"hidden":false}"
+01-01 16:40:14.432  7437  7437 I Fletch  : made new, but not well after 6553 ms
+01-01 16:40:14.432  7437  7437 I Fletch  : rung 3 from now on: not well
+01-01 16:40:14.432  7437  7437 I Fletch  : made new, rung 3: not well
+01-01 16:40:14.644  7437  7437 I Fletch  : pause
+01-01 16:40:14.689  7437  7516 I Fletch  : page: hidden
+01-01 16:40:14.754  7437  7437 I Fletch  : no focus
+01-01 16:40:16.087  7737  7737 I Fletch  : start, process 7737
+01-01 16:40:16.100  7737  7737 I Fletch  : this phone is on rung 3 after an ad
+01-01 16:40:16.318  7737  7737 I Fletch  : this start is rung 3
+01-01 16:40:16.355  7737  7737 I Fletch  : start again in front
+01-01 16:40:16.359  7737  7737 I Fletch  : resume (page not ready)
+01-01 16:40:16.862  7737  7737 I Fletch  : focus
+01-01 16:40:18.080  7737  7817 I Fletch  : page: goes on: level 17
+01-01 16:40:20.570  7737  7737 I Fletch  : consent request: Publisher misconfiguration: Failed to read publisher's account configuration; no form(s) configured for the input app ID. Verify that you have configured one or more forms for this application and try again. Received app ID: `ca-app-pub-5387241652099704~2174706266`.
+01-01 16:40:21.660  7737  7737 I Fletch  : ads: ready
+01-01 16:40:22.572  7737  7817 I Fletch  : page: no picture for 3883 ms
+01-01 16:40:23.791  7737  7737 I Fletch  : the new page: "{"ok":false,"ready":true,"shut":false,"lost":[],"timers":false,"hidden":false}"
+01-01 16:40:26.573  7737  7737 I Fletch  : the new page is well after 9711 ms (rung 3)
+01-01 16:40:27.836  7737  7737 I Fletch  : look 0: white 0 %, light 192
+01-01 16:40:28.488  7737  7737 I Fletch  : look 1: white 0 %, light 192
+01-01 16:40:28.697  7737  7817 I Fletch  : page: no picture for 1783 ms
+01-01 16:40:28.748  7737  7817 I Fletch  : page: the first pictures are slow: 9 steps less
+01-01 16:40:31.007  7737  7737 I Fletch  : look 2: white 0 %, light 192
+01-01 16:40:31.007  7737  7737 I Fletch  : the picture on the screen is right (rung 3)
+01-01 16:40:34.251  7737  7737 I Fletch  : ads: break ad loaded
+01-01 16:40:34.456  7737  7737 I Fletch  : ads: video loaded

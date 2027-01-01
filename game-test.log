@@ -1,0 +1,443 @@
+
+> fletch-game@5.0.0 test
+> node test/all.mjs
+
+L  1  4x4  rect      easy   arrows   5 free  3 (60% / target 60%) depth  3 avgLen 3.2 holes 0 2ms
+L  2  4x4  rect      easy   arrows   4 free  3 (75% / target 60%) depth  2 avgLen 4.0 holes 0 2ms
+L  3  5x7  rect      easy   arrows   8 free  3 (38% / target 41%) depth  4 avgLen 4.4 holes 0 1ms
+L  4  5x7  rect      easy   arrows   9 free  3 (33% / target 41%) depth  3 avgLen 3.9 holes 0 2ms
+L  5  5x7  diamond   easy   arrows   7 free  3 (43% / target 41%) depth  2 avgLen 3.3 holes 0 2ms
+L  6  6x9  diamond   easy   arrows   8 free  3 (38% / target 41%) depth  4 avgLen 4.3 holes 0 2ms
+L  7  6x8  rect      normal arrows  11 free  4 (36% / target 40%) depth  4 avgLen 4.4 holes 0 2ms
+L  8  6x8  rect      normal arrows  10 free  4 (40% / target 40%) depth  3 avgLen 4.8 holes 0 1ms
+L  9  6x8  rect      normal arrows  11 free  4 (36% / target 40%) depth  4 avgLen 4.4 holes 0 2ms
+L 10  9x13 round     expert arrows  24 free  7 (29% / target 29%) depth  5 avgLen 4.7 holes 0 3ms
+L 11  7x9  rect      normal arrows  13 free  5 (38% / target 39%) depth  4 avgLen 4.8 holes 0 2ms
+L 12  7x9  rect      normal arrows  16 free  7 (44% / target 39%) depth  3 avgLen 3.9 holes 0 1ms
+L 25 10x14 rect      hard   arrows  32 free  9 (28% / target 29%) depth  8 avgLen 4.4 holes 0 5ms
+L 50 12x16 arrow     expert arrows  23 free  4 (17% / target 19%) depth  7 avgLen 4.5 holes 0 1ms
+L 75 12x16 heart     hard   arrows  26 free  4 (15% / target 16%) depth  9 avgLen 4.8 holes 2 2ms
+L100 14x19 triangle  expert arrows  30 free  3 (10% / target 12%) depth  9 avgLen 5.1 holes 0 3ms
+L125 14x19 diamond   hard   arrows  34 free  5 (15% / target 15%) depth 10 avgLen 4.7 holes 1 2ms
+L150 15x20 hourglass expert arrows  36 free  4 (11% / target 12%) depth  8 avgLen 5.3 holes 2 3ms
+L175 15x19 plus      hard   arrows  40 free  6 (15% / target 15%) depth  8 avgLen 5.1 holes 0 2ms
+L200 16x23 rect      expert arrows  73 free  8 (11% / target 12%) depth 26 avgLen 5.0 holes 0 8ms
+L225 15x20 diamond   hard   arrows  38 free  5 (13% / target 15%) depth 10 avgLen 4.9 holes 0 3ms
+L250 16x21 rect      expert arrows  68 free  6 ( 9% / target 12%) depth 16 avgLen 4.9 holes 0 4ms
+L275 15x20 rect      hard   arrows  54 free  7 (13% / target 15%) depth 12 avgLen 5.5 holes 2 6ms
+L300 16x23 rect      expert arrows  70 free  7 (10% / target 12%) depth 17 avgLen 5.3 holes 0 6ms
+L325 15x20 cross     hard   arrows  41 free  7 (17% / target 15%) depth 11 avgLen 5.4 holes 3 3ms
+L350 16x23 rect      expert arrows  71 free  6 ( 8% / target 12%) depth 13 avgLen 5.2 holes 0 6ms
+L375 15x20 rect      hard   arrows  58 free  8 (14% / target 15%) depth  9 avgLen 5.2 holes 0 4ms
+L400 16x21 plus      expert arrows  47 free  6 (13% / target 12%) depth 15 avgLen 5.1 holes 0 4ms
+
+range    levels  avg arrows  avg free%  avg depth  avg holes
+001-010      10         9.7       42.8        3.4       0.00
+011-030      20        17.6       33.2        5.5       0.15
+031-080      50        27.9       24.0        7.2       0.38
+081-160      80        36.1       18.0        9.2       0.50
+161-400     240        44.2       17.4        9.9       0.54
+
+400 levels in 2201 ms (twice each), slowest single level 8 ms
+365 daily challenges checked
+hints checked
+levels 1-20 identical to 1.2; geometry of 400 levels and 731 dailies unchanged
+
+special arrows per 100 levels:
+  001: {"classic":45,"lock":35,"fog":12,"bomb":5,"lock+bomb":2,"lock+fog":1}
+  101: {"lock":26,"fog":13,"classic":40,"bomb":16,"lock+bomb":3,"lock+fog":2}
+  201: {"fog":21,"classic":43,"bomb":11,"lock":18,"lock+fog":4,"lock+bomb":3}
+  301: {"lock":29,"fog":24,"classic":32,"lock+fog":3,"bomb":11,"lock+bomb":1}
+  dailies: {"fog":53,"classic":208,"bomb":52,"lock":52}
+levels with two bombs: 10
+special arrows checked
+how hard: 1065 boards of the three other choices played to the end, slowest to make 7 ms, mean sizes 187 < 227 < 246 < 262 cells, 8452 ms
+
+ALL OK
+-- levels: ok (18.6 s)
+blitz boards checked (worst 4 ms, 300 with padlocks)
+winter dailies checked: tree, snowflake, gift
+1556 checks
+ALL OK (next)
+-- next: ok (1.3 s)
+links: 578/578 checks passed
+-- links: ok (0.7 s)
+68 boards checked, 2 cells without an arrow in all, slowest 2 ms
+3802 checks
+ALL OK (pictures)
+-- pictures: ok (0.6 s)
+cards: 218 names, codes 25 signs on average, 50 at most; 1090 boards, 12 to 44 arrows, at most 4 bare cells, up to 27 cells wide, slowest 12 ms, all 3297 ms
+cards: 12058 checks ok
+-- cards: ok (3.8 s)
+cars: 42 models fit, the springs hold
+-- cars: ok (0.9 s)
+  ok   ANGLE (Qualcomm, Adreno (TM) 750, OpenGL ES 3.2 V@0762.10): 3
+  ok   Adreno (TM) 830: 3
+  ok   Adreno (TM) 810: 2
+  ok   Adreno (TM) 660: 3
+  ok   Adreno (TM) 642L: 2
+  ok   Adreno (TM) 619: 1
+  ok   Adreno (TM) 610: 0
+  ok   Adreno (TM) 506: 0
+  ok   Mali-G78: 3
+  ok   Mali-G77 MC9: 2
+  ok   Mali-G76 MC4: 1
+  ok   Mali-G68 MC4: 1
+  ok   Mali-G57 MC2: 1
+  ok   Mali-G52 MC2: 0
+  ok   Mali-G615 MC2: 1
+  ok   Mali-G610 MC6: 2
+  ok   Mali-G710 MC10: 3
+  ok   Mali-G715-Immortalis MC11: 3
+  ok   Immortalis-G925 MC12: 3
+  ok   Mali-T830: 0
+  ok   PowerVR Rogue GE8320: 0
+  ok   PowerVR B-Series BXM-8-256: 1
+  ok   PowerVR D-Series DXT-48-1536 MC1: 2
+  ok   ANGLE (Samsung Xclipse 940) on Vulkan 1.3.279: 3
+  ok   Samsung Xclipse 530: 2
+  ok   Google SwiftShader: 0
+  ok   Something Of 2028: 3
+  ok   (no name): 3
+  ok   7 steps from everything to the simplest picture
+  ok   later it tries a little more, not everything
+  ok   a good phone that loads for long at the start keeps everything
+  ok   thirty pictures a second at the start are no reason either
+  ok   pictures that take 135 ms: three steps less at once
+  ok   a quarter of a second for each: as light as it goes; five pictures say nothing yet
+  ok   a slow start: fewer pixels and a simpler lens at once, and nothing of it is kept
+  ok   a step measured later in play is kept, without the lent ones
+  ok   the next start has its whole quality again
+  ok   60 pictures a second: nothing changes
+  ok   120 pictures a second: nothing changes
+  ok   a jerk now and then: nothing changes
+  ok   something was loaded: nothing changes
+  ok   every second picture a little late: nothing changes
+  ok   30 pictures a second: one step after 858 ms
+  ok   17 pictures a second: two steps after 720 ms
+  ok   8 pictures a second: three steps after 1440 ms
+  ok   far too slow: everything goes at once after 2400 ms
+  ok   a strong phone starts with everything
+  ok   what was found is kept for the next start
+  ok   some days later it tries a little more
+  ok   another phone (a save that moved): its own beginning
+  ok   a broken note is no note
+chip: all ok
+-- chip: ok (0.4 s)
+  ok   day 100, 1 back: the row is shown
+  ok   day 100, 1 back, forward again: all is there (5)
+  ok   day 100, 1 back: the next day counts on (6)
+  ok   day 100, 1 back: the row is shown
+  ok   day 100, 1 back, won there: the row goes on
+  ok   day 100, 1 back, won there, forward again: all is there (5)
+  ok   day 100, 1 back, won there: the next day counts on (6)
+  ok   day 100, 3 back: the row is shown
+  ok   day 100, 3 back, forward again: all is there (5)
+  ok   day 100, 3 back: the next day counts on (6)
+  ok   day 100, 3 back: the row is shown
+  ok   day 100, 3 back, won there: the row goes on
+  ok   day 100, 3 back, won there, forward again: all is there (5)
+  ok   day 100, 3 back, won there: the next day counts on (6)
+  ok   day 100, 3 back: the row is shown
+  ok   day 100, 3 back, forward again: all is there (2)
+  ok   day 100, 3 back: the next day counts on (3)
+  ok   day 100, 3 back: the row is shown
+  ok   day 100, 3 back, won there: the row goes on
+  ok   day 100, 3 back, won there, forward again: all is there (3)
+  ok   day 100, 3 back, won there: the next day counts on (4)
+  ok   day 100, 40 back: the row is shown
+  ok   day 100, 40 back, forward again: all is there (5)
+  ok   day 100, 40 back: the next day counts on (6)
+  ok   day 100, 40 back: the row is shown
+  ok   day 100, 40 back, won there: the row goes on
+  ok   day 100, 40 back, won there, forward again: all is there (6)
+  ok   day 100, 40 back, won there: the next day counts on (7)
+  ok   day 365, 1 back: the row is shown
+  ok   day 365, 1 back, forward again: all is there (5)
+  ok   day 365, 1 back: the next day counts on (6)
+  ok   day 365, 1 back: the row is shown
+  ok   day 365, 1 back, won there: the row goes on
+  ok   day 365, 1 back, won there, forward again: all is there (5)
+  ok   day 365, 1 back, won there: the next day counts on (6)
+  ok   day 365, 3 back: the row is shown
+  ok   day 365, 3 back, forward again: all is there (5)
+  ok   day 365, 3 back: the next day counts on (6)
+  ok   day 365, 3 back: the row is shown
+  ok   day 365, 3 back, won there: the row goes on
+  ok   day 365, 3 back, won there, forward again: all is there (5)
+  ok   day 365, 3 back, won there: the next day counts on (6)
+  ok   day 365, 3 back: the row is shown
+  ok   day 365, 3 back, forward again: all is there (2)
+  ok   day 365, 3 back: the next day counts on (3)
+  ok   day 365, 3 back: the row is shown
+  ok   day 365, 3 back, won there: the row goes on
+  ok   day 365, 3 back, won there, forward again: all is there (3)
+  ok   day 365, 3 back, won there: the next day counts on (4)
+  ok   day 365, 40 back: the row is shown
+  ok   day 365, 40 back, forward again: all is there (5)
+  ok   day 365, 40 back: the next day counts on (6)
+  ok   day 365, 40 back: the row is shown
+  ok   day 365, 40 back, won there: the row goes on
+  ok   day 365, 40 back, won there, forward again: all is there (6)
+  ok   day 365, 40 back, won there: the next day counts on (7)
+  ok   day 366, 1 back: the row is shown
+  ok   day 366, 1 back, forward again: all is there (5)
+  ok   day 366, 1 back: the next day counts on (6)
+  ok   day 366, 1 back: the row is shown
+  ok   day 366, 1 back, won there: the row goes on
+  ok   day 366, 1 back, won there, forward again: all is there (5)
+  ok   day 366, 1 back, won there: the next day counts on (6)
+  ok   day 366, 3 back: the row is shown
+  ok   day 366, 3 back, forward again: all is there (5)
+  ok   day 366, 3 back: the next day counts on (6)
+  ok   day 366, 3 back: the row is shown
+  ok   day 366, 3 back, won there: the row goes on
+  ok   day 366, 3 back, won there, forward again: all is there (5)
+  ok   day 366, 3 back, won there: the next day counts on (6)
+  ok   day 366, 3 back: the row is shown
+  ok   day 366, 3 back, forward again: all is there (2)
+  ok   day 366, 3 back: the next day counts on (3)
+  ok   day 366, 3 back: the row is shown
+  ok   day 366, 3 back, won there: the row goes on
+  ok   day 366, 3 back, won there, forward again: all is there (3)
+  ok   day 366, 3 back, won there: the next day counts on (4)
+  ok   day 366, 40 back: the row is shown
+  ok   day 366, 40 back, forward again: all is there (5)
+  ok   day 366, 40 back: the next day counts on (6)
+  ok   day 366, 40 back: the row is shown
+  ok   day 366, 40 back, won there: the row goes on
+  ok   day 366, 40 back, won there, forward again: all is there (6)
+  ok   day 366, 40 back, won there: the next day counts on (7)
+  ok   one day missed: the shield stands ready
+  ok   clock back and forward: the shield is still there
+  ok   the shield covers the missed day (6)
+  ok   ahead once: counts on from the real day (6)
+ALL OK
+-- clock: ok (0.4 s)
+free S   grade 0: 24 arrows, 9 free, 5 ms
+free S   grade 1: 20 arrows, 4 free, 3 ms
+free S   grade 2: 18 arrows, 1 free, 2 ms
+free S   grade 3: 15 arrows, 1 free, 2 ms
+free M   grade 0: 42 arrows, 15 free, 8 ms
+free M   grade 1: 45 arrows, 8 free, 3 ms
+free M   grade 2: 37 arrows, 4 free, 2 ms
+free M   grade 3: 31 arrows, 1 free, 2 ms
+free L   grade 0: 88 arrows, 30 free, 5 ms
+free L   grade 1: 71 arrows, 14 free, 5 ms
+free L   grade 2: 54 arrows, 6 free, 4 ms
+free L   grade 3: 50 arrows, 2 free, 3 ms
+free XL  grade 0: 211 arrows, 65 free, 9 ms
+free XL  grade 1: 141 arrows, 26 free, 7 ms
+free XL  grade 2: 124 arrows, 11 free, 5 ms
+free XL  grade 3: 99 arrows, 3 free, 5 ms
+free XXL grade 0: 422 arrows, 93 free, 14 ms
+free XXL grade 1: 289 arrows, 51 free, 9 ms
+free XXL grade 2: 260 arrows, 21 free, 8 ms
+free XXL grade 3: 138 arrows, 7 free, 5 ms
+free MAX grade 0: 624 arrows, 105 free, 24 ms
+free MAX grade 1: 642 arrows, 101 free, 22 ms
+free MAX grade 2: 556 arrows, 50 free, 17 ms
+free MAX grade 3: 375 arrows, 19 free, 12 ms
+gold (needed/arrows): 1:3/10 2:3/12 3:4/17 4:5/19 5:5/20 6:6/22 7:6/19 8:7/11 9:7/21 10:8/19 11:8/22 12:9/27 20:12/38 28:15/31 36:17/49 44:19/52 52:21/51 60:22/65 68:23/54 76:24/64 84:25/65 92:25/68 100:26/68
+one heart, arrows: 9 11 17 11 27 23 21 33 32 32 50 37 65 45 73 65 61 44
+tower: 1:plain/12 2:plain/11 3:gold/12/3 4:plain/11 5:clock/11/24s 10:boss/31 15:clock/17/32s 20:boss/33 25:clock/14/27s 30:boss/39 35:fog/17 40:boss/45 45:clock/33/51s 50:boss/43 55:clock/16/27s 60:boss/47 65:fog/25 70:boss/56 75:clock/27/37s 80:boss/62 85:clock/38/48s 90:boss/63 95:fog/32 100:boss/65
+ALL OK
+arrows by step: 95 121 205 245
+-- fans: ok (1.4 s)
+171/171 flow checks
+-- flow: ok (0.9 s)
+longest island code 267
+roles walk air sea stand pond road beach moor rails perch
+island ok
+-- island: ok (2.5 s)
+   biggest egg: board 58 ms, clay 230 ms
+journey3: 96 levels ok, slowest 62 ms, all 2493 ms
+-- journey3: ok (14.6 s)
+  beach 0: 443 long, laps 33.7-35.1 s, person place 3 (34.2 s, 29 arrows), beside the road 0.2 %; count 3, go 1, start 8, push 429, bump 312, pop 74, coin 127, got 50, use 62, slide 96, level 122, hit 35, saved 2, land 55, lose 16, wall 4, shotdead 26, jump 27, lap 16, catch 4, done 8
+  beach 1: 443 long, laps 29.4-30.2 s, person place 8 (30.2 s, 2 arrows), beside the road 0.3 %; count 3, go 1, push 300, start 8, bump 211, pop 68, coin 121, got 44, use 59, slide 83, hit 32, level 109, jump 31, shotdead 31, land 52, wall 2, catch 5, lose 11, lap 16, saved 2, done 8
+  beach 2: 443 long, laps 23.4-25.1 s, person place 1 (23.4 s, 14 arrows), beside the road 0.6 %; count 3, go 1, start 8, push 254, bump 146, pop 68, coin 133, got 39, slide 107, use 42, level 78, hit 21, catch 5, shotdead 13, lose 9, land 37, jump 26, lap 16, wall 4, done 8
+  beach 3: 443 long, laps 21.4-23.1 s, person place 8 (23.1 s, 0 arrows), beside the road 0.6 %; count 3, go 1, push 222, start 8, bump 94, pop 84, coin 120, got 47, slide 110, use 56, hit 32, shotdead 24, level 72, wall 10, land 43, jump 25, saved 2, lap 16, lose 5, catch 4, done 8
+  canyon 0: 556 long, laps 41.9-45.8 s, person place 1 (41.9 s, 100 arrows), beside the road 0.4 %; count 3, go 1, start 8, push 331, bump 233, pop 104, got 71, coin 142, use 94, hit 60, saved 5, land 73, catch 16, shotdead 36, jump 29, slide 55, level 48, lose 16, lap 16, wall 4, done 8
+  canyon 1: 556 long, laps 38.7-39.6 s, person place 6 (39.3 s, 0 arrows), beside the road 0.1 %; count 3, go 1, push 322, start 8, bump 284, pop 74, got 57, coin 136, use 71, hit 52, land 64, lose 15, catch 4, shotdead 31, jump 33, slide 53, level 42, wall 4, saved 3, lap 16, done 8
+  canyon 2: 556 long, laps 31.1-32.1 s, person place 7 (31.9 s, 2 arrows), beside the road 0.5 %; count 3, go 1, start 8, push 268, bump 230, pop 72, got 46, coin 123, use 54, jump 31, land 44, hit 27, lose 12, slide 71, level 39, shotdead 26, saved 4, lap 16, wall 4, catch 2, done 8
+  canyon 3: 556 long, laps 28.6-29.4 s, person place 8 (29.4 s, 1 arrows), beside the road 0.6 %; count 3, go 1, push 260, start 8, bump 252, pop 68, got 44, coin 122, use 50, hit 31, land 48, catch 5, shotdead 18, jump 33, slide 63, wall 7, lose 11, level 29, saved 4, lap 16, done 8
+  castle 0: 571 long, laps 45.5-47.7 s, person place 2 (45.7 s, 3 arrows), beside the road 0.2 %; count 3, go 1, start 8, push 270, coin 88, bump 263, pop 54, got 45, wall 14, use 61, hit 35, shotdead 24, slide 40, jump 34, level 37, land 55, lose 16, catch 7, saved 2, lap 8, done 8
+  castle 1: 571 long, laps 37.9-40.7 s, person place 2 (38.5 s, 8 arrows), beside the road 0.2 %; count 3, go 1, push 161, start 8, coin 76, bump 146, pop 63, got 45, use 53, hit 33, lose 9, shotdead 29, land 55, slide 41, level 40, jump 32, wall 12, catch 2, lap 8, saved 1, done 8
+  castle 2: 571 long, laps 31.9-33.5 s, person place 1 (31.9 s, 39 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 192, coin 78, bump 152, pop 45, got 27, use 38, hit 19, shotdead 21, land 49, lose 9, slide 46, jump 34, level 36, wall 12, lap 8, catch 4, saved 1, done 8
+  castle 3: 571 long, laps 30.0-32.1 s, person place 6 (30.7 s, 1 arrows), beside the road 0.0 %; count 3, go 1, push 182, start 8, coin 80, bump 141, pop 41, got 26, use 28, hit 19, land 45, catch 9, shotdead 14, slide 42, jump 33, level 33, wall 11, lose 6, lap 8, saved 1, done 8
+  city 0: 590 long, laps 40.5-46.1 s, person place 1 (40.5 s, 105 arrows), beside the road 0.1 %; count 3, go 1, start 8, push 466, bump 296, jump 41, land 54, pop 114, got 70, coin 142, slide 93, level 127, use 87, hit 23, lose 10, wall 11, shotdead 34, catch 11, lap 16, saved 4, done 8
+  city 1: 590 long, laps 38.7-40.4 s, person place 2 (38.7 s, 2 arrows), beside the road 0.2 %; count 3, go 1, push 371, start 8, bump 228, jump 37, pop 81, land 66, slide 104, coin 114, got 58, level 109, use 72, hit 50, wall 18, saved 3, shotdead 27, lose 12, lap 16, catch 3, done 8
+  city 2: 590 long, laps 32.5-33.5 s, person place 2 (32.6 s, 4 arrows), beside the road 0.6 %; count 3, go 1, start 8, push 305, bump 129, jump 34, pop 86, land 60, coin 119, slide 119, got 55, level 117, use 66, hit 55, shotdead 28, wall 16, lose 12, lap 16, catch 4, saved 6, done 8
+  city 3: 590 long, laps 28.6-29.9 s, person place 3 (29.1 s, 3 arrows), beside the road 0.5 %; count 3, go 1, push 300, start 8, bump 145, jump 34, pop 58, land 45, coin 114, slide 126, got 37, level 105, wall 25, use 48, hit 24, catch 8, shotdead 19, saved 2, lose 8, lap 16, done 8
+  clouds 0: 461 long, laps 33.9-37.0 s, person place 1 (33.9 s, 59 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 232, coin 96, bump 178, pop 54, got 41, wall 10, use 48, hit 18, jump 33, land 41, lose 9, catch 1, shotdead 11, saved 1, slide 19, level 22, lap 8, done 8
+  clouds 1: 461 long, laps 30.2-32.6 s, person place 8 (32.6 s, 0 arrows), beside the road 0.2 %; count 3, go 1, push 133, start 8, coin 94, bump 116, pop 54, got 37, use 45, jump 31, land 43, hit 22, lose 12, saved 3, slide 15, level 21, catch 3, shotdead 14, wall 8, lap 8, done 8
+  clouds 2: 461 long, laps 25.4-26.5 s, person place 5 (26.1 s, 10 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 163, coin 96, bump 119, pop 40, got 28, jump 33, use 32, land 40, hit 14, lose 8, shotdead 12, slide 24, catch 3, level 15, wall 5, lap 8, saved 1, done 8
+  clouds 3: 461 long, laps 23.2-24.6 s, person place 7 (24.5 s, 0 arrows), beside the road 0.3 %; count 3, go 1, push 151, start 8, coin 98, bump 108, pop 39, got 22, jump 32, use 24, land 35, hit 11, shotdead 7, slide 26, level 9, wall 3, saved 2, catch 3, lap 8, lose 2, done 8
+  jungle 0: 560 long, laps 41.6-46.5 s, person place 1 (41.6 s, 82 arrows), beside the road 0.1 %; count 3, go 1, start 8, push 335, bump 248, pop 105, got 70, jump 25, land 46, use 86, coin 125, hit 37, lose 11, shotdead 39, slide 38, level 45, catch 10, saved 4, lap 16, wall 1, done 8
+  jungle 1: 560 long, laps 37.8-39.1 s, person place 2 (38.2 s, 0 arrows), beside the road 0.3 %; count 3, go 1, push 328, start 8, bump 265, pop 74, jump 24, got 58, land 43, coin 119, use 68, hit 40, shotdead 26, wall 4, slide 47, level 49, lose 12, saved 3, lap 16, catch 4, done 8
+  jungle 2: 560 long, laps 32.2-32.9 s, person place 7 (32.9 s, 0 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 303, bump 235, pop 64, jump 23, got 44, land 42, coin 110, use 61, hit 28, slide 63, level 50, shotdead 29, saved 1, lose 11, catch 3, lap 16, wall 2, done 8
+  jungle 3: 560 long, laps 29.1-30.4 s, person place 2 (29.2 s, 0 arrows), beside the road 0.5 %; count 3, go 1, push 208, start 8, bump 160, pop 82, jump 31, got 56, land 58, coin 121, use 64, hit 44, shotdead 34, slide 60, level 37, catch 8, lose 7, lap 16, saved 3, done 8
+  manor 0: 438 long, laps 35.4-38.1 s, person place 1 (35.4 s, 12 arrows), beside the road 0.6 %; count 3, go 1, start 8, push 164, bump 135, pop 67, coin 66, got 43, slide 36, use 47, level 34, hit 43, saved 2, shotdead 20, jump 32, land 59, catch 6, lose 11, lap 8, done 8
+  manor 1: 438 long, laps 29.7-30.3 s, person place 3 (29.9 s, 0 arrows), beside the road 0.1 %; count 3, go 1, push 164, start 8, bump 149, pop 49, coin 65, got 31, use 39, slide 29, level 25, jump 32, land 37, hit 18, shotdead 10, lose 6, lap 8, catch 2, done 8
+  manor 2: 438 long, laps 24.5-27.2 s, person place 8 (27.2 s, 0 arrows), beside the road 0.5 %; count 3, go 1, start 8, push 152, bump 138, pop 53, coin 63, got 33, slide 37, use 34, jump 32, land 43, hit 14, catch 2, shotdead 13, lose 5, level 32, saved 4, lap 8, done 8
+  manor 3: 438 long, laps 22.2-23.6 s, person place 8 (23.6 s, 0 arrows), beside the road 0.0 %; count 3, go 1, push 134, start 8, bump 106, pop 45, coin 62, got 26, slide 37, use 27, hit 11, shotdead 10, jump 32, land 36, level 27, catch 1, lose 4, lap 8, saved 1, done 8
+  mill 0: 469 long, laps 34.9-38.6 s, person place 1 (34.9 s, 75 arrows), beside the road 0.1 %; count 3, go 1, start 8, push 322, bump 213, pop 87, got 58, slide 39, coin 104, use 70, level 53, hit 28, jump 23, land 32, lose 12, shotdead 20, lap 16, catch 4, saved 2, done 8
+  mill 1: 469 long, laps 31.9-32.6 s, person place 3 (31.9 s, 0 arrows), beside the road 0.6 %; count 3, go 1, push 269, start 8, bump 194, pop 64, got 48, slide 44, coin 67, level 52, use 53, hit 29, land 40, lose 7, saved 6, shotdead 20, jump 21, lap 16, catch 1, wall 1, done 8
+  mill 2: 469 long, laps 26.7-27.9 s, person place 6 (27.5 s, 0 arrows), beside the road 0.3 %; count 3, go 1, start 8, push 253, bump 168, pop 57, got 40, slide 63, coin 74, level 43, use 55, hit 25, land 42, catch 6, shotdead 25, jump 26, lose 10, saved 3, lap 16, done 8
+  mill 3: 469 long, laps 23.9-24.7 s, person place 8 (24.7 s, 0 arrows), beside the road 0.3 %; count 3, go 1, push 233, start 8, bump 167, pop 52, got 35, coin 80, slide 72, use 44, jump 19, level 33, land 30, hit 17, lose 8, catch 5, shotdead 17, lap 16, saved 2, done 8
+  reef 0: 484 long, laps 35.8-39.8 s, person place 1 (35.8 s, 45 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 235, bump 147, pop 62, coin 70, got 39, slide 63, level 75, use 42, hit 26, jump 32, land 44, lose 7, shotdead 18, catch 2, lap 8, saved 1, done 8
+  reef 1: 484 long, laps 30.4-32.7 s, person place 6 (31.8 s, 1 arrows), beside the road 0.2 %; count 3, go 1, push 185, start 8, bump 149, pop 49, coin 63, got 34, slide 63, level 69, use 37, hit 14, jump 30, land 36, saved 4, shotdead 9, lose 8, lap 8, catch 1, done 8
+  reef 2: 484 long, laps 26.3-28.4 s, person place 5 (27.9 s, 0 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 172, bump 119, pop 46, coin 74, got 32, slide 68, use 34, hit 17, lose 4, shotdead 13, land 42, jump 32, level 61, saved 1, lap 8, catch 2, done 8
+  reef 3: 484 long, laps 24.5-26.0 s, person place 7 (25.6 s, 7 arrows), beside the road 0.1 %; count 3, go 1, push 158, start 8, bump 104, pop 40, coin 75, got 29, slide 64, use 35, level 55, jump 33, land 48, hit 20, shotdead 21, catch 6, lose 5, lap 8, done 8
+  snow 0: 448 long, laps 34.0-35.6 s, person place 1 (34.0 s, 30 arrows), beside the road 0.3 %; count 3, go 1, start 8, push 318, bump 215, pop 86, got 59, slide 72, coin 101, level 70, use 75, jump 26, land 37, shotdead 16, hit 31, saved 2, wall 4, lose 11, lap 16, catch 2, done 8
+  snow 1: 448 long, laps 26.4-29.0 s, person place 1 (26.4 s, 67 arrows), beside the road 1.0 %; count 3, go 1, push 217, start 8, bump 120, pop 95, got 58, jump 25, use 66, hit 32, shotdead 25, slide 102, coin 102, land 45, level 63, lose 13, lap 16, saved 1, catch 6, done 8
+  snow 2: 448 long, laps 25.1-26.2 s, person place 7 (26.2 s, 0 arrows), beside the road 0.2 %; count 3, go 1, start 8, push 219, bump 154, pop 75, got 45, slide 115, use 56, hit 31, coin 99, land 41, lose 10, shotdead 22, level 61, catch 11, wall 1, jump 25, lap 16, saved 3, done 8
+  snow 3: 448 long, laps 21.5-23.5 s, person place 4 (23.0 s, 1 arrows), beside the road 1.2 %; count 3, go 1, push 205, start 8, bump 104, pop 72, got 46, jump 29, slide 100, coin 94, level 47, land 46, use 57, hit 23, lose 13, shotdead 19, saved 3, lap 16, wall 1, catch 2, done 8
+  space 0: 628 long, laps 50.4-52.5 s, person place 4 (51.1 s, 0 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 317, bump 229, pop 46, got 39, use 49, coin 129, hit 32, land 46, saved 2, slide 59, catch 8, shotdead 15, wall 28, level 47, lose 12, jump 32, lap 8, done 8
+  space 1: 628 long, laps 43.6-44.6 s, person place 3 (43.9 s, 0 arrows), beside the road 0.0 %; count 3, go 1, push 234, start 8, bump 226, pop 46, got 34, coin 141, use 43, hit 21, shotdead 19, wall 35, slide 77, saved 1, land 43, catch 8, lose 10, level 41, jump 31, lap 8, done 8
+  space 2: 628 long, laps 37.0-38.3 s, person place 5 (37.8 s, 1 arrows), beside the road 0.0 %; count 3, go 1, start 8, push 209, bump 173, pop 48, got 35, coin 136, use 48, hit 16, lose 10, slide 102, wall 49, level 48, catch 6, shotdead 19, land 40, saved 2, jump 31, lap 8, done 8
+  space 3: 628 long, laps 33.4-34.8 s, person place 6 (34.7 s, 1 arrows), beside the road 0.0 %; count 3, go 1, push 212, start 8, bump 175, pop 39, got 33, coin 126, use 36, hit 16, wall 40, jump 35, land 40, slide 82, level 39, shotdead 9, lose 10, saved 2, lap 8, done 8
+  sweet 0: 549 long, laps 40.3-42.6 s, person place 1 (40.3 s, 64 arrows), beside the road 0.2 %; count 3, go 1, start 8, push 370, bump 315, pop 89, got 65, use 73, jump 53, land 68, hit 25, catch 7, shotdead 27, coin 87, slide 61, level 81, wall 5, saved 1, lap 16, lose 10, done 8
+  sweet 1: 549 long, laps 36.6-38.3 s, person place 3 (37.3 s, 3 arrows), beside the road 0.4 %; count 3, go 1, push 227, start 8, bump 174, pop 86, got 62, jump 52, use 77, land 81, hit 45, coin 89, shotdead 34, slide 59, level 46, lose 16, catch 10, wall 5, saved 3, lap 16, done 8
+  sweet 2: 549 long, laps 30.4-30.8 s, person place 8 (30.8 s, 1 arrows), beside the road 0.3 %; count 3, go 1, start 8, push 290, bump 249, pop 67, got 42, jump 49, use 44, hit 16, land 53, coin 112, slide 55, level 46, lose 7, shotdead 11, wall 3, lap 16, saved 2, done 8
+  sweet 3: 549 long, laps 28.1-29.1 s, person place 5 (28.9 s, 0 arrows), beside the road 0.3 %; count 3, go 1, push 239, start 8, bump 169, pop 73, got 46, jump 51, use 56, land 66, coin 103, shotdead 18, slide 51, hit 23, lose 10, level 35, wall 4, lap 16, catch 3, saved 4, done 8
+kart: ok
+-- kart: ok (18.5 s)
+  two people: 85 s, error mean 0.32 m worst 2.4 m, step 0.56, hits own 6 seen 42, line <= 216, order 37504621
+  four people: 79 s, error mean 0.39 m worst 5.2 m, step 0.73, hits own 6 seen 42, line <= 160, order 70465231
+  eight people, bad line: 112 s, error mean 1.21 m worst 13.9 m, step 0.84, hits own 39 seen 273, line <= 84, order 05763214
+  the first one leaves: 85 s, error mean 0.35 m worst 3.4 m, step 0.54, hits own 7 seen 53, line <= 244, order 17524036
+  app put aside and back: 90 s, error mean 0.26 m worst 2.9 m, step 0.56, hits own 8 seen 57, line <= 244, order 45231607
+kart-net: all ok
+-- kart-net: ok (6.7 s)
+  ok   a strong phone
+  ok   it stays for some seconds
+  ok   who comes back finds it, and it is not taken away while it is used
+  ok   another place opens: it goes at once
+  ok   only the last place stays
+  ok   and it goes after some seconds
+  ok   nothing goes twice
+  ok   Android asks while somebody plays: what is kept goes, what is used stays
+  ok   a short look at something else costs nothing
+  ok   hidden for long: the buffers of the lens go too
+  ok   Adreno (TM) 750, 2 GB: 0
+  ok   Adreno (TM) 750, 3 GB: 1
+  ok   Adreno (TM) 750, 4 GB: 2
+  ok   Mali-G52 MC2, 8 GB: 0
+  ok   Mali-G57 MC2, 4 GB: 1
+  ok   a weak phone: the next egg may still open right after the last one
+  ok   and then it is gone
+ALL OK
+-- kept: ok (0.4 s)
+step 0: 750 boards, ice 82 ribbon 90 weathercock 58, forced moves 7.8%, 3.2 ms a board, worst 13 ms
+step 1: 750 boards, ice 137 ribbon 134 weathercock 84, forced moves 8.4%, 5.7 ms a board, worst 24 ms
+step 2: 750 boards, ice 175 ribbon 141 weathercock 115, forced moves 10.3%, 5.3 ms a board, worst 23 ms
+step 3: 750 boards, ice 202 ribbon 180 weathercock 163, forced moves 11.1%, 8.2 ms a board, worst 38 ms
+all 113 checks passed
+-- kinds: ok (21.9 s)
+long step 0: 34 boards, 16 arrows on average
+long step 1: 34 boards, 29 arrows on average
+long step 2: 34 boards, 41 arrows on average
+long step 3: 34 boards, 52 arrows on average
+prints 3758243786, 938851190, 1008440699, 3815246828
+journey step 0: 4 5 4 9 21 34 33 111 44 arrows
+journey step 1: 5 4 8 24 17 30 45 129 40 arrows
+journey step 2: 27 26 18 32 24 43 34 128 57 arrows
+journey step 3: 37 42 32 25 37 48 51 132 66 arrows
+long: all good
+-- long: ok (1.4 s)
+wind | step 0: 23 arrows, par 16.6, careless 27.0 %, 54 ms | step 1: 23 arrows, par 17.2, careless 58.6 %, 51 ms | step 2: 24 arrows, par 19.6, careless 22.8 %, 49 ms | step 3: 29 arrows, par 34.0, careless 8.8 %, 67 ms
+thread | step 0: 24 arrows, par 3.6, careless 0.8 %, 51 ms | step 1: 24 arrows, par 3.6, careless 2.0 %, 39 ms | step 2: 23 arrows, par 4.0, careless 3.8 %, 41 ms | step 3: 27 arrows, par 5.2, careless 2.8 %, 48 ms
+modes: ALL OK
+-- modes: ok (1.7 s)
+board 1: 2x2, 1 arrows, 0 in the way, 3 s, 0 bumps
+board 2: 2x2, 2 arrows, 0 in the way, 4 s, 0 bumps
+board 3: 3x3, 3 arrows, 0 in the way, 7 s, 0 bumps
+board 4: 3x3, 2 arrows, 1 in the way, 5 s, 1 bumps
+board 5: 3x3, 3 arrows, 1 in the way, 5 s, 0 bumps
+board 6: 3x3, 3 arrows, 2 in the way, 5 s, 0 bumps
+board 7: 3x3, 3 arrows, 1 in the way, 4 s, 0 bumps
+board 8: 3x4, 4 arrows, 2 in the way, 11 s, 0 bumps
+board 9: 4x4, 5 arrows, 3 in the way, 22 s, 6 bumps
+board 10: 4x4, 6 arrows, 4 in the way, 20 s, 10 bumps
+step 0: 2.0 arrows, 0.0 in the way, 69 % full
+step 1: 3.0 arrows, 0.0 in the way, 70 % full
+step 2: 3.0 arrows, 1.0 in the way, 71 % full
+step 3: 4.0 arrows, 1.0 in the way, 70 % full
+step 4: 5.0 arrows, 2.0 in the way, 86 % full
+step 5: 6.0 arrows, 2.0 in the way, 77 % full
+step 6: 7.0 arrows, 3.0 in the way, 76 % full
+step 7: 8.0 arrows, 4.0 in the way, 83 % full
+nest ok
+-- nest: ok (2.0 s)
+online: left out (npm ci in tools/online first)
+-- online: ok (0.4 s)
+1:3x4 rect 5a par 3.8 robot 3.0 3* falls 0 build 1.8
+2:4x4 rect 7a par 5.3 robot 4.1 3* falls 0 build 2.0
+3:4x5 rect 6a par 4.5 robot 3.5 3* falls 0 build 2.0
+4:4x5 rect 8a par 6.4 robot 5.5 3* falls 0 build 2.1
+5:4x6 rect 9a par 6.9 robot 4.5 3* falls 0 build 2.2
+6:4x6 rect 9a par 7.4 robot 6.1 3* falls 0 build 2.2
+7:5x7 diamond 9a par 6.9 robot 5.1 3* falls 0 build 2.2
+8:6x7 heart 10a par 8.2 robot 6.1 3* falls 0 build 2.3
+9:6x7 frame 14a par 12.8 robot 10.2 3* falls 0 build 2.6
+10:6x7 round 15a par 13.1 robot 8.9 3* falls 0 build 2.6
+11:6x7 hourglass 10a par 9.0 robot 8.3 3* falls 0 build 2.4
+12:5x6 rect 11a par 8.4 robot 5.9 3* falls 0 build 2.3
+13:6x7 plus 9a par 7.4 robot 5.5 3* falls 0 build 2.2
+19:6x8 diamond 11a par 8.6 robot 6.4 3* falls 0 build 2.4
+25:7x8 plus 14a par 11.4 robot 8.9 3* falls 0 build 2.6
+31:7x8 diamond 10a par 8.5 robot 6.6 3* falls 0 build 2.3
+37:7x9 plus 15a par 12.3 robot 8.6 3* falls 0 build 2.7
+43:7x9 diamond 13a par 11.0 robot 8.7 3* falls 0 build 2.6
+49:7x9 plus 13a par 10.5 robot 7.5 3* falls 0 build 2.6
+55:7x9 diamond 12a par 10.1 robot 8.3 3* falls 0 build 2.5
+raft ok
+-- raft: ok (4.3 s)
+  ok   wrong numbers become whole numbers in reason
+  ok   a setting of the wrong kind is the usual one
+  ok   missions of rubbish are made new
+  ok   a broken workshop goes, a broken streak starts again
+  ok   a workshop without its boards has none
+  ok   how often the year was not told is kept
+  ok   the streak is still shown
+  ok   and goes on from today (17, 363)
+  ok   a late finish is no repair
+  ok   the first question may come
+  ok   not a second one at once
+  ok   nor after one board
+  ok   after two boards
+  ok   a word the game does not know falls back (a theme « pink » stopped the start)
+  ok   an unknown style is forgotten (the home page wrote « mode.x »)
+ALL OK
+-- review: ok (0.5 s)
+  ok   a new player
+  ok   the next start
+  ok   Android killed the page before it wrote its own copy: the newer copy counts
+  ok   the copy of Android is the older one
+  ok   a new phone: only the copy from the backup is there
+  ok   and the page has its own copy again
+  ok   a damaged copy of the page
+  ok   both damaged: a fresh start, no error
+  ok   saves of older versions (no number): the copy of the page, as before
+  ok   storage blocked: the copy of Android
+ALL OK
+-- save: ok (0.4 s)
+eggs with Santa or the tree: 29 santa, 53 tree, 90 santa, 114 tree
+season: ALL OK
+-- season: ok (4.6 s)
+hiding places 24
+a way takes 1.1 ms
+robot seconds / par / stars: 10/21/3*, 9/26/3*, 8/22/3*, 9/23/3*, 12/24/3*, 9/24/3*, 10/25/3*, 9/25/3*, 12/24/3*, 10/26/3*, 11/30/3*, 10/22/3*, 11/24/3*, 9/24/3*
+seek ok
+-- seek: ok (3.1 s)
+68 toys, 32.7 MB, the largest 812 KB; one step of life takes 0.025 ms; all good
+-- toys: ok (9.6 s)
+43864 checks
+ALL OK (tunes)
+-- tunes: ok (7.7 s)
+workshop: ALL OK (longest code 177 letters)
+-- workshop: ok (0.6 s)
+year: ALL OK
+-- year: ok (0.4 s)
+ALL OK (29 files)

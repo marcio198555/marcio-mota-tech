@@ -1,0 +1,50 @@
+/home/runner/work/marcio-mota-tech/marcio-mota-tech/android/app/src/main/java/com/motagames/arrows/MainActivity.java:900: Warning: Consider using WebViewCompat.getCurrentWebViewPackage instead which will support more devices. [WebViewApiAvailability]
+            android.content.pm.PackageInfo p = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/marcio-mota-tech/marcio-mota-tech/android/app/src/main/java/com/motagames/arrows/Trail.java:104: Warning: Consider using WebViewCompat.getCurrentWebViewPackage instead which will support more devices. [WebViewApiAvailability]
+            PackageInfo web = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
+                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "WebViewApiAvailability":
+   The androidx.webkit library is a static library you can add to your Android
+   application allowing you to use new APIs on older platform versions,
+   targeting more devices.
+
+   https://developer.android.com/reference/androidx/webkit/package-summary
+
+/home/runner/work/marcio-mota-tech/marcio-mota-tech/android/app/src/main/java/com/motagames/arrows/MainActivity.java:1169: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            prefs.edit().putLong("newProcess", System.currentTimeMillis()).commit(); // and writes that game down too
+                                                                           ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/home/runner/work/marcio-mota-tech/marcio-mota-tech/android/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 8.14.3 is available: 8.14.9 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/marcio-mota-tech/marcio-mota-tech/android/app/src/main/java/com/motagames/arrows/MainActivity.java:146: Warning: You should not lock orientation of your activities, so that you can support a good user experience for any device or orientation [SourceLockedOrientationActivity]
+        if (getResources().getBoolean(R.bool.portrait_only)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SourceLockedOrientationActivity":
+   The Activity should not be locked to a portrait orientation so that users
+   can take advantage of the multi-window environments and larger
+   landscape-first screens that Android runs on such as ChromeOS, tablets, and
+   foldables. To fix the issue, consider calling setRequestedOrientation with
+   the ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR or
+   ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED options or removing the call
+   all together.
+
+   https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation
+
+0 errors, 5 warnings

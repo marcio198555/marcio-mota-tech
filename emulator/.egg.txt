@@ -1,0 +1,9 @@
+--------- beginning of main
+01-01 16:43:57.272  8583  8583 I Fletch  : start, process 8583
+01-01 16:43:57.719  8583  8583 I Fletch  : start again in front
+01-01 16:43:57.724  8583  8583 I Fletch  : resume (page not ready)
+01-01 16:43:59.342  8583  8583 D Fletch  : page: [fletch] native: phones 0
+01-01 16:43:59.381  8583  8583 I Fletch  : focus
+01-01 16:44:00.346  8583  8583 D Fletch  : page: [fletch] test egg: pure, level 1, opens
+01-01 16:44:05.023  8583  8651 I Fletch  : page: egg: no 3D on this phone, the game goes on flat
+01-01 16:44:05.104  8583  8651 I Fletch  : page: no picture for 4717 ms

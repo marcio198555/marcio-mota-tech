@@ -1,0 +1,99 @@
+[16:26:11] android 15 (api 35)
+[16:26:11] webview versionName=124.0.6367.219
+[16:26:11] screen Physical size: 1080x2400 Physical density: 420
+Performing Streamed Install
+Success
+[16:26:41] start: the game plays by itself
+Starting: Intent { cmp=com.motagames.arrows.dev/com.motagames.arrows.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.motagames.arrows.dev/com.motagames.arrows.MainActivity
+TotalTime: 5929
+WaitTime: 5968
+Complete
+[16:29:30] ad break on screen (#1)
+[16:31:49] ad break on screen (#2)
+[16:32:22] ad breaks seen: 2
+[16:32:23] restart: ask for a rewarded video
+[16:32:58] rewarded video on screen
+[16:34:07] back from an ad: trim
+01-01 16:35:03.783  5923  5923 I Fletch  : back in the game: well after 2839 ms
+[16:35:32] back from an ad: gone
+[16:35:55] page processes: 5574 6288
+01-01 16:35:55.405  6246  6246 I Fletch  : page: its process is gone, starts again when the player is back
+[16:36:17] the game started again with the board of the player
+[16:36:17] back from an ad: stuck
+[16:38:21] process before: 6569, now: 6930
+[16:38:21] the game started again in a new process
+[16:38:22] ad break: break
+01-01 16:38:59.315  7125  7125 I Fletch  : the new page is well after 7991 ms (rung 1)
+01-01 16:39:00.749  7125  7125 I Fletch  : look 0: white 0 %, light 80
+01-01 16:39:01.402  7125  7125 I Fletch  : look 1: white 0 %, light 80
+01-01 16:39:02.904  7125  7125 I Fletch  : look 2: white 0 %, light 80
+trail lines: 39
+[16:39:14] ad break: ladder
+[16:41:00] process before: 7437, now: 7737
+01-01 16:40:31.007  7737  7737 I Fletch  : the picture on the screen is right (rung 3)
+trail lines: 91
+[16:41:00] back from an ad: ok
+[16:41:00] a child (born 2018) plays by itself
+01-01 16:43:43.242  7974  7974 D Fletch  : page: [fletch] test doors: group 1, advertisements asleep, doors to strangers 0 of 4
+[16:43:53] child: ok, boards won: 10
+[16:43:53] 3D journey asked on this emulator
+egg: pure, level 1, opens
+egg: no 3D on this phone, the game goes on flat
+[16:44:09] no graphics chip: the game did not open 3D and went on flat, as it should
+[16:44:09] 3D journey: no3d
+[16:44:24] leave the app and come back
+[16:44:39] 2.0.1 native features
+[16:44:54] app shortcuts published (daily, continue)
+[16:44:59] daily shortcut (app running): daily screen opened
+[16:45:11] continue shortcut (cold start): level opened
+[16:45:21] the daily reminder notification is shown
+[16:45:21] the next reminder alarm is set
+[16:45:36] back on the home screen: the game was closed
+[16:45:36] 2.1 play links
+  com.motagames.arrows.dev:
+    ID: a641d994-0546-4e52-b9cf-b96e62dcac22
+    Signatures: [9A:E2:E0:66:02:CF:DD:3A:63:C2:85:F2:47:79:1B:AB:87:90:E1:B6:D6:4D:43:10:AC:6F:FB:33:F4:92:2D:23]
+    Domain verification state:
+      marcio198555.github.io: legacy_failure
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev (has extras) }
+[16:45:47] link with the app closed: level 7 asked once
+[16:45:47] link with the app closed: level 7 on screen
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[16:45:52] link with the app running: level 12 asked once
+[16:45:52] link with the app running: level 12 on screen
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[16:45:55] link to a daily challenge
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[16:46:01] link to a hidden picture
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://marcio198555.github.io/... pkg=com.motagames.arrows.dev }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+[16:46:05] unknown code: refused, the game goes on
+[16:46:34] a link is never opened a second time (icon, app closed by Android)
+[16:46:34] 2.1 a picture to share
+[16:46:54] the share sheet opened with the picture
+total 56
+-rw------- 1 u0_a209 u0_a209_cache 51309 2027-01-01 16:46 fletch.png
+[16:46:54] the picture was written
+[16:46:56] 2.1 a player who comes from the web version
+[16:47:14] first launch: the game starts at level 7
+[16:47:22] later launches: the browser is not asked again
+[16:47:23] release build: install and start
+[16:48:24] cold start 1: first picture after 2613 ms, running
+[16:48:36] cold start 2: first picture after 3399 ms, running
+[16:48:47] cold start 3: first picture after 2935 ms, running
+[16:48:58] cold start 4: first picture after 2625 ms, running
+[16:49:11] cold start 5: first picture after 3587 ms, running
+[16:49:22] cold start 6: first picture after 2500 ms, running
+[16:49:34] cold start 7: first picture after 3304 ms, running
+[16:49:45] cold start 8: first picture after 2903 ms, running
+[16:49:58] cold start 9: first picture after 3627 ms, running
+[16:50:10] cold start 10: first picture after 3001 ms, running
+[16:50:21] cold start 11: first picture after 2760 ms, running
+[16:50:33] cold start 12: first picture after 3201 ms, running
+[16:50:34] levels finished: 26, ad breaks shown: 2, rewarded video shown: yes

@@ -1,0 +1,143 @@
+== com.motagames.arrows.dev
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.motagames.arrows.dev
+    Historical Process Exit for uid=10209
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 16:47:23.058 pid=9913 realUid=99021 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 16:47:23.040 pid=9885 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows.dev due to from pid 9986 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-01 16:47:14.535 pid=9798 realUid=99020 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-01 16:47:14.523 pid=9768 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows.dev due to from pid 9869 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2027-01-01 16:46:56.975 pid=9565 realUid=99019 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2027-01-01 16:46:56.954 pid=9537 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=226MB description=stop com.motagames.arrows.dev due to clear data state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2027-01-01 16:46:34.811 pid=9340 realUid=99018 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2027-01-01 16:46:34.773 pid=9304 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows.dev due to from pid 9523 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2027-01-01 16:45:36.247 pid=9152 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0.00 rss=0.00 description=stop com.motagames.arrows.dev due to from pid 9284 state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2027-01-01 16:45:34.819 pid=9188 realUid=99017 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2027-01-01 16:45:11.838 pid=9069 realUid=99016 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2027-01-01 16:45:11.820 pid=9033 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows.dev due to from pid 9139 state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2027-01-01 16:44:59.302 pid=8911 realUid=99015 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2027-01-01 16:44:59.274 pid=8877 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows.dev due to from pid 9014 state=empty trace=null
+        ApplicationExitInfo #14:
+          timestamp=2027-01-01 16:44:39.490 pid=8711 realUid=10209 packageUid=10209 definingUid=10209 user=0
+          process=com.motagames.arrows.dev reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=0.00 rss=0.00 description=stop com.motagames.arrows.dev due to from pid 8868 state=empty trace=null
+        ApplicationExitInfo #15:
+          timestamp=2027-01-01 16:44:36.792 pid=8737 realUid=99014 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+    Historical Process Exit for uid=99004
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 16:35:55.127 pid=6288 realUid=99004 packageUid=10209 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=100 pss=0.00 rss=0.00 description=null state=empty trace=null
+== com.motagames.arrows
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.motagames.arrows
+    Historical Process Exit for uid=10210
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 16:50:21.587 pid=11411 realUid=99033 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 16:50:21.547 pid=11386 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to from pid 11477 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-01 16:50:10.288 pid=11307 realUid=99032 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-01 16:50:10.264 pid=11280 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to from pid 11372 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2027-01-01 16:49:58.508 pid=11198 realUid=99031 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2027-01-01 16:49:58.460 pid=11170 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to from pid 11268 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2027-01-01 16:49:45.963 pid=11058 realUid=99030 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2027-01-01 16:49:45.945 pid=11033 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to clear data state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2027-01-01 16:49:34.282 pid=10965 realUid=99029 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2027-01-01 16:49:34.242 pid=10929 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to from pid 11019 state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2027-01-01 16:49:22.399 pid=10852 realUid=99028 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2027-01-01 16:49:22.377 pid=10826 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to from pid 10915 state=empty trace=null
+        ApplicationExitInfo #12:
+          timestamp=2027-01-01 16:49:11.257 pid=10742 realUid=99027 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #13:
+          timestamp=2027-01-01 16:49:11.235 pid=10717 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to from pid 10812 state=empty trace=null
+        ApplicationExitInfo #14:
+          timestamp=2027-01-01 16:48:58.653 pid=10610 realUid=99026 packageUid=10210 definingUid=10151 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #15:
+          timestamp=2027-01-01 16:48:58.603 pid=10585 realUid=10210 packageUid=10210 definingUid=10210 user=0
+          process=com.motagames.arrows reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.motagames.arrows due to clear data state=empty trace=null
