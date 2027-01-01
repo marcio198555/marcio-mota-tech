@@ -4896,7 +4896,11 @@ html:not([data-theme='light']):not([data-style='pure']) #scr-levels .tile:not(.c
 }
 @media (min-width: 560px) and (min-aspect-ratio: 6/5) and (max-height: 380px) {
   html .h5.h5 .h5-sheet {
-    gap: 6px;
+    gap: 5px;
+    padding-block: 5px;
+  }
+  html .h5.fit4 .h5-race {
+    height: 50px;
   }
 }
 
