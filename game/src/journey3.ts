@@ -2,6 +2,7 @@
 // the number of the level alone. Two styles: 'family' (an egg in a land, a toy to guess inside) and 'pure' (a ball
 // of stone with a crystal inside, for the players who love the puzzle itself).
 
+import { heldBack } from './season';
 import type { BoxShape } from './box';
 import { toyKeys } from './toy-data';
 
@@ -174,8 +175,19 @@ export function level3(style: Style3, n: number, pick?: number): Level3 {
   const what = isThing(key);
   const kind = all.filter((x) => x !== key && isThing(x) === what);
   const ia = mix(k, 1) % kind.length;
-  const a = kind[ia];
-  const b = kind[(ia + 1 + (mix(k, 2) % (kind.length - 1))) % kind.length];
+  let a = kind[ia];
+  let b = kind[(ia + 1 + (mix(k, 2) % (kind.length - 1))) % kind.length];
+  // 5.0: Santa and the Christmas tree are not offered as wrong names outside December: the next one stands there instead
+  const next = (from: string, not: string): string => {
+    const i = kind.indexOf(from);
+    for (let s = 1; s < kind.length; s++) {
+      const x = kind[(i + s) % kind.length];
+      if (x !== not && !heldBack(x)) return x;
+    }
+    return from;
+  };
+  if (heldBack(a)) a = next(a, b);
+  if (heldBack(b)) b = next(b, a);
   return { n: k, shape, seed: (mix(k, (style === 'pure' ? 77 : 5) + (hard === 1 ? 0 : 1000 * (hard + 1))) % 100000) + 1, hard, key, others: [a, b], what, stones: Math.floor((k - 1) / 10) % STONES.length };
 }
 
