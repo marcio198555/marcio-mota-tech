@@ -1,0 +1,9 @@
+[16:53:14] api 29, webview versionName=74.0.3729.185
+
+[16:53:23] plain: debug&live&ads=off&autoplay=1
+[16:53:47] plain: the app is gone
+[16:53:48] film: debug&ads=off&film&world=3
+[16:54:06] film: the app is gone
+[16:54:07] toy: debug&ads=off&autoplay=1
+[16:54:24] toy: the app is gone
+api 29 commit 9a41392
