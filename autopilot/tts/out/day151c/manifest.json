@@ -1,0 +1,22 @@
+{
+ "job": "day151c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent dix francs et nonante-trois centimes.",
+   "file": "s04.wav",
+   "duration": 5.4,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : pour deux paires, ta sœur paie quand même quarante-trois francs de moins.",
+   "file": "s08.wav",
+   "duration": 6.56,
+   "rate": 24000
+  }
+ ],
+ "total": 11.96
+}
