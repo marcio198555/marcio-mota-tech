@@ -1,0 +1,71 @@
+{
+ "job": "day151",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Cette basket de foot, tu la connais. Toi, tu l'achètes en Suisse. Ta sœur, elle, en France.",
+   "file": "s01.wav",
+   "duration": 6.36,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 5.08,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, cent quarante francs. En France, cent vingt euros.",
+   "file": "s03.wav",
+   "duration": 5.6,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent dix francs nonante-trois.",
+   "file": "s04.wav",
+   "duration": 4.32,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Là, ta sœur gagne vingt-neuf francs. Sous cent cinquante francs, pas de douane.",
+   "file": "s05.wav",
+   "duration": 5.28,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Mais attends. Elle prend deux paires : plus de deux cent vingt francs.",
+   "file": "s06.wav",
+   "duration": 5.16,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Sans la TVA française, ça fait presque cent quatre-vingt-cinq francs. Trop haut : la douane prend presque quinze francs.",
+   "file": "s07.wav",
+   "duration": 8.48,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : deux paires, et quand même quarante-trois francs de moins en France.",
+   "file": "s08.wav",
+   "duration": 4.96,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celle qui a déjà trois paires de Samba.",
+   "file": "s09.wav",
+   "duration": 6.12,
+   "rate": 24000
+  }
+ ],
+ "total": 51.36
+}
