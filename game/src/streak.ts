@@ -50,6 +50,8 @@ function chain(d: Daily, day: number): void {
  * Returns 'repaired' when the win saved or gave back a streak.
  */
 export function recordDaily(d: Daily, day: number, today: number): 'live' | 'repaired' | 'none' {
+  // a win « in the future » (the phone's clock was ahead once): the streak goes on from today instead of standing still
+  if (d.last > today) d.last = today - 1;
   if (day === today) {
     chain(d, day);
     return 'live';
@@ -109,6 +111,7 @@ export function streakInfo(d: Daily, today: number): StreakInfo {
   const shieldFree = d.shield !== weekOf(today);
   const yesterdayOpen = !won(d, today - 1);
   const out = (value: number, state: StreakState, repairTo = 0): StreakInfo => ({ value, state, repairTo, shieldFree });
+  if (d.last > today) return out(d.streak, 'ok'); // the clock was ahead once (see recordDaily)
   if (d.last === today) {
     const l = d.lost;
     if (yesterdayOpen && l.length === 2 && (l[1] === today - 2 || (l[1] === today - 3 && shieldReady(d, today - 2))))

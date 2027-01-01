@@ -76,7 +76,7 @@ def main():
                 ev("__g.chooser.close(); __g.chooser = null; __g.setSave({ level: 30, pics: { 1: 3, 2: 2 } }); __g.showHome(); __g.askStyle()"); check('page of style and view')
                 ev("__g.chooser.close(); __g.chooser = null; __g.askStyle(undefined, true)"); check('page of style, view and difficulty')
                 ev("__g.chooser.close(); __g.chooser = null; void __g.offer3d()"); check('the 3D is shown (family)')
-                ev("__g.ui.closeModal(true); __g.change({ style: 'pure' }); void __g.offer3d()"); check('the 3D is shown (plain)')
+                ev("__g.ui.closeModal(true); __g.change({ style: 'pure' }); __g.showHome(); void __g.offer3d()"); check('the 3D is shown (plain)')  # (the home is drawn anew in the plain style, as after the page of the style: the game never shows the old one under the new letters)
                 ev("__g.ui.closeModal(true); __g.showHome()"); check('plain home')
                 ev("__g.setSave({ level: 30, pics: { 1: 3, 2: 2 } }); __g.showHome()")
                 ev("__g.album()"); check('album')

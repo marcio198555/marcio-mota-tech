@@ -107,6 +107,8 @@ uniform sampler2D uPic;
 uniform sampler2D uMask;
 uniform sampler2D uDetail;
 uniform vec4 uBox;
+uniform vec4 uMist;       // mist that lies in the hollows by moonlight: colour, how thick
+uniform float uCrack;      // cracks with fire in them
 uniform float uStrata;     // walls of rock show their layers
 uniform sampler2D uShape;  // which way the ground looks (x, z), how much it stands out
 uniform vec4 uRock;        // walls of grown rock: how much, moss on their ledges, 0, 1 = there is a map of the heights
@@ -215,7 +217,13 @@ void main() {
   float lit = sunny(vS);
   c *= mix(vec3(1.0), uCast.rgb, (1.0 - lit) * uCast.a * smoothstep(0.02, 0.5, m.r));
   float ripple = netlight(vP.xz, d);
-  c = c * (1.0 + 0.55 * ripple) + vec3(0.04, 0.09, 0.09) * ripple;
+  if (uCrack > 0.0) c += vec3(1.5, 0.42, 0.06) * ripple * uCrack * smoothstep(0.90, 0.98, N.y) * smoothstep(0.35, 0.85, sin(vP.x * 0.31 + sin(vP.z * 0.23) * 2.0) * sin(vP.z * 0.27 - 1.3));
+  else c = c * (1.0 + 0.55 * ripple) + vec3(0.04, 0.09, 0.09) * ripple;
+  if (uMist.a > 0.0) {   // banks of mist, thicker low down and farther away
+    highp vec2 q = vP.xz * 0.11;
+    float bank = 0.5 + 0.5 * sin(q.x * 1.7 + 2.0 * sin(q.y * 1.3)) * sin(q.y * 1.9 - sin(q.x * 2.3));
+    c = mix(c, uMist.rgb, uMist.a * smoothstep(3.2, 0.2, vP.y) * smoothstep(5.0, 30.0, d) * smoothstep(0.25, 0.9, bank));
+  }
   if (uGlint > 0.0 && d < 34.0) { // every crystal is a small mirror that looks somewhere else
     highp vec2 g = vP.xz * 21.0, id = floor(g);
     vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5453);
@@ -566,6 +574,7 @@ uniform sampler2D uGrain;
 uniform vec4 uFall;
 uniform vec3 uSunC;
 uniform vec3 uWater[3];
+uniform float uLava;
 out vec4 o;
 ${COMMON}
 void main() {
@@ -575,6 +584,7 @@ void main() {
   vec3 c = mix(uWater[1] * 0.85, uWater[0], smoothstep(0.36, 0.56, n));
   c = mix(c, vec3(0.96, 0.99, 1.0), clamp(smoothstep(0.47, 0.66, n) + low * 0.85 + lip * 0.35, 0.0, 1.0));
   c *= 0.42 * uSunC + vec3(0.30, 0.34, 0.38);
+  if (uLava > 0.0) c = mix(vec3(0.75, 0.07, 0.0), vec3(2.3, 0.85, 0.06), smoothstep(0.36, 0.60, n)) + vec3(0.4, 0.8, 0.2) * (smoothstep(0.55, 0.72, n) + low * 0.6 + lip * 0.3);
   float al = smoothstep(1.0, 0.80, abs(vT.x) + 0.42 * (b - 0.5)) * mix(0.90, 0.72 + 0.6 * (n - 0.4), 0.6);
   al *= smoothstep(0.0, 0.12, vT.y + 0.05);
   highp vec3 way = vP - uEye;
@@ -887,6 +897,7 @@ uniform vec3 uAir[6];
 uniform vec3 uSunC;
 uniform vec3 uWater[3];   // near the shore, further, deep
 uniform vec4 uBank;       // colour of the land all round that lies on the water, how clear the water is
+uniform float uLava;      // this is no water
 out vec4 o;
 ${COMMON}
 vec3 sky(float y) {
@@ -900,6 +911,27 @@ void main() {
   highp vec2 at = (vP.xz - uBox.xy) / (uBox.zw - uBox.xy);
   vec2 e = abs(at - 0.5);
   float out_ = smoothstep(0.40, 0.5, max(e.x, e.y)), k = mix(texture(uDepth, at).r, 1.0, out_), deep = k * k;
+  if (uLava > 0.0) {   // lava: plates of dark crust that drift, fire in the cracks between them, bright along the rocks
+    highp vec2 q = vP.xz * 0.20 + vec2(sin(vP.z * 0.21 + t * 0.25), sin(vP.x * 0.17 - t * 0.2)) * 0.45;
+    highp vec2 id = floor(q), f = fract(q);
+    float one = 9.0, two = 9.0, who = 0.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      highp vec2 c = id + vec2(x, y);
+      highp vec3 h = fract(sin(vec3(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)), dot(c, vec2(113.5, 271.9)))) * 43758.5453);
+      float r = length(vec2(x, y) + 0.5 + 0.4 * sin(h.xy * 6.3 + t * 0.35) - f);
+      if (r < one) { two = one; one = r; who = h.z; } else two = min(two, r);
+    }
+    float edge = two - one + 0.12 * (texture(uGrain, vP.xz * 0.21).w - 0.5), soft = max(fwidth(q.x) + fwidth(q.y), 0.01);
+    float crack = 1.0 - smoothstep(0.08, 0.20 + soft, edge);
+    float boil = texture(uGrain, vP.xz * 0.06 + vec2(0.012, 0.008) * t).w;
+    vec3 crust = vec3(0.10, 0.015, 0.02) * (0.6 + 0.9 * who) + vec3(0.55, 0.05, 0.0) * smoothstep(0.55, 0.0, edge) * (0.4 + boil);
+    vec3 fire = mix(vec3(1.7, 0.30, 0.02), vec3(2.3, 1.35, 0.20), smoothstep(0.10, 0.0, edge));
+    vec3 c = mix(crust, fire, max(crack, smoothstep(0.60, 0.74, boil)) * (0.85 + 0.15 * sin(t * 2.0 + who * 30.0)));
+    c = mix(c, vec3(2.3, 1.5, 0.30), smoothstep(0.20, 0.02, k + (boil - 0.5) * 0.2) * (1.0 - out_));
+    c = tone(haze(c, way));
+    o = vec4(c + dith(), 1.0);
+    return;
+  }
   vec3 V = -way / d;
   vec4 a = texture(uGrain, vP.xz * 0.045 + vec2(0.011, 0.007) * t), b = texture(uGrain, vP.zx * 0.11 + vec2(-0.017, 0.013) * t), g = texture(uGrain, vP.xz * 0.37 + vec2(0.03, -0.041) * t);
   float calm = 1.0 / (1.0 + d * 0.030);
@@ -1089,11 +1121,12 @@ const ROCK: Record<string, [number, number]> = { jungle: [1, 0.9], mill: [0.9, 0
 const DUST: Record<string, string> = { beach: '#DCC596', mill: '#A08A5E', snow: '#EEF4FC', canyon: '#C47C4E', sweet: '#F2C4A0', jungle: '#7E6E46', city: '#3A3C50', garden: '#A08A5E' };
 
 /** Bare ground from near: ripples, stones, tiles, puddles. */
-const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1, 0, 0], beach: [1, 0.45, 0, 0], mill: [0, 0.7, 0, 0], jungle: [0, 0.9, 0, 0], snow: [0.55, 0, 0, 0], city: [0, 0, 1, 1], garden: [0, 0.7, 0, 0] };
+const SOIL: Record<string, [number, number, number, number]> = { canyon: [0.9, 1, 0, 0], beach: [1, 0.45, 0, 0], mill: [0, 0.7, 0, 0], jungle: [0, 0.9, 0, 0], manor: [0, 0.8, 1, 0.6], castle: [0, 0.7, 1, 0], clouds: [0, 0.4, 0, 0], snow: [0.55, 0, 0, 0], city: [0, 0, 1, 1], garden: [0, 0.7, 0, 0] };
 
 const COPY = 32;
 /** Plants in the order of their distance (number, distance, ...), used again for every picture. */
-const RINGS: number[][] = [[], [], [], [], []];
+/** Which plants stand how near: number and distance by turns. They keep their room from picture to picture (nothing to clear away). */
+const RINGS = Array.from({ length: 5 }, () => ({ n: 0, v: new Float64Array(512) }));
 /** How a thing that stands there many times moves (COPY_VERT: uMove.w). */
 const WAYS: Record<string, number> = { float: 1, spin: 2, turn: 3, cheer: 4, flag: 5, wheel: 6, roll: 7, propeller: 8 };
 
@@ -1871,8 +1904,11 @@ export class Course3D {
     gl.uniform4fv(q.u.uLo, info.ground);
     gl.uniform4fv(q.u.uBox, info.box);
     gl.uniform1f(q.u.uStrata, info.strata ?? 0);
-    const ripples = info.air === 'deep' && !calm() && this.thin < 2;
-    gl.uniform2f(q.u.uNet, ripples ? 1 : 0, time % 1000);
+    const cracks = info.air === 'embers' && this.thin < 2;
+    const ripples = (info.air === 'deep' && !calm() && this.thin < 2) || cracks;
+    gl.uniform2f(q.u.uNet, ripples ? 1 : 0, calm() ? 0 : time % 1000);
+    gl.uniform1f(q.u.uCrack, cracks ? 1 : 0);
+    gl.uniform4f(q.u.uMist, 0.34, 0.44, 0.68, info.moon ? 0.55 : 0);
     gl.uniform1f(q.u.uGlint, this.thin < 2 ? info.glint ?? 0 : 0);
     const rock = info.rock ?? ROCK[info.id] ?? [0, 0];
     gl.uniform4f(q.u.uRock, rock[0], rock[1], 0, this.tex.shape ? 1 : 0);
@@ -1930,6 +1966,7 @@ export class Course3D {
       gl.uniform3fv(q.u.uAir, this.airs);
       const water = (info.water ?? ['#6FE6D6', '#22B4CF', '#1273BE']).map((c) => lin(c));
       gl.uniform3fv(q.u.uWater, water.flat());
+      gl.uniform1f(q.u.uLava, info.air === 'embers' ? 1 : 0);
       const near = info.ridges?.[info.ridges.length - 1];
       const land = near ? [near[5] ** 2, near[6] ** 2, near[7] ** 2] : [this.airs[0], this.airs[1], this.airs[2]];
       const lit = l.sun.map((v, i) => (near ? v * 0.34 + this.airs[9 + i] * 0.35 : 1));
@@ -2059,6 +2096,7 @@ export class Course3D {
     this.bind(q.u, 'uGrain', 1, this.tex.grain);
     gl.uniform3fv(q.u.uWater, (info.water ?? ['#6FE6D6', '#22B4CF', '#1273BE']).flatMap((c) => lin(c)));
     gl.bindVertexArray(this.vaos.fall);
+    gl.uniform1f(q.u.uLava, info.air === 'embers' ? 1 : 0);
     for (const [x, y, z, w, h, yaw, leap] of info.falls) {
       if (!this.sees(x, y - h / 2, z, h / 2 + w)) continue;
       gl.uniform4f(q.u.uFall, x, y, z, h);
@@ -2127,8 +2165,13 @@ export class Course3D {
       const mover = k.move[2] ? 1 + 15 * k.move[2] : k.move[1] ? 16 : 0;
       for (let i = k.from; i < k.from + k.n; i++) {
         const o = i * 8;
-        const [x, y, z, s] = [copyAt[o], copyAt[o + 1], copyAt[o + 2], copyAt[o + 3]];
-        const [dx, dy, dz] = [x - eye[0], y - eye[1], z - eye[2]];
+        const x = copyAt[o];
+        const y = copyAt[o + 1];
+        const z = copyAt[o + 2];
+        const s = copyAt[o + 3];
+        const dx = x - eye[0];
+        const dy = y - eye[1];
+        const dz = z - eye[2];
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         const fades = k.fades * near;
         if (fades && d > fades) continue;
@@ -2208,15 +2251,28 @@ export class Course3D {
         };
         // what is near comes first: it hides the leaves behind it before they cost anything
         const fades = k.fades * near;
-        RINGS.forEach((r) => (r.length = 0));
+        for (const r of RINGS) r.n = 0;
         for (let i = k.from, o = k.from * 8; i < k.from + k.n; i++, o += 8) {
           const s = copyAt[o + 3];
-          const d = Math.hypot(copyAt[o] - eye[0], copyAt[o + 1] - eye[1], copyAt[o + 2] - eye[2]);
+          const dx = copyAt[o] - eye[0];
+          const dy = copyAt[o + 1] - eye[1];
+          const dz = copyAt[o + 2] - eye[2];
+          const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if ((fades && d > fades) || s * px < 0.004 * d) continue;
-          if (this.sees(copyAt[o], copyAt[o + 1] - s + k.high * s * 0.5, copyAt[o + 2], k.reach * s)) RINGS[d < 7 ? 0 : d < 16 ? 1 : d < 34 ? 2 : d < 70 ? 3 : 4].push(i, d);
+          if (this.sees(copyAt[o], copyAt[o + 1] - s + k.high * s * 0.5, copyAt[o + 2], k.reach * s)) {
+            const r = RINGS[d < 7 ? 0 : d < 16 ? 1 : d < 34 ? 2 : d < 70 ? 3 : 4];
+            if (r.n + 2 > r.v.length) {
+              const more = new Float64Array(r.v.length * 2);
+              more.set(r.v);
+              r.v = more;
+            }
+            r.v[r.n++] = i;
+            r.v[r.n++] = d;
+          }
         }
-        for (const ring of RINGS) for (let c = 0; c < ring.length; c += 2) {
-          const [i, d] = [ring[c], ring[c + 1]];
+        for (const ring of RINGS) for (let c = 0; c < ring.n; c += 2) {
+          const i = ring.v[c];
+          const d = ring.v[c + 1];
           const o = i * 8;
           const big = (copyAt[o + 3] * px) / Math.max(0.5, d);
           // small ones grow out of the ground while one comes nearer

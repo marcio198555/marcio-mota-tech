@@ -12,8 +12,8 @@
 
 import { Space } from './space';
 import type { Instrument } from './bank';
-import { mouthAt, phrase, register, sing } from './clayvoice';
-import type { Sung, Throat } from './clayvoice';
+import { lipsAt, phrase, register, sing, utter } from './clayvoice';
+import type { Mood, Sung, Throat } from './clayvoice';
 import { lite } from './lite';
 import { Pacer } from './pacer';
 import { Samples, pick } from './samples';
@@ -208,6 +208,8 @@ const even = (midi: number): number => Math.pow(10, (-2.3 * ((midi - 79) / 12)) 
 let box: MusicBox | null = null;
 /** For the picture: how far the mouth of the toy is open right now, 0 (closed, or it does not sing) to 1. */
 export const mouth = (): number => (box ? box.mouth() : 0);
+/** 5.0: how far it is open, and how broad (-1 round to 1). */
+export const lips = (): [number, number] => (box ? box.lips() : [0, 0]);
 
 export class MusicBox {
   /** Sound switch of the settings. */
@@ -386,6 +388,7 @@ export class MusicBox {
   /** One note of the tune, and the harmony of its line. */
   private note(s: Score, i: number, when: number, quick: boolean, next: number): void {
     const n = s.notes[i];
+    if (!n) return; // never a sound without its note
     const own = s.from.indexOf(i) >= 0;
     this.play('lead', n.midi, when, (own ? 1 : 0.88) * (quick ? 0.82 : 1), n.len * s.beat, i);
     if (this.joined) {
@@ -524,6 +527,7 @@ export class MusicBox {
       if (this.ready()) wait = this.all(w.sounds, wait, throat);
       else if (throat) this.voice(throat, w.sounds, wait, false);
       this.until = performance.now() + (wait + w.end) * 1000;
+      this.company?.hush(wait + w.end, 0); // 5.0: the band listens
     };
     go();
   }
@@ -535,9 +539,35 @@ export class MusicBox {
 
   /** How far the mouth of the singing toy is open right now, 0 to 1. Also with the sound off: then it sings in silence. */
   mouth(): number {
-    const s = this.song;
-    return s ? mouthAt(s.throat, s.sung, performance.now() / 1000 - s.t0) : 0;
+    return this.lips()[0];
   }
+
+  /** 5.0: also how broad the lips are: round for an « o », broad for an « i ». */
+  lips(): [number, number] {
+    const s = this.song;
+    return s ? lipsAt(s.throat, s.sung, performance.now() / 1000 - s.t0) : [0, 0];
+  }
+
+  /** 5.0: a toy laughs, yawns, says hello: its own voice, without a song (one that sings goes on singing). `vol`: 1 = near. */
+  react(mood: Mood, throat: Throat, vol = 1): boolean {
+    if (this.performing) return true;
+    if (!this.ready() || !this.bus) return false;
+    const now = performance.now();
+    if (now - this.said < 420) return true;
+    this.said = now;
+    const c = this.ctx as AudioContext;
+    const sung = utter(mood, throat, this.moods++);
+    const t0 = c.currentTime + 0.02;
+    const last = sung[sung.length - 1];
+    this.song?.stop?.(c.currentTime);
+    const stop = sing(c, this.bus, throat, sung, t0, VOICE * vol * { laugh: 2.1, yawn: 1.5, hello: 1.1, wow: 1.4, ouch: 1.8 }[mood]); // (short sounds need more to be heard)
+    this.company?.hush(last.at + last.len, 0.55);
+    if (this.heard) for (const n of sung) this.heard.push({ t: t0 + n.at, part: 'voice', midi: n.midi, by: n.word ?? throat.word, vel: n.vel });
+    this.song = { throat, sung, t0: now / 1000 + 0.02 + Math.min(0.25, c.outputLatency || c.baseLatency || 0), stop };
+    return true;
+  }
+  private said = -1000;
+  private moods = 0;
 
   /** The toy sings the tune of these sounds, `wait` seconds from now. */
   private voice(throat: Throat, sounds: readonly Sound[], wait: number, aloud: boolean): void {

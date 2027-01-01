@@ -428,7 +428,7 @@ export class LandLeaves {
   /** The pictures of its leaves and of the clouds, unpacked beside the game; half as large for a weak phone. Null: not to be had. */
   static async pictures(sheet: SheetInfo): Promise<Pictures | null> {
     try {
-      const half = lite();
+      const half = lite() || chip().film === 0; // (a modest phone: a quarter of the memory)
       const [leaf, cloud] = await Promise.all([picture(`assets/lands/leaf-${sheet.name}.webp`, half), picture('assets/race/cloud-sheet.webp', half).catch(() => null)]);
       return { leaf, cloud, half: leaf.width < sheet.w };
     } catch {
@@ -656,9 +656,9 @@ export class LandLeaves {
     gl.uniform1f(u.uDrift, calm() ? 0 : m.time * 0.0011);
     gl.uniform3fv(u.uAir, air);
     gl.uniform3fv(u.uBall, m.ball);
-    gl.uniform3fv(u.uSunC, info.day.sun.map((v, i) => ((v * 0.35 + white * 0.65) * (1 - m.night) + info.night.sun[i] * m.night) * (info.clouds?.sun?.[i] ?? 0.76)));
-    gl.uniform3fv(u.uShade, info.day.low.map((v, i) => ((v + (info.night.low[i] - v) * m.night) * 0.30 + air[6 + i] * 0.70) * (info.clouds?.shade?.[i] ?? 0.95)));
-    gl.uniform1f(u.uCloudy, 0.94 * m.alpha);
+    gl.uniform3fv(u.uSunC, info.day.sun.map((v, i) => ((v * 0.35 + white * 0.65) * (1 - m.night) + info.night.sun[i] * m.night) * ((info.clouds?.sun?.[i] ?? 0.76) * (1 - m.night) + 0.34 * m.night)));
+    gl.uniform3fv(u.uShade, info.day.low.map((v, i) => ((v + (info.night.low[i] - v) * m.night) * 0.30 + air[6 + i] * 0.70) * ((info.clouds?.shade?.[i] ?? 0.95) * (1 - m.night) + (info.clouds?.dark?.[i] ?? 0.62) * m.night)));
+    gl.uniform1f(u.uCloudy, (0.94 - 0.22 * m.night) * m.alpha); // (by night they are softer: the moon is no sun)
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.cloudy);
     gl.uniform1i(u.uClouds, 1);

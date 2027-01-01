@@ -51,7 +51,8 @@ export class Pacer {
     const b = from[k + 1];
     if (now - this.last < PAUSE) this.pace += (Math.max(0.1, now - this.last) - this.pace) * 0.5;
     this.last = now;
-    if (this.planned < a) this.planned = a; // arrows that left without a tap
+    // arrows that left without a tap; and (5.0) an arrow that leaves a second time after one step back: its notes are planned anew
+    this.planned = a;
     const wait = this.waiting(now);
     const first = a - wait;
     // The notes that wait, then the first note of this arrow.

@@ -92,8 +92,9 @@ void main() {
       vec3 q = way < 0.5 ? vP.xyz : way < 1.5 ? vP.yzx : vP.zxy;
       vec4 g = texture(uGrain, vec2(q.x * 0.22, (q.y + q.z) * 3.1)), h = texture(uGrain, vec2(q.x * 0.9, (q.y + q.z) * 11.0 + 0.3)), k = texture(uGrain, vec2(q.x * 0.11 + 0.4, (q.y - q.z) * 0.6));
       float line = 0.55 * g.w + 0.45 * h.x;
-      alb *= (0.62 + 0.80 * line) * (0.82 + 0.36 * k.w);
-      alb = mix(alb, alb * vec3(0.62, 0.50, 0.42), 0.6 * smoothstep(0.60, 0.78, h.w) * smoothstep(0.35, 0.7, g.x));
+      // (what the floor mirrors is calm: no fibres, or the resin would look like granite)
+      alb *= mix((0.62 + 0.80 * line) * (0.82 + 0.36 * k.w), 1.0, uLife.z);
+      alb = mix(alb, alb * vec3(0.62, 0.50, 0.42), 0.6 * (1.0 - uLife.z) * smoothstep(0.60, 0.78, h.w) * smoothstep(0.35, 0.7, g.x));
       N = normalize(N + (vec3(g.x, h.x, g.z) - 0.5) * 0.10);
       gloss = 0.030;
       l = 3.0;
@@ -104,7 +105,7 @@ void main() {
       vec2 id = floor(q), e = abs(fract(q) - 0.5), w = fwidth(q);
       vec4 g = texture(uGrain, q * vec2(0.11, 0.041)), g2 = texture(uGrain, q * vec2(0.53, 0.19) + 0.4);
       float h = fract(sin(id.x * 12.9898 + id.y * 78.233) * 43758.5453), gap = max(smoothstep(0.5 - 0.035 - w.x, 0.5 - 0.012, e.x), smoothstep(0.5 - 0.10 - w.y, 0.5 - 0.03, e.y));
-      float bare = smoothstep(0.585, 0.64, g.w * 0.72 + g2.w * 0.28 + 0.05 * h);
+      float bare = smoothstep(0.585, 0.64, g.w * 0.72 + g2.w * 0.28 + 0.05 * h) * (1.0 - 0.6 * uLife.z);
       alb *= (0.90 + 0.16 * h) * (0.86 + 0.28 * g2.x);
       alb = mix(alb, mix(vec3(0.42, 0.135, 0.065), vec3(0.60, 0.235, 0.115), h) * (0.75 + 0.5 * g2.x), bare * (1.0 - gap));
       alb *= 1.0 - (0.34 - 0.10 * bare) * gap;
@@ -213,7 +214,7 @@ void main() {
     float circle = smoothstep(wr * 1.2, 0.0, abs(r - 1.30) - 0.004) + smoothstep(wr * 1.2, 0.0, abs(r - 0.62) - 0.003) + smoothstep(wr * 1.2, 0.0, abs(r - 1.90) - 0.006);
     float five = step(abs(fract(k / 15.0 + 0.5) - 0.5) * 15.0, 1.2), tick = smoothstep(wr * 1.5, 0.0, abs(fract(k / 3.0 + 0.5) - 0.5) * 3.0 * 0.0174533 * r - 0.0045) * smoothstep(wr, -wr, abs(r - 1.945) - mix(0.022, 0.040, five));
     lamp = 0.45 * tick * (0.5 + 0.8 * five) + 0.10 * circle;
-    rough = 0.14;
+    rough = 0.20;
     F0 = 0.10;
   }
   float nv = max(dot(N, V), 0.0), f = pow(1.0 - nv, 5.0), F = F0 + (0.86 - 0.35 * rough) * f;
@@ -231,7 +232,7 @@ void main() {
     // the mirrored world: the further something is from the floor, the softer
     highp vec2 u = vQ.xy / vQ.w * 0.5 + 0.5 + N.xz * vec2(0.30, 0.18);
     highp float z = uRange.x / max(uRange.y - (texture(uDeep, u).r * 2.0 - 1.0), 1e-4), far = max(0.0, z - vQ.w) / z;
-    float w = min(rough * far * 0.30 * uRange.w, 0.06), a = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float w = min(rough * far * (0.12 + 0.75 * far) * uRange.w, 0.075), a = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 s = vec3(0.0);
     float n = 0.0;
     vec2 px = vec2(textureSize(uSeen, 0)), as = vec2(1.0, px.x / px.y);
@@ -299,8 +300,8 @@ void main() {
 
 /** The light in the garage. */
 export const GARAGE: Air = {
-  sunTo: [-0.44, 0.66, 0.61],
-  sun: [0.34, 0.31, 0.27],
+  sunTo: [-0.30, 0.58, 0.757],
+  sun: [0.50, 0.44, 0.36],
   sky: [lin('#FFF1D6'), lin('#7E92D6'), lin('#46589E')],
   ground: lin('#6E7686'),
   cloud: lin('#2E5BE6'),
@@ -313,12 +314,12 @@ export const GARAGE: Air = {
 export const GARAGE_LOOK: Look = {
   lamps: [
     { at: [-3.0, 4.2, 4.2], side: 3.4, watts: 380, color: lin('#FFF3E2') },
-    { at: [4.6, 2.2, 2.8], side: 3.5, watts: 120, color: lin('#DCE8FF') },
+    { at: [3.4, 2.0, 4.8], side: 3.5, watts: 250, color: lin('#FFE3C0') }, // from the front: no face lies in the shade
     { at: [-2.8, 3.0, -3.6], side: 2.4, watts: 330, color: lin('#FFD9A8') },
   ],
   skyTop: lin('#F4F2F0'),
-  skyLow: lin('#B9A892'),
-  sky: 0.66,
+  skyLow: lin('#C9B294'),
+  sky: 0.72,
   floor: lin('#6E6E78'),
   wall: 12,
 };
@@ -556,18 +557,27 @@ export class Showroom {
     this.fleet.forget();
   }
 
-  free(): void {
-    if (this.freed) return;
-    this.freed = true;
-    this.undo();
+  /** A race begins: the set and its light go (the cars and the programs stay); build() brings them back. */
+  rest(): void {
     const { gl } = this;
     for (const t of Object.values(this.tex)) gl.deleteTexture(t);
     for (const s of [...Object.values(this.shapes ?? {}).map((q) => ({ vao: q.vao, bufs: [q.buf] })), ...this.pieces.map((q) => ({ vao: q.vao, bufs: [...q.bufs, q.few] }))]) {
       gl.deleteVertexArray(s.vao);
       s.bufs.forEach((b) => gl.deleteBuffer(b));
     }
-    for (const x of Object.values(this.progs)) gl.deleteProgram(x.p);
+    for (const k of Object.keys(this.tex)) delete this.tex[k];
     this.dropSeen();
+    this.shapes = null;
+    this.pieces = [];
+    GARAGE.around = null;
+  }
+
+  free(): void {
+    if (this.freed) return;
+    this.rest();
+    this.freed = true;
+    this.undo();
+    for (const x of Object.values(this.progs)) this.gl.deleteProgram(x.p);
     this.fleet.free();
     this.forget();
     Showroom.files = null;
@@ -642,7 +652,7 @@ export class Showroom {
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
     this.fleet.draw(this.cars.map((q, i) => (i ? q : { ...q, level: Math.max(1, q.level) })), GARAGE, V, this.shift, [1e6, 0], eye, this.o(0, 1));
-    if (this.rich > 1) this.set(V, this.shift, eye, 0, true, 1);
+    if (this.rich > 1) this.set(V, this.shift, eye, 0, true, 1, true);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, seen.tex);
@@ -682,11 +692,12 @@ export class Showroom {
   }
 
   /** The things of the workshop. */
-  private set(view: Float32Array, shift: readonly number[], eye: V3, time: number, few: boolean, faint: number): void {
+  private set(view: Float32Array, shift: readonly number[], eye: V3, time: number, few: boolean, faint: number, under = false): void {
     const { gl, stats } = this;
     const q = this.prog('set', SET_VERT, SET_FRAG);
     gl.useProgram(q.p);
     this.light(q.u, view, shift, eye, time, faint);
+    if (under) gl.uniform4f(q.u.uLife, time, 0, 1, 0);
     gl.uniform1f(q.u.uLk, this.bright);
     gl.uniform1f(q.u.uThere, this.tex.out ? 1 : 0);
     if (this.tex.out) {

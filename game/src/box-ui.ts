@@ -14,7 +14,7 @@ import { sign } from './signs';
 import { loadScene } from './toy-scene';
 import { fetchToyData, toyStage } from './toy-show';
 import { skinOf } from './egg-way';
-import { land3Of } from './land-of';
+import { land3Left, land3Of } from './land-of';
 import { PURE_TUNE } from './pure-tune';
 import { arrange, tuneOfPicture } from './tunes';
 
@@ -234,7 +234,7 @@ export class BoxScreen {
       },
       onTurn: () => this.first && this.play?.used === 0 && this.say(t('box.tap')),
       onFree: () => this.freed(),
-      onPoke: () => this.sfx.click(),
+      onPoke: () => (this.won ? this.sfx.isle('giggle', 0.5, this.riddle.key) : this.sfx.click()), // 5.0: found, it laughs with its own voice
       onPeek: () => this.hooks.haptic('tap'),
       mouth,
     });
@@ -597,6 +597,7 @@ export class BoxScreen {
     window.removeEventListener('resize', this.layout);
     this.play?.dispose();
     this.play = null;
+    land3Left();
     this.sfx.box.hush(0.4);
     this.root.remove();
   }

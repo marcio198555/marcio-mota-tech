@@ -1,0 +1,4 @@
+#!/bin/bash
+# work.sh : who works on what (claims without a result) and which machines run
+U=https://github.com/marcio198555/marcio-mota-tech; L=$(git ls-remote $U 'refs/fw/*' 'refs/heads/fw/*' | awk '{print $2}'); for c in $(grep /claim/ <<< "$L"); do i=${c##*/}; grep -q "/out/$i$" <<< "$L" || echo -n "$i "; done; echo; echo "done: $(grep -c /out/ <<< "$L"), open: $(grep -vE '^#|^$' /home/claude/team/worlds/paint/todo.txt | awk '{print $1}' | while read i; do grep -q "/claim/$i$" <<< "$L" || echo $i; done | wc -l)"
+gh run list -R marcio198555/marcio-mota-tech -w fletch-paint-worlds.yml -L 12 --json status,databaseId --jq '.[] | select(.status!="completed") | .databaseId' | while read r; do gh run view $r -R marcio198555/marcio-mota-tech --json jobs --jq ".jobs[] | select(.status!=\"completed\") | [\"$r\",.name,.status,.startedAt] | @tsv"; done

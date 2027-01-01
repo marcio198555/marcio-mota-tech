@@ -4,6 +4,7 @@
 // on the phone.
 
 import { goLite } from './lite';
+import { trail } from './trail';
 
 const KEY = 'fletch.chip';
 const DAYS = 5;
@@ -66,15 +67,57 @@ export function more(c: Chip, top: Chip): Chip {
 }
 
 let now: Chip = { ...BEST };
+/** The class of this phone as it is kept for the next days: without the steps of the first seconds, which are only lent. */
+let own: Chip = { ...BEST };
 let name = '';
 let fixed = false;
 
 export const chip = (): Readonly<Chip> => now;
 
+/** How strong the chip of this phone is, by its name. */
+export const rank = (): 0 | 1 | 2 | 3 => (fixed ? 3 : powerOf(name));
+
 /** Tests and films: everything, whatever the chip is called. */
 export function fullChip(): void {
   fixed = true;
   now = { ...BEST };
+}
+
+/** Steps that the first seconds of this visit asked for, before the stage has met its chip. */
+let early = 0;
+
+/** What the first pictures of a visit say: half of them later than a tenth of a second is no loading any more, the phone cannot follow. */
+export function firstSteps(late: readonly number[]): number {
+  if (late.length < 8) return 0;
+  const mid = [...late].sort((a, b) => a - b)[late.length >> 1];
+  return mid > 200 ? 9 : mid > 100 ? 3 : 0;
+}
+
+/** Looks at the first pictures after the start and steps down at once, on any phone; a good one never notices. Loading alone (one long wait, or a few) changes nothing. */
+export function watchStart(): void {
+  if (fixed || typeof requestAnimationFrame !== 'function') return;
+  const late: number[] = [];
+  const from = performance.now();
+  let last = from;
+  const look = (): void => {
+    const now = performance.now();
+    if (document.hidden) return; // (somebody looks at something else: nothing to learn)
+    late.push(now - last);
+    last = now;
+    if (late.length < 8 || now - from < 2000) return void requestAnimationFrame(look);
+    const steps = firstSteps(late);
+    if (!steps) return;
+    trail(`the first pictures are slow: ${steps} steps less`);
+    if (steps > 8) goLite();
+    if (name) lend(steps);
+    else early = steps;
+  };
+  requestAnimationFrame(look);
+}
+
+/** Steps for this start of the app only: a phone that was busy for a moment has its whole quality again the next time. */
+function lend(steps: number): void {
+  for (let i = 0; i < steps; i++) now = less(now) ?? now;
 }
 
 /** The stage has started on a chip with this name. */
@@ -90,6 +133,11 @@ export function meetChip(renderer: string): void {
     now = Date.now() - m.at < DAYS * 86400000 ? kept : more(kept, startOf(3));
   } catch {
     /* no storage, or a note that cannot be read: the guess from the name */
+  } finally {
+    own = now;
+    const n = early;
+    early = 0;
+    lend(n);
   }
 }
 
@@ -104,10 +152,11 @@ export function slower(steps: number): boolean {
       break;
     }
     now = c;
+    own = less(own) ?? own;
     some = true;
   }
   try {
-    localStorage.setItem(KEY, JSON.stringify({ n: name, s: Math.round(now.sharp * 100) / 100, f: now.film, h: now.fur, at: Date.now() }));
+    localStorage.setItem(KEY, JSON.stringify({ n: name, s: Math.round(own.sharp * 100) / 100, f: own.film, h: own.fur, at: Date.now() }));
   } catch {
     /* kept for this visit only */
   }

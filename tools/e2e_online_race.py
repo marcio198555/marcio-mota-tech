@@ -1,6 +1,7 @@
 """Kart races over the net on the stand-in server: several browsers, late, uneven and lost messages, somebody who leaves,
 a phone put aside, a full server. After `npm run build`:
-  python3 tools/e2e_online_race.py [pictures-folder] [scene ...]     scenes: two friends four full doors slow2 slow4 slow8 (LAG=300)
+  python3 tools/e2e_online_race.py [pictures-folder] [scene ...]     scenes: two friends four full doors refused ten slow2 slow4 slow8 (LAG=300)
+FAKE=1: a graphics chip that only pretends (tools/online/pretend_gpu.js): for behaviour and bytes, the 3D is blank.
 The race is driven by the game itself (kart.ff), pictures are only drawn when one is taken. Bytes are those the stand-in
 server counts (bodies and headers, per browser)."""
 import functools, http.server, json, os, subprocess, sys, threading, time, urllib.request
@@ -47,6 +48,8 @@ class Net:
         LIVE.append(s)
         for i in range(players):
             c = s.br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, locale=lang)
+            if os.environ.get('FAKE'):
+                c.add_init_script(path=os.path.join(ROOT, 'tools/online/pretend_gpu.js'))
             p = c.new_page()
             p.set_default_timeout(180000)  # two cores, several phones
             s.p.append(p)
@@ -75,7 +78,7 @@ class Net:
         return s.p[i].evaluate("() => { const o = __g.kart.online, r = o.room, k = __g.kart; return { screen: o.screen, view: k.view, seat: r ? r.seat : -1, host: r ? r.host : -1, seats: r ? r.seats : [], t: k.race ? k.race.t : null, self: o.link ? o.link.self : -1 }; }")
 
     def drive(s, i):
-        s.p[i].evaluate("() => { clearInterval(window.__d); window.__d = setInterval(() => { if (__g.kart.view !== 'race') return; window.__n = (window.__n || 0) + 1; __g.kart.ff(1 / 60, true); }, 60); }")
+        s.p[i].evaluate("() => { clearInterval(window.__d); window.__d = setInterval(() => { if (!['race', 'end'].includes(__g.kart.view)) return; window.__n = (window.__n || 0) + 1; __g.kart.ff(1 / 60, true); }, 60); }")
 
     def stand(s, i):
         s.p[i].evaluate("() => clearInterval(window.__d)")
@@ -217,6 +220,9 @@ def friends():
     code = n.p[0].evaluate("() => __g.kart.online.code")
     check(len(code) == 10, f'a code of ten arrows: {code}')
     n.shot(0, 'friend-code')
+    n.p[0].wait_for_selector('[data-nofriend]', timeout=90000)
+    check(True, 'alone for 30 s in the room of a code: the word that the friend cannot come')
+    n.shot(0, 'friend-nobody')
     n.press(1, 'enter')
     for c in code[:4]:
         n.p[1].evaluate("c => document.querySelector(`[data-net='arrow'][data-n='${c}']`).click()", c)
@@ -228,6 +234,7 @@ def friends():
     n.p[2].evaluate("c => __g.openLink(`kart=${c}`)", code)
     n.wait(2, 'wait', 30)
     n.p[0].wait_for_timeout(1200)
+    check(not n.p[0].evaluate("() => !!document.querySelector('[data-nofriend]')"), 'the word is gone when friends are there')
     check(len(n.online(0)['seats']) == 3, f'three friends together: {n.online(0)["seats"]}')
     n.shot(0, 'friend-wait')
     n.press(0, 'start')
@@ -340,6 +347,15 @@ def doors():
     n.press(1, 'yes')
     n.wait(1, 'wait', 30)
     check(len(n.online(1)['seats']) == 2, 'after the year and the yes: in the friend\'s room')
+    # the link as the address of the web page: the page opens with the code already in
+    p = n.p[2]
+    p.goto(f'{n.base}?debug&ads=off&net={n.port}&as=3&x=1#kart={code}')
+    p.wait_for_selector("[data-net='yes']", timeout=200000)
+    n.press(2, 'yes')
+    n.wait(2, 'wait', 40)
+    check(len(n.online(2)['seats']) == 3, f'the web address with the code leads into the room: {n.online(2)["seats"]}')
+    p.evaluate("() => { __g.kart.goBack(); __g.kart.goBack(); __g.kart.goBack(); }")
+    p.wait_for_timeout(1500)
     # a child: no door in the garage, and the link leads to the garage and no further
     p = n.p[2]
     p.evaluate("() => { __g.store.data.age = { g: 1, at: Date.now() }; }")
@@ -349,7 +365,7 @@ def doors():
     p.wait_for_timeout(2500)
     o = n.online(2)
     check(o['screen'] == 'off' and o['view'] == 'garage' and not p.evaluate("() => !!document.querySelector('.age-veil')"), f'a child with a link stays in the garage: {o}')
-    check(len(numbers(n)) == 2, f'no number for the child: {numbers(n)}')
+    check(len(numbers(n)) == 3, f'no number for the child: {numbers(n)}')
     n.shot(2, 'door-child')
     # the number of the first one, erased in the settings
     p = n.p[0]
@@ -453,6 +469,45 @@ def slow(count):
     n.end()
 
 
+def listening(n):
+    return json.load(urllib.request.urlopen(f'http://127.0.0.1:{n.port}/_listening'))
+
+
+def ten():
+    """Ten races one after the other in one room of friends: the same list on both phones, no listener more, none left."""
+    n = Net(2, lag=60, jitter=20, loss=1)
+    for i in (0, 1):
+        n.garage(i)
+        n.press(i, 'open')
+        n.press(i, 'yes')
+    n.press(0, 'make')
+    n.wait(0, 'wait', 40)
+    code = n.p[0].evaluate("() => __g.kart.online.code")
+    n.p[1].evaluate("c => __g.openLink(`kart=${c}`)", code)
+    n.wait(1, 'wait', 60)
+    n.press(0, 'start')
+    names = lambda i: n.p[i].evaluate("() => [...document.querySelectorAll('.kn-rows li:not(.cpu)')].map((li) => li.querySelector('em').textContent + ' ' + li.querySelector('b').textContent)")
+    for race in range(10):
+        for i in (0, 1):
+            n.wait(i, 'race', 200)
+            n.drive(i)
+        check(listening(n) == 2, f'race {race + 1}: two phones, two listeners: {listening(n)}')
+        for i in (0, 1):
+            n.wait(i, 'end', 400)
+        n.p[0].wait_for_selector("[data-net='next'], [data-net='home']", timeout=60000)
+        n.p[1].wait_for_timeout(2500)
+        a, b = names(0), names(1)
+        check(len(a) == 2 and a == b and not any('…' in x for x in a), f'race {race + 1}: both see {a} / {b}')
+        if race < 9:
+            n.press(0, 'next')
+    print('     bytes of ten races', n.bytes(), flush=True)
+    for i in (0, 1):
+        n.press(i, 'home')
+    n.p[0].wait_for_timeout(3000)
+    check(listening(n) == 0 and n.online(0)['view'] == 'garage', f'home: no listener is left: {listening(n)}')
+    n.end()
+
+
 def refused():
     """The free month used up, the server turning away, no net: a friendly sentence, a race against computers, nothing hangs."""
     n = Net(2, lag=60, jitter=20, loss=0)
@@ -525,7 +580,7 @@ if __name__ == '__main__':
     for name in args or ['two', 'friends', 'four', 'full', 'doors']:
         print('--', name, flush=True)
         try:
-            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors, 'refused': refused, 'slow2': lambda: slow(2), 'slow4': lambda: slow(4), 'slow8': lambda: slow(8)}[name]()
+            {'two': two, 'friends': friends, 'four': four, 'full': full, 'doors': doors, 'refused': refused, 'ten': ten, 'slow2': lambda: slow(2), 'slow4': lambda: slow(4), 'slow8': lambda: slow(8)}[name]()
         except Exception as e:
             check(False, f'{name}: {type(e).__name__}: {str(e)[:700]}')
         finally:

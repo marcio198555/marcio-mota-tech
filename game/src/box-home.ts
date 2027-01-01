@@ -4,10 +4,10 @@
 import type { Sfx } from './audio';
 import { throatOf } from './clayvoice';
 import { t } from './i18n';
-import { land3Of } from './land-of';
+import { land3Left, land3Of } from './land-of';
 import type { EggScene } from './egg-land';
 import { calm } from './motion';
-import { mouth } from './musicbox';
+import { lips, mouth } from './musicbox';
 import { STRIP, loadScene } from './toy-scene';
 import { ToyShow, fetchToyData, toyStage } from './toy-show';
 import { tuneOfWorld } from './tunes';
@@ -113,7 +113,7 @@ export class BoxHome {
       if (Math.random() < 0.5) a?.life.hop(0.24 + 0.2 * Math.random(), Math.random() < 0.3 ? 1 : 0);
       else for (const y of show.toys) y.life.look(((a?.x ?? 0) - y.x) * 1.2, 0.1, 1.4);
     }
-    show.toys.forEach((y, i) => y.life.sing(open * (0.82 + 0.18 * Math.sin(this.t * 9 + i * 2))));
+    show.toys.forEach((y, i) => y.life.sing(open * (0.82 + 0.18 * Math.sin(this.t * 9 + i * 2)), lips()[1]));
   }
 
   close(): void {
@@ -122,6 +122,7 @@ export class BoxHome {
     if (this.show) this.show.stage.land3 = null;
     this.show?.dispose();
     this.show = null;
+    land3Left();
     this.sfx.box.hush(0.4);
     this.root.remove();
   }

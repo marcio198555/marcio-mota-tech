@@ -277,6 +277,11 @@ export interface RaceSetup {
 
 /** Top speeds of the four classes (units per second). */
 export const SPEEDS = CLASSES.map((c) => c.speed);
+/** The help with steering in a class, with the switch on or off: one place, for every class there is. */
+export const helpOf = (speed: number, on: boolean): number => {
+  const c = CLASSES[speed] ?? CLASSES[1];
+  return on ? c.help : c.bare;
+};
 const G = 17;
 const TURN = 1.95;
 const LEVELS = [0.7, 1.6, 2.7];
@@ -333,8 +338,27 @@ export function coinRows(road: Road, line: Float32Array, start: number, items: r
     }
     s += n * 1.9 + 11 + rnd() * 15;
   }
+  // a secret: where a wide lawn lets one cut a bend, three arrows wait out on the grass, on the inner side
+  const wide: number[] = [];
+  const w = spot();
+  for (let at = 0; at < road.L; at += 1) {
+    road.at(at, w);
+    if (Math.min(w.left, w.right) >= 5) wide.push(at);
+  }
+  if (wide.length) {
+    const mid = wide[wide.length >> 1];
+    const side = line[Math.floor(mid / road.ds) % road.n] < 0 ? -1 : 1;
+    for (let i = -1; i <= 1; i++) {
+      const at = road.wrap(mid + i * 2.2);
+      road.at(at, w);
+      out.push([at, side * (w.hw + 2.8)]);
+    }
+  }
   return out;
 }
+
+/** Where a kart is and how it moves: only ever finite numbers. */
+const SOUND = ['s', 'u', 'v', 'psi', 'way', 'du', 'ds', 'skew', 'h', 'vh', 'steer'] as const;
 
 export class Race {
   readonly karts: Kart[] = [];
@@ -403,6 +427,7 @@ export class Race {
         this.events.push({ k: 'count', n });
       }
     } else if (was < 0) this.events.push({ k: 'go' });
+    const kept = this.karts.map((k) => SOUND.map((f) => k[f]));
     for (const k of this.karts) {
       if (k.remote) continue;
       const own = k.mind ? null : input(k.i);
@@ -416,6 +441,8 @@ export class Race {
     if (this.t < 0) return;
     this.meet();
     this.things();
+    // never a number that is none: one bad value would spread to everything and stay. The kart keeps what it had
+    this.karts.forEach((k, i) => SOUND.forEach((f, n) => Number.isFinite(k[f]) || (k[f] = kept[i][n])));
     this.rank();
   }
 

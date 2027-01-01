@@ -40,6 +40,8 @@ export interface LongPlay {
   mistakes: number;
   total: number;
   start: number;
+  /** 3.17: it took a step back: two stars at most. */
+  backs?: number;
 }
 
 export interface LongHost {
@@ -291,7 +293,7 @@ export class LongMode {
   won(p: LongPlay, quiet = false): void {
     const r = p.long as LongRun;
     const S = this.save;
-    const stars = Math.max(1, 3 - p.mistakes);
+    const stars = Math.max(1, Math.min(p.backs ? 2 : 3, 3 - p.mistakes));
     const before = { laurels: laurels(S), badges: weekBadges(S).length, miles: milesWon(S) };
     if (r.kind === 'master') winMaster(S, r.at, r.i, r.step, stars);
     else if (r.kind === 'week') winWeek(S, r.at, r.i, r.step, stars);

@@ -35,6 +35,12 @@ with sync_playwright() as pw:
         try: p.wait_for_function("() => __g.homeToy.show && document.querySelector('#a-hero.live')", timeout=90000)
         except Exception: print('!!', key, 'did not wake up', E[:2]); c.close(); continue
         who = p.evaluate("() => __g.homeToy.key"); p.wait_for_timeout(300)
+        if who != key:                                                          # not every figure may be chosen as the player's own (the robot): then it is called to the home by its name
+            p.evaluate("(k) => { const h = __g.homeToy, come = h.come.bind(h); h.come = (el, _who, ...rest) => come(el, k, ...rest); __g.homeDemo(); }", key)
+            try: p.wait_for_function("(k) => __g.homeToy.key === k && __g.homeToy.show && document.querySelector('#a-hero.live')", arg=key, timeout=90000)
+            except Exception: pass
+            who = p.evaluate("() => __g.homeToy.key"); p.wait_for_timeout(600)
+        if who != key: print('!!', key, 'is not on the page, it shows', who, '(no portrait taken)', flush=True); c.close(); continue
         p.evaluate("""() => { const h = __g.homeToy, s = h.show, l = h.toy.life; s.onFrame = () => l.sing(0); h.stand(true); s.stop(); s.play = () => {}; h.stand = () => {}; window.__draw = s.stage.draw; }""")
         # one moment after the other; between them nothing is drawn, the eyes are open and look at us
         T = []

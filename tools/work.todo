@@ -1,2 +1,1 @@
-castle | cd tools/lands && python3 circuit.py castle --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/castle.jpg castle s12 s70 s140 s215 dist=$PWD/game/dist cols=4
-clouds | cd tools/lands && python3 circuit.py clouds --out $OUT && cd ../.. && cp $OUT/*.bin $OUT/*.webp game/dist/assets/race/ && python3 tools/view/decor.py $OUT/clouds.jpg clouds s12 s70 s140 s215 dist=$PWD/game/dist cols=4
+whole | bash tools/view/whole.sh

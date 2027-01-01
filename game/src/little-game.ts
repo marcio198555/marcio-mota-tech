@@ -18,6 +18,7 @@ import { hash32 } from './rng';
 import { lin } from './toy3d';
 import { treat } from './treats';
 import type { Treat } from './treats';
+import { askGrown } from './age';
 import { tuneOfPicture } from './tunes';
 
 const RAD = Math.PI / 180;
@@ -68,7 +69,6 @@ export class LittleGame implements Game {
   private bumpsOfBoard = 0;
   private readonly hand: HTMLElement;
   private readonly lock: HTMLElement;
-  private holding = 0;
   private seen: [number, number] = [0, 0.3];
   private friendHop = 9;
   private friendAt: [number, number] = [0, -2];
@@ -91,14 +91,14 @@ export class LittleGame implements Game {
     this.lock.className = 'ip-lock';
     this.lock.setAttribute('type', 'button');
     this.lock.setAttribute('aria-label', t('little.lock'));
-    this.lock.innerHTML = `<i></i>${LOCK}<span>${t('little.hold')}</span>`;
+    this.lock.innerHTML = `${LOCK}<span>${t('little.hold')}</span>`;
     f.ui.append(this.hand, this.lock);
-    this.lock.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      this.holding = performance.now();
+    // 5.0: the way out is for grown-ups: a multiplication (holding a finger for three seconds is found by any child)
+    this.lock.addEventListener('click', () => {
       this.lock.classList.add('on');
+      this.fade();
+      void askGrown().then((ok) => ok && f.h.end());
     });
-    for (const k of ['pointerup', 'pointercancel', 'pointerleave']) this.lock.addEventListener(k, () => this.letGo());
     f.h.sfx.music.play({ 'prairie-bed': 0.55 }, 1.2);
     f.h.light(0); // always a sunny day, until they go to sleep
     this.begin();
@@ -108,17 +108,16 @@ export class LittleGame implements Game {
 
   private lockT = 0;
 
-  private letGo(): void {
-    this.holding = 0;
-    this.lock.style.setProperty('--u', '0');
+  /** The lock shows itself for a moment, then lies quiet again. */
+  private fade(): void {
     window.clearTimeout(this.lockT);
-    this.lockT = window.setTimeout(() => this.holding || this.lock.classList.remove('on'), 1400);
+    this.lockT = window.setTimeout(() => this.lock.classList.remove('on'), 1400);
   }
 
   /** The way back of the phone: only the lock shows itself. */
   locked(): boolean {
     this.lock.classList.add('on');
-    this.letGo();
+    this.fade();
     return true;
   }
 
@@ -270,7 +269,7 @@ export class LittleGame implements Game {
   touch(px: number, py: number): void {
     const { cam, sfx, native } = this.f.h;
     if (this.asleep >= 0) {
-      sfx.isle('giggle', 0.5);
+      sfx.isle('giggle', 0.5, this.f.h.hero);
       return;
     }
     const top = this.ground.y;
@@ -296,7 +295,7 @@ export class LittleGame implements Game {
       if (friend && !this.treat.over) {
         this.friendHop = 0;
         this.f.toy?.life.laugh();
-        sfx.isle('giggle', 0.45);
+        sfx.isle('giggle', 0.45, this.f.h.hero);
       } else this.treat.touch(px, py, x, z);
       return;
     }
@@ -309,14 +308,14 @@ export class LittleGame implements Game {
     if (who) {
       who.poke = 0;
       native.haptic('tap');
-      sfx.isle('giggle', who.body.size * 1.2);
+      sfx.isle('giggle', who.body.size * 1.2, who.key);
       this.f.confetti(who.body.x, who.body.y + 0.3, who.body.z, 9, 0.2, 0.55);
       return;
     }
     if (friend) {
       this.friendHop = 0;
       this.f.toy?.life.laugh();
-      sfx.isle('giggle', 0.45);
+      sfx.isle('giggle', 0.45, this.f.h.hero);
       return;
     }
     if (this.done > 1.6) return this.onward();
@@ -350,7 +349,7 @@ export class LittleGame implements Game {
         h.sfx.isle('land', 0.4);
         break;
       case 'go':
-        h.sfx.isle('giggle', 0.34);
+        h.sfx.isle('giggle', 0.34, h.hero);
         f.toy?.life.laugh();
         this.hand.classList.remove('on');
         break;
@@ -445,15 +444,6 @@ export class LittleGame implements Game {
     this.played += dt;
     const n = Math.max(1, Math.ceil(dt / 0.02));
     if (!this.treat) for (let i = 0; i < n; i++) nest.step(dt / n);
-    // the lock of the grown-ups
-    if (this.holding > 0) {
-      const held = (performance.now() - this.holding) / 1000; // (by the clock: a slow phone shows few pictures)
-      this.lock.style.setProperty('--u', String(Math.min(1, held / 2.6)));
-      if (held > 2.6) {
-        this.holding = 0;
-        return h.end();
-      }
-    }
     T.push(this.ground);
     const wide = MEADOW * 1.12;
     land.shades.push(RAFT_AT.x + 0.3, f.sea + 0.02, RAFT_AT.z, 0.5, wide, 0, 0, wide, 0, 0);

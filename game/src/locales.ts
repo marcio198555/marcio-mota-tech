@@ -16,17 +16,22 @@ import vi from './lang/vi.json';
 import th from './lang/th.json';
 import ar from './lang/ar.json';
 
-addLanguage('ja', '日本語', ja);
-addLanguage('ko', '한국어', ko);
-addLanguage('zh-cn', '简体中文', zhcn);
-addLanguage('zh-tw', '繁體中文', zhtw);
-addLanguage('ru', 'Русский', ru);
-addLanguage('uk', 'Українська', uk);
-addLanguage('pl', 'Polski', pl);
-addLanguage('tr', 'Türkçe', tr);
-addLanguage('nl', 'Nederlands', nl);
-addLanguage('hi', 'हिन्दी', hi);
-addLanguage('id', 'Bahasa Indonesia', id);
-addLanguage('vi', 'Tiếng Việt', vi);
-addLanguage('th', 'ไทย', th);
-addLanguage('ar', 'العربية', ar);
+declare const __WORDS__: boolean | undefined;
+
+// (5.0: in the built page all of them are already there: see i18n.ts)
+if (typeof __WORDS__ === 'undefined') {
+  addLanguage('ja', '日本語', ja);
+  addLanguage('ko', '한국어', ko);
+  addLanguage('zh-cn', '简体中文', zhcn);
+  addLanguage('zh-tw', '繁體中文', zhtw);
+  addLanguage('ru', 'Русский', ru);
+  addLanguage('uk', 'Українська', uk);
+  addLanguage('pl', 'Polski', pl);
+  addLanguage('tr', 'Türkçe', tr);
+  addLanguage('nl', 'Nederlands', nl);
+  addLanguage('hi', 'हिन्दी', hi);
+  addLanguage('id', 'Bahasa Indonesia', id);
+  addLanguage('vi', 'Tiếng Việt', vi);
+  addLanguage('th', 'ไทย', th);
+  addLanguage('ar', 'العربية', ar);
+}

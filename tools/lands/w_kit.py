@@ -43,8 +43,17 @@ def tour(T):
     """Three views from above for the flight before the race."""
     out = []
     for k, (a, side, high) in enumerate(((.12, 1, 14), (.45, -1, 20), (.74, 1, 9))):
-        p, F_ = T.pose(T.L * a); o, _ = T.pose(T.L * a + 26); e = p + F_[:, 0] * side * (22 if high > 10 else 10) + UPV * high; out.append([*[round(float(v), 1) for v in e], *[round(float(v), 1) for v in o], 7])
+        p, F_ = T.pose(T.L * a); o, _ = T.pose(T.L * a + 26); e = p + F_[:, 0] * side * (22 if high > 10 else 10) + UPV * high; on, _ = T.pose(T.L * a + 7); out.append([round(float(v), 1) for v in (*e, *o, *(on - p))])
     return out
+
+def view(eye, look, drift):
+    """One view of the flight before the race: from where, to where, how it glides on (9 numbers)."""
+    return [round(float(v), 1) for v in (*eye, *look, *drift)]
+
+def along_(T, q, back=20, side=4.0, high=4.0, ahead=0.0):
+    """A view from the way itself: from `back` before the place q, gliding towards it."""
+    e = T.pose(q - back, side)[0] + UPV * high; o = T.pose(q + ahead)[0] + UPV * 1.5; on = T.pose(q - back + 9, side)[0] + UPV * high
+    return view(e, o, on - e)
 
 def marks(T, ramps=(), items=(), pads=()):
     return dict(ramps=[[round(float(a % T.L), 1), 4.6, 1.15, 2.2, 0] for a in ramps], items=[round(float(a % T.L), 1) for a in items], pads=[[round(float(a % T.L), 1), u] for a, u in pads])

@@ -2,7 +2,7 @@
 // of its distances (white = near); when the phone is tilted, near things move more than far ones, like in a real
 // little stage. Without a sensor (or on a computer) it sways softly for a while after the screen opens, and then
 // rests: nothing is drawn as long as nothing moves.
-// 5.0: and it lives. A second small picture says what moves in it (assets/worlds/l/<name>.webp: red = what the wind
+// 5.0: and it lives. A second small picture says what moves in it (assets/worlds/m/<name>.webp: red = what the wind
 // moves, green = water, blue = lamps and other lights); its figure breathes and blinks (LIVES in films-list.ts and
 // assets/worlds/e/<name>.webp, the figure with its eyes shut). Wind comes in gusts that run over the land, a blink
 // comes when it comes: nothing repeats itself. After a while without a touch only the figure goes on blinking.
@@ -152,7 +152,7 @@ class Deep {
     const life = LIVES[name];
     const more = async (u: string, there: boolean) => (there ? load(u).catch(() => null) : null);
     try {
-      const all = await Promise.all([load(url), load(`assets/worlds/d/${name}.webp`), more(`assets/worlds/l/${name}.webp`, !!life), more(`assets/worlds/e/${name}.webp`, !!life?.eyes)]);
+      const all = await Promise.all([load(url), load(`assets/worlds/d/${name}.webp`), more(`assets/worlds/m/${name}.webp`, !!life), more(`assets/worlds/e/${name}.webp`, !!life?.eyes)]);
       const gl = this.gl;
       if (this.url !== url || !this.built || gl.isContextLost()) return false;
       all.forEach((im, i) => {

@@ -10,11 +10,12 @@ import type { BoxShape } from './box';
 import { BoxGL } from './box-gl';
 import { BoxFx } from './box-fx';
 import { Pace, chip, less, slower } from './chip'; // 5.0
-import { filmLevel, sharpNow, skinFor, stageDrew } from './toy-show';
+import { THIRTY, idle, filmLevel, sharpNow, skinFor, stageDrew } from './toy-show';
 import { sideOf, spot } from './box-shape';
 import type { P3 } from './box-shape';
 import { goLite, lite } from './lite';
 import { calm } from './motion';
+import { lips } from './musicbox'; // 5.0
 import type { ToyData } from './toy-data';
 import { Life } from './toy-moves';
 import { STRIP } from './toy-scene';
@@ -349,8 +350,15 @@ export class BoxPlay {
     if (this.gone) return;
     const now = performance.now();
     const dt = now - this.last;
+    // 5.0: the egg waits for a finger: thirty pictures a second are enough
+    const slow = this.open && this.seen > 60 && idle(now);
+    if (slow && dt < THIRTY) {
+      this.raf = requestAnimationFrame(this.tick);
+      return;
+    }
     this.last = now;
-    if (!settling() && this.seen > 2 && (this.seen > 8 || now - this.born > 1500)) this.measure(dt);
+    if (slow) this.pace.wait(1);
+    else if (!settling() && this.seen > 2 && (this.seen > 8 || now - this.born > 1500)) this.measure(dt);
     else this.pace.wait(1);
     // 5.0: the film of the landing begins with the first picture, and it lasts as long on a slow phone as on a fast one
     if (!this.seen) {
@@ -719,7 +727,7 @@ export class BoxPlay {
     const open = box.openness;
     if (!this.freed && open > 0.3) this.awayTo = 0;
     this.away += wrap(this.awayTo - this.away) * Math.min(1, dt * 2.2);
-    life.sing(this.freed || open > 0.02 ? this.o.mouth() : 0);
+    life.sing(this.freed || open > 0.02 ? this.o.mouth() : 0, lips()[1]);
     life.step(dt);
     const L = life.pose;
     pose.squash = L.squash * (1 + 0.5 * this.squash);

@@ -31,6 +31,8 @@ export interface HomeInfo {
   level: number;
   dailyDone: boolean;
   streak: number;
+  /** The shield of this week is still there to save the streak. */
+  shield: boolean;
   trophies: number;
   trophiesTotal: number;
   save: Save;
@@ -135,6 +137,11 @@ function modeBar(s: Save, nudge = false): string {
   return `<div class="h5-mode" id="a-mode"><div class="h5-seg" role="group" aria-label="${esc(t('mode.view'))}">${b('view', '2d', t('mode.2d'), view === '2d')}${b('view', '3d', t('mode.3d'), view === '3d').replace('class="', nudge ? 'class="nudge ' : 'class="')}</div>${chip}</div>`;
 }
 
+/** "Shield ready" on the streak tile: only where there is a streak to save. */
+const shielded = (info: HomeInfo): boolean => info.shield && info.streak > 1;
+// (the family's tile is too narrow for the words: the shield sits on the calendar, and is read out)
+const shieldBadge = (info: HomeInfo): string => (shielded(info) ? `<i class="h5-shield" role="img" aria-label="${esc(t('social.shield.ready'))}">${sign('shield')}</i>` : '');
+
 /** 5.0: the plain style: the board of the day as it really is (ui.ts draws it), its date, its arrows, the row of days. */
 function dayHtml(info: HomeInfo): string {
   const now = new Date();
@@ -143,7 +150,7 @@ function dayHtml(info: HomeInfo): string {
   const week = now.toLocaleDateString(lang, { weekday: 'long' });
   return `<button id="a-daily" class="h5-day${info.dailyDone ? ' is-done' : ''}"><canvas class="fan-mini" aria-hidden="true"></canvas><span class="h5-when"><small>${esc(t('home.daily'))}</small><b>${now.getDate()}</b><span>${esc(week)}<br>${esc(month)}</span><em>${
     info.dailyDone ? `<i class="ok">${ICON.check}</i>` : ''
-  }${info.streak > 1 ? `<i class="fire">${sign('flame')}${info.streak}</i>` : ''}<i data-arrows></i></em></span></button>`;
+  }${info.streak > 1 ? `<i class="fire">${sign('flame')}${info.streak}</i>` : ''}${shielded(info) ? `<i class="h5-shield-words">${sign('shield')}${esc(t('social.shield.ready'))}</i>` : '<i data-arrows></i>'}</em></span></button>`;
 }
 
 export function homeHtml(info: HomeInfo): string {
@@ -171,7 +178,7 @@ export function homeHtml(info: HomeInfo): string {
   ].filter(Boolean);
   const tiles = pure ? fans : [
     info.duel ? tile('a-duel', 'duel', t('duel.name'), s.seen.duel ? '' : dot) : '',
-    tile('a-daily', 'daily', t('home.daily'), info.dailyDone ? mark(ICON.check, ' ok') : fire ? mark(`${info.streak}`, ' fire') : '', info.dailyDone ? ' is-done' : ''),
+    tile('a-daily', 'daily', t('home.daily'), (info.dailyDone ? mark(ICON.check, ' ok') : fire ? mark(`${info.streak}`, ' fire') : '') + shieldBadge(info), info.dailyDone ? ' is-done' : ''),
     tile('a-pictures', 'images', t('pic.home'), n ? mark(`${n}/${PICTURE_COUNT}`, wait ? ' new' : '') : wait ? dot : ''),
     more ? tile('a-fans', 'tower', t('fan.name'), F.tower.best ? mark(`${F.tower.best}`) : '') : '',
     info.long ? tile('a-long', 'medal', t('long.name')) : '',

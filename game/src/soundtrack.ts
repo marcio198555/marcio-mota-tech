@@ -169,6 +169,11 @@ export class Soundtrack {
     for (const v of this.voices.values()) v.src?.playbackRate.setTargetAtTime(rate, ctx.currentTime, 0.12);
   }
 
+  /** 5.0: how fast it runs right now (1: as recorded). */
+  get speed(): number {
+    return this.pace;
+  }
+
   /** The arrows sing: the music steps back for a moment. */
   duck(): void {
     const { ctx, out } = this;

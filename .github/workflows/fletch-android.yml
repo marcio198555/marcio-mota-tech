@@ -93,6 +93,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          # 5.0: not swiftshader_indirect (the default): that old way of drawing crashes the emulator itself on ordinary web pages of the
+          # game (exit 139, with WebGL switched off too); this one draws the same with ANGLE and lives
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash ci/emulator-test.sh "$OUT" android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/fletch-release-ci.apk"
 
       - name: Publish the outputs with the emulator results
