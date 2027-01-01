@@ -122,22 +122,24 @@ for (const t of ALL) {
   }
   check(JSON.stringify(arrange(t, 33)) === JSON.stringify(arrange(t, 33)), `${t.id}: always the same bites`);
 }
+// 5.0: the carols are heard from 1 to 26 December only: everything is checked on a day in July and on one of Christmas
+for (const date of [new Date(2027, 6, 15), new Date(2027, 11, 20)]) {
 let again = 0;
 for (let id = 1; id <= PICTURE_COUNT; id++) {
   const key = (picture(id) as { key: string }).key;
   const arrows = makePicture(id).arrows.length;
-  const t = tuneOfPicture(key);
+  const t = tuneOfPicture(key, date);
   const s = arrange(t, arrows);
   const [wait, most] = longest(s);
   bites(s, arrows, `picture ${key}`);
   check(s.fits && wait <= BITE + 0.002 && most <= MOUTHFUL, `picture ${key}: short bites (${most} notes, ${wait.toFixed(2)} s)`);
   if (t.forms.indexOf(s.form) > t.forms.indexOf(t.full)) again++;
 }
-check(again === 1 && tuneOfPicture('cake').id === 'birthday', `pictures whose tune has to be played more than once: ${again} (the cake: Happy Birthday)`);
+check(again === 1 && tuneOfPicture('cake', date).id === 'birthday', `pictures whose tune has to be played more than once: ${again} (the cake: Happy Birthday)`);
 {
-  const heart = arrange(tuneOfPicture('heart'), 14);
+  const heart = arrange(tuneOfPicture('heart', date), 14);
   check(heart.tune.id === 'twinkle' && heart.notes.length === 14 && heart.from.every((a, i) => a === i), 'heart: 14 arrows are the 14 notes of Twinkle');
-  const fox = arrange(tuneOfPicture('fox'), 24);
+  const fox = arrange(tuneOfPicture('fox', date), 24);
   check(fox.form === fox.tune.full && fox.notes.length === 42, 'fox: the whole of Twinkle');
 }
 
@@ -145,14 +147,14 @@ check(again === 1 && tuneOfPicture('cake').id === 'birthday', `pictures whose tu
 {
   check(LEVELS === WORLD_SIZE, 'a world has as many levels here as on the map');
   const arrows = Array.from({ length: WORLDS.length * LEVELS }, (_, i) => makeLevel(i + 1).arrows.length);
-  const play = (n: number, lang: string) => scoreOfLevel(n, themeOf(worldOf(n)).id, arrows[n - 1], lang);
+  const play = (n: number, lang: string) => scoreOfLevel(n, themeOf(worldOf(n)).id, arrows[n - 1], lang, undefined, date);
   let last = '';
   let run = 0;
   let most = 0;
   const heard: Set<string>[] = WORLDS.map(() => new Set());
   for (let n = 1; n <= arrows.length; n++) {
     const s = play(n, 'en');
-    const own = tuneOfWorld(themeOf(worldOf(n)).id);
+    const own = tuneOfWorld(themeOf(worldOf(n)).id, date);
     bites(s, arrows[n - 1], `level ${n}`);
     const at = (n - 1) % LEVELS;
     if (n > 1 && [0, 6, 12, 19].includes(at)) check(s.tune === own, `level ${n}: the own tune of its world`);
@@ -174,6 +176,7 @@ check(again === 1 && tuneOfPicture('cake').id === 'birthday', `pictures whose tu
   for (const w of WORLDS) check(ALL.includes(tuneOfWorld(w.id)), `world ${w.id} has a tune`);
   check(tuneOfDay(3, 'tree').id === 'tannenbaum' && tuneOfDay(40, 'heart') !== tuneOfDay(41, 'heart') && tuneOfDay(40, 'x') === tuneOfDay(51, 'x'), 'the tunes of the daily challenge');
   check([0, 364, 365].every((d) => tuneOfDay(d, 'tree').id === 'auld') && tuneOfDay(363, 'tree').id !== 'auld', 'Auld Lang Syne on the last and the first day of the year');
+}
 }
 
 // ---- the player leads: when the notes sound ----------------------------------------------------------------------------
