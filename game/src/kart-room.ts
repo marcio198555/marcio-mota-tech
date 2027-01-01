@@ -306,8 +306,9 @@ export class KartRoom {
     await this.line.ask('PUT', `${this.path}/r/${n}/go`, NOW);
   }
 
-  report(n: number, ms: number): void {
-    void this.line.ask('PUT', `${this.path}/f/${n}/${this.seat}`, Math.round(ms), '&print=silent');
+  /** My time, for the list of everybody. False: it has not arrived. */
+  async report(n: number, ms: number): Promise<boolean> {
+    return (await this.line.ask('PUT', `${this.path}/f/${n}/${this.seat}`, Math.round(ms), '&print=silent')).ok;
   }
 
   /** Out of the room. Whoever is last clears it away. */

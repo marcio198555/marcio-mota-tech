@@ -220,6 +220,9 @@ def friends():
     code = n.p[0].evaluate("() => __g.kart.online.code")
     check(len(code) == 10, f'a code of ten arrows: {code}')
     n.shot(0, 'friend-code')
+    n.p[0].wait_for_selector('[data-nofriend]', timeout=90000)
+    check(True, 'alone for 30 s in the room of a code: the word that the friend cannot come')
+    n.shot(0, 'friend-nobody')
     n.press(1, 'enter')
     for c in code[:4]:
         n.p[1].evaluate("c => document.querySelector(`[data-net='arrow'][data-n='${c}']`).click()", c)
@@ -231,6 +234,7 @@ def friends():
     n.p[2].evaluate("c => __g.openLink(`kart=${c}`)", code)
     n.wait(2, 'wait', 30)
     n.p[0].wait_for_timeout(1200)
+    check(not n.p[0].evaluate("() => !!document.querySelector('[data-nofriend]')"), 'the word is gone when friends are there')
     check(len(n.online(0)['seats']) == 3, f'three friends together: {n.online(0)["seats"]}')
     n.shot(0, 'friend-wait')
     n.press(0, 'start')
