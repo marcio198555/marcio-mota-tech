@@ -1,0 +1,68 @@
+the island
+  ok   the island opens
+  ok   it is drawn
+  ok   all its toys as little pictures
+  ok   7 toys live there
+  ok   a toy is visited
+  ok   its card says its name
+  ok   back lets the toy go first
+  ok   « Jouer » opens the sheet
+  ok   four games: ['kart', 'raft', 'seek', 'little']
+  ok   back closes the sheet first
+the game: raft
+  ok   « Jouer » opens the sheet
+  ok   raft starts
+  ok   the arrow at the top leads back to the island
+  ok   nothing of raft stays on the page
+  ok   « Jouer » opens the sheet
+  ok   raft starts
+  ok   the back key leads back to the island
+  ok   nothing of raft stays on the page
+the game: seek
+  ok   « Jouer » opens the sheet
+  ok   seek starts
+  ok   the arrow at the top leads back to the island
+  ok   nothing of seek stays on the page
+  ok   « Jouer » opens the sheet
+  ok   seek starts
+  ok   the back key leads back to the island
+  ok   nothing of seek stays on the page
+the way to the races
+  ok   « Jouer » opens the sheet
+  ok   the garage opens, the island is closed
+  ok   back: the home page
+  ok   the island opens
+leaving the island
+  ok   back leaves the island
+  ok   no part of the island is left in the page
+  ok   no canvas more than before: 7 -> 7
+  ok   no timer more than before: 0 -> 0
+  ok   no picture loop more than before: 3.00 -> 3.00 a picture
+  ok   the island opens
+  ok   « Jouer » opens the sheet
+  ok   left in the middle of a game: nothing stays behind: {'canvas': 7, 'iv': 0, 'page': 0}
+the littlest ones
+  ok   the island opens
+  ok   « Jouer » opens the sheet
+  ok   their game starts, with the lock of the grown-ups
+  ok   the phone remembers that a child is playing
+  ok   no other button to press
+  ok   the back key only shows the lock
+  ok   and does not lead out, however often it is pressed
+  ok   a wrong sum does not open it
+closed in the middle: the child comes back to the game
+  ok   started from the island, then the game closed: it opens again by itself, still locked
+the lock opens
+  ok   the right sum leads home
+  ok   and the phone forgets the child
+  ok   nothing of it stays behind: {'canvas': 7, 'iv': 0, 'page': 0}
+  ok   the next start is the home screen
+from the home screen
+  ok   straight to the littlest ones
+  ok   started from outside the island: the phone remembers that a child is playing
+  ok   and after closing the game it opens again, still locked
+  ok   the lock leads home, not to the island
+  ok   no console error
+
+56 passed, 0 failed
+exit 0
