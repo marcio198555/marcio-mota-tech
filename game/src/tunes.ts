@@ -861,8 +861,8 @@ export function tuneOfWorld(id: string, d: Date = new Date()): Tune {
   return OWN_TUNES.find((t) => t.id === 'w-' + id) ?? tune(tuneInSeason(FOR_WORLD[id] ?? 'twinkle', d));
 }
 
-export function songOf(lang: string): Tune {
-  return tune(FOR_LANG[lang] ?? FOR_WORLD.meadow);
+export function songOf(lang: string, d: Date = new Date()): Tune {
+  return tune(tuneInSeason(FOR_LANG[lang] ?? FOR_WORLD.meadow, d)); // 5.0: Shchedryk is a New Year carol: only in its season
 }
 
 /** The daily challenge: Auld Lang Syne on the last and the first day of the year, a carol on a Christmas board, else a new tune every day. */
@@ -880,7 +880,7 @@ export function tuneOfDay(day: number, shape: string): Tune {
  */
 export function tuneOfLevel(n: number, world: string, arrows: number, lang: string, band: (t: Tune) => Tune = (t) => t, d: Date = new Date()): Tune {
   const own = band(tuneOfWorld(world, d));
-  const song = band(songOf(lang));
+  const song = band(songOf(lang, d));
   if (n < 3) return song;
   const at = (n - 1) % LEVELS;
   if (n === 3 || (n !== 4 && OWN.indexOf(at) >= 0 && (at % 6 === 0 || arrange(own, arrows).fits))) return own;

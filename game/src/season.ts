@@ -36,8 +36,8 @@ export function heldBack(key: string, d: Date = new Date()): boolean {
 /** 1 to 26 December: the days of the two toys of Christmas and of the carols. */
 const carolDays = (d: Date): boolean => d.getMonth() === 11 && d.getDate() <= 26;
 
-/** What is played instead of a carol the rest of the year. */
-const FOR_CAROL: Readonly<Record<string, string>> = { bells: 'susanna', halls: 'entertainer', tannenbaum: 'greensleeves' };
+/** What is played instead of a carol the rest of the year (Shchedryk, the song of Ukrainian phones, is a New Year carol too). */
+const FOR_CAROL: Readonly<Record<string, string>> = { bells: 'susanna', halls: 'entertainer', tannenbaum: 'greensleeves', shchedryk: 'jacques' };
 
 /**
  * The tune to play when `id` is asked for on a level, a picture or a toy: a carol only from 1 to 26 December, and Auld

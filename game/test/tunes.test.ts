@@ -171,7 +171,7 @@ check(again === 1 && tuneOfPicture('cake', date).id === 'birthday', `pictures wh
   check(JSON.stringify(play(77, 'fr')) === JSON.stringify(play(77, 'ja')), 'after the first world every language hears the same');
   for (const lang of ['fr', 'ja', 'de', 'pl', 'uk', 'es']) {
     const first = Array.from({ length: LEVELS }, (_, i) => play(i + 1, lang).tune.id);
-    check(first.slice(2).includes(songOf(lang).id) && first.every((id, i) => i < 3 || id !== first[i - 1]), `${lang}: its song comes back in the first world (${first.join(' ')})`);
+    check(first.slice(2).includes(songOf(lang, date).id) && first.every((id, i) => i < 3 || id !== first[i - 1]), `${lang}: its song comes back in the first world (${first.join(' ')})`);
   }
   for (const w of WORLDS) check(ALL.includes(tuneOfWorld(w.id)), `world ${w.id} has a tune`);
   check(tuneOfDay(3, 'tree').id === 'tannenbaum' && tuneOfDay(40, 'heart') !== tuneOfDay(41, 'heart') && tuneOfDay(40, 'x') === tuneOfDay(51, 'x'), 'the tunes of the daily challenge');

@@ -83,7 +83,7 @@ ok(wrong === 0 && same === 0, `eggs in July: ${wrong} wrong names of Christmas, 
 ok(keys === 0, 'what is in each egg does not depend on the date (what was found stays found)');
 console.log('eggs with Santa or the tree: ' + july.map((k, i) => (k === 'santa' || k === 'tree' ? `${i + 1} ${k}` : '')).filter(Boolean).slice(0, 4).join(', '));
 // no carol outside 1 to 26 December: worlds, levels in every language with a song, pictures and toys, the daily challenge
-const NOT_NOW = [...CAROLS, 'auld'];
+const NOT_NOW = [...CAROLS, 'shchedryk', 'auld'];
 const heardOn = (when: Date): Set<string> => {
   const heard = new Set<string>();
   for (const w of WORLDS) heard.add(tuneOfWorld(w.id, when).id);
