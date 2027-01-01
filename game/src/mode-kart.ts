@@ -2,6 +2,7 @@
 // kart-show.ts; here are the finger that steers, the buttons, the numbers on the screen, the sounds, and what is kept.
 
 import type { Sfx } from './audio';
+import { PHOTO, card, photoRival, snap } from './kart-photo';
 import { crew, fit, grips, handy, measure, seatOf } from './car-crew';
 import { carShown } from './cars3d';
 import type { CarShown, Fleet } from './cars3d';
@@ -162,6 +163,7 @@ export class KartMode {
       this.cast?.free();
       this.cast = null;
       this.race = null;
+    this.freeze = 0;
       this.d.sfx.music.tempo(1);
       this.show?.play();
       this.garage();
@@ -299,6 +301,7 @@ export class KartMode {
     this.cast?.free();
     this.cast = null;
     this.race = null;
+    this.freeze = 0;
     this.toy = null;
     this.toyAsked = '';
     if (this.show) {
@@ -575,6 +578,7 @@ ${
     else if (what === 'round') this.nextRound();
     else if (what === 'goon') this.resume();
     else if (what === 'restart' || what === 'again') void this.begin(this.plan);
+    else if (what === 'photo') void this.d.native.shareImage(this.photo, t('kart.photo'));
     else if (what === 'leave' || what === 'garage') this.toGarage();
     else if (what === 'see') {
       this.at = Math.max(0, GARAGE.indexOf(el.dataset.car as string));
@@ -733,6 +737,10 @@ ${
       this.standUp();
       this.cast?.free();
       this.cast = null;
+      this.judged = false;
+      this.freeze = 0;
+      this.photo = '';
+      this.$('.kt-photo')?.remove();
       this.race = null; // (the race that is over must not meet the new cast, which has no karts yet)
       show.stop(); // (the picture of the circuit covers everything: the phone only loads)
       room.rest();
@@ -1181,6 +1189,11 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const stage = show.stage;
     stage.filmed = filmLevel() > 0;
     show.quiet = view === 'load' || view === 'net';
+    if (this.freeze > 0) {
+      this.freeze -= dt;
+      if (this.freeze > 0) return;
+      this.$('.kt-photo')?.remove();
+    }
     if (view === 'garage' || view === 'net' || view === 'load' || view === 'pick') {
       this.cam.w = show.width;
       this.cam.h = show.height;
@@ -1300,12 +1313,89 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
       if (this.acc >= STEP) this.acc = 0;
       cast.step(dt, race, clamp(this.acc / STEP, 0, 1));
     }
+    if (this.view === 'end' && !this.ended) this.photoFinish();
     this.lamps();
     this.tellAll(dt);
     if (net) this.online.frame(race, cast);
   }
 
   private acc = 0;
+  /** Photo finish: looked for once, the seconds the picture stands, the picture. */
+  private judged = false;
+  private freeze = 0;
+  private photo = '';
+
+  /**
+   * Two karts within a fifth of a second: both are put on the line as they came in, one picture is taken from there, and
+   * everything goes back. The race stands still while the picture is shown.
+   */
+  private photoFinish(): void {
+    const { cast, race, page } = this;
+    const show = this.show as ToyShow | null;
+    if (!cast || !race || !page || !show) return;
+    const me = cast.me.kart;
+    if (this.judged || this.plan.trial || this.online.racing || me.done === null || race.t < me.done + PHOTO + 0.02) return;
+    this.judged = true;
+    const other = photoRival(race.karts, me);
+    if (!other) return;
+    const two = [me, other].sort((a, b) => (a.done as number) - (b.done as number) || a.place - b.place);
+    const road = race.road;
+    const line = (this.land as Course3D).info.start;
+    const held = race.karts.map((k) => ({ ...k }));
+    const pace = Math.max(9, two[0].v);
+    const first = two[0].done as number;
+    // room between the two, and nobody else in the picture
+    let [a, b] = [two[0].u, two[1].u];
+    if (Math.abs(a - b) < 1.5) {
+      const mid = (a + b) / 2;
+      const side = a >= b ? 0.75 : -0.75;
+      [a, b] = [mid + side, mid - side];
+    }
+    race.karts.forEach((k) => {
+      if (!two.includes(k)) k.s = road.wrap(line - 45);
+    });
+    two.forEach((k, i) => {
+      k.s = road.wrap(line + 0.5 - ((k.done as number) - first) * pace);
+      k.u = i ? b : a;
+      k.h = k.vh = k.psi = k.skew = k.steer = k.slide = k.spin = k.flat = k.splash = 0;
+      k.air = false;
+      k.ds = k.du = 0;
+    });
+    const was = cast.mode;
+    this.freeze = 2;
+    cast.photoU = (a + b) / 2;
+    cast.before();
+    cast.mode = 'photo';
+    cast.step(0.001, race, 1);
+    show.step(0);
+    const shot = snap(show.stage.canvas);
+    race.karts.forEach((k, i) => Object.assign(k, held[i]));
+    cast.before();
+    cast.mode = was;
+    cast.step(0.001, race, 1);
+    this.sound.lap(true);
+    this.d.native.haptic('win');
+    const box = document.createElement('div');
+    box.className = calm() ? 'kt-photo' : 'kt-photo flash';
+    box.setAttribute('role', 'status');
+    page.append(box);
+    const turn = this.turn;
+    void card(shot, t('kart.photo'), two.map((k) => ({ toy: k.toy, time: k.done as number, me: k === me })), document.documentElement.dir === 'rtl').then((url) => {
+      if (turn !== this.turn || !url) return;
+      this.photo = url;
+      box.innerHTML = `<img src="${url}" alt="${esc(t('kart.photo'))}">`;
+      // the results may be there already
+      this.keepsake();
+    });
+  }
+
+  /** The picture stays with the results, with a button to share it. */
+  private keepsake(): void {
+    const res = this.$('.kt-res');
+    if (!res || !this.photo || res.querySelector('.kt-keep')) return;
+    res.querySelector('.kt-won')?.insertAdjacentHTML('beforebegin', `<button type="button" class="kt-keep" data-do="photo"><img src="${this.photo}" alt="${esc(t('kart.photo'))}"><span>${ICON.share}<b>${esc(t('kart.photo.share'))}</b></span></button>`);
+    this.measure();
+  }
 
   /** What the last step of the rules has told; pressed keys count once. */
   private after(): void {
@@ -1620,6 +1710,8 @@ ${solo ? '' : '<button type="button" class="kt-item" data-do="item" aria-label="
     const ui = this.$('.kt-ui');
     if (!cast || !race || !page || !ui) return;
     cast.apart = true;
+    this.freeze = 0;
+    this.$('.kt-photo')?.remove();
     const S = this.save;
     const me = cast.me.kart;
     const id = `${this.plan.course}.${race.o.speed}`;
@@ -1682,6 +1774,7 @@ ${this.nextCar()}
         ? `<button type="button" class="cta" data-do="table">${ICON.play}<b>${esc(t('kart.next'))}</b></button>`
         : `<button type="button" class="kt-second" data-do="garage" aria-label="${esc(t('kart.leave'))}">${ICON.home}</button><button type="button" class="cta" data-do="again">${ICON.restart}<b>${esc(t('kart.again'))}</b></button>`
     }</div></div>`;
+    this.keepsake();
     if (medalPrize) this.sound.golden();
     if (this.plan.trial ? record : me.place <= 3) this.d.sfx.combo(3);
     this.measure();
@@ -1773,6 +1866,7 @@ ${this.nextCar()}
       this.cast?.free();
       this.cast = null;
       this.race = null;
+    this.freeze = 0;
       this.d.sfx.music.tempo(1);
       this.show?.play();
       this.garage();

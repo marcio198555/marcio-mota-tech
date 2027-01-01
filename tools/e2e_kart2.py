@@ -1,0 +1,67 @@
+"""Grand Prix, what came after e2e_kart.py: the photo finish, the race of the day, the short cuts.
+Usage: python3 tools/e2e_kart2.py [photo] [day] [cuts]      (nothing: all of it); pictures go to $KART_PICS if it is set"""
+import os, sys
+from playwright.sync_api import sync_playwright
+from e2e_lib import Phone, check, done
+from e2e_kart import K, SAVE, RACED, SLOW, race_on, to_the_end, garage
+
+PICS = os.environ.get('KART_PICS')
+ME = f"{K}.race.karts.find((k) => !k.mind)"
+
+
+def shot(p, name):
+    if PICS:
+        p.page.screenshot(path=f'{PICS}/{name}.png', timeout=120000)
+
+
+def near_the_line(p, behind, rival=1.0):
+    """The player and one other a few metres before the last line, `behind` metres apart."""
+    p.ev(f"""([behind]) => {{ const r = {K}.race, me = {ME}, o = r.karts.find((k) => k.mind), all = r.o.laps * r.road.L, line = {K}.land.info.start;
+      [[me, 10, -1.6], [o, 10 + behind, 1.4]].forEach(([k, back, u]) => {{ Object.assign(k, {{ way: all - back, s: r.road.wrap(line - back), lap: r.o.laps, u, psi: 0, v: 14, spin: 0, laps: [20, 20, 20].slice(0, r.o.laps - 1) }}); }});
+      for (const k of r.karts) if (k !== me && k !== o) Object.assign(k, {{ way: 5, s: r.road.wrap(line + 5), lap: 1 }}); }}""", [behind])
+
+
+def photo(br):
+    print('photo finish')
+    p = Phone(br, RACED)
+    p.ev("__g.openScreen('kart')")
+    garage(p)
+    p.ev(f"() => {{ void {K}.begin({{ course: 'beach', trial: false }}); }}")
+    race_on(p, 'a race')
+    p.ev(f"() => {{ window.__shared = []; {K}.d.native.shareImage = (u, text) => __shared.push([u.slice(0, 22), u.length, text]); }}")
+    p.ev(f'() => {K}.ff(14, true)')
+    near_the_line(p, 0.9)
+    for _ in range(30):
+        if p.ev("() => !!document.querySelector('.kt-photo')"):
+            break
+        p.ev(f'() => {K}.ff(0.1, true)')
+    check(p.ev("() => !!document.querySelector('.kt-photo')"), 'two within a fifth of a second: a photo')
+    p.until("() => !!document.querySelector('.kt-photo img')", 'the picture with the times', SLOW)
+    shot(p, 'photo')
+    check(p.ev(f'() => {K}.race.karts.every((k) => [k.s, k.u, k.v, k.h].every(Number.isFinite))'), 'the karts are as they were')
+    to_the_end(p)
+    p.until("() => !!document.querySelector('.kt-keep img')", 'the picture stays with the results', SLOW)
+    shot(p, 'photo-results')
+    p.tap('[data-do=photo]')
+    check(p.ev("() => __shared.length === 1 && __shared[0][0] === 'data:image/png;base64,' && __shared[0][1] > 20000"), '« Partager » hands over a picture')
+    p.tap('[data-do=again]')
+    race_on(p, 'again')
+    p.ev(f'() => {K}.ff(14, true)')
+    near_the_line(p, 9)
+    p.ev(f'() => {K}.ff(1.6, true)')
+    check(p.ev(f"() => !document.querySelector('.kt-photo') && {ME}.done !== null"), 'far apart: no photo')
+
+
+def main():
+    parts = {'photo': photo}
+    want = [a for a in sys.argv[1:] if a in parts] or list(parts)
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
+        for part in want:
+            parts[part](br)
+        br.close()
+    done()
+
+
+if __name__ == '__main__':
+    main()
