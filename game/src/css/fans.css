@@ -378,3 +378,8 @@ html[data-calm='1'] #b-undo.call { animation: none; outline: 3px solid #ffc53d; 
 .cal-months i { aspect-ratio: 1; border-radius: 2px; background: rgba(160, 175, 230, 0.25); }
 .cal-months i.w { background: #ffc53d; }
 .cal-months i.k { background: #58b4ff; }
+
+/* the shield on the streak tile of the home page */
+.h5-shield { display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; font-size: 11px; line-height: 13px; font-weight: 700; opacity: .85; overflow-wrap: anywhere; }
+.h5-shield .cs { width: 13px; height: 13px; flex: none; }
+.h5-when > .h5-shield { justify-content: flex-start; }

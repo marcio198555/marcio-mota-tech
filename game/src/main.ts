@@ -1014,6 +1014,7 @@ class Game {
       level: this.store.data.level,
       dailyDone: (this.store.data.daily.done[String(this.today())] ?? 0) > 0,
       streak: this.streak(),
+      shield: streakInfo(this.store.data.daily, this.today()).shieldFree,
       trophies: earned(this.store.data).size,
       trophiesTotal: TROPHIES.length,
       save: this.store.data,
