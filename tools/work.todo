@@ -1,8 +1,4 @@
-# menus, night of 1 Jan: the three long tests, and every race picture with the newest figures
-tests-a | python3 tools/e2e_kart.py 2>&1 | grep -v "  ok" | tail -40
-tests-b | python3 tools/site.py > /dev/null 2>&1; python3 tools/e2e_links.py 2>&1 | grep -v "  ok" | tail -30
-tests-c | python3 tools/qa.py 2>&1 | tail -40
-land-a | python3 tools/view/menupics.py $OUT/pics parts=race; python3 tools/view/menupics.py $OUT/pics parts=load course=beach,mill
-land-b | python3 tools/view/menupics.py $OUT/pics parts=load course=snow,city,canyon
-land-c | python3 tools/view/menupics.py $OUT/pics parts=load course=sweet,jungle,space
-land-d | python3 tools/view/menupics.py $OUT/pics parts=load course=reef,manor,castle,clouds
+b1 | LEVEL=6 SECS=60 bash tools/view/bisect.sh 'none@debug&video=5' 'none@debug&live&video=5' 'none@debug&live&egg=pure' 'none@debug&egg=family'
+b2 | LEVEL=6 SECS=60 bash tools/view/bisect.sh 'nodraw@debug&video=5' 'samples@debug&video=5' 'none@debug&video=5&toys=off' 'none@debug&egg=pure'
+b3 | LEVEL=6 SECS=60 bash tools/view/bisect.sh 'none@debug&video=5' 'nogl@debug&video=5' 'filter@debug&video=5' 'none@debug&live&egg=pure' 'nodraw@debug&egg=family'
+phonetest | bash tools/view/whole.sh

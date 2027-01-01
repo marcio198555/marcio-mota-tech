@@ -100,7 +100,7 @@ import { partyDay, winterDay, winterWins } from './season';
 import { arrange, joinIn, scoreOfLevel, tuneOfDay, tuneOfPicture, tuneOfWorld } from './tunes'; // 3.0: every board plays a tune
 import type { Score, Tune } from './tunes'; // 3.0
 import { tuneLine, tuneTitle } from './tune-ui'; // 3.0
-import { ageAsks, ageGroup, askAge, askGrown, closeAge, small } from './age'; // 5.0
+import { ageAsks, ageGroup, ageOpen, askAge, askGrown, closeAge, groupOf, small } from './age'; // 5.0
 import { forget } from './online';
 import { interrupted, mayInterrupt, HEART, STARS_MS, STRIP_MS, adDue, adsMayWake, brandNew, comesNext, mayAsk, pointsAt, wonAll } from './flow'; // 3.0: from one board to the next
 import { Strip, WinStars } from './flow-ui'; // 3.0
@@ -3610,11 +3610,40 @@ class Game {
   }
 
   /** Test mode: the game plays itself (used to check the Android build on an emulator). */
-  autoplay(delaySeconds: number): void {
+  /** 5.0 test mode: what is open to this player after so many seconds: advertisements, the door to strangers on the page of the duel. */
+  testDoors(delaySeconds: number): void {
+    window.setTimeout(() => {
+      this.openScreen('duel');
+      window.setTimeout(() => {
+        const s = this.store.data;
+        const all = document.querySelectorAll('.du-card').length;
+        this.trace(`test doors: group ${ageGroup(s)}, advertisements ${adsMayWake(s) ? 'awake' : 'asleep'}, doors to strangers ${all ? document.querySelectorAll('.du-card[data-do="net"]').length : '?'} of ${all}`);
+      }, 4000);
+    }, delaySeconds * 1000);
+  }
+
+  /** 5.0 test mode: the age is known from the start. */
+  testAge(born: number): void {
+    const g = groupOf(born);
+    if (!g) return;
+    this.store.data.age = { g, at: Date.now() };
+    this.store.flush();
+    this.known();
+    this.trace('test age: group ' + g);
+  }
+
+  autoplay(delaySeconds: number, born = 0): void {
     window.setTimeout(() => {
       this.trace('autoplay: start at level ' + this.store.data.level);
       if (!this.play || this.play.done) this.begin('level', this.store.data.level, 0); // 3.0: a new player's heart is there already
       window.setInterval(() => {
+        if (ageOpen()) {
+          // it answers on the keys, like a player: one key at a time
+          const typed = document.querySelector('.age-year')?.textContent?.length ?? 0;
+          const k = born ? (typed < 4 ? String(born)[typed] : 'ok') : '';
+          if (k) document.querySelector<HTMLElement>(`.age-veil [data-k="${k}"]`)?.click();
+          return;
+        }
         if (this.ui.modalOpen) {
           const b = document.querySelector('#sheet .mbtn.primary') as HTMLElement | null;
           if (b) b.click();
@@ -3764,7 +3793,11 @@ if (root) {
     (window as unknown as { __Music: typeof Music }).__Music = Music; // 2.0.1 DYNAMIC: offline music check
     const q = new URLSearchParams(location.search);
     const auto = q.get('autoplay');
-    if (auto !== null) game.autoplay(Number(auto) || 0);
+    const born = Number(q.get('born')) || 0; // 5.0: the year of birth a test answers with (the shell hands this address over in its test build only)
+    if (born && auto === null) game.testAge(born);
+    const doors = q.get('doors');
+    if (doors !== null) game.testDoors(Number(doors) || 0);
+    if (auto !== null) game.autoplay(Number(auto) || 0, born);
     const video = q.get('video');
     if (video !== null) game.testVideo(Number(video) || 0);
     const egg = q.get('egg'); // 4.0

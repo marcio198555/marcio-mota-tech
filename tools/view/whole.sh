@@ -1,0 +1,10 @@
+#!/bin/bash
+# The whole test of the phone (ci/emulator-test.sh) on a free machine, as the release workflow runs it, without the release build: whole | bash tools/view/whole.sh
+set -u; OUT=${OUT:-/tmp/whole}; mkdir -p "$OUT/w"; export ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk} JAVA_HOME=${JAVA_HOME_17_X64:-${JAVA_HOME:-}} ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"; export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+A=android/app/src/main/assets; mkdir -p $A && cp game/dist/index.html $A/ && rm -rf $A/assets && cp -rL game/dist/assets $A/assets; chmod +x android/gradlew; (cd android && ./gradlew --no-daemon -q assembleDebug 2>&1 | grep -v "^Note\|warning" | tail -5); APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+yes 2>/dev/null | sdkmanager --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" >/dev/null 2>&1; echo no | avdmanager create avd -n t -k "system-images;android-35;google_apis;x86_64" -d pixel_7 --force >/dev/null 2>&1
+(exec emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$OUT/w/emulator.log" 2>&1) & E=$!
+timeout 200 adb wait-for-device; for i in $(seq 1 80); do [ "$(timeout 20 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+timeout 4500 bash ci/emulator-test.sh "$OUT/w" "$APK" /none.apk; kill -0 $E 2>/dev/null && echo "the phone lives" || { wait $E; echo "THE PHONE DIED: exit $?"; }; kill $E 2>/dev/null
+echo ======; cat "$OUT/w/STATUS.txt"; (cd "$OUT/w/emulator" && ls *.png | wc -l; for f in *.png; do python3 -c "import sys; from PIL import Image; i=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((270, 600)); i.save(sys.argv[1][:-4]+'.jpg', quality=80)" "$f" && rm "$f"; done); exit 0
