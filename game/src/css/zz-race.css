@@ -76,3 +76,6 @@
 .kt-day em svg { width: 16px; height: 16px; }
 .kt-page:not([data-view='garage']) .kt-day { display: none; }
 @media (max-height: 520px) { .kt-day { top: calc(max(6px, env(safe-area-inset-top)) + 62px); padding: 3px 8px 3px 3px; } .kt-day img { width: 44px; height: 34px; } .kt-day small { display: none; } }
+
+/* while a warning shows, the hint is not there: they stood over each other on a small phone */
+.kt-page .warned > .kt-hint { opacity: 0 !important; visibility: hidden; }

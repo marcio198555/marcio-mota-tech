@@ -25,6 +25,7 @@ export class KartAlert {
     paint.innerHTML = blots.map(([x, y, w, h], i) => `<i style="left:${x}%;top:${y}%;width:${w}vmin;height:${w}vmin;--h:${h};--d:${(i % 4) * 0.05}s"><b></b><b></b><b></b></i>`).join('');
     ui.prepend(paint);
     ui.append(box);
+    ui.classList.remove('warned');
     [this.box, this.paint] = [box, paint];
     this.kind = '';
     this.wet = this.slow = this.beat = 0;
@@ -54,6 +55,7 @@ export class KartAlert {
     if (kind !== this.kind) {
       this.kind = kind;
       box.classList.toggle('on', !!near);
+      box.parentElement?.classList.toggle('warned', !!near); // the hint at the bottom makes room
       if (near) (box.querySelector('img') as HTMLImageElement).src = `assets/pics/k/${near.kind === 'straight' ? 'arrow3' : near.kind === 'ride' ? 'gold' : near.kind}.webp`;
       this.beat = 0;
     }

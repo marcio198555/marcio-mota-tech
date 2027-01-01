@@ -1,5 +1,5 @@
 """Grand Prix, what came after e2e_kart.py: the photo finish, the race of the day, the short cuts.
-Usage: python3 tools/e2e_kart2.py [photo] [day] [small] [cuts]      (nothing: all of it); pictures go to $KART_PICS if it is set"""
+Usage: python3 tools/e2e_kart2.py [photo] [day] [small] [cuts] [cold]      (nothing: all of it); pictures go to $KART_PICS if it is set"""
 import os, sys
 from playwright.sync_api import sync_playwright
 from e2e_lib import Phone, check, done
@@ -181,6 +181,28 @@ def cuts(br):
         p.ev(f'() => {{ localStorage.removeItem("fletch.ghost.day"); __g.store.data.kart.day = null; }}')
 
 
+# not blank: the lower middle of the picture of the race (the road under the kart) is a picture, not one colour
+PIXELS = """() => { const K = __g.kart; K.show.step(0); const c = K.show.stage.canvas, o = document.createElement('canvas'); o.width = 60; o.height = 40; const g = o.getContext('2d');
+  g.drawImage(c, c.width * 0.2, c.height * 0.62, c.width * 0.6, c.height * 0.3, 0, 0, 60, 40); const d = g.getImageData(0, 0, 60, 40).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4) seen.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); return seen.size; }"""
+
+
+def cold(br):
+    print('the three circuits from a cold start')
+    for course in CUTS:
+        for n in (1, 2, 3):
+            p = Phone(br, {**RACED, 'kart': {'seen': ['first', 'cups'], 'races': 3}})
+            p.ev("__g.openScreen('kart')")
+            garage(p)
+            p.ev(f"() => {{ void {K}.begin({{ course: '{course}', trial: false }}); }}")
+            ok = race_on(p)
+            p.ev(f'() => {{ for (let i = 0; i < 80 && {K}.race.t < 3; i++) {K}.ff(0.25, true); }}')
+            d = p.ev(f"() => {{ const K = {K}, r = K.race, k = r.karts.find((k) => !k.mind), w = r.road.at(k.s, {{ p: [0, 0, 0], R: [1, 0, 0], N: [0, 1, 0], T: [0, 0, -1] }}); return [K.landId, !!K.land && !K.land.freed, k.h, Math.abs(k.u) < w.hw + 0.5, w.p.every(Number.isFinite)]; }}")
+            seen = p.ev(PIXELS) if os.environ.get('KART_REAL') else None
+            check(ok and d[0] == course and d[1] and abs(d[2]) < 0.05 and d[3] and d[4] and (seen is None or seen > 5), f'{course}, cold start {n}: on the road, the land is there' + ('' if seen is None else f' ({seen} colours under the kart)'))
+            shot(p, f'cold-{course}-{n}')
+            p.ctx.close()
+
+
 def small(br):
     print('the tile on small screens')
     for w, h, lang in ((320, 568, 'de-DE'), (412, 860, 'fr-CH'), (640, 312, 'de-DE'), (844, 390, 'ar')):
@@ -194,7 +216,7 @@ def small(br):
 
 
 def main():
-    parts = {'photo': photo, 'day': day, 'small': small, 'cuts': cuts}
+    parts = {'photo': photo, 'day': day, 'small': small, 'cuts': cuts, 'cold': cold}
     want = [a for a in sys.argv[1:] if a in parts] or list(parts)
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
