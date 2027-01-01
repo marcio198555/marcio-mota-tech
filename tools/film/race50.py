@@ -25,7 +25,7 @@ DRIVER = """(o) => { const K = __g.kart, race = K.race, cast = K.cast; if (!race
 with sync_playwright() as p:
     b = p.chromium.launch(channel=os.environ.get('CHANNEL') or None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb', '--hide-scrollbars'])
     c = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=D, locale=LANG, has_touch=True, is_mobile=True); pg = c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e)[:400])); ev = pg.evaluate; pg.set_default_timeout(180000)
-    cdp = c.new_cdp_session(pg); shot = lambda q=95: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True, 'clip': dict(x=0, y=0, width=W, height=H, scale=1)})['data'])
+    cdp = c.new_cdp_session(pg); shot = lambda q=95: base64.b64decode(cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': q, 'optimizeForSpeed': True, 'clip': dict(x=0, y=0, width=W, height=H, scale=D)})['data'])
     pg.add_init_script(CHIP); pg.add_init_script('window.__soundLength=60'); pg.add_init_script(path=f'{HERE}/clock30.js'); pg.add_init_script(path=f'{HERE}/fakeaudio.js'); pg.goto(BASE + f'?ads=off&debug&nolite&lang={LANG}')
     def quiet(ms, real=300, step=40):
         for _ in range(int(ms // step)): ev(f'() => __step({step})')
