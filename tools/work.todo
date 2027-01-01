@@ -1,10 +1,1 @@
-# lead, 1 Jan: every long test on the final candidate (pretend chip where the testing head uses it)
-qa | python3 tools/qa.py 2>&1 | tail -40
-a1 | for t in e2e e2e_flow e2e_progress e2e_play; do echo "== $t"; timeout 1800 python3 -u tools/$t.py 2>&1 | grep -v "  ok" | tail -12; echo "exit $?"; done
-a2 | for t in e2e_journey e2e_next e2e_keep; do echo "== $t"; timeout 2400 python3 -u tools/fake.py tools/$t.py 2>&1 | grep -v "  ok" | tail -14; done
-b1 | for t in e2e_kart e2e_kart2; do echo "== $t"; timeout 3000 python3 -u tools/fake.py tools/$t.py 2>&1 | grep -v "  ok" | tail -14; done
-b2 | for t in e2e_age e2e_corner e2e_back; do echo "== $t"; timeout 2000 python3 -u tools/$t.py 2>&1 | grep -v "  ok" | tail -12; done
-h | echo "== e2e_hand"; timeout 6000 python3 -u tools/fake.py tools/e2e_hand.py 2>&1 | grep -v "  ok" | tail -30
-c | python3 tools/site.py > /dev/null 2>&1; for t in e2e_pictures e2e_links e2e_midnight; do echo "== $t"; timeout 1800 python3 -u tools/$t.py 2>&1 | grep -v "  ok" | tail -12; done; echo "== e2e_cards"; timeout 2400 python3 -u tools/fake.py tools/e2e_cards.py 2>&1 | grep -v "  ok" | tail -14
-d1 | for t in e2e_fans e2e_worlds e2e_modes e2e_isle e2e_music; do echo "== $t"; timeout 1800 python3 -u tools/fake.py tools/$t.py 2>&1 | grep -v "  ok" | tail -14; done
-d2 | for t in e2e_toys e2e_duel e2e_show; do echo "== $t"; timeout 2400 python3 -u tools/$t.py 2>&1 | grep -v "  ok" | tail -12; done
+whole | bash tools/view/whole.sh
