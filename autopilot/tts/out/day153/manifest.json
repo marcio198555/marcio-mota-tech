@@ -1,0 +1,64 @@
+{
+ "job": "day153",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le cinq cent un : le jean original depuis mille huit cent septante-trois. Toi, tu l'achètes en Suisse. Ton frère, en France.",
+   "file": "s01.wav",
+   "duration": 8.4,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 7.16,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, presque cent vingt francs. En France, cent dix euros.",
+   "file": "s03.wav",
+   "duration": 5.64,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait à peine cent deux francs.",
+   "file": "s04.wav",
+   "duration": 4.52,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Là, ton frère gagne dix-huit francs. Et sous cent cinquante francs, pas de douane.",
+   "file": "s05.wav",
+   "duration": 6.52,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "Dix-huit francs, c'est plus de quinze pour cent du prix.",
+   "file": "s06.wav",
+   "duration": 4.0,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Résultat : le même jean, dix-huit francs de moins en France.",
+   "file": "s07.wav",
+   "duration": 5.4,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui porte le même jean depuis dix ans.",
+   "file": "s08.wav",
+   "duration": 7.24,
+   "rate": 24000
+  }
+ ],
+ "total": 48.88
+}
