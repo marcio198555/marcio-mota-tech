@@ -1,6 +1,6 @@
 {
   "music": "race-city", "bpm": 128, "size": [3840, 2160],
-  "film": true, "scenes_from": "", "langs": ["en", "fr"],
+  "film": false, "scenes_from": "fletch-scenes50-2", "langs": ["en", "fr"],
   "scenes": [
     {"tool": "race50", "scene": "start:beach:10.5", "langs": ["en", "fr"]},
     {"tool": "race50", "scene": "race:beach:62:3:slide+item=arrow3@1.2", "langs": ["any"]},
