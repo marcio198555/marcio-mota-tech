@@ -15,7 +15,7 @@ def find(name, ext='.mp4'):
     return None
 CSS = """@font-face{font-family:N;src:url(file://%s/fonts/nunito-latin.woff2);font-weight:200 1000}*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;background:transparent;font-family:N;font-weight:900;color:#fff;overflow:hidden;position:relative}
 .w{position:absolute;font-size:104px;font-style:italic;letter-spacing:-.02em;line-height:1.04;text-shadow:0 7px 0 rgba(16,22,63,.92),0 14px 28px rgba(0,0,0,.4);-webkit-text-stroke:3px rgba(16,22,63,.55);paint-order:stroke fill}
-.top{left:0;right:0;top:118px;text-align:center}.low{left:0;right:0;top:860px;text-align:center}.left{left:120px;top:330px;width:900px;font-size:112px}
+.top{left:0;right:0;top:118px;text-align:center}.low{left:0;right:0;top:860px;text-align:center}.left{left:120px;top:330px;width:900px;font-size:112px}.lefttop{left:96px;top:56px;width:1100px;font-size:100px}.mid{left:0;right:0;top:716px;text-align:center}
 .logo{position:absolute;left:50%%;transform:translateX(-50%%);filter:drop-shadow(0 18px 26px rgba(0,0,0,.4))}
 .tag{position:absolute;left:0;right:0;text-align:center;font-size:58px;font-weight:900;letter-spacing:.02em;text-shadow:0 5px 0 rgba(16,22,63,.9),0 10px 22px rgba(0,0,0,.4)}
 .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50%% 42%%,rgba(22,30,84,.80),rgba(10,12,40,.93))}
@@ -43,10 +43,10 @@ for i, s in enumerate(J['shots']):
     if q and gain: q = pcm(q)[round(a * 48000):round((a + d) * 48000)].copy() * gain; k = min(600, len(q)); q[:k] *= np.linspace(0, 1, k)[:, None]; q[-k:] *= np.linspace(1, 0, k)[:, None]; sound.append((at, q))
     base = f'[0:v]fps={FPS},scale={W}:{H}:flags=lanczos,setsar=1'
     if s.get('end'):  # the end lies over the last scene, which goes on under it
-        run(*src, '-loop', '1', '-framerate', str(FPS), '-i', pics['end'], '-filter_complex', f"{base}[a];[1:v]format=rgba,fade=t=in:st=1.15:d=.45:alpha=1[b];[a][b]overlay=x=0:y=0:enable='gte(t,1.15)'[v]", '-map', '[v]', '-frames:v', str(n), *ENC, f'{T}/{i}.mp4')
+        run(*src, '-loop', '1', '-framerate', str(FPS), '-i', pics['end'], '-filter_complex', f"{base}[a];[1:v]format=rgba,fade=t=in:st=1.6:d=0.45:alpha=1[b];[a][b]overlay=x=0:y=0:enable='gte(t,1.6)'[v]", '-map', '[v]', '-frames:v', str(n), *ENC, f'{T}/{i}.mp4')
     elif s.get('title') or s.get('words'):
         lay = pics['title'] if s.get('title') else pics[f'w{i}']; t0 = .25 if s.get('title') else .12; t1 = min(d, 2.5) if s.get('title') else d
-        run(*src, '-loop', '1', '-framerate', str(FPS), '-i', lay, '-filter_complex', f"{base}[a];[1:v]format=rgba,fade=t=in:st={t0}:d=.18:alpha=1,fade=t=out:st={t1 - .24:.2f}:d=.22:alpha=1[b];[a][b]overlay=x=0:y='-{H // 24}*exp(-max(t-{t0},0)*14)':enable='between(t,{t0},{t1:.2f})'[v]", '-map', '[v]', '-frames:v', str(n), *ENC, f'{T}/{i}.mp4')
+        run(*src, '-loop', '1', '-framerate', str(FPS), '-i', lay, '-filter_complex', f"{base}[a];[1:v]format=rgba,fade=t=in:st={t0}:d=0.18:alpha=1,fade=t=out:st={t1 - .24:.2f}:d=0.22:alpha=1[b];[a][b]overlay=x=0:y='-{H // 24}*exp(-max(t-{t0},0)*14)':enable='between(t,{t0},{t1:.2f})'[v]", '-map', '[v]', '-frames:v', str(n), *ENC, f'{T}/{i}.mp4')
     else: run(*src, '-filter_complex', base + '[v]', '-map', '[v]', '-frames:v', str(n), *ENC, f'{T}/{i}.mp4')
     parts.append(f'{T}/{i}.mp4'); at += s['bars'] * BAR; print(i, s['file'], f'from {a:.2f} for {d:.2f}', flush=True)
 open(T + '/l.txt', 'w').write(''.join(f"file '{q}'\n" for q in parts)); run('-f', 'concat', '-safe', '0', '-i', T + '/l.txt', '-c', 'copy', T + '/v.mp4'); L = length(T + '/v.mp4'); n = int(L * 48000)

@@ -15,16 +15,17 @@
     {"tool": "film40", "scene": "egg", "langs": ["any"]}
   ],
   "shots": [
-    {"file": "start-beach-10.5", "from": "go-2.9", "bars": 2.5, "title": true},
+    {"file": "start-beach-10.5", "from": 2.1, "bars": 1.5, "title": true},
+    {"file": "start-beach-10.5", "from": "go-2.95", "bars": 1.75},
     {"file": "race-beach-62-3-slide_itemarrow3_1.2", "from": 0.1, "bars": 1.5, "words": "kart"},
     {"file": "race-canyon-30-2.2", "from": 0.1, "bars": 1, "words": "circuits"},
     {"file": "race-snow-70-2.2", "from": 0.1, "bars": 1},
     {"file": "race-city-14-3.2-itemturbo3_0.8", "from": 0.1, "bars": 1.5, "words": "online"},
-    {"file": "race-space-150-3.2", "from": 0.1, "bars": 1.5},
+    {"file": "race-space-150-3.2", "from": 0.1, "bars": 1},
     {"file": "garage", "from": 0.6, "bars": 1.5, "words": "cars", "box": "low"},
-    {"file": "flat", "from": 2.5, "bars": 2, "words": "arrows", "box": "left", "gain": 0},
+    {"file": "flat", "from": 2.5, "bars": 2, "words": "arrows", "box": "lefttop", "gain": 0},
     {"file": "egg", "from": 4.45, "bars": 2.5, "words": "toys", "box": "left", "gain": 0},
-    {"file": "isle-4.5", "from": 0.2, "bars": 1.5, "words": "isle", "box": "low"},
+    {"file": "isle-4.5", "from": 0.2, "bars": 1.5, "words": "isle", "box": "mid"},
     {"file": "podium", "from": 1.1, "bars": 2.75, "end": true}
   ],
   "words": {
