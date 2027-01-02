@@ -1,0 +1,15 @@
+{
+ "job": "day152g",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s09",
+   "text": "Moi, je mesure tout. Toi, envoie-la vite à celui qui perd ses lunettes chaque été.",
+   "file": "s09.wav",
+   "duration": 6.12,
+   "rate": 24000
+  }
+ ],
+ "total": 6.12
+}
