@@ -1,6 +1,6 @@
 # Vidéo 153 (02.01.2027) — Jean Levi's 501 Original : Suisse ou France, qui paie le moins ? (Reel d'essai, recette 4 courte, « Le tableau de Marcio »)
 Type « la France gagne, sous la franchise » (simple, sans piège). Levi's n'a jamais offert de produit à Marcio (`r_queue.json` : aucune mention). Sujet neuf.
-Jean dessiné à la craie (`ARD.jeans`, ajouté le 02.01.2027), sans logo ni étiquette. Le nom « Levi's » n'est pas dit à la voix, seulement écrit ; « cinq cent un » est dit.
+Jean dessiné à la craie (`ARD.jeans`, ajouté le 02.01.2027), sans logo ni étiquette. Le nom « Levi's » et le mot « jean » ne sont pas dits à la voix (Chatterbox dit « jean » comme le prénom Jean) ; « cinq cent un » est dit ; voix : « un classique depuis plus de cent cinquante ans » (1873 → 2027 = 154 ans).
 Prix lus en direct le 02.01.2027 vers 10 h 50 (Firecrawl, maxAge 0, HTML brut enregistré puis grep : `regularPrice`, `softPrice` null = pas de promotion).
 
 | Fait | Valeur | URL | Statut |

@@ -1377,6 +1377,34 @@
    "publie_le": "2027-01-02T10:25+01:00",
    "permalink": "https://www.instagram.com/reel/DhsDGAepp49/",
    "note": "Faite le 01.01.2027, version courte dès le script (41,2 s, 9 phrases) : prix adidas lus le 01.01, cours BNS du 31.12 (0,9244) ; s04 reprise day151b, s08 reprise day151c ; basket sans bandes (lacets croisés). Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
+  },
+  {
+   "id": "day152",
+   "prevu": "2027-01-03T11:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1798888216/tiktok-autopilot/reels/day152_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Lunettes Ray-Ban Wayfarer : Suisse ou France, qui paie le moins ?\n\nSites officiels Ray-Ban (prix lus le 02.01.2027), Original Wayfarer Classic noir, verres verts (réf. RB2140 901 50-22) : 199 CHF en Suisse, 169 € en France. Au cours de la Banque nationale suisse du 31.12.2026 (1 € = 0,9244 CHF) : 169 € = 156.22 CHF, soit 42.78 CHF de moins en France. Plus de 150 francs ? La douane suisse compte la valeur sans la TVA française, si elle figure sur le ticket ou la facture : 169 € ÷ 1,20 = 140.83 €, environ 130.19 CHF, sous la franchise de 150 francs, donc pas de TVA suisse (Office fédéral de la douane et de la sécurité des frontières). Valable pour un achat privé ramené soi-même, une fois par jour et par personne. Sans trajet, livraison ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui perd ses lunettes chaque été.\n\n#rayban #wayfarer #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null,
+   "note": "Faite le 02.01.2027, version courte (41,2 s, 9 phrases) : prix Ray-Ban lus le 02.01, cours BNS du 31.12 (0,9244) ; s03 reprise day152b, s07 day152d, s09 day152i (Whisper). Contrôle agent neuf : publiable. Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
+  },
+  {
+   "id": "day153",
+   "prevu": "2027-01-03T19:00",
+   "video_url": "https://res.cloudinary.com/qvn2mlgf/video/upload/v1798887534/tiktok-autopilot/reels/day153_reel.mp4",
+   "isAiGenerated": true,
+   "caption": "Jean Levi's 501 : Suisse ou France, qui paie le moins ?\n\nSites officiels Levi's (prix lus le 02.01.2027), 501 Original, délavage foncé (réf. 005010101) : 119.90 CHF en Suisse, 110 € en France. Au cours de la Banque nationale suisse du 31.12.2026 (1 € = 0,9244 CHF) : 110 € = 101.68 CHF, soit 18.22 CHF de moins en France (15 % du prix suisse). Le 501 est vendu par Levi's comme « le blue-jean original depuis 1873 ». Sous la franchise de 150 francs : pas de TVA suisse à la douane (Office fédéral de la douane et de la sécurité des frontières). Valable pour un achat privé ramené soi-même. Sans trajet, livraison ni détaxe.\n\nVoix de synthèse.\n\nEnvoie-la à celui qui a dix fois le même pantalon.\n\n#levis #jean501 #suissefrance #suisseromande #jemesuretout",
+   "statut": "en attente",
+   "cta": "envoi",
+   "recette": 4,
+   "style": "ardoise",
+   "publie_le": null,
+   "permalink": null,
+   "note": "Faite le 02.01.2027, version courte (39,2 s, 8 phrases) : prix Levi's lus le 02.01, cours BNS du 31.12 (0,9244) ; s01 et s08 reprises day153f, s07 day153d (Whisper : « jean » est dit comme le prénom Jean, retiré de la voix). Contrôle agent neuf : publiable. Publier avec vidiq_social_post_draft_create (trialParams SS_PERFORMANCE, isAiGenerated true) puis vidiq_social_post_publish."
   }
  ]
 }
