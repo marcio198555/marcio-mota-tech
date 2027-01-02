@@ -1,0 +1,23 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 11,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le jean cinq cent un : un classique depuis plus de cent cinquante ans. Toi, tu l'achètes en Suisse. Ton frère, en France."
+  },
+  {
+   "id": "s07",
+   "text": "Résultat : le même modèle, dix-huit francs de moins en France."
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui porte toujours le même cinq cent un."
+  }
+ ]
+}
