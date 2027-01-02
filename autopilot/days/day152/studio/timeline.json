@@ -1,68 +1,68 @@
 {
- "duration": 40.528,
+ "duration": 40.55,
  "segments": [
   {
    "id": "s01",
    "text": "Ces lunettes de soleil, tu les connais. Toi, tu les achètes en Suisse. Ton pote, en France.",
    "start": 0.12,
-   "end": 5.737,
+   "end": 5.661,
    "display": "Ces lunettes de soleil, tu les connais. | Toi, tu les achètes en Suisse. | Ton pote, en France."
   },
   {
    "id": "s02",
    "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
-   "start": 5.837,
-   "end": 10.833,
+   "start": 5.761,
+   "end": 10.689,
    "display": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
   },
   {
    "id": "s03",
    "text": "En Suisse, cent nonante-neuf francs. En France, cent soixante-neuf euros.",
-   "start": 10.933,
-   "end": 15.908,
+   "start": 10.789,
+   "end": 15.697,
    "display": "En Suisse, 199 francs. | En France, 169 euros."
   },
   {
    "id": "s04",
    "text": "Au cours du jour, ça fait cent cinquante-six francs.",
-   "start": 16.008,
-   "end": 18.786,
+   "start": 15.797,
+   "end": 18.537,
    "display": "Au cours du jour, | ça fait 156 francs."
   },
   {
    "id": "s05",
    "text": "Ton pote gagne presque quarante-trois francs. Mais c'est plus de cent cinquante.",
-   "start": 18.886,
-   "end": 22.881,
+   "start": 18.637,
+   "end": 22.577,
    "display": "Ton pote gagne presque 43 francs. | Mais c'est plus de 150."
   },
   {
    "id": "s06",
    "text": "La douane prend sa TVA ? Non : elle compte sans la TVA française. Cent trente francs.",
-   "start": 22.981,
-   "end": 27.673,
+   "start": 22.677,
+   "end": 27.306,
    "display": "La douane prend sa TVA ? | Non : elle compte | sans la TVA française. | 130 francs."
   },
   {
    "id": "s07",
    "text": "Donc rien à payer, si la TVA est bien écrite sur le ticket.",
-   "start": 27.773,
-   "end": 31.961,
+   "start": 27.406,
+   "end": 31.538,
    "display": "Donc rien à payer, | si la TVA est bien écrite | sur le ticket."
   },
   {
    "id": "s08",
    "text": "Résultat : presque quarante-trois francs de moins en France.",
-   "start": 32.061,
-   "end": 35.929,
+   "start": 31.638,
+   "end": 35.453,
    "display": "Résultat : presque 43 francs | de moins en France."
   },
   {
    "id": "s09",
    "text": "Moi, je mesure tout. Toi, envoie-la à celui qui perd ses lunettes chaque été.",
-   "start": 36.029,
-   "end": 40.228,
-   "display": "Moi, je mesure tout. | Toi, envoie-la vite à celui qui perd | ses lunettes chaque été."
+   "start": 35.553,
+   "end": 40.25,
+   "display": "Moi, je mesure tout. | Toi, envoie-la à celui qui perd | ses lunettes chaque été."
   }
  ]
 }
