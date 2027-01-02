@@ -1,0 +1,47 @@
+{
+ "engine": "chatterbox",
+ "lang": "fr",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "exaggeration": 0.65,
+ "cfg": 0.4,
+ "temperature": 0.8,
+ "seed": 23,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces lunettes de soleil, tu les connais. Toi, tu les achètes en Suisse. Ton pote, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, cent nonante-neuf francs. En France, cent soixante-neuf euros."
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent cinquante-six francs."
+  },
+  {
+   "id": "s05",
+   "text": "Ton pote gagne presque quarante-trois francs. Mais c'est plus de cent cinquante."
+  },
+  {
+   "id": "s06",
+   "text": "La douane prend sa TVA ? Non : elle compte sans la TVA française. Cent trente francs."
+  },
+  {
+   "id": "s07",
+   "text": "Donc rien à payer, si la TVA est bien écrite sur le ticket."
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : presque quarante-trois francs de moins en France."
+  },
+  {
+   "id": "s09",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui perd ses lunettes chaque été."
+  }
+ ]
+}
