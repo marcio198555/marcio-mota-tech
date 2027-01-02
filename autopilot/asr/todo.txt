@@ -582,3 +582,5 @@ autopilot/vo/day152ft_s09.wav
 autopilot/vo/day152gt_s09.wav
 autopilot/vo/day153ft_s01.wav
 autopilot/vo/day153ft_s08.wav
+autopilot/vo/day153gt_s01.wav
+autopilot/vo/day153gt_s08.wav
