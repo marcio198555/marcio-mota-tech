@@ -1,0 +1,15 @@
+{
+ "job": "day152c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s03",
+   "text": "En Suisse, cent nonante-neuf francs. En France, cent soixante-neuf euros.",
+   "file": "s03.wav",
+   "duration": 6.84,
+   "rate": 24000
+  }
+ ],
+ "total": 6.84
+}
