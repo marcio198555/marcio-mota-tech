@@ -1,0 +1,13 @@
+0 start-beach-10.5 from 2.10 for 2.80
+1 start-beach-10.5 from 7.18 for 3.30
+2 race-beach-62-3-slide_itemarrow3_1.2 from 0.10 for 2.80
+3 race-canyon-30-2.2 from 0.10 for 1.87
+4 race-snow-70-2.2 from 0.10 for 1.90
+5 race-city-14-3.2-itemturbo3_0.8 from 0.10 for 2.80
+6 race-space-150-3.2 from 0.10 for 1.87
+7 garage from 0.60 for 2.83
+8 flat from 2.50 for 3.73
+9 egg from 4.45 for 4.70
+10 isle-4.5 from 0.20 for 2.80
+11 podium from 1.10 for 5.17
+send/fletch-5-fr.mp4 36.6 s 85625 kB
