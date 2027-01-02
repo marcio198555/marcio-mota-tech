@@ -1,0 +1,22 @@
+{
+ "job": "day153g",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le cinq cent un : un classique depuis plus de cent cinquante ans. Toi, tu l'achètes en Suisse. Ton frère, en France.",
+   "file": "s01.wav",
+   "duration": 8.32,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la vite à celui qui a dix fois le même pantalon.",
+   "file": "s08.wav",
+   "duration": 6.16,
+   "rate": 24000
+  }
+ ],
+ "total": 14.48
+}
