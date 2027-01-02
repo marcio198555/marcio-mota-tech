@@ -1,0 +1,71 @@
+{
+ "job": "day152",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces lunettes de soleil, tu les connais. Toi, tu les achètes en Suisse. Ton pote, en France.",
+   "file": "s01.wav",
+   "duration": 6.72,
+   "rate": 24000
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "file": "s02.wav",
+   "duration": 7.16,
+   "rate": 24000
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, cent nonante-neuf francs. En France, cent soixante-neuf euros.",
+   "file": "s03.wav",
+   "duration": 1.08,
+   "rate": 24000
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent cinquante-six francs.",
+   "file": "s04.wav",
+   "duration": 4.28,
+   "rate": 24000
+  },
+  {
+   "id": "s05",
+   "text": "Ton pote gagne presque quarante-trois francs. Mais c'est plus de cent cinquante.",
+   "file": "s05.wav",
+   "duration": 6.24,
+   "rate": 24000
+  },
+  {
+   "id": "s06",
+   "text": "La douane prend sa TVA ? Non : elle compte sans la TVA française. Cent trente francs.",
+   "file": "s06.wav",
+   "duration": 6.28,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Donc rien à payer, si la TVA est bien écrite sur le ticket.",
+   "file": "s07.wav",
+   "duration": 4.64,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : presque quarante-trois francs de moins en France.",
+   "file": "s08.wav",
+   "duration": 5.4,
+   "rate": 24000
+  },
+  {
+   "id": "s09",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui perd ses lunettes chaque été.",
+   "file": "s09.wav",
+   "duration": 5.64,
+   "rate": 24000
+  }
+ ],
+ "total": 47.44
+}
