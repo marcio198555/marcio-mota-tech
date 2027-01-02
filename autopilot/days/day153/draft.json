@@ -1,0 +1,17 @@
+{
+ "display": {
+  "s01": "Le 501 : un classique | depuis plus de 150 ans. | Toi, tu l'achètes en Suisse. | Ton frère, en France.",
+  "s02": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "En Suisse, presque 120 francs. | En France, 110 euros.",
+  "s04": "Au cours du jour, | ça fait à peine 102 francs.",
+  "s05": "Là, ton frère gagne 18 francs. | Et sous 150 francs, | pas de douane.",
+  "s06": "18 francs, c'est plus de 15 % | du prix.",
+  "s07": "Résultat : le même modèle, | 18 francs de moins en France.",
+  "s08": "Moi, je mesure tout. | Toi, envoie-la vite à celui qui a | dix fois le même pantalon."
+ },
+ "title": "Jean Levi's 501 : Suisse ou France, qui paie le moins ?",
+ "slug": "levis-501-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

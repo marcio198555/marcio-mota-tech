@@ -1,0 +1,68 @@
+{
+ "duration": 40.528,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Ces lunettes de soleil, tu les connais. Toi, tu les achètes en Suisse. Ton pote, en France.",
+   "start": 0.12,
+   "end": 5.737,
+   "display": "Ces lunettes de soleil, tu les connais. | Toi, tu les achètes en Suisse. | Ton pote, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 5.837,
+   "end": 10.833,
+   "display": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, cent nonante-neuf francs. En France, cent soixante-neuf euros.",
+   "start": 10.933,
+   "end": 15.908,
+   "display": "En Suisse, 199 francs. | En France, 169 euros."
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait cent cinquante-six francs.",
+   "start": 16.008,
+   "end": 18.786,
+   "display": "Au cours du jour, | ça fait 156 francs."
+  },
+  {
+   "id": "s05",
+   "text": "Ton pote gagne presque quarante-trois francs. Mais c'est plus de cent cinquante.",
+   "start": 18.886,
+   "end": 22.881,
+   "display": "Ton pote gagne presque 43 francs. | Mais c'est plus de 150."
+  },
+  {
+   "id": "s06",
+   "text": "La douane prend sa TVA ? Non : elle compte sans la TVA française. Cent trente francs.",
+   "start": 22.981,
+   "end": 27.673,
+   "display": "La douane prend sa TVA ? | Non : elle compte | sans la TVA française. | 130 francs."
+  },
+  {
+   "id": "s07",
+   "text": "Donc rien à payer, si la TVA est bien écrite sur le ticket.",
+   "start": 27.773,
+   "end": 31.961,
+   "display": "Donc rien à payer, | si la TVA est bien écrite | sur le ticket."
+  },
+  {
+   "id": "s08",
+   "text": "Résultat : presque quarante-trois francs de moins en France.",
+   "start": 32.061,
+   "end": 35.929,
+   "display": "Résultat : presque 43 francs | de moins en France."
+  },
+  {
+   "id": "s09",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui perd ses lunettes chaque été.",
+   "start": 36.029,
+   "end": 40.228,
+   "display": "Moi, je mesure tout. | Toi, envoie-la vite à celui qui perd | ses lunettes chaque été."
+  }
+ ]
+}

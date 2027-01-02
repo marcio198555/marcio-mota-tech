@@ -411,5 +411,47 @@ window.ARD = (function () {
       for (const v of [-30, 0, 30]) line(ctx, bx + d * 44 * s, y + v * 0.2 * s, bx + d * 96 * s, y + v * 1.3 * s, t, { width: 3, color: col, alpha: 0.7, t0: t2, dur: 0.15 });
     }
   }
-  return { COL, truffle, smartWatch, armchair, sneaker, eiffel, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
+  // lunettes de soleil à monture épaisse (verres trapèzes, barre du haut marquée), vues de face, sans logo
+  function sunglasses(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const P = (a) => smooth(a, x, y, s);
+    for (const d of [-1, 1]) {
+      const L = (pts) => pts.map(([u, v]) => [d * u, v]);
+      // monture d'un verre : haut droit et épais, bas arrondi, plus large côté tempe
+      path(ctx, P(L([[22, -52], [90, -60], [170, -58], [196, -50], [190, -10], [170, 38], [130, 58], [80, 58], [42, 36], [26, 0], [22, -52]])), t, { width: 9, ...o });
+      hatch(ctx, x + (d < 0 ? -182 : 36) * s, y - 44 * s, 146 * s, 92 * s, o.fill || 'rgba(70,120,90,0.55)', t, { step: 9, lw: 4, t0: t1, dur: 0.4 });
+      // reflet
+      path(ctx, P(L([[60, -30], [82, -40], [108, -42]])), t, { width: 5, color: COL.white, alpha: 0.8, t0: t2, dur: 0.15 });
+      // branche qui part vers l'arrière
+      path(ctx, P(L([[196, -50], [222, -56], [236, -40]])), t, { width: 7, t0: t1, dur: 0.2 });
+    }
+    // pont
+    path(ctx, P([[-24, -40], [0, -50], [24, -40]]), t, { width: 8, t0: t1, dur: 0.2 });
+  }
+  // jean droit vu de face (ceinture, braguette, poches, coutures), toile bleue, sans logo ni étiquette
+  function jeans(ctx, x, y, s, t, o = {}) {
+    const t1 = o.t0 === undefined ? undefined : o.t0 + 0.3, t2 = t1 === undefined ? undefined : t1 + 0.3;
+    const P = (a) => smooth(a, x, y, s);
+    const col = o.color || COL.blue;
+    // silhouette : ceinture, jambe gauche, entrejambe, jambe droite
+    path(ctx, [[x - 120 * s, y - 220 * s], [x + 120 * s, y - 220 * s], [x + 132 * s, y - 60 * s], [x + 118 * s, y + 230 * s], [x + 30 * s, y + 232 * s], [x + 4 * s, y - 40 * s],
+      [x - 4 * s, y - 40 * s], [x - 30 * s, y + 232 * s], [x - 118 * s, y + 230 * s], [x - 132 * s, y - 60 * s], [x - 120 * s, y - 220 * s]].map(([u, v]) => [u, v]), t, { width: 8, color: col, ...o });
+    // ceinture et passants
+    line(ctx, x - 122 * s, y - 188 * s, x + 122 * s, y - 188 * s, t, { width: 6, color: col, t0: t1, dur: 0.25 });
+    for (const u of [-90, -30, 30, 90]) line(ctx, x + u * s, y - 224 * s, x + u * s, y - 184 * s, t, { width: 5, color: col, t0: t1, dur: 0.1 });
+    circle(ctx, x, y - 204 * s, 9 * s, 9 * s, t, { width: 4, color: COL.yellow, t0: t2, dur: 0.1 });
+    // braguette boutonnée
+    path(ctx, P([[10, -188], [14, -120], [4, -60]]), t, { width: 5, color: COL.yellow, alpha: 0.8, t0: t2, dur: 0.2 });
+    // poches avant
+    for (const d of [-1, 1]) path(ctx, P([[d * 118, -150], [d * 70, -140], [d * 44, -186]]), t, { width: 5, color: COL.yellow, alpha: 0.8, t0: t2, dur: 0.2 });
+    // coutures des jambes et ourlets
+    for (const d of [-1, 1]) {
+      path(ctx, P([[d * 92, -60], [d * 86, 80], [d * 76, 226]]), t, { width: 3, color: COL.yellow, alpha: 0.6, t0: t2, dur: 0.25 });
+      line(ctx, x + d * 32 * s, y + 204 * s, x + d * 116 * s, y + 202 * s, t, { width: 4, color: col, alpha: 0.8, t0: t2, dur: 0.15 });
+    }
+    hatch(ctx, x - 112 * s, y - 180 * s, 224 * s, 130 * s, o.fill || 'rgba(124,160,230,0.35)', t, { step: 12, lw: 3, t0: t1, dur: 0.4 });
+    hatch(ctx, x - 110 * s, y - 40 * s, 92 * s, 250 * s, o.fill || 'rgba(124,160,230,0.35)', t, { step: 12, lw: 3, t0: t1, dur: 0.4 });
+    hatch(ctx, x + 18 * s, y - 40 * s, 92 * s, 250 * s, o.fill || 'rgba(124,160,230,0.35)', t, { step: 12, lw: 3, t0: t1, dur: 0.4 });
+  }
+  return { COL, sunglasses, jeans, truffle, smartWatch, armchair, sneaker, eiffel, clog, receipt, mouse, phone, analogWatch, watch, frother, speaker, mixer, load, board, write, chalk, path, line, underline, circle, arrow, hatch, rect, flagCH, flagFR, tablet, shipBox, barrier, envelope, signature, divider, prog, clamp };
 })();

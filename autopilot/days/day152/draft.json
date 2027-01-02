@@ -1,0 +1,18 @@
+{
+ "display": {
+  "s01": "Ces lunettes de soleil, tu les connais. | Toi, tu les achètes en Suisse. | Ton pote, en France.",
+  "s02": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul.",
+  "s03": "En Suisse, 199 francs. | En France, 169 euros.",
+  "s04": "Au cours du jour, | ça fait 156 francs.",
+  "s05": "Ton pote gagne presque 43 francs. | Mais c'est plus de 150.",
+  "s06": "La douane prend sa TVA ? | Non : elle compte | sans la TVA française. | 130 francs.",
+  "s07": "Donc rien à payer, | si la TVA est bien écrite | sur le ticket.",
+  "s08": "Résultat : presque 43 francs | de moins en France.",
+  "s09": "Moi, je mesure tout. | Toi, envoie-la vite à celui qui perd | ses lunettes chaque été."
+ },
+ "title": "Lunettes Ray-Ban Wayfarer : Suisse ou France, qui paie le moins ?",
+ "slug": "rayban-wayfarer-ch-fr",
+ "format": "V",
+ "recette": 4,
+ "style": "ardoise"
+}

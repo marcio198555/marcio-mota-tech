@@ -1,0 +1,61 @@
+{
+ "duration": 38.575,
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le cinq cent un : un classique depuis plus de cent cinquante ans. Toi, tu l'achètes en Suisse. Ton frère, en France.",
+   "start": 0.12,
+   "end": 8.124,
+   "display": "Le 501 : un classique | depuis plus de 150 ans. | Toi, tu l'achètes en Suisse. | Ton frère, en France."
+  },
+  {
+   "id": "s02",
+   "text": "Même modèle, même numéro d'article. Qui paie le moins ? J'ai fait le calcul.",
+   "start": 8.224,
+   "end": 13.315,
+   "display": "Même modèle, même numéro d'article. | Qui paie le moins ? | J'ai fait le calcul."
+  },
+  {
+   "id": "s03",
+   "text": "En Suisse, presque cent vingt francs. En France, cent dix euros.",
+   "start": 13.415,
+   "end": 18.024,
+   "display": "En Suisse, presque 120 francs. | En France, 110 euros."
+  },
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait à peine cent deux francs.",
+   "start": 18.124,
+   "end": 20.398,
+   "display": "Au cours du jour, | ça fait à peine 102 francs."
+  },
+  {
+   "id": "s05",
+   "text": "Là, ton frère gagne dix-huit francs. Et sous cent cinquante francs, pas de douane.",
+   "start": 20.498,
+   "end": 25.505,
+   "display": "Là, ton frère gagne 18 francs. | Et sous 150 francs, | pas de douane."
+  },
+  {
+   "id": "s06",
+   "text": "Dix-huit francs, c'est plus de quinze pour cent du prix.",
+   "start": 25.605,
+   "end": 28.536,
+   "display": "18 francs, c'est plus de 15 % | du prix."
+  },
+  {
+   "id": "s07",
+   "text": "Résultat : le même modèle, dix-huit francs de moins en France.",
+   "start": 28.636,
+   "end": 32.85,
+   "display": "Résultat : le même modèle, | 18 francs de moins en France."
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la vite à celui qui a dix fois le même pantalon.",
+   "start": 32.95,
+   "end": 38.275,
+   "display": "Moi, je mesure tout. | Toi, envoie-la vite à celui qui a | dix fois le même pantalon."
+  }
+ ]
+}
