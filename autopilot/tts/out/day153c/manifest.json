@@ -1,0 +1,15 @@
+{
+ "job": "day153c",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s04",
+   "text": "Au cours du jour, ça fait à peine cent deux francs.",
+   "file": "s04.wav",
+   "duration": 5.36,
+   "rate": 24000
+  }
+ ],
+ "total": 5.36
+}
