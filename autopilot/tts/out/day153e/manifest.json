@@ -1,0 +1,29 @@
+{
+ "job": "day153e",
+ "engine": "chatterbox-multilingual",
+ "ref": "bridge/out/ref_fabieng.wav",
+ "segments": [
+  {
+   "id": "s01",
+   "text": "Le jean cinq cent un : un classique depuis plus de cent cinquante ans. Toi, tu l'achètes en Suisse. Ton frère, en France.",
+   "file": "s01.wav",
+   "duration": 9.32,
+   "rate": 24000
+  },
+  {
+   "id": "s07",
+   "text": "Résultat : le même modèle, dix-huit francs de moins en France.",
+   "file": "s07.wav",
+   "duration": 5.28,
+   "rate": 24000
+  },
+  {
+   "id": "s08",
+   "text": "Moi, je mesure tout. Toi, envoie-la à celui qui porte toujours le même cinq cent un.",
+   "file": "s08.wav",
+   "duration": 6.2,
+   "rate": 24000
+  }
+ ],
+ "total": 20.8
+}
